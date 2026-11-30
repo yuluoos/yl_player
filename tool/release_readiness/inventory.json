@@ -1342,6 +1342,11 @@
       "kind": "report",
       "path": "docs/superpowers/reports/evidence/2026-11-30-main-fca3d1ca/android-playback.json",
       "sha256": "a708be9364a95847374a8419d214d9c3501c1c05714b2aeac54046188c82c756"
+    },
+    "local-publication-20261130": {
+      "kind": "report",
+      "path": "docs/superpowers/reports/evidence/2026-11-30-publication/local-release-checks.json",
+      "sha256": "1154d434324c4fd5b6da6649579bbb37f7f752ed267b07b0a5fb086bf607a517"
     }
   },
   "rows": [
@@ -2604,7 +2609,8 @@
         "platform",
         "remaining-acceptance-20261026",
         "remaining-main-merge-20261027",
-        "remaining-local-acceptance-20261028"
+        "remaining-local-acceptance-20261028",
+        "local-publication-20261130"
       ],
       "acceptance": null,
       "nextAction": "close-current-consumer-and-adapter-audit"
@@ -2620,7 +2626,8 @@
         "platform",
         "remaining-acceptance-20261026",
         "remaining-main-merge-20261027",
-        "remaining-local-acceptance-20261028"
+        "remaining-local-acceptance-20261028",
+        "local-publication-20261130"
       ],
       "acceptance": null,
       "nextAction": "close-current-consumer-and-adapter-audit"
@@ -2636,7 +2643,8 @@
         "platform",
         "remaining-acceptance-20261026",
         "remaining-main-merge-20261027",
-        "remaining-local-acceptance-20261028"
+        "remaining-local-acceptance-20261028",
+        "local-publication-20261130"
       ],
       "acceptance": null,
       "nextAction": "close-current-consumer-and-adapter-audit"
@@ -3107,7 +3115,8 @@
         "remaining-device-acceptance-20261105",
         "ci-gates-20261111",
         "android-mitv-request-budgets-consumer-20261122",
-        "local-consumer-builds-5ab4ccb2"
+        "local-consumer-builds-5ab4ccb2",
+        "local-publication-20261130"
       ],
       "acceptance": null,
       "nextAction": "review-remaining-consumer-and-platform-acceptance-after-mitv-live-client-pass"

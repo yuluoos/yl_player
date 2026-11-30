@@ -183,7 +183,7 @@ navigation are outside this path.
 The iPhone 16 Release example on iOS 27.2 played the original 352 × 240 MPEG-2
 title from a file and over authenticated HTTP Range. Each input showed both
 DVD cells and the original first cell after seeking back.
-[iOS DVD profile qualification and packaging](../../tool/decoder_probe/ios_dvd/README.md)
+[iOS DVD profile qualification and packaging](https://github.com/yuluoos/yl_player/blob/main/tool/decoder_probe/ios_dvd/README.md)
 
 Blu-ray playback supports unencrypted BDMV images with 2048-byte UDF blocks,
 physical or metadata partitions, and indexed M2TS video clips. It supports

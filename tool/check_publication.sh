@@ -143,6 +143,8 @@ done
 apple_log="$log_root/yl_player_media_core-dry-run.log"
 for required in \
   'FFmpeg-LGPL-2.1-or-later.txt' \
+  'Opus-BSD.txt' \
+  'dav1d-BSD.txt' \
   'THIRD_PARTY_NOTICES.md' \
   'YlFFmpegBridge.xcframework'; do
   if ! grep -Fq "$required" "$apple_log"; then
@@ -150,5 +152,24 @@ for required in \
     exit 1
   fi
 done
+
+python3 - <<'PY'
+import json
+from pathlib import Path
+
+package = Path("packages/yl_player_media_core")
+lock = json.loads((package / "tool/apple_ffmpeg/bridge-artifact.lock").read_text())
+expected = {
+    flag for flag in lock["configure_contract"]
+    if flag.startswith("--enable-") and "=" in flag
+}
+notice = (package / "THIRD_PARTY_NOTICES.md").read_text()
+documented = {line for line in notice.split() if line.startswith("--enable-")}
+if documented != expected:
+    raise SystemExit(
+        f"FFmpeg notice differs from the artifact lock: missing={sorted(expected - documented)}, "
+        f"unexpected={sorted(documented - expected)}"
+    )
+PY
 
 echo "Publication gate passed for all publishable packages."

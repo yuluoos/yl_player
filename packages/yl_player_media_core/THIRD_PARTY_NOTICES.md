@@ -6,15 +6,25 @@
 `libavformat`, `libavcodec`, and `libavutil`. It is used for
 Matroska, FLV, MP4/MOV, MPEG-TS/PS, and AVI demultiplexing, packet parsing,
 and DCA/Vorbis audio decoding. A statically linked libopus decoder handles Opus.
-VideoToolbox remains the preferred video path. The controlled software bridge adds
-FFmpeg VP9 and libdav1d AV1; production use requires matching measured admission. Ordinary Matroska VOD integrates container trimming and seek
-preroll for family 0 mono/stereo 48 kHz Opus. Active audio-track changes reuse
+VideoToolbox remains the preferred video path. The software bridge supports
+FFmpeg VP9, libdav1d AV1 and FFmpeg MPEG-2 for iOS DVD playback. Production
+software decoding requires a matching measured profile. Ordinary Matroska VOD
+integrates container trimming and seek preroll for family 0 mono/stereo 48 kHz
+Opus. Active audio-track changes reuse
 seek preroll. SILK, hybrid and CELT are supported within this family-0 scope;
 strict Opus policies remain unsupported.
 
-The minimized allowlist enables `matroska,flv,mov,mpegts,mpegps,avi,h264` demuxers;
-`aac,h264,hevc,mpegaudio,dca,ac3,av1,vp9` parsers; `dca,ac3,eac3,vorbis,libdav1d,vp9` decoders; the `dovi_rpu`
-bitstream filter; and the `file` protocol used by package-owned custom AVIO.
+The minimized build selects the following FFmpeg components. The package uses
+the file protocol for custom AVIO.
+
+```text
+--enable-demuxer=matroska,flv,mov,mpegts,mpegps,avi,h264
+--enable-parser=aac,h264,hevc,mpegaudio,dca,ac3,av1,vp9,mpegvideo
+--enable-decoder=dca,ac3,eac3,vorbis,libdav1d,vp9,mpeg2video
+--enable-bsf=dovi_rpu
+--enable-protocol=file
+```
+
 FFmpeg's native Opus decoder and `libswresample` remain disabled.
 Test-only host libopus provides a PCM reference independent of bridge
 packet trimming and reset; it is not an independent decoder algorithm.

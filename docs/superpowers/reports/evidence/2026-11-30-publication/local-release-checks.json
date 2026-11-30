@@ -1,0 +1,89 @@
+{
+  "baseCommit": "95499eb50073e69cbe363364e53c4e4d4aa5338b",
+  "testedTree": "69bfd3b06429e155873fefdb667fc1d831c1ae01",
+  "candidateFilesSHA256": {
+    "packages/yl_player/README.md": "d783dc01b965f2cf08209eab864efc99eb003ae705a5656fbc8202185d0aafee",
+    "packages/yl_player_media_core/THIRD_PARTY_NOTICES.md": "26591b7b0c939a412af074a8166cf23781f592633294eb0452d407b6906ac957",
+    "pubspec.yaml": "652590faa81a0cb1e952c7f877ed3c87b02be9982fd3f803cf4d865a96366df1",
+    "tool/check_publication.sh": "dc0e8cedd1ddadd66e782e5590d90b58e27952d59c808ab1213d483b3eb9fbfd"
+  },
+  "flutter": "3.44.0",
+  "pubspecLockSHA256": "6eb931531ba406893ba260af8588618c98eb2630f768c1ea52b4c742bb8b284d",
+  "foundationPython": "3.12.14",
+  "stages": {
+    "public-surface": {
+      "result": "passed",
+      "logSHA256": "8bae83834674c4dde3ed29d9c952bb9db97c9c7bf8c008579f0ca69e6088a819",
+      "checkerTests": 5
+    },
+    "publication": {
+      "result": "passed",
+      "logSHA256": "9d175f7677c05eb7d401c1d3fbb2b71244adb5467c62db0ed6beee69f9e22e7a"
+    },
+    "drift": {
+      "result": "passed",
+      "logSHA256": "b7fbdd8f1bb04195da304cd6b8768f87be759ff3fdbc7018dc66dfb76e7aacb0"
+    },
+    "foundation": {
+      "result": "passed",
+      "logSHA256": "9f8886f7edef6dc3170268edccc104d1d0523f86255cc4497f07ade158f833a4",
+      "workspaceFlutterTestPasses": 2319,
+      "standaloneCastTestPasses": 48
+    },
+    "final": {
+      "result": "passed",
+      "logSHA256": "071a1df21e50684faae303054a0410b6b1dc7bea021f64e7f581256064b8227e",
+      "formattedDartFiles": 489
+    }
+  },
+  "dryRunPackages": {
+    "yl_player_platform_interface": {
+      "warnings": 0,
+      "dryRunLogSHA256": "ffabcca93d4cce84871239b4684d7bda824b43938882a1a136538752ca76c8e0"
+    },
+    "yl_player_media_core": {
+      "warnings": 0,
+      "dryRunLogSHA256": "d03ba897a2dc0258ba65f83f331ac977ced04e6e7036c16b7ec2619ec6975906"
+    },
+    "yl_player_media_delivery": {
+      "warnings": 0,
+      "dryRunLogSHA256": "f6be0873b1bc5a775aa3d1058c94447be2a9efca1cf26dee2b223c876f007692"
+    },
+    "yl_player_android": {
+      "warnings": 0,
+      "dryRunLogSHA256": "b94e5d954bd741879c675034c9c57888a156ac579f9582211e24ab2f7f8d63c4"
+    },
+    "yl_player_apple": {
+      "warnings": 0,
+      "dryRunLogSHA256": "ed4e0500763b0ef03c7adad11596a6f8dc0282a75c054e2b55312ddb44ad1722"
+    },
+    "yl_player_source_resolver": {
+      "warnings": 0,
+      "dryRunLogSHA256": "7ef8daea8db352593a7cb8463094cbad14b07c0740f9b7f5423f98b4850f628d"
+    },
+    "yl_player": {
+      "warnings": 0,
+      "dryRunLogSHA256": "8cd14018bbc7256aaa850927fa98b0e45a31c36f86cb642550c52d37cdc258f2"
+    },
+    "yl_player_cast": {
+      "warnings": 0,
+      "dryRunLogSHA256": "d33a77018abf2c5cee1eaabbb655f94a6ea75a399d72e6ebd744de99bb9a13ad"
+    },
+    "yl_player_cast_player_adapter": {
+      "warnings": 0,
+      "dryRunLogSHA256": "a24c2f7a66555a0426cadab3aba7f19a39e05e9a67ce76c7f482a420d2c2ceb2"
+    }
+  },
+  "ffmpegArchiveChecks": {
+    "licenses": [
+      "FFmpeg-LGPL-2.1-or-later.txt",
+      "Opus-BSD.txt",
+      "dav1d-BSD.txt"
+    ],
+    "noticeCheckedAgainst": "tool/apple_ffmpeg/bridge-artifact.lock",
+    "omissionControlsRejected": [
+      "mpegvideo parser",
+      "mpeg2video decoder"
+    ]
+  }
+}
