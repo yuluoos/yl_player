@@ -1,0 +1,61 @@
+{
+  "commit": "5ab4ccb291fb1c8d6624ba09c8ce53e5b1006f3f",
+  "device": {
+    "platform": "iOS",
+    "modelName": "iPhone 16",
+    "osVersion": "27.2",
+    "architecture": "arm64"
+  },
+  "flutter": "3.50.0",
+  "xcode": "27.2 (27B52)",
+  "scope": "Repository physical XCTest shard on the local device",
+  "dependencyResolution": {
+    "committedLockSHA256": "6eb931531ba406893ba260af8588618c98eb2630f768c1ea52b4c742bb8b284d",
+    "resolvedLockSHA256": "90695577e1fb1efe7fc59299bdbdde6d061c8198cd6ba2fca7d05e99c3cc3310"
+  },
+  "result": {
+    "totalTestCount": 34,
+    "passedTests": 34,
+    "skippedTests": 0,
+    "failedTests": 0
+  },
+  "cases": [
+    "YlAppleHostTests/testFailedReplacementThenReactivationPreservesAcceptedSessionControls()",
+    "YlContainerOutputTests/testAC3SurroundActualPixelsSixChannelPCMAndSeek()",
+    "YlContainerOutputTests/testCodecTrackSwitchPreservesTargetSamplesAndTail()",
+    "YlContainerOutputTests/testDTSActualPixelsPCMAndSeek()",
+    "YlContainerOutputTests/testEAC3ActualPixelsPCMAndSeek()",
+    "YlContainerOutputTests/testFLACActualPixelsPCMAndSeek()",
+    "YlContainerOutputTests/testNonzeroVorbisDelayActualPixelsPCMAndBidirectionalSeek()",
+    "YlContainerOutputTests/testProgramStreamActualPixelsPCMAndBidirectionalSeek()",
+    "YlContainerOutputTests/testStrictOpusVorbisManagedBoundedHardwareActualOutputs()",
+    "YlContainerOutputTests/testStrictProgressiveManagedBoundedHardwareActualOutputs()",
+    "YlContainerOutputTests/testStrictVP9ManagedBoundedHardwareActualOutputs()",
+    "YlDashSampleSourceNativeTests/testProgramAbsoluteFragmentOffsetsSurviveManagedSegmentBaseAndListRanges()",
+    "YlDashSampleSourceNativeTests/testProgramAcceptedVideoFamilySurvivesDeactivationAndEndSeek()",
+    "YlDashSampleSourceNativeTests/testProgramAudioIdentitySurvivesCatalogAddition()",
+    "YlDashSampleSourceNativeTests/testProgramAudioLeadingAndInternalGapsDoNotCompressVideoTime()",
+    "YlDashSampleSourceNativeTests/testProgramBackendClipsThreePointFiveAndSeeksOriginalClock()",
+    "YlDashSampleSourceNativeTests/testProgramBackendIndependentPTOAndNaturalPeriods()",
+    "YlDashSampleSourceNativeTests/testProgramBackendPlaysAndClipsActualHalfSecond()",
+    "YlDashSampleSourceNativeTests/testProgramCancelledCandidateCannotChangeCatalogOrAcceptedOutput()",
+    "YlDashSampleSourceNativeTests/testProgramCompletedPlayHonorsCommandCancellationDuringReload()",
+    "YlDashSampleSourceNativeTests/testProgramCrossCodecResolutionAndBackwardSeekPublishRealHEVCPixels()",
+    "YlDashSampleSourceNativeTests/testProgramFailedCandidatePreservesVideoFamilyForRestoration()",
+    "YlDashSampleSourceNativeTests/testProgramMissingExplicitAudioRejectsCandidateWithoutReplacingAcceptedTrack()",
+    "YlDashSampleSourceNativeTests/testProgramNativeJointBaseline()",
+    "YlDashSampleSourceNativeTests/testProgramSameCodecResolutionChangeAndCapsRemainAuthoritative()",
+    "YlDashSampleSourceNativeTests/testProgramSeekIntoDeclaredEmptyTailCompletesWithoutInventingSamples()",
+    "YlDashSampleSourceNativeTests/testProgramVideoOnlyWaitsForActualCoverageAndResumesAfterDelayedFragment()",
+    "YlDashSampleSourceNativeTests/testPublicProgramLoadCommandsAndManagedPolicy()",
+    "YlFallbackBackendTests/testNetworkFlvReconnectsWholePipelineFromByteZeroAfterEOF()",
+    "YlFallbackBackendTests/testRejectedQualityConstraintKeepsActiveFallbackUsable()",
+    "YlHeaderedProgressivePlaybackTests/testHeaderedMovLoadsRendersAndSeeksWithExplicitAndAutomaticFormat()",
+    "YlHeaderedProgressivePlaybackTests/testHeaderedMp4LoadsRendersAndSeeksWithExplicitAndAutomaticFormat()",
+    "YlManagedFallbackCharacterizationTests/testBoundedFLVRealManagedFixtureMustProgressAndReleasePayload()",
+    "YlManagedFallbackCharacterizationTests/testBoundedSixteenMiBRealManagedFixtureProgressMetricsAndEOF()"
+  ],
+  "receiptSHA256": "e948b6288967355d66bbe19fb68350740c57df956092f40744e713803e2afa1b",
+  "summarySHA256": "ae3aece634bb99af5edac9181b0d1cfa07aabddfd1e381e2eb00533f303e4fe4",
+  "dvdReleaseExample": "Restored and launched after XCTest"
+}

@@ -82,12 +82,14 @@ if [ "$mode" = all ] || [ "$mode" = android ]; then
     echo "Unowned Android consumer exists at $android_host" >&2
     exit 2
   fi
-  if [ ! -e "$marker" ]; then
-    run_logged android-create "$flutter" create --no-pub --platforms android --android-language kotlin --project-name yl_consumer "$android_host"
-    printf '%s\n' "$YL_REPO_ROOT" > "$marker"
+  if [ -e "$marker" ] && [ "$(sed -n '1p' "$marker")" != "$YL_REPO_ROOT" ]; then
+    echo "Android consumer belongs to another checkout" >&2
+    exit 2
   fi
-  [ "$(sed -n '1p' "$marker")" = "$YL_REPO_ROOT" ] || { echo "Android consumer belongs to another checkout" >&2; exit 2; }
-  cp "$YL_REPO_ROOT/tool/consumer_fixtures/android/settings.gradle.kts" "$android_host/android/settings.gradle.kts"
+  # Regenerate the owned host with matching Gradle wrapper and plugin versions.
+  run_logged android-create "$flutter" create --overwrite --no-pub --platforms android --android-language kotlin --project-name yl_consumer "$android_host"
+  printf '%s\n' "$YL_REPO_ROOT" > "$marker"
+  cp "$YL_REPO_ROOT/tool/consumer_fixtures/android/main.dart" "$android_host/lib/main.dart"
   cp "$YL_REPO_ROOT/tool/consumer_fixtures/android/build.gradle.kts" "$android_host/android/build.gradle.kts"
   cp "$YL_REPO_ROOT/tool/consumer_fixtures/android/app/build.gradle.kts" "$android_host/android/app/build.gradle.kts"
   cp "$YL_REPO_ROOT/tool/consumer_fixtures/android/app/src/main/AndroidManifest.xml" "$android_host/android/app/src/main/AndroidManifest.xml"

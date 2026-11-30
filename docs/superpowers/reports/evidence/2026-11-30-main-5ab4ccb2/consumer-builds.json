@@ -1,0 +1,85 @@
+{
+  "productCommit": "5ab4ccb291fb1c8d6624ba09c8ce53e5b1006f3f",
+  "date": "2026-11-30",
+  "scope": "Local independent consumer builds and P08 engineering checks",
+  "apple": {
+    "flutter": "3.50.0",
+    "xcode": "27.2 (27B52)",
+    "builds": [
+      {
+        "platform": "ios-simulator",
+        "manager": "cocoapods",
+        "link": "passed",
+        "hostArchitectures": [
+          "arm64"
+        ],
+        "hostMinimumOS": "15.0",
+        "logSHA256": "0d796d8b247943436d165f8df498c7a28bd5a914b844934eda51d40e9cfd8099"
+      },
+      {
+        "platform": "ios-simulator",
+        "manager": "swiftpm",
+        "link": "passed",
+        "hostArchitectures": [
+          "arm64"
+        ],
+        "hostMinimumOS": "15.0",
+        "logSHA256": "f34242dbb010fb7d605174df14e5ad3ce8cf1038b97a774e4529676403b01795"
+      },
+      {
+        "platform": "macos",
+        "manager": "cocoapods",
+        "link": "passed",
+        "hostArchitectures": [
+          "x86_64",
+          "arm64"
+        ],
+        "hostMinimumOS": "12.0",
+        "logSHA256": "719a724953a01dab1589ff68a5b06ef3189c232b1ab687d397a677512b832200"
+      },
+      {
+        "platform": "macos",
+        "manager": "swiftpm",
+        "link": "passed",
+        "hostArchitectures": [
+          "x86_64",
+          "arm64"
+        ],
+        "hostMinimumOS": "12.0",
+        "logSHA256": "860dddc4a2a84dcbbd37c9e67987b1b1b0cd0f6b0a9439b16b37843a0da96f8b"
+      }
+    ]
+  },
+  "android": {
+    "gateScriptSHA256": "ef390fc376ac4c41ed21b3e5f04cabafebd6b035e0c97f50819d94b920b5c003",
+    "consumerMainSHA256": "8abc4f09aef4ef5910afd114a421ae6434837de907214d857ed3cd9e14289328",
+    "java": 17,
+    "compileSdk": 36,
+    "minSdk": 24,
+    "configuration": "debug",
+    "builds": [
+      {
+        "flutter": "3.44.0",
+        "androidGradlePlugin": "9.0.1",
+        "kotlin": "2.3.20",
+        "result": "passed",
+        "apkSHA256": "41ff74efe1fd0f7a1b94e9be24f5dc7f7cc133461e4f2a383632a1f1d5de2a28",
+        "assembleLogSHA256": "ec84dd10e74c98d53f1dbb9dd541ef120ec440c0f18cec01b1aa2940e4233f17"
+      },
+      {
+        "flutter": "3.50.0",
+        "androidGradlePlugin": "9.3.1",
+        "kotlin": "2.4.20",
+        "result": "passed",
+        "apkSHA256": "202b753d0fe261df1de45414df909339533efadb2b6b519b6b3dfcee06c4d1b0",
+        "assembleLogSHA256": "71700607a8d9ce1ae9d449139819f2dec43ec387c699b5e53f6beaadf6ab6dfa"
+      }
+    ]
+  },
+  "p08": {
+    "command": "sh tool/check_p08.sh --validate",
+    "flutter": "3.50.0",
+    "result": "P08_ENGINEERING_VALIDATED",
+    "logSHA256": "6e53e6e657fbc297a229133ba4c0f00b4ec44622b6afaae1d8c84ec9920f3ba8"
+  }
+}

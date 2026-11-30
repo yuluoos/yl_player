@@ -680,7 +680,7 @@
     },
     "platform": {
       "path": "docs/platform-support.md",
-      "sha256": "915632119e2937b18dd37f88132790b8b93d8018d5bec67f72ef35c4660195b5",
+      "sha256": "8c79ab2864224fa30bd942bf31456f0689b3a0249f679d29a15a6a377f51f98a",
       "kind": "report"
     },
     "remaining-engineering": {
@@ -1317,6 +1317,21 @@
       "kind": "report",
       "path": "docs/superpowers/reports/evidence/2026-11-27-main-68bd5a07/apple-disc-playback.json",
       "sha256": "1d3bc136e82368ab2c715337ebbb657f9351b8548312cd40c9888664f01ff133"
+    },
+    "iphone16-dvd-mpeg2-20261130": {
+      "kind": "report",
+      "path": "docs/superpowers/reports/evidence/2026-11-30-iphone16-dvd-mpeg2/acceptance.json",
+      "sha256": "518cb61cb2e1bb5908285dd9f7413882401940aad36fbf063208fcd759534ea2"
+    },
+    "physical-ios-native-5ab4ccb2": {
+      "kind": "report",
+      "path": "docs/superpowers/reports/evidence/2026-11-30-main-5ab4ccb2/ios-native.json",
+      "sha256": "06acbb5ccd3466fd8ef3c3df85333fd0cdc4f27263f2d980a17b3ae8a6403299"
+    },
+    "local-consumer-builds-5ab4ccb2": {
+      "kind": "report",
+      "path": "docs/superpowers/reports/evidence/2026-11-30-main-5ab4ccb2/consumer-builds.json",
+      "sha256": "f4b7db1eda442b2fce1b1227d0bc59590adb694472ec34a416680ea56a0b05a8"
     }
   },
   "rows": [
@@ -1502,7 +1517,9 @@
         "remaining-acceptance-20261026",
         "remaining-main-merge-20261027",
         "remaining-local-acceptance-20261028",
-        "apple-disc-playback-20261127"
+        "apple-disc-playback-20261127",
+        "iphone16-dvd-mpeg2-20261130",
+        "physical-ios-native-5ab4ccb2"
       ],
       "acceptance": null,
       "nextAction": "qualify-exact-software-device-and-thermal-budget"
@@ -1726,7 +1743,9 @@
         "ios-format-matrix-20261120",
         "current-candidate-20261125",
         "main-ci-device-check-20261126",
-        "apple-disc-playback-20261127"
+        "apple-disc-playback-20261127",
+        "iphone16-dvd-mpeg2-20261130",
+        "physical-ios-native-5ab4ccb2"
       ],
       "acceptance": null,
       "nextAction": "qualify-remaining-ios-devices-minimum-os-and-output-boundaries"
@@ -2747,7 +2766,9 @@
         "p03",
         "remaining-acceptance-20261026",
         "remaining-main-merge-20261027",
-        "remaining-local-acceptance-20261028"
+        "remaining-local-acceptance-20261028",
+        "iphone16-dvd-mpeg2-20261130",
+        "physical-ios-native-5ab4ccb2"
       ],
       "acceptance": null,
       "nextAction": "verify-decoder-evidence-after-rebuild-and-fallback"
@@ -3068,7 +3089,8 @@
         "remaining-local-acceptance-20261028",
         "remaining-device-acceptance-20261105",
         "ci-gates-20261111",
-        "android-mitv-request-budgets-consumer-20261122"
+        "android-mitv-request-budgets-consumer-20261122",
+        "local-consumer-builds-5ab4ccb2"
       ],
       "acceptance": null,
       "nextAction": "review-remaining-consumer-and-platform-acceptance-after-mitv-live-client-pass"
