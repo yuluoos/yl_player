@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter_test/flutter_test.dart';
+import 'support/ci_playback_registration.dart';
 import 'package:yl_player/yl_player.dart';
 import 'support/apple_strict_support.dart';
 import 'package:integration_test/integration_test.dart';
@@ -322,28 +322,7 @@ void main() {
     },
   );
 
-  testWidgets('DASH root 403 is sanitized and cannot publish a session', (
-    tester,
-  ) async {
-    final server = await DashServer.start(rootStatusCode: 403);
-    addTearDown(server.close);
-    final player = await appleController(tester);
-    final events = _events(player);
-    final source = _credentialSource(
-      server.automaticUri.replace(query: 'signature=private-query-sentinel'),
-    );
-    try {
-      await player.load(source);
-      fail('403 MPD unexpectedly loaded');
-    } on YlPlayerException catch (error) {
-      expect(error.failure.code, YlFailureCodes.networkHttpForbidden);
-      _sanitized(error.failure, source.uri);
-    }
-    expect(server.requestsFor('/manifest.mpd'), isNotEmpty);
-    expect(server.childRequests, isEmpty);
-    expect(player.state.sessionId, isNull);
-    expect(events.whereType<YlFirstFrameEvent>(), isEmpty);
-  });
+  registerDashNetworkTests();
 
   testWidgets('missing DASH media produces a sanitized public failure', (
     tester,
@@ -431,6 +410,108 @@ List<YlPlayerEvent> _events(YlPlayerController player) {
   final subscription = player.events.listen(events.add);
   addTearDown(subscription.cancel);
   return events;
+}
+
+void registerDashNetworkTests() {
+  for (final (kind, path) in [
+    ('manifest', '/manifest.mpd'),
+    ('segment', '/period0/chunk-0-00001.m4s'),
+  ]) {
+    testWidgets('DASH $kind 403 makes one authenticated request and recovers', (
+      tester,
+    ) async {
+      final server = await DashServer.start(
+        responseStatusByPrefix: {path: HttpStatus.forbidden},
+      );
+      addTearDown(server.close);
+      final player = await appleController(tester);
+      final events = _events(player);
+      final source = _credentialSource(
+        server.automaticUri.replace(query: 'signature=private-query-sentinel'),
+      );
+      late final YlFailure failure;
+      try {
+        final session = await player
+            .load(source)
+            .timeout(const Duration(seconds: 45));
+        if (kind == 'manifest') {
+          fail('Forbidden MPD unexpectedly published a session');
+        }
+        await session.play();
+        final state = player.state.failure != null
+            ? player.state
+            : await player.states
+                  .firstWhere((s) => s.failure != null)
+                  .timeout(const Duration(seconds: 45));
+        failure = state.failure!;
+      } on YlPlayerException catch (error) {
+        failure = error.failure;
+      }
+      expect(failure.code, YlFailureCodes.networkHttpForbidden);
+      expect(failure.message, contains('HTTP 403'));
+      expect(failure.retryable, isFalse);
+      expect(failure.diagnosticId, isNotEmpty);
+      _sanitized(failure, source.uri);
+      await server.settle();
+      final denied = server.requestsFor(path);
+      expect(denied, hasLength(1));
+      _credentials(denied.single, present: true);
+      expect(events.whereType<YlFirstFrameEvent>(), isEmpty);
+      if (kind == 'manifest') {
+        expect(server.childRequests, isEmpty);
+        expect(player.state.sessionId, isNull);
+      }
+      server.responseStatusByPrefix.remove(path);
+      final recovered = await player.load(source);
+      await _render(player, recovered, events);
+      expect(server.requestsFor(path).length, greaterThan(1));
+    });
+  }
+
+  for (final sendHeaders in [false, true]) {
+    final phase = sendHeaders ? 'read' : 'connect';
+    testWidgets('managed DASH reports the $phase deadline for a stalled MPD', (
+      tester,
+    ) async {
+      final origin = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+      addTearDown(() => origin.close(force: true));
+      final requests = <Uri>[];
+      origin.listen((request) async {
+        requests.add(request.uri);
+        if (sendHeaders) {
+          request.response
+            ..contentLength = 100
+            ..write('<MPD>');
+          await request.response.flush();
+        }
+        // Leave the request open until the player's deadline expires.
+      });
+      final player = await appleController(tester);
+      final uri = Uri.http('127.0.0.1:${origin.port}', '/manifest.mpd');
+      try {
+        await player
+            .load(
+              YlNetworkSource(
+                uri,
+                format: YlMediaFormat.dash,
+                networkPolicy: const YlNetworkPolicy.managed(
+                  connectTimeout: Duration(seconds: 1),
+                  readTimeout: Duration(seconds: 1),
+                  maxRetries: 0,
+                ),
+              ),
+            )
+            .timeout(const Duration(seconds: 10));
+        fail('A stalled manifest unexpectedly published a session');
+      } on YlPlayerException catch (error) {
+        expect(error.failure.code, 'network.${phase}_timeout');
+        expect(error.failure.diagnosticId, isNotEmpty);
+        _sanitized(error.failure, uri);
+      }
+      expect(requests.map((request) => request.path), [uri.path]);
+      expect(player.state.sessionId, isNull);
+    });
+  }
 }
 
 Future<void> _render(
@@ -521,6 +602,8 @@ void _sanitized(YlFailure failure, Uri uri) {
     'dash-test-proxy',
     'dash-custom-credential',
     'private-query-sentinel',
+    'ordinary-test-value',
+    uri.host,
     uri.toString(),
   ]) {
     expect(

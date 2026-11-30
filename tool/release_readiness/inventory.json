@@ -680,7 +680,7 @@
     },
     "platform": {
       "path": "docs/platform-support.md",
-      "sha256": "d913f67c3e0e8a6d5e8bb9c9c4c313e5978d3e45f4f28f0975f229204f152b3c",
+      "sha256": "123f7560525c9064c2b61f59892c90890cbc3f46a14136b56e6c61d3e0c81c56",
       "kind": "report"
     },
     "remaining-engineering": {
@@ -1357,6 +1357,16 @@
       "kind": "report",
       "path": "docs/superpowers/reports/evidence/2026-11-30-main-2db906be/apple-mkv-http-403.json",
       "sha256": "ba79fa8f2a105c57e747799d746ad993faa741a9bb1747d03fb3032ec858d25f"
+    },
+    "apple-hls-http-403-20261130": {
+      "kind": "report",
+      "path": "docs/superpowers/reports/evidence/2026-11-30-apple-hls-http-403/results.json",
+      "sha256": "cea25ace0a8873f2e111ffbfebd8e9694199f736499067a97a68e04c5ff003ad"
+    },
+    "apple-dash-network-20261130": {
+      "kind": "report",
+      "path": "docs/superpowers/reports/evidence/2026-11-30-apple-dash-network/results.json",
+      "sha256": "5285406634ba618c9c9a6bfe703ef6d973ff028d777dac855df8d18d97675426"
     }
   },
   "rows": [
@@ -2131,10 +2141,11 @@
         "p06",
         "remaining-acceptance-20261026",
         "remaining-main-merge-20261027",
-        "remaining-local-acceptance-20261028"
+        "remaining-local-acceptance-20261028",
+        "apple-dash-network-20261130"
       ],
       "acceptance": null,
-      "nextAction": "verify-dns-classification-across-request-boundaries"
+      "nextAction": "verify-public-dns-failure-on-manifest-and-child-with-negative-system-resolver"
     },
     {
       "requirement": "ERR-02",
@@ -2146,10 +2157,11 @@
         "p06",
         "remaining-acceptance-20261026",
         "remaining-main-merge-20261027",
-        "remaining-local-acceptance-20261028"
+        "remaining-local-acceptance-20261028",
+        "apple-dash-network-20261130"
       ],
       "acceptance": null,
-      "nextAction": "verify-dns-classification-across-request-boundaries"
+      "nextAction": "verify-public-dns-failure-on-manifest-and-child-with-negative-system-resolver"
     },
     {
       "requirement": "ERR-03",
@@ -2181,10 +2193,12 @@
         "remaining-acceptance-20261026",
         "remaining-main-merge-20261027",
         "remaining-local-acceptance-20261028",
-        "apple-mkv-http-403-20261130"
+        "apple-mkv-http-403-20261130",
+        "apple-hls-http-403-20261130",
+        "apple-dash-network-20261130"
       ],
       "acceptance": null,
-      "nextAction": "verify-request-budgets-for-remaining-playlist-and-segment-denials"
+      "nextAction": "review-remaining-request-boundaries-after-dash-hls-and-mkv-denials"
     },
     {
       "requirement": "ERR-03",
@@ -2197,10 +2211,12 @@
         "remaining-acceptance-20261026",
         "remaining-main-merge-20261027",
         "remaining-local-acceptance-20261028",
-        "apple-mkv-http-403-20261130"
+        "apple-mkv-http-403-20261130",
+        "apple-hls-http-403-20261130",
+        "apple-dash-network-20261130"
       ],
       "acceptance": null,
-      "nextAction": "verify-request-budgets-for-remaining-playlist-and-segment-denials"
+      "nextAction": "review-remaining-request-boundaries-after-dash-hls-and-mkv-denials"
     },
     {
       "requirement": "ERR-04",

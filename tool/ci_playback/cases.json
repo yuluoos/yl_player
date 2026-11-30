@@ -58,6 +58,12 @@
         "managed header deadline rejects with exact zero retry request count",
         "default MKV 403 makes one request and permits HLS recovery",
         "managed MKV 403 makes one request and permits HLS recovery",
+        "authenticated HLS playlist 403 reaches the caller after one request",
+        "authenticated HLS segment 403 reaches the caller after one request",
+        "DASH manifest 403 makes one authenticated request and recovers",
+        "DASH segment 403 makes one authenticated request and recovers",
+        "managed DASH reports the connect deadline for a stalled MPD",
+        "managed DASH reports the read deadline for a stalled MPD",
         "iOS public two-player audio lifecycle appManaged",
         "iOS public two-player audio lifecycle pluginManagedMediaPlayback"
       ],

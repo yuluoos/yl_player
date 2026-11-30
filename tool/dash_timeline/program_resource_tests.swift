@@ -36,6 +36,31 @@ check("exact response preserves credentials and bytes") {
   }
   return try r.read(resource(), maximumBytes: 4, cancellation: .init()).data == Data([1,2,3])
 }
+for retries in [0, 1] {
+  check("DASH DNS failure preserves the code after \(retries) retries") {
+    let next = URL(string: "https://other.example/media")!
+    var requested: [URL] = []
+    let r = reader(config(retries)) { request, receive in
+      requested.append(request.url!)
+      let code: URLError.Code = requested.count == 1 ? .cannotFindHost : .dnsLookupFailed
+      return Hop { receive(.complete(URLError(code))) }
+    }
+    let item = resource([origin, next])
+    for _ in 0..<2 {
+      guard errorCode("network.dns_failed", { _ = try r.read(item, maximumBytes: 4, cancellation: .init()) }) else { return false }
+    }
+    return requested == (retries == 0 ? [origin] : [origin, next])
+  }
+}
+
+check("a connection refusal is distinct from a DNS failure") {
+  let r = reader { _, receive in
+    Hop { receive(.complete(URLError(.cannotConnectToHost,
+      userInfo: [NSLocalizedDescriptionKey: "DNS failed for private-host-marker"]))) }
+  }
+  return errorCode("network.connection_failed") { _ = try r.read(resource(), maximumBytes: 4, cancellation: .init()) }
+}
+
 check("exact Range request and response") {
   let r = reader { request, receive in Hop {
     if request.value(forHTTPHeaderField: "Range") != "bytes=10-12" { receive(.complete(URLError(.cancelled))); return }
@@ -76,7 +101,7 @@ check("cross origin returning to origin stays stripped") {
 check("alternative spends shared retry budget") {
   var calls = 0
   let r = reader(config(1)) { request, receive in calls += 1; return Hop { receive(.headers(response(request.url!, 503))); receive(.complete(nil)) } }
-  return errorCode("network.http_status") { _ = try r.read(resource([origin, URL(string: "https://other.example/file")!]), maximumBytes: 4, cancellation: .init()) } && calls == 2
+  return errorCode("network.http_status.503") { _ = try r.read(resource([origin, URL(string: "https://other.example/file")!]), maximumBytes: 4, cancellation: .init()) } && calls == 2
 }
 check("successful alternative never restores credentials") {
   var calls = 0, sent: [String?] = []
@@ -87,10 +112,19 @@ check("successful alternative never restores credentials") {
   _ = try r.read(resource([origin, URL(string: "https://other.example/file")!]), maximumBytes: 4, cancellation: .init())
   return calls == 2 && sent[1] == nil
 }
-check("authentication failure is not retried") {
-  var calls = 0
-  let r = reader(config(2)) { request, receive in calls += 1; return Hop { receive(.headers(response(request.url!, 403))); receive(.complete(nil)) } }
-  return errorCode("network.forbidden") { _ = try r.read(resource(), maximumBytes: 4, cancellation: .init()) } && calls == 1
+for (status, code) in [(401, "network.http_status.401"), (403, "network.http_forbidden")] {
+  check("HTTP \(status) keeps its public code without trying another candidate") {
+    var requested: [URL] = []
+    let r = reader(config(2)) { request, receive in
+      requested.append(request.url!)
+      return Hop { receive(.headers(response(request.url!, status))) }
+    }
+    let candidates = resource([origin, URL(string: "https://other.example/file")!])
+    for _ in 0..<2 {
+      guard errorCode(code, { _ = try r.read(candidates, maximumBytes: 4, cancellation: .init()) }) else { return false }
+    }
+    return requested == [origin]
+  }
 }
 check("redirect limit spans all hops") {
   var calls = 0
@@ -107,14 +141,22 @@ check("cancel active hop terminates reader") {
   let r = reader { _, _ in let value = Hop { token.cancel() }; hop = value; return value }
   return errorCode("network.cancelled") { _ = try r.read(resource(), maximumBytes: 4, cancellation: token) } && hop?.cancelled == true
 }
-check("connect timeout terminates stalled hop") {
-  var hop: Hop?
-  let r = reader { _, _ in let value = Hop {}; hop = value; return value }
-  return errorCode("network.timeout") { _ = try r.read(resource(), maximumBytes: 4, cancellation: .init()) } && hop?.cancelled == true
-}
-check("read timeout terminates stalled body") {
-  let r = reader { request, receive in Hop { receive(.headers(response(request.url!, 200))) } }
-  return errorCode("network.timeout") { _ = try r.read(resource(), maximumBytes: 4, cancellation: .init()) }
+for (hasHeaders, expected) in [(false, "network.connect_timeout"), (true, "network.read_timeout")] {
+  for retries in [0, 1] {
+    check("\(expected) cancels each hop and spends at most \(retries) retries") {
+      var hops: [Hop] = []
+      let r = reader(config(retries)) { request, receive in
+        let hop = Hop { if hasHeaders { receive(.headers(response(request.url!, 200))) } }
+        hops.append(hop)
+        return hop
+      }
+      let item = resource()
+      for _ in 0..<2 {
+        guard errorCode(expected, { _ = try r.read(item, maximumBytes: 4, cancellation: .init()) }) else { return false }
+      }
+      return hops.count == retries + 1 && hops.allSatisfy { $0.cancelled }
+    }
+  }
 }
 check("invalid Range overflow rejected before request") {
   var calls = 0; let r = reader { _, _ in calls += 1; return Hop {} }
@@ -123,8 +165,8 @@ check("invalid Range overflow rejected before request") {
 check("terminal failure survives internal reopen") {
   var calls = 0
   let r = reader(config(1)) { request, receive in calls += 1; return Hop { receive(.headers(response(request.url!, 503))) } }
-  let first = errorCode("network.http_status") { _ = try r.read(resource(), maximumBytes: 4, cancellation: .init()) }
-  let second = errorCode("network.http_status") { _ = try r.read(resource(), maximumBytes: 4, cancellation: .init()) }
+  let first = errorCode("network.http_status.503") { _ = try r.read(resource(), maximumBytes: 4, cancellation: .init()) }
+  let second = errorCode("network.http_status.503") { _ = try r.read(resource(), maximumBytes: 4, cancellation: .init()) }
   return first && second && calls == 2
 }
 check("successful cross-origin history survives reopen") {
@@ -171,7 +213,7 @@ check("empty body callbacks do not extend read deadline") {
   let token = YlOpenCancellationToken()
   DispatchQueue.global().asyncAfter(deadline: .now() + 0.3) { token.cancel() }
   let r = reader { _, receive in EmptyHop(receive) }
-  return errorCode("network.timeout") { _ = try r.read(resource(), maximumBytes: 4, cancellation: token) }
+  return errorCode("network.read_timeout") { _ = try r.read(resource(), maximumBytes: 4, cancellation: token) }
 }
 check("inherited source inspection cannot restore credentials") {
   var sent: [String?] = []
@@ -190,6 +232,6 @@ check("root inspection and MPD share retry intent") {
     configuration: config(1), factory: { request, receive in
       calls += 1; return Hop { receive(.headers(response(request.url!, 503))); receive(.complete(nil)) }
     })
-  return errorCode("network.http_status") { _ = try r.read(resource(), maximumBytes: 4, cancellation: .init()) } && calls == 1
+  return errorCode("network.http_status.503") { _ = try r.read(resource(), maximumBytes: 4, cancellation: .init()) } && calls == 1
 }
 print(String(data: try JSONSerialization.data(withJSONObject: results, options: [.sortedKeys]), encoding: .utf8)!)

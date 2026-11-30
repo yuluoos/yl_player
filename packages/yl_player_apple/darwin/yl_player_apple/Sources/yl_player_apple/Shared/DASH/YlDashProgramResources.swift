@@ -129,10 +129,15 @@ final class YlDashProgramResources {
               credentialsStripped: !context.credentialsAllowed,
               resourceLength: waiter.resourceLength, reservation: reservation, sourceOffset: resource.range?.start ?? 0)
           }
-          failure = Self.error(status == 401 ? "network.unauthorized" : status == 403 ? "network.forbidden" : "network.http_status")
+          failure = YlHTTPFailure.error(status: status)
         }
         let retryable = response.map { YlManagedRequestPolicy.isRetryableStatus($0.statusCode) }
-          ?? failure.map { YlManagedRequestPolicy.isTransient($0) || ($0 as? NativePlayerError)?.code == "network.timeout" } ?? false
+          ?? failure.map { error in
+            if let native = error as? NativePlayerError {
+              return native.code == "network.connect_timeout" || native.code == "network.read_timeout"
+            }
+            return YlManagedRequestPolicy.isTransient(error)
+          } ?? false
         guard retryable, let attempt = intent.nextRetry(maximum: configuration.maxRetries),
               let delay = policy.retryDelay(attempt: attempt, configuration: configuration,
                 retryAfter: response?.value(forHTTPHeaderField: "Retry-After")) else {
@@ -147,7 +152,7 @@ final class YlDashProgramResources {
         context = context.child(at: url, previouslyStripped: resource.candidates[candidate].credentialsStripped)
       }
     } catch {
-      let value = (error as? NativePlayerError) ?? Self.error("network.request_failed")
+      let value = YlNetworkByteSource.transportError(error)
       // Cancellation retires the current reader, not the resource's shared
       // budget; a subsequent seek may resume it without resetting that budget.
       if value.code != "network.cancelled" { intent.fail(value) }
@@ -233,7 +238,8 @@ final class YlDashProgramResources {
         try cancellation.throwIfCancelled()
         let timeout = response == nil ? configuration.connectTimeoutMs : configuration.readTimeoutMs
         if timeout > 0, DispatchTime.now().uptimeNanoseconds - lastActivity >= UInt64(timeout) * 1_000_000 {
-          finished = true; throw YlDashProgramResources.error("network.timeout")
+          finished = true
+          throw YlDashProgramResources.error(response == nil ? "network.connect_timeout" : "network.read_timeout")
         }
         _ = condition.wait(until: Date(timeIntervalSinceNow: 0.02))
       }

@@ -183,7 +183,7 @@ final class DashServer {
       manifestOverride: manifestOverride,
       rootStatusCode: rootStatusCode,
       missingMedia: missingMedia,
-      responseStatusByPrefix: Map.unmodifiable(responseStatusByPrefix),
+      responseStatusByPrefix: Map.of(responseStatusByPrefix),
     );
     primary.listen((request) => result._accept('primary', request));
     secondary.listen((request) => result._accept('secondary', request));
@@ -297,6 +297,16 @@ final class DashServer {
       await _empty(request.response, HttpStatus.found);
       return;
     }
+    final statuses = responseStatusByPrefix.entries
+        .where((entry) => request.uri.path.startsWith(entry.key))
+        .toList();
+    if (statuses.length > 1) {
+      throw StateError('Ambiguous test response prefixes');
+    }
+    if (statuses.isNotEmpty) {
+      await _empty(request.response, statuses.single.value);
+      return;
+    }
     if (request.uri.path == '/manifest.mpd' ||
         request.uri.path == '/explicit') {
       if (!_manifestEntered.isCompleted) _manifestEntered.complete();
@@ -313,16 +323,6 @@ final class DashServer {
         Uint8List.fromList(bytes),
         ContentType('application', 'dash+xml', charset: 'utf-8'),
       );
-      return;
-    }
-    final statuses = responseStatusByPrefix.entries
-        .where((entry) => request.uri.path.startsWith(entry.key))
-        .toList();
-    if (statuses.length > 1) {
-      throw StateError('Ambiguous test response prefixes');
-    }
-    if (statuses.isNotEmpty) {
-      await _empty(request.response, statuses.single.value);
       return;
     }
     final normalizedPath = request.uri.path.startsWith('/cross/')

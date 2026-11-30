@@ -1,0 +1,131 @@
+{
+  "baseCommit": "c5469a89b97f38fd4f6c8eea6bd15417abc09196",
+  "testedFileSHA256": {
+    "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/DASH/YlDashProgramResources.swift": "a7f6d33c9f15b393fdceaeacdd585adca18968bafcbe4cff3bdf10f7ec56367c",
+    "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/HLS/YlHlsResourceLoader.swift": "ad01601ad10c9c269b29ceaebcca56eb77f2c0dab511be070427722d36f01f4d",
+    "packages/yl_player/example/integration_test/apple_dash_playback_test.dart": "a9b60a15d2f9770fce458f5a4a78c73b61daa0f7ab4f12847cf0393b8dde68db",
+    "packages/yl_player/example/integration_test/apple_strict_policy_test.dart": "d40c233d1307724a663f37cebbe7ab085506621ab9f285edcef0d3c8067e7ce4",
+    "packages/yl_player/example/integration_test/support/dash_server.dart": "eb8ac5cdc65b752754586ecc168135b0bcd9673e4d6e8c29d8b3a509419028c7",
+    "tool/ci_playback/cases.json": "17aa89ad9f5c63dea8323d846c8b164a12fc5e6924ecd72fb5ccd0a10350da5c",
+    "tool/dash_timeline/program_resource_tests.swift": "434aa76f05fdc6782dd48ccca229bc7d192d68c3dab2bf1a726ac65ef4f06daf"
+  },
+  "flutter": "3.44.0",
+  "beforeFix": {
+    "MPD403PublicCode": "platform.failure",
+    "reproducedOn": [
+      "macOS 27.2 arm64",
+      "iPhone Duo simulator, iOS 27.2"
+    ]
+  },
+  "macos": {
+    "version": "27.2 arm64",
+    "passedCases": [
+      "DASH manifest 403 makes one authenticated request and recovers",
+      "DASH segment 403 makes one authenticated request and recovers"
+    ],
+    "logSHA256": "4b6c7b2dce6f35ad8392dc1148419483fa72f4f5de4e717a68e927bb8aa71085"
+  },
+  "iosSimulator": {
+    "platform": "iPhone 18 Pro simulator, iOS 27.2",
+    "cases": {
+      "HLS credentials reach same-origin children": "success",
+      "HLS credentials stay stripped after crossing origins": "success",
+      "HLS credentials stay stripped on returned-primary segment": "success",
+      "default MKV 403 makes one request and permits HLS recovery": "success",
+      "managed MKV 403 makes one request and permits HLS recovery": "success",
+      "managed header deadline rejects with exact zero retry request count": "success",
+      "authenticated HLS playlist 403 reaches the caller after one request": "success",
+      "authenticated HLS segment 403 reaches the caller after one request": "success",
+      "DASH manifest 403 makes one authenticated request and recovers": "success",
+      "DASH segment 403 makes one authenticated request and recovers": "success",
+      "hardwareRequired commits proven hardware or rejects decoder unavailable": "success",
+      "iOS public two-player audio lifecycle appManaged": "success",
+      "iOS public two-player audio lifecycle pluginManagedMediaPlayback": "success"
+    },
+    "receiptSHA256": "cf14a24333015c809b929d4586269708c336da21c1bf9521188ae8b1eea49f1c",
+    "earlierAttempts": [
+      "An iPhone Duo simulator run timed out waiting for the reloaded session to become ready. A later install timed out before tests ran. The final strict partition was completed on the iPhone 18 Pro simulator."
+    ]
+  },
+  "publicPlaybackChecks": [
+    "For an authenticated MPD or the first Period video segment, the denied resource received exactly one authenticated request and its public failure was network.http_forbidden with retryable=false.",
+    "A denied MPD produced no committed session or child request. Neither denial produced a first frame. Restoring access and reloading the same source on the same controller rendered a first frame."
+  ],
+  "managedResourceChecks": {
+    "passed": 27,
+    "logSHA256": "bfd49f5116ee4350d8b2f9e837c146236dd3e8f63b0105be76952597b652debe",
+    "scope": "Production DASH reader compiled on macOS with controlled transport events. Structured DNS failures with zero/one allowed retries made one/two attempts. Reopening the same terminal intent made no further request. Connection refusal was classified separately. Responses 401 and 403 did not spend retry budget on an alternate URL.",
+    "systemDNS": "The macOS resolver returned an address for the .invalid probe. An absent .local name failed lookup, but the optional macOS playback probe was stopped without a completed public DNS result."
+  },
+  "deadlineFollowup": {
+    "flutter": "3.50.0",
+    "dartFormat": "3.12.0",
+    "testedFileSHA256": {
+      "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/DASH/YlDashProgramResources.swift": "38598e5bf842626776906a761d46e931f906f0167f4ed583eae60d8089f77013",
+      "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/HLS/YlHlsResourceLoader.swift": "ad01601ad10c9c269b29ceaebcca56eb77f2c0dab511be070427722d36f01f4d",
+      "packages/yl_player/example/integration_test/apple_dash_playback_test.dart": "83591ffdd8c9eef33758dd931572b9ad92ff3a21f488c341c3b1925355d19037",
+      "packages/yl_player/example/integration_test/apple_strict_policy_test.dart": "68c786101b477f180b3cb94cfb54f06c68c206e97ce458385151b4035a10bf7d",
+      "packages/yl_player/example/integration_test/support/dash_server.dart": "eb8ac5cdc65b752754586ecc168135b0bcd9673e4d6e8c29d8b3a509419028c7",
+      "tool/ci_playback/cases.json": "bd20fbb6a9acd48c7c1864087e6036ded68c7cf9908eed5f86a7a5802f307c58",
+      "tool/dash_timeline/program_resource_tests.swift": "d51aff244214a5bc4ab7125ba66970d2287004d41e40627035037cb649428fbc",
+      "packages/yl_player/example/integration_test/apple_managed_network_test.dart": "589fffa09b5571692f73fe76e4eef37b14b9d3182689e0f35f0f0a42bbc1c1ee"
+    },
+    "macos": {
+      "version": "27.2 arm64",
+      "passedCases": [
+        "DASH manifest 403 makes one authenticated request and recovers",
+        "DASH segment 403 makes one authenticated request and recovers",
+        "managed DASH reports the connect deadline for a stalled MPD",
+        "managed DASH reports the read deadline for a stalled MPD"
+      ],
+      "logSHA256": "831df718a8989f9e698e49d4db1f4c8b83d70664711c74ddde0bcc11151f3bc9"
+    },
+    "iosSimulator": {
+      "platform": "iPhone 18 Pro simulator, iOS 27.2",
+      "cases": {
+        "HLS credentials reach same-origin children": "success",
+        "HLS credentials stay stripped after crossing origins": "success",
+        "HLS credentials stay stripped on returned-primary segment": "success",
+        "default MKV 403 makes one request and permits HLS recovery": "success",
+        "managed MKV 403 makes one request and permits HLS recovery": "success",
+        "managed header deadline rejects with exact zero retry request count": "success",
+        "authenticated HLS playlist 403 reaches the caller after one request": "success",
+        "authenticated HLS segment 403 reaches the caller after one request": "success",
+        "DASH manifest 403 makes one authenticated request and recovers": "success",
+        "DASH segment 403 makes one authenticated request and recovers": "success",
+        "managed DASH reports the connect deadline for a stalled MPD": "success",
+        "managed DASH reports the read deadline for a stalled MPD": "success",
+        "hardwareRequired commits proven hardware or rejects decoder unavailable": "success",
+        "iOS public two-player audio lifecycle appManaged": "success",
+        "iOS public two-player audio lifecycle pluginManagedMediaPlayback": "success"
+      },
+      "receiptSHA256": "a3469488178b61215e709ef0c35fc6565b4f0030d04da2d1b287cbacff456d42",
+      "firstRun": {
+        "passed": 14,
+        "failed": [
+          "managed header deadline rejects with exact zero retry request count"
+        ],
+        "receiptSHA256": "71b229d15b94219082ec505a7bb918939a2a14cae7e669f5fb09015df73a9e05",
+        "detail": "The MKV fixture saw zero requests before the 200 ms header deadline. The repeat uses a 2 s fixture deadline and still requires one request and zero retries."
+      }
+    },
+    "managedResourceChecks": {
+      "passed": 29,
+      "logSHA256": "ccdbe37a93659bb451649d1bcb5e30d199b6321672392791a4e4672621722f87",
+      "scope": "Before headers the DASH reader reports network.connect_timeout. With headers but an incomplete body it reports network.read_timeout. Each cancels the current hop, makes one or two attempts with zero or one allowed retry, and makes no new attempt on terminal reopen."
+    },
+    "macOSSystemDNSProbe": {
+      "boundaries": [
+        "manifest",
+        "child"
+      ],
+      "resolver": "getaddrinfo failed for an absent .local name. A separate direct Network.framework connection to that host stayed in preparing during an 80 s observation.",
+      "beforePublicCode": "platform.failure",
+      "afterPublicCode": "network.connect_timeout",
+      "beforeLogSHA256": "6099c19a831c65f5d0da831dfa5d37bb862ba86b0d2fd309a4de086f62625075",
+      "afterLogSHA256": "38e4b1bc27a1ef60783bb8b2bd1d03226161382ff001f09816d20712b7dee9ec",
+      "dnsFailedAcceptance": "open",
+      "detail": "The two public DNS expectations failed on both runs. No transport DNS error reached the player before its connection deadline. An authoritative test resolver scoped to a test name could not be registered without administrator access."
+    }
+  }
+}

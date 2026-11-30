@@ -28,6 +28,7 @@ final class AuthenticatedHlsServer {
     required this.resolution,
     required this.isLive,
     required this.durationSeconds,
+    required this.forbiddenPath,
   });
 
   static Future<AuthenticatedHlsServer> start({
@@ -38,6 +39,7 @@ final class AuthenticatedHlsServer {
     String resolution = '320x180',
     bool isLive = false,
     double durationSeconds = 1.968,
+    String? forbiddenPath,
   }) async {
     final values = await Future.wait<ByteData>(<Future<ByteData>>[
       rootBundle.load('assets/test_media/hls_key.bin'),
@@ -56,6 +58,7 @@ final class AuthenticatedHlsServer {
       resolution: resolution,
       isLive: isLive,
       durationSeconds: durationSeconds,
+      forbiddenPath: forbiddenPath,
     );
     primary.listen((request) => unawaited(result._handlePrimary(request)));
     secondary.listen((request) => unawaited(result._handleSecondary(request)));
@@ -72,6 +75,7 @@ final class AuthenticatedHlsServer {
   final String resolution;
   final bool isLive;
   final double durationSeconds;
+  String? forbiddenPath;
   int _playlistReload = 0;
   final List<RecordedHlsRequest> requests = <RecordedHlsRequest>[];
 
@@ -120,6 +124,12 @@ final class AuthenticatedHlsServer {
   }
 
   Future<void> _serveMedia(HttpRequest request) async {
+    if (request.uri.path == forbiddenPath) {
+      request.response.statusCode = HttpStatus.forbidden;
+      request.response.contentLength = 0;
+      await request.response.close();
+      return;
+    }
     switch (request.uri.path) {
       case '/media.m3u8':
         final key = _uri(_primary, '/key.bin');

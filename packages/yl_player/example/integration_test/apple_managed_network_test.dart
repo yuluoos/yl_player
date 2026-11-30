@@ -193,7 +193,9 @@ void main() {
             server.mediaUri,
             format: YlMediaFormat.matroska,
             networkPolicy: const YlNetworkPolicy.managed(
-              connectTimeout: Duration(milliseconds: 200),
+              // Allow the loopback origin to accept the request on a cold
+              // simulator. It withholds headers until teardown.
+              connectTimeout: Duration(seconds: 2),
               readTimeout: Duration(seconds: 2),
               maxRetries: 0,
             ),

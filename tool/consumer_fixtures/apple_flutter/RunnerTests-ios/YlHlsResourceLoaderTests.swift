@@ -319,6 +319,40 @@ final class YlHlsResourceLoaderTests: XCTestCase {
     XCTAssertNil(request.error)
   }
 
+  func testOverlappingPlaylistReadersShareOnlyWithinTheSameCredentialContext() throws {
+    let origin = URL(string: "https://media.test/child.m3u8")!
+    let releaseResponse = DispatchGroup()
+    releaseResponse.enter()
+    let session = HlsLoaderURLProtocol.configuration { request, transport in
+      releaseResponse.notify(queue: .global()) {
+        if request.value(forHTTPHeaderField: "X-Session") == "fixture" {
+          transport.respond(headers: ["Content-Type": "application/vnd.apple.mpegurl"],
+            data: Data("#EXTM3U\n#EXT-X-ENDLIST\n".utf8))
+        } else {
+          transport.respond(status: 403, data: Data())
+        }
+      }
+    }
+    let loader = try YlHlsResourceLoader(originURL: origin, headers: [:],
+      credentials: ["X-Session": "fixture"], configuration: .init(map: [:]), sessionConfiguration: session)
+    defer { loader.cancelAll() }
+    let url = try loader.encodedAssetURL()
+    let strippedURL = try YlHlsURLCodec.encode(origin, kind: .manifest, credentialsStripped: true)
+    let completed = expectation(description: "All three readers finish")
+    completed.expectedFulfillmentCount = 3
+    let first = TestHlsLoadingRequest(url: url, requestedLength: 4, requestsAllDataToEnd: false, finished: completed)
+    let second = TestHlsLoadingRequest(url: url, requestedOffset: 4, requestedLength: 3, requestsAllDataToEnd: false, finished: completed)
+    let stripped = TestHlsLoadingRequest(url: strippedURL, finished: completed)
+    for reader in [first, second, stripped] { XCTAssertTrue(loader.startLoading(reader)) }
+    releaseResponse.leave()
+    wait(for: [completed], timeout: 3)
+    XCTAssertEqual(first.received, Data("#EXT".utf8))
+    XCTAssertEqual(second.received, Data("M3U".utf8))
+    XCTAssertEqual(stripped.error?.code, "network.http_forbidden")
+    XCTAssertTrue(stripped.received.isEmpty)
+    XCTAssertEqual(HlsLoaderURLProtocol.capturedRequests.count, 2)
+  }
+
   func testHTTPAndMalformedManifestFailuresAreStable() throws {
     for scenario in ["http", "utf8"] {
       let configuration = HlsLoaderURLProtocol.configuration { _, source in
@@ -434,16 +468,21 @@ final class YlHlsResourceLoaderTests: XCTestCase {
     let configuration = HlsLoaderURLProtocol.configuration { _, _ in }
     let loader = try makeLoader(session: configuration)
     let finished = expectation(description: "cancelled")
+    finished.expectedFulfillmentCount = 2
     let request = TestHlsLoadingRequest(
       url: try loader.encodedAssetURL(),
       finished: finished
     )
     XCTAssertTrue(loader.startLoading(request))
 
+    let second = TestHlsLoadingRequest(url: request.url, finished: finished)
+    XCTAssertTrue(loader.startLoading(second))
     loader.cancelAll()
     wait(for: [finished], timeout: 1)
     HlsLoaderURLProtocol.sendLateCompletion()
 
+    XCTAssertEqual(second.error?.code, "network.cancelled")
+    XCTAssertEqual(second.finishCount, 1)
     XCTAssertEqual(request.error?.code, "network.cancelled")
     XCTAssertEqual(request.finishCount, 1)
   }

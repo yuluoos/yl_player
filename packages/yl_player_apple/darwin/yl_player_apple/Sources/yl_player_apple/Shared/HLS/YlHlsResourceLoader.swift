@@ -98,6 +98,9 @@ final class YlHlsResourceLoader: NSObject, AVAssetResourceLoaderDelegate {
   private final class TaskRecord {
     var opaqueRetention: YlManagedBufferLedger.OpaqueHlsRetention?
     let request: YlHlsLoadingRequest
+    let sharedManifestKey: String?
+    // Membership is protected by stateLock until the task is removed from records.
+    var recipients: [YlHlsLoadingRequest]
     let cacheKey: String
     let rangeHeader: String?
     let requestedStart: Int64
@@ -121,9 +124,12 @@ final class YlHlsResourceLoader: NSObject, AVAssetResourceLoaderDelegate {
       request: YlHlsLoadingRequest,
       destinationURL: URL,
       rangeHeader: String?,
-      isManifest: Bool
+      isManifest: Bool,
+      sharedManifestKey: String?
     ) {
       self.request = request
+      self.sharedManifestKey = sharedManifestKey
+      recipients = [request]
       self.destinationURL = destinationURL
       cacheKey = destinationURL.absoluteString
       self.rangeHeader = rangeHeader
@@ -371,11 +377,15 @@ final class YlHlsResourceLoader: NSObject, AVAssetResourceLoaderDelegate {
     if (loadingRequest as? PreflightRequest)?.index != nil {
       request.setValue("identity", forHTTPHeaderField: "Accept-Encoding")
     }
+    // Each manifest is fetched in full and sliced for each AVFoundation reader.
+    // Only overlap within this credential lineage shares the wire request.
+    let sharedManifestKey = isManifest && !isDash ? "\(credentialsStripped):\(destination.absoluteString)" : nil
     let record = TaskRecord(
       request: loadingRequest,
       destinationURL: destination,
       rangeHeader: rangeHeader,
-      isManifest: isManifest
+      isManifest: isManifest,
+      sharedManifestKey: sharedManifestKey
     )
     record.requestContext = headerPolicy.requestContext(for: destination, credentialsStripped: credentialsStripped)
     record.opaqueRetention = opaqueRetention
@@ -383,6 +393,11 @@ final class YlHlsResourceLoader: NSObject, AVAssetResourceLoaderDelegate {
       // Session invalidation follows cancellation under this lock. Never call
       // its task factory, publish a record, or resume after that ownership ends.
       guard !cancelled else { return false }
+      if let sharedManifestKey,
+         let pending = records.values.first(where: { $0.sharedManifestKey == sharedManifestKey }) {
+        pending.recipients.append(loadingRequest)
+        return true
+      }
       let task = session.dataTask(with: request)
       record.task = task
       records[task.taskIdentifier] = record
@@ -500,7 +515,7 @@ final class YlHlsResourceLoader: NSObject, AVAssetResourceLoaderDelegate {
     }
     for record in pending {
       record.task?.cancel()
-      record.request.finishLoading(with: Self.cancelledError())
+      for recipient in record.recipients { recipient.finishLoading(with: Self.cancelledError()) }
     }
     session.invalidateAndCancel()
     mediaProxy.cancelAll()
@@ -525,13 +540,14 @@ final class YlHlsResourceLoader: NSObject, AVAssetResourceLoaderDelegate {
     _ resourceLoader: AVAssetResourceLoader,
     didCancel loadingRequest: AVAssetResourceLoadingRequest
   ) {
+    func matches(_ request: YlHlsLoadingRequest) -> Bool {
+      (request as? YlAVAssetLoadingRequestAdapter)?.loadingRequest === loadingRequest
+    }
     let matching = stateLock.withLock { () -> TaskRecord? in
-      guard let pair = records.first(where: {
-        ($0.value.request as? YlAVAssetLoadingRequestAdapter)?.loadingRequest
-          === loadingRequest
-      }) else { return nil }
-      records.removeValue(forKey: pair.key)
-      return pair.value
+      guard let pair = records.first(where: { $0.value.recipients.contains(where: matches) }) else { return nil }
+      pair.value.recipients.removeAll(where: matches)
+      guard pair.value.recipients.isEmpty else { return nil }
+      return records.removeValue(forKey: pair.key)
     }
     matching?.task?.cancel()
   }
@@ -583,24 +599,25 @@ final class YlHlsResourceLoader: NSObject, AVAssetResourceLoaderDelegate {
     switch result {
     case let .success(cached):
       upstreamDiagnostics.succeeded(resource: record.cacheKey)
-      if let preflight = record.request as? PreflightRequest {
-        preflight.effectiveURL = record.destinationURL
-        preflight.credentialsStripped = record.credentialsStripped
-      }
-      if let cached {
-        if record.indexRequest != nil {
-          // These bytes already represent the absolute requested range; do not
-          // slice them again at the original file offset.
-          record.request.respond(with: cached.data)
-          record.request.finishLoading()
-        } else { respond(cached, to: record.request) }
-      } else {
-        record.request.finishLoading()
+      for recipient in record.recipients {
+        if let preflight = recipient as? PreflightRequest {
+          preflight.effectiveURL = record.destinationURL
+          preflight.credentialsStripped = record.credentialsStripped
+        }
+        if let cached {
+          if record.indexRequest != nil {
+            // These bytes already represent the absolute requested range.
+            recipient.respond(with: cached.data)
+            recipient.finishLoading()
+          } else { respond(cached, to: recipient) }
+        } else {
+          recipient.finishLoading()
+        }
       }
     case let .failure(error):
       upstreamDiagnostics.record(error, resource: record.cacheKey, httpStatus: record.response?.statusCode)
       task.cancel()
-      record.request.finishLoading(with: error)
+      for recipient in record.recipients { recipient.finishLoading(with: error) }
     }
   }
 

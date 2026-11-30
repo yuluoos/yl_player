@@ -179,6 +179,25 @@ returned HTTP 403. The public error omitted the private request data, and the
 same controller rendered a first frame from a separate HLS source afterward.
 [Apple HTTP 403 regression](superpowers/reports/evidence/2026-11-30-main-2db906be/apple-mkv-http-403.json)
 
+The authenticated HLS tests on macOS 27.2 and the iOS 27.2 simulator also
+cover a denied child playlist and a denied media segment. Each denial reached
+the caller as `network.http_forbidden` after one request to the denied resource.
+After the origin restored access, a fresh load of the same source rendered a first frame.
+[HLS request counts and recovery](superpowers/reports/evidence/2026-11-30-apple-hls-http-403/results.json)
+
+On macOS 27.2 and an iOS 27.2 simulator, a denied DASH manifest or first video
+segment received one authenticated request and surfaced `network.http_forbidden`.
+Both cases rendered a first frame after access was restored and the same source
+was loaded again. In controlled Swift transport tests, the DASH reader preserved
+`network.dns_failed` after exhausting a budget of zero or one retry.
+With a stalled MPD, macOS and the iOS simulator reported
+`network.connect_timeout` before headers and `network.read_timeout` after
+headers and a partial body. With zero retries the origin received one request
+in each case. On macOS, an absent mDNS name also reached the connection
+deadline on both manifest and child loads. Public playback verification with
+a terminal DNS response is still open.
+[DASH playback and transport results](superpowers/reports/evidence/2026-11-30-apple-dash-network/results.json)
+
 The full hosted workflow on `68bd5a07` passed its release gate.
 Physical device jobs are available separately on manual dispatch.
 [Hosted CI #188](https://github.com/yuluoos/yl_player/actions/runs/45942757467)

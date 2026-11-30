@@ -1,0 +1,75 @@
+{
+  "baseCommit": "c5469a89b97f38fd4f6c8eea6bd15417abc09196",
+  "testedFileSHA256": {
+    "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/HLS/YlHlsResourceLoader.swift": "ad01601ad10c9c269b29ceaebcca56eb77f2c0dab511be070427722d36f01f4d",
+    "packages/yl_player/example/integration_test/apple_hls_forbidden_test.dart": "a6918ffdc19598f1c2c6003ea4ca30ee1707df744a9a9e79928f24eb1f27e80d",
+    "packages/yl_player/example/integration_test/apple_strict_policy_test.dart": "c7d7c120ec9d943a343f923b6ea476669d06740e875edd5cc308730584446595",
+    "packages/yl_player/example/integration_test/support/authenticated_hls_server.dart": "72cf6a7ec98dfd42fccc2f461044da0a323e63cf8a2261a5ab30d81928a4af5a",
+    "tool/ci_playback/cases.json": "a55acd5d6a478cd9e36ed668bd9238fc99446b28c7c32ac6601ed9fc812d5014",
+    "packages/yl_player/example/ios/RunnerTests/YlHlsResourceLoaderTests.swift": "0484ae6cbe71d9a1a41cddcda4b20e91a47384f87fb489063ae30da83dee7789"
+  },
+  "flutter": "3.44.0",
+  "previousMacOSResult": {
+    "childPlaylistRequestsToDeniedResource": 2,
+    "segmentRequestsToDeniedResource": 1
+  },
+  "verified": [
+    "A same-origin authenticated VOD child playlist and a media segment were denied separately. Each denied resource received exactly one authorized request.",
+    "Both denials produced non-retryable network.http_forbidden with sanitized public diagnostics. A denied playlist fetched no segment.",
+    "On the same controller, a fresh load of the same URL and credentials rendered its first frame after access was restored."
+  ],
+  "macos": {
+    "platform": "macOS 27.2 arm64",
+    "cases": [
+      "HLS credentials reach same-origin children",
+      "HLS credentials stay stripped after crossing origins",
+      "HLS credentials stay stripped on returned-primary segment",
+      "authenticated HLS playlist 403 reaches the caller after one request",
+      "authenticated HLS segment 403 reaches the caller after one request"
+    ],
+    "passed": 5,
+    "logSHA256": "e1644cf1e25ef5dcc7182c52dcac8c41088582bbf9068f8e5626ca14f394f38a"
+  },
+  "iosSimulator": {
+    "platform": "iPhone Duo simulator, iOS 27.2",
+    "strictPolicy": {
+      "cases": {
+        "HLS credentials reach same-origin children": "success",
+        "HLS credentials stay stripped after crossing origins": "success",
+        "HLS credentials stay stripped on returned-primary segment": "success",
+        "default MKV 403 makes one request and permits HLS recovery": "success",
+        "managed MKV 403 makes one request and permits HLS recovery": "success",
+        "managed header deadline rejects with exact zero retry request count": "success",
+        "authenticated HLS playlist 403 reaches the caller after one request": "success",
+        "authenticated HLS segment 403 reaches the caller after one request": "success",
+        "hardwareRequired commits proven hardware or rejects decoder unavailable": "success",
+        "iOS public two-player audio lifecycle appManaged": "success",
+        "iOS public two-player audio lifecycle pluginManagedMediaPlayback": "success"
+      },
+      "receiptSHA256": "ec671d7b1519736ce8997f56b993764f7f2bf053d4abc482860d7116129f93aa"
+    },
+    "nativeHls": {
+      "cases": [
+        "YlAppleHlsIntentTests/testRedirectHistorySurvivesRealSessionReconstructionAndFreshLoadResetsIntent()",
+        "YlAppleHlsIntentTests/testUnknownInspectionStrippingSurvivesHlsRefinement()",
+        "YlHlsResourceLoaderTests/testCachedManifestDoesNotRestoreCredentialsAfterInheritedStripping()",
+        "YlHlsResourceLoaderTests/testCancelAllFinishesOnceAndIgnoresLateCompletion()",
+        "YlHlsResourceLoaderTests/testChunkedTransportErrorIsNotReportedAsCleanCompletion()",
+        "YlHlsResourceLoaderTests/testCredentialHeadersRequireControlledMediaProxy()",
+        "YlHlsResourceLoaderTests/testEncodedAssetURLMarksExtensionlessExplicitHlsAsManifest()",
+        "YlHlsResourceLoaderTests/testHTTPAndMalformedManifestFailuresAreStable()",
+        "YlHlsResourceLoaderTests/testKeyUsesDirectLoaderDataAndRetainsCredentials()",
+        "YlHlsResourceLoaderTests/testManifestUsesHeadersAndRewritesChildURL()",
+        "YlHlsResourceLoaderTests/testMediaProxyURLsRemainValidForLargeVodManifest()",
+        "YlHlsResourceLoaderTests/testMediaRangeRedirectOwnsRangeAndStripsCrossOriginCredential()",
+        "YlHlsResourceLoaderTests/testOverlappingPlaylistReadersShareOnlyWithinTheSameCredentialContext()",
+        "YlHlsResourceLoaderTests/testPreflightCachesRewrittenTopLevelManifest()",
+        "YlHlsResourceLoaderTests/testSameOriginMediaRedirectRetainsCredentials()",
+        "YlHlsResourceLoaderTests/testTimeoutAndManifestLimitFailuresAreStable()"
+      ],
+      "passed": 16,
+      "skipped": 0,
+      "xcresultSummarySHA256": "32b77c594b908007da500f988f971aebd825c53a8f3e21c135697b81d5a1db78"
+    }
+  }
+}
