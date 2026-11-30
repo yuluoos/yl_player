@@ -1,0 +1,142 @@
+{
+  "date": "2026-11-30",
+  "device": "iPhone 16",
+  "os": "iOS 27.2 (24B119)",
+  "deviceModel": "D47AP",
+  "source": {
+    "fixture": "dvd_titles.iso.gz.bin",
+    "gzipSHA256": "368597f01b76f80dd0222c94831894180c15453711e0df74d01d2a7013803542",
+    "titleDurationMs": 14014,
+    "video": "original MPEG-2 Main, 352x240, 30000/1001, 8-bit 4:2:0",
+    "audio": "AC-3",
+    "transport": "local ISO and authenticated HTTP byte ranges on loopback, multiple HTTP 206 responses"
+  },
+  "hardwareProbe": {
+    "mpeg2SessionOSStatus": -12906,
+    "mpeg2Frames": 0,
+    "h264ControlHardware": true,
+    "h264ControlFrames": 60,
+    "consoleSHA256": "b27cd21deb298e803a157029772d632b92474078b054ce8c2969336a780bdff7"
+  },
+  "admission": "hardwarePreferred with a signed exact-match profile",
+  "profile": "yl-player-qualified-mpeg2.json",
+  "baseline": {
+    "completedSeekCycles": 99,
+    "lastCycleElapsedMs": 1208608,
+    "lastCycleDroppedVideoFrames": 590,
+    "decodedFramesIncludingPublicTests": 38064,
+    "sampleCount": 1231,
+    "thermal": "nominal in all samples",
+    "lowPower": false,
+    "peakOwnedBytes": 3644544,
+    "peakRetainedFrames": 17,
+    "peakPacketBytes": 1476,
+    "peakCpuNsPerSecond": 318570000,
+    "peakDecodeWallNs": 8931042,
+    "consoleSHA256": "59e13ab0d1a60f12918ad696472613af89197718e545ea1795aa95c1b4b999f4"
+  },
+  "verification": {
+    "completedSeekCycles": 99,
+    "lastCycleElapsedMs": 1208710,
+    "lastCycleDroppedVideoFrames": 596,
+    "decodedFramesIncludingPublicTests": 38072,
+    "sampleCount": 1231,
+    "thermal": "nominal in all samples",
+    "lowPower": false,
+    "peakOwnedBytes": 3644544,
+    "peakRetainedFrames": 17,
+    "peakPacketBytes": 1476,
+    "peakCpuNsPerSecond": 307217000,
+    "peakDecodeWallNs": 4783292,
+    "consoleSHA256": "5d8c83fd2eb977dd7660d7b7c3ad810b92fa2ccf8825a27cbbe84c0e20787c9e"
+  },
+  "publicRelease": {
+    "tests": {
+      "DVD ISO local file plays across clips and seeks": "success",
+      "DVD ISO HTTP ranges plays across clips and seeks": "success",
+      "MPEG-2 software identity and strict policy": "success"
+    },
+    "decoder": "decoder=FFmpeg MPEG-2 mode=software",
+    "hardwareRequired": "rejected=policy.unsupported",
+    "consoleSHA256": "fdb5653672c60d6f59a978837f1361f000649db1627537733f0ecaaa711d8552"
+  },
+  "displayedPixels": {
+    "tests": {
+      "DVD ISO local file plays across clips and seeks": "success",
+      "DVD ISO HTTP ranges plays across clips and seeks": "success",
+      "MPEG-2 software identity and strict policy": "success"
+    },
+    "decoder": "decoder=FFmpeg MPEG-2 mode=software",
+    "hardwareRequired": "rejected=policy.unsupported",
+    "consoleSHA256": "928ff663000dae179f9d2feb05a176722bd1377c0e705b9aa0856906d228b852",
+    "physicalScreenCenterSamples": [
+      {
+        "input": "file",
+        "marker": "green",
+        "rgb": [
+          0,
+          128,
+          2
+        ],
+        "positionMs": 2005
+      },
+      {
+        "input": "file",
+        "marker": "blue",
+        "rgb": [
+          0,
+          0,
+          255
+        ],
+        "positionMs": 8042
+      },
+      {
+        "input": "file",
+        "marker": "green",
+        "rgb": [
+          0,
+          128,
+          1
+        ],
+        "positionMs": 3045
+      },
+      {
+        "input": "http",
+        "marker": "green",
+        "rgb": [
+          0,
+          128,
+          1
+        ],
+        "positionMs": 2133
+      },
+      {
+        "input": "http",
+        "marker": "blue",
+        "rgb": [
+          0,
+          0,
+          255
+        ],
+        "positionMs": 8128
+      },
+      {
+        "input": "http",
+        "marker": "green",
+        "rgb": [
+          0,
+          128,
+          1
+        ],
+        "positionMs": 3024
+      }
+    ]
+  },
+  "assertions": [
+    "Session ready and public first frame on each input",
+    "Played across the title cell boundary at 7 seconds",
+    "Sought forward to 11 seconds and reached 12 seconds",
+    "Sought back to 2 seconds and reached 3 seconds"
+  ],
+  "playableRelease": "Regular example with public plugin registration installed and launched after testing"
+}

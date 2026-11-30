@@ -170,12 +170,20 @@ session-scoped URL on 127.0.0.1.
 DVD playback supports unencrypted UDF DVD-Video images with a sequential,
 single-angle title in `VIDEO_TS`. The player follows IFO program and cell
 order across title VOB files, remuxing MPEG-1/2 video and the first enabled
-AC-3 or MPEG audio track supported by the remuxer. Playback requires a native
-HLS decoder for both tracks. The macOS AVPlayer test decoded MPEG-2/AC-3 and
-sought across cells. The iOS simulator rejected this fixture at decoder initialization. Android
-requires a video decoder admitted by the player’s hardware policy. The Android
-phone and TV emulators tested had no eligible MPEG-2 decoder. DVD menus, subpictures, LPCM, DTS, CSS and
-VM-driven navigation are outside this path.
+AC-3 or MPEG audio track supported by the remuxer. On iOS, the MPEG-2 DVD
+route probes VideoToolbox first. With hardware-preferred playback, an app
+publisher can package a measured FFmpeg MPEG-2 profile for the exact device,
+OS build, decoder images and video configuration. Hardware-required playback
+requires positive hardware evidence. The macOS AVPlayer test decoded MPEG-2/AC-3
+and sought across cells. Android requires a video decoder admitted by the
+player’s hardware policy. The Android phone and TV emulators tested had no
+eligible MPEG-2 decoder. DVD menus, subpictures, LPCM, DTS, CSS and VM-driven
+navigation are outside this path.
+
+The iPhone 16 Release example on iOS 27.2 played the original 352 × 240 MPEG-2
+title from a file and over authenticated HTTP Range. Each input showed both
+DVD cells and the original first cell after seeking back.
+[iOS DVD profile qualification and packaging](../../tool/decoder_probe/ios_dvd/README.md)
 
 Blu-ray playback supports unencrypted BDMV images with 2048-byte UDF blocks,
 physical or metadata partitions, and indexed M2TS video clips. It supports

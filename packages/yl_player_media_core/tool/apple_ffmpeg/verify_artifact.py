@@ -11,7 +11,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 
-ACCEPTED_LOCK_SHA256 = '4e882bf9b555514f767299ab37f19bf35597f1f3b9a4d51e8e399c72f6acf9f7'
+ACCEPTED_LOCK_SHA256 = '675b3540d60c6f1c8b271d053f966596d2e142668242832730334e0d050845c3'
 
 
 def sha(path):

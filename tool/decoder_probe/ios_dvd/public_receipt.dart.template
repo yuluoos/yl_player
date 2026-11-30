@@ -1,0 +1,72 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:integration_test/integration_test.dart';
+import 'package:yl_player/yl_player.dart';
+import 'dvd_iso_test.dart' as disc;
+
+void main() {
+  final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  disc.main();
+  testWidgets('MPEG-2 software identity and strict policy', (tester) async {
+    final asset = await rootBundle.load(
+      'assets/test_media/dvd_titles.iso.gz.bin',
+    );
+    final dir = await Directory.systemTemp.createTemp('dvd-controls');
+    addTearDown(() => dir.delete(recursive: true));
+    final file = await File('${dir.path}/title.iso').writeAsBytes(
+      gzip.decode(
+        asset.buffer.asUint8List(asset.offsetInBytes, asset.lengthInBytes),
+      ),
+    );
+    final player = await YlPlayerController.create();
+    addTearDown(player.dispose);
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: YlPlayerView(controller: player),
+      ),
+    );
+    final session = await player.load(YlFileSource(file.path));
+    await session.ready.timeout(const Duration(seconds: 30));
+    await session.play();
+    await session.firstFrame.timeout(const Duration(seconds: 30));
+    expect(player.state.decoderMode, YlDecoderMode.software);
+    expect(player.state.decoderIdentity, 'FFmpeg MPEG-2');
+    stdout.writeln(
+      'DVD_PUBLIC decoder=${player.state.decoderIdentity} mode=${player.state.decoderMode.name}',
+    );
+    try {
+      final strict = await player.load(
+        YlFileSource(file.path),
+        options: const YlLoadOptions(
+          decoderPolicyOverride: YlDecoderPolicy.hardwareRequired,
+        ),
+      );
+      await strict.ready.timeout(const Duration(seconds: 15));
+      fail('hardwareRequired accepted a DVD without hardware evidence');
+    } on YlPlayerException catch (e) {
+      expect(
+        e.failure.code,
+        anyOf(
+          YlFailureCodes.policyUnsupported,
+          YlFailureCodes.decoderUnavailable,
+        ),
+      );
+      stdout.writeln('DVD_STRICT rejected=${e.failure.code}');
+    }
+  });
+  unawaited(
+    binding.allTestsPassed.future.then((passed) async {
+      stdout.writeln(
+        'DVD_TEST_RESULTS ${jsonEncode(binding.results.map((k, v) => MapEntry(k, v.toString())))} passed=$passed',
+      );
+      await stdout.flush();
+      await Future<void>.delayed(const Duration(seconds: 1));
+      exit(passed ? 0 : 1);
+    }),
+  );
+}

@@ -1,0 +1,85 @@
+import 'dart:async';
+import 'dart:io';
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:integration_test/integration_test.dart';
+import 'package:yl_player/yl_player.dart';
+import 'dvd_iso_test.dart' as disc;
+
+void main() {
+  final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  disc.main();
+  if (const bool.fromEnvironment('DVD_SOAK', defaultValue: true)) {
+    testWidgets('sustained original MPEG-2 title', (tester) async {
+      if (binding.results.values.any((value) => value.toString() != 'success')) {
+        fail('DVD input tests failed before sustained playback');
+      }
+      final asset = await rootBundle.load(
+        'assets/test_media/dvd_titles.iso.gz.bin',
+      );
+      final temp = await Directory.systemTemp.createTemp('dvd-sustain');
+      addTearDown(() => temp.delete(recursive: true));
+      final file = await File('${temp.path}/title.iso').writeAsBytes(
+        gzip.decode(
+          asset.buffer.asUint8List(asset.offsetInBytes, asset.lengthInBytes),
+        ),
+      );
+      final player = await YlPlayerController.create();
+      addTearDown(player.dispose);
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: YlPlayerView(controller: player),
+        ),
+      );
+      final session = await player.load(YlFileSource(file.path));
+      await session.ready.timeout(const Duration(seconds: 30));
+      await session.play();
+      await session.firstFrame.timeout(const Duration(seconds: 30));
+      final clock = Stopwatch()..start();
+      final ticker = Timer.periodic(const Duration(seconds: 2), (_) {
+        final s = player.state;
+        stdout.writeln(
+          'DVD_STATE ${clock.elapsedMilliseconds} ${s.status.name} ${s.timeline.position.inMilliseconds} ${s.decoderMode.name} ${s.metrics.droppedVideoFrames} ${s.failure}',
+        );
+      });
+      addTearDown(ticker.cancel);
+      try {
+        int cycles = 0;
+        do {
+          Future<void> waitPosition(bool Function(Duration) check) async {
+            if (!check(player.state.timeline.position)) {
+              await player.states
+                  .firstWhere((s) => check(s.timeline.position))
+                  .timeout(const Duration(seconds: 18));
+            }
+          }
+
+          await waitPosition((p) => p >= const Duration(seconds: 12));
+          expect(player.state.decoderMode, YlDecoderMode.software);
+          expect(player.state.failure, isNull);
+          stdout.writeln(
+            'DVD_CYCLE ${++cycles} ${clock.elapsedMilliseconds} ${player.state.timeline.position.inMilliseconds} ${player.state.decoderIdentity} ${player.state.metrics.droppedVideoFrames}',
+          );
+          await session.seekTo(Duration.zero);
+          await waitPosition(
+            (p) => p >= Duration.zero && p < const Duration(seconds: 2),
+          );
+        } while (clock.elapsed < const Duration(minutes: 20));
+        expect(cycles, greaterThanOrEqualTo(90));
+      } catch (error, stack) {
+        stdout.writeln('DVD_SOAK_ERROR $error $stack');
+        rethrow;
+      }
+    }, timeout: const Timeout(Duration(minutes: 24)));
+  }
+  unawaited(
+    binding.allTestsPassed.future.then((passed) async {
+      stdout.writeln('DVD_TEST_RESULTS ${binding.results} passed=$passed');
+      await stdout.flush();
+      await Future<void>.delayed(const Duration(seconds: 2));
+      exit(passed ? 0 : 1);
+    }),
+  );
+}

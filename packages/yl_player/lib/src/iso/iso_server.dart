@@ -28,9 +28,12 @@ final class IsoServer {
     final isDvd =
         dvdTitle != null ||
         (playlist == null && dvd != null && !root.containsKey('BDMV'));
+    var playlistName = 'main.m3u8';
     if (isDvd) {
       if (dvd == null || playlist != null) invalidDisc();
-      segments = await openDvdTitle(volume, dvd, number: dvdTitle);
+      final title = await openDvdTitle(volume, dvd, number: dvdTitle);
+      segments = title.segments;
+      if (!title.mpeg1 && Platform.isIOS) playlistName = 'dvd-title.m3u8';
     } else {
       segments = await openMainTitle(volume, playlist: playlist);
     }
@@ -65,7 +68,7 @@ final class IsoServer {
       throw const HttpException('Closed title');
     }
     _server = server;
-    uri = Uri.parse('http://127.0.0.1:${server.port}${prefix}main.m3u8');
+    uri = Uri.parse('http://127.0.0.1:${server.port}$prefix$playlistName');
     server.listen((request) async {
       final response = request.response;
       _active++;
@@ -84,7 +87,7 @@ final class IsoServer {
           return;
         }
         final name = path.substring(prefix.length);
-        final isManifest = name == 'main.m3u8';
+        final isManifest = name == playlistName;
         final match = RegExp(r'^(\d{1,6})\.ts$').firstMatch(name);
         final index = int.tryParse(match?[1] ?? '') ?? -1;
         if (!isManifest && (index < 0 || index >= segments.length)) {

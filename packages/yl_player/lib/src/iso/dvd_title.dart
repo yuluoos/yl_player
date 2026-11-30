@@ -216,7 +216,7 @@ final class _Segment implements IsoSegment {
   }
 }
 
-Future<List<IsoSegment>> openDvdTitle(
+Future<({List<IsoSegment> segments, bool mpeg1})> openDvdTitle(
   UdfVolume volume,
   UdfAddress directory, {
   int? number,
@@ -346,5 +346,5 @@ Future<List<IsoSegment>> openDvdTitle(
     }
   }
   if (segments.isEmpty) invalidDisc();
-  return segments;
+  return (segments: segments, mpeg1: title.mpeg1);
 }

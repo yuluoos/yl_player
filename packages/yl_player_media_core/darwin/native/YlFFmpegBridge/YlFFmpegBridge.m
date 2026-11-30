@@ -44,6 +44,8 @@ struct YLFMediaContext {
   int32_t callback_result;
   int64_t timeline_origin_us;
   bool relative_transport_stream_timeline;
+  int dvd_lookahead_bytes;
+  bool limiting_dvd_lookahead;
   struct YLFPacket *packets;
 };
 
@@ -64,12 +66,18 @@ static int ylf_avio_read(void *opaque, uint8_t *buffer, int capacity) {
     context->callback_result = YLFCallbackCancelled;
     return AVERROR_EXIT;
   }
+  if (context->limiting_dvd_lookahead) {
+    if (context->dvd_lookahead_bytes == 0) return AVERROR(ENOBUFS);
+    capacity = FFMIN(capacity, context->dvd_lookahead_bytes);
+  }
   context->callback_result = 0;
   int32_t result = context->read_callback(context->callback_opaque,
                                           buffer,
                                           (int32_t)capacity);
   if (result > 0) {
-    return result <= capacity ? result : AVERROR(EIO);
+    if (result > capacity) return AVERROR(EIO);
+    if (context->limiting_dvd_lookahead) context->dvd_lookahead_bytes -= result;
+    return result;
   }
   if (result == 0) {
     return AVERROR_EOF;
@@ -198,9 +206,41 @@ static bool ylf_prime_aac_from_adts(AVCodecParameters *parameters,
   return true;
 }
 
-static bool ylf_annexb_needs_metadata(AVFormatContext *format) {
+// MPEG-TS carries the DVD profile and chroma format in the elementary stream.
+// Read the sequence extension without opening a decoder during discovery.
+static void ylf_prime_mpeg2_sequence(AVStream *stream, const uint8_t *data, size_t size) {
+  AVCodecParameters *p = stream->codecpar;
+  bool sequence = false;
+  for (size_t i = 0; i + 10 <= size; i++) {
+    if (data[i] != 0 || data[i+1] != 0 || data[i+2] != 1) continue;
+    const uint8_t code = data[i+3];
+    const uint8_t *bits = data + i + 4;
+    if (code == 0xb3) {
+      int width = (bits[0] << 4) | (bits[1] >> 4);
+      int height = ((bits[1] & 15) << 8) | bits[2];
+      sequence = width == p->width && height == p->height;
+    } else if (sequence && code == 0xb5 && (bits[0] >> 4) == 1) {
+      int profile = bits[0] & 7;
+      if ((bits[0] & 8) || ((bits[1] >> 1) & 3) != 1 ||
+          (bits[1] & 1) || (bits[2] & 0xe0) || !(bits[3] & 1) ||
+          (profile != AV_PROFILE_MPEG2_MAIN && profile != AV_PROFILE_MPEG2_SIMPLE)) return;
+      p->profile = profile;
+      p->format = AV_PIX_FMT_YUV420P;
+      if (p->color_range == AVCOL_RANGE_UNSPECIFIED) p->color_range = AVCOL_RANGE_MPEG;
+      return;
+    } else if (code == 0x00 || (code >= 1 && code <= 0xaf)) {
+      return;
+    }
+  }
+}
+
+static bool ylf_annexb_needs_metadata(AVFormatContext *format, bool dvd) {
   for (unsigned int index = 0; index < format->nb_streams; index++) {
     AVCodecParameters *parameters = format->streams[index]->codecpar;
+    if (dvd && parameters->codec_id == AV_CODEC_ID_MPEG2VIDEO &&
+        parameters->width > 0 && parameters->width <= 720 &&
+        parameters->height > 0 && parameters->height <= 576 &&
+        parameters->profile == AV_PROFILE_UNKNOWN) return true;
     if (parameters->codec_type == AVMEDIA_TYPE_VIDEO &&
         (parameters->codec_id == AV_CODEC_ID_H264 ||
          parameters->codec_id == AV_CODEC_ID_HEVC) &&
@@ -218,13 +258,13 @@ static bool ylf_annexb_needs_metadata(AVFormatContext *format) {
 }
 
 static int32_t ylf_prime_annexb_video_config(
-    struct YLFMediaContext *context) {
+    struct YLFMediaContext *context, bool dvd) {
   const char *name = context->format->iformat ? context->format->iformat->name : NULL;
   bool is_avi = name != NULL && strcmp(name, "avi") == 0;
   if (name == NULL || (!is_avi && strcmp(name, "mpeg") != 0 && strstr(name, "mpegts") == NULL)) {
     return YLFResultOK;
   }
-  bool needs_metadata = ylf_annexb_needs_metadata(context->format);
+  bool needs_metadata = ylf_annexb_needs_metadata(context->format, dvd);
   if (!needs_metadata) return YLFResultOK;
 
   AVPacket *packet = av_packet_alloc();
@@ -248,6 +288,9 @@ static int32_t ylf_prime_annexb_video_config(
     if (parameters->codec_type == AVMEDIA_TYPE_AUDIO &&
         parameters->codec_id == AV_CODEC_ID_AAC) {
       ylf_prime_aac_from_adts(parameters, packet->data, (size_t)packet->size);
+    } else if (dvd && parameters->codec_id == AV_CODEC_ID_MPEG2VIDEO) {
+      ylf_prime_mpeg2_sequence(context->format->streams[packet->stream_index],
+                               packet->data, (size_t)packet->size);
     } else if (parameters->codec_type == AVMEDIA_TYPE_VIDEO &&
                parameters->extradata_size == 0 &&
                (parameters->codec_id == AV_CODEC_ID_H264 ||
@@ -266,7 +309,7 @@ static int32_t ylf_prime_annexb_video_config(
         parameters->extradata_size = packet->size;
       }
     }
-    needs_metadata = ylf_annexb_needs_metadata(context->format);
+    needs_metadata = ylf_annexb_needs_metadata(context->format, dvd);
   }
   av_packet_free(&packet);
   if (!read_any) return ylf_callback_failure(context, YLFResultOpenFailed);
@@ -287,12 +330,31 @@ static int32_t ylf_discover_streams(struct YLFMediaContext *context,
   if (avformat_find_stream_info(context->format, NULL) < 0) {
     return ylf_callback_failure(context, YLFResultOpenFailed);
   }
-  int32_t prime_result = ylf_prime_annexb_video_config(context);
+  int32_t prime_result = ylf_prime_annexb_video_config(context, false);
   if (prime_result != YLFResultOK) return prime_result;
   out_info->stream_count = (int32_t)context->format->nb_streams;
   out_info->duration_us = context->format->duration == AV_NOPTS_VALUE
                               ? INT64_MIN
                               : context->format->duration;
+  return YLFResultOK;
+}
+
+// Called at open, before handing the context to the playback worker.
+int32_t ylf_prepare_dvd_title(YLFMediaContextRef context) {
+  if (!context || !context->time_seek_callback || !context->format ||
+      !strstr(context->format->iformat->name, "mpegts")) return YLFResultInvalidArgument;
+  for (unsigned i = 0; i < context->format->nb_streams; i++) {
+    AVStream *stream = context->format->streams[i];
+    if (stream->codecpar->codec_id != AV_CODEC_ID_MPEG2VIDEO) continue;
+    int result = ylf_prime_annexb_video_config(context, true);
+    if (result != YLFResultOK) return result;
+    // DVD PES need not timestamp every picture. Let the demuxer reconstruct
+    // missing PTS using reordered reference pictures and subsequent DTS.
+    context->format->flags |= AVFMT_FLAG_GENPTS;
+    // The remuxer places the first DVD cell at 180000 ticks to allow DTS preroll.
+    context->timeline_origin_us = 2 * AV_TIME_BASE;
+    return YLFResultOK;
+  }
   return YLFResultOK;
 }
 
@@ -349,6 +411,8 @@ static int32_t ylf_codec(enum AVCodecID codec_id) {
   switch (codec_id) {
   case AV_CODEC_ID_H264:
     return YLFCodecH264;
+  case AV_CODEC_ID_MPEG2VIDEO:
+    return YLFCodecMPEG2Video;
   case AV_CODEC_ID_HEVC:
     return YLFCodecHEVC;
   case AV_CODEC_ID_AAC:
@@ -966,7 +1030,13 @@ int32_t ylf_read_packet(YLFMediaContextRef context, YLFPacketRef *out_packet) {
     return YLFResultReadFailed;
   }
 
+  context->limiting_dvd_lookahead = (context->format->flags & AVFMT_FLAG_GENPTS) != 0;
+  context->dvd_lookahead_bytes = 8 * 1024 * 1024;
   int result = av_read_frame(context->format, packet->value);
+  bool exhausted = context->limiting_dvd_lookahead && context->avio &&
+      context->avio->error == AVERROR(ENOBUFS);
+  context->limiting_dvd_lookahead = false;
+  if (exhausted) result = AVERROR(ENOBUFS);
   if (result < 0) {
     av_packet_free(&packet->value);
     free(packet);
@@ -1527,6 +1597,13 @@ int32_t ylf_copy_video_format_description_with_codec_config(
   return status == noErr && *out_description != NULL ? YLFResultOK : YLFResultVideoConfigurationInvalid;
 }
 
+static bool ylf_dvd_mpeg2_video(const AVCodecParameters *p) {
+  return p->codec_id == AV_CODEC_ID_MPEG2VIDEO &&
+      (p->profile == AV_PROFILE_MPEG2_MAIN || p->profile == AV_PROFILE_MPEG2_SIMPLE) &&
+      p->format == AV_PIX_FMT_YUV420P && p->width > 0 && p->width <= 720 &&
+      p->height > 0 && p->height <= 576;
+}
+
 int32_t ylf_copy_video_format_description(
     YLFMediaContextRef context, int32_t stream_index,
     CMVideoFormatDescriptionRef *out_description) {
@@ -1535,6 +1612,14 @@ int32_t ylf_copy_video_format_description(
   if (context == NULL || context->format == NULL || stream_index < 0 ||
       (unsigned int)stream_index >= context->format->nb_streams) return YLFResultVideoConfigurationInvalid;
   const AVCodecParameters *parameters = context->format->streams[stream_index]->codecpar;
+  if (ylf_dvd_mpeg2_video(parameters)) {
+    CMVideoFormatDescriptionRef base = NULL;
+    OSStatus status = CMVideoFormatDescriptionCreate(NULL, kCMVideoCodecType_MPEG2Video,
+        parameters->width, parameters->height, NULL, &base);
+    if (status == noErr && base) status = ylf_apply_video_metadata(parameters, base, out_description);
+    if (base) CFRelease(base);
+    return status == noErr && *out_description ? YLFResultOK : YLFResultVideoConfigurationInvalid;
+  }
   return ylf_copy_video_format_description_with_codec_config(context, stream_index,
       parameters->extradata, parameters->extradata_size > 0 ? (size_t)parameters->extradata_size : 0, out_description);
 }

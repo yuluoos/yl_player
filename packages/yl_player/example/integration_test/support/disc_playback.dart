@@ -10,6 +10,7 @@ void checkDiscPlayback({
   required String disc,
   required String asset,
   required int seekSeconds,
+  bool captureScreenMarkers = false,
 }) {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized().framePolicy =
       LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
@@ -92,8 +93,30 @@ void checkDiscPlayback({
           }
         }
 
+        Future<void> markScreen(String color) async {
+          await tester.pump();
+          await session.pause();
+          try {
+            stdout.writeln(
+              'DVD_SCREEN ${network ? "http" : "file"} $color '
+              '${player.state.timeline.position.inMilliseconds}',
+            );
+            await stdout.flush();
+            // Allow the host to capture the physical screen while the public
+            // player is paused on this marker.
+            await Future<void>.delayed(const Duration(seconds: 4));
+          } finally {
+            await session.play();
+          }
+        }
+
+        if (captureScreenMarkers) {
+          await reached(2);
+          await markScreen('green');
+        }
         // Both fixtures change cells or clips at 7 s.
         await reached(8);
+        if (captureScreenMarkers) await markScreen('blue');
         await session.seekTo(Duration(seconds: seekSeconds));
         await reached(seekSeconds + 1);
         await session.seekTo(const Duration(seconds: 2));
@@ -106,6 +129,7 @@ void checkDiscPlayback({
               .timeout(const Duration(seconds: 8));
         }
         await reached(3);
+        if (captureScreenMarkers) await markScreen('green');
         if (network) expect(requests, greaterThan(1));
       },
     );

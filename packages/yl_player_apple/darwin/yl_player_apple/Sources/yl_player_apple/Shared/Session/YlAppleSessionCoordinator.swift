@@ -1052,22 +1052,23 @@ final class YlAppleSessionCoordinator: NSObject {
     if let url = source.url,
        source.kind == .network,
        YlEngineRouter.resolvedFormat(source, url: url) == .hls {
-      // Discarding a non-HEVC probe cancels its resources, not the Load that
+      // Discarding an unselected HLS probe cancels its resources, not the Load that
       // must still commit AVPlayer. Stop/replacement cancellation continues
-      // to propagate from the Load into the probe (and a retained HEVC session).
+      // to propagate from the Load into the probe and the retained decoder.
       let probeToken = YlOpenCancellationToken()
       token.onCancel { probeToken.cancel() }
       do {
         let prepared = try prepareFallback(source: source, token: probeToken, identity: identity)
-        if Int(prepared.videoStream.codec) == YLFCodecHEVC {
+        if Int(prepared.videoStream.codec) == YLFCodecHEVC ||
+            (Int(prepared.videoStream.codec) == YLFCodecMPEG2Video && prepared.sourceRecipe.isRebasedDVDTitle) {
           return .fallback(source: source, prepared: prepared)
         }
         prepared.discard()
       } catch let error as NativePlayerError {
         try token.throwIfCancelled()
-        // Master, fMP4, encrypted, discontinuous and non-TS playlists keep
+        // Master, fMP4, encrypted and ordinary discontinuous playlists keep
         // their established AVPlayer route. Managed playback is only selected
-        // after a complete HEVC-in-MPEG-TS preparation succeeds.
+        // after preparing HEVC in MPEG-TS or the iOS MPEG-2 DVD title.
         if error.code != "network.cancelled" { return .avPlayer(source: source) }
         throw error
       }

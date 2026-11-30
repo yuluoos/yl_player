@@ -7,7 +7,7 @@ import VideoToolbox
 struct YlHardwareDecoderEvidence: Equatable {
   enum Mode: String { case unknown, hardware, software }
   let mode: Mode
-  enum Software: String { case dav1d = "dav1d", ffmpegVP9 = "FFmpeg VP9" }
+  enum Software: String { case dav1d = "dav1d", ffmpegVP9 = "FFmpeg VP9", ffmpegMPEG2 = "FFmpeg MPEG-2" }
   private var software: Software? = nil
   var decoderName: String { software?.rawValue ?? "VideoToolbox" }
   init(software: Software) { self.mode = .software; self.software = software }

@@ -1,0 +1,14 @@
+{
+  "fixture": "dvd_titles.iso.gz.bin",
+  "fixtureSHA256": "368597f01b76f80dd0222c94831894180c15453711e0df74d01d2a7013803542",
+  "target": "iPhone 16 physical, optimized iOS Runner and production codec framework, original 352x240 MPEG-2 Main 8-bit 4:2:0 at 30000/1001",
+  "phases": ["baseline", "verification"],
+  "eachPhase": "fresh process, same binary, unmodified public local and authenticated HTTP Range tests followed by a continuous 20-minute session repeatedly seeking on the same DVD title",
+  "minimumSeconds": 1200,
+  "minimumCycles": 90,
+  "minimumDecodedFrames": 32000,
+  "thermal": "nominal throughout, low power mode off",
+  "trialLimits": {"maxOwnedBytes":33554432,"maxFrames":64,"maxPacketBytes":1048576,"windowNs":1000000000,"maxCpuNs":1000000000,"maxDecodeWallNs":34000000},
+  "freezeLimits": "25 percent above measured maxima rounded up to 65536 bytes, one frame, 4096 bytes, and 1000000 CPU ns. Cap at trial ceilings. Decode deadline remains one 30000/1001 frame rounded up to 34 ms.",
+  "productionCheck": "original integration tests in fresh signed app using public registration and exact measured profile, plus hardwareRequired negative control"
+}

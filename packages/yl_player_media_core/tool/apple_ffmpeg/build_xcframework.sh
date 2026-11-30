@@ -30,12 +30,12 @@ common_flags=(
   --enable-avcodec
   --enable-avformat
   --enable-demuxer=matroska,flv,mov,mpegts,mpegps,avi,h264
-  --enable-decoder=dca,ac3,eac3,vorbis,libdav1d,vp9
+  --enable-decoder=dca,ac3,eac3,vorbis,libdav1d,vp9,mpeg2video
   --enable-libdav1d
   --pkg-config-flags=--static
   --enable-bsf=dovi_rpu
   --enable-protocol=file
-  --enable-parser=aac,h264,hevc,mpegaudio,dca,ac3,av1,vp9
+  --enable-parser=aac,h264,hevc,mpegaudio,dca,ac3,av1,vp9,mpegvideo
   --enable-pic
   --enable-static
   --disable-shared
@@ -296,6 +296,7 @@ PYPC
     _ylf_stream_codec_config_size \
     _ylf_copy_stream_codec_config \
     _ylf_read_packet \
+    _ylf_prepare_dvd_title \
     _ylf_use_relative_transport_stream_timestamps \
     _ylf_seek \
     _ylf_close \

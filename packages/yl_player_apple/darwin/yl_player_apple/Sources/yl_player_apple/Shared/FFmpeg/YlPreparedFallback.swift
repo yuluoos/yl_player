@@ -200,7 +200,8 @@ final class YlPreparedFallback {
       }
       if Int(stream.kind) == YLFStreamVideo { sawVideo = true }
       if Int(stream.kind) == YLFStreamVideo,
-         (Int(stream.codec) == YLFCodecH264 || Int(stream.codec) == YLFCodecHEVC || Int(stream.codec) == YLFCodecVP9 || Int(stream.codec) == YLFCodecAV1),
+         (Int(stream.codec) == YLFCodecH264 || Int(stream.codec) == YLFCodecHEVC || Int(stream.codec) == YLFCodecVP9 || Int(stream.codec) == YLFCodecAV1
+            || (Int(stream.codec) == YLFCodecMPEG2Video && sourceRecipe.isRebasedDVDTitle)),
          selectedVideo == nil {
         selectedVideo = stream
       } else if Int(stream.kind) == YLFStreamAudio {

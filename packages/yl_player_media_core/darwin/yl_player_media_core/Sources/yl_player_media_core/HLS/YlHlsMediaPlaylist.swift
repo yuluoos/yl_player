@@ -16,6 +16,17 @@ public struct YlHlsMediaPlaylist: Equatable {
   public let segments: [YlHlsMediaSegment]
   public let durationUs: Int64
 
+  // The DVD remuxer rebases every cell to the same 90 kHz title clock.
+  // Its discontinuity tags mark transport restarts on that continuous timeline.
+  public static func isRebasedDVDTitle(_ url: URL) -> Bool {
+    #if os(iOS)
+    return url.scheme == "http" && url.host == "127.0.0.1" && url.port != nil
+      && url.pathComponents.count == 3 && url.lastPathComponent == "dvd-title.m3u8"
+    #else
+    return false
+    #endif
+  }
+
   public static func parse(data: Data, baseURL: URL) throws -> Self {
     guard let text = String(data: data, encoding: .utf8) else {
       throw unsupported("manifest.utf8")
@@ -29,7 +40,7 @@ public struct YlHlsMediaPlaylist: Equatable {
           !lines.contains(where: { $0.hasPrefix("#EXT-X-I-FRAME-STREAM-INF:") }),
           !lines.contains(where: { $0.hasPrefix("#EXT-X-MAP:") }),
           !lines.contains(where: { $0.hasPrefix("#EXT-X-BYTERANGE:") }),
-          !lines.contains("#EXT-X-DISCONTINUITY"),
+          isRebasedDVDTitle(baseURL) || !lines.contains("#EXT-X-DISCONTINUITY"),
           !lines.contains(where: {
             $0.hasPrefix("#EXT-X-KEY:") && !$0.contains("METHOD=NONE")
           }) else {

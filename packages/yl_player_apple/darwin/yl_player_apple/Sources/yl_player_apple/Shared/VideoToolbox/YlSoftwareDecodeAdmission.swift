@@ -1,8 +1,8 @@
 import Foundation
 #if os(macOS)
 import Security
-import YlFFmpegBridge
 #endif
+import YlFFmpegBridge
 
 /// Exact measurement identity; frame rate is a positive rational, dimensions are pixels.
 /// Build/OS/model changes require new evidence, never nearest-profile matching.
@@ -35,12 +35,16 @@ struct YlSoftwareDecodeAdmission {
           let code, SecStaticCodeCheckValidity(code, SecCSFlags(rawValue: kSecCSStrictValidate), nil) == errSecSuccess,
           let data = try? Data(contentsOf: url) else { return .init() }
     return Self(qualifiedProfile: data)
+    #elseif os(iOS) && !targetEnvironment(simulator)
+    // iOS seals this publisher-supplied resource in the application bundle.
+    guard let url = Bundle.main.url(forResource: "yl-player-qualified-mpeg2", withExtension: "json"),
+          let data = try? Data(contentsOf: url) else { return .init() }
+    return Self(qualifiedProfile: data)
     #else
     return .init()
     #endif
   }()
 
-  #if os(macOS)
   private struct Profile: Decodable {
     let schemaVersion: Int
     let key: YlSoftwareDecodeKey
@@ -50,14 +54,18 @@ struct YlSoftwareDecodeAdmission {
   }
 
   init(qualifiedProfile data: Data) {
+    #if os(macOS)
+    let codec = YLFCodecAV1
+    #else
+    let codec = YLFCodecMPEG2Video
+    #endif
     guard let profile = try? JSONDecoder().decode(Profile.self, from: data), profile.schemaVersion == 1,
-          Int(profile.key.codec) == YLFCodecAV1, profile.baselineSHA256 != profile.verificationSHA256,
+          Int(profile.key.codec) == codec, profile.baselineSHA256 != profile.verificationSHA256,
           [profile.baselineSHA256, profile.verificationSHA256].allSatisfy({
             $0.utf8.count == 64 && $0.utf8.allSatisfy { (48...57).contains($0) || (97...102).contains($0) }
           }) else { self.init(); return }
     self.init(entries: [profile.key: profile.limits])
   }
-  #endif
   func limits(for key: YlSoftwareDecodeKey) -> YlSoftwareDecodeLimits? {
     guard key.isValid, let limits = entries[key], limits.isValid else { return nil }
     return limits

@@ -11,6 +11,10 @@ public enum YlFallbackSourceRecipe {
   public var rtmpRecovery: YlRtmpRecoveryBudget? {
     if case let .rtmp(request) = self { return request.recovery }; return nil
   }
+  public var isRebasedDVDTitle: Bool {
+    guard case let .hls(request) = self else { return false }
+    return YlHlsMediaPlaylist.isRebasedDVDTitle(request.url)
+  }
   public var isRtmp: Bool { rtmpRecovery != nil }
 
   public var container: YlFallbackContainer {
@@ -298,6 +302,11 @@ public final class YlOpenedMedia {
       )
     }
     let clockContainer = container ?? recipe?.container ?? .matroska
+    if recipe?.isRebasedDVDTitle == true, ylf_prepare_dvd_title(context) != Int32(YLFResultOK) {
+      ylf_close(&context)
+      throw Self.openError(result: Int32(YLFResultUnsupportedContainer), callbackError: box.lastError,
+        network: true, container: clockContainer)
+    }
     if clockContainer == .mpegTs || clockContainer == .mpegPs,
        ylf_use_relative_transport_stream_timestamps(context) != Int32(YLFResultOK) {
       ylf_close(&context)

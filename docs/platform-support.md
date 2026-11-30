@@ -31,10 +31,10 @@ actual source and requirements before Load.
 | Unknown network format | Inspection-dependent | Inspection-dependent | Apple inspection reads at most the bounded 4096-byte signature window, then reassesses |
 
 The Apple FFmpeg artifact enables Matroska, FLV, MP4, MPEG-TS, MPEG-PS and AVI
-demuxing plus the documented parsers. It has no networking. Its controlled AV1
-(dav1d) and VP9 software candidates require an exact qualified device/build
-profile and a shared resource lease. Production software profiles remain empty;
-linking the decoders does not enable an unmeasured software fallback.
+demuxing plus the documented parsers. It has no networking. Its controlled
+AV1 (dav1d), VP9 and iOS DVD MPEG-2 software candidates require an exact
+qualified device/build profile and a shared resource lease. The iOS app
+publisher packages the measured DVD profile in the signed application.
 Apple RTMPS uses port 443 by default and accepts explicit valid ports. TLS 1.2+
 and certificate/hostname validation are required; TLS failures are terminal
 `network.rtmp_tls_failed` with no plaintext downgrade. Ordinary RTMP policy,
@@ -181,6 +181,19 @@ outcomes. macOS played and sought through the original MPEG-2/AC-3 title from
 a file and over HTTP Range. iPhone 16 and macOS both played and sought through
 the Blu-ray fixture on both inputs.
 [Disc playback and codec controls](superpowers/reports/evidence/2026-11-27-main-68bd5a07/apple-disc-playback.json)
+
+On November 30, 2026, a signed Release build on iPhone 16 (iOS 27.2,
+24B119) played the same original MPEG-2/AC-3 DVD locally and over
+authenticated HTTP Range. Both inputs rendered a first frame, crossed the
+7-second cell boundary, and sought forward and back. On each input, three
+physical screen captures showed green, blue, and green again after the backward
+seek. VideoToolbox returned
+`-12906` for MPEG-2. With the qualified profile, hardware-preferred playback
+reported `FFmpeg MPEG-2` in software mode. The hardware-required control
+returned `policy.unsupported`. Two 20-minute runs exercised the exact device,
+decoder build and 352 × 240 video configuration. The player reported 590 and
+596 dropped frames respectively during the repeated play/seek runs.
+[iPhone 16 DVD acceptance](superpowers/reports/evidence/2026-11-30-iphone16-dvd-mpeg2/acceptance.json)
 
 Open acceptance work includes the Android API 24 physical video cases,
 Android 7/1.5-GB/32-bit endurance, minimum-OS runtime coverage, Intel Mac

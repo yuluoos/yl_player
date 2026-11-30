@@ -666,7 +666,7 @@ final class YlHardwareVTSessionFactory: YlVTSessionFactory {
     }
     #endif
     guard codec == kCMVideoCodecType_H264 || codec == kCMVideoCodecType_HEVC
-            || codec == kCMVideoCodecType_DolbyVisionHEVC || codec == kCMVideoCodecType_VP9 || codec == kCMVideoCodecType_AV1,
+            || codec == kCMVideoCodecType_DolbyVisionHEVC || codec == kCMVideoCodecType_VP9 || codec == kCMVideoCodecType_AV1 || codec == kCMVideoCodecType_MPEG2Video,
           !requiresHardware || (YlVTSessionPropertyReader.isSupported && VTIsHardwareDecodeSupported(codec)) else {
       throw Self.hardwareUnavailable(status: nil)
     }

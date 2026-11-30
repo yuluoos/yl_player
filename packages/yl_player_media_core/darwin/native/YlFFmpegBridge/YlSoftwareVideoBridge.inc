@@ -127,6 +127,8 @@ int32_t ylf_software_video_create(YLFMediaContextRef context,int32_t stream,
   else if(p->profile==2 && p->format==AV_PIX_FMT_YUV420P10LE)depth=10;
   else return YLFResultVideoConfigurationInvalid;
   implementation=avcodec_find_decoder_by_name("vp9");
+ }else if(ylf_dvd_mpeg2_video(p)){
+  implementation=avcodec_find_decoder(AV_CODEC_ID_MPEG2VIDEO);
  }else return YLFResultVideoConfigurationInvalid;
  if(!implementation)return YLFResultVideoConfigurationInvalid;
  if(p->extradata_size<0 || p->extradata_size>1024*1024)return YLFResultVideoConfigurationInvalid;
@@ -265,7 +267,7 @@ int32_t ylf_software_video_copy_configuration(YLFMediaContextRef context,int32_t
  if(!out)return YLFResultInvalidArgument;*out=NULL;
  if(!context || !context->format || stream<0 || (unsigned)stream>=context->format->nb_streams)return YLFResultInvalidArgument;
  AVCodecParameters *p=context->format->streams[stream]->codecpar;
- if(p->codec_type!=AVMEDIA_TYPE_VIDEO || (p->codec_id!=AV_CODEC_ID_AV1 && p->codec_id!=AV_CODEC_ID_VP9) ||
+ if(p->codec_type!=AVMEDIA_TYPE_VIDEO || (p->codec_id!=AV_CODEC_ID_AV1 && p->codec_id!=AV_CODEC_ID_VP9 && !ylf_dvd_mpeg2_video(p)) ||
   p->width<=0 || p->height<=0 || p->width>8192 || p->height>8192 || p->extradata_size<0 || p->extradata_size>1024*1024 ||
   (p->extradata_size>0 && !p->extradata) || p->nb_coded_side_data<0 || p->nb_coded_side_data>64)return YLFResultVideoConfigurationInvalid;
  size_t metadataBytes=0;
@@ -304,6 +306,10 @@ int32_t ylf_software_video_copy_descriptor(YLFSoftwareVideoConfigurationRef conf
   else if(p->profile==2 && p->format==AV_PIX_FMT_YUV420P10LE)depth=10;
   else return YLFResultVideoConfigurationInvalid;
   if(p->color_range==AVCOL_RANGE_JPEG)full=1;else if(p->color_range==AVCOL_RANGE_MPEG)full=0;
+ }else if(ylf_dvd_mpeg2_video(p)){
+  depth=8;
+  if(p->color_range==AVCOL_RANGE_MPEG)full=0;
+  else if(p->color_range==AVCOL_RANGE_JPEG)full=1;
  }else return YLFResultVideoConfigurationInvalid;
  out->codec=ylf_codec(p->codec_id);out->profile=p->profile;out->bit_depth=depth;out->chroma=420;
  out->width=p->width;out->height=p->height;out->full_range=full;

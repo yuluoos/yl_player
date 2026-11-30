@@ -70,6 +70,7 @@ enum {
   YLFCodecVorbis = 10,
   YLFCodecVP9 = 11,
   YLFCodecAV1 = 12,
+  YLFCodecMPEG2Video = 13,
 };
 
 typedef struct {
@@ -207,6 +208,9 @@ YLF_EXPORT int32_t ylf_copy_stream_codec_config(YLFMediaContextRef context,
                                                 size_t capacity);
 YLF_EXPORT int32_t ylf_read_packet(YLFMediaContextRef context,
                                    YLFPacketRef *out_packet);
+// Generated, time-seekable DVD MPEG-TS input only. Call once immediately after
+// opening to inspect the sequence header and map its preroll onto title time.
+YLF_EXPORT int32_t ylf_prepare_dvd_title(YLFMediaContextRef context);
 // Standalone MPEG-TS/PS only: call before consuming packets; align packet/sample
 // timestamps and subsequent seeks to format start_time. HLS callbacks rejected.
 // The historical transport-stream name is retained for ABI compatibility.
