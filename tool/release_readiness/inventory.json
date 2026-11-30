@@ -1332,6 +1332,16 @@
       "kind": "report",
       "path": "docs/superpowers/reports/evidence/2026-11-30-main-5ab4ccb2/consumer-builds.json",
       "sha256": "f4b7db1eda442b2fce1b1227d0bc59590adb694472ec34a416680ea56a0b05a8"
+    },
+    "macos-native-and-disc-fca3d1ca": {
+      "kind": "report",
+      "path": "docs/superpowers/reports/evidence/2026-11-30-main-fca3d1ca/macos-playback.json",
+      "sha256": "5cfecc3c61032c620b22b35df5f3bf8bf39d42b28892aa94be688be60564e5a0"
+    },
+    "android-jvm-and-emulators-fca3d1ca": {
+      "kind": "report",
+      "path": "docs/superpowers/reports/evidence/2026-11-30-main-fca3d1ca/android-playback.json",
+      "sha256": "a708be9364a95847374a8419d214d9c3501c1c05714b2aeac54046188c82c756"
     }
   },
   "rows": [
@@ -1535,7 +1545,8 @@
         "remaining-main-merge-20261027",
         "remaining-local-acceptance-20261028",
         "macos-qualified-format-matrix-20261103",
-        "macos-route-av1-qualification-20261103"
+        "macos-route-av1-qualification-20261103",
+        "macos-native-and-disc-fca3d1ca"
       ],
       "acceptance": null,
       "nextAction": "qualify-remaining-device-codec-and-thermal-budgets-preserving-build-bound-m1-av1-admission"
@@ -1949,7 +1960,8 @@
         "android-mitv-remaining-acceptance-20261122",
         "android-mitv-decoder-playback-retest-20261122",
         "android-mitv-request-budgets-consumer-20261122",
-        "current-candidate-20261125"
+        "current-candidate-20261125",
+        "android-jvm-and-emulators-fca3d1ca"
       ],
       "acceptance": null,
       "nextAction": "qualify-remaining-stream-and-device-boundaries-after-mitv-faults-and-sustained-single-connection-pass"
@@ -2752,7 +2764,8 @@
         "android-oppo-network-and-resource-regressions-20261121",
         "android-mitv-api28-20261121",
         "android-mitv-decoder-playback-retest-20261122",
-        "android-mitv-memory-lifecycle-and-focus-20261122"
+        "android-mitv-memory-lifecycle-and-focus-20261122",
+        "android-jvm-and-emulators-fca3d1ca"
       ],
       "acceptance": null,
       "nextAction": "verify-remaining-hardware-required-fallback-profiles-after-mitv-avc-rebuild"
@@ -2783,7 +2796,8 @@
         "remaining-acceptance-20261026",
         "remaining-main-merge-20261027",
         "remaining-local-acceptance-20261028",
-        "macos-route-av1-qualification-20261103"
+        "macos-route-av1-qualification-20261103",
+        "macos-native-and-disc-fca3d1ca"
       ],
       "acceptance": null,
       "nextAction": "verify-remaining-rebuild-and-fallback-evidence-preserving-m1-av1-stale-profile-rejection"
@@ -2856,7 +2870,8 @@
         "android-mitv-decoder-playback-retest-20261122",
         "android-mitv-memory-lifecycle-and-focus-20261122",
         "android-mitv-request-budgets-consumer-20261122",
-        "current-candidate-20261125"
+        "current-candidate-20261125",
+        "android-jvm-and-emulators-fca3d1ca"
       ],
       "acceptance": null,
       "nextAction": "qualify-other-profiles-after-mitv-low-memory-peer-foreground-rebuild"
@@ -2915,7 +2930,8 @@
         "android-mitv-decoder-playback-retest-20261122",
         "android-mitv-dash-recovery-and-transitions-20261122",
         "android-mitv-request-budgets-consumer-20261122",
-        "android-mitv-cold-speed-hls-20261122"
+        "android-mitv-cold-speed-hls-20261122",
+        "android-jvm-and-emulators-fca3d1ca"
       ],
       "acceptance": null,
       "nextAction": "qualify-other-profiles-after-mitv-redirect-denial-and-range-resume"
@@ -2970,7 +2986,8 @@
         "android-mitv-api28-20261121",
         "android-mitv-playback-speed-20261121",
         "android-mitv-cold-speed-hls-20261122",
-        "android-mitv-3x-cold-start-20261122"
+        "android-mitv-3x-cold-start-20261122",
+        "android-jvm-and-emulators-fca3d1ca"
       ],
       "acceptance": null,
       "nextAction": "qualify-minimum-api24-after-low-memory-32bit-api28-run"

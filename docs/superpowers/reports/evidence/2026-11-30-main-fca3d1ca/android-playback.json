@@ -1,0 +1,105 @@
+{
+  "commit": "fca3d1caa8fda66df1ba6b575a6dda7ee7e016f7",
+  "flutter": "3.44.0",
+  "pubspecLockSHA256": "6eb931531ba406893ba260af8588618c98eb2630f768c1ea52b4c742bb8b284d",
+  "jvm": {
+    "java": 17,
+    "ciDefault": {
+      "discovered": 650,
+      "passed": 647,
+      "skipped": 3,
+      "failed": 0
+    },
+    "withLoopbackPeer": {
+      "discovered": 650,
+      "passed": 650,
+      "skipped": 0,
+      "failed": 0
+    },
+    "caseNamesSHA256": "36e8f038f2b6503cb8e3228f0a9ff167539e635e3b613f56ca01afb94e8a7eba",
+    "peerCasesPassed": [
+      "independent MediaMTX peer feeds AVC AAC samples to pinned extractor()",
+      "independent peer transfers more than three negotiated ACK windows()",
+      "independent video-only peer formats every declared track()"
+    ],
+    "peer": "MediaMTX 1.21.1, loopback RTMP; repository H.264/AAC, video-only and 4 Mbit/s CBR publishers",
+    "peerArchiveSHA256": "25e20ed41611f1f3103b8359585210b29b11b69fa0d9e11bd11b92f7bbcb42ef",
+    "ackTransfer": {
+      "flvBytes": 8405768,
+      "rtmpReceivedBytes": 8406385,
+      "ackWindowBytes": 2500000,
+      "acknowledgedBytes": 7500000,
+      "elapsedMs": 17308
+    },
+    "gradleLogSHA256": "c6ede7f666fbefe8b6873d8006f61792f6bb92100ab8a38ea444695dbdc1669e",
+    "peerReceiptSHA256": "43da88d3fb0a8e4ed687a93a64f9b3695862b305d42b0998be7383de5bd90d8a"
+  },
+  "emulators": {
+    "api24": {
+      "androidVersion": "7.0",
+      "abi": "arm64-v8a",
+      "emulator": true,
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "suites": {
+        "android_progressive_playback_test": {
+          "passed": [
+            "Audio-only strict Ready is independent of First Frame and native background suspends",
+            "API24 strict video rejects name-only hardware evidence before public commit"
+          ],
+          "flutterReportSHA256": "fb06a97bf71be563904fb487abf21d5445f974d51a5ddd7020a7a1ffaabd8478"
+        }
+      }
+    },
+    "api36": {
+      "androidVersion": "16",
+      "abi": "arm64-v8a",
+      "emulator": true,
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0,
+      "suites": {
+        "android_hls_playback_test": {
+          "passed": [
+            "HLS credentials reach same-origin children",
+            "HLS credentials stay stripped after crossing origins",
+            "HLS credentials stay stripped on returned-primary segment"
+          ],
+          "flutterReportSHA256": "6efe32afe7e23d9808ee05d0ddc52bfb01b33d99fce92591e0de769a233fde3f"
+        },
+        "android_multi_player_rollback_test": {
+          "passed": [
+            "A failed candidate on a second Player restores previous playback"
+          ],
+          "flutterReportSHA256": "926529c5962da7cc024a7767bdfcf3c4b37ef80de89eec917cc7887cddf05ce4"
+        },
+        "android_progressive_playback_test": {
+          "passed": [
+            "Android progressive Ready, immediate Play, frame, seek and reload",
+            "Audio-only strict Ready is independent of First Frame and native background suspends"
+          ],
+          "flutterReportSHA256": "a279a62a6f10b4c814dec8deb0ee86e54e95c4d3302cd89054381d6c62db2f94"
+        },
+        "android_session_replacement_test": {
+          "passed": [
+            "Newer Load cancels strict inspection before decoder evidence; stale sessions reject",
+            "Decoded private candidate frame is suppressed until authoritative public output",
+            "Actual native callbacks wait for delayed acknowledgement across methods"
+          ],
+          "flutterReportSHA256": "5862cfff6485a6cd2a0d65b4908f4b0a8754937631c321a488ee650f2797232a"
+        },
+        "state_update_cadence_test": {
+          "passed": [
+            "250 ms updates keep their measured cadence and replacement session fence"
+          ],
+          "flutterReportSHA256": "9ba948d0f50b29d67560ca1b3de6dec432f287e43f2a6898a828ef78950ecec7"
+        }
+      }
+    }
+  },
+  "api24Physical": {
+    "requiredCases": 9,
+    "executed": 0
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "commit": "fca3d1caa8fda66df1ba6b575a6dda7ee7e016f7",
+  "macOS": "27.2",
+  "architecture": "arm64",
+  "xcode": "Xcode 27.2 Build version 27B52",
+  "flutter": "3.44.0",
+  "pubspecLockSHA256": "6eb931531ba406893ba260af8588618c98eb2630f768c1ea52b4c742bb8b284d",
+  "nativeXCTest": {
+    "scope": "complete canonical suite",
+    "totalTestCount": 961,
+    "passedTests": 961,
+    "skippedTests": 0,
+    "failedTests": 0,
+    "sortedCaseNamesSHA256": "3f1bd8128085422a19c73ce76966757ba0b26cc8b690f55d4e265c0a479ea2e6",
+    "rawCaseIdentitiesSHA256": "0bd77de45a600640a63f2e70bbce9ad61148074681f4a66d5a581fee4e088d93",
+    "xcresultSummarySHA256": "b9fcfa2cdab2606d353382116bd8c4125c834b1de4106a4ab336f45a537f7eb3"
+  },
+  "discPlayback": {
+    "dvd": {
+      "fixture": "dvd_titles.iso.gz.bin",
+      "fixtureSHA256": "368597f01b76f80dd0222c94831894180c15453711e0df74d01d2a7013803542",
+      "cases": {
+        "DVD ISO local file plays across clips and seeks": "success",
+        "DVD ISO HTTP ranges plays across clips and seeks": "success"
+      },
+      "flutterReportSHA256": "2460e377aa60f3038491223a79c66ef56d63d1954009ba0e38b8927cab467659"
+    },
+    "bluray": {
+      "fixture": "bluray_colors.iso.gz.bin",
+      "fixtureSHA256": "f8e67bd3ad42c050ffa5866bce7e16ea33ff6d022fa88a2ba256ed3d84459290",
+      "cases": {
+        "Blu-ray ISO local file plays across clips and seeks": "success",
+        "Blu-ray ISO HTTP ranges plays across clips and seeks": "success"
+      },
+      "flutterReportSHA256": "dbcb267f3ca883e0ce02d8b45aa68d39361e81488d503c5c14565a9c5b1396a8"
+    }
+  },
+  "discAssertions": "Public first-frame event, timeline crosses the seven-second clip boundary, forward seek, backward seek and resumed progress. HTTP cases require multiple authenticated byte-range requests.",
+  "ffmpegBridge": {
+    "result": "Apple FFmpeg contract passed: 3 slices, 5 architectures, 58 Swift symbols, 9 intended-reason negative checks; lock unchanged.",
+    "logSHA256": "3872d7bbc6cd4011260285cb54d83e6c5fd1ff179825a6ed770a4ae3f85c2ac1",
+    "lockSHA256": "675b3540d60c6f1c8b271d053f966596d2e142668242832730334e0d050845c3"
+  }
+}
