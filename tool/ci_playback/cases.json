@@ -56,6 +56,8 @@
         "HLS credentials stay stripped after crossing origins",
         "HLS credentials stay stripped on returned-primary segment",
         "managed header deadline rejects with exact zero retry request count",
+        "default MKV 403 makes one request and permits HLS recovery",
+        "managed MKV 403 makes one request and permits HLS recovery",
         "iOS public two-player audio lifecycle appManaged",
         "iOS public two-player audio lifecycle pluginManagedMediaPlayback"
       ],

@@ -1,0 +1,66 @@
+{
+  "productCommit": "2db906be637fba8926b8e9708e0f241bb41acd46",
+  "flutter": "3.44.0",
+  "xcode": "Xcode 27.2 Build version 27B52",
+  "device": {
+    "platform": "iOS Simulator",
+    "modelName": "iPhone",
+    "osVersion": "27.2",
+    "osBuildNumber": "24B91016s",
+    "architecture": "arm64",
+    "deviceTypeIdentifier": "com.apple.CoreSimulator.SimDeviceType.iPhone-Duo"
+  },
+  "pubspecLockSHA256": "6eb931531ba406893ba260af8588618c98eb2630f768c1ea52b4c742bb8b284d",
+  "partitionManifestSHA256": "ecad877d3e43f7a62ce0e3e9e88a66d2c90ef14b7df283938988a1547d18c7ac",
+  "nativeXCTest": {
+    "totalTestCount": 870,
+    "passedTests": 870,
+    "skippedTests": 0,
+    "failedTests": 0,
+    "physicalOnlyCasesExcluded": 34,
+    "skipped": [],
+    "sortedCaseNamesSHA256": "9be202183e577ed0421d2e4ff864b4112da80ff36be1353c0f89285b211a21bd",
+    "caseIdentitiesSHA256": "e603951251450fdd8339ff393da28608d5b94c55ba8dbe3258636aaedc2fe844",
+    "xcresultSummarySHA256": "6e884a66b7b4734499882b94415773f9d82b323201452de2b8b673fa767b83e5"
+  },
+  "flutterSuites": {
+    "apple_default_positive_test": {
+      "cases": {
+        "failed network MKV candidate preserves current HLS": "success"
+      },
+      "receiptSHA256": "8a4f7a92ad9aeefa561a492b18ae7ffa634312fcb774c867e886eeb6a926a9ed"
+    },
+    "apple_strict_policy_test": {
+      "cases": {
+        "HLS credentials reach same-origin children": "success",
+        "HLS credentials stay stripped after crossing origins": "success",
+        "HLS credentials stay stripped on returned-primary segment": "success",
+        "managed header deadline rejects with exact zero retry request count": "success",
+        "hardwareRequired commits proven hardware or rejects decoder unavailable": "success",
+        "iOS public two-player audio lifecycle appManaged": "success",
+        "iOS public two-player audio lifecycle pluginManagedMediaPlayback": "success"
+      },
+      "receiptSHA256": "6701da81637855e3368fffe306f72a9fd4265434432f5c3073290c3c9df33c9b"
+    },
+    "hls_playback_test": {
+      "cases": {
+        "opens HLS and produces a native texture first frame": "success",
+        "rejecting a fallback source does not tear down current HLS": "success"
+      },
+      "receiptSHA256": "cb623adf0aab6f598be84b17671f198256dbd02ffca33583b71e0044437e61df"
+    },
+    "state_update_cadence_test": {
+      "cases": {
+        "iOS HLS: 250 ms updates keep their measured cadence and replacement session fence": "success"
+      },
+      "receiptSHA256": "ca7edde170a74082aab93335f41758d3f0b31665730a024e144f216f7f163650",
+      "cadence": {
+        "elapsedMs": 5000,
+        "updates": 25,
+        "updatesPer5s": 25.0,
+        "sessionChanged": true
+      }
+    }
+  },
+  "flutterPassed": 11
+}

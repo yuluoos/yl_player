@@ -23,7 +23,7 @@ class PlaybackShardTest(unittest.TestCase):
 
     def test_flutter_partitions_cover_current_suites_and_share_only_dual_contract(self):
         manifest = json.loads(shards.MANIFEST.read_text())
-        for platform, expected in [('android24', (2, 9, 0)), ('ios', (11, 23, 1))]:
+        for platform, expected in [('android24', (2, 9, 0)), ('ios', (13, 23, 1))]:
             sim, physical = set(), set()
             for suite in manifest[platform]:
                 sim.update((suite, n) for n in shards.flutter_cases(platform, suite, 'simulator'))

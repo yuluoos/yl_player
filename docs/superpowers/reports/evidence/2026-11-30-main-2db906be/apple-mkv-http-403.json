@@ -1,0 +1,38 @@
+{
+  "productCommit": "2db906be637fba8926b8e9708e0f241bb41acd46",
+  "flutter": "3.44.0",
+  "testSourceSHA256": "d4de463dec7d30f5451f24c23982593ddb8a18a71ff4067cd4986b2f7f74c2ae",
+  "partitionManifestSHA256": "cada4ccb07759a93c26a5fd880a828c9165304a3b3860d0c901eae7c1b78aca9",
+  "iosSimulator": {
+    "device": "iPhone Duo",
+    "osVersion": "27.2",
+    "suite": "apple_strict_policy_test",
+    "cases": {
+      "HLS credentials reach same-origin children": "success",
+      "HLS credentials stay stripped after crossing origins": "success",
+      "HLS credentials stay stripped on returned-primary segment": "success",
+      "default MKV 403 makes one request and permits HLS recovery": "success",
+      "managed MKV 403 makes one request and permits HLS recovery": "success",
+      "managed header deadline rejects with exact zero retry request count": "success",
+      "hardwareRequired commits proven hardware or rejects decoder unavailable": "success",
+      "iOS public two-player audio lifecycle appManaged": "success",
+      "iOS public two-player audio lifecycle pluginManagedMediaPlayback": "success"
+    },
+    "receiptSHA256": "3d222121f4eccfae5479ef4c09ac5e5491142009d8f132ecb82ebe37bd9dcceb"
+  },
+  "macos": {
+    "architecture": "arm64",
+    "osVersion": "27.2",
+    "suite": "apple_managed_network_test",
+    "cases": {
+      "default MKV 403 makes one request and permits HLS recovery": "success",
+      "managed MKV 403 makes one request and permits HLS recovery": "success"
+    },
+    "logSHA256": "cb0e43b7d726e351bbd73255e6d209e9dec9451d2bddb7369ac926c7c8b57d5e"
+  },
+  "verified": [
+    "The MKV origin received the supplied path, query and Authorization header exactly once and returned HTTP 403 for both default and managed policies.",
+    "The load rejected with network.http_forbidden, retryable=false, a diagnostic ID and the public HTTP 403 message. Public error text omitted the fixture host, path, query value and credential.",
+    "The rejected load left no session. The same controller subsequently rendered the first frame from an independent HLS origin."
+  ]
+}

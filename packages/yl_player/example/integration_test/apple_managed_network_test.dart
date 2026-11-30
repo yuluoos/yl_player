@@ -3,6 +3,7 @@ import 'package:integration_test/integration_test.dart';
 import 'package:yl_player/yl_player.dart';
 import 'support/ci_playback_registration.dart';
 import 'support/apple_strict_support.dart';
+import 'support/authenticated_hls_server.dart';
 import 'support/range_media_server.dart';
 import 'ios_hls_headers_playback_test.dart' as authenticated_hls;
 
@@ -11,6 +12,69 @@ void main() {
   // This loopback AES-128 HLS fixture must actually play and inspect every
   // origin/child request. No generic unsupported/error escape is accepted.
   authenticated_hls.main();
+  for (final (name, policy) in [
+    ('default', const YlNetworkPolicy.platformDefault()),
+    ('managed', strictNetwork),
+  ]) {
+    testWidgets('$name MKV 403 makes one request and permits HLS recovery', (
+      tester,
+    ) async {
+      final denied = await RangeMediaServer.start(
+        asset: 'assets/test_media/h264_aac.mkv',
+        scriptedResponses: const [RangeMediaResponse.status(403)],
+      );
+      addTearDown(denied.close);
+      final hls = await AuthenticatedHlsServer.start();
+      addTearDown(hls.close);
+      final player = await appleController(tester);
+      final uri = denied.mediaUri.replace(
+        path: '/private-denied.mkv',
+        queryParameters: {'token': 'denied-query-marker'},
+      );
+      try {
+        await player.load(
+          YlNetworkSource(
+            uri,
+            format: YlMediaFormat.matroska,
+            networkPolicy: policy,
+            request: YlHttpRequest(
+              credentials: const {'Authorization': 'Bearer denied-auth-marker'},
+            ),
+          ),
+        );
+        fail('Expected HTTP 403 to reject the MKV load');
+      } on YlPlayerException catch (error) {
+        final failure = error.failure;
+        expect(failure.code, YlFailureCodes.networkHttpForbidden);
+        expect(
+          failure.message,
+          'HTTP 403: The media server refused the request. Check access credentials and request configuration.',
+        );
+        expect(failure.retryable, isFalse);
+        expect(failure.diagnosticId, isNotEmpty);
+        final publicText = '${failure.message} ${failure.diagnosticId} $error';
+        for (final marker in [
+          uri.host,
+          uri.path,
+          'denied-query-marker',
+          'denied-auth-marker',
+        ]) {
+          expect(publicText, isNot(contains(marker)));
+        }
+      }
+      expect(player.state.sessionId, isNull);
+      final recovered = await player.load(
+        YlNetworkSource(hls.masterUri, format: YlMediaFormat.hls),
+      );
+      await readyAndPlay(player, recovered);
+      expect(denied.requests, hasLength(1));
+      final request = denied.requests.single;
+      expect(request.statusCode, 403);
+      expect(request.uri.path, uri.path);
+      expect(request.uri.query, uri.query);
+      expect(request.header('authorization'), 'Bearer denied-auth-marker');
+    });
+  }
   for (final (format, extension) in [
     (YlMediaFormat.matroska, 'mkv'),
     (YlMediaFormat.flv, 'flv'),

@@ -167,10 +167,20 @@ focused public Flutter cases. Selected local TLS fixtures prove encrypted
 transfer plus chain/hostname rejection under isolated test trust; they do not
 prove a production publicly trusted server path.
 
-The physical iPhone 16 shard passed all 34 selected native tests on
-`e56199e0`, with zero skips. The simulator runs the complementary native
-selection. The full hosted workflow on `68bd5a07` passed its release gate;
-physical device jobs are available separately on manual dispatch.
+The iPhone Duo simulator (iOS 27.2, Flutter 3.44.0) passed all 870 native
+XCTests in its CI partition and all 11 Flutter integration cases on
+`2db906be`, with zero skips. On a physical iPhone 16, the 34 native XCTest
+cases assigned to hardware passed on `5ab4ccb2`, also with zero skips.
+[Simulator results](superpowers/reports/evidence/2026-11-30-main-2db906be/ios-simulator.json) · [iPhone 16 results](superpowers/reports/evidence/2026-11-30-main-5ab4ccb2/ios-native.json)
+
+On the iOS 27.2 simulator and macOS 27.2 (arm64), both default and managed
+network policies sent one authenticated request to the MKV origin when it
+returned HTTP 403. The public error omitted the private request data, and the
+same controller rendered a first frame from a separate HLS source afterward.
+[Apple HTTP 403 regression](superpowers/reports/evidence/2026-11-30-main-2db906be/apple-mkv-http-403.json)
+
+The full hosted workflow on `68bd5a07` passed its release gate.
+Physical device jobs are available separately on manual dispatch.
 [Hosted CI #188](https://github.com/yuluoos/yl_player/actions/runs/45942757467)
 
 On iPhone 16 (iOS 27.2), the native HLS path returned
