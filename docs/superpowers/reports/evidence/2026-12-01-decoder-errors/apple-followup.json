@@ -1,0 +1,151 @@
+{
+  "requirement": "ERR-08",
+  "date": "2026-12-01",
+  "productSourceHash": "9b11fe997f0013c8506ea8498828aba44871b4b5704ef90a0363e10744472698",
+  "bridgeLockSHA256": "7dba536b19c66d33d827e97b96781809410054ec8df6ba2d938d072ebeb89501",
+  "artifactVerification": "The signed five-target rebuild matched canonical bytes. Local verification checked 18 framework file and symlink entries against source, configuration and toolchain.",
+  "artifacts": {
+    "packages/yl_player/example/assets/test_media/format_matrix/av1-professional-12bit.mkv": "8fe0d124a4b0275e0880159b1c8a1066d57e1d40fd3c2ec14becf36ea71ea89e",
+    "strictSuiteAsExecutedSHA256": "01c185eb3d4c7ae39b19e94b98876316f13a213bbe67443fe316bd144ce42604",
+    "budgetTemplateSHA256": "bb2bf1812e49bd2001da24f5095a6d0d912a90db22d700f461f40a95df3b275e"
+  },
+  "strict": {
+    "iPhone16_iOS27_2_24B119_Release": {
+      "cases": [
+        "unavailable AV1 hardware produces the public nonretryable error",
+        "strict AVC_HIGH444 replacement renders in hardware or preserves the original session",
+        "strict AV1_PROFESSIONAL replacement renders in hardware or preserves the original session",
+        "conflicting AV1 profile stays a configuration error"
+      ],
+      "markers": [
+        "YL_DECODER_ERROR_ROW=hardware-available-negative-control-unexercised",
+        "YL_AVC_HIGH444=decoder.unavailable-retained-avc",
+        "YL_AV1_PROFESSIONAL=decoder.unavailable-retained-avc"
+      ],
+      "consoleSHA256": "32fa1684f1ed3fc5debe7f2774990c2475a6eeb85eccda4cd27657c8fc8c1bb6",
+      "isolatedAppUninstalled": true
+    },
+    "AppleM1_macOS27_2_26B123": {
+      "passed": 4,
+      "markers": [
+        "YL_DECODER_ERROR_ROW=actual-unavailable-nonretryable",
+        "YL_AVC_HIGH444=decoder.unavailable-retained-avc",
+        "YL_AV1_PROFESSIONAL=decoder.unavailable-retained-avc"
+      ],
+      "consoleSHA256": "d1540164456c8afc4a106fd2a31ca10a81b70a97f084049c3a0d851ebfc45c68"
+    },
+    "oracle": "A valid AV1 Professional 12-bit 4:2:0 sample with matching av1C and sequence header produced decoder.unavailable. Strict replacement preserved the AVC session, including a seek beyond 8.5 s. Changing only the container profile produced decoder.video_configuration_invalid."
+  },
+  "budget": {
+    "workload": "After the original MPEG-2 DVD or AV1 first frame in software, a separate Dart isolate consumed process CPU for 1.5 s. The production decoder sampled the real process. The Flutter client required a nonretryable, session-scoped resource.exhausted, a diagnostic ID, resource category and fixed public message, then hardware AVC first frame and a seek beyond 8.5 s on the same controller.",
+    "iPhoneIssuedProfile": {
+      "profileSHA256": "b522d66043b9e62fe19142bb8b3197f0d5e3560189c0a43c8639420f4c6c2f43",
+      "exactDecoderBuild": "62201a924f9b49ea90644e3df43aac42d040b45a1d4d66c4912a9c0618f7972e:1a4e3d821eb387a3aa338ce9df6aee6f541ef8d67940dfb47f7f1b661b01f98b",
+      "cpuWindowNs": 1000000000,
+      "cpuLimitNs": 399000000,
+      "composition": "Public registration in an isolated signed Release app. Both previously measured signed decoder images and their original signed-host profile were retained byte for byte.",
+      "cases": [
+        "qualified software playback reports process resource exhaustion and recovers"
+      ],
+      "markers": [
+        "YL_SOFTWARE_LIMIT=FFmpeg MPEG-2 resource.exhausted session recovered-hardware-avc"
+      ],
+      "consoleSHA256": "835990c689175e90ef909e87f03de501106bac8d1b17c84e36cbce2b3dc75ed6",
+      "isolatedAppUninstalled": true
+    },
+    "iPhoneCurrentDiagnosticHost": {
+      "composition": "Current Release decoder images. The qualification host registered the exact runtime identity with the existing iPhone measurement limits for this test. Process sampling, decoding, player callbacks and recovery used the ordinary implementation.",
+      "cases": [
+        "qualified software playback reports process resource exhaustion and recovers"
+      ],
+      "markers": [
+        "YL_SOFTWARE_LIMIT=FFmpeg MPEG-2 resource.exhausted session recovered-hardware-avc"
+      ],
+      "consoleSHA256": "997228a3e2ef66baf07f26b9ca9a85e90968b3110df7ae0d20580b41e15e9281",
+      "isolatedAppUninstalled": true,
+      "peakMeasuredWindowCpuNs": 427624000,
+      "limitNs": 399000000,
+      "nominalThermalSamples": 3
+    },
+    "macCurrentDiagnosticHost": {
+      "composition": "Physical M1 debug measurement host with exact runtime identity and the existing AV1 test limits. Process observations and player behavior were real. This run does not issue a signed macOS admission profile. The isolated measurement host could read its own decoder image for identity lookup.",
+      "passed": 1,
+      "markers": [
+        "YL_SOFTWARE_LIMIT=dav1d resource.exhausted session recovered-hardware-avc"
+      ],
+      "consoleSHA256": "3d06fc3cfce29cf641bdfe06a26feb44dbbf604c1bfb608898ffe8eced6df107"
+    }
+  },
+  "native": {
+    "iOSSimulator": {
+      "passed": 27,
+      "failed": 0,
+      "skipped": 0,
+      "summarySHA256": "e45b47bf3bfe2f60197186cd5bba5e58d37704492e1446f9625fd2159aaaae0c"
+    },
+    "M1Mac": {
+      "passed": 27,
+      "failed": 0,
+      "skipped": 0,
+      "summarySHA256": "65f967d919036dd26b8cf1c33ecfe6e1c934936c54b2085a0aaee9a70b46c220"
+    },
+    "iOSFixedQuality": {
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "summarySHA256": "527da72b6e659a4b23594651c8c28209464d149e454337c680b2cefad703b7c1"
+    },
+    "macFixedQuality": {
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "summarySHA256": "66d2e6bc39b8c2bf158803c672ba7bd3127e4fc73e1879a37ef7d02c655ed988"
+    }
+  },
+  "scope": "Apple playback and error classification. Android physical resource exhaustion and release-wide certification are tracked independently.",
+  "dartRegression": {
+    "interface": {
+      "passed": 24,
+      "consoleSHA256": "3425179ff3334455e6dab520109b11a302fcc0e53c5aacfefe908cfa0f75db6a"
+    },
+    "apple": {
+      "passed": 48,
+      "consoleSHA256": "e579140ce5ededdefde10a447fb8c13d461b7e24b8767761d9bb1000066b718c"
+    },
+    "android": {
+      "passed": 13,
+      "consoleSHA256": "3295b737e490cd146db2b20b05707147ec88f1fcdc3a39278eb5359710352efa"
+    }
+  },
+  "currentIphoneDVDReleaseQualification": {
+    "outcome": "blocked-before-verification",
+    "requiredThermalState": "nominal",
+    "attempts": [
+      {
+        "thermal": "fair",
+        "decodedFrames": 0,
+        "lowPowerMode": false,
+        "publicLocalAndHttpPassed": false,
+        "consoleSHA256": "0a1a66687ce87d552dc26ed619e83566e09ec1c51f53b2e6fbdb3b998ccf9dfd",
+        "isolatedAppUninstalled": true
+      },
+      {
+        "thermal": "fair",
+        "decodedFrames": 0,
+        "lowPowerMode": false,
+        "publicLocalAndHttpPassed": false,
+        "consoleSHA256": "051eb3305d6f10725a7c3929f030b7324fb2193d91b4b8430be1a7af2983231e",
+        "isolatedAppUninstalled": true
+      },
+      {
+        "thermal": "fair",
+        "decodedFrames": 0,
+        "lowPowerMode": false,
+        "publicLocalAndHttpPassed": false,
+        "consoleSHA256": "ecc7f90872a58eaa00c9561fd1e3c2c46399adbbc25677b075a1e958daac9d5b",
+        "isolatedAppUninstalled": true
+      }
+    ],
+    "profileIssued": false
+  }
+}

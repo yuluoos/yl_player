@@ -65,8 +65,8 @@
       "size": 1656
     },
     "ios-arm64/YlFFmpegBridge.framework/Headers/YlFFmpegBridge.h": {
-      "sha256": "37c163ff51a20db61f12015dbb5c88f399a36be680ccabd5f170f67a7cc48087",
-      "size": 17107
+      "sha256": "9c9b903c922366b3a7460633e08fd2d5b94750eff8afb48ad13166e6ed4a6020",
+      "size": 17155
     },
     "ios-arm64/YlFFmpegBridge.framework/Info.plist": {
       "sha256": "0d607ac3ede166cb2d2667d809276f7f03729cfbdf19fb71eb9fc4c6efe4e4c1",
@@ -77,12 +77,12 @@
       "size": 84
     },
     "ios-arm64/YlFFmpegBridge.framework/YlFFmpegBridge": {
-      "sha256": "49a4deed12585351a3172d70c3c589bacb00ed6ef21964adb6d6593c5e786269",
-      "size": 4530552
+      "sha256": "2d81e4f3b3c26233c870340523a49078d75372c523892ff4b04a242b7c193736",
+      "size": 4530592
     },
     "ios-arm64_x86_64-simulator/YlFFmpegBridge.framework/Headers/YlFFmpegBridge.h": {
-      "sha256": "37c163ff51a20db61f12015dbb5c88f399a36be680ccabd5f170f67a7cc48087",
-      "size": 17107
+      "sha256": "9c9b903c922366b3a7460633e08fd2d5b94750eff8afb48ad13166e6ed4a6020",
+      "size": 17155
     },
     "ios-arm64_x86_64-simulator/YlFFmpegBridge.framework/Info.plist": {
       "sha256": "0d607ac3ede166cb2d2667d809276f7f03729cfbdf19fb71eb9fc4c6efe4e4c1",
@@ -93,8 +93,8 @@
       "size": 84
     },
     "ios-arm64_x86_64-simulator/YlFFmpegBridge.framework/YlFFmpegBridge": {
-      "sha256": "c6fee5eec319c5b1ebfc34f998ac1789e1401caffed4e1d3410d22f86aec9634",
-      "size": 9174624
+      "sha256": "428f5b47a0ebf8ac4b160bfdc40f2b6410f43699a36b3b667e01d8ed81371914",
+      "size": 9174656
     },
     "macos-arm64_x86_64/YlFFmpegBridge.framework/Headers": {
       "symlink": "Versions/Current/Headers"
@@ -106,8 +106,8 @@
       "symlink": "Versions/Current/Resources"
     },
     "macos-arm64_x86_64/YlFFmpegBridge.framework/Versions/A/Headers/YlFFmpegBridge.h": {
-      "sha256": "37c163ff51a20db61f12015dbb5c88f399a36be680ccabd5f170f67a7cc48087",
-      "size": 17107
+      "sha256": "9c9b903c922366b3a7460633e08fd2d5b94750eff8afb48ad13166e6ed4a6020",
+      "size": 17155
     },
     "macos-arm64_x86_64/YlFFmpegBridge.framework/Versions/A/Modules/module.modulemap": {
       "sha256": "07b626cfd01759b3d6586317975779dadc3afad2611abbdf92e03ca7db0bea40",
@@ -118,8 +118,8 @@
       "size": 617
     },
     "macos-arm64_x86_64/YlFFmpegBridge.framework/Versions/A/YlFFmpegBridge": {
-      "sha256": "c5c17f0e0821250d90becbfe54c1cc1aa953e517a1920897e87456cf4bc8ab44",
-      "size": 9153120
+      "sha256": "d6b0ceb6e42f1cd0e76bf0035051c02dc86a86a92fe1b32e86ffb2f811a2cf15",
+      "size": 9153152
     },
     "macos-arm64_x86_64/YlFFmpegBridge.framework/Versions/Current": {
       "symlink": "A"
@@ -133,9 +133,9 @@
     "LICENSES/dav1d-BSD.txt": "dd92c3c2247c5651606fc23a5e2d6a1ebc5ace9a3e49cbde0e12f05ad1cb1ee5",
     "darwin/native/YlFFmpegBridge/YlFELBridge.inc": "1e3e2ce10591b2b8561f1b6676beee313326d4796f7126a2a3a46e55d70d9973",
     "darwin/native/YlFFmpegBridge/YlFFmpegBridge.m": "a132e48fc4229a2406c725506d07b5b8a35d9fb79c8aeeb2e6b6b294385a2abb",
-    "darwin/native/YlFFmpegBridge/YlSoftwareVideoBridge.inc": "74b9df52d9a009df18ece35b357234ad2b02db229a93626248a579ac54eb0db4",
+    "darwin/native/YlFFmpegBridge/YlSoftwareVideoBridge.inc": "32361c2a507f2ff914aec53d531543b58e7769c4316e03d9cfdb63eb762f45c3",
     "darwin/native/YlFFmpegBridge/YlVorbisBridge.inc": "51f44a92c106cb5ae4c1b92d5f8f2874104fa7aaf8f402e5a1661369c3f28522",
-    "darwin/native/YlFFmpegBridge/include/YlFFmpegBridge.h": "37c163ff51a20db61f12015dbb5c88f399a36be680ccabd5f170f67a7cc48087",
+    "darwin/native/YlFFmpegBridge/include/YlFFmpegBridge.h": "9c9b903c922366b3a7460633e08fd2d5b94750eff8afb48ad13166e6ed4a6020",
     "darwin/native/YlFFmpegBridge/module.modulemap": "07b626cfd01759b3d6586317975779dadc3afad2611abbdf92e03ca7db0bea40",
     "tool/apple_ffmpeg/FFMPEG_RELEASE_KEY.asc": "397b3becedcd5a98769967ff1ff8501ddc89f8368b8f766e4701377d7dbaabe5",
     "tool/apple_ffmpeg/build_dav1d.sh": "1d543be91e6698ba4aa4827c185d4688226b761fa393417d44913041d0536544",

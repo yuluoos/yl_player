@@ -183,7 +183,8 @@ void main() {
     expect(failure.category, YlFailureCategory.decoder);
     expect(failure.retryable, isFalse);
     expect(failure.scope, YlFailureScope.command);
-    expect(failure.message, 'Playback operation failed.');
+    expect(failure.message, YlSafeDiagnostics.messageForCode(failure.code));
+    expect(failure.message, contains('required decoder'));
     expect(failure.diagnosticId, 'apple-network-1');
   });
   test(

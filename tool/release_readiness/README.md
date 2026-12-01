@@ -73,9 +73,15 @@ PERF-BASELINE / RELEASE-CONSUMERS / RELEASE-CI及platform=all。
 当前产品决定以需求v2.2为准：PD-01、PD-02、PD-03均已确认。历史P08计划中的
 “PD-02/03尚未确认”不是当前阻塞；具体DRM/Dolby/设备/参考缺口仍需独立解决。
 
+## 2026-12-01 解码错误与会话恢复
+
+iPhone 16、Apple M1 和 OPPO API 31 均验证了严格硬解拒绝 High 4:4:4 AVC 换源后原会话仍可 seek。Apple 还验证了有效 AV1 Professional 12-bit 返回 `decoder.unavailable`，封装与码流冲突返回 `decoder.video_configuration_invalid`。[首轮回执与样本](../../docs/superpowers/reports/evidence/2026-12-01-decoder-errors/results.json) · [Apple 复验](../../docs/superpowers/reports/evidence/2026-12-01-decoder-errors/apple-followup.json)
+
+iPhone 16 的已签名 MPEG-2 资格配置和 M1 的 AV1 诊断宿主均在软解出首帧后，以实际进程 CPU 负载触发了会话级 `resource.exhausted`。同一控制器随后以强制硬解播放 AVC 并越过 8.5 秒。iPhone 本次构建的诊断宿主在 1 秒窗口内实测 CPU 峰值 427.624 毫秒，超过 399 毫秒预算。新签名镜像的 DVD Release 资格测量三次启动时热状态均为 `fair`，尚待在 `nominal` 条件下完成。Android 真机软解资源超限仍单独跟踪。台账保留上一源码快照的四项通过记录。[预算、构建范围和回执](../../docs/superpowers/reports/evidence/2026-12-01-decoder-errors/apple-followup.json)
+
 ## 2026-12-01 缓冲策略验收
 
-REG-BUF 的 Android、iOS 和 macOS 三行已绑定到当前产品源码。iPhone 16 和 Apple M1 验证了候选加载与 seek 重叠、HTTP-FLV 重连时的硬解播放和共享额度。OPPO API 31 验证了强制上限在候选请求前被拒绝，并核对了普通 Media3 播放在恢复和 seek 后的分配器采样。连同 RELEASE-CI，当前 102 行中有 4 行通过，余下 98 行继续跟踪。[Apple 验收记录](../../docs/superpowers/reports/evidence/2026-12-01-apple-bounded-buffer/results.json) · [Android 验收记录](../../docs/superpowers/reports/evidence/2026-12-01-android-bounded-buffer/results.json)
+REG-BUF 的 Android、iOS 和 macOS 三行已绑定到当前产品源码。iPhone 16 和 Apple M1 验证了候选加载与 seek 重叠、HTTP-FLV 重连时的硬解播放和共享额度。OPPO API 31 验证了强制上限在候选请求前被拒绝，并核对了普通 Media3 播放在恢复和 seek 后的分配器采样。连同 RELEASE-CI，该源码快照的 102 行中有 4 行通过。[Apple 验收记录](../../docs/superpowers/reports/evidence/2026-12-01-apple-bounded-buffer/results.json) · [Android 验收记录](../../docs/superpowers/reports/evidence/2026-12-01-android-bounded-buffer/results.json)
 
 ## 2026-12-01 主分支 CI 验收
 

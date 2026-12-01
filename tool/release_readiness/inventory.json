@@ -1427,6 +1427,16 @@
       "path": "docs/superpowers/reports/evidence/2026-12-01-android-bounded-buffer/android-acceptance.json",
       "sha256": "5c6df5590bae6424449db39e8c08f3049ffb26fe6cd66654a775d2fc1804d1ef",
       "kind": "acceptance"
+    },
+    "decoder-errors-20261201": {
+      "path": "docs/superpowers/reports/evidence/2026-12-01-decoder-errors/results.json",
+      "kind": "report",
+      "sha256": "d8fc7f781dac13fe6409d3819029050fc716270ccae6aa0d740cfff333df6ac4"
+    },
+    "apple-decoder-errors-20261201": {
+      "path": "docs/superpowers/reports/evidence/2026-12-01-decoder-errors/apple-followup.json",
+      "kind": "report",
+      "sha256": "e0afbfefc34f00197bd9776d77f33bc1cc4241aa7c2dc2607217a505f15e7d78"
     }
   },
   "rows": [
@@ -2491,10 +2501,11 @@
         "remaining-local-acceptance-20261028",
         "android-av1-hardware-required-20261121",
         "android-oppo-network-and-resource-regressions-20261121",
-        "android-mitv-remaining-acceptance-20261122"
+        "android-mitv-remaining-acceptance-20261122",
+        "decoder-errors-20261201"
       ],
       "acceptance": null,
-      "nextAction": "qualify-other-device-resource-limits-after-oppo-native-budget-and-av1-error-regressions"
+      "nextAction": "qualify-device-resource-exhaustion-after-high444-rejection-and-fixed-mode-regressions"
     },
     {
       "requirement": "ERR-08",
@@ -2505,10 +2516,12 @@
         "p03",
         "remaining-acceptance-20261026",
         "remaining-main-merge-20261027",
-        "remaining-local-acceptance-20261028"
+        "remaining-local-acceptance-20261028",
+        "decoder-errors-20261201",
+        "apple-decoder-errors-20261201"
       ],
       "acceptance": null,
-      "nextAction": "verify-required-hardware-and-resource-rejection"
+      "nextAction": "bind-apple-error-receipts-to-release-source-and-qualified-host"
     },
     {
       "requirement": "ERR-08",
@@ -2519,10 +2532,12 @@
         "p03",
         "remaining-acceptance-20261026",
         "remaining-main-merge-20261027",
-        "remaining-local-acceptance-20261028"
+        "remaining-local-acceptance-20261028",
+        "decoder-errors-20261201",
+        "apple-decoder-errors-20261201"
       ],
       "acceptance": null,
-      "nextAction": "verify-required-hardware-and-resource-rejection"
+      "nextAction": "verify-release-host-with-current-qualified-macos-av1-profile"
     },
     {
       "requirement": "ERR-09",

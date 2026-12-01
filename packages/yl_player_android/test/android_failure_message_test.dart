@@ -59,6 +59,26 @@ void main() {
       },
     );
   }
+  test('exhausted decoder resources retain a safe session failure', () {
+    final wire = AndroidFailureMessage(
+      category: AndroidFailureCategory.resource,
+      code: YlFailureCodes.resourceExhausted,
+      message: hostile,
+      retryable: false,
+      scope: AndroidFailureScope.session,
+      diagnosticId: 'decoder-budget-1',
+    );
+    final snapshot = wireState(session: 'decoder-session')
+      ..status = AndroidPlaybackStatus.failed
+      ..failure = wire;
+    final failure = AndroidCodec.state(snapshot).failure!;
+    expect(failure.code, YlFailureCodes.resourceExhausted);
+    expect(failure.message, 'Playback reached a resource limit.');
+    expect(failure.category, YlFailureCategory.resource);
+    expect(failure.scope, YlFailureScope.session);
+    expect(failure.retryable, isFalse);
+    expect(failure.diagnosticId, 'decoder-budget-1');
+  });
   test('unknown codes never promote native text or infer a known cause', () {
     for (final code in [
       'custom.unknown',

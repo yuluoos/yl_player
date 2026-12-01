@@ -440,6 +440,9 @@ final class YlVideoToolboxDecoder: YlVideoToolboxDecoding {
     // The bridge's -8 result combines parser and CoreMedia errors; it is not OSStatus.
     let diagnostic = "stage=formatDescription codec=\(codecName) streamIndex=\(streamIndex ?? -1)"
       + " width=\(width ?? -1) height=\(height ?? -1) configBytes=\(configBytes) bridgeResult=\(result)"
+    if result == YLFResultVideoConfigurationUnsupported {
+      return YlHardwareDecoderEvidence.unavailable()
+    }
     if result == YLFResultDolbyVisionUnsupported {
       NSLog("%@", "[YLPlayer][VideoToolbox] event=dolbyVisionUnsupported \(diagnostic)")
       return NativePlayerError(category: "decoderUnsupported", code: "decoder.dolby_vision_unsupported",

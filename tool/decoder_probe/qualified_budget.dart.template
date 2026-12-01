@@ -1,0 +1,97 @@
+// Runs in a signed host admitted for the original DVD (iOS) or AV1 (macOS).
+import 'dart:io';
+import 'dart:isolate';
+
+import 'package:flutter/services.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:integration_test/integration_test.dart';
+import 'package:yl_player/yl_player.dart';
+
+import 'support/apple_strict_support.dart';
+
+void main() {
+  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  testWidgets(
+    'qualified software playback reports process resource exhaustion and recovers',
+    (tester) async {
+      final dir = await Directory.systemTemp.createTemp('decoder-budget-');
+      addTearDown(() => dir.delete(recursive: true));
+      Future<YlFileSource> asset(String name, {bool dvd = false}) async {
+        final data = await rootBundle.load('assets/test_media/$name');
+        final bytes = data.buffer.asUint8List(
+          data.offsetInBytes,
+          data.lengthInBytes,
+        );
+        final file = await File(
+          '${dir.path}/${dvd ? 'title.iso' : name.split('/').last}',
+        ).writeAsBytes(dvd ? gzip.decode(bytes) : bytes);
+        return YlFileSource(
+          file.path,
+          format: dvd ? YlMediaFormat.automatic : YlMediaFormat.matroska,
+        );
+      }
+
+      final source = Platform.isIOS
+          ? await asset('dvd_titles.iso.gz.bin', dvd: true)
+          : await asset('format_matrix/mkv-av1-opus.mkv');
+      final avc = await asset('long_60fps_h264_aac.mkv');
+      final player = await appleController(tester);
+      final working = await player.load(source);
+      await readyAndPlay(player, working);
+      final identity = player.state.decoderIdentity;
+      expect(player.state.decoderMode, YlDecoderMode.software);
+      expect(identity, Platform.isIOS ? 'FFmpeg MPEG-2' : 'dav1d');
+
+      // The production guard samples cumulative process CPU across its rolling
+      // window. Use a separate isolate so the UI can receive the real failure.
+      final failed = stateWhere(
+        player,
+        (s) => s.sessionId == working.id && s.failure != null,
+      );
+      final checksum = await Isolate.run(() {
+        final clock = Stopwatch()..start();
+        var value = 1;
+        while (clock.elapsedMilliseconds < 1500) {
+          for (var i = 0; i < 8192; i++) {
+            value = (value * 1664525 + 1013904223) & 0x7fffffff;
+          }
+        }
+        return value;
+      });
+      expect(checksum, isNonNegative);
+      final state = await failed;
+      final failure = state.failure!;
+      expect(state.status, YlPlaybackStatus.failed);
+      expect(state.decoderMode, YlDecoderMode.software);
+      expect(failure.code, YlFailureCodes.resourceExhausted);
+      expect(failure.retryable, isFalse);
+      expect(failure.category, YlFailureCategory.resource);
+      expect(failure.scope, YlFailureScope.session);
+      expect(failure.message, 'Playback reached a resource limit.');
+      expect(failure.diagnosticId, isNotEmpty);
+
+      final recovered = await player.load(
+        avc,
+        options: const YlLoadOptions(
+          decoderPolicyOverride: YlDecoderPolicy.hardwareRequired,
+        ),
+      );
+      await readyAndPlay(player, recovered);
+      await recovered.seekTo(const Duration(seconds: 8));
+      final advanced = await stateWhere(
+        player,
+        (s) =>
+            s.sessionId == recovered.id &&
+            s.status == YlPlaybackStatus.playing &&
+            s.timeline.position > const Duration(milliseconds: 8500),
+      );
+      expect(advanced.decoderMode, YlDecoderMode.hardware);
+      expect(advanced.failure, isNull);
+      debugPrint(
+        'YL_SOFTWARE_LIMIT=$identity ${failure.code} ${failure.scope.name} recovered-hardware-avc',
+      );
+      await player.stop();
+    },
+  );
+}

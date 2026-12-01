@@ -21,6 +21,22 @@ void main() {
       'Playback operation failed.',
     );
   });
+  test('decoder and resource failures identify distinct conditions', () {
+    for (final entry in {
+      YlFailureCodes.decoderUnavailable: 'required decoder',
+      'decoder.video_hardware_unavailable': 'required decoder',
+      YlFailureCodes.resourceExhausted: 'resource limit',
+      'decoder.video_configuration_invalid': 'codec configuration',
+    }.entries) {
+      final message = YlSafeDiagnostics.messageForCode(entry.key);
+      expect(message, contains(entry.value));
+      expect(YlSafeDiagnostics.publicMessage(message), message);
+      expect(
+        YlSafeDiagnostics.messageForCode('${entry.key}.extra'),
+        'Playback operation failed.',
+      );
+    }
+  });
   test('VP9 failures distinguish unsupported frames from strict policy', () {
     expect(
       YlSafeDiagnostics.messageForCode('decoder.video_vp9_unsupported'),

@@ -28,6 +28,7 @@ enum {
   YLFResultEOF = 1,
   YLFResultWouldBlock = 2,
   YLFResultResourceExhausted = -15,
+  YLFResultVideoConfigurationUnsupported = -16,
   YLFResultInvalidArgument = -1,
   YLFResultOpenFailed = -2,
   YLFResultUnsupportedContainer = -3,

@@ -29,11 +29,15 @@ or `internal`.
 | `network.tls_failed` | Structured TLS negotiation or certificate validation failure |
 | `network.connection_failed` / `network.connection_lost` / `network.offline` | Structured connection refusal, connection interruption, or unavailable network |
 | `container.unsupported` | No supported container route |
-| `decoder.unsupported` / `decoder.unavailable` | Unsupported media or unavailable required decoder |
+| `decoder.unsupported` | The decoder does not support the media |
+| `decoder.unavailable` | The required decoder is unavailable for this media. The public message advises choosing a compatible video track. |
+| `decoder.video_configuration_invalid` | The Apple route could not use the codec configuration. An AV1 container profile that conflicts with its sequence header returns this code. A valid AV1 Professional 12-bit configuration outside the supported range returns `decoder.unavailable`. |
 | `render.audio_engine_failed` | Apple native audio output could not start or became invalid; check the output device and reload the media |
 | `resource.exhausted` | A bounded native resource could not be acquired |
 | `protocol.mismatch` | Native/Dart state or transport violated the SPI contract |
 | `platform.failure` / `internal.failure` | Safe fallback identities for platform/internal faults |
+
+The iPhone 16, Apple M1 and OPPO API 31 retained the playing AVC session when a strict hardware replacement failed. The public failure included a diagnostic ID and remained nonretryable. [Device and decoder-budget results](superpowers/reports/evidence/2026-12-01-decoder-errors/results.json)
 
 Platforms may add validated extension codes. Treat unknown codes within a known
 category conservatively.

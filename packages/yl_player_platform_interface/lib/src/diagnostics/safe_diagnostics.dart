@@ -93,6 +93,11 @@ abstract final class YlSafeDiagnostics {
     YlFailureCodes.dashManifestTooLarge =>
       'The DASH manifest exceeds the 2 MiB input limit. Ask the provider for a smaller manifest.',
 
+    YlFailureCodes.decoderUnavailable || 'decoder.video_hardware_unavailable' =>
+      'The required decoder is unavailable for this media. Choose a compatible video track.',
+    YlFailureCodes.resourceExhausted => 'Playback reached a resource limit.',
+    'decoder.video_configuration_invalid' =>
+      'The player could not use this video codec configuration. Choose a compatible video track.',
     'decoder.video_vp9_unsupported' =>
       'VP9 currently requires fixed-size Profile 0, 8-bit SDR visible frames without superframes. Try another video track.',
     'policy.vp9_unsupported' =>

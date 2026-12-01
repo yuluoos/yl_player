@@ -69,6 +69,16 @@ P03 完成工程切片增加 `observations.py`：固定 run/build/media 身份�
 来源、工具版本、逐包哈希在 `tool/decoder_probe/fixtures/av1-hardware-control.json`。
 它避免既有 Opus 硬解策略先行拒绝，单独观察真实视频 `decoder.unavailable`。
 
+同目录的 `avc-high444-10bit.mkv` 用来验证严格硬解换源。它包含 8 帧原创
+H.264 High 4:4:4 Predictive 视频和 AAC 音频。测试先播放普通 AVC，再加载
+这个候选；支持其硬解的设备须渲染首帧，拒绝候选的设备须保留旧会话并完成 seek。
+[生成参数和已测设备](../../docs/superpowers/reports/evidence/2026-12-01-decoder-errors/results.json)
+
+同目录的 `av1-professional-12bit.mkv` 包含 8 帧有效的 AV1 Professional
+12-bit 视频。Apple 用例分别播放原始样本和仅修改 av1C profile 声明的副本，核对
+`decoder.unavailable` 和 `decoder.video_configuration_invalid` 两条路径。
+[编码参数和样本指纹](../../docs/superpowers/reports/evidence/2026-12-01-decoder-errors/results.json)
+
 若宿主截图慢于一秒标记窗口，可另起 run 加
 `--dart-define=YL_FORMAT_SLOW_CAPTURE=true`，以0.25×运行并在每行记录
 `playbackRate`。它是独立的观测控制，不替换、抹去或计作1×失败行的同条件通过。

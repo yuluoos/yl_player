@@ -1,0 +1,242 @@
+{
+  "date": "2026-12-01",
+  "requirement": "ERR-08",
+  "checkoutCommit": "f3930ef7cd45eed0c58c8cd894b8807e8af605b4",
+  "testedProductSourceHash": "6e611197db6532fe11fb31f12d75f5cda496ad1b8f6699a2dbbab2cd8691dd1f",
+  "testAndFixtureSha256": {
+    "packages/yl_player/example/integration_test/decoder_budget_test.dart": "287e51345cdec8848df57872f7c1af402598264d6047ad30699261b1ad267e46",
+    "packages/yl_player/example/integration_test/support/apple_strict_support.dart": "2e9af58bf28307a65881a214d6c15dd25ce841297f71532826b2c510e3555631",
+    "packages/yl_player/example/assets/test_media/format_matrix/avc-high444-10bit.mkv": "d8481b5a7a994afe3fa4e7758b24e6ead0b19ff4ff27de15621c50516f28291c",
+    "packages/yl_player/example/assets/test_media/long_60fps_h264_aac.mkv": "449268bc6095c1a59384ee0d0d8f3cd8a9268555fc34e0b43b10d9f012fb7f2b",
+    "packages/yl_player/example/assets/test_media/format_matrix/av1-hardware-control.mkv": "c9c55c75587c2362b01bd3afab0e465ca2cb1f565e3c598f17665e664bf79086",
+    "packages/yl_player_platform_interface/lib/src/diagnostics/safe_diagnostics.dart": "d971c816be44a1c41b1ea9ab2126e72b5b054a789b78641c1c2402a18164ed61"
+  },
+  "publicContract": {
+    "decoderUnavailable": "Strict replacement must render a hardware first frame or publish a nonretryable command error with a diagnostic ID. A rejected High 4:4:4 AVC candidate leaves the original hardware-decoded session playing beyond 8.5 seconds after seek.",
+    "resourceExhausted": "Native controlled resource and lease tests cover rejection and cleanup. Apple and Android adapter tests check the failed session snapshot, resource category, fixed public message, diagnostic ID and retry flag.",
+    "fixedQuality": "Separate native tests check that recovery errors cannot silently lower the fixed selection."
+  },
+  "physicalAndDesktop": {
+    "iPhone16_iOS27_2_24B119_Profile": {
+      "passedCases": [
+        "unavailable AV1 hardware produces the public nonretryable error",
+        "strict High 4:4:4 AVC replacement renders in hardware or preserves the original session"
+      ],
+      "observations": [
+        "YL_DECODER_ERROR_ROW=hardware-available-negative-control-unexercised",
+        "YL_AVC_HIGH444=decoder.unavailable-retained-avc"
+      ],
+      "receiptSha256": "44b1c35b52828cb9d52543f30aa8085388ea00e980b4fd45304306eba403dee4",
+      "isolatedAppRemoved": true
+    },
+    "Mac_M1_macOS27_2_26B123_Debug": {
+      "passed": 2,
+      "logSha256": "48cb0a3a999627a92f49d739df31a46a163809d55da943c026a2895a8074849f",
+      "observations": [
+        "YL_DECODER_ERROR_ROW=actual-unavailable-nonretryable",
+        "YL_AVC_HIGH444=decoder.unavailable-retained-avc"
+      ]
+    },
+    "OPPO_CPH2065_API31_Debug": {
+      "passed": 2,
+      "logSha256": "34e0748fb1baf84ccc15302c2d8a1cf496785a10f6074569c5a31c38d9d88696",
+      "observations": [
+        "YL_DECODER_ERROR_ROW=actual-unavailable-nonretryable",
+        "YL_AVC_HIGH444=decoder.unavailable-retained-avc"
+      ],
+      "isolatedAppRemoved": true
+    }
+  },
+  "nativeTests": {
+    "iOS27_2Simulator": {
+      "softwareAdmissionPoolAndLifecycle": {
+        "cases": [
+          "YlSoftwareDecodeBudgetTests/testCheckedReservationsAndSeparatePacketCharge()",
+          "YlSoftwareDecodeBudgetTests/testConcurrentProcessSamplesAreCapturedInsideSharedLock()",
+          "YlSoftwareDecodeBudgetTests/testConcurrentReleaseIsExactlyOnce()",
+          "YlSoftwareDecodeBudgetTests/testCpuUsesRollingWindowAcrossBoundary()",
+          "YlSoftwareDecodeBudgetTests/testCpuWindowIsSharedAcrossReplacementLeases()",
+          "YlSoftwareDecodeBudgetTests/testExactAdmissionAndEmptyProductionTable()",
+          "YlSoftwareDecodeBudgetTests/testMeasurementRetainsPeaksAfterReleaseAndRetirement()",
+          "YlSoftwareDecodeBudgetTests/testNewStricterLeaseCannotEraseExistingCharge()",
+          "YlSoftwareDecodeBudgetTests/testObservationFailuresLatchAndDoNotFreeOutstandingFrames()",
+          "YlSoftwareDecodeBudgetTests/testObservationHistoryCannotGrowWithoutBound()",
+          "YlSoftwareDecodeBudgetTests/testRetiredEmptyLeaseDoesNotHoldAnUnusedMemoryCeiling()",
+          "YlSoftwareDecodeBudgetTests/testRetiredLeaseCannotAllocateButRetainedFramesStayCharged()",
+          "YlSoftwareDecodeBudgetTests/testSharedCurrentCandidateAndIdempotentOldRelease()",
+          "YlSoftwareVideoLifecycleTests/testActualAV1EightAndTenBitAfterDemuxClosed()",
+          "YlSoftwareVideoLifecycleTests/testActualSessionReportsDav1dIdentity()",
+          "YlSoftwareVideoLifecycleTests/testActualVP9RetainedOutputSurvivesDecoderAndConfigurationRelease()",
+          "YlSoftwareVideoLifecycleTests/testCancellationAfterSoftwareCandidateCreationKeepsCurrentDecoder()",
+          "YlSoftwareVideoLifecycleTests/testDashPeriodUsesAdmittedSoftwareAndActualPixels()",
+          "YlSoftwareVideoLifecycleTests/testDefaultServicesDecodeAV1AndVP9WithTheirExactThreadProfiles()",
+          "YlSoftwareVideoLifecycleTests/testHardwareFirstAndOnlyUnavailableErrorsCanFallback()",
+          "YlSoftwareVideoLifecycleTests/testHardwareRequiredNeverCallsSoftwareAndRejectsUnknownEvidence()",
+          "YlSoftwareVideoLifecycleTests/testHiddenVP9SuperframesThroughActualPipelineAndEOS()",
+          "YlSoftwareVideoLifecycleTests/testPausedDecoderKeepsBudgetObservationsUntilResume()",
+          "YlSoftwareVideoLifecycleTests/testPeriodCandidateUsesItsOwnTenBitConfigurationAndRecreatesIt()",
+          "YlSoftwareVideoLifecycleTests/testPipelineUnadmittedCandidatePreservesCurrentResource()",
+          "YlSoftwareVideoLifecycleTests/testPostReceiveThermalFailureReleasesImageAndReportsOnce()",
+          "YlSoftwareVideoLifecycleTests/testSeekRejectsLateGenerationAndRetainsOldImageCharge()"
+        ],
+        "passed": 27,
+        "skipped": 0,
+        "summarySha256": "1facfae41e2f7e4fbe317e385b865858a8065c9821146b77a1dec11ed21ae3af",
+        "testTreeSha256": "b38f0d0c23d0a1a53b8a477bcae6eb9d255551b1c64932a28f2cb80e760e52ed"
+      },
+      "dashFixedRecovery": {
+        "cases": [
+          "YlDashResourceLoaderTests/testAutomaticRecoveryCannotReserveUnderDimensionCapsOrFixedSelection()",
+          "YlDashResourceLoaderTests/testFixedFrameCannotPublishAfterFallbackRetiresItsItem()",
+          "YlDashResourceLoaderTests/testFixedRecoveryFailureAndTimeoutSurfaceSafeFailureWithoutAuto()",
+          "YlDashResourceLoaderTests/testFixedSelectionConfirmedLandingFallbackIsStickyAndRestorationRetainsPolicy()"
+        ],
+        "passed": 4,
+        "skipped": 0,
+        "summarySha256": "e1f2a37b6d0b643f07a177fcfda8d00462a0ad8b8b9d61d6f32da8ec4fcfa914",
+        "testTreeSha256": "cc089d11c70273520cd39598e468be6a636d9e178323506e3cb5e1c6386eadd4"
+      }
+    },
+    "macOS27_2": {
+      "softwareAdmissionPoolAndLifecycle": {
+        "cases": [
+          "YlSoftwareDecodeBudgetTests/testCheckedReservationsAndSeparatePacketCharge()",
+          "YlSoftwareDecodeBudgetTests/testConcurrentProcessSamplesAreCapturedInsideSharedLock()",
+          "YlSoftwareDecodeBudgetTests/testConcurrentReleaseIsExactlyOnce()",
+          "YlSoftwareDecodeBudgetTests/testCpuUsesRollingWindowAcrossBoundary()",
+          "YlSoftwareDecodeBudgetTests/testCpuWindowIsSharedAcrossReplacementLeases()",
+          "YlSoftwareDecodeBudgetTests/testExactAdmissionAndEmptyProductionTable()",
+          "YlSoftwareDecodeBudgetTests/testMeasurementRetainsPeaksAfterReleaseAndRetirement()",
+          "YlSoftwareDecodeBudgetTests/testNewStricterLeaseCannotEraseExistingCharge()",
+          "YlSoftwareDecodeBudgetTests/testObservationFailuresLatchAndDoNotFreeOutstandingFrames()",
+          "YlSoftwareDecodeBudgetTests/testObservationHistoryCannotGrowWithoutBound()",
+          "YlSoftwareDecodeBudgetTests/testRetiredEmptyLeaseDoesNotHoldAnUnusedMemoryCeiling()",
+          "YlSoftwareDecodeBudgetTests/testRetiredLeaseCannotAllocateButRetainedFramesStayCharged()",
+          "YlSoftwareDecodeBudgetTests/testSharedCurrentCandidateAndIdempotentOldRelease()",
+          "YlSoftwareVideoLifecycleTests/testActualAV1EightAndTenBitAfterDemuxClosed()",
+          "YlSoftwareVideoLifecycleTests/testActualSessionReportsDav1dIdentity()",
+          "YlSoftwareVideoLifecycleTests/testActualVP9RetainedOutputSurvivesDecoderAndConfigurationRelease()",
+          "YlSoftwareVideoLifecycleTests/testCancellationAfterSoftwareCandidateCreationKeepsCurrentDecoder()",
+          "YlSoftwareVideoLifecycleTests/testDashPeriodUsesAdmittedSoftwareAndActualPixels()",
+          "YlSoftwareVideoLifecycleTests/testDefaultServicesDecodeAV1AndVP9WithTheirExactThreadProfiles()",
+          "YlSoftwareVideoLifecycleTests/testHardwareFirstAndOnlyUnavailableErrorsCanFallback()",
+          "YlSoftwareVideoLifecycleTests/testHardwareRequiredNeverCallsSoftwareAndRejectsUnknownEvidence()",
+          "YlSoftwareVideoLifecycleTests/testHiddenVP9SuperframesThroughActualPipelineAndEOS()",
+          "YlSoftwareVideoLifecycleTests/testPausedDecoderKeepsBudgetObservationsUntilResume()",
+          "YlSoftwareVideoLifecycleTests/testPeriodCandidateUsesItsOwnTenBitConfigurationAndRecreatesIt()",
+          "YlSoftwareVideoLifecycleTests/testPipelineUnadmittedCandidatePreservesCurrentResource()",
+          "YlSoftwareVideoLifecycleTests/testPostReceiveThermalFailureReleasesImageAndReportsOnce()",
+          "YlSoftwareVideoLifecycleTests/testSeekRejectsLateGenerationAndRetainsOldImageCharge()"
+        ],
+        "passed": 27,
+        "skipped": 0,
+        "summarySha256": "5a6ea6adf9704608384cf0c11745bb32442fafab44029f84bec2da56ff200c83",
+        "testTreeSha256": "31644af60a078fd6dd0670adb330595ca4c4b9d500f0519ac47e9b8b695f2c2a"
+      },
+      "dashFixedRecovery": {
+        "cases": [
+          "YlDashResourceLoaderTests/testAutomaticRecoveryCannotReserveUnderDimensionCapsOrFixedSelection()",
+          "YlDashResourceLoaderTests/testFixedFrameCannotPublishAfterFallbackRetiresItsItem()",
+          "YlDashResourceLoaderTests/testFixedRecoveryFailureAndTimeoutSurfaceSafeFailureWithoutAuto()",
+          "YlDashResourceLoaderTests/testFixedSelectionConfirmedLandingFallbackIsStickyAndRestorationRetainsPolicy()"
+        ],
+        "passed": 4,
+        "skipped": 0,
+        "summarySha256": "699b0427e1bce690be6895899dcc05bea0008769417a8428fd01e34088f1f6a8",
+        "testTreeSha256": "16f81b698ef77512cc84d9335a8c60bed80d2e6418126f867df0c88a443ae45e"
+      }
+    },
+    "androidJVM": {
+      "testJDK": 17,
+      "classes": {
+        "YlDecoderLeaseCoordinatorTest": {
+          "passed": 16,
+          "resultSha256": "d9c185c9fb1369fe51a2b64c2b49da8fed9264aa0c5460f8bc200459f6bde034"
+        },
+        "YlFailureMapperTest": {
+          "passed": 12,
+          "resultSha256": "caa42e742080a50d68c3be346d913e62bff68cea2ddc3ed45a19e8064db85984"
+        },
+        "YlFallbackRoutingPolicyTest": {
+          "passed": 3,
+          "resultSha256": "e5fab37e957d7bd93e5b7f087927fc7e4b4c3163072d6f5c471d0726407703bb"
+        },
+        "YlMedia3FixedVideoTest": {
+          "passed": 13,
+          "resultSha256": "b34e497ffa842d40e78d744b8e5bd4e31239b1ccad28f6a686e6975a47450d15"
+        },
+        "YlSessionCoordinatorTest": {
+          "passed": 56,
+          "resultSha256": "dee8955047fe5c382ed77f2543d8b5cbf8ef93c84dbc3da119945ebfe7c0f44f"
+        }
+      },
+      "environment": "Local test host with Gradle 9.5.0 and Android Gradle Plugin 9.3.1. The physical device run used the example build configuration."
+    }
+  },
+  "dartTests": {
+    "platformInterface": {
+      "passed": 35,
+      "logSha256": "3b3d60629f6df15f2d9e4c34f528de851019b05f3ba58ebed295797e84729084"
+    },
+    "appleAdapter": {
+      "passed": 48,
+      "logSha256": "c866fab54f4a42644db191e4e650772580a431fc69123e355acfb5c127ec8213"
+    },
+    "androidAdapter": {
+      "passed": 13,
+      "logSha256": "3295b737e490cd146db2b20b05707147ec88f1fcdc3a39278eb5359710352efa"
+    }
+  },
+  "fixture": {
+    "sha256": "d8481b5a7a994afe3fa4e7758b24e6ead0b19ff4ff27de15621c50516f28291c",
+    "codec_name": "h264",
+    "profile": "High 4:4:4 Predictive",
+    "width": 160,
+    "height": 90,
+    "pix_fmt": "yuv444p10le",
+    "nb_read_frames": "8",
+    "generator": "ffmpeg -f lavfi -i testsrc2=size=160x90:rate=8:duration=1 -f lavfi -i sine=frequency=440:duration=1 -map 0:v -map 1:a -pix_fmt yuv444p10le -c:v libx264 -profile:v high444 -crf 28 -threads 1 -c:a aac -b:a 32k -fflags +bitexact -flags:v +bitexact -flags:a +bitexact -map_metadata -1 avc-high444-10bit.mkv",
+    "ffmpeg": "ffmpeg version 9.0.2 Copyright (c) 2000-2026 the FFmpeg developers"
+  },
+  "openAppleAV1Classification": {
+    "outcome": "Valid AV1 Professional 12-bit is classified as decoder.video_configuration_invalid before hardware admission. Both Apple targets retained the previous working session. This observation remains open.",
+    "bridgeSource": {
+      "packages/yl_player_media_core/darwin/native/YlFFmpegBridge/YlSoftwareVideoBridge.inc": "74b9df52d9a009df18ece35b357234ad2b02db229a93626248a579ac54eb0db4"
+    },
+    "fixture": {
+      "sha256": "8fe0d124a4b0275e0880159b1c8a1066d57e1d40fd3c2ec14becf36ea71ea89e",
+      "codec_name": "av1",
+      "profile": "Professional",
+      "width": 160,
+      "height": 90,
+      "pix_fmt": "yuv420p12le",
+      "nb_read_frames": "8"
+    },
+    "reproduction": [
+      "ffmpeg -f lavfi -i testsrc2=size=160x90:rate=8:duration=1 -pix_fmt yuv420p12le -f rawvideo pattern.yuv",
+      "aomenc --quiet --codec=av1 --good --cpu-used=6 --threads=1 --profile=2 --bit-depth=12 --input-bit-depth=12 --i420 --width=160 --height=90 --fps=8/1 --limit=8 --passes=1 --end-usage=q --cq-level=40 --ivf -o pattern.ivf pattern.yuv",
+      "ffmpeg -i pattern.ivf -f lavfi -i sine=frequency=440:duration=1 -map 0:v -map 1:a -c:v copy -c:a aac -b:a 32k -fflags +bitexact -flags:a +bitexact -map_metadata -1 av1-professional-12bit.mkv",
+      "Serve the resulting MKV as the strict replacement in decoder_budget_test.dart after starting the existing AVC session. Capture the command error and seek the original session."
+    ],
+    "iphoneReceipt": {
+      "passedCases": [
+        "unavailable AV1 hardware produces the public nonretryable error",
+        "observe strict AV1 Professional replacement on this target"
+      ],
+      "observations": [
+        "YL_DECODER_ERROR_ROW=hardware-available-negative-control-unexercised",
+        "YL_PROFESSIONAL_CODE=decoder.video_configuration_invalid",
+        "YL_PROFESSIONAL_MESSAGE=The player could not use this video codec configuration. Choose a compatible video track.",
+        "YL_PROFESSIONAL=retained-avc"
+      ],
+      "receiptSha256": "416dbc85a1b4823ed69786ac0a8d4f0a4f16e950825aeee0f268280d0b66885f",
+      "isolatedAppRemoved": true
+    },
+    "macLogSha256": "076cd254cce9b48c1bfec2fb9930ff95f263d2f47d9d5ed73589892ac4dd05f6"
+  },
+  "limits": [
+    "Software resource exhaustion was induced through controlled native budgets and observation inputs. Physical device playback covered real decoder rejection and session continuity.",
+    "Android fixed-selection and resource-coordinator cases used the JVM test environment.",
+    "API 24 physical hardware and a distribution build were outside these runs."
+  ]
+}

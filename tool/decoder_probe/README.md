@@ -169,3 +169,15 @@ each of the three seeks (before the old queue retires), and at completion.
 The issuer requires all eleven observations per transport to be visible and
 observed, with positive displayed counts and zero dropped/corrupted frames.
 Application scheduler counts alone do not qualify the native timed output.
+
+## Qualified software playback under process CPU load
+
+Copy `qualified_budget.dart.template` into the example's `integration_test`
+directory as `qualified_budget_test.dart`. Use a signed iOS DVD or macOS AV1
+host with an admission record for its exact decoder images, device and OS.
+The test waits for a software first frame, runs a 1.5-second CPU workload in
+a second Dart isolate, and observes the player during playback. It checks the
+session-scoped `resource.exhausted` message and requires the same controller
+to render AVC in hardware and seek past 8.5 seconds. The workload exercises
+the existing process-wide CPU observation. The signed limits, observations
+and decoder selection all come from the host.

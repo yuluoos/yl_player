@@ -72,28 +72,39 @@ static int ylf_sw_get_buffer(AVCodecContext *codec,AVFrame *frame,int flags) {
  frame->extended_data=frame->data;
  return 0;
 }
-static bool ylf_sw_av1_config(const uint8_t *data,size_t size,int width,int height,int *depth) {
- if(!data || size<=4 || size>1024*1024 || data[0]!=0x81 || (data[1]>>5)!=0 ||
-   (data[2]&0x10) || (data[2]&0x0c)!=0x0c || (data[2]&3)==3 || (data[3]&0xe0) || (!(data[3]&0x10) && (data[3]&15)))return false;
- Dav1dSequenceHeader seq={0};
- if(dav1d_parse_sequence_header(&seq,data+4,size-4)<0 || seq.profile!=0 ||
-  seq.layout!=DAV1D_PIXEL_LAYOUT_I420 || seq.hbd>1 || seq.max_width!=width || seq.max_height!=height)return false;
- *depth=seq.hbd?10:8;
- return ((data[2]&0x40)!=0)==(seq.hbd!=0) && !(data[2]&0x20);
+// av1C duplicates fields from the sequence header. Validate their agreement
+// before deciding whether this decoder route accepts the encoded profile.
+static int32_t ylf_av1_sequence(const uint8_t *data,size_t size,int width,int height,Dav1dSequenceHeader *seq) {
+ if(!data || size<=4 || size>1024*1024 || data[0]!=0x81 || (data[2]&3)==3 ||
+  (data[3]&0xe0) || (!(data[3]&0x10) && (data[3]&15)) ||
+  dav1d_parse_sequence_header(seq,data+4,size-4)<0 || !seq->num_operating_points ||
+  seq->max_width!=width || seq->max_height!=height)return YLFResultVideoConfigurationInvalid;
+ const struct Dav1dSequenceHeaderOperatingPoint *op=&seq->operating_points[0];
+ // dav1d stores the raw major-level bits for reduced still-picture headers.
+ int level=(op->major_level-(seq->reduced_still_picture_header?0:2))*4+op->minor_level;
+ int fields=(op->tier<<7) | ((seq->hbd!=0)<<6) | ((seq->hbd==2)<<5) |
+  (seq->monochrome<<4) | (seq->ss_hor<<3) | (seq->ss_ver<<2) | seq->chr;
+ if((data[1]>>5)!=seq->profile || (data[1]&31)!=level || data[2]!=fields)return YLFResultVideoConfigurationInvalid;
+ return YLFResultOK;
+}
+static int32_t ylf_av1_admission(const Dav1dSequenceHeader *seq,int *depth) {
+ if(seq->profile!=0 || seq->layout!=DAV1D_PIXEL_LAYOUT_I420 || seq->hbd>1)return YLFResultVideoConfigurationUnsupported;
+ *depth=seq->hbd?10:8;
+ return YLFResultOK;
 }
 static int32_t ylf_av1_format(const AVCodecParameters *parameters,
  const uint8_t *configuration,size_t size,CMVideoFormatDescriptionRef *out) {
  int depth=0;
+ Dav1dSequenceHeader seq={0};
  if(parameters->width<=0 || parameters->height<=0 || parameters->width>8192 || parameters->height>8192 ||
   ylf_video_side_data(parameters,AV_PKT_DATA_DOVI_CONF) ||
-  !ylf_sw_av1_config(configuration,size,parameters->width,parameters->height,&depth))return YLFResultVideoConfigurationInvalid;
- Dav1dSequenceHeader seq={0};
- if(dav1d_parse_sequence_header(&seq,configuration+4,size-4)<0)return YLFResultVideoConfigurationInvalid;
+  ylf_av1_sequence(configuration,size,parameters->width,parameters->height,&seq)!=YLFResultOK)return YLFResultVideoConfigurationInvalid;
  const int container[]={parameters->color_primaries,parameters->color_trc,parameters->color_space};
  const int bitstream[]={seq.pri,seq.trc,seq.mtrx};
  for(int i=0;i<3;i++)if(container[i]!=2 && bitstream[i]!=2 && container[i]!=bitstream[i])return YLFResultVideoConfigurationInvalid;
  if(parameters->color_range!=AVCOL_RANGE_UNSPECIFIED &&
   (parameters->color_range==AVCOL_RANGE_JPEG)!=(seq.color_range!=0))return YLFResultVideoConfigurationInvalid;
+ if(ylf_av1_admission(&seq,&depth)!=YLFResultOK)return YLFResultVideoConfigurationUnsupported;
  NSMutableDictionary *ext=[NSMutableDictionary dictionary];
  ext[(__bridge NSString *)kCMFormatDescriptionExtension_SampleDescriptionExtensionAtoms]=@{@"av1C":[NSData dataWithBytes:configuration length:size]};
  ext[(__bridge NSString *)kCMFormatDescriptionExtension_FullRangeVideo]=@(seq.color_range!=0);
@@ -117,7 +128,11 @@ int32_t ylf_software_video_create(YLFMediaContextRef context,int32_t stream,
   ylf_video_side_data(p,AV_PKT_DATA_DOVI_CONF))return YLFResultVideoConfigurationInvalid;
  int depth=8;const AVCodec *implementation=NULL;
  if(p->codec_id==AV_CODEC_ID_AV1){
-  if(!ylf_sw_av1_config(p->extradata,p->extradata_size,p->width,p->height,&depth))return YLFResultVideoConfigurationInvalid;
+  Dav1dSequenceHeader seq={0};
+  int32_t parsed=ylf_av1_sequence(p->extradata,p->extradata_size,p->width,p->height,&seq);
+  if(parsed!=YLFResultOK)return parsed;
+  int32_t admitted=ylf_av1_admission(&seq,&depth);
+  if(admitted!=YLFResultOK)return admitted;
   implementation=avcodec_find_decoder_by_name("libdav1d");
  }else if(p->codec_id==AV_CODEC_ID_VP9 && (p->profile==0 || p->profile==2)){
   // Profile 0 normatively fixes 8-bit 4:2:0. Demux-only discovery need not
@@ -299,8 +314,12 @@ int32_t ylf_software_video_copy_descriptor(YLFSoftwareVideoConfigurationRef conf
  AVStream *stream=config->format->streams[0];AVCodecParameters *p=stream->codecpar;
  int depth=0,full=-1;
  if(p->codec_id==AV_CODEC_ID_AV1){
-  if(!ylf_sw_av1_config(p->extradata,p->extradata_size,p->width,p->height,&depth))return YLFResultVideoConfigurationInvalid;
-  Dav1dSequenceHeader seq={0};dav1d_parse_sequence_header(&seq,p->extradata+4,p->extradata_size-4);full=seq.color_range!=0;
+  Dav1dSequenceHeader seq={0};
+  int32_t parsed=ylf_av1_sequence(p->extradata,p->extradata_size,p->width,p->height,&seq);
+  if(parsed!=YLFResultOK)return parsed;
+  int32_t admitted=ylf_av1_admission(&seq,&depth);
+  if(admitted!=YLFResultOK)return admitted;
+  full=seq.color_range!=0;
  }else if(p->codec_id==AV_CODEC_ID_VP9){
   if(p->profile==0 && (p->format==AV_PIX_FMT_NONE || p->format==AV_PIX_FMT_YUV420P))depth=8;
   else if(p->profile==2 && p->format==AV_PIX_FMT_YUV420P10LE)depth=10;
