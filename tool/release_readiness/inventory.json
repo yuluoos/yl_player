@@ -1657,6 +1657,11 @@
       "path": "docs/superpowers/reports/evidence/2026-12-02-apple-rtmp/sustained.json",
       "sha256": "92169a95eaa04b8007f63e4f27cb1b3449d364672477c952db428b781d85434b",
       "kind": "report"
+    },
+    "android-mitv-rtmp-timestamps-and-format-20261202": {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-rtmp-timestamps/results.json",
+      "sha256": "52581b7eac50907bc77294c6691499b53aa5d31030c2cf982b3d89e03d537f3e",
+      "kind": "report"
     }
   },
   "rows": [
@@ -2279,10 +2284,11 @@
         "android-mitv-request-budgets-consumer-20261122",
         "current-candidate-20261125",
         "android-jvm-and-emulators-fca3d1ca",
-        "android-mitv-distribution-rtmp-20261202"
+        "android-mitv-distribution-rtmp-20261202",
+        "android-mitv-rtmp-timestamps-and-format-20261202"
       ],
       "acceptance": null,
-      "nextAction": "qualify-remaining-stream-and-device-boundaries-after-mitv-faults-and-sustained-single-connection-pass"
+      "nextAction": "qualify-representative-subscriptions-and-remaining-device-stream-profiles-after-timestamp-and-format-boundaries"
     },
     {
       "requirement": "CAP-RTMP",
@@ -3234,10 +3240,11 @@
         "android-mitv-distribution-err11-err01-20261202",
         "android-mitv-distribution-dns-20261202",
         "android-mitv-distribution-rtmp-20261202",
-        "android-mitv-distribution-dns-fix-20261202"
+        "android-mitv-distribution-dns-fix-20261202",
+        "android-mitv-rtmp-timestamps-and-format-20261202"
       ],
       "acceptance": null,
-      "nextAction": "qualify-remaining-error-families-after-distribution-dns-correlation"
+      "nextAction": "qualify-remaining-error-families-after-rtmp-container-and-protocol-correlation"
     },
     {
       "requirement": "REG-DIAG",

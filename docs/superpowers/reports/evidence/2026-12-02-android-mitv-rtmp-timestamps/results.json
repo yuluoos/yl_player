@@ -1,0 +1,369 @@
+{
+  "requirements": [
+    "CAP-RTMP",
+    "REG-DIAG"
+  ],
+  "scope": "Partial Android consumer evidence",
+  "device": {
+    "model": "MiTV-MTTP0",
+    "api": 28,
+    "abi": "armeabi-v7a"
+  },
+  "package": {
+    "id": "com.example.tvs",
+    "versionName": "1.2.9",
+    "versionCode": 1002,
+    "abi": "armeabi-v7a",
+    "installedSha256": "0fb6067bd52fe82ac3312fda190a67b166fd2524a7078456cc8337de70031107",
+    "tvsCommit": "65e97783d4677dc07dae96a0b2f1f47ed6d84d1f",
+    "playerPin": "41e0b7fb9e2a7559a6158f008a157e66b9fd9f24",
+    "signatureReceipt": {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-err02-dns-fix/results.json",
+      "sha256": "8cc6b8db3d73a35adca5835ce03f78004dbd3d5953bb1a915a61e8332648f020"
+    }
+  },
+  "fixture": {
+    "method": "Temporary TVS live subscription. A loopback RTMP v3 fixture sent valid classic FLV audio/video tags in real time. It kept accepting connections and did not end the stream to trigger either timestamp change. The successor connection changed video from red to green. Samples came from three interior pixels of each physical-device screenshot.",
+    "reset": "H.264/AAC. After verifying red, reset the active connection timestamp on a video packet and apply the same offset to subsequent audio.",
+    "wrap": "H.264 without audio. Start 20 seconds before unsigned 32-bit millisecond rollover and maintain 50 ms frame spacing across zero.",
+    "mp3": "H.264 with MP3 audio served over plain RTMP. ffprobe identified both input tracks.",
+    "secure": "Same reachable address/port and stream path as the MP3 control, selected with the rtmps scheme. The peer counted all accepted TCP connections.",
+    "inputs": [
+      {
+        "flvSha256": "12e1ff3baf209f31fc11edfebafd582bc25046b9eba590a2bd1d55231bf98277",
+        "streams": [
+          {
+            "codec_name": "h264",
+            "width": 320,
+            "height": 180
+          },
+          {
+            "codec_name": "aac",
+            "sample_rate": "44100"
+          }
+        ]
+      },
+      {
+        "flvSha256": "4351fe37361b5b6f07bcb7c619a4305c94d42f17bd2f8006ee2622ce04671383",
+        "streams": [
+          {
+            "codec_name": "h264",
+            "width": 320,
+            "height": 180
+          },
+          {
+            "codec_name": "aac",
+            "sample_rate": "44100"
+          }
+        ]
+      },
+      {
+        "flvSha256": "1c86a469f4fb780def01985d06264034e481e5d6a44d95c84fe29fd8e95ebdd6",
+        "streams": [
+          {
+            "codec_name": "h264",
+            "width": 320,
+            "height": 180
+          },
+          {
+            "codec_name": "mp3",
+            "sample_rate": "44100"
+          }
+        ]
+      }
+    ]
+  },
+  "cases": {
+    "reset": {
+      "pid": 22520,
+      "before": {
+        "time": 1796152221.225921,
+        "expected": [
+          224,
+          64,
+          64
+        ],
+        "samples": [
+          [
+            255,
+            72,
+            54
+          ],
+          [
+            255,
+            72,
+            54
+          ],
+          [
+            255,
+            72,
+            54
+          ]
+        ]
+      },
+      "activeConnection": 2,
+      "recovered": {
+        "time": 1796152227.279338,
+        "expected": [
+          40,
+          188,
+          80
+        ],
+        "samples": [
+          [
+            8,
+            182,
+            71
+          ],
+          [
+            8,
+            182,
+            71
+          ],
+          [
+            8,
+            182,
+            71
+          ]
+        ]
+      },
+      "stopObserved": 1796152238.4142962,
+      "observationEnd": 1796152246.550003,
+      "events": [
+        {
+          "at": 1796152217.139894,
+          "mode": "reset",
+          "connection": 2,
+          "event": "connected"
+        },
+        {
+          "at": 1796152223.671436,
+          "mode": "reset",
+          "connection": 2,
+          "event": "timestamp",
+          "track": 9,
+          "previous": 6459,
+          "current": 0
+        },
+        {
+          "at": 1796152223.6945379,
+          "mode": "reset",
+          "connection": 2,
+          "event": "timestamp",
+          "track": 8,
+          "previous": 6507,
+          "current": 22
+        },
+        {
+          "at": 1796152223.717443,
+          "mode": "reset",
+          "connection": 2,
+          "event": "closed"
+        },
+        {
+          "at": 1796152225.526923,
+          "mode": "reset",
+          "connection": 3,
+          "event": "connected"
+        },
+        {
+          "at": 1796152230.8686988,
+          "mode": "reset",
+          "connection": 3,
+          "event": "closed"
+        }
+      ],
+      "diagnostics": [
+        {
+          "reference": "51681205-de1e-4915-aa22-dc75d84d4192",
+          "status": "none",
+          "code": "network.failed"
+        }
+      ],
+      "leak": false
+    },
+    "wrap": {
+      "pid": 23054,
+      "before": {
+        "time": 1796152276.195157,
+        "expected": [
+          224,
+          64,
+          64
+        ],
+        "samples": [
+          [
+            223,
+            64,
+            63
+          ],
+          [
+            223,
+            64,
+            63
+          ],
+          [
+            223,
+            64,
+            63
+          ]
+        ]
+      },
+      "activeConnection": 1,
+      "recovered": {
+        "time": 1796152296.117307,
+        "expected": [
+          40,
+          188,
+          80
+        ],
+        "samples": [
+          [
+            41,
+            188,
+            81
+          ],
+          [
+            41,
+            188,
+            81
+          ],
+          [
+            41,
+            188,
+            81
+          ]
+        ]
+      },
+      "stopObserved": 1796152306.893143,
+      "observationEnd": 1796152315.01719,
+      "events": [
+        {
+          "at": 1796152272.261399,
+          "mode": "wrap",
+          "connection": 1,
+          "event": "connected"
+        },
+        {
+          "at": 1796152292.298626,
+          "mode": "wrap",
+          "connection": 1,
+          "event": "timestamp",
+          "track": 9,
+          "previous": 4294967257,
+          "current": 11
+        },
+        {
+          "at": 1796152292.348421,
+          "mode": "wrap",
+          "connection": 1,
+          "event": "closed"
+        },
+        {
+          "at": 1796152293.6716642,
+          "mode": "wrap",
+          "connection": 2,
+          "event": "connected"
+        },
+        {
+          "at": 1796152299.594149,
+          "mode": "wrap",
+          "connection": 2,
+          "event": "closed"
+        }
+      ],
+      "diagnostics": [
+        {
+          "reference": "f0321d1b-8529-4df9-a591-2bf2b8eba9ed",
+          "status": "none",
+          "code": "network.failed"
+        }
+      ],
+      "leak": false
+    },
+    "mp3": {
+      "pid": 23622,
+      "message": "所有可用直播源播放失败。源 1/1（启动播放）：媒体格式无效或不受支持（参考编号：b884fd49-2c9a-4b0d-81a0-34ee452ef7e2）。请检查网络或源配置后重新选择频道，或尝试其他线路。",
+      "reference": "b884fd49-2c9a-4b0d-81a0-34ee452ef7e2",
+      "diagnostics": [
+        {
+          "reference": "b884fd49-2c9a-4b0d-81a0-34ee452ef7e2",
+          "status": "none",
+          "code": "container.unsupported"
+        }
+      ],
+      "leak": false,
+      "events": [
+        {
+          "at": 1796152340.463446,
+          "mode": "mp3",
+          "connection": 1,
+          "event": "connected"
+        },
+        {
+          "at": 1796152340.545105,
+          "mode": "mp3",
+          "connection": 1,
+          "event": "closed"
+        }
+      ],
+      "observationEnd": 1796152351.1041532
+    },
+    "secure": {
+      "pid": 24250,
+      "message": [
+        "所有可用直播源播放失败。源 1/1（启动播放）：播放器不支持该地址的网络协议，请更换线路（参考编号：336a0e93-b925-4a1a-bd32-3da72f692e18）。请检查网络或源配置后重新选择频道，或尝试其他线路。"
+      ],
+      "diagnostics": [
+        {
+          "reference": "336a0e93-b925-4a1a-bd32-3da72f692e18",
+          "status": "none",
+          "code": "network.protocol_unsupported"
+        }
+      ],
+      "leak": false,
+      "peerConnections": [],
+      "observedStart": 1796152393.4414,
+      "observationEnd": 1796152429.931138
+    }
+  },
+  "connectionScope": "Timestamp observations start at the connection displaying the verified red frame. Channel selection can also open a preview before that interval. The two terminal-error cases used separate cold processes. Collected same-PID YlPlayer:E and flutter:I entries were checked for the fixture playpath and RTMP URL.",
+  "screens": [
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-rtmp-timestamps/reset-before.png",
+      "sha256": "34ebf4343a35e4b097a1a4f5da5c4abab51c91d9830ea232c62db4585ebfbfb5"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-rtmp-timestamps/reset-after.png",
+      "sha256": "b84a8611c83764c8037d6e55662af3fd7b0d1a69e5d3b3f6497c7b4155aca883"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-rtmp-timestamps/wrap-before.png",
+      "sha256": "46e3ff904074145473dec1ef12900bd651f87cebf00a8bf18555409777a07253"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-rtmp-timestamps/wrap-after.png",
+      "sha256": "d3453227907c6e16320331fb570fd2ee3dccf23eacca14c476e08adfaba20946"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-rtmp-timestamps/mp3-error.png",
+      "sha256": "43abb6f7d662ce269c4d9c644b94524aecb2362f467dbc187c4c8787462103a8"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-rtmp-timestamps/secure-error.png",
+      "sha256": "1c537d5e81250f491da2fc1fafc77bae2c654be645ddaec2000ca6f950569e19"
+    }
+  ],
+  "cleanup": {
+    "temporarySubscriptionRemoved": true,
+    "originalSubscriptionPreserved": true,
+    "reversePortsRemoved": [
+      27931,
+      27932,
+      27933,
+      27934
+    ],
+    "foregroundAfter": "TVS home",
+    "installedPackageRetained": true
+  }
+}

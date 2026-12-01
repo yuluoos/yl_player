@@ -73,6 +73,12 @@ PERF-BASELINE / RELEASE-CONSUMERS / RELEASE-CI及platform=all。
 当前产品决定以需求v2.2为准：PD-01、PD-02、PD-03均已确认。历史P08计划中的
 “PD-02/03尚未确认”不是当前阻塞；具体DRM/Dolby/设备/参考缺口仍需独立解决。
 
+## 2026-12-02 小米电视正式包 RTMP 时间戳、编码与协议边界
+
+TVS `65e9778` 的正式 armv7 包在小米电视上验证了两次 RTMP 时间戳变化。H.264/AAC 出现红色画面后，视频时间戳从 6459 毫秒回到 0；纯 H.264 流以每帧 50 毫秒从 4294967257 自然回绕到 11。对端持续提供媒体，播放器在两次变化后各重新连接一次并显示绿色画面。退出直播后，对端确认连接关闭，随后八秒均无重连。CAP-RTMP 仍待代表性订阅和其他设备、流组合验收。
+
+同一正式包播放 H.264/MP3 时，服务端收到一次连接，电视提示“媒体格式无效或不受支持”。同一端点改用 RTMPS 后，电视提示“播放器不支持该地址的网络协议，请更换线路”，服务端收到零次连接。两个屏幕编号分别与同进程的 `container.unsupported` 和 `network.protocol_unsupported` 一致。REG-DIAG 已补充这两类诊断，其他错误类别仍待验证。[实机回执、连接记录与截图](../../docs/superpowers/reports/evidence/2026-12-02-android-mitv-rtmp-timestamps/results.json)
+
 ## 2026-12-02 小米电视正式包完成 Android ERR-02 验收
 
 TVS 在实际发生上游域名解析失败时记录播放线路与参考编号。修复版 armv7 APK 的 SHA-256 为 `0fb6067bd52fe82ac3312fda190a67b166fd2524a7078456cc8337de70031107`，与电视覆盖安装后回读的摘要一致。在两个独立进程中直接播放失败域名，以及经 302 跳转、打开 HLS 清单、请求分片和无扩展名媒体时，界面均显示“无法解析播放服务器地址”，参考编号与同进程的 `network.dns_failed` 日志吻合。受控重定向端点从修复前的四次请求降至一次。真实 500、502、404 保留各自的 HTTP 提示。首线路 DNS 失败后，后一线路的真实 500 及成功出画面分别通过复验。[实机回执](../../docs/superpowers/reports/evidence/2026-12-02-android-mitv-err02-dns-fix/results.json) · [整组验收声明](../../docs/superpowers/reports/evidence/2026-12-02-android-mitv-err02-dns-fix/acceptance.json)
