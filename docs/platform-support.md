@@ -139,6 +139,15 @@ preservation alone does not prove post-lease rollback. Audio-track presence does
 not establish audible quality, AV sync, physical/minimum-OS coverage, endurance,
 or real subscription availability.
 
+On macOS 27.2 and iPhone 16 (iOS 27.2), closing the independent test peer
+during handshake returned `network.rtmp_handshake_failed` after one connection
+and before session admission. During established playback, three disconnects
+recovered output on the same session. A fourth exhausted the retry budget.
+All seven playback cases passed on both targets. The iOS 27.2 simulator passed
+the handshake case and 23 native protocol, peer, recovery and lifecycle tests.
+Its six AVC playback cases returned `decoder.unavailable`.
+[RTMP device, simulator and peer receipts](superpowers/reports/evidence/2026-12-01-apple-live-errors/results.json)
+
 ## Policy matrix
 
 | Requirement | Android Media3 | Apple AVPlayer | Apple managed fallback |
@@ -208,9 +217,12 @@ both loads. On iOS, AVPlayer can wait until the first-frame deadline before
 reporting a denied HLS key.
 [Apple HTTP 403 request counts and recovery](superpowers/reports/evidence/2026-12-01-apple-http-403-boundaries/results.json)
 
-The full hosted workflow on `68bd5a07` passed its release gate.
-Physical device jobs are available separately on manual dispatch.
-[Hosted CI #188](https://github.com/yuluoos/yl_player/actions/runs/45942757467)
+The full hosted workflow on `35eef8c2` passed its release gate. The run
+covered Android API 24 and 36 emulators, iOS simulator and macOS integration,
+independent consumers, FFmpeg reproducibility and publication checks. All five
+downloaded archives matched their GitHub SHA-256 digests. Physical CI jobs
+are available separately on manual dispatch.
+[Hosted CI #195](https://github.com/yuluoos/yl_player/actions/runs/46596530373) · [Verified CI receipt](superpowers/reports/evidence/2026-12-01-main-35eef8c2/hosted-ci.json)
 
 On iPhone 16 (iOS 27.2), the native HLS path returned
 `AVErrorDecoderNotFound` (`avplayer.-11833`) for the DVD fixture’s MPEG-2
@@ -974,6 +986,17 @@ and a new provider container read the original channels. A subsequent valid
 refresh replaced them with the new channel, which also survived reopening.
 These runs used isolated debug hosts and the production TVS provider.
 [ERR-01 results and consumer source hashes](superpowers/reports/evidence/2026-12-01-apple-subscription-refresh/results.json)
+
+Independent macOS and signed iPhone 16 Release apps exercised the TVS
+subscription provider, the native script resolver and the public player.
+Invalid refreshes retained the saved channels. The resolver remained reusable
+after a deadline, an unavailable host API and an invalid result. A rejected
+HLS key received one authenticated request, and playback rendered a first
+frame after access was restored. On macOS and the iOS simulator, the TVS
+controller also tried ten denied sources in order, reported the first eight
+and counted the remaining two. Replacing, stopping or disposing the player
+closed a pending request and fenced its delayed result.
+[Release builds and live-source diagnostics](superpowers/reports/evidence/2026-12-01-apple-live-errors/results.json)
 
 ## P02 physical iPhone continuation (2026-10-20)
 

@@ -1,0 +1,297 @@
+{
+  "playerCommit": "35eef8c280a23d1090f279f3eacc0bcb567023a1",
+  "toolchain": {
+    "flutter": "3.50.0",
+    "xcode": "27.2",
+    "macos": "27.2 arm64",
+    "simulator": "iPhone 18 Pro, iOS 27.2",
+    "physical": "iPhone 16, iOS 27.2 (24B119)"
+  },
+  "testedFileSHA256": {
+    "docs/superpowers/reports/evidence/2026-12-01-apple-live-errors/release_consumer.dart": "96a20f89455f9b92134e19958570328c6c59f677ba99fee42f7e00caffb6fc77",
+    "docs/superpowers/reports/evidence/2026-12-01-apple-live-errors/live_attempts_test.dart": "f637399dad611420f97ebe9db5e5a659ceb46afd2ce21f0d29c616b69234dd28",
+    "packages/yl_player/example/integration_test/rtmp_playback_test.dart": "6b1385edb1b1c1082b060dc2fbd8774aca2c24c34cef905d3d4ee52fd6d1f991",
+    "packages/yl_player/example/integration_test/support/authenticated_hls_server.dart": "70531be3bc80b5b9146f2a3696b82cab0eddea3a29924ee7e83c302c1a0594a9",
+    "packages/yl_player/example/integration_test/support/apple_strict_support.dart": "2e9af58bf28307a65881a214d6c15dd25ce841297f71532826b2c510e3555631",
+    "packages/yl_player/example/integration_test/support/android_frame_observation.dart": "be760adeb04a067df705e5da2e4ad8bc19e372a61f4f118e9a0cfd06bec2add9",
+    "tool/rtmp_acceptance/run.py": "b7edd004730fcb6a69542e418893e9953726afbeaf328c1bffe45b0c966cca7b",
+    "packages/yl_player/example/assets/test_media/hls_key.bin": "2ed66c3abfb584a7b5f04fb633e54509576fb5137fa67207dcc6cf92570f983d",
+    "packages/yl_player/example/assets/test_media/hls_encrypted_segment0.ts": "aa751babcc34a57b8b23d25db870f7b504c59deeefe29f882ae29406dbd40f9e",
+    "docs/superpowers/reports/evidence/2026-12-01-apple-live-errors/dash_dns_probe.dart": "523c0cb140d73c50992378d4e35f43904bdb24cda71132e27915fc8b785de0b8",
+    "packages/yl_player/example/assets/test_media/dash_variants/manifest.mpd": "1c9d2979524b0d1939fc6f2eefd83694cc6b832172dd22c725d44e2b8b47edbe"
+  },
+  "tvsCommit": "88748f965a8de4b1d25bfbf4516369e34d9592fc",
+  "tvsSourceSHA256": {
+    "lib/app/box.dart": "23685b7252d909c81d5d37dc80d0269a2af7270af43e40ea310d36f5186c2f06",
+    "lib/app/theme.dart": "5d67d8571055ad2d6e1125d02e85f21feadeeee63f38fabe605ce4aada215d25",
+    "lib/models/app_error.dart": "42ba4735f8edc5702c45aa1c77134f8dacbc88aa94a093164153d07f118787f6",
+    "lib/models/app_error.freezed.dart": "1da23b3ee0255f9e146cacade0e1ea0b2231095f7f7781dd48148a023542affd",
+    "lib/models/app_settings.dart": "9f4cf73e6a70d97edc112b476e1bd208618f9865abf4ae2770248f9707d46b0c",
+    "lib/models/app_settings.g.dart": "31adcea82dafb5aa2dfceb7dd9ce3415774754139d92891eb21ec73187d5da08",
+    "lib/models/live_channel.dart": "2d20289ac6563c0bf8101f33ab586091baac37ec73ab6ccc1d7e18aa08eb7cb5",
+    "lib/models/live_channel.freezed.dart": "48d0013a2a06858f8c4aa253e4626178bf05ebe631caa4722af4d60259a5b48f",
+    "lib/models/live_channel.g.dart": "02d63b973bd5db78c432d404800cabad75abfdb6d14a9e9f05019722bc0b9eb2",
+    "lib/models/live_source.dart": "564cb7fd634d1cd87f8b2fd9bb74b4db11d4699c054582c0a6e20fcbc6866d5c",
+    "lib/models/live_source.freezed.dart": "b841d63d97ebbc4aa0710afd04516f11e9438482f542db748b6e3078521bd798",
+    "lib/models/live_source.g.dart": "e061f13db9247b65b8a04f85e98dc61f27eead894acda19d65bf17b76191ed4a",
+    "lib/models/media_traffic.dart": "92a8e03c24252f34b697189fb423bceb5db498a73676c4423698dde5ff7ff3a5",
+    "lib/models/media_traffic.freezed.dart": "b86b2c1299d8393ce5c04cf8302b2bdf2d87fed780e31a2cd1d2352c91522aae",
+    "lib/providers/isar_provider.dart": "d83983830822a220026b9e5e40e268526a0d55db2dad35620e2ef40742b72b97",
+    "lib/providers/isar_provider.g.dart": "318d180be6f9e888679db02773339e758ef020d97b8ca14ddd24d1e649ac1bf8",
+    "lib/providers/live_source_provider.dart": "871f7d859fd97b1807471af1a4f5876128a9573b88e0c185ea19fc1593eedf19",
+    "lib/providers/live_source_provider.g.dart": "41c7d48865a031b5e3784e373f8ec7de4b2c0762baf0e1cdbc785ae81bb9add9",
+    "lib/providers/settings_provider.dart": "946ac3bc2a78df3c6ed49c006638ef88cf04e2dc761225db78dd6b7003d0a528",
+    "lib/providers/settings_provider.g.dart": "fc6835f6fc4447cbab7630cf3e4019eda0a6eac16f8e2db636230c2c22069fc4",
+    "lib/session/doh_resolver.dart": "9baedcdaebaf8ab5d103b73147ce2357ee4a554f49020a9b50855fb1ac0ab455",
+    "lib/session/network_service.dart": "8daff1588cf011c037157559b6e92a3d1beee687aa5c1039805240c814b2421a",
+    "lib/session/network_service.g.dart": "7e294a305daa74d1ac4840d60871b38ae4219243b1a4d303f092ae01af66056e",
+    "lib/session/outbound_http.dart": "e5b48cc2d87b5f328b811255761cd72e10ce48c7abc742a8c8b4297f42af9c37",
+    "lib/session/outbound_http.g.dart": "786e28271df802ebc0c8ad8f4314a2e78b7c6ff74e61ad07708fec4961b82ffe",
+    "lib/utils/device_utils.dart": "6c048ca6ab34b6f8d5d7f35d01231949271b1df4e0981c16d55ed1efa362c814",
+    "lib/utils/device_utils.g.dart": "a770d906cc3d73aec39ba6f1d9b623ce676a4a38ce375caeea0b0c8141a83eb8",
+    "lib/utils/live_player_controller.dart": "5ba0653589c870edf0ab804d8043f2e6aa0253691d3d19c9333e399509b49eb5",
+    "lib/utils/live_source_error.dart": "5a5c4da56814b935ad7fb975b765702571d36d3c5c5f2bb7601a8d9160ea12f4",
+    "lib/utils/live_source_manager.dart": "acdf48eb0d2ef473e5d51b8d346c95e79f1c745291cc0f04a55497406d0ab8b8",
+    "lib/utils/live_source_parser.dart": "7490411dbfe5f9c41814334103a79e56c1ea11f281fb068983638b704d3f95ca",
+    "lib/utils/live_source_url.dart": "0cbd2288b49822f62520d02bf1035e6ec6d6b3495f0de495bd471c4c59e426d9",
+    "lib/utils/logger.dart": "e1753ce35132fb9f5212a94e6b1aff86a9976efa3d47ad91ad3762da60d1b483",
+    "lib/utils/media_startup.dart": "793b0fc0bd229550713572f5627f4ed82cc55dce54deddac270b1765ca35b015",
+    "lib/utils/video_playback_error.dart": "b30084787faba83f41f3784fb087f247e71a6dcfb62aff3cda105d23bbbd587e",
+    "lib/widgets/focus_wrapper.dart": "43d276c9f4df29e16d49d45554e24b93273548516efba62d26917af3929280b0",
+    "lib/widgets/glass_surface.dart": "93438d881195b85f5a6e1724966c2356eaa2ffc77aa83f64473b05e3d5cc2a46",
+    "test/modules/live/features/live_attempt_diagnostics_test.dart": "4ec4ce61f81a250e3995ba37001e61c3210a5c43813265e08f36ee6d90400c6d"
+  },
+  "liveSourceAttempts": {
+    "tvsUnit": {
+      "passed": 13,
+      "cases": [
+        "user summary includes opening stage safe reference and guidance network.http_forbidden",
+        "user summary includes opening stage safe reference and guidance network.dns_failed",
+        "user summary includes opening stage safe reference and guidance network.http_status.429",
+        "script user reference unwraps startup and business failures",
+        "only bounded diagnostic tokens become user references",
+        "keeps eight actual failures with source order and diagnostic identity",
+        "validation skips and actual opens have distinct stages",
+        "untrusted diagnostic fields are bounded and redacted",
+        "runtime failures retain interruption and reconnect identities without adding retries",
+        "RTMP exhausted failure does not add business reconnects",
+        "late cancelled opening after replace cannot replace current diagnostics",
+        "late cancelled opening after stop cannot replace current diagnostics",
+        "late cancelled opening after dispose cannot replace current diagnostics"
+      ],
+      "logSHA256": "ee478e13c3b68ae68af7c49edcfd3a9b5f93f6714bb849bab2578dcc22148f74"
+    },
+    "macos": {
+      "passed": 4,
+      "cases": [
+        "TVS live source diagnostics: ten denials",
+        "TVS live source diagnostics: replace",
+        "TVS live source diagnostics: stop",
+        "TVS live source diagnostics: dispose"
+      ],
+      "logSHA256": "9f96b3f11fe87795ed02711856a0c0830d4adba6d7ce8d237ad41f9fd88a2a82"
+    },
+    "iosSimulator": {
+      "passed": 4,
+      "cases": {
+        "TVS live source diagnostics: ten denials": "passed",
+        "TVS live source diagnostics: replace": "passed",
+        "TVS live source diagnostics: stop": "passed",
+        "TVS live source diagnostics: dispose": "passed"
+      },
+      "responseSHA256": "3f039f0f4340060b29b1f5bf0e7abc4bc1b71dcb90a36d25bd3b8ffac5174364"
+    },
+    "scope": "TVS LivePlayerController with the public native Apple player. An adapter delays delivery of a real cancelled open. The ten denials, observed request order, old TCP disconnect, and replacement error are real. The TVS unit suite independently covers validation skips and untrusted diagnostics with a test player."
+  },
+  "releaseConsumers": {
+    "hosts": {
+      "macos": {
+        "configuration": "Release",
+        "passed": [
+          "subscription refresh",
+          "resolver faults and reuse",
+          "HLS key refusal and recovery"
+        ],
+        "aotSHA256": "bbbc5267a99ccb908b3f293c48e1f82ba9bdef4108547b9cbf5a0d585d6fd28a",
+        "receiptSHA256": "b5a8ef8d92d600b13dfa4700f83d57e0b2111fcfe5e4761358b5fccdc4de6464"
+      },
+      "iphone16": {
+        "configuration": "Release",
+        "passed": [
+          "subscription refresh",
+          "resolver faults and reuse",
+          "HLS key refusal and recovery"
+        ],
+        "aotSHA256": "e4098076103ae6048f21b093b8429fe10a292ddc7487e0402b82bc1e98db05b6",
+        "receiptSHA256": "78a1e7c45786318b2f0a7c062e60d46122cc73e1cb96a40ed04e7832f91f6c75"
+      }
+    },
+    "scope": "Isolated AOT Flutter consumers, including the signed app on iPhone. Preserved subscription data for HTML, empty body and header-only M3U, then refreshed successfully. QuickJS returned timeout, host_api_unsupported and invalid_result and was reused after each. A denied AES-128 key sent one authenticated request; reloading after authorization rendered a first frame. Both runs used isolated app identifiers.",
+    "isolatedAppRemovedFromPhone": true
+  },
+  "independentBuilds": {
+    "android": {
+      "configuration": "debug",
+      "minSdk": 24,
+      "compileSdk": 36,
+      "apkSHA256": "d5a4e766f9cb170386101b4d0a219ce48749942ca69913a0e793b18d1e3d8416",
+      "assembleLogSHA256": "7649235a3249517762fae1332b0d0113041bb9af367d91f90392b9ff68dc2100"
+    },
+    "apple": [
+      {
+        "platform": "ios",
+        "manager": "cocoapods",
+        "configuration": "Debug",
+        "minimumOS": "15.0",
+        "architectures": [
+          "arm64"
+        ],
+        "linkLogSHA256": "cfe3404dd21c343b8b9a605075cb9c995b1a6350d4552bfeeeaeb8a0bb6c0f92"
+      },
+      {
+        "platform": "ios",
+        "manager": "swiftpm",
+        "configuration": "Debug",
+        "minimumOS": "15.0",
+        "architectures": [
+          "arm64"
+        ],
+        "linkLogSHA256": "88604aa832a74d9e298ed8cb76631f8d6e2f369a75446e4b78fac20da7973526"
+      },
+      {
+        "platform": "macos",
+        "manager": "cocoapods",
+        "configuration": "Release",
+        "minimumOS": "12.0",
+        "architectures": [
+          "x86_64",
+          "arm64"
+        ],
+        "linkLogSHA256": "e695f313a0a18ff3f39a260ab39087882491c19026463293e29fdd3bd2791ac4"
+      },
+      {
+        "platform": "macos",
+        "manager": "swiftpm",
+        "configuration": "Release",
+        "minimumOS": "12.0",
+        "architectures": [
+          "x86_64",
+          "arm64"
+        ],
+        "linkLogSHA256": "3d7cb12bb6c9a4a542d0d0d99f95d31544f61b6327b4e547391f1f2a348d1caf"
+      }
+    ]
+  },
+  "rtmp": {
+    "independentServer": "MediaMTX v1.21.1, Darwin arm64",
+    "serverArchiveSHA256": "25e20ed41611f1f3103b8359585210b29b11b69fa0d9e11bd11b92f7bbcb42ef",
+    "macosPlayback": {
+      "passed": 6,
+      "cases": [
+        "RTMP independent AVC AAC and AVC-only mounted output and stop",
+        "RTMP policy assess load parity rejects before connect and survivor advances",
+        "RTMP missing candidate preserves survivor without claiming lease rollback",
+        "RTMP silent setup cancellation and replacement fence stale work",
+        "RTMP public pause suspends blocked input beyond fifteen seconds",
+        "RTMP three lifetime recoveries fresh output fourth drop terminal and stop fences backoff"
+      ],
+      "logSHA256": "9e47f0d421940b957c5c89d26d35ca070d48c7de07d36c822494f537ea48de02",
+      "proxy": {
+        "accepted": 14,
+        "closed": 14,
+        "active": 0,
+        "outcome": {
+          "kind": "success",
+          "commandExitCode": 0
+        },
+        "cleanupComplete": true,
+        "receiptSHA256": "0809ac4c643aef7ca1d2d9486139dd75a1154253379993651775c8b3f825ed5e"
+      }
+    },
+    "macosHandshake": {
+      "passed": 1,
+      "cases": [
+        "RTMP peer closes during handshake before a session is admitted"
+      ],
+      "logSHA256": "0d8fa631284d52bc1dd02ec1c5d5fbcf6bc27c40f7236d02144cd725fb992ed6",
+      "proxy": {
+        "accepted": 1,
+        "closed": 1,
+        "active": 0,
+        "outcome": {
+          "kind": "success",
+          "commandExitCode": 0
+        },
+        "cleanupComplete": true,
+        "receiptSHA256": "3e7f6ccdd90c19ccdac7d3406aa0f2eb5e80b78e02aff736d7e39333da175e9a"
+      }
+    },
+    "iosSimulator": {
+      "passed": 1,
+      "cases": {
+        "RTMP peer closes during handshake before a session is admitted": "passed",
+        "RTMP independent AVC AAC and AVC-only mounted output and stop": "failed",
+        "RTMP policy assess load parity rejects before connect and survivor advances": "failed",
+        "RTMP missing candidate preserves survivor without claiming lease rollback": "failed",
+        "RTMP silent setup cancellation and replacement fence stale work": "failed",
+        "RTMP public pause suspends blocked input beyond fifteen seconds": "failed",
+        "RTMP three lifetime recoveries fresh output fourth drop terminal and stop fences backoff": "failed"
+      },
+      "responseSHA256": "e4f6728916e0ebc51eba1a1a3e0a14cb98126fa17151f0cc5ab7ad83c09f9a07"
+    },
+    "simulatorPlaybackFailure": "decoder.unavailable before AVC playback in all six output-dependent cases",
+    "iosNative": {
+      "passed": 23,
+      "failed": 0,
+      "skipped": 0,
+      "suites": [
+        "YlRtmpProtocolTests",
+        "YlRtmpPeerTests",
+        "YlRtmpRecoveryTests",
+        "YlRtmpLifecycleTests"
+      ],
+      "summarySHA256": "dd4113f6cafe190b6670a816a4057157c28c1e1876a2bfb844c710977bd1bae3"
+    },
+    "iphone16": {
+      "configuration": "Profile",
+      "cases": {
+        "RTMP peer closes during handshake before a session is admitted": "success",
+        "RTMP independent AVC AAC and AVC-only mounted output and stop": "success",
+        "RTMP policy assess load parity rejects before connect and survivor advances": "success",
+        "RTMP missing candidate preserves survivor without claiming lease rollback": "success",
+        "RTMP silent setup cancellation and replacement fence stale work": "success",
+        "RTMP public pause suspends blocked input beyond fifteen seconds": "success",
+        "RTMP three lifetime recoveries fresh output fourth drop terminal and stop fences backoff": "success"
+      },
+      "passed": 7,
+      "receiptSHA256": "df831337a00f42449f0fdc3e3465aa0bf6244922563becdb69185c5a41491ce2",
+      "proxy": {
+        "accepted": 15,
+        "closed": 15,
+        "active": 0,
+        "outcome": {
+          "kind": "success",
+          "commandExitCode": 0
+        },
+        "cleanupComplete": true,
+        "receiptSHA256": "8f2a97bbcdfcdec130da91edb2a7364ab052e81c72a57d2a0e950153c0ec7d0b"
+      },
+      "transport": "Hardware playback using the same seven public test cases over the two loopback fixture ports, forwarded only to the paired phone over USB."
+    },
+    "phoneEntryAsBuiltSHA256": "3e0dec4d2627f3bfc71877237d50ddab8482f98f51429d1034f03ac68256e44f",
+    "phoneUsbDriverAsRunSHA256": "65c572927dd24754ee2a78566bead2fda0e9e91a53fa0c6cd38625386b843cca",
+    "replayFiles": {
+      "physical_rtmp_test.dart": "56a760f2f71f52cc7b9e9cf157643a8d577a226e59ac489e12b9de056b10d6be",
+      "usb_rtmp_fixture.py": "221f059e62249388e468b9149c308c53d8ab762d05524c21fd16d3f543fb41d9"
+    }
+  },
+  "dnsPreflight": {
+    "platform": "macOS system resolver",
+    "result": "The .invalid, .test, .example, .localhost and .home.arpa probes and reserved reverse-DNS probes returned addresses. No negative DNS response was observed; public manifest and child DNS error acceptance remains open.",
+    "iphone16": {
+      "resolver": "returnedAddresses",
+      "count": 1
+    },
+    "iphoneReceiptSHA256": "69e376aa5dbefb9df2be1d585aa167ad6c25eeed72f35ee1d4264cef6809b33e"
+  }
+}

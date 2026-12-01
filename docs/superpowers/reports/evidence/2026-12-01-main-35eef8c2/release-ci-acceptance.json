@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "requirement": "RELEASE-CI",
+  "platform": "all",
+  "sourceHash": "15bf5b6798d5f9c95f9e95dec8e6f1c998b307fecf3acccc5a43ea760cab33b6",
+  "requirementsHash": "5bb5963e63a8330f80c72a7351aee478ecd912b2f85cd4162f5526b4ed99c1d3",
+  "coverage": "full",
+  "outcome": "passed",
+  "checks": [
+    {
+      "id": "full-workflow-on-main",
+      "outcome": "passed"
+    },
+    {
+      "id": "all-required-hosted-jobs",
+      "outcome": "passed"
+    },
+    {
+      "id": "public-surface-publication-final",
+      "outcome": "passed"
+    },
+    {
+      "id": "artifact-identities",
+      "outcome": "passed"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-01-main-35eef8c2/hosted-ci.json",
+      "sha256": "c047213fa51d88b69f8c131b57f75a2331c9507bf92a1347e83d1630dd70a8eb"
+    }
+  ]
+}

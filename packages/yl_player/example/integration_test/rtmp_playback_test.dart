@@ -98,6 +98,42 @@ void main() {
     await control('normal');
     await peerWhere((s) => s['active'] == 0);
   });
+  testWidgets(
+    'RTMP peer closes during handshake before a session is admitted',
+    (tester) async {
+      final player = await YlPlayerController.create();
+      addTearDown(player.dispose);
+      final before = await control('silent');
+      final uri = endpoint('private-marker');
+      final denied = expectLater(
+        player.load(YlNetworkSource(uri)),
+        throwsA(
+          isA<YlPlayerException>()
+              .having(
+                (e) => e.failure.code,
+                'code',
+                YlFailureCodes.networkRtmpHandshakeFailed,
+              )
+              .having((e) => e.failure.retryable, 'retryable', isTrue)
+              .having((e) => e.failure.diagnosticId, 'diagnosticId', isNotEmpty)
+              .having(
+                (e) => e.toString(),
+                'diagnostics',
+                allOf(
+                  isNot(contains('private-marker')),
+                  isNot(contains(uri.host)),
+                ),
+              ),
+        ),
+      );
+      await peerWhere((s) => s['accepted'] == before['accepted'] + 1);
+      await control('drop');
+      await denied.timeout(const Duration(seconds: 15));
+      final after = await peerWhere((s) => s['active'] == 0);
+      expect(after['accepted'], before['accepted'] + 1);
+      expect(player.state.sessionId, isNull);
+    },
+  );
   testWidgets('RTMP independent AVC AAC and AVC-only mounted output and stop', (
     tester,
   ) async {

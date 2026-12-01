@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "baselineCommit": "68bd5a070935eec9139e9cf64e797a80c8cc433d",
+  "baselineCommit": "35eef8c280a23d1090f279f3eacc0bcb567023a1",
   "requirements": {
     "path": "docs/superpowers/specs/2026-09-20-playback-expansion-requirements.md",
     "sha256": "5bb5963e63a8330f80c72a7351aee478ecd912b2f85cd4162f5526b4ed99c1d3"
@@ -12,7 +12,7 @@
       "packages/yl_player/.pubignore": "571206497ec521567a8960f6914ab1069efbef2feb047748f67c368d846cd8a4",
       "packages/yl_player/CHANGELOG.md": "a11edc5990ca0f5abb978fde7822264a017e0907786049b3f3b032e2f24f4d5f",
       "packages/yl_player/LICENSE": "54bac49375e118f24f71b6f59ba659775667440695a137ae1c9a399a668c2aa0",
-      "packages/yl_player/README.md": "f4e550b25babd2ba1128ff37f5e057e908ffe100ac5d8d5db743a1bad69e4c66",
+      "packages/yl_player/README.md": "d783dc01b965f2cf08209eab864efc99eb003ae705a5656fbc8202185d0aafee",
       "packages/yl_player/analysis_options.yaml": "df692318073ecc5f3b8a759a1f9338eb21995900d3c2bc1fbcd2c7780a1c7c6e",
       "packages/yl_player/lib/src/airplay_button.dart": "754498737ca73e0872526c8dff23376589bf793c0ebb1da1492f6d155b642c61",
       "packages/yl_player/lib/src/drm/license_client.dart": "126f4ab7ebd73e4c7dea2e29fd121fa961ea9f69ff942bc4f3edc6de47ba3c50",
@@ -21,14 +21,14 @@
       "packages/yl_player/lib/src/drm/license_stub.dart": "ea85799c71e1d7b8b51ac024b8c16d8fa60cd03ffa20ff20ce444405b65bf7ea",
       "packages/yl_player/lib/src/drm/license_timing.dart": "dae73579c3a799375f8c73d27c823f65baa358af2b7707aa97b09316406a211a",
       "packages/yl_player/lib/src/iso/bluray_title.dart": "7fb860dc3f545560d8e562c93ca1984a5c1acd199b4933496f4fece27d10e73a",
-      "packages/yl_player/lib/src/iso/dvd_title.dart": "88a575e319067170a1d90332f309b52c129005ef55fa3bf48b1a0b0754a8292b",
+      "packages/yl_player/lib/src/iso/dvd_title.dart": "a950a4e72a892947bfb1a1b930112b073bd8484d2ea4baa15d2b5dacdec1e5e2",
       "packages/yl_player/lib/src/iso/dvd_transport.dart": "b735785c6787a5de50288b6f202f49c05c831474557ea4ee1a348c9d904961d8",
       "packages/yl_player/lib/src/iso/iso_image.dart": "b643b13c5ebff62d153f010bc20b76c622e1a84de17cabe2a433d98a0402e813",
       "packages/yl_player/lib/src/iso/iso_input.dart": "0b82f06d9e79e6ae3f19350fec1c135ceb7d30144774037d03692ec2d1629c5d",
       "packages/yl_player/lib/src/iso/iso_input_io.dart": "ae1ea15073ab42251e7e39f498946d01632f72f5345c1ecc9b59a0cfdfe651a1",
       "packages/yl_player/lib/src/iso/iso_input_stub.dart": "4c828248272025c1418c674bfd241f7cebced48c3f0ede0d7e134e4851a3e179",
       "packages/yl_player/lib/src/iso/iso_segment.dart": "61f6f774ab30ee087d290b1da905e0c594926d2dc56f9587340cf68e2dd9d5e6",
-      "packages/yl_player/lib/src/iso/iso_server.dart": "560312bc6176c943d21e086c2b6abf78e478b48c6e25855cd726f37c388764db",
+      "packages/yl_player/lib/src/iso/iso_server.dart": "514de4490a154b2aaf5b553d00475f9de67e4da09f1ef4cac1389498348228bf",
       "packages/yl_player/lib/src/iso/udf.dart": "a767f9e76368a62c5ed8a43bde8d7ae6dca62798accc62336da6d492936c3635",
       "packages/yl_player/lib/src/network_traffic.dart": "e9b1e1897e5eb084a6bc1476ba53a9d23b20827d5c80521dfb9a961df5c92fa7",
       "packages/yl_player/lib/src/playback_session.dart": "3de288306cd43a4a93aed508811c8ef760d183d9e682f5252b328c352abc6f7b",
@@ -239,7 +239,7 @@
       "packages/yl_player_apple/analysis_options.yaml": "c1e9534c05acb3643e72a82ad3d92d56d2ba9b0df2add014c18f7e1d462f24e4",
       "packages/yl_player_apple/darwin/yl_player_apple.podspec": "936847dbac0505cb1afd7b51ae3af243565062f512f06e20aeef47ce30286ca1",
       "packages/yl_player_apple/darwin/yl_player_apple/Package.swift": "21b410eb8a33d2b284aa03949b912e9df1780d814d964ad4c40efd4abe4235fe",
-      "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Engines/AvPlayer/YlAvPlayerBackend.swift": "23f57a77ccdaef4d0633661f8a5792b5b4a77ac0b894a17e3804f80766968d19",
+      "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Engines/AvPlayer/YlAvPlayerBackend.swift": "02fd399d13a0563c50624d70741b297bffe6020c82e4df21e61fc4345792ce65",
       "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Engines/AvPlayer/YlAvPlayerRecoveryPolicy.swift": "b206ecc951c295fecc1a82b25ebd8fe4c3e0e366182229b6e0c98811fcde0e36",
       "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Engines/AvPlayer/YlDashAutoRecoveryController.swift": "5412426a496ba6c0d5cea534fd5dfe9e9ac8bba86fa3bd71e0fab76632993e6f",
       "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Engines/AvPlayer/YlDashAutoRecoveryPolicy.swift": "03c2d013ccd473903ad472448c63fe2ac2dc5eb2ca5e721f184d26a2d418dd9b",
@@ -282,7 +282,7 @@
       "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/DASH/YlDashPreparedPeriod.swift": "d94b830027e7bf3f6926f595f95257f459c277d40f88aa1752d640ede724e458",
       "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/DASH/YlDashProgramDocument.swift": "628a151441c278d6aa6d9fab18c646931408288504b0e5ec15e7a6929012e4c2",
       "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/DASH/YlDashProgramLoader.swift": "7e89791487ebd9c280d2771789c57d921526cc070880868818f6f5dbd8571b96",
-      "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/DASH/YlDashProgramResources.swift": "a8b137fa824a4fa005540e5ba5aa8fbb87b8e76c648171ba07cbe117e9ed2559",
+      "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/DASH/YlDashProgramResources.swift": "38598e5bf842626776906a761d46e931f906f0167f4ed583eae60d8089f77013",
       "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/DASH/YlDashProgramTime.swift": "790c3887f930e890e6948883508c6fd959e4e69643cf3f765bb7f99a6553dd00",
       "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/DASH/YlDashProgramTimeline.swift": "2da594c0c14244338344e46ff5ba71885bd076e3ce5fcb7dde044bda449b3ec9",
       "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/DASH/YlDashSampleSource.swift": "a3524dd3422ccbb70f86b2e40343b89f673109ef6f531251a7add0b063d72141",
@@ -306,13 +306,13 @@
       "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/Diagnostics/YlBoundFlutterProbe.swift": "0f03a73345b93e4c2e706d9137ed875e7dae2e3e43d16b82d38fb4ee5db328f9",
       "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/Diagnostics/YlBoundLaunchPlan.swift": "5116be98d23c1f3e0e4ddb4ea0d2ff2f7f9da7835927077354cecc282d63219c",
       "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/FFmpeg/YlBoundedPacketQueue.swift": "6fad34bb8dfb15052fddbc1eeb782fe12657151281e4d38812edcc2864e58586",
-      "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/FFmpeg/YlDemuxPipeline.swift": "51953f7e42134fe8151fd93cee5d1e9674eae9f5cd0c12fc918082cf697245c0",
+      "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/FFmpeg/YlDemuxPipeline.swift": "b4e045dc58c03f630fb694c9712e28d9d11c67c5d02d2d2b51113ebf4eda8848",
       "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/FFmpeg/YlFallbackBufferBudget.swift": "97ba53d986d51218c6e2b9d01b067a5481eecc1ac5074b13c4b49e9fde4a446b",
-      "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/FFmpeg/YlPreparedFallback.swift": "45db4bdf13213a8c9f11d3072e8f6df97d81a30d981461c2baae28fdefe8e7cb",
+      "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/FFmpeg/YlPreparedFallback.swift": "067b54f952d37ea2601341984ccdacf1f988ab58c742834ef9fdc78174feb6fa",
       "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/HLS/YlHlsHeaderPolicy.swift": "414861f9e35f5135a2cfec62dc90ca8aa5c6deef9ac5c6caa6ba4f3255d55707",
       "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/HLS/YlHlsManifestRewriter.swift": "5c806a358f4673813909288cdaf015dad84d3a83538099888071c24eef8cc925",
-      "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/HLS/YlHlsMediaProxy.swift": "853a63ce7c3c03beee433f032b4a2d531bcffd8a6dc421810adc4d0ceca91a45",
-      "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/HLS/YlHlsResourceLoader.swift": "18542c89b6e5d488333c48ec9c889547a32f0f1d75d9a2231cc895bd3e80d2ad",
+      "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/HLS/YlHlsMediaProxy.swift": "0d045febbbf2127932bb852b4a30c963b24ef9293a54378791d8131f4c0aec1d",
+      "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/HLS/YlHlsResourceLoader.swift": "7e84160c49a8a19ee79b0c48210daac06122704672baa75dbf3f3cab02e651d3",
       "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/HLS/YlHlsURLCodec.swift": "b7b8d0e4e2dbe1d4f8ffb4a997caccd9b071bbda61943aa67ef25a289b0ab2c1",
       "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/Metrics/YlBackendStateEncoder.swift": "85fa97a6426c7079829dbbb3a543fa3d4229b20a9afcf36a02751586a909ae6d",
       "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/Metrics/YlFallbackTrackCatalog.swift": "17feb3b121f13c5247115faeaae36e082e6174e44ddcc851696e66b49476b8c1",
@@ -321,7 +321,7 @@
       "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/Network/YlLiveReconnectController.swift": "c12d8748fa708fe2a5367a842cc9e9b6efa8fd1def9ecc1923909b86cb4f2985",
       "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/Session/YlApplePlayerHost.swift": "2200481a5cf5d75bce9a69ba7e3468f0aecb042d3d078b528c73c35d68b35cc2",
       "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/Session/YlApplePlayerRegistry.swift": "bcef2cbc532522ef73805b0e945cb2d48b2bff5665f51f87426fff2a73232f21",
-      "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/Session/YlAppleSessionCoordinator.swift": "8fc0c9c1ac02c8cde164adbf585d9236071c1ca482f101a21b0dbb2b803ebe95",
+      "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/Session/YlAppleSessionCoordinator.swift": "cb8b40fa405c9a6b53dce93c650b367d57cab8bd785b8a1f48bcf49a50a8e23d",
       "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/Session/YlAppleSessionModels.swift": "ca9916cd2abf206d93cea261f265c225bb91b789c60287294f9647605ca013b4",
       "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/Session/YlAppleStateReducer.swift": "c052ec2f6464b9548f48b6a738b8b9bbb5287a4f2b83ee10f3ceeb94bec68bad",
       "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/Session/YlFallbackModels.swift": "6d5d8bed04bc376d4df93c2b89d7a134860c1c6adfce70a317d93f6a208ea8c0",
@@ -346,13 +346,13 @@
       "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/VideoToolbox/YlHDRVideoPolicy.swift": "1f02dcb3cee4b55bf9f5a10f6c1524c9fd9b7afb717ce63a43b35b9c322633ad",
       "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/VideoToolbox/YlHEVCInBandConfiguration.swift": "f90e690bf5dd8fa2641b420e6ca74bb13d615e41976de99c46b34e49b7edba6a",
       "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/VideoToolbox/YlHEVCRandomAccessGate.swift": "c8042be62235cd84adeb7191583b0eae197f2ca36b4a790aafc7f82c4675ccf8",
-      "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/VideoToolbox/YlHardwareDecoderEvidence.swift": "23062ca9b16fead170a0e19485efbf13b76c48bbb6ca34ff77a65b282f3e7f1b",
+      "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/VideoToolbox/YlHardwareDecoderEvidence.swift": "e06812188146f82fcff57334b3d9ecbad55c6edf3866052160a6a1f593d2e4fb",
       "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/VideoToolbox/YlSampleBufferVideoRenderer.swift": "a6009db072b8b2d955e856718880a88dc48f290a2e957718b30449679ceb80c2",
-      "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/VideoToolbox/YlSoftwareDecodeAdmission.swift": "88f27ca4a50477fc26b269d2de0a1a992a93cd1f404c67b933a44f0f894acc6e",
+      "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/VideoToolbox/YlSoftwareDecodeAdmission.swift": "027dfb0514458c76265ce7f7dd74b5aad5049096a21b1c91cf648b40008c1d88",
       "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/VideoToolbox/YlSoftwareDecodeBudget.swift": "c0b3926314a7b494423bc49a674325f17bdd1b8ee2d315f16ce96eb3471a2ea7",
       "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/VideoToolbox/YlSoftwareDecodeServices.swift": "a1a786eae155f37a0bd5f7eec713374ab8835890c4e18e8170d96ee83a35c8de",
       "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/VideoToolbox/YlSoftwareVideoConfiguration.swift": "0c8bdeb5a3dc2e641b3bff047a4100639714d1fd1fcea30aafe1cb14da90d62e",
-      "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/VideoToolbox/YlSoftwareVideoDecoder.swift": "53d0e64a332cfa6a638e6c49cc498754ee8a2398acbed6c13274caf4e32241bf",
+      "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/VideoToolbox/YlSoftwareVideoDecoder.swift": "1981997eacef4d7812e41c78018fd8fa6377d1ab25391b4d95e92bfbc7e851d0",
       "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/VideoToolbox/YlTimedVideoEndpoint.swift": "ac5e006129a3581266f1785071a9c1fc4395ab7cc7e2d9337b8c670601ed7015",
       "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/VideoToolbox/YlVP9Configuration.swift": "ff68c2fc20f20dceac53639ce65de537055d44c520c90a7d4b5d2daa29e706bb",
       "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/VideoToolbox/YlVP9FrameHeader.swift": "1e14cce05f7adfadf2554f60da8a4a5baced7d2c7278a854c987dd7b67286528",
@@ -360,7 +360,7 @@
       "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/VideoToolbox/YlVideoPipeline.swift": "a86a5eb41b24749e94c68e147d4f5284c641436cee1036a258c6ab50f22f72d5",
       "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/VideoToolbox/YlVideoSubmissionQueue.swift": "21c94b895929f624d415507fcf7e4d3629c17c5db45d751c2eea1db13c6ee42c",
       "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/VideoToolbox/YlVideoSurfaceMailbox.swift": "a4ef195f32d672c6a816ddd63d76becb6213083e8e90dc6b805bd21e2139f308",
-      "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/VideoToolbox/YlVideoToolboxDecoder.swift": "18b95b69ad8f1dd528c391dbd35980dc9c7692f9f71bd3d7c832a54c33ce41be",
+      "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/VideoToolbox/YlVideoToolboxDecoder.swift": "84028baacef8ff41934156e1ba5ba7acc5b6a3937b6e711829264f7a399e994d",
       "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/YlPlayerApplePlugin.swift": "d77c94bb0caad20b61cb68d437697528c8871d2a4ecfd6bd862017ed060794ef",
       "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/iOS/YlIosAudioSession.swift": "e2d2631ecc914f5d31387ea264be883e80ba32326f69d47ef8afc325a9932044",
       "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/iOS/YlIosLifecycle.swift": "41799049a5868a54f16896ce836eec05db340dcf164314d516c48a60a8cf7341",
@@ -428,30 +428,30 @@
       "packages/yl_player_media_core/LICENSES/Opus-BSD.txt": "01e1167d54a096d123cf6dfbbeb19587278845c6481d2d66d545669846079551",
       "packages/yl_player_media_core/LICENSES/dav1d-BSD.txt": "dd92c3c2247c5651606fc23a5e2d6a1ebc5ace9a3e49cbde0e12f05ad1cb1ee5",
       "packages/yl_player_media_core/README.md": "b9e2edcb7328b5f53a93fcd77cb32b3a0ea5edadecf147c659ddbd6c25f44706",
-      "packages/yl_player_media_core/THIRD_PARTY_NOTICES.md": "a1be9dac8d9b128238d82ef5b48cde8cc136f6c87f39444fec1a232d3c090045",
+      "packages/yl_player_media_core/THIRD_PARTY_NOTICES.md": "26591b7b0c939a412af074a8166cf23781f592633294eb0452d407b6906ac957",
       "packages/yl_player_media_core/darwin/native/YlFFmpegBridge/YlFELBridge.inc": "1e3e2ce10591b2b8561f1b6676beee313326d4796f7126a2a3a46e55d70d9973",
-      "packages/yl_player_media_core/darwin/native/YlFFmpegBridge/YlFFmpegBridge.m": "76afc0ab473e58dea3b0142ac9ef97eaed9734e69338c4cb5eb80d92f71a0348",
-      "packages/yl_player_media_core/darwin/native/YlFFmpegBridge/YlSoftwareVideoBridge.inc": "4a8fe81ef2e28948d480e0c5444d8ef587faa49c237318d77344585cb83fa498",
+      "packages/yl_player_media_core/darwin/native/YlFFmpegBridge/YlFFmpegBridge.m": "a132e48fc4229a2406c725506d07b5b8a35d9fb79c8aeeb2e6b6b294385a2abb",
+      "packages/yl_player_media_core/darwin/native/YlFFmpegBridge/YlSoftwareVideoBridge.inc": "74b9df52d9a009df18ece35b357234ad2b02db229a93626248a579ac54eb0db4",
       "packages/yl_player_media_core/darwin/native/YlFFmpegBridge/YlVorbisBridge.inc": "51f44a92c106cb5ae4c1b92d5f8f2874104fa7aaf8f402e5a1661369c3f28522",
-      "packages/yl_player_media_core/darwin/native/YlFFmpegBridge/include/YlFFmpegBridge.h": "60300ce10de7ac6e218fe79df67adb131d5cbb6f4bee0484b72a882ed4829418",
+      "packages/yl_player_media_core/darwin/native/YlFFmpegBridge/include/YlFFmpegBridge.h": "37c163ff51a20db61f12015dbb5c88f399a36be680ccabd5f170f67a7cc48087",
       "packages/yl_player_media_core/darwin/native/YlFFmpegBridge/module.modulemap": "07b626cfd01759b3d6586317975779dadc3afad2611abbdf92e03ca7db0bea40",
       "packages/yl_player_media_core/darwin/yl_player_media_core.podspec": "6861f975d1dfa06c58b088708c510c22e684301d50b8d6d51d68241042b65571",
       "packages/yl_player_media_core/darwin/yl_player_media_core/Frameworks/YlFFmpegBridge.xcframework/Info.plist": "ca81b15b1b3a63e168749a4264517398d1a4e848d211dc5b9234fd269b52b552",
-      "packages/yl_player_media_core/darwin/yl_player_media_core/Frameworks/YlFFmpegBridge.xcframework/ios-arm64/YlFFmpegBridge.framework/Headers/YlFFmpegBridge.h": "60300ce10de7ac6e218fe79df67adb131d5cbb6f4bee0484b72a882ed4829418",
+      "packages/yl_player_media_core/darwin/yl_player_media_core/Frameworks/YlFFmpegBridge.xcframework/ios-arm64/YlFFmpegBridge.framework/Headers/YlFFmpegBridge.h": "37c163ff51a20db61f12015dbb5c88f399a36be680ccabd5f170f67a7cc48087",
       "packages/yl_player_media_core/darwin/yl_player_media_core/Frameworks/YlFFmpegBridge.xcframework/ios-arm64/YlFFmpegBridge.framework/Info.plist": "0d607ac3ede166cb2d2667d809276f7f03729cfbdf19fb71eb9fc4c6efe4e4c1",
       "packages/yl_player_media_core/darwin/yl_player_media_core/Frameworks/YlFFmpegBridge.xcframework/ios-arm64/YlFFmpegBridge.framework/Modules/module.modulemap": "07b626cfd01759b3d6586317975779dadc3afad2611abbdf92e03ca7db0bea40",
-      "packages/yl_player_media_core/darwin/yl_player_media_core/Frameworks/YlFFmpegBridge.xcframework/ios-arm64/YlFFmpegBridge.framework/YlFFmpegBridge": "a1ccb3533080ed2fd4abb2c74a75985c2389142983fe3837684c1f97746d6b03",
-      "packages/yl_player_media_core/darwin/yl_player_media_core/Frameworks/YlFFmpegBridge.xcframework/ios-arm64_x86_64-simulator/YlFFmpegBridge.framework/Headers/YlFFmpegBridge.h": "60300ce10de7ac6e218fe79df67adb131d5cbb6f4bee0484b72a882ed4829418",
+      "packages/yl_player_media_core/darwin/yl_player_media_core/Frameworks/YlFFmpegBridge.xcframework/ios-arm64/YlFFmpegBridge.framework/YlFFmpegBridge": "49a4deed12585351a3172d70c3c589bacb00ed6ef21964adb6d6593c5e786269",
+      "packages/yl_player_media_core/darwin/yl_player_media_core/Frameworks/YlFFmpegBridge.xcframework/ios-arm64_x86_64-simulator/YlFFmpegBridge.framework/Headers/YlFFmpegBridge.h": "37c163ff51a20db61f12015dbb5c88f399a36be680ccabd5f170f67a7cc48087",
       "packages/yl_player_media_core/darwin/yl_player_media_core/Frameworks/YlFFmpegBridge.xcframework/ios-arm64_x86_64-simulator/YlFFmpegBridge.framework/Info.plist": "0d607ac3ede166cb2d2667d809276f7f03729cfbdf19fb71eb9fc4c6efe4e4c1",
       "packages/yl_player_media_core/darwin/yl_player_media_core/Frameworks/YlFFmpegBridge.xcframework/ios-arm64_x86_64-simulator/YlFFmpegBridge.framework/Modules/module.modulemap": "07b626cfd01759b3d6586317975779dadc3afad2611abbdf92e03ca7db0bea40",
-      "packages/yl_player_media_core/darwin/yl_player_media_core/Frameworks/YlFFmpegBridge.xcframework/ios-arm64_x86_64-simulator/YlFFmpegBridge.framework/YlFFmpegBridge": "413ee36fd260b5aa49126cd7df6864c9263a72221650ef2a879782279239fbcd",
+      "packages/yl_player_media_core/darwin/yl_player_media_core/Frameworks/YlFFmpegBridge.xcframework/ios-arm64_x86_64-simulator/YlFFmpegBridge.framework/YlFFmpegBridge": "c6fee5eec319c5b1ebfc34f998ac1789e1401caffed4e1d3410d22f86aec9634",
       "packages/yl_player_media_core/darwin/yl_player_media_core/Frameworks/YlFFmpegBridge.xcframework/macos-arm64_x86_64/YlFFmpegBridge.framework/Headers": "6774b89acf9d9ec10f97d6a5be8b06586a700fc2d465e87ca93430dfa8a67f6b",
       "packages/yl_player_media_core/darwin/yl_player_media_core/Frameworks/YlFFmpegBridge.xcframework/macos-arm64_x86_64/YlFFmpegBridge.framework/Modules": "3396171550aedf6d82519e58a8d5fb7911cd4e20cbb772c51d53e87efd674965",
       "packages/yl_player_media_core/darwin/yl_player_media_core/Frameworks/YlFFmpegBridge.xcframework/macos-arm64_x86_64/YlFFmpegBridge.framework/Resources": "a5a2bb9461b9f8e8fe5be0c5a9c453bc5770eb962890488b302ebfa846842ca6",
-      "packages/yl_player_media_core/darwin/yl_player_media_core/Frameworks/YlFFmpegBridge.xcframework/macos-arm64_x86_64/YlFFmpegBridge.framework/Versions/A/Headers/YlFFmpegBridge.h": "60300ce10de7ac6e218fe79df67adb131d5cbb6f4bee0484b72a882ed4829418",
+      "packages/yl_player_media_core/darwin/yl_player_media_core/Frameworks/YlFFmpegBridge.xcframework/macos-arm64_x86_64/YlFFmpegBridge.framework/Versions/A/Headers/YlFFmpegBridge.h": "37c163ff51a20db61f12015dbb5c88f399a36be680ccabd5f170f67a7cc48087",
       "packages/yl_player_media_core/darwin/yl_player_media_core/Frameworks/YlFFmpegBridge.xcframework/macos-arm64_x86_64/YlFFmpegBridge.framework/Versions/A/Modules/module.modulemap": "07b626cfd01759b3d6586317975779dadc3afad2611abbdf92e03ca7db0bea40",
       "packages/yl_player_media_core/darwin/yl_player_media_core/Frameworks/YlFFmpegBridge.xcframework/macos-arm64_x86_64/YlFFmpegBridge.framework/Versions/A/Resources/Info.plist": "097145d1489eacbd5520fe157c30d39807fce8830cafffc53b37077e6d270249",
-      "packages/yl_player_media_core/darwin/yl_player_media_core/Frameworks/YlFFmpegBridge.xcframework/macos-arm64_x86_64/YlFFmpegBridge.framework/Versions/A/YlFFmpegBridge": "4b1ec87a8012bd61477482d3bfc9ad51d15e167efad837dc0d4f0c67a44c32d5",
+      "packages/yl_player_media_core/darwin/yl_player_media_core/Frameworks/YlFFmpegBridge.xcframework/macos-arm64_x86_64/YlFFmpegBridge.framework/Versions/A/YlFFmpegBridge": "c5c17f0e0821250d90becbfe54c1cc1aa953e517a1920897e87456cf4bc8ab44",
       "packages/yl_player_media_core/darwin/yl_player_media_core/Frameworks/YlFFmpegBridge.xcframework/macos-arm64_x86_64/YlFFmpegBridge.framework/Versions/Current": "68a65c548625c8436a337b1f025d41bb7c559fbca7aed668f693444913c64539",
       "packages/yl_player_media_core/darwin/yl_player_media_core/Frameworks/YlFFmpegBridge.xcframework/macos-arm64_x86_64/YlFFmpegBridge.framework/YlFFmpegBridge": "8cee0e96c86fd4b2ac30d5e4c89c940c30c55c44d43a62f27f5a65e3ea70a193",
       "packages/yl_player_media_core/darwin/yl_player_media_core/Package.swift": "9caf4c6390277b844da66d6907e47a3fbcf7205d9022db374c7a5ac02336879e",
@@ -464,8 +464,8 @@
       "packages/yl_player_media_core/darwin/yl_player_media_core/Sources/yl_player_media_core/FFmpeg/YlByteRingBuffer.swift": "bbfb2cc0a4094850159ff92b747bd49db4d5139237450535fa7296df72405cd8",
       "packages/yl_player_media_core/darwin/yl_player_media_core/Sources/yl_player_media_core/FFmpeg/YlByteSource.swift": "3e6169794be12918e940297bd7386d23be9ef3be25d97c47df272380d13bccba",
       "packages/yl_player_media_core/darwin/yl_player_media_core/Sources/yl_player_media_core/FFmpeg/YlManagedBufferLedger.swift": "fb16bdeb7c3cda4a565013e5ee24eeaf70e9c79d972bb028c92fecf39062a0a9",
-      "packages/yl_player_media_core/darwin/yl_player_media_core/Sources/yl_player_media_core/FFmpeg/YlOpenedMedia.swift": "1e253f483f7324a3d702dacfcc961f2083411e2f7f1c383e7d6e8b4a50ae2afd",
-      "packages/yl_player_media_core/darwin/yl_player_media_core/Sources/yl_player_media_core/HLS/YlHlsMediaPlaylist.swift": "98c481e67c25ab5b3b8dcfd7f68fd40c5831806477d1756a5362a27e30bb17ec",
+      "packages/yl_player_media_core/darwin/yl_player_media_core/Sources/yl_player_media_core/FFmpeg/YlOpenedMedia.swift": "a11e55f01c29261eb021098e05003212375fd145ce56521cd658028b82e81152",
+      "packages/yl_player_media_core/darwin/yl_player_media_core/Sources/yl_player_media_core/HLS/YlHlsMediaPlaylist.swift": "788d2908a6b5ff6ff3c9214dcf9d9dd7647b89909f2504bce03569798b74d22a",
       "packages/yl_player_media_core/darwin/yl_player_media_core/Sources/yl_player_media_core/HLS/YlHlsSegmentByteSource.swift": "5d655aef0b4b88d65677a3f6580726e374f2b53aa4100e389bdb9e78789ae371",
       "packages/yl_player_media_core/darwin/yl_player_media_core/Sources/yl_player_media_core/Network/YlHTTPResponseParser.swift": "6d279375922f19b694fdc29b6822aaf647657619ed5f23bf91739845464ffdc1",
       "packages/yl_player_media_core/darwin/yl_player_media_core/Sources/yl_player_media_core/Network/YlHttpHeaderAdmission.swift": "5fde0d8d2f3131f3b9873a7ca88d6d79ea166355d1cbfa4bff91ef33933b62a8",
@@ -483,11 +483,11 @@
       "packages/yl_player_media_core/lib/yl_player_media_core.dart": "ca8356be01ac0a08eabe7401cab6ddda580ea57cbc5310b739b7373c60e85071",
       "packages/yl_player_media_core/pubspec.yaml": "1ab7b2006edb7bbd1131023f7be0c240d111aadc8b1d1f12d1a5e23f3d3202d1",
       "packages/yl_player_media_core/tool/apple_ffmpeg/FFMPEG_RELEASE_KEY.asc": "397b3becedcd5a98769967ff1ff8501ddc89f8368b8f766e4701377d7dbaabe5",
-      "packages/yl_player_media_core/tool/apple_ffmpeg/bridge-artifact.lock": "4e882bf9b555514f767299ab37f19bf35597f1f3b9a4d51e8e399c72f6acf9f7",
+      "packages/yl_player_media_core/tool/apple_ffmpeg/bridge-artifact.lock": "675b3540d60c6f1c8b271d053f966596d2e142668242832730334e0d050845c3",
       "packages/yl_player_media_core/tool/apple_ffmpeg/build_dav1d.sh": "1d543be91e6698ba4aa4827c185d4688226b761fa393417d44913041d0536544",
       "packages/yl_player_media_core/tool/apple_ffmpeg/build_relocated_xcframework.sh": "e15c2cca63938351f5e6f28e3d177e0a2948f3db3b67debe0e19cb9abcce98a2",
       "packages/yl_player_media_core/tool/apple_ffmpeg/build_vorbis_reference.sh": "133e84eeb32dcf8070d392b44d31cdf465f30b24ddcb66733cb8a39bec986fe8",
-      "packages/yl_player_media_core/tool/apple_ffmpeg/build_xcframework.sh": "e5c75776ff81f0664e4dfc423c73f77f86df0b5282af5cd9abef9d10a4e30ad2",
+      "packages/yl_player_media_core/tool/apple_ffmpeg/build_xcframework.sh": "d7ba397051c908aaf289e4c46bae07c37b97434402c9fa644daf4321133d9ff4",
       "packages/yl_player_media_core/tool/apple_ffmpeg/dav1d.lock": "3db908cd475c4bfb194825c260c65f73c588d82b2a315a5c8bbbc107e84c3db3",
       "packages/yl_player_media_core/tool/apple_ffmpeg/ffmpeg-9.0.1.lock": "80af0e63635f1ee913cbb4aded6380d2d56f9eaa014d19e34f3ef16ddef38e30",
       "packages/yl_player_media_core/tool/apple_ffmpeg/opus-1.6.1.lock": "d91f5633571220a721741124bf96490a9d88880b7ae5d324a624ac41012e656b",
@@ -498,7 +498,7 @@
       "packages/yl_player_media_core/tool/apple_ffmpeg/test_audio_codecs.sh": "52641c404e5271b38c8337ebe81ff45d268200e78d4edc3132073edb1209f765",
       "packages/yl_player_media_core/tool/apple_ffmpeg/test_avi.m": "ed495a15c305752462e71fdd141c3531702a14c6be2c5772cba92bd3c4d0b59e",
       "packages/yl_player_media_core/tool/apple_ffmpeg/test_avi.sh": "d7ed4baf029d81e81473472042ac57504e311c3b7a8cd1d7e643076c643df84b",
-      "packages/yl_player_media_core/tool/apple_ffmpeg/test_build_contract.sh": "c73e2f1d3735fb4fc0d1f92f35442c348edce22d114b5564d33f4c8715cb7556",
+      "packages/yl_player_media_core/tool/apple_ffmpeg/test_build_contract.sh": "0141b1286cb6afb973dea4c0b21c84adcd69b5b409f7f961d1a32d47c968b1ac",
       "packages/yl_player_media_core/tool/apple_ffmpeg/test_dolby_vision_decode.m": "6638072be8b68b6236d446b915786d7844cd4480eb1b5088be22f56236190b90",
       "packages/yl_player_media_core/tool/apple_ffmpeg/test_dolby_vision_decode.sh": "772deacd44f98e7908989f9801f8c852ca52c03dcca6b4c89b6322cf9e868118",
       "packages/yl_player_media_core/tool/apple_ffmpeg/test_fel.m": "153588f6ea08920d1b7e24f319f51e312d0d9c39bd177c4e10a2b11cfea766e6",
@@ -530,7 +530,7 @@
       "packages/yl_player_media_core/tool/apple_ffmpeg/test_vp9_metadata.m": "02c7184af251078f08f99c77b5689ac1da020f24c53e45c444f1039429032961",
       "packages/yl_player_media_core/tool/apple_ffmpeg/test_vp9_metadata.sh": "9b49b7a7fced5a182953c97a5f2037b6fdb9141ef1f7cb4911107baa2534a9b3",
       "packages/yl_player_media_core/tool/apple_ffmpeg/toolchain_identity.py": "b454b481c9e615b661146f556dd61e77914ddfcbb197528b15fc455a36740648",
-      "packages/yl_player_media_core/tool/apple_ffmpeg/verify_artifact.py": "9d26634b51815818176089504c2c3652f8c9827f2db277eb9c962efdd5f43a51",
+      "packages/yl_player_media_core/tool/apple_ffmpeg/verify_artifact.py": "91383ac60e6934ae004bdc805c45df529dedaf23a29b4597030dc369cfd708b2",
       "packages/yl_player_media_core/tool/apple_ffmpeg/vorbis_delay_fixture.py": "72d687f105f48d46105bbc1ff60a68caba9a0aacbf50c3d80120af90bc44b348",
       "packages/yl_player_media_core/tool/apple_ffmpeg/vorbis_reference_encoder.c": "5014f9b1dcb1f95b333059e8d8f23bb2f1e2fc4e8fd6efa9bc9d460e68f77a1f",
       "packages/yl_player_media_delivery/CHANGELOG.md": "7b960aef3f053fb53312196e34a7a980a7a0293e75fc290f133abf29b6a1793a",
@@ -633,9 +633,9 @@
       "packages/yl_player_source_resolver/tool/test_generate_controlled_integration.py": "4f5930c738d697599f2b174c01ab7b9f79154619092a28a279bced777d59fcfb",
       "packages/yl_player_source_resolver/tool/test_native.sh": "1ebbe67a7b7f3ce514423c3ceb6b3c8a9a881abcb467ef6ddd5a10a90541b500",
       "pubspec.lock": "6eb931531ba406893ba260af8588618c98eb2630f768c1ea52b4c742bb8b284d",
-      "pubspec.yaml": "61c8ba9d9e68b77ed10de516c6a59273014228679dfdd108f1fc12ba3c980fe8"
+      "pubspec.yaml": "652590faa81a0cb1e952c7f877ed3c87b02be9982fd3f803cf4d865a96366df1"
     },
-    "sha256": "fca3df751bcab98b81464948ee1d0ee06163b6342d217f297761cf4c2099c232"
+    "sha256": "15bf5b6798d5f9c95f9e95dec8e6f1c998b307fecf3acccc5a43ea760cab33b6"
   },
   "evidence": {
     "p01": {
@@ -680,7 +680,7 @@
     },
     "platform": {
       "path": "docs/platform-support.md",
-      "sha256": "dc6d836360ba5cb23a12e5ade862daeae6876109a54ec3d2a49c868ea8a31795",
+      "sha256": "1b80262fc6353cea6d7e195b6c2ca0f344e8ceebb08f92b91c63e3033a1189c3",
       "kind": "report"
     },
     "remaining-engineering": {
@@ -1387,6 +1387,21 @@
       "kind": "report",
       "path": "docs/superpowers/reports/evidence/2026-12-01-apple-subscription-refresh/results.json",
       "sha256": "34e8a8a5740217ed6fd6249ad7ca510c3da67dcacd4dea231abcf4628833a7ed"
+    },
+    "apple-live-errors-and-release-consumers-20261201": {
+      "kind": "report",
+      "path": "docs/superpowers/reports/evidence/2026-12-01-apple-live-errors/results.json",
+      "sha256": "950fa37f8b8b50f3709addf5f31dd3e77b65384feeee089144ff98ba22d7c100"
+    },
+    "hosted-ci-195": {
+      "path": "docs/superpowers/reports/evidence/2026-12-01-main-35eef8c2/hosted-ci.json",
+      "sha256": "c047213fa51d88b69f8c131b57f75a2331c9507bf92a1347e83d1630dd70a8eb",
+      "kind": "report"
+    },
+    "release-ci-195": {
+      "path": "docs/superpowers/reports/evidence/2026-12-01-main-35eef8c2/release-ci-acceptance.json",
+      "sha256": "3ccaa6e3ceb51c5ebbce3cf0261fbf248d85fcb68c09abb6a8a15f371b2afeba",
+      "kind": "acceptance"
     }
   },
   "rows": [
@@ -2020,7 +2035,8 @@
         "p05",
         "remaining-acceptance-20261026",
         "remaining-main-merge-20261027",
-        "remaining-local-acceptance-20261028"
+        "remaining-local-acceptance-20261028",
+        "apple-live-errors-and-release-consumers-20261201"
       ],
       "acceptance": null,
       "nextAction": "complete-device-fault-and-sustained-acceptance-preserving-controlled-playback"
@@ -2035,7 +2051,8 @@
         "remaining-acceptance-20261026",
         "remaining-main-merge-20261027",
         "remaining-local-acceptance-20261028",
-        "current-candidate-20261125"
+        "current-candidate-20261125",
+        "apple-live-errors-and-release-consumers-20261201"
       ],
       "acceptance": null,
       "nextAction": "complete-device-fault-and-sustained-acceptance-preserving-controlled-playback"
@@ -2114,10 +2131,11 @@
         "remaining-acceptance-20261026",
         "remaining-main-merge-20261027",
         "remaining-local-acceptance-20261028",
-        "apple-subscription-refresh-20261201"
+        "apple-subscription-refresh-20261201",
+        "apple-live-errors-and-release-consumers-20261201"
       ],
       "acceptance": null,
-      "nextAction": "qualify-release-consumer-after-html-empty-and-header-only-refresh-preservation"
+      "nextAction": "qualify-distribution-consumer-after-signed-release-refresh-preservation"
     },
     {
       "requirement": "ERR-01",
@@ -2129,10 +2147,11 @@
         "remaining-acceptance-20261026",
         "remaining-main-merge-20261027",
         "remaining-local-acceptance-20261028",
-        "apple-subscription-refresh-20261201"
+        "apple-subscription-refresh-20261201",
+        "apple-live-errors-and-release-consumers-20261201"
       ],
       "acceptance": null,
-      "nextAction": "qualify-release-consumer-after-html-empty-and-header-only-refresh-preservation"
+      "nextAction": "qualify-distribution-consumer-after-signed-release-refresh-preservation"
     },
     {
       "requirement": "ERR-02",
@@ -2164,7 +2183,8 @@
         "remaining-acceptance-20261026",
         "remaining-main-merge-20261027",
         "remaining-local-acceptance-20261028",
-        "apple-dash-network-20261130"
+        "apple-dash-network-20261130",
+        "apple-live-errors-and-release-consumers-20261201"
       ],
       "acceptance": null,
       "nextAction": "verify-public-dns-failure-on-manifest-and-child-with-negative-system-resolver"
@@ -2180,7 +2200,8 @@
         "remaining-acceptance-20261026",
         "remaining-main-merge-20261027",
         "remaining-local-acceptance-20261028",
-        "apple-dash-network-20261130"
+        "apple-dash-network-20261130",
+        "apple-live-errors-and-release-consumers-20261201"
       ],
       "acceptance": null,
       "nextAction": "verify-public-dns-failure-on-manifest-and-child-with-negative-system-resolver"
@@ -2218,10 +2239,11 @@
         "apple-mkv-http-403-20261130",
         "apple-hls-http-403-20261130",
         "apple-dash-network-20261130",
-        "apple-http-403-boundaries-20261201"
+        "apple-http-403-boundaries-20261201",
+        "apple-live-errors-and-release-consumers-20261201"
       ],
       "acceptance": null,
-      "nextAction": "qualify-release-consumer-profiles-after-hls-key-and-dash-index-denials"
+      "nextAction": "qualify-remaining-consumer-boundaries-after-signed-hls-key-denial-and-recovery"
     },
     {
       "requirement": "ERR-03",
@@ -2237,10 +2259,11 @@
         "apple-mkv-http-403-20261130",
         "apple-hls-http-403-20261130",
         "apple-dash-network-20261130",
-        "apple-http-403-boundaries-20261201"
+        "apple-http-403-boundaries-20261201",
+        "apple-live-errors-and-release-consumers-20261201"
       ],
       "acceptance": null,
-      "nextAction": "qualify-release-consumer-profiles-after-hls-key-and-dash-index-denials"
+      "nextAction": "qualify-remaining-consumer-boundaries-after-signed-hls-key-denial-and-recovery"
     },
     {
       "requirement": "ERR-04",
@@ -2268,10 +2291,11 @@
         "remaining-acceptance-20261026",
         "remaining-main-merge-20261027",
         "remaining-local-acceptance-20261028",
-        "apple-script-runtime-20261201"
+        "apple-script-runtime-20261201",
+        "apple-live-errors-and-release-consumers-20261201"
       ],
       "acceptance": null,
-      "nextAction": "qualify-release-consumer-script-faults-after-runtime-and-cleanup-regressions"
+      "nextAction": "qualify-distribution-consumer-after-signed-timeout-and-resolver-reuse"
     },
     {
       "requirement": "ERR-04",
@@ -2283,10 +2307,11 @@
         "remaining-acceptance-20261026",
         "remaining-main-merge-20261027",
         "remaining-local-acceptance-20261028",
-        "apple-script-runtime-20261201"
+        "apple-script-runtime-20261201",
+        "apple-live-errors-and-release-consumers-20261201"
       ],
       "acceptance": null,
-      "nextAction": "qualify-release-consumer-script-faults-after-runtime-and-cleanup-regressions"
+      "nextAction": "qualify-distribution-consumer-after-signed-timeout-and-resolver-reuse"
     },
     {
       "requirement": "ERR-05",
@@ -2314,10 +2339,11 @@
         "remaining-acceptance-20261026",
         "remaining-main-merge-20261027",
         "remaining-local-acceptance-20261028",
-        "apple-script-runtime-20261201"
+        "apple-script-runtime-20261201",
+        "apple-live-errors-and-release-consumers-20261201"
       ],
       "acceptance": null,
-      "nextAction": "qualify-release-consumer-script-faults-after-runtime-and-cleanup-regressions"
+      "nextAction": "qualify-distribution-consumer-after-signed-invalid-result-and-host-api-recovery"
     },
     {
       "requirement": "ERR-05",
@@ -2329,10 +2355,11 @@
         "remaining-acceptance-20261026",
         "remaining-main-merge-20261027",
         "remaining-local-acceptance-20261028",
-        "apple-script-runtime-20261201"
+        "apple-script-runtime-20261201",
+        "apple-live-errors-and-release-consumers-20261201"
       ],
       "acceptance": null,
-      "nextAction": "qualify-release-consumer-script-faults-after-runtime-and-cleanup-regressions"
+      "nextAction": "qualify-distribution-consumer-after-signed-invalid-result-and-host-api-recovery"
     },
     {
       "requirement": "ERR-06",
@@ -2363,10 +2390,11 @@
         "p04",
         "remaining-acceptance-20261026",
         "remaining-main-merge-20261027",
-        "remaining-local-acceptance-20261028"
+        "remaining-local-acceptance-20261028",
+        "apple-live-errors-and-release-consumers-20261201"
       ],
       "acceptance": null,
-      "nextAction": "restore-pinned-server-and-run-fault-matrix"
+      "nextAction": "qualify-remaining-peers-and-devices-after-handshake-and-drop-matrix"
     },
     {
       "requirement": "ERR-06",
@@ -2378,10 +2406,11 @@
         "p04",
         "remaining-acceptance-20261026",
         "remaining-main-merge-20261027",
-        "remaining-local-acceptance-20261028"
+        "remaining-local-acceptance-20261028",
+        "apple-live-errors-and-release-consumers-20261201"
       ],
       "acceptance": null,
-      "nextAction": "restore-pinned-server-and-run-fault-matrix"
+      "nextAction": "qualify-remaining-peers-and-devices-after-handshake-and-drop-matrix"
     },
     {
       "requirement": "ERR-07",
@@ -2584,10 +2613,11 @@
         "p05",
         "remaining-acceptance-20261026",
         "remaining-main-merge-20261027",
-        "remaining-local-acceptance-20261028"
+        "remaining-local-acceptance-20261028",
+        "apple-live-errors-and-release-consumers-20261201"
       ],
       "acceptance": null,
-      "nextAction": "verify-bounded-actual-source-attempt-summary"
+      "nextAction": "qualify-distribution-consumer-after-ten-native-source-denials-and-bounded-summary"
     },
     {
       "requirement": "ERR-11",
@@ -2598,10 +2628,11 @@
         "p05",
         "remaining-acceptance-20261026",
         "remaining-main-merge-20261027",
-        "remaining-local-acceptance-20261028"
+        "remaining-local-acceptance-20261028",
+        "apple-live-errors-and-release-consumers-20261201"
       ],
       "acceptance": null,
-      "nextAction": "verify-bounded-actual-source-attempt-summary"
+      "nextAction": "qualify-distribution-consumer-after-ten-native-source-denials-and-bounded-summary"
     },
     {
       "requirement": "ERR-12",
@@ -2635,10 +2666,11 @@
         "p06",
         "remaining-acceptance-20261026",
         "remaining-main-merge-20261027",
-        "remaining-local-acceptance-20261028"
+        "remaining-local-acceptance-20261028",
+        "apple-live-errors-and-release-consumers-20261201"
       ],
       "acceptance": null,
-      "nextAction": "run-final-cross-module-cancel-and-stale-races"
+      "nextAction": "qualify-remaining-module-races-after-live-replace-stop-and-dispose"
     },
     {
       "requirement": "ERR-12",
@@ -2651,10 +2683,11 @@
         "p06",
         "remaining-acceptance-20261026",
         "remaining-main-merge-20261027",
-        "remaining-local-acceptance-20261028"
+        "remaining-local-acceptance-20261028",
+        "apple-live-errors-and-release-consumers-20261201"
       ],
       "acceptance": null,
-      "nextAction": "run-final-cross-module-cancel-and-stale-races"
+      "nextAction": "qualify-remaining-module-races-after-live-replace-stop-and-dispose"
     },
     {
       "requirement": "REG-API",
@@ -3177,10 +3210,11 @@
         "ci-gates-20261111",
         "android-mitv-request-budgets-consumer-20261122",
         "local-consumer-builds-5ab4ccb2",
-        "local-publication-20261130"
+        "local-publication-20261130",
+        "apple-live-errors-and-release-consumers-20261201"
       ],
       "acceptance": null,
-      "nextAction": "review-remaining-consumer-and-platform-acceptance-after-mitv-live-client-pass"
+      "nextAction": "qualify-remaining-distribution-profiles-after-five-builds-and-apple-release-runtime"
     },
     {
       "requirement": "RELEASE-CI",
@@ -3199,9 +3233,11 @@
         "ci-decoder-diagnosis-20261126",
         "main-ci-device-check-20261126",
         "hosted-ci-188",
-        "release-ci-188"
+        "release-ci-188",
+        "hosted-ci-195",
+        "release-ci-195"
       ],
-      "acceptance": "release-ci-188",
+      "acceptance": "release-ci-195",
       "nextAction": "revalidate-hosted-ci-on-product-or-workflow-changes"
     }
   ]

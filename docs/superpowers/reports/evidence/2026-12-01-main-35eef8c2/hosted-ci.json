@@ -1,0 +1,174 @@
+{
+  "workflowRun": {
+    "conclusion": "success",
+    "event": "workflow_dispatch",
+    "head_branch": "main",
+    "head_sha": "35eef8c280a23d1090f279f3eacc0bcb567023a1",
+    "html_url": "https://github.com/yuluoos/yl_player/actions/runs/46596530373",
+    "id": 46596530373,
+    "name": "CI",
+    "path": ".github/workflows/ci.yml",
+    "run_attempt": 1,
+    "run_number": 195,
+    "status": "completed"
+  },
+  "sourceHash": "15bf5b6798d5f9c95f9e95dec8e6f1c998b307fecf3acccc5a43ea760cab33b6",
+  "jobs": [
+    {
+      "name": "changes",
+      "id": 142467071721,
+      "conclusion": "success",
+      "html_url": "https://github.com/yuluoos/yl_player/actions/runs/46596530373/job/142467071721"
+    },
+    {
+      "name": "android-consumer",
+      "id": 142467158442,
+      "conclusion": "success",
+      "html_url": "https://github.com/yuluoos/yl_player/actions/runs/46596530373/job/142467158442"
+    },
+    {
+      "name": "foundation",
+      "id": 142467158474,
+      "conclusion": "success",
+      "html_url": "https://github.com/yuluoos/yl_player/actions/runs/46596530373/job/142467158474"
+    },
+    {
+      "name": "ios-integration",
+      "id": 142467158485,
+      "conclusion": "success",
+      "html_url": "https://github.com/yuluoos/yl_player/actions/runs/46596530373/job/142467158485"
+    },
+    {
+      "name": "ffmpeg-reproducibility",
+      "id": 142467158501,
+      "conclusion": "success",
+      "html_url": "https://github.com/yuluoos/yl_player/actions/runs/46596530373/job/142467158501"
+    },
+    {
+      "name": "android-unit",
+      "id": 142467158519,
+      "conclusion": "success",
+      "html_url": "https://github.com/yuluoos/yl_player/actions/runs/46596530373/job/142467158519"
+    },
+    {
+      "name": "apple-consumers",
+      "id": 142467158594,
+      "conclusion": "success",
+      "html_url": "https://github.com/yuluoos/yl_player/actions/runs/46596530373/job/142467158594"
+    },
+    {
+      "name": "apple-unit",
+      "id": 142467160741,
+      "conclusion": "skipped",
+      "html_url": "https://github.com/yuluoos/yl_player/actions/runs/46596530373/job/142467160741"
+    },
+    {
+      "name": "android-integration (24)",
+      "id": 142469029175,
+      "conclusion": "success",
+      "html_url": "https://github.com/yuluoos/yl_player/actions/runs/46596530373/job/142469029175"
+    },
+    {
+      "name": "android-integration (36)",
+      "id": 142469029226,
+      "conclusion": "success",
+      "html_url": "https://github.com/yuluoos/yl_player/actions/runs/46596530373/job/142469029226"
+    },
+    {
+      "name": "android-api24-physical",
+      "id": 142469031041,
+      "conclusion": "skipped",
+      "html_url": "https://github.com/yuluoos/yl_player/actions/runs/46596530373/job/142469031041"
+    },
+    {
+      "name": "macos-integration",
+      "id": 142475809698,
+      "conclusion": "success",
+      "html_url": "https://github.com/yuluoos/yl_player/actions/runs/46596530373/job/142475809698"
+    },
+    {
+      "name": "ios-physical",
+      "id": 142475812193,
+      "conclusion": "skipped",
+      "html_url": "https://github.com/yuluoos/yl_player/actions/runs/46596530373/job/142475812193"
+    },
+    {
+      "name": "release-gates",
+      "id": 142492986944,
+      "conclusion": "success",
+      "html_url": "https://github.com/yuluoos/yl_player/actions/runs/46596530373/job/142492986944"
+    },
+    {
+      "name": "quick-aggregate",
+      "id": 142492988759,
+      "conclusion": "skipped",
+      "html_url": "https://github.com/yuluoos/yl_player/actions/runs/46596530373/job/142492988759"
+    }
+  ],
+  "releaseGateSteps": [
+    {
+      "conclusion": "success",
+      "name": "Set up job"
+    },
+    {
+      "conclusion": "success",
+      "name": "Run actions/checkout@v7"
+    },
+    {
+      "conclusion": "success",
+      "name": "Require every hosted full-matrix result"
+    },
+    {
+      "conclusion": "success",
+      "name": "Run subosito/flutter-action@v2"
+    },
+    {
+      "conclusion": "success",
+      "name": "Public surface, publication, and final hygiene"
+    },
+    {
+      "conclusion": "success",
+      "name": "Post Run subosito/flutter-action@v2"
+    },
+    {
+      "conclusion": "success",
+      "name": "Post Run actions/checkout@v7"
+    },
+    {
+      "conclusion": "success",
+      "name": "Complete job"
+    }
+  ],
+  "downloadedArtifactsVerifiedBySHA256": [
+    {
+      "digest": "sha256:21822905e6633fb0062b4d62530acebc7d9d713d86b0d81da05649d588230597",
+      "id": 15464309232,
+      "name": "macos-exact-runtime-evidence",
+      "size_in_bytes": 5556889
+    },
+    {
+      "digest": "sha256:466df2e15659d6800fdb83a1d98450d8b4f175b8373d1f63f631574933379cab",
+      "id": 15462764302,
+      "name": "apple-consumer-evidence",
+      "size_in_bytes": 1495119
+    },
+    {
+      "digest": "sha256:1fce3d9934c62af5fa18e07a17d536dc3dbae50ec0d78ccd8467549d06eefee9",
+      "id": 15462560339,
+      "name": "android-consumer-evidence",
+      "size_in_bytes": 9838
+    },
+    {
+      "digest": "sha256:bdeda32d89db95d895e357dd2886f33082c5298bb2eb1530147bbcbd9b126ab4",
+      "id": 15462476657,
+      "name": "android-api24-simulator",
+      "size_in_bytes": 1119
+    },
+    {
+      "digest": "sha256:23017aca7fc751c94e3c205a54819a6b97dced8d61e3e97f62b0e20669df8309",
+      "id": 15461914606,
+      "name": "ios-exact-runtime-evidence",
+      "size_in_bytes": 2222439
+    }
+  ]
+}
