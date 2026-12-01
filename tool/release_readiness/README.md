@@ -99,6 +99,8 @@ ERR-12 未知异常在小米电视上冷启动复验两轮。受控原生异常�
 
 TVS 修复后，同一台小米电视用相同 Release 探针冷启动两轮，每轮 5/5 通过。普通 Dart `StateError` 在启动阶段各生成一个独立的消费端编号，用户提示、逐次诊断和同进程 TVS 日志三处一致。8 次原生异常仍沿用对应的原生编号。此前缺号子项已通过，Android ERR-12 整组仍待分发包验收。[修复后两轮回执及日志](../../docs/superpowers/reports/evidence/2026-12-02-android-mitv-stateerror-fix/results.json)
 
+小米电视已使用 TVS 更新渠道发布的 `v1.2.9`（armv7，版本码 1002）执行黑盒验收，电视安装包 SHA-256 与发布资产一致。加载中退出后，旧源返回 403 时仍停留在首页；换台后，迟到的 403 未覆盖新频道的 404 编号，也未打断已显示的新频道测试画面。该分发包发布早于 TVS 修复 `e75f17b`，本轮没有在正式包触发并核对普通未知异常的阶段和编号。整组待含修复的正式 APK 复验。[分发包身份、请求时序与屏幕回执](../../docs/superpowers/reports/evidence/2026-12-02-android-mitv-distribution-err12/results.json)
+
 ## 2026-12-01 缓冲策略验收
 
 REG-BUF 的 Android、iOS 和 macOS 三行已绑定到当前产品源码。iPhone 16 和 Apple M1 验证了候选加载与 seek 重叠、HTTP-FLV 重连时的硬解播放和共享额度。OPPO API 31 验证了强制上限在候选请求前被拒绝，并核对了普通 Media3 播放在恢复和 seek 后的分配器采样。连同 RELEASE-CI，该源码快照的 102 行中有 4 行通过。[Apple 验收记录](../../docs/superpowers/reports/evidence/2026-12-01-apple-bounded-buffer/results.json) · [Android 验收记录](../../docs/superpowers/reports/evidence/2026-12-01-android-bounded-buffer/results.json)

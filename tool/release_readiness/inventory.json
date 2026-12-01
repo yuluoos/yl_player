@@ -1482,6 +1482,11 @@
       "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-stateerror-fix/results.json",
       "kind": "report",
       "sha256": "407e6ce9d08885d222574a180c833c9675ec4a3cd3770436d1f1cf5a2a41492a"
+    },
+    "android-mitv-distribution-err12-20261202": {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-distribution-err12/results.json",
+      "kind": "report",
+      "sha256": "5785b2e62b26e6411d58d7ded9fb7a502755b70028161f1d57338508f3baa91b"
     }
   },
   "rows": [
@@ -2732,7 +2737,7 @@
       "requirement": "ERR-12",
       "platform": "android",
       "implementation": "implemented",
-      "verification": "not_run",
+      "verification": "external_missing",
       "evidence": [
         "p01",
         "p05",
@@ -2747,10 +2752,11 @@
         "android-mitv-request-budgets-consumer-20261122",
         "android-mitv-release-live-errors-20261202",
         "android-mitv-release-unknown-error-20261202",
-        "android-mitv-release-stateerror-fix-20261202"
+        "android-mitv-release-stateerror-fix-20261202",
+        "android-mitv-distribution-err12-20261202"
       ],
       "acceptance": null,
-      "nextAction": "verify-err12-in-distribution-consumer-and-bind-full-acceptance"
+      "nextAction": "verify-unknown-error-stage-and-id-on-official-armv7-apk-containing-tvs-fix"
     },
     {
       "requirement": "ERR-12",

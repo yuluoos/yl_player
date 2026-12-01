@@ -1,0 +1,145 @@
+{
+  "requirement": "ERR-12",
+  "platform": "android",
+  "outcome": "incomplete",
+  "date": "2026-12-02",
+  "distribution": {
+    "channel": "TVS AppUpdateService.latestReleaseApiUrl",
+    "endpoint": "https://api.github.com/repos/yuluoos/TVBox-tvs/releases/latest",
+    "release": "https://github.com/yuluoos/TVBox-tvs/releases/tag/v1.2.9",
+    "tag": "v1.2.9",
+    "publishedAt": "2026-11-24T08:46:31Z",
+    "asset": {
+      "browser_download_url": "https://github.com/yuluoos/TVBox-tvs/releases/download/v1.2.9/tvs-1.2.9-armeabi-v7a.apk",
+      "digest": "sha256:aa306fe825ccc0a7721e3b5bff8c9e293d30b2d44abd960106b393ab315edc4a",
+      "name": "tvs-1.2.9-armeabi-v7a.apk",
+      "size": 32618813,
+      "updated_at": "2026-11-24T08:42:12Z"
+    },
+    "installedApkSha256": "aa306fe825ccc0a7721e3b5bff8c9e293d30b2d44abd960106b393ab315edc4a",
+    "certSha256": "57fda7cad32f5288520ca0d2f673dbd776082322a2e080bc5a43131ae1835050",
+    "package": "com.example.tvs",
+    "versionName": "1.2.9",
+    "versionCode": 1002
+  },
+  "device": {
+    "model": "MiTV-MTTP0",
+    "api": 28,
+    "abi": "armeabi-v7a",
+    "appPid": 12219
+  },
+  "method": "Used the existing store-of-record APK, remote input, a temporary four-channel subscription and an ADB-reversed loopback HTTP origin. Only the origin controlled response timing. Images show the distribution UI; the home captures retain just navigation. Timelines are milliseconds relative to the first test action on the same host clock.",
+  "cases": [
+    {
+      "name": "Old HTTP 403 following replacement HTTP 404",
+      "outcome": "passed",
+      "reference": "2a7baed6-b115-4b99-a29e-40536aca2a1b",
+      "consumerMessage": "所有可用直播源播放失败。源 1/1（启动播放）：未找到视频资源（HTTP 404），请重新解析或更换线路（参考编号：2a7baed6-b115-4b99-a29e-40536aca2a1b）。请检查网络或源配置后重新选择频道，或尝试其他线路。",
+      "nativeLogObserved": "diagnosticId=2a7baed6-b115-4b99-a29e-40536aca2a1b type=mv2 httpStatus=404 code=network.http_status.404 reason=HTTP 404: The requested media resource was not found.",
+      "timelineMs": {
+        "heldRequest": 1209,
+        "switch": 1608,
+        "new404": 2817,
+        "firstErrorScreen": 8360,
+        "originReleased403": 10480,
+        "identicalErrorScreen": 13514
+      }
+    },
+    {
+      "name": "Exit during a pending channel open",
+      "outcome": "passed",
+      "nativeCancellation": "12-02 01:16:35.498 E/YlPlayer(12219): diagnosticId=4dddb322-3082-4441-91b2-d93ca697ba11 type=mv2 httpStatus=none code=load.cancelled reason=The operation was cancelled.",
+      "timelineMs": {
+        "heldRequest": 2291,
+        "back": 2320,
+        "homeBefore": 7035,
+        "originReleased403": 7176,
+        "homeAfter": 12835
+      },
+      "observed": "Returned to the home screen and remained there without a cancellation or old source error dialog."
+    },
+    {
+      "name": "Old HTTP 403 after replacement video reached the screen",
+      "outcome": "passed",
+      "frameSamples": {
+        "expectedRGB": [
+          [
+            22,
+            73,
+            82
+          ],
+          [
+            216,
+            127,
+            39
+          ],
+          [
+            120,
+            33,
+            110
+          ]
+        ],
+        "beforeRGB": [
+          [
+            0,
+            55,
+            77
+          ],
+          [
+            255,
+            134,
+            34
+          ],
+          [
+            144,
+            30,
+            117
+          ]
+        ],
+        "afterRGB": [
+          [
+            0,
+            55,
+            77
+          ],
+          [
+            255,
+            134,
+            34
+          ],
+          [
+            144,
+            30,
+            117
+          ]
+        ],
+        "foreground": "com.example.tvs/.MainActivity"
+      },
+      "timelineMs": {
+        "heldRequest": 1769,
+        "newPlaylist": 2998,
+        "newSegment": 3082,
+        "newVideoOnScreen": 6322,
+        "originReleased403": 6582,
+        "matchingNewVideoOnScreen": 10443
+      }
+    },
+    {
+      "name": "Unknown errors retain their stage and correlation ID",
+      "outcome": "unverified_on_distribution",
+      "requiredFix": "e75f17b",
+      "reason": "The current armv7 distribution predates the TVS fix. Its libapp.so lacks the distinctive TVS playback stage= log prefix present in the corrected AOT probe. No plain Dart StateError or unclassified native exception was confirmed through the untouched distribution UI. The controlled AV1/AAC stream was fetched, but did not establish this path. The known 404 is not evidence for an unknown error."
+    }
+  ],
+  "limits": "A second app intermittently occupied the foreground during exploratory captures. The AV1/AAC observation and initial color-bar captures were excluded. The replacement-video verdict uses uniquely generated colors and verified foreground package before and after both captures.",
+  "prerequisites": "An official armv7 asset containing e75f17b (or equivalent) and a supported trigger for the unknown-error paths in that unmodified binary.",
+  "cleanup": "Removed the temporary source and its dedicated adb reverse mapping. The original source remained. Installed APK SHA-256 was checked again.",
+  "artifacts": {
+    "exit-after.png": "e724f4604f2d810e1b7f6ad3b5a493db9d5c80750852e60386da602191eb713a",
+    "exit-before.png": "e724f4604f2d810e1b7f6ad3b5a493db9d5c80750852e60386da602191eb713a",
+    "marker-after.png": "78a3050602024f923376182feb5b7d7c29eed604bc9b9956e8c5ea121e6377c1",
+    "marker-before.png": "07521f5c11a419505fb1c633f7e2ba2d9d00a762ef419c49bd1c47cd1155ce00",
+    "replacement-Deny.png": "bd50a9b5b1871070b45960d82b7c1c18971be8814ae12cc1bfe4cc13c4724370",
+    "settled-Deny.png": "bd50a9b5b1871070b45960d82b7c1c18971be8814ae12cc1bfe4cc13c4724370"
+  }
+}
