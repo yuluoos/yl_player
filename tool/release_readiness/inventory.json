@@ -680,7 +680,7 @@
     },
     "platform": {
       "path": "docs/platform-support.md",
-      "sha256": "123f7560525c9064c2b61f59892c90890cbc3f46a14136b56e6c61d3e0c81c56",
+      "sha256": "1daaf6fe9d3dfa698dd5dd288596e630978cd38a5a13abb0177c1c9d496ac85b",
       "kind": "report"
     },
     "remaining-engineering": {
@@ -1367,6 +1367,11 @@
       "kind": "report",
       "path": "docs/superpowers/reports/evidence/2026-11-30-apple-dash-network/results.json",
       "sha256": "5285406634ba618c9c9a6bfe703ef6d973ff028d777dac855df8d18d97675426"
+    },
+    "apple-script-runtime-20261201": {
+      "kind": "report",
+      "path": "docs/superpowers/reports/evidence/2026-12-01-apple-script-resolver/results.json",
+      "sha256": "23984819b620380f3a997d981320066a66eb554350b485042fe95630686d07a1"
     }
   },
   "rows": [
@@ -2243,10 +2248,11 @@
         "p05",
         "remaining-acceptance-20261026",
         "remaining-main-merge-20261027",
-        "remaining-local-acceptance-20261028"
+        "remaining-local-acceptance-20261028",
+        "apple-script-runtime-20261201"
       ],
       "acceptance": null,
-      "nextAction": "verify-runtime-termination-and-budget-release"
+      "nextAction": "qualify-release-consumer-script-faults-after-runtime-and-cleanup-regressions"
     },
     {
       "requirement": "ERR-04",
@@ -2257,10 +2263,11 @@
         "p05",
         "remaining-acceptance-20261026",
         "remaining-main-merge-20261027",
-        "remaining-local-acceptance-20261028"
+        "remaining-local-acceptance-20261028",
+        "apple-script-runtime-20261201"
       ],
       "acceptance": null,
-      "nextAction": "verify-runtime-termination-and-budget-release"
+      "nextAction": "qualify-release-consumer-script-faults-after-runtime-and-cleanup-regressions"
     },
     {
       "requirement": "ERR-05",
@@ -2287,10 +2294,11 @@
         "p05",
         "remaining-acceptance-20261026",
         "remaining-main-merge-20261027",
-        "remaining-local-acceptance-20261028"
+        "remaining-local-acceptance-20261028",
+        "apple-script-runtime-20261201"
       ],
       "acceptance": null,
-      "nextAction": "verify-host-and-invalid-result-faults"
+      "nextAction": "qualify-release-consumer-script-faults-after-runtime-and-cleanup-regressions"
     },
     {
       "requirement": "ERR-05",
@@ -2301,10 +2309,11 @@
         "p05",
         "remaining-acceptance-20261026",
         "remaining-main-merge-20261027",
-        "remaining-local-acceptance-20261028"
+        "remaining-local-acceptance-20261028",
+        "apple-script-runtime-20261201"
       ],
       "acceptance": null,
-      "nextAction": "verify-host-and-invalid-result-faults"
+      "nextAction": "qualify-release-consumer-script-faults-after-runtime-and-cleanup-regressions"
     },
     {
       "requirement": "ERR-06",

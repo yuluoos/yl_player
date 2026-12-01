@@ -620,6 +620,15 @@ Android still rejects RTMPS during native assessment. HTTP(S) conversion retains
 credentials and live intent. Playback remains subject to the selected engine's route and
 policy checks above. Unknown script expiry remains unknown.
 
+On macOS 27.2 arm64 and the iOS 27.2 simulator, a two-second script deadline
+interrupted a pending HTTP host call. The loopback server observed the client
+disconnect, and the same resolver handled the next script. Both applications
+also distinguished a missing host API from a result without a media URL and
+returned the originating diagnostic ID without exposing the private parameter.
+On macOS, the native cleanup harness counted 60 QuickJS contexts and 60 runtimes
+created and freed across timeout, cancellation and reuse.
+[Apple script resolver regression results](superpowers/reports/evidence/2026-12-01-apple-script-resolver/results.json)
+
 The focused application matrix has 26 passing cases on each of macOS arm64,
 iOS 27 arm64 Simulator and Android API 36 arm64 Emulator, including the nine
 frozen scripts and matching-session AVPlayer/Media3 firstFrame. macOS evidence

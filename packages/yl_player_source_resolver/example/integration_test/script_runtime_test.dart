@@ -57,15 +57,27 @@ void registerRuntimeContracts() {
     },
   );
   for (final (code, source) in <(String, String)>[
-    ('invalid_result', 'function main(){return {}}'),
-    ('host_api_unsupported', 'function main(){return mytv.unknown()}'),
+    ('invalid_result', 'function main(p){return {other:p}}'),
+    ('host_api_unsupported', 'function main(p){return mytv[p]()}'),
   ]) {
     test('$code leaves the native resolver reusable', () async {
       final resolver = YlScriptResolver();
       addTearDown(resolver.dispose);
+      const marker = 'privateScriptMarker';
+      final job = resolver.resolveSource(source, parameters: marker);
       await expectLater(
-        resolver.resolveSource(source).result,
-        throwsA(failure(code)),
+        job.result,
+        throwsA(
+          isA<YlScriptException>()
+              .having((e) => e.code, 'code', 'script.$code')
+              .having((e) => e.retryable, 'retryable', isFalse)
+              .having((e) => e.diagnosticId, 'diagnosticId', job.diagnosticId)
+              .having(
+                (e) => e.toString(),
+                'public exception',
+                isNot(contains(marker)),
+              ),
+        ),
       );
       expect(
         (await resolver.resolveSource(success).result).uri.path,
@@ -131,9 +143,9 @@ void registerRuntimeContracts() {
     await Future<void>.delayed(const Duration(milliseconds: 50));
     expect(oldSuccesses, 0);
   });
-  test(
-    'held real HTTP cancellation closes the server socket before reuse',
-    () async {
+  for (final cancel in [true, false]) {
+    final stop = cancel ? 'cancellation' : 'timeout';
+    test('held real HTTP $stop closes the server socket before reuse', () async {
       final server = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
       addTearDown(server.close);
       final requested = Completer<void>();
@@ -157,7 +169,9 @@ void registerRuntimeContracts() {
         peer?.destroy();
         await sub.cancel();
       });
-      final resolver = YlScriptResolver();
+      final resolver = YlScriptResolver(
+        limits: YlScriptLimits(timeout: Duration(seconds: cancel ? 10 : 2)),
+      );
       addTearDown(resolver.dispose);
       final uri = Uri(
         scheme: 'http',
@@ -168,18 +182,31 @@ void registerRuntimeContracts() {
       final job = resolver.resolveSource(
         'function main(){return {url:mytv.get(${jsonEncode(uri.toString())})}}',
       );
-      final checked = expectLater(job.result, throwsA(failure('cancelled')));
+      final checked = expectLater(
+        job.result,
+        throwsA(
+          isA<YlScriptException>()
+              .having(
+                (e) => e.code,
+                'code',
+                cancel ? 'script.cancelled' : 'script.timeout',
+              )
+              .having((e) => e.phase, 'phase', 'host')
+              .having((e) => e.diagnosticId, 'diagnosticId', job.diagnosticId),
+        ),
+      );
       await requested.future.timeout(const Duration(seconds: 5));
-      await job.cancel();
-      await checked;
+      expect(disconnected.isCompleted, isFalse);
+      if (cancel) await job.cancel();
+      await checked.timeout(const Duration(seconds: 5));
       await disconnected.future.timeout(const Duration(seconds: 5));
       expect(
         (await resolver.resolveSource(success).result).uri.host ==
             'fixture.invalid',
         isTrue,
       );
-    },
-  );
+    });
+  }
   test('memory failure is bounded and resolver reusable after cleanup', () async {
     final resolver = YlScriptResolver(
       limits: const YlScriptLimits(heapBytes: 8 * 1024 * 1024),

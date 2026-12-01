@@ -1,0 +1,68 @@
+{
+  "baseCommit": "ea1fe2b6feb81f55eb29d280ac76c3a2895154d1",
+  "testedFileSHA256": {
+    "packages/yl_player_source_resolver/example/integration_test/script_runtime_test.dart": "e60ff4cb94e03643e93156ae010bd6dcef93189d95d83cc93814f4607ada633f",
+    "packages/yl_player_source_resolver/lib/src/native_runtime.dart": "e9074108d45a2eabcf0b79375bc763117397db05d7c8863481b1a7190f215404",
+    "packages/yl_player_source_resolver/lib/src/script_resolver.dart": "6f39aeab8a39031ce0b8cfea42761da8bcb1caa1102957f2905aedeb933512a0",
+    "packages/yl_player_source_resolver/lib/src/script_models.dart": "377c67b81049f1af1dde0538179ae059571e13d47871619559c597dfa8a10719",
+    "packages/yl_player_source_resolver/lib/src/script_http.dart": "f90be3908e77ea969224bce2fde2b0228c720379e62ef494d596190678e91826",
+    "packages/yl_player_source_resolver/src/yl_script_runtime.c": "e2e10c4af72007af9b2591b8f987b34db7da61b01cf806831e2c1622737d658b",
+    "packages/yl_player_source_resolver/test/native_cleanup_harness.c": "548cd43d758519655b53c549cdc8986e08bfcab2f1ff5ba949e35706fe240dae",
+    "packages/yl_player_source_resolver/test/native_runtime_harness.c": "06956734c2ca0daa4fc6512cb539530714e2a5dcdca18154350ebb06c792bfe1",
+    "packages/yl_player_source_resolver/test/resource_cleanup_test.dart": "db58d2aaf53e9fe52d5307442c678e5c0a64a158b6a2b45678d3f009a7eab537",
+    "packages/yl_player_source_resolver/test/script_resolver_test.dart": "2741ed297cc980cb6b09e4b258e940f54298521f9275137b22785fb2325da47c",
+    "packages/yl_player_source_resolver/tool/test_native.sh": "1ebbe67a7b7f3ce514423c3ceb6b3c8a9a881abcb467ef6ddd5a10a90541b500"
+  },
+  "flutter": "3.50.0",
+  "xcode": "27.2",
+  "runtimeCases": [
+    "public native success raw parameters credentials RTMP and RTMPS admission",
+    "invalid_result leaves the native resolver reusable",
+    "host_api_unsupported leaves the native resolver reusable",
+    "infinite JavaScript native deadline and reuse",
+    "pathological regular expression native deadline and reuse",
+    "live cancellation joins native work and new generation wins",
+    "held real HTTP cancellation closes the server socket before reuse",
+    "held real HTTP timeout closes the server socket before reuse",
+    "memory failure is bounded and resolver reusable after cleanup",
+    "resolved HTTP result renders matching session firstFrame and stops"
+  ],
+  "applications": [
+    {
+      "platform": "macOS 27.2 arm64",
+      "passed": 10,
+      "skipped": 0,
+      "logSHA256": "64cabab5affd0e527732fbb5fc378f826353a6e9e16062069f18da62099a39ce"
+    },
+    {
+      "platform": "iPhone 18 Pro simulator, iOS 27.2",
+      "passed": 10,
+      "skipped": 0,
+      "logSHA256": "b49b52f37e75c4c6654922c1ecfb11020e16cb8633d259c161c621821bbedb8a"
+    }
+  ],
+  "hostTests": {
+    "platform": "macOS 27.2 arm64",
+    "passed": 24,
+    "logSHA256": "a0010b711504659aaf0b626582b6a4c96a7a7311bad24ac5e23e7116b026237c",
+    "scope": "Public resolver contracts and the 12-case socket cleanup matrix covering script downloads and host calls, before headers and during body delivery, on cancellation, timeout and disposal."
+  },
+  "nativeTests": {
+    "platform": "macOS 27.2 arm64",
+    "sanitizers": [
+      "address",
+      "undefined"
+    ],
+    "runtimeChecks": 183,
+    "cleanupChecks": 438,
+    "contextsCreatedAndFreed": 60,
+    "runtimesCreatedAndFreed": 60,
+    "failures": 0,
+    "logSHA256": "98c911ec17480806d3b3aeec3c19dce88b7725792ec71667157e53eb26cca80c"
+  },
+  "observations": [
+    "A held loopback HTTP host request reached the server. Cancellation or the two-second execution deadline produced the matching public error in the host phase with the operation diagnostic ID. The server observed client disconnect before reuse of the same resolver.",
+    "A missing host API and a result without a media URL produced distinct non-retryable public errors. Each exception carried its originating operation ID and omitted the private parameter marker. A fresh script then resolved successfully.",
+    "Native instrumentation exercised repeated four-worker batches and observed context and runtime destruction before checking the terminal handles. These counters were collected on macOS."
+  ]
+}
