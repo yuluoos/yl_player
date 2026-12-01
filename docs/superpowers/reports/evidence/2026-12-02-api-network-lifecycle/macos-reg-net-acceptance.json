@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "requirement": "REG-NET",
+  "platform": "macos",
+  "sourceHash": "f6760c27f3555e538a8f1223fbb08d854e7e0ba07b178b9afd44c60941534d1a",
+  "requirementsHash": "5bb5963e63a8330f80c72a7351aee478ecd912b2f85cd4162f5526b4ed99c1d3",
+  "coverage": "full",
+  "outcome": "passed",
+  "checks": [
+    {
+      "id": "managed-credentials-same-cross-and-returned-origin",
+      "outcome": "passed"
+    },
+    {
+      "id": "media-child-requests-and-auth-denials",
+      "outcome": "passed"
+    },
+    {
+      "id": "redirect-and-retry-bounds-across-refresh-or-reopen",
+      "outcome": "passed"
+    },
+    {
+      "id": "script-http-isolated-budget-and-cancellation",
+      "outcome": "passed"
+    },
+    {
+      "id": "license-post-explicit-idempotency-and-redirect-policy",
+      "outcome": "passed"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-api-network-lifecycle/macos.json",
+      "sha256": "8016a95d676df04542527bc3d319b2e15e8084a328202e0cd8508019a9bd549e"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-api-network-lifecycle/contracts.json",
+      "sha256": "5eabd60ee3f7365e670fc2e06b0d85b548f69c1fa08b40da191ad7d92c846990"
+    }
+  ]
+}

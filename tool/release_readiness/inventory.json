@@ -1547,6 +1547,51 @@
       "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-distribution-err11-err01/err11-acceptance.json",
       "sha256": "e14c7b06fa23440c78cd03f1178db71b951af51f632bd13b8c19cabe8742eb8c",
       "kind": "acceptance"
+    },
+    "android-reg-api-20261202-api-network-lifecycle": {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-api-network-lifecycle/android-reg-api-acceptance.json",
+      "sha256": "9c12190f54838e8b019105db4343bfb24fae976448781b9c3688045494eb24f4",
+      "kind": "acceptance"
+    },
+    "ios-reg-api-20261202-api-network-lifecycle": {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-api-network-lifecycle/ios-reg-api-acceptance.json",
+      "sha256": "b73125814aca26602deb752f61ed38c6af585dacc4d3865153a0769bf662f269",
+      "kind": "acceptance"
+    },
+    "macos-reg-api-20261202-api-network-lifecycle": {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-api-network-lifecycle/macos-reg-api-acceptance.json",
+      "sha256": "ab8d37514d366ca8effa96370bb2eb55cabf7461132588783ac92fb3b58a2385",
+      "kind": "acceptance"
+    },
+    "android-reg-life-20261202-api-network-lifecycle": {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-api-network-lifecycle/android-reg-life-acceptance.json",
+      "sha256": "9353b8d3b3e2c3a1c0c80dd94aadbe8b67bba1983fe0022a088831a9bb30f696",
+      "kind": "acceptance"
+    },
+    "ios-reg-life-20261202-api-network-lifecycle": {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-api-network-lifecycle/ios-reg-life-acceptance.json",
+      "sha256": "49ca1579288ec20bc7a0eb8eb5a00a7107f2345f5d5ef3c2a536f420bc9e221d",
+      "kind": "acceptance"
+    },
+    "macos-reg-life-20261202-api-network-lifecycle": {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-api-network-lifecycle/macos-reg-life-acceptance.json",
+      "sha256": "8b244dec44152b598e1a6129ef5dd43e760491963ed90be5e948e470c2f9daa3",
+      "kind": "acceptance"
+    },
+    "android-reg-net-20261202-api-network-lifecycle": {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-api-network-lifecycle/android-reg-net-acceptance.json",
+      "sha256": "4395be745e07604e727839913e7e7d9c116af66633000c6606b85ab34c8b253b",
+      "kind": "acceptance"
+    },
+    "ios-reg-net-20261202-api-network-lifecycle": {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-api-network-lifecycle/ios-reg-net-acceptance.json",
+      "sha256": "25274521fca3c8fdf06d976f6276ff5551bbc7b01459a887affd88a08a6939ac",
+      "kind": "acceptance"
+    },
+    "macos-reg-net-20261202-api-network-lifecycle": {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-api-network-lifecycle/macos-reg-net-acceptance.json",
+      "sha256": "7ba8182579712bb4806010b16a1e92c92cfaf285c060532dacf2d415217419fe",
+      "kind": "acceptance"
     }
   },
   "rows": [
@@ -2866,7 +2911,7 @@
       "requirement": "REG-API",
       "platform": "android",
       "implementation": "implemented",
-      "verification": "not_run",
+      "verification": "passed",
       "evidence": [
         "p01",
         "p04",
@@ -2874,16 +2919,17 @@
         "remaining-acceptance-20261026",
         "remaining-main-merge-20261027",
         "remaining-local-acceptance-20261028",
-        "local-publication-20261130"
+        "local-publication-20261130",
+        "android-reg-api-20261202-api-network-lifecycle"
       ],
-      "acceptance": null,
-      "nextAction": "close-current-consumer-and-adapter-audit"
+      "acceptance": "android-reg-api-20261202-api-network-lifecycle",
+      "nextAction": "revalidate-on-relevant-source-or-acceptance-change"
     },
     {
       "requirement": "REG-API",
       "platform": "ios",
       "implementation": "implemented",
-      "verification": "not_run",
+      "verification": "passed",
       "evidence": [
         "p01",
         "p04",
@@ -2891,16 +2937,17 @@
         "remaining-acceptance-20261026",
         "remaining-main-merge-20261027",
         "remaining-local-acceptance-20261028",
-        "local-publication-20261130"
+        "local-publication-20261130",
+        "ios-reg-api-20261202-api-network-lifecycle"
       ],
-      "acceptance": null,
-      "nextAction": "close-current-consumer-and-adapter-audit"
+      "acceptance": "ios-reg-api-20261202-api-network-lifecycle",
+      "nextAction": "revalidate-on-relevant-source-or-acceptance-change"
     },
     {
       "requirement": "REG-API",
       "platform": "macos",
       "implementation": "implemented",
-      "verification": "not_run",
+      "verification": "passed",
       "evidence": [
         "p01",
         "p04",
@@ -2908,10 +2955,11 @@
         "remaining-acceptance-20261026",
         "remaining-main-merge-20261027",
         "remaining-local-acceptance-20261028",
-        "local-publication-20261130"
+        "local-publication-20261130",
+        "macos-reg-api-20261202-api-network-lifecycle"
       ],
-      "acceptance": null,
-      "nextAction": "close-current-consumer-and-adapter-audit"
+      "acceptance": "macos-reg-api-20261202-api-network-lifecycle",
+      "nextAction": "revalidate-on-relevant-source-or-acceptance-change"
     },
     {
       "requirement": "REG-AUDIO",
@@ -3138,7 +3186,7 @@
       "requirement": "REG-LIFE",
       "platform": "android",
       "implementation": "implemented",
-      "verification": "not_run",
+      "verification": "passed",
       "evidence": [
         "p05",
         "p06",
@@ -3154,16 +3202,17 @@
         "android-mitv-memory-lifecycle-and-focus-20261122",
         "android-mitv-request-budgets-consumer-20261122",
         "current-candidate-20261125",
-        "android-jvm-and-emulators-fca3d1ca"
+        "android-jvm-and-emulators-fca3d1ca",
+        "android-reg-life-20261202-api-network-lifecycle"
       ],
-      "acceptance": null,
-      "nextAction": "qualify-other-profiles-after-mitv-low-memory-peer-foreground-rebuild"
+      "acceptance": "android-reg-life-20261202-api-network-lifecycle",
+      "nextAction": "revalidate-on-relevant-source-or-acceptance-change"
     },
     {
       "requirement": "REG-LIFE",
       "platform": "ios",
       "implementation": "implemented",
-      "verification": "not_run",
+      "verification": "passed",
       "evidence": [
         "p05",
         "p06",
@@ -3173,16 +3222,17 @@
         "remaining-local-acceptance-20261028",
         "ios-format-physical-followup-20261029",
         "audio-disposal-20261030",
-        "ios-simulator-2db906be"
+        "ios-simulator-2db906be",
+        "ios-reg-life-20261202-api-network-lifecycle"
       ],
-      "acceptance": null,
-      "nextAction": "run-final-replacement-cancel-and-release-races"
+      "acceptance": "ios-reg-life-20261202-api-network-lifecycle",
+      "nextAction": "revalidate-on-relevant-source-or-acceptance-change"
     },
     {
       "requirement": "REG-LIFE",
       "platform": "macos",
       "implementation": "implemented",
-      "verification": "not_run",
+      "verification": "passed",
       "evidence": [
         "p05",
         "p06",
@@ -3190,16 +3240,17 @@
         "remaining-acceptance-20261026",
         "remaining-main-merge-20261027",
         "remaining-local-acceptance-20261028",
-        "audio-disposal-20261030"
+        "audio-disposal-20261030",
+        "macos-reg-life-20261202-api-network-lifecycle"
       ],
-      "acceptance": null,
-      "nextAction": "run-final-replacement-cancel-and-release-races"
+      "acceptance": "macos-reg-life-20261202-api-network-lifecycle",
+      "nextAction": "revalidate-on-relevant-source-or-acceptance-change"
     },
     {
       "requirement": "REG-NET",
       "platform": "android",
       "implementation": "implemented",
-      "verification": "not_run",
+      "verification": "passed",
       "evidence": [
         "p01",
         "p05",
@@ -3215,16 +3266,17 @@
         "android-mitv-dash-recovery-and-transitions-20261122",
         "android-mitv-request-budgets-consumer-20261122",
         "android-mitv-cold-speed-hls-20261122",
-        "android-jvm-and-emulators-fca3d1ca"
+        "android-jvm-and-emulators-fca3d1ca",
+        "android-reg-net-20261202-api-network-lifecycle"
       ],
-      "acceptance": null,
-      "nextAction": "qualify-other-profiles-after-mitv-redirect-denial-and-range-resume"
+      "acceptance": "android-reg-net-20261202-api-network-lifecycle",
+      "nextAction": "revalidate-on-relevant-source-or-acceptance-change"
     },
     {
       "requirement": "REG-NET",
       "platform": "ios",
       "implementation": "implemented",
-      "verification": "not_run",
+      "verification": "passed",
       "evidence": [
         "p01",
         "p05",
@@ -3235,16 +3287,17 @@
         "ios-public-policy-20261028",
         "ios-format-physical-followup-20261029",
         "ios-dash-rebuffer-20261104",
-        "ios-simulator-2db906be"
+        "ios-simulator-2db906be",
+        "ios-reg-net-20261202-api-network-lifecycle"
       ],
-      "acceptance": null,
-      "nextAction": "run-final-request-redirect-and-budget-regressions"
+      "acceptance": "ios-reg-net-20261202-api-network-lifecycle",
+      "nextAction": "revalidate-on-relevant-source-or-acceptance-change"
     },
     {
       "requirement": "REG-NET",
       "platform": "macos",
       "implementation": "implemented",
-      "verification": "not_run",
+      "verification": "passed",
       "evidence": [
         "p01",
         "p05",
@@ -3252,10 +3305,11 @@
         "remaining-acceptance-20261026",
         "remaining-main-merge-20261027",
         "remaining-local-acceptance-20261028",
-        "ios-public-policy-20261028"
+        "ios-public-policy-20261028",
+        "macos-reg-net-20261202-api-network-lifecycle"
       ],
-      "acceptance": null,
-      "nextAction": "run-final-request-redirect-and-budget-regressions"
+      "acceptance": "macos-reg-net-20261202-api-network-lifecycle",
+      "nextAction": "revalidate-on-relevant-source-or-acceptance-change"
     },
     {
       "requirement": "REG-OS",

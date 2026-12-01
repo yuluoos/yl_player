@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "requirement": "REG-API",
+  "platform": "android",
+  "sourceHash": "f6760c27f3555e538a8f1223fbb08d854e7e0ba07b178b9afd44c60941534d1a",
+  "requirementsHash": "5bb5963e63a8330f80c72a7351aee478ecd912b2f85cd4162f5526b4ed99c1d3",
+  "coverage": "full",
+  "outcome": "passed",
+  "checks": [
+    {
+      "id": "player-session-identity-assessment-and-event-correlation",
+      "outcome": "passed"
+    },
+    {
+      "id": "capabilities-and-optional-adapter-combinations",
+      "outcome": "passed"
+    },
+    {
+      "id": "public-barrel-and-schema-compatibility",
+      "outcome": "passed"
+    },
+    {
+      "id": "existing-tvs-and-cast-consumers",
+      "outcome": "passed"
+    },
+    {
+      "id": "versioned-migration-and-api-source-comparison",
+      "outcome": "passed"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-api-network-lifecycle/android.json",
+      "sha256": "74510dbf49427ef785162494d873cb8f9104c1eb258b3f3dd1ffcc324ecef3dc"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-api-network-lifecycle/contracts.json",
+      "sha256": "5eabd60ee3f7365e670fc2e06b0d85b548f69c1fa08b40da191ad7d92c846990"
+    }
+  ]
+}

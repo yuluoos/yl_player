@@ -85,6 +85,14 @@ TVS `e75f17b` 按分发配置构建为 `com.example.tvs` 1.2.9（1002），签�
 
 两个独立进程从直播界面打开使用旧字符编码文件名的频道，均显示“启动播放”。屏幕编号 `tvs-04a9afe9fba99e0d` 和 `tvs-f225c8eb069c1e90` 分别与同进程 `stage=opening, code=unknown` 日志一致。加载中退出后，旧频道的 403 返回时仍停留在首页。换台后，迟到的 403 也未覆盖新频道的 404 编号或已显示的视频画面。分发包使用 TVS 锁定的播放器依赖，另在台账冻结的播放器源码上通过了 98 项相关 JVM 回归。Android ERR-12 已登记为 `passed`。[实机回执与截图](../../docs/superpowers/reports/evidence/2026-12-02-android-mitv-err12-final/results.json) · [整组验收声明](../../docs/superpowers/reports/evidence/2026-12-02-android-mitv-err12-final/acceptance.json)
 
+## 2026-12-02 三端 API、请求策略与会话生命周期验收
+
+Android、iOS、macOS 的 REG-API、REG-NET、REG-LIFE 共 9 项已绑定受审提交 `01124849` 的产品源码。TVS `e75f17b` 的 9 个播放器依赖均解析到受审工作区，原有消费者测试通过 174 项。Player、Session、平台接口、Android 与 Apple 适配器以及投屏适配器合计通过 416 项契约测试。与上一发布基线逐文件比对，Dart 库中只有解码与资源错误的用户提示文案发生变化。公开签名、能力枚举、Pigeon 定义和包版本声明一致。[消费者、契约与迁移审计](../../docs/superpowers/reports/evidence/2026-12-02-api-network-lifecycle/contracts.json)
+
+小米电视（API 28）通过 23 项公开播放用例，覆盖候选首帧隔离、原生回调确认、HLS 与 DASH 跨域后返回原域的凭据处理、403 请求次数和停止后的旧事件。JDK 17 原生测试通过 103 项，涵盖刷新与恢复共用预算、候选回滚和许可证迟到响应。测试包使用前台窗口常亮标志并在验收后卸载。原 TVS 安装包哈希一致。[Android 台账与前台中断记录](../../docs/superpowers/reports/evidence/2026-12-02-api-network-lifecycle/android.json)
+
+iPhone 16 签名 Release 包与 M1 Debug 各通过 20 项公开播放用例，包括替换中旧会话继续播放、回调等待确认、跨域凭据以及旧 DASH 响应迟于新会话返回。iOS 模拟器原生测试通过 92 项，M1 原生测试通过 91 项。M1 曾在 MPEG-PS 加载时返回一次 `platform.unavailable`，整组复跑与该用例另三次独立复跑均通过，首次失败原因待定。[iPhone 与模拟器记录](../../docs/superpowers/reports/evidence/2026-12-02-api-network-lifecycle/ios.json) · [M1 回执及复跑记录](../../docs/superpowers/reports/evidence/2026-12-02-api-network-lifecycle/macos.json)
+
 ## 2026-12-02 当前发布源码复核
 
 受审提交为 `b463413f`。与 Apple 解码资格测量时的产品源码逐文件比对，唯一差异位于 Android HTTP 请求取消实现。iPhone 16 的签名 Release 包复跑通过 3 项 DVD 与资源恢复用例、4 项严格策略用例。M1 复跑通过签名 Release 资源恢复用例与 17 项当前源码 XCTest。iOS 和 macOS 的 ERR-08 完整声明均已绑定此快照。[Apple 源码比对与设备回执](../../docs/superpowers/reports/evidence/2026-12-02-release-source-review/apple-decoder.json)

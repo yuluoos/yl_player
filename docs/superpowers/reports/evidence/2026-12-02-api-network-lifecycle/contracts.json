@@ -1,0 +1,169 @@
+{
+  "reviewedCommit": "0112484948c2024ec3bdd7c4de167153eb3c2aa8",
+  "productSourceHash": "f6760c27f3555e538a8f1223fbb08d854e7e0ba07b178b9afd44c60941534d1a",
+  "sourceComparison": {
+    "previousBaseline": "35eef8c280a23d1090f279f3eacc0bcb567023a1",
+    "reviewedScopes": [
+      "packages/*/lib/**",
+      "packages/*/pigeons/**",
+      "packages/*/pubspec.yaml",
+      "packages/*/CHANGELOG.md"
+    ],
+    "reviewedDifferences": [
+      {
+        "path": "packages/yl_player_platform_interface/lib/src/diagnostics/safe_diagnostics.dart",
+        "baselineSHA256": "80befb76da60a95b6f9f307ff54ff75fd799cafcc03916bbeea7c9db36dd38b3",
+        "reviewedSHA256": "d971c816be44a1c41b1ea9ab2126e72b5b054a789b78641c1c2402a18164ed61",
+        "details": "Five lines add user-facing messages for decoder availability, resource exhaustion and invalid codec configuration. No public signature, capability enum, transport schema or package version changed."
+      }
+    ]
+  },
+  "migrationAndVersionRecords": [
+    {
+      "path": "docs/migration-to-0.2.md",
+      "sha256": "66ecb0e26be1c668e2833f1ae8a45f1d70afcf4efc61a7fada4ab3e809ba5ee5"
+    },
+    {
+      "path": "packages/yl_player/CHANGELOG.md",
+      "sha256": "a11edc5990ca0f5abb978fde7822264a017e0907786049b3f3b032e2f24f4d5f"
+    },
+    {
+      "path": "packages/yl_player_platform_interface/CHANGELOG.md",
+      "sha256": "516b0be237f4e26a4c7732c1a10693da5c1f65318c39f22b218591142e61083c"
+    },
+    {
+      "path": "docs/superpowers/specs/2026-09-26-subtitle-contract.md",
+      "sha256": "9408c3b6f346f7dee1e11742d9d0ead6db602301dd058b6734eab8e5e99c6b92"
+    }
+  ],
+  "packageContractSuites": {
+    "yl_player": {
+      "passed": 97,
+      "inputsSHA256": {
+        "test/public_api_test.dart": "5ecf9265abfc4b62e90126fe0b95d4647f879c2a79fc468e6d524eb7a9956391",
+        "test/player_controller_test.dart": "801054dc2c31c9a0228bf02f97674930d8ebaff903e3c5c1f626f71a6782bf58",
+        "test/playback_session_test.dart": "074b49ad9a6f401cce2290928d6600df1e3a7891fc2b372a609af978f0e67f2a",
+        "test/android_player_controller_test.dart": "2ecada13e9924d8fd8cfb17e20c8e79f106b12998474be899b2705b9e29c4077",
+        "test/apple_player_controller_test.dart": "236278109d362fe737314d4984d13d793a4142773b02970409baa58b182d3460",
+        "test/subtitle_session_test.dart": "51caca8998c4aa2bc9f3138805a3eb10b16ca60c7c8422050b40c5597bc5318a",
+        "test/live_playback_session_test.dart": "7e07edff2067b3c661ea11776a36800b067f2b8338bb11e32d8a1fe24f8e2aa8",
+        "test/drm_android_bridge_test.dart": "921d611fb5220fee1399ed2916ebb491a2f9e8f5cf420be01dce17fa2ff3c602",
+        "test/drm_apple_bridge_test.dart": "53bd259b53e0083f81e9ca549de746935a21236592930ea2399ab253602667d5"
+      },
+      "consoleSHA256": "b107bad67f2e4d5b3474cac68c94f7833cb1c97addb0788db87ce27e8f501523"
+    },
+    "yl_player_platform_interface": {
+      "passed": 119,
+      "inputsSHA256": {
+        "test/player_platform_test.dart": "c34920d08adf8ca494bdd4e2bd6b2a8443e1e49fab2066dbadf3640bf62854d4",
+        "test/v2_player_platform_test.dart": "7f2bc1df9e27c1a0a2be1c09b9c4f0581e446597c98702e37304460e55cbd66b",
+        "test/platform_conformance_test.dart": "fb18471593ba476818a651b0f58e7bed17a1dfd2cbce49be512781ad545f0439",
+        "test/models_test.dart": "f25670d9d765e7e6e92d528e1fd59184450323062ad348cc14e2696d0d307ce4",
+        "test/state_models_test.dart": "3973818137cd77bdd86f4ea3b582f046e07ed94adff46ca53217cb58281ba7c8",
+        "test/live_playback_contract_test.dart": "8807ff07ff61365bc3e77018a3226aac892afe8830019570a0ffa44dd68e8ac5",
+        "test/subtitle_contract_test.dart": "e2b0739a91b4dfc67ba3bd84339e75fe3b36073c0bcf7b82f1d0c2082bf39a4a",
+        "test/drm_contract_test.dart": "f280f0712051a45e863c4eabad71203ce848632b2f4b1b096d294ac7e9773151",
+        "test/failure_test.dart": "753df36d1710fa8228a12899990517c59cb9ed5d61f9a0680a22be5961fa694d",
+        "test/safe_diagnostics_redaction_test.dart": "616de27374910ed9d192476ecd1308ecefde19c42754ff2f9814a17abcf26f01"
+      },
+      "consoleSHA256": "be867b5ec90a6c22fcbcc00f2dd0666d3b2b6d4860ff4bf4cb43289fb549142c"
+    },
+    "yl_player_android": {
+      "passed": 84,
+      "inputsSHA256": {
+        "packages/yl_player_android/test/android_codec_test.dart": "2c859e66d376c41d744e6d431b17c4bd545ef49c46c6dafae5b53ec566915f93",
+        "packages/yl_player_android/test/android_player_test.dart": "9806c656302059079ad9072237cb1503d7d694df74fd9a5dbb7297568ea8f703",
+        "packages/yl_player_android/test/transport_invariants_test.dart": "c25417648d476743962c062f5d0c8e957c4cb60f5876001994e9b82c800bd7e7",
+        "packages/yl_player_android/test/drm_bridge_test.dart": "6d8e39634a165e4a5dfa5153a42f2d033debf1cc8c43bc093ad9c340aae1cf00",
+        "packages/yl_player_android/test/live_playback_adapter_test.dart": "92d6da91b2df7e470082d6cf2384f1d3ee581506ef8de23d1f81b36588a08702",
+        "packages/yl_player_android/test/live_mode_barrier_test.dart": "f73b3a2816330fb2aeb14b5910abb777800e7479320fd654f39f7438d292ac30",
+        "packages/yl_player_android/test/pigeon_schema_test.dart": "fb07632d6868e5801d4c323a7351907f917899c6a355ed2dd2db8f595fcf68f1"
+      },
+      "consoleSHA256": "1f897691a8d134633bbbd2be99109cf9f94650eaf7c7b101cd3be13755fd69cf"
+    },
+    "yl_player_apple": {
+      "passed": 97,
+      "inputsSHA256": {
+        "packages/yl_player_apple/test/apple_codec_test.dart": "5cc5afb45e9ca2c0d9f79c3016c1ce14441fe3168a7065492484cc22608e150d",
+        "packages/yl_player_apple/test/apple_player_test.dart": "99b237a7e5421d0a23605a572b42635b20abdeb58fcd43ad22411e8fb3d605a1",
+        "packages/yl_player_apple/test/transport_invariants_test.dart": "df491d90676241c50888310fd0b6335fae8753692244ec6a1eb69d5eff9ad98d",
+        "packages/yl_player_apple/test/drm_bridge_test.dart": "5dbaa067b11bbeef97d5e3e5ae4a99d504fb19737e17a387d83a1f49378a1fdb",
+        "packages/yl_player_apple/test/live_playback_adapter_test.dart": "76c3ee0ded8a969737104c421cab831fb3f4aeb8103aad910b4cd2495a783301",
+        "packages/yl_player_apple/test/live_mode_barrier_test.dart": "e68b805c2ae4e7762a1510eae1b4d12acf1e3ea036c97d34b213b940440398ec",
+        "packages/yl_player_apple/test/pigeon_schema_test.dart": "6e0f20e58561b895f9b8a3918beab4f05047d9df45b58fe0f22355e8b7e27268"
+      },
+      "consoleSHA256": "bcd545705a837712d350b52d7c590b8be5a45031d91c4a4ee5ad2209bbff6cfe"
+    },
+    "yl_player_cast_player_adapter": {
+      "passed": 19,
+      "inputsSHA256": {
+        "test/controller_integration_test.dart": "a22676b508b3f84b706e7fd0d154dc059aff372bbeb7f072a793cced21b0bc17"
+      },
+      "consoleSHA256": "a77fdde92323340863733f90e5875a1a0dc5fe63863a635ef6fcab5c70279f0d"
+    }
+  },
+  "consumer": {
+    "consumerCommit": "e75f17b5f7358f708bb03158468cbb10ea30770f",
+    "localPackages": [
+      "yl_player",
+      "yl_player_android",
+      "yl_player_apple",
+      "yl_player_cast",
+      "yl_player_cast_player_adapter",
+      "yl_player_media_core",
+      "yl_player_media_delivery",
+      "yl_player_platform_interface",
+      "yl_player_source_resolver"
+    ],
+    "passed": 174,
+    "inputsSHA256": {
+      "test/modules/player/features/native_video_playback_session_test.dart": "25f87b8aa8e05543235679cc3d0d982e31a713de013baf530752dbab9978cc77",
+      "test/modules/player/features/player_session_ownership_test.dart": "d00dfbb947ad9d344d528fbab596845e4d6a5a3f84b1af0aeec510dae1f41f93",
+      "test/modules/player/features/global_video_session_ownership_test.dart": "de5a3ba8836fbbc55a548aa8ce1aefbe5b345e935cf1379837cbdf9171061fd8",
+      "test/modules/player/features/video_hardware_capability_service_test.dart": "8db54993e60aca86e072b299babbf8102238b8079b10604dfb2c73bbeb475fab",
+      "test/modules/player/features/video_playback_policy_test.dart": "c98719d84f78c211802533a856cfc27fecd3669f2f52ca98d9e159e3395cd6a7",
+      "test/modules/player/features/video_playback_error_test.dart": "c461ddcd44002dd58a006e6be58fa8c9c7e14298411c8cf4b09b6379fdc4253a",
+      "test/modules/live/features/live_player_session_ownership_test.dart": "8052426fe040f62de90c023d11a8a22783c2bd7f3baf9df86366b75d5846ac72",
+      "test/modules/live/features/live_playback_mode_control_test.dart": "84c4b57e94987ea75da640dc823ddf096c0952eb664bd54452b0768979ca3159",
+      "test/modules/live/features/live_attempt_diagnostics_test.dart": "2d5089b64336e4278196780014f9baf782c34f55bec7d76d7969afef53b7a71c"
+    },
+    "consoleSHA256": "2d602566cc388ddfce74be703496801b9349b6ac32859722bbb0dadcbe3a50ad"
+  },
+  "publicSurface": {
+    "result": "public surface check passed",
+    "checkerTests": {
+      "passed": 5,
+      "consoleSHA256": "38bf320bde0206302c1e57a1b42621b895232f0c74ebfec8c7b81ec6681fa5a0"
+    },
+    "consumerGateSelfTests": {
+      "passed": 1,
+      "consoleSHA256": "8fc491c33af10c373d8f98a2362fd7e66cdc6c96497aa5aa59d429264ca5ac92"
+    }
+  },
+  "scriptAndDrmRequestSuites": {
+    "yl_player-request": {
+      "passed": 58,
+      "inputsSHA256": {
+        "packages/yl_player/test/drm_license_client_test.dart": "d692bc5429917c502753006f4d14c931809e446fb2c44717f470751d50b980a9",
+        "packages/yl_player/test/drm_license_timing_test.dart": "ddc67d02ae666062cf9d6a7ed53e5c98542ebcbf430e3f8c4c65253dc076c529",
+        "packages/yl_player/test/subtitle_retry_policy_test.dart": "db9840f39da6e05ecedcc79c4495b41f3a70e887c2f327e172b0b184865dbd87",
+        "packages/yl_player/test/subtitle_managed_network_test.dart": "f4c349159d8d432954e3a7664e029fdc798c638e6d9126382523f65b75cd019b"
+      },
+      "consoleSHA256": "16c9f681db579edcb598128797d19f9d08e7bb3066547e4d3f195fbaa2d7d1e4"
+    },
+    "resolver-local": {
+      "passed": 35,
+      "inputsSHA256": {
+        "packages/yl_player_source_resolver/test/script_http_test.dart": "86ffe766e5e55d27ba3d35bba1d13f885adfff5d1019b8d786e4429630e8722c",
+        "packages/yl_player_source_resolver/test/resource_cleanup_test.dart": "db58d2aaf53e9fe52d5307442c678e5c0a64a158b6a2b45678d3f009a7eab537",
+        "packages/yl_player_source_resolver/test/script_resolver_test.dart": "2741ed297cc980cb6b09e4b258e940f54298521f9275137b22785fb2325da47c"
+      },
+      "consoleSHA256": "cc02b3747e2da803ae89dc962450a915c29e0b43776da6875136766940d1bcb2"
+    }
+  },
+  "scope": "TVS sources and test bodies are from the recorded Git commit. Only the isolated consumer dependency overrides point to this product tree. TVS application tests use their original doubles. Platform-specific integration and native results are recorded separately.",
+  "setupNotes": [
+    "The initial adapter invocation used a package-local working directory and lacked dart on PATH. Both adapters were rerun from the workspace root with the SDK on PATH.",
+    "The root invocation of the resolver tests did not load its native asset. The passing run used the resolver package as its working directory."
+  ]
+}

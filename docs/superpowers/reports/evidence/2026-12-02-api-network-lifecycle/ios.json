@@ -1,0 +1,183 @@
+{
+  "productSourceHash": "f6760c27f3555e538a8f1223fbb08d854e7e0ba07b178b9afd44c60941534d1a",
+  "reviewedCommit": "0112484948c2024ec3bdd7c4de167153eb3c2aa8",
+  "device": "iPhone 16 / iOS 27.2",
+  "publicBuild": "independently development-signed Release",
+  "passedPublicCases": [
+    "old playback stays authoritative while candidate fails",
+    "old playback stays authoritative while candidate is cancelled",
+    "public controller retains ready while actual native callback acknowledgement is held",
+    "HLS credentials reach same-origin children",
+    "HLS credentials stay stripped after crossing origins",
+    "HLS credentials stay stripped on returned-primary segment",
+    "default MKV 403 makes one request and permits HLS recovery",
+    "managed MKV 403 makes one request and permits HLS recovery",
+    "managed mkv retries exactly once then positively plays",
+    "managed flv retries exactly once then positively plays",
+    "managed cross-origin redirect strips credentials and preserves ordinary headers",
+    "managed header deadline rejects with exact zero retry request count",
+    "owned mp4 enforces strict policies during playback",
+    "owned mov enforces strict policies during playback",
+    "owned avi enforces strict policies during playback",
+    "owned mpegTs enforces strict policies during playback",
+    "owned mpegPs enforces strict policies during playback",
+    "unsupported HLS policies and bounded DASH reject before I/O or replacement",
+    "Dart concurrent credentials: manifest response loses to new Load",
+    "Dart concurrent credentials: media response loses to new Load"
+  ],
+  "consoleSHA256": "1f43bd40fba9c308ce3f3a8a9188197205b5bfda6048d6c7860c73f78a40cd19",
+  "testInputs": {
+    "integration_test/apple_session_replacement_test.dart": "0036eda952e91a507a18c21e0ec0af1d1d4766df369b5c0bb33f1077b215d2bf",
+    "integration_test/apple_managed_network_test.dart": "589fffa09b5571692f73fe76e4eef37b14b9d3182689e0f35f0f0a42bbc1c1ee",
+    "integration_test/apple_dash_credential_race_test.dart": "f61bacf95ebab39f7614ea419aa4ae7b07f07c09dcdd723afaea17edad5a440c",
+    "integration_test/ios_hls_headers_playback_test.dart": "61019c6ae523375ee7b3921f6bba296be9f90d71a2828d168eaff23dacd032c8",
+    "integration_test/support/ci_playback_registration.dart": "1896eadd1a9e43f0ebb76c7764216d8d209bb77d0ff7dccad8b848756f1706f4",
+    "integration_test/support/apple_callback_probe.dart": "288f39ee1df813baf2a1aa1f0237466e05cf1865095b73181f9960ab87adffb9",
+    "integration_test/support/apple_strict_support.dart": "2e9af58bf28307a65881a214d6c15dd25ce841297f71532826b2c510e3555631",
+    "integration_test/support/authenticated_hls_server.dart": "70531be3bc80b5b9146f2a3696b82cab0eddea3a29924ee7e83c302c1a0594a9",
+    "integration_test/support/range_media_server.dart": "fc0feece467501ba39fe1c2a34e902469e56e6a476f0298104c32d5af6959be7"
+  },
+  "native": {
+    "target": "iPhone Air simulator, iOS 27.2",
+    "passed": 88,
+    "failed": 0,
+    "skipped": 0,
+    "suites": {
+      "YlNetworkRequestPolicyTests": {
+        "tests": [
+          "testRequestOwnsRangeAndUsesStrongValidator",
+          "testSequentialLiveRequestNeverUsesRangeHeaders",
+          "testWeakETagFallsBackToLastModifiedWhenLengthKnown",
+          "testValid206ParsesContentRangeAndValidators",
+          "testOffsetZero200IsSequentialAndUsesContentLength",
+          "testNonzero200IsRangeNotSupported",
+          "testExactLength416IsEOF",
+          "testInvalidContentRangeAndUnexpected416AreRangeInvalid",
+          "testSameOriginRedirectRetainsCredentialsAndRebuildsRange",
+          "testCrossOriginRedirectStripsCredentials",
+          "testCredentialsStayStrippedAfterCrossOriginRedirectChain",
+          "testRedirectLimitAndSchemeValidationUseSanitizedDiagnostics",
+          "testHttpStatusDiagnosticContainsNoQueryOrCredentials",
+          "testReturnOriginAndRetryDoNotRestoreStrippedCredentials",
+          "testArbitraryCredentialNamesRemainClassifiedAcrossReaderReopen",
+          "testManagedRetryStatusAllowlistExcludesPermanentServerFailures",
+          "testRetryCannotReplenishOriginalResourceRedirectBudget",
+          "testManagedBackoffRetryAfterAndClockAreDeterministic",
+          "testManagedClockFencesCancelledAndReplacedDeadlines",
+          "testManagedIntentRetainsBudgetsAndTerminalFailureAcrossReopen",
+          "testManagedTransientEligibilityExcludesAuthenticationCertificatesCancellationAndNonIdempotentMethods",
+          "testImmutableOriginContextClassifiesCaseInsensitiveCollisionAndAllOriginDimensions",
+          "testZeroRedirectBudgetRejectsFirstRedirect",
+          "testManagedFramingHandlesFragmentedInformationalFixedChunkedAndCloseBodies",
+          "testManagedFramingRejectsAmbiguityOverflowInvalidChunkAndUnsupportedEncoding",
+          "testManagedFramingBoundsAggregateHeadersAndDetectsPrematureEOF",
+          "testManagedRequestSerializationOwnsFramingAndRejectsHeaderInjection",
+          "testManagedLocalNetworkingAdmitsLiteralAddressesButRetainsExplicitRestrictions",
+          "testLocalAddressExceptionsCannotBeBypassedBySchemeOrEquivalentSpelling",
+          "testManagedTransportRejectsRequiredProxyAndATSRestrictions"
+        ],
+        "sourceSHA256": "2b0c9801e01df4ec690eff085271661fef945c7061acb69d6d465ae007567e04"
+      },
+      "YlFairPlayKeySessionTests": {
+        "tests": [
+          "testResponseIsNotUsableUntilMatchingSystemSuccessAndRenewalWithdrawsReadiness",
+          "testSuspendAndNewRecipientFenceLateChallengeResponseAndSystemCallbacks",
+          "testDuplicateRequestsDoNotPostTwiceAndLimitFailsClosed",
+          "testDeadlineIncludesChallengeAndSystemConfirmation",
+          "testTransportFailuresRemainTypedAndExpiredNeedsExplicitSystemEvidence",
+          "testUnsolicitedSuccessAndOversizedPayloadCannotAuthorizeKeys",
+          "testSynchronousCallbacksCannotLoseCancellationOrReuseClosedSession",
+          "testExpiredRecipientCannotBeReusedAfterSuspension",
+          "testOwnerDeallocationCancelsRequestsBeforeClosingDriver",
+          "testConcurrentKeysNeedAllConfirmationsAndCancelledDeadlinesStayStale",
+          "testInvalidLicenseResponseNeverReachesSystemAndTransportCannotInventExpiry",
+          "testCancelledExchangeKeepsItsPublicDiagnosticMeaning",
+          "testReadinessIsRevokedBeforeDriverCleanup",
+          "testConfigurationLimitsAndSafeDiagnostics"
+        ],
+        "sourceSHA256": "2ea39ac9d2165311c80a24cb45cd4e6df8526989ae662508811d2dd8c69dfc88"
+      },
+      "YlOpenCoordinatorTests": {
+        "tests": [
+          "testPreparationRunsOffMainAndSuccessfulCommitRunsOnMain",
+          "testSecondOpenCancelsFirstAndOnlyNewestCommits",
+          "testCancelCurrentCompletesPendingOpenExactlyOnce",
+          "testCancelWinsWhileFailedPreparationCompletionIsQueuedForMain",
+          "testCandidateThatFinishesAfterNewGenerationCannotCommit",
+          "testPreparationFailureDoesNotCommitCandidate",
+          "testHeaderedHlsPreflightFailureDoesNotReplaceActiveCandidate",
+          "testPreparationFailureCancelsLifetimeTokenBeforeCompletion",
+          "testCancellationTokenInvokesLateAndEarlyHandlersOnce"
+        ],
+        "sourceSHA256": "06ce6f32aa5a11c260ae995197978c5cd70b82572642449aaaffd618b6e8ce74"
+      },
+      "YlAppleSessionTests": {
+        "tests": [
+          "testImmutableRequestAndSessionIdentityStartsAtZero"
+        ],
+        "sourceSHA256": "7afa9d4c97398060f9828d33261c27ac14f826112508e13815c9625d98d12e8f"
+      },
+      "YlNetworkByteSourceTests": {
+        "tests": [
+          "testReceivedBodyBytesCountBeforeReadAndSurviveReopen",
+          "testActualRequestsKeepExplicitCredentialsStrippedAcrossRedirectRetryAndReopen",
+          "testPartialFailureResumesAtExactOffsetWhenRangeWasConfirmed",
+          "testManagedLiveRetriesInitialFailureButDoesNotReopenExhaustedIntent",
+          "testManagedFailedRealInspectionCannotReopenWithFreshRetryBudget",
+          "testManagedRedirectBudgetAndCredentialsSurviveActualRetry",
+          "testManagedRealRedirectRetryPreservesBudgetAndCredentialStripping"
+        ],
+        "sourceSHA256": "709699adc1980e93c51333895a6a3131aeb390e891aed359fc950eb834052234"
+      },
+      "YlDashResourceLoaderTests": {
+        "tests": [
+          "testDelayedItemReadinessPreservesAcknowledgedPause",
+          "testAudioRouteLossPausesIntentWithoutNetworkTimeoutAndRequiresExplicitResume",
+          "testProductionRecoveryControllerCancelsHeldCandidateAndPreservesBudget",
+          "testProductionLoadCommitsRecoveryBudgetBeforeReturningAndFailureKeepsIt",
+          "testProductionRecoveryBudgetUsesCommittedSessionNotReusedRequestLabel",
+          "testProductionRecoveryCancellationKeepsBackoffAndSourceBudget",
+          "testFailedPreparationAndRevokedTicketNeverRefundSourceBudget",
+          "testPrerollCandidateAbortsExpiredDeniedAndRevokedIntent",
+          "testMetadataPreparationRejectsDeniedIntentAndTaskCancellation",
+          "testPublicTransportRevisionOnlyAdvancesForAcknowledgedCommands",
+          "testCredentialCommitFenceOrdersInstallationAndBackgroundStripping",
+          "testRecoveryCredentialRevisionRevokesTicketAndPreservesBudget",
+          "testRecoveryTicketRejectsAcknowledgedIntentRevisionWithoutItemChange",
+          "testAutomaticRecoveryCandidateBudgetAndSafety",
+          "testIndexedPreflightBudgetRejectsBeforeFetchingIndex",
+          "testRecoveryCommitRefusalKeepsOldOutputAndSecondAttemptBudget",
+          "testRuntimeMetadataBeforeHeldResumeKeepsAudioSelectionRotationAndReadiness",
+          "testRuntimeCapsTransfersLatestUnlandedSeekAndRejectsRetiredCompletions",
+          "testFixedSelectionTransfersLatestUnlandedSeekAndRejectsRetiredCompletions",
+          "testRuntimeCapsSupersedingNoOpAndLifecycleCancelPendingExactlyOnce",
+          "testFixedSelectionSharesCapsSupersessionAndLifecycleCancellation",
+          "testFixedLeaseRollbackRebuildsSpareAndNaturalPeriodFallback",
+          "testProxyRequestTimingCorrelatesOwnedServerWithoutResourceIdentity",
+          "testProxyBoundarySnapshotTracksRealRequestAndCancellationWithoutResourceIdentity",
+          "testPublicLoadCredentialHistorySurvivesRollbackAndResetsOnlyOnCommit",
+          "testCommittedMediaFailureRetainsCredentialHistoryThroughRestorationAndFreshLoad",
+          "testCoordinatorKeepsDashSessionOnInvalidReplacementAndRebuildsPrivateAssetOnResume"
+        ],
+        "sourceSHA256": "eafa1467bd2b5cf28f1cf2cb7ca0af6520db7b654bf571f6f0a1e0778a0316f9"
+      }
+    },
+    "summarySHA256": "5cd33816d24755f7d8dfcdb166d554de103c5ef87bd64ceff452e124adfc2519"
+  },
+  "testAppRemoved": true,
+  "refreshAndCancellation": {
+    "passed": 4,
+    "tests": {
+      "YlLiveReconnectControllerTests": {
+        "tests": [
+          "testAvPlayerStallWatchdogKeepsOriginalFirstFrameDeadlineAcrossRefreshes",
+          "testStaleGenerationCannotInstallReconnectedPipeline",
+          "testFirstFrameResetsRetryBudget",
+          "testStopCancelsPendingTimeoutReconnect"
+        ],
+        "sourceSHA256": "fc861675604b1824f7ad39e6ba69cad60108307f96d764e64bf5a0a365bc8708"
+      }
+    },
+    "summarySHA256": "b8b831e7242615b460eb0feea0c7669d708f4c4162e2c23fa668bae76555768d"
+  }
+}

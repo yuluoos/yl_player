@@ -1,0 +1,258 @@
+{
+  "productSourceHash": "f6760c27f3555e538a8f1223fbb08d854e7e0ba07b178b9afd44c60941534d1a",
+  "reviewedCommit": "0112484948c2024ec3bdd7c4de167153eb3c2aa8",
+  "device": "MiTV-MTTP0 / Android API 28 / ARMv7",
+  "publicBuild": "Flutter Debug, verified installed APK",
+  "passedPublicCases": [
+    "Newer Load cancels strict inspection before decoder evidence; stale sessions reject",
+    "Decoded private candidate frame is suppressed until authoritative public output",
+    "Actual native callbacks wait for delayed acknowledgement across methods",
+    "authenticated HLS master playlist 403 reaches the caller after one request",
+    "authenticated HLS playlist 403 reaches the caller after one request",
+    "authenticated HLS key 403 reaches the caller after one request",
+    "authenticated HLS segment 403 reaches the caller after one request",
+    "DASH manifest 403 makes one authenticated request and recovers",
+    "DASH index range 403 makes one authenticated request and recovers",
+    "DASH initialization 403 makes one authenticated request and recovers",
+    "DASH segment 403 makes one authenticated request and recovers",
+    "forbidden DASH manifest consumes one request even with retries",
+    "managed redirect budget prevents a third manifest request",
+    "malformed external subtitle preserves the advancing video session",
+    "HLS credentials reach same-origin children",
+    "HLS credentials stay stripped after crossing origins",
+    "HLS credentials stay stripped on returned-primary segment",
+    "explicit extensionless and automatic MPD render and preserve the eight-second Period timeline",
+    "DASH sameOrigin keeps ordinary headers and applies inherited credential policy",
+    "DASH crossOrigin keeps ordinary headers and applies inherited credential policy",
+    "DASH returnToPrimary keeps ordinary headers and applies inherited credential policy",
+    "DASH segment HTTP failure becomes a public sanitized failure",
+    "stopping delayed DASH suppresses old-session events"
+  ],
+  "consoleSHA256": "f4d9b684ba46b48111f876f588e69f832b406e0e211ec356d9fd45247d117c12",
+  "privateCandidateFrame": {
+    "distinctOutputSurfaces": true,
+    "publicFrameDelayMs": 704
+  },
+  "package": {
+    "apkSHA256": "c98575acbc3dce0e9d091487b54446f50b2246fd2ee49e4ea1579b5858940a74",
+    "isolatedPackageRemoved": true,
+    "originalTvsUnchanged": true
+  },
+  "foreground": {
+    "observedForegroundTransitions": [
+      [
+        0.2,
+        true
+      ],
+      [
+        72.3,
+        null
+      ]
+    ],
+    "screenSaverPrevention": "The isolated test Activity requested FLAG_KEEP_SCREEN_ON. No key events were injected into this run.",
+    "systemConfirmedWindowHeldScreen": true
+  },
+  "testInputs": {
+    "integration_test/android_session_replacement_test.dart": "da83a1e90a5c0cdb03ab35e1723813713ec1c7d3cec30ce1e6d15c26113c3981",
+    "integration_test/android_managed_fault_isolation_test.dart": "26e0e6cd1ab07b807e8ccde194250d03b1c90d491c2c5bc01018504cb1ad6872",
+    "integration_test/android_dash_playback_test.dart": "7a7f3a6e4299fb30ba73e610744c3c0e9fb79af860f4987a5343ed91fd4ffe91",
+    "integration_test/android_hls_playback_test.dart": "6c3f43718a7f9fc39447742090efc27a983df0edc1427578f70129bfeedae983",
+    "integration_test/apple_hls_forbidden_test.dart": "daa4affecd2e19273f1fcc516d1d2e56504232ae008df6d65949dc1042850a5d",
+    "integration_test/apple_dash_playback_test.dart": "9aac96e2883703a3fce08a3a84e466c76be292dab44e3f83a34ece20899e1b1d",
+    "integration_test/support/dash_server.dart": "eb8ac5cdc65b752754586ecc168135b0bcd9673e4d6e8c29d8b3a509419028c7",
+    "integration_test/support/authenticated_hls_server.dart": "70531be3bc80b5b9146f2a3696b82cab0eddea3a29924ee7e83c302c1a0594a9",
+    "integration_test/support/gated_android_media_server.dart": "fa09ac86d74c7a07eb54098ad338e2f372aaee7fa74cae68e12170aad5996537",
+    "integration_test/support/android_callback_probe.dart": "cc92817ac249debffb9ecddb4b0ee4c7a0635f2829196366a919a19e02840bc9",
+    "integration_test/support/android_frame_observation.dart": "be760adeb04a067df705e5da2e4ad8bc19e372a61f4f118e9a0cfd06bec2add9"
+  },
+  "junit": {
+    "runtime": "JDK 17",
+    "passed": 103,
+    "failed": 0,
+    "skipped": 0,
+    "suites": {
+      "YlDashCandidateHttpTest": {
+        "tests": [
+          "managed DASH starts at declared first candidate regardless of Media3 choice()",
+          "body resume stays on validated candidate and shares its retry budget()",
+          "foreign fallback and return origin do not restore custom credentials()",
+          "candidate switching shares one retry budget rather than retries per URL()",
+          "cancel during scheduled candidate retry prevents the next request()",
+          "candidate changes cannot refund redirect budget()",
+          "caller entity validator pins original candidate rather than restarting at first()"
+        ],
+        "sourceSHA256": "b38f28dfa2369d681307b049548651980efad9f4d91aa9bc7d4b128ce0ba758e",
+        "junitSHA256": "7b48e72ba22ef9ab7f1f81329adbf422c8ab8f644713f16b37a749a49541c615"
+      },
+      "YlDashCandidateRegistryTest": {
+        "tests": [
+          "bounded conflicting graph publication cannot replace accepted alternatives()",
+          "lookup ignores Media3 choice and retains declaration order()"
+        ],
+        "sourceSHA256": "73126a2bf72de2bd3953de053332fd8ae4207234fa5672ad3c4ed06c406324ed",
+        "junitSHA256": "7e04ddc16b3ca7450f3c4a5739fad2f60dc1ff1c2479e35e8eb5fef9971b3088"
+      },
+      "YlDefaultLoadErrorPolicyTest": {
+        "tests": [
+          "terminal HTTP denial skips retries and transient errors keep Media3 delay()"
+        ],
+        "sourceSHA256": "5c3c5580582f2e81b027205ae6a3fe34d84474f35210f0989e744cb487cb070c",
+        "junitSHA256": "8904b11347b39e7e75923f36804aa0e824709120e1d8ccff8512a55438b1de03"
+      },
+      "YlDrmKeySessionTest": {
+        "tests": [
+          "challenge copies and diagnostics never print binary data()",
+          "pending then key-required starts a renewal without waiting for usable()",
+          "oversize response and system output restriction fail closed()",
+          "denial is not expiry and explicit system expiry is distinguished()",
+          "queued renewal challenge failure completes failure instead of losing its deadline()",
+          "failed candidate cannot revoke another session and open failure releases driver()",
+          "synchronous install callbacks are processed after successful installation only()",
+          "pending status revokes usable state and cannot wait forever()",
+          "renewal coalesces repeated events and dispose discards late results()",
+          "timeout cancels transport and late result cannot install even before dispose()",
+          "background cancels old callbacks and foreground owns a new driver()",
+          "queued initial key request cannot publish readiness before renewal finishes()",
+          "deadline includes waiting for system usable keys()",
+          "HTTP success is not usable keys and duplicate response cannot install twice()"
+        ],
+        "sourceSHA256": "c8d965594fa3dad838e1fc112cf99d6f4c018a907f734aa54cf6f1c202146c5f",
+        "junitSHA256": "2e8810953c4b35868b8c2c0c08eee81c12e77415547da1835cdb10aeea43c7b8"
+      },
+      "YlLiveModePolicyTest": {
+        "tests": [
+          "expired live window recovery preserves user playback intent()",
+          "HTTP FLV long pause refreshes only low live demand()",
+          "mode refresh and transient recovery spend one lifetime budget()",
+          "absolute seek ends installed catch-up and respects explicit rate()",
+          "RTMP low mode flushes pause backlog only on playback demand()"
+        ],
+        "sourceSHA256": "068b42a5f440bee25b85635238510c6662efcf0b8bb8e8a8a1895219b89cf6d0",
+        "junitSHA256": "5f69afafa0a7fbfd317932d876c7ebfc15d229fd84acc7cd36d5e14f6a4f758a"
+      },
+      "YlManagedRetryPolicyTest": {
+        "tests": [
+          "Retry After valid date and seconds replace backoff but excessive value refuses retry()",
+          "retry count excludes initial and exponential delay saturates without jitter()",
+          "only idempotent requests and specified statuses or transient errors retry()"
+        ],
+        "sourceSHA256": "3b25221646ffa1934b2aa4416ee580fd119f211359190552fcbcf978dcc4b262",
+        "junitSHA256": "af810f7d50ba34caa82bf465d96994265c1b322bd0b249115ce65d12e233b45a"
+      },
+      "YlNativeByteSourceCancellationTest": {
+        "tests": [
+          "closeCancelsClonesAndPreventsNewWork()",
+          "cancellationDoesNotCloseTheResponseOnTheCallingThread()",
+          "realRangeAndHlsSourcesRetainUpstreamStatusForAvio()",
+          "bulkCancellationKeepsConcurrentCallsReachableUntilCancelled()",
+          "failedAvioReadRetainsCauseAcrossSeekAndClearsAfterSuccessfulRead()"
+        ],
+        "sourceSHA256": "6b9021816cc8eb5c408ea13b363dfaebfb338ecfde78bdfb87985476410cfaa5",
+        "junitSHA256": "5bd0a7cba66e1422f0a7fa901e02b2f7ee1b49177db336d88d88c689da2e4257"
+      },
+      "YlRedirectCredentialPolicyTest": {
+        "tests": [
+          "HLS reload query and cached graph edges cannot restore stripped credentials()",
+          "HLS ancestry graph is skipped when requests contain no sensitive credentials()",
+          "effective port change strips every credential()",
+          "same origin keeps caller credentials including implicit https port()",
+          "HLS ancestry graph is retained for every supported credential source()",
+          "host change strips every credential but keeps ordinary headers()",
+          "scheme downgrade strips every credential()",
+          "same origin keeps credentials with implicit http port()",
+          "credentials removed on first hop cannot reappear on second hop()"
+        ],
+        "sourceSHA256": "ec8c2abc85ada44d73ee7992e6e262a9992d7fac0d58daa12e3d69325c561d40",
+        "junitSHA256": "668470bae61f069d1c500000d4d09c75a04e744bcf822f8eb810cd690e704ca7"
+      },
+      "YlSessionCoordinatorTest": {
+        "tests": [
+          "new load in retained background waits without allocation or autoplay()",
+          "pending retry events replay once after initial or replacement commit before live retries()",
+          "held background release survives stop close and caller cancellation before safe cleanup()",
+          "background during held foreground restore retains unapplied explicit play()",
+          "committed failure emits failed state and exactly one session failure()",
+          "commit publishes correlated loading and uses player local monotonic identity()",
+          "candidate failure callback before commit keeps former authoritative()",
+          "volume changed after worker assignment follows committed player()",
+          "background at committed loading keeps reply and saves not yet dispatched autoplay()",
+          "rollback uses current position after earlier seek has advanced()",
+          "safe exceptional close waits for other retired engine release before freeing output()",
+          "play and pause while backgrounded only change foreground playback intention()",
+          "old session command is stale and stop cancels candidate while preserving output()",
+          "candidate preparation failure leaves former decoder untouched()",
+          "failed and stopped candidates discard provisional retries()",
+          "play during held predecessor quiesce cannot bypass shared lease()",
+          "play queued during failed quiesce cannot reactivate failed resources()",
+          "upstream status survives committed failure and stale failure cannot overwrite replacement()",
+          "foreground publishes snapshot observed during held restoration only after acknowledgement()",
+          "managed credentials share assessment and load route without interim rejection()",
+          "pause of playing background session remains paused after lease restoration()",
+          "replacement waits captured background release and cannot lose new lease to its continuation()",
+          "safe cleanup error does not touch former or replace original preparation failure()",
+          "private frame does not consume public gate and late output frames are ignored()",
+          "strict activation deadline reports decoder unavailable and restores former session()",
+          "caller cancellation retains completed quiesce snapshot for rollback()",
+          "candidate traffic arrives before commit and old candidate cannot publish after stop()",
+          "activation failure restores same player old engine before returning()",
+          "controls changed while peer activation fails survive rollback()",
+          "foreground waits held background quiesce before restoring original play intent()",
+          "real managed wrapper stop succeeds for active and pending replacement while load cancels()",
+          "background cancels held first load before it can autoplay()",
+          "foreground restores only the video owner until the displaced peer requests play()",
+          "candidate upstream failure preserves HTTP cause and former session()",
+          "close remains pending until every engine safely releases and main keeps running()",
+          "foreground background bounce preserves explicit play until applied()",
+          "two nonexclusive sessions suspend on background and retain independent intent()",
+          "managed close preserves output until every borrower acknowledges even after failure()",
+          "validation and prepare failure retain old session with no new state()",
+          "background shares held peer quiesce and completes before candidate disposal()",
+          "memory notification reaches candidate held in decoder activation()",
+          "stop and close retain lease until acknowledged disposal while stop fences presentation()",
+          "background cancels held replacement and foreground restores only saved intent()",
+          "stop cancels candidate without waiting for old restoration()",
+          "peer retains metadata and reacquires lease on play()",
+          "background release stays independent of unacknowledged candidate cleanup()",
+          "network on demand activation may continue beyond the live deadline()",
+          "quiesce failure cannot retain a false playing state()",
+          "held restore cannot acknowledge constraints without worker application()",
+          "opening another document picker during decoder restore keeps the session usable()",
+          "second load cancels uncommitted candidate and ignores its late callback()",
+          "worker rejection does not replace remembered video constraints()",
+          "video command rejects unimplemented engine without changing mode()",
+          "fixed commands require worker acknowledgement and reject held restoration()",
+          "fixed semantic restore point survives replacement rollback and old session cannot affect replacement or stop()",
+          "synchronous publication failure closes accepted session without restoring former()"
+        ],
+        "sourceSHA256": "ca53c076bc0d9677bad3e577effe4f717dc9fbe8da2f891bdc0c14b194fede60",
+        "junitSHA256": "96bdabc83565e8997b73a345d1bcc2ed6e07dcf04c06c57c8bb93e87e5a4a7e4"
+      },
+      "YlStopPolicyTest": {
+        "tests": [
+          "stopClearsSessionAndAdvancesGenerationWithoutDisposingIdentity()"
+        ],
+        "sourceSHA256": "6fc8411568423db5bc66ae401a90ff332893bfbe9df2471aae4c0073fc43cad9",
+        "junitSHA256": "bc226e58576ca7570c5f6987f4ed4adebdd04c4d4f8d66d6a9bdd90366783e09"
+      }
+    }
+  },
+  "priorAttempts": [
+    {
+      "cause": "Another ADB task started TVS during the test.",
+      "consoleSHA256": "b929acaf1c19a9dc042c2a1bc9675415acf33a4ebe7c9a5e6b691fea7d50d4ee"
+    },
+    {
+      "cause": "At 63 seconds the system started the Xiaomi screen saver. A DASH load was cancelled.",
+      "consoleSHA256": "beca675d8b6b6dfca610efc62b6cec61e7e1f121262f343f392edc73d01e7ec5"
+    },
+    {
+      "cause": "An experimental Shift key injected during startup triggered an input dispatch timeout. Android finished the test process after the ANR. The final host requests a foreground window flag instead.",
+      "consoleSHA256": "98219d3d8dbc94615798b38f70a435a1e03cdbf4daeb3a92d19ccdcda8a9fff1"
+    }
+  ],
+  "setupNotes": [
+    "The initial isolated host wrapper was older than the Flutter SDK minimum. The repeat used the same Gradle wrapper and settings as the previous MiTV acceptance.",
+    "The initial JDK 21 test worker was incompatible with the existing Mockito dependency. The same JVM cases passed with JDK 17."
+  ],
+  "receiptVerification": "The long JSON console line was truncated by Android logging after the passed flag. Combined the named successes in the retained receipt prefix with numbered Flutter progress lines. Their overlapping entries match and together account for all 23 cases. The reporter recorded 23 successes before tearDownAll and a terminal All tests passed result."
+}
