@@ -1,0 +1,163 @@
+{
+  "requirement": "REG-BUF",
+  "date": "2026-12-01",
+  "checkoutCommit": "22d4d62a61dfba4dae2cbc88dc1953f34800c9a2",
+  "productSourceHash": "15bf5b6798d5f9c95f9e95dec8e6f1c998b307fecf3acccc5a43ea760cab33b6",
+  "testAndFixtureSha256": {
+    "packages/yl_player/example/integration_test/apple_bounded_replacement_test.dart": "04143a56fea244c171ab723a1eb97d0eea44c8215de381e646ba2f020339571b",
+    "packages/yl_player/example/integration_test/apple_bounded_buffer_test.dart": "4e4c6a4f1cfd61aa78608bbc4ef05defa02ab233a0730f51b39e94691288b598",
+    "packages/yl_player/example/integration_test/apple_managed_network_test.dart": "589fffa09b5571692f73fe76e4eef37b14b9d3182689e0f35f0f0a42bbc1c1ee",
+    "packages/yl_player/example/integration_test/support/apple_strict_support.dart": "2e9af58bf28307a65881a214d6c15dd25ce841297f71532826b2c510e3555631",
+    "packages/yl_player/example/integration_test/support/live_flv_server.dart": "740aa55f872acb70d0235f42acb49fd07654d6101945fff884b8480a60f6fb69",
+    "packages/yl_player/example/integration_test/support/range_media_server.dart": "fc0feece467501ba39fe1c2a34e902469e56e6a476f0298104c32d5af6959be7",
+    "packages/yl_player/example/assets/test_media/long_60fps_h264_aac.mkv": "449268bc6095c1a59384ee0d0d8f3cd8a9268555fc34e0b43b10d9f012fb7f2b",
+    "packages/yl_player/example/assets/test_media/h264_aac.mkv": "0998ccdd25d75b238a2a4bc9283f6c794e432b1983d13276716345d31cdb0288",
+    "packages/yl_player/example/assets/test_media/h264_aac.flv": "cfe009b1b03b6cacf4ae9f037eed4441a32b99508d4fabccb429bea439cf570b",
+    "packages/yl_player_source_resolver/test/script_resolver_test.dart": "2741ed297cc980cb6b09e4b258e940f54298521f9275137b22785fb2325da47c",
+    "packages/yl_player/test/subtitle_resource_test.dart": "986bf5e461448b758ae46b0f9377a5883a96e6876b2994a0c13dcdd0e46634bc",
+    "packages/yl_player/test/pgs_document_test.dart": "c5b1df43202272508132cc58aa4df1f89d657eaa8f887fa26c42bfeb0983b67c",
+    "packages/yl_player/example/ios/RunnerTests/YlFallbackBufferBudgetTests.swift": "ad57f76044349910f881322f40a2cfe890b5c8c0b4c55f98da1e0bbf3c3a7a3f",
+    "packages/yl_player/example/ios/RunnerTests/YlAppleSessionTests.swift": "7afa9d4c97398060f9828d33261c27ac14f826112508e13815c9625d98d12e8f",
+    "packages/yl_player/example/ios/RunnerTests/YlManagedFallbackCharacterizationTests.swift": "5ee18b8565c9f37e5b5d05c7bea82150eb36b985c89b7760127886f895ce467d",
+    "packages/yl_player/example/ios/RunnerTests/YlAudioRendererTests.swift": "7c85a4a3ae2741bd66620d1310b0fdd757437d60149da21175d1309911d8a4f9",
+    "packages/yl_player/example/macos/RunnerTests/YlFallbackBufferBudgetTests.swift": "ad57f76044349910f881322f40a2cfe890b5c8c0b4c55f98da1e0bbf3c3a7a3f",
+    "packages/yl_player/example/macos/RunnerTests/YlAppleSessionTests.swift": "7afa9d4c97398060f9828d33261c27ac14f826112508e13815c9625d98d12e8f",
+    "packages/yl_player/example/macos/RunnerTests/YlManagedFallbackCharacterizationTests.swift": "5ee18b8565c9f37e5b5d05c7bea82150eb36b985c89b7760127886f895ce467d"
+  },
+  "publicPlayback": {
+    "macos": {
+      "host": "Apple M1, macOS 27.2 (26B123), arm64",
+      "mode": "Debug",
+      "receipt": {
+        "passed": 5,
+        "logSha256": "c2154a4702be9ae78bfb84450c8e32c81220cbd0fd49d4a0f93bdb5c8684476e",
+        "passedCases": [
+          "unsupported HLS policies and bounded DASH reject before I/O or replacement",
+          "bounded mkv positively plays and never exceeds assigned ledger limits",
+          "bounded flv positively plays and never exceeds assigned ledger limits",
+          "bounded MKV keeps its budget across a pending load and seek",
+          "bounded HTTP-FLV keeps its budget across a live reconnect"
+        ]
+      }
+    },
+    "ios": {
+      "host": "iPhone 16, iOS 27.2 (24B119)",
+      "mode": "Profile, independently development-signed",
+      "passedCases": [
+        "bounded MKV keeps its budget across a pending load and seek",
+        "bounded HTTP-FLV keeps its budget across a live reconnect",
+        "bounded mkv positively plays and never exceeds assigned ledger limits",
+        "bounded flv positively plays and never exceeds assigned ledger limits",
+        "HLS credentials reach same-origin children",
+        "HLS credentials stay stripped after crossing origins",
+        "HLS credentials stay stripped on returned-primary segment",
+        "unsupported HLS policies and bounded DASH reject before I/O or replacement"
+      ],
+      "receiptSha256": "cb60f5dda7e3bf9f2ddb271b8f945451d00bd25c450ab75eca610259e7916a0c",
+      "isolatedAppRemoved": true
+    }
+  },
+  "assertions": {
+    "overlapAndSeek": "A pending replacement waits for its first range response while the original hardware-decoded MKV advances, seeks to 8 seconds, and advances beyond 8.4 seconds. After release, the replacement receives HTTP 206 and advances on a new session. ffprobe reports has_b_frames=2 in the AVC fixture.",
+    "liveRecovery": "A truncated HTTP-FLV response produces one network retry. Playback advances at least 300 ms on the second connection under the same session and reports hardware decoding. Each response carries one clip with increasing timestamps.",
+    "budget": "Both public cases observe positive reservations. Recorded managed byte and duration values stay within 16777216 bytes and 2000 ms. Stop reaches idle with no session. Native reservations test the gaps between public samples, delayed releases, epoch changes, reorder, and shared caps.",
+    "refusal": "Incompatible HLS and DASH bounded loads return policy.unsupported before new I/O and preserve the accepted MKV."
+  },
+  "nativeXCTest": {
+    "macos": {
+      "ledger": {
+        "passedCases": [
+          "YlManagedBufferLedgerTests/testAutomaticActiveAndBoundedCandidateShareStricterLimitUntilLastPayloadRelease()",
+          "YlManagedBufferLedgerTests/testConcurrentReservationsNeverExceedSixteenMiB()",
+          "YlManagedBufferLedgerTests/testConsumedHighFrameForecastBackpressuresUntilOlderAudioReleases()",
+          "YlManagedBufferLedgerTests/testCopiedSampleAndHeldBackingKeepOneReceiptAfterOriginalRelease()",
+          "YlManagedBufferLedgerTests/testFLVAACConfigurationRequiresCompleteInactiveSyncExtension()",
+          "YlManagedBufferLedgerTests/testInspectedFrameMinimumAndDurationOverflowReject()",
+          "YlManagedBufferLedgerTests/testMissingAACPacketDurationUsesInspectedLCFrameLengthWithoutGuessing()",
+          "YlManagedBufferLedgerTests/testNetworkCannotStealAudioAndFrameWorkingSet()",
+          "YlManagedBufferLedgerTests/testOverflowCategoriesAndDelayedGenerationRelease()",
+          "YlManagedBufferLedgerTests/testPoppedPacketAndHeldFrameRemainChargedAcrossReset()",
+          "YlManagedBufferLedgerTests/testQueueTimestampsEnforceMaximumAndSeekClearsDuration()",
+          "YlManagedBufferLedgerTests/testRetainedPacketTimingTransfersAndOldEpochKeepsBytesWithoutBlockingSeek()",
+          "YlManagedBufferLedgerTests/testRingChargesRewindButNotEmptyCapacityAndReleasesOnActualReset()",
+          "YlManagedBufferLedgerTests/testStrictPacketDurationRejectsUnknownOversizeAndReorderingBeyondMaximum()"
+        ],
+        "skipped": 0,
+        "summarySha256": "1d01172899ffdf53e5db99009ddee6deb8c9bbaf0305f288eeffeb1666bb23b3",
+        "testTreeSha256": "7762dfe2b2a50d334af3d48d2d56beffccc7a9fd5ca28e31c51af8a3deacc239"
+      },
+      "admissionAndRebuild": {
+        "passedCases": [
+          "YlAppleSessionTests/testBoundedAndRetiredHlsHostRejectionsPreserveCommittedPlayback()",
+          "YlAppleSessionTests/testBoundedScopeRejectsHlsBeforeNetworkPreparationAndKeepsCurrentItem()",
+          "YlEngineAssessmentTests/testBoundedPlanRequiresCompleteValidDurationsAndSoleByteBoundary()",
+          "YlGeometryAndMetricTests/testManagedMetricsReadSingleLedgerIncludingRetiredGenerationUntilRelease()",
+          "YlManagedFallbackCharacterizationTests/testBoundedAudioHeldCompletionRemainsChargedAfterResetAndDisposal()",
+          "YlManagedFallbackCharacterizationTests/testBoundedEOFBelowMinimumStillProgressesWithRealManagedInput()",
+          "YlManagedFallbackCharacterizationTests/testBoundedFiveHundredMsControlledFixtureProgressesWithoutExceedingDuration()",
+          "YlManagedFallbackCharacterizationTests/testBoundedInspectedFrameRejectsTooSmallBudgetBeforeActivation()",
+          "YlManagedFallbackCharacterizationTests/testBoundedSixteenMiBManagedFixtureWithControlledVideoMustProgressAndReachEOF()"
+        ],
+        "skipped": 0,
+        "summarySha256": "457ab9e3b12926443138f4423d46902af21fb4bb1bbb566d360bdfd7a925d9a2",
+        "testTreeSha256": "5b2ea709accff77426bb9dd7d75de9c2042ac2481965918293c7fd7de6107757"
+      }
+    },
+    "iosSimulator": {
+      "host": "iPhone 18 Pro simulator, iOS 27.2 (24B8117), arm64",
+      "ledger": {
+        "passedCases": [
+          "YlManagedBufferLedgerTests/testAutomaticActiveAndBoundedCandidateShareStricterLimitUntilLastPayloadRelease()",
+          "YlManagedBufferLedgerTests/testConcurrentReservationsNeverExceedSixteenMiB()",
+          "YlManagedBufferLedgerTests/testConsumedHighFrameForecastBackpressuresUntilOlderAudioReleases()",
+          "YlManagedBufferLedgerTests/testCopiedSampleAndHeldBackingKeepOneReceiptAfterOriginalRelease()",
+          "YlManagedBufferLedgerTests/testFLVAACConfigurationRequiresCompleteInactiveSyncExtension()",
+          "YlManagedBufferLedgerTests/testInspectedFrameMinimumAndDurationOverflowReject()",
+          "YlManagedBufferLedgerTests/testMissingAACPacketDurationUsesInspectedLCFrameLengthWithoutGuessing()",
+          "YlManagedBufferLedgerTests/testNetworkCannotStealAudioAndFrameWorkingSet()",
+          "YlManagedBufferLedgerTests/testOverflowCategoriesAndDelayedGenerationRelease()",
+          "YlManagedBufferLedgerTests/testPoppedPacketAndHeldFrameRemainChargedAcrossReset()",
+          "YlManagedBufferLedgerTests/testQueueTimestampsEnforceMaximumAndSeekClearsDuration()",
+          "YlManagedBufferLedgerTests/testRetainedPacketTimingTransfersAndOldEpochKeepsBytesWithoutBlockingSeek()",
+          "YlManagedBufferLedgerTests/testRingChargesRewindButNotEmptyCapacityAndReleasesOnActualReset()",
+          "YlManagedBufferLedgerTests/testStrictPacketDurationRejectsUnknownOversizeAndReorderingBeyondMaximum()"
+        ],
+        "skipped": 0,
+        "summarySha256": "4b6597b4ea36b92e368a2b5902358cee6869b7586fafb68e584e4a0e1c470c0c",
+        "testTreeSha256": "fc788400c894c8da7f5c877a8e417b3c096f1342a3cb0296ff0db083cc63a0ec"
+      },
+      "admissionAndRebuild": {
+        "passedCases": [
+          "YlAppleSessionTests/testBoundedAndRetiredHlsHostRejectionsPreserveCommittedPlayback()",
+          "YlAppleSessionTests/testBoundedScopeRejectsHlsBeforeNetworkPreparationAndKeepsCurrentItem()",
+          "YlAudioRendererTests/testDefaultBudgetReadsPastA640msVideoReorderGroup()",
+          "YlEngineAssessmentTests/testBoundedPlanRequiresCompleteValidDurationsAndSoleByteBoundary()",
+          "YlGeometryAndMetricTests/testManagedMetricsReadSingleLedgerIncludingRetiredGenerationUntilRelease()",
+          "YlManagedFallbackCharacterizationTests/testBoundedAudioHeldCompletionRemainsChargedAfterResetAndDisposal()",
+          "YlManagedFallbackCharacterizationTests/testBoundedEOFBelowMinimumStillProgressesWithRealManagedInput()",
+          "YlManagedFallbackCharacterizationTests/testBoundedFiveHundredMsControlledFixtureProgressesWithoutExceedingDuration()",
+          "YlManagedFallbackCharacterizationTests/testBoundedInspectedFrameRejectsTooSmallBudgetBeforeActivation()",
+          "YlManagedFallbackCharacterizationTests/testBoundedSixteenMiBManagedFixtureWithControlledVideoMustProgressAndReachEOF()"
+        ],
+        "skipped": 0,
+        "summarySha256": "35460ba887a832dea7da9960cf0f4f3481ea5c1204109e07e71de4fa4a553cb5",
+        "testTreeSha256": "4b17085e0fd1597a4ac8d6c0980ab5cfac1e5c0f2221804148055b99593bc871"
+      }
+    }
+  },
+  "separateAllocationLimits": {
+    "resolver": {
+      "passed": 1,
+      "logSha256": "8db930f41d20430a1af9a4f01e650182e6575d2563d783946ce7162495e7b9cf"
+    },
+    "subtitles": {
+      "passed": 57,
+      "logSha256": "30e4c6335e554a1cba3c914791489d9dbe828ff9ba5d8f07817e486e416f163a"
+    },
+    "scope": "Mac host tests enforce QuickJS heap/output and subtitle resource/bitmap limits within their own modules. The media ledger accounts for assigned media bytes and buffered media duration."
+  },
+  "replay": {
+    "public": "In the player example run flutter test integration_test/apple_strict_policy_test.dart on macOS or an iPhone. The two new cases are in the iOS physical shard.",
+    "native": "Run YlManagedBufferLedgerTests and the named admission and rebuild XCTest methods using the corresponding example workspace and Runner scheme."
+  }
+}

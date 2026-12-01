@@ -680,7 +680,7 @@
     },
     "platform": {
       "path": "docs/platform-support.md",
-      "sha256": "1b80262fc6353cea6d7e195b6c2ca0f344e8ceebb08f92b91c63e3033a1189c3",
+      "sha256": "a9c2538f22c43370ab1ac52fab8a4402c97d38f7a3b756472ce2eb55acae762a",
       "kind": "report"
     },
     "remaining-engineering": {
@@ -1401,6 +1401,31 @@
     "release-ci-195": {
       "path": "docs/superpowers/reports/evidence/2026-12-01-main-35eef8c2/release-ci-acceptance.json",
       "sha256": "3ccaa6e3ceb51c5ebbce3cf0261fbf248d85fcb68c09abb6a8a15f371b2afeba",
+      "kind": "acceptance"
+    },
+    "apple-bounded-buffer-20261201": {
+      "path": "docs/superpowers/reports/evidence/2026-12-01-apple-bounded-buffer/results.json",
+      "sha256": "b2fae7ac8bd4af4fe4ce37d890e0ddb805e3837f85d1a6bd0c8114175c78b3a0",
+      "kind": "report"
+    },
+    "macos-reg-buf-20261201": {
+      "path": "docs/superpowers/reports/evidence/2026-12-01-apple-bounded-buffer/macos-acceptance.json",
+      "sha256": "eeaa9145454c6764586c7b5b90ef50f5f8e842b759da560503d9441e49efd36b",
+      "kind": "acceptance"
+    },
+    "ios-reg-buf-20261201": {
+      "path": "docs/superpowers/reports/evidence/2026-12-01-apple-bounded-buffer/ios-acceptance.json",
+      "sha256": "bc22b8dfe1b39df768efef31936483393d614f1b4ebcc0713fc2c82d0a35fd02",
+      "kind": "acceptance"
+    },
+    "android-bounded-buffer-20261201": {
+      "path": "docs/superpowers/reports/evidence/2026-12-01-android-bounded-buffer/results.json",
+      "sha256": "f11bf1eca1a08b4a7575a7709e0060111a66dbf485b5e09e8082bcfd0c9270b8",
+      "kind": "report"
+    },
+    "android-reg-buf-20261201": {
+      "path": "docs/superpowers/reports/evidence/2026-12-01-android-bounded-buffer/android-acceptance.json",
+      "sha256": "5c6df5590bae6424449db39e8c08f3049ffb26fe6cd66654a775d2fc1804d1ef",
       "kind": "acceptance"
     }
   },
@@ -2795,7 +2820,7 @@
       "requirement": "REG-BUF",
       "platform": "android",
       "implementation": "implemented",
-      "verification": "not_run",
+      "verification": "passed",
       "evidence": [
         "p03",
         "p04",
@@ -2806,16 +2831,18 @@
         "android-oppo-network-and-resource-regressions-20261121",
         "android-mitv-remaining-acceptance-20261122",
         "android-mitv-memory-lifecycle-and-focus-20261122",
-        "android-mitv-request-budgets-consumer-20261122"
+        "android-mitv-request-budgets-consumer-20261122",
+        "android-bounded-buffer-20261201",
+        "android-reg-buf-20261201"
       ],
-      "acceptance": null,
-      "nextAction": "qualify-other-device-budgets-after-mitv-overlap-resume-and-seek"
+      "acceptance": "android-reg-buf-20261201",
+      "nextAction": "rerun-on-media3-allocator-or-buffer-policy-changes"
     },
     {
       "requirement": "REG-BUF",
       "platform": "ios",
       "implementation": "implemented",
-      "verification": "not_run",
+      "verification": "passed",
       "evidence": [
         "p03",
         "p04",
@@ -2826,16 +2853,18 @@
         "audio-disposal-20261030",
         "audio-byte-admission-20261031",
         "dash-pcm-ownership-20261031",
-        "ios-dash-rebuffer-20261104"
+        "ios-dash-rebuffer-20261104",
+        "apple-bounded-buffer-20261201",
+        "ios-reg-buf-20261201"
       ],
-      "acceptance": null,
-      "nextAction": "verify-budgets-with-overlapping-sessions-and-rebuilds"
+      "acceptance": "ios-reg-buf-20261201",
+      "nextAction": "rerun-on-media-ledger-or-buffer-policy-changes"
     },
     {
       "requirement": "REG-BUF",
       "platform": "macos",
       "implementation": "implemented",
-      "verification": "not_run",
+      "verification": "passed",
       "evidence": [
         "p03",
         "p04",
@@ -2845,10 +2874,12 @@
         "remaining-local-acceptance-20261028",
         "audio-disposal-20261030",
         "audio-byte-admission-20261031",
-        "dash-pcm-ownership-20261031"
+        "dash-pcm-ownership-20261031",
+        "apple-bounded-buffer-20261201",
+        "macos-reg-buf-20261201"
       ],
-      "acceptance": null,
-      "nextAction": "verify-budgets-with-overlapping-sessions-and-rebuilds"
+      "acceptance": "macos-reg-buf-20261201",
+      "nextAction": "rerun-on-media-ledger-or-buffer-policy-changes"
     },
     {
       "requirement": "REG-DEC",

@@ -102,6 +102,47 @@ void main() {
     expect(player.state.status, YlPlaybackStatus.idle);
   });
 
+  testWidgets(
+    'reordered AVC rejects a hard buffer limit before I/O and keeps playing',
+    (tester) async {
+      const reordered = 'assets/test_media/long_60fps_h264_aac.mkv';
+      final active = await RangeMediaServer.start(asset: reordered);
+      addTearDown(active.close);
+      final candidate = await RangeMediaServer.start(asset: reordered);
+      addTearDown(candidate.close);
+      final player = await appleController(tester);
+      final session = await player.load(media(active.mediaUri));
+      await readyAndPlay(player, session);
+      final source = media(candidate.mediaUri);
+      const bounded = YlLoadOptions(bufferStrategy: strictBuffer);
+      final assessment = await player.assess(source, options: bounded);
+      expect(assessment.outcome, YlSourceAssessmentOutcome.incompatible);
+      expect(assessment.rejection?.code, YlFailureCodes.policyUnsupported);
+      await expectLater(
+        player.load(source, options: bounded),
+        failureCode(YlFailureCodes.policyUnsupported),
+      );
+      expect(candidate.requests, isEmpty);
+      expect(player.state.sessionId, session.id);
+      await session.seekTo(const Duration(seconds: 8));
+      final state = await stateWhere(
+        player,
+        (s) =>
+            s.sessionId == session.id &&
+            s.status == YlPlaybackStatus.playing &&
+            s.timeline.position > const Duration(milliseconds: 8500),
+      );
+      expect(state.engine, YlPlaybackEngine.media3);
+      expect(state.failure, isNull);
+      expect(state.metrics.managedBufferedBytes, isNull);
+      expect(
+        state.metrics.managedBufferedDuration?.inMilliseconds,
+        greaterThanOrEqualTo(0),
+      );
+      await player.stop();
+    },
+  );
+
   testWidgets('interrupted HTTP body resumes at the delivered byte and seeks', (
     tester,
   ) async {

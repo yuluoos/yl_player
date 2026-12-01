@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "requirement": "REG-BUF",
+  "platform": "android",
+  "sourceHash": "15bf5b6798d5f9c95f9e95dec8e6f1c998b307fecf3acccc5a43ea760cab33b6",
+  "requirementsHash": "5bb5963e63a8330f80c72a7351aee478ecd912b2f85cd4162f5526b4ed99c1d3",
+  "coverage": "full",
+  "outcome": "passed",
+  "checks": [
+    {
+      "id": "bounded-policy-rejected-before-candidate-io",
+      "outcome": "passed"
+    },
+    {
+      "id": "assessment-and-load-agree",
+      "outcome": "passed"
+    },
+    {
+      "id": "overlapping-current-and-candidate-allocators",
+      "outcome": "passed"
+    },
+    {
+      "id": "range-recovery-and-seek",
+      "outcome": "passed"
+    },
+    {
+      "id": "reordered-avc-preserves-active-session-and-metric-boundary",
+      "outcome": "passed"
+    },
+    {
+      "id": "separate-script-and-subtitle-budget-boundaries",
+      "outcome": "passed"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-01-android-bounded-buffer/results.json",
+      "sha256": "f11bf1eca1a08b4a7575a7709e0060111a66dbf485b5e09e8082bcfd0c9270b8"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-01-apple-bounded-buffer/results.json",
+      "sha256": "b2fae7ac8bd4af4fe4ce37d890e0ddb805e3837f85d1a6bd0c8114175c78b3a0"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-11-22-android-mitv-request-budgets-and-consumer/results.json",
+      "sha256": "43a6f1b870c826819008347e0177f1c3805692f115ddb529410032fe73185806"
+    }
+  ]
+}

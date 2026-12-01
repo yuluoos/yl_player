@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "requirement": "REG-BUF",
+  "platform": "ios",
+  "sourceHash": "15bf5b6798d5f9c95f9e95dec8e6f1c998b307fecf3acccc5a43ea760cab33b6",
+  "requirementsHash": "5bb5963e63a8330f80c72a7351aee478ecd912b2f85cd4162f5526b4ed99c1d3",
+  "coverage": "full",
+  "outcome": "passed",
+  "checks": [
+    {
+      "id": "shared-budget-during-candidate-overlap",
+      "outcome": "passed"
+    },
+    {
+      "id": "bounded-seek-and-delayed-release",
+      "outcome": "passed"
+    },
+    {
+      "id": "bounded-live-reconnect",
+      "outcome": "passed"
+    },
+    {
+      "id": "decode-reorder-and-duration-admission",
+      "outcome": "passed"
+    },
+    {
+      "id": "unsupported-policy-rejected-before-io",
+      "outcome": "passed"
+    },
+    {
+      "id": "separate-js-and-subtitle-budget-boundaries",
+      "outcome": "passed"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-01-apple-bounded-buffer/results.json",
+      "sha256": "b2fae7ac8bd4af4fe4ce37d890e0ddb805e3837f85d1a6bd0c8114175c78b3a0"
+    }
+  ]
+}

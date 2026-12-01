@@ -1,0 +1,129 @@
+{
+  "date": "2026-12-01",
+  "requirement": "REG-BUF",
+  "checkoutCommit": "22d4d62a61dfba4dae2cbc88dc1953f34800c9a2",
+  "productSourceHash": "15bf5b6798d5f9c95f9e95dec8e6f1c998b307fecf3acccc5a43ea760cab33b6",
+  "device": {
+    "model": "OPPO CPH2065",
+    "apiLevel": 31,
+    "buildMode": "Debug",
+    "flutterVersion": "3.50.0",
+    "isolatedAppRemoved": true,
+    "apkSha256": "2842084a45285b0db4fb1aee85c093ec71c1a3e9ad6f754c2c13d90bc29ca057",
+    "consumerLockSha256": "aa5d08a9011605494312f9ec1c2d4b4a321cf66e5b0f1256a04ed2651c5f688a"
+  },
+  "testAndFixtureSha256": {
+    "packages/yl_player/example/integration_test/android_budget_and_diagnostics_test.dart": "5b485aa56e4b83259bac965415e5d92963212ffc305f9f42e3f332a0b5c277e7",
+    "packages/yl_player/example/integration_test/android_overlapping_release_test.dart": "95fbbb430946725fae5823ae1b08197e49054be9c260bb23792348d5eed0cb34",
+    "packages/yl_player/example/integration_test/support/gated_android_media_server.dart": "fa09ac86d74c7a07eb54098ad338e2f372aaee7fa74cae68e12170aad5996537",
+    "packages/yl_player/example/integration_test/support/range_media_server.dart": "fc0feece467501ba39fe1c2a34e902469e56e6a476f0298104c32d5af6959be7",
+    "packages/yl_player/example/integration_test/support/android_frame_observation.dart": "be760adeb04a067df705e5da2e4ad8bc19e372a61f4f118e9a0cfd06bec2add9",
+    "packages/yl_player/example/integration_test/support/apple_strict_support.dart": "2e9af58bf28307a65881a214d6c15dd25ce841297f71532826b2c510e3555631",
+    "packages/yl_player/example/assets/test_media/long_60fps_h264_aac.mkv": "449268bc6095c1a59384ee0d0d8f3cd8a9268555fc34e0b43b10d9f012fb7f2b",
+    "packages/yl_player/example/assets/test_media/network_seek_h264_aac.mkv": "fec8a915e965408012ed5148d36b69a64ec38300d707abf0c728148812c5e12b",
+    "packages/yl_player/example/android/app/src/debug/kotlin/dev/ylplayer/yl_player_example/FrameObservationProvider.kt": "d5183024e09742ab6db75dde78e54f4e6c0d6a97907832ea87f7e824664971dd",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlSourceAssessment.kt": "bf6a17d652777a8263f5c54a953323c281c5aa81ca0ba7e07015b95590d88616",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlBoundaryValidation.kt": "146d55d99606d848d0406ca5174083c62684362db3d954c0b9c6e23cb24047eb",
+    "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlSourceAssessmentTest.kt": "843b1c901e43be098904e6135d632a29003e9d582a73169641f0abc7fdaafacd"
+  },
+  "passedCases": [
+    "current and held candidate have observable allocator budgets",
+    "reordered AVC rejects a hard buffer limit before I/O and keeps playing",
+    "interrupted HTTP body resumes at the delivered byte and seeks",
+    "403 redacts source and credentials without retrying, then recovers",
+    "oversized PGS canvas leaves the current video advancing",
+    "unavailable ASS font renders fallback glyphs and video continues",
+    "stopping and reopening overlapping video sessions releases their codecs"
+  ],
+  "deviceLogSha256": "71abbc774c4828b5b36e19b2c88880860acef92ee4cb46c133184dcc7ee5c4c3",
+  "allocatorSamples": [
+    {
+      "phase": "initial",
+      "normalBytes": 50331648,
+      "lastTrimLevel": 0,
+      "targetBytes": 50331648,
+      "allocatedBytes": 3342336
+    },
+    {
+      "phase": "currentDuringLoad",
+      "normalBytes": 50331648,
+      "lastTrimLevel": 0,
+      "targetBytes": 50331648,
+      "allocatedBytes": 0
+    },
+    {
+      "phase": "beforePrefix",
+      "normalBytes": 50331648,
+      "lastTrimLevel": 0,
+      "targetBytes": 50331648,
+      "allocatedBytes": 0
+    },
+    {
+      "phase": "candidatePrefix",
+      "normalBytes": 50331648,
+      "lastTrimLevel": 0,
+      "targetBytes": 50331648,
+      "allocatedBytes": 0
+    },
+    {
+      "phase": "candidatePrefix",
+      "normalBytes": 50331648,
+      "lastTrimLevel": 0,
+      "targetBytes": 50331648,
+      "allocatedBytes": 327680
+    },
+    {
+      "phase": "committed",
+      "normalBytes": 50331648,
+      "lastTrimLevel": 0,
+      "targetBytes": 50331648,
+      "allocatedBytes": 2097152
+    },
+    {
+      "phase": "reconnected",
+      "normalBytes": 50331648,
+      "lastTrimLevel": 0,
+      "targetBytes": 50331648,
+      "allocatedBytes": 3342336
+    },
+    {
+      "phase": "afterSeek",
+      "normalBytes": 50331648,
+      "lastTrimLevel": 0,
+      "targetBytes": 50331648,
+      "allocatedBytes": 3080192
+    }
+  ],
+  "rangeResume": {
+    "requests": 5,
+    "resumes": 1,
+    "byteOffset": 263069,
+    "positionAfterSeekMs": 14719
+  },
+  "overlapPhases": [
+    "idle",
+    "both",
+    "peer",
+    "reopened",
+    "stopped"
+  ],
+  "policy": "Media3 rejected explicit bounded buffering on both assessment and load. The Range origin received zero candidate requests. Previously accepted AVC with B frames advanced after an eight-second seek and reported measured buffered duration with null managed byte usage. The allocator observations relate to default buffering.",
+  "supplementaryChecks": {
+    "http403": "code=network.http_forbidden category=network retryable=false checked=4",
+    "assFallbackRedPixels": 314
+  },
+  "jvm": {
+    "class": "YlSourceAssessmentTest",
+    "passed": [
+      "known local content progressive and managed HLS have real routes()",
+      "automatic DASH path is a known route despite query()",
+      "malformed descriptors and unimplemented hard buffers reject()",
+      "unknown containers and attainable strict evidence require inspection()",
+      "invalid ports and HTTP header values fail before native allocation()"
+    ],
+    "skipped": 0,
+    "resultSha256": "d0e5269db391b1de858b47342e0069c8f3609c1af51396bf2e63aa67e742bb21",
+    "host": "Temporary host with Gradle 9.5.0 and Android Gradle Plugin 9.3.1; the device test used the example project versions."
+  },
+  "replay": "Run android_budget_and_diagnostics_test.dart and android_overlapping_release_test.dart from the player example on a connected Android device. The debug observer exposes Media3 allocator samples for the identified active or candidate player."
+}

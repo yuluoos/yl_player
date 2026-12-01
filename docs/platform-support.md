@@ -167,6 +167,22 @@ while either route still owns payload or completion state. The candidate is
 rejected and accepted playback is preserved. See [policy semantics](policies.md)
 for exact networking, buffer, decoder, and audio behavior.
 
+On iPhone 16 and Apple M1, a bounded HTTP Range MKV continued playing and
+seeking while a replacement waited for its first response. The replacement
+then rendered with hardware decoding. A bounded HTTP-FLV session recovered
+from a truncated response and advanced on the second connection. All sampled
+managed buffer values stayed within 16 MiB and two seconds. QuickJS limits
+its own heap, and subtitle loaders and parsers apply separate input and bitmap
+budgets. These allocations are outside the media ledger.
+[Apple bounded-buffer regression results](superpowers/reports/evidence/2026-12-01-apple-bounded-buffer/results.json)
+
+On OPPO CPH2065 (API 31), both assessment and load rejected an explicit byte
+ceiling before the candidate made an HTTP request. The accepted AVC session
+continued after a seek. Default Media3 allocator samples covered candidate
+preparation, range recovery and seek. Media3 reported buffered duration and left
+managed byte usage null on the reordered AVC route.
+[Android bounded-buffer regression results](superpowers/reports/evidence/2026-12-01-android-bounded-buffer/results.json)
+
 ## Evidence status
 
 Automated implementation evidence includes Dart lifecycle/adapter tests,

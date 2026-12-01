@@ -81,6 +81,8 @@
         "owned mpegTs enforces strict policies during playback",
         "owned mpegPs enforces strict policies during playback",
         "unsupported HLS policies and bounded DASH reject before I/O or replacement",
+        "bounded MKV keeps its budget across a pending load and seek",
+        "bounded HTTP-FLV keeps its budget across a live reconnect",
         "bounded mkv positively plays and never exceeds assigned ledger limits",
         "bounded flv positively plays and never exceeds assigned ledger limits",
         "old playback stays authoritative while candidate fails",

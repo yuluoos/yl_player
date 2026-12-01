@@ -73,6 +73,10 @@ PERF-BASELINE / RELEASE-CONSUMERS / RELEASE-CI及platform=all。
 当前产品决定以需求v2.2为准：PD-01、PD-02、PD-03均已确认。历史P08计划中的
 “PD-02/03尚未确认”不是当前阻塞；具体DRM/Dolby/设备/参考缺口仍需独立解决。
 
+## 2026-12-01 缓冲策略验收
+
+REG-BUF 的 Android、iOS 和 macOS 三行已绑定到当前产品源码。iPhone 16 和 Apple M1 验证了候选加载与 seek 重叠、HTTP-FLV 重连时的硬解播放和共享额度。OPPO API 31 验证了强制上限在候选请求前被拒绝，并核对了普通 Media3 播放在恢复和 seek 后的分配器采样。连同 RELEASE-CI，当前 102 行中有 4 行通过，余下 98 行继续跟踪。[Apple 验收记录](../../docs/superpowers/reports/evidence/2026-12-01-apple-bounded-buffer/results.json) · [Android 验收记录](../../docs/superpowers/reports/evidence/2026-12-01-android-bounded-buffer/results.json)
+
 ## 2026-12-01 主分支 CI 验收
 
 `35eef8c2` 的全量托管 CI #195 通过，包含发布门禁。已逐项核对 15 个作业的结论和 5 份归档的 SHA-256，两个可选真机作业按配置跳过。台账已将 `RELEASE-CI` 的完整声明绑定到此次通过的产品源码快照。Apple 消费端、真机与 RTMP 的本地回执作为各自需求的分项证据登记。[CI #195](https://github.com/yuluoos/yl_player/actions/runs/46596530373) · [CI 完整验收声明](../../docs/superpowers/reports/evidence/2026-12-01-main-35eef8c2/release-ci-acceptance.json) · [本地验收结果](../../docs/superpowers/reports/evidence/2026-12-01-apple-live-errors/results.json)
