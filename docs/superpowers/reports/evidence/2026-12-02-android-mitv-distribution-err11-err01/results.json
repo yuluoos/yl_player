@@ -1,0 +1,282 @@
+{
+  "date": "2026-12-02",
+  "platform": "android",
+  "device": {
+    "model": "MiTV-MTTP0",
+    "api": 28,
+    "abi": "armeabi-v7a"
+  },
+  "package": {
+    "id": "com.example.tvs",
+    "name": "1.2.9",
+    "versionCode": 1002,
+    "certSha256": "57fda7cad32f5288520ca0d2f673dbd776082322a2e080bc5a43131ae1835050",
+    "installedApkSha256": "86ddf1a99107fcfc9d5c052fbfd513ff37a7fa173ddf65a89daedc3db63227d8",
+    "consumerCommit": "e75f17b5f7358f708bb03158468cbb10ea30770f",
+    "pinnedPlayer": "41e0b7fb9e2a7559a6158f008a157e66b9fd9f24",
+    "identityReceipt": {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-err12-final/results.json",
+      "sha256": "92d2de3c22b9eee407e93bedb7b3c6e3e05167c3753b1a48b1739efd3bbe4560"
+    }
+  },
+  "method": "Same signed and locally built distribution APK as the ERR-12 receipt. Used the regular TVS subscription and live channel UI with a loopback HTTP origin. Only test-owned subscriptions were added or refreshed.",
+  "multiSource": {
+    "requirement": "ERR-11",
+    "outcome": "passed",
+    "design": "One channel had ten fallback URLs. Slots 2 and 7 were unsupported RTSP/UDP routes. Slot 3 returned 404. The other seven HTTP paths each returned 403. A separate channel had only two unsupported routes.",
+    "observations": "Each of two cold starts displayed the first eight entries in order and an omission count of two. All six displayed HTTP references match separate same-PID native lines. Slots 9 and 10 were still requested. Each denied path was requested once. The four underlying 404 requests belong to a single source attempt. A third cold start skipped both routes without a media request.",
+    "runs": [
+      {
+        "pid": "25304",
+        "message": "所有可用直播源播放失败。源 1/10（启动播放）：播放服务器拒绝访问（HTTP 403），请检查源权限或更换线路（参考编号：3d3092a9-4c02-4d20-8f8a-8d7d4f6923a3）；源 2/10（地址检查）：当前播放器不支持 RTSP 直播源；源 3/10（启动播放）：未找到视频资源（HTTP 404），请重新解析或更换线路（参考编号：5b1ec056-e59f-487b-825f-c9b672109f7f）；源 4/10（启动播放）：播放服务器拒绝访问（HTTP 403），请检查源权限或更换线路（参考编号：e1e4702a-c0de-4087-9983-a95ad1551ee5）；源 5/10（启动播放）：播放服务器拒绝访问（HTTP 403），请检查源权限或更换线路（参考编号：526402f1-524d-488d-a7f0-5c1788bc5d1d）；源 6/10（启动播放）：播放服务器拒绝访问（HTTP 403），请检查源权限或更换线路（参考编号：2dea406a-cd90-40b7-8040-4bd92a0468ea）；源 7/10（地址检查）：当前播放器不支持 UDP 直播源；源 8/10（启动播放）：播放服务器拒绝访问（HTTP 403），请检查源权限或更换线路（参考编号：dcb5bd79-eb14-434e-a481-5df1a0cb2b12）；另有 2 次失败。请检查网络或源配置后重新选择频道，或尝试其他线路。",
+        "orderedRequests": [
+          1,
+          3,
+          3,
+          3,
+          3,
+          4,
+          5,
+          6,
+          8,
+          9,
+          10
+        ],
+        "matches": [
+          {
+            "source": 1,
+            "status": 403,
+            "reference": "3d3092a9-4c02-4d20-8f8a-8d7d4f6923a3",
+            "log": "12-02 01:55:23.195 25304 25304 E YlPlayer: diagnosticId=3d3092a9-4c02-4d20-8f8a-8d7d4f6923a3 type=mv2 httpStatus=403 code=network.http_forbidden reason=HTTP 403: The media server refused the request. Check access credentials and request configuration."
+          },
+          {
+            "source": 3,
+            "status": 404,
+            "reference": "5b1ec056-e59f-487b-825f-c9b672109f7f",
+            "log": "12-02 01:55:26.731 25304 25304 E YlPlayer: diagnosticId=5b1ec056-e59f-487b-825f-c9b672109f7f type=mv2 httpStatus=404 code=network.http_status.404 reason=HTTP 404: The requested media resource was not found."
+          },
+          {
+            "source": 4,
+            "status": 403,
+            "reference": "e1e4702a-c0de-4087-9983-a95ad1551ee5",
+            "log": "12-02 01:55:27.009 25304 25304 E YlPlayer: diagnosticId=e1e4702a-c0de-4087-9983-a95ad1551ee5 type=mv2 httpStatus=403 code=network.http_forbidden reason=HTTP 403: The media server refused the request. Check access credentials and request configuration."
+          },
+          {
+            "source": 5,
+            "status": 403,
+            "reference": "526402f1-524d-488d-a7f0-5c1788bc5d1d",
+            "log": "12-02 01:55:27.262 25304 25304 E YlPlayer: diagnosticId=526402f1-524d-488d-a7f0-5c1788bc5d1d type=mv2 httpStatus=403 code=network.http_forbidden reason=HTTP 403: The media server refused the request. Check access credentials and request configuration."
+          },
+          {
+            "source": 6,
+            "status": 403,
+            "reference": "2dea406a-cd90-40b7-8040-4bd92a0468ea",
+            "log": "12-02 01:55:27.501 25304 25304 E YlPlayer: diagnosticId=2dea406a-cd90-40b7-8040-4bd92a0468ea type=mv2 httpStatus=403 code=network.http_forbidden reason=HTTP 403: The media server refused the request. Check access credentials and request configuration."
+          },
+          {
+            "source": 8,
+            "status": 403,
+            "reference": "dcb5bd79-eb14-434e-a481-5df1a0cb2b12",
+            "log": "12-02 01:55:27.756 25304 25304 E YlPlayer: diagnosticId=dcb5bd79-eb14-434e-a481-5df1a0cb2b12 type=mv2 httpStatus=403 code=network.http_forbidden reason=HTTP 403: The media server refused the request. Check access credentials and request configuration."
+          }
+        ],
+        "checkedRedaction": [
+          "user error message",
+          "same-process flutter:I and YlPlayer:E logcat output"
+        ],
+        "markerLeaked": false
+      },
+      {
+        "pid": "25936",
+        "message": "所有可用直播源播放失败。源 1/10（启动播放）：播放服务器拒绝访问（HTTP 403），请检查源权限或更换线路（参考编号：108bfe37-a6ba-4fe7-9303-7b810be794ba）；源 2/10（地址检查）：当前播放器不支持 RTSP 直播源；源 3/10（启动播放）：未找到视频资源（HTTP 404），请重新解析或更换线路（参考编号：ee30259f-c0c7-4cc9-8eea-298ab59001ca）；源 4/10（启动播放）：播放服务器拒绝访问（HTTP 403），请检查源权限或更换线路（参考编号：8fb6ae58-a6ec-4a5d-9e85-25789f37805b）；源 5/10（启动播放）：播放服务器拒绝访问（HTTP 403），请检查源权限或更换线路（参考编号：e4ba0ed4-0dcc-4543-b10c-20aa11b2f05f）；源 6/10（启动播放）：播放服务器拒绝访问（HTTP 403），请检查源权限或更换线路（参考编号：a79ba4f0-df86-4efc-81cf-571d50dd6233）；源 7/10（地址检查）：当前播放器不支持 UDP 直播源；源 8/10（启动播放）：播放服务器拒绝访问（HTTP 403），请检查源权限或更换线路（参考编号：5dd66c19-9c1b-4c77-a45d-c1b49bef58d3）；另有 2 次失败。请检查网络或源配置后重新选择频道，或尝试其他线路。",
+        "orderedRequests": [
+          1,
+          3,
+          3,
+          3,
+          3,
+          4,
+          5,
+          6,
+          8,
+          9,
+          10
+        ],
+        "matches": [
+          {
+            "source": 1,
+            "status": 403,
+            "reference": "108bfe37-a6ba-4fe7-9303-7b810be794ba",
+            "log": "12-02 01:55:55.397 25936 25936 E YlPlayer: diagnosticId=108bfe37-a6ba-4fe7-9303-7b810be794ba type=mv2 httpStatus=403 code=network.http_forbidden reason=HTTP 403: The media server refused the request. Check access credentials and request configuration."
+          },
+          {
+            "source": 3,
+            "status": 404,
+            "reference": "ee30259f-c0c7-4cc9-8eea-298ab59001ca",
+            "log": "12-02 01:55:58.957 25936 25936 E YlPlayer: diagnosticId=ee30259f-c0c7-4cc9-8eea-298ab59001ca type=mv2 httpStatus=404 code=network.http_status.404 reason=HTTP 404: The requested media resource was not found."
+          },
+          {
+            "source": 4,
+            "status": 403,
+            "reference": "8fb6ae58-a6ec-4a5d-9e85-25789f37805b",
+            "log": "12-02 01:55:59.209 25936 25936 E YlPlayer: diagnosticId=8fb6ae58-a6ec-4a5d-9e85-25789f37805b type=mv2 httpStatus=403 code=network.http_forbidden reason=HTTP 403: The media server refused the request. Check access credentials and request configuration."
+          },
+          {
+            "source": 5,
+            "status": 403,
+            "reference": "e4ba0ed4-0dcc-4543-b10c-20aa11b2f05f",
+            "log": "12-02 01:55:59.492 25936 25936 E YlPlayer: diagnosticId=e4ba0ed4-0dcc-4543-b10c-20aa11b2f05f type=mv2 httpStatus=403 code=network.http_forbidden reason=HTTP 403: The media server refused the request. Check access credentials and request configuration."
+          },
+          {
+            "source": 6,
+            "status": 403,
+            "reference": "a79ba4f0-df86-4efc-81cf-571d50dd6233",
+            "log": "12-02 01:55:59.726 25936 25936 E YlPlayer: diagnosticId=a79ba4f0-df86-4efc-81cf-571d50dd6233 type=mv2 httpStatus=403 code=network.http_forbidden reason=HTTP 403: The media server refused the request. Check access credentials and request configuration."
+          },
+          {
+            "source": 8,
+            "status": 403,
+            "reference": "5dd66c19-9c1b-4c77-a45d-c1b49bef58d3",
+            "log": "12-02 01:55:59.977 25936 25936 E YlPlayer: diagnosticId=5dd66c19-9c1b-4c77-a45d-c1b49bef58d3 type=mv2 httpStatus=403 code=network.http_forbidden reason=HTTP 403: The media server refused the request. Check access credentials and request configuration."
+          }
+        ],
+        "checkedRedaction": [
+          "user error message",
+          "same-process flutter:I and YlPlayer:E logcat output"
+        ],
+        "markerLeaked": false
+      },
+      {
+        "pid": "26476",
+        "message": "没有可播放的直播源。源 1/2（地址检查）：当前播放器不支持 RTSP 直播源；源 2/2（地址检查）：当前播放器不支持 UDP 直播源。请检查网络或源配置后重新选择频道，或尝试其他线路。",
+        "orderedRequests": [],
+        "matches": [],
+        "checkedRedaction": [
+          "user error message",
+          "same-process flutter:I and YlPlayer:E logcat output"
+        ],
+        "markerLeaked": false
+      }
+    ]
+  },
+  "subscription": {
+    "requirement": "ERR-01",
+    "scope": "TVS distribution consumer on MiTV",
+    "outcome": "passed",
+    "add": {
+      "httpStatus": 200,
+      "contentType": "text/html",
+      "newSourceAbsentAfterColdStart": true,
+      "retainedSourceChannelCount": 3
+    },
+    "refresh": {
+      "httpStatus": 200,
+      "contentType": "text/html",
+      "requests": 1,
+      "channelCountAfter": 3
+    },
+    "cachedPlayback": {
+      "channel": "QA-Recovery",
+      "originStillServing": "text/html for subscription",
+      "sampledRGB": [
+        [
+          0,
+          55,
+          77
+        ],
+        [
+          255,
+          134,
+          34
+        ],
+        [
+          143,
+          30,
+          116
+        ]
+      ]
+    },
+    "validRefresh": {
+      "httpStatus": 200,
+      "contentType": "application/vnd.apple.mpegurl",
+      "requests": 1,
+      "channelCountAfter": 3
+    },
+    "visibleMessages": {
+      "add": "添加订阅失败：本次返回网页内容，未添加订阅。请确认订阅内容或稍后重试。参考编号：7fa674287feabb84",
+      "refresh": "刷新订阅失败：本次返回网页内容，未更新频道。请确认订阅内容或稍后重试。参考编号：b10db74af2805d2d",
+      "validRefreshCapture": "The subsequent valid refresh returned a three-channel M3U. The screenshot captured the in-progress indicator. Persistence and resumed playback were independently verified after the rejected HTML refresh."
+    }
+  },
+  "diagnosticRedaction": {
+    "requirement": "REG-DIAG",
+    "scope": "Aggregate message and same-PID logcat tags flutter:I and YlPlayer:E for these scenarios",
+    "observations": "Checked the configured query marker and fixture paths on both runs. None appeared in the diagnostic output or user message. Other error families remain open."
+  },
+  "sourceReview": {
+    "inventorySourceHash": "f6760c27f3555e538a8f1223fbb08d854e7e0ba07b178b9afd44c60941534d1a",
+    "consumerSource": {
+      "lib/utils/live_player_controller.dart": "3e4fd3eb6a6e422e8bd01964c17b198fd90d85d26b0d81043a2e8cd3c3351d22",
+      "lib/utils/live_source_url.dart": "0cbd2288b49822f62520d02bf1035e6ec6d6b3495f0de495bd471c4c59e426d9",
+      "lib/utils/video_playback_error.dart": "b30084787faba83f41f3784fb087f247e71a6dcfb62aff3cda105d23bbbd587e",
+      "lib/utils/live_source_error.dart": "5a5c4da56814b935ad7fb975b765702571d36d3c5c5f2bb7601a8d9160ea12f4",
+      "lib/utils/live_source_parser.dart": "7490411dbfe5f9c41814334103a79e56c1ea11f281fb068983638b704d3f95ca",
+      "lib/providers/live_source_provider.dart": "871f7d859fd97b1807471af1a4f5876128a9573b88e0c185ea19fc1593eedf19"
+    },
+    "coverage": "The ordered summary, content classification and validation reside in TVS. Current-snapshot native HTTP error mapping, managed-request cancellation and safe diagnostics are separately covered by the cited Android ERR-03 and ERR-12 source-review receipts.",
+    "companionEvidence": [
+      {
+        "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-err12-final/results.json",
+        "sha256": "92d2de3c22b9eee407e93bedb7b3c6e3e05167c3753b1a48b1739efd3bbe4560"
+      },
+      {
+        "path": "docs/superpowers/reports/evidence/2026-12-02-release-source-review/android-err-03-acceptance.json",
+        "sha256": "399a0b2ebf7f59ba28af3ced1f05f003bd13e4bbabbd2ebf6205d1adcb751520"
+      }
+    ],
+    "consumerRegression": {
+      "tests": [
+        "test/modules/live/features/live_attempt_diagnostics_test.dart",
+        "test/modules/live/features/live_source_refresh_transaction_test.dart"
+      ],
+      "passed": 26
+    }
+  },
+  "cleanup": {
+    "temporarySubscriptionRemoved": true,
+    "originalSubscriptionPreserved": true,
+    "reversePortRemoved": 27893,
+    "foregroundAfter": "TVS home",
+    "installedPackageRetained": true
+  },
+  "screens": [
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-distribution-err11-err01/multi-1.png",
+      "sha256": "47182480cecbf9e616587667a6166de52275501d0c28d3ddc998f5a7b70684e0"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-distribution-err11-err01/multi-2.png",
+      "sha256": "5c5706a1686103e6ba478d20b1cbe7962d386e0fa872b6ed32d32351136eb8a4"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-distribution-err11-err01/skipped.png",
+      "sha256": "dbf43c0dd674bd49efa151eb96a68a6dcb1136a70d73e9977dfe64beb9b96a51"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-distribution-err11-err01/refresh-html.png",
+      "sha256": "57240a04b8e09546a0a34d1530321ae5a24f99e48665014f7f588038acd6afd6"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-distribution-err11-err01/refresh-playlist.png",
+      "sha256": "420af71cb23a5e87c57917d36937c8d9cadf34c4f7ebe3c00240c2837a5672ff"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-distribution-err11-err01/cached-recovery.png",
+      "sha256": "d0521d9b8203759d6a2143225aabe90a65576060fe88e2aff29bfb60153c052a"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-distribution-err11-err01/add-html.png",
+      "sha256": "5fb61f2ac63a86ea0b3c98089363d3a59e7e7521fd6fd17db61ceea630c41e82"
+    }
+  ]
+}

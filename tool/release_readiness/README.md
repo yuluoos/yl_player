@@ -73,6 +73,12 @@ PERF-BASELINE / RELEASE-CONSUMERS / RELEASE-CI及platform=all。
 当前产品决定以需求v2.2为准：PD-01、PD-02、PD-03均已确认。历史P08计划中的
 “PD-02/03尚未确认”不是当前阻塞；具体DRM/Dolby/设备/参考缺口仍需独立解决。
 
+## 2026-12-02 小米电视正式包多线路失败与订阅返回网页验收
+
+Android ERR-11 整组通过。小米电视上的 TVS 正式 armv7 包（`e75f17b`）在两个独立进程中各测试 10 条线路。两条在地址检查时跳过，其余八条依次发起播放请求。界面按序保留前八项，并注明另有两次失败。两轮显示的 12 个 HTTP 错误参考编号均与同进程原生日志一致。另一次冷启动只配置 RTSP 和 UDP，界面列出了两个跳过原因，测试源未收到媒体请求。[ERR-11 整组验收声明](../../docs/superpowers/reports/evidence/2026-12-02-android-mitv-distribution-err11-err01/err11-acceptance.json)
+
+Android ERR-01 已通过 TVS 正式包的新增和刷新场景。同一订阅端点返回 HTTP 200 的 HTML 时，新增提示“本次返回网页内容，未添加订阅”，刷新提示“本次返回网页内容，未更新频道”。冷启动后，新增项未写入，已保存的三个频道仍在，其中一个已验证恢复播放。ERR-01 仍待其余消费端复验。REG-DIAG 已补充这些多线路故障的日志脱敏证据，其他错误类别仍待验收。[实机回执、截图与日志编号](../../docs/superpowers/reports/evidence/2026-12-02-android-mitv-distribution-err11-err01/results.json)
+
 ## 2026-12-02 小米电视正式 armv7 包完成 Android ERR-12 验收
 
 TVS `e75f17b` 按分发配置构建为 `com.example.tvs` 1.2.9（1002），签名与已发布的 v1.2.9 一致。小米电视覆盖安装后，回读 APK 的 SHA-256 为 `86ddf1a99107fcfc9d5c052fbfd513ff37a7fa173ddf65a89daedc3db63227d8`。

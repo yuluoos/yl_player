@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "requirement": "ERR-11",
+  "platform": "android",
+  "sourceHash": "f6760c27f3555e538a8f1223fbb08d854e7e0ba07b178b9afd44c60941534d1a",
+  "requirementsHash": "5bb5963e63a8330f80c72a7351aee478ecd912b2f85cd4162f5526b4ed99c1d3",
+  "coverage": "full",
+  "outcome": "passed",
+  "checks": [
+    {
+      "id": "ordered-failed-and-skipped-source-summary",
+      "outcome": "passed"
+    },
+    {
+      "id": "bounded-reasons-and-omission-count",
+      "outcome": "passed"
+    },
+    {
+      "id": "individual-safe-native-failure-identities",
+      "outcome": "passed"
+    },
+    {
+      "id": "underlying-http-attempts-and-denial-budget",
+      "outcome": "passed"
+    },
+    {
+      "id": "all-skipped-without-media-request",
+      "outcome": "passed"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-distribution-err11-err01/results.json",
+      "sha256": "7a5833a10ec10d600fbb1c8812dfa83cd0be936e898b1ed6cbee01783f45c173"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-distribution-err11-err01/multi-1.png",
+      "sha256": "47182480cecbf9e616587667a6166de52275501d0c28d3ddc998f5a7b70684e0"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-distribution-err11-err01/multi-2.png",
+      "sha256": "5c5706a1686103e6ba478d20b1cbe7962d386e0fa872b6ed32d32351136eb8a4"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-distribution-err11-err01/skipped.png",
+      "sha256": "dbf43c0dd674bd49efa151eb96a68a6dcb1136a70d73e9977dfe64beb9b96a51"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-live-errors/results.json",
+      "sha256": "84dc528fbabb2ab181b02543ea09385c7f7eb74a6fa5ec274c156b7886c85925"
+    }
+  ]
+}

@@ -1537,6 +1537,16 @@
       "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-err12-final/acceptance.json",
       "kind": "acceptance",
       "sha256": "3083b878a9e15b0e8de14524c1f39f5e58ed8f8b2f9cf2b19b41d4c4385d37cb"
+    },
+    "android-mitv-distribution-err11-err01-20261202": {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-distribution-err11-err01/results.json",
+      "sha256": "7a5833a10ec10d600fbb1c8812dfa83cd0be936e898b1ed6cbee01783f45c173",
+      "kind": "report"
+    },
+    "android-err11-distribution-acceptance-20261202": {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-distribution-err11-err01/err11-acceptance.json",
+      "sha256": "e14c7b06fa23440c78cd03f1178db71b951af51f632bd13b8c19cabe8742eb8c",
+      "kind": "acceptance"
     }
   },
   "rows": [
@@ -2251,10 +2261,11 @@
         "remaining-acceptance-20261026",
         "remaining-main-merge-20261027",
         "remaining-local-acceptance-20261028",
-        "android-mitv-request-budgets-consumer-20261122"
+        "android-mitv-request-budgets-consumer-20261122",
+        "android-mitv-distribution-err11-err01-20261202"
       ],
       "acceptance": null,
-      "nextAction": "qualify-other-consumers-after-mitv-html-and-empty-refresh-preservation"
+      "nextAction": "qualify-remaining-consumers-after-tvs-distribution-html-add-refresh-and-cache-recovery"
     },
     {
       "requirement": "ERR-01",
@@ -2745,7 +2756,7 @@
       "requirement": "ERR-11",
       "platform": "android",
       "implementation": "implemented",
-      "verification": "not_run",
+      "verification": "passed",
       "evidence": [
         "p05",
         "remaining-acceptance-20261026",
@@ -2753,10 +2764,12 @@
         "remaining-local-acceptance-20261028",
         "android-mitv-decoder-playback-retest-20261122",
         "android-mitv-request-budgets-consumer-20261122",
-        "android-mitv-release-live-errors-20261202"
+        "android-mitv-release-live-errors-20261202",
+        "android-mitv-distribution-err11-err01-20261202",
+        "android-err11-distribution-acceptance-20261202"
       ],
-      "acceptance": null,
-      "nextAction": "qualify-distribution-consumer-after-release-ordered-source-summary"
+      "acceptance": "android-err11-distribution-acceptance-20261202",
+      "nextAction": "revalidate-on-relevant-source-or-acceptance-change"
     },
     {
       "requirement": "ERR-11",
@@ -3083,10 +3096,11 @@
         "remaining-acceptance-20261026",
         "remaining-main-merge-20261027",
         "remaining-local-acceptance-20261028",
-        "android-mitv-request-budgets-consumer-20261122"
+        "android-mitv-request-budgets-consumer-20261122",
+        "android-mitv-distribution-err11-err01-20261202"
       ],
       "acceptance": null,
-      "nextAction": "complete-other-error-classes-after-mitv-denial-and-source-summary-redaction"
+      "nextAction": "qualify-remaining-error-families-after-distribution-multisource-redaction"
     },
     {
       "requirement": "REG-DIAG",
