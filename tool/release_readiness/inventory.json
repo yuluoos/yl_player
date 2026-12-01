@@ -1467,6 +1467,11 @@
       "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-release-consumer/results.json",
       "kind": "report",
       "sha256": "c82d41c9421dd08cef7a51c9f505ae52d2039db1473aeb2e2d972e6d9844f8c4"
+    },
+    "android-mitv-release-live-errors-20261202": {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-live-errors/results.json",
+      "kind": "report",
+      "sha256": "84dc528fbabb2ab181b02543ea09385c7f7eb74a6fa5ec274c156b7886c85925"
     }
   },
   "rows": [
@@ -2677,10 +2682,11 @@
         "remaining-main-merge-20261027",
         "remaining-local-acceptance-20261028",
         "android-mitv-decoder-playback-retest-20261122",
-        "android-mitv-request-budgets-consumer-20261122"
+        "android-mitv-request-budgets-consumer-20261122",
+        "android-mitv-release-live-errors-20261202"
       ],
       "acceptance": null,
-      "nextAction": "qualify-other-consumers-after-mitv-ten-source-ordered-failure-summary"
+      "nextAction": "qualify-distribution-consumer-after-release-ordered-source-summary"
     },
     {
       "requirement": "ERR-11",
@@ -2728,10 +2734,11 @@
         "android-oppo-dash-network-and-resolver-20261121",
         "android-mitv-remaining-acceptance-20261122",
         "android-mitv-decoder-playback-retest-20261122",
-        "android-mitv-request-budgets-consumer-20261122"
+        "android-mitv-request-budgets-consumer-20261122",
+        "android-mitv-release-live-errors-20261202"
       ],
       "acceptance": null,
-      "nextAction": "qualify-other-profiles-after-mitv-script-and-native-cancellation-races"
+      "nextAction": "qualify-unknown-error-stage-and-reference-after-release-stale-result-isolation"
     },
     {
       "requirement": "ERR-12",
