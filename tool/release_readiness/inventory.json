@@ -1472,6 +1472,11 @@
       "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-live-errors/results.json",
       "kind": "report",
       "sha256": "84dc528fbabb2ab181b02543ea09385c7f7eb74a6fa5ec274c156b7886c85925"
+    },
+    "android-mitv-release-unknown-error-20261202": {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-unknown-error/results.json",
+      "kind": "report",
+      "sha256": "ab10d0b6e2f279102d11e66c6d048349b5be734761c937041035d80e5bbe68d4"
     }
   },
   "rows": [
@@ -2722,7 +2727,7 @@
       "requirement": "ERR-12",
       "platform": "android",
       "implementation": "implemented",
-      "verification": "not_run",
+      "verification": "failed",
       "evidence": [
         "p01",
         "p05",
@@ -2735,10 +2740,11 @@
         "android-mitv-remaining-acceptance-20261122",
         "android-mitv-decoder-playback-retest-20261122",
         "android-mitv-request-budgets-consumer-20261122",
-        "android-mitv-release-live-errors-20261202"
+        "android-mitv-release-live-errors-20261202",
+        "android-mitv-release-unknown-error-20261202"
       ],
       "acceptance": null,
-      "nextAction": "qualify-unknown-error-stage-and-reference-after-release-stale-result-isolation"
+      "nextAction": "correlate-unclassified-tvs-consumer-errors-and-retest-on-mitv"
     },
     {
       "requirement": "ERR-12",

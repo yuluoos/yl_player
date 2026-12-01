@@ -93,7 +93,9 @@ MiTV-MTTP0（Android 9，API 28）通过 6 项公开接口测试。脚本执行�
 
 基于播放器 `c09ede77` 和 TVS `ff51afb5` 的独立 Release 消费端在同一台电视上冷启动两轮，每轮 8/8 通过。TVS 的直播控制器和原生播放会话处理了 HLS、DASH 各四类 403。每次拒绝只触发一次带凭据的请求，用户提示包含检查源权限的建议和原生诊断编号。恢复访问后重新播放均收到匹配会话的首帧。验收包使用本地调试密钥签名，已在复验后移除。电视原有 TVS 安装包的 SHA-256 前后一致。[Release 消费端逐项回执与构建输入](../../docs/superpowers/reports/evidence/2026-12-02-android-mitv-release-consumer/results.json)
 
-ERR-11 和 ERR-12 在独立 Release 消费端冷启动两轮，每轮 5/5 通过。10 条线路中，2 条在地址校验阶段跳过，8 条按序各打开一次。403 各请求一次，404 在 Media3 默认策略下各请求四次。用户提示和诊断均按序列出前 8 条，并注明另有 2 条失败。换台、停止和释放均使旧请求断连；旧结果返回后，新频道的 404 或空闲状态保持正确。新频道取得首帧后再交付旧频道的 403，也未打断播放。ERR-12 的未知异常阶段与关联编号仍待覆盖。[小米电视 Release 逐项回执](../../docs/superpowers/reports/evidence/2026-12-02-android-mitv-live-errors/results.json)
+ERR-11 和 ERR-12 在独立 Release 消费端冷启动两轮，每轮 5/5 通过。10 条线路中，2 条在地址校验阶段跳过，8 条按序各打开一次。403 各请求一次，404 在 Media3 默认策略下各请求四次。用户提示和诊断均按序列出前 8 条，并注明另有 2 条失败。换台、停止和释放均使旧请求断连；旧结果返回后，新频道的 404 或空闲状态保持正确。新频道取得首帧后再交付旧频道的 403，也未打断播放。[小米电视 Release 逐项回执](../../docs/superpowers/reports/evidence/2026-12-02-android-mitv-live-errors/results.json)
+
+ERR-12 未知异常在小米电视上冷启动复验两轮。受控原生异常覆盖启动、首帧后的播放中断和两次同线路重连。8 次失败均记录了正确阶段，每次的用户提示、TVS 诊断与 Android 日志共用一个独立编号。普通 Dart `StateError` 在启动阶段两次均显示“视频加载失败”，诊断为 `stage=opening, code=unknown`，两处均缺少关联编号。Android ERR-12 已登记为失败，待 TVS 消费端补齐关联记录后复验。[未知异常逐次回执和日志](../../docs/superpowers/reports/evidence/2026-12-02-android-mitv-unknown-error/results.json)
 
 ## 2026-12-01 缓冲策略验收
 

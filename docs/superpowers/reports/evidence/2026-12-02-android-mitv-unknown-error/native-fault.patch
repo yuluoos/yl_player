@@ -1,0 +1,36 @@
+--- android/src/main/kotlin/dev/ylplayer/yl_player_android/YlSessionCoordinator.kt
++++ android/src/main/kotlin/dev/ylplayer/yl_player_android/YlSessionCoordinator.kt
+@@ -196,6 +196,11 @@
+         }) }
+     }
+     override suspend fun load(request: AndroidLoadRequest): AndroidLoadReply {
++        val uri = android.net.Uri.parse(request.source.locator)
++        if (uri.host == "127.0.0.1" && (uri.getQueryParameter("err12") == "opening" ||
++                request.source.locator == failedFixtureUri)) {
++            throw IllegalStateException("owned-private-native-marker")
++        }
+         checkOpen()
+         YlBoundaryValidation.identity(request.loadRequestId)
+         validate(request.source, request.options)
+@@ -693,7 +698,14 @@
+         current(command.sessionId)
+         YlBoundaryValidation.speed(command.speed)
+         activeLease?.desiredSpeed = command.speed
+-        enqueue(command.sessionId) { setPlaybackSpeed(command.speed) }
++        val uri = current(command.sessionId).source.locator
++        enqueue(command.sessionId) {
++            if (android.net.Uri.parse(uri).getQueryParameter("err12") == "playback" && command.speed == 1.25) {
++                failedFixtureUri = uri
++                throw IllegalStateException("owned-private-native-marker")
++            }
++            setPlaybackSpeed(command.speed)
++        }
+     }
+     override suspend fun selectAudioTrack(command: AndroidTrackCommand) = acceptedCommand(command.sessionId,
+         intent = { trackIntent },
+@@ -901,3 +913,5 @@
+         }
+     }
+ }
++
++private var failedFixtureUri: String? = null
