@@ -46,7 +46,7 @@ void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   for (final id in frozenScripts.keys) {
     final script = substituteScripts[id]!;
-    testWidgets('$id substitute behavior and Media3 handoff', (tester) async {
+    testWidgets('$id substitute behavior and player handoff', (tester) async {
       final params = frozenScripts[id]!.$2;
       final expectedHeaders = switch (id) {
         'JS-05' => {'x-channel': 'hnws'},
@@ -225,7 +225,13 @@ void main() {
           .timeout(const Duration(seconds: 30));
       await session.play().timeout(const Duration(seconds: 10));
       await session.firstFrame.timeout(const Duration(seconds: 20));
-      expect(player.state.engine, YlPlaybackEngine.media3);
+      final engine = player.state.engine;
+      expect(
+        engine,
+        Platform.isAndroid
+            ? YlPlaybackEngine.media3
+            : YlPlaybackEngine.avPlayer,
+      );
       expect(player.state.sessionId, session.id);
       expect(frames.any((event) => event.sessionId == session.id), isTrue);
       expect(player.state.videoGeometry?.displaySize.width, greaterThan(0));
@@ -251,6 +257,7 @@ void main() {
         'heldSocketClosed': id == 'JS-09' ? null : disconnected.isCompleted,
         'mediaRequests': media.mediaRequests,
         'credentialChecks': media.credentialChecks,
+        'engine': engine.name,
         'matchingFirstFrame': true,
         'sessionCleared': true,
         'lateFrameWindowMs': 200,

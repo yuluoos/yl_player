@@ -1,0 +1,408 @@
+{
+  "requirement": "CAP-JS",
+  "baseCommit": "cd652289f0eed386a94fc0d0e897124eaf6319b8",
+  "productSourceHash": "f6760c27f3555e538a8f1223fbb08d854e7e0ba07b178b9afd44c60941534d1a",
+  "requirements": {
+    "path": "docs/superpowers/specs/2026-09-20-playback-expansion-requirements.md",
+    "sha256": "5bb5963e63a8330f80c72a7351aee478ecd912b2f85cd4162f5526b4ed99c1d3"
+  },
+  "outcome": "partial",
+  "archivePreflight": {
+    "path": "docs/superpowers/reports/evidence/2026-12-02-apple-script-handoff/archive-preflight.json",
+    "sha256": "2ccaddc57cdf95e69c9dddb6bf8ff594d09225f50a51c98ba87b171133ab242f"
+  },
+  "originalsExecuted": 0,
+  "inputs": [
+    {
+      "path": "packages/yl_player_source_resolver/example/integration_test/substitute_behavior_test.dart",
+      "sha256": "720db949c62222a4b487f6d7f54dd0984d8fe3021077fbe21c8f21328a89f7b2"
+    },
+    {
+      "path": "packages/yl_player_source_resolver/example/lib/demo_server.dart",
+      "sha256": "e2267f20b93711744266dea5552a59a59d26558a6cf0ae0739ea6a431489701c"
+    },
+    {
+      "path": "packages/yl_player_source_resolver/example/assets/fixture-video.mp4",
+      "sha256": "a9746f24e997dac3bf466501c71935155f887aa160131b7ecd581f519933613c"
+    },
+    {
+      "path": "packages/yl_player_source_resolver/test/support/controlled_contract.dart",
+      "sha256": "bc51b1832d30e2674d7e89081c23918d5511ddfc4b06986583c75a51c995ac93"
+    },
+    {
+      "path": "packages/yl_player_source_resolver/test/support/substitute_scripts.dart",
+      "sha256": "ba533b7839b50ddbb7bde7235d98047855ba85d17905df239db7663475b5ec94"
+    },
+    {
+      "path": "packages/yl_player_source_resolver/tool/generate_controlled_integration.py",
+      "sha256": "a7b8e789754635f81d4b81fecc006ee80d8970c3c5011508a8f50e367d06861e"
+    },
+    {
+      "path": "packages/yl_player_source_resolver/tool/test_generate_controlled_integration.py",
+      "sha256": "4f5930c738d697599f2b174c01ab7b9f79154619092a28a279bced777d59fcfb"
+    },
+    {
+      "path": "packages/yl_player_source_resolver/tool/test_native.sh",
+      "sha256": "1ebbe67a7b7f3ce514423c3ceb6b3c8a9a881abcb467ef6ddd5a10a90541b500"
+    },
+    {
+      "path": "packages/yl_player_source_resolver/test/native_cleanup_harness.c",
+      "sha256": "548cd43d758519655b53c549cdc8986e08bfcab2f1ff5ba949e35706fe240dae"
+    },
+    {
+      "path": "packages/yl_player_source_resolver/test/native_runtime_harness.c",
+      "sha256": "06956734c2ca0daa4fc6512cb539530714e2a5dcdca18154350ebb06c792bfe1"
+    }
+  ],
+  "priorAndroidSubstituteRun": {
+    "path": "docs/superpowers/reports/evidence/2026-11-21-android-oppo-substitute-script-behavior/results.json",
+    "sha256": "e41968f63cb017b61e77b8a290ba21dcdb6fb98afa7e46ae69e2f3ba9d86eb81"
+  },
+  "method": "Each independently authored script runs in the native QuickJS resolver against an owned loopback host. After cancellation the same resolver runs the script twice with the frozen raw parameters. The second result is converted directly to a network source. The test observes matching session and first-frame events, nonzero video width, media requests, and a cleared session with no further frame during the 200 ms observation after stop. JS-05 and JS-07 require their respective application headers on HLS requests. JS-09 signs locally and must make zero resolver host requests.",
+  "platforms": {
+    "ios": {
+      "device": "iPhone 16",
+      "configuration": "development-signed Release",
+      "appFrameworkSHA256": "0fa923c29bb9de47eb9d41932de891a2bd53aa4f35bd1f0dbb94e45bb83418a1"
+    },
+    "macos": {
+      "device": "Apple M1",
+      "configuration": "Debug"
+    }
+  },
+  "runs": {
+    "beforeFormatting": {
+      "ios": {
+        "passed": 9,
+        "consoleSha256": "49129c688e70bb7e968372b97efaef8a25435c13ef4f7895a00a8fa67b4d668b",
+        "temporaryAppRemoved": true
+      },
+      "macos": {
+        "passed": 9,
+        "consoleSha256": "09eebaec24b07684bdb257b25deebb16e83a23022246c07ff3e5adfeba49c340"
+      }
+    },
+    "final": {
+      "ios": {
+        "passed": 9,
+        "consoleSha256": "ad9e2be790203c43b5bb152e284fc148a495af58138a05cd5db45f573a7fe009",
+        "cases": [
+          {
+            "id": "JS-01",
+            "templateSha256": "5258f4617ca71bd0259a54d55099f61cbca19322404f9a587bf3e7b56ab84654",
+            "executedSha256": "a85a8e3a7ed10d41d7a8304245c943259edfd80791ad8bd2ca168297908eb775",
+            "resolutions": 2,
+            "successHostCalls": 2,
+            "hostFailures": 1,
+            "cancelled": true,
+            "heldSocketClosed": true,
+            "mediaRequests": 5,
+            "credentialChecks": 0,
+            "engine": "avPlayer",
+            "matchingFirstFrame": true,
+            "sessionCleared": true,
+            "lateFrameWindowMs": 200
+          },
+          {
+            "id": "JS-02",
+            "templateSha256": "99ac07a973b65b11d7eb7846e803ce1cb239d34ba72b2471c06007f682d5d7c8",
+            "executedSha256": "53bce93e4d20c804d00ed097848fa6b5f2a44b9412da71db6805ecda291d75a3",
+            "resolutions": 2,
+            "successHostCalls": 2,
+            "hostFailures": 1,
+            "cancelled": true,
+            "heldSocketClosed": true,
+            "mediaRequests": 5,
+            "credentialChecks": 0,
+            "engine": "avPlayer",
+            "matchingFirstFrame": true,
+            "sessionCleared": true,
+            "lateFrameWindowMs": 200
+          },
+          {
+            "id": "JS-03",
+            "templateSha256": "53f2a4f617673ca2b4c6b0cdaa6ba5aa46d7baba7d3271073fd46365fa3dc8d4",
+            "executedSha256": "3ee3882a5424b4c7b83544ebcd311afc34776a582147056ccb68a1337f4db98b",
+            "resolutions": 2,
+            "successHostCalls": 2,
+            "hostFailures": 1,
+            "cancelled": true,
+            "heldSocketClosed": true,
+            "mediaRequests": 5,
+            "credentialChecks": 0,
+            "engine": "avPlayer",
+            "matchingFirstFrame": true,
+            "sessionCleared": true,
+            "lateFrameWindowMs": 200
+          },
+          {
+            "id": "JS-04",
+            "templateSha256": "79e63d46c5a1d9a32bbcff21e73416049e341d7447b72309d3826959582dc490",
+            "executedSha256": "b4d15c470436a05a22f5f4a0b4597f898450629d7141c7fd9de645f984e04a8f",
+            "resolutions": 2,
+            "successHostCalls": 2,
+            "hostFailures": 1,
+            "cancelled": true,
+            "heldSocketClosed": true,
+            "mediaRequests": 5,
+            "credentialChecks": 0,
+            "engine": "avPlayer",
+            "matchingFirstFrame": true,
+            "sessionCleared": true,
+            "lateFrameWindowMs": 200
+          },
+          {
+            "id": "JS-05",
+            "templateSha256": "9bb3059c279fbeb3571bb123b53a0f1733fd4bbc40355c69697d0ba62b190efb",
+            "executedSha256": "62baf88c6ada510b2684c4030e390437d27d925a93ab3bc4ffd9fb5bcab6c5d5",
+            "resolutions": 2,
+            "successHostCalls": 2,
+            "hostFailures": 1,
+            "cancelled": true,
+            "heldSocketClosed": true,
+            "mediaRequests": 5,
+            "credentialChecks": 6,
+            "engine": "avPlayer",
+            "matchingFirstFrame": true,
+            "sessionCleared": true,
+            "lateFrameWindowMs": 200
+          },
+          {
+            "id": "JS-06",
+            "templateSha256": "a5e798a67b43bd8d1fdc18ba387dd3f550378a27d4668c5fd46c7f0d6f7d9241",
+            "executedSha256": "d47916baa3b10aecb71ab74021284a2bd10e8315ed1fd07679c2c1f0e3c6145e",
+            "resolutions": 2,
+            "successHostCalls": 2,
+            "hostFailures": 1,
+            "cancelled": true,
+            "heldSocketClosed": true,
+            "mediaRequests": 5,
+            "credentialChecks": 0,
+            "engine": "avPlayer",
+            "matchingFirstFrame": true,
+            "sessionCleared": true,
+            "lateFrameWindowMs": 200
+          },
+          {
+            "id": "JS-07",
+            "templateSha256": "f2a6a18e94c37274abd8069d4ef229b0ada3bded9bd588194c38127f1e6bd571",
+            "executedSha256": "47782934fe401de875b649dcea6b0bd3bd3d4901ef912f93ee182f36d18d5fe9",
+            "resolutions": 2,
+            "successHostCalls": 2,
+            "hostFailures": 1,
+            "cancelled": true,
+            "heldSocketClosed": true,
+            "mediaRequests": 5,
+            "credentialChecks": 6,
+            "engine": "avPlayer",
+            "matchingFirstFrame": true,
+            "sessionCleared": true,
+            "lateFrameWindowMs": 200
+          },
+          {
+            "id": "JS-08",
+            "templateSha256": "2a3b575ab4b5cf224de71cb4bac69e7d6ea3d6b637850e0ca92e04c39b114469",
+            "executedSha256": "64fc4bfaad8fb4378dc39ba69510b7bd6f5930b84c2b560cf4ed1bd34fcd00cc",
+            "resolutions": 2,
+            "successHostCalls": 2,
+            "hostFailures": 1,
+            "cancelled": true,
+            "heldSocketClosed": true,
+            "mediaRequests": 5,
+            "credentialChecks": 0,
+            "engine": "avPlayer",
+            "matchingFirstFrame": true,
+            "sessionCleared": true,
+            "lateFrameWindowMs": 200
+          },
+          {
+            "id": "JS-09",
+            "templateSha256": "cb5948148e45b60e2a9ce3331a1864bd4420d7f244203424cb4a47c35f8618f3",
+            "executedSha256": "6970b0e3d55aa3625085568a4597f0c6f2b045518fc1a422c2852cef3d9a9058",
+            "resolutions": 2,
+            "successHostCalls": 0,
+            "hostFailures": 0,
+            "cancelled": true,
+            "heldSocketClosed": null,
+            "mediaRequests": 5,
+            "credentialChecks": 0,
+            "engine": "avPlayer",
+            "matchingFirstFrame": true,
+            "sessionCleared": true,
+            "lateFrameWindowMs": 200
+          }
+        ],
+        "temporaryAppRemoved": true
+      },
+      "macos": {
+        "passed": 9,
+        "consoleSha256": "55bb78e9b6dd4e43ed283526f53bae7272841d009c8519e721d4eebf8d27052c",
+        "cases": [
+          {
+            "id": "JS-01",
+            "templateSha256": "5258f4617ca71bd0259a54d55099f61cbca19322404f9a587bf3e7b56ab84654",
+            "executedSha256": "58872db590ef2a1371f25ca54da4eb085eace0d183ef819c756cc8f4484fc1eb",
+            "resolutions": 2,
+            "successHostCalls": 2,
+            "hostFailures": 1,
+            "cancelled": true,
+            "heldSocketClosed": true,
+            "mediaRequests": 5,
+            "credentialChecks": 0,
+            "engine": "avPlayer",
+            "matchingFirstFrame": true,
+            "sessionCleared": true,
+            "lateFrameWindowMs": 200
+          },
+          {
+            "id": "JS-02",
+            "templateSha256": "99ac07a973b65b11d7eb7846e803ce1cb239d34ba72b2471c06007f682d5d7c8",
+            "executedSha256": "2779d1be2b15c7f73fb8f5da29ada95f7066956f038c74f33ff3cd64e209d5ff",
+            "resolutions": 2,
+            "successHostCalls": 2,
+            "hostFailures": 1,
+            "cancelled": true,
+            "heldSocketClosed": true,
+            "mediaRequests": 5,
+            "credentialChecks": 0,
+            "engine": "avPlayer",
+            "matchingFirstFrame": true,
+            "sessionCleared": true,
+            "lateFrameWindowMs": 200
+          },
+          {
+            "id": "JS-03",
+            "templateSha256": "53f2a4f617673ca2b4c6b0cdaa6ba5aa46d7baba7d3271073fd46365fa3dc8d4",
+            "executedSha256": "27b6a26e0824b2b77c2ee59aac8d6943d01ae76f75b3458be69cee459f0c947b",
+            "resolutions": 2,
+            "successHostCalls": 2,
+            "hostFailures": 1,
+            "cancelled": true,
+            "heldSocketClosed": true,
+            "mediaRequests": 5,
+            "credentialChecks": 0,
+            "engine": "avPlayer",
+            "matchingFirstFrame": true,
+            "sessionCleared": true,
+            "lateFrameWindowMs": 200
+          },
+          {
+            "id": "JS-04",
+            "templateSha256": "79e63d46c5a1d9a32bbcff21e73416049e341d7447b72309d3826959582dc490",
+            "executedSha256": "9c89b4e7cdc31a9e5df79391599e31290cb929f2c2d9b23748ebcec814ce0391",
+            "resolutions": 2,
+            "successHostCalls": 2,
+            "hostFailures": 1,
+            "cancelled": true,
+            "heldSocketClosed": true,
+            "mediaRequests": 5,
+            "credentialChecks": 0,
+            "engine": "avPlayer",
+            "matchingFirstFrame": true,
+            "sessionCleared": true,
+            "lateFrameWindowMs": 200
+          },
+          {
+            "id": "JS-05",
+            "templateSha256": "9bb3059c279fbeb3571bb123b53a0f1733fd4bbc40355c69697d0ba62b190efb",
+            "executedSha256": "091f6aa199f4a5e81819ecd335cad30db7277363e265dc07f8d501c1f51cfa67",
+            "resolutions": 2,
+            "successHostCalls": 2,
+            "hostFailures": 1,
+            "cancelled": true,
+            "heldSocketClosed": true,
+            "mediaRequests": 5,
+            "credentialChecks": 6,
+            "engine": "avPlayer",
+            "matchingFirstFrame": true,
+            "sessionCleared": true,
+            "lateFrameWindowMs": 200
+          },
+          {
+            "id": "JS-06",
+            "templateSha256": "a5e798a67b43bd8d1fdc18ba387dd3f550378a27d4668c5fd46c7f0d6f7d9241",
+            "executedSha256": "6c0c8f90c7b7e4ae56d7d66de11019e5c9e438d29de30c0e717d099d92dfb0f8",
+            "resolutions": 2,
+            "successHostCalls": 2,
+            "hostFailures": 1,
+            "cancelled": true,
+            "heldSocketClosed": true,
+            "mediaRequests": 5,
+            "credentialChecks": 0,
+            "engine": "avPlayer",
+            "matchingFirstFrame": true,
+            "sessionCleared": true,
+            "lateFrameWindowMs": 200
+          },
+          {
+            "id": "JS-07",
+            "templateSha256": "f2a6a18e94c37274abd8069d4ef229b0ada3bded9bd588194c38127f1e6bd571",
+            "executedSha256": "13f046f3ac8d982307a21d9f9c0dca63b064100eb865d9e4c46cbd70c78de1ad",
+            "resolutions": 2,
+            "successHostCalls": 2,
+            "hostFailures": 1,
+            "cancelled": true,
+            "heldSocketClosed": true,
+            "mediaRequests": 5,
+            "credentialChecks": 6,
+            "engine": "avPlayer",
+            "matchingFirstFrame": true,
+            "sessionCleared": true,
+            "lateFrameWindowMs": 200
+          },
+          {
+            "id": "JS-08",
+            "templateSha256": "2a3b575ab4b5cf224de71cb4bac69e7d6ea3d6b637850e0ca92e04c39b114469",
+            "executedSha256": "0429f125b559b4492d50202187952ed77dbbdadd7f00be750d382fbac2476a2a",
+            "resolutions": 2,
+            "successHostCalls": 2,
+            "hostFailures": 1,
+            "cancelled": true,
+            "heldSocketClosed": true,
+            "mediaRequests": 5,
+            "credentialChecks": 0,
+            "engine": "avPlayer",
+            "matchingFirstFrame": true,
+            "sessionCleared": true,
+            "lateFrameWindowMs": 200
+          },
+          {
+            "id": "JS-09",
+            "templateSha256": "cb5948148e45b60e2a9ce3331a1864bd4420d7f244203424cb4a47c35f8618f3",
+            "executedSha256": "c606db946fda511440bebb626ed977ed1c4b0e92fcaa776cbf49c5024419595d",
+            "resolutions": 2,
+            "successHostCalls": 0,
+            "hostFailures": 0,
+            "cancelled": true,
+            "heldSocketClosed": null,
+            "mediaRequests": 3,
+            "credentialChecks": 0,
+            "engine": "avPlayer",
+            "matchingFirstFrame": true,
+            "sessionCleared": true,
+            "lateFrameWindowMs": 200
+          }
+        ]
+      }
+    }
+  },
+  "originalTestBeforeFormattingSHA256": "1ed0ddb345df5ba3b57df62c76734d8a84d69600b1bdeba4d4865ad430ccc199",
+  "nativeCleanup": {
+    "platform": "macOS arm64",
+    "sanitizers": [
+      "address",
+      "undefined"
+    ],
+    "runtimeChecks": 183,
+    "cleanupChecks": 438,
+    "contextsCreatedAndFreed": 60,
+    "runtimesCreatedAndFreed": 60,
+    "failures": 0,
+    "logSha256": "98c911ec17480806d3b3aeec3c19dce88b7725792ec71667157e53eb26cca80c"
+  },
+  "archiveToolRegression": {
+    "testsPassed": 17,
+    "logSha256": "85f632734cbfc1e1ac11ec5edd59299611e6daf23abd6e60ee0b25368e820a35"
+  },
+  "replay": "From the resolver example run flutter test --no-pub -d macos integration_test/substitute_behavior_test.dart for the desktop case. On iPhone use the same test as the entry point of an independently signed Release host and collect the nine named integration results plus YL_SUBSTITUTE case receipts. Restore the restricted archive and verify all nine SHA-256 values before running the generated exact-original suite."
+}

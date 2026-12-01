@@ -1622,6 +1622,11 @@
       "path": "docs/superpowers/reports/evidence/2026-12-02-decoder-regression/macos-acceptance.json",
       "sha256": "12b1e7bc48c18e683d7adca81a7b089c99687fd88a8f314cc79f99e7fb3c7752",
       "kind": "acceptance"
+    },
+    "apple-script-handoff-20261202": {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-apple-script-handoff/results.json",
+      "sha256": "5e6ccefbb8774756df04b640e61d395ef416e47875adbae62934c88f08bc076c",
+      "kind": "report"
     }
   },
   "rows": [
@@ -2093,29 +2098,31 @@
       "requirement": "CAP-JS",
       "platform": "ios",
       "implementation": "implemented",
-      "verification": "not_run",
+      "verification": "external_missing",
       "evidence": [
         "p05",
         "remaining-acceptance-20261026",
         "remaining-main-merge-20261027",
-        "remaining-local-acceptance-20261028"
+        "remaining-local-acceptance-20261028",
+        "apple-script-handoff-20261202"
       ],
       "acceptance": null,
-      "nextAction": "verify-nine-script-media-handoff-and-cleanup"
+      "nextAction": "restore-nine-hash-matched-originals-and-run-controlled-media-handoffs"
     },
     {
       "requirement": "CAP-JS",
       "platform": "macos",
       "implementation": "implemented",
-      "verification": "not_run",
+      "verification": "external_missing",
       "evidence": [
         "p05",
         "remaining-acceptance-20261026",
         "remaining-main-merge-20261027",
-        "remaining-local-acceptance-20261028"
+        "remaining-local-acceptance-20261028",
+        "apple-script-handoff-20261202"
       ],
       "acceptance": null,
-      "nextAction": "verify-nine-script-media-handoff-and-cleanup"
+      "nextAction": "restore-nine-hash-matched-originals-and-run-controlled-media-handoffs"
     },
     {
       "requirement": "CAP-LIVE",
