@@ -1,0 +1,451 @@
+{
+  "requirement": "REG-DEC",
+  "testedCommit": "e511dfdae178e9ad1491f0f9ac31385b3ccf41ab",
+  "productSourceHash": "f6760c27f3555e538a8f1223fbb08d854e7e0ba07b178b9afd44c60941534d1a",
+  "requirements": {
+    "path": "docs/superpowers/specs/2026-09-20-playback-expansion-requirements.md",
+    "sha256": "5bb5963e63a8330f80c72a7351aee478ecd912b2f85cd4162f5526b4ed99c1d3"
+  },
+  "replay": {
+    "host": "Use the example app and its registered assets. Copy the archived test files into its integration_test directory, next to decoder_budget_test.dart.",
+    "apple": "Run strict_period_test.dart and decoder_budget_test.dart on each physical target. The signed iPhone Release entry point flushes all five named integration results and phase markers to stdout before exiting.",
+    "android": "Run api28_decoder_test.dart on API 28. The session mode is read from Media3 after playback starts. Device-wide capability labels span multiple engines."
+  },
+  "inputs": [
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-decoder-regression/strict_period_test.dart",
+      "sha256": "3131817a42d00e9adc6b572e7783166a5c805631e0e4c4a6406cac54af054233"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-decoder-regression/api28_decoder_test.dart",
+      "sha256": "8d7420cd5f8c9f5c7d5f49cc91a8e287fe49ac894f69b656a2503be07f109325"
+    },
+    {
+      "path": "packages/yl_player/example/integration_test/decoder_budget_test.dart",
+      "sha256": "caa014a0a115e002ea92771ffb84998a2bf00ef4a62d95583b025fd8bd64d3e4"
+    },
+    {
+      "path": "packages/yl_player/example/integration_test/support/dash_server.dart",
+      "sha256": "eb8ac5cdc65b752754586ecc168135b0bcd9673e4d6e8c29d8b3a509419028c7"
+    },
+    {
+      "path": "packages/yl_player/example/integration_test/support/apple_strict_support.dart",
+      "sha256": "2e9af58bf28307a65881a214d6c15dd25ce841297f71532826b2c510e3555631"
+    },
+    {
+      "path": "packages/yl_player/example/integration_test/support/range_media_server.dart",
+      "sha256": "fc0feece467501ba39fe1c2a34e902469e56e6a476f0298104c32d5af6959be7"
+    },
+    {
+      "path": "packages/yl_player/example/assets/test_media/dash_timeline/period0/chunk-0-00001.m4s",
+      "sha256": "a50d219ce6a8bcb3b21ee6c96ff195539bd0830741947a0cc6f9f076b3ff5f5c"
+    },
+    {
+      "path": "packages/yl_player/example/assets/test_media/dash_timeline/period0/chunk-0-00002.m4s",
+      "sha256": "b85f76549b970bc963c61809d9dc828abe78c7a48a4be827b731d869c5f71589"
+    },
+    {
+      "path": "packages/yl_player/example/assets/test_media/dash_timeline/period0/chunk-0-00003.m4s",
+      "sha256": "681d9e867e9f348d43fb95fd4c8259cc2f23a4dd6cd2835284e448b85e08ae16"
+    },
+    {
+      "path": "packages/yl_player/example/assets/test_media/dash_timeline/period0/chunk-0-00004.m4s",
+      "sha256": "3ddd16bbf09c1a11e8f4096aaf9de61c1c0413b96e871c1e1956b087dba468cf"
+    },
+    {
+      "path": "packages/yl_player/example/assets/test_media/dash_timeline/period0/chunk-1-00001.m4s",
+      "sha256": "fcab3cb0c31ae4a4c0e08511336ef8387dd80c7807efb2763b1a86c90b7ffab7"
+    },
+    {
+      "path": "packages/yl_player/example/assets/test_media/dash_timeline/period0/chunk-1-00002.m4s",
+      "sha256": "75e60c6ad329512f2bb129f7bc1bb8d35fc0f6ae2985c0783bf757d361c3effa"
+    },
+    {
+      "path": "packages/yl_player/example/assets/test_media/dash_timeline/period0/chunk-1-00003.m4s",
+      "sha256": "45304fabfe755ab6bc27c7bcffb3c73aefa9b381458b890a0234d681cea64f2b"
+    },
+    {
+      "path": "packages/yl_player/example/assets/test_media/dash_timeline/period0/chunk-1-00004.m4s",
+      "sha256": "7d942a5f793bf2985a09a3e658d43b0e043a35de9b09b4d50b121f90bcea02af"
+    },
+    {
+      "path": "packages/yl_player/example/assets/test_media/dash_timeline/period0/chunk-1-00005.m4s",
+      "sha256": "bf1d14d75e6ab4c6f377f3ddceba01b665c308c1d07f7ccbfe5def2adb953e53"
+    },
+    {
+      "path": "packages/yl_player/example/assets/test_media/dash_timeline/period0/init-0.m4s",
+      "sha256": "9bdbe4d22346399eb84678b9687475ee0f9d1148578c3cee3aa5531af7e9e9b1"
+    },
+    {
+      "path": "packages/yl_player/example/assets/test_media/dash_timeline/period0/init-1.m4s",
+      "sha256": "4a087649b5b2b965dc8ce3a2696cf8f804044b2ac6472373629ea571c087623a"
+    },
+    {
+      "path": "packages/yl_player/example/assets/test_media/dash_timeline/hevc/chunk-0-00001.m4s",
+      "sha256": "67534b1d2b3e477eadd81fd66a7e5e68d753924d44461d7e4332ccc73bd33580"
+    },
+    {
+      "path": "packages/yl_player/example/assets/test_media/dash_timeline/hevc/chunk-0-00002.m4s",
+      "sha256": "617fc6456b41f17181f5b4f8dc06bee36f42bda089868ec75b928ae8e92202d7"
+    },
+    {
+      "path": "packages/yl_player/example/assets/test_media/dash_timeline/hevc/chunk-0-00003.m4s",
+      "sha256": "89ababdc8ef360414d19a0819262218f913f0cfae837f4b5ab7f13ba3defa307"
+    },
+    {
+      "path": "packages/yl_player/example/assets/test_media/dash_timeline/hevc/chunk-0-00004.m4s",
+      "sha256": "6028c6d928b07b61791998131494ecddd7688d5aa1768fb85eb7fb95b3eadbbd"
+    },
+    {
+      "path": "packages/yl_player/example/assets/test_media/dash_timeline/hevc/init-0.m4s",
+      "sha256": "5a143cf58f18919c86506b207d71b39ccaafd115e983a584e79e41309284aa07"
+    },
+    {
+      "path": "packages/yl_player/example/assets/test_media/dash_timeline/cross-codec.mpd",
+      "sha256": "61eff7acbc9f5e486d60e18e18ba29abb5d02638de169ace2ab5614402c6e9dc"
+    },
+    {
+      "path": "packages/yl_player/example/assets/test_media/long_60fps_h264_aac.mkv",
+      "sha256": "449268bc6095c1a59384ee0d0d8f3cd8a9268555fc34e0b43b10d9f012fb7f2b"
+    },
+    {
+      "path": "packages/yl_player/example/assets/test_media/network_seek_h264_aac.mkv",
+      "sha256": "fec8a915e965408012ed5148d36b69a64ec38300d707abf0c728148812c5e12b"
+    },
+    {
+      "path": "packages/yl_player/example/assets/test_media/format_matrix/av1-hardware-control.mkv",
+      "sha256": "c9c55c75587c2362b01bd3afab0e465ca2cb1f565e3c598f17665e664bf79086"
+    },
+    {
+      "path": "packages/yl_player/example/assets/test_media/format_matrix/avc-high444-10bit.mkv",
+      "sha256": "d8481b5a7a994afe3fa4e7758b24e6ead0b19ff4ff27de15621c50516f28291c"
+    },
+    {
+      "path": "packages/yl_player/example/assets/test_media/format_matrix/av1-professional-12bit.mkv",
+      "sha256": "8fe0d124a4b0275e0880159b1c8a1066d57e1d40fd3c2ec14becf36ea71ea89e"
+    }
+  ],
+  "applePublicCases": [
+    "required hardware tracks AVC, HEVC and reverse seek",
+    "unavailable AV1 hardware produces the public nonretryable error",
+    "strict AVC_HIGH444 replacement renders in hardware or preserves the original session",
+    "strict AV1_PROFESSIONAL replacement renders in hardware or preserves the original session",
+    "conflicting AV1 profile stays a configuration error"
+  ],
+  "proof": "The two-period DASH stream changes from 320-wide AVC to 640-wide HEVC. All three phases must publish playing, the same session ID, the expected time range and encoded width, and hardware mode with a named decoder. Both periods must serve initialization and media segments.",
+  "ios": {
+    "device": "iPhone 16",
+    "configuration": "signed Release",
+    "signedRunnerSHA256": "7ea80bfa6fb8983c75b2b5abcdfbfbc7c8b2f9c8bae8ca1b4b8db7603cddf770",
+    "signedAppFrameworkSHA256": "a181fe43574b3f4fcf01a07b14e2d020714b912b0db119d905bceeca3d47004d",
+    "coldRuns": [
+      {
+        "phases": [
+          {
+            "phase": "initial-avc",
+            "mode": "hardware",
+            "decoder": "VideoToolbox",
+            "width": 320,
+            "positionMs": 0
+          },
+          {
+            "phase": "natural-hevc",
+            "mode": "hardware",
+            "decoder": "VideoToolbox",
+            "width": 640,
+            "positionMs": 1667
+          },
+          {
+            "phase": "recreated-avc",
+            "mode": "hardware",
+            "decoder": "VideoToolbox",
+            "width": 320,
+            "positionMs": 553
+          }
+        ],
+        "consoleSHA256": "68101adc806cfbf17daad2eb0b262c70d13e9ebd76b50b754d9d70d24701e485"
+      },
+      {
+        "phases": [
+          {
+            "phase": "initial-avc",
+            "mode": "hardware",
+            "decoder": "VideoToolbox",
+            "width": 320,
+            "positionMs": 0
+          },
+          {
+            "phase": "natural-hevc",
+            "mode": "hardware",
+            "decoder": "VideoToolbox",
+            "width": 640,
+            "positionMs": 1675
+          },
+          {
+            "phase": "recreated-avc",
+            "mode": "hardware",
+            "decoder": "VideoToolbox",
+            "width": 320,
+            "positionMs": 556
+          }
+        ],
+        "consoleSHA256": "13998005e3c8e7e91887bf41729a65e1547ad7275cc303c94360ea7bce721b1a"
+      },
+      {
+        "phases": [
+          {
+            "phase": "initial-avc",
+            "mode": "hardware",
+            "decoder": "VideoToolbox",
+            "width": 320,
+            "positionMs": 0
+          },
+          {
+            "phase": "natural-hevc",
+            "mode": "hardware",
+            "decoder": "VideoToolbox",
+            "width": 640,
+            "positionMs": 1655
+          },
+          {
+            "phase": "recreated-avc",
+            "mode": "hardware",
+            "decoder": "VideoToolbox",
+            "width": 320,
+            "positionMs": 574
+          }
+        ],
+        "consoleSHA256": "91392a7570d8e9df5faa130fefe3d80b0cd127a030c30d29d15f766e355a9d7b"
+      }
+    ],
+    "passedCasesPerRun": 5,
+    "markersInEachRun": [
+      "YL_DECODER_ERROR_ROW=hardware-available-negative-control-unexercised",
+      "YL_AVC_HIGH444=decoder.unavailable-retained-avc",
+      "YL_AV1_PROFESSIONAL=decoder.unavailable-retained-avc"
+    ],
+    "isolatedAppRemovedAfterEveryRun": true,
+    "native": {
+      "target": "iPhone Air simulator, iOS 27.2 arm64",
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0,
+      "suites": {
+        "YlSoftwareVideoLifecycleTests": {
+          "tests": [
+            "testHardwareRequiredNeverCallsSoftwareAndRejectsUnknownEvidence",
+            "testHardwareFirstAndOnlyUnavailableErrorsCanFallback",
+            "testSeekRejectsLateGenerationAndRetainsOldImageCharge",
+            "testPostReceiveThermalFailureReleasesImageAndReportsOnce"
+          ],
+          "sourceSHA256": "555d3fac876975417997b50aeda6200de82bc94c83be3052d66f33aaf64e0e60"
+        },
+        "YlManagedFallbackCharacterizationTests": {
+          "tests": [
+            "testHardwareEvidenceRequiresActualCFBooleanAndSafeIdentity",
+            "testRequiredPipelineRecreationRejectsUnknownBeforeInstall",
+            "testPreferredPipelineRejectsUnadmittedUnknownDecoder",
+            "testStrictHostTransfersExactProvenDecoderBeforeCommitAndFirstFrameOnce",
+            "testStrictSoftwareAndUnknownCandidatesPreserveAcceptedSession",
+            "testPreferredHostRejectsUnadmittedUnknownAndSoftware",
+            "testEvidenceCancellationRetainsLatePayloadAndNeverAcceptsLateSuccess",
+            "testStrictHostDeadlineCannotCommitLateProvenDecoder",
+            "testStrictHostReplacementRespectsPlatformDecoderPermit",
+            "testSeekRecreatesDecoderAndRejectsOldOutputBeforeNewFrame"
+          ],
+          "sourceSHA256": "5ee18b8565c9f37e5b5d05c7bea82150eb36b985c89b7760127886f895ce467d"
+        },
+        "YlAppleSessionTests": {
+          "tests": [
+            "testReadyPrecedesFirstFrameAndEvidenceSurvivesRecovery"
+          ],
+          "sourceSHA256": "7afa9d4c97398060f9828d33261c27ac14f826112508e13815c9625d98d12e8f"
+        }
+      },
+      "xcresultSummarySHA256": "8cf32975cee319f9bcf73e4954b4f2cf7f7faeda92e544bb2639e990fc8d022e",
+      "xcresultTestListSHA256": "828a1cc660525d3c0a646052806ed9d7f173591df6146553ff8211862c999aac"
+    },
+    "harnessHistory": "An earlier Release run failed without a structured receipt. After adding receipt capture, one of three preliminary runs failed after recording all three hardware checkpoints. Release reported an opaque FlutterErrorDetails. The final test waits for the idle snapshot and cleared session after the stop acknowledgement. The exact earlier assertion could not be recovered."
+  },
+  "macos": {
+    "device": "Apple M1",
+    "configuration": "Debug",
+    "passedCases": 5,
+    "phases": [
+      {
+        "phase": "initial-avc",
+        "mode": "hardware",
+        "decoder": "VideoToolbox",
+        "width": 320,
+        "positionMs": 0
+      },
+      {
+        "phase": "natural-hevc",
+        "mode": "hardware",
+        "decoder": "VideoToolbox",
+        "width": 640,
+        "positionMs": 1658
+      },
+      {
+        "phase": "recreated-avc",
+        "mode": "hardware",
+        "decoder": "VideoToolbox",
+        "width": 320,
+        "positionMs": 496
+      }
+    ],
+    "markers": [
+      "YL_DECODER_ERROR_ROW=actual-unavailable-nonretryable",
+      "YL_AVC_HIGH444=decoder.unavailable-retained-avc",
+      "YL_AV1_PROFESSIONAL=decoder.unavailable-retained-avc"
+    ],
+    "consoleSHA256": "e84ebf4dd36ddcbf0b0d5bde13f7db52f07940650b94053b8e706d99c41a180a",
+    "native": {
+      "target": "Apple M1, macOS arm64",
+      "passed": 18,
+      "failed": 0,
+      "skipped": 0,
+      "suites": {
+        "YlSoftwareVideoLifecycleTests": {
+          "tests": [
+            "testHardwareRequiredNeverCallsSoftwareAndRejectsUnknownEvidence",
+            "testHardwareFirstAndOnlyUnavailableErrorsCanFallback",
+            "testSeekRejectsLateGenerationAndRetainsOldImageCharge",
+            "testPostReceiveThermalFailureReleasesImageAndReportsOnce"
+          ],
+          "sourceSHA256": "555d3fac876975417997b50aeda6200de82bc94c83be3052d66f33aaf64e0e60"
+        },
+        "YlManagedFallbackCharacterizationTests": {
+          "tests": [
+            "testHardwareEvidenceRequiresActualCFBooleanAndSafeIdentity",
+            "testRequiredPipelineRecreationRejectsUnknownBeforeInstall",
+            "testPreferredPipelineRejectsUnadmittedUnknownDecoder",
+            "testStrictHostTransfersExactProvenDecoderBeforeCommitAndFirstFrameOnce",
+            "testStrictSoftwareAndUnknownCandidatesPreserveAcceptedSession",
+            "testPreferredHostRejectsUnadmittedUnknownAndSoftware",
+            "testEvidenceCancellationRetainsLatePayloadAndNeverAcceptsLateSuccess",
+            "testStrictHostDeadlineCannotCommitLateProvenDecoder",
+            "testStrictHostReplacementRespectsPlatformDecoderPermit",
+            "testSeekRecreatesDecoderAndRejectsOldOutputBeforeNewFrame"
+          ],
+          "sourceSHA256": "5ee18b8565c9f37e5b5d05c7bea82150eb36b985c89b7760127886f895ce467d"
+        },
+        "YlAppleSessionTests": {
+          "tests": [
+            "testReadyPrecedesFirstFrameAndEvidenceSurvivesRecovery"
+          ],
+          "sourceSHA256": "7afa9d4c97398060f9828d33261c27ac14f826112508e13815c9625d98d12e8f"
+        },
+        "YlAppleDecoderRestorationTests": {
+          "tests": [
+            "testLocalQuiescenceRebuildSeeksBeforePublishingDecodedOutput",
+            "testNetworkQuiescenceUsesReprepareBeforePublishingDecodedOutput",
+            "testActiveNetworkSeekDoesNotRequestCompetingReactivationWhileDecoderIsRecreated"
+          ],
+          "sourceSHA256": "667972fd86d1e45f685c95c6007edbb680bd5ad6c71ebab1e14a3e0a551e48d8"
+        }
+      },
+      "xcresultSummarySHA256": "8173825af5443d8223022ea434783757de75fdd9617f13c5512ec9768b770bfa",
+      "xcresultTestListSHA256": "d946eff3019037bfad14401b0f87b2ae1f0fb719d4b5ef6b8c4dcbf41d10893c"
+    },
+    "runnerNote": "Flutter logged a foreground request failure. The run completed all five cases. This group checks decoder evidence and does not measure desktop visibility."
+  },
+  "qualifiedSoftwareRecovery": {
+    "path": "docs/superpowers/reports/evidence/2026-12-02-release-source-review/apple-decoder.json",
+    "sha256": "869075ec91a825b8b85124bf48eb8c685e0d1d12ec42a3f8db7a5487caf58455"
+  },
+  "android": {
+    "device": "MiTV-MTTP0",
+    "api": 28,
+    "abi": "armeabi-v7a",
+    "configuration": "Debug",
+    "outcome": "partial",
+    "case": "API 28 rejects required hardware and retains the active AVC session",
+    "engine": "Media3",
+    "strictReplacementFailure": "decoder.unavailable",
+    "retainedSessionMode": "unknown",
+    "retainedSessionPositionMs": 8514,
+    "consoleSHA256": "fe185d8a48dab02ee2bb8ec6218e79ab911337941971eefc1b8bf902c990bfd7",
+    "apkSHA256": "92949dd9363ef235930594d80cf477d8247f72109d871eaeae6074f9b6fc736f",
+    "isolatedPackageRemoved": true,
+    "originalTvsUnchanged": true,
+    "jvm": {
+      "passed": 60,
+      "failed": 0,
+      "skipped": 0,
+      "suites": [
+        {
+          "suite": "YlDashCodecHandoffTest",
+          "passed": 4,
+          "source": {
+            "path": "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlDashCodecHandoffTest.kt",
+            "sha256": "e146cfed75c12dcd168763103efd192046e73ef760542ace5c98ccc97b907ead"
+          },
+          "junitSHA256": "751c50b8bb4aab78d73af703c857785eff87e19ed4d38e254a4a0f37a6c54aac"
+        },
+        {
+          "suite": "YlDecoderLeaseCoordinatorTest",
+          "passed": 16,
+          "source": {
+            "path": "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlDecoderLeaseCoordinatorTest.kt",
+            "sha256": "fda0eab799eb52461be4cd3d8bd73a804752fda8e829d9c5020b218d22f36d78"
+          },
+          "junitSHA256": "6a12fd51f77a49a60f1c8c131087e39bc962d7df9ba49fd9a743cbc5bf93f370"
+        },
+        {
+          "suite": "YlFallbackRoutingPolicyTest",
+          "passed": 3,
+          "source": {
+            "path": "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlFallbackRoutingPolicyTest.kt",
+            "sha256": "1786550742907d412e41c6bd810be78413a1d29ab5a1271f4659610aefd2ff59"
+          },
+          "junitSHA256": "21935f068f2ccc5307807ec4e9f227fb64848d14d2992f1c8c1d11dfc3f5077d"
+        },
+        {
+          "suite": "YlHardwareCodecSelectorTest",
+          "passed": 18,
+          "source": {
+            "path": "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlHardwareCodecSelectorTest.kt",
+            "sha256": "5cb9cdd08a50e806aa97c2aba97e173b40b69e504cf7ac85bf6d6e011b0c1dc8"
+          },
+          "junitSHA256": "99ff6be38d9cd3aafd067c7e1abc3af866b639fe611bed0497829ff2c8751206"
+        },
+        {
+          "suite": "YlNativeCodecProbeTest",
+          "passed": 8,
+          "source": {
+            "path": "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlNativeCodecProbeTest.kt",
+            "sha256": "d448e70c8fb62b6322a75eead0f70059f6b92e1b95c015fcba01e65b74e87de5"
+          },
+          "junitSHA256": "a0ddb930e83eb896402a5509df33b7814a2ad6b058588daacc4f693a009d3571"
+        },
+        {
+          "suite": "YlSoftwareDecodeBudgetTest",
+          "passed": 8,
+          "source": {
+            "path": "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlSoftwareDecodeBudgetTest.kt",
+            "sha256": "dceee7a01fd0045f42da9812cd3eb5dc2b382bdb0fe3d5dfa66015c22975b7c2"
+          },
+          "junitSHA256": "538d8001ba65625cbedb439db584a35eebff4b389ff4ad42259404b7b6701b6d"
+        },
+        {
+          "suite": "YlUnavailableDecoderGateTest",
+          "passed": 3,
+          "source": {
+            "path": "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlUnavailableDecoderGateTest.kt",
+            "sha256": "4bbb22b2b5bbaedfefa74034f39499f11390f339299cd546fe4e140c01e5502c"
+          },
+          "junitSHA256": "88134388d867fddece483e15bf0c84d247a56db3d66816a93a5d825d866f8799"
+        }
+      ]
+    },
+    "initialProbe": {
+      "managedStrictDash": "policy.unsupported",
+      "strictStartingAvc": "decoder.unavailable",
+      "av1HardwareNegativeControl": "actual-unavailable-nonretryable",
+      "consoleSHA256": "2fb1403cc0f5103cc9d178eeca9091b82c6f0adc0184edeb93900f4993533449"
+    },
+    "harnessHistory": "A preliminary assertion expected a single device-wide evidence mode. The device advertises hardwareAndSoftware across engines. The final regression checks the selected Media3 session mode and strict replacement result.",
+    "remaining": "Verify a positive hardwareRequired load and decoder evidence across a supported period transition and recreation on hardware with independently classified decoders (API 29+ for Media3)."
+  }
+}

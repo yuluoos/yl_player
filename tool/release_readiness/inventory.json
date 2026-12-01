@@ -1607,6 +1607,21 @@
       "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-distribution-dns-rtmp/err06-acceptance.json",
       "sha256": "3ae251a589daded383c5e72e11c1618acdbab311a71a509a1f1db26f4bdba6a5",
       "kind": "acceptance"
+    },
+    "decoder-regression-20261202": {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-decoder-regression/results.json",
+      "sha256": "31b4525f3ef6757bdc125bded8f99802bacbf7f08e35711e728870520c239df9",
+      "kind": "report"
+    },
+    "ios-reg-dec-20261202": {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-decoder-regression/ios-acceptance.json",
+      "sha256": "e160f4fce833fd6dc6809fb6d2f6487e7a758f39027acdfb829c30427ee8a3b2",
+      "kind": "acceptance"
+    },
+    "macos-reg-dec-20261202": {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-decoder-regression/macos-acceptance.json",
+      "sha256": "12b1e7bc48c18e683d7adca81a7b089c99687fd88a8f314cc79f99e7fb3c7752",
+      "kind": "acceptance"
     }
   },
   "rows": [
@@ -3113,16 +3128,17 @@
         "android-mitv-api28-20261121",
         "android-mitv-decoder-playback-retest-20261122",
         "android-mitv-memory-lifecycle-and-focus-20261122",
-        "android-jvm-and-emulators-fca3d1ca"
+        "android-jvm-and-emulators-fca3d1ca",
+        "decoder-regression-20261202"
       ],
       "acceptance": null,
-      "nextAction": "verify-remaining-hardware-required-fallback-profiles-after-mitv-avc-rebuild"
+      "nextAction": "verify-positive-required-hardware-after-period-change-and-recreation-on-classified-android-device"
     },
     {
       "requirement": "REG-DEC",
       "platform": "ios",
       "implementation": "implemented",
-      "verification": "not_run",
+      "verification": "passed",
       "evidence": [
         "p03",
         "remaining-acceptance-20261026",
@@ -3130,26 +3146,30 @@
         "remaining-local-acceptance-20261028",
         "iphone16-dvd-mpeg2-20261130",
         "physical-ios-native-5ab4ccb2",
-        "ios-simulator-2db906be"
+        "ios-simulator-2db906be",
+        "decoder-regression-20261202",
+        "ios-reg-dec-20261202"
       ],
-      "acceptance": null,
-      "nextAction": "verify-decoder-evidence-after-rebuild-and-fallback"
+      "acceptance": "ios-reg-dec-20261202",
+      "nextAction": "revalidate-on-relevant-source-or-acceptance-change"
     },
     {
       "requirement": "REG-DEC",
       "platform": "macos",
       "implementation": "implemented",
-      "verification": "not_run",
+      "verification": "passed",
       "evidence": [
         "p03",
         "remaining-acceptance-20261026",
         "remaining-main-merge-20261027",
         "remaining-local-acceptance-20261028",
         "macos-route-av1-qualification-20261103",
-        "macos-native-and-disc-fca3d1ca"
+        "macos-native-and-disc-fca3d1ca",
+        "decoder-regression-20261202",
+        "macos-reg-dec-20261202"
       ],
-      "acceptance": null,
-      "nextAction": "verify-remaining-rebuild-and-fallback-evidence-preserving-m1-av1-stale-profile-rejection"
+      "acceptance": "macos-reg-dec-20261202",
+      "nextAction": "revalidate-on-relevant-source-or-acceptance-change"
     },
     {
       "requirement": "REG-DIAG",

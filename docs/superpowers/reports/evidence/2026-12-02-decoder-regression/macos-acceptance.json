@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "requirement": "REG-DEC",
+  "platform": "macos",
+  "sourceHash": "f6760c27f3555e538a8f1223fbb08d854e7e0ba07b178b9afd44c60941534d1a",
+  "requirementsHash": "5bb5963e63a8330f80c72a7351aee478ecd912b2f85cd4162f5526b4ed99c1d3",
+  "coverage": "full",
+  "outcome": "passed",
+  "checks": [
+    {
+      "id": "hardware-evidence-before-commit-and-first-frame",
+      "outcome": "passed"
+    },
+    {
+      "id": "strict-replacement-rejects-unproven-candidates-and-retains-session",
+      "outcome": "passed"
+    },
+    {
+      "id": "hardware-evidence-after-natural-avc-to-hevc-transition",
+      "outcome": "passed"
+    },
+    {
+      "id": "reverse-seek-recreates-hardware-avc-and-rejects-stale-output",
+      "outcome": "passed"
+    },
+    {
+      "id": "qualified-software-resource-failure-recovers-to-hardware",
+      "outcome": "passed"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-decoder-regression/results.json",
+      "sha256": "31b4525f3ef6757bdc125bded8f99802bacbf7f08e35711e728870520c239df9"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-decoder-regression/strict_period_test.dart",
+      "sha256": "3131817a42d00e9adc6b572e7783166a5c805631e0e4c4a6406cac54af054233"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-release-source-review/apple-decoder.json",
+      "sha256": "869075ec91a825b8b85124bf48eb8c685e0d1d12ec42a3f8db7a5487caf58455"
+    }
+  ]
+}

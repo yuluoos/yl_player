@@ -91,6 +91,12 @@ TVS `e75f17b` 按分发配置构建为 `com.example.tvs` 1.2.9（1002），签�
 
 两个独立进程从直播界面打开使用旧字符编码文件名的频道，均显示“启动播放”。屏幕编号 `tvs-04a9afe9fba99e0d` 和 `tvs-f225c8eb069c1e90` 分别与同进程 `stage=opening, code=unknown` 日志一致。加载中退出后，旧频道的 403 返回时仍停留在首页。换台后，迟到的 403 也未覆盖新频道的 404 编号或已显示的视频画面。分发包使用 TVS 锁定的播放器依赖，另在台账冻结的播放器源码上通过了 98 项相关 JVM 回归。Android ERR-12 已登记为 `passed`。[实机回执与截图](../../docs/superpowers/reports/evidence/2026-12-02-android-mitv-err12-final/results.json) · [整组验收声明](../../docs/superpowers/reports/evidence/2026-12-02-android-mitv-err12-final/acceptance.json)
 
+## 2026-12-02 严格硬解切段与重建验收
+
+iPhone 16 与 Apple M1 的 REG-DEC 均已通过。两端在同一会话中以 `hardwareRequired` 播放 AVC，自然切至 HEVC，再向前段 seek 回 AVC，三处均报告 VideoToolbox 硬解。iPhone 16 的签名 Release 包连续三次冷启动，每次 5 项通过。M1 通过相同的 5 项。iOS 模拟器 15 项、M1 原生 18 项回归均通过，覆盖未知或软件解码器的拒绝、原会话保留与重建后的迟到帧处理。资格配置允许的软解超限后恢复 AVC 硬解，沿用同一产品源码的实机回执。[iOS 声明](../../docs/superpowers/reports/evidence/2026-12-02-decoder-regression/ios-acceptance.json) · [macOS 声明](../../docs/superpowers/reports/evidence/2026-12-02-decoder-regression/macos-acceptance.json)
+
+小米电视（API 28）的 Media3 会话报告 `unknown`。以严格策略重新加载同一 AVC 源时返回 `decoder.unavailable`，原会话仍可播放，seek 后实测进度为 8.514 秒。另有 60 项 Android JVM 解码回归通过。Android REG-DEC 仍待能提供独立硬件分类的真机验证严格加载、切段及解码器重建。[三端回执、复验条件及早期失败记录](../../docs/superpowers/reports/evidence/2026-12-02-decoder-regression/results.json)
+
 ## 2026-12-02 三端 API、请求策略与会话生命周期验收
 
 Android、iOS、macOS 的 REG-API、REG-NET、REG-LIFE 共 9 项已绑定受审提交 `01124849` 的产品源码。TVS `e75f17b` 的 9 个播放器依赖均解析到受审工作区，原有消费者测试通过 174 项。Player、Session、平台接口、Android 与 Apple 适配器以及投屏适配器合计通过 416 项契约测试。与上一发布基线逐文件比对，Dart 库中只有解码与资源错误的用户提示文案发生变化。公开签名、能力枚举、Pigeon 定义和包版本声明一致。[消费者、契约与迁移审计](../../docs/superpowers/reports/evidence/2026-12-02-api-network-lifecycle/contracts.json)
