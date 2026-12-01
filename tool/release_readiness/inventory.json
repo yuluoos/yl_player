@@ -1462,6 +1462,11 @@
       "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-http-403/results.json",
       "kind": "report",
       "sha256": "4ac819a627b67cf48298ccc5f4f8920918f5def710fcab4fb7454c86d473ebee"
+    },
+    "android-mitv-release-consumer-403-20261202": {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-release-consumer/results.json",
+      "kind": "report",
+      "sha256": "c82d41c9421dd08cef7a51c9f505ae52d2039db1473aeb2e2d972e6d9844f8c4"
     }
   },
   "rows": [
@@ -2281,10 +2286,11 @@
         "android-oppo-dash-network-and-resolver-20261121",
         "android-mitv-remaining-acceptance-20261122",
         "android-mitv-request-budgets-consumer-20261122",
-        "android-mitv-http-403-20261202"
+        "android-mitv-http-403-20261202",
+        "android-mitv-release-consumer-403-20261202"
       ],
       "acceptance": null,
-      "nextAction": "verify-release-consumer-after-mitv-hls-and-dash-denial-recovery"
+      "nextAction": "bind-reviewed-android-403-evidence-to-release-source"
     },
     {
       "requirement": "ERR-03",
