@@ -73,6 +73,12 @@ PERF-BASELINE / RELEASE-CONSUMERS / RELEASE-CI及platform=all。
 当前产品决定以需求v2.2为准：PD-01、PD-02、PD-03均已确认。历史P08计划中的
 “PD-02/03尚未确认”不是当前阻塞；具体DRM/Dolby/设备/参考缺口仍需独立解决。
 
+## 2026-12-02 小米电视正式 armv7 包完成 Android ERR-12 验收
+
+TVS `e75f17b` 按分发配置构建为 `com.example.tvs` 1.2.9（1002），签名与已发布的 v1.2.9 一致。小米电视覆盖安装后，回读 APK 的 SHA-256 为 `86ddf1a99107fcfc9d5c052fbfd513ff37a7fa173ddf65a89daedc3db63227d8`。
+
+两个独立进程从直播界面打开使用旧字符编码文件名的频道，均显示“启动播放”。屏幕编号 `tvs-04a9afe9fba99e0d` 和 `tvs-f225c8eb069c1e90` 分别与同进程 `stage=opening, code=unknown` 日志一致。加载中退出后，旧频道的 403 返回时仍停留在首页。换台后，迟到的 403 也未覆盖新频道的 404 编号或已显示的视频画面。分发包使用 TVS 锁定的播放器依赖，另在台账冻结的播放器源码上通过了 98 项相关 JVM 回归。Android ERR-12 已登记为 `passed`。[实机回执与截图](../../docs/superpowers/reports/evidence/2026-12-02-android-mitv-err12-final/results.json) · [整组验收声明](../../docs/superpowers/reports/evidence/2026-12-02-android-mitv-err12-final/acceptance.json)
+
 ## 2026-12-02 当前发布源码复核
 
 受审提交为 `b463413f`。与 Apple 解码资格测量时的产品源码逐文件比对，唯一差异位于 Android HTTP 请求取消实现。iPhone 16 的签名 Release 包复跑通过 3 项 DVD 与资源恢复用例、4 项严格策略用例。M1 复跑通过签名 Release 资源恢复用例与 17 项当前源码 XCTest。iOS 和 macOS 的 ERR-08 完整声明均已绑定此快照。[Apple 源码比对与设备回执](../../docs/superpowers/reports/evidence/2026-12-02-release-source-review/apple-decoder.json)

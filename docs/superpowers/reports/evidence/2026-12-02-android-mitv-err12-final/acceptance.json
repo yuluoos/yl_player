@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "requirement": "ERR-12",
+  "platform": "android",
+  "sourceHash": "f6760c27f3555e538a8f1223fbb08d854e7e0ba07b178b9afd44c60941534d1a",
+  "requirementsHash": "5bb5963e63a8330f80c72a7351aee478ecd912b2f85cd4162f5526b4ed99c1d3",
+  "coverage": "full",
+  "outcome": "passed",
+  "checks": [
+    {
+      "id": "cancel-without-current-source-error",
+      "outcome": "passed"
+    },
+    {
+      "id": "stale-failure-cannot-replace-new-error",
+      "outcome": "passed"
+    },
+    {
+      "id": "stale-failure-cannot-interrupt-new-video",
+      "outcome": "passed"
+    },
+    {
+      "id": "unknown-opening-stage-and-correlated-id-on-two-processes",
+      "outcome": "passed"
+    },
+    {
+      "id": "current-source-android-session-and-failure-regressions",
+      "outcome": "passed"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-err12-final/results.json",
+      "sha256": "92d2de3c22b9eee407e93bedb7b3c6e3e05167c3753b1a48b1739efd3bbe4560"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-err12-final/unknown-1.png",
+      "sha256": "c242035db807f67b64d1010f3db971b17d6c1ed6ec78d610be5c829dc5eede04"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-err12-final/unknown-2.png",
+      "sha256": "d9282d3e42a405bbc8530fa7edd218a8f273f152379d00b5630823a4103070fe"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-err12-final/replace-before.png",
+      "sha256": "2963e73941488f47d6ccc3ae807aeebdb4f1a35406b6702b3efc43af4751f88d"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-err12-final/replace-after.png",
+      "sha256": "2963e73941488f47d6ccc3ae807aeebdb4f1a35406b6702b3efc43af4751f88d"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-err12-final/frame-before.png",
+      "sha256": "3584366b33e32cc60dac067f8da493e92282366ed039703118a52080e173863d"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-err12-final/frame-after.png",
+      "sha256": "ba90d2966775b23d77f6551b7b314747aa10ac452ee9f9843d72af6191e40859"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-err12-final/cancel-before.png",
+      "sha256": "7ccd611d6e62829bbe7dc39a2a4dec478ec8c42b7bd6c26ad86e4ffa46e3cc1b"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-err12-final/cancel-after.png",
+      "sha256": "7ccd611d6e62829bbe7dc39a2a4dec478ec8c42b7bd6c26ad86e4ffa46e3cc1b"
+    }
+  ]
+}

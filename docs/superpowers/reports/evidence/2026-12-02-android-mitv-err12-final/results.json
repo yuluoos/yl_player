@@ -1,0 +1,379 @@
+{
+  "requirement": "ERR-12",
+  "platform": "android",
+  "date": "2026-12-02",
+  "outcome": "passed",
+  "device": {
+    "model": "MiTV-MTTP0",
+    "api": 28,
+    "abi": "armeabi-v7a"
+  },
+  "apk": {
+    "name": "tvs-1.2.9-e75f17b-armeabi-v7a.apk",
+    "size": 32716749,
+    "sha256": "86ddf1a99107fcfc9d5c052fbfd513ff37a7fa173ddf65a89daedc3db63227d8",
+    "installedSha256": "86ddf1a99107fcfc9d5c052fbfd513ff37a7fa173ddf65a89daedc3db63227d8",
+    "previousInstalledSha256": "aa306fe825ccc0a7721e3b5bff8c9e293d30b2d44abd960106b393ab315edc4a",
+    "package": "com.example.tvs",
+    "versionName": "1.2.9",
+    "versionCode": 1002,
+    "certSha256": "57fda7cad32f5288520ca0d2f673dbd776082322a2e080bc5a43131ae1835050",
+    "consumerCommit": "e75f17b5f7358f708bb03158468cbb10ea30770f",
+    "playerCommit": "41e0b7fb9e2a7559a6158f008a157e66b9fd9f24",
+    "build": "Flutter build apk --release --split-per-abi --target-platform android-arm, default production main.dart, JDK 21",
+    "checks": [
+      "TVS verify_android_release.sh passed manifest, signing and four JNI callback class checks",
+      "armv7 only, AOT libapp.so with the corrected log prefix, no kernel blob or debuggable flag",
+      "Installed with adb install -r; subscription survived and installed base.apk SHA-256 matched."
+    ],
+    "distribution": "Built locally with the TVS production distribution configuration and its pinned dependency. No hosted release was published."
+  },
+  "unknown": {
+    "trigger": "Select a normal M3U channel for a legacy Latin-1 percent-encoded media filename (caf%E9.mp4) via the loopback test subscription. TVS tries to decode the local URL path as UTF-8 while preparing the source. The application normalizes the untyped error to a Dart StateError before the live controller records it. The media origin received no request for this path during the two device runs.",
+    "runs": [
+      {
+        "pid": 18283,
+        "message": "所有可用直播源播放失败。源 1/1（启动播放）：视频加载失败（参考编号：tvs-04a9afe9fba99e0d）。请检查网络或源配置后重新选择频道，或尝试其他线路。",
+        "reference": "tvs-04a9afe9fba99e0d",
+        "log": "12-02 01:36:02.342 18283 18283 I flutter : TVS playback stage=opening, code=unknown, diagnosticId=tvs-04a9afe9fba99e0d"
+      },
+      {
+        "pid": 19771,
+        "message": "所有可用直播源播放失败。源 1/1（启动播放）：视频加载失败（参考编号：tvs-f225c8eb069c1e90）。请检查网络或源配置后重新选择频道，或尝试其他线路。",
+        "reference": "tvs-f225c8eb069c1e90",
+        "log": "12-02 01:38:00.246 19771 19771 I flutter : TVS playback stage=opening, code=unknown, diagnosticId=tvs-f225c8eb069c1e90"
+      }
+    ]
+  },
+  "cases": {
+    "replace": {
+      "ref": "b465cb4a-e532-4a2e-8741-2be984f95a1a",
+      "log": "12-02 01:39:52.059 20928 20928 E YlPlayer: diagnosticId=b465cb4a-e532-4a2e-8741-2be984f95a1a type=mv2 httpStatus=404 code=network.http_status.404 reason=HTTP 404: The requested media resource was not found.",
+      "origin": [
+        {
+          "ms": 3309,
+          "path": "/HoldA.m3u8",
+          "event": "request"
+        },
+        {
+          "ms": 4632,
+          "path": "/Deny.m3u8",
+          "event": "request"
+        },
+        {
+          "ms": 4633,
+          "path": "/Deny.m3u8",
+          "event": "404"
+        },
+        {
+          "ms": 4697,
+          "path": "/Deny.m3u8",
+          "event": "request"
+        },
+        {
+          "ms": 4698,
+          "path": "/Deny.m3u8",
+          "event": "404"
+        },
+        {
+          "ms": 5766,
+          "path": "/Deny.m3u8",
+          "event": "request"
+        },
+        {
+          "ms": 5767,
+          "path": "/Deny.m3u8",
+          "event": "404"
+        },
+        {
+          "ms": 7832,
+          "path": "/Deny.m3u8",
+          "event": "request"
+        },
+        {
+          "ms": 7832,
+          "path": "/Deny.m3u8",
+          "event": "404"
+        },
+        {
+          "ms": 11112,
+          "path": "/HoldA.m3u8",
+          "event": "late_403"
+        }
+      ],
+      "releaseMs": 11040,
+      "afterScreenMs": 17027
+    },
+    "frame": {
+      "before": [
+        [
+          0,
+          55,
+          77
+        ],
+        [
+          255,
+          134,
+          34
+        ],
+        [
+          144,
+          30,
+          117
+        ]
+      ],
+      "after": [
+        [
+          0,
+          55,
+          77
+        ],
+        [
+          255,
+          134,
+          34
+        ],
+        [
+          144,
+          30,
+          117
+        ]
+      ],
+      "origin": [
+        {
+          "ms": 3279,
+          "path": "/HoldB.m3u8",
+          "event": "request"
+        },
+        {
+          "ms": 4639,
+          "path": "/Good.m3u8",
+          "event": "request"
+        },
+        {
+          "ms": 4751,
+          "path": "/marker.ts",
+          "event": "request"
+        },
+        {
+          "ms": 6033,
+          "path": "/marker.ts",
+          "event": "request"
+        },
+        {
+          "ms": 6264,
+          "path": "/marker.ts",
+          "event": "request"
+        },
+        {
+          "ms": 6669,
+          "path": "/marker.ts",
+          "event": "request"
+        },
+        {
+          "ms": 6957,
+          "path": "/marker.ts",
+          "event": "request"
+        },
+        {
+          "ms": 7096,
+          "path": "/marker.ts",
+          "event": "request"
+        },
+        {
+          "ms": 7208,
+          "path": "/marker.ts",
+          "event": "request"
+        },
+        {
+          "ms": 8901,
+          "path": "/HoldB.m3u8",
+          "event": "late_403"
+        },
+        {
+          "ms": 10988,
+          "path": "/marker.ts",
+          "event": "request"
+        }
+      ],
+      "releaseMs": 8890,
+      "afterScreenMs": 13515
+    },
+    "cancel": {
+      "cancelLog": [
+        "12-02 01:41:04.930 21739 21739 E YlPlayer: diagnosticId=bfe33bf0-edd5-4e6e-9de3-83acb096cc3b type=mv2 httpStatus=none code=load.cancelled reason=The operation was cancelled."
+      ],
+      "origin": [
+        {
+          "ms": 4130,
+          "path": "/HoldB.m3u8",
+          "event": "request"
+        },
+        {
+          "ms": 11203,
+          "path": "/HoldB.m3u8",
+          "event": "late_403"
+        }
+      ],
+      "releaseMs": 11194,
+      "afterScreenMs": 18930
+    }
+  },
+  "sourceReview": {
+    "inventorySourceHash": "f6760c27f3555e538a8f1223fbb08d854e7e0ba07b178b9afd44c60941534d1a",
+    "productionPin": "41e0b7fb9e2a7559a6158f008a157e66b9fd9f24",
+    "scope": "Compared Android playback source with the TVS dependency pin. Disc image parsing and diagnostics text changes do not participate in these live scenarios. The managed HTTP call lifetime changed; current-source tests also exercised cancellation and closed resources, session ordering, stale callbacks and unknown-failure mapping.",
+    "testRuntime": "offline Gradle 9.5 / JDK 17 on the current player checkout",
+    "tests": {
+      "YlFinalBoundaryTest": [
+        "actual core rejects absent track and nonlive edge before mutating restore inputs()",
+        "all managed native integer fields preserve min max and reject one past before acceptance()",
+        "newer position intent wins over live edge captured by held rollback track application()",
+        "real host waits for worker rejection and returns exactly once without storing rejected intent()",
+        "real queued host replies reject missing track and VOD live edge without failing playback()",
+        "production create rejects invalid intervals before texture allocation()",
+        "core measured live offset preserves unknown and clamps negative for timeline metrics and restore()",
+        "worker completion after stop or replacement cannot store intent in the new session()",
+        "accepted track and live edge during held restoration apply after its captured restore point()",
+        "real host detach settles a pending asynchronous command once and ignores late worker result()",
+        "managed delays validate signed32 and ordering in actual assess and load()",
+        "runtime malformed commands leave healthy session and restore inputs unchanged()",
+        "load constraint ranges reject before cancelling pending load or creating engine()",
+        "two proven audio coordinators restore independently while first worker is held()"
+      ],
+      "YlNativeByteSourceCancellationTest": [
+        "closeCancelsClonesAndPreventsNewWork()",
+        "cancellationDoesNotCloseTheResponseOnTheCallingThread()",
+        "realRangeAndHlsSourcesRetainUpstreamStatusForAvio()",
+        "bulkCancellationKeepsConcurrentCallsReachableUntilCancelled()",
+        "failedAvioReadRetainsCauseAcrossSeekAndClearsAfterSuccessfulRead()"
+      ],
+      "YlCommandAcceptanceOrderTest": [
+        "new rejected suspended requests do not take ownership from older valid requests()",
+        "worker rejection settles quiescence without losing a newer accepted suspended track()",
+        "track and timeline acceptance remain independent across peer quiescence()",
+        "new worker rejection does not replace the earlier successfully accepted track()",
+        "reviewer probe older active track cannot replace newer accepted suspended track()",
+        "older active live edge cannot replace newer suspended position()",
+        "stop while peer waits for former command settlement fences every late result()",
+        "peer rollback cannot publish before its former players old worker has settled()",
+        "host invalidation cancels its worker and settles peer quiescence before late acknowledgement()",
+        "pending position yields only to successfully accepted newer timeline intent()",
+        "accepted position survives quiescence while its worker is active or queued behind track()"
+      ],
+      "YlFailureMapperTest": [
+        "generic boundary retains HTTP cause but explicit decoder and cancellation keep authority()",
+        "only proven cancellation is reported as cancelled()",
+        "known failures have stable codes and unknown FlutterErrors cannot bypass sanitization()",
+        "transport exceptions retain specific reasons through a wrapper()",
+        "structured http 403 crosses mapper media and Flutter boundaries without retry()",
+        "upstream status and safe reason survive wrapped command and session failures()",
+        "media cancellation outranks competing dns evidence()",
+        "explicit policy and cancellation classifications outrank nested network evidence()",
+        "dns failures are classified from bounded cause chain without leaking prose()",
+        "public failures and local diagnostics never contain untrusted exception prose()",
+        "logging failure cannot escape the safe boundary()",
+        "media playback preserves structured dns cause()"
+      ],
+      "YlSessionCoordinatorTest": [
+        "new load in retained background waits without allocation or autoplay()",
+        "pending retry events replay once after initial or replacement commit before live retries()",
+        "held background release survives stop close and caller cancellation before safe cleanup()",
+        "background during held foreground restore retains unapplied explicit play()",
+        "committed failure emits failed state and exactly one session failure()",
+        "commit publishes correlated loading and uses player local monotonic identity()",
+        "candidate failure callback before commit keeps former authoritative()",
+        "volume changed after worker assignment follows committed player()",
+        "background at committed loading keeps reply and saves not yet dispatched autoplay()",
+        "rollback uses current position after earlier seek has advanced()",
+        "safe exceptional close waits for other retired engine release before freeing output()",
+        "play and pause while backgrounded only change foreground playback intention()",
+        "old session command is stale and stop cancels candidate while preserving output()",
+        "candidate preparation failure leaves former decoder untouched()",
+        "failed and stopped candidates discard provisional retries()",
+        "play during held predecessor quiesce cannot bypass shared lease()",
+        "play queued during failed quiesce cannot reactivate failed resources()",
+        "upstream status survives committed failure and stale failure cannot overwrite replacement()",
+        "foreground publishes snapshot observed during held restoration only after acknowledgement()",
+        "managed credentials share assessment and load route without interim rejection()",
+        "pause of playing background session remains paused after lease restoration()",
+        "replacement waits captured background release and cannot lose new lease to its continuation()",
+        "safe cleanup error does not touch former or replace original preparation failure()",
+        "private frame does not consume public gate and late output frames are ignored()",
+        "strict activation deadline reports decoder unavailable and restores former session()",
+        "caller cancellation retains completed quiesce snapshot for rollback()",
+        "candidate traffic arrives before commit and old candidate cannot publish after stop()",
+        "activation failure restores same player old engine before returning()",
+        "controls changed while peer activation fails survive rollback()",
+        "foreground waits held background quiesce before restoring original play intent()",
+        "real managed wrapper stop succeeds for active and pending replacement while load cancels()",
+        "background cancels held first load before it can autoplay()",
+        "foreground restores only the video owner until the displaced peer requests play()",
+        "candidate upstream failure preserves HTTP cause and former session()",
+        "close remains pending until every engine safely releases and main keeps running()",
+        "foreground background bounce preserves explicit play until applied()",
+        "two nonexclusive sessions suspend on background and retain independent intent()",
+        "managed close preserves output until every borrower acknowledges even after failure()",
+        "validation and prepare failure retain old session with no new state()",
+        "background shares held peer quiesce and completes before candidate disposal()",
+        "memory notification reaches candidate held in decoder activation()",
+        "stop and close retain lease until acknowledged disposal while stop fences presentation()",
+        "background cancels held replacement and foreground restores only saved intent()",
+        "stop cancels candidate without waiting for old restoration()",
+        "peer retains metadata and reacquires lease on play()",
+        "background release stays independent of unacknowledged candidate cleanup()",
+        "network on demand activation may continue beyond the live deadline()",
+        "quiesce failure cannot retain a false playing state()",
+        "held restore cannot acknowledge constraints without worker application()",
+        "opening another document picker during decoder restore keeps the session usable()",
+        "second load cancels uncommitted candidate and ignores its late callback()",
+        "worker rejection does not replace remembered video constraints()",
+        "video command rejects unimplemented engine without changing mode()",
+        "fixed commands require worker acknowledgement and reject held restoration()",
+        "fixed semantic restore point survives replacement rollback and old session cannot affect replacement or stop()",
+        "synchronous publication failure closes accepted session without restoring former()"
+      ]
+    }
+  },
+  "cleanup": {
+    "temporarySubscriptionRemoved": true,
+    "originalSubscriptionPreserved": true,
+    "reversePortRemoved": 27892,
+    "foregroundAfter": "TVS home",
+    "installedPackageRetained": true
+  },
+  "screens": [
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-err12-final/unknown-1.png",
+      "sha256": "c242035db807f67b64d1010f3db971b17d6c1ed6ec78d610be5c829dc5eede04"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-err12-final/unknown-2.png",
+      "sha256": "d9282d3e42a405bbc8530fa7edd218a8f273f152379d00b5630823a4103070fe"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-err12-final/replace-before.png",
+      "sha256": "2963e73941488f47d6ccc3ae807aeebdb4f1a35406b6702b3efc43af4751f88d"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-err12-final/replace-after.png",
+      "sha256": "2963e73941488f47d6ccc3ae807aeebdb4f1a35406b6702b3efc43af4751f88d"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-err12-final/frame-before.png",
+      "sha256": "3584366b33e32cc60dac067f8da493e92282366ed039703118a52080e173863d"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-err12-final/frame-after.png",
+      "sha256": "ba90d2966775b23d77f6551b7b314747aa10ac452ee9f9843d72af6191e40859"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-err12-final/cancel-before.png",
+      "sha256": "7ccd611d6e62829bbe7dc39a2a4dec478ec8c42b7bd6c26ad86e4ffa46e3cc1b"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-err12-final/cancel-after.png",
+      "sha256": "7ccd611d6e62829bbe7dc39a2a4dec478ec8c42b7bd6c26ad86e4ffa46e3cc1b"
+    }
+  ]
+}

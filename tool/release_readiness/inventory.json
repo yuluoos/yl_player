@@ -1527,6 +1527,16 @@
       "path": "docs/superpowers/reports/evidence/2026-12-02-release-source-review/android-reg-buf-acceptance.json",
       "sha256": "3d5f586df3479eee4d6debb959872afbd1c2820405062beeda3e3ed5b8f19718",
       "kind": "acceptance"
+    },
+    "android-mitv-err12-final-20261202": {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-err12-final/results.json",
+      "kind": "report",
+      "sha256": "92d2de3c22b9eee407e93bedb7b3c6e3e05167c3753b1a48b1739efd3bbe4560"
+    },
+    "android-err12-final-acceptance-20261202": {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-err12-final/acceptance.json",
+      "kind": "acceptance",
+      "sha256": "3083b878a9e15b0e8de14524c1f39f5e58ed8f8b2f9cf2b19b41d4c4385d37cb"
     }
   },
   "rows": [
@@ -2782,7 +2792,7 @@
       "requirement": "ERR-12",
       "platform": "android",
       "implementation": "implemented",
-      "verification": "external_missing",
+      "verification": "passed",
       "evidence": [
         "p01",
         "p05",
@@ -2798,10 +2808,12 @@
         "android-mitv-release-live-errors-20261202",
         "android-mitv-release-unknown-error-20261202",
         "android-mitv-release-stateerror-fix-20261202",
-        "android-mitv-distribution-err12-20261202"
+        "android-mitv-distribution-err12-20261202",
+        "android-mitv-err12-final-20261202",
+        "android-err12-final-acceptance-20261202"
       ],
-      "acceptance": null,
-      "nextAction": "verify-unknown-error-stage-and-id-on-official-armv7-apk-containing-tvs-fix"
+      "acceptance": "android-err12-final-acceptance-20261202",
+      "nextAction": "revalidate-on-relevant-source-or-acceptance-change"
     },
     {
       "requirement": "ERR-12",
