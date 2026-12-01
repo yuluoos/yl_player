@@ -757,6 +757,14 @@ is unchanged; no Apple AV1 software budget is measured or admitted. See the
 SRT/WebVTT/TTML/ASS/SSA text and PGS/VobSub bitmap runtime with a `YlPlayerView` overlay on ordinary video and explicitly negotiated protected native surfaces. This is Dart-owned;
 current native adapters still do not advertise a native subtitle SPI.
 
+On macOS 27.2 and the iOS 27.2 simulator, a malformed SRT or an oversized PGS
+track rejected a batch that also contained a valid replacement. The original
+cue stayed visible with its selection and offset, video continued on the same
+session, and a subsequent valid replacement displayed the new cue. With a
+missing ASS font, the subtitle painter produced fallback glyphs in an offscreen
+pixel readback and video resumed after seeking.
+[Apple subtitle failure and recovery results](superpowers/reports/evidence/2026-12-01-apple-subtitle-isolation/results.json)
+
 | Scope | Implementation / evidence |
 |---|---|
 | External file and HTTP(S) text | Streamed, bounded, cancellable; owned files and loopback GET tests |

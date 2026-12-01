@@ -680,7 +680,7 @@
     },
     "platform": {
       "path": "docs/platform-support.md",
-      "sha256": "1daaf6fe9d3dfa698dd5dd288596e630978cd38a5a13abb0177c1c9d496ac85b",
+      "sha256": "59738fd352365bae6b9ab9a546f1764563ec865bcbbb4a9e60b6e45ea69efe41",
       "kind": "report"
     },
     "remaining-engineering": {
@@ -1372,6 +1372,11 @@
       "kind": "report",
       "path": "docs/superpowers/reports/evidence/2026-12-01-apple-script-resolver/results.json",
       "sha256": "23984819b620380f3a997d981320066a66eb554350b485042fe95630686d07a1"
+    },
+    "apple-subtitle-isolation-20261201": {
+      "kind": "report",
+      "path": "docs/superpowers/reports/evidence/2026-12-01-apple-subtitle-isolation/results.json",
+      "sha256": "126233d23c08d63fd43a983bf75d8e4299dd7a51573cb1516404071caa2b575d"
     }
   },
   "rows": [
@@ -2519,10 +2524,11 @@
         "p02",
         "remaining-acceptance-20261026",
         "remaining-main-merge-20261027",
-        "remaining-local-acceptance-20261028"
+        "remaining-local-acceptance-20261028",
+        "apple-subtitle-isolation-20261201"
       ],
       "acceptance": null,
-      "nextAction": "verify-subtitle-only-failure-and-video-continuity"
+      "nextAction": "qualify-renderer-resource-failure-on-device-after-subtitle-replacement-and-font-fallback"
     },
     {
       "requirement": "ERR-10",
@@ -2533,10 +2539,11 @@
         "p02",
         "remaining-acceptance-20261026",
         "remaining-main-merge-20261027",
-        "remaining-local-acceptance-20261028"
+        "remaining-local-acceptance-20261028",
+        "apple-subtitle-isolation-20261201"
       ],
       "acceptance": null,
-      "nextAction": "verify-subtitle-only-failure-and-video-continuity"
+      "nextAction": "qualify-renderer-resource-failure-on-device-after-subtitle-replacement-and-font-fallback"
     },
     {
       "requirement": "ERR-11",

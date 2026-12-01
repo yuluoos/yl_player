@@ -1,0 +1,58 @@
+{
+  "baseCommit": "23c33f9460ebb86a1f91fc481c2d49ddda936892",
+  "testedFileSHA256": {
+    "packages/yl_player/example/integration_test/subtitle_replacement_failure_test.dart": "6f4c462c12bae9cc2839299ce5d0eb12422107681f4f3bc26520961cfb2c4ba6",
+    "packages/yl_player/example/integration_test/android_budget_and_diagnostics_test.dart": "81c6c2373596fb467abebfed39d2ff6da276ff5d35fe3528193b9086f99386b6",
+    "packages/yl_player/test/support/pgs_fixture.dart": "0fb98a02766cd35b017fe2d36554755a1ed4486c7b48abfe340592cb1608d306",
+    "packages/yl_player/test/support/ass_fixture.dart": "988b357386b149850becd28e975e3743886ad9fc10921cb68e81362f2acf7779",
+    "packages/yl_player/test/text_subtitle_runtime_test.dart": "bd6bf6d3e5f24bfb67a94988acf5ab26740085d54cda59944efb050a2733667f",
+    "packages/yl_player/test/pgs_runtime_test.dart": "08e05e8330236a9868096e5b117210fff9f7708cf02efe8f6c388fb20c51691c",
+    "packages/yl_player/test/ass_runtime_test.dart": "0dd60943a936774447cbca0b263d7b45ebde3bfc8663058007d5882f494eff17",
+    "packages/yl_player/lib/src/subtitles/text_subtitle_runtime.dart": "8642b39b62b0e5fd1af7dc534ce9ec16640678a77892f220b67b79850d586d21",
+    "packages/yl_player/lib/src/subtitles/text_subtitle_overlay.dart": "dc58bc995038efcefb061556e1e35034e0a153a921e1dddfc9c8c31493d7e195",
+    "packages/yl_player/lib/src/subtitles/ass_overlay.dart": "d00087377f162d2dc96a49d4fe3ff0443276729baa6f3194c56006d7def954c4",
+    "packages/yl_player/lib/src/subtitles/subtitle_document.dart": "710864854f7dafdcb427be5f3625bb24b5ef78f938eca803ef4f69112ee7b086",
+    "packages/yl_player/lib/src/subtitles/pgs_parser.dart": "ad4b36507491f91afb6f6d8ea5bf9a36076e461bd619e85a1a76439ed0d76524",
+    "packages/yl_player/lib/src/subtitles/subtitle_resource.dart": "0eeb9b584c05cb6b027f75cfbf5331e084b24469918380860f2a938351a44608",
+    "packages/yl_player/example/integration_test/support/subtitle_font_fallback.dart": "578f0b94abcaf0e98ce733244afea93972cd8d2be81c87c0f2312226e5565c3c",
+    "packages/yl_player/example/integration_test/support/authenticated_hls_server.dart": "72cf6a7ec98dfd42fccc2f461044da0a323e63cf8a2261a5ab30d81928a4af5a",
+    "packages/yl_player/example/assets/test_media/hls_cadence_16s.ts": "080a5b9182e607389b08347255fa359488eb8ae9e80c8768c59f329c3c5813b7",
+    "packages/yl_player/example/assets/test_media/hls_key.bin": "2ed66c3abfb584a7b5f04fb633e54509576fb5137fa67207dcc6cf92570f983d"
+  },
+  "flutter": "3.50.0",
+  "xcode": "27.2",
+  "cases": [
+    "rejected subtitle batches preserve the playing cue and session",
+    "unavailable ASS font renders fallback glyphs and video continues"
+  ],
+  "applications": [
+    {
+      "platform": "macOS 27.2 arm64",
+      "passed": 2,
+      "skipped": 0,
+      "logSHA256": "9711765c731e832ec33c1f53f093f48ae503cb83d7b087e7a82b6949a9e06cde",
+      "fontFallbackRedPixels": 388
+    },
+    {
+      "platform": "iPhone 18 Pro simulator, iOS 27.2",
+      "passed": 2,
+      "skipped": 0,
+      "logSHA256": "70e52b0ef9eed44d38bb5a031167f69f4741538d913dd24c0c3b6257c15d69af",
+      "fontFallbackRedPixels": 254
+    }
+  ],
+  "observations": [
+    "The first batch entry was a valid replacement for the selected caption. A second malformed SRT or 8193-pixel-wide PGS track rejected the whole batch with command-scoped subtitle.malformed (source) or subtitle.too_large (resource). The exception omitted the fixture path and private text.",
+    "After each rejection the same session was playing, its clock advanced more than 500 ms, the catalog, selection and offset were preserved, and the view still contained the original cue. A later valid replacement displayed the new cue. No YlPlaybackFailedEvent was observed.",
+    "With a missing ASS font, the active overlay painter produced red glyph pixels in an offscreen RGBA image. Playback resumed after a paused seek and advanced beyond two seconds on the same session. This measures the subtitle painter, not a physical display."
+  ],
+  "hostRuntime": {
+    "passed": 43,
+    "logSHA256": "f95985231ea23a86621b1e65e7cef8f7c368f0ada7ef3b4ec1394944c955a02d",
+    "scope": "Text subtitle, PGS and ASS runtime tests, including injected bitmap render failure and stale callback ownership."
+  },
+  "earlierAttempts": [
+    "The initial overlapping builds lost the generated iOS test entry. No case ran in that simulator build.",
+    "The MKV fixture reached the replacement assertions on macOS, but the iOS simulator rejected its video decoder before subtitle testing. Both final application runs used the same 16-second HLS fixture and default decoder policy."
+  ]
+}
