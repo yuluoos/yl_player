@@ -102,6 +102,10 @@ final class YlHlsResourceLoader: NSObject, AVAssetResourceLoaderDelegate {
     // Membership is protected by stateLock until the task is removed from records.
     var recipients: [YlHlsLoadingRequest]
     let cacheKey: String
+    var diagnosticKey: String {
+      guard !isManifest, indexRequest == nil else { return cacheKey }
+      return YlHlsResourceLoader.keyIdentity(cacheKey, credentialsStripped: credentialsStripped)
+    }
     let rangeHeader: String?
     let requestedStart: Int64
     let requestedLength: Int?
@@ -373,6 +377,14 @@ final class YlHlsResourceLoader: NSObject, AVAssetResourceLoaderDelegate {
       loadingRequest.finishLoading()
       return true
     }
+    // AVFoundation may reopen a rejected AES key while it tries other renditions.
+    // Reuse this loader's refusal only for the same URI and credential lineage.
+    if resourceKind == .key, !isDash,
+       let denied = upstreamDiagnostics.failure(for: Self.keyIdentity(destination.absoluteString,
+         credentialsStripped: credentialsStripped)), denied.code == "network.http_forbidden" {
+      loadingRequest.finishLoading(with: denied)
+      return true
+    }
     var request = makeRequest(url: destination, rangeHeader: rangeHeader, credentialsStripped: credentialsStripped)
     if (loadingRequest as? PreflightRequest)?.index != nil {
       request.setValue("identity", forHTTPHeaderField: "Accept-Encoding")
@@ -598,7 +610,7 @@ final class YlHlsResourceLoader: NSObject, AVAssetResourceLoaderDelegate {
     guard let record else { return }
     switch result {
     case let .success(cached):
-      upstreamDiagnostics.succeeded(resource: record.cacheKey)
+      upstreamDiagnostics.succeeded(resource: record.diagnosticKey)
       for recipient in record.recipients {
         if let preflight = recipient as? PreflightRequest {
           preflight.effectiveURL = record.destinationURL
@@ -615,7 +627,7 @@ final class YlHlsResourceLoader: NSObject, AVAssetResourceLoaderDelegate {
         }
       }
     case let .failure(error):
-      upstreamDiagnostics.record(error, resource: record.cacheKey, httpStatus: record.response?.statusCode)
+      upstreamDiagnostics.record(error, resource: record.diagnosticKey, httpStatus: record.response?.statusCode)
       task.cancel()
       for recipient in record.recipients { recipient.finishLoading(with: error) }
     }
@@ -627,6 +639,10 @@ final class YlHlsResourceLoader: NSObject, AVAssetResourceLoaderDelegate {
 
   private func isCurrent(_ record: TaskRecord, task: URLSessionTask) -> Bool {
     stateLock.withLock { records[task.taskIdentifier] === record }
+  }
+
+  private static func keyIdentity(_ url: String, credentialsStripped: Bool) -> String {
+    "key:\(credentialsStripped):\(url)"
   }
 
   private static func requestedSlice(

@@ -49,12 +49,11 @@ Future<void> readyAndPlay(
 
 Future<YlPlayerState> stateWhere(
   YlPlayerController controller,
-  bool Function(YlPlayerState) matches,
-) async {
+  bool Function(YlPlayerState) matches, {
+  Duration timeout = const Duration(seconds: 15),
+}) async {
   if (matches(controller.state)) return controller.state;
-  return controller.states
-      .firstWhere(matches)
-      .timeout(const Duration(seconds: 15));
+  return controller.states.firstWhere(matches).timeout(timeout);
 }
 
 /// Exercises public policy admission and seek on the product-selected route.

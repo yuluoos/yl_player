@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:integration_test/integration_test.dart';
 import 'package:yl_player/yl_player.dart';
 
@@ -8,7 +10,9 @@ import 'support/ci_playback_registration.dart';
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   for (final (kind, path) in [
+    ('master playlist', '/master.m3u8'),
     ('playlist', '/media.m3u8'),
+    ('key', '/key.bin'),
     ('segment', '/segment0.ts'),
   ]) {
     testWidgets(
@@ -20,6 +24,12 @@ void main() {
         );
         addTearDown(origin.close);
         final player = await appleController(tester);
+        final frames = <YlFirstFrameEvent>[];
+        final events = player.events
+            .where((event) => event is YlFirstFrameEvent)
+            .cast<YlFirstFrameEvent>()
+            .listen(frames.add);
+        addTearDown(events.cancel);
         final source = YlNetworkSource(
           origin.masterUri.replace(
             queryParameters: {'signature': 'private-query-marker'},
@@ -34,17 +44,29 @@ void main() {
           final session = await player
               .load(source)
               .timeout(const Duration(seconds: 45));
+          if (kind == 'master playlist') {
+            fail('A denied master playlist unexpectedly admitted a session');
+          }
           await session.play();
           failure = (await stateWhere(
             player,
             (s) => s.failure != null,
+            timeout: const Duration(seconds: 30),
           )).failure!;
         } on YlPlayerException catch (error) {
           failure = error.failure;
+        } on TimeoutException {
+          fail(
+            'Timed out waiting for $kind denial. '
+            'Denied requests: ${origin.requestsFor(path).length}, '
+            'status: ${player.state.status.name}, first frames: ${frames.length}',
+          );
         }
         expect(failure.code, YlFailureCodes.networkHttpForbidden);
+        expect(failure.message, contains('HTTP 403'));
         expect(failure.retryable, isFalse);
         expect(failure.diagnosticId, isNotEmpty);
+        expect(frames, isEmpty);
         final text = '${failure.message} ${failure.diagnosticId} $failure';
         for (final marker in [
           path,
@@ -62,6 +84,13 @@ void main() {
         );
         if (kind == 'playlist') {
           expect(origin.requestsFor('/segment0.ts'), isEmpty);
+        }
+        if (kind == 'master playlist') {
+          expect(player.state.sessionId, isNull);
+          expect(origin.requests, hasLength(1));
+        }
+        if (kind == 'key') {
+          expect(origin.requestsFor('/media.m3u8'), isNotEmpty);
         }
         origin.forbiddenPath = null;
         final recovered = await player.load(source);

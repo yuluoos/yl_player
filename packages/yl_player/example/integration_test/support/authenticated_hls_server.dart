@@ -60,8 +60,10 @@ final class AuthenticatedHlsServer {
       durationSeconds: durationSeconds,
       forbiddenPath: forbiddenPath,
     );
-    primary.listen((request) => unawaited(result._handlePrimary(request)));
-    secondary.listen((request) => unawaited(result._handleSecondary(request)));
+    primary.listen((request) => unawaited(result._handle('primary', request)));
+    secondary.listen(
+      (request) => unawaited(result._handle('secondary', request)),
+    );
     return result;
   }
 
@@ -91,8 +93,18 @@ final class AuthenticatedHlsServer {
     ]);
   }
 
-  Future<void> _handlePrimary(HttpRequest request) async {
-    _record('primary', request);
+  Future<void> _handle(String origin, HttpRequest request) async {
+    _record(origin, request);
+    if (request.uri.path == forbiddenPath) {
+      request.response.statusCode = HttpStatus.forbidden;
+      request.response.contentLength = 0;
+      await request.response.close();
+      return;
+    }
+    if (origin == 'secondary') {
+      await _serveMedia(request);
+      return;
+    }
     switch (request.uri.path) {
       case '/master.m3u8':
         final child = _uri(sameOrigin ? _primary : _secondary, '/media.m3u8');
@@ -118,18 +130,7 @@ final class AuthenticatedHlsServer {
     }
   }
 
-  Future<void> _handleSecondary(HttpRequest request) async {
-    _record('secondary', request);
-    await _serveMedia(request);
-  }
-
   Future<void> _serveMedia(HttpRequest request) async {
-    if (request.uri.path == forbiddenPath) {
-      request.response.statusCode = HttpStatus.forbidden;
-      request.response.contentLength = 0;
-      await request.response.close();
-      return;
-    }
     switch (request.uri.path) {
       case '/media.m3u8':
         final key = _uri(_primary, '/key.bin');

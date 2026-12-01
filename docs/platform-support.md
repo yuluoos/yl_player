@@ -198,6 +198,16 @@ deadline on both manifest and child loads. Public playback verification with
 a terminal DNS response is still open.
 [DASH playback and transport results](superpowers/reports/evidence/2026-11-30-apple-dash-network/results.json)
 
+On macOS 27.2 and the iOS 27.2 simulator, the HLS master playlist and AES-128
+key, and the DASH initialization segment and SegmentBase index range, each
+received one authenticated request when denied. Each case surfaced a
+non-retryable `network.http_forbidden` with redacted diagnostics. Restoring
+access and reloading the same source on the same controller produced a first
+frame. The DASH index request used the byte range declared in the MPD on
+both loads. On iOS, AVPlayer can wait until the first-frame deadline before
+reporting a denied HLS key.
+[Apple HTTP 403 request counts and recovery](superpowers/reports/evidence/2026-12-01-apple-http-403-boundaries/results.json)
+
 The full hosted workflow on `68bd5a07` passed its release gate.
 Physical device jobs are available separately on manual dispatch.
 [Hosted CI #188](https://github.com/yuluoos/yl_player/actions/runs/45942757467)

@@ -680,7 +680,7 @@
     },
     "platform": {
       "path": "docs/platform-support.md",
-      "sha256": "59738fd352365bae6b9ab9a546f1764563ec865bcbbb4a9e60b6e45ea69efe41",
+      "sha256": "d91b727dce06027005ac4a3403adaaffa36f11af2a41b8a26f11931aa63935f6",
       "kind": "report"
     },
     "remaining-engineering": {
@@ -1377,6 +1377,11 @@
       "kind": "report",
       "path": "docs/superpowers/reports/evidence/2026-12-01-apple-subtitle-isolation/results.json",
       "sha256": "126233d23c08d63fd43a983bf75d8e4299dd7a51573cb1516404071caa2b575d"
+    },
+    "apple-http-403-boundaries-20261201": {
+      "kind": "report",
+      "path": "docs/superpowers/reports/evidence/2026-12-01-apple-http-403-boundaries/results.json",
+      "sha256": "c0032e5d15ebb099efce125c0d49c86adf529af224fe5080eef657e681475946"
     }
   },
   "rows": [
@@ -2205,10 +2210,11 @@
         "remaining-local-acceptance-20261028",
         "apple-mkv-http-403-20261130",
         "apple-hls-http-403-20261130",
-        "apple-dash-network-20261130"
+        "apple-dash-network-20261130",
+        "apple-http-403-boundaries-20261201"
       ],
       "acceptance": null,
-      "nextAction": "review-remaining-request-boundaries-after-dash-hls-and-mkv-denials"
+      "nextAction": "qualify-release-consumer-profiles-after-hls-key-and-dash-index-denials"
     },
     {
       "requirement": "ERR-03",
@@ -2223,10 +2229,11 @@
         "remaining-local-acceptance-20261028",
         "apple-mkv-http-403-20261130",
         "apple-hls-http-403-20261130",
-        "apple-dash-network-20261130"
+        "apple-dash-network-20261130",
+        "apple-http-403-boundaries-20261201"
       ],
       "acceptance": null,
-      "nextAction": "review-remaining-request-boundaries-after-dash-hls-and-mkv-denials"
+      "nextAction": "qualify-release-consumer-profiles-after-hls-key-and-dash-index-denials"
     },
     {
       "requirement": "ERR-04",

@@ -13,6 +13,10 @@ final class YlHlsUpstreamDiagnostics {
   private var active = true
   var latestFailure: NativePlayerError? { lock.withLock { failures.last?.1 } }
 
+  func failure(for resource: String) -> NativePlayerError? {
+    lock.withLock { failures.first { $0.0 == resource }?.1 }
+  }
+
   func record(_ error: NativePlayerError, resource: String, httpStatus: Int? = nil) {
     guard error.code != "network.cancelled" else { return }
     let recorded = lock.withLock { () -> Bool in

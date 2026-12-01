@@ -1,0 +1,106 @@
+{
+  "baseCommit": "542548e914e1cc684c51f1ef8cb3dab0710401bd",
+  "testedFileSHA256": {
+    "packages/yl_player/example/integration_test/apple_dash_playback_test.dart": "9ce6720546bf2b838dfc905f4b6535419b5f3894aaccdc7e9fe8d7e4af3e994d",
+    "packages/yl_player/example/integration_test/apple_hls_forbidden_test.dart": "101acc62d548cff3610daf88221e25f80c35d8b4681207f0736f620802ddc4ce",
+    "packages/yl_player/example/integration_test/apple_strict_policy_test.dart": "68c786101b477f180b3cb94cfb54f06c68c206e97ce458385151b4035a10bf7d",
+    "packages/yl_player/example/integration_test/support/apple_strict_support.dart": "2e9af58bf28307a65881a214d6c15dd25ce841297f71532826b2c510e3555631",
+    "packages/yl_player/example/integration_test/support/authenticated_hls_server.dart": "70531be3bc80b5b9146f2a3696b82cab0eddea3a29924ee7e83c302c1a0594a9",
+    "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Engines/AvPlayer/YlAvPlayerBackend.swift": "02fd399d13a0563c50624d70741b297bffe6020c82e4df21e61fc4345792ce65",
+    "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/HLS/YlHlsMediaProxy.swift": "0d045febbbf2127932bb852b4a30c963b24ef9293a54378791d8131f4c0aec1d",
+    "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/HLS/YlHlsResourceLoader.swift": "7e84160c49a8a19ee79b0c48210daac06122704672baa75dbf3f3cab02e651d3",
+    "tool/ci_playback/cases.json": "9331609e2e8f983a0c2d3562432683ed07459ff54f26995d90f14e8ba5cb6426",
+    "tool/test_ci_playback_shards.py": "69af211c9a16caba1a4e89e406695216cbf960328d104e85f00ffe4104eeb268",
+    "packages/yl_player/example/ios/RunnerTests/YlHlsResourceLoaderTests.swift": "0484ae6cbe71d9a1a41cddcda4b20e91a47384f87fb489063ae30da83dee7789"
+  },
+  "toolchain": {
+    "flutter": "3.50.0",
+    "dart": "3.14.0",
+    "xcode": "27.2 (27B52)"
+  },
+  "beforeFix": {
+    "platform": "iOS 27.2 simulator",
+    "resource": "HLS AES-128 key",
+    "deniedRequestsWithin15Seconds": 5,
+    "playbackState": "loading",
+    "firstFrames": 0,
+    "logSHA256": "8e84b8fe5250a5e5e7a13fe59df7081dd1834c475460c22949e50595958840b5"
+  },
+  "verified": [
+    "One authenticated request reached each denied HLS master playlist, child playlist, AES-128 key, or media segment, and each denied DASH manifest, SegmentBase index, initialization segment, or first video segment.",
+    "Each denial produced non-retryable network.http_forbidden and sanitized diagnostics. No first frame was emitted before access was restored. Reloading the same source on the same controller then produced a first frame.",
+    "The denied master playlist, MPD and SegmentBase index admitted no playback session. The denied index request and the recovered load used the MPD-declared video index byte range."
+  ],
+  "macos": {
+    "platform": "macOS 27.2 arm64",
+    "hls": {
+      "passed": 4,
+      "cases": [
+        "authenticated HLS master playlist 403 reaches the caller after one request",
+        "authenticated HLS playlist 403 reaches the caller after one request",
+        "authenticated HLS key 403 reaches the caller after one request",
+        "authenticated HLS segment 403 reaches the caller after one request"
+      ],
+      "logSHA256": "7d99c9e19e3f8db69b244f5f2acc5a8161de5b11b935fe81dd8938f0f482b2c9"
+    },
+    "dash": {
+      "passed": 4,
+      "cases": [
+        "DASH manifest 403 makes one authenticated request and recovers",
+        "DASH index range 403 makes one authenticated request and recovers",
+        "DASH initialization 403 makes one authenticated request and recovers",
+        "DASH segment 403 makes one authenticated request and recovers"
+      ],
+      "logSHA256": "7bf98c4fa8ae21f437d646c452c9f7ade7c4039fdbd702b66be808da3511eb6b"
+    }
+  },
+  "iosSimulator": {
+    "platform": "iPhone 18 Pro simulator, iOS 27.2",
+    "strictPolicy": {
+      "passed": 19,
+      "cases": {
+        "HLS credentials reach same-origin children": "success",
+        "HLS credentials stay stripped after crossing origins": "success",
+        "HLS credentials stay stripped on returned-primary segment": "success",
+        "default MKV 403 makes one request and permits HLS recovery": "success",
+        "managed MKV 403 makes one request and permits HLS recovery": "success",
+        "managed header deadline rejects with exact zero retry request count": "success",
+        "authenticated HLS master playlist 403 reaches the caller after one request": "success",
+        "authenticated HLS playlist 403 reaches the caller after one request": "success",
+        "authenticated HLS key 403 reaches the caller after one request": "success",
+        "authenticated HLS segment 403 reaches the caller after one request": "success",
+        "DASH manifest 403 makes one authenticated request and recovers": "success",
+        "DASH index range 403 makes one authenticated request and recovers": "success",
+        "DASH initialization 403 makes one authenticated request and recovers": "success",
+        "DASH segment 403 makes one authenticated request and recovers": "success",
+        "managed DASH reports the connect deadline for a stalled MPD": "success",
+        "managed DASH reports the read deadline for a stalled MPD": "success",
+        "hardwareRequired commits proven hardware or rejects decoder unavailable": "success",
+        "iOS public two-player audio lifecycle appManaged": "success",
+        "iOS public two-player audio lifecycle pluginManagedMediaPlayback": "success"
+      },
+      "responseSHA256": "1e202cdb8bf9469bc068cb048c653148458fefe90230e0a0c5206af39f8891c2"
+    },
+    "nativeLoader": {
+      "passed": 14,
+      "skipped": 0,
+      "cases": [
+        "YlHlsResourceLoaderTests/testCachedManifestDoesNotRestoreCredentialsAfterInheritedStripping()",
+        "YlHlsResourceLoaderTests/testCancelAllFinishesOnceAndIgnoresLateCompletion()",
+        "YlHlsResourceLoaderTests/testChunkedTransportErrorIsNotReportedAsCleanCompletion()",
+        "YlHlsResourceLoaderTests/testCredentialHeadersRequireControlledMediaProxy()",
+        "YlHlsResourceLoaderTests/testEncodedAssetURLMarksExtensionlessExplicitHlsAsManifest()",
+        "YlHlsResourceLoaderTests/testHTTPAndMalformedManifestFailuresAreStable()",
+        "YlHlsResourceLoaderTests/testKeyUsesDirectLoaderDataAndRetainsCredentials()",
+        "YlHlsResourceLoaderTests/testManifestUsesHeadersAndRewritesChildURL()",
+        "YlHlsResourceLoaderTests/testMediaProxyURLsRemainValidForLargeVodManifest()",
+        "YlHlsResourceLoaderTests/testMediaRangeRedirectOwnsRangeAndStripsCrossOriginCredential()",
+        "YlHlsResourceLoaderTests/testOverlappingPlaylistReadersShareOnlyWithinTheSameCredentialContext()",
+        "YlHlsResourceLoaderTests/testPreflightCachesRewrittenTopLevelManifest()",
+        "YlHlsResourceLoaderTests/testSameOriginMediaRedirectRetainsCredentials()",
+        "YlHlsResourceLoaderTests/testTimeoutAndManifestLimitFailuresAreStable()"
+      ],
+      "summarySHA256": "1bade3670a0cdfa079205ba2a467e8d6501e0de0cad4fc5ef69cac8c9c815b44"
+    }
+  }
+}

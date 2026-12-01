@@ -415,12 +415,15 @@ List<YlPlayerEvent> _events(YlPlayerController player) {
 void registerDashNetworkTests() {
   for (final (kind, path) in [
     ('manifest', '/manifest.mpd'),
+    ('index range', '/period0/indexed-0.mp4'),
+    ('initialization', '/period0/init-0.m4s'),
     ('segment', '/period0/chunk-0-00001.m4s'),
   ]) {
     testWidgets('DASH $kind 403 makes one authenticated request and recovers', (
       tester,
     ) async {
       final server = await DashServer.start(
+        segmentBaseVersion: kind == 'index range' ? 0 : null,
         responseStatusByPrefix: {path: HttpStatus.forbidden},
       );
       addTearDown(server.close);
@@ -434,8 +437,8 @@ void registerDashNetworkTests() {
         final session = await player
             .load(source)
             .timeout(const Duration(seconds: 45));
-        if (kind == 'manifest') {
-          fail('Forbidden MPD unexpectedly published a session');
+        if (kind == 'manifest' || kind == 'index range') {
+          fail('Forbidden DASH $kind unexpectedly published a session');
         }
         await session.play();
         final state = player.state.failure != null
@@ -459,12 +462,31 @@ void registerDashNetworkTests() {
       expect(events.whereType<YlFirstFrameEvent>(), isEmpty);
       if (kind == 'manifest') {
         expect(server.childRequests, isEmpty);
+      }
+      if (kind == 'manifest' || kind == 'index range') {
         expect(player.state.sessionId, isNull);
+      }
+      if (kind == 'index range') {
+        final match = RegExp(
+          r'<BaseURL>indexed-0\.mp4</BaseURL>\s*<SegmentBase indexRange="(\d+-\d+)"',
+        ).firstMatch(server.manifestsServed.single);
+        expect(match, isNotNull);
+        expect(denied.single.header('range'), 'bytes=${match!.group(1)}');
       }
       server.responseStatusByPrefix.remove(path);
       final recovered = await player.load(source);
       await _render(player, recovered, events);
       expect(server.requestsFor(path).length, greaterThan(1));
+      if (kind == 'index range') {
+        final range = denied.single.header('range');
+        expect(
+          server
+              .requestsFor(path)
+              .skip(1)
+              .any((r) => r.header('range') == range),
+          isTrue,
+        );
+      }
     });
   }
 

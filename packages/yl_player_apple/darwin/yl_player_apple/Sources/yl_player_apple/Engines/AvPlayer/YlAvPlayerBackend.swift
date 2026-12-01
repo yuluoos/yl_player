@@ -1349,9 +1349,13 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
       return
     }
     recordPlaybackDiagnostic(event: "stallTimeout")
+    // A denied resource can leave AVFoundation waiting for an alternate rendition.
+    // If none produced a first frame by the deadline, report the origin's refusal.
+    let upstream = firstFrameSent ? nil : hlsResourceLoader?.upstreamFailure
+    let denial = upstream?.code == "network.http_forbidden" ? upstream : nil
     // A silent read stall is recoverable just like an explicit network timeout.
     // Keep playback intent and the last frame until native retries are exhausted.
-    if services.compatibility.reconnectsAvPlayer, let source = lastSource,
+    if denial == nil, services.compatibility.reconnectsAvPlayer, let source = lastSource,
        YlAvPlayerRecoveryPolicy.shouldReconnect(
          source: source,
          usesResourceLoader: hlsResourceLoader != nil,
@@ -1368,12 +1372,7 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
     playRequested = false
     player.pause()
     status = "error"
-    let details = NativePlayerError(
-      category: error.category,
-      code: error.code,
-      message: error.message,
-      diagnostic: error.diagnostic
-    )
+    let details = denial ?? error
     currentError = details
     emit(.failure(details))
     emitState(error: details)
