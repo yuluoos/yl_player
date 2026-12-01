@@ -1,9 +1,9 @@
-// Runs in a signed host admitted for the original DVD (iOS) or AV1 (macOS).
+// Runs with an admitted software decoder in an Apple or Android probe host.
 import 'dart:io';
 import 'dart:isolate';
 
-import 'package:flutter/services.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:yl_player/yl_player.dart';
@@ -17,7 +17,11 @@ void main() {
     (tester) async {
       final dir = await Directory.systemTemp.createTemp('decoder-budget-');
       addTearDown(() => dir.delete(recursive: true));
-      Future<YlFileSource> asset(String name, {bool dvd = false}) async {
+      Future<YlFileSource> asset(
+        String name, {
+        bool dvd = false,
+        YlMediaFormat format = YlMediaFormat.matroska,
+      }) async {
         final data = await rootBundle.load('assets/test_media/$name');
         final bytes = data.buffer.asUint8List(
           data.offsetInBytes,
@@ -28,20 +32,34 @@ void main() {
         ).writeAsBytes(dvd ? gzip.decode(bytes) : bytes);
         return YlFileSource(
           file.path,
-          format: dvd ? YlMediaFormat.automatic : YlMediaFormat.matroska,
+          format: dvd ? YlMediaFormat.automatic : format,
         );
       }
 
-      final source = Platform.isIOS
+      final source = Platform.isAndroid
+          ? await asset(
+              'format_matrix/ps-avc-mp3.mpg',
+              format: YlMediaFormat.mpegPs,
+            )
+          : Platform.isIOS
           ? await asset('dvd_titles.iso.gz.bin', dvd: true)
           : await asset('format_matrix/mkv-av1-opus.mkv');
-      final avc = await asset('long_60fps_h264_aac.mkv');
+      final recoverySource = Platform.isAndroid
+          ? await asset('android_audio_only.m4a', format: YlMediaFormat.mp4)
+          : await asset('long_60fps_h264_aac.mkv');
       final player = await appleController(tester);
       final working = await player.load(source);
       await readyAndPlay(player, working);
       final identity = player.state.decoderIdentity;
       expect(player.state.decoderMode, YlDecoderMode.software);
-      expect(identity, Platform.isIOS ? 'FFmpeg MPEG-2' : 'dav1d');
+      expect(
+        identity,
+        Platform.isAndroid
+            ? 'ffmpeg-h264'
+            : Platform.isIOS
+            ? 'FFmpeg MPEG-2'
+            : 'dav1d',
+      );
 
       // The production guard samples cumulative process CPU across its rolling
       // window. Use a separate isolate so the UI can receive the real failure.
@@ -72,12 +90,17 @@ void main() {
       expect(failure.diagnosticId, isNotEmpty);
 
       final recovered = await player.load(
-        avc,
+        recoverySource,
         options: const YlLoadOptions(
           decoderPolicyOverride: YlDecoderPolicy.hardwareRequired,
         ),
       );
-      await readyAndPlay(player, recovered);
+      if (Platform.isAndroid) {
+        await recovered.ready.timeout(const Duration(seconds: 15));
+        await recovered.play();
+      } else {
+        await readyAndPlay(player, recovered);
+      }
       await recovered.seekTo(const Duration(seconds: 8));
       final advanced = await stateWhere(
         player,
@@ -86,10 +109,12 @@ void main() {
             s.status == YlPlaybackStatus.playing &&
             s.timeline.position > const Duration(milliseconds: 8500),
       );
-      expect(advanced.decoderMode, YlDecoderMode.hardware);
+      if (!Platform.isAndroid) {
+        expect(advanced.decoderMode, YlDecoderMode.hardware);
+      }
       expect(advanced.failure, isNull);
       debugPrint(
-        'YL_SOFTWARE_LIMIT=$identity ${failure.code} ${failure.scope.name} recovered-hardware-avc',
+        'YL_SOFTWARE_LIMIT=$identity ${failure.code} ${failure.scope.name} recovered-${Platform.isAndroid ? 'audio' : 'hardware-avc'}',
       );
       await player.stop();
     },

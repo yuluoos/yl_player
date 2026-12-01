@@ -77,7 +77,17 @@ PERF-BASELINE / RELEASE-CONSUMERS / RELEASE-CI及platform=all。
 
 iPhone 16、Apple M1 和 OPPO API 31 均验证了严格硬解拒绝 High 4:4:4 AVC 换源后原会话仍可 seek。Apple 还验证了有效 AV1 Professional 12-bit 返回 `decoder.unavailable`，封装与码流冲突返回 `decoder.video_configuration_invalid`。[首轮回执与样本](../../docs/superpowers/reports/evidence/2026-12-01-decoder-errors/results.json) · [Apple 复验](../../docs/superpowers/reports/evidence/2026-12-01-decoder-errors/apple-followup.json)
 
-iPhone 16 的已签名 MPEG-2 资格配置和 M1 的 AV1 诊断宿主均在软解出首帧后，以实际进程 CPU 负载触发了会话级 `resource.exhausted`。同一控制器随后以强制硬解播放 AVC 并越过 8.5 秒。iPhone 本次构建的诊断宿主在 1 秒窗口内实测 CPU 峰值 427.624 毫秒，超过 399 毫秒预算。新签名镜像的 DVD Release 资格测量三次启动时热状态均为 `fair`，尚待在 `nominal` 条件下完成。Android 真机软解资源超限仍单独跟踪。台账保留上一源码快照的四项通过记录。[预算、构建范围和回执](../../docs/superpowers/reports/evidence/2026-12-01-decoder-errors/apple-followup.json)
+iPhone 16 的已签名 MPEG-2 资格配置和 M1 的 AV1 诊断宿主均在软解出首帧后，以实际进程 CPU 负载触发会话级 `resource.exhausted`。同一控制器随后以强制硬解播放 AVC 并越过 8.5 秒。iPhone 诊断宿主的进程 CPU 峰值为 427.624 毫秒，超过 399 毫秒预算。[诊断宿主与构建记录](../../docs/superpowers/reports/evidence/2026-12-01-decoder-errors/apple-followup.json)
+
+iPhone 16 已在同一签名 Release 构建的两个独立进程中完成 DVD 资格测量。两轮各完成 99 次 seek 循环、持续播放超过 1,204 秒，均为正常热状态，循环观测零丢帧。普通插件入口使用签发的配置播放原始 MPEG-2 本地文件和带鉴权的 HTTP Range，强制硬解返回 `policy.unsupported`。实际进程 CPU 超限后，公开接口上报会话级 `resource.exhausted`，同一控制器恢复 AVC 硬解并 seek 播放越过 8.5 秒。[iPhone 真机验收与资格配置指纹](../../docs/superpowers/reports/evidence/2026-12-01-decoder-errors/iphone-dvd-qualification.json)
+
+M1 的新 Release 宿主完成 28,904 帧 AV1 解码。暂停首帧与后续 28,903 个定时显示帧缺少可区分的显示层标识，首轮未获得资格。补齐标识后的宿主在锁屏时被可见性检查拒绝，仍需在可见窗口完成两轮资格测量和公开播放复验。[M1 Release 资格记录](../../docs/superpowers/reports/evidence/2026-12-01-decoder-errors/macos-av1-qualification.json)
+
+Android 的受控帧预算测试此前已在 OPPO API 31 和小米电视 API 28 真机通过。新增 Flutter 用例在 API 36 模拟器上实测 540.8 毫秒内使用 628 毫秒进程 CPU，收到会话级资源错误，随后同一控制器恢复音频播放。这条用例的真机复验仍待设备连接。台账保留上一源码快照的四项完整通过记录。[Android 设备回执与观测数值](../../docs/superpowers/reports/evidence/2026-12-01-decoder-errors/android-process-budget.json)
+
+## 2026-12-02 小米电视错误处理复验
+
+MiTV-MTTP0（Android 9，API 28）通过 6 项公开接口测试。脚本执行超时后可复用同一解析器；HTTP 请求超时或主动取消后，回环服务端先观察到断连，随后解析器再次成功。缺少宿主接口和无效返回值分别产生对应的不可重试错误，两者均保留本次操作的诊断 ID。强制 AV1 硬解时，播放器返回不可重试的 `decoder.unavailable`。ERR-08 的进程 CPU 超限与恢复仍需 API 29 或更高版本的真机。[逐项测试回执](../../docs/superpowers/reports/evidence/2026-12-02-android-mitv-errors/results.json)
 
 ## 2026-12-01 缓冲策略验收
 

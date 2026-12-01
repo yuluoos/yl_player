@@ -1437,6 +1437,26 @@
       "path": "docs/superpowers/reports/evidence/2026-12-01-decoder-errors/apple-followup.json",
       "kind": "report",
       "sha256": "e0afbfefc34f00197bd9776d77f33bc1cc4241aa7c2dc2607217a505f15e7d78"
+    },
+    "android-process-budget-20261201": {
+      "path": "docs/superpowers/reports/evidence/2026-12-01-decoder-errors/android-process-budget.json",
+      "kind": "report",
+      "sha256": "fc02f90233ec2b8739d60843a2b318d9b743593cf98307fde5a358e81e7c6b35"
+    },
+    "macos-av1-err08-qualification": {
+      "path": "docs/superpowers/reports/evidence/2026-12-01-decoder-errors/macos-av1-qualification.json",
+      "sha256": "64e8bf984895a588174df9038c15dcee27323dab9a74f46b774f56badc5fa1f5",
+      "kind": "report"
+    },
+    "iphone-dvd-err08-qualification": {
+      "path": "docs/superpowers/reports/evidence/2026-12-01-decoder-errors/iphone-dvd-qualification.json",
+      "kind": "report",
+      "sha256": "3e8abb319a9c97bfb3d9c8811b70d1473953267be6ece19b43409b8ab36f553f"
+    },
+    "android-mitv-errors-20261202": {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-errors/results.json",
+      "kind": "report",
+      "sha256": "0e06abadd1903ce3e3ad651fd21a3b65b3e033fa318a8466d61557740efb1620"
     }
   },
   "rows": [
@@ -2311,10 +2331,11 @@
         "remaining-main-merge-20261027",
         "remaining-local-acceptance-20261028",
         "android-oppo-dash-network-and-resolver-20261121",
-        "android-mitv-remaining-acceptance-20261122"
+        "android-mitv-remaining-acceptance-20261122",
+        "android-mitv-errors-20261202"
       ],
       "acceptance": null,
-      "nextAction": "qualify-other-devices-after-oppo-native-timeout-and-reuse"
+      "nextAction": "review-android-timeout-and-cleanup-evidence-against-release-source"
     },
     {
       "requirement": "ERR-04",
@@ -2359,10 +2380,11 @@
         "remaining-main-merge-20261027",
         "remaining-local-acceptance-20261028",
         "android-oppo-dash-network-and-resolver-20261121",
-        "android-mitv-remaining-acceptance-20261122"
+        "android-mitv-remaining-acceptance-20261122",
+        "android-mitv-errors-20261202"
       ],
       "acceptance": null,
-      "nextAction": "qualify-other-devices-after-oppo-invalid-result-and-host-api-regressions"
+      "nextAction": "review-android-public-script-diagnostics-against-release-source"
     },
     {
       "requirement": "ERR-05",
@@ -2502,10 +2524,12 @@
         "android-av1-hardware-required-20261121",
         "android-oppo-network-and-resource-regressions-20261121",
         "android-mitv-remaining-acceptance-20261122",
-        "decoder-errors-20261201"
+        "decoder-errors-20261201",
+        "android-process-budget-20261201",
+        "android-mitv-errors-20261202"
       ],
       "acceptance": null,
-      "nextAction": "qualify-device-resource-exhaustion-after-high444-rejection-and-fixed-mode-regressions"
+      "nextAction": "run-public-process-cpu-exhaustion-and-recovery-on-physical-api29-or-newer"
     },
     {
       "requirement": "ERR-08",
@@ -2518,10 +2542,11 @@
         "remaining-main-merge-20261027",
         "remaining-local-acceptance-20261028",
         "decoder-errors-20261201",
-        "apple-decoder-errors-20261201"
+        "apple-decoder-errors-20261201",
+        "iphone-dvd-err08-qualification"
       ],
       "acceptance": null,
-      "nextAction": "bind-apple-error-receipts-to-release-source-and-qualified-host"
+      "nextAction": "bind-qualified-iphone-err08-receipts-to-reviewed-release-source"
     },
     {
       "requirement": "ERR-08",
@@ -2534,10 +2559,11 @@
         "remaining-main-merge-20261027",
         "remaining-local-acceptance-20261028",
         "decoder-errors-20261201",
-        "apple-decoder-errors-20261201"
+        "apple-decoder-errors-20261201",
+        "macos-av1-err08-qualification"
       ],
       "acceptance": null,
-      "nextAction": "verify-release-host-with-current-qualified-macos-av1-profile"
+      "nextAction": "repeat-visible-m1-av1-qualification-and-public-resource-recovery"
     },
     {
       "requirement": "ERR-09",

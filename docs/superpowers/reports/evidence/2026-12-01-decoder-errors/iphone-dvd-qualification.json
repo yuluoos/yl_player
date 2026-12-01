@@ -1,0 +1,95 @@
+{
+  "requirement": "ERR-08",
+  "recordedAt": "2026-12-01T23:55:56+08:00",
+  "device": "iPhone 16",
+  "os": "iOS 27.2 (24B119)",
+  "productSourceHash": "9b11fe997f0013c8506ea8498828aba44871b4b5704ef90a0363e10744472698",
+  "profile": {
+    "path": "docs/superpowers/reports/evidence/2026-12-01-decoder-errors/yl-player-qualified-mpeg2.json",
+    "sha256": "f4071e3c9fef36dd8b74370a1717bb0965f84223a9f43e25f3ac0c424e8def76"
+  },
+  "protocol": {
+    "path": "tool/decoder_probe/ios_dvd/protocol.json",
+    "sha256": "2e8e84cd18a80b57db3e17746e3c219c67b70fdfff098feccfd59b8b80d46e10"
+  },
+  "baseline": {
+    "consoleSha256": "a47d2794e6195caf540101587fa59dae3002411a55c7b5c02f438893dc2c0671",
+    "localPlayback": true,
+    "httpRange": true,
+    "passed": true,
+    "maxOwnedBytes": 3415168,
+    "maxFrames": 16,
+    "maxPacketBytes": 1476,
+    "maxCpuNs": 313262000,
+    "maxDecodeWallNs": 22781375,
+    "observedThermalStates": [
+      "nominal"
+    ],
+    "lowPowerModeObserved": false,
+    "decodedFrames": 37942,
+    "seekCycles": 99,
+    "lastCycleMs": 1204946,
+    "cyclePeakDroppedFrames": 0
+  },
+  "verification": {
+    "consoleSha256": "8cb4a7a9b70964eb35b32e07e1166bd50c35c63780bbe4c252f4f697a53d07aa",
+    "localPlayback": true,
+    "httpRange": true,
+    "passed": true,
+    "maxOwnedBytes": 3415168,
+    "maxFrames": 16,
+    "maxPacketBytes": 1476,
+    "maxCpuNs": 341105000,
+    "maxDecodeWallNs": 11603208,
+    "observedThermalStates": [
+      "nominal"
+    ],
+    "lowPowerModeObserved": false,
+    "decodedFrames": 37964,
+    "seekCycles": 99,
+    "lastCycleMs": 1205556,
+    "cyclePeakDroppedFrames": 0
+  },
+  "earlierNominalFailure": {
+    "consoleSha256": "5c57d71dae77e534cf2c804cac26eaf5a486ac1aa4416e5430043e592e1b6f90",
+    "localPlayback": true,
+    "httpRange": true,
+    "passed": false,
+    "maxOwnedBytes": 3644544,
+    "maxFrames": 17,
+    "maxPacketBytes": 1476,
+    "maxCpuNs": 316175000,
+    "maxDecodeWallNs": 45430333,
+    "observedThermalStates": [
+      "nominal"
+    ],
+    "lowPowerModeObserved": false,
+    "decodedFrames": 8971,
+    "seekCycles": 21,
+    "lastCycleMs": 255765,
+    "cyclePeakDroppedFrames": 0
+  },
+  "earlierThermalAttemptEvidence": "apple-followup.json",
+  "publicRelease": {
+    "registration": "Public plugin registration with an issued signed-host profile for the measured decoder images.",
+    "decoderMode": "software",
+    "decoderIdentity": "FFmpeg MPEG-2",
+    "local": true,
+    "authenticatedHttpRange": true,
+    "hardwareRequiredRejectedWith": "policy.unsupported",
+    "strictConsoleSha256": "8aa594591dfe98e4432726bac9ff174b7236a21114d3b524b462649785430a19",
+    "budgetReceipt": {
+      "passed": true,
+      "markers": [
+        "YL_SOFTWARE_LIMIT=FFmpeg MPEG-2 resource.exhausted session recovered-hardware-avc"
+      ],
+      "cases": {
+        "DVD ISO local file plays across clips and seeks": "success",
+        "DVD ISO HTTP ranges plays across clips and seeks": "success",
+        "qualified software playback reports process resource exhaustion and recovers": "success"
+      }
+    },
+    "consoleSha256": "a889c295a1011bd84c10935a7020349726daa45277e595a3b73b86fdec425ba4",
+    "isolatedAppsRemoved": true
+  }
+}

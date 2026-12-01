@@ -67,6 +67,10 @@ private enum YlDisplayReadbackProbe {
   static func register(_ registrar: FlutterPluginRegistrar, window: NSWindow) {
     let channel = FlutterMethodChannel(name: "yl_player_example/display_readback", binaryMessenger: registrar.messenger)
     let context = CIContext(options: [.cacheIntermediates: false])
+    // Retain only the observation IDs. A replacement layer gets its own ID
+    // even if the allocator reuses the previous layer's address.
+    let layerIDs = NSMapTable<AVSampleBufferDisplayLayer, NSString>(
+      keyOptions: [.weakMemory, .objectPointerPersonality], valueOptions: .strongMemory)
     channel.setMethodCallHandler { [weak window] call, reply in
       guard ["snapshot", "performance"].contains(call.method), call.arguments == nil else { reply(FlutterMethodNotImplemented); return }
       // Flutter macOS method handlers execute on the platform main thread.
@@ -101,6 +105,9 @@ private enum YlDisplayReadbackProbe {
       guard !exhausted, displays.count <= 1 else { result["status"] = "ambiguous"; reply(result); return }
       guard let display = displays.first else { reply(result); return }
       if call.method == "performance" {
+        let id = layerIDs.object(forKey: display) ?? (UUID().uuidString as NSString)
+        layerIDs.setObject(id, forKey: display)
+        result["layerIdentity"] = id as String
         // Serialize completion/deadline on the main queue; a late callback never
         // answers twice or keeps a timed-out caller waiting indefinitely.
         var pending = true

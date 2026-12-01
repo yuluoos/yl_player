@@ -1,0 +1,43 @@
+{
+  "requirement": "ERR-08",
+  "device": "Apple M1",
+  "os": "macOS 27.2 (26B123)",
+  "productSourceHash": "9b11fe997f0013c8506ea8498828aba44871b4b5704ef90a0363e10744472698",
+  "status": "pending-visible-baseline-and-verification",
+  "priorAttempts": [
+    {
+      "admitted": false,
+      "reason": "Display-layer identity missing from both the paused-first-frame observation and the timed observations.",
+      "rawConsoleSHA256": "be48482a31ea407bcaf43aa161fe3e99e6ae55748aee836775c570c55c5f8b33",
+      "elapsedSeconds": 1224.075,
+      "continuousFramesDecoded": 28904,
+      "pausedPreviewFrames": 1,
+      "lastTimedSystemFrames": 28903,
+      "maxDroppedFrames": 0,
+      "maxCorruptedFrames": 0,
+      "maxStaleEvents": 0
+    },
+    {
+      "admitted": false,
+      "reason": "File control prelude failed at play-0. AppKit reported the actual display surface was not visible. The logged-in console was locked.",
+      "rawConsoleSHA256": "1152b55ee44699ae21474df9b596a242ab2604cb448847af02b850715c36fa27",
+      "displayLayerIdentityObserved": true
+    },
+    {
+      "admitted": false,
+      "reason": "AppKit reported one dropped presentation frame on the visible timed layer during continuous playback.",
+      "rawConsoleSHA256": "c620ba041cc249301a42be56d8c331ac137aad06ac6b36f00b649d60c8813a08",
+      "systemFrames": 28440,
+      "systemDroppedFrames": 1,
+      "systemCorruptedFrames": 0,
+      "windowOcclusions": 0,
+      "schedulerDroppedFrames": 0,
+      "lateEnqueues": 0,
+      "blockedAttempts": 0,
+      "minimumLeadMs": 30.303,
+      "staleClockEvents": 0,
+      "maxClockAgeMs": 18.199,
+      "maxWorkerGapMs": 15.431
+    }
+  ]
+}

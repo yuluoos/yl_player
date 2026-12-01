@@ -1,0 +1,61 @@
+{
+  "baseCommit": "855fac84951d065fdf96b2a17882270ee315e539",
+  "productSourceHash": "9b11fe997f0013c8506ea8498828aba44871b4b5704ef90a0363e10744472698",
+  "device": {
+    "model": "MiTV-MTTP0",
+    "apiLevel": 28,
+    "abi": "armeabi-v7a"
+  },
+  "configuration": "Flutter Debug, physical device over ADB",
+  "runs": [
+    {
+      "test": "packages/yl_player_source_resolver/example/integration_test/script_runtime_test.dart",
+      "testSha256": "e60ff4cb94e03643e93156ae010bd6dcef93189d95d83cc93814f4607ada633f",
+      "nameFilter": "held real HTTP|leaves the native resolver reusable",
+      "passed": 4,
+      "builtApkSha256": "19901c9705a525a7cb71e8ecf1d900a673f4ba67b9571b8ba21947d45edf90e6",
+      "consoleSha256": "fc9a6a570cc021994872b72c6af0fd794786fa13fd9ef5d92d08e3c4d9eba95b",
+      "consoleResults": [
+        "00:00 +0: invalid_result leaves the native resolver reusable",
+        "00:01 +1: host_api_unsupported leaves the native resolver reusable",
+        "00:01 +2: held real HTTP cancellation closes the server socket before reuse",
+        "00:02 +3: held real HTTP timeout closes the server socket before reuse",
+        "00:04 +4: (tearDownAll)",
+        "00:05 +4: All tests passed!"
+      ]
+    },
+    {
+      "test": "packages/yl_player_source_resolver/example/integration_test/script_runtime_test.dart",
+      "testSha256": "e60ff4cb94e03643e93156ae010bd6dcef93189d95d83cc93814f4607ada633f",
+      "nameFilter": "infinite JavaScript native deadline and reuse",
+      "passed": 1,
+      "builtApkSha256": "19901c9705a525a7cb71e8ecf1d900a673f4ba67b9571b8ba21947d45edf90e6",
+      "consoleSha256": "d37607aa012c75c96ed5700fae531aa57d3aa1987b9ac76a6d58d3b47d0e00e2",
+      "consoleResults": [
+        "00:00 +0: infinite JavaScript native deadline and reuse",
+        "00:00 +1: (tearDownAll)",
+        "00:01 +1: All tests passed!"
+      ]
+    },
+    {
+      "test": "packages/yl_player/example/integration_test/decoder_budget_test.dart",
+      "testSha256": "caa014a0a115e002ea92771ffb84998a2bf00ef4a62d95583b025fd8bd64d3e4",
+      "nameFilter": "unavailable AV1 hardware produces the public nonretryable error",
+      "passed": 1,
+      "builtApkSha256": "1f76bf8f1aaf7398705a58d6d484077dc2da5572c915ed4842ce0596ee7d8223",
+      "consoleSha256": "49aa8aacfeed0b1cc28a01768d4a74388f2756dd4e3393f772617dd2d5510afa",
+      "consoleResults": [
+        "00:00 +0: unavailable AV1 hardware produces the public nonretryable error",
+        "YL_DECODER_ERROR_ROW=actual-unavailable-nonretryable",
+        "00:08 +1: (tearDownAll)",
+        "00:09 +1: All tests passed!"
+      ]
+    }
+  ],
+  "observations": {
+    "ERR-04": "A running script hit its configured 400 ms deadline within the five-second assertion. A held loopback HTTP request disconnected on timeout and on cancellation. The same resolver handled a subsequent request in each case.",
+    "ERR-05": "Missing host API and invalid result returned separate nonretryable script errors with the originating diagnostic ID. The private marker was absent from each public exception and the same resolver succeeded afterward.",
+    "ERR-08": "AV1 hardwareRequired returned nonretryable decoder.unavailable. Physical process CPU exhaustion and playback recovery require the API 29+ thermal observation and remain open."
+  },
+  "cleanup": "Both example application IDs were absent before and after the runs."
+}

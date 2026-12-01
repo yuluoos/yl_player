@@ -179,5 +179,26 @@ The test waits for a software first frame, runs a 1.5-second CPU workload in
 a second Dart isolate, and observes the player during playback. It checks the
 session-scoped `resource.exhausted` message and requires the same controller
 to render AVC in hardware and seek past 8.5 seconds. The workload exercises
-the existing process-wide CPU observation. The signed limits, observations
-and decoder selection all come from the host.
+the existing process-wide CPU observation. The Apple host loads its signed limits and supplies process observations.
+
+### Android software-budget probe
+
+Prepare the test APK in a fresh directory, then run it on an API 29 or newer
+device. The Android thermal status API provides the observation needed by this
+probe. The destination contains an isolated copy of the example and plugin.
+The probe uses its own app ID, `dev.ylplayer.acceptance.decoderbudget`.
+
+```sh
+python3 tool/decoder_probe/android_budget/prepare.py build/android-decoder-budget
+cd build/android-decoder-budget/host
+flutter pub get
+flutter test --no-pub -d "$DEVICE" integration_test/qualified_budget_test.dart
+```
+
+Only this APK routes the owned 320×180 AVC program stream through a controlled
+software admission. The decoder measures process CPU and thermal status on the
+device. Its test limit is 600 ms of CPU per one-second window. After the
+software first frame, the Dart workload must produce a nonretryable session
+error. The same controller must then load an audio-only source and play past
+8.5 seconds after seeking. The `YlBudgetProbe` log tag records an observed
+CPU and wall-time pair. Keep the device model and API level with each receipt.

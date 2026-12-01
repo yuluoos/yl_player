@@ -1,0 +1,57 @@
+// Compile only in a disposable test APK. Production Android admissions remain empty.
+package dev.ylplayer.yl_player_android
+
+import android.content.Context
+import android.os.Build
+import android.os.PowerManager
+import android.os.Process
+import android.util.Log
+import dev.ylplayer.yl_player_android.pigeon.*
+import java.io.File
+
+internal fun budgetProbeFactory(
+    context: Context, protectedViews: YlProtectedViewRegistry, nativeViews: YlNativeViewRegistry,
+): YlMedia3SessionFactory {
+    require(Build.VERSION.SDK_INT >= 29)
+    val device = checkNotNull(YlSoftwareDecodeIdentity.current(context))
+    // FFmpeg's constrained-baseline profile carries the constrained bit (512 + 66).
+    val key = YlSoftwareDecodeKey(device.model, device.osBuild, device.decoderBuild,
+        YlNativeCodec.H264.ordinal, 578, 8, 420, 320, 180, 24, 1, 2, 1)
+    val limits = YlSoftwareDecodeLimits(
+        maxOwnedBytes = 32L * 1024 * 1024, maxFrames = 64, maxPacketBytes = 1024 * 1024,
+        windowNs = 1_000_000_000, maxCpuNs = 600_000_000, maxDecodeWallNs = 1_000_000_000,
+    )
+    val power = context.getSystemService(PowerManager::class.java)
+    val samples = java.util.ArrayDeque<YlSoftwareDecodeObservation>()
+    var reported = false
+    val services = YlSoftwareDecodeServices(device, YlSoftwareDecodeAdmission(mapOf(key to limits))) { wall ->
+        val sample = YlSoftwareDecodeObservation(System.nanoTime(), Process.getElapsedCpuTime() * 1_000_000,
+            wall, power.currentThermalStatus == PowerManager.THERMAL_STATUS_NONE)
+        // Independent receipt from the serialized production observation callback.
+        // Keep at most one sample per 10 ms within the most recent second.
+        while (samples.isNotEmpty() && sample.monotonicNs - samples.first.monotonicNs > limits.windowNs) {
+            samples.removeFirst()
+        }
+        val first = samples.peekFirst()
+        if (!reported && first != null && sample.cumulativeCpuNs - first.cumulativeCpuNs > limits.maxCpuNs) {
+            reported = true
+            Log.i("YlBudgetProbe", "cpuNs=${sample.cumulativeCpuNs - first.cumulativeCpuNs} " +
+                "wallNs=${sample.monotonicNs - first.monotonicNs} nominal=${sample.thermalNominal}")
+        }
+        if (samples.isEmpty() || sample.monotonicNs - samples.last.monotonicNs >= 10_000_000) {
+            samples.addLast(sample)
+        }
+        sample
+    }
+    return YlMedia3SessionFactory(context, protectedViews = protectedViews, nativeViews = nativeViews,
+        createEngine = { identity, source, load, options ->
+            val policy = load.decoderPolicyOverride ?: options.decoderPolicy
+            if (source.kind == AndroidSourceKind.FILE && File(source.locator).name == "ps-avc-mp3.mpg" &&
+                policy != AndroidDecoderPolicy.HARDWARE_REQUIRED) {
+                YlNativeFallbackEngine(context, identity, source, load, options,
+                    softwareServicesOverride = services, findHardwareDecoder = { null })
+            } else {
+                YlMedia3Engine(context, identity, source, load, options)
+            }
+        })
+}

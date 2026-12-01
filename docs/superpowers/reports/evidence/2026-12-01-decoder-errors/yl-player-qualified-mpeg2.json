@@ -1,0 +1,28 @@
+{
+  "baselineSHA256": "a47d2794e6195caf540101587fa59dae3002411a55c7b5c02f438893dc2c0671",
+  "key": {
+    "bitDepth": 8,
+    "chroma": 420,
+    "codec": 13,
+    "decoderBuild": "a7be750614fe074a8ca4ac768bbe78aa1c0311fe766c2c3d643eb26e7bf4fab9:48993503c4d5bb26a0d327586d3a2c32843b197162a8de8f068d9dedae7bbf46",
+    "fpsDenominator": 1001,
+    "fpsNumerator": 30000,
+    "height": 240,
+    "model": "D47AP",
+    "osBuild": "24B119",
+    "outputPixelFormat": 875704438,
+    "profile": 4,
+    "threads": 2,
+    "width": 352
+  },
+  "limits": {
+    "maxCpuNs": 392000000,
+    "maxDecodeWallNs": 34000000,
+    "maxFrames": 20,
+    "maxOwnedBytes": 4325376,
+    "maxPacketBytes": 4096,
+    "windowNs": 1000000000
+  },
+  "schemaVersion": 1,
+  "verificationSHA256": "8cb4a7a9b70964eb35b32e07e1166bd50c35c63780bbe4c252f4f697a53d07aa"
+}

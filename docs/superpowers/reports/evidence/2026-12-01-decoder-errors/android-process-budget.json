@@ -1,0 +1,65 @@
+{
+  "requirement": "ERR-08",
+  "baseCommit": "855fac84",
+  "productSourceHash": "9b11fe997f0013c8506ea8498828aba44871b4b5704ef90a0363e10744472698",
+  "publicTest": "qualified software playback reports process resource exhaustion and recovers",
+  "environment": {
+    "target": "local Android emulator",
+    "apiLevel": 36,
+    "abi": "arm64-v8a",
+    "configuration": "isolated Debug APK",
+    "apkSha256": "ad41dc22cabddfb86f2f3a5e7233418236a5bf3d208938975a8e6e4a1dd9d451",
+    "uninstalled": true
+  },
+  "inputs": {
+    "tool/decoder_probe/android_budget/Probe.kt.template": "f7b53cdb59639e5675396f63c6513113d9f6ec140ce7c77ea83b2071f915cff5",
+    "tool/decoder_probe/android_budget/prepare.py": "fe936cf99ef393e39f504be7f6a1f360f70d6125662d9bf75ddfb2ec1da57733",
+    "tool/decoder_probe/qualified_budget.dart.template": "28e25fe1130af2614d608b52f4c78873e69af01168a3a2b3e949432454833db7",
+    "packages/yl_player/example/assets/test_media/format_matrix/ps-avc-mp3.mpg": "5e5ed0185f7cf102a89aaaad21f2b110342f6268c2fe067619213a9a76de5f26",
+    "packages/yl_player/example/assets/test_media/android_audio_only.m4a": "f80e99c0c4a5f66595ce87f483c9aae9fe79bb303eaef3acc034073bf72e42a1"
+  },
+  "workload": {
+    "fixture": "Original PS AVC 320x180 24 fps, constrained baseline, MP3",
+    "softwareDecoder": "ffmpeg-h264",
+    "admission": "Only the isolated test APK admits the exact runtime identity and owned stream, using the existing native backend. Hardware admission and process resource limits in production are unchanged.",
+    "maxCpuNs": 600000000,
+    "windowNs": 1000000000,
+    "observedCpuNs": 628000000,
+    "observedWallNs": 540791292,
+    "thermalNominal": true
+  },
+  "publicFailure": {
+    "code": "resource.exhausted",
+    "scope": "session",
+    "category": "resource",
+    "retryable": false,
+    "diagnosticIdPresent": true,
+    "decoderMode": "software",
+    "message": "Playback reached a resource limit."
+  },
+  "recovery": "The same Flutter controller loaded audio-only MP4 with hardwareRequired, sought and played beyond 8.5 s with no failure.",
+  "consoleSha256": "3e6aed0be059e5be42422ff5d5e818ba375ad08ae67c7c33f4a2f23aa410b2cd",
+  "physicalControlledRegressions": [
+    {
+      "model": "CPH2065",
+      "apiLevel": 31,
+      "test": "dev.ylplayer.yl_player_android.YlFormatDecodeInstrumentedTest#actualEngineBudgetFailureIsOneTerminalEventAndCleanup",
+      "outcome": "passed",
+      "path": "docs/superpowers/reports/evidence/2026-11-21-android-oppo-network-and-resource-regressions/results.json",
+      "sha256": "f3d6a760a80cbcfe20a90e4b5de974aade16781379cc2e2a9e9ca665eea3a8b5",
+      "baseCommit": "87b9baa14256c0fecb943099375c24d288098955",
+      "testMethodSHA256": "2419d0860f87dfe86ca62bfc7d735a1f9cf11b6ae772bbf07edf75712ee4dd27"
+    },
+    {
+      "model": "MiTV-MTTP0",
+      "apiLevel": 28,
+      "test": "dev.ylplayer.yl_player_android.YlFormatDecodeInstrumentedTest#actualEngineBudgetFailureIsOneTerminalEventAndCleanup",
+      "outcome": "passed",
+      "path": "docs/superpowers/reports/evidence/2026-11-22-android-mitv-decoder-and-playback-retest/results.json",
+      "sha256": "260eb1083c4fd14ec0bd92b3740785d3514dec6ef51126add41e05ee39ffe4a1",
+      "baseCommit": "cfd292049c8ece77d4e1cdbd4e2baf8bcf4ef031",
+      "testMethodSHA256": "2419d0860f87dfe86ca62bfc7d735a1f9cf11b6ae772bbf07edf75712ee4dd27"
+    }
+  ],
+  "physicalScope": "Both archived devices ran the real native fallback with a controlled frame-count limit and synthetic observations. Each produced one terminal error and returned all charged bytes. Physical execution of the new Flutter process-CPU probe remains pending."
+}
