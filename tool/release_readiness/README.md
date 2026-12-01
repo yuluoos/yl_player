@@ -73,6 +73,12 @@ PERF-BASELINE / RELEASE-CONSUMERS / RELEASE-CI及platform=all。
 当前产品决定以需求v2.2为准：PD-01、PD-02、PD-03均已确认。历史P08计划中的
 “PD-02/03尚未确认”不是当前阻塞；具体DRM/Dolby/设备/参考缺口仍需独立解决。
 
+## 2026-12-02 小米电视正式包 DNS 与 RTMP 故障验收
+
+Android ERR-02 在 TVS 正式 armv7 包（`e75f17b`）上验收失败。电视系统无法解析测试域名，但两个冷启动进程直接播放该地址时，以及第三个进程经 HTTP 302 跳转到同一地址时，用户提示均为“播放服务器发生错误（HTTP 500）”。三个屏幕编号均对应同进程的 `network.http_status.500`。受控重定向端点四次均返回 302。真实 404 对照正确显示资源未找到。需修复 DNS 失败原因在消费端媒体代理中的传递，并在签名分发包上复验。[DNS 失败回执与 HTTP 对照](../../docs/superpowers/reports/evidence/2026-12-02-android-mitv-distribution-dns-rtmp/dns.json)
+
+Android ERR-06 整组通过。首帧前的握手失败只发起一次连接，界面显示“启动播放／RTMP 连接建立失败”。播放开始后，FFmpeg 对端连续四次切断已建立的流。前三次自动重连分别显示绿色、蓝色和黄色的新画面，第四次断流后界面显示“播放中断／RTMP 直播连接已断开”，参考编号与原生日志一致。对端保持可用，13 秒观测期内没有继续自动重连；随后手动选台成功显示第五种颜色。另用 MediaMTX 核实了已出首帧、恢复握手连续被拒绝时的阶段和终态错误。当前源码的 93 项 Android JVM 回归和 TVS 的 71 项消费端回归通过。[RTMP 实机记录](../../docs/superpowers/reports/evidence/2026-12-02-android-mitv-distribution-dns-rtmp/rtmp.json) · [ERR-06 整组声明](../../docs/superpowers/reports/evidence/2026-12-02-android-mitv-distribution-dns-rtmp/err06-acceptance.json)
+
 ## 2026-12-02 小米电视正式包多线路失败与订阅返回网页验收
 
 Android ERR-11 整组通过。小米电视上的 TVS 正式 armv7 包（`e75f17b`）在两个独立进程中各测试 10 条线路。两条在地址检查时跳过，其余八条依次发起播放请求。界面按序保留前八项，并注明另有两次失败。两轮显示的 12 个 HTTP 错误参考编号均与同进程原生日志一致。另一次冷启动只配置 RTSP 和 UDP，界面列出了两个跳过原因，测试源未收到媒体请求。[ERR-11 整组验收声明](../../docs/superpowers/reports/evidence/2026-12-02-android-mitv-distribution-err11-err01/err11-acceptance.json)

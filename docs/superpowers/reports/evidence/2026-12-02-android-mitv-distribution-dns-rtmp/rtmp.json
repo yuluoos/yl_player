@@ -1,0 +1,647 @@
+{
+  "requirement": "ERR-06",
+  "platform": "android",
+  "device": {
+    "model": "MiTV-MTTP0",
+    "api": 28,
+    "abi": "armeabi-v7a"
+  },
+  "apk": {
+    "package": "com.example.tvs",
+    "versionName": "1.2.9",
+    "versionCode": 1002,
+    "abi": "armeabi-v7a",
+    "installedSha256": "86ddf1a99107fcfc9d5c052fbfd513ff37a7fa173ddf65a89daedc3db63227d8",
+    "certificateSha256": "57fda7cad32f5288520ca0d2f673dbd776082322a2e080bc5a43131ae1835050",
+    "consumerCommit": "e75f17b5f7358f708bb03158468cbb10ea30770f",
+    "playerPin": "41e0b7fb9e2a7559a6158f008a157e66b9fd9f24",
+    "buildIdentityReceipt": {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-err12-final/results.json",
+      "sha256": "92d2de3c22b9eee407e93bedb7b3c6e3e05167c3753b1a48b1739efd3bbe4560"
+    }
+  },
+  "outcome": "passed",
+  "peers": {
+    "MediaMTX": "v1.21.1",
+    "FFmpeg": "9.0.2"
+  },
+  "handshake": {
+    "pid": 4169,
+    "channel": "Handshake",
+    "message": "所有可用直播源播放失败。源 1/1（启动播放）：RTMP 连接建立失败，请检查源配置（参考编号：90138460-5210-4068-a5e3-3cbd5f7da6b7）。请检查网络或源配置后重新选择频道，或尝试其他线路。",
+    "diagnostics": [
+      {
+        "reference": "90138460-5210-4068-a5e3-3cbd5f7da6b7",
+        "httpStatus": "none",
+        "code": "network.rtmp_handshake_failed",
+        "time": "12-02 02:15:24.623"
+      }
+    ],
+    "checkedRedaction": {
+      "DNS_REDACT_CHECK": false,
+      "tvs-err02-acceptance.invalid": false,
+      "/live/handshake": false,
+      "/live/marker": false
+    },
+    "events": [
+      {
+        "time": 1796148924.657888,
+        "event": "close-during-handshake",
+        "received": 1537
+      }
+    ],
+    "references": [
+      "90138460-5210-4068-a5e3-3cbd5f7da6b7"
+    ]
+  },
+  "mediaMtxReconnectHandshakeRefused": {
+    "pid": 6260,
+    "channel": "Stream",
+    "frameVerified": true,
+    "samples": [
+      [
+        0,
+        56,
+        78
+      ],
+      [
+        255,
+        134,
+        35
+      ],
+      [
+        144,
+        30,
+        117
+      ]
+    ],
+    "cutAfterFrame": true,
+    "message": "直播播放失败。源 1/1（播放中断）：RTMP 连接建立失败，请检查源配置（参考编号：cc832c74-9db2-42cb-9156-0b27f23f13cb）。请检查网络或源配置后重新选择频道，或尝试其他线路。",
+    "diagnostics": [
+      {
+        "reference": "fa9a3543-022c-4a15-bb7d-6b533bfe3785",
+        "httpStatus": "none",
+        "code": "network.failed",
+        "time": "12-02 02:19:43.361"
+      },
+      {
+        "reference": "7848ccd2-830c-495e-99cc-35e9676e98c6",
+        "httpStatus": "none",
+        "code": "network.failed",
+        "time": "12-02 02:19:43.935"
+      },
+      {
+        "reference": "83755170-f733-48d3-8b6e-b3f91493e21c",
+        "httpStatus": "none",
+        "code": "network.failed",
+        "time": "12-02 02:19:44.990"
+      },
+      {
+        "reference": "cc832c74-9db2-42cb-9156-0b27f23f13cb",
+        "httpStatus": "none",
+        "code": "network.rtmp_handshake_failed",
+        "time": "12-02 02:19:47.067"
+      }
+    ],
+    "checkedRedaction": {
+      "DNS_REDACT_CHECK": false,
+      "tvs-err02-acceptance.invalid": false,
+      "/live/handshake": false,
+      "/live/marker": false
+    },
+    "events": [
+      {
+        "time": 1796149176.151329,
+        "event": "reader-start",
+        "reader": 1
+      },
+      {
+        "time": 1796149177.988537,
+        "event": "reader-end",
+        "reader": 1,
+        "mediaBytes": 6771,
+        "controlledCut": false
+      },
+      {
+        "time": 1796149178.1323059,
+        "event": "reader-start",
+        "reader": 2
+      },
+      {
+        "time": 1796149181.991248,
+        "event": "reader-end",
+        "reader": 2,
+        "mediaBytes": 9047,
+        "controlledCut": true
+      },
+      {
+        "time": 1796149183.997149,
+        "event": "reader-start",
+        "reader": 3
+      },
+      {
+        "time": 1796149184.007941,
+        "event": "close-during-handshake",
+        "received": 1537
+      },
+      {
+        "time": 1796149184.0083342,
+        "event": "reader-after-cut",
+        "reader": 3
+      },
+      {
+        "time": 1796149185.0551739,
+        "event": "reader-start",
+        "reader": 4
+      },
+      {
+        "time": 1796149185.0679429,
+        "event": "close-during-handshake",
+        "received": 1537
+      },
+      {
+        "time": 1796149185.0684428,
+        "event": "reader-after-cut",
+        "reader": 4
+      },
+      {
+        "time": 1796149187.118755,
+        "event": "reader-start",
+        "reader": 5
+      },
+      {
+        "time": 1796149187.1313431,
+        "event": "close-during-handshake",
+        "received": 1537
+      },
+      {
+        "time": 1796149187.1314921,
+        "event": "reader-after-cut",
+        "reader": 5
+      }
+    ],
+    "references": [
+      "cc832c74-9db2-42cb-9156-0b27f23f13cb"
+    ]
+  },
+  "mediaMtxMethod": "MediaMTX published a known H.264/AAC marker through a loopback relay. After observing the colored frame, the relay closed the active connection and closed each recovery handshake before completion. The terminal message records playback interruption with its final handshake failure.",
+  "ffmpegMethod": "A separate FFmpeg RTMP listener serves each connection with a valid H.264/AAC stream. Each controlled cut advances the next stream color, so a stale frame cannot satisfy recovery. The initial non-cut connection also appears in the timeline. Only connections following an observed color and controlled cut count toward the retry budget.",
+  "ffmpegRecovery": {
+    "pid": 8101,
+    "frames": [
+      {
+        "phase": 0,
+        "expected": [
+          224,
+          64,
+          64
+        ],
+        "observed": [
+          [
+            255,
+            72,
+            54
+          ],
+          [
+            255,
+            72,
+            54
+          ],
+          [
+            255,
+            72,
+            54
+          ]
+        ],
+        "at": 1796149366.77321
+      },
+      {
+        "phase": 1,
+        "expected": [
+          40,
+          188,
+          80
+        ],
+        "observed": [
+          [
+            8,
+            182,
+            71
+          ],
+          [
+            8,
+            182,
+            71
+          ],
+          [
+            8,
+            182,
+            71
+          ]
+        ],
+        "at": 1796149370.638011
+      },
+      {
+        "phase": 2,
+        "expected": [
+          56,
+          76,
+          208
+        ],
+        "observed": [
+          [
+            16,
+            72,
+            255
+          ],
+          [
+            16,
+            72,
+            255
+          ],
+          [
+            16,
+            72,
+            255
+          ]
+        ],
+        "at": 1796149374.528354
+      },
+      {
+        "phase": 3,
+        "expected": [
+          232,
+          172,
+          40
+        ],
+        "observed": [
+          [
+            255,
+            158,
+            26
+          ],
+          [
+            255,
+            158,
+            26
+          ],
+          [
+            255,
+            158,
+            26
+          ]
+        ],
+        "at": 1796149378.922279
+      }
+    ],
+    "events": [
+      {
+        "time": 1796149360.704149,
+        "event": "start",
+        "connection": 1,
+        "phase": 0
+      },
+      {
+        "time": 1796149362.358621,
+        "event": "closed",
+        "connection": 1,
+        "phase": 0,
+        "controlledCut": false,
+        "bytes": 24125
+      },
+      {
+        "time": 1796149362.436249,
+        "event": "start",
+        "connection": 2,
+        "phase": 0
+      },
+      {
+        "time": 1796149367.329655,
+        "event": "closed",
+        "connection": 2,
+        "phase": 0,
+        "controlledCut": true,
+        "bytes": 56223
+      },
+      {
+        "time": 1796149369.22989,
+        "event": "start",
+        "connection": 3,
+        "phase": 1
+      },
+      {
+        "time": 1796149371.1882439,
+        "event": "closed",
+        "connection": 3,
+        "phase": 1,
+        "controlledCut": true,
+        "bytes": 27090
+      },
+      {
+        "time": 1796149372.390584,
+        "event": "start",
+        "connection": 4,
+        "phase": 2
+      },
+      {
+        "time": 1796149375.0516381,
+        "event": "closed",
+        "connection": 4,
+        "phase": 2,
+        "controlledCut": true,
+        "bytes": 34033
+      },
+      {
+        "time": 1796149377.265033,
+        "event": "start",
+        "connection": 5,
+        "phase": 3
+      },
+      {
+        "time": 1796149379.487493,
+        "event": "closed",
+        "connection": 5,
+        "phase": 3,
+        "controlledCut": true,
+        "bytes": 30039
+      }
+    ],
+    "diagnostics": [
+      {
+        "reference": "8a9665a8-4567-4b2d-8cb4-4879613bff9f",
+        "code": "network.failed"
+      },
+      {
+        "reference": "c0ac32ee-df3d-4dba-9771-952d963c7f6f",
+        "code": "network.failed"
+      },
+      {
+        "reference": "54ed50b3-afd3-4616-81ac-4c92ada91aef",
+        "code": "network.failed"
+      },
+      {
+        "reference": "01f60644-949c-4543-a88e-53a3761eb6a6",
+        "code": "network.rtmp_disconnected"
+      }
+    ],
+    "message": "直播播放失败。源 1/1（播放中断）：RTMP 直播连接已断开，请检查网络或重新播放（参考编号：01f60644-949c-4543-a88e-53a3761eb6a6）。请检查网络或源配置后重新选择频道，或尝试其他线路。",
+    "observationEnd": 1796149392.669321,
+    "leak": false
+  },
+  "manualNewPlayback": {
+    "pid": 9904,
+    "action": "Cold launch and manually select previously exhausted RTMP channel",
+    "expected": [
+      168,
+      56,
+      172
+    ],
+    "observed": [
+      [
+        201,
+        60,
+        186
+      ],
+      [
+        202,
+        60,
+        186
+      ],
+      [
+        201,
+        60,
+        186
+      ]
+    ],
+    "connections": [
+      {
+        "time": 1796149567.463809,
+        "event": "start",
+        "connection": 6,
+        "phase": 4
+      },
+      {
+        "time": 1796149569.920774,
+        "event": "start",
+        "connection": 7,
+        "phase": 4
+      }
+    ]
+  },
+  "hlsRecovery": {
+    "pid": 6827,
+    "channel": "Recover",
+    "frameVerified": true,
+    "samples": [
+      [
+        0,
+        55,
+        77
+      ],
+      [
+        255,
+        134,
+        34
+      ],
+      [
+        144,
+        30,
+        117
+      ]
+    ],
+    "events": [
+      {
+        "time": 1796149218.248086,
+        "event": "http",
+        "path": "/good.m3u8",
+        "status": 200
+      },
+      {
+        "time": 1796149218.374735,
+        "event": "http",
+        "path": "/marker.ts",
+        "status": 200
+      },
+      {
+        "time": 1796149219.428023,
+        "event": "http",
+        "path": "/marker.ts",
+        "status": 200
+      },
+      {
+        "time": 1796149219.671625,
+        "event": "http",
+        "path": "/marker.ts",
+        "status": 200
+      },
+      {
+        "time": 1796149220.017877,
+        "event": "http",
+        "path": "/marker.ts",
+        "status": 200
+      },
+      {
+        "time": 1796149220.430316,
+        "event": "http",
+        "path": "/marker.ts",
+        "status": 200
+      },
+      {
+        "time": 1796149220.549029,
+        "event": "http",
+        "path": "/marker.ts",
+        "status": 200
+      },
+      {
+        "time": 1796149220.70964,
+        "event": "http",
+        "path": "/marker.ts",
+        "status": 200
+      },
+      {
+        "time": 1796149224.396873,
+        "event": "http",
+        "path": "/marker.ts",
+        "status": 200
+      }
+    ]
+  },
+  "sourceReview": {
+    "snapshot": "f6760c27f3555e538a8f1223fbb08d854e7e0ba07b178b9afd44c60941534d1a",
+    "rtmpAndroidProductionKotlinUnchangedFromApkPin": true,
+    "currentSourceJvmSuites": {
+      "YlDashCandidateHttpTest": [
+        7,
+        0,
+        0,
+        0
+      ],
+      "YlManagedRedirectInterceptorTest": [
+        23,
+        0,
+        0,
+        0
+      ],
+      "YlRtmpFlowControlTest": [
+        3,
+        0,
+        0,
+        0
+      ],
+      "YlRtmpProtocolTest": [
+        13,
+        0,
+        0,
+        0
+      ],
+      "YlRtmpAdmissionTest": [
+        5,
+        0,
+        0,
+        0
+      ],
+      "YlRtmpLifecycleTest": [
+        7,
+        0,
+        0,
+        0
+      ],
+      "YlRtmpControlTest": [
+        10,
+        0,
+        0,
+        0
+      ],
+      "YlRtmpTransportTest": [
+        5,
+        0,
+        0,
+        0
+      ],
+      "YlFailureMapperTest": [
+        12,
+        0,
+        0,
+        0
+      ],
+      "YlRtmpReadinessTest": [
+        4,
+        0,
+        0,
+        0
+      ],
+      "YlRtmpExtractorTest": [
+        4,
+        0,
+        0,
+        0
+      ]
+    },
+    "jvmCountFields": [
+      "tests",
+      "failures",
+      "errors",
+      "skipped"
+    ],
+    "jvmVerification": "93 distinct JVM tests. The first invocation passed 90 and skipped three peer-dependent cases; the peer-backed run executed all four extractor tests, including those three. Its ACK throughput fixture was rerun with the repository-documented 4 Mbit/s CBR stream after the initial stream missed the existing 45-second deadline.",
+    "consumerTestsPassed": 71,
+    "consumerTestFiles": [
+      "test/modules/player/features/video_playback_error_test.dart",
+      "test/modules/live/features/live_attempt_diagnostics_test.dart"
+    ]
+  },
+  "cleanup": {
+    "temporarySubscriptionRemoved": true,
+    "originalSubscriptionPreserved": true,
+    "reversePortsRemoved": [
+      27901,
+      27902,
+      27903
+    ],
+    "foregroundAfter": "TVS home",
+    "installedPackageRetained": true,
+    "fixtureNote": "MediaMTX initially enabled default MoQ listeners. They were disabled after nine seconds, before device use. The generated certificate and key were removed, and the fixture services were stopped."
+  },
+  "screens": [
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-distribution-dns-rtmp/handshake-result.png",
+      "sha256": "7fa03048787bf9d78b56da8f550d43ca271035869dcfa72d7c148fe88a00cf28"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-distribution-dns-rtmp/disconnect-video.png",
+      "sha256": "2f033f336bfe11deba98364479b369d1ce3f6d491523973b807c9e9ce98378b4"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-distribution-dns-rtmp/disconnect-result.png",
+      "sha256": "a9f05d7472b9d98f3145e4e2b4e115ae7de90f6a7d022f2f3829d7e2a2b9dfee"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-distribution-dns-rtmp/ff-phase-0.png",
+      "sha256": "9c0b97f9bd547b66be21d93c5517454bf4e929ae5929455981836658c588ec8c"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-distribution-dns-rtmp/ff-phase-1.png",
+      "sha256": "bc3754360cca4ec9b4d54b4305618a229167aeaf048f265cd2a29ca7791099aa"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-distribution-dns-rtmp/ff-phase-2.png",
+      "sha256": "839cf4ae5fee6ddebe494b868c642e720bbc2ddde7c0f72660111be89df50174"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-distribution-dns-rtmp/ff-phase-3.png",
+      "sha256": "5ffba6c34f891bdf8a618678f58bb175b45933b8ff796b8232b670900c9a4685"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-distribution-dns-rtmp/ff-final.png",
+      "sha256": "24b538111da67c8492d6ea2c4e22b0bea1fae3aec11c1171bc2b114e64127217"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-distribution-dns-rtmp/ff-reopened.png",
+      "sha256": "d00841168672ff5de2919f39cd59082b096232fb69a45c4cdaf00192b2cd1664"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-distribution-dns-rtmp/recovery-video.png",
+      "sha256": "b23377fd1cca2bda5fa81afa9f2eff31c8801dbf5706fe13986f8b3e5ddc626f"
+    }
+  ]
+}

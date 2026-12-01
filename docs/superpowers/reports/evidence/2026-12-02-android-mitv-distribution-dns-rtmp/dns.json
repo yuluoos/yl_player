@@ -1,0 +1,288 @@
+{
+  "requirement": "ERR-02",
+  "platform": "android",
+  "device": {
+    "model": "MiTV-MTTP0",
+    "api": 28,
+    "abi": "armeabi-v7a"
+  },
+  "apk": {
+    "package": "com.example.tvs",
+    "versionName": "1.2.9",
+    "versionCode": 1002,
+    "abi": "armeabi-v7a",
+    "installedSha256": "86ddf1a99107fcfc9d5c052fbfd513ff37a7fa173ddf65a89daedc3db63227d8",
+    "certificateSha256": "57fda7cad32f5288520ca0d2f673dbd776082322a2e080bc5a43131ae1835050",
+    "consumerCommit": "e75f17b5f7358f708bb03158468cbb10ea30770f",
+    "playerPin": "41e0b7fb9e2a7559a6158f008a157e66b9fd9f24",
+    "buildIdentityReceipt": {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-err12-final/results.json",
+      "sha256": "92d2de3c22b9eee407e93bedb7b3c6e3e05167c3753b1a48b1739efd3bbe4560"
+    }
+  },
+  "outcome": "failed",
+  "fixture": "Select the plain HTTP MP4 URL on the reserved .invalid hostname. The independent redirect fixture returns HTTP 302 to that same URL. The HTTP control returns a real 404.",
+  "deviceResolver": "ping: unknown host tvs-err02-acceptance.invalid",
+  "expected": "The consumer identifies an unresolvable playback hostname and offers a network/source action.",
+  "actual": "Both direct cold starts and the redirect case reported HTTP 500 with the matching native code. The redirect origin received four requests, and returned only 302. The DNS packet count was not measured.",
+  "sourceReview": "TVS tags the normal progressive route with a traffic session and forwards it through buildProxyUrl in lib/utils/proxy_utils.dart. The generic request exception handler in lib/utils/proxy_service.dart can synthesize HTTP 500. This is a candidate explanation for the UI observation; the Release process emitted no internal exception trace proving that specific branch.",
+  "runs": [
+    {
+      "pid": 2842,
+      "channel": "DNS",
+      "message": "所有可用直播源播放失败。源 1/1（启动播放）：播放服务器发生错误（HTTP 500），请稍后重试或更换线路（参考编号：86ecd642-2328-4342-aef5-3b682cff56fb）。请检查网络或源配置后重新选择频道，或尝试其他线路。",
+      "diagnostics": [
+        {
+          "reference": "bb8509d6-80aa-4dca-be8e-2ba90997a8f6",
+          "httpStatus": "500",
+          "code": "network.http_status.500",
+          "time": "12-02 02:14:21.533"
+        },
+        {
+          "reference": "44be07de-beaf-4182-9b31-8fd2366fc5cd",
+          "httpStatus": "500",
+          "code": "network.http_status.500",
+          "time": "12-02 02:14:21.675"
+        },
+        {
+          "reference": "5837574d-1295-487a-85b5-90c17464bd72",
+          "httpStatus": "500",
+          "code": "network.http_status.500",
+          "time": "12-02 02:14:22.831"
+        },
+        {
+          "reference": "6d660ba9-838c-483c-8803-a0d51d31044b",
+          "httpStatus": "500",
+          "code": "network.http_status.500",
+          "time": "12-02 02:14:24.944"
+        },
+        {
+          "reference": "86ecd642-2328-4342-aef5-3b682cff56fb",
+          "httpStatus": "500",
+          "code": "network.http_status.500",
+          "time": "12-02 02:14:25.000"
+        }
+      ],
+      "checkedRedaction": {
+        "DNS_REDACT_CHECK": false,
+        "tvs-err02-acceptance.invalid": false,
+        "/live/handshake": false,
+        "/live/marker": false
+      },
+      "events": [],
+      "references": [
+        "86ecd642-2328-4342-aef5-3b682cff56fb"
+      ]
+    },
+    {
+      "pid": 9510,
+      "channel": "DNS",
+      "message": "所有可用直播源播放失败。源 1/1（启动播放）：播放服务器发生错误（HTTP 500），请稍后重试或更换线路（参考编号：89aae81f-b87a-4bc6-8e0e-7855633d5ef6）。请检查网络或源配置后重新选择频道，或尝试其他线路。",
+      "diagnostics": [
+        {
+          "reference": "4a5ddb46-9c2c-47fe-a434-f04f8db2bab6",
+          "httpStatus": "500",
+          "code": "network.http_status.500",
+          "time": "12-02 02:25:33.607"
+        },
+        {
+          "reference": "50429182-4eb1-49eb-9bd7-68d83ee418e3",
+          "httpStatus": "500",
+          "code": "network.http_status.500",
+          "time": "12-02 02:25:33.742"
+        },
+        {
+          "reference": "033ebb83-63c6-4446-897b-6d6498eeccd7",
+          "httpStatus": "500",
+          "code": "network.http_status.500",
+          "time": "12-02 02:25:34.836"
+        },
+        {
+          "reference": "0f69a15d-ee51-4a80-842e-10dc8481a93a",
+          "httpStatus": "500",
+          "code": "network.http_status.500",
+          "time": "12-02 02:25:36.937"
+        },
+        {
+          "reference": "89aae81f-b87a-4bc6-8e0e-7855633d5ef6",
+          "httpStatus": "500",
+          "code": "network.http_status.500",
+          "time": "12-02 02:25:36.996"
+        }
+      ],
+      "checkedRedaction": {
+        "DNS_REDACT_CHECK": false,
+        "tvs-err02-acceptance.invalid": false,
+        "/live/handshake": false,
+        "/live/marker": false
+      },
+      "events": [],
+      "references": [
+        "89aae81f-b87a-4bc6-8e0e-7855633d5ef6"
+      ]
+    },
+    {
+      "pid": 3603,
+      "channel": "Redirect",
+      "message": "所有可用直播源播放失败。源 1/1（启动播放）：播放服务器发生错误（HTTP 500），请稍后重试或更换线路（参考编号：9fe08775-aa2a-4779-906e-77bc9ca3dfda）。请检查网络或源配置后重新选择频道，或尝试其他线路。",
+      "diagnostics": [
+        {
+          "reference": "381358b1-6e0b-47c6-ab02-564f969f524b",
+          "httpStatus": "500",
+          "code": "network.http_status.500",
+          "time": "12-02 02:14:53.199"
+        },
+        {
+          "reference": "5628ac9d-99d6-42df-b963-db6ce465db7a",
+          "httpStatus": "500",
+          "code": "network.http_status.500",
+          "time": "12-02 02:14:53.337"
+        },
+        {
+          "reference": "57b718f7-1932-4cea-878c-6f19d0b24ce4",
+          "httpStatus": "500",
+          "code": "network.http_status.500",
+          "time": "12-02 02:14:54.540"
+        },
+        {
+          "reference": "b97475de-ba29-4c9e-88f9-ed40eda1f4a6",
+          "httpStatus": "500",
+          "code": "network.http_status.500",
+          "time": "12-02 02:14:56.669"
+        },
+        {
+          "reference": "9fe08775-aa2a-4779-906e-77bc9ca3dfda",
+          "httpStatus": "500",
+          "code": "network.http_status.500",
+          "time": "12-02 02:14:56.753"
+        }
+      ],
+      "checkedRedaction": {
+        "DNS_REDACT_CHECK": false,
+        "tvs-err02-acceptance.invalid": false,
+        "/live/handshake": false,
+        "/live/marker": false
+      },
+      "events": [
+        {
+          "time": 1796148893.199311,
+          "event": "http",
+          "path": "/redirect.mp4",
+          "status": 302
+        },
+        {
+          "time": 1796148893.3356218,
+          "event": "http",
+          "path": "/redirect.mp4",
+          "status": 302
+        },
+        {
+          "time": 1796148894.516663,
+          "event": "http",
+          "path": "/redirect.mp4",
+          "status": 302
+        },
+        {
+          "time": 1796148896.675199,
+          "event": "http",
+          "path": "/redirect.mp4",
+          "status": 302
+        }
+      ],
+      "references": [
+        "9fe08775-aa2a-4779-906e-77bc9ca3dfda"
+      ]
+    }
+  ],
+  "real404": {
+    "pid": 8636,
+    "channel": "HTTP404",
+    "message": "所有可用直播源播放失败。源 1/1（启动播放）：未找到视频资源（HTTP 404），请重新解析或更换线路（参考编号：8488f069-0cb4-44cd-bc96-cfba6a337a38）。请检查网络或源配置后重新选择频道，或尝试其他线路。",
+    "diagnostics": [
+      {
+        "reference": "ee9b1e29-54e0-44cd-9b4e-7b3f1efe050f",
+        "httpStatus": "404",
+        "code": "network.http_status.404",
+        "time": "12-02 02:23:37.612"
+      },
+      {
+        "reference": "17586363-dd84-4de7-ab6d-e7d8ede741b2",
+        "httpStatus": "404",
+        "code": "network.http_status.404",
+        "time": "12-02 02:23:37.702"
+      },
+      {
+        "reference": "e3e1cb96-9a93-48bd-aec5-6ad847a67cfc",
+        "httpStatus": "404",
+        "code": "network.http_status.404",
+        "time": "12-02 02:23:38.977"
+      },
+      {
+        "reference": "5de4d653-52e5-4a21-b601-b774fb71e2fb",
+        "httpStatus": "404",
+        "code": "network.http_status.404",
+        "time": "12-02 02:23:41.260"
+      },
+      {
+        "reference": "8488f069-0cb4-44cd-bc96-cfba6a337a38",
+        "httpStatus": "404",
+        "code": "network.http_status.404",
+        "time": "12-02 02:23:41.353"
+      }
+    ],
+    "checkedRedaction": {
+      "DNS_REDACT_CHECK": false,
+      "tvs-err02-acceptance.invalid": false,
+      "/live/handshake": false,
+      "/live/marker": false
+    },
+    "events": [
+      {
+        "time": 1796149417.6745348,
+        "event": "http",
+        "path": "/missing.mp4",
+        "status": 404
+      },
+      {
+        "time": 1796149417.758395,
+        "event": "http",
+        "path": "/missing.mp4",
+        "status": 404
+      },
+      {
+        "time": 1796149418.979927,
+        "event": "http",
+        "path": "/missing.mp4",
+        "status": 404
+      },
+      {
+        "time": 1796149421.1598458,
+        "event": "http",
+        "path": "/missing.mp4",
+        "status": 404
+      }
+    ],
+    "references": [
+      "8488f069-0cb4-44cd-bc96-cfba6a337a38"
+    ]
+  },
+  "diagnosticScope": "User error message and same-PID flutter:I / YlPlayer:E tags checked for fixture hostname, query marker and stream paths.",
+  "screens": [
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-distribution-dns-rtmp/dns-direct-result.png",
+      "sha256": "4a2c5a0b200abbb9d9186bb27f2c373cfd88ece48ddfb5be471cbb5b008ed2f0"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-distribution-dns-rtmp/dns-repeat-result.png",
+      "sha256": "a606f558aded7275428d21cb7a983f07f0eb8d50252506499d245b4c9d74ba94"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-distribution-dns-rtmp/dns-redirect-result.png",
+      "sha256": "207c48220f7454f53270f5b75444f6b8820200d0d275d59b14199c9ad73d8466"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-distribution-dns-rtmp/http404-result.png",
+      "sha256": "35f191de2a2d206d71bb4172b8a1863ca2ed5b1f23e025012c63a5149cca8c63"
+    }
+  ]
+}

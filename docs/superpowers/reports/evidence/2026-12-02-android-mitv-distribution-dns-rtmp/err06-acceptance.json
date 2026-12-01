@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "requirement": "ERR-06",
+  "platform": "android",
+  "sourceHash": "f6760c27f3555e538a8f1223fbb08d854e7e0ba07b178b9afd44c60941534d1a",
+  "requirementsHash": "5bb5963e63a8330f80c72a7351aee478ecd912b2f85cd4162f5526b4ed99c1d3",
+  "coverage": "full",
+  "outcome": "passed",
+  "checks": [
+    {
+      "id": "initial-handshake-failure-correlation",
+      "outcome": "passed"
+    },
+    {
+      "id": "established-stream-disconnect-correlation",
+      "outcome": "passed"
+    },
+    {
+      "id": "three-transient-cuts-recover-to-new-frames",
+      "outcome": "passed"
+    },
+    {
+      "id": "no-fourth-automatic-reconnect",
+      "outcome": "passed"
+    },
+    {
+      "id": "explicit-new-playback-after-exhaustion",
+      "outcome": "passed"
+    },
+    {
+      "id": "two-independent-rtmp-servers",
+      "outcome": "passed"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-distribution-dns-rtmp/rtmp.json",
+      "sha256": "0810990ebcbdea914eca3e40d6d957f068ac145b9b7d15e5c6b967fb738803a7"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-distribution-dns-rtmp/handshake-result.png",
+      "sha256": "7fa03048787bf9d78b56da8f550d43ca271035869dcfa72d7c148fe88a00cf28"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-distribution-dns-rtmp/ff-final.png",
+      "sha256": "24b538111da67c8492d6ea2c4e22b0bea1fae3aec11c1171bc2b114e64127217"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-distribution-dns-rtmp/ff-reopened.png",
+      "sha256": "d00841168672ff5de2919f39cd59082b096232fb69a45c4cdaf00192b2cd1664"
+    }
+  ]
+}
