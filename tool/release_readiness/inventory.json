@@ -680,7 +680,7 @@
     },
     "platform": {
       "path": "docs/platform-support.md",
-      "sha256": "d91b727dce06027005ac4a3403adaaffa36f11af2a41b8a26f11931aa63935f6",
+      "sha256": "dc6d836360ba5cb23a12e5ade862daeae6876109a54ec3d2a49c868ea8a31795",
       "kind": "report"
     },
     "remaining-engineering": {
@@ -1382,6 +1382,11 @@
       "kind": "report",
       "path": "docs/superpowers/reports/evidence/2026-12-01-apple-http-403-boundaries/results.json",
       "sha256": "c0032e5d15ebb099efce125c0d49c86adf529af224fe5080eef657e681475946"
+    },
+    "apple-subscription-refresh-20261201": {
+      "kind": "report",
+      "path": "docs/superpowers/reports/evidence/2026-12-01-apple-subscription-refresh/results.json",
+      "sha256": "34e8a8a5740217ed6fd6249ad7ca510c3da67dcacd4dea231abcf4628833a7ed"
     }
   },
   "rows": [
@@ -2108,10 +2113,11 @@
         "p05",
         "remaining-acceptance-20261026",
         "remaining-main-merge-20261027",
-        "remaining-local-acceptance-20261028"
+        "remaining-local-acceptance-20261028",
+        "apple-subscription-refresh-20261201"
       ],
       "acceptance": null,
-      "nextAction": "verify-html-empty-refresh-retains-current-channels"
+      "nextAction": "qualify-release-consumer-after-html-empty-and-header-only-refresh-preservation"
     },
     {
       "requirement": "ERR-01",
@@ -2122,10 +2128,11 @@
         "p05",
         "remaining-acceptance-20261026",
         "remaining-main-merge-20261027",
-        "remaining-local-acceptance-20261028"
+        "remaining-local-acceptance-20261028",
+        "apple-subscription-refresh-20261201"
       ],
       "acceptance": null,
-      "nextAction": "verify-html-empty-refresh-retains-current-channels"
+      "nextAction": "qualify-release-consumer-after-html-empty-and-header-only-refresh-preservation"
     },
     {
       "requirement": "ERR-02",

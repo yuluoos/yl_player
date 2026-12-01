@@ -1,0 +1,85 @@
+{
+  "requirement": "ERR-01",
+  "playerCommit": "56a4936f47c8a4eafb182732675216d5deeebfae",
+  "consumer": {
+    "name": "TVS",
+    "commit": "88748f965a8de4b1d25bfbf4516369e34d9592fc",
+    "pubspecLockSHA256": "050af74dfcf923056c85d2203dd99dec53f1adf2682a49407fd8b660c2ca97b2",
+    "sourceFileSHA256": {
+      "lib/app/box.dart": "23685b7252d909c81d5d37dc80d0269a2af7270af43e40ea310d36f5186c2f06",
+      "lib/app/theme.dart": "5d67d8571055ad2d6e1125d02e85f21feadeeee63f38fabe605ce4aada215d25",
+      "lib/models/app_error.dart": "42ba4735f8edc5702c45aa1c77134f8dacbc88aa94a093164153d07f118787f6",
+      "lib/models/app_error.freezed.dart": "1da23b3ee0255f9e146cacade0e1ea0b2231095f7f7781dd48148a023542affd",
+      "lib/models/app_settings.dart": "9f4cf73e6a70d97edc112b476e1bd208618f9865abf4ae2770248f9707d46b0c",
+      "lib/models/app_settings.g.dart": "31adcea82dafb5aa2dfceb7dd9ce3415774754139d92891eb21ec73187d5da08",
+      "lib/models/live_channel.dart": "2d20289ac6563c0bf8101f33ab586091baac37ec73ab6ccc1d7e18aa08eb7cb5",
+      "lib/models/live_channel.freezed.dart": "48d0013a2a06858f8c4aa253e4626178bf05ebe631caa4722af4d60259a5b48f",
+      "lib/models/live_channel.g.dart": "02d63b973bd5db78c432d404800cabad75abfdb6d14a9e9f05019722bc0b9eb2",
+      "lib/models/live_source.dart": "564cb7fd634d1cd87f8b2fd9bb74b4db11d4699c054582c0a6e20fcbc6866d5c",
+      "lib/models/live_source.freezed.dart": "b841d63d97ebbc4aa0710afd04516f11e9438482f542db748b6e3078521bd798",
+      "lib/models/live_source.g.dart": "e061f13db9247b65b8a04f85e98dc61f27eead894acda19d65bf17b76191ed4a",
+      "lib/providers/isar_provider.dart": "d83983830822a220026b9e5e40e268526a0d55db2dad35620e2ef40742b72b97",
+      "lib/providers/isar_provider.g.dart": "318d180be6f9e888679db02773339e758ef020d97b8ca14ddd24d1e649ac1bf8",
+      "lib/providers/live_source_provider.dart": "871f7d859fd97b1807471af1a4f5876128a9573b88e0c185ea19fc1593eedf19",
+      "lib/providers/live_source_provider.g.dart": "41c7d48865a031b5e3784e373f8ec7de4b2c0762baf0e1cdbc785ae81bb9add9",
+      "lib/providers/settings_provider.dart": "946ac3bc2a78df3c6ed49c006638ef88cf04e2dc761225db78dd6b7003d0a528",
+      "lib/providers/settings_provider.g.dart": "fc6835f6fc4447cbab7630cf3e4019eda0a6eac16f8e2db636230c2c22069fc4",
+      "lib/session/doh_resolver.dart": "9baedcdaebaf8ab5d103b73147ce2357ee4a554f49020a9b50855fb1ac0ab455",
+      "lib/session/network_service.dart": "8daff1588cf011c037157559b6e92a3d1beee687aa5c1039805240c814b2421a",
+      "lib/session/network_service.g.dart": "7e294a305daa74d1ac4840d60871b38ae4219243b1a4d303f092ae01af66056e",
+      "lib/session/outbound_http.dart": "e5b48cc2d87b5f328b811255761cd72e10ce48c7abc742a8c8b4297f42af9c37",
+      "lib/session/outbound_http.g.dart": "786e28271df802ebc0c8ad8f4314a2e78b7c6ff74e61ad07708fec4961b82ffe",
+      "lib/utils/device_utils.dart": "6c048ca6ab34b6f8d5d7f35d01231949271b1df4e0981c16d55ed1efa362c814",
+      "lib/utils/device_utils.g.dart": "a770d906cc3d73aec39ba6f1d9b623ce676a4a38ce375caeea0b0c8141a83eb8",
+      "lib/utils/live_source_error.dart": "5a5c4da56814b935ad7fb975b765702571d36d3c5c5f2bb7601a8d9160ea12f4",
+      "lib/utils/live_source_manager.dart": "acdf48eb0d2ef473e5d51b8d346c95e79f1c745291cc0f04a55497406d0ab8b8",
+      "lib/utils/live_source_parser.dart": "7490411dbfe5f9c41814334103a79e56c1ea11f281fb068983638b704d3f95ca",
+      "lib/utils/live_source_url.dart": "0cbd2288b49822f62520d02bf1035e6ec6d6b3495f0de495bd471c4c59e426d9",
+      "lib/utils/logger.dart": "e1753ce35132fb9f5212a94e6b1aff86a9976efa3d47ad91ad3762da60d1b483",
+      "lib/utils/media_startup.dart": "793b0fc0bd229550713572f5627f4ed82cc55dce54deddac270b1765ca35b015",
+      "lib/utils/video_playback_error.dart": "b30084787faba83f41f3784fb087f247e71a6dcfb62aff3cda105d23bbbd587e",
+      "lib/widgets/focus_wrapper.dart": "43d276c9f4df29e16d49d45554e24b93273548516efba62d26917af3929280b0",
+      "lib/widgets/glass_surface.dart": "93438d881195b85f5a6e1724966c2356eaa2ffc77aa83f64473b05e3d5cc2a46"
+    }
+  },
+  "toolchain": {
+    "flutter": "3.50.0",
+    "dart": "3.14.0",
+    "xcode": "Xcode 27.2"
+  },
+  "entrypoint": {
+    "path": "subscription_refresh_test.dart",
+    "sha256": "c7b3f729b16536e684cf42342f884aaaf1e40a19e886504ae92f7ae776dc10ae"
+  },
+  "method": "Isolated Flutter debug hosts used the TVS liveSourceProvider, NetworkService, parser and persistence implementation. The test supplied a loopback HTTP origin, default NetworkConfig and a temporary application documents directory. Each case used an independent store.",
+  "replay": "Copy the archived Dart entrypoint into the integration_test directory of the pinned TVS checkout. With dependencies available, use flutter test --no-pub -d <target> integration_test/subscription_refresh_test.dart. The host needs loopback HTTP client and server access.",
+  "verified": [
+    "The first HTTP response supplied two named channels. Refresh received HTTP 200 with HTML, an empty body, or an M3U header without channels.",
+    "HTML produced the TVS parse code html. Both empty responses produced noChannels. Each public subscription error explained that channels were not updated and included a diagnostic ID. The message and diagnostic omitted the origin host, path, query marker and private response content.",
+    "After rejection the provider returned its original subscription, the serialized file matched byte for byte and a fresh provider container reopened both channels. A subsequent valid refresh on the original notifier replaced them with one new channel, also visible after reopening.",
+    "The origin received three requests to the same target per case, one for each add, rejected refresh and successful refresh."
+  ],
+  "runs": {
+    "macos": {
+      "target": "macOS 27.2 arm64",
+      "passed": 3,
+      "cases": [
+        "TVS retains channels when refresh returns HTML",
+        "TVS retains channels when refresh returns empty body",
+        "TVS retains channels when refresh returns header-only M3U"
+      ],
+      "logSHA256": "342e95906c2d92068f6e7d3949df8103bc6413b8f2c7876e1f68c1a4a5346491"
+    },
+    "ios": {
+      "target": "iPhone 18 Pro simulator, iOS 27.2",
+      "passed": 3,
+      "cases": [
+        "TVS retains channels when refresh returns HTML",
+        "TVS retains channels when refresh returns empty body",
+        "TVS retains channels when refresh returns header-only M3U"
+      ],
+      "driverResponseSHA256": "fba3184120d9025ca99f0d57a925497ca95f1ed646ade47e8d279252c8514780"
+    }
+  },
+  "scope": "Consumer subscription refresh and persisted channel state. Active playback continuity and packaged release builds are outside this run."
+}

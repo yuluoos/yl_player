@@ -966,6 +966,15 @@ establish original online-source availability, physical audio/video, complete
 heap leak freedom, all device/OS coverage or sustained P08 SLOs. See the
 [P05 evidence report](superpowers/reports/2026-09-26-remaining-05-live-business.md).
 
+On macOS 27.2 and the iOS 27.2 simulator, the TVS subscription provider
+kept both saved channels when an HTTP 200 refresh returned HTML, an empty
+body or an M3U header without entries. HTML and empty lists produced distinct
+parse diagnostics. Each failed refresh preserved the stored file byte for byte,
+and a new provider container read the original channels. A subsequent valid
+refresh replaced them with the new channel, which also survived reopening.
+These runs used isolated debug hosts and the production TVS provider.
+[ERR-01 results and consumer source hashes](superpowers/reports/evidence/2026-12-01-apple-subscription-refresh/results.json)
+
 ## P02 physical iPhone continuation (2026-10-20)
 
 Seven bounded subtitle formats and same-player view remount now have physical
