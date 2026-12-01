@@ -1445,8 +1445,8 @@
     },
     "macos-av1-err08-qualification": {
       "path": "docs/superpowers/reports/evidence/2026-12-01-decoder-errors/macos-av1-qualification.json",
-      "sha256": "64e8bf984895a588174df9038c15dcee27323dab9a74f46b774f56badc5fa1f5",
-      "kind": "report"
+      "kind": "report",
+      "sha256": "0ece94a546bcd0c8043638d4fbb0debc216d8885e43936f77f5d6acf6ebccae0"
     },
     "iphone-dvd-err08-qualification": {
       "path": "docs/superpowers/reports/evidence/2026-12-01-decoder-errors/iphone-dvd-qualification.json",
@@ -2590,7 +2590,7 @@
         "macos-av1-err08-qualification"
       ],
       "acceptance": null,
-      "nextAction": "repeat-visible-m1-av1-qualification-and-public-resource-recovery"
+      "nextAction": "bind-qualified-macos-err08-receipts-to-reviewed-release-source"
     },
     {
       "requirement": "ERR-09",

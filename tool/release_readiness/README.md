@@ -81,7 +81,7 @@ iPhone 16 的已签名 MPEG-2 资格配置和 M1 的 AV1 诊断宿主均在软�
 
 iPhone 16 已在同一签名 Release 构建的两个独立进程中完成 DVD 资格测量。两轮各完成 99 次 seek 循环、持续播放超过 1,204 秒，均为正常热状态，循环观测零丢帧。普通插件入口使用签发的配置播放原始 MPEG-2 本地文件和带鉴权的 HTTP Range，强制硬解返回 `policy.unsupported`。实际进程 CPU 超限后，公开接口上报会话级 `resource.exhausted`，同一控制器恢复 AVC 硬解并 seek 播放越过 8.5 秒。[iPhone 真机验收与资格配置指纹](../../docs/superpowers/reports/evidence/2026-12-01-decoder-errors/iphone-dvd-qualification.json)
 
-M1 的新 Release 宿主完成 28,904 帧 AV1 解码。暂停首帧与后续 28,903 个定时显示帧缺少可区分的显示层标识，首轮未获得资格。补齐标识后的宿主在锁屏时被可见性检查拒绝，仍需在可见窗口完成两轮资格测量和公开播放复验。[M1 Release 资格记录](../../docs/superpowers/reports/evidence/2026-12-01-decoder-errors/macos-av1-qualification.json)
+M1 的两个独立 Release 进程各完成 1,204 秒 AV1 长播。每轮的暂停预览层显示 1 帧，另一可见定时层显示 28,903 帧，零丢帧、零损坏、零过期时钟采样。签发档位后，普通插件入口使用同一对解码镜像，通过本地和 HTTP 206 播放；两路各完成 7 次颜色回读与 11 次系统观测。实际进程 CPU 超限后，Flutter 收到会话级 `resource.exhausted`，同一控制器恢复 AVC 硬解。此前的显示层标识缺失、锁屏和丢帧记录保留在同一份回执中。[M1 Release 资格与公开播放记录](../../docs/superpowers/reports/evidence/2026-12-01-decoder-errors/macos-av1-qualification.json)
 
 Android 的受控帧预算测试此前已在 OPPO API 31 和小米电视 API 28 真机通过。新增 Flutter 用例在 API 36 模拟器上实测 540.8 毫秒内使用 628 毫秒进程 CPU，收到会话级资源错误，随后同一控制器恢复音频播放。这条用例的真机复验仍待设备连接。台账保留上一源码快照的四项完整通过记录。[Android 设备回执与观测数值](../../docs/superpowers/reports/evidence/2026-12-01-decoder-errors/android-process-budget.json)
 

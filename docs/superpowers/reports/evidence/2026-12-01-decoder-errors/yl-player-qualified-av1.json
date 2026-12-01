@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "key": {
+    "model": "MacBookPro17,1",
+    "osBuild": "26B123",
+    "decoderBuild": "8bfa64c24cbab03a747baf35e4a3b0e112d403820f1cd7f51dab239c7c883194:b5b422f3a1d5e1ea4fd0fb8d43e2b08f938086aa4af3ece56ffd2d079b2e7cc0",
+    "codec": 12,
+    "profile": 0,
+    "bitDepth": 8,
+    "chroma": 420,
+    "width": 320,
+    "height": 180,
+    "fpsNumerator": 24,
+    "fpsDenominator": 1,
+    "threads": 1,
+    "outputPixelFormat": 875704438
+  },
+  "limits": {
+    "windowNs": 1000000000,
+    "maxDecodeWallNs": 42000000,
+    "maxOwnedBytes": 3014656,
+    "maxFrames": 27,
+    "maxPacketBytes": 4096,
+    "maxCpuNs": 262000000
+  },
+  "baselineSHA256": "b0728761fc8aaecdcaa4d6c463c6acd620f2b363b84ed07e280f10d06f78053b",
+  "verificationSHA256": "bb65f611b30981ba8a75cb8e210045020dbe435cfc3dbdd8242d466d5b5b3784"
+}

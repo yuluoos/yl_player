@@ -1,9 +1,129 @@
 {
   "requirement": "ERR-08",
+  "recordedAt": "2026-12-02T01:07:17+08:00",
   "device": "Apple M1",
   "os": "macOS 27.2 (26B123)",
+  "sourceCommit": "855fac84",
   "productSourceHash": "9b11fe997f0013c8506ea8498828aba44871b4b5704ef90a0363e10744472698",
-  "status": "pending-visible-baseline-and-verification",
+  "profileSHA256": "5fa6bcedbe1f596a821de32e85e5994a5f31cf98a492adf790d370e3966628e4",
+  "protocolSHA256": "479256d7be8f50363a567b3f9ba5e42fd4e028e294a24397b6a588bc4f4a4ff8",
+  "historicalProtocol": "docs/superpowers/reports/evidence/2026-11-03-macos-qualified-format-matrix/qualification/protocol.json",
+  "fixture": {
+    "path": "packages/yl_player/example/assets/test_media/format_matrix/mkv-av1-opus.mkv",
+    "originalShortFixtureSHA256": "60d574496c5da711735f87a5eb1ac998791c4b482b6ff461bbaa9b434f98e920",
+    "regeneratedLongFixtureSHA256": "cbfc6b4848aa4dd4bd1458f53237bfeb4e1995543efd8b28788d38bb99556133",
+    "historicalLongFixtureSHA256": "fb92d296e8f48e5cecf6c317b0458c299de61a6bcaecb4ffa09a90d935b56707",
+    "continuousPacketCount": 28904,
+    "allCompressedPacketHashesMatchOriginalCycle": true,
+    "allPacketTimestampsMatchNearestFrameMs": true,
+    "strictFullAudioVideoDecodeExit": 0,
+    "synthesis": "Copy the original 96-frame video cycle through 28,904 packets using setts at nearest(N*1000/24) ms. Mux a new continuous 1204s 440Hz 48kHz stereo Opus track. The new file identity was frozen before either process."
+  },
+  "baseline": {
+    "rawLogSHA256": "b0728761fc8aaecdcaa4d6c463c6acd620f2b363b84ed07e280f10d06f78053b",
+    "elapsedSeconds": 1222.868,
+    "peaks": {
+      "maxOwnedBytes": 2364588,
+      "maxFrames": 21,
+      "maxPacketBytes": 168,
+      "maxCpuNs": 208881000,
+      "maxDecodeWallNs": 6751041
+    },
+    "controlPrelude": [
+      {
+        "transport": "file",
+        "pausedColorMarkers": 7,
+        "systemObservations": 11,
+        "http206Count": 0,
+        "completed": true
+      },
+      {
+        "transport": "http",
+        "pausedColorMarkers": 7,
+        "systemObservations": 11,
+        "http206Count": 1,
+        "completed": true
+      }
+    ],
+    "decodedContinuousFrames": 28904,
+    "systemDropped": 0,
+    "systemCorrupted": 0,
+    "staleClockEvents": 0,
+    "maxClockAgeMs": 18.048,
+    "maxWorkerGapMs": 20.378,
+    "continuousSeconds": 1204.521,
+    "previewFrames": 1,
+    "timedFrames": 28903,
+    "distinctVisibleLayers": true
+  },
+  "verification": {
+    "rawLogSHA256": "bb65f611b30981ba8a75cb8e210045020dbe435cfc3dbdd8242d466d5b5b3784",
+    "elapsedSeconds": 1222.726,
+    "peaks": {
+      "maxOwnedBytes": 2364588,
+      "maxFrames": 21,
+      "maxPacketBytes": 168,
+      "maxCpuNs": 226541000,
+      "maxDecodeWallNs": 1602416
+    },
+    "controlPrelude": [
+      {
+        "transport": "file",
+        "pausedColorMarkers": 7,
+        "systemObservations": 11,
+        "http206Count": 0,
+        "completed": true
+      },
+      {
+        "transport": "http",
+        "pausedColorMarkers": 7,
+        "systemObservations": 11,
+        "http206Count": 1,
+        "completed": true
+      }
+    ],
+    "decodedContinuousFrames": 28904,
+    "systemDropped": 0,
+    "systemCorrupted": 0,
+    "staleClockEvents": 0,
+    "maxClockAgeMs": 24.442,
+    "maxWorkerGapMs": 14.968,
+    "continuousSeconds": 1204.534,
+    "previewFrames": 1,
+    "timedFrames": 28903,
+    "distinctVisibleLayers": true
+  },
+  "publicRelease": {
+    "registration": "Public plugin registration and signed application resource, same signed decoder images as the measured host.",
+    "controls": [
+      {
+        "transport": "file",
+        "pausedColorMarkers": 7,
+        "systemObservations": 11,
+        "http206Count": 0,
+        "completed": true
+      },
+      {
+        "transport": "http",
+        "pausedColorMarkers": 7,
+        "systemObservations": 11,
+        "http206Count": 1,
+        "completed": true
+      }
+    ],
+    "controlConsoleSHA256": "f3fc2c90bfa09f9bbe90e57e7690ee7f5c66952b6f8fd068739bc9757a953833",
+    "budget": {
+      "passed": true,
+      "markers": [
+        "YL_SOFTWARE_LIMIT=dav1d resource.exhausted session recovered-hardware-avc"
+      ],
+      "cases": {
+        "qualified software playback reports process resource exhaustion and recovers": "success"
+      }
+    },
+    "budgetConsoleSHA256": "ccd8ec5e8b08a74c82aa36cb9752567def72f46986746c43e86e3eb618d5f926",
+    "packaging": "The two arm64 example hosts used ordinary generated plugin registration, the full signed Apple decoder framework from the frozen capture and the identical FFmpeg framework. Both packaged image hashes matched the issued profile. The outer example applications were ad hoc signed and passed deep strict signature verification."
+  },
   "priorAttempts": [
     {
       "admitted": false,
@@ -25,7 +145,7 @@
     },
     {
       "admitted": false,
-      "reason": "AppKit reported one dropped presentation frame on the visible timed layer during continuous playback.",
+      "reason": "CoreMedia image queue reported one dropped frame while the timed layer remained visible.",
       "rawConsoleSHA256": "c620ba041cc249301a42be56d8c331ac137aad06ac6b36f00b649d60c8813a08",
       "systemFrames": 28440,
       "systemDroppedFrames": 1,
@@ -37,7 +157,80 @@
       "minimumLeadMs": 30.303,
       "staleClockEvents": 0,
       "maxClockAgeMs": 18.199,
-      "maxWorkerGapMs": 15.431
+      "maxWorkerGapMs": 15.431,
+      "systemLogWindow": {
+        "imageQueue": {
+          "enqueued": 144,
+          "displayed": 143,
+          "dropped": 1,
+          "droppedAfterBeingSampledFromImageQueue": 0,
+          "flushed": 0,
+          "evicted": 0,
+          ">16ms late": 0,
+          "skipped": 0
+        },
+        "decodeDrops": 0,
+        "lateDecoderOutput": 0
+      }
+    },
+    {
+      "admitted": false,
+      "reason": "CoreMedia image queue reported one dropped frame while the timed layer remained visible.",
+      "rawConsoleSHA256": "26cb59114288c784951167269ffb73ed4b40736b8201ee07eef20bf7cf1ca110",
+      "systemFrames": 12240,
+      "systemDroppedFrames": 1,
+      "systemCorruptedFrames": 0,
+      "windowOcclusions": 0,
+      "schedulerDroppedFrames": 0,
+      "lateEnqueues": 0,
+      "blockedAttempts": 0,
+      "minimumLeadMs": 19.088,
+      "staleClockEvents": 0,
+      "maxClockAgeMs": 35.093,
+      "maxWorkerGapMs": 38.188,
+      "systemLogWindow": {
+        "imageQueue": {
+          "enqueued": 125,
+          "displayed": 124,
+          "dropped": 1,
+          "droppedAfterBeingSampledFromImageQueue": 0,
+          "flushed": 0,
+          "evicted": 0,
+          ">16ms late": 1,
+          "skipped": 0
+        },
+        "decodeDrops": 0,
+        "lateDecoderOutput": 0
+      }
+    },
+    {
+      "admitted": false,
+      "phase": "verification",
+      "reason": "Two system drops on the visible layer during the first local playback control.",
+      "rawConsoleSHA256": "deee7b5b7350d35e83c127f82c622f43ec279e5f4ea14ef6b1bead389d824407",
+      "systemDroppedFrames": 2,
+      "systemCorruptedFrames": 0
+    },
+    {
+      "admitted": false,
+      "phase": "verification",
+      "reason": "The console was locked and the display layer was not visible at file/play-0.",
+      "rawConsoleSHA256": "b10b9cc33a8babdaf2d77687ccd6f78c071a5a4558a19cd856634a31955e60ee",
+      "systemDroppedFrames": 0,
+      "systemCorruptedFrames": 0
+    },
+    {
+      "admitted": false,
+      "phase": "verification",
+      "reason": "The public local-file control observed a scheduler drop while starting playback.",
+      "rawConsoleSHA256": "91e10dba149ba247a50e118018b2b47d52db64cba42d364f69142f94a5775dae",
+      "positionUs": 68000,
+      "schedulerDroppedFrames": 1,
+      "timedEnqueuesAtObservation": 2,
+      "minimumLeadUs": 3943,
+      "lateTimedEnqueues": 0
     }
-  ]
+  ],
+  "profilePath": "docs/superpowers/reports/evidence/2026-12-01-decoder-errors/yl-player-qualified-av1.json",
+  "protocolPath": "docs/superpowers/reports/evidence/2026-12-01-decoder-errors/macos-av1-protocol.json"
 }
