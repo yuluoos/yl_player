@@ -1,0 +1,85 @@
+{
+  "schemaVersion": 1,
+  "requirement": "ERR-02",
+  "platform": "android",
+  "sourceHash": "f6760c27f3555e538a8f1223fbb08d854e7e0ba07b178b9afd44c60941534d1a",
+  "requirementsHash": "5bb5963e63a8330f80c72a7351aee478ecd912b2f85cd4162f5526b4ed99c1d3",
+  "coverage": "full",
+  "outcome": "passed",
+  "checks": [
+    {
+      "id": "confirmed-device-dns-failure-and-safe-user-guidance",
+      "outcome": "passed"
+    },
+    {
+      "id": "direct-and-redirected-lookup-references",
+      "outcome": "passed"
+    },
+    {
+      "id": "bounded-origin-requests",
+      "outcome": "passed"
+    },
+    {
+      "id": "hls-manifest-segment-and-probe",
+      "outcome": "passed"
+    },
+    {
+      "id": "genuine-server-errors-preserved",
+      "outcome": "passed"
+    },
+    {
+      "id": "source-fallback-and-recovery",
+      "outcome": "passed"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-err02-dns-fix/results.json",
+      "sha256": "8cc6b8db3d73a35adca5835ce03f78004dbd3d5953bb1a915a61e8332648f020"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-err02-dns-fix/direct1.png",
+      "sha256": "ed7704c7851bcf7794cc8934aeea08124fc7cf401d957d8386d30d43bd4e7257"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-err02-dns-fix/direct2.png",
+      "sha256": "18c7566acbf404dd65beeedfaa2ec41e548f0ef65a638add8da348db15682288"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-err02-dns-fix/redirect.png",
+      "sha256": "ef7a6eee5d7726fd4a5ccb6f15f94ba038d70af480ee845b0af079602b97a5e9"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-err02-dns-fix/real500.png",
+      "sha256": "4548a618592a13b286a35c38323d083b590ccc9a850901c4507d5d3c28696f38"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-err02-dns-fix/real502.png",
+      "sha256": "d63389841c31f324019e361c5d5d1570666353ac33668c3a0753e98ac0cd944c"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-err02-dns-fix/real404.png",
+      "sha256": "d75688395d9a0c351108f3b33ca0627c357c36a7946e99408fbabfb632e49831"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-err02-dns-fix/fallback.png",
+      "sha256": "db6ddb05545a1a267dcdd159b4d104b6da18de69e6c0b468226fb697062ea139"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-err02-dns-fix/recover.png",
+      "sha256": "9f2d37db0bdca2a6f4fb01f8801162f271466bf0a4ce1b8dc2c70e1d2d654c26"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-err02-dns-fix/manifest.png",
+      "sha256": "af156f79c8c82e6bc9dba6e0d88fc1f80608b3c852c3f618484a47a1be30010d"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-err02-dns-fix/segment.png",
+      "sha256": "b9293a854b81020465e084bdc93190fbfce0bd2bf29cb38d09b9253cd478c158"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-err02-dns-fix/probe.png",
+      "sha256": "e84c95362e1c66316d2deb61a7ca02fb44a75f624531b75e4032cec57fb37da1"
+    }
+  ]
+}

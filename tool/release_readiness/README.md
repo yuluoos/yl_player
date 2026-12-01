@@ -73,6 +73,10 @@ PERF-BASELINE / RELEASE-CONSUMERS / RELEASE-CI及platform=all。
 当前产品决定以需求v2.2为准：PD-01、PD-02、PD-03均已确认。历史P08计划中的
 “PD-02/03尚未确认”不是当前阻塞；具体DRM/Dolby/设备/参考缺口仍需独立解决。
 
+## 2026-12-02 小米电视正式包完成 Android ERR-02 验收
+
+TVS 在实际发生上游域名解析失败时记录播放线路与参考编号。修复版 armv7 APK 的 SHA-256 为 `0fb6067bd52fe82ac3312fda190a67b166fd2524a7078456cc8337de70031107`，与电视覆盖安装后回读的摘要一致。在两个独立进程中直接播放失败域名，以及经 302 跳转、打开 HLS 清单、请求分片和无扩展名媒体时，界面均显示“无法解析播放服务器地址”，参考编号与同进程的 `network.dns_failed` 日志吻合。受控重定向端点从修复前的四次请求降至一次。真实 500、502、404 保留各自的 HTTP 提示。首线路 DNS 失败后，后一线路的真实 500 及成功出画面分别通过复验。[实机回执](../../docs/superpowers/reports/evidence/2026-12-02-android-mitv-err02-dns-fix/results.json) · [整组验收声明](../../docs/superpowers/reports/evidence/2026-12-02-android-mitv-err02-dns-fix/acceptance.json)
+
 ## 2026-12-02 小米电视正式包 DNS 与 RTMP 故障验收
 
 Android ERR-02 在 TVS 正式 armv7 包（`e75f17b`）上验收失败。电视系统无法解析测试域名，但两个冷启动进程直接播放该地址时，以及第三个进程经 HTTP 302 跳转到同一地址时，用户提示均为“播放服务器发生错误（HTTP 500）”。三个屏幕编号均对应同进程的 `network.http_status.500`。受控重定向端点四次均返回 302。真实 404 对照正确显示资源未找到。需修复 DNS 失败原因在消费端媒体代理中的传递，并在签名分发包上复验。[DNS 失败回执与 HTTP 对照](../../docs/superpowers/reports/evidence/2026-12-02-android-mitv-distribution-dns-rtmp/dns.json)

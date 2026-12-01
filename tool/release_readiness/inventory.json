@@ -1627,6 +1627,16 @@
       "path": "docs/superpowers/reports/evidence/2026-12-02-apple-script-handoff/results.json",
       "sha256": "5e6ccefbb8774756df04b640e61d395ef416e47875adbae62934c88f08bc076c",
       "kind": "report"
+    },
+    "android-mitv-distribution-dns-fix-20261202": {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-err02-dns-fix/results.json",
+      "sha256": "8cc6b8db3d73a35adca5835ce03f78004dbd3d5953bb1a915a61e8332648f020",
+      "kind": "report"
+    },
+    "android-err02-distribution-acceptance-20261202": {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-err02-dns-fix/acceptance.json",
+      "sha256": "edf79e894b6885844b6ef3399b2d866fb7bd1fcc419c75e192a1bb18dbeac084",
+      "kind": "acceptance"
     }
   },
   "rows": [
@@ -2386,7 +2396,7 @@
       "requirement": "ERR-02",
       "platform": "android",
       "implementation": "implemented",
-      "verification": "failed",
+      "verification": "passed",
       "evidence": [
         "p05",
         "p06",
@@ -2397,10 +2407,12 @@
         "android-oppo-av-dns-script-followup-20261121",
         "android-mitv-remaining-acceptance-20261122",
         "android-mitv-decoder-playback-retest-20261122",
-        "android-mitv-distribution-dns-20261202"
+        "android-mitv-distribution-dns-20261202",
+        "android-mitv-distribution-dns-fix-20261202",
+        "android-err02-distribution-acceptance-20261202"
       ],
-      "acceptance": null,
-      "nextAction": "preserve-dns-cause-across-tvs-media-proxy-and-retest-signed-armv7"
+      "acceptance": "android-err02-distribution-acceptance-20261202",
+      "nextAction": "revalidate-on-relevant-source-or-acceptance-change"
     },
     {
       "requirement": "ERR-02",
@@ -3193,10 +3205,11 @@
         "android-mitv-request-budgets-consumer-20261122",
         "android-mitv-distribution-err11-err01-20261202",
         "android-mitv-distribution-dns-20261202",
-        "android-mitv-distribution-rtmp-20261202"
+        "android-mitv-distribution-rtmp-20261202",
+        "android-mitv-distribution-dns-fix-20261202"
       ],
       "acceptance": null,
-      "nextAction": "verify-dns-cause-preservation-and-remaining-error-families"
+      "nextAction": "qualify-remaining-error-families-after-distribution-dns-correlation"
     },
     {
       "requirement": "REG-DIAG",

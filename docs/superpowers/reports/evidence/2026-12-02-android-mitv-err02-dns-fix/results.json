@@ -1,0 +1,586 @@
+{
+  "requirement": "ERR-02",
+  "platform": "android",
+  "outcome": "passed",
+  "device": {
+    "model": "MiTV-MTTP0",
+    "api": 28,
+    "abi": "armeabi-v7a"
+  },
+  "package": {
+    "id": "com.example.tvs",
+    "versionName": "1.2.9",
+    "versionCode": 1002,
+    "abi": "armeabi-v7a",
+    "size": 32718529,
+    "sha256": "0fb6067bd52fe82ac3312fda190a67b166fd2524a7078456cc8337de70031107",
+    "installedSha256": "0fb6067bd52fe82ac3312fda190a67b166fd2524a7078456cc8337de70031107",
+    "certSha256": "57fda7cad32f5288520ca0d2f673dbd776082322a2e080bc5a43131ae1835050",
+    "tvsBase": "e75f17b5f7358f708bb03158468cbb10ea30770f",
+    "playerPin": "41e0b7fb9e2a7559a6158f008a157e66b9fd9f24",
+    "changedProductionFiles": {
+      "lib/providers/live_player_provider.dart": "e5cb16cc92ffaafb08ffbfef219e4a0d31310924741253c7db072ab82f649017",
+      "lib/providers/player_provider.dart": "17c5ad2f0948484c4f23060e26912ddb9a4962f1382cef6dd5c53e9200ab52f1",
+      "lib/utils/logger.dart": "5d3968d84f6ee9b8825fdee0f2ca4628a9f1e0552a436fd9dcc09827cd96a582",
+      "lib/utils/proxy_service.dart": "fa36badc76f61ed167e0f271b519f087d12bd4e5cc4f5b50539c8a348d75294d"
+    },
+    "regressionTest": {
+      "path": "test/modules/proxy/features/proxy_dns_failure_test.dart",
+      "sha256": "693dc0bf7318c4275f55099c2ab410cc4d9678eaab5d8b1782fe67d4e730ccd0"
+    },
+    "build": "Default TVS main.dart, Flutter --release --split-per-abi --target-platform android-arm, distribution signature verified; local uncommitted TVS fix, no hosted release."
+  },
+  "fixtures": {
+    "dnsHost": "tvs-err02-acceptance.invalid",
+    "direct": "MP4 on the reserved name",
+    "redirect": "HTTP 302 from loopback to the same MP4",
+    "manifest": "HLS playlist on the reserved name",
+    "segment": "HTTP 200 HLS playlist on loopback with a TS segment on the reserved name",
+    "probe": "extensionless media on the reserved name",
+    "httpControls": [
+      404,
+      500,
+      502
+    ],
+    "fallback": "unresolvable first URL then an HTTP 500 URL",
+    "recovery": "unresolvable first URL then an HLS marker video"
+  },
+  "originalFailure": {
+    "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-distribution-dns-rtmp/dns.json",
+    "sha256": "6cc3bfc3800efd9b068108490eb225b31835798fb5b3e1dc61dfb1ff161d1649"
+  },
+  "deviceResolution": "ping: unknown host tvs-err02-acceptance.invalid",
+  "method": "Cold-started the signed app for each case, used the standard subscription UI and checked the resumed TVS activity. Matched the on-screen DNS reference to the TVS proxy log in the same PID. Native HTTP diagnostics describe the local gateway response; its HTTP 502 is not treated as proof of DNS failure. For real HTTP controls the displayed ID instead matches native status diagnostics.",
+  "observations": "The direct route reported HTTP 500 before the fix. The controlled redirect issued four 302 responses before the fix and one now. The HLS segment case fetched its manifest before the failed segment lookup. The real 500, 502 and 404 retained their codes; mixed and recovered channels checked that one source cannot poison its successor. Counts describe origin HTTP requests, not DNS packets.",
+  "diagnosticScope": "Checked on-screen terminal text and same-process flutter:I and YlPlayer:E entries for the fixture hostname, synthetic query marker and redirect path.",
+  "sourceReview": {
+    "inventorySourceHash": "f6760c27f3555e538a8f1223fbb08d854e7e0ba07b178b9afd44c60941534d1a",
+    "verification": "237 focused Flutter tests passed on the four changed production files; full flutter analyze --no-pub passed. Regression includes genuine 404/500/502, failed connect, redirect hop, subscription replay and a previous segment failure in the same traffic session."
+  },
+  "cases": {
+    "direct1": {
+      "pid": 15832,
+      "message": "所有可用直播源播放失败。源 1/1（启动播放）：无法解析播放服务器地址，请检查网络或源地址（参考编号：tvs-0860b2d7d374f5e1）。请检查网络或源配置后重新选择频道，或尝试其他线路。",
+      "proxyDnsIds": [
+        "tvs-0860b2d7d374f5e1"
+      ],
+      "native": [
+        {
+          "reference": "db3e7e01-c123-4971-b1f9-653e3b17ed15",
+          "http": "502",
+          "code": "network.http_status.502"
+        },
+        {
+          "reference": "5b8b5f33-554b-4a92-b38c-d1c922dc7caf",
+          "http": "none",
+          "code": "load.cancelled"
+        }
+      ],
+      "requestEvents": [],
+      "sampledRGB": null,
+      "leaks": false
+    },
+    "direct2": {
+      "pid": 16554,
+      "message": "所有可用直播源播放失败。源 1/1（启动播放）：无法解析播放服务器地址，请检查网络或源地址（参考编号：tvs-f690ec90e151b635）。请检查网络或源配置后重新选择频道，或尝试其他线路。",
+      "proxyDnsIds": [
+        "tvs-f690ec90e151b635"
+      ],
+      "native": [
+        {
+          "reference": "d3a696c9-f8ce-478a-902b-2c806c4ca4c8",
+          "http": "502",
+          "code": "network.http_status.502"
+        },
+        {
+          "reference": "c975acea-26c6-4645-aa36-a1dfb776e83e",
+          "http": "none",
+          "code": "load.cancelled"
+        }
+      ],
+      "requestEvents": [],
+      "sampledRGB": null,
+      "leaks": false
+    },
+    "redirect": {
+      "pid": 16208,
+      "message": "所有可用直播源播放失败。源 1/1（启动播放）：无法解析播放服务器地址，请检查网络或源地址（参考编号：tvs-cf5b9b9e6f4e9e0e）。请检查网络或源配置后重新选择频道，或尝试其他线路。",
+      "proxyDnsIds": [
+        "tvs-cf5b9b9e6f4e9e0e"
+      ],
+      "native": [
+        {
+          "reference": "13fd600e-11ef-41e6-b4c1-f981d51461e8",
+          "http": "502",
+          "code": "network.http_status.502"
+        },
+        {
+          "reference": "48a19772-9370-4feb-867c-5e631b487fd3",
+          "http": "none",
+          "code": "load.cancelled"
+        }
+      ],
+      "requestEvents": [
+        {
+          "time": 1796150853.076826,
+          "path": "/redirect.mp4",
+          "status": 302
+        }
+      ],
+      "sampledRGB": null,
+      "leaks": false
+    },
+    "real500": {
+      "pid": 16917,
+      "message": "所有可用直播源播放失败。源 1/1（启动播放）：播放服务器发生错误（HTTP 500），请稍后重试或更换线路（参考编号：d55d29f7-eb77-47de-ba34-fedd98851d83）。请检查网络或源配置后重新选择频道，或尝试其他线路。",
+      "proxyDnsIds": [],
+      "native": [
+        {
+          "reference": "893832e9-7f45-4a5c-af6c-0c8e29df2c63",
+          "http": "500",
+          "code": "network.http_status.500"
+        },
+        {
+          "reference": "ab0c68df-be74-4749-948f-0d3530acd473",
+          "http": "500",
+          "code": "network.http_status.500"
+        },
+        {
+          "reference": "aa22205c-ad38-4f8c-a71c-dda613ad78ee",
+          "http": "500",
+          "code": "network.http_status.500"
+        },
+        {
+          "reference": "5dc5e407-c31b-4f0c-a705-9bb96222d218",
+          "http": "500",
+          "code": "network.http_status.500"
+        },
+        {
+          "reference": "d55d29f7-eb77-47de-ba34-fedd98851d83",
+          "http": "500",
+          "code": "network.http_status.500"
+        }
+      ],
+      "requestEvents": [
+        {
+          "time": 1796150911.968891,
+          "path": "/500.mp4",
+          "status": 500
+        },
+        {
+          "time": 1796150912.0412748,
+          "path": "/500.mp4",
+          "status": 500
+        },
+        {
+          "time": 1796150913.100181,
+          "path": "/500.mp4",
+          "status": 500
+        },
+        {
+          "time": 1796150915.1524348,
+          "path": "/500.mp4",
+          "status": 500
+        }
+      ],
+      "sampledRGB": null,
+      "leaks": false
+    },
+    "real502": {
+      "pid": 17274,
+      "message": "所有可用直播源播放失败。源 1/1（启动播放）：播放服务器发生错误（HTTP 502），请稍后重试或更换线路（参考编号：7d965eb5-26bd-482c-8cb2-f65973222665）。请检查网络或源配置后重新选择频道，或尝试其他线路。",
+      "proxyDnsIds": [],
+      "native": [
+        {
+          "reference": "7f3905ca-f760-44a2-90e9-12180e07f968",
+          "http": "502",
+          "code": "network.http_status.502"
+        },
+        {
+          "reference": "ca58dd4f-d360-4c61-a0ab-636c4e1630f2",
+          "http": "502",
+          "code": "network.http_status.502"
+        },
+        {
+          "reference": "6d2c68e5-2e04-459c-b1aa-499f3bedbdf1",
+          "http": "502",
+          "code": "network.http_status.502"
+        },
+        {
+          "reference": "29f90e87-dd19-4670-ab99-5a375eaa5e43",
+          "http": "502",
+          "code": "network.http_status.502"
+        },
+        {
+          "reference": "7d965eb5-26bd-482c-8cb2-f65973222665",
+          "http": "502",
+          "code": "network.http_status.502"
+        }
+      ],
+      "requestEvents": [
+        {
+          "time": 1796150943.974466,
+          "path": "/502.mp4",
+          "status": 502
+        },
+        {
+          "time": 1796150944.0479271,
+          "path": "/502.mp4",
+          "status": 502
+        },
+        {
+          "time": 1796150945.107878,
+          "path": "/502.mp4",
+          "status": 502
+        },
+        {
+          "time": 1796150947.297765,
+          "path": "/502.mp4",
+          "status": 502
+        }
+      ],
+      "sampledRGB": null,
+      "leaks": false
+    },
+    "real404": {
+      "pid": 17645,
+      "message": "所有可用直播源播放失败。源 1/1（启动播放）：未找到视频资源（HTTP 404），请重新解析或更换线路（参考编号：0b3516f6-d78c-45ae-bebd-dccdba8bded2）。请检查网络或源配置后重新选择频道，或尝试其他线路。",
+      "proxyDnsIds": [],
+      "native": [
+        {
+          "reference": "b1885cce-79ca-4b1a-9195-bc77d4e0d46d",
+          "http": "404",
+          "code": "network.http_status.404"
+        },
+        {
+          "reference": "de5a21dc-429b-4ad0-b64e-2598b32d5986",
+          "http": "404",
+          "code": "network.http_status.404"
+        },
+        {
+          "reference": "d22511fc-aa8d-4cdd-8bce-4b61907713a6",
+          "http": "404",
+          "code": "network.http_status.404"
+        },
+        {
+          "reference": "ca13f4d1-b2e3-4c6e-8ba4-8e42c1a4eddc",
+          "http": "404",
+          "code": "network.http_status.404"
+        },
+        {
+          "reference": "0b3516f6-d78c-45ae-bebd-dccdba8bded2",
+          "http": "404",
+          "code": "network.http_status.404"
+        }
+      ],
+      "requestEvents": [
+        {
+          "time": 1796150975.771008,
+          "path": "/404.mp4",
+          "status": 404
+        },
+        {
+          "time": 1796150975.850073,
+          "path": "/404.mp4",
+          "status": 404
+        },
+        {
+          "time": 1796150976.912856,
+          "path": "/404.mp4",
+          "status": 404
+        },
+        {
+          "time": 1796150979.041441,
+          "path": "/404.mp4",
+          "status": 404
+        }
+      ],
+      "sampledRGB": null,
+      "leaks": false
+    },
+    "fallback": {
+      "pid": 17994,
+      "message": "所有可用直播源播放失败。源 1/2（启动播放）：无法解析播放服务器地址，请检查网络或源地址（参考编号：tvs-c677f4808e8e6ece）；源 2/2（启动播放）：播放服务器发生错误（HTTP 500），请稍后重试或更换线路（参考编号：3246b433-8191-4db9-9c98-ce921033eed6）。请检查网络或源配置后重新选择频道，或尝试其他线路。",
+      "proxyDnsIds": [
+        "tvs-c677f4808e8e6ece"
+      ],
+      "native": [
+        {
+          "reference": "73c9b960-3ba0-48be-b892-77ff5a118240",
+          "http": "502",
+          "code": "network.http_status.502"
+        },
+        {
+          "reference": "e823e95b-611e-415f-88ba-159d7d3b7e41",
+          "http": "none",
+          "code": "load.cancelled"
+        },
+        {
+          "reference": "abcf4263-8a8a-4f85-81f7-a75bc52c434d",
+          "http": "500",
+          "code": "network.http_status.500"
+        },
+        {
+          "reference": "7fdb09f3-36aa-4b12-9bab-0853fb79ea0d",
+          "http": "500",
+          "code": "network.http_status.500"
+        },
+        {
+          "reference": "f5552c06-e97a-43d4-914a-88097012cf74",
+          "http": "500",
+          "code": "network.http_status.500"
+        },
+        {
+          "reference": "fc4a6ccd-f094-4814-83dc-28d157ae2296",
+          "http": "500",
+          "code": "network.http_status.500"
+        },
+        {
+          "reference": "3246b433-8191-4db9-9c98-ce921033eed6",
+          "http": "500",
+          "code": "network.http_status.500"
+        }
+      ],
+      "requestEvents": [
+        {
+          "time": 1796151008.004709,
+          "path": "/500.mp4",
+          "status": 500
+        },
+        {
+          "time": 1796151008.0562181,
+          "path": "/500.mp4",
+          "status": 500
+        },
+        {
+          "time": 1796151009.107977,
+          "path": "/500.mp4",
+          "status": 500
+        },
+        {
+          "time": 1796151011.163626,
+          "path": "/500.mp4",
+          "status": 500
+        }
+      ],
+      "sampledRGB": null,
+      "leaks": false
+    },
+    "recover": {
+      "pid": 18383,
+      "message": "",
+      "proxyDnsIds": [
+        "tvs-23e7ecdf435178b5"
+      ],
+      "native": [
+        {
+          "reference": "7b40d74e-9ac7-423d-bb40-c670eeefa2f2",
+          "http": "502",
+          "code": "network.http_status.502"
+        },
+        {
+          "reference": "d183cfc0-a5b7-4133-a148-491425c7ad89",
+          "http": "none",
+          "code": "load.cancelled"
+        }
+      ],
+      "requestEvents": [
+        {
+          "time": 1796151039.946949,
+          "path": "/good.m3u8",
+          "status": 200
+        },
+        {
+          "time": 1796151040.019527,
+          "path": "/marker.ts",
+          "status": 200
+        },
+        {
+          "time": 1796151042.50512,
+          "path": "/marker.ts",
+          "status": 200
+        },
+        {
+          "time": 1796151042.761017,
+          "path": "/marker.ts",
+          "status": 200
+        },
+        {
+          "time": 1796151042.993449,
+          "path": "/marker.ts",
+          "status": 200
+        },
+        {
+          "time": 1796151043.363776,
+          "path": "/marker.ts",
+          "status": 200
+        },
+        {
+          "time": 1796151043.653891,
+          "path": "/marker.ts",
+          "status": 200
+        },
+        {
+          "time": 1796151043.849528,
+          "path": "/marker.ts",
+          "status": 200
+        },
+        {
+          "time": 1796151043.957053,
+          "path": "/marker.ts",
+          "status": 200
+        },
+        {
+          "time": 1796151047.532207,
+          "path": "/marker.ts",
+          "status": 200
+        }
+      ],
+      "sampledRGB": [
+        [
+          0,
+          55,
+          77
+        ],
+        [
+          255,
+          134,
+          34
+        ],
+        [
+          144,
+          30,
+          117
+        ]
+      ],
+      "leaks": false
+    },
+    "manifest": {
+      "pid": 19183,
+      "message": "所有可用直播源播放失败。源 1/1（启动播放）：无法解析播放服务器地址，请检查网络或源地址（参考编号：tvs-321e5ad31292e6c9）。请检查网络或源配置后重新选择频道，或尝试其他线路。",
+      "proxyDnsIds": [
+        "tvs-321e5ad31292e6c9"
+      ],
+      "native": [
+        {
+          "reference": "3d1b2bcf-cae1-4a29-9bfc-d4adb302d447",
+          "http": "502",
+          "code": "network.http_status.502"
+        },
+        {
+          "reference": "c048cf0d-6a9a-4437-8c09-e6bc241d32b0",
+          "http": "none",
+          "code": "load.cancelled"
+        }
+      ],
+      "requestEvents": [],
+      "sampledRGB": null,
+      "leaks": false
+    },
+    "segment": {
+      "pid": 19544,
+      "message": "所有可用直播源播放失败。源 1/1（启动播放）：无法解析播放服务器地址，请检查网络或源地址（参考编号：tvs-592a0a8c33b00ada）。请检查网络或源配置后重新选择频道，或尝试其他线路。",
+      "proxyDnsIds": [
+        "tvs-592a0a8c33b00ada"
+      ],
+      "native": [
+        {
+          "reference": "02e92801-5ef8-413a-a5bb-2612d265c0ac",
+          "http": "502",
+          "code": "network.http_status.502"
+        },
+        {
+          "reference": "c2556fc8-34a2-4042-8a71-449e885a1d6b",
+          "http": "none",
+          "code": "load.cancelled"
+        }
+      ],
+      "requestEvents": [
+        {
+          "time": 1796151124.091466,
+          "path": "/segment-failure.m3u8",
+          "status": 200
+        }
+      ],
+      "sampledRGB": null,
+      "leaks": false
+    },
+    "probe": {
+      "pid": 19895,
+      "message": "所有可用直播源播放失败。源 1/1（启动播放）：无法解析播放服务器地址，请检查网络或源地址（参考编号：tvs-65b6091a0747bd6c）。请检查网络或源配置后重新选择频道，或尝试其他线路。",
+      "proxyDnsIds": [
+        "tvs-65b6091a0747bd6c"
+      ],
+      "native": [
+        {
+          "reference": "142ca7f2-b444-4edd-822b-7c5cf6e980e3",
+          "http": "502",
+          "code": "network.http_status.502"
+        },
+        {
+          "reference": "fa4f9912-a1fe-43c8-a253-9ddd8bd32c03",
+          "http": "none",
+          "code": "load.cancelled"
+        }
+      ],
+      "requestEvents": [],
+      "sampledRGB": null,
+      "leaks": false
+    }
+  },
+  "cleanup": {
+    "temporarySubscriptionRemoved": true,
+    "originalSubscriptionPreserved": true,
+    "reversePortsRemoved": [
+      27911
+    ],
+    "foregroundAfter": "TVS home",
+    "installedPackageRetained": true
+  },
+  "screens": [
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-err02-dns-fix/direct1.png",
+      "sha256": "ed7704c7851bcf7794cc8934aeea08124fc7cf401d957d8386d30d43bd4e7257"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-err02-dns-fix/direct2.png",
+      "sha256": "18c7566acbf404dd65beeedfaa2ec41e548f0ef65a638add8da348db15682288"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-err02-dns-fix/redirect.png",
+      "sha256": "ef7a6eee5d7726fd4a5ccb6f15f94ba038d70af480ee845b0af079602b97a5e9"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-err02-dns-fix/real500.png",
+      "sha256": "4548a618592a13b286a35c38323d083b590ccc9a850901c4507d5d3c28696f38"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-err02-dns-fix/real502.png",
+      "sha256": "d63389841c31f324019e361c5d5d1570666353ac33668c3a0753e98ac0cd944c"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-err02-dns-fix/real404.png",
+      "sha256": "d75688395d9a0c351108f3b33ca0627c357c36a7946e99408fbabfb632e49831"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-err02-dns-fix/fallback.png",
+      "sha256": "db6ddb05545a1a267dcdd159b4d104b6da18de69e6c0b468226fb697062ea139"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-err02-dns-fix/recover.png",
+      "sha256": "9f2d37db0bdca2a6f4fb01f8801162f271466bf0a4ce1b8dc2c70e1d2d654c26"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-err02-dns-fix/manifest.png",
+      "sha256": "af156f79c8c82e6bc9dba6e0d88fc1f80608b3c852c3f618484a47a1be30010d"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-err02-dns-fix/segment.png",
+      "sha256": "b9293a854b81020465e084bdc93190fbfce0bd2bf29cb38d09b9253cd478c158"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-err02-dns-fix/probe.png",
+      "sha256": "e84c95362e1c66316d2deb61a7ca02fb44a75f624531b75e4032cec57fb37da1"
+    }
+  ]
+}
