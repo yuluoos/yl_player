@@ -1,0 +1,191 @@
+{
+  "requirement": "ERR-12",
+  "platform": "android",
+  "outcome": "passed",
+  "coverage": "consumer StateError correlation and native unknown error regression",
+  "scope": "Same locally signed armv7 AOT Release host and controlled native throws as the failed receipt. TVS LivePlayerController and Logger are from the corrected consumer working tree. The probe inspects the actual consumer error state and Android logcat, not the distribution APK or the rendered dialog.",
+  "previousReceipt": {
+    "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-unknown-error/results.json",
+    "sha256": "ab10d0b6e2f279102d11e66c6d048349b5be734761c937041035d80e5bbe68d4"
+  },
+  "playerBaseCommit": "e34a1728d67796b9ebac01597a504d6442b0db1d",
+  "tvs": {
+    "baseCommit": "ff51afb559d0567bc3d36d34a638d54590dd15f7",
+    "modifiedProductionFiles": {
+      "lib/utils/live_player_controller.dart": "3e4fd3eb6a6e422e8bd01964c17b198fd90d85d26b0d81043a2e8cd3c3351d22",
+      "lib/utils/logger.dart": "4ca95e61cbd2936b47ea2a1a41f2446af2a16119b2813351f722eaae133f77fc"
+    },
+    "otherProductionInputs": "Identical to the previous receipt.",
+    "regressionTest": {
+      "path": "test/modules/live/features/live_attempt_diagnostics_test.dart",
+      "sha256": "2d5089b64336e4278196780014f9baf782c34f55bec7d76d7969afef53b7a71c"
+    },
+    "verifiedFixCommit": "e75f17b5f7358f708bb03158468cbb10ea30770f"
+  },
+  "build": {
+    "flutter": "3.50.0",
+    "entrypointSha256": "73c6bd73e7145a21cbf483c52fb3918cf7b8e1e93d7a0fa1d89cf0946ebc589f",
+    "instrumentedCoordinatorSha256": "67bc800b2e923f1c97052fe003be481ed051863e6f294939c20ca1c4bbb82ea7",
+    "steps": [
+      "Run the sibling 2026-12-02-android-mitv-release-consumer/prepare.py with the TVS checkout and a new host path.",
+      "Run inject.py <prepared host>.",
+      "Inside the host, run flutter pub get --offline and flutter build apk --release --target-platform android-arm --no-pub -t lib/unknown.dart.",
+      "Install the APK, cold-start twice, capture logcat for each PID using -v time flutter:I YlPlayer:E *:S, then run verify_log.py on each capture. The verifier checks the recorded observations. See each outcome for the ERR-12 verdict.",
+      "Use the corrected TVS sources. Require outcome=passed for every row. For the Dart row, match the displayed reference to its diagnostics and one TVS playback log line for the opening stage; require distinct references across cold starts."
+    ]
+  },
+  "localVerification": {
+    "flutterAnalyze": "No issues found",
+    "targetedFlutterTests": 71,
+    "tests": [
+      "test/modules/live/features/live_attempt_diagnostics_test.dart",
+      "test/modules/player/features/video_playback_error_test.dart"
+    ]
+  },
+  "device": {
+    "package": "dev.ylplayer.acceptance.err03",
+    "originalTvsApkSha256Before": "aa306fe825ccc0a7721e3b5bff8c9e293d30b2d44abd960106b393ab315edc4a",
+    "apkSha256": "ac0ecf6970bfef3c2213539687c0c8d76f91a57761e64ea46d04d97e00608189",
+    "signerSha256": "57fda7cad32f5288520ca0d2f673dbd776082322a2e080bc5a43131ae1835050",
+    "model": "MiTV-MTTP0",
+    "api": 28,
+    "abi": "armeabi-v7a",
+    "debuggable": false,
+    "aot": true,
+    "runs": [
+      {
+        "run": 1,
+        "pid": 11612,
+        "terminal": "completed",
+        "consoleSha256": "98663921ad0cf2c597d577b5bcd1c3947011c5d6139bd31007ce3ff16696915c",
+        "rows": [
+          {
+            "scenario": "opening",
+            "stage": "opening",
+            "code": "internal.failure",
+            "scope": "command",
+            "reference": "cf55d985-f076-4b53-af81-79e410080a59",
+            "diagnostics": "源 1/1：stage=opening, code=internal.failure, category=internal, scope=command, retryable=false, diagnosticId=cf55d985-f076-4b53-af81-79e410080a59",
+            "message": "所有可用直播源播放失败。源 1/1（启动播放）：播放器内部错误，请重新打开视频（参考编号：cf55d985-f076-4b53-af81-79e410080a59）。请检查网络或源配置后重新选择频道，或尝试其他线路。",
+            "outcome": "passed",
+            "nativeLog": "diagnosticId=cf55d985-f076-4b53-af81-79e410080a59 type=IllegalStateException httpStatus=none code=internal.failure reason=An internal player failure occurred."
+          },
+          {
+            "scenario": "playback",
+            "stage": "playback",
+            "code": "platform.failure",
+            "scope": "session",
+            "reference": "7e845c22-d0d9-4e0a-9408-9e5d3c34b3bf",
+            "diagnostics": "源 1/1：stage=playback, code=platform.failure, category=platform, scope=session, retryable=false, diagnosticId=7e845c22-d0d9-4e0a-9408-9e5d3c34b3bf",
+            "message": "直播播放失败。源 1/1（播放中断）：系统播放器发生错误，请重新打开视频（参考编号：7e845c22-d0d9-4e0a-9408-9e5d3c34b3bf）",
+            "outcome": "passed",
+            "nativeLog": "diagnosticId=7e845c22-d0d9-4e0a-9408-9e5d3c34b3bf type=l01 httpStatus=none code=platform.failure reason=The playback platform failed."
+          },
+          {
+            "scenario": "playback",
+            "stage": "reconnecting",
+            "code": "internal.failure",
+            "scope": "command",
+            "reference": "9d59ec6e-e744-4905-8ac7-a163374943a5",
+            "diagnostics": "源 1/1：stage=reconnecting, code=internal.failure, category=internal, scope=command, retryable=false, diagnosticId=9d59ec6e-e744-4905-8ac7-a163374943a5",
+            "message": "源 1/1（重新连接）：播放器内部错误，请重新打开视频（参考编号：9d59ec6e-e744-4905-8ac7-a163374943a5）",
+            "outcome": "passed",
+            "nativeLog": "diagnosticId=9d59ec6e-e744-4905-8ac7-a163374943a5 type=IllegalStateException httpStatus=none code=internal.failure reason=An internal player failure occurred."
+          },
+          {
+            "scenario": "playback",
+            "stage": "reconnecting",
+            "code": "internal.failure",
+            "scope": "command",
+            "reference": "a94aada7-40e9-4034-b4c0-bcd2a6b6caff",
+            "diagnostics": "源 1/1：stage=reconnecting, code=internal.failure, category=internal, scope=command, retryable=false, diagnosticId=a94aada7-40e9-4034-b4c0-bcd2a6b6caff",
+            "message": "源 1/1（重新连接）：播放器内部错误，请重新打开视频（参考编号：a94aada7-40e9-4034-b4c0-bcd2a6b6caff）。请检查网络或源配置后重新选择频道，或尝试其他线路。",
+            "outcome": "passed",
+            "nativeLog": "diagnosticId=a94aada7-40e9-4034-b4c0-bcd2a6b6caff type=IllegalStateException httpStatus=none code=internal.failure reason=An internal player failure occurred."
+          },
+          {
+            "scenario": "dart",
+            "stage": "opening",
+            "diagnostics": "源 1/1：stage=opening, code=unknown, diagnosticId=tvs-1c1fa82adc0a3012",
+            "message": "所有可用直播源播放失败。源 1/1（启动播放）：视频加载失败（参考编号：tvs-1c1fa82adc0a3012）。请检查网络或源配置后重新选择频道，或尝试其他线路。",
+            "upstreamReference": null,
+            "displayReference": "tvs-1c1fa82adc0a3012",
+            "referenceMatchesDiagnostics": true,
+            "outcome": "passed",
+            "consumerLog": "TVS playback stage=opening, code=unknown, diagnosticId=tvs-1c1fa82adc0a3012"
+          }
+        ],
+        "evidenceLog": "run-1.txt",
+        "evidenceLogSha256": "edf0de992936630d19098529e9ff7cc7ef83f9bbd49f0bf01ad2d6afa1121220"
+      },
+      {
+        "run": 2,
+        "pid": 11765,
+        "terminal": "completed",
+        "consoleSha256": "50189200c61aed51fa0008d5b4423ca0740fffb216b35f08c9388430b6477dfa",
+        "rows": [
+          {
+            "scenario": "opening",
+            "stage": "opening",
+            "code": "internal.failure",
+            "scope": "command",
+            "reference": "91d2be5f-4d16-46b3-8ad9-a22056527760",
+            "diagnostics": "源 1/1：stage=opening, code=internal.failure, category=internal, scope=command, retryable=false, diagnosticId=91d2be5f-4d16-46b3-8ad9-a22056527760",
+            "message": "所有可用直播源播放失败。源 1/1（启动播放）：播放器内部错误，请重新打开视频（参考编号：91d2be5f-4d16-46b3-8ad9-a22056527760）。请检查网络或源配置后重新选择频道，或尝试其他线路。",
+            "outcome": "passed",
+            "nativeLog": "diagnosticId=91d2be5f-4d16-46b3-8ad9-a22056527760 type=IllegalStateException httpStatus=none code=internal.failure reason=An internal player failure occurred."
+          },
+          {
+            "scenario": "playback",
+            "stage": "playback",
+            "code": "platform.failure",
+            "scope": "session",
+            "reference": "6604c856-709c-48c9-97cf-09ed3a07e233",
+            "diagnostics": "源 1/1：stage=playback, code=platform.failure, category=platform, scope=session, retryable=false, diagnosticId=6604c856-709c-48c9-97cf-09ed3a07e233",
+            "message": "直播播放失败。源 1/1（播放中断）：系统播放器发生错误，请重新打开视频（参考编号：6604c856-709c-48c9-97cf-09ed3a07e233）",
+            "outcome": "passed",
+            "nativeLog": "diagnosticId=6604c856-709c-48c9-97cf-09ed3a07e233 type=l01 httpStatus=none code=platform.failure reason=The playback platform failed."
+          },
+          {
+            "scenario": "playback",
+            "stage": "reconnecting",
+            "code": "internal.failure",
+            "scope": "command",
+            "reference": "98b809e3-326d-4e2d-88b9-3ff962ba347d",
+            "diagnostics": "源 1/1：stage=reconnecting, code=internal.failure, category=internal, scope=command, retryable=false, diagnosticId=98b809e3-326d-4e2d-88b9-3ff962ba347d",
+            "message": "源 1/1（重新连接）：播放器内部错误，请重新打开视频（参考编号：98b809e3-326d-4e2d-88b9-3ff962ba347d）",
+            "outcome": "passed",
+            "nativeLog": "diagnosticId=98b809e3-326d-4e2d-88b9-3ff962ba347d type=IllegalStateException httpStatus=none code=internal.failure reason=An internal player failure occurred."
+          },
+          {
+            "scenario": "playback",
+            "stage": "reconnecting",
+            "code": "internal.failure",
+            "scope": "command",
+            "reference": "aec3ea8b-f4ad-43f4-967b-408254f4001d",
+            "diagnostics": "源 1/1：stage=reconnecting, code=internal.failure, category=internal, scope=command, retryable=false, diagnosticId=aec3ea8b-f4ad-43f4-967b-408254f4001d",
+            "message": "源 1/1（重新连接）：播放器内部错误，请重新打开视频（参考编号：aec3ea8b-f4ad-43f4-967b-408254f4001d）。请检查网络或源配置后重新选择频道，或尝试其他线路。",
+            "outcome": "passed",
+            "nativeLog": "diagnosticId=aec3ea8b-f4ad-43f4-967b-408254f4001d type=IllegalStateException httpStatus=none code=internal.failure reason=An internal player failure occurred."
+          },
+          {
+            "scenario": "dart",
+            "stage": "opening",
+            "diagnostics": "源 1/1：stage=opening, code=unknown, diagnosticId=tvs-170485f3bd2a0c94",
+            "message": "所有可用直播源播放失败。源 1/1（启动播放）：视频加载失败（参考编号：tvs-170485f3bd2a0c94）。请检查网络或源配置后重新选择频道，或尝试其他线路。",
+            "upstreamReference": null,
+            "displayReference": "tvs-170485f3bd2a0c94",
+            "referenceMatchesDiagnostics": true,
+            "outcome": "passed",
+            "consumerLog": "TVS playback stage=opening, code=unknown, diagnosticId=tvs-170485f3bd2a0c94"
+          }
+        ],
+        "evidenceLog": "run-2.txt",
+        "evidenceLogSha256": "dbd1e119c121e9d400e622b0ffac2789f3750232247126aee83b7915e20cc520"
+      }
+    ],
+    "installedSha256": "ac0ecf6970bfef3c2213539687c0c8d76f91a57761e64ea46d04d97e00608189",
+    "removed": true,
+    "originalTvsApkSha256After": "aa306fe825ccc0a7721e3b5bff8c9e293d30b2d44abd960106b393ab315edc4a"
+  }
+}
