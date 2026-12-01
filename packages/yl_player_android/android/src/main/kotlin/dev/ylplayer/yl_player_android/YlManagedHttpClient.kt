@@ -4,6 +4,7 @@ import java.io.Closeable
 import java.io.EOFException
 import java.io.IOException
 import java.net.ProtocolException
+import java.util.Collections
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.Executors
@@ -84,10 +85,27 @@ internal class YlManagedHttpClient(
     private val redirects = YlManagedRedirectInterceptor(network?.maxRedirects ?: 20, credentials)
     private class HopStatus { var code: Int? = null }
     private class InvalidBodySpan : ProtocolException("Body exceeds validated byte span")
-    private val calls = java.util.concurrent.ConcurrentHashMap.newKeySet<ResourceCall>()
-    override fun newCall(request: Request): Call = ResourceCall(request).also { calls.add(it) }
-    fun cancelAll() { calls.toList().forEach { it.cancel() }; calls.clear() }
-    fun close() { cancelAll(); client.connectionPool.evictAll(); client.dispatcher.executorService.shutdown() }
+    private val calls = Collections.synchronizedSet(mutableSetOf<ResourceCall>())
+    private var closed = false
+    override fun newCall(request: Request): Call = ResourceCall(request).also { call ->
+        val registered = synchronized(calls) { !closed && calls.add(call) }
+        if (!registered) call.cancel()
+    }
+    fun cancelAll() = cancelCalls(closing = false)
+    fun close() {
+        cancelCalls(closing = true)
+        client.connectionPool.evictAll()
+        client.dispatcher.executorService.shutdown()
+    }
+    private fun cancelCalls(closing: Boolean) {
+        val pending = synchronized(calls) {
+            if (closing) closed = true
+            calls.toList()
+        }
+        // cancel() takes the call's own lock and unregisters it. Keep calls
+        // registered after the snapshot available for the next cancellation.
+        pending.forEach { it.cancel() }
+    }
 
     private inner class ResourceCall(private val original: Request) : Call {
         private val executed = AtomicBoolean()
@@ -109,7 +127,7 @@ internal class YlManagedHttpClient(
         override fun isExecuted() = executed.get()
         override fun isCanceled() = cancelled
         override fun timeout() = Timeout.NONE // Explicitly no overall timeout contract.
-        public override fun clone(): Call = ResourceCall(original)
+        public override fun clone(): Call = newCall(original)
         override fun cancel() {
             synchronized(lock) {
                 cancelled = true

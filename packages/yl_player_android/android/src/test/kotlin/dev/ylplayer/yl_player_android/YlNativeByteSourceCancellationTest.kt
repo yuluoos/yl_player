@@ -1,6 +1,7 @@
 package dev.ylplayer.yl_player_android
 
 import okhttp3.HttpUrl.Companion.toHttpUrl
+import okhttp3.Call
 import okhttp3.Request
 import okhttp3.Response
 import okhttp3.ResponseBody
@@ -8,8 +9,47 @@ import okhttp3.Protocol
 import okio.Buffer
 import kotlin.test.*
 import java.nio.ByteBuffer
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 
 class YlNativeByteSourceCancellationTest {
+    @Test fun bulkCancellationKeepsConcurrentCallsReachableUntilCancelled() {
+        val url = "http://127.0.0.1/fixture".toHttpUrl()
+        val client = YlManagedHttpClient(YlOriginCredentialPolicy(url, emptyMap(), emptyMap()), null)
+        val request = Request.Builder().url(url).build()
+        val worker = Executors.newSingleThreadExecutor()
+        val started = CountDownLatch(1)
+        try {
+            val calls = worker.submit<List<Call>> {
+                started.countDown()
+                List(8192) { index ->
+                    client.newCall(request).also { if (index % 2 == 0) it.cancel() }
+                }
+            }
+            assertTrue(started.await(5, TimeUnit.SECONDS))
+            while (!calls.isDone) client.cancelAll()
+            client.cancelAll()
+            assertTrue(calls.get().all { it.isCanceled() })
+        } finally {
+            worker.shutdownNow()
+            client.close()
+        }
+    }
+
+    @Test fun closeCancelsClonesAndPreventsNewWork() {
+        val url = "http://127.0.0.1/fixture".toHttpUrl()
+        val client = YlManagedHttpClient(YlOriginCredentialPolicy(url, emptyMap(), emptyMap()), null)
+        val request = Request.Builder().url(url).build()
+        val original = client.newCall(request)
+        val clone = original.clone()
+        client.close()
+        for (call in listOf(original, clone, original.clone(), client.newCall(request))) {
+            assertTrue(call.isCanceled())
+            assertFailsWith<YlRequestCancelledException> { call.execute() }
+        }
+    }
+
     @Test fun failedAvioReadRetainsCauseAcrossSeekAndClearsAfterSuccessfulRead() {
         var fails = true
         val source = YlFailureRecordingByteSource(object : YlNativeByteSource {

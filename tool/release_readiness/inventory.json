@@ -1457,6 +1457,11 @@
       "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-errors/results.json",
       "kind": "report",
       "sha256": "0e06abadd1903ce3e3ad651fd21a3b65b3e033fa318a8466d61557740efb1620"
+    },
+    "android-mitv-http-403-20261202": {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-http-403/results.json",
+      "kind": "report",
+      "sha256": "4ac819a627b67cf48298ccc5f4f8920918f5def710fcab4fb7454c86d473ebee"
     }
   },
   "rows": [
@@ -2275,10 +2280,11 @@
         "android-oppo-network-and-resource-regressions-20261121",
         "android-oppo-dash-network-and-resolver-20261121",
         "android-mitv-remaining-acceptance-20261122",
-        "android-mitv-request-budgets-consumer-20261122"
+        "android-mitv-request-budgets-consumer-20261122",
+        "android-mitv-http-403-20261202"
       ],
       "acceptance": null,
-      "nextAction": "qualify-other-platforms-and-profiles-after-mitv-default-and-managed-denial-budgets"
+      "nextAction": "verify-release-consumer-after-mitv-hls-and-dash-denial-recovery"
     },
     {
       "requirement": "ERR-03",

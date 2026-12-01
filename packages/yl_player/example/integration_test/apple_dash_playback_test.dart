@@ -412,7 +412,7 @@ List<YlPlayerEvent> _events(YlPlayerController player) {
   return events;
 }
 
-void registerDashNetworkTests() {
+void registerDashForbiddenTests(YlPlaybackEngine expectedEngine) {
   for (final (kind, path) in [
     ('manifest', '/manifest.mpd'),
     ('index range', '/period0/indexed-0.mp4'),
@@ -468,14 +468,24 @@ void registerDashNetworkTests() {
       }
       if (kind == 'index range') {
         final match = RegExp(
-          r'<BaseURL>indexed-0\.mp4</BaseURL>\s*<SegmentBase indexRange="(\d+-\d+)"',
+          r'<BaseURL>indexed-0\.mp4</BaseURL>\s*<SegmentBase indexRange="(\d+)-(\d+)"',
         ).firstMatch(server.manifestsServed.single);
         expect(match, isNotNull);
-        expect(denied.single.header('range'), 'bytes=${match!.group(1)}');
+        final indexRange = 'bytes=${match!.group(1)}-${match.group(2)}';
+        // This fixture starts with initialization bytes immediately before
+        // the index. Media3 may request both in a single bounded read.
+        expect(
+          denied.single.header('range'),
+          isIn([
+            indexRange,
+            if (expectedEngine == YlPlaybackEngine.media3)
+              'bytes=0-${match.group(2)}',
+          ]),
+        );
       }
       server.responseStatusByPrefix.remove(path);
       final recovered = await player.load(source);
-      await _render(player, recovered, events);
+      await _render(player, recovered, events, expectedEngine: expectedEngine);
       expect(server.requestsFor(path).length, greaterThan(1));
       if (kind == 'index range') {
         final range = denied.single.header('range');
@@ -489,7 +499,10 @@ void registerDashNetworkTests() {
       }
     });
   }
+}
 
+void registerDashNetworkTests() {
+  registerDashForbiddenTests(YlPlaybackEngine.avPlayer);
   for (final sendHeaders in [false, true]) {
     final phase = sendHeaders ? 'read' : 'connect';
     testWidgets('managed DASH reports the $phase deadline for a stalled MPD', (
@@ -539,15 +552,16 @@ void registerDashNetworkTests() {
 Future<void> _render(
   YlPlayerController player,
   YlPlaybackSession session,
-  List<YlPlayerEvent> events,
-) async {
+  List<YlPlayerEvent> events, {
+  YlPlaybackEngine expectedEngine = YlPlaybackEngine.avPlayer,
+}) async {
   await readyAndPlay(player, session);
   expect(
     events.whereType<YlFirstFrameEvent>().any((e) => e.sessionId == session.id),
     isTrue,
   );
   expect(player.state.sessionId, session.id);
-  expect(player.state.engine, YlPlaybackEngine.avPlayer);
+  expect(player.state.engine, expectedEngine);
   expect(player.state.videoGeometry?.displaySize.width, greaterThan(0));
   expect(player.state.videoGeometry?.displaySize.height, greaterThan(0));
   expect(player.state.audioTracks.any((t) => t.isSelected), isTrue);

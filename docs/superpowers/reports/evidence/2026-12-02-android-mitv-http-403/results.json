@@ -1,0 +1,103 @@
+{
+  "baseCommit": "82f551e8b97791fc84b632ba87e9573930e0b3e7",
+  "productSourceHash": "f6760c27f3555e538a8f1223fbb08d854e7e0ba07b178b9afd44c60941534d1a",
+  "requirement": "ERR-03",
+  "device": {
+    "model": "MiTV-MTTP0",
+    "api": 28,
+    "abi": "armeabi-v7a"
+  },
+  "configuration": "Flutter Debug APK on physical Android TV with local authenticated HTTP fixtures",
+  "command": "flutter test --no-pub --reporter expanded -d <device> integration_test/android_managed_fault_isolation_test.dart",
+  "workingDirectory": "packages/yl_player/example",
+  "testedFilesSha256": {
+    "packages/yl_player/example/integration_test/android_managed_fault_isolation_test.dart": "26e0e6cd1ab07b807e8ccde194250d03b1c90d491c2c5bc01018504cb1ad6872",
+    "packages/yl_player/example/integration_test/apple_hls_forbidden_test.dart": "daa4affecd2e19273f1fcc516d1d2e56504232ae008df6d65949dc1042850a5d",
+    "packages/yl_player/example/integration_test/apple_dash_playback_test.dart": "9aac96e2883703a3fce08a3a84e466c76be292dab44e3f83a34ece20899e1b1d",
+    "packages/yl_player/example/integration_test/support/authenticated_hls_server.dart": "70531be3bc80b5b9146f2a3696b82cab0eddea3a29924ee7e83c302c1a0594a9",
+    "packages/yl_player/example/integration_test/support/dash_server.dart": "eb8ac5cdc65b752754586ecc168135b0bcd9673e4d6e8c29d8b3a509419028c7",
+    "packages/yl_player/example/integration_test/support/dash_segment_base_fixture.dart": "c1f64e522aec4a6dd2bf69bc907c721ee67a780a5e31ab28987ff45864c58c3b",
+    "packages/yl_player/example/integration_test/support/apple_strict_support.dart": "2e9af58bf28307a65881a214d6c15dd25ce841297f71532826b2c510e3555631",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlManagedHttpClient.kt": "3615e896fb302c988f518afd0aec0410cd9527227be304b1ce590d81fdee0688",
+    "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlNativeByteSourceCancellationTest.kt": "6b9021816cc8eb5c408ea13b363dfaebfb338ecfde78bdfb87985476410cfaa5"
+  },
+  "preFix": [
+    {
+      "run": "HLS only",
+      "passed": 4,
+      "consoleSha256": "a4a2ff4afe2fbea3903add35064483b9f5fcec23200b59eeceda3133a51ff8c7"
+    },
+    {
+      "run": "First Android combined suite",
+      "passed": 10,
+      "failed": 1,
+      "consoleSha256": "319b4f4a484f8672e7f183c492c537cc127e070697f2d6773f7dbce7317acc18",
+      "observation": "Media3 requested the contiguous initialization and index bytes 0-905. The original Apple-only assertion expected just the index bytes 826-905."
+    },
+    {
+      "run": "Combined suite with engine-specific range assertion",
+      "passed": 6,
+      "timedOut": 2,
+      "incompleteCases": 3,
+      "consoleSha256": "b2931054fa6601026cea74c26e4a3c0b0332cc0f4e00df6e9bed102f4310840a",
+      "observation": "The index case passed. DASH initialization and segment loads then timed out after 45 s. The test process was stopped while the next manifest test remained pending. A debugger snapshot showed the previous core marked disposed, its engine release still pending, and the decoder lease still owned by that session. The device trace did not record the exception that interrupted release."
+    },
+    {
+      "run": "JVM bulk cancellation regression on original client",
+      "failure": "NoSuchElementException in CollectionsKt.toList from YlManagedHttpClient.cancelAll",
+      "junitSha256": "ebc61fe82b07938eb6ee862451d93ce6b66cedb4c5a52cd2e0812287c797eb40"
+    }
+  ],
+  "fixedDeviceRuns": [
+    {
+      "run": 1,
+      "passed": 11,
+      "exitCode": 0,
+      "builtApkSha256": "f97a27daf1159dadcc353d8ffdc4ce5807c8c29ffd976df9e0ad68c3023a6e86",
+      "installedApkSha256": "f97a27daf1159dadcc353d8ffdc4ce5807c8c29ffd976df9e0ad68c3023a6e86",
+      "removed": true,
+      "consoleSha256": "df68170129cc8a59ab7b7d2237f82bd618dda8a04d06d57c3bfcacf7169f38bd"
+    },
+    {
+      "run": 2,
+      "passed": 11,
+      "exitCode": 0,
+      "builtApkSha256": "f97a27daf1159dadcc353d8ffdc4ce5807c8c29ffd976df9e0ad68c3023a6e86",
+      "installedApkSha256": "f97a27daf1159dadcc353d8ffdc4ce5807c8c29ffd976df9e0ad68c3023a6e86",
+      "removed": true,
+      "consoleSha256": "365baf70ad087030e9cecc1b52d6f44f7571c8b8f458437cad9574d2d3c49e43"
+    }
+  ],
+  "finalCases": [
+    "authenticated HLS master playlist 403 reaches the caller after one request",
+    "authenticated HLS playlist 403 reaches the caller after one request",
+    "authenticated HLS key 403 reaches the caller after one request",
+    "authenticated HLS segment 403 reaches the caller after one request",
+    "DASH manifest 403 makes one authenticated request and recovers",
+    "DASH index range 403 makes one authenticated request and recovers",
+    "DASH initialization 403 makes one authenticated request and recovers",
+    "DASH segment 403 makes one authenticated request and recovers",
+    "forbidden DASH manifest consumes one request even with retries",
+    "managed redirect budget prevents a third manifest request",
+    "malformed external subtitle preserves the advancing video session"
+  ],
+  "jvmTests": {
+    "YlNativeByteSourceCancellationTest": {
+      "passed": 5,
+      "junitSha256": "f76881fd43b40e957fccd220dadf8dbbc13d80fefcb687764d13ba0dc8674b9c"
+    },
+    "YlDashCandidateHttpTest": {
+      "passed": 7,
+      "junitSha256": "bdb9aa2fd009e353f62e89bbed5c8849f6d628068a64d14c067d5cb14d9ba5f3"
+    },
+    "YlManagedRedirectInterceptorTest": {
+      "passed": 23,
+      "junitSha256": "dbc4c2c95eba41fb3e449cc978799ecd1fd69b8eb1e40b0c12130088237d6c3e"
+    },
+    "YlNetworkByteCounterTest": {
+      "passed": 3,
+      "junitSha256": "a599680aa922786059186c20e9cc48812644241bbb4bd2bfa6dee7c974e6312f"
+    }
+  },
+  "verified": "Each HLS and DASH denial made a single authenticated request for the denied resource and reported a nonretryable network.http_forbidden with a diagnostic ID. No first frame was emitted during denial. After lifting it, a fresh load on the same controller reached first frame. The recovered DASH index request repeated the original byte range."
+}

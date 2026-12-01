@@ -89,6 +89,8 @@ Android 的受控帧预算测试此前已在 OPPO API 31 和小米电视 API 28 
 
 MiTV-MTTP0（Android 9，API 28）通过 6 项公开接口测试。脚本执行超时后可复用同一解析器；HTTP 请求超时或主动取消后，回环服务端先观察到断连，随后解析器再次成功。缺少宿主接口和无效返回值分别产生对应的不可重试错误，两者均保留本次操作的诊断 ID。强制 AV1 硬解时，播放器返回不可重试的 `decoder.unavailable`。ERR-08 的进程 CPU 超限与恢复仍需 API 29 或更高版本的真机。[逐项测试回执](../../docs/superpowers/reports/evidence/2026-12-02-android-mitv-errors/results.json)
 
+小米电视完成两轮独立冷启动，每轮 11/11 通过。HLS 主清单、子清单、密钥、分段和 DASH 清单、索引、初始化段、媒体分段分别返回 403 时，播放器均只请求被拒资源一次，报告不可重试的 `network.http_forbidden`。恢复访问后，同一控制器重新加载并取得首帧。JVM 用例复现了并发结束请求时批量取消抛出的 `NoSuchElementException`。修复后，38 项相关 JVM 用例全部通过。[真机两轮、首次失败与 JVM 回执](../../docs/superpowers/reports/evidence/2026-12-02-android-mitv-http-403/results.json)
+
 ## 2026-12-01 缓冲策略验收
 
 REG-BUF 的 Android、iOS 和 macOS 三行已绑定到当前产品源码。iPhone 16 和 Apple M1 验证了候选加载与 seek 重叠、HTTP-FLV 重连时的硬解播放和共享额度。OPPO API 31 验证了强制上限在候选请求前被拒绝，并核对了普通 Media3 播放在恢复和 seek 后的分配器采样。连同 RELEASE-CI，该源码快照的 102 行中有 4 行通过。[Apple 验收记录](../../docs/superpowers/reports/evidence/2026-12-01-apple-bounded-buffer/results.json) · [Android 验收记录](../../docs/superpowers/reports/evidence/2026-12-01-android-bounded-buffer/results.json)

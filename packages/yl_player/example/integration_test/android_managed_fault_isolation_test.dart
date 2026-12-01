@@ -3,12 +3,16 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:yl_player/yl_player.dart';
+import 'apple_dash_playback_test.dart' show registerDashForbiddenTests;
+import 'apple_hls_forbidden_test.dart' show registerHlsForbiddenTests;
 import 'support/apple_strict_support.dart';
 import 'support/dash_server.dart';
 import 'support/range_media_server.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  registerHlsForbiddenTests();
+  registerDashForbiddenTests(YlPlaybackEngine.media3);
   testWidgets(
     'forbidden DASH manifest consumes one request even with retries',
     (tester) async {

@@ -9,6 +9,10 @@ import 'support/ci_playback_registration.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  registerHlsForbiddenTests();
+}
+
+void registerHlsForbiddenTests() {
   for (final (kind, path) in [
     ('master playlist', '/master.m3u8'),
     ('playlist', '/media.m3u8'),
