@@ -1,0 +1,232 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/widgets.dart';
+import 'package:tvs/utils/video_playback_error.dart';
+import 'package:yl_player_source_resolver/yl_player_source_resolver.dart';
+
+const marker = 'privateScriptMarker';
+const success =
+    'function main(){return {url:"https://fixture.invalid/success"}}';
+
+void require(bool condition, String reason) {
+  if (!condition) throw StateError(reason);
+}
+
+Future<Map<String, Object?>> observe(
+  YlScriptResolution job,
+  String code,
+  String expectedMessage, {
+  required bool retryable,
+}) async {
+  try {
+    await job.result.timeout(const Duration(seconds: 5));
+  } on YlScriptException catch (error) {
+    final ui = safeVideoPlaybackError(error);
+    final diagnostic = safeVideoPlaybackDiagnostics(ui);
+    require(
+      error.code == code && error.retryable == retryable,
+      'classification',
+    );
+    require(ui.message == '脚本解析失败：$expectedMessage', 'consumer message');
+    require(
+      job.diagnosticId.isNotEmpty &&
+          error.diagnosticId == job.diagnosticId &&
+          safeVideoPlaybackReference(ui) == job.diagnosticId,
+      'consumer reference',
+    );
+    require(
+      diagnostic.contains('code=$code,') &&
+          diagnostic.contains('scope=sourceResolver,') &&
+          diagnostic.contains('diagnosticId=${job.diagnosticId}'),
+      'diagnostic',
+    );
+    require(
+      ![
+        ui.message,
+        diagnostic,
+        error.toString(),
+      ].any((text) => text.contains(marker) || text.contains('127.0.0.1')),
+      'information leak',
+    );
+    return {
+      'code': code,
+      'phase': error.phase,
+      'retryable': retryable,
+      'message': ui.message,
+      'diagnosticId': job.diagnosticId,
+    };
+  }
+  throw StateError('unexpected resolution');
+}
+
+Future<void> verifyReuse(YlScriptResolver resolver) async {
+  final result = await resolver
+      .resolveSource(success)
+      .result
+      .timeout(const Duration(seconds: 5));
+  require(result.uri.path == '/success', 'reuse');
+}
+
+void emit(String name, Map<String, Object?> data) {
+  print(
+    'YL_RESOLVER_ROW=${jsonEncode({'case': name, ...data, 'reused': true})}',
+  );
+}
+
+Future<void> scriptCase(
+  String name,
+  String source,
+  String code,
+  String message,
+  bool retryable,
+) async {
+  final resolver = YlScriptResolver(
+    limits: const YlScriptLimits(timeout: Duration(milliseconds: 400)),
+  );
+  try {
+    final clock = Stopwatch()..start();
+    final row = await observe(
+      resolver.resolveSource(source, parameters: marker),
+      code,
+      message,
+      retryable: retryable,
+    );
+    final elapsed = clock.elapsedMilliseconds;
+    await verifyReuse(resolver);
+    emit(name, {...row, 'elapsedMs': elapsed});
+  } finally {
+    await resolver.dispose();
+  }
+}
+
+Future<void> heldRequest(bool cancel) async {
+  final server = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+  final requested = Completer<void>();
+  final disconnected = Completer<void>();
+  Socket? peer;
+  final subscription = server.listen((socket) {
+    peer = socket;
+    void closed() {
+      if (!disconnected.isCompleted) disconnected.complete();
+    }
+
+    socket.listen(
+      (_) {
+        if (!requested.isCompleted) requested.complete();
+      },
+      onDone: closed,
+      onError: (Object _) => closed(),
+    );
+  });
+  final resolver = YlScriptResolver(
+    limits: YlScriptLimits(timeout: Duration(seconds: cancel ? 10 : 2)),
+  );
+  try {
+    final url = Uri.http('127.0.0.1:${server.port}', '/$marker');
+    final job = resolver.resolveSource(
+      'function main(){return {url:mytv.get(${jsonEncode(url.toString())})}}',
+    );
+    final checked = observe(
+      job,
+      cancel ? 'script.cancelled' : 'script.timeout',
+      cancel ? '解析已取消。' : '解析超时，请稍后重试。',
+      retryable: !cancel,
+    );
+    await requested.future.timeout(const Duration(seconds: 5));
+    require(!disconnected.isCompleted, 'premature disconnect');
+    if (cancel) await job.cancel();
+    final row = await checked;
+    require(row['phase'] == 'host', 'host phase');
+    await disconnected.future.timeout(const Duration(seconds: 5));
+    await verifyReuse(resolver);
+    emit(cancel ? 'held-cancel' : 'held-timeout', {
+      ...row,
+      'peerDisconnectedBeforeReuse': true,
+    });
+  } finally {
+    peer?.destroy();
+    await subscription.cancel();
+    await server.close();
+    await resolver.dispose();
+  }
+}
+
+Future<void> forbiddenRequest() async {
+  final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+  var requests = 0;
+  var deny = true;
+  final subscription = server.listen((request) async {
+    requests++;
+    request.response.statusCode = deny ? HttpStatus.forbidden : HttpStatus.ok;
+    request.response.write(deny ? marker : 'https://fixture.invalid/recovered');
+    await request.response.close();
+  });
+  final resolver = YlScriptResolver();
+  try {
+    final url = Uri.http('127.0.0.1:${server.port}', '/$marker');
+    final source =
+        'function main(){return {url:mytv.get(${jsonEncode(url.toString())})}}';
+    final row = await observe(
+      resolver.resolveSource(source),
+      'script.http_forbidden',
+      '服务器拒绝访问，请检查权限或源配置。',
+      retryable: false,
+    );
+    require(requests == 1, 'repeated 403');
+    deny = false;
+    final result = await resolver
+        .resolveSource(source)
+        .result
+        .timeout(const Duration(seconds: 5));
+    require(requests == 2 && result.uri.path == '/recovered', '403 recovery');
+    emit('forbidden', {...row, 'deniedRequests': 1, 'recoveredRequests': 1});
+  } finally {
+    await resolver.dispose();
+    await server.close(force: true);
+    await subscription.cancel();
+  }
+}
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  runApp(
+    const Directionality(
+      textDirection: TextDirection.ltr,
+      child: Center(child: Text("Resolver acceptance")),
+    ),
+  );
+  await WidgetsBinding.instance.endOfFrame;
+  try {
+    await scriptCase(
+      'deadline',
+      'function main(){while(true){}}',
+      'script.timeout',
+      '解析超时，请稍后重试。',
+      true,
+    );
+    await heldRequest(false);
+    await heldRequest(true);
+    await scriptCase(
+      'missing-api',
+      'function main(p){return mytv[p]()}',
+      'script.host_api_unsupported',
+      '脚本使用了不支持的宿主接口。',
+      false,
+    );
+    await scriptCase(
+      'invalid-result',
+      'function main(p){return {other:p}}',
+      'script.invalid_result',
+      '脚本未返回有效播放结果，请检查脚本。',
+      false,
+    );
+    await forbiddenRequest();
+    print('YL_RESOLVER_END=passed');
+  } catch (error) {
+    print(
+      'YL_RESOLVER_END=failed ${error.runtimeType} ${error is StateError ? error.message : ''}',
+    );
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "requirement": "ERR-08",
+  "releaseSourceCommit": "b463413fe0ddda565387f2dd9840f4244ed46f4c",
+  "releaseSourceHash": "f6760c27f3555e538a8f1223fbb08d854e7e0ba07b178b9afd44c60941534d1a",
+  "qualifiedSourceCommit": "855fac84951d065fdf96b2a17882270ee315e539",
+  "qualifiedSourceHash": "9b11fe997f0013c8506ea8498828aba44871b4b5704ef90a0363e10744472698",
+  "reviewedProductDifferences": [
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlManagedHttpClient.kt",
+      "qualifiedSHA256": "3a9d500602035402f164863ab7f789a909b117427c072f9dcdb50a7e95a53a0a",
+      "releaseSHA256": "3615e896fb302c988f518afd0aec0410cd9527227be304b1ce590d81fdee0688"
+    }
+  ],
+  "sourceReview": "Reconstructed the qualified source manifest from the reviewed release snapshot and Git objects. The sole product difference is confined to Android HTTP cancellation. Apple, shared Dart, native decoder images and dependency locks match the tested source.",
+  "requirements": {
+    "path": "docs/superpowers/specs/2026-09-20-playback-expansion-requirements.md",
+    "sha256": "5bb5963e63a8330f80c72a7351aee478ecd912b2f85cd4162f5526b4ed99c1d3"
+  },
+  "ios": {
+    "hardware": "iPhone 16",
+    "build": "iOS 27.2 (24B119)",
+    "qualifiedProfile": {
+      "path": "docs/superpowers/reports/evidence/2026-12-01-decoder-errors/yl-player-qualified-mpeg2.json",
+      "sha256": "f4071e3c9fef36dd8b74370a1717bb0965f84223a9f43e25f3ac0c424e8def76"
+    },
+    "qualification": {
+      "path": "docs/superpowers/reports/evidence/2026-12-01-decoder-errors/iphone-dvd-qualification.json",
+      "sha256": "3e8abb319a9c97bfb3d9c8811b70d1473953267be6ece19b43409b8ab36f553f"
+    },
+    "publicRelease": {
+      "cases": [
+        "DVD ISO local file plays across clips and seeks",
+        "DVD ISO HTTP ranges plays across clips and seeks",
+        "qualified software playback reports process resource exhaustion and recovers"
+      ],
+      "markers": [
+        "YL_SOFTWARE_LIMIT=FFmpeg MPEG-2 resource.exhausted session recovered-hardware-avc"
+      ],
+      "consoleSHA256": "b45e296039aff9f52043fcccef56dc582ee4a20b2df02ba6db4f83c0730dd6e1",
+      "signatureAndProfileCheckedBeforeReplay": true
+    },
+    "strictRelease": {
+      "cases": [
+        "unavailable AV1 hardware produces the public nonretryable error",
+        "strict AVC_HIGH444 replacement renders in hardware or preserves the original session",
+        "strict AV1_PROFESSIONAL replacement renders in hardware or preserves the original session",
+        "conflicting AV1 profile stays a configuration error"
+      ],
+      "markers": [
+        "YL_DECODER_ERROR_ROW=hardware-available-negative-control-unexercised",
+        "YL_AVC_HIGH444=decoder.unavailable-retained-avc",
+        "YL_AV1_PROFESSIONAL=decoder.unavailable-retained-avc"
+      ],
+      "consoleSHA256": "4ec612e51e2dee663942d4ea6499def9342de2cbfe0cb369be4d98086e6d24a6"
+    },
+    "independentAppsRemoved": true,
+    "strictReplaySetup": {
+      "initialLaunch": "The launcher initially targeted a different independent test bundle ID. No strict case executed in that attempt.",
+      "correction": "The replay used the bundle ID from the signed Info.plist and verified removal after the four passing cases."
+    }
+  },
+  "macos": {
+    "hardware": "Apple M1",
+    "build": "macOS 27.2 (26B123)",
+    "qualifiedProfile": {
+      "path": "docs/superpowers/reports/evidence/2026-12-01-decoder-errors/yl-player-qualified-av1.json",
+      "sha256": "5fa6bcedbe1f596a821de32e85e5994a5f31cf98a492adf790d370e3966628e4"
+    },
+    "qualification": {
+      "path": "docs/superpowers/reports/evidence/2026-12-01-decoder-errors/macos-av1-qualification.json",
+      "sha256": "0ece94a546bcd0c8043638d4fbb0debc216d8885e43936f77f5d6acf6ebccae0"
+    },
+    "publicRelease": {
+      "cases": [
+        "qualified software playback reports process resource exhaustion and recovers"
+      ],
+      "markers": [
+        "YL_SOFTWARE_LIMIT=dav1d resource.exhausted session recovered-hardware-avc"
+      ],
+      "consoleSHA256": "91b541aa7fa284d2284f36b2f872eba1de7011dca63859d8141a7786ddb45fb0",
+      "signatureAndProfileCheckedBeforeReplay": true
+    },
+    "nativeBudgetAndFixedQuality": {
+      "passed": 17,
+      "failed": 0,
+      "skipped": 0,
+      "summarySHA256": "7501a10bbe216c740d2bba22c88796d2f89da4476be52ae30d09ee69447be7ad"
+    }
+  },
+  "earlierClassificationAndFixedQuality": {
+    "path": "docs/superpowers/reports/evidence/2026-12-01-decoder-errors/apple-followup.json",
+    "sha256": "e0afbfefc34f00197bd9776d77f33bc1cc4241aa7c2dc2607217a505f15e7d78"
+  },
+  "scope": "Strict decoder rejection, distinction from invalid configuration, public session-scoped CPU exhaustion, subsequent hardware AVC playback and fixed-selection protection. Each admission remains specific to its recorded signed host, decoder images, device and OS."
+}

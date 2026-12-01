@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "requirement": "ERR-05",
+  "platform": "android",
+  "sourceHash": "f6760c27f3555e538a8f1223fbb08d854e7e0ba07b178b9afd44c60941534d1a",
+  "requirementsHash": "5bb5963e63a8330f80c72a7351aee478ecd912b2f85cd4162f5526b4ed99c1d3",
+  "coverage": "full",
+  "outcome": "passed",
+  "checks": [
+    {
+      "id": "unsupported-host-api-and-invalid-result-distinct",
+      "outcome": "passed"
+    },
+    {
+      "id": "safe-source-resolver-scope-and-matched-reference",
+      "outcome": "passed"
+    },
+    {
+      "id": "consumer-messages-remain-distinct-and-redacted",
+      "outcome": "passed"
+    },
+    {
+      "id": "nonretryable-script-errors-and-resolver-reuse",
+      "outcome": "passed"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-release-source-review/android-errors.json",
+      "sha256": "0eceaada4cf950b00651a6d19ae1a22725e55ac3e25bfb69a98cbc91a63a1346"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-release-source-review/resolver-consumer.dart.template",
+      "sha256": "9d6b054e80f3819c7d34f62b414c767593e61cfac5db1a01d10e3d609c6f0ca5"
+    }
+  ]
+}

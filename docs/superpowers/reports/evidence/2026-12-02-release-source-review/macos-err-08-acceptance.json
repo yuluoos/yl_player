@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "requirement": "ERR-08",
+  "platform": "macos",
+  "sourceHash": "f6760c27f3555e538a8f1223fbb08d854e7e0ba07b178b9afd44c60941534d1a",
+  "requirementsHash": "5bb5963e63a8330f80c72a7351aee478ecd912b2f85cd4162f5526b4ed99c1d3",
+  "coverage": "full",
+  "outcome": "passed",
+  "checks": [
+    {
+      "id": "unprovable-hardware-rejects-without-software-fallback",
+      "outcome": "passed"
+    },
+    {
+      "id": "valid-unsupported-versus-invalid-configuration",
+      "outcome": "passed"
+    },
+    {
+      "id": "rejected-replacement-preserves-hardware-session",
+      "outcome": "passed"
+    },
+    {
+      "id": "signed-software-admission-two-independent-runs",
+      "outcome": "passed"
+    },
+    {
+      "id": "qualified-process-cpu-exhaustion-session-error",
+      "outcome": "passed"
+    },
+    {
+      "id": "same-controller-hardware-avc-recovery",
+      "outcome": "passed"
+    },
+    {
+      "id": "fixed-quality-recovery-cannot-auto-downgrade",
+      "outcome": "passed"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-release-source-review/apple-decoder.json",
+      "sha256": "869075ec91a825b8b85124bf48eb8c685e0d1d12ec42a3f8db7a5487caf58455"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-01-decoder-errors/apple-followup.json",
+      "sha256": "e0afbfefc34f00197bd9776d77f33bc1cc4241aa7c2dc2607217a505f15e7d78"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-01-decoder-errors/macos-av1-qualification.json",
+      "sha256": "0ece94a546bcd0c8043638d4fbb0debc216d8885e43936f77f5d6acf6ebccae0"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-01-decoder-errors/yl-player-qualified-av1.json",
+      "sha256": "5fa6bcedbe1f596a821de32e85e5994a5f31cf98a492adf790d370e3966628e4"
+    }
+  ]
+}

@@ -1,0 +1,253 @@
+{
+  "requirement": "REG-BUF",
+  "releaseSourceCommit": "b463413fe0ddda565387f2dd9840f4244ed46f4c",
+  "productSourceHash": "f6760c27f3555e538a8f1223fbb08d854e7e0ba07b178b9afd44c60941534d1a",
+  "expectedBufferCases": [
+    "unsupported HLS policies and bounded DASH reject before I/O or replacement",
+    "bounded mkv positively plays and never exceeds assigned ledger limits",
+    "bounded flv positively plays and never exceeds assigned ledger limits",
+    "bounded MKV keeps its budget across a pending load and seek",
+    "bounded HTTP-FLV keeps its budget across a live reconnect"
+  ],
+  "ios": {
+    "device": "iPhone 16 / iOS 27.2",
+    "mode": "Release, independently development-signed",
+    "public": {
+      "cases": [
+        "HLS credentials reach same-origin children",
+        "HLS credentials stay stripped after crossing origins",
+        "HLS credentials stay stripped on returned-primary segment",
+        "unsupported HLS policies and bounded DASH reject before I/O or replacement",
+        "bounded mkv positively plays and never exceeds assigned ledger limits",
+        "bounded flv positively plays and never exceeds assigned ledger limits",
+        "bounded MKV keeps its budget across a pending load and seek",
+        "bounded HTTP-FLV keeps its budget across a live reconnect"
+      ],
+      "markers": [],
+      "consoleSHA256": "1dd6a849f844e823a8888e68e5277efaab70fbe2d8708222f56d9abd542fa399"
+    },
+    "independentAppRemoved": true,
+    "nativeSimulator": {
+      "passed": 24,
+      "failed": 0,
+      "skipped": 0,
+      "summarySHA256": "d82a5742708d924ed9263bae5f575d96b97eb912c31f72072bf534ff38b6143a"
+    }
+  },
+  "macos": {
+    "device": "Apple M1 / macOS 27.2",
+    "mode": "Debug",
+    "passedPublicCases": [
+      "HLS credentials reach same-origin children",
+      "HLS credentials stay stripped after crossing origins",
+      "HLS credentials stay stripped on returned-primary segment",
+      "unsupported HLS policies and bounded DASH reject before I/O or replacement",
+      "bounded mkv positively plays and never exceeds assigned ledger limits",
+      "bounded flv positively plays and never exceeds assigned ledger limits",
+      "bounded MKV keeps its budget across a pending load and seek",
+      "bounded HTTP-FLV keeps its budget across a live reconnect"
+    ],
+    "consoleSHA256": "78261807ed013ee93806ee5ee17fe454e72b27b59a5fb4da55f920a361b41c8c",
+    "native": {
+      "passed": 23,
+      "failed": 0,
+      "skipped": 0,
+      "summarySHA256": "9018a98300e301c6a94ff629fae84c228a53927bd2129ce66f540b07a9046dde"
+    }
+  },
+  "separateModuleLimits": {
+    "subtitles": {
+      "passed": 13,
+      "consoleSHA256": "4a192b5538e0a67cae988ab394fc148d1d6eaad7264acc751f7af6831f20e603"
+    },
+    "pgs": {
+      "passed": 44,
+      "consoleSHA256": "61d2107bb90a50cf30c0540c1f8136e53488e6e64d9984e9c167140f8068d03b"
+    },
+    "heap": {
+      "passed": 1,
+      "consoleSHA256": "b9a23e3e5127db6ef40205226fae468ec0901dcf5e40f23b77d04016e75cf3c7"
+    }
+  },
+  "testAndFixtureSha256": {
+    "packages/yl_player/example/integration_test/apple_bounded_replacement_test.dart": "04143a56fea244c171ab723a1eb97d0eea44c8215de381e646ba2f020339571b",
+    "packages/yl_player/example/integration_test/apple_bounded_buffer_test.dart": "4e4c6a4f1cfd61aa78608bbc4ef05defa02ab233a0730f51b39e94691288b598",
+    "packages/yl_player/example/integration_test/apple_managed_network_test.dart": "589fffa09b5571692f73fe76e4eef37b14b9d3182689e0f35f0f0a42bbc1c1ee",
+    "packages/yl_player/example/integration_test/support/apple_strict_support.dart": "2e9af58bf28307a65881a214d6c15dd25ce841297f71532826b2c510e3555631",
+    "packages/yl_player/example/integration_test/support/live_flv_server.dart": "740aa55f872acb70d0235f42acb49fd07654d6101945fff884b8480a60f6fb69",
+    "packages/yl_player/example/integration_test/support/range_media_server.dart": "fc0feece467501ba39fe1c2a34e902469e56e6a476f0298104c32d5af6959be7",
+    "packages/yl_player/example/assets/test_media/long_60fps_h264_aac.mkv": "449268bc6095c1a59384ee0d0d8f3cd8a9268555fc34e0b43b10d9f012fb7f2b",
+    "packages/yl_player/example/assets/test_media/h264_aac.mkv": "0998ccdd25d75b238a2a4bc9283f6c794e432b1983d13276716345d31cdb0288",
+    "packages/yl_player/example/assets/test_media/h264_aac.flv": "cfe009b1b03b6cacf4ae9f037eed4441a32b99508d4fabccb429bea439cf570b",
+    "packages/yl_player_source_resolver/test/script_resolver_test.dart": "2741ed297cc980cb6b09e4b258e940f54298521f9275137b22785fb2325da47c",
+    "packages/yl_player/test/subtitle_resource_test.dart": "986bf5e461448b758ae46b0f9377a5883a96e6876b2994a0c13dcdd0e46634bc",
+    "packages/yl_player/test/pgs_document_test.dart": "c5b1df43202272508132cc58aa4df1f89d657eaa8f887fa26c42bfeb0983b67c",
+    "packages/yl_player/example/ios/RunnerTests/YlFallbackBufferBudgetTests.swift": "ad57f76044349910f881322f40a2cfe890b5c8c0b4c55f98da1e0bbf3c3a7a3f",
+    "packages/yl_player/example/ios/RunnerTests/YlAppleSessionTests.swift": "7afa9d4c97398060f9828d33261c27ac14f826112508e13815c9625d98d12e8f",
+    "packages/yl_player/example/ios/RunnerTests/YlManagedFallbackCharacterizationTests.swift": "5ee18b8565c9f37e5b5d05c7bea82150eb36b985c89b7760127886f895ce467d",
+    "packages/yl_player/example/ios/RunnerTests/YlAudioRendererTests.swift": "7c85a4a3ae2741bd66620d1310b0fdd757437d60149da21175d1309911d8a4f9",
+    "packages/yl_player/example/macos/RunnerTests/YlFallbackBufferBudgetTests.swift": "ad57f76044349910f881322f40a2cfe890b5c8c0b4c55f98da1e0bbf3c3a7a3f",
+    "packages/yl_player/example/macos/RunnerTests/YlAppleSessionTests.swift": "7afa9d4c97398060f9828d33261c27ac14f826112508e13815c9625d98d12e8f",
+    "packages/yl_player/example/macos/RunnerTests/YlManagedFallbackCharacterizationTests.swift": "5ee18b8565c9f37e5b5d05c7bea82150eb36b985c89b7760127886f895ce467d",
+    "packages/yl_player/example/integration_test/android_budget_and_diagnostics_test.dart": "5b485aa56e4b83259bac965415e5d92963212ffc305f9f42e3f332a0b5c277e7",
+    "packages/yl_player/example/integration_test/android_overlapping_release_test.dart": "95fbbb430946725fae5823ae1b08197e49054be9c260bb23792348d5eed0cb34",
+    "packages/yl_player/example/integration_test/support/gated_android_media_server.dart": "fa09ac86d74c7a07eb54098ad338e2f372aaee7fa74cae68e12170aad5996537",
+    "packages/yl_player/example/integration_test/support/android_frame_observation.dart": "be760adeb04a067df705e5da2e4ad8bc19e372a61f4f118e9a0cfd06bec2add9",
+    "packages/yl_player/example/assets/test_media/network_seek_h264_aac.mkv": "fec8a915e965408012ed5148d36b69a64ec38300d707abf0c728148812c5e12b",
+    "packages/yl_player/example/android/app/src/debug/kotlin/dev/ylplayer/yl_player_example/FrameObservationProvider.kt": "d5183024e09742ab6db75dde78e54f4e6c0d6a97907832ea87f7e824664971dd",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlSourceAssessment.kt": "bf6a17d652777a8263f5c54a953323c281c5aa81ca0ba7e07015b95590d88616",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlBoundaryValidation.kt": "146d55d99606d848d0406ca5174083c62684362db3d954c0b9c6e23cb24047eb",
+    "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlSourceAssessmentTest.kt": "843b1c901e43be098904e6135d632a29003e9d582a73169641f0abc7fdaafacd"
+  },
+  "android": {
+    "device": "MiTV-MTTP0 / Android API 28",
+    "mode": "Debug, Media3 allocator observer",
+    "passedPublicCases": [
+      "current and held candidate have observable allocator budgets",
+      "reordered AVC rejects a hard buffer limit before I/O and keeps playing",
+      "interrupted HTTP body resumes at the delivered byte and seeks",
+      "403 redacts source and credentials without retrying, then recovers",
+      "oversized PGS canvas leaves the current video advancing",
+      "unavailable ASS font renders fallback glyphs and video continues",
+      "stopping and reopening overlapping video sessions releases their codecs"
+    ],
+    "consoleSHA256": "d683ede7d140f689355d928a0b9afe8797269873407c1d1251ee703e1284df90",
+    "allocatorSamples": [
+      {
+        "phase": "initial",
+        "normalBytes": 25165824,
+        "lastTrimLevel": 5,
+        "targetBytes": 25165824,
+        "allocatedBytes": 1703936
+      },
+      {
+        "phase": "currentDuringLoad",
+        "normalBytes": 25165824,
+        "lastTrimLevel": 5,
+        "targetBytes": 25165824,
+        "allocatedBytes": 0
+      },
+      {
+        "phase": "beforePrefix",
+        "normalBytes": 25165824,
+        "lastTrimLevel": 5,
+        "targetBytes": 25165824,
+        "allocatedBytes": 0
+      },
+      {
+        "phase": "candidatePrefix",
+        "normalBytes": 25165824,
+        "lastTrimLevel": 5,
+        "targetBytes": 25165824,
+        "allocatedBytes": 0
+      },
+      {
+        "phase": "candidatePrefix",
+        "normalBytes": 25165824,
+        "lastTrimLevel": 5,
+        "targetBytes": 25165824,
+        "allocatedBytes": 0
+      },
+      {
+        "phase": "candidatePrefix",
+        "normalBytes": 25165824,
+        "lastTrimLevel": 5,
+        "targetBytes": 25165824,
+        "allocatedBytes": 262144
+      },
+      {
+        "phase": "committed",
+        "normalBytes": 25165824,
+        "lastTrimLevel": 5,
+        "targetBytes": 25165824,
+        "allocatedBytes": 1310720
+      },
+      {
+        "phase": "reconnected",
+        "normalBytes": 25165824,
+        "lastTrimLevel": 5,
+        "targetBytes": 25165824,
+        "allocatedBytes": 1310720
+      },
+      {
+        "phase": "afterSeek",
+        "normalBytes": 25165824,
+        "lastTrimLevel": 5,
+        "targetBytes": 25165824,
+        "allocatedBytes": 2031616
+      }
+    ],
+    "sourceAssessmentJvm": {
+      "passed": 5,
+      "xmlSHA256": "6a439bcc4914334808ee86b28102aef687ba90e4ebb502252c5d8f1ac081153f"
+    },
+    "apkSHA256": "8b4777a19bbb3973d4e33b97f6a07a86b24f939cbab3df2fc9e7da5aa1e7415e",
+    "isolatedPackageRemoved": true,
+    "originalTvsUnchanged": true,
+    "priorBackgroundedAttempt": {
+      "status": "interrupted-before-first-case-completed",
+      "observation": "Android started the probe. An ADB launch brought the installed TVS back to the foreground before the video case completed. No passing terminal receipt was recorded.",
+      "consoleSHA256": "b7d82d34e2d6eac1365c7556294ba5d35ebce8631a9c35603d83ddbcd2a42c21",
+      "cleanup": {
+        "apkSHA256": "02987688bc120ee262c72e9d8ce7abe0efde65bea049773465de825bc525e131",
+        "isolatedPackageRemoved": true,
+        "originalTvsUnchanged": true
+      }
+    },
+    "secondBackgroundedAttempt": {
+      "status": "incomplete",
+      "observation": "Allocator case passed before a separate ADB launch brought TVS to the foreground. The reordered AVC and resumed HTTP seek waits timed out. The runner stopped before the suite ended.",
+      "consoleSHA256": "1e34749f19a4234fbe304b805304643229480f74c287f7fe1db22906054f8f5a",
+      "cleanup": {
+        "apkSHA256": "02987688bc120ee262c72e9d8ce7abe0efde65bea049773465de825bc525e131",
+        "isolatedPackageRemoved": true,
+        "originalTvsUnchanged": true
+      }
+    },
+    "foregroundSamples": {
+      "observedForegroundAtLaunch": true,
+      "transitionsWhileRunning": [
+        [
+          0.2,
+          true
+        ]
+      ]
+    },
+    "rangeResume": "YL_RESUME total=5 resumes=1 offset=263069 afterSeekMs=14623",
+    "overlapPhases": [
+      "idle",
+      "both",
+      "peer",
+      "reopened",
+      "stopped"
+    ],
+    "processCodecSnapshots": {
+      "idle": {
+        "reportedDecoders": [],
+        "rawSHA256": "71fe97e012684de34a63d4ad762ca0cf336668efcc08da5bca2bf124904876fb"
+      },
+      "both": {
+        "reportedDecoders": [
+          "OMX.MS.AVC.Decoder"
+        ],
+        "rawSHA256": "208f1e618bef9f708923ddf49322a0934af2bbcc309958b466c39449cb754029"
+      },
+      "peer": {
+        "reportedDecoders": [
+          "OMX.MS.AVC.Decoder"
+        ],
+        "rawSHA256": "208f1e618bef9f708923ddf49322a0934af2bbcc309958b466c39449cb754029"
+      },
+      "reopened": {
+        "reportedDecoders": [
+          "OMX.MS.AVC.Decoder"
+        ],
+        "rawSHA256": "b5488a51e2fc67551ca8385d335d27aa38fedb571c66c88373579324eb4ddaf8"
+      },
+      "stopped": {
+        "reportedDecoders": [],
+        "rawSHA256": "df779f8f56de380b56bc734749942c74bfd5c4610d870a75f2226acbde60287f"
+      }
+    }
+  }
+}

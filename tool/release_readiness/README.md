@@ -73,6 +73,14 @@ PERF-BASELINE / RELEASE-CONSUMERS / RELEASE-CI及platform=all。
 当前产品决定以需求v2.2为准：PD-01、PD-02、PD-03均已确认。历史P08计划中的
 “PD-02/03尚未确认”不是当前阻塞；具体DRM/Dolby/设备/参考缺口仍需独立解决。
 
+## 2026-12-02 当前发布源码复核
+
+受审提交为 `b463413f`。与 Apple 解码资格测量时的产品源码逐文件比对，唯一差异位于 Android HTTP 请求取消实现。iPhone 16 的签名 Release 包复跑通过 3 项 DVD 与资源恢复用例、4 项严格策略用例。M1 复跑通过签名 Release 资源恢复用例与 17 项当前源码 XCTest。iOS 和 macOS 的 ERR-08 完整声明均已绑定此快照。[Apple 源码比对与设备回执](../../docs/superpowers/reports/evidence/2026-12-02-release-source-review/apple-decoder.json)
+
+小米电视的独立 ARMv7 Release 消费端使用真实解析器和 TVS 的提示、参考编号与诊断函数。两次冷启动各通过 6 项，覆盖脚本执行期限、等待 HTTP 时超时及取消、缺少宿主接口、无效结果、HTTP 403 及恢复。结合此前在相同产品源码通过的 HLS 与 DASH 八类 403 和本轮许可证边界回归，Android ERR-03、ERR-04、ERR-05 已绑定当前源码。原生清理测试确认 60 个上下文及运行时均已释放。[Android 回执与构建输入](../../docs/superpowers/reports/evidence/2026-12-02-release-source-review/android-errors.json)
+
+iPhone 16 和 M1 各通过 5 项目标缓冲测试与 3 项 HLS 凭据回归。缓冲账本、准入与重建 XCTest 在 iOS 模拟器通过 24 项，在 M1 通过 23 项。两端 REG-BUF 已重新验收。Android REG-BUF 在小米电视（API 28）独占前台复跑 7/7 通过，JVM 准入测试 5/5 通过。HTTP 中断后从第 263069 字节续传一次，seek 后进度达到 14.623 秒。重叠会话停止后，系统采样中测试进程的 AVC 解码器占用归零。远端 `main` 最近通过的 CI #195 对应 `35eef8c2`，继续作为历史回执保留。[缓冲验收记录](../../docs/superpowers/reports/evidence/2026-12-02-release-source-review/bounded-buffer.json)
+
 ## 2026-12-01 解码错误与会话恢复
 
 iPhone 16、Apple M1 和 OPPO API 31 均验证了严格硬解拒绝 High 4:4:4 AVC 换源后原会话仍可 seek。Apple 还验证了有效 AV1 Professional 12-bit 返回 `decoder.unavailable`，封装与码流冲突返回 `decoder.video_configuration_invalid`。[首轮回执与样本](../../docs/superpowers/reports/evidence/2026-12-01-decoder-errors/results.json) · [Apple 复验](../../docs/superpowers/reports/evidence/2026-12-01-decoder-errors/apple-followup.json)

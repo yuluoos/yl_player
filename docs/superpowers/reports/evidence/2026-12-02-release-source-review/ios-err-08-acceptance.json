@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "requirement": "ERR-08",
+  "platform": "ios",
+  "sourceHash": "f6760c27f3555e538a8f1223fbb08d854e7e0ba07b178b9afd44c60941534d1a",
+  "requirementsHash": "5bb5963e63a8330f80c72a7351aee478ecd912b2f85cd4162f5526b4ed99c1d3",
+  "coverage": "full",
+  "outcome": "passed",
+  "checks": [
+    {
+      "id": "unprovable-hardware-rejects-without-software-fallback",
+      "outcome": "passed"
+    },
+    {
+      "id": "valid-unsupported-versus-invalid-configuration",
+      "outcome": "passed"
+    },
+    {
+      "id": "rejected-replacement-preserves-hardware-session",
+      "outcome": "passed"
+    },
+    {
+      "id": "signed-software-admission-two-independent-runs",
+      "outcome": "passed"
+    },
+    {
+      "id": "qualified-process-cpu-exhaustion-session-error",
+      "outcome": "passed"
+    },
+    {
+      "id": "same-controller-hardware-avc-recovery",
+      "outcome": "passed"
+    },
+    {
+      "id": "fixed-quality-recovery-cannot-auto-downgrade",
+      "outcome": "passed"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-release-source-review/apple-decoder.json",
+      "sha256": "869075ec91a825b8b85124bf48eb8c685e0d1d12ec42a3f8db7a5487caf58455"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-01-decoder-errors/apple-followup.json",
+      "sha256": "e0afbfefc34f00197bd9776d77f33bc1cc4241aa7c2dc2607217a505f15e7d78"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-01-decoder-errors/iphone-dvd-qualification.json",
+      "sha256": "3e8abb319a9c97bfb3d9c8811b70d1473953267be6ece19b43409b8ab36f553f"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-01-decoder-errors/yl-player-qualified-mpeg2.json",
+      "sha256": "f4071e3c9fef36dd8b74370a1717bb0965f84223a9f43e25f3ac0c424e8def76"
+    }
+  ]
+}

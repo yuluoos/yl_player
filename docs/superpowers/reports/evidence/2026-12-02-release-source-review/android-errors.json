@@ -1,0 +1,185 @@
+{
+  "requirements": [
+    "ERR-03",
+    "ERR-04",
+    "ERR-05"
+  ],
+  "releaseSourceCommit": "b463413fe0ddda565387f2dd9840f4244ed46f4c",
+  "productSourceHash": "f6760c27f3555e538a8f1223fbb08d854e7e0ba07b178b9afd44c60941534d1a",
+  "consumer": {
+    "commit": "e75f17b5f7358f708bb03158468cbb10ea30770f",
+    "sourceSHA256": {
+      "lib/models/app_error.dart": "42ba4735f8edc5702c45aa1c77134f8dacbc88aa94a093164153d07f118787f6",
+      "lib/models/app_error.freezed.dart": "1da23b3ee0255f9e146cacade0e1ea0b2231095f7f7781dd48148a023542affd",
+      "lib/utils/media_startup.dart": "793b0fc0bd229550713572f5627f4ed82cc55dce54deddac270b1765ca35b015",
+      "lib/utils/video_playback_error.dart": "b30084787faba83f41f3784fb087f247e71a6dcfb62aff3cda105d23bbbd587e"
+    },
+    "probe": {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-release-source-review/resolver-consumer.dart.template",
+      "sha256": "9d6b054e80f3819c7d34f62b414c767593e61cfac5db1a01d10e3d609c6f0ca5"
+    },
+    "scope": "Independent Flutter Release test application. Uses the current TVS message, reference and diagnostic functions and the real native resolver. Installed alongside the existing TVS; no distribution signing or installed TVS UI is claimed."
+  },
+  "package": {
+    "host": "Flutter AOT ARMv7 Release, locally debug-key signed",
+    "sha256": "e87ebdbadf6767489b53c0d7450d66e65d5d030e77a69e8b66dd8d89a13ec941",
+    "installationVerified": true,
+    "isolatedPackageRemoved": true,
+    "originalTvsPackageHashUnchanged": true
+  },
+  "device": {
+    "model": "MiTV-MTTP0",
+    "apiLevel": 28,
+    "abi": "armeabi-v7a"
+  },
+  "coldStarts": [
+    {
+      "rawLogSha256": "362c95526c0c92bf8dcbdbac9f468e3e8d3297a5a25869279413da7d9d5b23b5",
+      "cases": [
+        {
+          "case": "deadline",
+          "code": "script.timeout",
+          "phase": "evaluation",
+          "retryable": true,
+          "message": "脚本解析失败：解析超时，请稍后重试。",
+          "elapsedMs": 409,
+          "reused": true
+        },
+        {
+          "case": "held-timeout",
+          "code": "script.timeout",
+          "phase": "host",
+          "retryable": true,
+          "message": "脚本解析失败：解析超时，请稍后重试。",
+          "peerDisconnectedBeforeReuse": true,
+          "reused": true
+        },
+        {
+          "case": "held-cancel",
+          "code": "script.cancelled",
+          "phase": "host",
+          "retryable": false,
+          "message": "脚本解析失败：解析已取消。",
+          "peerDisconnectedBeforeReuse": true,
+          "reused": true
+        },
+        {
+          "case": "missing-api",
+          "code": "script.host_api_unsupported",
+          "phase": "evaluation",
+          "retryable": false,
+          "message": "脚本解析失败：脚本使用了不支持的宿主接口。",
+          "elapsedMs": 84,
+          "reused": true
+        },
+        {
+          "case": "invalid-result",
+          "code": "script.invalid_result",
+          "phase": "result",
+          "retryable": false,
+          "message": "脚本解析失败：脚本未返回有效播放结果，请检查脚本。",
+          "elapsedMs": 89,
+          "reused": true
+        },
+        {
+          "case": "forbidden",
+          "code": "script.http_forbidden",
+          "phase": "host",
+          "retryable": false,
+          "message": "脚本解析失败：服务器拒绝访问，请检查权限或源配置。",
+          "deniedRequests": 1,
+          "recoveredRequests": 1,
+          "reused": true
+        }
+      ],
+      "distinctMatchedIds": 6
+    },
+    {
+      "rawLogSha256": "be50e67a6219baaf8897bf1f8771f4d0c91d74a098f60eaf8a61ecb90316bb9f",
+      "cases": [
+        {
+          "case": "deadline",
+          "code": "script.timeout",
+          "phase": "evaluation",
+          "retryable": true,
+          "message": "脚本解析失败：解析超时，请稍后重试。",
+          "elapsedMs": 410,
+          "reused": true
+        },
+        {
+          "case": "held-timeout",
+          "code": "script.timeout",
+          "phase": "host",
+          "retryable": true,
+          "message": "脚本解析失败：解析超时，请稍后重试。",
+          "peerDisconnectedBeforeReuse": true,
+          "reused": true
+        },
+        {
+          "case": "held-cancel",
+          "code": "script.cancelled",
+          "phase": "host",
+          "retryable": false,
+          "message": "脚本解析失败：解析已取消。",
+          "peerDisconnectedBeforeReuse": true,
+          "reused": true
+        },
+        {
+          "case": "missing-api",
+          "code": "script.host_api_unsupported",
+          "phase": "evaluation",
+          "retryable": false,
+          "message": "脚本解析失败：脚本使用了不支持的宿主接口。",
+          "elapsedMs": 87,
+          "reused": true
+        },
+        {
+          "case": "invalid-result",
+          "code": "script.invalid_result",
+          "phase": "result",
+          "retryable": false,
+          "message": "脚本解析失败：脚本未返回有效播放结果，请检查脚本。",
+          "elapsedMs": 87,
+          "reused": true
+        },
+        {
+          "case": "forbidden",
+          "code": "script.http_forbidden",
+          "phase": "host",
+          "retryable": false,
+          "message": "脚本解析失败：服务器拒绝访问，请检查权限或源配置。",
+          "deniedRequests": 1,
+          "recoveredRequests": 1,
+          "reused": true
+        }
+      ],
+      "distinctMatchedIds": 6
+    }
+  ],
+  "nativeCleanup": {
+    "platform": "macOS arm64",
+    "sanitizers": [
+      "AddressSanitizer",
+      "UndefinedBehaviorSanitizer"
+    ],
+    "source": {
+      "path": "packages/yl_player_source_resolver/test/native_cleanup_harness.c",
+      "sha256": "548cd43d758519655b53c549cdc8986e08bfcab2f1ff5ba949e35706fe240dae"
+    },
+    "result": "438 checks, 60 contexts and runtimes created/freed, 0 failures",
+    "consoleSHA256": "e1ac872f1ff3f47a9e8c74ee11f2a9683a66753d6f678eeaf4a7d9ee56f76826"
+  },
+  "licenseBoundary": {
+    "case": "403 denial, 410 and 503 never invent expiry or retry by default",
+    "passed": 1,
+    "consoleSHA256": "491254935e6b7e4d4db157dbbac51b9a7430ccefd8ca3f5c80137a802d79882d"
+  },
+  "previousHlsDashConsumer": {
+    "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-release-consumer/results.json",
+    "sha256": "c82d41c9421dd08cef7a51c9f505ae52d2039db1473aeb2e2d972e6d9844f8c4"
+  },
+  "mediaAndCancellation": {
+    "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-http-403/results.json",
+    "sha256": "4ac819a627b67cf48298ccc5f4f8920918f5def710fcab4fb7454c86d473ebee"
+  }
+}

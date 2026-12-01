@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "requirement": "REG-BUF",
+  "platform": "ios",
+  "sourceHash": "f6760c27f3555e538a8f1223fbb08d854e7e0ba07b178b9afd44c60941534d1a",
+  "requirementsHash": "5bb5963e63a8330f80c72a7351aee478ecd912b2f85cd4162f5526b4ed99c1d3",
+  "coverage": "full",
+  "outcome": "passed",
+  "checks": [
+    {
+      "id": "shared-budget-during-candidate-overlap",
+      "outcome": "passed"
+    },
+    {
+      "id": "bounded-seek-and-delayed-release",
+      "outcome": "passed"
+    },
+    {
+      "id": "bounded-live-reconnect",
+      "outcome": "passed"
+    },
+    {
+      "id": "decode-reorder-and-duration-admission",
+      "outcome": "passed"
+    },
+    {
+      "id": "unsupported-policy-rejected-before-io",
+      "outcome": "passed"
+    },
+    {
+      "id": "separate-js-and-subtitle-budget-boundaries",
+      "outcome": "passed"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-release-source-review/bounded-buffer.json",
+      "sha256": "6b6ea1ba77103865978fcdaeb8cc91a90a3518388e7b5666acf7c2468d78cedc"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-release-source-review/android-errors.json",
+      "sha256": "0eceaada4cf950b00651a6d19ae1a22725e55ac3e25bfb69a98cbc91a63a1346"
+    }
+  ]
+}
