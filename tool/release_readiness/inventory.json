@@ -1637,6 +1637,26 @@
       "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-err02-dns-fix/acceptance.json",
       "sha256": "edf79e894b6885844b6ef3399b2d866fb7bd1fcc419c75e192a1bb18dbeac084",
       "kind": "acceptance"
+    },
+    "apple-rtmp-faults-20261202": {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-apple-rtmp/faults.json",
+      "sha256": "26dd59049781eb2fc13075a3c99a99035fda99f6e7f66458206064ed517e8d58",
+      "kind": "report"
+    },
+    "ios-err06-20261202": {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-apple-rtmp/ios-err06-acceptance.json",
+      "sha256": "3a1e5b191dde5f84f56acf073607538e37904025f6d2aa1e0d30247fee7b6386",
+      "kind": "acceptance"
+    },
+    "macos-err06-20261202": {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-apple-rtmp/macos-err06-acceptance.json",
+      "sha256": "b920ed21310c723c473d993a73c871507d69668bb7c8f441d8f3b1a3b7411900",
+      "kind": "acceptance"
+    },
+    "apple-rtmp-sustained-20261202": {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-apple-rtmp/sustained.json",
+      "sha256": "92169a95eaa04b8007f63e4f27cb1b3449d364672477c952db428b781d85434b",
+      "kind": "report"
     }
   },
   "rows": [
@@ -2274,10 +2294,12 @@
         "remaining-acceptance-20261026",
         "remaining-main-merge-20261027",
         "remaining-local-acceptance-20261028",
-        "apple-live-errors-and-release-consumers-20261201"
+        "apple-live-errors-and-release-consumers-20261201",
+        "apple-rtmp-faults-20261202",
+        "apple-rtmp-sustained-20261202"
       ],
       "acceptance": null,
-      "nextAction": "complete-device-fault-and-sustained-acceptance-preserving-controlled-playback"
+      "nextAction": "verify-representative-subscription-and-system-trusted-rtmps-device-playback"
     },
     {
       "requirement": "CAP-RTMP",
@@ -2290,10 +2312,12 @@
         "remaining-main-merge-20261027",
         "remaining-local-acceptance-20261028",
         "current-candidate-20261125",
-        "apple-live-errors-and-release-consumers-20261201"
+        "apple-live-errors-and-release-consumers-20261201",
+        "apple-rtmp-faults-20261202",
+        "apple-rtmp-sustained-20261202"
       ],
       "acceptance": null,
-      "nextAction": "complete-device-fault-and-sustained-acceptance-preserving-controlled-playback"
+      "nextAction": "verify-representative-subscription-and-system-trusted-rtmps-device-playback"
     },
     {
       "requirement": "CAP-SUB",
@@ -2635,33 +2659,37 @@
       "requirement": "ERR-06",
       "platform": "ios",
       "implementation": "implemented",
-      "verification": "not_run",
+      "verification": "passed",
       "evidence": [
         "p05",
         "p04",
         "remaining-acceptance-20261026",
         "remaining-main-merge-20261027",
         "remaining-local-acceptance-20261028",
-        "apple-live-errors-and-release-consumers-20261201"
+        "apple-live-errors-and-release-consumers-20261201",
+        "apple-rtmp-faults-20261202",
+        "ios-err06-20261202"
       ],
-      "acceptance": null,
-      "nextAction": "qualify-remaining-peers-and-devices-after-handshake-and-drop-matrix"
+      "acceptance": "ios-err06-20261202",
+      "nextAction": "revalidate-on-relevant-source-or-acceptance-change"
     },
     {
       "requirement": "ERR-06",
       "platform": "macos",
       "implementation": "implemented",
-      "verification": "not_run",
+      "verification": "passed",
       "evidence": [
         "p05",
         "p04",
         "remaining-acceptance-20261026",
         "remaining-main-merge-20261027",
         "remaining-local-acceptance-20261028",
-        "apple-live-errors-and-release-consumers-20261201"
+        "apple-live-errors-and-release-consumers-20261201",
+        "apple-rtmp-faults-20261202",
+        "macos-err06-20261202"
       ],
-      "acceptance": null,
-      "nextAction": "qualify-remaining-peers-and-devices-after-handshake-and-drop-matrix"
+      "acceptance": "macos-err06-20261202",
+      "nextAction": "revalidate-on-relevant-source-or-acceptance-change"
     },
     {
       "requirement": "ERR-07",

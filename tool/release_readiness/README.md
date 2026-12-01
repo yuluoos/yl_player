@@ -95,6 +95,14 @@ TVS `e75f17b` 按分发配置构建为 `com.example.tvs` 1.2.9（1002），签�
 
 两个独立进程从直播界面打开使用旧字符编码文件名的频道，均显示“启动播放”。屏幕编号 `tvs-04a9afe9fba99e0d` 和 `tvs-f225c8eb069c1e90` 分别与同进程 `stage=opening, code=unknown` 日志一致。加载中退出后，旧频道的 403 返回时仍停留在首页。换台后，迟到的 403 也未覆盖新频道的 404 编号或已显示的视频画面。分发包使用 TVS 锁定的播放器依赖，另在台账冻结的播放器源码上通过了 98 项相关 JVM 回归。Android ERR-12 已登记为 `passed`。[实机回执与截图](../../docs/superpowers/reports/evidence/2026-12-02-android-mitv-err12-final/results.json) · [整组验收声明](../../docs/superpowers/reports/evidence/2026-12-02-android-mitv-err12-final/acceptance.json)
 
+## 2026-12-02 Apple RTMP 握手、断流与恢复
+
+iPhone 16 的签名 Release 包和 M1 的 Debug 包分别连接 MediaMTX 1.21.1 与 FFmpeg 9.0.2，iOS、macOS 的 ERR-06 均通过。握手期间断开只产生一次连接并返回 `network.rtmp_handshake_failed`。首帧后断流，原会话三次收到 `network.rtmp_disconnected` 重试事件，延迟依次为 500、1000、2000 毫秒。每次恢复后均有新的已接受首帧，播放进度继续前进。第四次断流返回 `network.retry_exhausted`，对端保持可用的 13 秒内没有新连接，手动重新播放后收到新会话首帧。M1 与 iOS 模拟器各通过 14 项原生故障恢复测试。[四组回执和连接计数](../../docs/superpowers/reports/evidence/2026-12-02-apple-rtmp/faults.json) · [iOS 声明](../../docs/superpowers/reports/evidence/2026-12-02-apple-rtmp/ios-err06-acceptance.json) · [macOS 声明](../../docs/superpowers/reports/evidence/2026-12-02-apple-rtmp/macos-err06-acceptance.json)
+
+两台设备通过独立计数的代理持续播放同一条 H.264/AAC 流。iPhone 16 实测 600.280 秒，M1 实测 600.433 秒。每端 120 次采样均为同一会话、进度递增、重缓冲计数为零。每端只建立一条媒体连接，停止后均回到空闲，对端确认连接关闭。M1 与 iOS 模拟器还各通过 43 项传输回归，覆盖时间戳、RTMPS 握手与证书、暂停及取消。CAP-RTMP 仍待代表性订阅抽验和系统受信任 RTMPS 端点的真机播放。[长播采样和原生回归](../../docs/superpowers/reports/evidence/2026-12-02-apple-rtmp/sustained.json)
+
+两台实机还分别访问了使用自签证书的 RTMPS 对端。服务端均只收到一次 TLS ClientHello；客户端返回不可重试的 `network.rtmp_tls_failed`，没有建立播放会话。[证书测试及复跑说明](../../docs/superpowers/reports/evidence/2026-12-02-apple-rtmp/README.md)
+
 ## 2026-12-02 Apple 脚本解析与播放器交接
 
 iPhone 16 的签名 Release 包和 M1 的 Debug 包分别运行两轮，九组替代脚本每轮均通过。每组连续解析两次，直接使用第二次返回的地址和请求头加载本地 HLS。AVPlayer 收到了对应会话的首帧，停止后 200 毫秒内没有迟到首帧。涉及宿主 HTTP 的八组均观察到取消后连接关闭，纯本地签名的 JS-09 没有发起宿主请求。M1 原生清理回归确认 60 个运行时和 60 个上下文全部释放。[逐脚本实机回执](../../docs/superpowers/reports/evidence/2026-12-02-apple-script-handoff/results.json)

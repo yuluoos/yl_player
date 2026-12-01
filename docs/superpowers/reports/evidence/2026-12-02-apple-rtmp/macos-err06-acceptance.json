@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "requirement": "ERR-06",
+  "platform": "macos",
+  "sourceHash": "f6760c27f3555e538a8f1223fbb08d854e7e0ba07b178b9afd44c60941534d1a",
+  "requirementsHash": "5bb5963e63a8330f80c72a7351aee478ecd912b2f85cd4162f5526b4ed99c1d3",
+  "coverage": "full",
+  "outcome": "passed",
+  "checks": [
+    {
+      "id": "initial-handshake-failure-before-admission",
+      "outcome": "passed"
+    },
+    {
+      "id": "established-disconnect-triggers-typed-session-retry",
+      "outcome": "passed"
+    },
+    {
+      "id": "three-budgeted-reconnects-render-in-the-original-session",
+      "outcome": "passed"
+    },
+    {
+      "id": "fourth-cut-terminal-with-no-extra-automatic-connection",
+      "outcome": "passed"
+    },
+    {
+      "id": "explicit-new-playback-after-exhaustion",
+      "outcome": "passed"
+    },
+    {
+      "id": "permanent-failure-and-cancellation-fence-automatic-recovery",
+      "outcome": "passed"
+    },
+    {
+      "id": "two-independent-rtmp-servers",
+      "outcome": "passed"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-apple-rtmp/faults.json",
+      "sha256": "26dd59049781eb2fc13075a3c99a99035fda99f6e7f66458206064ed517e8d58"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-apple-rtmp/rtmp_peer_errors_test.dart",
+      "sha256": "54380c34c8b38e680c97decebb1eb63bfa32926dfc4af7cd44caeab89ef32f13"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-apple-rtmp/ffmpeg_peer.py",
+      "sha256": "bb03f9abd36c5282458b4642e8b0eb2e987c6d13c857ed59346e8678e8a34e39"
+    }
+  ]
+}

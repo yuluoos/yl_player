@@ -1,0 +1,1471 @@
+{
+  "requirement": "CAP-RTMP",
+  "outcome": "partial",
+  "testedCommit": "c1b6b3874b816a516c3a68575e284363d484cbdc",
+  "sourceHash": "f6760c27f3555e538a8f1223fbb08d854e7e0ba07b178b9afd44c60941534d1a",
+  "requirements": {
+    "path": "docs/superpowers/specs/2026-09-20-playback-expansion-requirements.md",
+    "sha256": "5bb5963e63a8330f80c72a7351aee478ecd912b2f85cd4162f5526b4ed99c1d3"
+  },
+  "faultMatrix": {
+    "path": "docs/superpowers/reports/evidence/2026-12-02-apple-rtmp/faults.json",
+    "sha256": "26dd59049781eb2fc13075a3c99a99035fda99f6e7f66458206064ed517e8d58"
+  },
+  "inputs": [
+    {
+      "path": "packages/yl_player/example/integration_test/rtmp_sustained_playback_test.dart",
+      "sha256": "33a084f1167023f6efeac172713328eb10284087d600d7f94d9c89ef7143f080"
+    },
+    {
+      "path": "packages/yl_player/example/integration_test/rtmp_playback_test.dart",
+      "sha256": "6b1385edb1b1c1082b060dc2fbd8774aca2c24c34cef905d3d4ee52fd6d1f991"
+    },
+    {
+      "path": "tool/consumer_fixtures/apple_flutter/Resources/h264_aac.flv",
+      "sha256": "cfe009b1b03b6cacf4ae9f037eed4441a32b99508d4fabccb429bea439cf570b"
+    },
+    {
+      "path": "tool/rtmp_acceptance/run.py",
+      "sha256": "b7edd004730fcb6a69542e418893e9953726afbeaf328c1bffe45b0c966cca7b"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-apple-rtmp/rtmps_trust_test.dart",
+      "sha256": "b8ad765a8d10070339476776cf3b7f406f6cc7b0c33df4ad55bdec5ac9e30be4"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-apple-rtmp/tls_peer.py",
+      "sha256": "df4bf3dee864418622e2f24622c18d366090684aea9e49a868aa6ae28a5ac73f"
+    }
+  ],
+  "iosReleaseAppFrameworkSHA256": "fd9b064f20bccca3ee1fe545ec3f1c833d4872079e176633b1fc931b531006d4",
+  "iosTemporaryAppRemoved": true,
+  "platforms": {
+    "ios": {
+      "sustained": {
+        "publicSnapshots": 120,
+        "measurementMs": 600280,
+        "sampleFields": [
+          "elapsedMs",
+          "positionMs",
+          "rebufferCount"
+        ],
+        "samples": [
+          [
+            5002,
+            19108,
+            0
+          ],
+          [
+            10004,
+            22881,
+            0
+          ],
+          [
+            15006,
+            27702,
+            0
+          ],
+          [
+            20008,
+            32715,
+            0
+          ],
+          [
+            25009,
+            37707,
+            0
+          ],
+          [
+            30012,
+            42721,
+            0
+          ],
+          [
+            35014,
+            47734,
+            0
+          ],
+          [
+            40015,
+            52769,
+            0
+          ],
+          [
+            45017,
+            57782,
+            0
+          ],
+          [
+            50019,
+            62795,
+            0
+          ],
+          [
+            55021,
+            67809,
+            0
+          ],
+          [
+            60023,
+            72822,
+            0
+          ],
+          [
+            65024,
+            77707,
+            0
+          ],
+          [
+            70027,
+            82699,
+            0
+          ],
+          [
+            75030,
+            87713,
+            0
+          ],
+          [
+            80033,
+            92705,
+            0
+          ],
+          [
+            85036,
+            97739,
+            0
+          ],
+          [
+            90038,
+            102774,
+            0
+          ],
+          [
+            95041,
+            107809,
+            0
+          ],
+          [
+            100044,
+            112843,
+            0
+          ],
+          [
+            105052,
+            117707,
+            0
+          ],
+          [
+            110054,
+            122827,
+            0
+          ],
+          [
+            115056,
+            127734,
+            0
+          ],
+          [
+            120059,
+            132705,
+            0
+          ],
+          [
+            125060,
+            137718,
+            0
+          ],
+          [
+            130062,
+            142859,
+            0
+          ],
+          [
+            135064,
+            147723,
+            0
+          ],
+          [
+            140066,
+            152715,
+            0
+          ],
+          [
+            145069,
+            157750,
+            0
+          ],
+          [
+            150071,
+            162699,
+            0
+          ],
+          [
+            155074,
+            167777,
+            0
+          ],
+          [
+            160076,
+            172705,
+            0
+          ],
+          [
+            165078,
+            177697,
+            0
+          ],
+          [
+            170080,
+            182881,
+            0
+          ],
+          [
+            175082,
+            187830,
+            0
+          ],
+          [
+            180085,
+            192865,
+            0
+          ],
+          [
+            185088,
+            197814,
+            0
+          ],
+          [
+            190090,
+            202827,
+            0
+          ],
+          [
+            195093,
+            207798,
+            0
+          ],
+          [
+            200094,
+            212811,
+            0
+          ],
+          [
+            205096,
+            217782,
+            0
+          ],
+          [
+            210098,
+            222795,
+            0
+          ],
+          [
+            215101,
+            227766,
+            0
+          ],
+          [
+            220102,
+            232758,
+            0
+          ],
+          [
+            225105,
+            237729,
+            0
+          ],
+          [
+            230108,
+            242742,
+            0
+          ],
+          [
+            235109,
+            247713,
+            0
+          ],
+          [
+            240112,
+            252705,
+            0
+          ],
+          [
+            245115,
+            257910,
+            0
+          ],
+          [
+            250118,
+            262902,
+            0
+          ],
+          [
+            255121,
+            267851,
+            0
+          ],
+          [
+            260123,
+            272843,
+            0
+          ],
+          [
+            265126,
+            277814,
+            0
+          ],
+          [
+            270129,
+            282785,
+            0
+          ],
+          [
+            275132,
+            287777,
+            0
+          ],
+          [
+            280136,
+            292790,
+            0
+          ],
+          [
+            285138,
+            297761,
+            0
+          ],
+          [
+            290140,
+            302731,
+            0
+          ],
+          [
+            295141,
+            307723,
+            0
+          ],
+          [
+            300144,
+            312694,
+            0
+          ],
+          [
+            305146,
+            317899,
+            0
+          ],
+          [
+            310147,
+            322806,
+            0
+          ],
+          [
+            315149,
+            327777,
+            0
+          ],
+          [
+            320153,
+            332726,
+            0
+          ],
+          [
+            325155,
+            337889,
+            0
+          ],
+          [
+            330156,
+            342859,
+            0
+          ],
+          [
+            335158,
+            347830,
+            0
+          ],
+          [
+            340160,
+            352801,
+            0
+          ],
+          [
+            345162,
+            357793,
+            0
+          ],
+          [
+            350163,
+            362742,
+            0
+          ],
+          [
+            355165,
+            367947,
+            0
+          ],
+          [
+            360166,
+            372918,
+            0
+          ],
+          [
+            365169,
+            377931,
+            0
+          ],
+          [
+            370171,
+            382945,
+            0
+          ],
+          [
+            375172,
+            387873,
+            0
+          ],
+          [
+            380174,
+            392886,
+            0
+          ],
+          [
+            385177,
+            397814,
+            0
+          ],
+          [
+            390179,
+            402785,
+            0
+          ],
+          [
+            395180,
+            407755,
+            0
+          ],
+          [
+            400183,
+            412726,
+            0
+          ],
+          [
+            405186,
+            417910,
+            0
+          ],
+          [
+            410188,
+            422838,
+            0
+          ],
+          [
+            415191,
+            427830,
+            0
+          ],
+          [
+            420193,
+            432822,
+            0
+          ],
+          [
+            425195,
+            437814,
+            0
+          ],
+          [
+            430197,
+            442827,
+            0
+          ],
+          [
+            435200,
+            447841,
+            0
+          ],
+          [
+            440203,
+            452747,
+            0
+          ],
+          [
+            445205,
+            457761,
+            0
+          ],
+          [
+            450208,
+            462966,
+            0
+          ],
+          [
+            455211,
+            467915,
+            0
+          ],
+          [
+            460214,
+            472950,
+            0
+          ],
+          [
+            465216,
+            477793,
+            0
+          ],
+          [
+            470218,
+            482827,
+            0
+          ],
+          [
+            475221,
+            487905,
+            0
+          ],
+          [
+            480221,
+            492939,
+            0
+          ],
+          [
+            485223,
+            498017,
+            0
+          ],
+          [
+            490226,
+            502795,
+            0
+          ],
+          [
+            495228,
+            507873,
+            0
+          ],
+          [
+            500231,
+            512907,
+            0
+          ],
+          [
+            505233,
+            517985,
+            0
+          ],
+          [
+            510236,
+            523019,
+            0
+          ],
+          [
+            515238,
+            527841,
+            0
+          ],
+          [
+            520240,
+            532875,
+            0
+          ],
+          [
+            525243,
+            537846,
+            0
+          ],
+          [
+            530246,
+            542817,
+            0
+          ],
+          [
+            535248,
+            547830,
+            0
+          ],
+          [
+            540250,
+            552800,
+            0
+          ],
+          [
+            545253,
+            558027,
+            0
+          ],
+          [
+            550255,
+            562955,
+            0
+          ],
+          [
+            555257,
+            567798,
+            0
+          ],
+          [
+            560260,
+            572811,
+            0
+          ],
+          [
+            565262,
+            577910,
+            0
+          ],
+          [
+            570264,
+            582966,
+            0
+          ],
+          [
+            575266,
+            588001,
+            0
+          ],
+          [
+            580267,
+            593057,
+            0
+          ],
+          [
+            585270,
+            597963,
+            0
+          ],
+          [
+            590271,
+            603041,
+            0
+          ],
+          [
+            595278,
+            607926,
+            0
+          ],
+          [
+            600280,
+            613046,
+            0
+          ]
+        ],
+        "singleSession": true,
+        "stopReturnedIdle": true,
+        "proxy": {
+          "accepted": 1,
+          "closed": 1,
+          "active": 0,
+          "receiptSHA256": "9d047cd39b31b1e4d9fad0f4bd0e86607dcb94d866da0945d8e35be431adb6bb",
+          "cleanupComplete": true
+        },
+        "consoleSHA256": "c82aa47e6f247be9b93ea9cd942183634c5944b44ff6a987758c03fd0c646395"
+      },
+      "transport": {
+        "passed": 43,
+        "failed": 0,
+        "skipped": 0,
+        "suites": {
+          "YlRtmpTransportTests": {
+            "sourceSHA256": "9a4a3b63dfcfb4a325abed58eb72275f487a8736c67fde4f1c0528a99e3a13ef",
+            "tests": {
+              "testRtmpsRejectsUntrustedCertificateTerminally": "Passed",
+              "testRtmpsAirPlayRejectsUntrustedCertificateWithoutRetry": "Passed",
+              "testRtmpsEncryptedHandshakeDemuxesAvcAacAndFreshEpoch": "Passed",
+              "testRtmpsWrongHostnameStopsOrdinaryRestorationWithoutSpendingBudget": "Passed",
+              "testRtmpsSilentTLSHandshakeHasAbsoluteDeadlineAndCancelsPromptly": "Passed",
+              "testRtmpsAirPlayWrongHostnameIsTerminalWithoutRetry": "Passed",
+              "testRtmpsAirPlayProducesDecodedVideoAndReconnectsWithNewPeriod": "Passed",
+              "testOpeningTrafficArrivesBeforeSessionCommitAndStopsAfterCancellation": "Passed",
+              "testAbsoluteSetupDeadlineWithSilentRealSocket": "Passed",
+              "testCancelWakesBlockedHandshakeAndPreCancelledSourceDoesNotConnect": "Passed",
+              "testInterruptWakesConsumerWithoutClosingHandshakeSocket": "Passed",
+              "testWorkspaceAdmissionFailsBeforeConnectAndCancellationReleasesReservation": "Passed"
+            }
+          },
+          "YlRtmpProtocolTests": {
+            "sourceSHA256": "ab9a5bee057710128d6db234e7d588d6a6db2058a0b728ae06a9cd0c29d41d8d",
+            "tests": {
+              "testFmtThreeNewMessageInheritsNonzeroAbsoluteDelta": "Passed",
+              "testAmfReadsKnownConnectResultAndRejectsTruncatedString": "Passed",
+              "testFlvStartupFlagsAndCompositionOffsetArePreserved": "Passed",
+              "testMalformedPayloadPrecedesTimestampEpochAndValidResetPrecedesLayoutChange": "Passed",
+              "testRtmpAddressPreservesRawAppPlaypathAndRetryBudgetSurvivesCopies": "Passed",
+              "testExtendedTimestampsInterleaveAndChunkLimits": "Passed",
+              "testAbortReleasesPartialPayloadAndRetainsChunkHistory": "Passed",
+              "testPeerBandwidthCreditNeverRequiresRecursiveReads": "Passed",
+              "testAmfDepthEntryAndUtf8BoundsRejectBeforeUnboundedAllocation": "Passed",
+              "testRtmpUriMalformedLexicalFormsAreRejected": "Passed",
+              "testOpaqueEscapedBytesRemainValidWhileEscapedControlsAreRejected": "Passed"
+            }
+          },
+          "YlRtmpRouteTests": {
+            "sourceSHA256": "a4f0b751f7406154b636a3bce4d027d4d1a9059c482269ebdcc7a3b02d8e06d5",
+            "tests": {
+              "testPublicRtmpTimeSeekRejectsZeroAndPositiveWithoutChangingIntent": "Passed",
+              "testPublicHttpFlvTimeSeekRetainsRangeRejectionWithoutChangingIntent": "Passed",
+              "testClassicRtmpAutomaticSelectsOwnedManagedRoute": "Passed",
+              "testRtmpsSelectsOwnedManagedRoute": "Passed",
+              "testRtmpRejectsUnsupportedPoliciesBeforeOpen": "Passed",
+              "testPublicHostAdmitsRtmpAndRtmpsBeforeRouting": "Passed",
+              "testAutomaticRtmpsUsesLiveBufferDefaults": "Passed",
+              "testSecureAddressUses443AndPreservesExplicitPortAndTcUrl": "Passed",
+              "testRtmpsKeepsPolicyRejectionsAndTlsFailuresAreTerminal": "Passed",
+              "testExplicitIncompatibleFormatRejectsAsContainerBeforeOpen": "Passed"
+            }
+          },
+          "YlRtmpDemandTests": {
+            "sourceSHA256": "460a4005a28ccbc8f5fe914784d355d98540a6152c09ef41793f63c65e7a2368",
+            "tests": {
+              "testExplicitAmfDenialIsPermanentAndServerTextIsNotExposed": "Passed",
+              "testOpeningDeadlineContinuesThroughRealAvioDiscoveryAfterFirstKeyframe": "Passed",
+              "testConfigurationOnlyCannotCompleteSetup": "Passed",
+              "testTemporaryInterruptPreservesPartialChunkHeaderAndPayloadOnSameSocket": "Passed",
+              "testConsumerIdleDoesNotSpendInactivityBudget": "Passed",
+              "testRepeatedConfigurationDoesNotResetActiveDemandBudget": "Passed"
+            }
+          },
+          "YlRtmpManagedPauseTests": {
+            "sourceSHA256": "6f63157b22df33a2c6d262f3f4d3d6a9bbcda841320dce21045c4145e46e0f5f",
+            "tests": {
+              "testRetiredDecoderCancelsStalePacketBeforeReportingInvariant": "Passed",
+              "testPublicLiveEdgeInterruptsPendingReadWithSameIdentityAndFreeAttempt": "Passed",
+              "testManagedPauseDuringBackoffRetainsOneReservedAttemptAndStopFencesResume": "Passed",
+              "testManagedPauseSuspendsBlockedReadThenResumesSameConnectionAndStopCancels": "Passed"
+            }
+          }
+        },
+        "summarySHA256": "ed3e2aeccc0b8acc3341a4eaa3374cbdb703162c10a2e7477c96805129cd695e",
+        "testListSHA256": "9e89e345ef70c64cc0c0240a8ed2c7b912b268fa54855225562febccf8f30d22"
+      },
+      "publicUntrustedRTMPS": {
+        "code": "network.rtmp_tls_failed",
+        "retryable": false,
+        "sessionAdmitted": false,
+        "scheduledRetries": 0,
+        "observationSeconds": 4,
+        "clientHelloConnections": 1,
+        "tlsEstablished": false,
+        "consoleSHA256": "a98d3b4189133a818ba8b3e50e7152b4f5ed2bfe95e36cebf211eaadcafb0cf7",
+        "serverReceiptSHA256": "2efc9d56273849e7a9128a739456f3f82bc95bda9c3ed5659a2413784181906d"
+      }
+    },
+    "macos": {
+      "sustained": {
+        "publicSnapshots": 120,
+        "measurementMs": 600433,
+        "sampleFields": [
+          "elapsedMs",
+          "positionMs",
+          "rebufferCount"
+        ],
+        "samples": [
+          [
+            5003,
+            68648,
+            0
+          ],
+          [
+            10009,
+            73587,
+            0
+          ],
+          [
+            15011,
+            78771,
+            0
+          ],
+          [
+            20015,
+            83720,
+            0
+          ],
+          [
+            25019,
+            88702,
+            0
+          ],
+          [
+            30023,
+            93683,
+            0
+          ],
+          [
+            35026,
+            98835,
+            0
+          ],
+          [
+            40029,
+            103816,
+            0
+          ],
+          [
+            45034,
+            108744,
+            0
+          ],
+          [
+            50041,
+            113736,
+            0
+          ],
+          [
+            55046,
+            118686,
+            0
+          ],
+          [
+            60050,
+            123720,
+            0
+          ],
+          [
+            65054,
+            128638,
+            0
+          ],
+          [
+            70058,
+            133800,
+            0
+          ],
+          [
+            75062,
+            138771,
+            0
+          ],
+          [
+            80066,
+            143667,
+            0
+          ],
+          [
+            85069,
+            148883,
+            0
+          ],
+          [
+            90074,
+            153832,
+            0
+          ],
+          [
+            95078,
+            158771,
+            0
+          ],
+          [
+            100082,
+            163720,
+            0
+          ],
+          [
+            105084,
+            168670,
+            0
+          ],
+          [
+            110089,
+            173864,
+            0
+          ],
+          [
+            115093,
+            178803,
+            0
+          ],
+          [
+            120097,
+            183784,
+            0
+          ],
+          [
+            125101,
+            188734,
+            0
+          ],
+          [
+            130106,
+            193918,
+            0
+          ],
+          [
+            135110,
+            198803,
+            0
+          ],
+          [
+            140115,
+            203816,
+            0
+          ],
+          [
+            145124,
+            208744,
+            0
+          ],
+          [
+            150126,
+            213704,
+            0
+          ],
+          [
+            155128,
+            218867,
+            0
+          ],
+          [
+            160132,
+            223795,
+            0
+          ],
+          [
+            165135,
+            228755,
+            0
+          ],
+          [
+            170138,
+            233704,
+            0
+          ],
+          [
+            175141,
+            238718,
+            0
+          ],
+          [
+            180145,
+            243902,
+            0
+          ],
+          [
+            185150,
+            248915,
+            0
+          ],
+          [
+            190158,
+            253854,
+            0
+          ],
+          [
+            195162,
+            258750,
+            0
+          ],
+          [
+            200165,
+            263944,
+            0
+          ],
+          [
+            205169,
+            268851,
+            0
+          ],
+          [
+            210172,
+            273779,
+            0
+          ],
+          [
+            215174,
+            278984,
+            0
+          ],
+          [
+            220178,
+            283902,
+            0
+          ],
+          [
+            225182,
+            288862,
+            0
+          ],
+          [
+            230187,
+            293800,
+            0
+          ],
+          [
+            235190,
+            298750,
+            0
+          ],
+          [
+            240193,
+            303966,
+            0
+          ],
+          [
+            245197,
+            308851,
+            0
+          ],
+          [
+            250200,
+            314003,
+            0
+          ],
+          [
+            255204,
+            319016,
+            0
+          ],
+          [
+            260206,
+            323966,
+            0
+          ],
+          [
+            265210,
+            328851,
+            0
+          ],
+          [
+            270215,
+            334003,
+            0
+          ],
+          [
+            275219,
+            338931,
+            0
+          ],
+          [
+            280222,
+            343880,
+            0
+          ],
+          [
+            285227,
+            348787,
+            0
+          ],
+          [
+            290231,
+            354003,
+            0
+          ],
+          [
+            295234,
+            358984,
+            0
+          ],
+          [
+            300239,
+            363987,
+            0
+          ],
+          [
+            305244,
+            368563,
+            0
+          ],
+          [
+            310248,
+            373555,
+            0
+          ],
+          [
+            315252,
+            378558,
+            0
+          ],
+          [
+            320256,
+            381931,
+            0
+          ],
+          [
+            325261,
+            382763,
+            0
+          ],
+          [
+            330266,
+            383594,
+            0
+          ],
+          [
+            335270,
+            384426,
+            0
+          ],
+          [
+            340274,
+            385279,
+            0
+          ],
+          [
+            345277,
+            386111,
+            0
+          ],
+          [
+            350279,
+            386942,
+            0
+          ],
+          [
+            355282,
+            387774,
+            0
+          ],
+          [
+            360285,
+            388606,
+            0
+          ],
+          [
+            365288,
+            389459,
+            0
+          ],
+          [
+            370290,
+            390291,
+            0
+          ],
+          [
+            375295,
+            391143,
+            0
+          ],
+          [
+            380297,
+            391954,
+            0
+          ],
+          [
+            385301,
+            392786,
+            0
+          ],
+          [
+            390305,
+            393639,
+            0
+          ],
+          [
+            395306,
+            394471,
+            0
+          ],
+          [
+            400311,
+            395323,
+            0
+          ],
+          [
+            405314,
+            396113,
+            0
+          ],
+          [
+            410316,
+            396945,
+            0
+          ],
+          [
+            415328,
+            400454,
+            0
+          ],
+          [
+            420331,
+            405702,
+            0
+          ],
+          [
+            425334,
+            410662,
+            0
+          ],
+          [
+            430337,
+            415547,
+            0
+          ],
+          [
+            435340,
+            420699,
+            0
+          ],
+          [
+            440343,
+            425627,
+            0
+          ],
+          [
+            445346,
+            430544,
+            0
+          ],
+          [
+            450348,
+            435718,
+            0
+          ],
+          [
+            455351,
+            440603,
+            0
+          ],
+          [
+            460354,
+            445552,
+            0
+          ],
+          [
+            465357,
+            450736,
+            0
+          ],
+          [
+            470360,
+            455515,
+            0
+          ],
+          [
+            475362,
+            460486,
+            0
+          ],
+          [
+            480364,
+            465670,
+            0
+          ],
+          [
+            485367,
+            470587,
+            0
+          ],
+          [
+            490370,
+            475515,
+            0
+          ],
+          [
+            495373,
+            480720,
+            0
+          ],
+          [
+            500375,
+            485648,
+            0
+          ],
+          [
+            505377,
+            490619,
+            0
+          ],
+          [
+            510379,
+            495547,
+            0
+          ],
+          [
+            515381,
+            500720,
+            0
+          ],
+          [
+            520385,
+            505680,
+            0
+          ],
+          [
+            525386,
+            510651,
+            0
+          ],
+          [
+            530390,
+            515654,
+            0
+          ],
+          [
+            535393,
+            520550,
+            0
+          ],
+          [
+            540396,
+            525712,
+            0
+          ],
+          [
+            545399,
+            530662,
+            0
+          ],
+          [
+            550402,
+            535600,
+            0
+          ],
+          [
+            555404,
+            540763,
+            0
+          ],
+          [
+            560411,
+            545702,
+            0
+          ],
+          [
+            565414,
+            550715,
+            0
+          ],
+          [
+            570417,
+            555654,
+            0
+          ],
+          [
+            575420,
+            560603,
+            0
+          ],
+          [
+            580423,
+            565787,
+            0
+          ],
+          [
+            585425,
+            570715,
+            0
+          ],
+          [
+            590428,
+            575654,
+            0
+          ],
+          [
+            595429,
+            580582,
+            0
+          ],
+          [
+            600433,
+            585766,
+            0
+          ]
+        ],
+        "singleSession": true,
+        "stopReturnedIdle": true,
+        "proxy": {
+          "accepted": 1,
+          "closed": 1,
+          "active": 0,
+          "cleanupComplete": true,
+          "receiptSHA256": "e85323a74dc72bc096a5fe7377914633480a504b121b056e41a407d44284ad4c"
+        },
+        "consoleSHA256": "e7e1ad629dd8965fd4e65298b1706bb6b8367843cb778db80874432f95a54b55"
+      },
+      "transport": {
+        "passed": 43,
+        "failed": 0,
+        "skipped": 0,
+        "suites": {
+          "YlRtmpTransportTests": {
+            "sourceSHA256": "9a4a3b63dfcfb4a325abed58eb72275f487a8736c67fde4f1c0528a99e3a13ef",
+            "tests": {
+              "testRtmpsRejectsUntrustedCertificateTerminally": "Passed",
+              "testRtmpsAirPlayRejectsUntrustedCertificateWithoutRetry": "Passed",
+              "testRtmpsEncryptedHandshakeDemuxesAvcAacAndFreshEpoch": "Passed",
+              "testRtmpsWrongHostnameStopsOrdinaryRestorationWithoutSpendingBudget": "Passed",
+              "testRtmpsSilentTLSHandshakeHasAbsoluteDeadlineAndCancelsPromptly": "Passed",
+              "testRtmpsAirPlayWrongHostnameIsTerminalWithoutRetry": "Passed",
+              "testRtmpsAirPlayProducesDecodedVideoAndReconnectsWithNewPeriod": "Passed",
+              "testOpeningTrafficArrivesBeforeSessionCommitAndStopsAfterCancellation": "Passed",
+              "testAbsoluteSetupDeadlineWithSilentRealSocket": "Passed",
+              "testCancelWakesBlockedHandshakeAndPreCancelledSourceDoesNotConnect": "Passed",
+              "testInterruptWakesConsumerWithoutClosingHandshakeSocket": "Passed",
+              "testWorkspaceAdmissionFailsBeforeConnectAndCancellationReleasesReservation": "Passed"
+            }
+          },
+          "YlRtmpProtocolTests": {
+            "sourceSHA256": "ab9a5bee057710128d6db234e7d588d6a6db2058a0b728ae06a9cd0c29d41d8d",
+            "tests": {
+              "testFmtThreeNewMessageInheritsNonzeroAbsoluteDelta": "Passed",
+              "testAmfReadsKnownConnectResultAndRejectsTruncatedString": "Passed",
+              "testFlvStartupFlagsAndCompositionOffsetArePreserved": "Passed",
+              "testMalformedPayloadPrecedesTimestampEpochAndValidResetPrecedesLayoutChange": "Passed",
+              "testRtmpAddressPreservesRawAppPlaypathAndRetryBudgetSurvivesCopies": "Passed",
+              "testExtendedTimestampsInterleaveAndChunkLimits": "Passed",
+              "testAbortReleasesPartialPayloadAndRetainsChunkHistory": "Passed",
+              "testPeerBandwidthCreditNeverRequiresRecursiveReads": "Passed",
+              "testAmfDepthEntryAndUtf8BoundsRejectBeforeUnboundedAllocation": "Passed",
+              "testRtmpUriMalformedLexicalFormsAreRejected": "Passed",
+              "testOpaqueEscapedBytesRemainValidWhileEscapedControlsAreRejected": "Passed"
+            }
+          },
+          "YlRtmpRouteTests": {
+            "sourceSHA256": "a4f0b751f7406154b636a3bce4d027d4d1a9059c482269ebdcc7a3b02d8e06d5",
+            "tests": {
+              "testPublicRtmpTimeSeekRejectsZeroAndPositiveWithoutChangingIntent": "Passed",
+              "testPublicHttpFlvTimeSeekRetainsRangeRejectionWithoutChangingIntent": "Passed",
+              "testClassicRtmpAutomaticSelectsOwnedManagedRoute": "Passed",
+              "testRtmpsSelectsOwnedManagedRoute": "Passed",
+              "testRtmpRejectsUnsupportedPoliciesBeforeOpen": "Passed",
+              "testPublicHostAdmitsRtmpAndRtmpsBeforeRouting": "Passed",
+              "testAutomaticRtmpsUsesLiveBufferDefaults": "Passed",
+              "testSecureAddressUses443AndPreservesExplicitPortAndTcUrl": "Passed",
+              "testRtmpsKeepsPolicyRejectionsAndTlsFailuresAreTerminal": "Passed",
+              "testExplicitIncompatibleFormatRejectsAsContainerBeforeOpen": "Passed"
+            }
+          },
+          "YlRtmpDemandTests": {
+            "sourceSHA256": "460a4005a28ccbc8f5fe914784d355d98540a6152c09ef41793f63c65e7a2368",
+            "tests": {
+              "testExplicitAmfDenialIsPermanentAndServerTextIsNotExposed": "Passed",
+              "testOpeningDeadlineContinuesThroughRealAvioDiscoveryAfterFirstKeyframe": "Passed",
+              "testConfigurationOnlyCannotCompleteSetup": "Passed",
+              "testTemporaryInterruptPreservesPartialChunkHeaderAndPayloadOnSameSocket": "Passed",
+              "testConsumerIdleDoesNotSpendInactivityBudget": "Passed",
+              "testRepeatedConfigurationDoesNotResetActiveDemandBudget": "Passed"
+            }
+          },
+          "YlRtmpManagedPauseTests": {
+            "sourceSHA256": "6f63157b22df33a2c6d262f3f4d3d6a9bbcda841320dce21045c4145e46e0f5f",
+            "tests": {
+              "testRetiredDecoderCancelsStalePacketBeforeReportingInvariant": "Passed",
+              "testPublicLiveEdgeInterruptsPendingReadWithSameIdentityAndFreeAttempt": "Passed",
+              "testManagedPauseDuringBackoffRetainsOneReservedAttemptAndStopFencesResume": "Passed",
+              "testManagedPauseSuspendsBlockedReadThenResumesSameConnectionAndStopCancels": "Passed"
+            }
+          }
+        },
+        "summarySHA256": "76779c2dbd08c30735335a0168af83119242adeadf1e4758e3e7f3e3d9830648",
+        "testListSHA256": "fb201a77fa3938259f02f7a8a7fd6148e7bbc38ee9f86ee7baab45bda77a0040"
+      },
+      "publicUntrustedRTMPS": {
+        "code": "network.rtmp_tls_failed",
+        "retryable": false,
+        "sessionAdmitted": false,
+        "scheduledRetries": 0,
+        "observationSeconds": 4,
+        "clientHelloConnections": 1,
+        "tlsEstablished": false,
+        "consoleSHA256": "e4e56185acf38307d26f29f0f80ef037351c3a946910f06cc02ba816fd8712e5",
+        "serverReceiptSHA256": "2efc9d56273849e7a9128a739456f3f82bc95bda9c3ed5659a2413784181906d"
+      }
+    }
+  },
+  "method": "The two devices played the same owned H.264/AAC stream from MediaMTX simultaneously. Each ran the existing ten-minute public test through a separate proxy with its own independent connection counters. The test waits for the first frame, checks one session and strictly advancing timeline every five seconds, then stops and checks idle and peer closure.",
+  "nativeCoverage": "Separate XCTest runs on M1 and the iPhone Air simulator covered RTMP timestamp discontinuity and extended timestamps, RTMPS encrypted AVC/AAC demux, local test trust anchors, permanent certificate and hostname failure, setup deadlines, cancellation, pause and route admission.",
+  "remaining": "Representative subscription playback, including the supported classic RTMPS route with system trust on actual devices, remains outside these controlled cleartext sustained and native transport runs.",
+  "untrustedRTMPSFixture": "A fresh one-day self-signed certificate includes localhost and the loopback IP in the subject alternative names. No test CA is installed. The server receives a TLS ClientHello and never completes the handshake. Both permanent public failures have a diagnostic ID and omit the host and private stream marker.",
+  "iosTlsReleaseAppFrameworkSHA256": "443ee0808a1a7a9f2a0fd4381b59f0cf449b17483bb43de00b783de7a454b0ea"
+}
