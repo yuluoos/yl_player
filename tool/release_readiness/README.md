@@ -73,6 +73,10 @@ PERF-BASELINE / RELEASE-CONSUMERS / RELEASE-CI及platform=all。
 当前产品决定以需求v2.2为准：PD-01、PD-02、PD-03均已确认。历史P08计划中的
 “PD-02/03尚未确认”不是当前阻塞；具体DRM/Dolby/设备/参考缺口仍需独立解决。
 
+## 2026-12-02 iPhone 与 M1 Mac Release
+
+iPhone 和 M1 Mac 的 ERR-01、ERR-02、ERR-03、ERR-04、ERR-05、ERR-10、ERR-11、ERR-12 已完成整组验收。两端正式包均复验了直播 HTTP 403 的界面提示、日志编号和恢复播放。iOS 模拟器 104 个、Mac 原生 95 个用例通过。iPhone 最终构建的 DNS 复跑遇到返回地址的网络，负解析实测取自会话定时器变更前的修复快照。[实机回执及源码复核](../../docs/superpowers/reports/2026-12-02-apple-release-followup.md)
+
 ## 2026-12-02 小米电视正式包完成 Android ERR-10 验收
 
 在 80 秒点播节目中，第一段 WebVTT 正常显示；向第二段拖动时，源端返回 HTTP 200 和损坏的字幕内容。修复前蓝色视频继续播放，字幕消失，界面没有错误提示。TVS 现按当前播放源和会话监听字幕失败事件。最终正式 armv7 APK 的 SHA-256 为 `e8ad76cb3a9d60e5776136b6a40c810859ad2a16a455021140fab9c56b11f493`。两个独立进程均出现“无法识别字幕内容”，屏幕编号分别为 `tvs-970b4d6b60701340` 和 `tvs-91c215bd32e26bf6`，与同进程的 `subtitle.malformed`、`scope=command`、`retryable=false` 对应。回跳到健康分片后，同一会话再次显示字幕。[修复前后回执、原图与回归记录](../../docs/superpowers/reports/evidence/2026-12-02-android-mitv-remaining-sweep/subtitle-window.json)

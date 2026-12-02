@@ -1,0 +1,43 @@
+{
+  "upstream": {
+    "http": 200,
+    "contentType": "text/html",
+    "observedOnOwnedRefreshes": 7
+  },
+  "ios": {
+    "visible": "刷新订阅失败：本次返回网页内容，未更新频道。请确认订阅内容或稍后重试。参考编号：b78fd6dfb8b4e2ca",
+    "retainedChannels": [
+      "QA-Unknown",
+      "QA-Healthy",
+      "QA-Missing",
+      "QA-Denied",
+      "QA-Late",
+      "QA-DNS"
+    ],
+    "screenSHA256": "fa2b4714ace0014b8188411242e04e4cb2598645ba530879433c1de3ca427e67",
+    "distribution": {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/distribution.json",
+      "sha256": "86243eb16bab25c22aa5bddb8dbbc9d2c0828cad9e73bb27d2685ded0a946016"
+    }
+  },
+  "macos": {
+    "visible": "刷新订阅失败：本次返回网页内容，未更新频道。请确认订阅内容或稍后重试。参考编号：b6259d6e04d90db6",
+    "retainedCountOnErrorScreen": 6,
+    "packageIdentity": {
+      "dmgSHA256": "2cb140d3b62699dd006f3cd728f1ee855ad28795645e0a9e05c609a39a32993f",
+      "appAotSha256": "60a48199bf0a6c9fef91324a44ee91633cbc01f91bda3d55e4f5a7048e6815ec",
+      "sameAotAsDmg": true,
+      "sandboxedTestCopy": true,
+      "isolatedDatabase": true,
+      "testBundle": "dev.ylplayer.acceptance.macconsumer1202"
+    }
+  },
+  "priorPersistenceAndRecovery": {
+    "path": "docs/superpowers/reports/evidence/2026-12-01-apple-subscription-refresh/results.json",
+    "sha256": "34e8a8a5740217ed6fd6249ad7ca510c3da67dcacd4dea231abcf4628833a7ed"
+  },
+  "priorSignedReleaseConsumers": {
+    "path": "docs/superpowers/reports/evidence/2026-12-01-apple-live-errors/results.json",
+    "sha256": "950fa37f8b8b50f3709addf5f31dd3e77b65384feeee089144ff98ba22d7c100"
+  }
+}

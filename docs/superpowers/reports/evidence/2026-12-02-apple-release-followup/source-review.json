@@ -1,0 +1,259 @@
+{
+  "reviewedParent": "f7647fb5a1191b439d12fa3df38a93acac50846c",
+  "previousHash": "f6760c27f3555e538a8f1223fbb08d854e7e0ba07b178b9afd44c60941534d1a",
+  "candidateHash": "68c8142cf64f3d27e1019c838d4b2d809df0d1b522abb5f71798be3ebb176e41",
+  "previousFileCount": 627,
+  "currentFileCount": 628,
+  "changedFiles": {
+    "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/Session/YlAppleSessionCoordinator.swift": {
+      "old": "cb8b40fa405c9a6b53dce93c650b367d57cab8bd785b8a1f48bcf49a50a8e23d",
+      "new": "e32abf4544721bab53b029e99a4af00acafb5416a02152a816747e0cb6034bb7"
+    },
+    "packages/yl_player_media_core/darwin/yl_player_media_core/Sources/yl_player_media_core/Network/YlManagedHTTPTransport.swift": {
+      "old": "6d95918eac44e3d70f9f557044b3a6632f0b9992f3a2995e0cd6dd06053b38f0",
+      "new": "a391daba4d4b767fd48acb3482da866c582ae067cf4d4d03df7505247e861fca"
+    },
+    "packages/yl_player_media_core/darwin/yl_player_media_core/Sources/yl_player_media_core/Network/YlNegativeHostLookup.swift": {
+      "old": null,
+      "new": "137182a14cdc24684b3182f556d5cce725f0a1431d9224146f734fa592d36a29"
+    },
+    "packages/yl_player_media_core/tool/apple_ffmpeg/verify_artifact.py": {
+      "old": "91383ac60e6934ae004bdc805c45df529dedaf23a29b4597030dc369cfd708b2",
+      "new": "4b9c80d3c3e59963cc8ad3de21ed9f09e925087a11a520cf48f6ae48333bd8c3"
+    }
+  },
+  "previousDeclarations": {
+    "android/ERR-02": {
+      "historicalDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-err02-dns-fix/acceptance.json",
+        "sha256": "edf79e894b6885844b6ef3399b2d866fb7bd1fcc419c75e192a1bb18dbeac084"
+      },
+      "decision": "carry",
+      "reason": "The changed production sources are Darwin-only and the verifier is Apple host tooling. Android package inputs are identical."
+    },
+    "android/ERR-03": {
+      "historicalDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-02-release-source-review/android-err-03-acceptance.json",
+        "sha256": "399a0b2ebf7f59ba28af3ced1f05f003bd13e4bbabbd2ebf6205d1adcb751520"
+      },
+      "decision": "carry",
+      "reason": "The changed production sources are Darwin-only and the verifier is Apple host tooling. Android package inputs are identical."
+    },
+    "android/ERR-04": {
+      "historicalDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-02-release-source-review/android-err-04-acceptance.json",
+        "sha256": "6768d4d6c443a20d865e641a19857bb78437c44b99686ca4d612c06f5f6ed932"
+      },
+      "decision": "carry",
+      "reason": "The changed production sources are Darwin-only and the verifier is Apple host tooling. Android package inputs are identical."
+    },
+    "android/ERR-05": {
+      "historicalDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-02-release-source-review/android-err-05-acceptance.json",
+        "sha256": "bba70712e52e232d7a850ca65e6be0942ed55443b5704c8644aece4e4b118f56"
+      },
+      "decision": "carry",
+      "reason": "The changed production sources are Darwin-only and the verifier is Apple host tooling. Android package inputs are identical."
+    },
+    "android/ERR-06": {
+      "historicalDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-distribution-dns-rtmp/err06-acceptance.json",
+        "sha256": "3ae251a589daded383c5e72e11c1618acdbab311a71a509a1f1db26f4bdba6a5"
+      },
+      "decision": "carry",
+      "reason": "The changed production sources are Darwin-only and the verifier is Apple host tooling. Android package inputs are identical."
+    },
+    "ios/ERR-06": {
+      "historicalDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-02-apple-rtmp/ios-err06-acceptance.json",
+        "sha256": "3a1e5b191dde5f84f56acf073607538e37904025f6d2aa1e0d30247fee7b6386"
+      },
+      "decision": "carry",
+      "reason": "RTMP admission, reconnect and exhaustion use the RTMP reader; no managed HTTP hostname lookup participates."
+    },
+    "macos/ERR-06": {
+      "historicalDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-02-apple-rtmp/macos-err06-acceptance.json",
+        "sha256": "b920ed21310c723c473d993a73c871507d69668bb7c8f441d8f3b1a3b7411900"
+      },
+      "decision": "carry",
+      "reason": "RTMP admission, reconnect and exhaustion use the RTMP reader; no managed HTTP hostname lookup participates."
+    },
+    "ios/ERR-08": {
+      "historicalDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-02-release-source-review/ios-err-08-acceptance.json",
+        "sha256": "bf6a69de40d2ceb906df04735fa8a13df4efe0841d54a1805c2881d17eb1918f"
+      },
+      "decision": "carry",
+      "reason": "Hardware/software selection, signed decoder budgets, fallback and process CPU checks use unchanged decoder and binary inputs."
+    },
+    "macos/ERR-08": {
+      "historicalDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-02-release-source-review/macos-err-08-acceptance.json",
+        "sha256": "62b0d9cd15761715c5d4bacaf746d6dc634c7d3cb547f66787fecf394d637f67"
+      },
+      "decision": "carry",
+      "reason": "Hardware/software selection, signed decoder budgets, fallback and process CPU checks use unchanged decoder and binary inputs."
+    },
+    "android/ERR-10": {
+      "historicalDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-remaining-sweep/err10-acceptance.json",
+        "sha256": "9794b2a81e53507fcd65a0b708332f49975440d5c90645033136da5863bd6556"
+      },
+      "decision": "carry",
+      "reason": "The changed production sources are Darwin-only and the verifier is Apple host tooling. Android package inputs are identical."
+    },
+    "android/ERR-11": {
+      "historicalDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-distribution-err11-err01/err11-acceptance.json",
+        "sha256": "e14c7b06fa23440c78cd03f1178db71b951af51f632bd13b8c19cabe8742eb8c"
+      },
+      "decision": "carry",
+      "reason": "The changed production sources are Darwin-only and the verifier is Apple host tooling. Android package inputs are identical."
+    },
+    "android/ERR-12": {
+      "historicalDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-err12-final/acceptance.json",
+        "sha256": "3083b878a9e15b0e8de14524c1f39f5e58ed8f8b2f9cf2b19b41d4c4385d37cb"
+      },
+      "decision": "carry",
+      "reason": "The changed production sources are Darwin-only and the verifier is Apple host tooling. Android package inputs are identical."
+    },
+    "android/REG-API": {
+      "historicalDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-02-api-network-lifecycle/android-reg-api-acceptance.json",
+        "sha256": "9c12190f54838e8b019105db4343bfb24fae976448781b9c3688045494eb24f4"
+      },
+      "decision": "carry",
+      "reason": "The changed production sources are Darwin-only and the verifier is Apple host tooling. Android package inputs are identical."
+    },
+    "ios/REG-API": {
+      "historicalDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-02-api-network-lifecycle/ios-reg-api-acceptance.json",
+        "sha256": "b73125814aca26602deb752f61ed38c6af585dacc4d3865153a0769bf662f269"
+      },
+      "decision": "carry",
+      "reason": "Public Dart and Pigeon contracts, capabilities and migration surface are unchanged; both current Release probes use the existing API."
+    },
+    "macos/REG-API": {
+      "historicalDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-02-api-network-lifecycle/macos-reg-api-acceptance.json",
+        "sha256": "ab8d37514d366ca8effa96370bb2eb55cabf7461132588783ac92fb3b58a2385"
+      },
+      "decision": "carry",
+      "reason": "Public Dart and Pigeon contracts, capabilities and migration surface are unchanged; both current Release probes use the existing API."
+    },
+    "android/REG-BUF": {
+      "historicalDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-02-release-source-review/android-reg-buf-acceptance.json",
+        "sha256": "3d5f586df3479eee4d6debb959872afbd1c2820405062beeda3e3ed5b8f19718"
+      },
+      "decision": "carry",
+      "reason": "The changed production sources are Darwin-only and the verifier is Apple host tooling. Android package inputs are identical."
+    },
+    "ios/REG-BUF": {
+      "historicalDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-02-release-source-review/ios-reg-buf-acceptance.json",
+        "sha256": "d80898b571b50ad1c60a0a14c23fbeca0c59998d8ee03c683e60fc18c6063e25"
+      },
+      "decision": "carry",
+      "reason": "The added resolver owns DNS service readers before connection readiness. It does not receive or allocate compressed payload, change admission or release the parser workspace early. Existing candidate overlap, seek and decoder bounds remain applicable."
+    },
+    "macos/REG-BUF": {
+      "historicalDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-02-release-source-review/macos-reg-buf-acceptance.json",
+        "sha256": "f089957d06c4b77f4ffa2c38aaa3f95b4e1865240e5bef4aaf4a63b852934dcb"
+      },
+      "decision": "carry",
+      "reason": "The added resolver owns DNS service readers before connection readiness. It does not receive or allocate compressed payload, change admission or release the parser workspace early. Existing candidate overlap, seek and decoder bounds remain applicable."
+    },
+    "ios/REG-DEC": {
+      "historicalDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-02-decoder-regression/ios-acceptance.json",
+        "sha256": "e160f4fce833fd6dc6809fb6d2f6487e7a758f39027acdfb829c30427ee8a3b2"
+      },
+      "decision": "carry",
+      "reason": "Codec selection, seek and frame qualification are unchanged. Local MKV playback also advanced in the current Release."
+    },
+    "macos/REG-DEC": {
+      "historicalDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-02-decoder-regression/macos-acceptance.json",
+        "sha256": "12b1e7bc48c18e683d7adca81a7b089c99687fd88a8f314cc79f99e7fb3c7752"
+      },
+      "decision": "carry",
+      "reason": "Codec selection, seek and frame qualification are unchanged. Local MKV playback also advanced in the current Release."
+    },
+    "android/REG-LIFE": {
+      "historicalDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-02-api-network-lifecycle/android-reg-life-acceptance.json",
+        "sha256": "9353b8d3b3e2c3a1c0c80dd94aadbe8b67bba1983fe0022a088831a9bb30f696"
+      },
+      "decision": "carry",
+      "reason": "The changed production sources are Darwin-only and the verifier is Apple host tooling. Android package inputs are identical."
+    },
+    "ios/REG-LIFE": {
+      "historicalDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-02-api-network-lifecycle/ios-reg-life-acceptance.json",
+        "sha256": "49ca1579288ec20bc7a0eb8eb5a00a7107f2345f5d5ef3c2a536f420bc9e221d"
+      },
+      "decision": "carry",
+      "reason": "Current iOS simulator session/publication tests supplement physical iPhone release stop/stale proofs at the intermediate snapshot. Snapshot publication stays attached to the committed session while candidate traffic retains its own request ID. Failed candidate cleanup restarts the surviving source timer; stop still clears both timer and identity."
+    },
+    "macos/REG-LIFE": {
+      "historicalDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-02-api-network-lifecycle/macos-reg-life-acceptance.json",
+        "sha256": "8b244dec44152b598e1a6129ef5dd43e760491963ed90be5e948e470c2f9daa3"
+      },
+      "decision": "carry",
+      "reason": "Current M1 Release original candidate failure/cancellation and callback acknowledgement tests passed in two fresh processes. Snapshot publication stays attached to the committed session while candidate traffic retains its own request ID. Failed candidate cleanup restarts the surviving source timer; stop still clears both timer and identity."
+    },
+    "android/REG-NET": {
+      "historicalDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-02-api-network-lifecycle/android-reg-net-acceptance.json",
+        "sha256": "4395be745e07604e727839913e7e7d9c116af66633000c6606b85ab34c8b253b"
+      },
+      "decision": "carry",
+      "reason": "The changed production sources are Darwin-only and the verifier is Apple host tooling. Android package inputs are identical."
+    },
+    "ios/REG-NET": {
+      "historicalDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-02-api-network-lifecycle/ios-reg-net-acceptance.json",
+        "sha256": "25274521fca3c8fdf06d976f6276ff5551bbc7b01459a887affd88a08a6939ac"
+      },
+      "decision": "carry",
+      "reason": "The new branch runs only on named endpoints waiting for DNS/ENETDOWN. It does not modify credential attachment, origin checks, redirect limits, idempotency, request budgets or JS isolation. Historical local request-policy checks plus current positive-name, stalled body and stale-request controls cover this boundary. The coordinator change only changes state publication and reinstates the previous source timer after failure; it does not change which request ID owns a traffic sample."
+    },
+    "macos/REG-NET": {
+      "historicalDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-02-api-network-lifecycle/macos-reg-net-acceptance.json",
+        "sha256": "7ba8182579712bb4806010b16a1e92c92cfaf285c060532dacf2d415217419fe"
+      },
+      "decision": "carry",
+      "reason": "The new branch runs only on named endpoints waiting for DNS/ENETDOWN. It does not modify credential attachment, origin checks, redirect limits, idempotency, request budgets or JS isolation. Historical local request-policy checks plus current positive-name, stalled body and stale-request controls cover this boundary. The coordinator change only changes state publication and reinstates the previous source timer after failure; it does not change which request ID owns a traffic sample."
+    }
+  },
+  "currentControlArtifacts": [
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/dns.json",
+      "sha256": "d16a1e816c70f0dcfcf44e504939350ee4724863173202f753d45ce7f8ab49ef"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/lifecycle.json",
+      "sha256": "109e13b3317835d393e1da296f535b74e68bd5e4bdaa54915f4a5d4880a54b9b"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/artifact.json",
+      "sha256": "9570141ab4deedebb53d13eff2ffbf4d662d8558549e6c90947feb20ea7e0a0d"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/subtitles.json",
+      "sha256": "7125b66ad848d0344cceaadfd37a6f2708230d6619cb084be5f3f24ee80d2184"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/retained-session.json",
+      "sha256": "f124a2a1165b68316bebb74a9e890e5c31110a3ab92ec14d53913c5e95b2e80b"
+    }
+  ],
+  "intermediateDeviceSnapshot": "79612b6d38d3ca366c8beb3297d17f1a76d54b8d0b0a3725f3db699f10c35a22",
+  "iosApplicability": "Final physical iPhone subtitle checks passed. Confirmed negative DNS on the phone is from the preceding snapshot. Each DNS attempt used a new empty controller. Only retained-session timer behavior changed afterwards. Final signed physical DNS preflight returned addresses, with no negative result to classify."
+}

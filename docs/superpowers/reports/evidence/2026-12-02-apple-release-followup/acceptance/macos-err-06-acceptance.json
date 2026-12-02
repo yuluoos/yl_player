@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "requirement": "ERR-06",
+  "platform": "macos",
+  "sourceHash": "68c8142cf64f3d27e1019c838d4b2d809df0d1b522abb5f71798be3ebb176e41",
+  "requirementsHash": "5bb5963e63a8330f80c72a7351aee478ecd912b2f85cd4162f5526b4ed99c1d3",
+  "coverage": "full",
+  "outcome": "passed",
+  "checks": [
+    {
+      "id": "initial-handshake-failure-before-admission",
+      "outcome": "passed"
+    },
+    {
+      "id": "established-disconnect-triggers-typed-session-retry",
+      "outcome": "passed"
+    },
+    {
+      "id": "three-budgeted-reconnects-render-in-the-original-session",
+      "outcome": "passed"
+    },
+    {
+      "id": "fourth-cut-terminal-with-no-extra-automatic-connection",
+      "outcome": "passed"
+    },
+    {
+      "id": "explicit-new-playback-after-exhaustion",
+      "outcome": "passed"
+    },
+    {
+      "id": "permanent-failure-and-cancellation-fence-automatic-recovery",
+      "outcome": "passed"
+    },
+    {
+      "id": "two-independent-rtmp-servers",
+      "outcome": "passed"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-apple-rtmp/macos-err06-acceptance.json",
+      "sha256": "b920ed21310c723c473d993a73c871507d69668bb7c8f441d8f3b1a3b7411900"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/source-review.json",
+      "sha256": "ff7c43993dde982f17d9f93070c0dc59efc1a0e7c954365e3407af670fa6c91e"
+    }
+  ]
+}

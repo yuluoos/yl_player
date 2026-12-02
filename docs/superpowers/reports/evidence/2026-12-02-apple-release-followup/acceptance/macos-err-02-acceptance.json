@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "requirement": "ERR-02",
+  "platform": "macos",
+  "sourceHash": "68c8142cf64f3d27e1019c838d4b2d809df0d1b522abb5f71798be3ebb176e41",
+  "requirementsHash": "5bb5963e63a8330f80c72a7351aee478ecd912b2f85cd4162f5526b4ed99c1d3",
+  "coverage": "full",
+  "outcome": "passed",
+  "checks": [
+    {
+      "id": "independent-negative-resolution-and-waiting-transport-state",
+      "outcome": "passed"
+    },
+    {
+      "id": "public-manifest-and-child-map-confirmed-dns-failure",
+      "outcome": "passed"
+    },
+    {
+      "id": "redacted-correlated-diagnostics-with-actionable-guidance",
+      "outcome": "passed"
+    },
+    {
+      "id": "budgeted-retry-and-terminal-intent-reuse",
+      "outcome": "passed"
+    },
+    {
+      "id": "positive-host-and-partial-body-remain-distinct-from-dns",
+      "outcome": "passed"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/dns.json",
+      "sha256": "d16a1e816c70f0dcfcf44e504939350ee4724863173202f753d45ce7f8ab49ef"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/lifecycle.json",
+      "sha256": "109e13b3317835d393e1da296f535b74e68bd5e4bdaa54915f4a5d4880a54b9b"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/source-review.json",
+      "sha256": "ff7c43993dde982f17d9f93070c0dc59efc1a0e7c954365e3407af670fa6c91e"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-11-30-apple-dash-network/results.json",
+      "sha256": "5285406634ba618c9c9a6bfe703ef6d973ff028d777dac855df8d18d97675426"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-01-apple-live-errors/results.json",
+      "sha256": "950fa37f8b8b50f3709addf5f31dd3e77b65384feeee089144ff98ba22d7c100"
+    }
+  ]
+}

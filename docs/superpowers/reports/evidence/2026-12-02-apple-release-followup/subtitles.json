@@ -1,0 +1,281 @@
+{
+  "date": "2026-12-02",
+  "sourceHash": "79612b6d38d3ca366c8beb3297d17f1a76d54b8d0b0a3725f3db699f10c35a22",
+  "devices": {
+    "ios": "iPhone 16, iOS 27.2",
+    "macos": "Apple M1, macOS 27.2"
+  },
+  "configuration": "Flutter Release",
+  "results": {
+    "ios": {
+      "rejectedBatches": [
+        {
+          "code": "subtitle.malformed",
+          "reference": "text-subtitle",
+          "scope": "command"
+        },
+        {
+          "code": "subtitle.too_large",
+          "reference": "text-subtitle",
+          "scope": "command"
+        }
+      ],
+      "renderer": "PGS overlay with controlled invalid engine image bytes",
+      "code": "subtitle.resource_unavailable",
+      "diagnosticId": "text-subtitle",
+      "scope": "command",
+      "category": "resource",
+      "retryable": false,
+      "decoderCalls": 1,
+      "failureEvents": 1,
+      "framePositionBeforeMs": 1152,
+      "positionAfterMs": 1685,
+      "sameSession": true,
+      "replacementSelected": "text",
+      "staleCallbackIgnored": true
+    },
+    "macos": {
+      "rejectedBatches": [
+        {
+          "code": "subtitle.malformed",
+          "reference": "text-subtitle",
+          "scope": "command"
+        },
+        {
+          "code": "subtitle.too_large",
+          "reference": "text-subtitle",
+          "scope": "command"
+        }
+      ],
+      "renderer": "PGS overlay with controlled invalid engine image bytes",
+      "code": "subtitle.resource_unavailable",
+      "diagnosticId": "text-subtitle",
+      "scope": "command",
+      "category": "resource",
+      "retryable": false,
+      "decoderCalls": 1,
+      "failureEvents": 1,
+      "framePositionBeforeMs": 1429,
+      "positionAfterMs": 2432,
+      "sameSession": true,
+      "replacementSelected": "text",
+      "staleCallbackIgnored": true
+    }
+  },
+  "releaseAotSHA256": {
+    "ios": "51cc3e7eb8deee6bc6bbfad6dd587830e34403481d28a7d9fb250c3350da49d4",
+    "macos": "f5d8db6300e23b366fd4868c8d3f14a1203a9e0113e892048725fa040ff0775e"
+  },
+  "earlierFontAndReplacement": {
+    "path": "docs/superpowers/reports/evidence/2026-12-01-apple-subtitle-isolation/results.json",
+    "sha256": "126233d23c08d63fd43a983bf75d8e4299dd7a51573cb1516404071caa2b575d"
+  },
+  "probeFiles": [
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/probes/acceptance.dart",
+      "sha256": "bc04d4a5f66b43d63d60ab81169bc6ff696d4bd1c58dd8eafa09695a03b33a0a"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/probes/dns_probe.dart",
+      "sha256": "c8006254dc38cd2615621c75160ffbeb8ac5a374863648f87acbfed72ddfbff1"
+    },
+    {
+      "path": "packages/yl_player/test/support/pgs_fixture.dart",
+      "sha256": "0fb98a02766cd35b017fe2d36554755a1ed4486c7b48abfe340592cb1608d306"
+    },
+    {
+      "path": "packages/yl_player/example/assets/test_media/network_seek_h264_aac.mkv",
+      "sha256": "fec8a915e965408012ed5148d36b69a64ec38300d707abf0c728148812c5e12b"
+    }
+  ],
+  "executedDartInputSHA256": {
+    "acceptance.dart": "b3442dc9d8db2de1d7e1e5aeceedc372682b6477e2a7cff2a43c10c4f9c5bcad",
+    "dns_probe.dart": "4442c842212f25402b9a626194a86cbaee516639a0cf3f4694227bf0f2478c26"
+  },
+  "scope": "The engine rejects deliberately invalid image bytes through the PGS overlay decoder. Callback ownership, recovery and continued playback were measured in the live session. The text-subtitle identifier is subsystem-scoped.",
+  "macReleaseWidgetRepeat": {
+    "passedSubtitleCases": [
+      "rejected subtitle batches preserve the playing cue and session",
+      "unavailable ASS font renders fallback glyphs and video continues"
+    ],
+    "fontFallbackRedPixels": 388,
+    "firstFrameRequired": true,
+    "sourceAdaptation": "Only the video fixture factory was changed to load a bundled MKV from a local file, and its import adjusted. All widget, atomicity, clock, first-frame and pixel assertions are identical.",
+    "originalTest": {
+      "path": "packages/yl_player/example/integration_test/subtitle_replacement_failure_test.dart",
+      "sha256": "6f4c462c12bae9cc2839299ce5d0eb12422107681f4f3bc26520961cfb2c4ba6"
+    },
+    "executedTestSHA256": "b8f776899cc24d70ecb821362c6e1b1b95487e36830e2a7869643e3708381430",
+    "fixture": {
+      "path": "packages/yl_player/example/assets/test_media/network_seek_h264_aac.mkv",
+      "sha256": "fec8a915e965408012ed5148d36b69a64ec38300d707abf0c728148812c5e12b"
+    },
+    "runLogSHA256": "6d1d7bbfb7975e9111c137bd0b6f8d5bb5ddaa51bfd1671f5e6941e41219afc1"
+  },
+  "finalSourceMacRelease": {
+    "sourceHash": "68c8142cf64f3d27e1019c838d4b2d809df0d1b522abb5f71798be3ebb176e41",
+    "aotSHA256": "f5d8db6300e23b366fd4868c8d3f14a1203a9e0113e892048725fa040ff0775e",
+    "result": {
+      "rejectedBatches": [
+        {
+          "code": "subtitle.malformed",
+          "reference": "text-subtitle",
+          "scope": "command"
+        },
+        {
+          "code": "subtitle.too_large",
+          "reference": "text-subtitle",
+          "scope": "command"
+        }
+      ],
+      "renderer": "PGS overlay with controlled invalid engine image bytes",
+      "code": "subtitle.resource_unavailable",
+      "diagnosticId": "text-subtitle",
+      "scope": "command",
+      "category": "resource",
+      "retryable": false,
+      "decoderCalls": 1,
+      "failureEvents": 1,
+      "framePositionBeforeMs": 1279,
+      "positionAfterMs": 2282,
+      "sameSession": true,
+      "replacementSelected": "text",
+      "staleCallbackIgnored": true
+    }
+  },
+  "finalPhysicalIOS": {
+    "sourceHash": "68c8142cf64f3d27e1019c838d4b2d809df0d1b522abb5f71798be3ebb176e41",
+    "runs": [
+      {
+        "rejectedBatches": [
+          {
+            "code": "subtitle.malformed",
+            "reference": "text-subtitle",
+            "scope": "command"
+          },
+          {
+            "code": "subtitle.too_large",
+            "reference": "text-subtitle",
+            "scope": "command"
+          }
+        ],
+        "renderer": "PGS overlay with controlled invalid engine image bytes",
+        "code": "subtitle.resource_unavailable",
+        "diagnosticId": "text-subtitle",
+        "scope": "command",
+        "category": "resource",
+        "retryable": false,
+        "decoderCalls": 1,
+        "failureEvents": 1,
+        "framePositionBeforeMs": 1216,
+        "positionAfterMs": 1770,
+        "sameSession": true,
+        "replacementSelected": "text",
+        "staleCallbackIgnored": true
+      },
+      {
+        "rejectedBatches": [
+          {
+            "code": "subtitle.malformed",
+            "reference": "text-subtitle",
+            "scope": "command"
+          },
+          {
+            "code": "subtitle.too_large",
+            "reference": "text-subtitle",
+            "scope": "command"
+          }
+        ],
+        "renderer": "PGS overlay with controlled invalid engine image bytes",
+        "code": "subtitle.resource_unavailable",
+        "diagnosticId": "text-subtitle",
+        "scope": "command",
+        "category": "resource",
+        "retryable": false,
+        "decoderCalls": 1,
+        "failureEvents": 1,
+        "framePositionBeforeMs": 1173,
+        "positionAfterMs": 1770,
+        "sameSession": true,
+        "replacementSelected": "text",
+        "staleCallbackIgnored": true
+      },
+      {
+        "rejectedBatches": [
+          {
+            "code": "subtitle.malformed",
+            "reference": "text-subtitle",
+            "scope": "command"
+          },
+          {
+            "code": "subtitle.too_large",
+            "reference": "text-subtitle",
+            "scope": "command"
+          }
+        ],
+        "renderer": "PGS overlay with controlled invalid engine image bytes",
+        "code": "subtitle.resource_unavailable",
+        "diagnosticId": "text-subtitle",
+        "scope": "command",
+        "category": "resource",
+        "retryable": false,
+        "decoderCalls": 1,
+        "failureEvents": 1,
+        "framePositionBeforeMs": 1237,
+        "positionAfterMs": 1749,
+        "sameSession": true,
+        "replacementSelected": "text",
+        "staleCallbackIgnored": true
+      },
+      {
+        "rejectedBatches": [
+          {
+            "code": "subtitle.malformed",
+            "reference": "text-subtitle",
+            "scope": "command"
+          },
+          {
+            "code": "subtitle.too_large",
+            "reference": "text-subtitle",
+            "scope": "command"
+          }
+        ],
+        "renderer": "PGS overlay with controlled invalid engine image bytes",
+        "code": "subtitle.resource_unavailable",
+        "diagnosticId": "text-subtitle",
+        "scope": "command",
+        "category": "resource",
+        "retryable": false,
+        "decoderCalls": 1,
+        "failureEvents": 1,
+        "framePositionBeforeMs": 1173,
+        "positionAfterMs": 1685,
+        "sameSession": true,
+        "replacementSelected": "text",
+        "staleCallbackIgnored": true
+      }
+    ],
+    "logsSHA256": [
+      "c0ce35fd430b13d885645aab454626bc8ade456f78b1ac0502b58424dbf0f6e3",
+      "9680189081a993736b1223382ae5b6bb2ea2875f4d06a686087a4163720c090f",
+      "b033f506635d7785e63fa787746ebcfc6bf9e6c75b970827a9bfb8822f620c8d",
+      "1ed019049921e748920d2e41b82c058bd70fc686ea975b56702691e79c70b786"
+    ]
+  },
+  "finalMacOriginalHLS": {
+    "result": {
+      "passed": true,
+      "markers": [
+        "YL_FONT fallbackRedPixels=388"
+      ],
+      "cases": {
+        "rejected subtitle batches preserve the playing cue and session": "success",
+        "unavailable ASS font renders fallback glyphs and video continues": "success",
+        "old playback stays authoritative while candidate fails": "success",
+        "old playback stays authoritative while candidate is cancelled": "success",
+        "public controller retains ready while actual native callback acknowledgement is held": "success"
+      }
+    },
+    "logSHA256": "71cd51651dd0832c64e6b6aa6fdb67690b746207c91fbdcef8b2a57df13b9ea4"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "reviewedLockApproval": {
+    "path": "docs/superpowers/reports/evidence/2026-12-01-decoder-errors/apple-followup.json",
+    "sha256": "e0afbfefc34f00197bd9776d77f33bc1cc4241aa7c2dc2607217a505f15e7d78"
+  },
+  "acceptedLockSHA256": "7dba536b19c66d33d827e97b96781809410054ec8df6ba2d938d072ebeb89501",
+  "command": "sh tool/check_player_v2.sh --full --stage artifact",
+  "outcome": "passed locally",
+  "verifiedManifestEntries": 18,
+  "slices": 3,
+  "architectures": 5,
+  "swiftSymbols": 58,
+  "intendedNegativeControls": 9,
+  "stageLogSHA256": "60bc9544773ee1e580b4d8b3ef0a66ce7830fc58eb24e9711933d39113aa04d4",
+  "hostedResult": "pending",
+  "finalSourceHash": "68c8142cf64f3d27e1019c838d4b2d809df0d1b522abb5f71798be3ebb176e41",
+  "finalStageLogSHA256": "60bc9544773ee1e580b4d8b3ef0a66ce7830fc58eb24e9711933d39113aa04d4"
+}

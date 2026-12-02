@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "requirement": "REG-DEC",
+  "platform": "ios",
+  "sourceHash": "68c8142cf64f3d27e1019c838d4b2d809df0d1b522abb5f71798be3ebb176e41",
+  "requirementsHash": "5bb5963e63a8330f80c72a7351aee478ecd912b2f85cd4162f5526b4ed99c1d3",
+  "coverage": "full",
+  "outcome": "passed",
+  "checks": [
+    {
+      "id": "hardware-evidence-before-commit-and-first-frame",
+      "outcome": "passed"
+    },
+    {
+      "id": "strict-replacement-rejects-unproven-candidates-and-retains-session",
+      "outcome": "passed"
+    },
+    {
+      "id": "hardware-evidence-after-natural-avc-to-hevc-transition",
+      "outcome": "passed"
+    },
+    {
+      "id": "reverse-seek-recreates-hardware-avc-and-rejects-stale-output",
+      "outcome": "passed"
+    },
+    {
+      "id": "qualified-software-resource-failure-recovers-to-hardware",
+      "outcome": "passed"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-decoder-regression/ios-acceptance.json",
+      "sha256": "e160f4fce833fd6dc6809fb6d2f6487e7a758f39027acdfb829c30427ee8a3b2"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/source-review.json",
+      "sha256": "ff7c43993dde982f17d9f93070c0dc59efc1a0e7c954365e3407af670fa6c91e"
+    }
+  ]
+}

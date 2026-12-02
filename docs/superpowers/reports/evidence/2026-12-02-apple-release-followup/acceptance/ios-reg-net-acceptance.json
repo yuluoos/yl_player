@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "requirement": "REG-NET",
+  "platform": "ios",
+  "sourceHash": "68c8142cf64f3d27e1019c838d4b2d809df0d1b522abb5f71798be3ebb176e41",
+  "requirementsHash": "5bb5963e63a8330f80c72a7351aee478ecd912b2f85cd4162f5526b4ed99c1d3",
+  "coverage": "full",
+  "outcome": "passed",
+  "checks": [
+    {
+      "id": "managed-credentials-same-cross-and-returned-origin",
+      "outcome": "passed"
+    },
+    {
+      "id": "media-child-requests-and-auth-denials",
+      "outcome": "passed"
+    },
+    {
+      "id": "redirect-and-retry-bounds-across-refresh-or-reopen",
+      "outcome": "passed"
+    },
+    {
+      "id": "script-http-isolated-budget-and-cancellation",
+      "outcome": "passed"
+    },
+    {
+      "id": "license-post-explicit-idempotency-and-redirect-policy",
+      "outcome": "passed"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-api-network-lifecycle/ios-reg-net-acceptance.json",
+      "sha256": "25274521fca3c8fdf06d976f6276ff5551bbc7b01459a887affd88a08a6939ac"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/source-review.json",
+      "sha256": "ff7c43993dde982f17d9f93070c0dc59efc1a0e7c954365e3407af670fa6c91e"
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "requirement": "ERR-04",
+  "platform": "android",
+  "sourceHash": "68c8142cf64f3d27e1019c838d4b2d809df0d1b522abb5f71798be3ebb176e41",
+  "requirementsHash": "5bb5963e63a8330f80c72a7351aee478ecd912b2f85cd4162f5526b4ed99c1d3",
+  "coverage": "full",
+  "outcome": "passed",
+  "checks": [
+    {
+      "id": "configured-execution-deadline",
+      "outcome": "passed"
+    },
+    {
+      "id": "held-http-timeout-and-cancel-close-peer",
+      "outcome": "passed"
+    },
+    {
+      "id": "terminate-and-free-runtime-and-context",
+      "outcome": "passed"
+    },
+    {
+      "id": "resolver-reused-after-interruption",
+      "outcome": "passed"
+    },
+    {
+      "id": "consumer-timeout-message-and-reference",
+      "outcome": "passed"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-release-source-review/android-err-04-acceptance.json",
+      "sha256": "6768d4d6c443a20d865e641a19857bb78437c44b99686ca4d612c06f5f6ed932"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/source-review.json",
+      "sha256": "ff7c43993dde982f17d9f93070c0dc59efc1a0e7c954365e3407af670fa6c91e"
+    }
+  ]
+}

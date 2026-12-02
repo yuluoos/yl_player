@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "requirement": "ERR-06",
+  "platform": "android",
+  "sourceHash": "68c8142cf64f3d27e1019c838d4b2d809df0d1b522abb5f71798be3ebb176e41",
+  "requirementsHash": "5bb5963e63a8330f80c72a7351aee478ecd912b2f85cd4162f5526b4ed99c1d3",
+  "coverage": "full",
+  "outcome": "passed",
+  "checks": [
+    {
+      "id": "initial-handshake-failure-correlation",
+      "outcome": "passed"
+    },
+    {
+      "id": "established-stream-disconnect-correlation",
+      "outcome": "passed"
+    },
+    {
+      "id": "three-transient-cuts-recover-to-new-frames",
+      "outcome": "passed"
+    },
+    {
+      "id": "no-fourth-automatic-reconnect",
+      "outcome": "passed"
+    },
+    {
+      "id": "explicit-new-playback-after-exhaustion",
+      "outcome": "passed"
+    },
+    {
+      "id": "two-independent-rtmp-servers",
+      "outcome": "passed"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-distribution-dns-rtmp/err06-acceptance.json",
+      "sha256": "3ae251a589daded383c5e72e11c1618acdbab311a71a509a1f1db26f4bdba6a5"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/source-review.json",
+      "sha256": "ff7c43993dde982f17d9f93070c0dc59efc1a0e7c954365e3407af670fa6c91e"
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "tvsCommit": "c730de665d064f2c51558296d6a0f261293f904e",
+  "tvsPinnedPlayerCommit": "41e0b7fb9e2a7559a6158f008a157e66b9fd9f24",
+  "version": "1.2.9+2",
+  "ios": {
+    "ipaSHA256": "9536143fafd62c311eb27902864d041eb3befda9e0b7dc9e9252ec48453d5603",
+    "version": "1.2.9",
+    "build": "2",
+    "archiveIdentifier": "com.example.tvs",
+    "installedTestBundle": "dev.ylplayer.acceptance.decoderbudget",
+    "unchangedAotTextSections": {
+      "__text": "2a861bf45b83f686746d1ce6f6c527d0fdb609a36eea8691ded21954f3deeb16",
+      "__const": "9addf73b7f040b429397743bda8bd8d2c9689dbcb3706de9a26cfd1410d4dec2",
+      "__unwind_info": "d8e114b49c18aca28c9982a16433e4888c81bfbc3af9f3e9ca3c213620cea99f"
+    },
+    "developmentEntitlement": true,
+    "validatedMachOBinaries": 17,
+    "testInstallation": "Installed development re-sign; added the owned QA playlist, opened the six-channel list and verified device playback/diagnostics."
+  },
+  "macos": {
+    "file": "tvs-1.2.9-arm64.dmg",
+    "sha256": "0ab6869ad81d4da32151d88067861431266b5011dac0aff586feb81742f23c35",
+    "readOnlyImageVerification": "verified, mounted, checked app identity and signature, then ejected",
+    "foregroundUi": "Launched signed DMG contents. Re-signed a test copy with a separate identifier and App Sandbox for the UI runs. The Flutter AOT is byte-identical; verified an isolated Isar database.",
+    "uiCopy": {
+      "appAotSha256": "6c0d1915e146d964a5ca9a4b6f17d4ab8fc9630ca7caa74915d05ec2ba9a9999",
+      "sameAotAsDmg": true,
+      "sandboxedTestCopy": true,
+      "isolatedDatabase": true,
+      "testBundle": "dev.ylplayer.acceptance.macconsumer1202"
+    }
+  },
+  "notes": "Independent distribution builds with the TVS pin. Optional symbol upload suppressed for local packaging. The candidate SDK probes are recorded separately.",
+  "previousConsumerEvidence": {
+    "path": "docs/superpowers/reports/evidence/2026-12-01-apple-live-errors/results.json",
+    "sha256": "950fa37f8b8b50f3709addf5f31dd3e77b65384feeee089144ff98ba22d7c100"
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "requirement": "ERR-02",
+  "platform": "android",
+  "sourceHash": "68c8142cf64f3d27e1019c838d4b2d809df0d1b522abb5f71798be3ebb176e41",
+  "requirementsHash": "5bb5963e63a8330f80c72a7351aee478ecd912b2f85cd4162f5526b4ed99c1d3",
+  "coverage": "full",
+  "outcome": "passed",
+  "checks": [
+    {
+      "id": "confirmed-device-dns-failure-and-safe-user-guidance",
+      "outcome": "passed"
+    },
+    {
+      "id": "direct-and-redirected-lookup-references",
+      "outcome": "passed"
+    },
+    {
+      "id": "bounded-origin-requests",
+      "outcome": "passed"
+    },
+    {
+      "id": "hls-manifest-segment-and-probe",
+      "outcome": "passed"
+    },
+    {
+      "id": "genuine-server-errors-preserved",
+      "outcome": "passed"
+    },
+    {
+      "id": "source-fallback-and-recovery",
+      "outcome": "passed"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-err02-dns-fix/acceptance.json",
+      "sha256": "edf79e894b6885844b6ef3399b2d866fb7bd1fcc419c75e192a1bb18dbeac084"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/source-review.json",
+      "sha256": "ff7c43993dde982f17d9f93070c0dc59efc1a0e7c954365e3407af670fa6c91e"
+    }
+  ]
+}

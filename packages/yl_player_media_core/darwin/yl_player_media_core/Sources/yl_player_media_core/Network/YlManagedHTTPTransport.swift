@@ -14,6 +14,8 @@ public final class YlManagedHTTPTransport {
   private let queue = DispatchQueue(label: "dev.ylplayer.managed-http")
   private let lock = NSLock()
   private var cancelled = false
+  private var nameLookup: YlNegativeHostLookup?
+  private var checkedName = false
   private let parser: YlHTTPResponseParser
   // Covers the outstanding receive plus parser COW input and emitted event
   // backing. Admission happens before NW receive/queued delivery. Conservative
@@ -57,6 +59,8 @@ public final class YlManagedHTTPTransport {
       guard let self, !self.isCancelled else { return }
       switch state {
       case .ready:
+        self.checkedName = true
+        self.nameLookup?.cancel()
         self.connection.send(content: self.requestBytes, completion: .contentProcessed { [weak self] error in
           guard let self, !self.isCancelled else { return }
           if let error { self.finish(Self.transportError(error)) }
@@ -66,11 +70,25 @@ public final class YlManagedHTTPTransport {
       case .waiting(let error):
         // Network.framework can surface certificate failures as waiting. They
         // cannot recover by waiting for a path change or spending retries.
-        if case .tls = error { self.finish(Self.transportError(error)) }
+        switch error {
+        case .tls: self.finish(Self.transportError(error))
+        case .dns, .posix(.ENETDOWN): self.checkWaitingHost()
+        default: break
+        }
       default: break
       }
     }
     connection.start(queue: queue)
+  }
+
+  private func checkWaitingHost() {
+    guard !checkedName, case .hostPort(.name(let name, _), _) = connection.endpoint else { return }
+    checkedName = true
+    let lookup = YlNegativeHostLookup { [weak self] in
+      self?.finish(URLError(.cannotFindHost))
+    }
+    nameLookup = lookup
+    lookup.start(name: name, queue: queue)
   }
 
   public func cancel() {
@@ -82,7 +100,11 @@ public final class YlManagedHTTPTransport {
   private func retireWorkspace() {
     // This queue also owns parser mutations. A body callback blocked in ring
     // write completes before this receipt frees its parser/delivery workspace.
-    queue.async { [self] in parser.discard(); payloadWorkspace = nil }
+    queue.async { [self] in
+      nameLookup?.cancel()
+      parser.discard()
+      payloadWorkspace = nil
+    }
   }
 
   private var isCancelled: Bool { lock.lock(); defer { lock.unlock() }; return cancelled }

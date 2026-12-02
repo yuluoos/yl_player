@@ -1,0 +1,120 @@
+{
+  "outcome": "passed",
+  "before": {
+    "tvsCommit": "c730de665d064f2c51558296d6a0f261293f904e",
+    "sdkPin": "41e0b7fb9e2a7559a6158f008a157e66b9fd9f24",
+    "response": "HTTP 403 on the live HLS entry playlist, recorded by the owned origin.",
+    "outcome": "failed",
+    "ios": {
+      "displayed": "视频加载失败",
+      "reference": "apple-b7165e42-b8a3-46f0-8be3-cd5dc3afb229",
+      "screen": {
+        "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/iphone-denied.png",
+        "sha256": "be670dfb0022651a7b7320acc5061e03d079da87a9e5df39a78d61473db26c21"
+      }
+    },
+    "macos": {
+      "displayed": "视频加载失败",
+      "reference": "apple-0bc64bba-e386-41cc-a9cb-fed5560a41ec"
+    },
+    "missing": "The distribution profile did not state that the origin refused access or show HTTP 403. Native managed route receipts do not establish this consumer path."
+  },
+  "fixedDistribution": {
+    "tvsBase": "c730de665d064f2c51558296d6a0f261293f904e",
+    "pinnedSdk": "41e0b7fb9e2a7559a6158f008a157e66b9fd9f24",
+    "changedFileSHA256": {
+      "lib/providers/live_player_provider.dart": "0bf5c9b007a177e9b70492e96f463c77288a20876490bd31764348e855c8bb00",
+      "lib/utils/logger.dart": "604e9a871540c8491c319b933600396e26fc7cf5c16d0cce9d23332ceeed73ff",
+      "lib/utils/proxy_service.dart": "3964567e01d96e8a3ea8ef7b7d3ef2cbd21fb59494561d3be6c4f92e5ff86dfa",
+      "test/modules/proxy/features/proxy_dns_failure_test.dart": "1faa4c06cf644d36d53b6ddd2e130d40bb861bc1765fa71078cfadf1e086cce0"
+    },
+    "ios": {
+      "ipaSHA256": "5ecc860676ad674bb9c0cacb489bc23ce519f061344d7aa4734ea5873f8e9230",
+      "version": "1.2.9",
+      "build": "2",
+      "archiveIdentifier": "com.example.tvs",
+      "installedTestBundle": "dev.ylplayer.acceptance.decoderbudget",
+      "unchangedAotTextSections": {
+        "__text": "218c31a2b98371a000d21d40e4e1effe6cf372d27d8d3da343bdf8af2e5884f6",
+        "__const": "d6c0638c8b04fbcff79612f40af407f77829c0b531729903f3a4ca791aedb150",
+        "__unwind_info": "59549977d0a9846bf4dfadfd759a3dc16a74ea5859b374252d09af48b4ad2608"
+      },
+      "developmentEntitlement": true
+    },
+    "macos": {
+      "dmgSHA256": "2cb140d3b62699dd006f3cd728f1ee855ad28795645e0a9e05c609a39a32993f",
+      "appAotSha256": "60a48199bf0a6c9fef91324a44ee91633cbc01f91bda3d55e4f5a7048e6815ec",
+      "sameAotAsDmg": true,
+      "sandboxedTestCopy": true,
+      "isolatedDatabase": true,
+      "testBundle": "dev.ylplayer.acceptance.macconsumer1202"
+    },
+    "proxyTestsPassed": 2,
+    "proxyTestsLogSHA256": "3127a33db58063dc554902b7fdd6bfa24b0cf5555a081657f79123dd8a7038ce",
+    "analyzer": "No issues found",
+    "analyzerLogSHA256": "9d9b3be5978f015cc2dbd50f4d9ca6c3b16dcace9212a52ee831d5c5040c703a"
+  },
+  "ios": {
+    "visible": "所有可用直播源播放失败。源 1/1（启动播放）：播放服务器拒绝访问（HTTP 403），请检查源权限或更换线路（参考编号：tvs-25cb9b34b13d4a48）。请检查网络或源配置后重新选择频道，或尝试其他线路。",
+    "loggedCode": "network.http_forbidden",
+    "loggedReference": "tvs-25cb9b34b13d4a48",
+    "recovery": "QA-Healthy 正在播放",
+    "screens": [
+      {
+        "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/iphone-fixed-denied.png",
+        "sha256": "c2eabb4f92a8001c3b07c597cc4ab7ad0df25c4a0855448c8205be160a66bbef"
+      },
+      {
+        "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/iphone-fixed-recovered.png",
+        "sha256": "e85f308c53aac7c26585fc24a12272149d552ed20e3e273a94de7825e8e440ab"
+      }
+    ],
+    "testDataRestoration": {
+      "before": 15,
+      "identical": 8,
+      "restored": 7,
+      "relaunched": true
+    }
+  },
+  "macos": {
+    "visible": "所有可用直播源播放失败。源 1/1（启动播放）：播放服务器拒绝访问（HTTP 403），请检查源权限或更换线路（参考编号：tvs-e24d8f8622a96be4）。请检查网络或源配置后重新选择频道，或尝试其他线路。",
+    "loggedCode": "network.http_forbidden",
+    "loggedReference": "tvs-e24d8f8622a96be4",
+    "recovery": "QA-Healthy 正在播放; nested teal/orange/purple marker visible"
+  },
+  "origin": {
+    "fixedRunEntryRequests": [
+      {
+        "time": 1796198354.890035,
+        "route": "denied.m3u8",
+        "status": 403,
+        "type": "text/plain"
+      },
+      {
+        "time": 1796198763.1932118,
+        "route": "denied.m3u8",
+        "status": 403,
+        "type": "text/plain"
+      },
+      {
+        "time": 1796198794.749286,
+        "route": "denied.m3u8",
+        "status": 403,
+        "type": "text/plain"
+      }
+    ],
+    "userSelections": {
+      "ios": 1,
+      "macos": 2
+    },
+    "responsePerExplicitSelection": 1
+  },
+  "priorResourceMatrix": {
+    "path": "docs/superpowers/reports/evidence/2026-12-01-apple-http-403-boundaries/results.json",
+    "sha256": "c0032e5d15ebb099efce125c0d49c86adf529af224fe5080eef657e681475946"
+  },
+  "priorSignedKeyRefusalAndRecovery": {
+    "path": "docs/superpowers/reports/evidence/2026-12-01-apple-live-errors/results.json",
+    "sha256": "950fa37f8b8b50f3709addf5f31dd3e77b65384feeee089144ff98ba22d7c100"
+  }
+}

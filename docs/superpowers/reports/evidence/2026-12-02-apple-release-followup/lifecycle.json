@@ -1,0 +1,101 @@
+{
+  "date": "2026-12-02",
+  "sourceHash": "79612b6d38d3ca366c8beb3297d17f1a76d54b8d0b0a3725f3db699f10c35a22",
+  "devices": {
+    "ios": "iPhone 16, iOS 27.2",
+    "macos": "Apple M1, macOS 27.2"
+  },
+  "configuration": "Flutter Release",
+  "results": {
+    "ios": {
+      "partialManifestPublicCode": "network.read_timeout",
+      "partialManifestRequests": 1,
+      "cancel": "load.cancelled",
+      "oldSession": "session.stale",
+      "stoppedSession": "session.stale",
+      "late403CurrentFailures": 0,
+      "positiveHost": "localhost",
+      "positiveRequests": 1,
+      "silentRandomAccessFinal": "network.retry_exhausted",
+      "readReference": "apple-85c4fad6-9ef9-418c-b186-07249193ff9e"
+    },
+    "macos": {
+      "partialManifestPublicCode": "network.read_timeout",
+      "partialManifestRequests": 1,
+      "cancel": "load.cancelled",
+      "oldSession": "session.stale",
+      "stoppedSession": "session.stale",
+      "late403CurrentFailures": 0,
+      "positiveHost": "localhost",
+      "positiveRequests": 1,
+      "silentRandomAccessFinal": "network.retry_exhausted",
+      "readReference": "apple-517b98c1-14ed-49df-8cd5-6fa54ecc49db"
+    }
+  },
+  "releaseAotSHA256": {
+    "ios": "f1d7281ac6832f2d7ad21f8987da311278d75c14b78d9c8b23102c21438f2cd1",
+    "macos": "9b3512e947b5f36303179923374f5525136efc27972a99976e3d6eca81a8531b"
+  },
+  "probeFiles": [
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/probes/races.dart",
+      "sha256": "940365e94b8c22d78149caea057e09acd521158b87082c87c0db0ffadfe37ff4"
+    },
+    {
+      "path": "packages/yl_player/example/integration_test/support/range_media_server.dart",
+      "sha256": "fc0feece467501ba39fe1c2a34e902469e56e6a476f0298104c32d5af6959be7"
+    },
+    {
+      "path": "packages/yl_player/example/assets/test_media/network_seek_h264_aac.mkv",
+      "sha256": "fec8a915e965408012ed5148d36b69a64ec38300d707abf0c728148812c5e12b"
+    }
+  ],
+  "executedDartInputSHA256": "b01060433ade246af00ba2f4d631b0ef4e95512bfe10857f1e1312b2eca817c6",
+  "iosSimulator": {
+    "passedTests": 81,
+    "failedTests": 0,
+    "skippedTests": 0,
+    "result": "Passed"
+  },
+  "initialMacFlutterIntegration": {
+    "passedCases": 1,
+    "failedCases": 4,
+    "firstFrameTimeoutBeforeSubtitleAssertions": 2,
+    "candidateExpiredBeforeExpected404OrCancellation": 2,
+    "logSHA256": "38344c011ef80d9c0cb7063db34ba11c1ee054ac8ac5cc7a9bed11a1518dea13"
+  },
+  "firstSimulatorRunScope": "The earlier 81 tests used the simulator staging copy before its transport sources were refreshed. The independent final run synced both Darwin transport files plus the artifact verifier, and included additional session tests.",
+  "finalSimulator": {
+    "passedTests": 104,
+    "failedTests": 0,
+    "skippedTests": 0,
+    "result": "Passed"
+  },
+  "previousSimulatorHostAttempt": "Runner hung before attaching; zero test cases passed on that attempt.",
+  "finalSourceMacRelease": {
+    "sourceHash": "68c8142cf64f3d27e1019c838d4b2d809df0d1b522abb5f71798be3ebb176e41",
+    "aotSHA256": "9b3512e947b5f36303179923374f5525136efc27972a99976e3d6eca81a8531b",
+    "result": {
+      "partialManifestPublicCode": "network.read_timeout",
+      "partialManifestRequests": 1,
+      "cancel": "load.cancelled",
+      "oldSession": "session.stale",
+      "stoppedSession": "session.stale",
+      "late403CurrentFailures": 0,
+      "positiveHost": "localhost",
+      "positiveRequests": 1,
+      "silentRandomAccessFinal": "network.retry_exhausted",
+      "readReference": "apple-4cacd79f-a493-474c-8455-556238cd7a1f"
+    }
+  },
+  "initialMacHostedXCTest": {
+    "passedTests": 0,
+    "runnerFailure": "The test runner hung before establishing connection."
+  },
+  "finalMacHostedXCTest": {
+    "passedTests": 95,
+    "failedTests": 0,
+    "skippedTests": 0,
+    "result": "Passed"
+  }
+}

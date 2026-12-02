@@ -1,0 +1,106 @@
+{
+  "candidateSourceHash": "68c8142cf64f3d27e1019c838d4b2d809df0d1b522abb5f71798be3ebb176e41",
+  "actualIOSDeviceProbeSourceHash": "79612b6d38d3ca366c8beb3297d17f1a76d54b8d0b0a3725f3db699f10c35a22",
+  "source": {
+    "path": "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/Session/YlAppleSessionCoordinator.swift",
+    "sha256": "e32abf4544721bab53b029e99a4af00acafb5416a02152a816747e0cb6034bb7"
+  },
+  "failedBefore": {
+    "networkOldSource": "Both candidate cancellation and 404 returned retry exhaustion instead of the expected outcome. Repeated after old playback was observed beyond 300 ms.",
+    "localOldSource": "Same failure with the same MKV opened as a file.",
+    "logs": {
+      "mkv-widget.log": "6d1d7bbfb7975e9111c137bd0b6f8d5bb5ddaa51bfd1671f5e6941e41219afc1",
+      "steady.log": "f3ff98d5fc1408f650c182f01aa1c704d58379af5cdc8cabbcc4c83b269cc6c3",
+      "local-old.log": "41bfd2c106e2248d78c97a77a3a1bb1203f4976c38bbd4a5715e2f393281948b"
+    }
+  },
+  "cause": "Starting candidate traffic replaced the previous timer. Its scheduled state snapshots were suppressed while the new candidate was pending. Failing the candidate then stopped the timer even though a session survived.",
+  "currentMacRelease": {
+    "originalSessionTestSHA256": "0036eda952e91a507a18c21e0ec0af1d1d4766df369b5c0bb33f1077b215d2bf",
+    "originalTwoRuns": [
+      {
+        "passed": true,
+        "markers": [
+          "YL_FONT fallbackRedPixels=388"
+        ],
+        "cases": {
+          "rejected subtitle batches preserve the playing cue and session": "success",
+          "unavailable ASS font renders fallback glyphs and video continues": "success",
+          "old playback stays authoritative while candidate fails": "success",
+          "old playback stays authoritative while candidate is cancelled": "success",
+          "public controller retains ready while actual native callback acknowledgement is held": "success"
+        }
+      },
+      {
+        "passed": true,
+        "markers": [
+          "YL_FONT fallbackRedPixels=388"
+        ],
+        "cases": {
+          "rejected subtitle batches preserve the playing cue and session": "success",
+          "unavailable ASS font renders fallback glyphs and video continues": "success",
+          "old playback stays authoritative while candidate fails": "success",
+          "old playback stays authoritative while candidate is cancelled": "success",
+          "public controller retains ready while actual native callback acknowledgement is held": "success"
+        }
+      }
+    ],
+    "runLogSHA256": {
+      "retained.log": "d9bb12e746e12a5e1214add922cec46bf903f197168fc21062618f032c2bd2e4",
+      "retained-repeat.log": "4dae8304a5197eb0e50b99131e4a0de635c4c3a71245f88a9732216b21d0ce69",
+      "strengthened.log": "06633d8182d7cba7e4c131f7617de323c98fb6e4e893691e945c53487cbe932a"
+    },
+    "extendedPostFailureProgressCheck": {
+      "path": "packages/yl_player/example/integration_test/apple_session_replacement_test.dart",
+      "sha256": "013816221ed7fd15f4a665b9b3edeba5e062fe6b5d4aad8d47294505de2580d7"
+    },
+    "extendedResult": {
+      "passed": true,
+      "markers": [
+        "YL_FONT fallbackRedPixels=388"
+      ],
+      "cases": {
+        "rejected subtitle batches preserve the playing cue and session": "success",
+        "unavailable ASS font renders fallback glyphs and video continues": "success",
+        "old playback stays authoritative while candidate fails": "success",
+        "old playback stays authoritative while candidate is cancelled": "success",
+        "public controller retains ready while actual native callback acknowledgement is held": "success"
+      }
+    },
+    "originalRunAotSHA256": "7479e4e3d5c5cff3e20e2d1817ff4f9b2ed2fadec99e61d5e4e6050e03e3d102",
+    "extendedRunAotSHA256": "e993e2a92f8eba0455e613eb1cc062d334e3171d60cd3cf99d0774903e5341fd",
+    "unlockedOriginalHLS": {
+      "result": {
+        "passed": true,
+        "markers": [
+          "YL_FONT fallbackRedPixels=388"
+        ],
+        "cases": {
+          "rejected subtitle batches preserve the playing cue and session": "success",
+          "unavailable ASS font renders fallback glyphs and video continues": "success",
+          "old playback stays authoritative while candidate fails": "success",
+          "old playback stays authoritative while candidate is cancelled": "success",
+          "public controller retains ready while actual native callback acknowledgement is held": "success"
+        }
+      },
+      "logSHA256": "71cd51651dd0832c64e6b6aa6fdb67690b746207c91fbdcef8b2a57df13b9ea4"
+    }
+  },
+  "currentIOSSimulator": {
+    "passedTests": 104,
+    "failedTests": 0,
+    "skippedTests": 0,
+    "result": "Passed"
+  },
+  "currentIOSReleaseBuild": {
+    "outcome": "built and signed",
+    "aotSHA256": "2fbd2a6c88c6ef33f6ed1a52f75a2c47cc748fff0a665c53c1e4e5d4f6da2a37",
+    "physicalRerun": "Final physical subtitle recovery passed in four launches. The DNS preflight returned addresses on this network."
+  },
+  "currentMacNative": {
+    "passedTests": 95,
+    "failedTests": 0,
+    "skippedTests": 0,
+    "result": "Passed"
+  }
+}

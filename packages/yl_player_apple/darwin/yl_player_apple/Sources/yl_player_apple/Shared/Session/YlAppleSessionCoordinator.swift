@@ -107,7 +107,9 @@ final class YlAppleSessionCoordinator: NSObject {
       self.onNetworkBytesReceived?(requestId, bytes)
       // Wall time is required while AVPlayer is loading/paused and its media
       // time observer does not advance. Existing backend snapshots stay fenced.
-      if committed { self.slot.current.emitState() }
+      // Candidate traffic has its own request ID. The active backend still
+      // owns playback until commit, including while the candidate is waiting.
+      if self.identity != nil { self.slot.current.emitState() }
     }
   }
   private func stopTraffic() {
@@ -563,8 +565,9 @@ final class YlAppleSessionCoordinator: NSObject {
       },
       completion: { [weak self] result in
         if self?.pendingLoadRequestId == requestedLoadRequestId { self?.pendingLoadRequestId = nil }
-        if case .failure = result, self?.trafficSource?.loadRequestId == requestedLoadRequestId {
-          self?.stopTraffic()
+        if case .failure = result, let self, self.trafficSource?.loadRequestId == requestedLoadRequestId {
+          if let retained = self.lastCommittedSource { self.startTraffic(retained) }
+          else { self.stopTraffic() }
         }
         completion(result)
       }

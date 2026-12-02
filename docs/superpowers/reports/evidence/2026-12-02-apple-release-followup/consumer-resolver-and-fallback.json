@@ -1,0 +1,112 @@
+{
+  "distributionIdentity": {
+    "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/consumer-err03.json",
+    "sha256": "134f31f58ea29d3af5cef823448c6f83ae41d0cf9251d7bdae2a3bc3ff88458d"
+  },
+  "platforms": {
+    "ios": {
+      "screen": {
+        "Timeout": "所有可用直播源播放失败。源 1/1（启动播放）：脚本解析失败：解析超时，请稍后重试。（参考编号：script-hop77tr6kd-1）。请检查网络或源配置后重新选择频道，或尝试其他线路。",
+        "Host": "所有可用直播源播放失败。源 1/1（启动播放）：脚本解析失败：脚本使用了不支持的宿主接口。（参考编号：script-hop7828xp4-3）。请检查网络或源配置后重新选择频道，或尝试其他线路。",
+        "Invalid": "所有可用直播源播放失败。源 1/1（启动播放）：脚本解析失败：脚本未返回有效播放结果，请检查脚本。（参考编号：script-hop7858uld-5）。请检查网络或源配置后重新选择频道，或尝试其他线路。",
+        "Multi": "所有可用直播源播放失败。源 1/10（启动播放）：播放服务器拒绝访问（HTTP 403），请检查源权限或更换线路（参考编号：tvs-db0b5c5afe852551）；源 2/10（地址检查）：当前播放器不支持 RTSP 直播源；源 3/10（启动播放）：播放服务器拒绝访问（HTTP 403），请检查源权限或更换线路（参考编号：tvs-0111a17d98bd6858）；源 4/10（启动播放）：播放服务器拒绝访问（HTTP 403），请检查源权限或更换线路（参考编号：tvs-e4d99ba2a7ffd521）；源 5/10（启动播放）：播放服务器拒绝访问（HTTP 403），请检查源权限或更换线路（参考编号：tvs-622ab402df3239bf）；源 6/10（启动播放）：播放服务器拒绝访问（HTTP 403），请检查源权限或更换线路（参考编号：tvs-556bbe3d8deda84e）；源 7/10（地址检查）：当前播放器不支持 UDP 直播源；源 8/10（启动播放）：播放服务器拒绝访问（HTTP 403），请检查源权限或更换线路（参考编号：tvs-33ec78c142c562f5）；另有 2 次失败。请检查网络或源配置后重新选择频道，或尝试其他线路。",
+        "Skipped": "没有可播放的直播源。源 1/2（地址检查）：当前播放器不支持 RTSP 直播源；源 2/2（地址检查）：当前播放器不支持 UDP 直播源。请检查网络或源配置后重新选择频道，或尝试其他线路。",
+        "Resolved": "QA-Resolved 正在播放"
+      },
+      "screenshots": [
+        {
+          "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/iphone-matrix-timeout.png",
+          "sha256": "1631dc973a929345918d89b63fda814c893a33a08ae0643de0f678f65a253db6"
+        },
+        {
+          "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/iphone-matrix-host.png",
+          "sha256": "7b86531b3c6240029e6901ba66071d3f4bd9c33752330193f1e19d9c5b53fbf7"
+        },
+        {
+          "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/iphone-matrix-invalid.png",
+          "sha256": "2efdf6c98af51c233e8515a19ad06acf41bc485716eecfe468544bae0b4ec97b"
+        },
+        {
+          "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/iphone-matrix-resolved.png",
+          "sha256": "01dc48febdc91bbcc8ac64900f3c4d4c9f55775425b6f6251408e7e0acb3ad5f"
+        },
+        {
+          "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/iphone-matrix-multi.png",
+          "sha256": "e3b07367b52712bb53c78cf56e19a2250f73fa86be92a231f57cd564fa57eed2"
+        },
+        {
+          "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/iphone-matrix-skipped.png",
+          "sha256": "4c62286794efe5e6da8251010415c1ace151d7a06b44a31ce1997d4be68a4b18"
+        }
+      ],
+      "recoveryFrame": "Teal and purple regions verified in the physical screen capture.",
+      "matchedForbiddenReferences": [
+        "tvs-db0b5c5afe852551",
+        "tvs-0111a17d98bd6858",
+        "tvs-e4d99ba2a7ffd521",
+        "tvs-622ab402df3239bf",
+        "tvs-556bbe3d8deda84e",
+        "tvs-33ec78c142c562f5"
+      ]
+    },
+    "macos": {
+      "screen": {
+        "Timeout": "所有可用直播源播放失败。源 1/1（启动播放）：脚本解析失败：解析超时，请稍后重试。（参考编号：script-hop78kxeqz-1）。请检查网络或源配置后重新选择频道，或尝试其他线路。",
+        "Host": "所有可用直播源播放失败。源 1/1（启动播放）：脚本解析失败：脚本使用了不支持的宿主接口。（参考编号：script-hop794eijo-3）。请检查网络或源配置后重新选择频道，或尝试其他线路。",
+        "Invalid": "所有可用直播源播放失败。源 1/1（启动播放）：脚本解析失败：脚本未返回有效播放结果，请检查脚本。（参考编号：script-hop79dd9uw-5）。请检查网络或源配置后重新选择频道，或尝试其他线路。",
+        "Multi": "所有可用直播源播放失败。源 1/10（启动播放）：播放服务器拒绝访问（HTTP 403），请检查源权限或更换线路（参考编号：tvs-8d340473b5984fcd）；源 2/10（地址检查）：当前播放器不支持 RTSP 直播源；源 3/10（启动播放）：播放服务器拒绝访问（HTTP 403），请检查源权限或更换线路（参考编号：tvs-99499363de2c1d83）；源 4/10（启动播放）：播放服务器拒绝访问（HTTP 403），请检查源权限或更换线路（参考编号：tvs-5b7320e82196eee5）；源 5/10（启动播放）：播放服务器拒绝访问（HTTP 403），请检查源权限或更换线路（参考编号：tvs-3d0efe34f248d26e）；源 6/10（启动播放）：播放服务器拒绝访问（HTTP 403），请检查源权限或更换线路（参考编号：tvs-8eeb6123edefad85）；源 7/10（地址检查）：当前播放器不支持 UDP 直播源；源 8/10（启动播放）：播放服务器拒绝访问（HTTP 403），请检查源权限或更换线路（参考编号：tvs-7a6d9277c7b5724b）；另有 2 次失败。请检查网络或源配置后重新选择频道，或尝试其他线路。",
+        "Skipped": "没有可播放的直播源。源 1/2（地址检查）：当前播放器不支持 RTSP 直播源；源 2/2（地址检查）：当前播放器不支持 UDP 直播源。请检查网络或源配置后重新选择频道，或尝试其他线路。",
+        "Resolved": "QA-Resolved 正在播放"
+      },
+      "recoveryFrame": "Teal, orange and purple nested rectangles visible in the QA-Resolved player.",
+      "matchedForbiddenReferences": [
+        "tvs-8d340473b5984fcd",
+        "tvs-99499363de2c1d83",
+        "tvs-5b7320e82196eee5",
+        "tvs-3d0efe34f248d26e",
+        "tvs-8eeb6123edefad85",
+        "tvs-7a6d9277c7b5724b"
+      ]
+    }
+  },
+  "fixtures": {
+    "Timeout": "CPU-bound entry exceeding default 10s limit",
+    "Host": "Unimplemented mytv method",
+    "Invalid": "Empty result object",
+    "Resolved": "Valid result with the owned HLS marker",
+    "Multi": "HTTP denial in eight positions; RTSP and UDP skipped in slots 2 and 7",
+    "Skipped": "RTSP and UDP only"
+  },
+  "origin": {
+    "perDeviceScriptRequests": [
+      "Timeout.js",
+      "Host.js",
+      "Invalid.js",
+      "Resolved.js"
+    ],
+    "perDeviceOrderedHttpLineRequests": [
+      1,
+      3,
+      4,
+      5,
+      6,
+      8,
+      9,
+      10
+    ],
+    "status": 403
+  },
+  "cleanup": {
+    "finalPhoneData": {
+      "before": 15,
+      "identical": 7,
+      "restored": 8,
+      "relaunched": true
+    },
+    "macRestoredChannelCount": 6
+  },
+  "priorResourceCleanupResolverReuseAndReplacement": {
+    "path": "docs/superpowers/reports/evidence/2026-12-01-apple-live-errors/results.json",
+    "sha256": "950fa37f8b8b50f3709addf5f31dd3e77b65384feeee089144ff98ba22d7c100"
+  }
+}

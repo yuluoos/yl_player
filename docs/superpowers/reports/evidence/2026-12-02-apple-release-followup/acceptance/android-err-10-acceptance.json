@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "requirement": "ERR-10",
+  "platform": "android",
+  "sourceHash": "68c8142cf64f3d27e1019c838d4b2d809df0d1b522abb5f71798be3ebb176e41",
+  "requirementsHash": "5bb5963e63a8330f80c72a7351aee478ecd912b2f85cd4162f5526b4ed99c1d3",
+  "coverage": "full",
+  "outcome": "passed",
+  "checks": [
+    {
+      "id": "malformed-text-rejected-with-subtitle-only-feedback",
+      "outcome": "passed"
+    },
+    {
+      "id": "absent-font-falls-back-and-supported-glyphs-render",
+      "outcome": "passed"
+    },
+    {
+      "id": "unsupported-and-over-budget-fonts-report-subtitle-errors",
+      "outcome": "passed"
+    },
+    {
+      "id": "unreadable-graphic-resource-and-missing-pgs-object-isolated",
+      "outcome": "passed"
+    },
+    {
+      "id": "valid-bitmap-retained-after-rejected-replacement",
+      "outcome": "passed"
+    },
+    {
+      "id": "bitmap-resource-failure-event-current-only-and-video-continues-in-controlled-sdk-regressions",
+      "outcome": "passed"
+    },
+    {
+      "id": "signed-consumer-distinguishes-asynchronous-command-errors-and-ignores-stale-or-unrelated-errors",
+      "outcome": "passed"
+    },
+    {
+      "id": "two-process-subtitle-window-failure-with-onscreen-and-log-reference",
+      "outcome": "passed"
+    },
+    {
+      "id": "same-session-video-and-healthy-subtitles-recover-after-seek",
+      "outcome": "passed"
+    },
+    {
+      "id": "final-package-manual-text-and-graphic-regression",
+      "outcome": "passed"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-remaining-sweep/err10-acceptance.json",
+      "sha256": "9794b2a81e53507fcd65a0b708332f49975440d5c90645033136da5863bd6556"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/source-review.json",
+      "sha256": "ff7c43993dde982f17d9f93070c0dc59efc1a0e7c954365e3407af670fa6c91e"
+    }
+  ]
+}

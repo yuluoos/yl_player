@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "requirement": "REG-API",
+  "platform": "android",
+  "sourceHash": "68c8142cf64f3d27e1019c838d4b2d809df0d1b522abb5f71798be3ebb176e41",
+  "requirementsHash": "5bb5963e63a8330f80c72a7351aee478ecd912b2f85cd4162f5526b4ed99c1d3",
+  "coverage": "full",
+  "outcome": "passed",
+  "checks": [
+    {
+      "id": "player-session-identity-assessment-and-event-correlation",
+      "outcome": "passed"
+    },
+    {
+      "id": "capabilities-and-optional-adapter-combinations",
+      "outcome": "passed"
+    },
+    {
+      "id": "public-barrel-and-schema-compatibility",
+      "outcome": "passed"
+    },
+    {
+      "id": "existing-tvs-and-cast-consumers",
+      "outcome": "passed"
+    },
+    {
+      "id": "versioned-migration-and-api-source-comparison",
+      "outcome": "passed"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-api-network-lifecycle/android-reg-api-acceptance.json",
+      "sha256": "9c12190f54838e8b019105db4343bfb24fae976448781b9c3688045494eb24f4"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/source-review.json",
+      "sha256": "ff7c43993dde982f17d9f93070c0dc59efc1a0e7c954365e3407af670fa6c91e"
+    }
+  ]
+}

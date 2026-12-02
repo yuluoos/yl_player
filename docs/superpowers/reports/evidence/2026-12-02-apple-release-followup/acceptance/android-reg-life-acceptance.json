@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "requirement": "REG-LIFE",
+  "platform": "android",
+  "sourceHash": "68c8142cf64f3d27e1019c838d4b2d809df0d1b522abb5f71798be3ebb176e41",
+  "requirementsHash": "5bb5963e63a8330f80c72a7351aee478ecd912b2f85cd4162f5526b4ed99c1d3",
+  "coverage": "full",
+  "outcome": "passed",
+  "checks": [
+    {
+      "id": "candidate-failure-keeps-committed-session",
+      "outcome": "passed"
+    },
+    {
+      "id": "superseding-load-and-stale-event-isolation",
+      "outcome": "passed"
+    },
+    {
+      "id": "stop-dispose-and-ordered-callbacks",
+      "outcome": "passed"
+    },
+    {
+      "id": "late-script-and-key-response-fenced",
+      "outcome": "passed"
+    },
+    {
+      "id": "seek-replacement-reconciliation-and-resource-cleanup",
+      "outcome": "passed"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-api-network-lifecycle/android-reg-life-acceptance.json",
+      "sha256": "9353b8d3b3e2c3a1c0c80dd94aadbe8b67bba1983fe0022a088831a9bb30f696"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/source-review.json",
+      "sha256": "ff7c43993dde982f17d9f93070c0dc59efc1a0e7c954365e3407af670fa6c91e"
+    }
+  ]
+}

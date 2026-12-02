@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "requirement": "ERR-12",
+  "platform": "macos",
+  "sourceHash": "68c8142cf64f3d27e1019c838d4b2d809df0d1b522abb5f71798be3ebb176e41",
+  "requirementsHash": "5bb5963e63a8330f80c72a7351aee478ecd912b2f85cd4162f5526b4ed99c1d3",
+  "coverage": "full",
+  "outcome": "passed",
+  "checks": [
+    {
+      "id": "cancel-without-current-source-error",
+      "outcome": "passed"
+    },
+    {
+      "id": "stale-failure-cannot-replace-new-error",
+      "outcome": "passed"
+    },
+    {
+      "id": "stale-failure-cannot-interrupt-new-video",
+      "outcome": "passed"
+    },
+    {
+      "id": "unknown-opening-stage-and-correlated-id-on-two-processes",
+      "outcome": "passed"
+    },
+    {
+      "id": "current-source-session-and-failure-regressions",
+      "outcome": "passed"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/consumer-err12.json",
+      "sha256": "2fd960294d84ea74989eb98410c6f7e0e68e5e9f17e665bc69530527ac8f74cc"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/lifecycle.json",
+      "sha256": "109e13b3317835d393e1da296f535b74e68bd5e4bdaa54915f4a5d4880a54b9b"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/retained-session.json",
+      "sha256": "f124a2a1165b68316bebb74a9e890e5c31110a3ab92ec14d53913c5e95b2e80b"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-api-network-lifecycle/macos.json",
+      "sha256": "8016a95d676df04542527bc3d319b2e15e8084a328202e0cd8508019a9bd549e"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-api-network-lifecycle/contracts.json",
+      "sha256": "5eabd60ee3f7365e670fc2e06b0d85b548f69c1fa08b40da191ad7d92c846990"
+    }
+  ]
+}

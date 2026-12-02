@@ -1,0 +1,92 @@
+{
+  "tvsCommit": "c730de665d064f2c51558296d6a0f261293f904e",
+  "pinnedSdk": "41e0b7fb9e2a7559a6158f008a157e66b9fd9f24",
+  "packageIdentity": {
+    "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/distribution.json",
+    "sha256": "86243eb16bab25c22aa5bddb8dbbc9d2c0828cad9e73bb27d2685ded0a946016"
+  },
+  "ios": {
+    "independentLaunches": [
+      {
+        "pid": 34682,
+        "stage": "opening",
+        "publicCode": "unknown",
+        "diagnosticId": "tvs-bd7c3d1a9c2046c7",
+        "screen": "所有可用直播源播放失败。源 1/1（启动播放）：视频加载失败（参考编号：tvs-bd7c3d1a9c2046c7）。请检查网络或源配置后重新选择频道，或尝试其他线路。"
+      },
+      {
+        "pid": 34683,
+        "stage": "opening",
+        "publicCode": "unknown",
+        "diagnosticId": "tvs-8c17cdc4dd6b0729",
+        "screen": "所有可用直播源播放失败。源 1/1（启动播放）：视频加载失败（参考编号：tvs-8c17cdc4dd6b0729）。请检查网络或源配置后重新选择频道，或尝试其他线路。"
+      }
+    ],
+    "late403RetainedCurrentError": "tvs-0fd2191ff0446d86",
+    "late403RetainedPlayingMarker": true,
+    "leftWhilePendingNoFailureOnHome": true,
+    "screens": [
+      {
+        "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/iphone-fresh-2.png",
+        "sha256": "7b5fb9dc97fc624448123cdeaa0d0c96bf74784ce1bd09ffae39f06f6f018fad"
+      },
+      {
+        "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/iphone-fresh-3.png",
+        "sha256": "b6d67c2082bd99b6aa767a74b07056d4106cb16d15db493af56f92677d3c05e7"
+      },
+      {
+        "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/iphone-replace-after.png",
+        "sha256": "6c919964ed1ec072b264ab10d79678c5d457ccf1649992c7f867d46c18a8ea81"
+      },
+      {
+        "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/iphone-healthy-after.png",
+        "sha256": "3f7c1809a706573dea1c830a12f4f407addd6ba22942a48d2d2b29ca3d18d2de"
+      },
+      {
+        "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/iphone-cancel-after.png",
+        "sha256": "2dd0d375f18f4a3fcbb2ff19319158c581bcd628c2b63546c2071050475ad25f"
+      }
+    ]
+  },
+  "macos": {
+    "independentLaunches": [
+      {
+        "pid": 70102,
+        "stage": "opening",
+        "publicCode": "unknown",
+        "diagnosticId": "tvs-6d419e98b70b2f61",
+        "screen": "所有可用直播源播放失败。源 1/1（启动播放）：视频加载失败（参考编号：tvs-6d419e98b70b2f61）。请检查网络或源配置后重新选择频道，或尝试其他线路。"
+      },
+      {
+        "pid": 76517,
+        "stage": "opening",
+        "publicCode": "unknown",
+        "diagnosticId": "tvs-90342d1f851f6319",
+        "screen": "所有可用直播源播放失败。源 1/1（启动播放）：视频加载失败（参考编号：tvs-90342d1f851f6319）。请检查网络或源配置后重新选择频道，或尝试其他线路。"
+      }
+    ],
+    "late403RetainedCurrentError": "tvs-5a007e3d718babbc",
+    "late403RetainedPlayingMarker": "QA-Healthy was playing; native video rendered nested teal/orange/purple rectangles after old 403.",
+    "leftWhilePendingNoFailureOnHome": true
+  },
+  "fixture": {
+    "unknown": "Non-UTF-8 percent escape in a URL accepted by the playlist parser reaches the TVS StateError handling path.",
+    "delaySeconds": 8,
+    "retiredResponse": 403,
+    "controlledRoutesOnly": true
+  },
+  "sdkControls": [
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/retained-session.json",
+      "sha256": "f124a2a1165b68316bebb74a9e890e5c31110a3ab92ec14d53913c5e95b2e80b"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/lifecycle.json",
+      "sha256": "109e13b3317835d393e1da296f535b74e68bd5e4bdaa54915f4a5d4880a54b9b"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-01-apple-live-errors/results.json",
+      "sha256": "950fa37f8b8b50f3709addf5f31dd3e77b65384feeee089144ff98ba22d7c100"
+    }
+  ]
+}

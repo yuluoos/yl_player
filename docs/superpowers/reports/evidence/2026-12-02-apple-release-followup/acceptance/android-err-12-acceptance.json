@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "requirement": "ERR-12",
+  "platform": "android",
+  "sourceHash": "68c8142cf64f3d27e1019c838d4b2d809df0d1b522abb5f71798be3ebb176e41",
+  "requirementsHash": "5bb5963e63a8330f80c72a7351aee478ecd912b2f85cd4162f5526b4ed99c1d3",
+  "coverage": "full",
+  "outcome": "passed",
+  "checks": [
+    {
+      "id": "cancel-without-current-source-error",
+      "outcome": "passed"
+    },
+    {
+      "id": "stale-failure-cannot-replace-new-error",
+      "outcome": "passed"
+    },
+    {
+      "id": "stale-failure-cannot-interrupt-new-video",
+      "outcome": "passed"
+    },
+    {
+      "id": "unknown-opening-stage-and-correlated-id-on-two-processes",
+      "outcome": "passed"
+    },
+    {
+      "id": "current-source-android-session-and-failure-regressions",
+      "outcome": "passed"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-err12-final/acceptance.json",
+      "sha256": "3083b878a9e15b0e8de14524c1f39f5e58ed8f8b2f9cf2b19b41d4c4385d37cb"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/source-review.json",
+      "sha256": "ff7c43993dde982f17d9f93070c0dc59efc1a0e7c954365e3407af670fa6c91e"
+    }
+  ]
+}

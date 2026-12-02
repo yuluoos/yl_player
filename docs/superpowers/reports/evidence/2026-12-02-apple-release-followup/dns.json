@@ -1,0 +1,268 @@
+{
+  "date": "2026-12-02",
+  "sourceHash": "79612b6d38d3ca366c8beb3297d17f1a76d54b8d0b0a3725f3db699f10c35a22",
+  "devices": {
+    "ios": "iPhone 16, iOS 27.2",
+    "macos": "Apple M1, macOS 27.2"
+  },
+  "configuration": "Flutter Release",
+  "systemDNS": {
+    "publicResponse": {
+      "Status": 3,
+      "TC": false,
+      "RD": true,
+      "RA": true,
+      "AD": false,
+      "CD": false,
+      "Question": [
+        {
+          "name": "yl-7f465c56e4f04cffa2449f9bf5c55a7b.msftncsi.com.",
+          "type": 1
+        }
+      ],
+      "Authority": [
+        {
+          "name": "msftncsi.com.",
+          "type": 6,
+          "TTL": 300,
+          "data": "ns1-34.azure-dns.com. azuredns-hostmaster.microsoft.com. 1 3600 300 2419200 300"
+        }
+      ],
+      "Comment": "Response from 2a01:111:4000:10::22."
+    },
+    "macResolverControlCallbacks": {
+      "cancelled": 0,
+      "negative": 1,
+      "positive": 0
+    },
+    "macLookupControlSource": {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/probes/main.swift",
+      "sha256": "c6738d3b87248ab930efb7648edc4cb36584e12e85473a82f96433c3ae2ccc8a"
+    }
+  },
+  "before": {
+    "ios": {
+      "resolver": "negative",
+      "lookupMilliseconds": 12,
+      "manifest": {
+        "code": "network.connect_timeout",
+        "attemptMilliseconds": 15024,
+        "message": "The connection to the media server timed out.",
+        "scope": "command",
+        "reference": "apple-6dad5955-20d4-40ae-83be-ce05cdd3585f",
+        "diagnosticPresent": true,
+        "redacted": true
+      },
+      "child": {
+        "code": "network.connect_timeout",
+        "attemptMilliseconds": 15041,
+        "message": "The connection to the media server timed out.",
+        "scope": "command",
+        "reference": "apple-c4d53156-4220-4258-bdad-4eb7a84dfdd6",
+        "diagnosticPresent": true,
+        "redacted": true
+      },
+      "localManifestRequests": 1,
+      "otherLocalRequests": 0
+    },
+    "macos": {
+      "resolver": "negative",
+      "lookupMilliseconds": 101,
+      "manifest": {
+        "code": "policy.unsupported",
+        "attemptMilliseconds": 6,
+        "message": "The requested playback policy is unsupported. Check the playback configuration.",
+        "scope": "command",
+        "reference": "apple-b6e6f57c-c867-47ff-a39f-aad49a91280a",
+        "diagnosticPresent": true,
+        "redacted": true
+      },
+      "child": {
+        "code": "policy.unsupported",
+        "attemptMilliseconds": 13,
+        "message": "The requested playback policy is unsupported. Check the playback configuration.",
+        "scope": "command",
+        "reference": "apple-d420a635-de87-47fe-b7cd-1efc2fe45851",
+        "diagnosticPresent": true,
+        "redacted": true
+      },
+      "localManifestRequests": 1,
+      "otherLocalRequests": 0
+    }
+  },
+  "iosWaitingState": "NWError.posix(ENETDOWN), POSIX 50",
+  "after": {
+    "ios": {
+      "resolver": "negative",
+      "lookupMilliseconds": 4,
+      "manifest": {
+        "code": "network.dns_failed",
+        "attemptMilliseconds": 6,
+        "message": "The media host could not be resolved. Check the network connection and source host configuration.",
+        "scope": "command",
+        "reference": "apple-8b1fb256-8eb2-4610-a445-3bac0e22d51d",
+        "diagnosticPresent": true,
+        "redacted": true
+      },
+      "child": {
+        "code": "network.dns_failed",
+        "attemptMilliseconds": 11,
+        "message": "The media host could not be resolved. Check the network connection and source host configuration.",
+        "scope": "command",
+        "reference": "apple-e74c3878-75cd-4c9a-8ad7-1741055ab04b",
+        "diagnosticPresent": true,
+        "redacted": true
+      },
+      "localManifestRequests": 1,
+      "otherLocalRequests": 0
+    },
+    "macos": {
+      "resolver": "negative",
+      "lookupMilliseconds": 303,
+      "manifest": {
+        "code": "policy.unsupported",
+        "attemptMilliseconds": 3,
+        "message": "The requested playback policy is unsupported. Check the playback configuration.",
+        "scope": "command",
+        "reference": "apple-9c8e3f47-3f45-4fa1-8ddf-03d10139e7a6",
+        "diagnosticPresent": true,
+        "redacted": true
+      },
+      "child": {
+        "code": "policy.unsupported",
+        "attemptMilliseconds": 6,
+        "message": "The requested playback policy is unsupported. Check the playback configuration.",
+        "scope": "command",
+        "reference": "apple-865922c1-40f0-4c4d-ad6a-2f9c5079a18a",
+        "diagnosticPresent": true,
+        "redacted": true
+      },
+      "localManifestRequests": 1,
+      "otherLocalRequests": 0
+    }
+  },
+  "macLocalMulticast": {
+    "resolver": "negative",
+    "lookupMilliseconds": 5024,
+    "manifest": {
+      "code": "network.connect_timeout",
+      "attemptMilliseconds": 15032,
+      "message": "The connection to the media server timed out.",
+      "scope": "command",
+      "reference": "apple-e718bf1a-190b-45ee-8065-8c1d06750b23",
+      "diagnosticPresent": true,
+      "redacted": true
+    },
+    "child": {
+      "code": "network.connect_timeout",
+      "attemptMilliseconds": 15066,
+      "message": "The connection to the media server timed out.",
+      "scope": "command",
+      "reference": "apple-796c76cb-1222-4517-b628-384026fafde7",
+      "diagnosticPresent": true,
+      "redacted": true
+    },
+    "localManifestRequests": 1,
+    "otherLocalRequests": 0
+  },
+  "limits": "Default policy rejects the proxied public URL before DNS. The authorized, single-host exception produced a direct route for the same signed Release application. The original proxy list and effective route were restored after both playback checks.",
+  "priorReader": {
+    "path": "docs/superpowers/reports/evidence/2026-11-30-apple-dash-network/results.json",
+    "sha256": "5285406634ba618c9c9a6bfe703ef6d973ff028d777dac855df8d18d97675426"
+  },
+  "macAuthorizedDirectRelease": {
+    "sourceHash": "68c8142cf64f3d27e1019c838d4b2d809df0d1b522abb5f71798be3ebb176e41",
+    "result": {
+      "resolver": "negative",
+      "lookupMilliseconds": 78,
+      "manifest": {
+        "code": "network.dns_failed",
+        "attemptMilliseconds": 83,
+        "message": "The media host could not be resolved. Check the network connection and source host configuration.",
+        "scope": "command",
+        "reference": "apple-587aadf9-5269-401a-af62-86e1ee293ec3",
+        "diagnosticPresent": true,
+        "redacted": true
+      },
+      "child": {
+        "code": "network.dns_failed",
+        "attemptMilliseconds": 9,
+        "message": "The media host could not be resolved. Check the network connection and source host configuration.",
+        "scope": "command",
+        "reference": "apple-6915cbaa-0e36-40af-a14e-9f39aca46dbc",
+        "diagnosticPresent": true,
+        "redacted": true
+      },
+      "localManifestRequests": 1,
+      "otherLocalRequests": 0
+    },
+    "scopedProxyException": {
+      "service": "Surge",
+      "originalEntryCount": 9,
+      "before": "proxy",
+      "serviceHasException": true,
+      "during": "direct",
+      "probeExit": 0,
+      "entryRemoved": true,
+      "originalListRestored": true,
+      "after": "proxy"
+    },
+    "appAotSHA256": "f5d8db6300e23b366fd4868c8d3f14a1203a9e0113e892048725fa040ff0775e"
+  },
+  "finalSourceMacRelease": {
+    "sourceHash": "68c8142cf64f3d27e1019c838d4b2d809df0d1b522abb5f71798be3ebb176e41",
+    "aotSHA256": "f5d8db6300e23b366fd4868c8d3f14a1203a9e0113e892048725fa040ff0775e",
+    "result": {
+      "resolver": "negative",
+      "lookupMilliseconds": 31659,
+      "manifest": {
+        "code": "policy.unsupported",
+        "attemptMilliseconds": 2107,
+        "message": "The requested playback policy is unsupported. Check the playback configuration.",
+        "scope": "command",
+        "reference": "apple-22396163-0421-4146-893f-4b03b17006fa",
+        "diagnosticPresent": true,
+        "redacted": true
+      },
+      "child": {
+        "code": "policy.unsupported",
+        "attemptMilliseconds": 531,
+        "message": "The requested playback policy is unsupported. Check the playback configuration.",
+        "scope": "command",
+        "reference": "apple-e02f3ca2-423f-48e0-98d4-62698d228b76",
+        "diagnosticPresent": true,
+        "redacted": true
+      },
+      "localManifestRequests": 1,
+      "otherLocalRequests": 0
+    }
+  },
+  "finalIOSDevice": {
+    "sourceHash": "68c8142cf64f3d27e1019c838d4b2d809df0d1b522abb5f71798be3ebb176e41",
+    "resolverPreflights": [
+      {
+        "resolver": "returnedAddresses",
+        "count": 1
+      },
+      {
+        "resolver": "returnedAddresses",
+        "count": 1
+      },
+      {
+        "resolver": "returnedAddresses",
+        "count": 1
+      },
+      {
+        "resolver": "returnedAddresses",
+        "count": 1
+      }
+    ],
+    "logsSHA256": [
+      "c0ce35fd430b13d885645aab454626bc8ade456f78b1ac0502b58424dbf0f6e3",
+      "9680189081a993736b1223382ae5b6bb2ea2875f4d06a686087a4163720c090f",
+      "b033f506635d7785e63fa787746ebcfc6bf9e6c75b970827a9bfb8822f620c8d",
+      "1ed019049921e748920d2e41b82c058bd70fc686ea975b56702691e79c70b786"
+    ],
+    "scope": "The final phone network returned addresses for the initial name and three independently selected names with public negative responses. These attempts did not exercise negative lookup. The successful physical negative tests are in after.ios at sourceHash."
+  }
+}
