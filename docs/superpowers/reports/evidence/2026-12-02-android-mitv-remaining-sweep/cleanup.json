@@ -1,0 +1,50 @@
+{
+  "vod": {
+    "removedOwnedHistory": [
+      "QA Tracks",
+      "QA Long",
+      "QA Embedded",
+      "QA Cue",
+      "QA HDR"
+    ],
+    "originalVodRowsAndActiveSelectionVerified": true,
+    "originalActiveSubscriptionHash": "77c2742cd5968cacf6a8eefb94754e56e2e59b542ac40650c48c27811427637c",
+    "ownedVodSubscriptionRemoved": true,
+    "verifiedHelperUninstalled": true,
+    "hotSwitchOutcome": "subscription engine switch timed out",
+    "recoveryMethod": "Normal TVS subscription menu with automatic engine startup deferred for this selection only, then verified in the original acceptance APK",
+    "temporaryRecoveryApkSha256": "24953e9fa003148c2bbcc289958b466afb72c284490c629da568dea3abf3656e"
+  },
+  "live": {
+    "temporarySubscriptionRemoved": true,
+    "originalSubscriptionPreserved": true,
+    "originalCachedChannels": 20994,
+    "reversePortsRemoved": [
+      27941
+    ],
+    "foregroundAfter": "TVS home",
+    "installedPackageRetained": true
+  },
+  "sha256": "e8ad76cb3a9d60e5776136b6a40c810859ad2a16a455021140fab9c56b11f493",
+  "foregroundPackage": "com.example.tvs",
+  "screen": "首页",
+  "testPortsAbsent": [
+    27941,
+    27942,
+    27943,
+    27944,
+    27945,
+    27946,
+    27947
+  ],
+  "temporaryDocumentPickerAbsent": true,
+  "hostListenersVerifiedAbsent": [
+    27941,
+    27942,
+    27943,
+    27944,
+    27945,
+    27946,
+    27947
+  ]
+}

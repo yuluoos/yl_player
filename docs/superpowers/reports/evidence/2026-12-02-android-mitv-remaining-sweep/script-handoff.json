@@ -1,0 +1,729 @@
+{
+  "outcome": "Nine locally owned substitutes played the expected HLS marker. Original archive unavailable (0/9).",
+  "installedSha256": "3ebf1e8daa58d1a47b5479ea5dd061a69e11cd785ed6c30700cb7fd2af77fbc6",
+  "cases": {
+    "JS-01": {
+      "pid": "6152",
+      "events": [
+        {
+          "t": 1796154326.89044,
+          "id": "JS-01",
+          "step": "api",
+          "matched": true
+        },
+        {
+          "t": 1796154327.304631,
+          "id": "JS-01",
+          "step": "playlist",
+          "matched": true
+        },
+        {
+          "t": 1796154327.404949,
+          "id": "JS-01",
+          "step": "segment",
+          "matched": true
+        },
+        {
+          "t": 1796154328.502115,
+          "id": "JS-01",
+          "step": "segment",
+          "matched": true
+        },
+        {
+          "t": 1796154328.660201,
+          "id": "JS-01",
+          "step": "segment",
+          "matched": true
+        },
+        {
+          "t": 1796154328.994833,
+          "id": "JS-01",
+          "step": "segment",
+          "matched": true
+        }
+      ],
+      "marker": [
+        [
+          255,
+          134,
+          34
+        ],
+        [
+          145,
+          31,
+          118
+        ],
+        [
+          255,
+          134,
+          34
+        ]
+      ],
+      "observed": [
+        [
+          255,
+          134,
+          34
+        ],
+        [
+          145,
+          31,
+          118
+        ],
+        [
+          255,
+          134,
+          34
+        ]
+      ],
+      "screen": "JS-01-marker.png",
+      "screenSha256": "0fa56a0b42f9d08348e7a7a2d0fbb18b52bf1593b5738d76857135e45addc33b"
+    },
+    "JS-02": {
+      "pid": "6538",
+      "events": [
+        {
+          "t": 1796154357.389848,
+          "id": "JS-02",
+          "step": "api",
+          "matched": true
+        },
+        {
+          "t": 1796154357.766231,
+          "id": "JS-02",
+          "step": "playlist",
+          "matched": true
+        },
+        {
+          "t": 1796154357.868785,
+          "id": "JS-02",
+          "step": "segment",
+          "matched": true
+        },
+        {
+          "t": 1796154358.555878,
+          "id": "JS-02",
+          "step": "segment",
+          "matched": true
+        },
+        {
+          "t": 1796154358.743045,
+          "id": "JS-02",
+          "step": "segment",
+          "matched": true
+        },
+        {
+          "t": 1796154358.935225,
+          "id": "JS-02",
+          "step": "segment",
+          "matched": true
+        }
+      ],
+      "marker": [
+        [
+          255,
+          134,
+          34
+        ],
+        [
+          144,
+          30,
+          117
+        ],
+        [
+          255,
+          134,
+          34
+        ]
+      ],
+      "observed": [
+        [
+          255,
+          134,
+          34
+        ],
+        [
+          144,
+          30,
+          117
+        ],
+        [
+          255,
+          134,
+          34
+        ]
+      ],
+      "screen": "JS-02-marker.png",
+      "screenSha256": "8272bdcbe92020703ffdda3b5fe7d44b9e2f8c28bc2a53c6e8b3fa5b870b45bb"
+    },
+    "JS-03": {
+      "pid": "6967",
+      "events": [
+        {
+          "t": 1796154387.028784,
+          "id": "JS-03",
+          "step": "api",
+          "matched": true
+        },
+        {
+          "t": 1796154387.3612669,
+          "id": "JS-03",
+          "step": "playlist",
+          "matched": true
+        },
+        {
+          "t": 1796154387.492018,
+          "id": "JS-03",
+          "step": "segment",
+          "matched": true
+        },
+        {
+          "t": 1796154388.4587479,
+          "id": "JS-03",
+          "step": "segment",
+          "matched": true
+        },
+        {
+          "t": 1796154388.561554,
+          "id": "JS-03",
+          "step": "segment",
+          "matched": true
+        },
+        {
+          "t": 1796154388.71958,
+          "id": "JS-03",
+          "step": "segment",
+          "matched": true
+        }
+      ],
+      "marker": [
+        [
+          255,
+          134,
+          34
+        ],
+        [
+          144,
+          30,
+          117
+        ],
+        [
+          255,
+          134,
+          34
+        ]
+      ],
+      "observed": [
+        [
+          255,
+          134,
+          34
+        ],
+        [
+          144,
+          30,
+          117
+        ],
+        [
+          255,
+          134,
+          34
+        ]
+      ],
+      "screen": "JS-03-marker.png",
+      "screenSha256": "00185c4c2d5375bb1dd28f21c30fcb2ab027ff3aea80bf5044b5f254f4fb9fb9"
+    },
+    "JS-04": {
+      "pid": "7414",
+      "events": [
+        {
+          "t": 1796154417.675154,
+          "id": "JS-04",
+          "step": "api",
+          "matched": true
+        },
+        {
+          "t": 1796154418.055618,
+          "id": "JS-04",
+          "step": "playlist",
+          "matched": true
+        },
+        {
+          "t": 1796154418.143743,
+          "id": "JS-04",
+          "step": "segment",
+          "matched": true
+        },
+        {
+          "t": 1796154419.0782988,
+          "id": "JS-04",
+          "step": "segment",
+          "matched": true
+        },
+        {
+          "t": 1796154419.242635,
+          "id": "JS-04",
+          "step": "segment",
+          "matched": true
+        },
+        {
+          "t": 1796154419.393378,
+          "id": "JS-04",
+          "step": "segment",
+          "matched": true
+        },
+        {
+          "t": 1796154419.668105,
+          "id": "JS-04",
+          "step": "segment",
+          "matched": true
+        },
+        {
+          "t": 1796154420.0369668,
+          "id": "JS-04",
+          "step": "segment",
+          "matched": true
+        },
+        {
+          "t": 1796154420.160237,
+          "id": "JS-04",
+          "step": "segment",
+          "matched": true
+        },
+        {
+          "t": 1796154420.2645838,
+          "id": "JS-04",
+          "step": "segment",
+          "matched": true
+        }
+      ],
+      "marker": [
+        [
+          255,
+          134,
+          34
+        ],
+        [
+          144,
+          30,
+          117
+        ],
+        [
+          255,
+          134,
+          34
+        ]
+      ],
+      "observed": [
+        [
+          255,
+          134,
+          34
+        ],
+        [
+          144,
+          30,
+          117
+        ],
+        [
+          255,
+          134,
+          34
+        ]
+      ],
+      "screen": "JS-04-marker.png",
+      "screenSha256": "71736355b98b01acfefb8b79d730376fd0c55ac46397287960e1811f8596a59b"
+    },
+    "JS-05": {
+      "pid": "7805",
+      "events": [
+        {
+          "t": 1796154448.213498,
+          "id": "JS-05",
+          "step": "api",
+          "matched": true
+        },
+        {
+          "t": 1796154448.513927,
+          "id": "JS-05",
+          "step": "playlist",
+          "matched": true
+        },
+        {
+          "t": 1796154448.6314082,
+          "id": "JS-05",
+          "step": "segment",
+          "matched": true
+        },
+        {
+          "t": 1796154449.416496,
+          "id": "JS-05",
+          "step": "segment",
+          "matched": true
+        },
+        {
+          "t": 1796154449.558175,
+          "id": "JS-05",
+          "step": "segment",
+          "matched": true
+        },
+        {
+          "t": 1796154449.7189639,
+          "id": "JS-05",
+          "step": "segment",
+          "matched": true
+        }
+      ],
+      "marker": [
+        [
+          255,
+          134,
+          34
+        ],
+        [
+          144,
+          30,
+          117
+        ],
+        [
+          255,
+          134,
+          34
+        ]
+      ],
+      "observed": [
+        [
+          255,
+          134,
+          34
+        ],
+        [
+          144,
+          30,
+          117
+        ],
+        [
+          255,
+          134,
+          34
+        ]
+      ],
+      "screen": "JS-05-marker.png",
+      "screenSha256": "38c9b72771be0305377aa9847c1857b3362aeec28c0a0151969db15066e40229"
+    },
+    "JS-06": {
+      "pid": "8417",
+      "events": [
+        {
+          "t": 1796154498.994505,
+          "id": "JS-06",
+          "step": "api",
+          "matched": true
+        },
+        {
+          "t": 1796154499.371525,
+          "id": "JS-06",
+          "step": "playlist",
+          "matched": true
+        },
+        {
+          "t": 1796154499.4456809,
+          "id": "JS-06",
+          "step": "segment",
+          "matched": true
+        },
+        {
+          "t": 1796154500.295278,
+          "id": "JS-06",
+          "step": "segment",
+          "matched": true
+        },
+        {
+          "t": 1796154500.4110012,
+          "id": "JS-06",
+          "step": "segment",
+          "matched": true
+        },
+        {
+          "t": 1796154500.694036,
+          "id": "JS-06",
+          "step": "segment",
+          "matched": true
+        }
+      ],
+      "marker": [
+        [
+          255,
+          134,
+          34
+        ],
+        [
+          144,
+          30,
+          117
+        ],
+        [
+          255,
+          134,
+          34
+        ]
+      ],
+      "observed": [
+        [
+          255,
+          134,
+          34
+        ],
+        [
+          144,
+          30,
+          117
+        ],
+        [
+          255,
+          134,
+          34
+        ]
+      ],
+      "screen": "JS-06-marker.png",
+      "screenSha256": "ab3c41b286fdc214571862c3fadbe96749501d4eb129b54705b1715c469bd390"
+    },
+    "JS-07": {
+      "pid": "8808",
+      "events": [
+        {
+          "t": 1796154529.5659251,
+          "id": "JS-07",
+          "step": "api",
+          "matched": true
+        },
+        {
+          "t": 1796154529.915861,
+          "id": "JS-07",
+          "step": "playlist",
+          "matched": true
+        },
+        {
+          "t": 1796154530.023337,
+          "id": "JS-07",
+          "step": "segment",
+          "matched": true
+        },
+        {
+          "t": 1796154530.90435,
+          "id": "JS-07",
+          "step": "segment",
+          "matched": true
+        },
+        {
+          "t": 1796154531.064817,
+          "id": "JS-07",
+          "step": "segment",
+          "matched": true
+        },
+        {
+          "t": 1796154531.5769868,
+          "id": "JS-07",
+          "step": "segment",
+          "matched": true
+        }
+      ],
+      "marker": [
+        [
+          255,
+          134,
+          34
+        ],
+        [
+          144,
+          30,
+          117
+        ],
+        [
+          255,
+          134,
+          34
+        ]
+      ],
+      "observed": [
+        [
+          255,
+          134,
+          34
+        ],
+        [
+          144,
+          30,
+          117
+        ],
+        [
+          255,
+          134,
+          34
+        ]
+      ],
+      "screen": "JS-07-marker.png",
+      "screenSha256": "931a88c74d61a937e0bd734f828d5d612e09b7c9dda7b453837f665ba65b7ee3"
+    },
+    "JS-08": {
+      "pid": "9170",
+      "events": [
+        {
+          "t": 1796154559.613514,
+          "id": "JS-08",
+          "step": "api",
+          "matched": true
+        },
+        {
+          "t": 1796154559.956961,
+          "id": "JS-08",
+          "step": "playlist",
+          "matched": true
+        },
+        {
+          "t": 1796154560.02986,
+          "id": "JS-08",
+          "step": "segment",
+          "matched": true
+        },
+        {
+          "t": 1796154560.9169002,
+          "id": "JS-08",
+          "step": "segment",
+          "matched": true
+        },
+        {
+          "t": 1796154561.078567,
+          "id": "JS-08",
+          "step": "segment",
+          "matched": true
+        },
+        {
+          "t": 1796154561.1940951,
+          "id": "JS-08",
+          "step": "segment",
+          "matched": true
+        }
+      ],
+      "marker": [
+        [
+          255,
+          134,
+          34
+        ],
+        [
+          144,
+          30,
+          117
+        ],
+        [
+          255,
+          134,
+          34
+        ]
+      ],
+      "observed": [
+        [
+          255,
+          134,
+          34
+        ],
+        [
+          144,
+          30,
+          117
+        ],
+        [
+          255,
+          134,
+          34
+        ]
+      ],
+      "screen": "JS-08-marker.png",
+      "screenSha256": "e8304ff7a92aa6bdeb620ae6ec716f8a7db9b92c5e0f18fff830bf0084db4d03"
+    },
+    "JS-09": {
+      "pid": "9539",
+      "events": [
+        {
+          "t": 1796154589.647924,
+          "id": "JS-09",
+          "step": "playlist",
+          "matched": true
+        },
+        {
+          "t": 1796154589.729516,
+          "id": "JS-09",
+          "step": "segment",
+          "matched": true
+        },
+        {
+          "t": 1796154590.550834,
+          "id": "JS-09",
+          "step": "segment",
+          "matched": true
+        },
+        {
+          "t": 1796154590.682797,
+          "id": "JS-09",
+          "step": "segment",
+          "matched": true
+        },
+        {
+          "t": 1796154590.926871,
+          "id": "JS-09",
+          "step": "segment",
+          "matched": true
+        }
+      ],
+      "marker": [
+        [
+          255,
+          134,
+          34
+        ],
+        [
+          144,
+          30,
+          117
+        ],
+        [
+          255,
+          134,
+          34
+        ]
+      ],
+      "observed": [
+        [
+          255,
+          134,
+          34
+        ],
+        [
+          144,
+          30,
+          117
+        ],
+        [
+          255,
+          134,
+          34
+        ]
+      ],
+      "screen": "JS-09-marker.png",
+      "screenSha256": "c5baa8d0c774c302e333501cdbfbd0c42dae38357a83e6b7a1ab75decc5d700e"
+    }
+  },
+  "archive": {
+    "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-remaining-sweep/script-captures.tar.xz",
+    "sha256": "37b5966d9714b033f81a2b313a1ebf2eb07c08d66a8a695f0ab875fc11b8a81e"
+  },
+  "substitutes": {
+    "path": "packages/yl_player_source_resolver/test/support/substitute_scripts.dart",
+    "sha256": "ba533b7839b50ddbb7bde7235d98047855ba85d17905df239db7663475b5ec94"
+  },
+  "parameters": {
+    "path": "packages/yl_player_source_resolver/test/support/controlled_contract.dart",
+    "sha256": "bc51b1832d30e2674d7e89081c23918d5511ddfc4b06986583c75a51c995ac93"
+  }
+}

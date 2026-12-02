@@ -1,0 +1,2930 @@
+{
+  "device": "MiTV-MTTP0",
+  "androidApi": 28,
+  "abi": "armeabi-v7a",
+  "package": "com.example.tvs",
+  "version": "1.2.9 (1002)",
+  "tvsBase": "65e97783d4677dc07dae96a0b2f1f47ed6d84d1f",
+  "apkSha256": {
+    "before": "0fb6067bd52fe82ac3312fda190a67b166fd2524a7078456cc8337de70031107",
+    "after": "3ebf1e8daa58d1a47b5479ea5dd061a69e11cd785ed6c30700cb7fd2af77fbc6",
+    "verified": true
+  },
+  "productSourceFiles": {
+    "lib/services/native_video_playback_session.dart": "58f0abf39a285f3f3b26575bf8b5dcd8524ebd59858ed16e9751e3d132bd28f4",
+    "lib/utils/proxy_utils.dart": "9b749b5836d8290513a5076498ae77e6806e781e9e9e057602c56fa460e6513c"
+  },
+  "certificateSha256": "57fda7cad32f5288520ca0d2f673dbd776082322a2e080bc5a43131ae1835050",
+  "screensArchive": {
+    "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-remaining-sweep/dash-captures.tar.xz",
+    "sha256": "8247531b4b4846c58c6f947091e00769340151c11853efa563768905b95d10e3"
+  },
+  "cases": {
+    "Dash": {
+      "apk": "before",
+      "path": "normal subscription",
+      "pid": "25862",
+      "screenError": [
+        "所有可用直播源播放失败。源 1/1（启动播放）：媒体格式无效或不受支持（参考编号：8c3550df-6448-42f7-8261-cc5a402f1eb4）。请检查网络或源配置后重新选择频道，或尝试其他线路。"
+      ],
+      "diagnostics": [
+        {
+          "ref": "8c3550df-6448-42f7-8261-cc5a402f1eb4",
+          "status": "none",
+          "code": "container.unsupported"
+        }
+      ],
+      "actualUiTreeReadable": null,
+      "requests": [
+        {
+          "t": 1796153057.50061,
+          "method": "GET",
+          "path": "/assets/dash_timeline/manifest.mpd",
+          "status": 200,
+          "size": 2093,
+          "range": ""
+        },
+        {
+          "t": 1796153057.87057,
+          "method": "GET",
+          "path": "/assets/dash_timeline/manifest.mpd",
+          "status": 200,
+          "size": 2093,
+          "range": ""
+        }
+      ],
+      "sampledScreens": [
+        {
+          "file": "Dash-0.png",
+          "seconds": 0.85,
+          "rgb": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "sha256": "465bd2d598561377c36903b45aa396745d39d720fa26911a2f5243b4b314c452"
+        },
+        {
+          "file": "Dash-8.png",
+          "seconds": 12.28,
+          "rgb": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "sha256": "5047fb7c641a60110fb8a2b4bac5c07b388e7fe6144a4d4c3057b16b1ec7d5bd"
+        }
+      ]
+    },
+    "Direct": {
+      "apk": "before",
+      "path": "script",
+      "pid": "26982",
+      "screenError": [],
+      "diagnostics": [],
+      "actualUiTreeReadable": false,
+      "requests": [
+        {
+          "t": 1796153223.718001,
+          "method": "GET",
+          "path": "/script/dash.js",
+          "status": 200,
+          "size": 88,
+          "range": ""
+        },
+        {
+          "t": 1796153224.3025558,
+          "method": "GET",
+          "path": "/assets/dash_timeline/manifest.mpd",
+          "status": 200,
+          "size": 2093,
+          "range": ""
+        },
+        {
+          "t": 1796153224.804204,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period0/init-1.m4s",
+          "status": 200,
+          "size": 764,
+          "range": ""
+        },
+        {
+          "t": 1796153224.81122,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period0/init-0.m4s",
+          "status": 200,
+          "size": 806,
+          "range": ""
+        },
+        {
+          "t": 1796153224.925554,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period0/chunk-0-00001.m4s",
+          "status": 200,
+          "size": 1373,
+          "range": ""
+        },
+        {
+          "t": 1796153224.926514,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period0/chunk-1-00001.m4s",
+          "status": 200,
+          "size": 8517,
+          "range": ""
+        },
+        {
+          "t": 1796153225.593649,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period0/chunk-0-00002.m4s",
+          "status": 200,
+          "size": 748,
+          "range": ""
+        },
+        {
+          "t": 1796153225.599411,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period0/chunk-1-00002.m4s",
+          "status": 200,
+          "size": 8459,
+          "range": ""
+        },
+        {
+          "t": 1796153225.821491,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period0/chunk-1-00003.m4s",
+          "status": 200,
+          "size": 8447,
+          "range": ""
+        },
+        {
+          "t": 1796153225.8571541,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period0/chunk-0-00003.m4s",
+          "status": 200,
+          "size": 747,
+          "range": ""
+        },
+        {
+          "t": 1796153225.91572,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period0/chunk-0-00004.m4s",
+          "status": 200,
+          "size": 739,
+          "range": ""
+        },
+        {
+          "t": 1796153225.98661,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period0/chunk-1-00004.m4s",
+          "status": 200,
+          "size": 8489,
+          "range": ""
+        },
+        {
+          "t": 1796153226.088423,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period0/chunk-1-00005.m4s",
+          "status": 200,
+          "size": 390,
+          "range": ""
+        },
+        {
+          "t": 1796153226.276991,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period1/init-0.m4s",
+          "status": 200,
+          "size": 806,
+          "range": ""
+        },
+        {
+          "t": 1796153226.283992,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period1/init-1.m4s",
+          "status": 200,
+          "size": 764,
+          "range": ""
+        },
+        {
+          "t": 1796153226.383168,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period1/chunk-1-00001.m4s",
+          "status": 200,
+          "size": 8517,
+          "range": ""
+        },
+        {
+          "t": 1796153226.387178,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period1/chunk-0-00001.m4s",
+          "status": 200,
+          "size": 1373,
+          "range": ""
+        },
+        {
+          "t": 1796153226.484863,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period1/chunk-1-00002.m4s",
+          "status": 200,
+          "size": 8459,
+          "range": ""
+        },
+        {
+          "t": 1796153226.489074,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period1/chunk-0-00002.m4s",
+          "status": 200,
+          "size": 748,
+          "range": ""
+        },
+        {
+          "t": 1796153226.565349,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period1/chunk-0-00003.m4s",
+          "status": 200,
+          "size": 747,
+          "range": ""
+        },
+        {
+          "t": 1796153226.5715241,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period1/chunk-1-00003.m4s",
+          "status": 200,
+          "size": 8447,
+          "range": ""
+        },
+        {
+          "t": 1796153226.6724648,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period1/chunk-0-00004.m4s",
+          "status": 200,
+          "size": 739,
+          "range": ""
+        },
+        {
+          "t": 1796153226.678436,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period1/chunk-1-00004.m4s",
+          "status": 200,
+          "size": 8489,
+          "range": ""
+        },
+        {
+          "t": 1796153226.7731981,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period1/chunk-1-00005.m4s",
+          "status": 200,
+          "size": 390,
+          "range": ""
+        }
+      ],
+      "sampledScreens": [
+        {
+          "file": "Direct-0.png",
+          "seconds": 0.85,
+          "rgb": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "sha256": "fd858d11d65740cfd44cb5b1e9fca232aa33f1a3b45469ef23c7f508585e1fec"
+        },
+        {
+          "file": "Direct-2.png",
+          "seconds": 4.24,
+          "rgb": [
+            [
+              0,
+              255,
+              0
+            ],
+            [
+              0,
+              255,
+              0
+            ],
+            [
+              0,
+              255,
+              0
+            ]
+          ],
+          "sha256": "50c2e75c9100ff9c2828ad5f2a869bf6bccaefaddf606e0feb0ca37ade412f42"
+        },
+        {
+          "file": "Direct-3.png",
+          "seconds": 5.74,
+          "rgb": [
+            [
+              0,
+              0,
+              255
+            ],
+            [
+              0,
+              0,
+              255
+            ],
+            [
+              0,
+              0,
+              255
+            ]
+          ],
+          "sha256": "1c221f20f7f9599c2949b8280590ac013435c45e723a165c83679b78d7856dbd"
+        },
+        {
+          "file": "Direct-4.png",
+          "seconds": 7.2,
+          "rgb": [
+            [
+              255,
+              255,
+              0
+            ],
+            [
+              255,
+              255,
+              0
+            ],
+            [
+              255,
+              255,
+              0
+            ]
+          ],
+          "sha256": "c3c547667574f1a1ea2f4d4c0da8e70eaa1d8311f7cadc6d8ef9cfc86d51b39a"
+        },
+        {
+          "file": "Direct-5.png",
+          "seconds": 8.61,
+          "rgb": [
+            [
+              0,
+              254,
+              255
+            ],
+            [
+              0,
+              254,
+              255
+            ],
+            [
+              0,
+              254,
+              255
+            ]
+          ],
+          "sha256": "ae7199f0f991a75a75ba57388c0ec31dad61f71d4f986934abbec8ed7eff245a"
+        }
+      ]
+    },
+    "Broken": {
+      "apk": "before",
+      "path": "normal subscription",
+      "pid": "28294",
+      "screenError": [
+        "所有可用直播源播放失败。源 1/1（启动播放）：媒体格式无效或不受支持（参考编号：732a8b56-22a5-42b2-b644-78c00e799521）。请检查网络或源配置后重新选择频道，或尝试其他线路。"
+      ],
+      "diagnostics": [
+        {
+          "ref": "732a8b56-22a5-42b2-b644-78c00e799521",
+          "status": "none",
+          "code": "container.unsupported"
+        }
+      ],
+      "actualUiTreeReadable": true,
+      "requests": [
+        {
+          "t": 1796153345.915373,
+          "method": "GET",
+          "path": "/assets/format_matrix/truncated.mp4",
+          "status": 200,
+          "size": 32,
+          "range": ""
+        },
+        {
+          "t": 1796153346.0746932,
+          "method": "GET",
+          "path": "/assets/format_matrix/truncated.mp4",
+          "status": 200,
+          "size": 32,
+          "range": ""
+        }
+      ],
+      "sampledScreens": [
+        {
+          "file": "Broken-0.png",
+          "seconds": 0.82,
+          "rgb": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "sha256": "c19b357db0b409cf4f795a429c31f4a026be2046ecfb22486376b96bff57cff5"
+        },
+        {
+          "file": "Broken-8.png",
+          "seconds": 12.19,
+          "rgb": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "sha256": "8afcf8a02eba2f80ea8132dabdea9f02e6b1882865616baaa10545b12e142e27"
+        }
+      ]
+    },
+    "Track": {
+      "apk": "before",
+      "path": "normal subscription",
+      "pid": "27860",
+      "screenError": [],
+      "diagnostics": [],
+      "actualUiTreeReadable": false,
+      "requests": [
+        {
+          "t": 1796153305.749716,
+          "method": "GET",
+          "path": "/assets/two_audio_tracks.mkv",
+          "status": 200,
+          "size": 111679,
+          "range": ""
+        },
+        {
+          "t": 1796153305.9330828,
+          "method": "GET",
+          "path": "/assets/two_audio_tracks.mkv",
+          "status": 206,
+          "size": 47,
+          "range": "bytes=111632-"
+        },
+        {
+          "t": 1796153306.000968,
+          "method": "GET",
+          "path": "/assets/two_audio_tracks.mkv",
+          "status": 206,
+          "size": 110844,
+          "range": "bytes=835-"
+        }
+      ],
+      "sampledScreens": [
+        {
+          "file": "Track-0.png",
+          "seconds": 0.83,
+          "rgb": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "sha256": "0e3b2f212390928817712a0b33549bb9265eeb97f3e496e824b91064ea054cb7"
+        },
+        {
+          "file": "Track-2.png",
+          "seconds": 4.07,
+          "rgb": [
+            [
+              0,
+              232,
+              0
+            ],
+            [
+              0,
+              2,
+              255
+            ],
+            [
+              184,
+              102,
+              239
+            ]
+          ],
+          "sha256": "deebf2968693e5b25322765e70721ab9ecff231f147535c07bc61c68a9db36fd"
+        },
+        {
+          "file": "Track-3.png",
+          "seconds": 6.07,
+          "rgb": [
+            [
+              0,
+              232,
+              0
+            ],
+            [
+              0,
+              5,
+              255
+            ],
+            [
+              159,
+              107,
+              174
+            ]
+          ],
+          "sha256": "cec2e840ac9b4f0c2288b9fa968ebe04f980d11b9b6e445e516b2d9284486b7e"
+        }
+      ]
+    },
+    "Control": {
+      "apk": "before",
+      "path": "normal subscription",
+      "pid": "28702",
+      "screenError": [],
+      "diagnostics": [],
+      "actualUiTreeReadable": false,
+      "requests": [
+        {
+          "t": 1796153385.46717,
+          "method": "GET",
+          "path": "/marker.m3u8",
+          "status": 200,
+          "size": 678,
+          "range": ""
+        },
+        {
+          "t": 1796153385.590462,
+          "method": "GET",
+          "path": "/marker.ts",
+          "status": 200,
+          "size": 26320,
+          "range": ""
+        },
+        {
+          "t": 1796153386.5386088,
+          "method": "GET",
+          "path": "/marker.ts",
+          "status": 200,
+          "size": 26320,
+          "range": ""
+        },
+        {
+          "t": 1796153386.829608,
+          "method": "GET",
+          "path": "/marker.ts",
+          "status": 200,
+          "size": 26320,
+          "range": ""
+        },
+        {
+          "t": 1796153387.252256,
+          "method": "GET",
+          "path": "/marker.ts",
+          "status": 200,
+          "size": 26320,
+          "range": ""
+        },
+        {
+          "t": 1796153387.589897,
+          "method": "GET",
+          "path": "/marker.ts",
+          "status": 200,
+          "size": 26320,
+          "range": ""
+        },
+        {
+          "t": 1796153387.6931782,
+          "method": "GET",
+          "path": "/marker.ts",
+          "status": 200,
+          "size": 26320,
+          "range": ""
+        },
+        {
+          "t": 1796153387.809359,
+          "method": "GET",
+          "path": "/marker.ts",
+          "status": 200,
+          "size": 26320,
+          "range": ""
+        },
+        {
+          "t": 1796153391.495094,
+          "method": "GET",
+          "path": "/marker.ts",
+          "status": 200,
+          "size": 26320,
+          "range": ""
+        }
+      ],
+      "sampledScreens": [
+        {
+          "file": "Control-0.png",
+          "seconds": 0.85,
+          "rgb": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "sha256": "b43042ca8f4a41fb2841f5d2019a6072976dcd116e797ac52ebf9f9abc490203"
+        },
+        {
+          "file": "Control-1.png",
+          "seconds": 2.36,
+          "rgb": [
+            [
+              215,
+              127,
+              38
+            ],
+            [
+              120,
+              32,
+              110
+            ],
+            [
+              215,
+              127,
+              38
+            ]
+          ],
+          "sha256": "06063491b7c53fdcd00d96051b1a5e62a8365a7eeefa1b32674c8e4c08fd4800"
+        },
+        {
+          "file": "Control-2.png",
+          "seconds": 4.07,
+          "rgb": [
+            [
+              255,
+              134,
+              34
+            ],
+            [
+              144,
+              30,
+              117
+            ],
+            [
+              255,
+              134,
+              34
+            ]
+          ],
+          "sha256": "4c4b8e33d1cadf484d6b82151b99de1553b51b761173958597b0df2e4f6eba43"
+        }
+      ]
+    },
+    "Fixed": {
+      "apk": "after",
+      "path": "normal subscription",
+      "pid": "32350",
+      "screenError": [],
+      "diagnostics": [],
+      "actualUiTreeReadable": false,
+      "requests": [
+        {
+          "t": 1796153879.0760498,
+          "method": "GET",
+          "path": "/assets/dash_timeline/manifest.mpd",
+          "status": 200,
+          "size": 2093,
+          "range": ""
+        },
+        {
+          "t": 1796153879.6024802,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period0/init-0.m4s",
+          "status": 200,
+          "size": 806,
+          "range": ""
+        },
+        {
+          "t": 1796153879.6030872,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period0/init-1.m4s",
+          "status": 200,
+          "size": 764,
+          "range": ""
+        },
+        {
+          "t": 1796153879.6795468,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period0/chunk-1-00001.m4s",
+          "status": 200,
+          "size": 8517,
+          "range": ""
+        },
+        {
+          "t": 1796153879.6892211,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period0/chunk-0-00001.m4s",
+          "status": 200,
+          "size": 1373,
+          "range": ""
+        },
+        {
+          "t": 1796153880.784985,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period0/chunk-0-00002.m4s",
+          "status": 200,
+          "size": 748,
+          "range": ""
+        },
+        {
+          "t": 1796153880.790827,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period0/chunk-1-00002.m4s",
+          "status": 200,
+          "size": 8459,
+          "range": ""
+        },
+        {
+          "t": 1796153880.8730009,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period0/chunk-0-00003.m4s",
+          "status": 200,
+          "size": 747,
+          "range": ""
+        },
+        {
+          "t": 1796153880.881341,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period0/chunk-1-00003.m4s",
+          "status": 200,
+          "size": 8447,
+          "range": ""
+        },
+        {
+          "t": 1796153881.01028,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period0/chunk-0-00004.m4s",
+          "status": 200,
+          "size": 739,
+          "range": ""
+        },
+        {
+          "t": 1796153881.010444,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period0/chunk-1-00004.m4s",
+          "status": 200,
+          "size": 8489,
+          "range": ""
+        },
+        {
+          "t": 1796153881.25157,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period0/chunk-1-00005.m4s",
+          "status": 200,
+          "size": 390,
+          "range": ""
+        },
+        {
+          "t": 1796153881.391855,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period1/init-0.m4s",
+          "status": 200,
+          "size": 806,
+          "range": ""
+        },
+        {
+          "t": 1796153881.39199,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period1/init-1.m4s",
+          "status": 200,
+          "size": 764,
+          "range": ""
+        },
+        {
+          "t": 1796153881.4793549,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period1/chunk-1-00001.m4s",
+          "status": 200,
+          "size": 8517,
+          "range": ""
+        },
+        {
+          "t": 1796153881.483009,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period1/chunk-0-00001.m4s",
+          "status": 200,
+          "size": 1373,
+          "range": ""
+        },
+        {
+          "t": 1796153881.569459,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period1/chunk-1-00002.m4s",
+          "status": 200,
+          "size": 8459,
+          "range": ""
+        },
+        {
+          "t": 1796153881.63771,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period1/chunk-0-00002.m4s",
+          "status": 200,
+          "size": 748,
+          "range": ""
+        },
+        {
+          "t": 1796153881.722402,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period1/chunk-1-00003.m4s",
+          "status": 200,
+          "size": 8447,
+          "range": ""
+        },
+        {
+          "t": 1796153881.7351182,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period1/chunk-0-00003.m4s",
+          "status": 200,
+          "size": 747,
+          "range": ""
+        },
+        {
+          "t": 1796153881.785444,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period1/chunk-1-00004.m4s",
+          "status": 200,
+          "size": 8489,
+          "range": ""
+        },
+        {
+          "t": 1796153881.791757,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period1/chunk-0-00004.m4s",
+          "status": 200,
+          "size": 739,
+          "range": ""
+        },
+        {
+          "t": 1796153881.841648,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period1/chunk-1-00005.m4s",
+          "status": 200,
+          "size": 390,
+          "range": ""
+        }
+      ],
+      "sampledScreens": [
+        {
+          "file": "Fixed-0.png",
+          "seconds": 0.83,
+          "rgb": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "sha256": "dac56109f7db030afededc3880bbcd48944ec28effb97db64ffc1d2cd2889861"
+        },
+        {
+          "file": "Fixed-2.png",
+          "seconds": 4.28,
+          "rgb": [
+            [
+              0,
+              255,
+              0
+            ],
+            [
+              0,
+              255,
+              0
+            ],
+            [
+              0,
+              255,
+              0
+            ]
+          ],
+          "sha256": "50c2e75c9100ff9c2828ad5f2a869bf6bccaefaddf606e0feb0ca37ade412f42"
+        },
+        {
+          "file": "Fixed-3.png",
+          "seconds": 5.8,
+          "rgb": [
+            [
+              0,
+              0,
+              255
+            ],
+            [
+              0,
+              0,
+              255
+            ],
+            [
+              0,
+              0,
+              255
+            ]
+          ],
+          "sha256": "1c221f20f7f9599c2949b8280590ac013435c45e723a165c83679b78d7856dbd"
+        },
+        {
+          "file": "Fixed-4.png",
+          "seconds": 7.35,
+          "rgb": [
+            [
+              255,
+              255,
+              0
+            ],
+            [
+              255,
+              255,
+              0
+            ],
+            [
+              255,
+              255,
+              0
+            ]
+          ],
+          "sha256": "c3c547667574f1a1ea2f4d4c0da8e70eaa1d8311f7cadc6d8ef9cfc86d51b39a"
+        },
+        {
+          "file": "Fixed-5.png",
+          "seconds": 8.8,
+          "rgb": [
+            [
+              0,
+              254,
+              255
+            ],
+            [
+              0,
+              254,
+              255
+            ],
+            [
+              0,
+              254,
+              255
+            ]
+          ],
+          "sha256": "ae7199f0f991a75a75ba57388c0ec31dad61f71d4f986934abbec8ed7eff245a"
+        }
+      ]
+    },
+    "Range": {
+      "apk": "after",
+      "path": "normal subscription",
+      "pid": "340",
+      "screenError": [],
+      "diagnostics": [],
+      "actualUiTreeReadable": false,
+      "requests": [
+        {
+          "t": 1796153918.69037,
+          "method": "GET",
+          "path": "/assets/dash_timeline/absolute-list.mpd",
+          "status": 200,
+          "size": 543,
+          "range": ""
+        },
+        {
+          "t": 1796153919.018398,
+          "method": "GET",
+          "path": "/assets/dash_timeline/absolute-range.m4s",
+          "status": 206,
+          "size": 806,
+          "range": "bytes=0-805"
+        },
+        {
+          "t": 1796153919.119354,
+          "method": "GET",
+          "path": "/assets/dash_timeline/absolute-range.m4s",
+          "status": 206,
+          "size": 1329,
+          "range": "bytes=4982-6310"
+        },
+        {
+          "t": 1796153919.598172,
+          "method": "GET",
+          "path": "/assets/dash_timeline/absolute-range.m4s",
+          "status": 206,
+          "size": 704,
+          "range": "bytes=6311-7014"
+        },
+        {
+          "t": 1796153919.709981,
+          "method": "GET",
+          "path": "/assets/dash_timeline/absolute-range.m4s",
+          "status": 206,
+          "size": 703,
+          "range": "bytes=7015-7717"
+        },
+        {
+          "t": 1796153919.792167,
+          "method": "GET",
+          "path": "/assets/dash_timeline/absolute-range.m4s",
+          "status": 206,
+          "size": 695,
+          "range": "bytes=7718-8412"
+        }
+      ],
+      "sampledScreens": [
+        {
+          "file": "Range-0.png",
+          "seconds": 0.83,
+          "rgb": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "sha256": "7ccf6998f5bcaf8a676f17e61fe789f97470c1a0699238ae2bef03ddb45eabb1"
+        },
+        {
+          "file": "Range-1.png",
+          "seconds": 2.38,
+          "rgb": [
+            [
+              255,
+              0,
+              0
+            ],
+            [
+              255,
+              0,
+              0
+            ],
+            [
+              255,
+              0,
+              0
+            ]
+          ],
+          "sha256": "5402cd728247d1942c62afbc84b679b7481a6b2a9f846287ae9ead06ca984d37"
+        },
+        {
+          "file": "Range-2.png",
+          "seconds": 3.89,
+          "rgb": [
+            [
+              0,
+              255,
+              0
+            ],
+            [
+              0,
+              255,
+              0
+            ],
+            [
+              0,
+              255,
+              0
+            ]
+          ],
+          "sha256": "50c2e75c9100ff9c2828ad5f2a869bf6bccaefaddf606e0feb0ca37ade412f42"
+        },
+        {
+          "file": "Range-3.png",
+          "seconds": 5.37,
+          "rgb": [
+            [
+              255,
+              255,
+              255
+            ],
+            [
+              255,
+              255,
+              255
+            ],
+            [
+              255,
+              255,
+              255
+            ]
+          ],
+          "sha256": "031350b8a0f915aa874a826f99f5340a3fe8ae1a3fcb3771ce71623641caebcf"
+        }
+      ]
+    },
+    "Base": {
+      "apk": "after",
+      "path": "normal subscription",
+      "pid": "775",
+      "screenError": [],
+      "diagnostics": [],
+      "actualUiTreeReadable": false,
+      "requests": [
+        {
+          "t": 1796153958.749917,
+          "method": "GET",
+          "path": "/assets/dash_timeline/absolute-base.mpd",
+          "status": 200,
+          "size": 385,
+          "range": ""
+        },
+        {
+          "t": 1796153959.0623739,
+          "method": "GET",
+          "path": "/assets/dash_timeline/absolute-range.m4s",
+          "status": 206,
+          "size": 886,
+          "range": "bytes=0-885"
+        },
+        {
+          "t": 1796153959.1661398,
+          "method": "GET",
+          "path": "/assets/dash_timeline/absolute-range.m4s",
+          "status": 206,
+          "size": 1329,
+          "range": "bytes=4982-6310"
+        },
+        {
+          "t": 1796153959.583308,
+          "method": "GET",
+          "path": "/assets/dash_timeline/absolute-range.m4s",
+          "status": 206,
+          "size": 704,
+          "range": "bytes=6311-7014"
+        },
+        {
+          "t": 1796153959.685816,
+          "method": "GET",
+          "path": "/assets/dash_timeline/absolute-range.m4s",
+          "status": 206,
+          "size": 703,
+          "range": "bytes=7015-7717"
+        },
+        {
+          "t": 1796153959.781316,
+          "method": "GET",
+          "path": "/assets/dash_timeline/absolute-range.m4s",
+          "status": 206,
+          "size": 695,
+          "range": "bytes=7718-8412"
+        }
+      ],
+      "sampledScreens": [
+        {
+          "file": "Base-0.png",
+          "seconds": 0.94,
+          "rgb": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "sha256": "01c55b970cab9f8dd7a241ef1d6ff4f2839e554d8bc120a91fb6b6d0dd9de4a0"
+        },
+        {
+          "file": "Base-1.png",
+          "seconds": 2.76,
+          "rgb": [
+            [
+              255,
+              0,
+              0
+            ],
+            [
+              255,
+              0,
+              0
+            ],
+            [
+              255,
+              0,
+              0
+            ]
+          ],
+          "sha256": "5402cd728247d1942c62afbc84b679b7481a6b2a9f846287ae9ead06ca984d37"
+        },
+        {
+          "file": "Base-2.png",
+          "seconds": 4.34,
+          "rgb": [
+            [
+              0,
+              0,
+              255
+            ],
+            [
+              0,
+              0,
+              255
+            ],
+            [
+              0,
+              0,
+              255
+            ]
+          ],
+          "sha256": "1c221f20f7f9599c2949b8280590ac013435c45e723a165c83679b78d7856dbd"
+        },
+        {
+          "file": "Base-3.png",
+          "seconds": 5.86,
+          "rgb": [
+            [
+              255,
+              255,
+              255
+            ],
+            [
+              255,
+              255,
+              255
+            ],
+            [
+              255,
+              255,
+              255
+            ]
+          ],
+          "sha256": "031350b8a0f915aa874a826f99f5340a3fe8ae1a3fcb3771ce71623641caebcf"
+        }
+      ]
+    },
+    "CrossFixed": {
+      "apk": "after",
+      "path": "normal subscription",
+      "pid": "1260",
+      "screenError": [],
+      "diagnostics": [],
+      "actualUiTreeReadable": false,
+      "requests": [
+        {
+          "t": 1796153998.503092,
+          "method": "GET",
+          "path": "/assets/dash_timeline/cross-codec.mpd",
+          "status": 200,
+          "size": 2125,
+          "range": ""
+        },
+        {
+          "t": 1796153999.003354,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period0/init-1.m4s",
+          "status": 200,
+          "size": 764,
+          "range": ""
+        },
+        {
+          "t": 1796153999.007458,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period0/init-0.m4s",
+          "status": 200,
+          "size": 806,
+          "range": ""
+        },
+        {
+          "t": 1796153999.086396,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period0/chunk-1-00001.m4s",
+          "status": 200,
+          "size": 8517,
+          "range": ""
+        },
+        {
+          "t": 1796153999.108961,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period0/chunk-0-00001.m4s",
+          "status": 200,
+          "size": 1373,
+          "range": ""
+        },
+        {
+          "t": 1796153999.996568,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period0/chunk-0-00002.m4s",
+          "status": 200,
+          "size": 748,
+          "range": ""
+        },
+        {
+          "t": 1796154000.009676,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period0/chunk-1-00002.m4s",
+          "status": 200,
+          "size": 8459,
+          "range": ""
+        },
+        {
+          "t": 1796154000.117131,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period1/init-1.m4s",
+          "status": 200,
+          "size": 764,
+          "range": ""
+        },
+        {
+          "t": 1796154000.121399,
+          "method": "GET",
+          "path": "/assets/dash_timeline/hevc/init-0.m4s",
+          "status": 200,
+          "size": 3223,
+          "range": ""
+        },
+        {
+          "t": 1796154000.2623732,
+          "method": "GET",
+          "path": "/assets/dash_timeline/hevc/chunk-0-00001.m4s",
+          "status": 200,
+          "size": 1440,
+          "range": ""
+        },
+        {
+          "t": 1796154000.36009,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period1/chunk-1-00001.m4s",
+          "status": 200,
+          "size": 8517,
+          "range": ""
+        },
+        {
+          "t": 1796154000.5958028,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period1/chunk-1-00002.m4s",
+          "status": 200,
+          "size": 8459,
+          "range": ""
+        },
+        {
+          "t": 1796154000.605986,
+          "method": "GET",
+          "path": "/assets/dash_timeline/hevc/chunk-0-00002.m4s",
+          "status": 200,
+          "size": 1437,
+          "range": ""
+        }
+      ],
+      "sampledScreens": [
+        {
+          "file": "CrossFixed-0.png",
+          "seconds": 0.85,
+          "rgb": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "sha256": "df0523c6c31739b0e5780ae816fdb66f524d1154099d1db9c62c9ee51f46a1fe"
+        },
+        {
+          "file": "CrossFixed-2.png",
+          "seconds": 4.13,
+          "rgb": [
+            [
+              0,
+              255,
+              0
+            ],
+            [
+              0,
+              255,
+              0
+            ],
+            [
+              0,
+              255,
+              0
+            ]
+          ],
+          "sha256": "50c2e75c9100ff9c2828ad5f2a869bf6bccaefaddf606e0feb0ca37ade412f42"
+        },
+        {
+          "file": "CrossFixed-3.png",
+          "seconds": 5.77,
+          "rgb": [
+            [
+              0,
+              254,
+              255
+            ],
+            [
+              0,
+              254,
+              255
+            ],
+            [
+              0,
+              254,
+              255
+            ]
+          ],
+          "sha256": "ae7199f0f991a75a75ba57388c0ec31dad61f71d4f986934abbec8ed7eff245a"
+        }
+      ]
+    },
+    "Ladder": {
+      "apk": "after",
+      "path": "normal subscription",
+      "pid": "1704",
+      "screenError": [],
+      "diagnostics": [],
+      "actualUiTreeReadable": false,
+      "requests": [
+        {
+          "t": 1796154039.507669,
+          "method": "GET",
+          "path": "/assets/dash_variants/manifest_missing_high.mpd",
+          "status": 200,
+          "size": 3445,
+          "range": ""
+        },
+        {
+          "t": 1796154040.069688,
+          "method": "GET",
+          "path": "/assets/dash_variants/period0/init-2.m4s",
+          "status": 200,
+          "size": 764,
+          "range": ""
+        },
+        {
+          "t": 1796154040.069959,
+          "method": "GET",
+          "path": "/assets/dash_variants/period0/init-1.m4s",
+          "status": 200,
+          "size": 828,
+          "range": ""
+        },
+        {
+          "t": 1796154040.186282,
+          "method": "GET",
+          "path": "/assets/dash_variants/period0/chunk-1-00001.m4s",
+          "status": 200,
+          "size": 25431,
+          "range": ""
+        },
+        {
+          "t": 1796154040.568567,
+          "method": "GET",
+          "path": "/assets/dash_variants/period0/chunk-2-00001.m4s",
+          "status": 200,
+          "size": 8591,
+          "range": ""
+        },
+        {
+          "t": 1796154040.834543,
+          "method": "GET",
+          "path": "/assets/dash_variants/period0/chunk-1-00002.m4s",
+          "status": 200,
+          "size": 45466,
+          "range": ""
+        },
+        {
+          "t": 1796154040.842711,
+          "method": "GET",
+          "path": "/assets/dash_variants/period0/chunk-2-00002.m4s",
+          "status": 200,
+          "size": 8421,
+          "range": ""
+        },
+        {
+          "t": 1796154040.976655,
+          "method": "GET",
+          "path": "/assets/dash_variants/period0/chunk-1-00003.m4s",
+          "status": 200,
+          "size": 60790,
+          "range": ""
+        },
+        {
+          "t": 1796154040.977303,
+          "method": "GET",
+          "path": "/assets/dash_variants/period0/chunk-2-00003.m4s",
+          "status": 200,
+          "size": 8391,
+          "range": ""
+        },
+        {
+          "t": 1796154041.090205,
+          "method": "GET",
+          "path": "/assets/dash_variants/period0/chunk-2-00004.m4s",
+          "status": 200,
+          "size": 8398,
+          "range": ""
+        },
+        {
+          "t": 1796154041.0957801,
+          "method": "GET",
+          "path": "/assets/dash_variants/period0/chunk-1-00004.m4s",
+          "status": 200,
+          "size": 68293,
+          "range": ""
+        },
+        {
+          "t": 1796154041.341965,
+          "method": "GET",
+          "path": "/assets/dash_variants/period0/chunk-2-00005.m4s",
+          "status": 200,
+          "size": 389,
+          "range": ""
+        },
+        {
+          "t": 1796154041.4470909,
+          "method": "GET",
+          "path": "/assets/dash_variants/period1/init-2.m4s",
+          "status": 200,
+          "size": 764,
+          "range": ""
+        },
+        {
+          "t": 1796154041.4487271,
+          "method": "GET",
+          "path": "/assets/dash_variants/period1/init-0.m4s",
+          "status": 200,
+          "size": 826,
+          "range": ""
+        },
+        {
+          "t": 1796154041.531391,
+          "method": "GET",
+          "path": "/assets/dash_variants/period1/chunk-0-00001.m4s",
+          "status": 200,
+          "size": 13625,
+          "range": ""
+        },
+        {
+          "t": 1796154041.56827,
+          "method": "GET",
+          "path": "/assets/dash_variants/period1/chunk-2-00001.m4s",
+          "status": 200,
+          "size": 8594,
+          "range": ""
+        },
+        {
+          "t": 1796154041.691584,
+          "method": "GET",
+          "path": "/assets/dash_variants/period1/chunk-2-00002.m4s",
+          "status": 200,
+          "size": 8418,
+          "range": ""
+        },
+        {
+          "t": 1796154041.714915,
+          "method": "GET",
+          "path": "/assets/dash_variants/period1/chunk-0-00002.m4s",
+          "status": 200,
+          "size": 23935,
+          "range": ""
+        },
+        {
+          "t": 1796154041.763007,
+          "method": "GET",
+          "path": "/assets/dash_variants/period1/chunk-2-00003.m4s",
+          "status": 200,
+          "size": 8387,
+          "range": ""
+        },
+        {
+          "t": 1796154041.798452,
+          "method": "GET",
+          "path": "/assets/dash_variants/period1/chunk-0-00003.m4s",
+          "status": 200,
+          "size": 31162,
+          "range": ""
+        },
+        {
+          "t": 1796154041.827749,
+          "method": "GET",
+          "path": "/assets/dash_variants/period1/chunk-2-00004.m4s",
+          "status": 200,
+          "size": 8385,
+          "range": ""
+        },
+        {
+          "t": 1796154041.8819761,
+          "method": "GET",
+          "path": "/assets/dash_variants/period1/chunk-0-00004.m4s",
+          "status": 200,
+          "size": 33734,
+          "range": ""
+        },
+        {
+          "t": 1796154041.8963351,
+          "method": "GET",
+          "path": "/assets/dash_variants/period1/chunk-2-00005.m4s",
+          "status": 200,
+          "size": 371,
+          "range": ""
+        }
+      ],
+      "sampledScreens": [
+        {
+          "file": "Ladder-0.png",
+          "seconds": 0.83,
+          "rgb": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "sha256": "65c4566b95b1e8d7f1ca93670e490ea0c92d09a6c35c9bd3e27b73d548079e58"
+        },
+        {
+          "file": "Ladder-2.png",
+          "seconds": 4.07,
+          "rgb": [
+            [
+              0,
+              255,
+              255
+            ],
+            [
+              255,
+              255,
+              0
+            ],
+            [
+              0,
+              255,
+              1
+            ]
+          ],
+          "sha256": "8e463bd62517563e0f5b1eaa7015c597f79f409fba5c3e2f7e085a8748ea15ea"
+        }
+      ]
+    },
+    "Add": {
+      "apk": "after",
+      "path": "normal subscription",
+      "pid": "2409",
+      "screenError": [],
+      "diagnostics": [],
+      "actualUiTreeReadable": false,
+      "requests": [
+        {
+          "t": 1796154101.500009,
+          "method": "GET",
+          "path": "/assets/dash_timeline/audio-added.mpd",
+          "status": 200,
+          "size": 2651,
+          "range": ""
+        },
+        {
+          "t": 1796154102.021528,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period0/init-0.m4s",
+          "status": 200,
+          "size": 806,
+          "range": ""
+        },
+        {
+          "t": 1796154102.021696,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period0/init-1.m4s",
+          "status": 200,
+          "size": 764,
+          "range": ""
+        },
+        {
+          "t": 1796154102.151294,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period0/chunk-0-00001.m4s",
+          "status": 200,
+          "size": 1373,
+          "range": ""
+        },
+        {
+          "t": 1796154102.152918,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period0/chunk-1-00001.m4s",
+          "status": 200,
+          "size": 8517,
+          "range": ""
+        },
+        {
+          "t": 1796154102.768362,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period0/chunk-0-00002.m4s",
+          "status": 200,
+          "size": 748,
+          "range": ""
+        },
+        {
+          "t": 1796154102.768543,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period0/chunk-1-00002.m4s",
+          "status": 200,
+          "size": 8459,
+          "range": ""
+        },
+        {
+          "t": 1796154102.9315221,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period1/init-1.m4s",
+          "status": 200,
+          "size": 764,
+          "range": ""
+        },
+        {
+          "t": 1796154102.931749,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period1/init-0.m4s",
+          "status": 200,
+          "size": 806,
+          "range": ""
+        },
+        {
+          "t": 1796154103.043799,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period1/chunk-1-00001.m4s",
+          "status": 200,
+          "size": 8517,
+          "range": ""
+        },
+        {
+          "t": 1796154103.047024,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period1/chunk-0-00001.m4s",
+          "status": 200,
+          "size": 1373,
+          "range": ""
+        },
+        {
+          "t": 1796154103.2723541,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period1/chunk-1-00002.m4s",
+          "status": 200,
+          "size": 8459,
+          "range": ""
+        },
+        {
+          "t": 1796154103.272625,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period1/chunk-0-00002.m4s",
+          "status": 200,
+          "size": 748,
+          "range": ""
+        }
+      ],
+      "sampledScreens": [
+        {
+          "file": "Add-0.png",
+          "seconds": 0.84,
+          "rgb": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "sha256": "556dab57c26611346f9aba7309f4cb1cd9610ba61debc7805546d8d805aa6022"
+        },
+        {
+          "file": "Add-2.png",
+          "seconds": 4.08,
+          "rgb": [
+            [
+              255,
+              255,
+              0
+            ],
+            [
+              255,
+              255,
+              0
+            ],
+            [
+              255,
+              255,
+              0
+            ]
+          ],
+          "sha256": "c3c547667574f1a1ea2f4d4c0da8e70eaa1d8311f7cadc6d8ef9cfc86d51b39a"
+        },
+        {
+          "file": "Add-3.png",
+          "seconds": 5.75,
+          "rgb": [
+            [
+              0,
+              254,
+              255
+            ],
+            [
+              0,
+              254,
+              255
+            ],
+            [
+              0,
+              254,
+              255
+            ]
+          ],
+          "sha256": "ae7199f0f991a75a75ba57388c0ec31dad61f71d4f986934abbec8ed7eff245a"
+        }
+      ]
+    },
+    "Drop": {
+      "apk": "after",
+      "path": "normal subscription",
+      "pid": "3365",
+      "screenError": [],
+      "diagnostics": [],
+      "actualUiTreeReadable": false,
+      "requests": [
+        {
+          "t": 1796154142.596591,
+          "method": "GET",
+          "path": "/assets/dash_timeline/audio-removed.mpd",
+          "status": 200,
+          "size": 2177,
+          "range": ""
+        },
+        {
+          "t": 1796154143.15065,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period0/init-0.m4s",
+          "status": 200,
+          "size": 806,
+          "range": ""
+        },
+        {
+          "t": 1796154143.157245,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period0/init-1.m4s",
+          "status": 200,
+          "size": 764,
+          "range": ""
+        },
+        {
+          "t": 1796154143.233425,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period0/chunk-0-00001.m4s",
+          "status": 200,
+          "size": 1373,
+          "range": ""
+        },
+        {
+          "t": 1796154143.7913039,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period0/chunk-1-00001.m4s",
+          "status": 200,
+          "size": 8517,
+          "range": ""
+        },
+        {
+          "t": 1796154144.084971,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period0/chunk-1-00002.m4s",
+          "status": 200,
+          "size": 8459,
+          "range": ""
+        },
+        {
+          "t": 1796154144.087874,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period0/chunk-0-00002.m4s",
+          "status": 200,
+          "size": 748,
+          "range": ""
+        },
+        {
+          "t": 1796154144.243382,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period1/init-1.m4s",
+          "status": 200,
+          "size": 764,
+          "range": ""
+        },
+        {
+          "t": 1796154144.268797,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period1/init-0.m4s",
+          "status": 200,
+          "size": 806,
+          "range": ""
+        },
+        {
+          "t": 1796154144.363887,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period1/chunk-1-00001.m4s",
+          "status": 200,
+          "size": 8517,
+          "range": ""
+        },
+        {
+          "t": 1796154144.3812292,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period1/chunk-0-00001.m4s",
+          "status": 200,
+          "size": 1373,
+          "range": ""
+        },
+        {
+          "t": 1796154144.54386,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period1/chunk-1-00002.m4s",
+          "status": 200,
+          "size": 8459,
+          "range": ""
+        },
+        {
+          "t": 1796154144.549242,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period1/chunk-0-00002.m4s",
+          "status": 200,
+          "size": 748,
+          "range": ""
+        }
+      ],
+      "sampledScreens": [
+        {
+          "file": "Drop-0.png",
+          "seconds": 0.84,
+          "rgb": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "sha256": "af027295d2aecce795182777c8b8bbb1fcf8d207b57bcfeb7789ad62e4440f45"
+        },
+        {
+          "file": "Drop-1.png",
+          "seconds": 2.67,
+          "rgb": [
+            [
+              255,
+              0,
+              0
+            ],
+            [
+              255,
+              0,
+              0
+            ],
+            [
+              255,
+              0,
+              0
+            ]
+          ],
+          "sha256": "5402cd728247d1942c62afbc84b679b7481a6b2a9f846287ae9ead06ca984d37"
+        },
+        {
+          "file": "Drop-2.png",
+          "seconds": 4.46,
+          "rgb": [
+            [
+              255,
+              255,
+              0
+            ],
+            [
+              255,
+              255,
+              0
+            ],
+            [
+              255,
+              255,
+              0
+            ]
+          ],
+          "sha256": "c3c547667574f1a1ea2f4d4c0da8e70eaa1d8311f7cadc6d8ef9cfc86d51b39a"
+        },
+        {
+          "file": "Drop-3.png",
+          "seconds": 5.97,
+          "rgb": [
+            [
+              0,
+              254,
+              255
+            ],
+            [
+              0,
+              254,
+              255
+            ],
+            [
+              0,
+              254,
+              255
+            ]
+          ],
+          "sha256": "ae7199f0f991a75a75ba57388c0ec31dad61f71d4f986934abbec8ed7eff245a"
+        }
+      ]
+    },
+    "PTO": {
+      "apk": "after",
+      "path": "normal subscription",
+      "pid": "4051",
+      "screenError": [],
+      "diagnostics": [],
+      "actualUiTreeReadable": false,
+      "requests": [
+        {
+          "t": 1796154183.574968,
+          "method": "GET",
+          "path": "/assets/dash_timeline/independent-pto.mpd",
+          "status": 200,
+          "size": 1128,
+          "range": ""
+        },
+        {
+          "t": 1796154183.9997299,
+          "method": "GET",
+          "path": "/assets/dash_timeline/independent/init-0.m4s",
+          "status": 200,
+          "size": 806,
+          "range": ""
+        },
+        {
+          "t": 1796154183.999858,
+          "method": "GET",
+          "path": "/assets/dash_timeline/independent/init-1.m4s",
+          "status": 200,
+          "size": 764,
+          "range": ""
+        },
+        {
+          "t": 1796154184.086983,
+          "method": "GET",
+          "path": "/assets/dash_timeline/independent/chunk-1-00001.m4s",
+          "status": 200,
+          "size": 8517,
+          "range": ""
+        },
+        {
+          "t": 1796154184.2166421,
+          "method": "GET",
+          "path": "/assets/dash_timeline/independent/chunk-1-00002.m4s",
+          "status": 200,
+          "size": 8459,
+          "range": ""
+        },
+        {
+          "t": 1796154184.2197251,
+          "method": "GET",
+          "path": "/assets/dash_timeline/independent/chunk-0-00001.m4s",
+          "status": 200,
+          "size": 1373,
+          "range": ""
+        },
+        {
+          "t": 1796154184.7188292,
+          "method": "GET",
+          "path": "/assets/dash_timeline/independent/chunk-1-00003.m4s",
+          "status": 200,
+          "size": 8447,
+          "range": ""
+        },
+        {
+          "t": 1796154184.736762,
+          "method": "GET",
+          "path": "/assets/dash_timeline/independent/chunk-0-00002.m4s",
+          "status": 200,
+          "size": 748,
+          "range": ""
+        },
+        {
+          "t": 1796154184.8745868,
+          "method": "GET",
+          "path": "/assets/dash_timeline/independent/chunk-1-00004.m4s",
+          "status": 200,
+          "size": 8489,
+          "range": ""
+        },
+        {
+          "t": 1796154184.894582,
+          "method": "GET",
+          "path": "/assets/dash_timeline/independent/chunk-0-00003.m4s",
+          "status": 200,
+          "size": 747,
+          "range": ""
+        },
+        {
+          "t": 1796154185.114363,
+          "method": "GET",
+          "path": "/assets/dash_timeline/independent/chunk-0-00004.m4s",
+          "status": 200,
+          "size": 739,
+          "range": ""
+        },
+        {
+          "t": 1796154185.1224189,
+          "method": "GET",
+          "path": "/assets/dash_timeline/independent/chunk-1-00005.m4s",
+          "status": 200,
+          "size": 390,
+          "range": ""
+        }
+      ],
+      "sampledScreens": [
+        {
+          "file": "PTO-0.png",
+          "seconds": 0.83,
+          "rgb": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "sha256": "7d0fcdc865c18f8724f1c263d923457f04646ed3ec57716052e767424aca480f"
+        },
+        {
+          "file": "PTO-2.png",
+          "seconds": 4.01,
+          "rgb": [
+            [
+              0,
+              255,
+              0
+            ],
+            [
+              0,
+              255,
+              0
+            ],
+            [
+              0,
+              255,
+              0
+            ]
+          ],
+          "sha256": "50c2e75c9100ff9c2828ad5f2a869bf6bccaefaddf606e0feb0ca37ade412f42"
+        },
+        {
+          "file": "PTO-3.png",
+          "seconds": 5.68,
+          "rgb": [
+            [
+              255,
+              255,
+              255
+            ],
+            [
+              255,
+              255,
+              255
+            ],
+            [
+              255,
+              255,
+              255
+            ]
+          ],
+          "sha256": "031350b8a0f915aa874a826f99f5340a3fe8ae1a3fcb3771ce71623641caebcf"
+        }
+      ]
+    },
+    "Gap": {
+      "apk": "after",
+      "path": "normal subscription",
+      "pid": "4706",
+      "screenError": [],
+      "diagnostics": [],
+      "actualUiTreeReadable": false,
+      "requests": [
+        {
+          "t": 1796154225.3064342,
+          "method": "GET",
+          "path": "/assets/dash_timeline/gap.mpd",
+          "status": 200,
+          "size": 2093,
+          "range": ""
+        },
+        {
+          "t": 1796154225.834409,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period0/init-0.m4s",
+          "status": 200,
+          "size": 806,
+          "range": ""
+        },
+        {
+          "t": 1796154225.834543,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period0/init-1.m4s",
+          "status": 200,
+          "size": 764,
+          "range": ""
+        },
+        {
+          "t": 1796154225.922364,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period0/chunk-1-00001.m4s",
+          "status": 200,
+          "size": 8517,
+          "range": ""
+        },
+        {
+          "t": 1796154225.933992,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period0/chunk-0-00001.m4s",
+          "status": 200,
+          "size": 1373,
+          "range": ""
+        },
+        {
+          "t": 1796154226.6764019,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period0/chunk-0-00002.m4s",
+          "status": 200,
+          "size": 748,
+          "range": ""
+        },
+        {
+          "t": 1796154226.689556,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period0/chunk-1-00002.m4s",
+          "status": 200,
+          "size": 8459,
+          "range": ""
+        },
+        {
+          "t": 1796154226.7762601,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period0/chunk-0-00003.m4s",
+          "status": 200,
+          "size": 747,
+          "range": ""
+        },
+        {
+          "t": 1796154226.784111,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period0/chunk-1-00003.m4s",
+          "status": 200,
+          "size": 8447,
+          "range": ""
+        },
+        {
+          "t": 1796154226.8967009,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period0/chunk-1-00004.m4s",
+          "status": 200,
+          "size": 8489,
+          "range": ""
+        },
+        {
+          "t": 1796154226.897357,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period0/chunk-0-00004.m4s",
+          "status": 200,
+          "size": 739,
+          "range": ""
+        },
+        {
+          "t": 1796154227.019217,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period0/chunk-1-00005.m4s",
+          "status": 200,
+          "size": 390,
+          "range": ""
+        },
+        {
+          "t": 1796154227.281319,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period1/init-0.m4s",
+          "status": 200,
+          "size": 806,
+          "range": ""
+        },
+        {
+          "t": 1796154227.303893,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period1/init-1.m4s",
+          "status": 200,
+          "size": 764,
+          "range": ""
+        },
+        {
+          "t": 1796154227.373607,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period1/chunk-0-00001.m4s",
+          "status": 200,
+          "size": 1373,
+          "range": ""
+        },
+        {
+          "t": 1796154227.39119,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period1/chunk-1-00001.m4s",
+          "status": 200,
+          "size": 8517,
+          "range": ""
+        },
+        {
+          "t": 1796154227.495741,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period1/chunk-0-00002.m4s",
+          "status": 200,
+          "size": 748,
+          "range": ""
+        },
+        {
+          "t": 1796154227.496049,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period1/chunk-1-00002.m4s",
+          "status": 200,
+          "size": 8459,
+          "range": ""
+        },
+        {
+          "t": 1796154227.619169,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period1/chunk-1-00003.m4s",
+          "status": 200,
+          "size": 8447,
+          "range": ""
+        },
+        {
+          "t": 1796154227.668906,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period1/chunk-0-00003.m4s",
+          "status": 200,
+          "size": 747,
+          "range": ""
+        },
+        {
+          "t": 1796154227.6933398,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period1/chunk-1-00004.m4s",
+          "status": 200,
+          "size": 8489,
+          "range": ""
+        },
+        {
+          "t": 1796154227.734569,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period1/chunk-0-00004.m4s",
+          "status": 200,
+          "size": 739,
+          "range": ""
+        },
+        {
+          "t": 1796154227.792369,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period1/chunk-1-00005.m4s",
+          "status": 200,
+          "size": 390,
+          "range": ""
+        }
+      ],
+      "sampledScreens": [
+        {
+          "file": "Gap-0.png",
+          "seconds": 0.92,
+          "rgb": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "sha256": "622d5ca33a415b15a17f008fcdaaec32a70781ed545b6b92bc062f9a94cecbb7"
+        },
+        {
+          "file": "Gap-2.png",
+          "seconds": 4.32,
+          "rgb": [
+            [
+              0,
+              255,
+              0
+            ],
+            [
+              0,
+              255,
+              0
+            ],
+            [
+              0,
+              255,
+              0
+            ]
+          ],
+          "sha256": "50c2e75c9100ff9c2828ad5f2a869bf6bccaefaddf606e0feb0ca37ade412f42"
+        },
+        {
+          "file": "Gap-3.png",
+          "seconds": 5.85,
+          "rgb": [
+            [
+              255,
+              255,
+              255
+            ],
+            [
+              255,
+              255,
+              255
+            ],
+            [
+              255,
+              255,
+              255
+            ]
+          ],
+          "sha256": "031350b8a0f915aa874a826f99f5340a3fe8ae1a3fcb3771ce71623641caebcf"
+        },
+        {
+          "file": "Gap-5.png",
+          "seconds": 8.78,
+          "rgb": [
+            [
+              255,
+              229,
+              0
+            ],
+            [
+              255,
+              229,
+              0
+            ],
+            [
+              255,
+              229,
+              0
+            ]
+          ],
+          "sha256": "f5d9143cd64510e302b7cdac87ff03e74bc0dbaaa900e86bab1cbd30f9492c9e"
+        },
+        {
+          "file": "Gap-6.png",
+          "seconds": 10.39,
+          "rgb": [
+            [
+              255,
+              19,
+              255
+            ],
+            [
+              255,
+              19,
+              255
+            ],
+            [
+              255,
+              19,
+              255
+            ]
+          ],
+          "sha256": "f7f8e486cf59c7b45bf6566dff339425235f9ca7d5c91983e60c74bf47cd2f2a"
+        }
+      ]
+    },
+    "Overlap": {
+      "apk": "after",
+      "path": "normal subscription",
+      "pid": "5224",
+      "screenError": [],
+      "diagnostics": [],
+      "actualUiTreeReadable": false,
+      "requests": [
+        {
+          "t": 1796154265.098913,
+          "method": "GET",
+          "path": "/assets/dash_timeline/overlap.mpd",
+          "status": 200,
+          "size": 2093,
+          "range": ""
+        },
+        {
+          "t": 1796154265.548379,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period0/init-0.m4s",
+          "status": 200,
+          "size": 806,
+          "range": ""
+        },
+        {
+          "t": 1796154265.560189,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period0/init-1.m4s",
+          "status": 200,
+          "size": 764,
+          "range": ""
+        },
+        {
+          "t": 1796154265.6424499,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period0/chunk-0-00001.m4s",
+          "status": 200,
+          "size": 1373,
+          "range": ""
+        },
+        {
+          "t": 1796154266.0727649,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period0/chunk-1-00001.m4s",
+          "status": 200,
+          "size": 8517,
+          "range": ""
+        },
+        {
+          "t": 1796154266.270808,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period0/chunk-0-00002.m4s",
+          "status": 200,
+          "size": 748,
+          "range": ""
+        },
+        {
+          "t": 1796154266.271117,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period0/chunk-1-00002.m4s",
+          "status": 200,
+          "size": 8459,
+          "range": ""
+        },
+        {
+          "t": 1796154266.3856661,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period0/chunk-0-00003.m4s",
+          "status": 200,
+          "size": 747,
+          "range": ""
+        },
+        {
+          "t": 1796154266.416422,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period0/chunk-1-00003.m4s",
+          "status": 200,
+          "size": 8447,
+          "range": ""
+        },
+        {
+          "t": 1796154266.5070279,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period0/chunk-1-00004.m4s",
+          "status": 200,
+          "size": 8489,
+          "range": ""
+        },
+        {
+          "t": 1796154266.6936278,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period1/init-0.m4s",
+          "status": 200,
+          "size": 806,
+          "range": ""
+        },
+        {
+          "t": 1796154266.693934,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period1/init-1.m4s",
+          "status": 200,
+          "size": 764,
+          "range": ""
+        },
+        {
+          "t": 1796154266.787311,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period1/chunk-0-00001.m4s",
+          "status": 200,
+          "size": 1373,
+          "range": ""
+        },
+        {
+          "t": 1796154266.790577,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period1/chunk-1-00001.m4s",
+          "status": 200,
+          "size": 8517,
+          "range": ""
+        },
+        {
+          "t": 1796154266.8798158,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period1/chunk-0-00002.m4s",
+          "status": 200,
+          "size": 748,
+          "range": ""
+        },
+        {
+          "t": 1796154266.897472,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period1/chunk-1-00002.m4s",
+          "status": 200,
+          "size": 8459,
+          "range": ""
+        },
+        {
+          "t": 1796154266.984246,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period1/chunk-0-00003.m4s",
+          "status": 200,
+          "size": 747,
+          "range": ""
+        },
+        {
+          "t": 1796154266.985208,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period1/chunk-1-00003.m4s",
+          "status": 200,
+          "size": 8447,
+          "range": ""
+        },
+        {
+          "t": 1796154267.0591412,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period1/chunk-0-00004.m4s",
+          "status": 200,
+          "size": 739,
+          "range": ""
+        },
+        {
+          "t": 1796154267.076256,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period1/chunk-1-00004.m4s",
+          "status": 200,
+          "size": 8489,
+          "range": ""
+        },
+        {
+          "t": 1796154267.1483269,
+          "method": "GET",
+          "path": "/assets/dash_timeline/period1/chunk-1-00005.m4s",
+          "status": 200,
+          "size": 390,
+          "range": ""
+        }
+      ],
+      "sampledScreens": [
+        {
+          "file": "Overlap-0.png",
+          "seconds": 0.85,
+          "rgb": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ]
+          ],
+          "sha256": "6f18d6b497ec8d3aebbd5478229be95ce909b137eff325dc5fbb9dcecb0c0868"
+        },
+        {
+          "file": "Overlap-1.png",
+          "seconds": 2.43,
+          "rgb": [
+            [
+              255,
+              0,
+              0
+            ],
+            [
+              255,
+              0,
+              0
+            ],
+            [
+              255,
+              0,
+              0
+            ]
+          ],
+          "sha256": "5402cd728247d1942c62afbc84b679b7481a6b2a9f846287ae9ead06ca984d37"
+        },
+        {
+          "file": "Overlap-2.png",
+          "seconds": 4.07,
+          "rgb": [
+            [
+              0,
+              255,
+              0
+            ],
+            [
+              0,
+              255,
+              0
+            ],
+            [
+              0,
+              255,
+              0
+            ]
+          ],
+          "sha256": "50c2e75c9100ff9c2828ad5f2a869bf6bccaefaddf606e0feb0ca37ade412f42"
+        },
+        {
+          "file": "Overlap-3.png",
+          "seconds": 5.55,
+          "rgb": [
+            [
+              255,
+              255,
+              0
+            ],
+            [
+              255,
+              255,
+              0
+            ],
+            [
+              255,
+              255,
+              0
+            ]
+          ],
+          "sha256": "c3c547667574f1a1ea2f4d4c0da8e70eaa1d8311f7cadc6d8ef9cfc86d51b39a"
+        },
+        {
+          "file": "Overlap-4.png",
+          "seconds": 7.04,
+          "rgb": [
+            [
+              0,
+              254,
+              255
+            ],
+            [
+              0,
+              254,
+              255
+            ],
+            [
+              0,
+              254,
+              255
+            ]
+          ],
+          "sha256": "ae7199f0f991a75a75ba57388c0ec31dad61f71d4f986934abbec8ed7eff245a"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,641 @@
+{
+  "device": "MiTV-MTTP0 / Android API 28 / armeabi-v7a",
+  "package": "com.example.tvs 1.2.9 (1002)",
+  "installed": {
+    "before": "3ebf1e8daa58d1a47b5479ea5dd061a69e11cd785ed6c30700cb7fd2af77fbc6",
+    "after": "e8ad76cb3a9d60e5776136b6a40c810859ad2a16a455021140fab9c56b11f493",
+    "verified": true
+  },
+  "certificateSha256": "57fda7cad32f5288520ca0d2f673dbd776082322a2e080bc5a43131ae1835050",
+  "tvsBase": "65e97783d4677dc07dae96a0b2f1f47ed6d84d1f",
+  "tvsWorktreeFiles": {
+    "lib/providers/player_provider.dart": "053e7fd6e582ec13465276d9df1f49c310f40d1c1d229bce13970b672eb07707",
+    "lib/services/native_video_playback_session.dart": "58f0abf39a285f3f3b26575bf8b5dcd8524ebd59858ed16e9751e3d132bd28f4",
+    "lib/utils/logger.dart": "49842b2f13e67aeff80cd4592eb6f637e1406b118cb3b4a6650889ae233b7161",
+    "lib/utils/proxy_utils.dart": "9b749b5836d8290513a5076498ae77e6806e781e9e9e057602c56fa460e6513c",
+    "lib/utils/video_playback_error.dart": "7935899b1da9b470e6717cb2a7c733cd28febe250f23049463a3e963044cc5dd",
+    "test/modules/live/features/live_source_resolution_test.dart": "939f45bdc93777888860bfab45b3cfd85929c9662de023d55f6734c03880b3ab",
+    "test/modules/player/features/native_video_playback_session_test.dart": "70591e9c5f84ba60e84e7025c92da442490c17a00248a1e5813e5a8d75575979",
+    "test/modules/player/features/video_playback_error_test.dart": "06ae6fdf70c0996c6f171fe92bc48b616bcd1bd595aa01a90a08d4a20d859f72"
+  },
+  "resolvedSdkCommit": "41e0b7fb9e2a7559a6158f008a157e66b9fd9f24",
+  "matchingCurrentSdkFiles": {
+    "packages/yl_player/lib/src/playback_session.dart": "3de288306cd43a4a93aed508811c8ef760d183d9e682f5252b328c352abc6f7b",
+    "packages/yl_player/lib/src/player_controller.dart": "9b886c344d8d828e3b6f034c538405882f11dfe7a30a2fb560c0876fb685548d",
+    "packages/yl_player/lib/src/subtitles/ass_overlay.dart": "d00087377f162d2dc96a49d4fe3ff0443276729baa6f3194c56006d7def954c4",
+    "packages/yl_player/lib/src/subtitles/ass_parser.dart": "595ec7615d5a36e7c232e1f22730bbacf54805786d164729a3905395b836aa6e",
+    "packages/yl_player/lib/src/subtitles/ass_wrap.dart": "85145633b9d26fd85db6b34c2a504250fe78e5aede59d93346b82e1cec6c1ed9",
+    "packages/yl_player/lib/src/subtitles/dash_subtitle_catalog.dart": "68ea8ecdc3515fba77cda235e503600a3a2b3d037dd3420b39434614d31848bc",
+    "packages/yl_player/lib/src/subtitles/dash_subtitle_resource.dart": "f6c0307e22a25fef29ad1d4e4a7d0174d7733ec08f4c6c0442a6cbc7ae891931",
+    "packages/yl_player/lib/src/subtitles/dash_subtitle_resource_io.dart": "0b3800923fc8552869ea7eca31cd45ee699e2ecad37505267be8202308cbe441",
+    "packages/yl_player/lib/src/subtitles/dash_subtitle_time.dart": "99d7660b7f5b89d4e81addbf4381f385735ffe11b8878c649f19174e9e0134d7",
+    "packages/yl_player/lib/src/subtitles/dash_subtitle_window.dart": "6221d3912fabd3bfaba22dbc046be34c7ef4636c1a4f56abe7aa203203780cb4",
+    "packages/yl_player/lib/src/subtitles/dash_subtitles.dart": "1700e4c5b96f998b077b5969b2071063a98d590d72b180b9392737bf444d806f",
+    "packages/yl_player/lib/src/subtitles/embedded_subtitle_document.dart": "9385c18c5c06b6d4d7621601b2c30948e2b248b009a26f1e3df05eb1cb260078",
+    "packages/yl_player/lib/src/subtitles/embedded_subtitle_resource.dart": "cf7041cdb0b75196a02686106c5aef1a654363acf9e5c88561e6459c9c1123a0",
+    "packages/yl_player/lib/src/subtitles/embedded_subtitle_resource_io.dart": "901264328223d989ce0f836fdc3d2efe0a89ca0cfbc1b25fb08fbdfa5a91ddf7",
+    "packages/yl_player/lib/src/subtitles/embedded_subtitle_resource_stub.dart": "537fba735796eca268eaaaab14ca67741b69f228ac11723e05e4b5d5b46e0fa2",
+    "packages/yl_player/lib/src/subtitles/matroska_cue_window.dart": "5d96452b8da24e686cb9007273c333fddaca42aea3f801d56a0a05521d8b9a7a",
+    "packages/yl_player/lib/src/subtitles/matroska_subtitles.dart": "6e2825e13c65b7a092d63a10a5107eaa0359531148d7eb96311fe5a699bd47c3",
+    "packages/yl_player/lib/src/subtitles/matroska_webvtt.dart": "1d1c8b3778acfef2914c9cb910b02977e325a356d7e2cfca4173bb3d8141caba",
+    "packages/yl_player/lib/src/subtitles/mp4_fragments.dart": "3ed542d40d382fbdfae09a0074622a1f0765004f75074c6342583c19c0b8cce2",
+    "packages/yl_player/lib/src/subtitles/mp4_language.dart": "1f9cfd84087b67ec83868dc8ca6419f15ddca01f7a961ab18ae01c0f6335f5c0",
+    "packages/yl_player/lib/src/subtitles/mp4_subtitle_window.dart": "72cab9f7b091537b71bd9f1407284c7cef8e716188b6ac3fbb62843264346d0f",
+    "packages/yl_player/lib/src/subtitles/mp4_subtitles.dart": "63ec4388ba4ae3bf5782b45923f2b8a8602923f585a935e51babb1ee01ccb66b",
+    "packages/yl_player/lib/src/subtitles/mp4_ttml.dart": "398fae1829550c47cc823f5e9cfa439b2ca30cd57604ef21571bb77691d615db",
+    "packages/yl_player/lib/src/subtitles/mp4_webvtt.dart": "093c2bd47f8f8d5a60312f6e223f5dac9db321439522117d75b50eadf5dbd22e",
+    "packages/yl_player/lib/src/subtitles/pgs_overlay.dart": "8420b906c7591b938a1086d83e74dd138f3b5dd34bfde8a2207d3e7270b201b2",
+    "packages/yl_player/lib/src/subtitles/pgs_parser.dart": "ad4b36507491f91afb6f6d8ea5bf9a36076e461bd619e85a1a76439ed0d76524",
+    "packages/yl_player/lib/src/subtitles/subtitle_document.dart": "710864854f7dafdcb427be5f3625bb24b5ef78f938eca803ef4f69112ee7b086",
+    "packages/yl_player/lib/src/subtitles/subtitle_inflate.dart": "4500b9b060b62b3e688130adbf6616635f02d00c219bd6a59dc63ef3dcfa40db",
+    "packages/yl_player/lib/src/subtitles/subtitle_range_reader.dart": "c75254a78d7f9ef26ba17385e2c98a64b916b3c5020a753978c61ae7b303ad75",
+    "packages/yl_player/lib/src/subtitles/subtitle_resource.dart": "0eeb9b584c05cb6b027f75cfbf5331e084b24469918380860f2a938351a44608",
+    "packages/yl_player/lib/src/subtitles/subtitle_resource_io.dart": "dca36be087738c0d4d734fc6a0961ca4e94ff2ce3cab24d739da9489fd0cd896",
+    "packages/yl_player/lib/src/subtitles/subtitle_resource_stub.dart": "60df723eb13ad5e9484c966210e217d1e9942704693db785b33e237d5fbfc04f",
+    "packages/yl_player/lib/src/subtitles/subtitle_socket.dart": "924a5e00ff2ff41e8a8c3bfc16690252bd09682695560fe54e02d9ba318fe942",
+    "packages/yl_player/lib/src/subtitles/subtitle_window_loader.dart": "792bf701047d30f6f482a5dff5d5dd12332a56637998a1e13f26722f39e917b8",
+    "packages/yl_player/lib/src/subtitles/text_subtitle_overlay.dart": "dc58bc995038efcefb061556e1e35034e0a153a921e1dddfc9c8c31493d7e195",
+    "packages/yl_player/lib/src/subtitles/text_subtitle_runtime.dart": "8642b39b62b0e5fd1af7dc534ce9ec16640678a77892f220b67b79850d586d21",
+    "packages/yl_player/lib/src/subtitles/ttml_overlay.dart": "b3cf9097d05f81c22090d4faed0130495b0df516d33fff767f92888ed01e39cd",
+    "packages/yl_player/lib/src/subtitles/ttml_parser.dart": "d7fe0db9c1c5414620f488f3d403c9fbed564333e5257183c81008b332913d26",
+    "packages/yl_player/lib/src/subtitles/vobsub_parser.dart": "219defef009b3e547fd8d036dcc9a0228d2dc4541b8a7adf16c9c67a13c6daaa",
+    "packages/yl_player/lib/src/subtitles/webvtt_settings.dart": "7295c36841a936f2cbd26623afddc65a3ace553e3a3ba11a04af3347692dd377"
+  },
+  "tests": {
+    "subtitle-green.log": 99,
+    "sdk-subtitle.log": 124,
+    "tvs-subtitle.log": 8,
+    "bitmap-ownership.log": 11
+  },
+  "scope": "Runtime window parsing errors and healthy cue recovery were exercised on the signed consumer. Decoder resource failure ownership and stale callbacks were tested with controlled failures. No physical GPU memory exhaustion was induced.",
+  "cases": {
+    "before": {
+      "track": [
+        "内封字幕轨 1 · en"
+      ],
+      "pid": "18757",
+      "events": [
+        {
+          "t": 1796155792.730359,
+          "method": "GET",
+          "path": "/made/long/cue.mpd",
+          "status": 200,
+          "size": 3708,
+          "range": "",
+          "validatorMatched": null
+        },
+        {
+          "t": 1796155800.854636,
+          "method": "GET",
+          "path": "/made/long/cue.mpd",
+          "status": 200,
+          "size": 3708,
+          "range": "",
+          "validatorMatched": null
+        },
+        {
+          "t": 1796155807.239984,
+          "method": "GET",
+          "path": "/made/long/0/cue-10.vtt",
+          "status": 200,
+          "size": 55,
+          "range": "",
+          "validatorMatched": null
+        },
+        {
+          "t": 1796155807.314275,
+          "method": "GET",
+          "path": "/made/long/0/cue-20.vtt",
+          "status": 200,
+          "size": 55,
+          "range": "",
+          "validatorMatched": null
+        },
+        {
+          "t": 1796155814.25947,
+          "method": "GET",
+          "path": "/made/long/0/cue-30.vtt",
+          "status": 200,
+          "size": 55,
+          "range": "",
+          "validatorMatched": null
+        },
+        {
+          "t": 1796155817.420607,
+          "method": "GET",
+          "path": "/made/long/1/cue-10.vtt",
+          "status": 200,
+          "size": 55,
+          "range": "",
+          "validatorMatched": null
+        },
+        {
+          "t": 1796155817.458344,
+          "method": "GET",
+          "path": "/made/long/1/cue-20.vtt",
+          "status": 200,
+          "size": 38,
+          "range": "",
+          "validatorMatched": null
+        },
+        {
+          "t": 1796155821.740247,
+          "method": "GET",
+          "path": "/made/long/1/cue-20.vtt",
+          "status": 200,
+          "size": 38,
+          "range": "",
+          "validatorMatched": null
+        }
+      ],
+      "loggedCodes": [],
+      "logsExposeFixturePath": false,
+      "frames": {
+        "cue-healthy": [
+          {
+            "file": "before/cue-healthy-0.png",
+            "sha256": "73bcc1cedfdce29d8dc7a5ef13f445ca35a3a36e8af2273f4f0dd0fc95d56608",
+            "seconds": 1.24
+          },
+          {
+            "file": "before/cue-healthy-1.png",
+            "sha256": "a7be722384f5b3fa249271d7a6398361783ad051e4881abb30d780f255bc5ebe",
+            "seconds": 2.52
+          },
+          {
+            "file": "before/cue-healthy-2.png",
+            "sha256": "05618918fae309fb1bfbf8e151b5a9f97b5275b85c0cc142e83251281db5fa8c",
+            "seconds": 3.8
+          },
+          {
+            "file": "before/cue-healthy-3.png",
+            "sha256": "c5c4d32498f46e25ee69a56b87f4d451dc6106cad53ae0f2c275583767828990",
+            "seconds": 5.01
+          },
+          {
+            "file": "before/cue-healthy-4.png",
+            "sha256": "05618918fae309fb1bfbf8e151b5a9f97b5275b85c0cc142e83251281db5fa8c",
+            "seconds": 6.26
+          }
+        ],
+        "cue-invalid": [
+          {
+            "file": "before/cue-invalid-0.png",
+            "sha256": "c8c5ae131bb36902a4c165d14854cb39b1f6f7d9a0d6a3d7f3a1d95dee6ef411",
+            "seconds": 1.24
+          },
+          {
+            "file": "before/cue-invalid-1.png",
+            "sha256": "a88cafa273f691747583005fc3794b09d11fff3c78432d3b9e84d4c7668f5af1",
+            "seconds": 2.5
+          },
+          {
+            "file": "before/cue-invalid-2.png",
+            "sha256": "a5503f7f197fed016d2a6792f45d6baf61affa41abad413607158912143fa887",
+            "seconds": 3.73
+          },
+          {
+            "file": "before/cue-invalid-3.png",
+            "sha256": "51c6a58e6e28e944721506629ebdc99e3734c49846c52ffd4a86a90e44e6d034",
+            "seconds": 4.91
+          },
+          {
+            "file": "before/cue-invalid-4.png",
+            "sha256": "1c221f20f7f9599c2949b8280590ac013435c45e723a165c83679b78d7856dbd",
+            "seconds": 6.12
+          },
+          {
+            "file": "before/cue-invalid-5.png",
+            "sha256": "a5503f7f197fed016d2a6792f45d6baf61affa41abad413607158912143fa887",
+            "seconds": 7.33
+          },
+          {
+            "file": "before/cue-invalid-6.png",
+            "sha256": "1c221f20f7f9599c2949b8280590ac013435c45e723a165c83679b78d7856dbd",
+            "seconds": 8.61
+          },
+          {
+            "file": "before/cue-invalid-7.png",
+            "sha256": "1c221f20f7f9599c2949b8280590ac013435c45e723a165c83679b78d7856dbd",
+            "seconds": 9.83
+          }
+        ]
+      }
+    },
+    "fixed-first": {
+      "subtitleDiagnostics": [
+        [
+          "subtitle.malformed",
+          "false",
+          "tvs-883ca77b3a4002d7"
+        ],
+        [
+          "subtitle.malformed",
+          "false",
+          "tvs-970b4d6b60701340"
+        ]
+      ],
+      "track": [
+        "内封字幕轨 1 · en"
+      ],
+      "pid": "20862",
+      "events": [
+        {
+          "t": 1796156180.6430578,
+          "method": "GET",
+          "path": "/made/long/cue.mpd",
+          "status": 200,
+          "size": 3708,
+          "range": "",
+          "validatorMatched": null
+        },
+        {
+          "t": 1796156200.048327,
+          "method": "GET",
+          "path": "/made/long/cue.mpd",
+          "status": 200,
+          "size": 3708,
+          "range": "",
+          "validatorMatched": null
+        },
+        {
+          "t": 1796156206.9105668,
+          "method": "GET",
+          "path": "/made/long/0/cue-10.vtt",
+          "status": 200,
+          "size": 55,
+          "range": "",
+          "validatorMatched": null
+        },
+        {
+          "t": 1796156207.0134861,
+          "method": "GET",
+          "path": "/made/long/0/cue-20.vtt",
+          "status": 200,
+          "size": 55,
+          "range": "",
+          "validatorMatched": null
+        },
+        {
+          "t": 1796156207.134409,
+          "method": "GET",
+          "path": "/made/long/0/cue-30.vtt",
+          "status": 200,
+          "size": 55,
+          "range": "",
+          "validatorMatched": null
+        },
+        {
+          "t": 1796156216.959263,
+          "method": "GET",
+          "path": "/made/long/1/cue-0.vtt",
+          "status": 200,
+          "size": 54,
+          "range": "",
+          "validatorMatched": null
+        },
+        {
+          "t": 1796156217.073833,
+          "method": "GET",
+          "path": "/made/long/1/cue-10.vtt",
+          "status": 200,
+          "size": 55,
+          "range": "",
+          "validatorMatched": null
+        },
+        {
+          "t": 1796156217.1620438,
+          "method": "GET",
+          "path": "/made/long/1/cue-20.vtt",
+          "status": 200,
+          "size": 38,
+          "range": "",
+          "validatorMatched": null
+        },
+        {
+          "t": 1796156221.542366,
+          "method": "GET",
+          "path": "/made/long/1/cue-20.vtt",
+          "status": 200,
+          "size": 38,
+          "range": "",
+          "validatorMatched": null
+        }
+      ],
+      "loggedCodes": [
+        "subtitle.malformed"
+      ],
+      "logsExposeFixturePath": false,
+      "screenReadback": [
+        {
+          "file": "cue-invalid-3.png",
+          "references": [
+            "tvs-970b4d6b60701340"
+          ],
+          "label": "无法识别字幕内容（参考编号：tvs-970b4d6b60701340）"
+        },
+        {
+          "file": "cue-invalid-4.png",
+          "references": [
+            "tvs-970b4d6b60701340"
+          ],
+          "label": "无法识别字幕内容（参考编号：tvs-970b4d6b60701340）"
+        }
+      ],
+      "frames": {
+        "cue-healthy": [
+          {
+            "file": "fixed-first/cue-healthy-0.png",
+            "sha256": "d9b8c9e8f85ab98963673dc58445cc6323d2b4aaa097dfc67b6ac7e4c4b714ff",
+            "seconds": 1.23
+          },
+          {
+            "file": "fixed-first/cue-healthy-1.png",
+            "sha256": "0379ec43f829cd876ad5af575a397d34c59af718bc33915a6eea7d118f03bf24",
+            "seconds": 2.49
+          },
+          {
+            "file": "fixed-first/cue-healthy-2.png",
+            "sha256": "180119443e1947dd755da500083e037bc0cd7b5fab10cd83a0501326b78f7b0d",
+            "seconds": 3.76
+          },
+          {
+            "file": "fixed-first/cue-healthy-3.png",
+            "sha256": "fe71fa254f801696d774bfc38cd242486dfa8a1ab0ff110828dd0351b83b110f",
+            "seconds": 5.02
+          },
+          {
+            "file": "fixed-first/cue-healthy-4.png",
+            "sha256": "fe71fa254f801696d774bfc38cd242486dfa8a1ab0ff110828dd0351b83b110f",
+            "seconds": 6.25
+          }
+        ],
+        "cue-invalid": [
+          {
+            "file": "fixed-first/cue-invalid-0.png",
+            "sha256": "54302f0e9b54fa5f66b2a0cadecdf16cf246d1b80b18c866f0091250b592ee5c",
+            "seconds": 1.73
+          },
+          {
+            "file": "fixed-first/cue-invalid-1.png",
+            "sha256": "0fa47d31a34108f8b3704175a322770b6f6d6ccc1056f811bb5d17e1eac11d86",
+            "seconds": 3.06
+          },
+          {
+            "file": "fixed-first/cue-invalid-2.png",
+            "sha256": "1c221f20f7f9599c2949b8280590ac013435c45e723a165c83679b78d7856dbd",
+            "seconds": 4.26
+          },
+          {
+            "file": "fixed-first/cue-invalid-3.png",
+            "sha256": "e7962147fde1a81e210535cdf534582df11689ad7fc39916ad873771e5855d17",
+            "seconds": 5.53
+          },
+          {
+            "file": "fixed-first/cue-invalid-4.png",
+            "sha256": "2f140514fe26a6eb094fe96765db04c0c9294ae2e8431ad24a0bd58529a68112",
+            "seconds": 6.72
+          },
+          {
+            "file": "fixed-first/cue-invalid-5.png",
+            "sha256": "1c221f20f7f9599c2949b8280590ac013435c45e723a165c83679b78d7856dbd",
+            "seconds": 7.91
+          },
+          {
+            "file": "fixed-first/cue-invalid-6.png",
+            "sha256": "a5503f7f197fed016d2a6792f45d6baf61affa41abad413607158912143fa887",
+            "seconds": 9.09
+          },
+          {
+            "file": "fixed-first/cue-invalid-7.png",
+            "sha256": "1c221f20f7f9599c2949b8280590ac013435c45e723a165c83679b78d7856dbd",
+            "seconds": 10.26
+          }
+        ]
+      }
+    },
+    "fixed-repeat": {
+      "subtitleDiagnostics": [
+        [
+          "subtitle.malformed",
+          "false",
+          "tvs-91c215bd32e26bf6"
+        ],
+        [
+          "subtitle.malformed",
+          "false",
+          "tvs-cbb24273b96ca14c"
+        ]
+      ],
+      "track": [
+        "内封字幕轨 1 · en"
+      ],
+      "pid": "21747",
+      "events": [
+        {
+          "t": 1796156315.476362,
+          "method": "GET",
+          "path": "/made/long/cue.mpd",
+          "status": 200,
+          "size": 3708,
+          "range": "",
+          "validatorMatched": null
+        },
+        {
+          "t": 1796156333.840551,
+          "method": "GET",
+          "path": "/made/long/cue.mpd",
+          "status": 200,
+          "size": 3708,
+          "range": "",
+          "validatorMatched": null
+        },
+        {
+          "t": 1796156340.1443148,
+          "method": "GET",
+          "path": "/made/long/0/cue-10.vtt",
+          "status": 200,
+          "size": 55,
+          "range": "",
+          "validatorMatched": null
+        },
+        {
+          "t": 1796156340.239133,
+          "method": "GET",
+          "path": "/made/long/0/cue-20.vtt",
+          "status": 200,
+          "size": 55,
+          "range": "",
+          "validatorMatched": null
+        },
+        {
+          "t": 1796156341.3891141,
+          "method": "GET",
+          "path": "/made/long/0/cue-30.vtt",
+          "status": 200,
+          "size": 55,
+          "range": "",
+          "validatorMatched": null
+        },
+        {
+          "t": 1796156350.387434,
+          "method": "GET",
+          "path": "/made/long/1/cue-10.vtt",
+          "status": 200,
+          "size": 55,
+          "range": "",
+          "validatorMatched": null
+        },
+        {
+          "t": 1796156350.494085,
+          "method": "GET",
+          "path": "/made/long/1/cue-20.vtt",
+          "status": 200,
+          "size": 38,
+          "range": "",
+          "validatorMatched": null
+        },
+        {
+          "t": 1796156354.737219,
+          "method": "GET",
+          "path": "/made/long/1/cue-20.vtt",
+          "status": 200,
+          "size": 38,
+          "range": "",
+          "validatorMatched": null
+        }
+      ],
+      "loggedCodes": [
+        "subtitle.malformed"
+      ],
+      "logsExposeFixturePath": false,
+      "screenReadback": [
+        {
+          "file": "cue-invalid-0.png",
+          "references": [
+            "tvs-91c215bd32e26bf6"
+          ],
+          "label": "无法识别字幕内容（参考编号：tvs-91c215bd32e26bf6）正在缓冲下行0.0kb/s"
+        },
+        {
+          "file": "cue-invalid-1.png",
+          "references": [
+            "tvs-91c215bd32e26bf6"
+          ],
+          "label": "无法识别字幕内容（参考编号：tvs-91c215bd32e26bf6）"
+        }
+      ],
+      "frames": {
+        "cue-healthy": [
+          {
+            "file": "fixed-repeat/cue-healthy-0.png",
+            "sha256": "a46585eab9483683ca98ad473fb7b64a4a12cfc2fccbb0f360478437bb5a0a9f",
+            "seconds": 1.19
+          },
+          {
+            "file": "fixed-repeat/cue-healthy-1.png",
+            "sha256": "bbe9a4170e9a59eeff964f8a3b5a5c21740434e1a0e91c96e2d702ecf8ec4c31",
+            "seconds": 2.51
+          },
+          {
+            "file": "fixed-repeat/cue-healthy-2.png",
+            "sha256": "fe71fa254f801696d774bfc38cd242486dfa8a1ab0ff110828dd0351b83b110f",
+            "seconds": 3.76
+          },
+          {
+            "file": "fixed-repeat/cue-healthy-3.png",
+            "sha256": "180119443e1947dd755da500083e037bc0cd7b5fab10cd83a0501326b78f7b0d",
+            "seconds": 5.03
+          },
+          {
+            "file": "fixed-repeat/cue-healthy-4.png",
+            "sha256": "fe71fa254f801696d774bfc38cd242486dfa8a1ab0ff110828dd0351b83b110f",
+            "seconds": 6.26
+          }
+        ],
+        "cue-invalid": [
+          {
+            "file": "fixed-repeat/cue-invalid-0.png",
+            "sha256": "1cd9345d14cc9f36dfcf7d1eadbade41aa3e80e8d916f028088b0770ceb24a9b",
+            "seconds": 1.31
+          },
+          {
+            "file": "fixed-repeat/cue-invalid-1.png",
+            "sha256": "4430fb3b4153809be482d44d01a4fcc27f32396f0f9622c7513cf36c46ae06e2",
+            "seconds": 2.53
+          },
+          {
+            "file": "fixed-repeat/cue-invalid-2.png",
+            "sha256": "1c221f20f7f9599c2949b8280590ac013435c45e723a165c83679b78d7856dbd",
+            "seconds": 3.76
+          },
+          {
+            "file": "fixed-repeat/cue-invalid-3.png",
+            "sha256": "51c6a58e6e28e944721506629ebdc99e3734c49846c52ffd4a86a90e44e6d034",
+            "seconds": 5.04
+          },
+          {
+            "file": "fixed-repeat/cue-invalid-4.png",
+            "sha256": "bb99a98e38a442b1c847fb110feca2a51afb76c30c4d12b7c6e5c0eeb62ea01f",
+            "seconds": 6.27
+          },
+          {
+            "file": "fixed-repeat/cue-invalid-5.png",
+            "sha256": "a5503f7f197fed016d2a6792f45d6baf61affa41abad413607158912143fa887",
+            "seconds": 7.47
+          },
+          {
+            "file": "fixed-repeat/cue-invalid-6.png",
+            "sha256": "1c221f20f7f9599c2949b8280590ac013435c45e723a165c83679b78d7856dbd",
+            "seconds": 8.66
+          },
+          {
+            "file": "fixed-repeat/cue-invalid-7.png",
+            "sha256": "1c221f20f7f9599c2949b8280590ac013435c45e723a165c83679b78d7856dbd",
+            "seconds": 9.9
+          }
+        ],
+        "cue-recovered": [
+          {
+            "file": "fixed-repeat/cue-recovered-0.png",
+            "sha256": "55267485c9b3f021d8301c271b7b5be5ccd77faa1af56e35a0f8bd7f13d2ffc8",
+            "seconds": 1.21
+          },
+          {
+            "file": "fixed-repeat/cue-recovered-1.png",
+            "sha256": "828f1d01cf05e6eed157094c49473464bd31ae9e0ac77a7084e64adf172e87af",
+            "seconds": 2.47
+          },
+          {
+            "file": "fixed-repeat/cue-recovered-2.png",
+            "sha256": "c5c4d32498f46e25ee69a56b87f4d451dc6106cad53ae0f2c275583767828990",
+            "seconds": 3.68
+          },
+          {
+            "file": "fixed-repeat/cue-recovered-3.png",
+            "sha256": "05618918fae309fb1bfbf8e151b5a9f97b5275b85c0cc142e83251281db5fa8c",
+            "seconds": 4.92
+          },
+          {
+            "file": "fixed-repeat/cue-recovered-4.png",
+            "sha256": "05618918fae309fb1bfbf8e151b5a9f97b5275b85c0cc142e83251281db5fa8c",
+            "seconds": 6.16
+          },
+          {
+            "file": "fixed-repeat/cue-recovered-5.png",
+            "sha256": "180119443e1947dd755da500083e037bc0cd7b5fab10cd83a0501326b78f7b0d",
+            "seconds": 7.41
+          }
+        ]
+      }
+    }
+  },
+  "archive": {
+    "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-remaining-sweep/subtitle-window-captures.tar.xz",
+    "sha256": "dce2300a74fc44a179040d5f59f1440c3bb186b35e9109dd261acc7fb0e5a62a"
+  },
+  "regressions": {
+    "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-remaining-sweep/subtitle-verification.tar.xz",
+    "sha256": "3ccf8c52488519e5011728d32d46385ec2a853b0a9f89ae16f6415423a601b6b"
+  }
+}

@@ -1,0 +1,438 @@
+{
+  "requirement": "CAP-LIVE",
+  "outcome": "partial",
+  "device": {
+    "model": "MiTV-MTTP0",
+    "api": 28,
+    "abi": "armeabi-v7a"
+  },
+  "package": {
+    "id": "com.example.tvs",
+    "versionName": "1.2.9",
+    "versionCode": 1002,
+    "abi": "armeabi-v7a",
+    "installedSha256": "0fb6067bd52fe82ac3312fda190a67b166fd2524a7078456cc8337de70031107",
+    "tvsCommit": "65e97783d4677dc07dae96a0b2f1f47ed6d84d1f",
+    "playerPin": "41e0b7fb9e2a7559a6158f008a157e66b9fd9f24",
+    "signatureReceipt": {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-err02-dns-fix/results.json",
+      "sha256": "8cc6b8db3d73a35adca5835ce03f78004dbd3d5953bb1a915a61e8332648f020"
+    }
+  },
+  "identityReceipt": {
+    "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-rtmp-timestamps/results.json",
+    "sha256": "52581b7eac50907bc77294c6691499b53aa5d31030c2cf982b3d89e03d537f3e"
+  },
+  "method": "A single FFmpeg real-time H.264/AAC encoder encoded host-stamped frame indexes at 8 fps. HLS (1-second segments) and RTMP were muxed from that same encoder; the HTTP-FLV endpoint remuxed RTMP. Two brightness anchors and all sixteen index bits were decoded on three screenshot rows. Producer and screenshot timing used host CLOCK_MONOTONIC_RAW. For each sample the original frame time and the interval bracketing adb screencap were recorded. Six advancing samples per mode per protocol, taken after confirming the first visible marker and switching mode in the signed TVS UI.",
+  "limits": "The bounds include source encoding, transport, decoding and ADB capture uncertainty. They do not measure optical panel latency or isolate network latency. No formal performance thresholds were frozen or evaluated.",
+  "summary": {
+    "HLS 流畅优先": {
+      "samples": 6,
+      "medianLowerMs": 5123.0,
+      "medianUpperMs": 6473.3
+    },
+    "HLS 低延迟": {
+      "samples": 6,
+      "medianLowerMs": 5159.0,
+      "medianUpperMs": 6510.5
+    },
+    "FLV 流畅优先": {
+      "samples": 6,
+      "medianLowerMs": 5570.8,
+      "medianUpperMs": 7023.7
+    },
+    "FLV 低延迟": {
+      "samples": 6,
+      "medianLowerMs": 5580.2,
+      "medianUpperMs": 6902.1
+    },
+    "RTMP 流畅优先": {
+      "samples": 6,
+      "medianLowerMs": 2200.8,
+      "medianUpperMs": 3616.8
+    },
+    "RTMP 低延迟": {
+      "samples": 6,
+      "medianLowerMs": 1857.7,
+      "medianUpperMs": 3274.4
+    }
+  },
+  "cases": {
+    "HLS": {
+      "pid": "29583",
+      "channel": "HLS",
+      "runs": [
+        {
+          "mode": "流畅优先",
+          "samples": [
+            {
+              "file": "HLS-0-0.png",
+              "serial": 3039,
+              "originNs": 18997478679083,
+              "captureStartNs": 19002599069375,
+              "captureEndNs": 19003901425041,
+              "lowerMs": 5120.4,
+              "upperMs": 6422.7
+            },
+            {
+              "file": "HLS-0-1.png",
+              "serial": 3052,
+              "originNs": 18999103738583,
+              "captureStartNs": 19004237060041,
+              "captureEndNs": 19005556431833,
+              "lowerMs": 5133.3,
+              "upperMs": 6452.7
+            },
+            {
+              "file": "HLS-0-2.png",
+              "serial": 3065,
+              "originNs": 19000728676583,
+              "captureStartNs": 19005894765000,
+              "captureEndNs": 19007158955083,
+              "lowerMs": 5166.1,
+              "upperMs": 6430.3
+            },
+            {
+              "file": "HLS-0-3.png",
+              "serial": 3078,
+              "originNs": 19002353689958,
+              "captureStartNs": 19007479392916,
+              "captureEndNs": 19008847543000,
+              "lowerMs": 5125.7,
+              "upperMs": 6493.9
+            },
+            {
+              "file": "HLS-0-4.png",
+              "serial": 3092,
+              "originNs": 19004103640416,
+              "captureStartNs": 19009178109291,
+              "captureEndNs": 19010609354250,
+              "lowerMs": 5074.5,
+              "upperMs": 6505.7
+            },
+            {
+              "file": "HLS-0-5.png",
+              "serial": 3106,
+              "originNs": 19005853702791,
+              "captureStartNs": 19010943739250,
+              "captureEndNs": 19012360399625,
+              "lowerMs": 5090.0,
+              "upperMs": 6506.7
+            }
+          ]
+        },
+        {
+          "mode": "低延迟",
+          "samples": [
+            {
+              "file": "HLS-1-0.png",
+              "serial": 3286,
+              "originNs": 19028353684916,
+              "captureStartNs": 19033444047041,
+              "captureEndNs": 19034769205583,
+              "lowerMs": 5090.4,
+              "upperMs": 6415.5
+            },
+            {
+              "file": "HLS-1-1.png",
+              "serial": 3299,
+              "originNs": 19029976903458,
+              "captureStartNs": 19035106074458,
+              "captureEndNs": 19036430432708,
+              "lowerMs": 5129.2,
+              "upperMs": 6453.5
+            },
+            {
+              "file": "HLS-1-2.png",
+              "serial": 3312,
+              "originNs": 19031603694625,
+              "captureStartNs": 19036766568125,
+              "captureEndNs": 19038171219791,
+              "lowerMs": 5162.9,
+              "upperMs": 6567.5
+            },
+            {
+              "file": "HLS-1-3.png",
+              "serial": 3326,
+              "originNs": 19033350339416,
+              "captureStartNs": 19038510108916,
+              "captureEndNs": 19039722546000,
+              "lowerMs": 5159.8,
+              "upperMs": 6372.2
+            },
+            {
+              "file": "HLS-1-4.png",
+              "serial": 3338,
+              "originNs": 19034845129500,
+              "captureStartNs": 19040045090833,
+              "captureEndNs": 19041433817625,
+              "lowerMs": 5200.0,
+              "upperMs": 6588.7
+            },
+            {
+              "file": "HLS-1-5.png",
+              "serial": 3352,
+              "originNs": 19036601588666,
+              "captureStartNs": 19041759702500,
+              "captureEndNs": 19043305466416,
+              "lowerMs": 5158.1,
+              "upperMs": 6703.9
+            }
+          ]
+        }
+      ]
+    },
+    "FLV": {
+      "pid": "30257",
+      "channel": "FLV",
+      "runs": [
+        {
+          "mode": "流畅优先",
+          "samples": [
+            {
+              "file": "FLV-0-0.png",
+              "serial": 3769,
+              "originNs": 19088728771708,
+              "captureStartNs": 19094268455750,
+              "captureEndNs": 19095726713166,
+              "lowerMs": 5539.7,
+              "upperMs": 6997.9
+            },
+            {
+              "file": "FLV-0-1.png",
+              "serial": 3783,
+              "originNs": 19090469557583,
+              "captureStartNs": 19096071464458,
+              "captureEndNs": 19097428924333,
+              "lowerMs": 5601.9,
+              "upperMs": 6959.4
+            },
+            {
+              "file": "FLV-0-2.png",
+              "serial": 3797,
+              "originNs": 19092227977041,
+              "captureStartNs": 19097766197708,
+              "captureEndNs": 19099254034791,
+              "lowerMs": 5538.2,
+              "upperMs": 7026.1
+            },
+            {
+              "file": "FLV-0-3.png",
+              "serial": 3811,
+              "originNs": 19093975743458,
+              "captureStartNs": 19099592512625,
+              "captureEndNs": 19101156412333,
+              "lowerMs": 5616.8,
+              "upperMs": 7180.7
+            },
+            {
+              "file": "FLV-0-4.png",
+              "serial": 3827,
+              "originNs": 19095974921166,
+              "captureStartNs": 19101494202708,
+              "captureEndNs": 19102999294750,
+              "lowerMs": 5519.3,
+              "upperMs": 7024.4
+            },
+            {
+              "file": "FLV-0-5.png",
+              "serial": 3841,
+              "originNs": 19097728708416,
+              "captureStartNs": 19103338062250,
+              "captureEndNs": 19104751663625,
+              "lowerMs": 5609.4,
+              "upperMs": 7023.0
+            }
+          ]
+        },
+        {
+          "mode": "低延迟",
+          "samples": [
+            {
+              "file": "FLV-1-0.png",
+              "serial": 4018,
+              "originNs": 19119844465875,
+              "captureStartNs": 19125472092333,
+              "captureEndNs": 19126958348958,
+              "lowerMs": 5627.6,
+              "upperMs": 7113.9
+            },
+            {
+              "file": "FLV-1-1.png",
+              "serial": 4033,
+              "originNs": 19121723546333,
+              "captureStartNs": 19127292323291,
+              "captureEndNs": 19128598576875,
+              "lowerMs": 5568.8,
+              "upperMs": 6875.0
+            },
+            {
+              "file": "FLV-1-2.png",
+              "serial": 4046,
+              "originNs": 19123344989083,
+              "captureStartNs": 19128936567416,
+              "captureEndNs": 19130124568083,
+              "lowerMs": 5591.6,
+              "upperMs": 6779.6
+            },
+            {
+              "file": "FLV-1-3.png",
+              "serial": 4058,
+              "originNs": 19124853750541,
+              "captureStartNs": 19130449418625,
+              "captureEndNs": 19131702002041,
+              "lowerMs": 5595.7,
+              "upperMs": 6848.3
+            },
+            {
+              "file": "FLV-1-4.png",
+              "serial": 4071,
+              "originNs": 19126473510583,
+              "captureStartNs": 19132032491458,
+              "captureEndNs": 19133402723125,
+              "lowerMs": 5559.0,
+              "upperMs": 6929.2
+            },
+            {
+              "file": "FLV-1-5.png",
+              "serial": 4085,
+              "originNs": 19128221737500,
+              "captureStartNs": 19133738846583,
+              "captureEndNs": 19135337622875,
+              "lowerMs": 5517.1,
+              "upperMs": 7115.9
+            }
+          ]
+        }
+      ]
+    },
+    "RTMP": {
+      "pid": "30985",
+      "channel": "RTMP",
+      "runs": [
+        {
+          "mode": "流畅优先",
+          "samples": [
+            {
+              "file": "RTMP-0-0.png",
+              "serial": 4451,
+              "originNs": 19173974808208,
+              "captureStartNs": 19176126705000,
+              "captureEndNs": 19177578929875,
+              "lowerMs": 2151.9,
+              "upperMs": 3604.1
+            },
+            {
+              "file": "RTMP-0-1.png",
+              "serial": 4465,
+              "originNs": 19175721584125,
+              "captureStartNs": 19177907923708,
+              "captureEndNs": 19179496618041,
+              "lowerMs": 2186.3,
+              "upperMs": 3775.0
+            },
+            {
+              "file": "RTMP-0-2.png",
+              "serial": 4480,
+              "originNs": 19177601777208,
+              "captureStartNs": 19179822944875,
+              "captureEndNs": 19181140915541,
+              "lowerMs": 2221.2,
+              "upperMs": 3539.1
+            },
+            {
+              "file": "RTMP-0-3.png",
+              "serial": 4494,
+              "originNs": 19179349182458,
+              "captureStartNs": 19181476664791,
+              "captureEndNs": 19183106168791,
+              "lowerMs": 2127.5,
+              "upperMs": 3757.0
+            },
+            {
+              "file": "RTMP-0-4.png",
+              "serial": 4509,
+              "originNs": 19181228629208,
+              "captureStartNs": 19183443975166,
+              "captureEndNs": 19184764312208,
+              "lowerMs": 2215.3,
+              "upperMs": 3535.7
+            },
+            {
+              "file": "RTMP-0-5.png",
+              "serial": 4522,
+              "originNs": 19182849557500,
+              "captureStartNs": 19185095218125,
+              "captureEndNs": 19186479002083,
+              "lowerMs": 2245.7,
+              "upperMs": 3629.4
+            }
+          ]
+        },
+        {
+          "mode": "低延迟",
+          "samples": [
+            {
+              "file": "RTMP-1-0.png",
+              "serial": 4702,
+              "originNs": 19205350216208,
+              "captureStartNs": 19207196609916,
+              "captureEndNs": 19208500958833,
+              "lowerMs": 1846.4,
+              "upperMs": 3150.7
+            },
+            {
+              "file": "RTMP-1-1.png",
+              "serial": 4715,
+              "originNs": 19206978580375,
+              "captureStartNs": 19208840009916,
+              "captureEndNs": 19210245862041,
+              "lowerMs": 1861.4,
+              "upperMs": 3267.3
+            },
+            {
+              "file": "RTMP-1-2.png",
+              "serial": 4729,
+              "originNs": 19208728607416,
+              "captureStartNs": 19210580478791,
+              "captureEndNs": 19212181952833,
+              "lowerMs": 1851.9,
+              "upperMs": 3453.3
+            },
+            {
+              "file": "RTMP-1-3.png",
+              "serial": 4744,
+              "originNs": 19210603605791,
+              "captureStartNs": 19212516095041,
+              "captureEndNs": 19213877612083,
+              "lowerMs": 1912.5,
+              "upperMs": 3274.0
+            },
+            {
+              "file": "RTMP-1-4.png",
+              "serial": 4758,
+              "originNs": 19212346888833,
+              "captureStartNs": 19214221046791,
+              "captureEndNs": 19215621658416,
+              "lowerMs": 1874.2,
+              "upperMs": 3274.8
+            },
+            {
+              "file": "RTMP-1-5.png",
+              "serial": 4772,
+              "originNs": 19214103613166,
+              "captureStartNs": 19215957515625,
+              "captureEndNs": 19217425730916,
+              "lowerMs": 1853.9,
+              "upperMs": 3322.1
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "evidence": {
+    "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-remaining-sweep/live-clock-captures.tar.xz",
+    "sha256": "d0676fbcfd8cd0e65f76aca2401fd8c6b9d6668c06ba92cc8ad54989d60564b8"
+  }
+}

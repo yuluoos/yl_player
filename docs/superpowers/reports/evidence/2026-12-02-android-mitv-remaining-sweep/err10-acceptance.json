@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "requirement": "ERR-10",
+  "platform": "android",
+  "sourceHash": "f6760c27f3555e538a8f1223fbb08d854e7e0ba07b178b9afd44c60941534d1a",
+  "requirementsHash": "5bb5963e63a8330f80c72a7351aee478ecd912b2f85cd4162f5526b4ed99c1d3",
+  "coverage": "full",
+  "outcome": "passed",
+  "checks": [
+    {
+      "id": "malformed-text-rejected-with-subtitle-only-feedback",
+      "outcome": "passed"
+    },
+    {
+      "id": "absent-font-falls-back-and-supported-glyphs-render",
+      "outcome": "passed"
+    },
+    {
+      "id": "unsupported-and-over-budget-fonts-report-subtitle-errors",
+      "outcome": "passed"
+    },
+    {
+      "id": "unreadable-graphic-resource-and-missing-pgs-object-isolated",
+      "outcome": "passed"
+    },
+    {
+      "id": "valid-bitmap-retained-after-rejected-replacement",
+      "outcome": "passed"
+    },
+    {
+      "id": "bitmap-resource-failure-event-current-only-and-video-continues-in-controlled-sdk-regressions",
+      "outcome": "passed"
+    },
+    {
+      "id": "signed-consumer-distinguishes-asynchronous-command-errors-and-ignores-stale-or-unrelated-errors",
+      "outcome": "passed"
+    },
+    {
+      "id": "two-process-subtitle-window-failure-with-onscreen-and-log-reference",
+      "outcome": "passed"
+    },
+    {
+      "id": "same-session-video-and-healthy-subtitles-recover-after-seek",
+      "outcome": "passed"
+    },
+    {
+      "id": "final-package-manual-text-and-graphic-regression",
+      "outcome": "passed"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-remaining-sweep/subtitles.json",
+      "sha256": "5fb8f8bdd7201da39bd6b15102e680eef1a97341577c14e4cff46bc6bfc525a2"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-remaining-sweep/subtitle-captures.tar.xz",
+      "sha256": "bf4a8798214e04d25ae0456d488fb81df98d6b79b17f8161b0c2497c0999a916"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-remaining-sweep/subtitle-window.json",
+      "sha256": "ca153b13a628fc21c0ddb6086cddd1cab129265294fb75e9a9153aef511a235b"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-remaining-sweep/subtitle-window-captures.tar.xz",
+      "sha256": "dce2300a74fc44a179040d5f59f1440c3bb186b35e9109dd261acc7fb0e5a62a"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-remaining-sweep/subtitle-verification.tar.xz",
+      "sha256": "3ccf8c52488519e5011728d32d46385ec2a853b0a9f89ae16f6415423a601b6b"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-remaining-sweep/final-manual-subtitles.json",
+      "sha256": "f86a84442efee9c3c2bbb20fafb6eb2987852df1d75903c741a2672095b8eaa1"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-remaining-sweep/final-manual-subtitle-captures.tar.xz",
+      "sha256": "3a73879f6f45213411b5ed108155c7ef5a207d794242a6d94d15e074afd7bdb6"
+    }
+  ]
+}

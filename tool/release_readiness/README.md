@@ -73,6 +73,26 @@ PERF-BASELINE / RELEASE-CONSUMERS / RELEASE-CI及platform=all。
 当前产品决定以需求v2.2为准：PD-01、PD-02、PD-03均已确认。历史P08计划中的
 “PD-02/03尚未确认”不是当前阻塞；具体DRM/Dolby/设备/参考缺口仍需独立解决。
 
+## 2026-12-02 小米电视正式包完成 Android ERR-10 验收
+
+在 80 秒点播节目中，第一段 WebVTT 正常显示；向第二段拖动时，源端返回 HTTP 200 和损坏的字幕内容。修复前蓝色视频继续播放，字幕消失，界面没有错误提示。TVS 现按当前播放源和会话监听字幕失败事件。最终正式 armv7 APK 的 SHA-256 为 `e8ad76cb3a9d60e5776136b6a40c810859ad2a16a455021140fab9c56b11f493`。两个独立进程均出现“无法识别字幕内容”，屏幕编号分别为 `tvs-970b4d6b60701340` 和 `tvs-91c215bd32e26bf6`，与同进程的 `subtitle.malformed`、`scope=command`、`retryable=false` 对应。回跳到健康分片后，同一会话再次显示字幕。[修复前后回执、原图与回归记录](../../docs/superpowers/reports/evidence/2026-12-02-android-mitv-remaining-sweep/subtitle-window.json)
+
+Android ERR-10 整组通过。位图解码回调失败及其过期回调有独立的受控 SDK 回归；正式包直接测到的是读取失败、对象缺失、运行中解析失败与正常图形合成。[整组验收声明](../../docs/superpowers/reports/evidence/2026-12-02-android-mitv-remaining-sweep/err10-acceptance.json)
+
+电视原机没有文件选择器，通过播放器加载外挂字幕时提示“无法打开字幕文件，请重新选择”。临时测试选择器提供自有文件后，正式包分别覆盖了缺字库时的字体回退、不支持的垂直字体、字体种类和文件大小上限、损坏 ASS、无法读取的 SUP 和缺图形对象的 PGS。替换失败后保留原字幕，视频中的白块持续交替。另在明文 PQ 色条上读到了 ASS 字符；受保护 HDR 与实际面板亮度仍待验收。[字幕与画面回执](../../docs/superpowers/reports/evidence/2026-12-02-android-mitv-remaining-sweep/subtitles.json) · [本机逐组范围](../../docs/superpowers/reports/2026-12-02-android-mitv-remaining-sweep.md)
+
+## 2026-12-02 小米电视正式包 DASH、直播时钟与设备条件
+
+同一份静态 MPD 在旧正式包的普通订阅入口只收到两次清单请求，电视报告媒体格式不受支持。让脚本直接返回这份清单时，电视显示了两个 Period 的标记画面。修复后，TVS 普通订阅将原始清单地址交给原生 DASH 播放器。签名 armv7 APK 覆盖安装后回读的 SHA-256 为 `3ebf1e8daa58d1a47b5479ea5dd061a69e11cd785ed6c30700cb7fd2af77fbc6`。该入口收到 23 次清单和分段请求，画面依次出现绿、蓝、黄、青。SegmentList、SegmentBase 两种清单均收到 206 范围响应，跨 AVC/HEVC、轨道增减和时间间隙的逐案请求与画面已归档。固定档位策略、实际声轨切换和物理音画同步分别验收。[DASH 实机回执](../../docs/superpowers/reports/evidence/2026-12-02-android-mitv-remaining-sweep/dash.json)
+
+TVS 点播入口另使用两段各 40 秒的节目。起播显示绿色，从第一段向前拖动后连续五张截图为蓝色，向后拖回后连续五张为绿色。将播放位置移到边界前，同一会话连续采到三张绿色和六张蓝色画面。[点播双向拖动、请求与跨段截图](../../docs/superpowers/reports/evidence/2026-12-02-android-mitv-remaining-sweep/vod-dash.json)
+
+同一实时 H.264/AAC 编码源分别通过 HLS、HTTP-FLV、RTMP 接入。每种协议在流畅优先和低延迟模式下各取六个不同的递增源帧号，共 36 个。回执给出从生成源帧到 ADB 抓屏的时间上下界；面板出光时间与正式性能目标仍待测定。[逐帧时钟与截图](../../docs/superpowers/reports/evidence/2026-12-02-android-mitv-remaining-sweep/live-clock.json)
+
+正式包另在九个独立进程执行了 JS-01 至 JS-09 的自有替代脚本。每例都获取了 HLS 清单与分片，并在电视上显示了对应色标。涉及请求头、参数及签名的用例同时核对了对端观测。原脚本归档校验为 0/9，CAP-JS 保留外部缺项。[九组实机交接与截图](../../docs/superpowers/reports/evidence/2026-12-02-android-mitv-remaining-sweep/script-handoff.json)
+
+本轮 API 28 固件仅枚举了 48 kHz 双声道内置扬声器。系统温度数组为空，SurfaceFlinger 报告 HDR10 能力。TVS 公开预置订阅当前返回 18,774 字节 HTML，找不到可用于业务抽验的 RTMP 频道行。原订阅还缓存了 20,994 个频道，分组和线路菜单未给出可定位到原附件的 RTMP 地址。受保护输出、外接音频、代表性业务 RTMP 和原脚本仍保留原验收状态。[设备与输入条件](../../docs/superpowers/reports/evidence/2026-12-02-android-mitv-remaining-sweep/device-scope.json)
+
 ## 2026-12-02 小米电视正式包 RTMP 时间戳、编码与协议边界
 
 TVS `65e9778` 的正式 armv7 包在小米电视上验证了两次 RTMP 时间戳变化。H.264/AAC 出现红色画面后，视频时间戳从 6459 毫秒回到 0；纯 H.264 流以每帧 50 毫秒从 4294967257 自然回绕到 11。对端持续提供媒体，播放器在两次变化后各重新连接一次并显示绿色画面。退出直播后，对端确认连接关闭，随后八秒均无重连。CAP-RTMP 仍待代表性订阅和其他设备、流组合验收。

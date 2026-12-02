@@ -1662,6 +1662,71 @@
       "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-rtmp-timestamps/results.json",
       "sha256": "52581b7eac50907bc77294c6691499b53aa5d31030c2cf982b3d89e03d537f3e",
       "kind": "report"
+    },
+    "android-mitv-signed-dash-20261202": {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-remaining-sweep/dash.json",
+      "sha256": "f7044437514f8a8b694764307e825b60093ab3c5816464b3233ec0f882e0acd0",
+      "kind": "report"
+    },
+    "android-mitv-live-clock-20261202": {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-remaining-sweep/live-clock.json",
+      "sha256": "08b07fdd82c95c982cef914f0c8a376d7b0f6dbcd743020edb17b493e8ebf882",
+      "kind": "report"
+    },
+    "android-mitv-output-and-input-scope-20261202": {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-remaining-sweep/device-scope.json",
+      "sha256": "8a0d1d96959d465e84a3026d46c12a3270e56356a1604616927cb6e31b166bcd",
+      "kind": "report"
+    },
+    "android-mitv-nine-substitute-handoffs-20261202": {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-remaining-sweep/script-handoff.json",
+      "sha256": "1eb6b034bc0a02807f3c9ef167c1e69e74deae9eca0da8abdb7feaf3699fb48c",
+      "kind": "report"
+    },
+    "android-mitv-dash-fix-network-control-20261202": {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-remaining-sweep/network-regression.json",
+      "sha256": "cb1cac6bf1d2de58599bc90e01b18a358415432cacca9d7b9ad1d085bf14fdb7",
+      "kind": "report"
+    },
+    "android-mitv-signed-subtitle-boundaries-20261202": {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-remaining-sweep/subtitles.json",
+      "sha256": "5fb8f8bdd7201da39bd6b15102e680eef1a97341577c14e4cff46bc6bfc525a2",
+      "kind": "report"
+    },
+    "android-mitv-signed-vod-dash-seek-20261202": {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-remaining-sweep/vod-dash.json",
+      "sha256": "078a304e8b91440507e77ea6d5695a0efc6c01be70442f5a795b07ece826c56c",
+      "kind": "report"
+    },
+    "android-mitv-signed-enhanced-and-audio-only-rtmp-20261202": {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-remaining-sweep/rtmp-profiles.json",
+      "sha256": "4c47592feec90c3776678a5348b3576afccdbf9ad87b827c3c98fdb3cc6662b7",
+      "kind": "report"
+    },
+    "android-mitv-signed-subtitle-window-fix-20261202": {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-remaining-sweep/subtitle-window.json",
+      "sha256": "ca153b13a628fc21c0ddb6086cddd1cab129265294fb75e9a9153aef511a235b",
+      "kind": "report"
+    },
+    "android-mitv-final-manual-subtitles-20261202": {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-remaining-sweep/final-manual-subtitles.json",
+      "sha256": "f86a84442efee9c3c2bbb20fafb6eb2987852df1d75903c741a2672095b8eaa1",
+      "kind": "report"
+    },
+    "android-err10-mitv-distribution-acceptance-20261202": {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-remaining-sweep/err10-acceptance.json",
+      "sha256": "9794b2a81e53507fcd65a0b708332f49975440d5c90645033136da5863bd6556",
+      "kind": "acceptance"
+    },
+    "android-mitv-current-scope-review-20261202": {
+      "path": "docs/superpowers/reports/2026-12-02-android-mitv-remaining-sweep.md",
+      "sha256": "9a3b881e395dbb44f3cccf0445ca4be905539bc93b5d414b9c4f367b954c7075",
+      "kind": "report"
+    },
+    "android-mitv-post-test-device-state-20261202": {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-remaining-sweep/cleanup.json",
+      "sha256": "7e748fcb847497b41d03d1d8c121d65efde7e94b7d6729d9e762ba0fc17a1704",
+      "kind": "report"
     }
   },
   "rows": [
@@ -1682,7 +1747,8 @@
         "android-oppo-network-and-resource-regressions-20261121",
         "android-mitv-remaining-acceptance-20261122",
         "android-mitv-decoder-playback-retest-20261122",
-        "android-mitv-dash-recovery-and-transitions-20261122"
+        "android-mitv-dash-recovery-and-transitions-20261122",
+        "android-mitv-signed-dash-20261202"
       ],
       "acceptance": null,
       "nextAction": "qualify-other-profiles-after-api28-default-dash-stall-recovery-and-finite-read-failure"
@@ -1765,10 +1831,12 @@
         "android-mitv-decoder-playback-retest-20261122",
         "android-mitv-dash-recovery-and-transitions-20261122",
         "android-mitv-dash-first-frame-and-hevc-20261122",
-        "android-mitv-dash-codec-handoff-20261122"
+        "android-mitv-dash-codec-handoff-20261122",
+        "android-mitv-signed-dash-20261202",
+        "android-mitv-signed-vod-dash-seek-20261202"
       ],
       "acceptance": null,
-      "nextAction": "complete-other-device-and-stream-profile-coverage-after-api28-cross-codec-qualification"
+      "nextAction": "complete-other-device-and-stream-profiles-after-signed-api28-manifest-range-and-bidirectional-seeks"
     },
     {
       "requirement": "CAP-DASH",
@@ -1832,7 +1900,8 @@
         "p03",
         "remaining-acceptance-20261026",
         "remaining-main-merge-20261027",
-        "remaining-local-acceptance-20261028"
+        "remaining-local-acceptance-20261028",
+        "android-mitv-output-and-input-scope-20261202"
       ],
       "acceptance": null,
       "nextAction": "qualify-exact-software-device-and-thermal-budget"
@@ -1880,7 +1949,8 @@
         "p06",
         "remaining-acceptance-20261026",
         "remaining-main-merge-20261027",
-        "remaining-local-acceptance-20261028"
+        "remaining-local-acceptance-20261028",
+        "android-mitv-output-and-input-scope-20261202"
       ],
       "acceptance": null,
       "nextAction": "supply-licensed-media-and-physical-protection-chain"
@@ -2001,7 +2071,8 @@
         "remaining-engineering",
         "remaining-acceptance-20261026",
         "remaining-main-merge-20261027",
-        "remaining-local-acceptance-20261028"
+        "remaining-local-acceptance-20261028",
+        "android-mitv-output-and-input-scope-20261202"
       ],
       "acceptance": null,
       "nextAction": "specify-and-verify-physical-dv-chain"
@@ -2052,7 +2123,10 @@
         "android-mitv-api28-20261121",
         "android-mitv-format-matrix-20261122",
         "android-mitv-format-recovery-20261122",
-        "android-mitv-track-and-subtitle-20261122"
+        "android-mitv-track-and-subtitle-20261122",
+        "android-mitv-signed-dash-20261202",
+        "android-mitv-signed-subtitle-boundaries-20261202",
+        "android-mitv-signed-vod-dash-seek-20261202"
       ],
       "acceptance": null,
       "nextAction": "qualify-other-device-track-switch-and-audio-route-boundaries-after-api28-fixed-dash-video-passes"
@@ -2124,10 +2198,12 @@
         "android-oppo-dash-network-and-resolver-20261121",
         "android-oppo-av-dns-script-followup-20261121",
         "android-oppo-substitute-script-behavior-20261121",
-        "android-mitv-remaining-acceptance-20261122"
+        "android-mitv-remaining-acceptance-20261122",
+        "android-mitv-output-and-input-scope-20261202",
+        "android-mitv-nine-substitute-handoffs-20261202"
       ],
       "acceptance": null,
-      "nextAction": "supply-nine-hash-matched-originals-before-device-handoffs"
+      "nextAction": "recover-nine-hash-matched-originals-after-signed-mitv-substitute-handoffs"
     },
     {
       "requirement": "CAP-JS",
@@ -2175,10 +2251,11 @@
         "android-oppo-dash-network-and-resolver-20261121",
         "android-mitv-remaining-acceptance-20261122",
         "android-mitv-decoder-playback-retest-20261122",
-        "android-mitv-cold-speed-hls-20261122"
+        "android-mitv-cold-speed-hls-20261122",
+        "android-mitv-live-clock-20261202"
       ],
       "acceptance": null,
-      "nextAction": "qualify-physical-source-clock-and-frozen-targets-after-mitv-foreground-mode-switches"
+      "nextAction": "qualify-optical-output-and-frozen-targets-after-three-protocol-two-mode-source-clock-observations"
     },
     {
       "requirement": "CAP-LIVE",
@@ -2230,10 +2307,12 @@
         "android-mitv-decoder-playback-retest-20261122",
         "android-mitv-dash-recovery-and-transitions-20261122",
         "android-mitv-dash-first-frame-and-hevc-20261122",
-        "android-mitv-dash-codec-handoff-20261122"
+        "android-mitv-dash-codec-handoff-20261122",
+        "android-mitv-signed-dash-20261202",
+        "android-mitv-signed-vod-dash-seek-20261202"
       ],
       "acceptance": null,
-      "nextAction": "complete-other-device-and-stream-profile-coverage-after-api28-cross-codec-qualification"
+      "nextAction": "complete-other-device-and-stream-profiles-after-signed-api28-cross-codec-and-cross-boundary-seeks"
     },
     {
       "requirement": "CAP-PERIOD",
@@ -2285,10 +2364,12 @@
         "current-candidate-20261125",
         "android-jvm-and-emulators-fca3d1ca",
         "android-mitv-distribution-rtmp-20261202",
-        "android-mitv-rtmp-timestamps-and-format-20261202"
+        "android-mitv-rtmp-timestamps-and-format-20261202",
+        "android-mitv-output-and-input-scope-20261202",
+        "android-mitv-signed-enhanced-and-audio-only-rtmp-20261202"
       ],
       "acceptance": null,
-      "nextAction": "qualify-representative-subscriptions-and-remaining-device-stream-profiles-after-timestamp-and-format-boundaries"
+      "nextAction": "qualify-representative-subscriptions-and-other-device-stream-profiles-after-enhanced-and-audio-only-observations"
     },
     {
       "requirement": "CAP-RTMP",
@@ -2339,10 +2420,13 @@
         "android-oppo-dash-network-and-resolver-20261121",
         "android-mitv-remaining-acceptance-20261122",
         "android-mitv-track-and-subtitle-20261122",
-        "current-candidate-20261125"
+        "current-candidate-20261125",
+        "android-mitv-signed-subtitle-boundaries-20261202",
+        "android-mitv-signed-subtitle-window-fix-20261202",
+        "android-mitv-final-manual-subtitles-20261202"
       ],
       "acceptance": null,
-      "nextAction": "complete-physical-protected-hdr-subtitle-and-sync-acceptance"
+      "nextAction": "qualify-protected-hdr-and-physical-sync-after-signed-mitv-sdr-and-clear-pq-subtitle-captures"
     },
     {
       "requirement": "CAP-SUB",
@@ -2439,7 +2523,8 @@
         "android-mitv-decoder-playback-retest-20261122",
         "android-mitv-distribution-dns-20261202",
         "android-mitv-distribution-dns-fix-20261202",
-        "android-err02-distribution-acceptance-20261202"
+        "android-err02-distribution-acceptance-20261202",
+        "android-mitv-dash-fix-network-control-20261202"
       ],
       "acceptance": "android-err02-distribution-acceptance-20261202",
       "nextAction": "revalidate-on-relevant-source-or-acceptance-change"
@@ -2841,7 +2926,7 @@
       "requirement": "ERR-10",
       "platform": "android",
       "implementation": "implemented",
-      "verification": "not_run",
+      "verification": "passed",
       "evidence": [
         "p02",
         "remaining-acceptance-20261026",
@@ -2849,10 +2934,14 @@
         "remaining-local-acceptance-20261028",
         "android-oppo-network-and-resource-regressions-20261121",
         "android-mitv-remaining-acceptance-20261122",
-        "android-mitv-request-budgets-consumer-20261122"
+        "android-mitv-request-budgets-consumer-20261122",
+        "android-mitv-signed-subtitle-boundaries-20261202",
+        "android-mitv-signed-subtitle-window-fix-20261202",
+        "android-mitv-final-manual-subtitles-20261202",
+        "android-err10-mitv-distribution-acceptance-20261202"
       ],
-      "acceptance": null,
-      "nextAction": "qualify-remaining-font-and-graphics-failures-after-mitv-pgs-limit-and-ass-fallback"
+      "acceptance": "android-err10-mitv-distribution-acceptance-20261202",
+      "nextAction": "revalidate-on-relevant-source-or-acceptance-change"
     },
     {
       "requirement": "ERR-10",
@@ -3061,7 +3150,9 @@
         "android-oppo-playback-regressions-20261121",
         "android-oppo-dash-network-and-resolver-20261121",
         "android-mitv-remaining-acceptance-20261122",
-        "android-mitv-memory-lifecycle-and-focus-20261122"
+        "android-mitv-memory-lifecycle-and-focus-20261122",
+        "android-mitv-output-and-input-scope-20261202",
+        "android-mitv-signed-subtitle-boundaries-20261202"
       ],
       "acceptance": null,
       "nextAction": "verify-external-route-changes-after-mitv-peer-focus-pass"
@@ -3241,10 +3332,14 @@
         "android-mitv-distribution-dns-20261202",
         "android-mitv-distribution-rtmp-20261202",
         "android-mitv-distribution-dns-fix-20261202",
-        "android-mitv-rtmp-timestamps-and-format-20261202"
+        "android-mitv-rtmp-timestamps-and-format-20261202",
+        "android-mitv-signed-dash-20261202",
+        "android-mitv-dash-fix-network-control-20261202",
+        "android-mitv-signed-enhanced-and-audio-only-rtmp-20261202",
+        "android-mitv-signed-subtitle-window-fix-20261202"
       ],
       "acceptance": null,
-      "nextAction": "qualify-remaining-error-families-after-rtmp-container-and-protocol-correlation"
+      "nextAction": "qualify-remaining-error-families-after-signed-subtitle-rtmp-and-network-correlations"
     },
     {
       "requirement": "REG-DIAG",
@@ -3422,7 +3517,8 @@
         "android-mitv-playback-speed-20261121",
         "android-mitv-cold-speed-hls-20261122",
         "android-mitv-3x-cold-start-20261122",
-        "android-jvm-and-emulators-fca3d1ca"
+        "android-jvm-and-emulators-fca3d1ca",
+        "android-mitv-output-and-input-scope-20261202"
       ],
       "acceptance": null,
       "nextAction": "qualify-minimum-api24-after-low-memory-32bit-api28-run"
@@ -3469,7 +3565,11 @@
         "remaining-acceptance-20261026",
         "remaining-main-merge-20261027",
         "remaining-local-acceptance-20261028",
-        "android-mitv-track-and-subtitle-20261122"
+        "android-mitv-track-and-subtitle-20261122",
+        "android-mitv-output-and-input-scope-20261202",
+        "android-mitv-signed-subtitle-boundaries-20261202",
+        "android-mitv-signed-subtitle-window-fix-20261202",
+        "android-mitv-final-manual-subtitles-20261202"
       ],
       "acceptance": null,
       "nextAction": "verify-protected-hdr-subtitle-and-external-output"
@@ -3521,7 +3621,8 @@
         "coreaudio-bounds-20261029",
         "audio-disposal-20261030",
         "macos-route-av1-qualification-20261103",
-        "remaining-device-acceptance-20261105"
+        "remaining-device-acceptance-20261105",
+        "android-mitv-live-clock-20261202"
       ],
       "acceptance": null,
       "nextAction": "obtain-eligible-devices-output-calibration-and-frozen-targets-before-formal-baselines"
@@ -3544,7 +3645,14 @@
         "android-mitv-request-budgets-consumer-20261122",
         "local-consumer-builds-5ab4ccb2",
         "local-publication-20261130",
-        "apple-live-errors-and-release-consumers-20261201"
+        "apple-live-errors-and-release-consumers-20261201",
+        "android-mitv-signed-dash-20261202",
+        "android-mitv-nine-substitute-handoffs-20261202",
+        "android-mitv-signed-subtitle-boundaries-20261202",
+        "android-mitv-signed-vod-dash-seek-20261202",
+        "android-mitv-signed-subtitle-window-fix-20261202",
+        "android-mitv-current-scope-review-20261202",
+        "android-mitv-post-test-device-state-20261202"
       ],
       "acceptance": null,
       "nextAction": "qualify-remaining-distribution-profiles-after-five-builds-and-apple-release-runtime"

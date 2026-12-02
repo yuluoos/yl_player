@@ -1,0 +1,95 @@
+{
+  "cases": {
+    "Enhanced": {
+      "pid": "19576",
+      "events": [
+        {
+          "at": 1796155871.732667,
+          "mode": "enhanced",
+          "connection": 1,
+          "event": "connected"
+        },
+        {
+          "at": 1796155871.758613,
+          "mode": "enhanced",
+          "connection": 1,
+          "event": "media",
+          "tracks": [
+            8,
+            9
+          ],
+          "firstVideoFourcc": "hvc1"
+        },
+        {
+          "at": 1796155871.845736,
+          "mode": "enhanced",
+          "connection": 1,
+          "event": "closed"
+        }
+      ],
+      "userMessage": "所有可用直播源播放失败。源 1/1（启动播放）：媒体格式无效或不受支持（参考编号：b5a0047a-219b-4758-88c4-3e8692d652d0）。请检查网络或源配置后重新选择频道，或尝试其他线路。",
+      "samePidDiagnostics": [
+        {
+          "ref": "b5a0047a-219b-4758-88c4-3e8692d652d0",
+          "status": "none",
+          "code": "container.unsupported"
+        }
+      ],
+      "exposesFixtureUrl": false,
+      "seconds": 4.370490789413452,
+      "flvSha256": "d9633a7f4a6ccde3775597e5f6a53c14d615ccab5779690c5ac373b893580fed",
+      "screenshot": {
+        "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-remaining-sweep/rtmp-enhanced.png",
+        "sha256": "b247e4b471df80eaf8ddfba7769f7c06af8e90028cbb6494db6ad6fe53735cf8"
+      }
+    },
+    "AudioOnly": {
+      "pid": "19886",
+      "events": [
+        {
+          "at": 1796155898.3582568,
+          "mode": "audio",
+          "connection": 1,
+          "event": "connected"
+        },
+        {
+          "at": 1796155898.38127,
+          "mode": "audio",
+          "connection": 1,
+          "event": "media",
+          "tracks": [
+            8
+          ],
+          "firstVideoFourcc": null
+        },
+        {
+          "at": 1796155908.3385239,
+          "mode": "audio",
+          "connection": 1,
+          "event": "closed"
+        }
+      ],
+      "userMessage": "所有可用直播源播放失败。源 1/1（启动播放）：RTMP 连接建立失败，请检查源配置（参考编号：46438e8b-8a94-4798-befe-76ed9e557368）。请检查网络或源配置后重新选择频道，或尝试其他线路。",
+      "samePidDiagnostics": [
+        {
+          "ref": "46438e8b-8a94-4798-befe-76ed9e557368",
+          "status": "none",
+          "code": "network.rtmp_handshake_failed"
+        }
+      ],
+      "exposesFixtureUrl": false,
+      "seconds": 13.878795862197876,
+      "flvSha256": "777864fdb848bad1d3ae430265d6bf431260a6826b04c49a23555dbb01a5c3ea",
+      "screenshot": {
+        "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-remaining-sweep/rtmp-audio.png",
+        "sha256": "ef5b79a02175b3cb4eda317d2f702a583b7ebf1fcb9b8ac25ec360e373491a6b"
+      }
+    }
+  },
+  "apkSha256": "3ebf1e8daa58d1a47b5479ea5dd061a69e11cd785ed6c30700cb7fd2af77fbc6",
+  "scope": "Unsupported profiles on the legacy API 28 client. The AAC-only stream reached Play.Start; the consumer reported its pre-video startup deadline as a connection failure. No audio-only admission or dedicated cause is claimed.",
+  "inputs": {
+    "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-remaining-sweep/rtmp-profile-inputs.tar.xz",
+    "sha256": "3652e950ae91e5dbb26ade815c890805ad7e6172644ba9cc2f1af8da3ff8dafb"
+  }
+}

@@ -1,0 +1,1279 @@
+{
+  "consumer": "com.example.tvs 1.2.9 (1002)",
+  "apkSha256": "3ebf1e8daa58d1a47b5479ea5dd061a69e11cd785ed6c30700cb7fd2af77fbc6",
+  "stockPicker": {
+    "OPEN_DOCUMENT": "No activity found",
+    "GET_CONTENT": "No activity found"
+  },
+  "helper": {
+    "id": "dev.ylplayer.qa.mitvdocuments",
+    "sha256": "d41c17e123564d712ccf707fca16be14320e9861d5d858e596dcadb8fb2af5c8",
+    "resolver": "priority=0 preferredOrder=0 match=0x608000 specificIndex=-1 isDefault=true\ndev.ylplayer.qa.mitvdocuments/.Picker"
+  },
+  "helperUpgrade": {
+    "before": "d41c17e123564d712ccf707fca16be14320e9861d5d858e596dcadb8fb2af5c8",
+    "after": "a6acd71dec2b5e9bbae179adeb5cf96075a99e0f1cb8695aeaec6c3da2d7550a"
+  },
+  "fixtureHashes": {
+    "Fallback.ass": "085e14b1894ebef9c860eb4f6acc17d0c54783dec787c865751485eedb2fddda",
+    "TooLarge.srt": "2650f5452459081abf6602c1620ef8c809a8a1887a2f4692369575bd10ea2b85",
+    "AbsentGraphic.sup": "869f70f67b846c75b28fe3f73bd97bab4f04b7803876ba1ef80adb7b74af3d8e",
+    "Invalid.ass": "4b033e4698dc7f659cffa9a1932f57d169c24ad4557f7fa0652c7aaeb3116c75",
+    "Vertical.ass": "67cd3f9df86df3774656519f65b0e13a7d164678cb58dd6200c9959f5107adcc",
+    "Plain.srt": "fa897cfc4aa9a5c9e681361429779ea034773902de087455b675f6e6549be110",
+    "Graphic.sup": "8b3a6d91167939b66bfe2f8185f84595faa182c36f3d862c3096d08ee2156753",
+    "FontBudget.ass": "c25c87b30aa58126aff09ac49b45b10fba0aca03c5bfb4d77246c84b36fe6aa4"
+  },
+  "streams": {
+    "running.mkv": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "h264",
+          "pix_fmt": "yuv420p",
+          "tags": {}
+        },
+        {
+          "codec_name": "aac",
+          "tags": {
+            "language": "eng"
+          }
+        },
+        {
+          "codec_name": "aac",
+          "tags": {
+            "language": "jpn"
+          }
+        },
+        {
+          "codec_name": "subrip",
+          "tags": {
+            "language": "eng"
+          }
+        }
+      ],
+      "sha256": "285b4ebfeafb9c7bca3cec4db76f8a6a881ebeca81ee0d8fd9b7f1039ebdf6fa"
+    },
+    "pq.mp4": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "hevc",
+          "pix_fmt": "yuv420p10le",
+          "color_space": "bt2020nc",
+          "color_transfer": "smpte2084",
+          "color_primaries": "bt2020",
+          "tags": {
+            "language": "und"
+          }
+        },
+        {
+          "codec_name": "aac",
+          "tags": {
+            "language": "und"
+          }
+        }
+      ],
+      "sha256": "4894ae792f48948ff52fae78ada154c53496b313559918a95284e8f5abe8c50a"
+    }
+  },
+  "cases": {
+    "stock-picker": [
+      {
+        "file": "stock-picker-0.png",
+        "seconds": 1.38,
+        "sha256": "83136ee29ac182b78930b271ff25f06d13972e9da91accf648d2909bf114771c",
+        "movingVideoPatchRGB": [
+          165,
+          46,
+          34
+        ],
+        "subtitleGreen": 0,
+        "subtitleWhite": 11,
+        "whiteInPgsBox": 0
+      },
+      {
+        "file": "stock-picker-1.png",
+        "seconds": 2.92,
+        "sha256": "e8395efdad342717cb20d47ea9603d07a7f71b4e7c46d474566ecd6a2691acac",
+        "movingVideoPatchRGB": [
+          165,
+          165,
+          165
+        ],
+        "subtitleGreen": 0,
+        "subtitleWhite": 11,
+        "whiteInPgsBox": 0
+      },
+      {
+        "file": "stock-picker-2.png",
+        "seconds": 4.43,
+        "sha256": "1cb7ec55d1d8c076239ca12dcf65cf910476d4f4fada96b5410346f2932b4bfd",
+        "movingVideoPatchRGB": [
+          165,
+          165,
+          165
+        ],
+        "subtitleGreen": 0,
+        "subtitleWhite": 11,
+        "whiteInPgsBox": 0
+      },
+      {
+        "file": "stock-picker-3.png",
+        "seconds": 5.79,
+        "sha256": "f0fdd6b813ef50c5b7d37c3bf85a26a997e070d4c0fc4b4c6c00c1c6e4e3a755",
+        "movingVideoPatchRGB": [
+          255,
+          72,
+          53
+        ],
+        "subtitleGreen": 0,
+        "subtitleWhite": 0,
+        "whiteInPgsBox": 0
+      },
+      {
+        "file": "stock-picker-4.png",
+        "seconds": 7.05,
+        "sha256": "1749f10c94c67c041537466d2ff355b99b3c11c74d059ee883829e0c3e056eea",
+        "movingVideoPatchRGB": [
+          255,
+          255,
+          255
+        ],
+        "subtitleGreen": 0,
+        "subtitleWhite": 0,
+        "whiteInPgsBox": 0
+      },
+      {
+        "file": "stock-picker-5.png",
+        "seconds": 8.3,
+        "sha256": "c5e9fd629055e1fa3b00b868fce66b629dbfbb9e0060579053c58deb3a25d852",
+        "movingVideoPatchRGB": [
+          255,
+          255,
+          255
+        ],
+        "subtitleGreen": 0,
+        "subtitleWhite": 0,
+        "whiteInPgsBox": 0
+      }
+    ],
+    "sub-Fallback.ass": [
+      {
+        "file": "sub-Fallback.ass-0.png",
+        "seconds": 1.52,
+        "sha256": "f8110c0f6dbd09a83c21ec89a1a6e0131745998ff4a51a9bcd8b0d149626ed91",
+        "movingVideoPatchRGB": [
+          0,
+          0,
+          0
+        ],
+        "subtitleGreen": 546,
+        "subtitleWhite": 17,
+        "whiteInPgsBox": 0
+      },
+      {
+        "file": "sub-Fallback.ass-1.png",
+        "seconds": 3.01,
+        "sha256": "a3d7a9c49b2dbf2125274e10fe3d10065d61884efedf3a590016220c3da1c644",
+        "movingVideoPatchRGB": [
+          0,
+          0,
+          0
+        ],
+        "subtitleGreen": 484,
+        "subtitleWhite": 11,
+        "whiteInPgsBox": 0
+      },
+      {
+        "file": "sub-Fallback.ass-2.png",
+        "seconds": 4.61,
+        "sha256": "6fe91610436f4793317181e1296799e7677a94bb7407a89da659ea9e96a3ab04",
+        "movingVideoPatchRGB": [
+          165,
+          165,
+          165
+        ],
+        "subtitleGreen": 484,
+        "subtitleWhite": 11,
+        "whiteInPgsBox": 0
+      },
+      {
+        "file": "sub-Fallback.ass-3.png",
+        "seconds": 6.0,
+        "sha256": "d8a6b647aa9f02645331ff720de5b6b0b580917fddcead585b7438af1d01300b",
+        "movingVideoPatchRGB": [
+          255,
+          255,
+          255
+        ],
+        "subtitleGreen": 578,
+        "subtitleWhite": 0,
+        "whiteInPgsBox": 0
+      },
+      {
+        "file": "sub-Fallback.ass-4.png",
+        "seconds": 7.6,
+        "sha256": "83ed1d21867cc67068d850a2c915a8c6fd04bfb77e892269df0b2101b63cb100",
+        "movingVideoPatchRGB": [
+          255,
+          72,
+          54
+        ],
+        "subtitleGreen": 578,
+        "subtitleWhite": 0,
+        "whiteInPgsBox": 0
+      },
+      {
+        "file": "sub-Fallback.ass-5.png",
+        "seconds": 8.99,
+        "sha256": "f386fffcabf290b105b90f20cbb2b65d40de72059119b97283655079b8bc3eae",
+        "movingVideoPatchRGB": [
+          255,
+          72,
+          53
+        ],
+        "subtitleGreen": 578,
+        "subtitleWhite": 0,
+        "whiteInPgsBox": 0
+      }
+    ],
+    "sub-Unavailable.sup": [
+      {
+        "file": "sub-Unavailable.sup-0.png",
+        "seconds": 1.46,
+        "sha256": "51451dc5baeadae29535cb075ba1c56d9e5af64aa7a4c383f7945777bdca381f",
+        "movingVideoPatchRGB": [
+          0,
+          0,
+          0
+        ],
+        "subtitleGreen": 546,
+        "subtitleWhite": 27,
+        "whiteInPgsBox": 0
+      },
+      {
+        "file": "sub-Unavailable.sup-1.png",
+        "seconds": 3.0,
+        "sha256": "ea1fa8e166ff5610857fc32f95e196d144de85e6d211e61041b831bacfc33087",
+        "movingVideoPatchRGB": [
+          165,
+          165,
+          165
+        ],
+        "subtitleGreen": 484,
+        "subtitleWhite": 11,
+        "whiteInPgsBox": 0
+      },
+      {
+        "file": "sub-Unavailable.sup-2.png",
+        "seconds": 4.46,
+        "sha256": "6abf25a02903fdadf3597ebc735589b2c41f89b04567b7ee6f4ad643304ad311",
+        "movingVideoPatchRGB": [
+          165,
+          47,
+          34
+        ],
+        "subtitleGreen": 484,
+        "subtitleWhite": 11,
+        "whiteInPgsBox": 0
+      },
+      {
+        "file": "sub-Unavailable.sup-3.png",
+        "seconds": 6.1,
+        "sha256": "32a31593443f52fe4f705e61ef922301de39e3c254dedf9caa2ca3c689cd1eec",
+        "movingVideoPatchRGB": [
+          255,
+          72,
+          54
+        ],
+        "subtitleGreen": 578,
+        "subtitleWhite": 0,
+        "whiteInPgsBox": 0
+      },
+      {
+        "file": "sub-Unavailable.sup-4.png",
+        "seconds": 7.48,
+        "sha256": "fb47dda376da841a4e6cc6959f4e001119c850aff62cfa26a5f34299fb882bb2",
+        "movingVideoPatchRGB": [
+          255,
+          72,
+          53
+        ],
+        "subtitleGreen": 578,
+        "subtitleWhite": 0,
+        "whiteInPgsBox": 0
+      },
+      {
+        "file": "sub-Unavailable.sup-5.png",
+        "seconds": 9.03,
+        "sha256": "27d68ccfe777a39b74cc2b9924da686a21cae183ec005bcb6c6f537c61d91ec8",
+        "movingVideoPatchRGB": [
+          255,
+          255,
+          255
+        ],
+        "subtitleGreen": 578,
+        "subtitleWhite": 0,
+        "whiteInPgsBox": 0
+      }
+    ],
+    "sub-TooLarge.srt": [
+      {
+        "file": "sub-TooLarge.srt-0.png",
+        "seconds": 1.22,
+        "sha256": "4e22b90a9684a1a98d47a97ff56eb3541d0f7d940e899141f006f10e8f21d56b",
+        "movingVideoPatchRGB": [
+          0,
+          0,
+          0
+        ],
+        "subtitleGreen": 541,
+        "subtitleWhite": 25,
+        "whiteInPgsBox": 0
+      },
+      {
+        "file": "sub-TooLarge.srt-1.png",
+        "seconds": 2.86,
+        "sha256": "121d4b16a07222c2b997b765a3264c3a7b4d435a78ee54662dc2d88a19997906",
+        "movingVideoPatchRGB": [
+          165,
+          47,
+          34
+        ],
+        "subtitleGreen": 477,
+        "subtitleWhite": 12,
+        "whiteInPgsBox": 0
+      },
+      {
+        "file": "sub-TooLarge.srt-2.png",
+        "seconds": 4.32,
+        "sha256": "d701265798377b1b66a528faed816e6afeeb1eff7b4fba184c0055962bf9911d",
+        "movingVideoPatchRGB": [
+          165,
+          46,
+          34
+        ],
+        "subtitleGreen": 476,
+        "subtitleWhite": 11,
+        "whiteInPgsBox": 0
+      },
+      {
+        "file": "sub-TooLarge.srt-3.png",
+        "seconds": 5.91,
+        "sha256": "280aa92b04a120e92f3abe273f962af057b195bd9db5217f4916f8746b12f679",
+        "movingVideoPatchRGB": [
+          255,
+          255,
+          255
+        ],
+        "subtitleGreen": 578,
+        "subtitleWhite": 0,
+        "whiteInPgsBox": 0
+      },
+      {
+        "file": "sub-TooLarge.srt-4.png",
+        "seconds": 7.91,
+        "sha256": "1d254f8c95de0c3f09026a85f7f978dd8d77b16f9a08cb4f77e36b3cfd3df534",
+        "movingVideoPatchRGB": [
+          255,
+          255,
+          255
+        ],
+        "subtitleGreen": 578,
+        "subtitleWhite": 0,
+        "whiteInPgsBox": 0
+      },
+      {
+        "file": "sub-TooLarge.srt-5.png",
+        "seconds": 9.39,
+        "sha256": "9d1294855ba03902cee7228223d7399913fc16cb879d1df3f480b7dba5db9a40",
+        "movingVideoPatchRGB": [
+          255,
+          255,
+          255
+        ],
+        "subtitleGreen": 578,
+        "subtitleWhite": 0,
+        "whiteInPgsBox": 0
+      }
+    ],
+    "sub-Invalid.ass": [
+      {
+        "file": "sub-Invalid.ass-0.png",
+        "seconds": 1.33,
+        "sha256": "9944b1454f9005a6012cf2c3e3ccf597496d8badb788f01c3f484e5881d804a1",
+        "movingVideoPatchRGB": [
+          0,
+          0,
+          0
+        ],
+        "subtitleGreen": 542,
+        "subtitleWhite": 26,
+        "whiteInPgsBox": 0
+      },
+      {
+        "file": "sub-Invalid.ass-1.png",
+        "seconds": 2.94,
+        "sha256": "67682b8373f1d861f693423046603dc6a3a3bafc235c052ba45e68d31c460dc5",
+        "movingVideoPatchRGB": [
+          165,
+          165,
+          165
+        ],
+        "subtitleGreen": 471,
+        "subtitleWhite": 11,
+        "whiteInPgsBox": 0
+      },
+      {
+        "file": "sub-Invalid.ass-2.png",
+        "seconds": 4.44,
+        "sha256": "768df037fbab38f476b4b9490d212c3d4532f7fe3c5d9a37a68905cb586a165a",
+        "movingVideoPatchRGB": [
+          165,
+          165,
+          165
+        ],
+        "subtitleGreen": 471,
+        "subtitleWhite": 11,
+        "whiteInPgsBox": 0
+      },
+      {
+        "file": "sub-Invalid.ass-3.png",
+        "seconds": 5.82,
+        "sha256": "bab6c051df230ab1b1e2adf0d0d401bf5f3a31c403118a292f7bab3dd256fd5c",
+        "movingVideoPatchRGB": [
+          255,
+          72,
+          54
+        ],
+        "subtitleGreen": 578,
+        "subtitleWhite": 0,
+        "whiteInPgsBox": 0
+      },
+      {
+        "file": "sub-Invalid.ass-4.png",
+        "seconds": 7.39,
+        "sha256": "9078f1b52a8e9ec92ebd7f10c40f4c44d8f77a4832dfe7742a75abb75b0ec49c",
+        "movingVideoPatchRGB": [
+          255,
+          72,
+          53
+        ],
+        "subtitleGreen": 578,
+        "subtitleWhite": 0,
+        "whiteInPgsBox": 0
+      },
+      {
+        "file": "sub-Invalid.ass-5.png",
+        "seconds": 8.8,
+        "sha256": "215f8ee586362872ee3283d2341cc7790954083487ef66f136a064949d62778a",
+        "movingVideoPatchRGB": [
+          255,
+          255,
+          255
+        ],
+        "subtitleGreen": 578,
+        "subtitleWhite": 0,
+        "whiteInPgsBox": 0
+      }
+    ],
+    "sub-Graphic.sup": [
+      {
+        "file": "sub-Graphic.sup-0.png",
+        "seconds": 1.29,
+        "sha256": "4af8bbe88b1367b3ef2ec56ca715d8bde1a2fec71356dd86b81e6ed4f0ad7ba2",
+        "movingVideoPatchRGB": [
+          0,
+          0,
+          0
+        ],
+        "subtitleGreen": 0,
+        "subtitleWhite": 17,
+        "whiteInPgsBox": 20
+      },
+      {
+        "file": "sub-Graphic.sup-1.png",
+        "seconds": 2.59,
+        "sha256": "2189c7bcf9e905495c6274886ad64f45204265242ef34c2ac73e2e83cbfe9e64",
+        "movingVideoPatchRGB": [
+          0,
+          0,
+          0
+        ],
+        "subtitleGreen": 0,
+        "subtitleWhite": 11,
+        "whiteInPgsBox": 12
+      },
+      {
+        "file": "sub-Graphic.sup-2.png",
+        "seconds": 3.88,
+        "sha256": "0421609c7448da0cb444518d3873232a99ccecc6cc335304d545beab79a25bbb",
+        "movingVideoPatchRGB": [
+          165,
+          165,
+          165
+        ],
+        "subtitleGreen": 0,
+        "subtitleWhite": 11,
+        "whiteInPgsBox": 19
+      },
+      {
+        "file": "sub-Graphic.sup-3.png",
+        "seconds": 5.09,
+        "sha256": "90faabc34b4a44330ad9da6189366988b0f6501078a2e6db4e6637b51c2717e4",
+        "movingVideoPatchRGB": [
+          255,
+          72,
+          54
+        ],
+        "subtitleGreen": 0,
+        "subtitleWhite": 0,
+        "whiteInPgsBox": 20
+      },
+      {
+        "file": "sub-Graphic.sup-4.png",
+        "seconds": 6.35,
+        "sha256": "49640bc9c3b889527f74a066ffc261eda8220dc5929ae77e21d0bf2bf1be7b9b",
+        "movingVideoPatchRGB": [
+          255,
+          72,
+          53
+        ],
+        "subtitleGreen": 0,
+        "subtitleWhite": 0,
+        "whiteInPgsBox": 20
+      },
+      {
+        "file": "sub-Graphic.sup-5.png",
+        "seconds": 7.8,
+        "sha256": "4da105d0ea157446c3613cbded3cdac3e7c0786daa5d11f8170dc69436450008",
+        "movingVideoPatchRGB": [
+          255,
+          255,
+          255
+        ],
+        "subtitleGreen": 0,
+        "subtitleWhite": 0,
+        "whiteInPgsBox": 20
+      }
+    ],
+    "sub-AbsentGraphic.sup": [
+      {
+        "file": "sub-AbsentGraphic.sup-0.png",
+        "seconds": 1.31,
+        "sha256": "fd4c2607f04c069ee0055dc03a13f2e3088133d1df44295683a90ac654c7556f",
+        "movingVideoPatchRGB": [
+          0,
+          0,
+          0
+        ],
+        "subtitleGreen": 0,
+        "subtitleWhite": 26,
+        "whiteInPgsBox": 20
+      },
+      {
+        "file": "sub-AbsentGraphic.sup-1.png",
+        "seconds": 2.67,
+        "sha256": "0e52a675adaea1c10479a057be6d94f13a246723406f9d57da41b8b02c481a14",
+        "movingVideoPatchRGB": [
+          165,
+          46,
+          34
+        ],
+        "subtitleGreen": 0,
+        "subtitleWhite": 11,
+        "whiteInPgsBox": 19
+      },
+      {
+        "file": "sub-AbsentGraphic.sup-2.png",
+        "seconds": 3.99,
+        "sha256": "16553b03448a25f14aea54cc1252ebadbab7325673b30dbdd56c4355bfe57864",
+        "movingVideoPatchRGB": [
+          165,
+          165,
+          165
+        ],
+        "subtitleGreen": 0,
+        "subtitleWhite": 11,
+        "whiteInPgsBox": 19
+      },
+      {
+        "file": "sub-AbsentGraphic.sup-3.png",
+        "seconds": 5.2,
+        "sha256": "36e65c33c4ee708746e2cf855453041273c6c20f6f9e142c5f8d917e4dd3ee7a",
+        "movingVideoPatchRGB": [
+          255,
+          72,
+          54
+        ],
+        "subtitleGreen": 0,
+        "subtitleWhite": 0,
+        "whiteInPgsBox": 20
+      },
+      {
+        "file": "sub-AbsentGraphic.sup-4.png",
+        "seconds": 6.44,
+        "sha256": "f31ce737783224338d626206b72a263e58e893f364710d1400d11c911f039a9c",
+        "movingVideoPatchRGB": [
+          255,
+          72,
+          53
+        ],
+        "subtitleGreen": 0,
+        "subtitleWhite": 0,
+        "whiteInPgsBox": 20
+      },
+      {
+        "file": "sub-AbsentGraphic.sup-5.png",
+        "seconds": 7.87,
+        "sha256": "2b79483d2cf7327f060f30282e8dea38b0005034b7fdf53a52d3eeb9aa6d062b",
+        "movingVideoPatchRGB": [
+          255,
+          255,
+          255
+        ],
+        "subtitleGreen": 0,
+        "subtitleWhite": 0,
+        "whiteInPgsBox": 20
+      }
+    ],
+    "sub-Plain.srt": [
+      {
+        "file": "sub-Plain.srt-0.png",
+        "seconds": 1.16,
+        "sha256": "c819ab8d94a9dbec9075e5601f24186e6d899f90ac77bd1d3fabb3001c2ac483",
+        "movingVideoPatchRGB": [
+          0,
+          0,
+          0
+        ],
+        "subtitleGreen": 0,
+        "subtitleWhite": 17,
+        "whiteInPgsBox": 0
+      },
+      {
+        "file": "sub-Plain.srt-1.png",
+        "seconds": 2.63,
+        "sha256": "7d749a51b5a2ff06e1e9f78b9c62d4ba509c5a9b149cb63b8f381378f1a7fb68",
+        "movingVideoPatchRGB": [
+          165,
+          46,
+          34
+        ],
+        "subtitleGreen": 0,
+        "subtitleWhite": 14,
+        "whiteInPgsBox": 0
+      },
+      {
+        "file": "sub-Plain.srt-2.png",
+        "seconds": 3.98,
+        "sha256": "7133f0ac9a1e2d6abe1769a2df63e46d88334c30623c975fd2ed450ade7e8794",
+        "movingVideoPatchRGB": [
+          165,
+          165,
+          165
+        ],
+        "subtitleGreen": 0,
+        "subtitleWhite": 14,
+        "whiteInPgsBox": 0
+      },
+      {
+        "file": "sub-Plain.srt-3.png",
+        "seconds": 5.16,
+        "sha256": "ad78151b6732b04f1537d948a663d424b779f8d28a615d2268b7c4f18d0f9127",
+        "movingVideoPatchRGB": [
+          255,
+          72,
+          54
+        ],
+        "subtitleGreen": 0,
+        "subtitleWhite": 15,
+        "whiteInPgsBox": 0
+      },
+      {
+        "file": "sub-Plain.srt-4.png",
+        "seconds": 6.46,
+        "sha256": "f9eee57275896f237c0fe5d77890aa878d09f917e4768d5aed24ea1e7b562c4b",
+        "movingVideoPatchRGB": [
+          255,
+          72,
+          53
+        ],
+        "subtitleGreen": 0,
+        "subtitleWhite": 15,
+        "whiteInPgsBox": 0
+      },
+      {
+        "file": "sub-Plain.srt-5.png",
+        "seconds": 7.93,
+        "sha256": "f7d1ab677e6779bf5b56385af3e91c5d6bb4b66329dd4aa87335edead6e058ee",
+        "movingVideoPatchRGB": [
+          255,
+          255,
+          255
+        ],
+        "subtitleGreen": 0,
+        "subtitleWhite": 15,
+        "whiteInPgsBox": 0
+      }
+    ],
+    "returned-to-video": [
+      {
+        "file": "returned-to-video-0.png",
+        "seconds": 2.76,
+        "sha256": "9ec2a7029062952770ee50b18615f859b896e2475da6c4112ed40aaaa34a90c5",
+        "movingVideoPatchRGB": [
+          255,
+          255,
+          255
+        ],
+        "subtitleGreen": 0,
+        "subtitleWhite": 37,
+        "whiteInPgsBox": 0
+      },
+      {
+        "file": "returned-to-video-1.png",
+        "seconds": 4.3,
+        "sha256": "6ff2af41ab13467d1344c5442261230e2a6d4140ce64a18ed3cd1bca528abd22",
+        "movingVideoPatchRGB": [
+          255,
+          255,
+          255
+        ],
+        "subtitleGreen": 0,
+        "subtitleWhite": 37,
+        "whiteInPgsBox": 0
+      },
+      {
+        "file": "returned-to-video-2.png",
+        "seconds": 7.41,
+        "sha256": "019066dd5585dd55611f19c84ef0e4dafd2a754c5a9948869dc2994236b057a4",
+        "movingVideoPatchRGB": [
+          255,
+          255,
+          255
+        ],
+        "subtitleGreen": 0,
+        "subtitleWhite": 37,
+        "whiteInPgsBox": 0
+      },
+      {
+        "file": "returned-to-video-3.png",
+        "seconds": 9.15,
+        "sha256": "cb9a667520e478c72f28fe6f0efedb2c1c06ff02427a5b070af43d46f56091e6",
+        "movingVideoPatchRGB": [
+          255,
+          72,
+          54
+        ],
+        "subtitleGreen": 0,
+        "subtitleWhite": 37,
+        "whiteInPgsBox": 0
+      },
+      {
+        "file": "returned-to-video-4.png",
+        "seconds": 11.04,
+        "sha256": "e8e1c981a0b09d2cd318bdb8baf557b62dac419fcb87c4a61d3ad2340af3e5fa",
+        "movingVideoPatchRGB": [
+          255,
+          72,
+          53
+        ],
+        "subtitleGreen": 0,
+        "subtitleWhite": 37,
+        "whiteInPgsBox": 0
+      },
+      {
+        "file": "returned-to-video-5.png",
+        "seconds": 12.45,
+        "sha256": "32abcbe46b3f424c8538e8ee24bfc7a78a590079d46a4431bf2e0777e9dba9c4",
+        "movingVideoPatchRGB": [
+          255,
+          72,
+          53
+        ],
+        "subtitleGreen": 0,
+        "subtitleWhite": 37,
+        "whiteInPgsBox": 0
+      }
+    ],
+    "sub-Vertical.ass": [
+      {
+        "file": "sub-Vertical.ass-0.png",
+        "seconds": 1.19,
+        "sha256": "942cde0107589f779262f37e4a219ae2edc6cb20c1c0efe1061d3614a0d8b6cb",
+        "movingVideoPatchRGB": [
+          0,
+          0,
+          0
+        ],
+        "subtitleGreen": 0,
+        "subtitleWhite": 21,
+        "whiteInPgsBox": 0
+      },
+      {
+        "file": "sub-Vertical.ass-1.png",
+        "seconds": 2.68,
+        "sha256": "cbbcd730b9371d42303712abe9a06dec9e31521edd31c79ef038bb58f867818d",
+        "movingVideoPatchRGB": [
+          0,
+          0,
+          0
+        ],
+        "subtitleGreen": 0,
+        "subtitleWhite": 11,
+        "whiteInPgsBox": 0
+      },
+      {
+        "file": "sub-Vertical.ass-2.png",
+        "seconds": 3.97,
+        "sha256": "f2955e9b4716dba1d7853745a5b341676c69fe61420ad7e63a4d6f1f0a0da61b",
+        "movingVideoPatchRGB": [
+          165,
+          165,
+          165
+        ],
+        "subtitleGreen": 0,
+        "subtitleWhite": 11,
+        "whiteInPgsBox": 0
+      },
+      {
+        "file": "sub-Vertical.ass-3.png",
+        "seconds": 5.31,
+        "sha256": "59c8efaad55c9a0d69a034e8cbeb9dfd5373085a4e0f7ba558f6513ce1930326",
+        "movingVideoPatchRGB": [
+          255,
+          72,
+          53
+        ],
+        "subtitleGreen": 0,
+        "subtitleWhite": 0,
+        "whiteInPgsBox": 0
+      },
+      {
+        "file": "sub-Vertical.ass-4.png",
+        "seconds": 6.54,
+        "sha256": "42986c6583a8ae4df8bc009a09f253b92708740bf3523752772408535b13a47f",
+        "movingVideoPatchRGB": [
+          255,
+          255,
+          255
+        ],
+        "subtitleGreen": 0,
+        "subtitleWhite": 0,
+        "whiteInPgsBox": 0
+      },
+      {
+        "file": "sub-Vertical.ass-5.png",
+        "seconds": 7.77,
+        "sha256": "2aa83bdff35a00451f9851dc1ca705bb74f298207f225620671932bb82a95db2",
+        "movingVideoPatchRGB": [
+          255,
+          72,
+          54
+        ],
+        "subtitleGreen": 0,
+        "subtitleWhite": 0,
+        "whiteInPgsBox": 0
+      }
+    ],
+    "sub-FontBudget.ass": [
+      {
+        "file": "sub-FontBudget.ass-0.png",
+        "seconds": 1.33,
+        "sha256": "5e367e698ca902f2e14ae78e7930601bcd4b08969581b668566642af8bb8ae5f",
+        "movingVideoPatchRGB": [
+          0,
+          0,
+          0
+        ],
+        "subtitleGreen": 0,
+        "subtitleWhite": 24,
+        "whiteInPgsBox": 0
+      },
+      {
+        "file": "sub-FontBudget.ass-1.png",
+        "seconds": 2.69,
+        "sha256": "2996cad1588399ea7c4b22490c6ced6eda8b645eac063a7c6f1a89ef94ea06d1",
+        "movingVideoPatchRGB": [
+          165,
+          165,
+          165
+        ],
+        "subtitleGreen": 0,
+        "subtitleWhite": 11,
+        "whiteInPgsBox": 0
+      },
+      {
+        "file": "sub-FontBudget.ass-2.png",
+        "seconds": 3.99,
+        "sha256": "cff9d6e3265f891dd5eb31c4f377b7a672fc43877d113e9f4b9c0dd209e9865f",
+        "movingVideoPatchRGB": [
+          165,
+          47,
+          34
+        ],
+        "subtitleGreen": 0,
+        "subtitleWhite": 11,
+        "whiteInPgsBox": 0
+      },
+      {
+        "file": "sub-FontBudget.ass-3.png",
+        "seconds": 5.13,
+        "sha256": "4c682d93b217ad41c7b33448aae026f66c701711fdf073864db1686ec6232fd0",
+        "movingVideoPatchRGB": [
+          255,
+          72,
+          53
+        ],
+        "subtitleGreen": 0,
+        "subtitleWhite": 0,
+        "whiteInPgsBox": 0
+      },
+      {
+        "file": "sub-FontBudget.ass-4.png",
+        "seconds": 6.51,
+        "sha256": "6650c10e627c846b007bffcf7328004aad8ec6beb2b98d48c651fc4941fef524",
+        "movingVideoPatchRGB": [
+          255,
+          255,
+          255
+        ],
+        "subtitleGreen": 0,
+        "subtitleWhite": 0,
+        "whiteInPgsBox": 0
+      },
+      {
+        "file": "sub-FontBudget.ass-5.png",
+        "seconds": 7.72,
+        "sha256": "3366bc80c7bd38d64fa05d76723b46ac87ff5f39ea77082bb2e645e863e075a8",
+        "movingVideoPatchRGB": [
+          255,
+          72,
+          54
+        ],
+        "subtitleGreen": 0,
+        "subtitleWhite": 0,
+        "whiteInPgsBox": 0
+      }
+    ],
+    "embedded-on": [
+      {
+        "file": "embedded-on-0.png",
+        "seconds": 1.35,
+        "sha256": "514efc8cd988c045da2ab91dc7c0f9511e88ba3869d5c6fe6b8ff4a3669690ea",
+        "movingVideoPatchRGB": [
+          165,
+          47,
+          34
+        ],
+        "subtitleGreen": 0,
+        "subtitleWhite": 11,
+        "whiteInPgsBox": 0
+      },
+      {
+        "file": "embedded-on-1.png",
+        "seconds": 2.81,
+        "sha256": "bd29c09efe09e3ec3dd325ac57791e28e66f68367cddca9c289301a6bd478b95",
+        "movingVideoPatchRGB": [
+          165,
+          46,
+          34
+        ],
+        "subtitleGreen": 0,
+        "subtitleWhite": 11,
+        "whiteInPgsBox": 0
+      },
+      {
+        "file": "embedded-on-2.png",
+        "seconds": 4.19,
+        "sha256": "9aa028d143734ee6707ad94c9f436e17e1a0b6372c11339f9897f2c2d0b602b4",
+        "movingVideoPatchRGB": [
+          255,
+          255,
+          255
+        ],
+        "subtitleGreen": 0,
+        "subtitleWhite": 33,
+        "whiteInPgsBox": 0
+      },
+      {
+        "file": "embedded-on-3.png",
+        "seconds": 5.43,
+        "sha256": "2eb649a1265d44bb882398658cb502a4c0fe21a0215574caf9f8fb5fe6bcb7d0",
+        "movingVideoPatchRGB": [
+          255,
+          255,
+          255
+        ],
+        "subtitleGreen": 0,
+        "subtitleWhite": 33,
+        "whiteInPgsBox": 0
+      },
+      {
+        "file": "embedded-on-4.png",
+        "seconds": 6.96,
+        "sha256": "127cbb25e7453adcd9f2a8b66617b761d1555fb43b5befad8286a1dbfa082fc4",
+        "movingVideoPatchRGB": [
+          255,
+          72,
+          53
+        ],
+        "subtitleGreen": 0,
+        "subtitleWhite": 33,
+        "whiteInPgsBox": 0
+      },
+      {
+        "file": "embedded-on-5.png",
+        "seconds": 8.23,
+        "sha256": "f2664a922840f6c5c1f519335a8c51b71fd83137ef1587a0f9774031a06e7a50",
+        "movingVideoPatchRGB": [
+          255,
+          255,
+          255
+        ],
+        "subtitleGreen": 0,
+        "subtitleWhite": 33,
+        "whiteInPgsBox": 0
+      },
+      {
+        "file": "embedded-on-6.png",
+        "seconds": 9.51,
+        "sha256": "4648f3f78b55c343c677d00fc67451d4acdf8c811dcc60fb54449fa32696ed7e",
+        "movingVideoPatchRGB": [
+          255,
+          255,
+          255
+        ],
+        "subtitleGreen": 0,
+        "subtitleWhite": 33,
+        "whiteInPgsBox": 0
+      }
+    ],
+    "pq-scene": [
+      {
+        "file": "pq-scene-0.png",
+        "seconds": 1.28,
+        "sha256": "7b306d34e6c226039a34acb35acba5745b842cbc5578261fd02fae273c0ff240",
+        "movingVideoPatchRGB": [
+          255,
+          215,
+          0
+        ],
+        "subtitleGreen": 594,
+        "subtitleWhite": 1076,
+        "whiteInPgsBox": 0
+      },
+      {
+        "file": "pq-scene-1.png",
+        "seconds": 2.57,
+        "sha256": "4e29e7137a2cab6511d7268e8b7f7065f50aa5fb8e68b9d99048330085b990b6",
+        "movingVideoPatchRGB": [
+          255,
+          215,
+          0
+        ],
+        "subtitleGreen": 594,
+        "subtitleWhite": 1076,
+        "whiteInPgsBox": 0
+      },
+      {
+        "file": "pq-scene-2.png",
+        "seconds": 3.86,
+        "sha256": "963e0ff7c2b0a2299c3a55a916f4955f65e8156b1040f185b330d5999d75eadd",
+        "movingVideoPatchRGB": [
+          255,
+          216,
+          0
+        ],
+        "subtitleGreen": 594,
+        "subtitleWhite": 1076,
+        "whiteInPgsBox": 0
+      },
+      {
+        "file": "pq-scene-3.png",
+        "seconds": 5.17,
+        "sha256": "c55f0c9072547c2672ee6d98ce695ca7068e6c79eea4937cc40a86223ffa51d8",
+        "movingVideoPatchRGB": [
+          255,
+          217,
+          0
+        ],
+        "subtitleGreen": 594,
+        "subtitleWhite": 1076,
+        "whiteInPgsBox": 0
+      }
+    ],
+    "pq-sub-Fallback.ass": [
+      {
+        "file": "pq-sub-Fallback.ass-0.png",
+        "seconds": 1.22,
+        "sha256": "f70b76d6c3477d1f77a3fc2074122140411bf3f1016519eda7d9db947fff7579",
+        "movingVideoPatchRGB": [
+          0,
+          0,
+          0
+        ],
+        "subtitleGreen": 546,
+        "subtitleWhite": 17,
+        "whiteInPgsBox": 0
+      },
+      {
+        "file": "pq-sub-Fallback.ass-1.png",
+        "seconds": 2.5,
+        "sha256": "f70b76d6c3477d1f77a3fc2074122140411bf3f1016519eda7d9db947fff7579",
+        "movingVideoPatchRGB": [
+          0,
+          0,
+          0
+        ],
+        "subtitleGreen": 546,
+        "subtitleWhite": 17,
+        "whiteInPgsBox": 0
+      },
+      {
+        "file": "pq-sub-Fallback.ass-2.png",
+        "seconds": 4.75,
+        "sha256": "8a151f81856edf20eed582e84f274780dc2e374e3d8bdcbe135e8927f78fccb2",
+        "movingVideoPatchRGB": [
+          0,
+          0,
+          0
+        ],
+        "subtitleGreen": 485,
+        "subtitleWhite": 18,
+        "whiteInPgsBox": 0
+      },
+      {
+        "file": "pq-sub-Fallback.ass-3.png",
+        "seconds": 6.14,
+        "sha256": "e49568e934afb8c86549bb0aebe840cfa619492ba0b43e88bf8ce44aab9749f7",
+        "movingVideoPatchRGB": [
+          192,
+          192,
+          0
+        ],
+        "subtitleGreen": 1165,
+        "subtitleWhite": 565,
+        "whiteInPgsBox": 0
+      },
+      {
+        "file": "pq-sub-Fallback.ass-4.png",
+        "seconds": 7.6,
+        "sha256": "a53af4961a6ce3cbdc366d02f1c05d82ed264b34163b50b9bae5a7e72521f0a7",
+        "movingVideoPatchRGB": [
+          192,
+          192,
+          0
+        ],
+        "subtitleGreen": 1165,
+        "subtitleWhite": 565,
+        "whiteInPgsBox": 0
+      },
+      {
+        "file": "pq-sub-Fallback.ass-5.png",
+        "seconds": 9.04,
+        "sha256": "45d635e4cd4da40f4fd9c0aa195eb675297b0a09bbad6b3cc82d1c6648ee63ad",
+        "movingVideoPatchRGB": [
+          192,
+          192,
+          0
+        ],
+        "subtitleGreen": 1165,
+        "subtitleWhite": 565,
+        "whiteInPgsBox": 0
+      }
+    ]
+  },
+  "archive": {
+    "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-remaining-sweep/subtitle-captures.tar.xz",
+    "sha256": "bf4a8798214e04d25ae0456d488fb81df98d6b79b17f8161b0c2497c0999a916"
+  },
+  "regressions": {
+    "sdk-subtitle": 124,
+    "tvs-subtitle": 8,
+    "green-final": 123,
+    "analyze": [
+      "Analyzing tvs...                                                ",
+      "No issues found! (ran in 8.6s)"
+    ],
+    "package": [
+      "Android release identity verified",
+      "Player JNI callbacks verified",
+      "Package: com.example.tvs",
+      "Version: 1.2.9"
+    ]
+  },
+  "audio": {
+    "before-home": [
+      {
+        "state": "started",
+        "type": "android",
+        "usage": "USAGE_MEDIA"
+      }
+    ],
+    "home": [
+      {
+        "state": "started",
+        "type": "android",
+        "usage": "USAGE_MEDIA"
+      }
+    ],
+    "returned": [
+      {
+        "state": "started",
+        "type": "android",
+        "usage": "USAGE_MEDIA"
+      }
+    ]
+  },
+  "surfaceWhilePQ": [
+    "ColorMode::NATIVE (0)",
+    "Current color mode: ColorMode::NATIVE (0)",
+    "wideColorGamut=0, hdr10=1, colorMode=ColorMode::NATIVE, dataspace: Default (0)",
+    "FramebufferSurface: dataspace: Default(0)"
+  ],
+  "strongETagMenu": [
+    "字幕",
+    "关闭字幕",
+    "内封字幕轨 1 · eng",
+    "加载外挂字幕"
+  ],
+  "embeddedMenuInput": {
+    "file": "short.mkv",
+    "sha256": "4b0f2f852cf6d3ad13ee729d59d7bd19e278c6ddb377275fe369f758c4d455d7",
+    "bytes": 132904,
+    "streams": [
+      {
+        "index": 0,
+        "codec_name": "h264",
+        "codec_type": "video",
+        "tags": {}
+      },
+      {
+        "index": 1,
+        "codec_name": "aac",
+        "codec_type": "audio",
+        "tags": {
+          "language": "eng"
+        }
+      },
+      {
+        "index": 2,
+        "codec_name": "subrip",
+        "codec_type": "subtitle",
+        "tags": {
+          "language": "eng"
+        }
+      }
+    ],
+    "conditionalRangeResponses": 2,
+    "observedResponseRanges": [
+      "bytes=1060-",
+      "bytes=132275-"
+    ]
+  }
+}

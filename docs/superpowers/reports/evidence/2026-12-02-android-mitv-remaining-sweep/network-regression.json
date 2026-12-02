@@ -1,0 +1,93 @@
+{
+  "packageSha256": "3ebf1e8daa58d1a47b5479ea5dd061a69e11cd785ed6c30700cb7fd2af77fbc6",
+  "cases": {
+    "current-dns": {
+      "faultOriginEvents": [],
+      "pid": 10195,
+      "message": "所有可用直播源播放失败。源 1/1（启动播放）：无法解析播放服务器地址，请检查网络或源地址（参考编号：tvs-28f9721682cd4799）。请检查网络或源配置后重新选择频道，或尝试其他线路。",
+      "proxyDnsIds": [
+        "tvs-28f9721682cd4799"
+      ],
+      "native": [
+        {
+          "reference": "11c2672c-43f2-415d-8076-ad900f16a49a",
+          "http": "502",
+          "code": "network.http_status.502"
+        },
+        {
+          "reference": "c5091a4b-2d8a-4ae1-b6e6-7d09e52c17bc",
+          "http": "none",
+          "code": "load.cancelled"
+        }
+      ],
+      "requestEvents": [],
+      "sampledRGB": null,
+      "leaks": false,
+      "screenshot": {
+        "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-remaining-sweep/current-dns.png",
+        "sha256": "b2751966005affffa27d6726c685b4d1f66f9f5f9976ae1cc727d8faf37b53ff"
+      }
+    },
+    "current-500": {
+      "faultOriginEvents": [
+        {
+          "time": 1796154673.3809228,
+          "path": "/500.mp4",
+          "status": 500
+        },
+        {
+          "time": 1796154673.444148,
+          "path": "/500.mp4",
+          "status": 500
+        },
+        {
+          "time": 1796154674.489055,
+          "path": "/500.mp4",
+          "status": 500
+        },
+        {
+          "time": 1796154676.548088,
+          "path": "/500.mp4",
+          "status": 500
+        }
+      ],
+      "pid": 10547,
+      "message": "所有可用直播源播放失败。源 1/1（启动播放）：播放服务器发生错误（HTTP 500），请稍后重试或更换线路（参考编号：f958bb18-a332-4ecc-b6c4-6a94ea9815f0）。请检查网络或源配置后重新选择频道，或尝试其他线路。",
+      "proxyDnsIds": [],
+      "native": [
+        {
+          "reference": "f034a04b-813e-4629-9bf9-136de318b525",
+          "http": "500",
+          "code": "network.http_status.500"
+        },
+        {
+          "reference": "99c87452-9dfc-4dbd-933b-6f932d792960",
+          "http": "500",
+          "code": "network.http_status.500"
+        },
+        {
+          "reference": "e11b1fae-16fe-4139-bf60-a604a12a761a",
+          "http": "500",
+          "code": "network.http_status.500"
+        },
+        {
+          "reference": "bf0dce06-b76d-460b-83c8-8159a783881f",
+          "http": "500",
+          "code": "network.http_status.500"
+        },
+        {
+          "reference": "f958bb18-a332-4ecc-b6c4-6a94ea9815f0",
+          "http": "500",
+          "code": "network.http_status.500"
+        }
+      ],
+      "requestEvents": [],
+      "sampledRGB": null,
+      "leaks": false,
+      "screenshot": {
+        "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-remaining-sweep/current-500.png",
+        "sha256": "f9c1c17f2c15ff619a97262bcd3fd928aa841678175c108aa8dc96001f563b4f"
+      }
+    }
+  }
+}
