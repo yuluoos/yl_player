@@ -1,0 +1,117 @@
+{
+  "scope": "TVS 正式 armv7 点播入口、Direction Pad 手动音轨切换与内置音频路由",
+  "device": "MiTV-MTTP0",
+  "api": 28,
+  "package": "com.example.tvs",
+  "versionName": "1.2.9",
+  "versionCode": 1002,
+  "minSdk": 24,
+  "installedBaseApk": {
+    "before": "99fceb2d46f60e836d1676367b79712797098aaecaca9ba76d8f82f42f0e28e7",
+    "after": "f84cf98ce093c7f43211b906f937807b08a6790aa7a0b036e21a07ab30cdca8d",
+    "device": "MiTV-MTTP0"
+  },
+  "certificateSha256": "57fda7cad32f5288520ca0d2f673dbd776082322a2e080bc5a43131ae1835050",
+  "tvsBase": "8b0f581af8e53d0a1064e59bf8639690dec10501",
+  "tvsModifiedProductionFiles": {
+    "lib/pages/player/widgets/playing_overlay.dart": "9e4264539d4041a176573689e3be3d6b73e34a241a67eb1a8065269d10182c9b",
+    "lib/pages/player/widgets/video_audio_track_button.dart": "bd9a6e83f25bc862bfe01ab257ac3598b04aff0e9a97c7095ddbeabd14d643e6",
+    "lib/pages/player/widgets/video_subtitle_button.dart": "0acace0039b77e1a43704cb8a7dbe2d469855d95af24d47fccc66dddd92add31",
+    "lib/providers/player_provider.dart": "54f0d6cb4917e8fdcdba18a819ab768fed56a15899697b6cc9884535718aceab",
+    "lib/providers/player_provider.g.dart": "721c7e9ac689a7afa2eb36f62bc19dd620643831175acfcca1e1d56292821d0c",
+    "assets/js/node-main-template.js": "aa78f42188e8867ba01d5f318f9505e007996a1c68d53b8ef3f7957baea682c2",
+    "lib/services/node_service.dart": "94afb1988f736370ee247b26bb9bb7f1059e88ab8f3f016ebf5c3cc360373897"
+  },
+  "resolvedPlayerCommit": "41e0b7fb9e2a7559a6158f008a157e66b9fd9f24",
+  "fixture": {
+    "sha256": "5f751057afb978c4bd2d31b5f93bc19ce2304109bd50a1cc0dd7495ed0cbc93a",
+    "container": "Matroska",
+    "streams": [
+      {
+        "index": 0,
+        "codec_name": "h264",
+        "tags": {}
+      },
+      {
+        "index": 1,
+        "codec_name": "aac",
+        "sample_rate": "44100",
+        "channels": 1,
+        "tags": {
+          "language": "eng",
+          "title": "Main"
+        }
+      },
+      {
+        "index": 2,
+        "codec_name": "aac",
+        "sample_rate": "48000",
+        "channels": 2,
+        "tags": {
+          "language": "jpn",
+          "title": "Commentary"
+        }
+      }
+    ],
+    "title": "QA Tracks - QA Main",
+    "transport": "TVS 点播订阅、HTTP Range、强 ETag"
+  },
+  "before": "相同片源，旧包工具栏有字幕按钮，缺少音轨按钮。",
+  "method": "在新包打开音轨菜单，方向下和确认选择 Commentary，再用方向上和确认返回 Main。每次重新打开菜单，采集屏幕与同进程 AudioFlinger 活动行。",
+  "steps": [
+    {
+      "screenshot": "main.png",
+      "displayedPosition": "01:33",
+      "checkedTrack": "1 · Main · en",
+      "tvsPid": 26164,
+      "audioSession": 11265,
+      "active": true,
+      "usage": "USAGE_MEDIA",
+      "sampleRateHz": 44100,
+      "channelMaskHex": "00000001"
+    },
+    {
+      "screenshot": "commentary.png",
+      "displayedPosition": "01:47",
+      "checkedTrack": "2 · Commentary · ja",
+      "tvsPid": 26164,
+      "audioSession": 11265,
+      "active": true,
+      "usage": "USAGE_MEDIA",
+      "sampleRateHz": 48000,
+      "channelMaskHex": "00000003"
+    },
+    {
+      "screenshot": "return.png",
+      "displayedPosition": "01:59",
+      "checkedTrack": "1 · Main · en",
+      "tvsPid": 26164,
+      "audioSession": 11265,
+      "active": true,
+      "usage": "USAGE_MEDIA",
+      "sampleRateHz": 44100,
+      "channelMaskHex": "00000001"
+    }
+  ],
+  "screenshotSha256": {
+    "main.png": "7301dd6bfeb6b5c1a2a77fa23b9b714a87d3e5c4b67a22cebb47c035fbfafd60",
+    "commentary.png": "382ec4f73edd00494555572f56c7170eb5c31a8742b2e71a0de1214367a4ff3a",
+    "return.png": "c3011fc952bc7e6f3c57b7f288d0602340b7ea87c81051bdf711bb11847b6606",
+    "before.png": "66d0eb6ff687127de642ca59117cddbf5c805d128af0ae5f3e90afd7afd52ae8"
+  },
+  "cleanup": {
+    "originalOnlyAndSelected": true,
+    "originalHomeVerified": true,
+    "testSubscriptionRemoved": true,
+    "reverseRemoved": true,
+    "formalPackage": "f84cf98ce093c7f43211b906f937807b08a6790aa7a0b036e21a07ab30cdca8d",
+    "ownedHistoryRemoved": [
+      "QA Tracks"
+    ]
+  },
+  "scopeRemaining": [
+    "外接音频设备与路由变更",
+    "物理扬声器听测",
+    "其他设备与格式矩阵"
+  ]
+}

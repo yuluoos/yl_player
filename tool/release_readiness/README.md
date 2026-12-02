@@ -81,6 +81,10 @@ Android ERR-10 整组通过。位图解码回调失败及其过期回调有独�
 
 电视原机没有文件选择器，通过播放器加载外挂字幕时提示“无法打开字幕文件，请重新选择”。临时测试选择器提供自有文件后，正式包分别覆盖了缺字库时的字体回退、不支持的垂直字体、字体种类和文件大小上限、损坏 ASS、无法读取的 SUP 和缺图形对象的 PGS。替换失败后保留原字幕，视频中的白块持续交替。另在明文 PQ 色条上读到了 ASS 字符；受保护 HDR 与实际面板亮度仍待验收。[字幕与画面回执](../../docs/superpowers/reports/evidence/2026-12-02-android-mitv-remaining-sweep/subtitles.json) · [本机逐组范围](../../docs/superpowers/reports/2026-12-02-android-mitv-remaining-sweep.md)
 
+## 2026-12-02 小米电视点播订阅热切换
+
+旧正式包在切回原点播订阅时显示超时。修复包在小米电视前台分别用标准订阅和普通 HTTP 订阅完成往返切换，四次均核对了选中订阅、目标首页和进程号。测试源已移除，电视保留原订阅和最终签名包。[正式 armv7 实机复验回执](../../docs/superpowers/reports/evidence/2026-12-02-android-mitv-vod-hot-switch/receipt.json)
+
 ## 2026-12-02 小米电视正式包 DASH、直播时钟与设备条件
 
 同一份静态 MPD 在旧正式包的普通订阅入口只收到两次清单请求，电视报告媒体格式不受支持。让脚本直接返回这份清单时，电视显示了两个 Period 的标记画面。修复后，TVS 普通订阅将原始清单地址交给原生 DASH 播放器。签名 armv7 APK 覆盖安装后回读的 SHA-256 为 `3ebf1e8daa58d1a47b5479ea5dd061a69e11cd785ed6c30700cb7fd2af77fbc6`。该入口收到 23 次清单和分段请求，画面依次出现绿、蓝、黄、青。SegmentList、SegmentBase 两种清单均收到 206 范围响应，跨 AVC/HEVC、轨道增减和时间间隙的逐案请求与画面已归档。固定档位策略、实际声轨切换和物理音画同步分别验收。[DASH 实机回执](../../docs/superpowers/reports/evidence/2026-12-02-android-mitv-remaining-sweep/dash.json)

@@ -1,0 +1,104 @@
+{
+  "scope": "Android API 24 arm64 模拟器，TVS 正式签名分发包冷启动、订阅管理、ERR-01",
+  "app": "com.example.tvs",
+  "version": "1.2.9 (1002)",
+  "minSdk": 24,
+  "certificateSha256": "57fda7cad32f5288520ca0d2f673dbd776082322a2e080bc5a43131ae1835050",
+  "installedBaseApk": {
+    "sha256": "2055c48e4518d238749e4394a070e7d98b5ad88cef5a9912355a0577719061b5",
+    "api": "24",
+    "abi": "arm64-v8a",
+    "launch": [
+      "Starting: Intent { cmp=com.example.tvs/.MainActivity }",
+      "Status: ok",
+      "Activity: com.example.tvs/.MainActivity",
+      "ThisTime: 999",
+      "TotalTime: 999",
+      "WaitTime: 1057",
+      "Complete"
+    ]
+  },
+  "coldStartUI": {
+    "pid": "3161",
+    "managementTitle": "订阅管理",
+    "emptyState": "暂无订阅源\n按确认键添加"
+  },
+  "signedArmv7CompanionReceipt": "../2026-12-02-android-mitv-audio-tracks/receipt.json",
+  "httpResponses": [
+    {
+      "mode": "html",
+      "status": 200,
+      "type": "text/html",
+      "countBytes": 28
+    },
+    {
+      "mode": "2",
+      "status": 200,
+      "type": "application/vnd.apple.mpegurl",
+      "countBytes": 130
+    },
+    {
+      "mode": "html",
+      "status": 200,
+      "type": "text/html",
+      "countBytes": 28
+    },
+    {
+      "mode": "3",
+      "status": 200,
+      "type": "application/vnd.apple.mpegurl",
+      "countBytes": 191
+    }
+  ],
+  "observedLabels": {
+    "html-add": [
+      "Back\nBack",
+      "直播源管理",
+      "添加",
+      "暂无直播源\n按确认键添加",
+      "添加订阅失败：本次返回网页内容，未添加订阅。请确认订阅内容或稍后重试。参考编号：e9e66fe4a28ed032"
+    ],
+    "html-refresh": [
+      "Back\nBack",
+      "直播源管理",
+      "添加",
+      "QA-Android24\n2 个频道",
+      "\n刷新直播源",
+      "添加直播源",
+      "刷新订阅失败：本次返回网页内容，未更新频道。请确认订阅内容或稍后重试。参考编号：daed5cccd3b8198b"
+    ],
+    "cached-two": [
+      "Back\nBack",
+      "直播源管理",
+      "添加",
+      "QA-Android24\n2 个频道",
+      "\n刷新直播源",
+      "添加直播源"
+    ],
+    "valid-three": [
+      "Back\nBack",
+      "直播源管理",
+      "添加",
+      "QA-Android24\n3 个频道",
+      "\n刷新直播源",
+      "添加直播源",
+      "刷新成功"
+    ],
+    "persisted-three": [
+      "Back\nBack",
+      "直播源管理",
+      "添加",
+      "QA-Android24\n3 个频道",
+      "\n刷新直播源",
+      "添加直播源"
+    ]
+  },
+  "imageSha256": {
+    "consumer-ready.png": "9b0d29abb637353f67c845b5382a2f773f163f966cfab46aa9d5729926ca296f",
+    "html-add.png": "f2e7a38edd9fea9bfbdcdf03eb4a7c7b1261e7763f1c0b0764abdcc8fb85c6a7",
+    "html-refresh.png": "2e2e9bccbff37755901780487bc4871a6a4c35d98d7bf7f0252b4ef585b47c7d",
+    "cached-two.png": "005704271a9770b79bf85dcc697e3a3f730ac3fe645d142e511e9477ffc4a48e",
+    "persisted-three.png": "7f196094bce039b5d722b1b767e1cfa3dff4c84a0934db8d8b860a2e23fb4227"
+  },
+  "cleanup": "已卸载本轮测试应用及数据并关闭独立模拟器。"
+}

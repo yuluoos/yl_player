@@ -1,0 +1,27 @@
+{
+  "scope": "Android API 24 arm64 本地模拟器",
+  "playerCheckout": "e11287b059214986d7ad20992d25a66e078efe32",
+  "profile": {
+    "api": 24,
+    "abi": "arm64-v8a",
+    "fingerprint": "google/sdk_google_phone_arm64/generic_arm64:7.0/NYC/8695085:userdebug/dev-keys",
+    "avcDecoderDeclarations": {
+      "/system/etc/media_codecs.xml": [],
+      "/system/etc/media_codecs_google_video.xml": [
+        "OMX.google.h264.decoder"
+      ],
+      "/system/etc/media_codecs_google_audio.xml": [],
+      "/system/etc/media_codecs_google_telephony.xml": []
+    }
+  },
+  "suite": "integration_test/android_progressive_playback_test.dart",
+  "runner": "tool/run_android_integration.py --all-suites",
+  "partition": "android24.simulator",
+  "flutterFileReporterSha256": "0e577f0bcfa583e89a321118e79bc2651236ab02a4bb437b33075922dd288a1e",
+  "passedCases": [
+    "Audio-only strict Ready is independent of First Frame and native background suspends",
+    "API24 strict video rejects name-only hardware evidence before public commit"
+  ],
+  "groupExitCode": 0,
+  "scopeRemaining": "九项正向视频用例仍需具有合格 AVC 解码器的 API 24 真机。"
+}

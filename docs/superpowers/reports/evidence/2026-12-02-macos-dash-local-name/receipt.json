@@ -1,0 +1,31 @@
+{
+  "scope": "macOS arm64 独立 Release 播放器",
+  "testName": "自有 .local. 名称",
+  "connectTimeoutSeconds": 70,
+  "observations": {
+    "resolver": "negative",
+    "lookupMilliseconds": 35013,
+    "manifest": {
+      "code": "network.connect_timeout",
+      "attemptMilliseconds": 70060,
+      "message": "The connection to the media server timed out.",
+      "scope": "command",
+      "reference": "apple-f0c21237-4167-4e6d-8b34-c5e600298f7f",
+      "diagnosticPresent": true,
+      "redacted": true
+    },
+    "child": {
+      "code": "network.connect_timeout",
+      "attemptMilliseconds": 70043,
+      "message": "The connection to the media server timed out.",
+      "scope": "command",
+      "reference": "apple-e5d15c8a-cf54-40ed-a3d9-2daf1212ba0c",
+      "diagnosticPresent": true,
+      "redacted": true
+    },
+    "localManifestRequests": 1,
+    "otherLocalRequests": 0,
+    "release": true
+  },
+  "scopeRemaining": "系统解析预检判定名称不存在。播放器两个入口均超时。仍需受控公共 DNS 负应答和对应传输阶段的观测。"
+}

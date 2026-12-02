@@ -1720,12 +1720,37 @@
     },
     "android-mitv-current-scope-review-20261202": {
       "path": "docs/superpowers/reports/2026-12-02-android-mitv-remaining-sweep.md",
-      "sha256": "9a3b881e395dbb44f3cccf0445ca4be905539bc93b5d414b9c4f367b954c7075",
+      "sha256": "af0af17ee5267e77126dc6970aea09db7e08f9b354306497aa876a28e7f502d5",
       "kind": "report"
     },
     "android-mitv-post-test-device-state-20261202": {
       "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-remaining-sweep/cleanup.json",
       "sha256": "7e748fcb847497b41d03d1d8c121d65efde7e94b7d6729d9e762ba0fc17a1704",
+      "kind": "report"
+    },
+    "android-mitv-vod-hot-switch-20261202": {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-vod-hot-switch/receipt.json",
+      "sha256": "168c742d6d5fea711979aa0ecc1f00d659bb6de86d36ace79b702615480ce4fd",
+      "kind": "report"
+    },
+    "android-mitv-audio-track-switch-20261202": {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-audio-tracks/receipt.json",
+      "sha256": "c3bbd9501da80ae0861069d03c72754437c618d779c73c4f98d99c9a7889059e",
+      "kind": "report"
+    },
+    "android-api24-arm64-simulator-20261202": {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-api24-arm64/receipt.json",
+      "sha256": "9a46a6eb534ea84b151684915897e7af42a48b2a676b117d7a448d93ab00d5c9",
+      "kind": "report"
+    },
+    "macos-local-name-dash-timeout-20261202": {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-macos-dash-local-name/receipt.json",
+      "sha256": "a3656ffab7e2c6b2f2d7757c836bb6eb0e62f090bfb34ae163baf94ca9f4663c",
+      "kind": "report"
+    },
+    "android-api24-arm64-tvs-distribution-20261202": {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-api24-arm64/tvs-distribution.json",
+      "sha256": "a81ea584429b40310a0d2240d5e87650db5dd601b698765d07a8112286763997",
       "kind": "report"
     }
   },
@@ -2126,10 +2151,11 @@
         "android-mitv-track-and-subtitle-20261122",
         "android-mitv-signed-dash-20261202",
         "android-mitv-signed-subtitle-boundaries-20261202",
-        "android-mitv-signed-vod-dash-seek-20261202"
+        "android-mitv-signed-vod-dash-seek-20261202",
+        "android-mitv-audio-track-switch-20261202"
       ],
       "acceptance": null,
-      "nextAction": "qualify-other-device-track-switch-and-audio-route-boundaries-after-api28-fixed-dash-video-passes"
+      "nextAction": "qualify-other-device-format-combinations-and-external-routes-after-mitv-manual-audio-switch"
     },
     {
       "requirement": "CAP-FORMAT",
@@ -2469,10 +2495,11 @@
         "remaining-main-merge-20261027",
         "remaining-local-acceptance-20261028",
         "android-mitv-request-budgets-consumer-20261122",
-        "android-mitv-distribution-err11-err01-20261202"
+        "android-mitv-distribution-err11-err01-20261202",
+        "android-api24-arm64-tvs-distribution-20261202"
       ],
       "acceptance": null,
-      "nextAction": "qualify-remaining-consumers-after-tvs-distribution-html-add-refresh-and-cache-recovery"
+      "nextAction": "qualify-remaining-consumers-after-tvs-armv7-api28-and-arm64-api24-html-add-refresh-and-persistent-cache-recovery"
     },
     {
       "requirement": "ERR-01",
@@ -2558,10 +2585,11 @@
         "remaining-main-merge-20261027",
         "remaining-local-acceptance-20261028",
         "apple-dash-network-20261130",
-        "apple-live-errors-and-release-consumers-20261201"
+        "apple-live-errors-and-release-consumers-20261201",
+        "macos-local-name-dash-timeout-20261202"
       ],
       "acceptance": null,
-      "nextAction": "verify-public-dns-failure-on-manifest-and-child-with-negative-system-resolver"
+      "nextAction": "verify-controlled-public-dns-negative-response-and-transport-failure-for-manifest-and-child"
     },
     {
       "requirement": "ERR-03",
@@ -3152,7 +3180,8 @@
         "android-mitv-remaining-acceptance-20261122",
         "android-mitv-memory-lifecycle-and-focus-20261122",
         "android-mitv-output-and-input-scope-20261202",
-        "android-mitv-signed-subtitle-boundaries-20261202"
+        "android-mitv-signed-subtitle-boundaries-20261202",
+        "android-mitv-audio-track-switch-20261202"
       ],
       "acceptance": null,
       "nextAction": "verify-external-route-changes-after-mitv-peer-focus-pass"
@@ -3518,10 +3547,12 @@
         "android-mitv-cold-speed-hls-20261122",
         "android-mitv-3x-cold-start-20261122",
         "android-jvm-and-emulators-fca3d1ca",
-        "android-mitv-output-and-input-scope-20261202"
+        "android-mitv-output-and-input-scope-20261202",
+        "android-api24-arm64-simulator-20261202",
+        "android-api24-arm64-tvs-distribution-20261202"
       ],
       "acceptance": null,
-      "nextAction": "qualify-minimum-api24-after-low-memory-32bit-api28-run"
+      "nextAction": "run-nine-positive-video-cases-on-api24-hardware-with-qualified-avc-decoding"
     },
     {
       "requirement": "REG-OS",
@@ -3652,7 +3683,7 @@
         "android-mitv-signed-vod-dash-seek-20261202",
         "android-mitv-signed-subtitle-window-fix-20261202",
         "android-mitv-current-scope-review-20261202",
-        "android-mitv-post-test-device-state-20261202"
+        "android-mitv-vod-hot-switch-20261202"
       ],
       "acceptance": null,
       "nextAction": "qualify-remaining-distribution-profiles-after-five-builds-and-apple-release-runtime"

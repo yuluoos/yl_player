@@ -1,0 +1,421 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-02",
+  "scope": "TVS Android armv7 Release consumer, subscription management and home catalog",
+  "outcome": "passed",
+  "device": {
+    "sha256": "99fceb2d46f60e836d1676367b79712797098aaecaca9ba76d8f82f42f0e28e7",
+    "model": "MiTV-MTTP0",
+    "sdk": "28",
+    "abi": "armeabi-v7a",
+    "signedReadbackVerified": true
+  },
+  "package": {
+    "id": "com.example.tvs",
+    "version": "1.2.9 (1002)",
+    "packageSha256": "99fceb2d46f60e836d1676367b79712797098aaecaca9ba76d8f82f42f0e28e7",
+    "certificateSha256": "57fda7cad32f5288520ca0d2f673dbd776082322a2e080bc5a43131ae1835050",
+    "defaultEntryPoint": "lib/main.dart",
+    "jniAndDistributionSignatureVerified": true
+  },
+  "consumerSource": {
+    "baseline": "8b0f581af8e53d0a1064e59bf8639690dec10501",
+    "workingTreeFiles": {
+      "lib/services/node_service.dart": "94afb1988f736370ee247b26bb9bb7f1059e88ab8f3f016ebf5c3cc360373897",
+      "assets/js/node-main-template.js": "aa78f42188e8867ba01d5f318f9505e007996a1c68d53b8ef3f7957baea682c2",
+      "test/modules/lifecycle/features/node_recovery_test.dart": "851509b749ca3c6ed01a19d7449936430850fefe925b550eaf37a93e8471e118",
+      "test/node/main_template_lifecycle_test.js": "bfd1e0c0d0f4bdbe3bb506bd200d88e6dc48e5a5a59ebed101ddbaa9b7850f8a"
+    }
+  },
+  "before": {
+    "outcome": "error",
+    "source": [
+      "48778e91c1bcaf620b6d02bc95d32afd35f9039938ca7cb99e157f84637266db"
+    ],
+    "target": "77c2742cd5968cacf6a8eefb94754e56e2e59b542ac40650c48c27811427637c",
+    "pid": "16821",
+    "elapsedSeconds": 20.2,
+    "packageSha256": "e8ad76cb3a9d60e5776136b6a40c810859ad2a16a455021140fab9c56b11f493",
+    "observations": [
+      {
+        "seconds": 3.7,
+        "active": [
+          "48778e91c1bcaf620b6d02bc95d32afd35f9039938ca7cb99e157f84637266db"
+        ],
+        "messages": [
+          "切换中"
+        ]
+      },
+      {
+        "seconds": 6.2,
+        "active": [
+          "48778e91c1bcaf620b6d02bc95d32afd35f9039938ca7cb99e157f84637266db"
+        ],
+        "messages": [
+          "切换中"
+        ]
+      },
+      {
+        "seconds": 8.6,
+        "active": [
+          "48778e91c1bcaf620b6d02bc95d32afd35f9039938ca7cb99e157f84637266db"
+        ],
+        "messages": [
+          "切换中"
+        ]
+      },
+      {
+        "seconds": 10.9,
+        "active": [
+          "48778e91c1bcaf620b6d02bc95d32afd35f9039938ca7cb99e157f84637266db"
+        ],
+        "messages": [
+          "切换中"
+        ]
+      },
+      {
+        "seconds": 13.3,
+        "active": [
+          "48778e91c1bcaf620b6d02bc95d32afd35f9039938ca7cb99e157f84637266db"
+        ],
+        "messages": [
+          "切换中"
+        ]
+      },
+      {
+        "seconds": 15.7,
+        "active": [
+          "48778e91c1bcaf620b6d02bc95d32afd35f9039938ca7cb99e157f84637266db"
+        ],
+        "messages": [
+          "切换中"
+        ]
+      },
+      {
+        "seconds": 18.1,
+        "active": [
+          "48778e91c1bcaf620b6d02bc95d32afd35f9039938ca7cb99e157f84637266db"
+        ],
+        "messages": [
+          "切换中"
+        ]
+      },
+      {
+        "seconds": 20.2,
+        "active": [
+          "48778e91c1bcaf620b6d02bc95d32afd35f9039938ca7cb99e157f84637266db"
+        ],
+        "messages": [
+          "切换超时"
+        ]
+      }
+    ]
+  },
+  "fixtures": {
+    "factoryBundleSha256": "bd81cd3ab72a599f5a556fb7615f4f82a1cb35a9b218cbf2279962678b96c291",
+    "plainBundleDelivered": {
+      "bytes": 1483,
+      "sha256": "1d5e045054aca787e2caf82c0858c535ce4ab9915dc64c1256abdd29eae8e7ae",
+      "httpStatus": 200
+    },
+    "originalSubscriptionIdentitySha256": "77c2742cd5968cacf6a8eefb94754e56e2e59b542ac40650c48c27811427637c",
+    "testSubscriptionIdentitySha256": "48778e91c1bcaf620b6d02bc95d32afd35f9039938ca7cb99e157f84637266db"
+  },
+  "finalRuns": [
+    {
+      "bundleServer": "catServerFactory",
+      "direction": "original-to-test",
+      "pid": "18738",
+      "elapsedToObservedSelectionSeconds": 3.5,
+      "sameProcessThroughCatalog": true,
+      "catalog": "TVQA",
+      "selectionObservations": [
+        {
+          "seconds": 3.5,
+          "active": [
+            "48778e91c1bcaf620b6d02bc95d32afd35f9039938ca7cb99e157f84637266db"
+          ],
+          "messages": []
+        }
+      ]
+    },
+    {
+      "bundleServer": "catServerFactory",
+      "direction": "test-to-original",
+      "pid": "18738",
+      "elapsedToObservedSelectionSeconds": 17.8,
+      "sameProcessThroughCatalog": true,
+      "catalog": "豆瓣",
+      "selectionObservations": [
+        {
+          "seconds": 3.6,
+          "active": [
+            "48778e91c1bcaf620b6d02bc95d32afd35f9039938ca7cb99e157f84637266db"
+          ],
+          "messages": [
+            "切换中"
+          ]
+        },
+        {
+          "seconds": 6.0,
+          "active": [
+            "48778e91c1bcaf620b6d02bc95d32afd35f9039938ca7cb99e157f84637266db"
+          ],
+          "messages": [
+            "切换中"
+          ]
+        },
+        {
+          "seconds": 8.3,
+          "active": [
+            "48778e91c1bcaf620b6d02bc95d32afd35f9039938ca7cb99e157f84637266db"
+          ],
+          "messages": [
+            "切换中"
+          ]
+        },
+        {
+          "seconds": 10.8,
+          "active": [
+            "48778e91c1bcaf620b6d02bc95d32afd35f9039938ca7cb99e157f84637266db"
+          ],
+          "messages": [
+            "切换中"
+          ]
+        },
+        {
+          "seconds": 13.2,
+          "active": [
+            "48778e91c1bcaf620b6d02bc95d32afd35f9039938ca7cb99e157f84637266db"
+          ],
+          "messages": [
+            "切换中"
+          ]
+        },
+        {
+          "seconds": 15.5,
+          "active": [
+            "48778e91c1bcaf620b6d02bc95d32afd35f9039938ca7cb99e157f84637266db"
+          ],
+          "messages": [
+            "切换中"
+          ]
+        },
+        {
+          "seconds": 17.8,
+          "active": [
+            "77c2742cd5968cacf6a8eefb94754e56e2e59b542ac40650c48c27811427637c"
+          ],
+          "messages": []
+        }
+      ]
+    },
+    {
+      "bundleServer": "http.createServer",
+      "direction": "original-to-test",
+      "pid": "19952",
+      "elapsedToObservedSelectionSeconds": 3.4,
+      "sameProcessThroughCatalog": true,
+      "catalog": "TVQA",
+      "selectionObservations": [
+        {
+          "seconds": 3.4,
+          "active": [
+            "48778e91c1bcaf620b6d02bc95d32afd35f9039938ca7cb99e157f84637266db"
+          ],
+          "messages": []
+        }
+      ],
+      "screenCrop": {
+        "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-vod-hot-switch/final-plain-catalog-out.png",
+        "sha256": "86512fefa80667a2c6025811d6e60f9a08bf87c31f42598686908eabbb45db2d"
+      }
+    },
+    {
+      "bundleServer": "http.createServer",
+      "direction": "test-to-original",
+      "pid": "19952",
+      "elapsedToObservedSelectionSeconds": 18.1,
+      "sameProcessThroughCatalog": true,
+      "catalog": "豆瓣",
+      "selectionObservations": [
+        {
+          "seconds": 3.8,
+          "active": [
+            "48778e91c1bcaf620b6d02bc95d32afd35f9039938ca7cb99e157f84637266db"
+          ],
+          "messages": [
+            "切换中"
+          ]
+        },
+        {
+          "seconds": 6.1,
+          "active": [
+            "48778e91c1bcaf620b6d02bc95d32afd35f9039938ca7cb99e157f84637266db"
+          ],
+          "messages": [
+            "切换中"
+          ]
+        },
+        {
+          "seconds": 8.4,
+          "active": [
+            "48778e91c1bcaf620b6d02bc95d32afd35f9039938ca7cb99e157f84637266db"
+          ],
+          "messages": [
+            "切换中"
+          ]
+        },
+        {
+          "seconds": 10.8,
+          "active": [
+            "48778e91c1bcaf620b6d02bc95d32afd35f9039938ca7cb99e157f84637266db"
+          ],
+          "messages": [
+            "切换中"
+          ]
+        },
+        {
+          "seconds": 13.5,
+          "active": [
+            "48778e91c1bcaf620b6d02bc95d32afd35f9039938ca7cb99e157f84637266db"
+          ],
+          "messages": [
+            "切换中"
+          ]
+        },
+        {
+          "seconds": 15.9,
+          "active": [
+            "48778e91c1bcaf620b6d02bc95d32afd35f9039938ca7cb99e157f84637266db"
+          ],
+          "messages": [
+            "切换中"
+          ]
+        },
+        {
+          "seconds": 18.1,
+          "active": [
+            "77c2742cd5968cacf6a8eefb94754e56e2e59b542ac40650c48c27811427637c"
+          ],
+          "messages": []
+        }
+      ],
+      "screenCrop": {
+        "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-vod-hot-switch/final-plain-catalog-back.png",
+        "sha256": "433a5e35820144d19722d00346862a347584d4bc0cb34810f780ee79b21f548a"
+      }
+    }
+  ],
+  "plainBundleColdProcessReturn": {
+    "outcome": "active",
+    "source": [
+      "48778e91c1bcaf620b6d02bc95d32afd35f9039938ca7cb99e157f84637266db"
+    ],
+    "target": "77c2742cd5968cacf6a8eefb94754e56e2e59b542ac40650c48c27811427637c",
+    "pid": "19952",
+    "elapsedSeconds": 19.7,
+    "packageSha256": "99fceb2d46f60e836d1676367b79712797098aaecaca9ba76d8f82f42f0e28e7",
+    "observations": [
+      {
+        "seconds": 3.7,
+        "active": [
+          "48778e91c1bcaf620b6d02bc95d32afd35f9039938ca7cb99e157f84637266db"
+        ],
+        "messages": [
+          "切换中"
+        ]
+      },
+      {
+        "seconds": 6.1,
+        "active": [
+          "48778e91c1bcaf620b6d02bc95d32afd35f9039938ca7cb99e157f84637266db"
+        ],
+        "messages": [
+          "切换中"
+        ]
+      },
+      {
+        "seconds": 8.4,
+        "active": [
+          "48778e91c1bcaf620b6d02bc95d32afd35f9039938ca7cb99e157f84637266db"
+        ],
+        "messages": [
+          "切换中"
+        ]
+      },
+      {
+        "seconds": 10.7,
+        "active": [
+          "48778e91c1bcaf620b6d02bc95d32afd35f9039938ca7cb99e157f84637266db"
+        ],
+        "messages": [
+          "切换中"
+        ]
+      },
+      {
+        "seconds": 13.1,
+        "active": [
+          "48778e91c1bcaf620b6d02bc95d32afd35f9039938ca7cb99e157f84637266db"
+        ],
+        "messages": [
+          "切换中"
+        ]
+      },
+      {
+        "seconds": 15.4,
+        "active": [
+          "48778e91c1bcaf620b6d02bc95d32afd35f9039938ca7cb99e157f84637266db"
+        ],
+        "messages": [
+          "切换中"
+        ]
+      },
+      {
+        "seconds": 17.6,
+        "active": [
+          "48778e91c1bcaf620b6d02bc95d32afd35f9039938ca7cb99e157f84637266db"
+        ],
+        "messages": [
+          "切换中"
+        ]
+      },
+      {
+        "seconds": 19.7,
+        "active": [
+          "77c2742cd5968cacf6a8eefb94754e56e2e59b542ac40650c48c27811427637c"
+        ],
+        "messages": []
+      }
+    ]
+  },
+  "clock": "Elapsed time includes input and UI polling. Each direction verifies the active management row followed by the target homepage. Each pair runs in one TVS process.",
+  "regressions": {
+    "flutterTestsPassed": 37,
+    "nodeLifecycleTestsPassed": 5,
+    "flutterAnalyze": "No issues found",
+    "failureControls": [
+      "The old Dart service rejected the target confirmation delivered at simulated 18 seconds.",
+      "The original Node template left the plain HTTP listener bound, producing EADDRINUSE for the second bundle and rollback."
+    ],
+    "verified": [
+      "Only matching switch tokens complete the pending operation",
+      "Recovery retains a finite deadline",
+      "Unrelated HTTP port stays available after switching",
+      "Failed replacement rolls back to the prior serving bundle",
+      "Recovered HTTP listener stays bound to its original loopback address"
+    ]
+  },
+  "cleanup": {
+    "originalOnlyAndSelected": true,
+    "originalHomeVerified": true,
+    "testSubscriptionRemoved": true,
+    "reverseRemoved": true,
+    "formalPackage": "99fceb2d46f60e836d1676367b79712797098aaecaca9ba76d8f82f42f0e28e7",
+    "hostListenerStopped": true
+  },
+  "precedingDeviceState": {
+    "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-remaining-sweep/cleanup.json",
+    "sha256": "7e748fcb847497b41d03d1d8c121d65efde7e94b7d6729d9e762ba0fc17a1704"
+  }
+}
