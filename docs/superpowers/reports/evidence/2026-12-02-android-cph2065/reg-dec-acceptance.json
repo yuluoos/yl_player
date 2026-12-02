@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "requirement": "REG-DEC",
+  "platform": "android",
+  "sourceHash": "68c8142cf64f3d27e1019c838d4b2d809df0d1b522abb5f71798be3ebb176e41",
+  "requirementsHash": "5bb5963e63a8330f80c72a7351aee478ecd912b2f85cd4162f5526b4ed99c1d3",
+  "coverage": "full",
+  "outcome": "passed",
+  "checks": [
+    {
+      "id": "hardware-required-avc-first-frame",
+      "outcome": "passed"
+    },
+    {
+      "id": "natural-hevc-period-hardware-evidence",
+      "outcome": "passed"
+    },
+    {
+      "id": "reverse-seek-recreates-classified-avc",
+      "outcome": "passed"
+    },
+    {
+      "id": "playback-advances-after-seek",
+      "outcome": "passed"
+    },
+    {
+      "id": "unclassified-hardware-and-strict-replacement-controls",
+      "outcome": "passed"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-cph2065/decoder-recreation.json",
+      "sha256": "ac4a5df06b46bebab94a66579ff2972657e2af59d0292bb1e601431e219378d3"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-decoder-regression/results.json",
+      "sha256": "31b4525f3ef6757bdc125bded8f99802bacbf7f08e35711e728870520c239df9"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-errors/results.json",
+      "sha256": "0e06abadd1903ce3e3ad651fd21a3b65b3e033fa318a8466d61557740efb1620"
+    }
+  ]
+}

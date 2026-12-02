@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "requirement": "ERR-08",
+  "platform": "android",
+  "sourceHash": "68c8142cf64f3d27e1019c838d4b2d809df0d1b522abb5f71798be3ebb176e41",
+  "requirementsHash": "5bb5963e63a8330f80c72a7351aee478ecd912b2f85cd4162f5526b4ed99c1d3",
+  "coverage": "full",
+  "outcome": "passed",
+  "checks": [
+    {
+      "id": "strict-unavailable-hardware-rejected",
+      "outcome": "passed"
+    },
+    {
+      "id": "admitted-software-identity-and-first-frame",
+      "outcome": "passed"
+    },
+    {
+      "id": "measured-device-process-cpu-exhaustion",
+      "outcome": "passed"
+    },
+    {
+      "id": "terminal-resource-scope-and-reference",
+      "outcome": "passed"
+    },
+    {
+      "id": "same-controller-recovery",
+      "outcome": "passed"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-cph2065/process-budget.json",
+      "sha256": "c84f4ce1f5c97d065b592da04c6b22fb5ccb2fd02d95d8e249a1eb514e63aee1"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-01-decoder-errors/android-process-budget.json",
+      "sha256": "fc02f90233ec2b8739d60843a2b318d9b743593cf98307fde5a358e81e7c6b35"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-errors/results.json",
+      "sha256": "0e06abadd1903ce3e3ad651fd21a3b65b3e033fa318a8466d61557740efb1620"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-01-decoder-errors/results.json",
+      "sha256": "d8fc7f781dac13fe6409d3819029050fc716270ccae6aa0d740cfff333df6ac4"
+    }
+  ]
+}

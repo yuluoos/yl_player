@@ -73,6 +73,14 @@ PERF-BASELINE / RELEASE-CONSUMERS / RELEASE-CI及platform=all。
 当前产品决定以需求v2.2为准：PD-01、PD-02、PD-03均已确认。历史P08计划中的
 “PD-02/03尚未确认”不是当前阻塞；具体DRM/Dolby/设备/参考缺口仍需独立解决。
 
+## 2026-12-02 OPPO CPH2065 真机验收
+
+Android ERR-08 和 REG-DEC 已通过整组验收。CPH2065（Android 12，API 31）的独立测试包为指定的 FFmpeg H.264 样片启用软解。进程在 270.2 毫秒内累计消耗 615 毫秒 CPU，超过 600 毫秒预算，公开接口报告会话级 `resource.exhausted`。同一控制器随后加载音频并 seek，播放超过 8.5 秒。[进程预算与恢复回执](../../docs/superpowers/reports/evidence/2026-12-02-android-cph2065/process-budget.json)
+
+生产 Android 插件在强制硬解策略下播放两段 DASH。公开状态先报告 `c2.mtk.avc.decoder`，进入 640 像素宽的 HEVC 段后报告 `c2.mtk.hevc.decoder`，回跳至 300 毫秒时重新报告 AVC 硬解并继续播放。短片的下一段预热可使名称提前变化；回执同时保留首次单点采样、超时尝试和最终连续状态。[解码器重建回执和状态序列](../../docs/superpowers/reports/evidence/2026-12-02-android-cph2065/decoder-recreation.json)
+
+TVS 1.2.9 正式 arm64 APK 的独立包名副本通过 ERR-01。HTTP 200 返回 HTML 时分别提示未添加订阅、未更新频道，产生不同编号。刷新失败后冷启动仍有 2 个频道，恢复有效 M3U 后冷启动读到 3 个。手机原装 TVS 1.1.9 的 APK 哈希前后一致。Android ERR-01 仍待其余消费端分发包。[订阅截图与包身份](../../docs/superpowers/reports/evidence/2026-12-02-android-cph2065/tvs-subscription.json)
+
 ## 2026-12-02 iPhone 与 M1 Mac Release
 
 iPhone 和 M1 Mac 的 ERR-01、ERR-02、ERR-03、ERR-04、ERR-05、ERR-10、ERR-11、ERR-12 已完成整组验收。两端正式包均复验了直播 HTTP 403 的界面提示、日志编号和恢复播放。iOS 模拟器 104 个、Mac 原生 95 个用例通过。iPhone 最终构建的 DNS 复跑遇到返回地址的网络，负解析实测取自会话定时器变更前的修复快照。[实机回执及源码复核](../../docs/superpowers/reports/2026-12-02-apple-release-followup.md)

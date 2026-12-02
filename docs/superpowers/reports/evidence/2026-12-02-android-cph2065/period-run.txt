@@ -1,0 +1,46 @@
+REG_TRACE pos=0 width=null decoder=null status=loading
+REG_TRACE pos=0 width=320.0 decoder=c2.mtk.avc.decoder status=ready
+REG_TRACE pos=0 width=320.0 decoder=c2.mtk.avc.decoder status=ready
+REG_TRACE pos=0 width=320.0 decoder=c2.mtk.avc.decoder status=ready
+REG_TRACE pos=0 width=320.0 decoder=c2.mtk.avc.decoder status=playing
+REG_DEC phase=initial-avc mode=hardware decoder=c2.mtk.avc.decoder width=320 ms=0
+REG_TRACE pos=0 width=320.0 decoder=c2.mtk.hevc.decoder status=playing
+REG_TRACE pos=118 width=320.0 decoder=c2.mtk.hevc.decoder status=playing
+REG_TRACE pos=389 width=320.0 decoder=c2.mtk.hevc.decoder status=playing
+REG_TRACE pos=669 width=320.0 decoder=c2.mtk.hevc.decoder status=playing
+REG_TRACE pos=911 width=320.0 decoder=c2.mtk.hevc.decoder status=playing
+REG_TRACE pos=1173 width=320.0 decoder=c2.mtk.hevc.decoder status=playing
+REG_TRACE pos=1421 width=320.0 decoder=c2.mtk.hevc.decoder status=playing
+REG_TRACE pos=1673 width=320.0 decoder=c2.mtk.hevc.decoder status=playing
+REG_TRACE pos=1931 width=320.0 decoder=c2.mtk.hevc.decoder status=playing
+REG_TRACE pos=2183 width=320.0 decoder=c2.mtk.hevc.decoder status=playing
+REG_TRACE pos=2438 width=320.0 decoder=c2.mtk.hevc.decoder status=playing
+REG_TRACE pos=2686 width=320.0 decoder=c2.mtk.hevc.decoder status=playing
+REG_TRACE pos=2943 width=320.0 decoder=c2.mtk.hevc.decoder status=playing
+REG_TRACE pos=3193 width=320.0 decoder=c2.mtk.hevc.decoder status=playing
+REG_TRACE pos=3448 width=320.0 decoder=c2.mtk.hevc.decoder status=playing
+REG_TRACE pos=3692 width=320.0 decoder=c2.mtk.hevc.decoder status=playing
+REG_TRACE pos=3914 width=null decoder=c2.mtk.hevc.decoder status=playing
+REG_TRACE pos=3947 width=null decoder=c2.mtk.hevc.decoder status=playing
+REG_TRACE pos=4000 width=null decoder=c2.mtk.hevc.decoder status=playing
+REG_TRACE pos=4022 width=640.0 decoder=c2.mtk.hevc.decoder status=playing
+REG_TRACE pos=4198 width=640.0 decoder=c2.mtk.hevc.decoder status=playing
+REG_DEC phase=natural-hevc mode=hardware decoder=c2.mtk.hevc.decoder width=640 ms=4198
+REG_TRACE pos=300 width=640.0 decoder=c2.mtk.hevc.decoder status=playing
+REG_TRACE pos=300 width=640.0 decoder=c2.mtk.hevc.decoder status=buffering
+REG_TRACE pos=300 width=null decoder=c2.mtk.hevc.decoder status=buffering
+REG_TRACE pos=300 width=null decoder=c2.mtk.hevc.decoder status=buffering
+REG_TRACE pos=300 width=null decoder=c2.mtk.hevc.decoder status=buffering
+REG_TRACE pos=300 width=null decoder=c2.mtk.hevc.decoder status=buffering
+REG_TRACE pos=300 width=null decoder=c2.mtk.avc.decoder status=buffering
+REG_TRACE pos=300 width=null decoder=c2.mtk.avc.decoder status=buffering
+REG_TRACE pos=300 width=320.0 decoder=c2.mtk.avc.decoder status=buffering
+REG_TRACE pos=300 width=320.0 decoder=c2.mtk.avc.decoder status=playing
+REG_TRACE pos=300 width=320.0 decoder=c2.mtk.avc.decoder status=playing
+REG_TRACE pos=300 width=320.0 decoder=c2.mtk.avc.decoder status=playing
+REG_TRACE pos=300 width=320.0 decoder=c2.mtk.hevc.decoder status=playing
+REG_TRACE pos=477 width=320.0 decoder=c2.mtk.hevc.decoder status=playing
+REG_TRACE pos=748 width=320.0 decoder=c2.mtk.hevc.decoder status=playing
+REG_DEC phase=recreated-avc mode=hardware decoder=c2.mtk.avc.decoder width=320 ms=300 status=playing
+REG_TRACE pos=0 width=null decoder=null status=idle
+00:07 +1: All tests passed!

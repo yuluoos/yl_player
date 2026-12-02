@@ -1,0 +1,50 @@
+{
+  "platform": "android",
+  "device": "OPPO CPH2065",
+  "android": "12",
+  "api": 31,
+  "abi": "arm64-v8a",
+  "playerCommit": "005692c404b6ab716be96b1eab946b34ba7cf3c4",
+  "playerSourceHash": "68c8142cf64f3d27e1019c838d4b2d809df0d1b522abb5f71798be3ebb176e41",
+  "configuration": "Isolated Flutter Debug APK. Only the probe admits this device/fixture for software decoding; it exercises the production process budget guard and public player.",
+  "inputs": [
+    {
+      "path": "tool/decoder_probe/android_budget/prepare.py",
+      "sha256": "fe936cf99ef393e39f504be7f6a1f360f70d6125662d9bf75ddfb2ec1da57733"
+    },
+    {
+      "path": "tool/decoder_probe/android_budget/Probe.kt.template",
+      "sha256": "f7b53cdb59639e5675396f63c6513113d9f6ec140ce7c77ea83b2071f915cff5"
+    },
+    {
+      "path": "tool/decoder_probe/qualified_budget.dart.template",
+      "sha256": "28e25fe1130af2614d608b52f4c78873e69af01168a3a2b3e949432454833db7"
+    },
+    {
+      "path": "packages/yl_player/example/assets/test_media/format_matrix/ps-avc-mp3.mpg",
+      "sha256": "5e5ed0185f7cf102a89aaaad21f2b110342f6268c2fe067619213a9a76de5f26"
+    },
+    {
+      "path": "packages/yl_player/example/assets/test_media/android_audio_only.m4a",
+      "sha256": "f80e99c0c4a5f66595ce87f483c9aae9fe79bb303eaef3acc034073bf72e42a1"
+    }
+  ],
+  "apkSHA256": "db91fb9daf690ae6a22f7c04d7691da904ca1d1a4ecf64278cea2725d5f8bff1",
+  "testResult": "YL_SOFTWARE_LIMIT=ffmpeg-h264 resource.exhausted session recovered-audio",
+  "observedCpuNs": 615000000,
+  "observedWallNs": 270225769,
+  "windowNs": 1000000000,
+  "maxCpuNs": 600000000,
+  "nominalThermal": true,
+  "publicFailure": {
+    "decoder": "ffmpeg-h264",
+    "code": "resource.exhausted",
+    "scope": "session",
+    "category": "resource",
+    "retryable": false,
+    "diagnosticIdPresent": true
+  },
+  "recovery": "Same public controller loaded audio-only MP4, sought and played beyond 8.5 seconds without failure.",
+  "logSHA256": "f82edff119d5568fc359a3c0ae6da413679aaed84ec41ad7f74c86eca8fb42aa",
+  "nativeSampleSHA256": "f20060540041fec5ac2a54e0f92ce3cc52cfa280d83674c5194a38fa4684f85a"
+}

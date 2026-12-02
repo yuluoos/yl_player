@@ -1,0 +1,74 @@
+{
+  "requirement": "ERR-01",
+  "platform": "android",
+  "device": "OPPO CPH2065, Android 12 API 31, arm64-v8a",
+  "consumer": "TVS 1.2.9 (1002)",
+  "scope": "TVS physical arm64 Release consumer only. Other Android consumer distribution profiles remain open.",
+  "configuration": {
+    "originalReleaseApkSHA256": "2055c48e4518d238749e4394a070e7d98b5ad88cef5a9912355a0577719061b5",
+    "installedSideCopySHA256": "8f2bda27726edfa888b9aba378649a6558d14837f5a08e83f7f4242a833c2777",
+    "package": "dev.ylqa.cphapp",
+    "adjustments": "Changed package, provider authorities and private permission in AndroidManifest.xml, then aligned and signed the isolated test APK. Verified all 216 non-signature payload entries other than the manifest byte for byte, including Flutter AOT, DEX, resources and native libraries.",
+    "aotSHA256": "f505e46e66e996f0b0306504c492eb738b9df31574c7b50de5618829c5eb431c"
+  },
+  "origin": "Owned HTTP server bound to phone loopback. Only the test subscription was touched.",
+  "evidence": {
+    "rejectedAdd": {
+      "response": "HTTP 200 text/html",
+      "message": "添加订阅失败：本次返回网页内容，未添加订阅。请确认订阅内容或稍后重试。",
+      "diagnosticId": "8a617b37dffb6615",
+      "noNewSource": true
+    },
+    "refresh": {
+      "response": "HTTP 200 text/html",
+      "message": "刷新订阅失败：本次返回网页内容，未更新频道。请确认订阅内容或稍后重试。",
+      "diagnosticId": "ceccc62d2335a2dd",
+      "channelsBefore": 2,
+      "channelsAfterColdStart": 2
+    },
+    "recovery": {
+      "response": "HTTP 200 application/vnd.apple.mpegurl",
+      "updatedChannelCount": 3,
+      "channelsAfterColdStart": 3
+    }
+  },
+  "requests": [
+    "SERVED html text/html 200",
+    "SERVED 2 application/vnd.apple.mpegurl 200",
+    "SERVED html text/html 200",
+    "SERVED 3 application/vnd.apple.mpegurl 200"
+  ],
+  "screens": {
+    "html-add": {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-cph2065/html-add.png",
+      "sha256": "5ac05b7d5e67877ee7bee09bb066bed6300de575fe5f77aaa8aedd196c8d9ae4"
+    },
+    "html-refresh": {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-cph2065/html-refresh.png",
+      "sha256": "23db0180c697df4c6c5bc67e42a3af7885b2547bb61bdd006ef75a6364761d3c"
+    },
+    "cached-two": {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-cph2065/cached-two.png",
+      "sha256": "adfe0c5c1d99c10d614946336461f8ec39a6c8fbc43ac6684911d8a4483efd2e"
+    },
+    "persisted-three": {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-cph2065/persisted-three.png",
+      "sha256": "4f8a6c6b818a0fade3ecf6aa54dc511fcf3417c83af78ef9f48783800813168a"
+    }
+  },
+  "cleanup": {
+    "originalVersion": "1.1.9",
+    "originalInstalledBaseUnchanged": true,
+    "originalInstalledBaseSHA256": "d99e43a6846558395c06962b4ada4bf7c09e0ca54c92e6f64189487e96546327",
+    "isolatedPackagesAbsent": [
+      "dev.ylqa.cphapp",
+      "dev.ylqa.cphform",
+      "dev.ylplayer.acceptance.decoderbudget",
+      "dev.ylplayer.acceptance.cphperiod"
+    ]
+  },
+  "previousOfficialApkIdentity": {
+    "path": "docs/superpowers/reports/evidence/2026-12-02-android-api24-arm64/tvs-distribution.json",
+    "sha256": "a81ea584429b40310a0d2240d5e87650db5dd601b698765d07a8112286763997"
+  }
+}

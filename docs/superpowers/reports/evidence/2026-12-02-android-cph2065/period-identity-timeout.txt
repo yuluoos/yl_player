@@ -1,0 +1,4 @@
+REG_DEC phase=initial-avc mode=hardware decoder=c2.mtk.avc.decoder width=320 ms=0
+REG_DEC phase=natural-hevc mode=hardware decoder=c2.mtk.hevc.decoder width=640 ms=4209
+REG_DEC failure=TimeoutException after 0:00:15.000000: Future not completed
+00:22 +0 -1: Some tests failed.

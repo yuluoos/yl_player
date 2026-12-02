@@ -2018,6 +2018,31 @@
       "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/acceptance/macos-err-11-acceptance.json",
       "sha256": "7b505bde8460c4e2921c4bd16609f4c3ae1e546bd221e206b7ca23010bf54b3f",
       "kind": "acceptance"
+    },
+    "android-cph2065-err-08": {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-cph2065/process-budget.json",
+      "sha256": "c84f4ce1f5c97d065b592da04c6b22fb5ccb2fd02d95d8e249a1eb514e63aee1",
+      "kind": "report"
+    },
+    "android-cph2065-err-08-acceptance": {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-cph2065/err-08-acceptance.json",
+      "sha256": "4f06b5f50ae10a1c7f40fe2f63849d600d881f21b4e055ee57ab2228f7538066",
+      "kind": "acceptance"
+    },
+    "android-cph2065-reg-dec": {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-cph2065/decoder-recreation.json",
+      "sha256": "ac4a5df06b46bebab94a66579ff2972657e2af59d0292bb1e601431e219378d3",
+      "kind": "report"
+    },
+    "android-cph2065-reg-dec-acceptance": {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-cph2065/reg-dec-acceptance.json",
+      "sha256": "3ff384959ababead43c13bf539e24209e1824867e7d2be5966ccd896f2ced1a1",
+      "kind": "acceptance"
+    },
+    "android-cph2065-err-01": {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-cph2065/tvs-subscription.json",
+      "sha256": "efa675f28eb8e7bb2be89f7fa83cd49f04e73900bcc78efe8c1336376cb1c4d6",
+      "kind": "report"
     }
   },
   "rows": [
@@ -2762,10 +2787,11 @@
         "remaining-local-acceptance-20261028",
         "android-mitv-request-budgets-consumer-20261122",
         "android-mitv-distribution-err11-err01-20261202",
-        "android-api24-arm64-tvs-distribution-20261202"
+        "android-api24-arm64-tvs-distribution-20261202",
+        "android-cph2065-err-01"
       ],
       "acceptance": null,
-      "nextAction": "qualify-remaining-consumers-after-tvs-armv7-api28-and-arm64-api24-html-add-refresh-and-persistent-cache-recovery"
+      "nextAction": "qualify-remaining-android-consumers-after-tvs-armv7-and-arm64-device-and-cache-recovery"
     },
     {
       "requirement": "ERR-01",
@@ -3140,7 +3166,7 @@
       "requirement": "ERR-08",
       "platform": "android",
       "implementation": "implemented",
-      "verification": "not_run",
+      "verification": "passed",
       "evidence": [
         "p03",
         "remaining-acceptance-20261026",
@@ -3151,10 +3177,12 @@
         "android-mitv-remaining-acceptance-20261122",
         "decoder-errors-20261201",
         "android-process-budget-20261201",
-        "android-mitv-errors-20261202"
+        "android-mitv-errors-20261202",
+        "android-cph2065-err-08",
+        "android-cph2065-err-08-acceptance"
       ],
-      "acceptance": null,
-      "nextAction": "run-public-process-cpu-exhaustion-and-recovery-on-physical-api29-or-newer"
+      "acceptance": "android-cph2065-err-08-acceptance",
+      "nextAction": "retain-source-bound-acceptance"
     },
     {
       "requirement": "ERR-08",
@@ -3583,7 +3611,7 @@
       "requirement": "REG-DEC",
       "platform": "android",
       "implementation": "implemented",
-      "verification": "not_run",
+      "verification": "passed",
       "evidence": [
         "p03",
         "remaining-acceptance-20261026",
@@ -3594,10 +3622,12 @@
         "android-mitv-decoder-playback-retest-20261122",
         "android-mitv-memory-lifecycle-and-focus-20261122",
         "android-jvm-and-emulators-fca3d1ca",
-        "decoder-regression-20261202"
+        "decoder-regression-20261202",
+        "android-cph2065-reg-dec",
+        "android-cph2065-reg-dec-acceptance"
       ],
-      "acceptance": null,
-      "nextAction": "verify-positive-required-hardware-after-period-change-and-recreation-on-classified-android-device"
+      "acceptance": "android-cph2065-reg-dec-acceptance",
+      "nextAction": "retain-source-bound-acceptance"
     },
     {
       "requirement": "REG-DEC",

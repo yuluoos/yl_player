@@ -1,0 +1,43 @@
+{
+  "platform": "android",
+  "device": "OPPO CPH2065",
+  "android": "12",
+  "api": 31,
+  "abi": "arm64-v8a",
+  "playerCommit": "005692c404b6ab716be96b1eab946b34ba7cf3c4",
+  "playerSourceHash": "68c8142cf64f3d27e1019c838d4b2d809df0d1b522abb5f71798be3ebb176e41",
+  "configuration": "Flutter Debug with production Android plugin and default network path. Strict hardware policy throughout.",
+  "apkSHA256": "9881d320ae4f067a72b1a3841777abcb4ea56af3b30c13d1ed5f32eb0350bb6a",
+  "test": {
+    "path": "docs/superpowers/reports/evidence/2026-12-02-android-cph2065/android_period_test.dart",
+    "sha256": "7d10c09d3e1d60c0d92e5d75410d91f3381874fffb64bd80d11ef3d3417880c9"
+  },
+  "executedTestSHA256": "3d8cf7c1f9587d28547d776b8ac60d7cf007df4137f445651969d623117aebe8",
+  "origin": {
+    "path": "packages/yl_player/example/integration_test/support/dash_server.dart",
+    "sha256": "eb8ac5cdc65b752754586ecc168135b0bcd9673e4d6e8c29d8b3a509419028c7"
+  },
+  "input": {
+    "path": "packages/yl_player/example/assets/test_media/dash_timeline/cross-codec.mpd",
+    "sha256": "61eff7acbc9f5e486d60e18e18ba29abb5d02638de169ace2ab5614402c6e9dc"
+  },
+  "adaptations": "AVC period extended from 1.5 to 4 s with existing segments. Second period starts at 4 s. The entire public state stream during the reverse seek is retained to inspect decoder recreation.",
+  "phases": [
+    "REG_DEC phase=initial-avc mode=hardware decoder=c2.mtk.avc.decoder width=320 ms=0",
+    "REG_DEC phase=natural-hevc mode=hardware decoder=c2.mtk.hevc.decoder width=640 ms=4198",
+    "REG_DEC phase=recreated-avc mode=hardware decoder=c2.mtk.avc.decoder width=320 ms=300 status=playing"
+  ],
+  "trace": {
+    "path": "docs/superpowers/reports/evidence/2026-12-02-android-cph2065/period-run.txt",
+    "sha256": "1da5a409177de88ec7ac9115f8b688ee0b16d93476da51c2322306b4f01f7bae"
+  },
+  "initialShortRun": {
+    "path": "docs/superpowers/reports/evidence/2026-12-02-android-cph2065/period-short.txt",
+    "sha256": "3dd08d2e5b4bb2d08024a13d5d1789cf27e77d983fe2a031259e87177a6cf893"
+  },
+  "initialPollingTimeout": {
+    "path": "docs/superpowers/reports/evidence/2026-12-02-android-cph2065/period-identity-timeout.txt",
+    "sha256": "a6c9fb0053db9589c7e2ea89a5eb2f86562d352195be8e9d73f62e2f5e4649be"
+  },
+  "interpretation": "Each requested stage showed the named hardware decoder, including AVC initialization on reverse seek and subsequent advancing playback. DASH prewarming can publish the initialized next-period HEVC identity before its frame is presented. A late single-position sample cannot identify the decoder that produced the visible frame. Both decoder instances were hardware-classified; frame-level identity is not asserted."
+}
