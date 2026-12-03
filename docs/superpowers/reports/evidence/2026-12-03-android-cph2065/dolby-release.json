@@ -1,0 +1,193 @@
+{
+  "device": "CPH2065 / Android 12 / API 31 / arm64-v8a",
+  "sdkSourceHash": "2dc9c7e7ff9c49aaccabfd1086bea6b8627ec068c5f7ddd6de68136a2e7629aa",
+  "reference": {
+    "path": "tool/dolby_reference/sample-observation.json",
+    "sha256": "16115abd6b264369dbdc6cc5d455129d9aac051477ef955ef97ba1f0291866a0"
+  },
+  "referenceSha256": "87fe0115f3002a621d2380a9f91852ef91a15854a446efe26de8744f77ef5346",
+  "attribution": "Sol Levante by Netflix, Inc.; Dolby, Inc. modification. Official unmodified MP4, CC BY 4.0.",
+  "ffprobe": {
+    "sampleEntry": "dvhe",
+    "profile": 5,
+    "level": 3,
+    "bl": 1,
+    "el": 0,
+    "rpu": 1,
+    "baseSignalCompatibility": 0
+  },
+  "before": {
+    "firstFrame": true,
+    "positionMs": 1007,
+    "decoder": "c2.mtk.hevc.decoder",
+    "code": null,
+    "id": null,
+    "scope": null,
+    "category": null
+  },
+  "media3OnlyFix": {
+    "firstFrame": true,
+    "engine": "managedFallback",
+    "tracks": [
+      "hevc"
+    ],
+    "positionMs": 1008,
+    "decoder": "c2.mtk.hevc.decoder",
+    "code": null,
+    "id": null,
+    "scope": null,
+    "category": null
+  },
+  "afterDebug": {
+    "firstFrame": false,
+    "engine": "unknown",
+    "tracks": [],
+    "positionMs": 0,
+    "decoder": null,
+    "code": "decoder.dolby_vision_unsupported",
+    "id": "ff5cde4a-9542-4d4f-8764-090667ac1619",
+    "scope": "command",
+    "category": "decoder"
+  },
+  "releaseApplication": "dev.ylplayer.acceptance.cphdolby",
+  "releaseApkSha256": "3dd2bd7f6e31382343aaa4378399ef5fd59e2fd5320d3bb1502b3ccb0d5052dc",
+  "installedHashMatched": true,
+  "release": [
+    {
+      "capabilities": {
+        "hdrTypes": [],
+        "dvDecoders": [],
+        "audioOutputTypes": [
+          1,
+          2,
+          7,
+          8,
+          18,
+          20,
+          20,
+          20,
+          20
+        ]
+      }
+    },
+    {
+      "input": "sdr",
+      "stage": "advance",
+      "sessionId": "a1-s1",
+      "firstFrame": true,
+      "firstFrameEvents": 1,
+      "positionMs": 834,
+      "decoder": "c2.mtk.avc.decoder",
+      "engine": "media3",
+      "code": null,
+      "message": null,
+      "diagnosticId": null,
+      "retryable": null,
+      "scope": null,
+      "category": null
+    },
+    {
+      "input": "reference",
+      "stage": "load",
+      "sessionId": null,
+      "firstFrame": false,
+      "firstFrameEvents": 0,
+      "positionMs": 0,
+      "decoder": null,
+      "engine": "unknown",
+      "code": "decoder.dolby_vision_unsupported",
+      "message": "The playback path does not support this Dolby Vision profile or display metadata.",
+      "diagnosticId": "83fa7efc-3785-4c2a-a535-a1e7784b901f",
+      "retryable": false,
+      "scope": "command",
+      "category": "decoder"
+    },
+    {
+      "input": "pq",
+      "stage": "advance",
+      "sessionId": "a1-s3",
+      "firstFrame": true,
+      "firstFrameEvents": 1,
+      "positionMs": 872,
+      "decoder": "c2.mtk.hevc.decoder",
+      "engine": "media3",
+      "code": null,
+      "message": null,
+      "diagnosticId": null,
+      "retryable": null,
+      "scope": null,
+      "category": null
+    },
+    {
+      "input": "truncated",
+      "stage": "load",
+      "sessionId": null,
+      "firstFrame": false,
+      "firstFrameEvents": 0,
+      "positionMs": 0,
+      "decoder": null,
+      "engine": "unknown",
+      "code": "container.unsupported",
+      "message": "The media container is not supported. Try a compatible version of the media.",
+      "diagnosticId": "b4151550-60ce-4882-99dd-7ec9730aae7d",
+      "retryable": false,
+      "scope": "command",
+      "category": "container"
+    },
+    {
+      "input": "sdr",
+      "stage": "advance",
+      "sessionId": "a1-s5",
+      "firstFrame": true,
+      "firstFrameEvents": 1,
+      "positionMs": 944,
+      "decoder": "c2.mtk.avc.decoder",
+      "engine": "media3",
+      "code": null,
+      "message": null,
+      "diagnosticId": null,
+      "retryable": null,
+      "scope": null,
+      "category": null
+    }
+  ],
+  "sameProcessDiagnostics": [
+    [
+      "83fa7efc-3785-4c2a-a535-a1e7784b901f",
+      "decoder.dolby_vision_unsupported"
+    ],
+    [
+      "b4151550-60ce-4882-99dd-7ec9730aae7d",
+      "container.unsupported"
+    ]
+  ],
+  "jniArtifact": {
+    "path": "packages/yl_player_android/android/src/main/jniLibs/bridge-artifact.json",
+    "sha256": "d9e2484b6f8bb50c4339516ab0e2af8bf3686e594eb7d6755cabc1ac6070f3b6"
+  },
+  "jvm": {
+    "tests": 653,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 3
+  },
+  "probe": {
+    "path": "docs/superpowers/reports/evidence/2026-12-03-android-cph2065/release-probe.tar.xz",
+    "sha256": "55bf455fafc971e6bf0fe41827d71f2bac59c61d46383927cea5bf3f7a0c2149"
+  },
+  "androidAdapterTests": {
+    "passed": 14,
+    "suite": {
+      "path": "packages/yl_player_android/test/android_failure_message_test.dart",
+      "sha256": "3ae6f3a120d62c82285b5a5296c9c401ba9ba8735812b3d7ed5613b43bac8142"
+    }
+  },
+  "releaseMinificationRegression": {
+    "before": "NoSuchMethodError resolving custom AVIO read(ByteBuffer) and seek(long,int) in nativeOpen, SIGABRT",
+    "consumerRules": {
+      "path": "packages/yl_player_android/android/consumer-rules.pro",
+      "sha256": "82e1bc71afb1d51229434696db0cee87d4375f44d93bd3810ab5102c0f688faa"
+    },
+    "after": "Optimized Release completed five public API input loads in one process."
+  }
+}

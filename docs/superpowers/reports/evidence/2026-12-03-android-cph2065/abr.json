@@ -1,0 +1,377 @@
+{
+  "device": "OPPO CPH2065",
+  "platform": "Android 12 / API 31 / arm64-v8a",
+  "application": "dev.ylplayer.acceptance.cphperiod",
+  "buildMode": "Flutter debug integration host, USB physical device",
+  "baseCommit": "b83696c1",
+  "date": "2026-12-03",
+  "fixture": {
+    "assetCount": 481,
+    "durationSeconds": 120,
+    "fixedMissingAtMs": null,
+    "inventorySha256": "34c75b407f19c01ea4db1706ed47c0c85431e4b07e149e062fc136e815a523a0",
+    "manifestSha256": "1be00f4b713ecdcaf00a5744ba344b6973d67db764e3f4aa65bdf613da46ceb6",
+    "periodCount": 30,
+    "sourceManifestSha256": "1c9d2979524b0d1939fc6f2eefd83694cc6b832172dd22c725d44e2b8b47edbe"
+  },
+  "profile": {
+    "path": "docs/superpowers/reports/evidence/2026-11-03-ios-dash-rebuffer/profile.json",
+    "sha256": "ae4be90e9f78596d8ef4bd632aff0edd012eab2c76dbf087fb0d004dd1fdfdfa"
+  },
+  "runs": {
+    "default": {
+      "result": {
+        "schemaVersion": 1,
+        "runId": "cph-dec03-default",
+        "mode": "auto",
+        "profileId": "downshift-and-25s-body-stall-v1",
+        "profileHash": "c62fc028841ccaf2e9e0796c2422a8efa33379d281e1f0709502fdebdc0ffbbd",
+        "mediaHash": "1be00f4b713ecdcaf00a5744ba344b6973d67db764e3f4aa65bdf613da46ceb6",
+        "platform": "android",
+        "buildMode": "debug",
+        "outcome": "completed",
+        "networkPolicy": "platformDefault",
+        "managedReadTimeoutMs": null,
+        "failureCode": null,
+        "stage": "observe",
+        "cleaned": true,
+        "sampleCount": 525,
+        "policyAckUs": 1793767,
+        "firstFrameUs": 1777785,
+        "endToEndLatencyUs": null,
+        "physicalOutputVerified": false,
+        "baselineComparable": false,
+        "sampleIntervalMs": 250,
+        "programmeDurationSeconds": 120,
+        "clockRelation": "profile-head-bracket",
+        "clockAlignment": {
+          "beforeUs": 1822414,
+          "afterUs": 1881082,
+          "serverUs": 1622567
+        }
+      },
+      "frameworkPass": true,
+      "buffering": {
+        "samples": 50,
+        "firstUs": 62928996,
+        "lastUs": 75383616,
+        "positionsUs": [
+          60722000,
+          60727000
+        ]
+      },
+      "last": {
+        "runId": "cph-dec03-default",
+        "elapsedUs": 134098206,
+        "positionUs": 120000000,
+        "bufferedPositionUs": 120000000,
+        "status": "completed",
+        "automatic": true,
+        "selectionReason": "initial",
+        "width": null,
+        "height": null,
+        "selectedWidth": 320,
+        "selectedHeight": 180,
+        "selectedBitrate": 350000,
+        "estimatedBitrate": 10785143,
+        "rebufferCount": 1,
+        "rebufferUs": 12690000,
+        "droppedFrames": 56,
+        "audioSelected": true,
+        "engine": "media3",
+        "decoder": "hardware",
+        "failed": false
+      },
+      "serverRequests": 358,
+      "serverPhaseBoundariesMs": [
+        0,
+        10000,
+        15000,
+        50000,
+        75000
+      ],
+      "serverPhaseAggregateBytes": [
+        1741967,
+        0,
+        2357445,
+        0,
+        2041215
+      ],
+      "restoredSeek": []
+    },
+    "finite": {
+      "result": {
+        "schemaVersion": 1,
+        "runId": "cph-dec03-finite",
+        "mode": "auto",
+        "profileId": "downshift-and-25s-body-stall-v1",
+        "profileHash": "c62fc028841ccaf2e9e0796c2422a8efa33379d281e1f0709502fdebdc0ffbbd",
+        "mediaHash": "1be00f4b713ecdcaf00a5744ba344b6973d67db764e3f4aa65bdf613da46ceb6",
+        "platform": "android",
+        "buildMode": "debug",
+        "outcome": "failed",
+        "networkPolicy": "managed",
+        "managedReadTimeoutMs": 4000,
+        "failureCode": "network.read_timeout",
+        "stage": "observe",
+        "cleaned": true,
+        "sampleCount": 277,
+        "policyAckUs": 1719103,
+        "firstFrameUs": 1728029,
+        "endToEndLatencyUs": null,
+        "physicalOutputVerified": false,
+        "baselineComparable": false,
+        "sampleIntervalMs": 250,
+        "programmeDurationSeconds": 120,
+        "clockRelation": "profile-head-bracket",
+        "clockAlignment": {
+          "beforeUs": 1754475,
+          "afterUs": 1810074,
+          "serverUs": 1567670
+        }
+      },
+      "frameworkPass": false,
+      "buffering": null,
+      "last": {
+        "runId": "cph-dec03-finite",
+        "elapsedUs": 71338666,
+        "positionUs": 68892000,
+        "bufferedPositionUs": 68981000,
+        "status": "failed",
+        "automatic": true,
+        "selectionReason": "initial",
+        "width": null,
+        "height": null,
+        "selectedWidth": null,
+        "selectedHeight": null,
+        "selectedBitrate": null,
+        "estimatedBitrate": 10357143,
+        "rebufferCount": 0,
+        "rebufferUs": 0,
+        "droppedFrames": 21,
+        "audioSelected": true,
+        "engine": "media3",
+        "decoder": "hardware",
+        "failed": true
+      },
+      "serverRequests": 204,
+      "serverPhaseBoundariesMs": [
+        0,
+        10000,
+        15000,
+        50000,
+        75000
+      ],
+      "serverPhaseAggregateBytes": [
+        1741967,
+        0,
+        2411329,
+        0,
+        4096
+      ],
+      "restoredSeek": []
+    },
+    "finite-small": {
+      "result": {
+        "schemaVersion": 1,
+        "runId": "cph-dec03-finite-small",
+        "mode": "auto",
+        "profileId": "downshift-and-25s-body-stall-v1",
+        "profileHash": "c62fc028841ccaf2e9e0796c2422a8efa33379d281e1f0709502fdebdc0ffbbd",
+        "mediaHash": "1be00f4b713ecdcaf00a5744ba344b6973d67db764e3f4aa65bdf613da46ceb6",
+        "platform": "android",
+        "buildMode": "debug",
+        "outcome": "failed",
+        "networkPolicy": "managed",
+        "managedReadTimeoutMs": 4000,
+        "failureCode": "policy.unsupported",
+        "stage": "load",
+        "cleaned": true,
+        "sampleCount": 0,
+        "policyAckUs": null,
+        "firstFrameUs": null,
+        "endToEndLatencyUs": null,
+        "physicalOutputVerified": false,
+        "baselineComparable": false,
+        "sampleIntervalMs": 250,
+        "programmeDurationSeconds": 120,
+        "clockRelation": "load-vs-first-get-unsynchronized",
+        "clockAlignment": null
+      },
+      "frameworkPass": false,
+      "buffering": null,
+      "last": null,
+      "serverRequests": 1,
+      "serverPhaseBoundariesMs": [
+        0,
+        10000,
+        15000,
+        50000,
+        75000
+      ],
+      "serverPhaseAggregateBytes": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "restoredSeek": []
+    },
+    "default-seek": {
+      "result": {
+        "schemaVersion": 1,
+        "runId": "cph-dec03-default-seek",
+        "mode": "auto",
+        "profileId": "downshift-and-25s-body-stall-v1",
+        "profileHash": "c62fc028841ccaf2e9e0796c2422a8efa33379d281e1f0709502fdebdc0ffbbd",
+        "mediaHash": "1be00f4b713ecdcaf00a5744ba344b6973d67db764e3f4aa65bdf613da46ceb6",
+        "platform": "android",
+        "buildMode": "debug",
+        "outcome": "completed",
+        "networkPolicy": "platformDefault",
+        "managedReadTimeoutMs": null,
+        "failureCode": null,
+        "stage": "observe",
+        "cleaned": true,
+        "sampleCount": 501,
+        "policyAckUs": 1730641,
+        "firstFrameUs": 1713056,
+        "endToEndLatencyUs": null,
+        "physicalOutputVerified": false,
+        "baselineComparable": false,
+        "sampleIntervalMs": 250,
+        "programmeDurationSeconds": 120,
+        "clockRelation": "profile-head-bracket",
+        "clockAlignment": {
+          "beforeUs": 1759823,
+          "afterUs": 1816281,
+          "serverUs": 1559077
+        }
+      },
+      "frameworkPass": true,
+      "buffering": {
+        "samples": 20,
+        "firstUs": 70529346,
+        "lastUs": 75369143,
+        "positionsUs": [
+          67921000,
+          67921000
+        ]
+      },
+      "last": {
+        "runId": "cph-dec03-default-seek",
+        "elapsedUs": 127994194,
+        "positionUs": 120000000,
+        "bufferedPositionUs": 120000000,
+        "status": "completed",
+        "automatic": true,
+        "selectionReason": "initial",
+        "width": null,
+        "height": null,
+        "selectedWidth": 320,
+        "selectedHeight": 180,
+        "selectedBitrate": 350000,
+        "estimatedBitrate": 10832800,
+        "rebufferCount": 2,
+        "rebufferUs": 5275000,
+        "droppedFrames": 35,
+        "audioSelected": true,
+        "engine": "media3",
+        "decoder": "hardware",
+        "failed": false
+      },
+      "serverRequests": 447,
+      "serverPhaseBoundariesMs": [
+        0,
+        10000,
+        15000,
+        50000,
+        75000
+      ],
+      "serverPhaseAggregateBytes": [
+        1705961,
+        0,
+        2357445,
+        0,
+        4108450
+      ],
+      "restoredSeek": [
+        "session=a1-s1 positionMs=30716"
+      ]
+    },
+    "finite-early": {
+      "result": {
+        "schemaVersion": 1,
+        "runId": "cph-dec03-finite-early",
+        "mode": "auto",
+        "profileId": "limited-start-25s-outage-v1",
+        "profileHash": "b661ffe260767b9f86ef05be754360e8a73c67c1510459f715486853780552ec",
+        "mediaHash": "1be00f4b713ecdcaf00a5744ba344b6973d67db764e3f4aa65bdf613da46ceb6",
+        "platform": "android",
+        "buildMode": "debug",
+        "outcome": "failed",
+        "networkPolicy": "managed",
+        "managedReadTimeoutMs": 6000,
+        "failureCode": "network.failed",
+        "stage": "observe",
+        "cleaned": true,
+        "sampleCount": 48,
+        "policyAckUs": 2593202,
+        "firstFrameUs": 2576808,
+        "endToEndLatencyUs": null,
+        "physicalOutputVerified": false,
+        "baselineComparable": false,
+        "sampleIntervalMs": 250,
+        "programmeDurationSeconds": 120,
+        "clockRelation": "profile-head-bracket",
+        "clockAlignment": {
+          "beforeUs": 2621996,
+          "afterUs": 2662874,
+          "serverUs": 2417538
+        }
+      },
+      "frameworkPass": false,
+      "buffering": null,
+      "last": {
+        "runId": "cph-dec03-finite-early",
+        "elapsedUs": 14250611,
+        "positionUs": 11200000,
+        "bufferedPositionUs": 11250000,
+        "status": "failed",
+        "automatic": true,
+        "selectionReason": "initial",
+        "width": null,
+        "height": null,
+        "selectedWidth": null,
+        "selectedHeight": null,
+        "selectedBitrate": null,
+        "estimatedBitrate": 727368,
+        "rebufferCount": 0,
+        "rebufferUs": 0,
+        "droppedFrames": 2,
+        "audioSelected": true,
+        "engine": "media3",
+        "decoder": "hardware",
+        "failed": true
+      },
+      "serverRequests": 36,
+      "serverPhaseBoundariesMs": [
+        0,
+        7000,
+        32000
+      ],
+      "serverPhaseAggregateBytes": [
+        449694,
+        0,
+        0
+      ],
+      "restoredSeek": []
+    }
+  },
+  "raw": {
+    "path": "docs/superpowers/reports/evidence/2026-12-03-android-cph2065/abr-traces.tar.xz",
+    "sha256": "d002eff79ba2c6a002ad08911f49ad907a4eb4f501eada6f0034f520a67a0f98"
+  },
+  "note": "The 4 s managed timeout is a separate failure-policy test. A network.read_timeout without a buffering sample does not pass the full buffering assertion."
+}

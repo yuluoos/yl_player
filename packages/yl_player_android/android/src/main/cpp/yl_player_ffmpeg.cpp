@@ -20,6 +20,7 @@ extern "C" {
 #include <libavcodec/bsf.h>
 #include <libavformat/avformat.h>
 #include <libavutil/channel_layout.h>
+#include <libavutil/dovi_meta.h>
 #include <libavutil/imgutils.h>
 #include <libavutil/opt.h>
 #include <libavutil/pixdesc.h>
@@ -34,7 +35,7 @@ enum NativeKind { kUnknownKind = 0, kVideo = 1, kAudio = 2 };
 enum NativeCodec {
   kUnknownCodec = 0, kH264 = 1, kHevc = 2, kAac = 3, kMp3 = 4,
   kAc3 = 5, kEac3 = 6, kDts = 7, kFlac = 8, kOpus = 9,
-  kVorbis = 10, kVp9 = 11, kAv1 = 12,
+  kVorbis = 10, kVp9 = 11, kAv1 = 12, kDolbyVision = 13,
 };
 
 #include "YlSoftwareVideoBudget.inc"
@@ -508,8 +509,24 @@ Java_dev_ylplayer_yl_1player_1android_YlFfmpegBridge_nativeStreamInfo(JNIEnv* en
       chroma = chroma_id == 0 ? 400 : chroma_id == 1 ? 420 : chroma_id == 2 ? 422 : 444;
     }
   }
+  // FFmpeg identifies the base codec as HEVC/AVC even for Dolby Vision.
+  // Preserve the selected stream's configuration before planning either decoder.
+  int codec = codec_value(parameters->codec_id);
+  if (parameters->codec_type == AVMEDIA_TYPE_VIDEO) {
+    const AVPacketSideData* config_record = av_packet_side_data_get(
+        parameters->coded_side_data, parameters->nb_coded_side_data, AV_PKT_DATA_DOVI_CONF);
+    if (config_record) {
+      codec = config_record->size >= sizeof(AVDOVIDecoderConfigurationRecord)
+          ? kDolbyVision : kUnknownCodec;
+    } else if (parameters->codec_tag == MKTAG('d','v','h','e') ||
+               parameters->codec_tag == MKTAG('d','v','h','1') ||
+               parameters->codec_tag == MKTAG('d','v','a','v') ||
+               parameters->codec_tag == MKTAG('d','v','a','1')) {
+      codec = kUnknownCodec;
+    }
+  }
   jlong values[] = {
-      kind_value(parameters->codec_type), codec_value(parameters->codec_id), parameters->width, parameters->height,
+      kind_value(parameters->codec_type), codec, parameters->width, parameters->height,
       frame_rate.den ? static_cast<jlong>(av_q2d(frame_rate) * 1000.0) : 0,
       profile, level, parameters->sample_rate, parameters->ch_layout.nb_channels,
       parameters->bit_rate, timestamp_us(stream->duration, stream->time_base),

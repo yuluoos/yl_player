@@ -55,6 +55,7 @@ internal enum class YlFailureKind(
     RTMP_STREAM_UNAVAILABLE(AndroidFailureCategory.NETWORK, "network.rtmp_stream_unavailable", "The RTMP server denied or could not provide the stream. Check stream access and availability."),
     RTMP_TRACK_LAYOUT_CHANGED(AndroidFailureCategory.CONTAINER, "container.rtmp_track_layout_changed", "The RTMP track configuration changed. Reload the stream to continue playback."),
     CONTAINER_UNSUPPORTED(AndroidFailureCategory.CONTAINER, "container.unsupported", "The media container is unsupported."),
+    DOLBY_VISION_UNSUPPORTED(AndroidFailureCategory.DECODER, "decoder.dolby_vision_unsupported", "The playback path does not support this Dolby Vision profile or display metadata."),
     DECODER_UNSUPPORTED(AndroidFailureCategory.DECODER, "decoder.unsupported", "The required decoder is unsupported."),
     DECODER_UNAVAILABLE(AndroidFailureCategory.DECODER, "decoder.unavailable", "The required decoder is unavailable."),
     RESOURCE_EXHAUSTED(AndroidFailureCategory.RESOURCE, "resource.exhausted", "Playback resources are exhausted."),

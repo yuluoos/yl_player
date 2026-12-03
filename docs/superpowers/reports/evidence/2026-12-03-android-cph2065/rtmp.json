@@ -1,0 +1,1598 @@
+{
+  "device": "CPH2065 / API 31",
+  "controlledProfiles": [
+    {
+      "profile": "enhanced",
+      "code": "container.unsupported",
+      "scope": "command",
+      "diagnosticId": "6bfe6514-2ef6-4779-82ad-b67e398aac9e"
+    },
+    {
+      "profile": "audio",
+      "code": "network.rtmp_handshake_failed",
+      "scope": "command",
+      "diagnosticId": "5239098b-2334-4cf6-a5c9-9ea994772246"
+    }
+  ],
+  "profileInputHashes": {
+    "audio": "777864fdb848bad1d3ae430265d6bf431260a6826b04c49a23555dbb01a5c3ea",
+    "enhanced": "d9633a7f4a6ccde3775597e5f6a53c14d615ccab5779690c5ac373b893580fed"
+  },
+  "soakFixture": {
+    "path": "tool/consumer_fixtures/apple_flutter/Resources/h264_aac.flv",
+    "sha256": "cfe009b1b03b6cacf4ae9f037eed4441a32b99508d4fabccb429bea439cf570b"
+  },
+  "soakTest": {
+    "path": "packages/yl_player/example/integration_test/rtmp_sustained_playback_test.dart",
+    "sha256": "33a084f1167023f6efeac172713328eb10284087d600d7f94d9c89ef7143f080"
+  },
+  "attempts": [
+    {
+      "attempt": "initial",
+      "samples": [
+        {
+          "elapsedMs": 5006,
+          "positionMs": 4899,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 10017,
+          "positionMs": 9927,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 15022,
+          "positionMs": 14954,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 20025,
+          "positionMs": 19727,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 25027,
+          "positionMs": 24755,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 30029,
+          "positionMs": 29774,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 35033,
+          "positionMs": 34832,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 40039,
+          "positionMs": 39913,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 45046,
+          "positionMs": 44734,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 50052,
+          "positionMs": 49817,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 55058,
+          "positionMs": 54909,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 60065,
+          "positionMs": 59987,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 65071,
+          "positionMs": 64825,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 70078,
+          "positionMs": 69902,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 75084,
+          "positionMs": 74818,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 80090,
+          "positionMs": 79637,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 85096,
+          "positionMs": 84546,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 90102,
+          "positionMs": 89621,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 95111,
+          "positionMs": 94528,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 100115,
+          "positionMs": 99341,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 105119,
+          "positionMs": 104330,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 110126,
+          "positionMs": 109404,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 115133,
+          "positionMs": 114057,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 120140,
+          "positionMs": 119137,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 125147,
+          "positionMs": 124039,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 130152,
+          "positionMs": 129100,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 135156,
+          "positionMs": 133791,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 140159,
+          "positionMs": 138845,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 145165,
+          "positionMs": 143748,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 150171,
+          "positionMs": 148819,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 155178,
+          "positionMs": 153462,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 160183,
+          "positionMs": 158523,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 165188,
+          "positionMs": 163434,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 170194,
+          "positionMs": 168503,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 175200,
+          "positionMs": 173184,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 180206,
+          "positionMs": 178267,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 185212,
+          "positionMs": 183167,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 190217,
+          "positionMs": 188234,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 195223,
+          "positionMs": 192912,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 200229,
+          "positionMs": 197988,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 205234,
+          "positionMs": 202881,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 210239,
+          "positionMs": 207946,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 215245,
+          "positionMs": 212572,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 220251,
+          "positionMs": 217646,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 225256,
+          "positionMs": 222541,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 230262,
+          "positionMs": 227620,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 235272,
+          "positionMs": 232298,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 240278,
+          "positionMs": 237361,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 245284,
+          "positionMs": 242255,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 250290,
+          "positionMs": 247314,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 255296,
+          "positionMs": 252259,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 260303,
+          "positionMs": 257067,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 265308,
+          "positionMs": 261956,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 270314,
+          "positionMs": 267024,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 275319,
+          "positionMs": 271960,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 280323,
+          "positionMs": 276768,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 285329,
+          "positionMs": 281669,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 290334,
+          "positionMs": 286730,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 295339,
+          "positionMs": 291615,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 300344,
+          "positionMs": 296671,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 305349,
+          "positionMs": 301375,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 310354,
+          "positionMs": 306435,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 315360,
+          "positionMs": 311315,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 320365,
+          "positionMs": 321259,
+          "status": "buffering",
+          "rebufferCount": 1,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 325369,
+          "positionMs": 321400,
+          "status": "playing",
+          "rebufferCount": 1,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 330373,
+          "positionMs": 326072,
+          "status": "playing",
+          "rebufferCount": 1,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 335377,
+          "positionMs": 334464,
+          "status": "playing",
+          "rebufferCount": 1,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 340382,
+          "positionMs": 339512,
+          "status": "playing",
+          "rebufferCount": 1,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 345388,
+          "positionMs": 344560,
+          "status": "playing",
+          "rebufferCount": 1,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 350393,
+          "positionMs": 349376,
+          "status": "playing",
+          "rebufferCount": 1,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 355399,
+          "positionMs": 354434,
+          "status": "playing",
+          "rebufferCount": 1,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 360404,
+          "positionMs": 359491,
+          "status": "playing",
+          "rebufferCount": 1,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 365410,
+          "positionMs": 364548,
+          "status": "playing",
+          "rebufferCount": 1,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 370416,
+          "positionMs": 369607,
+          "status": "playing",
+          "rebufferCount": 1,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 375421,
+          "positionMs": 374400,
+          "status": "playing",
+          "rebufferCount": 1,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 380426,
+          "positionMs": 379464,
+          "status": "playing",
+          "rebufferCount": 1,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 385432,
+          "positionMs": 384519,
+          "status": "playing",
+          "rebufferCount": 1,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 390437,
+          "positionMs": 389581,
+          "status": "playing",
+          "rebufferCount": 1,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 395448,
+          "positionMs": 394634,
+          "status": "playing",
+          "rebufferCount": 1,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 400454,
+          "positionMs": 399449,
+          "status": "playing",
+          "rebufferCount": 1,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 405460,
+          "positionMs": 404497,
+          "status": "playing",
+          "rebufferCount": 1,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 410465,
+          "positionMs": 409561,
+          "status": "playing",
+          "rebufferCount": 1,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 415471,
+          "positionMs": 414619,
+          "status": "playing",
+          "rebufferCount": 1,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 420477,
+          "positionMs": 419423,
+          "status": "playing",
+          "rebufferCount": 1,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 425483,
+          "positionMs": 424501,
+          "status": "playing",
+          "rebufferCount": 1,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 430489,
+          "positionMs": 429549,
+          "status": "playing",
+          "rebufferCount": 1,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 435495,
+          "positionMs": 434606,
+          "status": "playing",
+          "rebufferCount": 1,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 440500,
+          "positionMs": 439645,
+          "status": "playing",
+          "rebufferCount": 1,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 445510,
+          "positionMs": 444408,
+          "status": "playing",
+          "rebufferCount": 1,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 450516,
+          "positionMs": 449438,
+          "status": "playing",
+          "rebufferCount": 1,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 455520,
+          "positionMs": 454317,
+          "status": "playing",
+          "rebufferCount": 1,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 460523,
+          "positionMs": 459350,
+          "status": "playing",
+          "rebufferCount": 1,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 465526,
+          "positionMs": 464225,
+          "status": "playing",
+          "rebufferCount": 1,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 470530,
+          "positionMs": 469283,
+          "status": "playing",
+          "rebufferCount": 1,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 475534,
+          "positionMs": 474157,
+          "status": "playing",
+          "rebufferCount": 1,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 480540,
+          "positionMs": 478957,
+          "status": "playing",
+          "rebufferCount": 1,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 485546,
+          "positionMs": 483890,
+          "status": "playing",
+          "rebufferCount": 1,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 490551,
+          "positionMs": 488662,
+          "status": "paused",
+          "rebufferCount": 1,
+          "sessionId": "a1-s1"
+        }
+      ],
+      "frameworkPass": false,
+      "stageMarkers": [],
+      "lastNonAdvancingMs": 488662,
+      "connections": {
+        "accepted": 1,
+        "closed": 1,
+        "active": 0,
+        "errors": [],
+        "outcome": {
+          "kind": "nonzero_exit",
+          "commandExitCode": 1
+        }
+      },
+      "peerCleanup": true
+    },
+    {
+      "attempt": "repeat",
+      "samples": [
+        {
+          "elapsedMs": 5006,
+          "positionMs": 4440,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 10017,
+          "positionMs": 9478,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 15023,
+          "positionMs": 14514,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 20025,
+          "positionMs": 19541,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 25027,
+          "positionMs": 24559,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 30030,
+          "positionMs": 29580,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 35034,
+          "positionMs": 34375,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 40038,
+          "positionMs": 39452,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 45043,
+          "positionMs": 44542,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 50046,
+          "positionMs": 49626,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 55050,
+          "positionMs": 54446,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 60057,
+          "positionMs": 59544,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 65062,
+          "positionMs": 64609,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 70066,
+          "positionMs": 69422,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 75072,
+          "positionMs": 74508,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 80078,
+          "positionMs": 79597,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 85083,
+          "positionMs": 84676,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 90089,
+          "positionMs": 89491,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 95095,
+          "positionMs": 94552,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 100099,
+          "positionMs": 99620,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 105107,
+          "positionMs": 104447,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 110113,
+          "positionMs": 109536,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 115121,
+          "positionMs": 114606,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 120127,
+          "positionMs": 119666,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 125132,
+          "positionMs": 124729,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 130137,
+          "positionMs": 129552,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 135143,
+          "positionMs": 134621,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 140149,
+          "positionMs": 139705,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 145155,
+          "positionMs": 144533,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 150161,
+          "positionMs": 149607,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 155166,
+          "positionMs": 154685,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 160171,
+          "positionMs": 159759,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 165176,
+          "positionMs": 164573,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 170183,
+          "positionMs": 169639,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 175188,
+          "positionMs": 174698,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 180193,
+          "positionMs": 179777,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 185199,
+          "positionMs": 184577,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 190205,
+          "positionMs": 189641,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 195210,
+          "positionMs": 194704,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 200215,
+          "positionMs": 199767,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 205218,
+          "positionMs": 204573,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 210225,
+          "positionMs": 209638,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 215230,
+          "positionMs": 214697,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 220236,
+          "positionMs": 219756,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 225241,
+          "positionMs": 224826,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 230248,
+          "positionMs": 229641,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 235254,
+          "positionMs": 234709,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 240260,
+          "positionMs": 239792,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 245266,
+          "positionMs": 244840,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 250273,
+          "positionMs": 249651,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 255279,
+          "positionMs": 254718,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 260285,
+          "positionMs": 259773,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 265290,
+          "positionMs": 264845,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 270301,
+          "positionMs": 269890,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 275306,
+          "positionMs": 274691,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 280310,
+          "positionMs": 279754,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 285315,
+          "positionMs": 284818,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 290321,
+          "positionMs": 289887,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 295327,
+          "positionMs": 294683,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 300333,
+          "positionMs": 299741,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 305337,
+          "positionMs": 304803,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 310343,
+          "positionMs": 309870,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 315349,
+          "positionMs": 314938,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 320357,
+          "positionMs": 319736,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 325362,
+          "positionMs": 324795,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 330367,
+          "positionMs": 329843,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 335373,
+          "positionMs": 334897,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 340378,
+          "positionMs": 339967,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 345383,
+          "positionMs": 344780,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 350388,
+          "positionMs": 349823,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 355393,
+          "positionMs": 354880,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 360398,
+          "positionMs": 359950,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 365403,
+          "positionMs": 364762,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 370409,
+          "positionMs": 369808,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 375414,
+          "positionMs": 374887,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 380420,
+          "positionMs": 379981,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 385423,
+          "positionMs": 384777,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 390428,
+          "positionMs": 389846,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 395435,
+          "positionMs": 394919,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 400441,
+          "positionMs": 399967,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 405446,
+          "positionMs": 405042,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 410451,
+          "positionMs": 409839,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 415457,
+          "positionMs": 414893,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 420462,
+          "positionMs": 419949,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 425468,
+          "positionMs": 425012,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 430473,
+          "positionMs": 430066,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 435478,
+          "positionMs": 434879,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 440482,
+          "positionMs": 439930,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 445486,
+          "positionMs": 444987,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 450492,
+          "positionMs": 450042,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 455498,
+          "positionMs": 454837,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 460503,
+          "positionMs": 459893,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 465508,
+          "positionMs": 464931,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 470513,
+          "positionMs": 469993,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 475519,
+          "positionMs": 475066,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 480528,
+          "positionMs": 479866,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 485533,
+          "positionMs": 484915,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 490540,
+          "positionMs": 489971,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 495546,
+          "positionMs": 495023,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 500551,
+          "positionMs": 500074,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 505557,
+          "positionMs": 505134,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 510563,
+          "positionMs": 509936,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 515568,
+          "positionMs": 514984,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 520573,
+          "positionMs": 520042,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 525578,
+          "positionMs": 525085,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 530583,
+          "positionMs": 530128,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 535589,
+          "positionMs": 535178,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 540595,
+          "positionMs": 539990,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 545601,
+          "positionMs": 545044,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 550606,
+          "positionMs": 550087,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 555611,
+          "positionMs": 555146,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 560616,
+          "positionMs": 560218,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 565619,
+          "positionMs": 565023,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 570625,
+          "positionMs": 570096,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 575630,
+          "positionMs": 575140,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 580634,
+          "positionMs": 580211,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 585642,
+          "positionMs": 585027,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 590647,
+          "positionMs": 590082,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 595652,
+          "positionMs": 595123,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        },
+        {
+          "elapsedMs": 600658,
+          "positionMs": 600181,
+          "status": "playing",
+          "rebufferCount": 0,
+          "sessionId": "a1-s1"
+        }
+      ],
+      "frameworkPass": true,
+      "stageMarkers": [
+        "YL_FOLLOWUP_STOP=issued",
+        "YL_FOLLOWUP_STOP=idle"
+      ],
+      "lastNonAdvancingMs": null,
+      "connections": {
+        "accepted": 1,
+        "closed": 1,
+        "active": 0,
+        "errors": [],
+        "outcome": {
+          "kind": "success",
+          "commandExitCode": 0
+        }
+      },
+      "peerCleanup": true
+    }
+  ]
+}

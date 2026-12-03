@@ -9,11 +9,12 @@ import androidx.media3.exoplayer.video.MediaCodecVideoRenderer
 
 /** Allow AAC to fill its new PCM track while the TV opens the untunneled AVC decoder. */
 internal class YlMiTvSpeedVideoRenderer(
+    context: android.content.Context,
     builder: MediaCodecVideoRenderer.Builder,
     observer: YlVideoOutputObserver,
     private val atTripleSpeed: () -> Boolean,
     private val handoff: YlDashCodecHandoff,
-) : YlOutputVideoRenderer(builder, observer, atTripleSpeed, null, { null }, { false }) {
+) : YlOutputVideoRenderer(context, builder, observer, atTripleSpeed, null, { null }, { false }) {
     private var input: Format? = null
     private var targetSpeed = 1f
     private var waitForRateUntilMs = 0L

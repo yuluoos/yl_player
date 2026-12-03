@@ -96,6 +96,8 @@ abstract final class YlSafeDiagnostics {
     YlFailureCodes.decoderUnavailable || 'decoder.video_hardware_unavailable' =>
       'The required decoder is unavailable for this media. Choose a compatible video track.',
     YlFailureCodes.resourceExhausted => 'Playback reached a resource limit.',
+    'decoder.dolby_vision_unsupported' =>
+      'The playback path does not support this Dolby Vision profile or display metadata.',
     'decoder.video_configuration_invalid' =>
       'The player could not use this video codec configuration. Choose a compatible video track.',
     'decoder.video_vp9_unsupported' =>

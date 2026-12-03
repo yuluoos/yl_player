@@ -1,0 +1,124 @@
+{
+  "device": "CPH2065 / API 31",
+  "apkSha256": "025ef0907a48877f611082e1b30d00213b42eeab4557ee3530cc5cb6270eb24f",
+  "method": "Matched the running application PID to active AudioPlaybackConfiguration and joined its deviceId to AudioPolicy available output device IDs. Connection was changed using the system AirPods details. On return to foreground the test calls play if the session is paused.",
+  "audioSession": 1169,
+  "routes": [
+    {
+      "output": "AUDIO_DEVICE_OUT_BLUETOOTH_A2DP",
+      "session": "a1-s1",
+      "positionsMs": [
+        1471,
+        2481
+      ]
+    },
+    {
+      "output": "AUDIO_DEVICE_OUT_SPEAKER",
+      "session": "a1-s1",
+      "positionsMs": [
+        5733,
+        6752
+      ]
+    },
+    {
+      "output": "AUDIO_DEVICE_OUT_BLUETOOTH_A2DP",
+      "session": "a1-s1",
+      "positionsMs": [
+        7765,
+        8767
+      ]
+    }
+  ],
+  "observations": [
+    {
+      "at": 1796289572.0833862,
+      "tracks": [
+        {
+          "type": "AUDIO_DEVICE_OUT_BLUETOOTH_A2DP",
+          "deviceId": 172,
+          "audioSession": 1169
+        }
+      ],
+      "playback": "CPH_ROUTE seq=1 session=a1-s1 pos=1471 status=playing"
+    },
+    {
+      "at": 1796289573.121485,
+      "tracks": [
+        {
+          "type": "AUDIO_DEVICE_OUT_BLUETOOTH_A2DP",
+          "deviceId": 172,
+          "audioSession": 1169
+        }
+      ],
+      "playback": "CPH_ROUTE seq=2 session=a1-s1 pos=2481 status=playing"
+    },
+    {
+      "at": 1796289578.2424068,
+      "tracks": [],
+      "playback": "CPH_ROUTE seq=7 session=a1-s1 pos=3732 status=paused"
+    },
+    {
+      "at": 1796289579.334183,
+      "tracks": [
+        {
+          "type": "AUDIO_DEVICE_OUT_SPEAKER",
+          "deviceId": 3,
+          "audioSession": 1169
+        }
+      ],
+      "playback": "CPH_ROUTE seq=8 session=a1-s1 pos=3732 status=paused"
+    },
+    {
+      "at": 1796289580.409478,
+      "tracks": [
+        {
+          "type": "AUDIO_DEVICE_OUT_SPEAKER",
+          "deviceId": 3,
+          "audioSession": 1169
+        }
+      ],
+      "playback": "CPH_ROUTE seq=10 session=a1-s1 pos=5733 status=playing"
+    },
+    {
+      "at": 1796289581.470015,
+      "tracks": [
+        {
+          "type": "AUDIO_DEVICE_OUT_SPEAKER",
+          "deviceId": 3,
+          "audioSession": 1169
+        }
+      ],
+      "playback": "CPH_ROUTE seq=11 session=a1-s1 pos=6752 status=playing"
+    },
+    {
+      "at": 1796289589.41228,
+      "tracks": [],
+      "playback": "CPH_ROUTE seq=18 session=a1-s1 pos=7001 status=paused"
+    },
+    {
+      "at": 1796289590.51923,
+      "tracks": [
+        {
+          "type": "AUDIO_DEVICE_OUT_BLUETOOTH_A2DP",
+          "deviceId": 189,
+          "audioSession": 1169
+        }
+      ],
+      "playback": "CPH_ROUTE seq=20 session=a1-s1 pos=7765 status=playing"
+    },
+    {
+      "at": 1796289591.569632,
+      "tracks": [
+        {
+          "type": "AUDIO_DEVICE_OUT_BLUETOOTH_A2DP",
+          "deviceId": 189,
+          "audioSession": 1169
+        }
+      ],
+      "playback": "CPH_ROUTE seq=21 session=a1-s1 pos=8767 status=playing"
+    }
+  ],
+  "finalConnection": "paired, A2DP connected",
+  "testFinal": true,
+  "limits": "Includes settings background/foreground transitions. No acoustic latency or gapless handoff measurement."
+}

@@ -1,0 +1,157 @@
+{
+  "device": "CPH2065 / API 31",
+  "application": "dev.ylplayer.acceptance.decoderbudget",
+  "buildMode": "debug with test-only admission",
+  "fixture": {
+    "path": "packages/yl_player/example/assets/test_media/format_matrix/ps-avc-mp3.mpg",
+    "sha256": "5e5ed0185f7cf102a89aaaad21f2b110342f6268c2fe067619213a9a76de5f26"
+  },
+  "admission": {
+    "path": "tool/decoder_probe/android_budget/Probe.kt.template",
+    "sha256": "f7b53cdb59639e5675396f63c6513113d9f6ec140ce7c77ea83b2071f915cff5"
+  },
+  "requestedSeconds": 600,
+  "observed": [
+    "CPH_THERMAL ms=254 positionMs=42 seeks=0 decoder=ffmpeg-h264",
+    "CPH_THERMAL_FAIL ms=767 code=resource.exhausted id=2bafd3a0-e5f3-4871-9f3d-2d9f1b691fc1"
+  ],
+  "observations": [
+    {
+      "monotonic": 20.508724583,
+      "thermalStatus": 0,
+      "pssKiB": 259354
+    }
+  ],
+  "qualification": "failed to sustain the admitted sample to ten minutes; the resource guard fired with no injected CPU workload. A single system thermal status sample does not isolate the budget cause.",
+  "optimizedRelease": {
+    "application": "dev.ylplayer.acceptance.cphthermal",
+    "apkSha256": "8dbc09ae3ebad42dba4aa82f63f24551cb652ebe0fe15a4d0aedea9d7cbb7a12",
+    "rows": [
+      {
+        "ms": 19,
+        "positionMs": 10,
+        "seeks": 0,
+        "session": "a1-s1",
+        "decoder": "ffmpeg-h264",
+        "mode": "software",
+        "code": null,
+        "id": null,
+        "status": 0,
+        "cpuMs": 1749,
+        "pssKiB": 114964
+      },
+      {
+        "ms": 5035,
+        "positionMs": 1985,
+        "seeks": 1,
+        "session": "a1-s1",
+        "decoder": "ffmpeg-h264",
+        "mode": "software",
+        "code": null,
+        "id": null,
+        "status": 0,
+        "cpuMs": 4203,
+        "pssKiB": 132927
+      },
+      {
+        "ms": 10071,
+        "positionMs": 1234,
+        "seeks": 3,
+        "session": "a1-s1",
+        "decoder": "ffmpeg-h264",
+        "mode": "software",
+        "code": null,
+        "id": null,
+        "status": 0,
+        "cpuMs": 6575,
+        "pssKiB": 130220
+      },
+      {
+        "ms": 15104,
+        "positionMs": 482,
+        "seeks": 5,
+        "session": "a1-s1",
+        "decoder": "ffmpeg-h264",
+        "mode": "software",
+        "code": null,
+        "id": null,
+        "status": 0,
+        "cpuMs": 8908,
+        "pssKiB": 128833
+      },
+      {
+        "ms": 20118,
+        "positionMs": 2601,
+        "seeks": 6,
+        "session": "a1-s1",
+        "decoder": "ffmpeg-h264",
+        "mode": "software",
+        "code": null,
+        "id": null,
+        "status": 0,
+        "cpuMs": 11145,
+        "pssKiB": 132271
+      },
+      {
+        "ms": 25156,
+        "positionMs": 1834,
+        "seeks": 8,
+        "session": "a1-s1",
+        "decoder": "ffmpeg-h264",
+        "mode": "software",
+        "code": null,
+        "id": null,
+        "status": 0,
+        "cpuMs": 13448,
+        "pssKiB": 131472
+      },
+      {
+        "ms": 30036,
+        "positionMs": 946,
+        "seeks": 10,
+        "session": "a1-s1",
+        "decoder": "ffmpeg-h264",
+        "mode": "software",
+        "code": null,
+        "id": null,
+        "status": 0,
+        "cpuMs": 15654,
+        "pssKiB": 130012
+      },
+      {
+        "ms": 32506,
+        "positionMs": 406,
+        "seeks": 11,
+        "session": "a1-s1",
+        "decoder": "ffmpeg-h264",
+        "mode": "software",
+        "code": "resource.exhausted",
+        "id": "db154cf0-df10-45c7-a404-abb7dce9168a",
+        "status": 0,
+        "cpuMs": 16845,
+        "pssKiB": 131944
+      },
+      {
+        "endMs": 32506,
+        "seeks": 11,
+        "code": "resource.exhausted",
+        "status": "failed"
+      }
+    ],
+    "sameProcessDiagnostics": [
+      [
+        "db154cf0-df10-45c7-a404-abb7dce9168a",
+        "resource.exhausted"
+      ],
+      [
+        "db154cf0-df10-45c7-a404-abb7dce9168a",
+        "resource.exhausted"
+      ]
+    ],
+    "probe": {
+      "path": "docs/superpowers/reports/evidence/2026-12-03-android-cph2065/software-probe.tar.xz",
+      "sha256": "2952269f25c9b6d288675ad39c03f2223551579842cf7cf766df7c4ee2d85fab"
+    },
+    "testOnlyAdmission": true
+  }
+}

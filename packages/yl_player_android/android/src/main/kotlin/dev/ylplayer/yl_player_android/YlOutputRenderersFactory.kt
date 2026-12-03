@@ -2,6 +2,8 @@ package dev.ylplayer.yl_player_android
 
 import android.content.Context
 import android.media.MediaFormat
+import android.hardware.display.DisplayManager
+import android.view.Display
 import android.os.Handler
 import android.os.SystemClock
 import androidx.media3.exoplayer.audio.AudioSink
@@ -10,6 +12,7 @@ import androidx.media3.exoplayer.audio.DefaultAudioSink
 import androidx.media3.exoplayer.audio.ForwardingAudioSink
 import java.nio.ByteBuffer
 import androidx.media3.common.Format
+import androidx.media3.common.MimeTypes
 import androidx.media3.common.VideoSize
 import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.Renderer
@@ -251,14 +254,14 @@ internal open class YlOutputRenderersFactory(context: Context, private val obser
         val audioPosition = { if (dashPlayWhenReady()) dashStartupAudioPosition?.invoke() else null }
         val waiting = { dashAudioWaiting?.invoke() == true }
         return if (sizing != null && handoff != null) {
-            YlDashTransitionRenderer(builder, rendererObserver, sizing, audioPosition, waiting, dashPlayWhenReady, handoff)
+            YlDashTransitionRenderer(context, builder, rendererObserver, sizing, audioPosition, waiting, dashPlayWhenReady, handoff)
         } else if (handoff != null && isMiTv3xRequested != null) {
-            YlMiTvSpeedVideoRenderer(builder, rendererObserver, checkNotNull(isMiTv3xRequested), handoff)
-        } else YlOutputVideoRenderer(builder, rendererObserver, isMiTv3xRequested, sizing, audioPosition, waiting)
+            YlMiTvSpeedVideoRenderer(context, builder, rendererObserver, checkNotNull(isMiTv3xRequested), handoff)
+        } else YlOutputVideoRenderer(context, builder, rendererObserver, isMiTv3xRequested, sizing, audioPosition, waiting)
     }
 }
 
-internal open class YlOutputVideoRenderer(builder: Builder, private val observer: YlVideoOutputObserver,
+internal open class YlOutputVideoRenderer(private val playbackContext: Context, builder: Builder, private val observer: YlVideoOutputObserver,
     private val isMiTv3xRequested: (() -> Boolean)?, private val dashDecoderSizing: YlDashDecoderSizing?,
     private val startupAudioPosition: () -> Long?, private val waitingForAudio: () -> Boolean) : MediaCodecVideoRenderer(builder) {
     // Poll on ordinary renderer iterations. A missing/late audio stream must never
@@ -328,13 +331,21 @@ internal open class YlOutputVideoRenderer(builder: Builder, private val observer
         super.onProcessedTunneledBuffer(presentationTimeUs)
         observer.rendered(outputStreamStartPositionUs, outputStreamOffsetUs)
     }
-    override fun getDecoderInfos(selector: MediaCodecSelector, format: Format, requiresSecureDecoder: Boolean): List<androidx.media3.exoplayer.mediacodec.MediaCodecInfo> {
+    override fun getDecoderInfos(selector: MediaCodecSelector, format: Format, requiresSecureDecoder: Boolean): List<MediaCodecInfo> {
         val candidates = super.getDecoderInfos(selector, format, requiresSecureDecoder)
-        // Media3 may offer HEVC/AVC base-layer fallback for Dolby. DASH programme
-        // compatibility promises the full selected path, so do not silently downgrade it.
-        return if (observer.dashVideoFamily != null && format.sampleMimeType == "video/dolby-vision")
-            candidates.filter { it.mimeType == "video/dolby-vision" } else candidates
+        if (format.sampleMimeType != MimeTypes.VIDEO_DOLBY_VISION) return candidates
+
+        // Media3 can offer the HEVC/AVC base layer when Dolby output is unavailable.
+        // The selected stream needs a decoder for the full profile on this display.
+        val display = playbackContext.getSystemService(DisplayManager::class.java).getDisplay(Display.DEFAULT_DISPLAY)
+        val dolbyOutput = display?.hdrCapabilities?.supportedHdrTypes?.contains(Display.HdrCapabilities.HDR_TYPE_DOLBY_VISION) == true
+        val profile = format.codecs?.split('.')?.getOrNull(1)
+        if (!dolbyOutput || profile == "07") throw YlBoundaryException(YlFailureKind.DOLBY_VISION_UNSUPPORTED)
+        return candidates.filter {
+            it.mimeType == MimeTypes.VIDEO_DOLBY_VISION && it.isFormatSupported(playbackContext, format)
+        }.ifEmpty { throw YlBoundaryException(YlFailureKind.DOLBY_VISION_UNSUPPORTED) }
     }
+
     override fun onStreamChanged(formats: Array<Format>, startPositionUs: Long, offsetUs: Long, mediaPeriodId: MediaPeriodId) {
         observer.stream(startPositionUs, offsetUs, mediaPeriodId.periodUid)
         super.onStreamChanged(formats, startPositionUs, offsetUs, mediaPeriodId)

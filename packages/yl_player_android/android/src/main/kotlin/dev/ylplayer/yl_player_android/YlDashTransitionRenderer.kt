@@ -25,6 +25,7 @@ import java.util.concurrent.Future
 /** During this TV's serial codec change the playback looper must keep rendering the
  * already-decoded AVC pictures. Media3 owns their timestamps, seeks, output and release. */
 internal class YlDashTransitionRenderer(
+    context: android.content.Context,
     builder: MediaCodecVideoRenderer.Builder,
     observer: YlVideoOutputObserver,
     private val sizing: YlDashDecoderSizing,
@@ -32,7 +33,7 @@ internal class YlDashTransitionRenderer(
     private val waiting: () -> Boolean,
     private val wantsPlayback: () -> Boolean,
     private val handoff: YlDashCodecHandoff,
-) : YlOutputVideoRenderer(builder, observer, null, sizing, audioPosition, waiting) {
+) : YlOutputVideoRenderer(context, builder, observer, null, sizing, audioPosition, waiting) {
     private var outputSize: Size? = null
     private var appliedSize: Size? = null
     private var incoming: Format? = null

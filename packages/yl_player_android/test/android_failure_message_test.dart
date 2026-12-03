@@ -9,6 +9,8 @@ void main() {
   const hostile =
       'https://user:secret@private.test/media?token=secret Authorization: Bearer secret';
   const messages = {
+    'decoder.dolby_vision_unsupported':
+        'The playback path does not support this Dolby Vision profile or display metadata.',
     'network.protocol_unsupported':
         'The media transport protocol is not supported. Use a supported source protocol.',
     'network.rtmp_handshake_failed':

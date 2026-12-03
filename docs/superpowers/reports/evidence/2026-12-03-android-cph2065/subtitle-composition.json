@@ -1,0 +1,35 @@
+{
+  "device": "CPH2065 / API 31",
+  "apkSha256": "e5606f744db34eff3b4a85651551456da2e997cd1c43ba23ddd45a5709d62593",
+  "samples": {
+    "sdr": {
+      "fixtureSha256": "3be1bec9f93c98fe29bc9d725dc030fac22781acd792a5142ab6772bc8413e96",
+      "timeMs": 1500,
+      "changedWhenOn": 1736,
+      "changedWhenOff": 1736,
+      "offRepeatDifference": 0,
+      "cropSha256": {
+        "off": "263684011f2a745fd107cfa3a586d43c96062b472c2dc1dd3654c5c790838d40",
+        "on": "ccfb6370b276c16e02c79615339c767af2e57bc150bca2cdfea69f1c3898b6ad",
+        "off-again": "263684011f2a745fd107cfa3a586d43c96062b472c2dc1dd3654c5c790838d40"
+      }
+    },
+    "pq": {
+      "fixtureSha256": "4894ae792f48948ff52fae78ada154c53496b313559918a95284e8f5abe8c50a",
+      "timeMs": 1500,
+      "changedWhenOn": 1271,
+      "changedWhenOff": 1271,
+      "offRepeatDifference": 0,
+      "cropSha256": {
+        "off": "51c8ee04cd3a6e224897af6a827efd45f8533a488460b979873ebe8c1f80bbe9",
+        "on": "3fe52aabfdf7862c9cd0a47167223490c4fcfbe2d00a6714ede986c39fa36bc0",
+        "off-again": "51c8ee04cd3a6e224897af6a827efd45f8533a488460b979873ebe8c1f80bbe9"
+      }
+    }
+  },
+  "archive": {
+    "path": "docs/superpowers/reports/evidence/2026-12-03-android-cph2065/clear-subtitle-regions.tar.xz",
+    "sha256": "c136ee860f77a804ebc91782169724da51f09a79497a5212f35982e926bbb53b"
+  },
+  "measurement": "Clear SDR AVC and BT.2020 PQ HEVC sources, paused at 1500 ms. Counts compare three RGB captures at 480x216 in the same 360x94 region, using a minimum channel difference of 45. Android reports zero HDR display types."
+}

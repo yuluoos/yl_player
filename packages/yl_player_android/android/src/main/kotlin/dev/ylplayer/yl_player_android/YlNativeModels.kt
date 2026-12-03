@@ -15,7 +15,8 @@ internal enum class YlNativeCodec(val mimeType: String?) {
     OPUS("audio/opus"),
     VORBIS("audio/vorbis"),
     VP9("video/x-vnd.on2.vp9"),
-    AV1("video/av01"), // Append only: native codec ordinals are an ABI.
+    AV1("video/av01"),
+    DOLBY_VISION(null), // Append only: native codec ordinals are an ABI.
 }
 
 internal data class YlNativeStreamInfo(
@@ -180,6 +181,10 @@ internal class YlNativePlaybackPlanner(
     private val supportsHardwareConfiguration: (YlNativeStreamInfo) -> Boolean,
 ) {
     fun chooseVideoPath(stream: YlNativeStreamInfo): YlNativeVideoPath {
+        // This FFmpeg route passes only AVC/HEVC to MediaCodec and has no Dolby metadata path.
+        if (stream.codec == YlNativeCodec.DOLBY_VISION) {
+            throw YlBoundaryException(YlFailureKind.DOLBY_VISION_UNSUPPORTED)
+        }
         if (stream.codec !in setOf(YlNativeCodec.H264, YlNativeCodec.HEVC)) {
             return YlNativeVideoPath.UNSUPPORTED
         }

@@ -2,11 +2,22 @@ package dev.ylplayer.yl_player_android
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 
 class YlNativePlaybackPlannerTest {
     private val h264 = YlNativeStreamInfo(0, YlNativeStreamKind.VIDEO, YlNativeCodec.H264, 1280, 720, 30.0)
     private val hevcMain10 = YlNativeStreamInfo(0, YlNativeStreamKind.VIDEO, YlNativeCodec.HEVC, 1280, 720, 30.0, profile = 2)
+
+    @Test
+    fun `Dolby stream cannot enter the FFmpeg base layer path`() {
+        val planner = YlNativePlaybackPlanner(admittedSoftware = { true }) { true }
+        val failure = assertFailsWith<YlBoundaryException> {
+            planner.chooseVideoPath(hevcMain10.copy(codec = YlNativeCodec.DOLBY_VISION))
+        }
+        assertEquals(YlFailureKind.DOLBY_VISION_UNSUPPORTED, failure.kind)
+        assertFalse(YlFallbackRoutingPolicy.shouldFallback(failure.kind, false))
+    }
 
     @Test
     fun `unmeasured software is not admitted by the historical resolution envelope`() {

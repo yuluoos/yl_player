@@ -1,0 +1,51 @@
+{
+  "device": "OPPO CPH2065",
+  "platform": "Android 12 / API 31 / arm64-v8a",
+  "application": "dev.ylplayer.acceptance.cphperiod",
+  "buildMode": "Flutter debug integration host, USB physical device",
+  "baseCommit": "b83696c1",
+  "date": "2026-12-03",
+  "testsPassed": 16,
+  "cases": [
+    "Android SegmentBase v0 plays the same owned AVC/AAC fixture",
+    "Android SegmentBase v1 plays the same owned AVC/AAC fixture",
+    "explicit extensionless and automatic MPD render and preserve the eight-second Period timeline",
+    "DASH sameOrigin keeps ordinary headers and applies inherited credential policy",
+    "DASH crossOrigin keeps ordinary headers and applies inherited credential policy",
+    "DASH returnToPrimary keeps ordinary headers and applies inherited credential policy",
+    "DASH segment HTTP failure becomes a public sanitized failure",
+    "stopping delayed DASH suppresses old-session events",
+    "Android same-language audio remains selected across reordered Periods, seeks and caps",
+    "Android reports selected audio missing in prepared next Period",
+    "current and held candidate have observable allocator budgets",
+    "reordered AVC rejects a hard buffer limit before I/O and keeps playing",
+    "interrupted HTTP body resumes at the delivered byte and seeks",
+    "403 redacts source and credentials without retrying, then recovers",
+    "oversized PGS canvas leaves the current video advancing",
+    "unavailable ASS font renders fallback glyphs and video continues"
+  ],
+  "sources": [
+    {
+      "path": "packages/yl_player/example/integration_test/android_dash_segment_base_test.dart",
+      "sha256": "5b8659ec17375e36ae28a8ec3b8880f9ac982b6dd92780c356e39d45c6a1cf87"
+    },
+    {
+      "path": "packages/yl_player/example/integration_test/android_dash_playback_test.dart",
+      "sha256": "7a7f3a6e4299fb30ba73e610744c3c0e9fb79af860f4987a5343ed91fd4ffe91"
+    },
+    {
+      "path": "packages/yl_player/example/integration_test/android_audio_tracks_test.dart",
+      "sha256": "86dc2c86ff2061fdde93160151adbac174c631dbe5506ae278d24df809ddd498"
+    },
+    {
+      "path": "packages/yl_player/example/integration_test/android_budget_and_diagnostics_test.dart",
+      "sha256": "5b485aa56e4b83259bac965415e5d92963212ffc305f9f42e3f332a0b5c277e7"
+    }
+  ],
+  "observations": [
+    "YL_RANGE cut=263069 requests=[[null,200,null],[\"bytes=10690770-\",206,null],[\"bytes=925-\",206,263069],[\"bytes=263069-10691178\",206,null]]",
+    "YL_RESUME total=5 resumes=1 offset=263069 afterSeekMs=14541",
+    "YL_DIAG code=network.http_forbidden category=network retryable=false checked=4",
+    "YL_FONT fallbackRedPixels=314"
+  ]
+}
