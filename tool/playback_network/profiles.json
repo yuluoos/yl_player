@@ -10,6 +10,20 @@
       ]
     },
     {
+      "id": "short-buffer-recovery-v1",
+      "steps": [
+        {"atMs": 0, "bytesPerSecond": 1500000, "latencyMs": 20},
+        {"atMs": 8000, "bytesPerSecond": 48000, "latencyMs": 35},
+        {"atMs": 36000, "bytesPerSecond": 1500000, "latencyMs": 20},
+        {"atMs": 55000, "bytesPerSecond": 0, "latencyMs": 20},
+        {"atMs": 64000, "bytesPerSecond": 1500000, "latencyMs": 20},
+        {"atMs": 78000, "bytesPerSecond": 0, "latencyMs": 20},
+        {"atMs": 87000, "bytesPerSecond": 1500000, "latencyMs": 20},
+        {"atMs": 99000, "bytesPerSecond": 0, "latencyMs": 0, "disconnect": true},
+        {"atMs": 100000, "bytesPerSecond": 750000, "latencyMs": 70}
+      ]
+    },
+    {
       "id": "stall-and-recover-v1",
       "steps": [
         {"atMs": 0, "bytesPerSecond": 500000, "latencyMs": 40},

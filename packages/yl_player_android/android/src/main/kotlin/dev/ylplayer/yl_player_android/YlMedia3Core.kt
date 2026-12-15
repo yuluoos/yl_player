@@ -48,7 +48,6 @@ internal class YlMedia3Core(
     private var lastFailureCause: Throwable? = null
     private val lifecycle = YlLifecycleCoordinator()
     private val deviceProfile = YlAndroidDeviceProfile.collect(context)
-    private val trackSelector = YlFixedVideoTrackSelector(context)
     private var videoSelection = YlFixedVideoState()
     private val decoderPolicy = if (protectedDrm != null) AndroidDecoderPolicy.HARDWARE_REQUIRED else AndroidDecoderPolicy.valueOf(configuration.decoderPolicy)
     private val decoderEvidence = YlDecoderEvidenceProvider.collect()
@@ -63,10 +62,6 @@ internal class YlMedia3Core(
     private val managedNetwork = source.networkPolicy?.kind == AndroidNetworkPolicyKind.MANAGED
     private var inspectingDecoder = false
     private val dashDecoderSizing = YlDashDecoderSizing.forDevice(deviceProfile)
-    private val sourceFactory = YlMediaSourceFactory(source, configuration.network, protectedDrm, networkBytes, dashDecoderSizing) { attempt, delayMs ->
-        val occurredAtMs = SystemClock.elapsedRealtime()
-        handler.post { if (!disposed && !stopped) recordRetry(attempt, delayMs, occurredAtMs) }
-    }.also { trackSelector.isDashGapGroup = it::isDashGapGroup }
     private val dashAudio = source.format == AndroidMediaFormat.DASH ||
         source.locator.substringBefore('?').substringBefore('#').lowercase().endsWith(".mpd")
     private val sourceClass = YlPlaybackPolicy.classifySource(source.kind.name.lowercase(),
@@ -85,6 +80,11 @@ internal class YlMedia3Core(
         ),
         backBufferDurationUs = if (useMiTvPlatformRate) 2_000_000L else 0L,
     )
+    private val trackSelector = YlFixedVideoTrackSelector(context, loadControl)
+    private val sourceFactory = YlMediaSourceFactory(source, configuration.network, protectedDrm, networkBytes, dashDecoderSizing) { attempt, delayMs ->
+        val occurredAtMs = SystemClock.elapsedRealtime()
+        handler.post { if (!disposed && !stopped) recordRetry(attempt, delayMs, occurredAtMs) }
+    }.also { trackSelector.isDashGapGroup = it::isDashGapGroup }
     @Volatile private var wantsDashPlayback = false
     private lateinit var exoPlayer: ExoPlayer
     private var audioIntent: YlAudioIntent? = null
@@ -149,6 +149,7 @@ internal class YlMedia3Core(
     private var isHardwareDecoding = false
     private var hostQualityConstraint = AndroidQualityConstraint()
     private var adaptiveBitrateCeiling: Int? = null
+    private var rebufferBitrateCeiling: Int? = null
     private var decoderRetryCount = 0
     private var adaptiveDowngradeCount = 0
     private var selectedVideoBitrate: Int? = null
@@ -498,6 +499,7 @@ internal class YlMedia3Core(
         decoderRetryCount = 0
         adaptiveDowngradeCount = 0
         adaptiveBitrateCeiling = null
+        rebufferBitrateCeiling = null
         selectedVideoBitrate = null
         availableVideoBitrates = emptyList()
         surfaceRebuildBaseline = videoOutput.surfaceRebuildCount
@@ -571,6 +573,7 @@ internal class YlMedia3Core(
         decoderRetryCount = 0
         adaptiveDowngradeCount = 0
         adaptiveBitrateCeiling = null
+        rebufferBitrateCeiling = null
         selectedVideoBitrate = null
         availableVideoBitrates = emptyList()
         surfaceRebuildBaseline = videoOutput.surfaceRebuildCount
@@ -648,7 +651,10 @@ internal class YlMedia3Core(
         videoSelection = selected
         syncFixedVideoIntent()
         // A prior health ceiling is not a host constraint. Explicit fixed quality supersedes it.
-        if (selected.quality != null) adaptiveBitrateCeiling = null
+        if (selected.quality != null) {
+            adaptiveBitrateCeiling = null
+            rebufferBitrateCeiling = null
+        }
         trackSelector.parameters = parameters
         applyTrackConstraints()
         emitState()
@@ -684,6 +690,7 @@ internal class YlMedia3Core(
         val bitrate = listOfNotNull(
             hostQualityConstraint.maxBitrate,
             adaptiveBitrateCeiling,
+            rebufferBitrateCeiling,
         ).minOrNull() ?: Int.MAX_VALUE
         trackSelector.parameters = trackSelector.buildUponParameters()
             .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
@@ -1102,6 +1109,7 @@ internal class YlMedia3Core(
                 rebufferDurationMs = currentRebufferDuration - healthWindowRebufferDurationMs,
                 memoryPressure = memoryPressure,
                 canDowngrade = canDowngrade,
+                hasRebufferLimit = rebufferBitrateCeiling != null,
                 sourceClass = sourceClass,
                 liveOffsetMs = normalizedLiveOffset(),
                 bufferedDurationMs = bufferedDuration,
@@ -1128,7 +1136,8 @@ internal class YlMedia3Core(
 
     private fun nextLowerBitrate(): Int? {
         if (videoSelection.quality != null) return null
-        val selected = selectedVideoBitrate ?: adaptiveBitrateCeiling ?: return null
+        val selected = listOfNotNull(selectedVideoBitrate, adaptiveBitrateCeiling, rebufferBitrateCeiling)
+            .minOrNull() ?: return null
         return availableVideoBitrates.firstOrNull { it < selected }
     }
 
@@ -1136,10 +1145,15 @@ internal class YlMedia3Core(
         if (rtmp) return
         when (action) {
             YlRecoveryAction.None -> Unit
-            YlRecoveryAction.DowngradeOneStep -> {
+            YlRecoveryAction.ClearRebufferLimit -> {
+                rebufferBitrateCeiling = null
+                applyTrackConstraints()
+            }
+            YlRecoveryAction.LimitForRebuffer, YlRecoveryAction.DowngradeOneStep -> {
                 val lowerBitrate = nextLowerBitrate()
                 if (lowerBitrate != null) {
-                    adaptiveBitrateCeiling = lowerBitrate
+                    if (action == YlRecoveryAction.LimitForRebuffer) rebufferBitrateCeiling = lowerBitrate
+                    else adaptiveBitrateCeiling = lowerBitrate
                     adaptiveDowngradeCount += 1
                     applyTrackConstraints()
                 }

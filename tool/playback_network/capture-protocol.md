@@ -253,3 +253,34 @@ The live result retains at most 32 application lifecycle transitions with the
 public capture clock, so background interruptions remain distinguishable from
 a foreground transaction failure. Complete platform permission setup before
 timing a comparable experiment. Keep failed preflight/cancelled runs separately.
+
+## Android short-buffer recovery
+
+Use a single 120-second Period so that a Period boundary cannot reset the
+adaptive selection. In an empty diagnostic media directory run the following.
+
+```sh
+ffmpeg -nostdin -loglevel error \
+  -f lavfi -i testsrc2=size=640x360:rate=24:duration=120 \
+  -f lavfi -i sine=frequency=440:sample_rate=48000:duration=120 \
+  -map 0:v -map 0:v -map 1:a -filter:v:0 scale=320:180 \
+  -c:v libx264 -profile:v baseline -preset veryfast -g 24 -keyint_min 24 \
+  -sc_threshold 0 -b:v:0 240k -b:v:1 850k -c:a aac -b:a 64k \
+  -seg_duration 1 -use_template 1 -use_timeline 1 \
+  -adaptation_sets "id=0,streams=v id=1,streams=a" -f dash manifest.mpd
+shasum -a 256 *.mpd *.m4s > SHA256SUMS
+```
+
+Use this directory as the server root with `--profile short-buffer-recovery-v1`,
+`--start-on-first-get` and `--strong-etag`. Use a fresh run ID and the profile
+and manifest hashes for this attempt. Run `abr_network_profile_test.dart`
+with `YL_ABR_MODE=auto`, `YL_ABR_PROGRAMME_SECONDS=120` and
+`YL_ABR_LOW_LATENCY_BUFFER=true`. Keep the default network policy.
+
+The test aligns the player clock with the server HEAD observation. It requires
+640 → 320 → 640 encoded width during the initial, constrained and restored
+phases. Two nine-second outages must each exhaust the buffer and recover.
+Check the server trace for both rendition transitions and a disconnected
+request during 99–100 seconds. The client must play after the connection
+change and reach EOF. The server changes the connection and throughput
+without switching the device's physical network interface.

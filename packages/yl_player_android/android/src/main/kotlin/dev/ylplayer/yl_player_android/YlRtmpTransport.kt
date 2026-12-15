@@ -6,6 +6,8 @@ import java.io.InputStream
 import java.net.InetSocketAddress
 import java.net.Socket
 import java.security.SecureRandom
+import javax.net.ssl.SSLContext
+import javax.net.ssl.SSLSocket
 import java.util.concurrent.ScheduledThreadPoolExecutor
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.ScheduledFuture
@@ -27,6 +29,7 @@ internal class YlRtmpTransport(
     @Volatile private var established = false
     @Volatile private var deadline = Long.MAX_VALUE
     private var alarm: ScheduledFuture<*>? = null
+    private var secureSocket: SSLSocket? = null
     private lateinit var reader: YlRtmpChunkReader
     private lateinit var writer: YlRtmpChunkWriter
     private lateinit var flow: YlRtmpFlowControl
@@ -96,6 +99,28 @@ internal class YlRtmpTransport(
             throw safe
         }
     }
+    // Keep the connected socket under the same cancellation and setup deadline
+    // through TLS. Authenticate the original hostname before sending RTMP bytes.
+    private fun mediaSocket(): Socket {
+        if (!address.secure) return socket
+        try {
+            val context = SSLContext.getInstance("TLS").apply { init(null, null, null) }
+            val tls = context.socketFactory.createSocket(socket, address.host, address.port, true) as SSLSocket
+            secureSocket = tls
+            checkState()
+            tls.enabledProtocols = tls.enabledProtocols.filter { it == "TLSv1.2" || it == "TLSv1.3" }.toTypedArray()
+            tls.sslParameters = tls.sslParameters.apply { endpointIdentificationAlgorithm = "HTTPS" }
+            tls.startHandshake()
+            checkState()
+            return tls
+        } catch (error: YlRtmpException) {
+            throw error
+        } catch (_: Exception) {
+            checkState()
+            throw YlRtmpException(YlFailureKind.RTMP_TLS_FAILED)
+        }
+    }
+
     fun open() = guarded {
         arm(setupMs)
         val addresses = dns.resolve(address.host, ::checkState)
@@ -103,8 +128,9 @@ internal class YlRtmpTransport(
         socket.tcpNoDelay = true
         socket.connect(InetSocketAddress(addresses.first(), address.port), TimeUnit.NANOSECONDS.toMillis(deadline-now()).coerceIn(1,Int.MAX_VALUE.toLong()).toInt())
         checkState()
-        val rawInput = socket.getInputStream()
-        val output = socket.getOutputStream()
+        val connection = mediaSocket()
+        val rawInput = connection.getInputStream()
+        val output = connection.getOutputStream()
         val input = object: InputStream() {
             override fun read(): Int { val b=ByteArray(1); return if (read(b,0,1)<0) -1 else b[0].toInt() and 255 }
             override fun read(b: ByteArray, off: Int, len: Int): Int {
@@ -248,7 +274,14 @@ internal class YlRtmpTransport(
         // Parser buffers are worker-owned. External close only closes socket; worker cleanup
         // runs after blocked I/O exits, avoiding concurrent parser state mutation.
     }
-    private fun clearBuffers() { if(::flow.isInitialized) flow.clear(); if(::reader.isInitialized) reader.clear(); initial.clear(); current=null; videoConfig=null; audioConfig=null }
+    private fun clearBuffers() {
+        // The worker closes TLS after the raw socket has interrupted pending I/O.
+        runCatching { secureSocket?.close() }
+        secureSocket = null
+        if (::flow.isInitialized) flow.clear()
+        if (::reader.isInitialized) reader.clear()
+        initial.clear(); current=null; videoConfig=null; audioConfig=null
+    }
     @Synchronized override fun close() { cancelled=true; release() }
     fun finish() { close(); clearBuffers() }
 }

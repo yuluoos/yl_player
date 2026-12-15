@@ -49,6 +49,7 @@ internal enum class YlFailureKind(
     NETWORK_CONNECTION_LOST(AndroidFailureCategory.NETWORK, "network.connection_lost", "The connection to the media server was interrupted.", true),
     NETWORK_REDIRECT_LIMIT(AndroidFailureCategory.NETWORK, "network.redirect_limit", "The media request exceeded the configured redirect limit."),
     NETWORK_PROTOCOL_UNSUPPORTED(AndroidFailureCategory.UNSUPPORTED, "network.protocol_unsupported", "This streaming protocol is unsupported. Use standard RTMP over TCP."),
+    RTMP_TLS_FAILED(AndroidFailureCategory.NETWORK, "network.rtmp_tls_failed", "The secure RTMP connection failed TLS verification or negotiation. Check the server certificate, hostname and TLS configuration."),
     RTMP_HANDSHAKE_FAILED(AndroidFailureCategory.NETWORK, "network.rtmp_handshake_failed", "RTMP setup failed or timed out. Check the connection and stream configuration.", true),
     RTMP_HANDSHAKE_INVALID(AndroidFailureCategory.NETWORK, "network.rtmp_handshake_failed", "The RTMP handshake is invalid. Check server protocol compatibility."),
     RTMP_DISCONNECTED(AndroidFailureCategory.NETWORK, "network.rtmp_disconnected", "The RTMP connection was interrupted or media timed out.", true),

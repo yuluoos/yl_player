@@ -74,7 +74,7 @@ explicit ports and encoded query data. Both reject HTTP headers with
 `script.invalid_headers` and recheck expiry before conversion. Conversion
 delegates playback to the core player's native route and policy checks; this
 resolver supplies no RTMP engine. RTMPS playback is supported by the Apple
-adapter; Android still rejects it during native assessment. On iOS/macOS, pass
+and Android adapters. On iOS/macOS, pass
 the converted source to `player.load` with
 `options: const YlLoadOptions(airPlay: true)` to use the existing live AirPlay
 bridge. Its codec and receiver/network limits still apply; see

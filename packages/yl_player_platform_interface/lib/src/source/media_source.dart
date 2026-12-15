@@ -48,14 +48,13 @@ final class YlFileSource extends YlMediaSource {
   String toString() => 'YlFileSource(<redacted>, format: ${format.name})';
 }
 
-/// HTTP(S) media or a syntactically valid RTMP(S) endpoint. Admission does not
-/// imply native playback support: Apple supports RTMP/RTMPS; Android supports
-/// plain RTMP. Native assessment supports automatic/FLV with automatic/live intent and rejects
+/// HTTP(S) media or a syntactically valid RTMP(S) endpoint. Android and Apple
+/// support RTMP and RTMPS. Native assessment supports automatic/FLV with automatic/live intent and rejects
 /// HTTP request metadata, managed HTTP policy, bounded buffering, on-demand
 /// intent, nonzero initial positions, and all runtime time seeks (including
 /// zero) instead of ignoring them. `seekToLiveEdge` supports a fresh live open.
 ///
-/// RTMP uses port 1935 when absent. The first raw path segment is the app;
+/// RTMP defaults to port 1935 and RTMPS to 443. The first raw path segment is the app;
 /// the remaining raw path plus query is the playpath. Validation limits the
 /// supplied URI serialization to 8192 UTF-8 bytes and requires both components.
 /// It rejects userinfo, fragments, malformed escapes, decoded controls and

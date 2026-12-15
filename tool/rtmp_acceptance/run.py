@@ -16,7 +16,7 @@ import tempfile
 import tarfile
 
 ROOT = Path(__file__).resolve().parents[2]
-PEER = Path('/private/tmp/yl-rtmp-foundation')
+PEER = Path(os.environ.get('YL_RTMP_PEER', '/private/tmp/yl-rtmp-foundation')).resolve()
 CAP = 8 * 1024 * 1024
 GROUP_TERM_SECONDS = 5
 GROUP_KILL_SECONDS = 2
@@ -299,7 +299,9 @@ async def main(command):
         listeners.append(await asyncio.start_server(proxy.control, '127.0.0.1', 19352, limit=8192))
         command_child = await asyncio.create_subprocess_exec(*command, start_new_session=True)
         children.append(command_child)
-        result = await asyncio.wait_for(command_child.wait(), 1200)
+        # Keep the standard 20-minute watchdog for all other commands.
+        extended = '--dart-define=YL_RTMP_EXTENDED_SOAK=true' in command
+        result = await asyncio.wait_for(command_child.wait(), 2400 if extended else 1200)
         outcome.update(kind='success' if result == 0 else 'nonzero_exit', commandExitCode=result)
         return result
     except asyncio.CancelledError:

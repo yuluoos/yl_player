@@ -16,11 +16,14 @@ internal data class YlHealthSample(
     val maxBufferMs: Int,
     val reconnectCount: Int,
     val maxRetries: Int,
+    val hasRebufferLimit: Boolean = false,
 )
 
 internal sealed interface YlRecoveryAction {
     data object None : YlRecoveryAction
     data object DowngradeOneStep : YlRecoveryAction
+    data object LimitForRebuffer : YlRecoveryAction
+    data object ClearRebufferLimit : YlRecoveryAction
     data object SeekLiveEdge : YlRecoveryAction
     data object ReconnectLiveHead : YlRecoveryAction
     data class SetCatchUpSpeed(val speed: Float) : YlRecoveryAction
@@ -29,20 +32,27 @@ internal sealed interface YlRecoveryAction {
 
 internal class YlPlaybackHealthMonitor {
     private var consecutiveUnhealthyWindows = 0
+    private var sawFramePressure = false
+    private var stableWindows = 0
     private var lastDowngradeMs: Long? = null
     private var lastLiveEdgeSeekMs: Long? = null
 
     fun reset() {
-        consecutiveUnhealthyWindows = 0
+        discardObservation()
         lastDowngradeMs = null
         lastLiveEdgeSeekMs = null
     }
 
     /** Pause discards the observation streak but never bypasses recovery cooldowns. */
-    fun discardObservation() { consecutiveUnhealthyWindows = 0 }
+    fun discardObservation() {
+        consecutiveUnhealthyWindows = 0
+        sawFramePressure = false
+        stableWindows = 0
+    }
 
     fun record(sample: YlHealthSample): YlRecoveryAction {
         if (sample.memoryPressure) {
+            discardObservation()
             return if (sample.canDowngrade) downgradeIfAvailable(sample) else YlRecoveryAction.None
         }
 
@@ -78,20 +88,34 @@ internal class YlPlaybackHealthMonitor {
         if (sample.elapsedMs < HEALTH_WINDOW_MS) return YlRecoveryAction.None
         val totalFrames = sample.renderedFrames?.let { it.toLong() + sample.droppedFrames }
         val dropRatio = if (totalFrames != null && totalFrames > 0) sample.droppedFrames.toDouble() / totalFrames else 0.0
-        val unhealthy = sample.droppedFrames > 60 ||
-            dropRatio > 0.05 ||
-            sample.rebufferCount >= 2 ||
-            sample.rebufferDurationMs > 3_000
-        if (!unhealthy) {
+        val framePressure = sample.droppedFrames > 60 || dropRatio > 0.05
+        val stalled = sample.rebufferCount >= 2 || sample.rebufferDurationMs > 3_000
+        if (!framePressure && !stalled) {
             consecutiveUnhealthyWindows = 0
+            sawFramePressure = false
+            // Restore eligibility only. Media3 still chooses within the host and decoder limits.
+            val stable = sample.hasRebufferLimit && (sample.renderedFrames ?: 0) > 0 &&
+                sample.rebufferCount == 0 && sample.rebufferDurationMs == 0L &&
+                sample.bufferedDurationMs >= 1_000
+            stableWindows = if (stable) stableWindows + 1 else 0
+            if (stableWindows >= 2) {
+                stableWindows = 0
+                return YlRecoveryAction.ClearRebufferLimit
+            }
             return YlRecoveryAction.None
         }
+        stableWindows = 0
+        sawFramePressure = sawFramePressure || framePressure
         consecutiveUnhealthyWindows += 1
         if (consecutiveUnhealthyWindows < 2 || !downgradeCooldownElapsed(sample.nowMs)) {
             return YlRecoveryAction.None
         }
-        consecutiveUnhealthyWindows = 0
-        return downgradeIfAvailable(sample)
+        val temporary = !sawFramePressure
+        discardObservation()
+        val action = downgradeIfAvailable(sample)
+        return if (temporary && action == YlRecoveryAction.DowngradeOneStep) {
+            YlRecoveryAction.LimitForRebuffer
+        } else action
     }
 
     private fun downgradeIfAvailable(sample: YlHealthSample): YlRecoveryAction {

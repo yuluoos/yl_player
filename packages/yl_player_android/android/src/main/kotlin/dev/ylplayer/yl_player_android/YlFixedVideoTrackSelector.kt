@@ -5,8 +5,25 @@ import androidx.media3.common.C
 import androidx.media3.common.PlaybackException
 import androidx.media3.exoplayer.ExoPlaybackException
 import androidx.media3.exoplayer.RendererCapabilities
+import androidx.media3.exoplayer.trackselection.AdaptiveTrackSelection
 import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
 import androidx.media3.exoplayer.trackselection.ExoTrackSelection
+
+// The default ten-second upgrade gate cannot be reached with a five-second
+// load ceiling. Leave headroom for the next segment without forcing a track.
+@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
+internal fun ylAdaptiveFactory(maxBufferMs: Int): AdaptiveTrackSelection.Factory {
+    val normal = AdaptiveTrackSelection.DEFAULT_MIN_DURATION_FOR_QUALITY_INCREASE_MS
+    if (maxBufferMs > normal) return AdaptiveTrackSelection.Factory()
+    val threshold = (maxBufferMs * AdaptiveTrackSelection.DEFAULT_BUFFERED_FRACTION_TO_LIVE_EDGE_FOR_QUALITY_INCREASE)
+        .toInt().coerceAtLeast(1_000)
+    return AdaptiveTrackSelection.Factory(
+        threshold,
+        AdaptiveTrackSelection.DEFAULT_MAX_DURATION_FOR_QUALITY_DECREASE_MS,
+        AdaptiveTrackSelection.DEFAULT_MIN_DURATION_TO_RETAIN_AFTER_DISCARD_MS,
+        AdaptiveTrackSelection.DEFAULT_BANDWIDTH_FRACTION,
+    )
+}
 
 /** Audio content intent and fixed video quality are enforced on reading-ahead Periods.
  * DefaultTrackSelector runs on ExoPlayer's playback thread. A group-only
@@ -14,7 +31,13 @@ import androidx.media3.exoplayer.trackselection.ExoTrackSelection
  * are built. Public mode is changed only by Core's current-Period observation, never by lookahead. */
 @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 internal class YlFixedVideoTrackSelector : DefaultTrackSelector {
-    constructor(context: Context) : super(context)
+    constructor(context: Context, loadControl: YlAdaptiveLoadControl) : super(
+        context,
+        ExoTrackSelection.Factory { definitions, meter, period, timeline ->
+            ylAdaptiveFactory(loadControl.currentProfile.maxBufferMs)
+                .createTrackSelections(definitions, meter, period, timeline)
+        },
+    )
     constructor(context: Context, parameters: Parameters) : super(context, parameters)
     // Identity and independent limits travel together. Exo's queued parameters may still
     // contain a superseded health ceiling when a valid explicit fixed command arrives.

@@ -50,6 +50,10 @@ arm64-v8a, armeabi-v7a, and x86_64. Build and replacement inputs are under
 
 The Media3 route accepts local files, Android content URIs, HLS, HTTP-FLV, and
 progressive containers subject to extractor, codec, device, and server support.
+Live RTMP and RTMPS use the dedicated FLV transport. RTMPS defaults to port
+443, uses TLS 1.2 or 1.3 with Android certificate trust and endpoint verification,
+and never falls back to plaintext. Certificate and handshake verification errors
+return `network.rtmp_tls_failed`. The existing RTMP live restrictions also apply.
 Both platform-default and Android managed networking are implemented with
 same-origin credential enforcement. Exact managed timeout/retry behavior is
 documented in the repository [policy guide](../../docs/policies.md). Exact
@@ -115,6 +119,14 @@ Pause clears the observation window without resetting recovery cooldowns.
 Buffering contributes no invented rendered frames; its actual duration remains
 in the separate rebuffer health check and is counted only once across windows.
 Missing decoder counters do not produce a guessed frame-drop ratio.
+
+Two consecutive 30-second unhealthy windows caused solely by rebuffering
+can temporarily limit automatic selection. Two subsequent 30-second windows
+with rendered output, no rebuffers, healthy frame counts and at least one
+second buffered at each evaluation restore eligibility. Host limits, decoder
+protection and memory-pressure ceilings remain in force. Media3 chooses the
+rendition. For a five-second load ceiling its upgrade gate is 3.75 seconds.
+The usual 20-second buffer retains the ten-second gate.
 
 Physical low-end TV acceptance remains required: compare the same local file and
 cloud-drive file at 1x/1.5x, capture these logs alongside process memory, and check

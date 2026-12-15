@@ -63,9 +63,29 @@ class YlPlaybackHealthMonitorTest {
         val rebufferMonitor = YlPlaybackHealthMonitor()
         rebufferMonitor.record(sample(30_000, rebuffers = 2))
         assertEquals(
-            YlRecoveryAction.DowngradeOneStep,
+            YlRecoveryAction.LimitForRebuffer,
             rebufferMonitor.record(sample(60_000, rebufferMs = 3_001)),
         )
+    }
+
+    @Test fun `only consecutive stable output can release a rebuffer limit`() {
+        val monitor = YlPlaybackHealthMonitor()
+        fun stable(now: Long) = sample(now).copy(hasRebufferLimit = true, bufferedDurationMs = 2_000)
+        assertEquals(YlRecoveryAction.None, monitor.record(stable(30_000)))
+        monitor.discardObservation()
+        assertEquals(YlRecoveryAction.None, monitor.record(stable(60_000)))
+        assertEquals(YlRecoveryAction.None, monitor.record(stable(90_000).copy(renderedFrames = 0)))
+        assertEquals(YlRecoveryAction.None, monitor.record(stable(120_000)))
+        assertEquals(YlRecoveryAction.None, monitor.record(stable(150_000).copy(rebufferCount = 1)))
+        assertEquals(YlRecoveryAction.None, monitor.record(stable(180_000)))
+        assertEquals(YlRecoveryAction.ClearRebufferLimit, monitor.record(stable(210_000)))
+        assertEquals(YlRecoveryAction.None, monitor.record(stable(240_000).copy(hasRebufferLimit = false)))
+    }
+
+    @Test fun `mixed pressure uses the persistent frame protection limit`() {
+        val monitor = YlPlaybackHealthMonitor()
+        monitor.record(unhealthyWindow(30_000))
+        assertEquals(YlRecoveryAction.DowngradeOneStep, monitor.record(sample(60_000, rebuffers = 2)))
     }
 
     @Test

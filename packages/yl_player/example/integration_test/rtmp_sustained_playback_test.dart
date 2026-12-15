@@ -10,8 +10,12 @@ import 'support/apple_strict_support.dart';
 
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  const extended = bool.fromEnvironment('YL_RTMP_EXTENDED_SOAK');
+  const duration = Duration(minutes: extended ? 30 : 10);
   testWidgets(
-    'owned RTMP advances for ten minutes on one connection',
+    extended
+        ? 'owned RTMP advances for thirty minutes on one connection'
+        : 'owned RTMP advances for ten minutes on one connection',
     (tester) async {
       final player = await appleController(tester);
       final before = await rtmp.control('normal');
@@ -19,7 +23,7 @@ void main() {
       final session = await rtmp.render(player);
       var lastPosition = player.state.timeline.position;
       final clock = Stopwatch()..start();
-      while (clock.elapsed < const Duration(minutes: 10)) {
+      while (clock.elapsed < duration) {
         await Future<void>.delayed(const Duration(seconds: 5));
         final state = player.state;
         if (state.timeline.position <= lastPosition ||
@@ -38,6 +42,7 @@ void main() {
         }
         expect(state.sessionId, session.id);
         expect(state.failure, isNull);
+        expect(state.status, isNot(YlPlaybackStatus.paused));
         expect(state.timeline.position, greaterThan(lastPosition));
         lastPosition = state.timeline.position;
         debugPrint(
@@ -53,7 +58,7 @@ void main() {
       expect(peer['accepted'], (before['accepted'] as int) + 1);
       expect(peer['closed'], (before['closed'] as int) + 1);
     },
-    timeout: const Timeout(Duration(minutes: 13)),
+    timeout: const Timeout(Duration(minutes: extended ? 33 : 13)),
   );
 }
 

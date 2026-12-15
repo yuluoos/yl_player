@@ -4,7 +4,7 @@ import dev.ylplayer.yl_player_android.pigeon.*
 import java.net.URI
 import java.io.ByteArrayOutputStream
 
-internal data class YlRtmpAddress(val host: String, val port: Int, val app: String, val playpath: String, val tcUrl: String)
+internal data class YlRtmpAddress(val host: String, val port: Int, val app: String, val playpath: String, val tcUrl: String, val secure: Boolean)
 
 /** Raw path/query are protocol identifiers, never decoded or included in diagnostics. */
 internal object YlRtmpSourcePolicy {
@@ -21,10 +21,13 @@ internal object YlRtmpSourcePolicy {
         if (!raw.startsWith('/')) invalid()
         val split = raw.indexOf('/', 1)
         if (split <= 1 || split == raw.lastIndex) invalid()
-        if (uri.scheme.equals("rtmps", true)) throw YlBoundaryException(YlFailureKind.NETWORK_PROTOCOL_UNSUPPORTED)
-        return YlRtmpAddress(uri.host.removePrefix("[").removeSuffix("]"), if (uri.port == -1) 1935 else uri.port,
-            raw.substring(1, split), raw.substring(split + 1) + (uri.rawQuery?.let { "?$it" } ?: ""),
-            "rtmp://$authority/${raw.substring(1, split)}")
+        val secure = uri.scheme.equals("rtmps", true)
+        val scheme = if (secure) "rtmps" else "rtmp"
+        val port = if (uri.port != -1) uri.port else if (secure) 443 else 1935
+        val app = raw.substring(1, split)
+        return YlRtmpAddress(uri.host.removePrefix("[").removeSuffix("]"), port, app,
+            raw.substring(split + 1) + (uri.rawQuery?.let { "?$it" } ?: ""),
+            "$scheme://$authority/$app", secure)
     }
     private fun hasControl(raw: String): Boolean {
         // Decode octets solely for rejecting ASCII and valid UTF-8 Unicode controls. Invalid

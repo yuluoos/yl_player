@@ -38,6 +38,30 @@ class YlVideoSelectionPolicyTest {
         }
     }
 
+    @Test fun `short buffer allows bandwidth recovery before EOF and normal buffer keeps Media3 hysteresis`() = android {
+        fun verifyRecovery(maxBufferMs: Int, recoveryBufferMs: Long) {
+            val meter = mock(androidx.media3.exoplayer.upstream.BandwidthMeter::class.java)
+            `when`(meter.timeToFirstByteEstimateUs).thenReturn(C.TIME_UNSET)
+            val group = TrackGroup("video", format("low", 240_000), format("high", 850_000))
+            val selection = ylAdaptiveFactory(maxBufferMs).createTrackSelections(
+                arrayOf(ExoTrackSelection.Definition(group, 0, 1)), meter,
+                androidx.media3.exoplayer.source.MediaSource.MediaPeriodId("period"), Timeline.EMPTY,
+            ).single()!!
+            fun select(bandwidth: Long, bufferedMs: Long): String? {
+                `when`(meter.bitrateEstimate).thenReturn(bandwidth)
+                selection.updateSelectedTrack(0L, bufferedMs * 1000, 90_000_000L, emptyList(), emptyArray())
+                return selection.selectedFormat.id
+            }
+            assertEquals("high", select(3_000_000, 0))
+            assertEquals("low", select(400_000, 2_000))
+            assertEquals("low", select(3_000_000, 1_000))
+            if (maxBufferMs == 20_000) assertEquals("low", select(3_000_000, 9_000))
+            assertEquals("high", select(3_000_000, recoveryBufferMs))
+        }
+        verifyRecovery(20_000, 10_000)
+        verifyRecovery(5_000, 4_000)
+    }
+
     @Test fun `fixed override contains exactly requested track and survives changed IDs and order`() = android {
         val first = tracks(format("low", 200000), format("high"))
         val selected = YlVideoSelectionPolicy.select(first, "high", caps, envelope)

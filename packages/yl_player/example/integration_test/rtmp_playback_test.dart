@@ -155,12 +155,14 @@ void main() {
       final old = await render(player);
       final before = await control('stats');
       final cases = <(YlNetworkSource, YlLoadOptions, String)>[
-        if (Platform.isAndroid)
-          (
-            YlNetworkSource(endpoint().replace(scheme: 'rtmps')),
-            const YlLoadOptions(),
-            YlFailureCodes.networkProtocolUnsupported,
+        (
+          YlNetworkSource(
+            endpoint().replace(scheme: 'rtmps'),
+            networkPolicy: strictNetwork,
           ),
+          const YlLoadOptions(),
+          YlFailureCodes.policyUnsupported,
+        ),
         (
           YlNetworkSource(
             endpoint(),

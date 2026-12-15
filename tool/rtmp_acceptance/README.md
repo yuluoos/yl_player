@@ -1,7 +1,7 @@
 # Owned RTMP application acceptance
 
 `run.py` starts the previously verified MediaMTX **1.21.1** release from
-`/private/tmp/yl-rtmp-foundation`; it never downloads binaries. It verifies both
+`/private/tmp/yl-rtmp-foundation` or the directory in `YL_RTMP_PEER`. It never downloads binaries. It verifies both
 the pinned release archive and extracted executable, and the repository-owned
 H.264/AAC fixture. See the phase report for provenance/checksums.
 
@@ -92,7 +92,9 @@ remaining-group and leader-exit fields distinguish a fully drained snapshot from
 incomplete cleanup. Receipt persistence errors are explicitly printed to stderr;
 they never replace the original command exit or exception.
 
-The command deadline is 20 minutes. Proxy task cleanup is bounded to 2 seconds;
+The command deadline is 20 minutes. Pass `--dart-define=YL_RTMP_EXTENDED_SOAK=true`
+to the sustained playback test for a 30-minute run with a 40-minute host deadline.
+Proxy task cleanup is bounded to 2 seconds;
 each recorded process group gets up to 5 seconds after TERM, then KILL with a
 2-second group wait and a bounded 2-second leader join if needed. Group cleanup
 continues even if its launcher has already exited, and repeated cancellation
@@ -121,7 +123,7 @@ python3 -B -m unittest discover -s tool/rtmp_acceptance -p 'test_run.py' -v
 These seven bounded tests use only owned local peers/process groups. They cover
 success, nonzero exit, shortened test-only command timeout, cancellation,
 exited launcher descendants and a descendant that ignores TERM after its launcher
-exits, plus a mocked read-only permission/retirement probe. The production
+exits, plus a mocked read-only permission/retirement probe. The default
 acceptance deadline remains 20 minutes. They do not boot any device or rerun
 Flutter/native playback suites.
 
@@ -161,3 +163,40 @@ open: listeners close before bounded reader cancellation, and listener draining
 happens afterward. The cleanup receipt includes `listenersClosed`. Test-only
 short command deadlines start after fixture readiness (bounded to five seconds),
 so interpreter startup is not confused with termination behavior.
+
+## Android RTMPS
+
+Use a disposable copy of the example with its loopback security config and
+the pinned peer from above. Reverse TCP ports 19351 through 19355 over adb.
+Run `python3 tool/rtmp_acceptance/secure.py DISPOSABLE_EXAMPLE -- COMMAND ...`
+where COMMAND runs the Android debug integration test
+`android_rtmps_playback_test.dart` in that copy. Use OpenSSL with `req` and `x509` support for `-not_before`
+(tested with 4.1.0). One-day certificates are generated in a temporary
+directory with a five-minute allowance for clock skew. Only the debug APK trusts the test
+CA for 127.0.0.1. The runner refuses to overwrite existing debug resources,
+removes its temporary resources on exit and rejects any accepted handshake
+on either invalid endpoint. The trusted endpoint permits the initial open
+and at most one restoration per rejected source replacement. Remove the test APK and reverse mappings afterwards.
+
+## Android live regression tests
+
+Use one debug app at a time on the assigned device. For the following tests
+run the normal peer and reverse TCP ports 19351 and 19352 as above.
+
+- `android_rtmp_lifecycle_test.dart` emits `YL_RTMP_PHASE=background` once the
+  stream advances. Send HOME while the test activity is foreground. Bring the
+  existing launcher activity back with single-top at `YL_RTMP_PHASE=foreground`.
+  The same playback session must pause and then advance again.
+- `android_live_release_test.dart` alternates the two controlled publishers.
+  It requires 101 first frames on one controller followed by ten separate
+  controller lifetimes. The example's debug observer records process memory,
+  file descriptors, threads and weak references. The probe requests garbage
+  collection only at baseline and after disposal. Each cycle checks that the
+  peer and native registry have released their resources.
+- Run `android_rtmp_subscription_test.dart` separately. Expose a reviewed
+  subset of two to five authorized public RTMP channels as a bounded M3U
+  response with Content-Length on an owned loopback server at `/playlist`.
+  Reverse device TCP 28782 to that server. The device contacts the channels
+  directly. Use only credential-free URLs without queries. Keep the source
+  list and unfiltered logs out of version control. Remove the mappings and
+  disposable APK after each run.

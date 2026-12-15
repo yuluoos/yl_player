@@ -55,6 +55,33 @@ class YlCoreFrameHealthTest {
         assertEquals(0, core.value("adaptiveDowngradeCount"))
     }
 
+    @Test fun `repeated stalls do not pin auto quality after sustained recovery`() = withCore { core, player, _ ->
+        val event = ready(core, player)
+        val decoder = DecoderCounters()
+        core.onVideoEnabled(event, decoder)
+        core.field("hostQualityConstraint", AndroidQualityConstraint(maxBitrate = 2_500_000))
+        `when`(player.bufferedPosition).thenReturn(10_000L)
+        val selector = core.value("trackSelector") as YlFixedVideoTrackSelector
+        val builder = androidx.media3.exoplayer.trackselection.DefaultTrackSelector.Parameters.Builder()
+        `when`(selector.buildUponParameters()).thenReturn(builder)
+        tick(core, 0)
+        for (window in 1..2) {
+            core.field("rebufferCount", 2 * window)
+            decoder.renderedOutputBufferCount += 600
+            tick(core, 30_000L * window)
+        }
+        assertEquals(1_000_000, builder.build().maxVideoBitrate)
+        core.field("selectedVideoBitrate", 1_000_000)
+        decoder.renderedOutputBufferCount += 600
+        tick(core, 90_000)
+        assertEquals(1_000_000, builder.build().maxVideoBitrate)
+        decoder.renderedOutputBufferCount += 600
+        tick(core, 120_000)
+        assertEquals(2_500_000, builder.build().maxVideoBitrate)
+        assertEquals(1, core.value("adaptiveDowngradeCount"))
+        verify(player, never()).stop()
+    }
+
     private fun checkWindows(renderedPerWindow: Int, droppedPerWindow: Int, expectedDowngrades: Int) = withCore { core, player, _ ->
         val event = ready(core, player)
         val decoder = DecoderCounters()

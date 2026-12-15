@@ -11,8 +11,20 @@ class YlRtmpAdmissionTest {
         assertNotEquals(AndroidAssessmentOutcome.INCOMPATIBLE, assess(source()).outcome)
         assertNotEquals(AndroidAssessmentOutcome.INCOMPATIBLE, assess(source("rtmp://localhost/a%2fb/nested/x%FF?token=a+b%2f")).outcome)
     }
-    @Test fun `unsupported protocol and policies have stable rejection`() {
-        assertEquals("network.protocol_unsupported", assess(source("rtmps://localhost/live/camera")).rejection?.code)
+    @Test fun `secure routes preserve the scheme raw playpath and explicit port`() {
+        val secure = YlRtmpSourcePolicy.parse("RTMPS://example.test/live/key?opaque=a%2Fb")
+        assertEquals(443, secure.port)
+        assertEquals("rtmps://example.test/live", secure.tcUrl)
+        assertEquals("key?opaque=a%2Fb", secure.playpath)
+        assertNotEquals(AndroidAssessmentOutcome.INCOMPATIBLE, assess(source("rtmps://localhost/live/camera")).outcome)
+        val custom = YlRtmpSourcePolicy.parse("rtmps://[::1]:1935/app/stream")
+        assertEquals(1935, custom.port)
+        assertEquals("::1", custom.host)
+        assertEquals("rtmps://[::1]:1935/app", custom.tcUrl)
+        assertEquals("source.invalid", assess(source("rtmps://user@host/app/stream")).rejection?.code)
+        assertEquals("policy.unsupported", assess(source("rtmps://host/app/stream").copy(intent = AndroidStreamIntent.ON_DEMAND)).rejection?.code)
+    }
+    @Test fun `unsupported policies have stable rejection`() {
         assertEquals("policy.unsupported", assess(source().copy(intent = AndroidStreamIntent.ON_DEMAND)).rejection?.code)
         assertEquals("policy.unsupported", assess(source(), options.copy(startPositionMs = 1)).rejection?.code)
         assertEquals("policy.unsupported", assess(source().copy(request = AndroidHttpRequestMessage(mapOf("X-Test" to "x"), emptyMap()))).rejection?.code)

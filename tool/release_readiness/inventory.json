@@ -2128,6 +2128,16 @@
       "path": "docs/superpowers/reports/evidence/2026-12-15-android-cph2065/decoder-profiles.json",
       "sha256": "912ec1c761c157712b6326eb8a87b1e6eb33b7a9beae378fd1c5aaab6ae0710b",
       "kind": "report"
+    },
+    "android-cph2065-stability-20261215": {
+      "path": "docs/superpowers/reports/2026-12-15-android-playback-stability.md",
+      "sha256": "ae987899ced968920ce58b7e09e0642bb58cb87b49bc6a5a35199c2aba61ef52",
+      "kind": "report"
+    },
+    "android-cph2065-stability-receipt-20261215": {
+      "path": "docs/superpowers/reports/evidence/2026-12-15-android-cph2065/stability.json",
+      "sha256": "c87a3092cb3cafd4c36d9c432d538610433928c54eae02d880b9c8b79cd7a996",
+      "kind": "report"
     }
   },
   "rows": [
@@ -2153,10 +2163,12 @@
         "android-cph2065-sweep-20261203",
         "android-cph2065-abr-20261203",
         "android-cph2065-playback-20261215",
-        "android-cph2065-playback-receipt-20261215"
+        "android-cph2065-playback-receipt-20261215",
+        "android-cph2065-stability-20261215",
+        "android-cph2065-stability-receipt-20261215"
       ],
       "acceptance": null,
-      "nextAction": "qualify-additional-abr-profiles-and-network-transitions"
+      "nextAction": "verify-physical-network-handoffs-and-additional-device-profiles"
     },
     {
       "requirement": "CAP-ABR",
@@ -2240,7 +2252,9 @@
         "android-mitv-signed-dash-20261202",
         "android-mitv-signed-vod-dash-seek-20261202",
         "android-cph2065-sweep-20261203",
-        "android-cph2065-dash-audio-diagnostics-20261203"
+        "android-cph2065-dash-audio-diagnostics-20261203",
+        "android-cph2065-stability-20261215",
+        "android-cph2065-stability-receipt-20261215"
       ],
       "acceptance": null,
       "nextAction": "qualify-other-stream-and-device-profiles-after-api28-and-api31-range-seeks"
@@ -2740,7 +2754,8 @@
         "android-mitv-signed-dash-20261202",
         "android-mitv-signed-vod-dash-seek-20261202",
         "android-cph2065-sweep-20261203",
-        "android-cph2065-period-view-20261203"
+        "android-cph2065-period-view-20261203",
+        "android-cph2065-stability-20261215"
       ],
       "acceptance": null,
       "nextAction": "qualify-remaining-programme-profiles-after-api31-period-and-remount-sweep"
@@ -2784,7 +2799,6 @@
       "evidence": [
         "p05",
         "remaining-acceptance-20261026",
-        "remaining-main-merge-20261027",
         "remaining-local-acceptance-20261028",
         "android-oppo-playback-regressions-20261121",
         "android-oppo-network-and-resource-regressions-20261121",
@@ -2801,10 +2815,11 @@
         "android-cph2065-sweep-20261203",
         "android-cph2065-rtmp-20261203",
         "android-cph2065-playback-20261215",
-        "android-cph2065-playback-receipt-20261215"
+        "android-cph2065-playback-receipt-20261215",
+        "android-cph2065-stability-20261215"
       ],
       "acceptance": null,
-      "nextAction": "qualify-representative-subscriptions-and-trusted-rtmps"
+      "nextAction": "verify-system-trusted-rtmps-and-investigate-periodic-rebuffering"
     },
     {
       "requirement": "CAP-RTMP",
@@ -3683,7 +3698,9 @@
         "android-mitv-request-budgets-consumer-20261122",
         "android-bounded-buffer-20261201",
         "android-reg-buf-20261201",
-        "apple-1202-android-reg-buf-acceptance"
+        "apple-1202-android-reg-buf-acceptance",
+        "android-cph2065-stability-20261215",
+        "android-cph2065-stability-receipt-20261215"
       ],
       "acceptance": "apple-1202-android-reg-buf-acceptance",
       "nextAction": "revalidate-on-relevant-source-or-acceptance-change"
@@ -3879,7 +3896,9 @@
         "android-mitv-request-budgets-consumer-20261122",
         "current-candidate-20261125",
         "android-jvm-and-emulators-fca3d1ca",
-        "apple-1202-android-reg-life-acceptance"
+        "apple-1202-android-reg-life-acceptance",
+        "android-cph2065-stability-20261215",
+        "android-cph2065-stability-receipt-20261215"
       ],
       "acceptance": "apple-1202-android-reg-life-acceptance",
       "nextAction": "revalidate-on-relevant-source-or-acceptance-change"
@@ -3943,7 +3962,9 @@
         "android-mitv-request-budgets-consumer-20261122",
         "android-mitv-cold-speed-hls-20261122",
         "android-jvm-and-emulators-fca3d1ca",
-        "apple-1202-android-reg-net-acceptance"
+        "apple-1202-android-reg-net-acceptance",
+        "android-cph2065-stability-20261215",
+        "android-cph2065-stability-receipt-20261215"
       ],
       "acceptance": "apple-1202-android-reg-net-acceptance",
       "nextAction": "revalidate-on-relevant-source-or-acceptance-change"

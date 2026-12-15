@@ -16,6 +16,7 @@ import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.embedding.engine.plugins.FlutterPlugin
 import io.flutter.plugin.common.MethodChannel
+import java.lang.ref.WeakReference
 import java.util.WeakHashMap
 import java.util.concurrent.atomic.AtomicBoolean
 
@@ -53,6 +54,7 @@ class FrameObservationProvider : ContentProvider(), Application.ActivityLifecycl
 private class FrameObservation(private val flutter: FlutterEngine) {
     private val main = Handler(Looper.getMainLooper())
     private val channel = MethodChannel(flutter.dartExecutor.binaryMessenger, "yl_player_example/debug/frame_observation")
+    private val watched = mutableListOf<WeakReference<Any>>()
     private var attached: Attached? = null
     @Volatile private var closed = false
     init {
@@ -61,6 +63,8 @@ private class FrameObservation(private val flutter: FlutterEngine) {
                 when (call.method) {
                     "install" -> install(call.argument<String>("previousSession")!!, false, result)
                     "installActive" -> install(call.argument<String>("sessionId")!!, true, result)
+                    "watchRelease" -> install(call.argument<String>("sessionId")!!, true, result, watchOnly = true)
+                    "resources" -> result.success(resources(call.argument<Boolean>("collect") == true))
                     "clockMs" -> result.success(android.os.SystemClock.elapsedRealtime())
                     "playbackOutput" -> {
                         val current = checkNotNull(attached)
@@ -95,11 +99,32 @@ private class FrameObservation(private val flutter: FlutterEngine) {
         }
     }
     @Suppress("UNCHECKED_CAST")
-    private fun install(previousSession: String, activeMode: Boolean, result: MethodChannel.Result) {
+    private fun registry(): Any {
         check(attached == null && !closed)
         val pluginType = Class.forName("dev.ylplayer.yl_player_android.YlPlayerAndroidPlugin") as Class<out FlutterPlugin>
         val plugin = checkNotNull(flutter.plugins.get(pluginType))
-        val registry = field(plugin, "registry")!!
+        return field(plugin, "registry")!!
+    }
+
+    private fun resources(collect: Boolean): Map<String, Any> {
+        val registry = registry()
+        val runtime = Runtime.getRuntime()
+        if (collect) runtime.gc()
+        return mapOf(
+            "players" to (field(registry, "players") as Map<*, *>).size,
+            "closing" to (field(registry, "closing") as Map<*, *>).size,
+            "watched" to watched.size,
+            "reachable" to watched.count { it.get() != null },
+            "pssKiB" to android.os.Debug.getPss(),
+            "nativeBytes" to android.os.Debug.getNativeHeapAllocatedSize(),
+            "javaBytes" to runtime.totalMemory() - runtime.freeMemory(),
+            "fds" to (java.io.File("/proc/self/fd").list()?.size ?: -1),
+            "threads" to (java.io.File("/proc/self/task").list()?.size ?: -1),
+        )
+    }
+
+    private fun install(previousSession: String, activeMode: Boolean, result: MethodChannel.Result, watchOnly: Boolean = false) {
+        val registry = registry()
         val hosts = (field(registry, "players") as Map<*, *>).values
         val session = hosts.map { field(it!!, "session")!! }.single {
             val active = field(it, "active")
@@ -118,6 +143,13 @@ private class FrameObservation(private val flutter: FlutterEngine) {
             check(!closed)
             val core = field(observedEngine, "core")!!
             val player = field(core, "exoPlayer") as ExoPlayer
+            if (watchOnly) {
+                // Publish on the main looper before delivering the method result.
+                // Do not attach an analytics listener or retain a player in this mode.
+                val references = listOf(observedEngine, core, player).map { WeakReference<Any>(it) }
+                main.post { watched.addAll(references) }
+                return@onWorker references.size
+            }
             val privateSurface = field(field(observedEngine, "privateOutput")!!, "surface") as Surface
             val records = ArrayList<Map<String, Any>>()
             fun record(value: Map<String, Any>) {

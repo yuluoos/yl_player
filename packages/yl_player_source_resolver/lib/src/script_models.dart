@@ -137,8 +137,7 @@ final class YlResolvedSource {
   final DateTime? expiresAt;
 
   /// Converts HTTP(S) or header-free RTMP(S) results with live intent.
-  /// Core validation checks RTMP(S) syntax; native routing decides playback
-  /// support (RTMPS currently requires an Apple adapter).
+  /// Core validation checks RTMP(S) syntax. Native routing decides playback support.
   YlNetworkSource toNetworkSource() {
     final isRtmp = uri.scheme == 'rtmp' || uri.scheme == 'rtmps';
     if (uri.scheme != 'http' && uri.scheme != 'https' && !isRtmp) {

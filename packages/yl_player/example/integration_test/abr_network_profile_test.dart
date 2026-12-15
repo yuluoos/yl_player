@@ -25,7 +25,9 @@ void main() {
         'profileHash': const String.fromEnvironment('YL_ABR_PROFILE_SHA256'),
         'mediaHash': const String.fromEnvironment('YL_ABR_MEDIA_SHA256'),
       });
-      const readTimeoutMs = int.fromEnvironment('YL_ABR_MANAGED_READ_TIMEOUT_MS');
+      const readTimeoutMs = int.fromEnvironment(
+        'YL_ABR_MANAGED_READ_TIMEOUT_MS',
+      );
       const expectSustainedStall = bool.fromEnvironment(
         'YL_ABR_EXPECT_SUSTAINED_STALL',
       );
@@ -223,6 +225,47 @@ void main() {
         expect(samples.last['failed'], isTrue);
       } else {
         expect(outcome, 'completed', reason: 'See YL_ABR_RESULT');
+        if (config['profileId'] == 'short-buffer-recovery-v1') {
+          final alignment = clockAlignment!;
+          final offset =
+              alignment['serverUs']! -
+              (alignment['beforeUs']! + alignment['afterUs']!) ~/ 2;
+          final samples = series!.samples;
+          expect(
+            samples
+                .where((s) => s['status'] == 'playing')
+                .every((s) => s['automatic'] == true),
+            isTrue,
+          );
+          bool observed(int start, int end, String status, [int? width]) =>
+              samples.any((s) {
+                final time = (s['elapsedUs'] as int) + offset;
+                return time >= start * 1000000 &&
+                    time < end * 1000000 &&
+                    s['status'] == status &&
+                    (width == null || s['width'] == width);
+              });
+          expect(
+            observed(0, 8, 'playing', 640),
+            isTrue,
+            reason: 'initial high rendition',
+          );
+          expect(observed(8, 36, 'playing', 320), isTrue, reason: 'downshift');
+          expect(observed(36, 55, 'playing', 640), isTrue, reason: 'upshift');
+          for (final start in [55, 78]) {
+            expect(
+              observed(start, start + 9, 'buffering'),
+              isTrue,
+              reason: 'buffer exhausted after $start s',
+            );
+            expect(
+              observed(start + 9, start + 20, 'playing'),
+              isTrue,
+              reason: 'recovered after $start s outage',
+            );
+          }
+          expect(observed(101, 150, 'playing'), isTrue, reason: 'reconnected');
+        }
       }
       expect(cleaned, isTrue, reason: 'Capture cleanup must finish');
     },

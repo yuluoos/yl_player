@@ -75,10 +75,14 @@ class YlRtmpLifecycleTest {
     }
 
     private fun rtmp(id:String, scheme:String="rtmp") = request(id).let { it.copy(source=it.source.copy(locator="$scheme://owned.test/live/key",intent=AndroidStreamIntent.LIVE,format=AndroidMediaFormat.AUTOMATIC)) }
-    @Test fun `coordinator preserves unsupported protocol before creating engine`() = runTest {
+    @Test fun `secure live session uses the same no seek policy`() = runTest {
         val f=SessionFixture(StandardTestDispatcher(testScheduler))
-        assertEquals(YlFailureKind.NETWORK_PROTOCOL_UNSUPPORTED, assertFailsWith<YlBoundaryException> { f.coordinator.load(rtmp("secure","rtmps")) }.kind)
-        assertTrue(f.engines.isEmpty()); f.finish()
+        val id = f.coordinator.load(rtmp("secure","rtmps")).sessionId
+        assertEquals(YlFailureKind.POLICY_UNSUPPORTED, assertFailsWith<YlBoundaryException> {
+            f.coordinator.seekTo(AndroidSeekCommand(id, 900L))
+        }.kind)
+        assertEquals(1, f.engines.size)
+        f.finish()
     }
     @Test fun `runtime time seek rejects zero and nonzero before changing intent`() = runTest {
         val f=SessionFixture(StandardTestDispatcher(testScheduler))
