@@ -2108,6 +2108,16 @@
       "path": "docs/superpowers/reports/evidence/2026-12-03-android-cph2065/subtitle-composition.json",
       "sha256": "43b90ffbe87e48b5c309e44f475d7ff9fd4d5b00eddeef0f70bd7eaa8c3e70dd",
       "kind": "report"
+    },
+    "android-cph2065-playback-20261215": {
+      "path": "docs/superpowers/reports/2026-12-15-android-cph2065.md",
+      "sha256": "402ef0a93b6bda2fac8ef30455db344adc6506efc54ca7ac2d5160a480189f85",
+      "kind": "report"
+    },
+    "android-cph2065-playback-receipt-20261215": {
+      "path": "docs/superpowers/reports/evidence/2026-12-15-android-cph2065/playback.json",
+      "sha256": "9961895b8cf7eb6399dbf8b780544ac757e678280fb78fbd32e0bcb43b7eec4b",
+      "kind": "report"
     }
   },
   "rows": [
@@ -2131,10 +2141,12 @@
         "android-mitv-dash-recovery-and-transitions-20261122",
         "android-mitv-signed-dash-20261202",
         "android-cph2065-sweep-20261203",
-        "android-cph2065-abr-20261203"
+        "android-cph2065-abr-20261203",
+        "android-cph2065-playback-20261215",
+        "android-cph2065-playback-receipt-20261215"
       ],
       "acceptance": null,
-      "nextAction": "verify-finite-read-buffering-before-timeout-and-additional-abr-profiles"
+      "nextAction": "qualify-additional-abr-profiles-and-network-transitions"
     },
     {
       "requirement": "CAP-ABR",
@@ -2280,7 +2292,7 @@
       "requirement": "CAP-DECODE",
       "platform": "android",
       "implementation": "partial",
-      "verification": "failed",
+      "verification": "not_run",
       "evidence": [
         "p03",
         "remaining-acceptance-20261026",
@@ -2288,10 +2300,12 @@
         "remaining-local-acceptance-20261028",
         "android-mitv-output-and-input-scope-20261202",
         "android-cph2065-sweep-20261203",
-        "android-cph2065-software-budget-20261203"
+        "android-cph2065-software-budget-20261203",
+        "android-cph2065-playback-20261215",
+        "android-cph2065-playback-receipt-20261215"
       ],
       "acceptance": null,
-      "nextAction": "qualify-exact-software-decoder-budget-after-cph2065-ten-minute-target-failure"
+      "nextAction": "qualify-sustained-software-decode-across-device-builds-before-wider-admission"
     },
     {
       "requirement": "CAP-DECODE",
@@ -2504,7 +2518,7 @@
       "requirement": "CAP-FORMAT",
       "platform": "android",
       "implementation": "partial",
-      "verification": "failed",
+      "verification": "not_run",
       "evidence": [
         "p03",
         "remaining-acceptance-20261026",
@@ -2522,10 +2536,12 @@
         "android-mitv-signed-vod-dash-seek-20261202",
         "android-mitv-audio-track-switch-20261202",
         "android-cph2065-sweep-20261203",
-        "android-cph2065-format-matrix-20261203"
+        "android-cph2065-format-matrix-20261203",
+        "android-cph2065-playback-20261215",
+        "android-cph2065-playback-receipt-20261215"
       ],
       "acceptance": null,
-      "nextAction": "resolve-three-required-av1-opus-input-failures-and-qualify-remaining-device-profiles"
+      "nextAction": "qualify-remaining-device-profiles-and-verify-av1-pixel-and-audio-output"
     },
     {
       "requirement": "CAP-FORMAT",
@@ -2770,10 +2786,12 @@
         "android-mitv-output-and-input-scope-20261202",
         "android-mitv-signed-enhanced-and-audio-only-rtmp-20261202",
         "android-cph2065-sweep-20261203",
-        "android-cph2065-rtmp-20261203"
+        "android-cph2065-rtmp-20261203",
+        "android-cph2065-playback-20261215",
+        "android-cph2065-playback-receipt-20261215"
       ],
       "acceptance": null,
-      "nextAction": "qualify-representative-subscriptions-and-trusted-rtmps-and-investigate-intermittent-soak-stall"
+      "nextAction": "qualify-representative-subscriptions-and-trusted-rtmps"
     },
     {
       "requirement": "CAP-RTMP",

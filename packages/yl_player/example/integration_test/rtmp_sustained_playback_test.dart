@@ -9,7 +9,7 @@ import 'rtmp_playback_test.dart' as rtmp;
 import 'support/apple_strict_support.dart';
 
 void main() {
-  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   testWidgets(
     'owned RTMP advances for ten minutes on one connection',
     (tester) async {
@@ -22,6 +22,20 @@ void main() {
       while (clock.elapsed < const Duration(minutes: 10)) {
         await Future<void>.delayed(const Duration(seconds: 5));
         final state = player.state;
+        if (state.timeline.position <= lastPosition ||
+            state.status == YlPlaybackStatus.paused) {
+          debugPrint(
+            'YL_RTMP_INTERRUPTION=${jsonEncode({
+              'elapsedMs': clock.elapsedMilliseconds,
+              'positionMs': state.timeline.position.inMilliseconds,
+              'bufferedPositionMs': state.timeline.bufferedPosition.inMilliseconds,
+              'status': state.status.name,
+              'lifecycle': binding.lifecycleState?.name,
+              'reconnectCount': state.metrics.reconnectCount,
+              'failureCode': state.failure?.code,
+            })}',
+          );
+        }
         expect(state.sessionId, session.id);
         expect(state.failure, isNull);
         expect(state.timeline.position, greaterThan(lastPosition));

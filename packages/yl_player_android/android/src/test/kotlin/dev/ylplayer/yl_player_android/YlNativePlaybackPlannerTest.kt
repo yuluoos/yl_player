@@ -1,11 +1,35 @@
 package dev.ylplayer.yl_player_android
 
+import dev.ylplayer.yl_player_android.pigeon.AndroidDecoderPolicy
+import kotlin.test.assertTrue
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 
 class YlNativePlaybackPlannerTest {
+    @Test fun av1FallbackRequiresTheQualifiedSdrConfigurationAndPermissivePolicy() {
+        val av1 = YlNativeStreamInfo(0, YlNativeStreamKind.VIDEO, YlNativeCodec.AV1,
+            320, 180, 24.0, profile = -99, fpsNumerator = 24, fpsDenominator = 1,
+            codecConfig = byteArrayOf(0x81.toByte(), 0, 12, 0))
+        assertTrue(YlPlatformAv1.accepts(av1, AndroidDecoderPolicy.SYSTEM_DEFAULT))
+        assertTrue(YlPlatformAv1.accepts(av1, AndroidDecoderPolicy.HARDWARE_PREFERRED))
+        assertFalse(YlPlatformAv1.accepts(av1, AndroidDecoderPolicy.HARDWARE_REQUIRED))
+        val planner = YlNativePlaybackPlanner(admittedPlatformAv1 = {
+            YlPlatformAv1.accepts(it, AndroidDecoderPolicy.SYSTEM_DEFAULT)
+        }) { false }
+        assertEquals(YlNativeVideoPath.PLATFORM_AV1, planner.chooseVideoPath(av1))
+        assertEquals(YlNativeVideoPath.UNSUPPORTED, YlNativePlaybackPlanner { true }.chooseVideoPath(av1))
+        assertEquals(YlNativeVideoPath.UNSUPPORTED, planner.chooseVideoPath(av1.copy(bitDepth = 10)))
+        for (invalid in listOf(av1.copy(width = 640), av1.copy(height = 360),
+            av1.copy(fpsNumerator = 60), av1.copy(fpsDenominator = 0), av1.copy(profile = 2),
+            av1.copy(codec = YlNativeCodec.DOLBY_VISION), av1.copy(colorTransfer = 16),
+            av1.copy(bitDepth = 10), av1.copy(chroma = 444), av1.copy(codecConfig = byteArrayOf()),
+            av1.copy(codecConfig = byteArrayOf(0x81.toByte(), 0, 0x4c, 0)))) {
+            assertFalse(YlPlatformAv1.accepts(invalid, AndroidDecoderPolicy.SYSTEM_DEFAULT))
+        }
+    }
+
     private val h264 = YlNativeStreamInfo(0, YlNativeStreamKind.VIDEO, YlNativeCodec.H264, 1280, 720, 30.0)
     private val hevcMain10 = YlNativeStreamInfo(0, YlNativeStreamKind.VIDEO, YlNativeCodec.HEVC, 1280, 720, 30.0, profile = 2)
 

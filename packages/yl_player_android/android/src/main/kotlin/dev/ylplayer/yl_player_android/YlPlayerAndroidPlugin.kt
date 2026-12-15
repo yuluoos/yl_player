@@ -75,7 +75,9 @@ class YlPlayerAndroidPlugin :
     }
 
     @Suppress("DEPRECATION", "OVERRIDE_DEPRECATION")
-    override fun onTrimMemory(level: Int) { registry?.onTrimMemory(level) }
+    override fun onTrimMemory(level: Int) {
+        if (!staleUiHidden(level, startedActivities)) registry?.onTrimMemory(level)
+    }
 
     @Suppress("DEPRECATION", "OVERRIDE_DEPRECATION")
     override fun onLowMemory() { registry?.onTrimMemory(ComponentCallbacks2.TRIM_MEMORY_COMPLETE) }

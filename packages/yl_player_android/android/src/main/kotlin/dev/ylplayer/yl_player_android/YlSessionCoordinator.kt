@@ -890,7 +890,12 @@ internal class YlSessionCoordinator(
         completion.start()
     }
     override fun onTrimMemory(level: Int) {
-        if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) onBackground()
+        // The background transaction already releases the engine and fences
+        // foreground restore. A second, untracked release can race that restore.
+        if (level >= android.content.ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) {
+            onBackground()
+            return
+        }
         notifyEngines { onTrimMemory(level) }
     }
     override fun onConfigurationChanged() = notifyEngines { onConfigurationChanged() }

@@ -7,6 +7,73 @@ import kotlin.test.*
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class YlRtmpLifecycleTest {
+    @Test fun frozenReadyClockRestartsOnceAndUsesTheSharedBudget() = recoveryCore { core, ledger, _ ->
+        val player = core.javaClass.getDeclaredField("exoPlayer").apply { isAccessible = true }
+            .get(core) as androidx.media3.exoplayer.ExoPlayer
+        val refresh = core.javaClass.getDeclaredMethod("refreshRtmpLiveHeadIfNeeded").apply { isAccessible = true }
+        fun checkAt(ms: Long) {
+            org.mockito.Mockito.`when`(android.os.SystemClock.elapsedRealtime()).thenReturn(ms)
+            refresh.invoke(core)
+        }
+        val source = org.mockito.Mockito.mock(androidx.media3.exoplayer.source.MediaSource::class.java)
+        core.field("sourceFactory", org.mockito.Mockito.mock(YlMediaSourceFactory::class.java) { call ->
+            if (call.method.name == "create") source else org.mockito.Mockito.RETURNS_DEFAULTS.answer(call)
+        })
+        core.play()
+        core.field("hasBeenReady", true)
+        org.mockito.Mockito.`when`(player.playWhenReady).thenReturn(true)
+        org.mockito.Mockito.`when`(player.playbackState).thenReturn(androidx.media3.common.Player.STATE_READY)
+        org.mockito.Mockito.`when`(player.currentPosition).thenReturn(488662L)
+        val epoch = core.mediaEpoch
+        checkAt(0)
+        checkAt(4999)
+        assertEquals(0, ledger.attempts)
+        org.mockito.Mockito.mockStatic(android.net.Uri::class.java).use { uri ->
+            uri.`when`<android.net.Uri> { android.net.Uri.parse("rtmp://owned.test/live/key") }
+                .thenReturn(org.mockito.Mockito.mock(android.net.Uri::class.java))
+            checkAt(5000)
+            checkAt(15000)
+        }
+        assertTrue(core.mediaEpoch > epoch)
+        assertEquals(1, ledger.attempts)
+        org.mockito.Mockito.verify(player).prepare()
+    }
+
+    @Test fun frozenReadyClockRequiresContinuousDemandInTheSameEpoch() {
+        val clock = YlRtmpLiveModePolicy()
+        assertFalse(clock.stalled(0, 488662, true))
+        assertFalse(clock.stalled(4999, 488662, true))
+        assertTrue(clock.stalled(5000, 488662, true))
+        clock.refreshed()
+        assertFalse(clock.stalled(5100, 488662, true))
+        assertFalse(clock.stalled(10500, 488663, true))
+        clock.paused()
+        assertFalse(clock.stalled(32000, 488663, true))
+        assertFalse(clock.stalled(39000, 488663, false))
+        assertFalse(clock.stalled(45000, 488663, true))
+    }
+
+    @Test fun delayedVisibilityTrimCannotParkAnAlreadyVisiblePlayer() {
+        assertTrue(staleUiHidden(20, 1))
+        assertFalse(staleUiHidden(20, 0))
+        assertFalse(staleUiHidden(15, 1))
+        assertFalse(staleUiHidden(80, 1))
+    }
+
+    @Test fun hiddenTrimAndImmediateForegroundRestoreOnlyOnce() = runTest {
+        val f = SessionFixture(StandardTestDispatcher(testScheduler))
+        val id = f.coordinator.load(rtmp("trim")).sessionId
+        f.coordinator.play(AndroidSessionCommand(id))
+        runCurrent()
+        f.coordinator.onTrimMemory(20)
+        f.coordinator.onForeground()
+        runCurrent()
+        val engine = f.engines.single()
+        assertTrue(engine.memoryLevels.isEmpty())
+        assertTrue(engine.playing)
+        f.finish()
+    }
+
     private fun rtmp(id:String, scheme:String="rtmp") = request(id).let { it.copy(source=it.source.copy(locator="$scheme://owned.test/live/key",intent=AndroidStreamIntent.LIVE,format=AndroidMediaFormat.AUTOMATIC)) }
     @Test fun `coordinator preserves unsupported protocol before creating engine`() = runTest {
         val f=SessionFixture(StandardTestDispatcher(testScheduler))

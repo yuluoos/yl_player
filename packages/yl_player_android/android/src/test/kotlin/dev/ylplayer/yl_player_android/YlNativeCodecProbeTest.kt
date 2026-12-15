@@ -33,7 +33,7 @@ class YlNativeCodecProbeTest {
 
     @Test fun `initialized legacy vendor retains unknown evidence and strict mode releases rejected codec`() {
         withInitializedCodec("OMX.MS.HEVC.Decoder") { codec ->
-            YlHardwareVideoDecoder(stream, mock(Surface::class.java), "candidate", byteArrayOf(),
+            YlPlatformVideoDecoder(stream, mock(Surface::class.java), "candidate", byteArrayOf(),
                 decoderPolicy = AndroidDecoderPolicy.HARDWARE_PREFERRED).use { decoder ->
                 assertEquals(AndroidDecoderMode.UNKNOWN, decoder.decoderMode)
                 assertEquals("OMX.MS.HEVC.Decoder", decoder.decoderIdentity)
@@ -43,7 +43,7 @@ class YlNativeCodecProbeTest {
         }
         withInitializedCodec("OMX.MS.HEVC.Decoder") { codec ->
             assertFailsWith<YlBoundaryException> {
-                YlHardwareVideoDecoder(stream, mock(Surface::class.java), "candidate", byteArrayOf(),
+                YlPlatformVideoDecoder(stream, mock(Surface::class.java), "candidate", byteArrayOf(),
                     decoderPolicy = AndroidDecoderPolicy.HARDWARE_REQUIRED)
             }
             verify(codec, never()).start()
@@ -54,7 +54,7 @@ class YlNativeCodecProbeTest {
     @Test fun `actual software codec is rejected even when discovery returned a vendor candidate`() {
         withInitializedCodec("OMX.google.hevc.decoder") { codec ->
             assertFailsWith<YlBoundaryException> {
-                YlHardwareVideoDecoder(stream, mock(Surface::class.java), "candidate", byteArrayOf(),
+                YlPlatformVideoDecoder(stream, mock(Surface::class.java), "candidate", byteArrayOf(),
                     decoderPolicy = AndroidDecoderPolicy.HARDWARE_PREFERRED)
             }
             verify(codec, never()).start()
@@ -74,7 +74,7 @@ class YlNativeCodecProbeTest {
             val old = mock(Surface::class.java)
             val next = mock(Surface::class.java)
             val csd = byteArrayOf(0, 0, 0, 1, 64, 1)
-            YlHardwareVideoDecoder(stream, old, "candidate", csd,
+            YlPlatformVideoDecoder(stream, old, "candidate", csd,
                 decoderPolicy = AndroidDecoderPolicy.HARDWARE_PREFERRED).use { decoder ->
                 assertTrue(decoder.replaceSurface(next, 1000) { needsLegacyHevcSurfaceRestart(it, 28) })
                 val order = inOrder(codec)
@@ -105,7 +105,7 @@ class YlNativeCodecProbeTest {
             doThrow(IllegalStateException("reconfigure failed")).`when`(codec)
                 .configure(any(MediaFormat::class.java), eq(next), isNull(), eq(0))
             assertFailsWith<IllegalStateException> {
-                YlHardwareVideoDecoder(stream, mock(Surface::class.java), "candidate", byteArrayOf(),
+                YlPlatformVideoDecoder(stream, mock(Surface::class.java), "candidate", byteArrayOf(),
                     decoderPolicy = AndroidDecoderPolicy.HARDWARE_PREFERRED).use { decoder ->
                     decoder.replaceSurface(next, 0) { needsLegacyHevcSurfaceRestart(it, 24) }
                 }
@@ -120,7 +120,7 @@ class YlNativeCodecProbeTest {
     @Test fun `other vendor codec switches surfaces without interrupting decode`() {
         withInitializedCodec("OMX.vendor.hevc.decoder") { codec ->
             val next = mock(Surface::class.java)
-            YlHardwareVideoDecoder(stream, mock(Surface::class.java), "candidate", byteArrayOf(),
+            YlPlatformVideoDecoder(stream, mock(Surface::class.java), "candidate", byteArrayOf(),
                 decoderPolicy = AndroidDecoderPolicy.HARDWARE_PREFERRED).use { decoder ->
                 assertFalse(decoder.replaceSurface(next, 0) { needsLegacyHevcSurfaceRestart(it, 28) })
                 verify(codec).setOutputSurface(next)

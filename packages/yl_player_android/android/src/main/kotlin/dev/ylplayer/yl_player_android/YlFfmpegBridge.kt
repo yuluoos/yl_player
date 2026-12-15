@@ -47,6 +47,9 @@ internal class YlFfmpegSession private constructor(
     fun configureSoftwareAudio(streamIndex: Int): Boolean =
         YlFfmpegBridge.nativeConfigureSoftwareAudio(handle, streamIndex)
 
+    private var maxPacketBytes = Int.MAX_VALUE
+    fun limitPacketBytes(limit: Int) { maxPacketBytes = limit }
+
     fun readPacket(): YlNativePacket? {
         val metadata = YlFfmpegBridge.nativeReadPacket(handle) ?: run {
             throwSourceFailure()
@@ -55,6 +58,7 @@ internal class YlFfmpegSession private constructor(
         if (metadata[0] == -2L) throw YlBoundaryException(YlFailureKind.RESOURCE_EXHAUSTED)
         if (metadata[0] < 0) throw YlBoundaryException(YlFailureKind.NETWORK_FAILED, source.lastFailure)
         if (metadata.size != 6 || metadata[5] !in 1..Int.MAX_VALUE.toLong()) throw YlBoundaryException(YlFailureKind.DECODER_UNAVAILABLE)
+        if (metadata[5] > maxPacketBytes) throw YlBoundaryException(YlFailureKind.RESOURCE_EXHAUSTED)
         val ownership = software?.budget?.reservePacket(metadata[5].toInt())
         try {
             val bytes = YlFfmpegBridge.nativeTakePacketData(handle)

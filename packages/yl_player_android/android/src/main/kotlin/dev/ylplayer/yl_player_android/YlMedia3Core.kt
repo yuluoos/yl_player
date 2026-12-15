@@ -1003,7 +1003,11 @@ internal class YlMedia3Core(
     private fun refreshRtmpLiveHeadIfNeeded() {
         if (!rtmp || !active || disposed || stopped || status == "error" ||
             rtmpPendingFailure != null || rtmpBackoff != null) return
-        if (!rtmpLiveMode.shouldRefresh(liveMode == AndroidLivePlaybackMode.LOW_LATENCY,
+        val stalled = rtmpLiveMode.stalled(SystemClock.elapsedRealtime(), exoPlayer.currentPosition,
+            rtmpRecovery.committed && hasBeenReady && !rtmpPaused() && exoPlayer.playWhenReady &&
+                exoPlayer.playbackState == Player.STATE_READY &&
+                exoPlayer.playbackSuppressionReason == Player.PLAYBACK_SUPPRESSION_REASON_NONE)
+        if (!stalled && !rtmpLiveMode.shouldRefresh(liveMode == AndroidLivePlaybackMode.LOW_LATENCY,
                 !rtmpPaused(), (exoPlayer.bufferedPosition - exoPlayer.currentPosition).coerceAtLeast(0),
                 loadControl.currentProfile.maxBufferMs)) return
         if (!rtmpRecovery.reserveLiveRefresh()) {

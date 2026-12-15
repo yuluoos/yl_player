@@ -27,6 +27,8 @@ internal class YlSoftwareDecodeBudget(
 ) : AutoCloseable {
     private val id = Any()
     private var closed = false
+    @Volatile var cpuPressure = false
+        private set
     private var bytes = 0L
     private var frames = 0
     private var nextReceipt = 0L
@@ -73,18 +75,36 @@ internal class YlSoftwareDecodeBudget(
         pool.history.lastOrNull()?.let { prior ->
             if (sample.monotonicNs <= prior.monotonicNs || sample.cumulativeCpuNs < prior.cumulativeCpuNs) fail()
             val gap = sample.monotonicNs - prior.monotonicNs
-            if (pool.mayRestartAfterIdle && gap > pool.longestWindow) pool.history.clear()
-            else if (gap > limits.windowNs) fail()
+            if (pool.mayRestartAfterIdle) {
+                // No decoder owed observations while idle. A previous codec may
+                // have retained more history than the new codec's entire window.
+                if (gap > pool.longestWindow) pool.history.clear()
+            } else if (gap > limits.windowNs) fail()
         }
         pool.mayRestartAfterIdle = false
         val cutoff = (sample.monotonicNs - pool.longestWindow).coerceAtLeast(0)
         while (pool.history.size > 1 && pool.history[1].monotonicNs <= cutoff) pool.history.removeFirst()
+        var pressure = false
         for (live in pool.leases.values) {
             val boundary = (sample.monotonicNs - live.windowNs).coerceAtLeast(0)
-            val first = pool.history.lastOrNull { it.monotonicNs <= boundary } ?: pool.history.firstOrNull()
-            if (first != null && sample.cumulativeCpuNs - first.cumulativeCpuNs > live.maxCpuNs) fail()
+            val index = pool.history.indexOfLast { it.monotonicNs <= boundary }
+            val first = pool.history.getOrNull(index.coerceAtLeast(0)) ?: continue
+            val elapsedCpu = sample.cumulativeCpuNs - first.cumulativeCpuNs
+            // Leave headroom for compositing, audio and a seek burst.
+            val highWater = live.maxCpuNs - live.maxCpuNs / 10 * 3
+            if (elapsedCpu <= highWater) continue
+            // The retained sample brackets the window. Charge only the overlapping
+            // fraction of that interval, even when observations are irregular.
+            val next = pool.history.getOrNull(index + 1) ?: sample
+            val excluded = if (index < 0) 0L else {
+                val fraction = (boundary - first.monotonicNs).toDouble() / (next.monotonicNs - first.monotonicNs)
+                ((next.cumulativeCpuNs - first.cumulativeCpuNs) * fraction).toLong()
+            }
+            if (elapsedCpu - excluded > live.maxCpuNs) fail()
+            if (elapsedCpu - excluded > highWater) pressure = true
         }
         if (pool.history.size >= 1024) fail()
+        cpuPressure = pressure
         pool.history.addLast(sample)
     }
     override fun close() = synchronized(pool.lock) { closed = true; removeEmpty() }

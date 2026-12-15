@@ -50,9 +50,13 @@ internal class YlSoftwareDecodeServices(
         catch (error: Throwable) { budget.close(); throw error }
     }
     companion object {
-        fun production(context: Context): YlSoftwareDecodeServices {
+        fun production(context: Context) = YlSoftwareDecodeServices(
+            YlSoftwareDecodeIdentity.current(context), observe = observations(context),
+        )
+
+        fun observations(context: Context): (Long) -> YlSoftwareDecodeObservation {
             val power = context.getSystemService(Context.POWER_SERVICE) as PowerManager
-            return YlSoftwareDecodeServices(YlSoftwareDecodeIdentity.current(context)) { wall ->
+            return { wall ->
                 // Process cumulative CPU includes native worker threads, at millisecond resolution.
                 YlSoftwareDecodeObservation(System.nanoTime(), Process.getElapsedCpuTime() * 1_000_000,
                     wall, if (Build.VERSION.SDK_INT >= 29) power.currentThermalStatus == PowerManager.THERMAL_STATUS_NONE else null)
@@ -64,7 +68,12 @@ internal class YlSoftwareDecodeServices(
 /** One admitted configuration, reused by seek/surface replacement. Period/candidate leases
  * share the pool and never discard measurements made by another live decoder. */
 internal class YlSoftwareDecodeLease(
-    val key: YlSoftwareDecodeKey, val limits: YlSoftwareDecodeLimits, val budget: YlSoftwareDecodeBudget,
+    val key: YlSoftwareDecodeKey, limits: YlSoftwareDecodeLimits, budget: YlSoftwareDecodeBudget,
+    observation: (Long) -> YlSoftwareDecodeObservation,
+) : YlSoftwareDecodeMonitor(limits, budget, observation)
+
+internal open class YlSoftwareDecodeMonitor(
+    val limits: YlSoftwareDecodeLimits, val budget: YlSoftwareDecodeBudget,
     private val observation: (Long) -> YlSoftwareDecodeObservation,
 ) : AutoCloseable {
     val observationIntervalMs get() = minOf(250L, limits.windowNs / 4 / 1_000_000).coerceAtLeast(1)

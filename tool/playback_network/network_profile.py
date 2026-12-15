@@ -212,10 +212,11 @@ class FixtureServer(ThreadingHTTPServer):
     # A queue of eight triggered macOS SYN cookies in an eight-connection burst.
     request_queue_size = 32
 
-    def __init__(self, root, profile, log, port, now, sleep, start_on_first_get, run_id, owned_host=None, connection_mode="close", connection_key=None, queue_when_busy=False):
+    def __init__(self, root, profile, log, port, now, sleep, start_on_first_get, run_id, owned_host=None, connection_mode="close", connection_key=None, queue_when_busy=False, strong_etag=False):
         if connection_mode not in ("close", "http11-close", "http11-keepalive"):
             raise ValueError("invalid connection mode")
         self.connection_mode = connection_mode
+        self.strong_etag = strong_etag
         self.queue_when_busy = queue_when_busy
         self.connection_key = connection_key
         self.connection_ids = {}
@@ -413,8 +414,14 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 row['asset'] = name
                 row['assetSha256'] = hashlib.sha256(body).hexdigest()
+                etag = '"' + row['assetSha256'] + '"'
                 try:
                     ranges = self.headers.get_all('Range', [])
+                    if self.server.strong_etag:
+                        row['strongETag'] = True
+                        validators = self.headers.get_all('If-Range', [])
+                        if validators and validators != [etag]:
+                            ranges = []
                     if len(ranges) > 1:
                         raise ValueError('multiple ranges')
                     start, end = byte_range(ranges[0] if ranges else None, len(body))
@@ -446,6 +453,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_header('X-Yl-Run-Id', self.server.run_id)
             if body is not None:
                 self.send_header('X-Yl-Asset-Sha256', row['assetSha256'])
+                if self.server.strong_etag:
+                    self.send_header('ETag', etag)
             self.send_header('Content-Type', 'application/dash+xml' if name.endswith('.mpd')
                              else 'application/vnd.apple.mpegurl' if name.endswith('.m3u8')
                              else 'application/octet-stream')
@@ -482,8 +491,8 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def make_server(root, profile, log, port=0, now=time.monotonic, sleep=time.sleep,
-                start_on_first_get=False, run_id=None, owned_host=None, connection_mode="close", connection_key=None, queue_when_busy=False):
-    return FixtureServer(root, profile, log, port, now, sleep, start_on_first_get, run_id, owned_host, connection_mode, connection_key, queue_when_busy)
+                start_on_first_get=False, run_id=None, owned_host=None, connection_mode="close", connection_key=None, queue_when_busy=False, strong_etag=False):
+    return FixtureServer(root, profile, log, port, now, sleep, start_on_first_get, run_id, owned_host, connection_mode, connection_key, queue_when_busy, strong_etag)
 
 
 def summarize_connections(rows, expected_mode):
@@ -515,6 +524,7 @@ def main():
     parser.add_argument('--log', type=Path, required=True)
     parser.add_argument('--connection-mode', choices=('close','http11-close','http11-keepalive'), default='close')
     parser.add_argument('--start-on-first-get', action='store_true')
+    parser.add_argument('--strong-etag', action='store_true', help='Allow validated range resumes for immutable fixture bodies')
     parser.add_argument('--run-id')
     args = parser.parse_args()
     profiles = load_profiles(args.profiles)
@@ -522,7 +532,8 @@ def main():
         parser.error('unknown profile')
     with args.log.open('x') as log:
         server = make_server(args.root, profiles[args.profile], log, args.port,
-                             start_on_first_get=args.start_on_first_get, run_id=args.run_id, connection_mode=args.connection_mode)
+                             start_on_first_get=args.start_on_first_get, run_id=args.run_id, connection_mode=args.connection_mode,
+                             strong_etag=args.strong_etag)
         print(json.dumps(dict(url=f'http://127.0.0.1:{server.server_port}/manifest.mpd',
                               profile=args.profile, connectionMode=server.connection_mode,
                               runId=server.run_id, timelineMode=server.timeline_mode,

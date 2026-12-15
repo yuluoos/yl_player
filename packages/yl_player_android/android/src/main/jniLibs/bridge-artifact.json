@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "inputs": {
     "android/src/main/cpp/yl_player_ffmpeg.cpp": "74061bc0c0189f876856f44f56ff5fbbb53c53c7cc1c859d2993483956f540e8",
-    "android/src/main/cpp/YlSoftwareVideoBudget.inc": "61d0e05273a202123062b378d5e5eac2c53c81fb199010ff6015722230e9ce41",
+    "android/src/main/cpp/YlSoftwareVideoBudget.inc": "7e7463ecf77163cab31f7179291710199cb6c5654107dd9bfda8c3ed16a45f5f",
     "android/src/main/cpp/YlAudioDownmix.h": "4ea9f4e4d4b38460ecf86101ae0153d928edb00909d769e23def6d82c1afbedc",
     "tool/android_ffmpeg/build_shared_libraries.sh": "49788a07bb50d5a88d37ca349c437dfcdf97d3d666d3e580b764e210824c5a0b",
     "tool/android_ffmpeg/ffmpeg-9.0.1.lock": "79783ae110c2c1bf95f457efe1f3099597dddc1c127eb38a7c1ca8c636b468a1"
@@ -10,7 +10,7 @@
   "configureContractSha256": "07bfe96894802b010190443570aec8dfa95df1a65e79766dab643301c9d527a0",
   "libraries": {
     "arm64-v8a": {
-      "sha256": "9f0db3082aa2bb76d6ac88fbf0c887249ef1161da60bb9c414d413135035d810",
+      "sha256": "5452fe25d232a95e633471e9507d9f6cc92590d2e4b142a9526e5c4fbf300c3c",
       "minApi": 24,
       "jniExports": [
         "Java_dev_ylplayer_yl_1player_1android_YlFfmpegBridge_nativeClose",
@@ -41,7 +41,7 @@
       ]
     },
     "armeabi-v7a": {
-      "sha256": "75e0ff393c02f6d0133ed48787191d818ebe2e100885fc14f3df66a2cc7922c2",
+      "sha256": "8d5ff18e27ddfde6e4e793f8665348aa8d67e024a3303e4e4ddf5014506187b9",
       "minApi": 24,
       "jniExports": [
         "Java_dev_ylplayer_yl_1player_1android_YlFfmpegBridge_nativeClose",
@@ -72,7 +72,7 @@
       ]
     },
     "x86_64": {
-      "sha256": "7fef9dc60ef147bfaa83b132f52de3f83364cb7afad2d80cc25c963372755415",
+      "sha256": "aac0aa5baa0b54a5c8294f0e03888c9630aa211439dbd9611b4bfc15e1bdf86d",
       "minApi": 24,
       "jniExports": [
         "Java_dev_ylplayer_yl_1player_1android_YlFfmpegBridge_nativeClose",

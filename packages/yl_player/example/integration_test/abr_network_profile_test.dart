@@ -14,6 +14,7 @@ import 'support/resource_series.dart';
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   testWidgets(
+    // Keep the event trace separate from the periodic samples.
     'capture one owned DASH network policy run',
     (tester) async {
       final config = parseAbrConfig({
@@ -24,12 +25,14 @@ void main() {
         'profileHash': const String.fromEnvironment('YL_ABR_PROFILE_SHA256'),
         'mediaHash': const String.fromEnvironment('YL_ABR_MEDIA_SHA256'),
       });
-      const readTimeoutMs = int.fromEnvironment(
-        'YL_ABR_MANAGED_READ_TIMEOUT_MS',
-      );
+      const readTimeoutMs = int.fromEnvironment('YL_ABR_MANAGED_READ_TIMEOUT_MS');
       const expectSustainedStall = bool.fromEnvironment(
         'YL_ABR_EXPECT_SUSTAINED_STALL',
       );
+      const shortBuffer = bool.fromEnvironment('YL_ABR_LOW_LATENCY_BUFFER');
+      const bufferStrategy = shortBuffer
+          ? YlBufferStrategy.lowLatency()
+          : YlBufferStrategy.automatic();
       final networkPolicy = readTimeoutMs == 0
           ? const YlNetworkPolicy.platformDefault()
           : YlNetworkPolicy.managed(
@@ -48,6 +51,7 @@ void main() {
       YlPlayerController? player;
       AbrNetworkSeries? series;
       StreamSubscription<YlPlayerEvent>? subscription;
+      StreamSubscription<YlPlayerState>? transitions;
       var outcome = 'failed';
       var stage = 'preflight';
       String? failureCode;
@@ -82,6 +86,7 @@ void main() {
                 networkPolicy: networkPolicy,
               ),
               options: YlLoadOptions(
+                bufferStrategy: bufferStrategy,
                 videoConstraints: config['mode'] == 'caps'
                     ? const YlVideoConstraints(
                         maxWidth: 320,
@@ -93,7 +98,12 @@ void main() {
             )
             .timeout(const Duration(seconds: 20));
         probe.bind(session.id.value);
-        series = AbrNetworkSeries(session.id);
+        final capture = AbrNetworkSeries(session.id);
+        series = capture;
+        transitions = player.states.listen(
+          (state) => capture.observe(state, clock.elapsedMicroseconds),
+        );
+        capture.observe(player.state, clock.elapsedMicroseconds);
         series.add(player.state, clock.elapsedMicroseconds);
         await session.ready.timeout(const Duration(seconds: 20));
         stage = 'policy';
@@ -146,6 +156,7 @@ void main() {
       } finally {
         probe.close();
         try {
+          await transitions?.cancel();
           await subscription?.cancel();
           if (player != null) {
             cleanupStage = 'dispose';
@@ -176,6 +187,8 @@ void main() {
             'buildMode': kReleaseMode ? 'release' : (kProfileMode ? 'profile' : 'debug'),
             'outcome': outcome,
             'networkPolicy': networkPolicy.kind.name,
+            'bufferStrategy': bufferStrategy.kind.name,
+            'transitionTimes': series?.transitionTimes,
             'managedReadTimeoutMs': networkPolicy.readTimeout?.inMilliseconds,
             'failureCode': failureCode,
             'stage': stage,
@@ -202,7 +215,11 @@ void main() {
         expect(failureCode, isIn(['network.read_timeout', 'network.failed']));
         final samples = series!.samples;
         expect(samples.any((s) => s['status'] == 'playing'), isTrue);
-        expect(samples.any((s) => s['status'] == 'buffering'), isTrue);
+        expect(
+          series.rebufferedBeforeFailure,
+          isTrue,
+          reason: 'Expected playing → buffering → failed on this session',
+        );
         expect(samples.last['failed'], isTrue);
       } else {
         expect(outcome, 'completed', reason: 'See YL_ABR_RESULT');

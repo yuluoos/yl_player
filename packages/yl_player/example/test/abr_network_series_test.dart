@@ -4,6 +4,43 @@ import 'package:yl_player/yl_player.dart';
 import '../integration_test/support/abr_network_series.dart';
 
 void main() {
+  test('a short rebuffer between polls is retained for the active session', () {
+    const id = YlPlaybackSessionId('current');
+    final series = AbrNetworkSeries(id);
+    YlPlayerState state(YlPlaybackStatus status) =>
+        YlPlayerState(sessionId: id, status: status);
+    series.add(state(YlPlaybackStatus.playing), 0);
+    series.observe(state(YlPlaybackStatus.playing), 0);
+    series.observe(state(YlPlaybackStatus.buffering), 100000);
+    series.observe(state(YlPlaybackStatus.failed), 115000);
+    series.add(state(YlPlaybackStatus.failed), 250000);
+    expect(series.rebufferedBeforeFailure, isTrue);
+    expect(series.samples, hasLength(2));
+    expect(series.transitionTimes['rebufferUs'], 100000);
+  });
+
+  test(
+    'startup, other sessions and late callbacks do not prove a rebuffer',
+    () {
+      const id = YlPlaybackSessionId('current');
+      final series = AbrNetworkSeries(id);
+      void send(
+        YlPlaybackStatus status,
+        int us, [
+        YlPlaybackSessionId session = id,
+      ]) {
+        series.observe(YlPlayerState(sessionId: session, status: status), us);
+      }
+
+      send(YlPlaybackStatus.buffering, 1);
+      send(YlPlaybackStatus.playing, 2);
+      send(YlPlaybackStatus.buffering, 3, const YlPlaybackSessionId('old'));
+      send(YlPlaybackStatus.failed, 4);
+      send(YlPlaybackStatus.buffering, 5);
+      expect(series.rebufferedBeforeFailure, isFalse);
+    },
+  );
+
   test('capture binds one session and preserves unavailable metrics', () {
     final series = AbrNetworkSeries(const YlPlaybackSessionId('current'));
     series.add(YlPlayerState(sessionId: const YlPlaybackSessionId('old')), 0);

@@ -17,8 +17,23 @@ internal class YlLiveCatchUpPolicy {
  * backlog; do so only with playing intent and the shared session recovery budget. */
 internal class YlRtmpLiveModePolicy {
     private var refreshPending = false
-    fun paused() { refreshPending = true }
-    fun refreshed() { refreshPending = false }
+    private var lastPositionMs: Long? = null
+    private var lastProgressMs = 0L
+
+    fun paused() { refreshPending = true; lastPositionMs = null }
+    fun refreshed() { refreshPending = false; lastPositionMs = null }
+
+    // The socket inactivity timer cannot catch a stalled renderer with buffered
+    // packets. Observe only a running, unsuppressed READY clock in this epoch.
+    fun stalled(nowMs: Long, positionMs: Long, running: Boolean): Boolean {
+        if (!running || lastPositionMs != positionMs || nowMs < lastProgressMs) {
+            lastPositionMs = positionMs.takeIf { running }
+            lastProgressMs = nowMs
+            return false
+        }
+        return nowMs - lastProgressMs >= 5_000L
+    }
+
     fun shouldRefresh(low: Boolean, playing: Boolean, bufferedMs: Long, maxBufferMs: Int) =
         low && playing && (refreshPending || bufferedMs > maxBufferMs)
 }

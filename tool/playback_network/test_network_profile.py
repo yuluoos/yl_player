@@ -508,6 +508,16 @@ class ServerTests(unittest.TestCase):
             self.assertLess(time.monotonic() - started, .5)
             self.assertEqual(client.recv(4096), b'')
 
+    def test_strong_etag_validates_resumed_bytes_against_the_whole_asset(self):
+        self.start(strong_etag=True)
+        etag = '"' + hashlib.sha256(self.payload).hexdigest() + '"'
+        self.assertEqual(self.request(method='HEAD')[1]['ETag'], etag)
+        status, headers, data = self.request(headers={'Range': 'bytes=2-', 'If-Range': etag})
+        self.assertEqual((status, headers['ETag'], data), (206, etag, self.payload[2:]))
+        for stale in ('"old"', 'W/' + etag):
+            status, _, data = self.request(headers={'Range': 'bytes=2-', 'If-Range': stale})
+            self.assertEqual((status, data), (200, self.payload))
+
     def test_owned_fixture_inventory_and_versioned_profiles(self):
         directory = Path(__file__).resolve().parent
         profiles = net.load_profiles(directory / 'profiles.json')

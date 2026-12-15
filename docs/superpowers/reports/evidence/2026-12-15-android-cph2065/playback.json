@@ -1,0 +1,1522 @@
+{
+  "device": "OPPO CPH2065 / Android 12 / API 31",
+  "softwareCodecModule": 372042380,
+  "av1": {
+    "application": "dev.ylplayer.acceptance.cphav1",
+    "apkSha256": "b075d97e5a44b840ed4250f43bdee45cfed3834b1221797661bae40890f7c8b2",
+    "rows": [
+      {
+        "input": "file",
+        "firstFrame": true,
+        "session": "a1-s1",
+        "decoder": "c2.android.av1-dav1d.decoder",
+        "mode": "software",
+        "audioSelected": true,
+        "positions": [
+          2514,
+          1743,
+          513
+        ],
+        "completed": true
+      },
+      {
+        "input": "http",
+        "firstFrame": true,
+        "session": "a1-s2",
+        "decoder": "c2.android.av1-dav1d.decoder",
+        "mode": "software",
+        "audioSelected": true,
+        "positions": [
+          2519,
+          1735,
+          520
+        ],
+        "completed": true
+      },
+      {
+        "input": "renamed-file",
+        "firstFrame": true,
+        "session": "a1-s3",
+        "decoder": "c2.android.av1-dav1d.decoder",
+        "mode": "software",
+        "audioSelected": true,
+        "positions": [
+          2510,
+          1725,
+          517
+        ],
+        "completed": true
+      },
+      {
+        "input": "required",
+        "firstFrame": false,
+        "code": "decoder.unavailable"
+      },
+      {
+        "input": "avc",
+        "firstFrame": true,
+        "session": "a1-s5",
+        "decoder": "c2.mtk.avc.decoder",
+        "mode": "hardware",
+        "audioSelected": true,
+        "positions": [
+          2549,
+          1702,
+          419
+        ],
+        "completed": true
+      },
+      {
+        "input": "unsupported",
+        "firstFrame": false,
+        "code": "decoder.unavailable"
+      }
+    ],
+    "matrixApkSha256": "aac5860b1e4ff8129a6bb7b8dfab9a049f9b3e8e44523b84d9801f84ddb7a571",
+    "matrix": [
+      {
+        "runId": "format-android-1797311605981701",
+        "buildSha256": "unrecorded",
+        "caseId": "mkv-av1-opus",
+        "transport": "file",
+        "platform": "android",
+        "playbackRate": 1.0,
+        "mediaHash": "60d574496c5da711735f87a5eb1ac998791c4b482b6ff461bbaa9b434f98e920",
+        "supportRequirement": "required",
+        "outcome": "passed",
+        "stage": "end",
+        "code": null,
+        "category": null,
+        "scope": null,
+        "engine": "managedFallback",
+        "decoder": "software",
+        "firstFrame": true,
+        "audioTrackSelected": true,
+        "audioOutputVerified": false,
+        "pixelMarkersVerified": false,
+        "pcmMarkersVerified": false,
+        "pixelVerificationMethod": "not-run",
+        "pcmVerificationMethod": "not-run",
+        "pixelEvidence": [],
+        "audioClockUs": null,
+        "seekProgress": true,
+        "completed": true,
+        "disposed": true
+      },
+      {
+        "runId": "format-android-1797311605981701",
+        "buildSha256": "unrecorded",
+        "caseId": "mkv-av1-opus",
+        "transport": "http",
+        "platform": "android",
+        "playbackRate": 1.0,
+        "mediaHash": "60d574496c5da711735f87a5eb1ac998791c4b482b6ff461bbaa9b434f98e920",
+        "supportRequirement": "required",
+        "outcome": "passed",
+        "stage": "end",
+        "code": null,
+        "category": null,
+        "scope": null,
+        "engine": "managedFallback",
+        "decoder": "software",
+        "firstFrame": true,
+        "audioTrackSelected": true,
+        "audioOutputVerified": false,
+        "pixelMarkersVerified": false,
+        "pcmMarkersVerified": false,
+        "pixelVerificationMethod": "not-run",
+        "pcmVerificationMethod": "not-run",
+        "pixelEvidence": [],
+        "audioClockUs": null,
+        "seekProgress": true,
+        "completed": true,
+        "disposed": true
+      },
+      {
+        "runId": "format-android-1797311605981701",
+        "buildSha256": "unrecorded",
+        "caseId": "mkv-av1-opus",
+        "transport": "renamed-file",
+        "platform": "android",
+        "playbackRate": 1.0,
+        "mediaHash": "60d574496c5da711735f87a5eb1ac998791c4b482b6ff461bbaa9b434f98e920",
+        "supportRequirement": "required",
+        "outcome": "passed",
+        "stage": "end",
+        "code": null,
+        "category": null,
+        "scope": null,
+        "engine": "managedFallback",
+        "decoder": "software",
+        "firstFrame": true,
+        "audioTrackSelected": true,
+        "audioOutputVerified": false,
+        "pixelMarkersVerified": false,
+        "pcmMarkersVerified": false,
+        "pixelVerificationMethod": "not-run",
+        "pcmVerificationMethod": "not-run",
+        "pixelEvidence": [],
+        "audioClockUs": null,
+        "seekProgress": true,
+        "completed": true,
+        "disposed": true
+      }
+    ]
+  },
+  "ffmpeg": {
+    "application": "dev.ylplayer.acceptance.cphthermal",
+    "apkSha256": "91da3b9f39cc2abfa1927977751629f6847e7808f027fbb76c679a1aa28ceb46",
+    "terminal": {
+      "endMs": 600106,
+      "seeks": 149,
+      "code": null,
+      "status": "playing"
+    },
+    "admission": "test-only",
+    "probeSha256": "f7b53cdb59639e5675396f63c6513113d9f6ec140ce7c77ea83b2071f915cff5",
+    "decoder": "ffmpeg-h264",
+    "session": "a1-s1",
+    "fixtureSha256": "5e5ed0185f7cf102a89aaaad21f2b110342f6268c2fe067619213a9a76de5f26",
+    "columns": [
+      "ms",
+      "positionMs",
+      "seeks",
+      "status",
+      "cpuMs",
+      "pssKiB"
+    ],
+    "samples": [
+      [11, 6, 0, 0, 1771, 123724],
+      [5058, 1974, 1, 0, 3295, 136131],
+      [10167, 701, 3, 0, 4784, 134810],
+      [15069, 2224, 4, 0, 6093, 137091],
+      [20147, 947, 6, 0, 7517, 134805],
+      [25015, 2736, 7, 0, 8808, 136675],
+      [30108, 1461, 9, 0, 10114, 139450],
+      [35172, 2507, 10, 0, 12113, 137426],
+      [40155, 205, 12, 0, 14275, 137122],
+      [45056, 443, 13, 0, 16411, 136062],
+      [50135, 1119, 14, 0, 18603, 135946],
+      [55065, 1108, 15, 0, 20768, 133750],
+      [60117, 2016, 16, 0, 22982, 133298],
+      [65189, 2898, 17, 0, 25180, 134706],
+      [70172, 321, 19, 0, 27317, 130354],
+      [75092, 744, 20, 0, 29448, 132282],
+      [80166, 1512, 21, 0, 31653, 133415],
+      [85081, 2356, 22, 0, 33746, 135908],
+      [90156, 3104, 23, 0, 36030, 130633],
+      [95121, 488, 25, 0, 38200, 133837],
+      [100032, 864, 26, 0, 40325, 134709],
+      [105090, 1512, 27, 0, 42508, 130357],
+      [110149, 2046, 28, 0, 44714, 131953],
+      [115053, 2640, 29, 0, 46810, 133105],
+      [120179, 240, 31, 0, 49045, 136417],
+      [125103, 474, 32, 0, 51255, 131790],
+      [130160, 1752, 33, 0, 53454, 132678],
+      [135086, 2234, 34, 0, 55573, 134002],
+      [140148, 3042, 35, 0, 57776, 136018],
+      [145100, 451, 37, 0, 59956, 132262],
+      [150115, 864, 38, 0, 62118, 133494],
+      [155179, 1744, 39, 0, 64329, 135254],
+      [160073, 2016, 40, 0, 66496, 131278],
+      [165128, 2617, 41, 0, 68657, 132562],
+      [170106, 202, 43, 0, 70796, 134634],
+      [175144, 664, 44, 0, 72994, 136065],
+      [180060, 1450, 45, 0, 75174, 131809],
+      [185149, 2362, 46, 0, 77366, 133191],
+      [190073, 2907, 47, 0, 79521, 134595],
+      [195063, 415, 49, 0, 81667, 130347],
+      [200145, 1008, 50, 0, 83825, 131747],
+      [205063, 1632, 51, 0, 86002, 133015],
+      [210124, 2520, 52, 0, 88177, 134767],
+      [215050, 2992, 53, 0, 90343, 130215],
+      [220051, 744, 55, 0, 92490, 133019],
+      [225113, 1208, 56, 0, 94700, 133932],
+      [230038, 1896, 57, 0, 96850, 136088],
+      [235125, 2523, 58, 0, 99052, 131964],
+      [240094, 240, 60, 0, 101198, 133660],
+      [245173, 1369, 61, 0, 103191, 135538],
+      [250081, 2016, 62, 0, 105324, 131212],
+      [255150, 2811, 63, 0, 107548, 132896],
+      [260131, 666, 65, 0, 109716, 134694],
+      [265054, 1392, 66, 0, 111848, 138522],
+      [270131, 1577, 67, 0, 114071, 132042],
+      [275056, 2279, 68, 0, 116214, 133266],
+      [280147, 3227, 69, 0, 118415, 135058],
+      [285121, 729, 71, 0, 120608, 131582],
+      [290068, 1512, 72, 0, 122738, 132862],
+      [295151, 2520, 73, 0, 124973, 134470],
+      [300138, 504, 75, 0, 127147, 136522],
+      [305077, 995, 76, 0, 129320, 131858],
+      [310166, 1932, 77, 0, 131544, 133690],
+      [315061, 2542, 78, 0, 133684, 134948],
+      [320142, 3188, 79, 0, 135898, 132816],
+      [325121, 448, 81, 0, 138065, 132980],
+      [330044, 1128, 82, 0, 140160, 134232],
+      [335121, 1752, 83, 0, 142371, 135972],
+      [340049, 2114, 84, 0, 144520, 131040],
+      [345125, 2787, 85, 0, 146741, 135004],
+      [350091, 446, 87, 0, 148863, 134840],
+      [355183, 1008, 88, 0, 151063, 130720],
+      [360107, 2016, 89, 0, 153236, 132404],
+      [365164, 2719, 90, 0, 155402, 133820],
+      [370146, 241, 92, 0, 157567, 135932],
+      [375076, 588, 93, 0, 159745, 131524],
+      [380152, 1512, 94, 0, 161977, 132952],
+      [385092, 2256, 95, 0, 164092, 133908],
+      [390171, 2904, 96, 0, 166311, 135988],
+      [395163, 379, 98, 0, 168484, 132568],
+      [400083, 1088, 99, 0, 170637, 133224],
+      [405162, 1802, 100, 0, 172855, 135020],
+      [410083, 2362, 101, 0, 174995, 130144],
+      [415167, 2992, 102, 0, 177218, 132776],
+      [420141, 624, 104, 0, 179364, 134496],
+      [425061, 1116, 105, 0, 181510, 136232],
+      [430119, 1782, 106, 0, 183751, 131440],
+      [435054, 2640, 107, 0, 185853, 133143],
+      [440187, 728, 109, 0, 188096, 136055],
+      [445103, 1248, 110, 0, 190233, 130931],
+      [450175, 2232, 111, 0, 192452, 132735],
+      [455106, 2784, 112, 0, 194565, 134143],
+      [460056, 624, 114, 0, 196693, 136815],
+      [465128, 1326, 115, 0, 198918, 131135],
+      [470056, 1701, 116, 0, 201070, 133403],
+      [475142, 2784, 117, 0, 203259, 134987],
+      [480106, 240, 119, 0, 205396, 131059],
+      [485177, 911, 120, 0, 207598, 132220],
+      [490087, 1392, 121, 0, 209714, 133990],
+      [495143, 2446, 122, 0, 211906, 135762],
+      [500123, 203, 124, 0, 214078, 131894],
+      [505046, 894, 125, 0, 216178, 133358],
+      [510121, 1865, 126, 0, 218394, 135086],
+      [515045, 2622, 127, 0, 220537, 130590],
+      [520039, 440, 129, 0, 222708, 134830],
+      [525109, 1061, 130, 0, 224894, 133922],
+      [530181, 2016, 131, 0, 227107, 136002],
+      [535111, 2640, 132, 0, 229203, 131262],
+      [540093, 337, 134, 0, 231389, 134402],
+      [545177, 1574, 135, 0, 233622, 135714],
+      [550086, 2608, 136, 0, 235800, 131810],
+      [555069, 504, 138, 0, 237927, 133786],
+      [560151, 1248, 139, 0, 240106, 135062],
+      [565065, 2400, 140, 0, 242247, 130170],
+      [570173, 209, 142, 0, 244482, 132498],
+      [575098, 624, 143, 0, 246627, 133750],
+      [580169, 1365, 144, 0, 248801, 135802],
+      [585079, 2517, 145, 0, 250951, 133574],
+      [590170, 701, 147, 0, 253054, 134129],
+      [595094, 1872, 148, 0, 255207, 135384]
+    ]
+  },
+  "rtmp": {
+    "apkSha256": "cbb07479b2e1e241d59c4c716719cec5bbdd76e19d7a685649c7fd737e9cd081",
+    "fixtureSha256": "cfe009b1b03b6cacf4ae9f037eed4441a32b99508d4fabccb429bea439cf570b",
+    "columns": [
+      "elapsedMs",
+      "positionMs",
+      "status",
+      "rebufferCount",
+      "sessionId"
+    ],
+    "stop": [
+      "YL_FOLLOWUP_STOP=issued",
+      "YL_FOLLOWUP_STOP=idle"
+    ],
+    "soak": {
+      "accepted": 1,
+      "closed": 1,
+      "active": 0,
+      "heldBytes": 0,
+      "errors": [],
+      "peakHeldBytes": 5564,
+      "history": [
+        {
+          "event": "connect",
+          "id": 1,
+          "time": 28.897713
+        }
+      ],
+      "outcome": {
+        "kind": "success",
+        "commandExitCode": 0
+      },
+      "cleanupComplete": true
+    },
+    "pause": {
+      "accepted": 1,
+      "closed": 1,
+      "active": 0,
+      "heldBytes": 0,
+      "errors": [],
+      "peakHeldBytes": 915511,
+      "history": [
+        {
+          "event": "connect",
+          "id": 1,
+          "time": 24.974565041
+        }
+      ],
+      "outcome": {
+        "kind": "success",
+        "commandExitCode": 0
+      },
+      "cleanupComplete": true
+    },
+    "pauseApkSha256": "0492bb1984300aece4daba12b80e0f9bd7fff06a00a02c535573f1d87f8d5837",
+    "pauseObservations": [
+      "RTMP pause20s same connection heldBytes=915511 reconnect=null"
+    ],
+    "samples": [
+      [5007, 4847, "playing", 0, "a1-s1"],
+      [10018, 9870, "playing", 0, "a1-s1"],
+      [15024, 14901, "playing", 0, "a1-s1"],
+      [20026, 19935, "playing", 0, "a1-s1"],
+      [25029, 24959, "playing", 0, "a1-s1"],
+      [30031, 29980, "playing", 0, "a1-s1"],
+      [35034, 34783, "playing", 0, "a1-s1"],
+      [40038, 39867, "playing", 0, "a1-s1"],
+      [45043, 44953, "playing", 0, "a1-s1"],
+      [50048, 49786, "playing", 0, "a1-s1"],
+      [55054, 54874, "playing", 0, "a1-s1"],
+      [60060, 59953, "playing", 0, "a1-s1"],
+      [65064, 64740, "playing", 0, "a1-s1"],
+      [70070, 69810, "playing", 0, "a1-s1"],
+      [75074, 74756, "playing", 0, "a1-s1"],
+      [80079, 79822, "playing", 0, "a1-s1"],
+      [85084, 84478, "playing", 0, "a1-s1"],
+      [90089, 89567, "playing", 0, "a1-s1"],
+      [95094, 94505, "playing", 0, "a1-s1"],
+      [100100, 99574, "playing", 0, "a1-s1"],
+      [105106, 104215, "playing", 0, "a1-s1"],
+      [110110, 109289, "playing", 0, "a1-s1"],
+      [115116, 114182, "playing", 0, "a1-s1"],
+      [120121, 119251, "playing", 0, "a1-s1"],
+      [125126, 123904, "playing", 0, "a1-s1"],
+      [130131, 128973, "playing", 0, "a1-s1"],
+      [135135, 133913, "playing", 0, "a1-s1"],
+      [140140, 138980, "playing", 0, "a1-s1"],
+      [145145, 143615, "playing", 0, "a1-s1"],
+      [150150, 148694, "playing", 0, "a1-s1"],
+      [155154, 153580, "playing", 0, "a1-s1"],
+      [160159, 158643, "playing", 0, "a1-s1"],
+      [165164, 163283, "playing", 0, "a1-s1"],
+      [170170, 168347, "playing", 0, "a1-s1"],
+      [175175, 173282, "playing", 0, "a1-s1"],
+      [180181, 178343, "playing", 0, "a1-s1"],
+      [185187, 183023, "playing", 0, "a1-s1"],
+      [190192, 188085, "playing", 0, "a1-s1"],
+      [195198, 192990, "playing", 0, "a1-s1"],
+      [200203, 198060, "playing", 0, "a1-s1"],
+      [205210, 202742, "playing", 0, "a1-s1"],
+      [210215, 207812, "playing", 0, "a1-s1"],
+      [215221, 212698, "playing", 0, "a1-s1"],
+      [220225, 217768, "playing", 0, "a1-s1"],
+      [225233, 222652, "playing", 0, "a1-s1"],
+      [230239, 227468, "playing", 0, "a1-s1"],
+      [235243, 232353, "playing", 0, "a1-s1"],
+      [240249, 237405, "playing", 0, "a1-s1"],
+      [245254, 242323, "playing", 0, "a1-s1"],
+      [250259, 247135, "playing", 0, "a1-s1"],
+      [255265, 252014, "playing", 0, "a1-s1"],
+      [260269, 257075, "playing", 0, "a1-s1"],
+      [265274, 262014, "playing", 0, "a1-s1"],
+      [270280, 267083, "playing", 0, "a1-s1"],
+      [275285, 271699, "playing", 0, "a1-s1"],
+      [280290, 276765, "playing", 0, "a1-s1"],
+      [285295, 281650, "playing", 0, "a1-s1"],
+      [290300, 286721, "playing", 0, "a1-s1"],
+      [295305, 291613, "playing", 0, "a1-s1"],
+      [300309, 296413, "playing", 0, "a1-s1"],
+      [305315, 301344, "playing", 0, "a1-s1"],
+      [310319, 306408, "playing", 0, "a1-s1"],
+      [315323, 311299, "playing", 0, "a1-s1"],
+      [320329, 316098, "playing", 0, "a1-s1"],
+      [325334, 321360, "playing", 1, "a1-s1"],
+      [330339, 326039, "playing", 1, "a1-s1"],
+      [335344, 334377, "playing", 1, "a1-s1"],
+      [340349, 339433, "playing", 1, "a1-s1"],
+      [345355, 344240, "playing", 1, "a1-s1"],
+      [350360, 349302, "playing", 1, "a1-s1"],
+      [355366, 354359, "playing", 1, "a1-s1"],
+      [360371, 359402, "playing", 1, "a1-s1"],
+      [365376, 364451, "playing", 1, "a1-s1"],
+      [370383, 369494, "playing", 1, "a1-s1"],
+      [375386, 374309, "playing", 1, "a1-s1"],
+      [380391, 379360, "playing", 1, "a1-s1"],
+      [385396, 384413, "playing", 1, "a1-s1"],
+      [390402, 389455, "playing", 1, "a1-s1"],
+      [395405, 394516, "playing", 1, "a1-s1"],
+      [400410, 399310, "playing", 1, "a1-s1"],
+      [405415, 404361, "playing", 1, "a1-s1"],
+      [410418, 409408, "playing", 1, "a1-s1"],
+      [415423, 414460, "playing", 1, "a1-s1"],
+      [420427, 419505, "playing", 1, "a1-s1"],
+      [425431, 424556, "playing", 1, "a1-s1"],
+      [430436, 429358, "playing", 1, "a1-s1"],
+      [435440, 434400, "playing", 1, "a1-s1"],
+      [440446, 439451, "playing", 1, "a1-s1"],
+      [445452, 444451, "playing", 1, "a1-s1"],
+      [450457, 449489, "playing", 1, "a1-s1"],
+      [455461, 454357, "playing", 1, "a1-s1"],
+      [460466, 459154, "playing", 1, "a1-s1"],
+      [465471, 464064, "playing", 1, "a1-s1"],
+      [470476, 469100, "playing", 1, "a1-s1"],
+      [475482, 473983, "playing", 1, "a1-s1"],
+      [480487, 479028, "playing", 1, "a1-s1"],
+      [485491, 483900, "playing", 1, "a1-s1"],
+      [490495, 488952, "playing", 1, "a1-s1"],
+      [495498, 493565, "playing", 1, "a1-s1"],
+      [500503, 498616, "playing", 1, "a1-s1"],
+      [505508, 503541, "playing", 1, "a1-s1"],
+      [510513, 508591, "playing", 1, "a1-s1"],
+      [515518, 513503, "playing", 1, "a1-s1"],
+      [520522, 518550, "playing", 1, "a1-s1"],
+      [525528, 523172, "playing", 1, "a1-s1"],
+      [530533, 528211, "playing", 1, "a1-s1"],
+      [535538, 533134, "playing", 1, "a1-s1"],
+      [540543, 538176, "playing", 1, "a1-s1"],
+      [545547, 543012, "playing", 1, "a1-s1"],
+      [550553, 548069, "playing", 1, "a1-s1"],
+      [555558, 552727, "playing", 1, "a1-s1"],
+      [560564, 557775, "playing", 1, "a1-s1"],
+      [565569, 562649, "playing", 1, "a1-s1"],
+      [570575, 567691, "playing", 1, "a1-s1"],
+      [575580, 572612, "playing", 1, "a1-s1"],
+      [580586, 577653, "playing", 1, "a1-s1"],
+      [585590, 582269, "playing", 1, "a1-s1"],
+      [590595, 587319, "playing", 1, "a1-s1"],
+      [595600, 592189, "playing", 1, "a1-s1"],
+      [600606, 597224, "playing", 1, "a1-s1"]
+    ]
+  },
+  "abr": [
+    {
+      "schemaVersion": 1,
+      "runId": "cph-dec15-finite",
+      "mode": "auto",
+      "profileId": "downshift-and-25s-body-stall-v1",
+      "profileHash": "c62fc028841ccaf2e9e0796c2422a8efa33379d281e1f0709502fdebdc0ffbbd",
+      "mediaHash": "1be00f4b713ecdcaf00a5744ba344b6973d67db764e3f4aa65bdf613da46ceb6",
+      "platform": "android",
+      "buildMode": "debug",
+      "outcome": "failed",
+      "networkPolicy": "managed",
+      "bufferStrategy": "automatic",
+      "transitionTimes": {
+        "playingUs": 1737897,
+        "rebufferUs": null,
+        "failureUs": 71380961
+      },
+      "managedReadTimeoutMs": 4000,
+      "failureCode": "network.read_timeout",
+      "stage": "observe",
+      "cleaned": true,
+      "sampleCount": 278,
+      "policyAckUs": 1713647,
+      "firstFrameUs": 1696927,
+      "endToEndLatencyUs": null,
+      "physicalOutputVerified": false,
+      "baselineComparable": false,
+      "sampleIntervalMs": 250,
+      "programmeDurationSeconds": 120,
+      "clockRelation": "profile-head-bracket",
+      "clockAlignment": {
+        "beforeUs": 1740311,
+        "afterUs": 1790783,
+        "serverUs": 1543099
+      },
+      "apkSha256": "0c6be0f0764b387489dbb073dc32571fab1525b7df98b831ef9583ac6092642d",
+      "assertionsPassed": false,
+      "observations": [
+        {
+          "elapsedUs": 1701324,
+          "positionUs": 0,
+          "bufferedPositionUs": 0,
+          "status": "loading",
+          "automatic": true,
+          "rebufferCount": null,
+          "failed": false
+        },
+        {
+          "elapsedUs": 1791511,
+          "positionUs": 0,
+          "bufferedPositionUs": 1000000,
+          "status": "playing",
+          "automatic": true,
+          "rebufferCount": 0,
+          "failed": false
+        },
+        {
+          "elapsedUs": 71314321,
+          "positionUs": 68678000,
+          "bufferedPositionUs": 68981000,
+          "status": "playing",
+          "automatic": true,
+          "rebufferCount": 0,
+          "failed": false
+        },
+        {
+          "elapsedUs": 71567772,
+          "positionUs": 68903000,
+          "bufferedPositionUs": 68981000,
+          "status": "failed",
+          "automatic": true,
+          "rebufferCount": 0,
+          "failed": true
+        }
+      ],
+      "strongETag": false,
+      "earlyRequests": [
+        {
+          "asset": "network-period-7/chunk-2-00002.m4s",
+          "startMs": 10571.262625,
+          "endMs": 15014.436916,
+          "status": 200,
+          "rangeStart": 0,
+          "outcome": "complete",
+          "phaseBytesWritten": [
+            0,
+            0,
+            8418,
+            0,
+            0
+          ]
+        },
+        {
+          "asset": "network-period-7/chunk-1-00002.m4s",
+          "startMs": 10572.138708,
+          "endMs": 15043.271083,
+          "status": 200,
+          "rangeStart": 0,
+          "outcome": "complete",
+          "phaseBytesWritten": [
+            0,
+            0,
+            45466,
+            0,
+            0
+          ]
+        }
+      ],
+      "outageRequests": [
+        {
+          "asset": "network-period-17/chunk-1-00002.m4s",
+          "startMs": 50719.062625,
+          "endMs": 75008.298541,
+          "outcome": "client_io_error",
+          "phaseBytesWritten": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "asset": "network-period-17/chunk-2-00002.m4s",
+          "startMs": 50719.931083,
+          "endMs": 75005.14975,
+          "outcome": "client_io_error",
+          "phaseBytesWritten": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "asset": "network-period-17/chunk-1-00002.m4s",
+          "startMs": 55297.128625,
+          "endMs": 75006.717583,
+          "outcome": "client_io_error",
+          "phaseBytesWritten": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "asset": "network-period-17/chunk-2-00002.m4s",
+          "startMs": 55298.367041,
+          "endMs": 75010.877458,
+          "outcome": "client_io_error",
+          "phaseBytesWritten": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "asset": "network-period-17/chunk-2-00002.m4s",
+          "startMs": 60384.4615,
+          "endMs": 75012.427416,
+          "outcome": "client_io_error",
+          "phaseBytesWritten": [
+            0,
+            0,
+            0,
+            0,
+            1024
+          ]
+        },
+        {
+          "asset": "network-period-17/chunk-1-00002.m4s",
+          "startMs": 60385.469625,
+          "endMs": 75014.570958,
+          "outcome": "client_io_error",
+          "phaseBytesWritten": [
+            0,
+            0,
+            0,
+            0,
+            1024
+          ]
+        },
+        {
+          "asset": "network-period-17/chunk-2-00002.m4s",
+          "startMs": 66466.736083,
+          "endMs": 75013.817458,
+          "outcome": "client_io_error",
+          "phaseBytesWritten": [
+            0,
+            0,
+            0,
+            0,
+            1024
+          ]
+        },
+        {
+          "asset": "network-period-17/chunk-1-00002.m4s",
+          "startMs": 66467.050791,
+          "endMs": 75013.106416,
+          "outcome": "client_io_error",
+          "phaseBytesWritten": [
+            0,
+            0,
+            0,
+            0,
+            1024
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "runId": "cph-dec15-finite-short",
+      "mode": "auto",
+      "profileId": "downshift-and-25s-body-stall-v1",
+      "profileHash": "c62fc028841ccaf2e9e0796c2422a8efa33379d281e1f0709502fdebdc0ffbbd",
+      "mediaHash": "1be00f4b713ecdcaf00a5744ba344b6973d67db764e3f4aa65bdf613da46ceb6",
+      "platform": "android",
+      "buildMode": "debug",
+      "outcome": "failed",
+      "networkPolicy": "managed",
+      "bufferStrategy": "lowLatency",
+      "transitionTimes": {
+        "playingUs": 1768983,
+        "rebufferUs": 55877029,
+        "failureUs": 70753869
+      },
+      "managedReadTimeoutMs": 4000,
+      "failureCode": "network.read_timeout",
+      "stage": "observe",
+      "cleaned": true,
+      "sampleCount": 275,
+      "policyAckUs": 1744213,
+      "firstFrameUs": 1727218,
+      "endToEndLatencyUs": null,
+      "physicalOutputVerified": false,
+      "baselineComparable": false,
+      "sampleIntervalMs": 250,
+      "programmeDurationSeconds": 120,
+      "clockRelation": "profile-head-bracket",
+      "clockAlignment": {
+        "beforeUs": 1771341,
+        "afterUs": 1827267,
+        "serverUs": 1585957
+      },
+      "apkSha256": "67eeb97079da09bb1d2b7c7e810319196c8a7b0d87c2d3fa102b009d6233bc28",
+      "assertionsPassed": true,
+      "observations": [
+        {
+          "elapsedUs": 1731700,
+          "positionUs": 0,
+          "bufferedPositionUs": 0,
+          "status": "loading",
+          "automatic": true,
+          "rebufferCount": null,
+          "failed": false
+        },
+        {
+          "elapsedUs": 1828265,
+          "positionUs": 0,
+          "bufferedPositionUs": 1000000,
+          "status": "playing",
+          "automatic": true,
+          "rebufferCount": 0,
+          "failed": false
+        },
+        {
+          "elapsedUs": 56044528,
+          "positionUs": 53909000,
+          "bufferedPositionUs": 53983000,
+          "status": "buffering",
+          "automatic": true,
+          "rebufferCount": 1,
+          "failed": false
+        },
+        {
+          "elapsedUs": 70580930,
+          "positionUs": 53909000,
+          "bufferedPositionUs": 53983000,
+          "status": "buffering",
+          "automatic": true,
+          "rebufferCount": 1,
+          "failed": false
+        },
+        {
+          "elapsedUs": 70833368,
+          "positionUs": 53909000,
+          "bufferedPositionUs": 53983000,
+          "status": "failed",
+          "automatic": true,
+          "rebufferCount": 1,
+          "failed": true
+        }
+      ],
+      "strongETag": false,
+      "earlyRequests": [
+        {
+          "asset": "network-period-3/chunk-2-00003.m4s",
+          "startMs": 10586.24275,
+          "endMs": 15016.216584,
+          "status": 200,
+          "rangeStart": 0,
+          "outcome": "complete",
+          "phaseBytesWritten": [
+            0,
+            0,
+            8387,
+            0,
+            0
+          ]
+        },
+        {
+          "asset": "network-period-3/chunk-1-00003.m4s",
+          "startMs": 10586.971917,
+          "endMs": 15055.394667,
+          "status": 200,
+          "rangeStart": 0,
+          "outcome": "complete",
+          "phaseBytesWritten": [
+            0,
+            0,
+            60790,
+            0,
+            0
+          ]
+        }
+      ],
+      "outageRequests": [
+        {
+          "asset": "network-period-13/chunk-2-00003.m4s",
+          "startMs": 50591.35575,
+          "endMs": 75005.856334,
+          "outcome": "client_io_error",
+          "phaseBytesWritten": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "asset": "network-period-13/chunk-1-00003.m4s",
+          "startMs": 50593.859584,
+          "endMs": 75006.945125,
+          "outcome": "client_io_error",
+          "phaseBytesWritten": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "asset": "network-period-13/chunk-2-00003.m4s",
+          "startMs": 55173.009584,
+          "endMs": 75007.711292,
+          "outcome": "client_io_error",
+          "phaseBytesWritten": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "asset": "network-period-13/chunk-1-00003.m4s",
+          "startMs": 55174.696417,
+          "endMs": 75008.483625,
+          "outcome": "client_io_error",
+          "phaseBytesWritten": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "asset": "network-period-13/chunk-1-00003.m4s",
+          "startMs": 60249.301292,
+          "endMs": 75012.554042,
+          "outcome": "client_io_error",
+          "phaseBytesWritten": [
+            0,
+            0,
+            0,
+            0,
+            1024
+          ]
+        },
+        {
+          "asset": "network-period-13/chunk-2-00003.m4s",
+          "startMs": 60253.085167,
+          "endMs": 75013.996375,
+          "outcome": "client_io_error",
+          "phaseBytesWritten": [
+            0,
+            0,
+            0,
+            0,
+            1024
+          ]
+        },
+        {
+          "asset": "network-period-13/chunk-1-00003.m4s",
+          "startMs": 66332.728375,
+          "endMs": 75013.277667,
+          "outcome": "client_io_error",
+          "phaseBytesWritten": [
+            0,
+            0,
+            0,
+            0,
+            1024
+          ]
+        },
+        {
+          "asset": "network-period-13/chunk-2-00003.m4s",
+          "startMs": 66335.00425,
+          "endMs": 75014.701792,
+          "outcome": "client_io_error",
+          "phaseBytesWritten": [
+            0,
+            0,
+            0,
+            0,
+            1024
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "runId": "cph-dec15-finite-latency",
+      "mode": "auto",
+      "profileId": "finite-read-rebuffer-v1",
+      "profileHash": "3c3443c7a853c82e58aa93b0c5bcd40acbb3169baeaa47ae54a26e8beab64c62",
+      "mediaHash": "1be00f4b713ecdcaf00a5744ba344b6973d67db764e3f4aa65bdf613da46ceb6",
+      "platform": "android",
+      "buildMode": "debug",
+      "outcome": "failed",
+      "networkPolicy": "managed",
+      "bufferStrategy": "automatic",
+      "transitionTimes": {
+        "playingUs": 1812683,
+        "rebufferUs": null,
+        "failureUs": 30772037
+      },
+      "managedReadTimeoutMs": 4000,
+      "failureCode": "network.failed",
+      "stage": "observe",
+      "cleaned": true,
+      "sampleCount": 117,
+      "policyAckUs": 1786210,
+      "firstFrameUs": 1769305,
+      "endToEndLatencyUs": null,
+      "physicalOutputVerified": false,
+      "baselineComparable": false,
+      "sampleIntervalMs": 250,
+      "programmeDurationSeconds": 120,
+      "clockRelation": "profile-head-bracket",
+      "clockAlignment": {
+        "beforeUs": 1814748,
+        "afterUs": 1867377,
+        "serverUs": 1611349
+      },
+      "apkSha256": "adc4721ac43d136e7cff01aeb08060869e2ecc64cdbc3237a9863ccfda065cbe",
+      "assertionsPassed": false,
+      "observations": [
+        {
+          "elapsedUs": 1773709,
+          "positionUs": 0,
+          "bufferedPositionUs": 0,
+          "status": "loading",
+          "automatic": true,
+          "rebufferCount": null,
+          "failed": false
+        },
+        {
+          "elapsedUs": 1868355,
+          "positionUs": 0,
+          "bufferedPositionUs": 1000000,
+          "status": "playing",
+          "automatic": true,
+          "rebufferCount": 0,
+          "failed": false
+        },
+        {
+          "elapsedUs": 30541073,
+          "positionUs": 28554000,
+          "bufferedPositionUs": 28875000,
+          "status": "playing",
+          "automatic": true,
+          "rebufferCount": 0,
+          "failed": false
+        },
+        {
+          "elapsedUs": 30791749,
+          "positionUs": 28821000,
+          "bufferedPositionUs": 28875000,
+          "status": "failed",
+          "automatic": true,
+          "rebufferCount": 0,
+          "failed": true
+        }
+      ],
+      "strongETag": false,
+      "earlyRequests": [
+        {
+          "asset": "network-period-7/chunk-1-00001.m4s",
+          "startMs": 9856.546375,
+          "endMs": 15012.744625,
+          "status": 200,
+          "rangeStart": 0,
+          "outcome": "client_io_error",
+          "phaseBytesWritten": [
+            23552,
+            0,
+            1024,
+            0,
+            0
+          ]
+        },
+        {
+          "asset": "network-period-7/chunk-2-00002.m4s",
+          "startMs": 10643.282542,
+          "endMs": 15019.417125,
+          "status": 200,
+          "rangeStart": 0,
+          "outcome": "complete",
+          "phaseBytesWritten": [
+            0,
+            0,
+            8418,
+            0,
+            0
+          ]
+        }
+      ],
+      "outageRequests": []
+    },
+    {
+      "schemaVersion": 1,
+      "runId": "cph-dec15-default",
+      "mode": "auto",
+      "profileId": "downshift-and-25s-body-stall-v1",
+      "profileHash": "c62fc028841ccaf2e9e0796c2422a8efa33379d281e1f0709502fdebdc0ffbbd",
+      "mediaHash": "1be00f4b713ecdcaf00a5744ba344b6973d67db764e3f4aa65bdf613da46ceb6",
+      "platform": "android",
+      "buildMode": "debug",
+      "outcome": "completed",
+      "networkPolicy": "platformDefault",
+      "bufferStrategy": "automatic",
+      "transitionTimes": {
+        "playingUs": 1787270,
+        "rebufferUs": 71379796,
+        "failureUs": null
+      },
+      "managedReadTimeoutMs": null,
+      "failureCode": null,
+      "stage": "observe",
+      "cleaned": true,
+      "sampleCount": 496,
+      "policyAckUs": 1761131,
+      "firstFrameUs": 1743970,
+      "endToEndLatencyUs": null,
+      "physicalOutputVerified": false,
+      "baselineComparable": false,
+      "sampleIntervalMs": 250,
+      "programmeDurationSeconds": 120,
+      "clockRelation": "profile-head-bracket",
+      "clockAlignment": {
+        "beforeUs": 1790638,
+        "afterUs": 1843882,
+        "serverUs": 1590488
+      },
+      "apkSha256": "a442421aff26b04adb4af5ffaf5daaa750f99c10704d3f4371cf6f6ac775f290",
+      "assertionsPassed": true,
+      "observations": [
+        {
+          "elapsedUs": 1748488,
+          "positionUs": 0,
+          "bufferedPositionUs": 0,
+          "status": "loading",
+          "automatic": true,
+          "rebufferCount": null,
+          "failed": false
+        },
+        {
+          "elapsedUs": 1845214,
+          "positionUs": 0,
+          "bufferedPositionUs": 1000000,
+          "status": "playing",
+          "automatic": true,
+          "rebufferCount": 0,
+          "failed": false
+        },
+        {
+          "elapsedUs": 71527259,
+          "positionUs": 68911000,
+          "bufferedPositionUs": 68981000,
+          "status": "buffering",
+          "automatic": true,
+          "rebufferCount": 1,
+          "failed": false
+        },
+        {
+          "elapsedUs": 75572866,
+          "positionUs": 68911000,
+          "bufferedPositionUs": 71000000,
+          "status": "playing",
+          "automatic": true,
+          "rebufferCount": 1,
+          "failed": false
+        },
+        {
+          "elapsedUs": 93240850,
+          "positionUs": 86646000,
+          "bufferedPositionUs": 86646000,
+          "status": "buffering",
+          "automatic": true,
+          "rebufferCount": 2,
+          "failed": false
+        },
+        {
+          "elapsedUs": 93493959,
+          "positionUs": 86944000,
+          "bufferedPositionUs": 88981000,
+          "status": "playing",
+          "automatic": true,
+          "rebufferCount": 2,
+          "failed": false
+        },
+        {
+          "elapsedUs": 126322420,
+          "positionUs": 119701000,
+          "bufferedPositionUs": 120000000,
+          "status": "playing",
+          "automatic": true,
+          "rebufferCount": 2,
+          "failed": false
+        },
+        {
+          "elapsedUs": 126575132,
+          "positionUs": 120000000,
+          "bufferedPositionUs": 120000000,
+          "status": "completed",
+          "automatic": true,
+          "rebufferCount": 2,
+          "failed": false
+        }
+      ],
+      "strongETag": false,
+      "earlyRequests": [
+        {
+          "asset": "network-period-7/chunk-2-00002.m4s",
+          "startMs": 10591.101542,
+          "endMs": 15015.061375,
+          "status": 200,
+          "rangeStart": 0,
+          "outcome": "complete",
+          "phaseBytesWritten": [
+            0,
+            0,
+            8418,
+            0,
+            0
+          ]
+        },
+        {
+          "asset": "network-period-7/chunk-1-00002.m4s",
+          "startMs": 10591.359292,
+          "endMs": 15056.112167,
+          "status": 200,
+          "rangeStart": 0,
+          "outcome": "complete",
+          "phaseBytesWritten": [
+            0,
+            0,
+            45466,
+            0,
+            0
+          ]
+        }
+      ],
+      "outageRequests": [
+        {
+          "asset": "network-period-17/chunk-2-00002.m4s",
+          "startMs": 50705.787917,
+          "endMs": 75004.027459,
+          "outcome": "client_io_error",
+          "phaseBytesWritten": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "asset": "network-period-17/chunk-1-00002.m4s",
+          "startMs": 50706.421584,
+          "endMs": 75002.984125,
+          "outcome": "client_io_error",
+          "phaseBytesWritten": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "asset": "network-period-17/chunk-2-00002.m4s",
+          "startMs": 60796.637,
+          "endMs": 75011.579084,
+          "outcome": "client_io_error",
+          "phaseBytesWritten": [
+            0,
+            0,
+            0,
+            0,
+            1024
+          ]
+        },
+        {
+          "asset": "network-period-17/chunk-1-00002.m4s",
+          "startMs": 60798.788625,
+          "endMs": 75008.836209,
+          "outcome": "client_io_error",
+          "phaseBytesWritten": [
+            0,
+            0,
+            0,
+            0,
+            1024
+          ]
+        },
+        {
+          "asset": "network-period-17/chunk-2-00002.m4s",
+          "startMs": 71890.168667,
+          "endMs": 75023.725709,
+          "outcome": "complete",
+          "phaseBytesWritten": [
+            0,
+            0,
+            0,
+            0,
+            8418
+          ]
+        },
+        {
+          "asset": "network-period-17/chunk-1-00002.m4s",
+          "startMs": 71891.957834,
+          "endMs": 75057.806584,
+          "outcome": "complete",
+          "phaseBytesWritten": [
+            0,
+            0,
+            0,
+            0,
+            45466
+          ]
+        }
+      ]
+    },
+    {
+      "schemaVersion": 1,
+      "runId": "cph-dec15-finite-isolated",
+      "mode": "auto",
+      "profileId": "finite-read-rebuffer-v1",
+      "profileHash": "3c3443c7a853c82e58aa93b0c5bcd40acbb3169baeaa47ae54a26e8beab64c62",
+      "mediaHash": "1be00f4b713ecdcaf00a5744ba344b6973d67db764e3f4aa65bdf613da46ceb6",
+      "platform": "android",
+      "buildMode": "debug",
+      "outcome": "failed",
+      "networkPolicy": "managed",
+      "bufferStrategy": "automatic",
+      "transitionTimes": {
+        "playingUs": 1850331,
+        "rebufferUs": 70968176,
+        "failureUs": 73346691
+      },
+      "managedReadTimeoutMs": 4000,
+      "failureCode": "network.read_timeout",
+      "stage": "observe",
+      "cleaned": true,
+      "sampleCount": 286,
+      "policyAckUs": 1825816,
+      "firstFrameUs": 1808194,
+      "endToEndLatencyUs": null,
+      "physicalOutputVerified": false,
+      "baselineComparable": false,
+      "sampleIntervalMs": 250,
+      "programmeDurationSeconds": 120,
+      "clockRelation": "profile-head-bracket",
+      "clockAlignment": {
+        "beforeUs": 1852402,
+        "afterUs": 1910962,
+        "serverUs": 1666668
+      },
+      "apkSha256": "fbeb9eb7a8e08e1b9d74c17aa48021aca94dd11dc6145b65cafde1162e9b7955",
+      "assertionsPassed": true,
+      "observations": [
+        {
+          "elapsedUs": 1813034,
+          "positionUs": 0,
+          "bufferedPositionUs": 0,
+          "status": "loading",
+          "automatic": true,
+          "rebufferCount": null,
+          "failed": false
+        },
+        {
+          "elapsedUs": 1912005,
+          "positionUs": 0,
+          "bufferedPositionUs": 1000000,
+          "status": "playing",
+          "automatic": true,
+          "rebufferCount": 0,
+          "failed": false
+        },
+        {
+          "elapsedUs": 70980756,
+          "positionUs": 68910000,
+          "bufferedPositionUs": 68981000,
+          "status": "buffering",
+          "automatic": true,
+          "rebufferCount": 1,
+          "failed": false
+        },
+        {
+          "elapsedUs": 73257606,
+          "positionUs": 68910000,
+          "bufferedPositionUs": 68981000,
+          "status": "buffering",
+          "automatic": true,
+          "rebufferCount": 1,
+          "failed": false
+        },
+        {
+          "elapsedUs": 73512208,
+          "positionUs": 68910000,
+          "bufferedPositionUs": 68981000,
+          "status": "failed",
+          "automatic": true,
+          "rebufferCount": 1,
+          "failed": true
+        }
+      ],
+      "strongETag": true,
+      "earlyRequests": [
+        {
+          "asset": "network-period-7/chunk-2-00001.m4s",
+          "startMs": 9906.387292,
+          "endMs": 15006.681208,
+          "status": 200,
+          "rangeStart": 0,
+          "outcome": "complete",
+          "phaseBytesWritten": [
+            8192,
+            0,
+            402,
+            0,
+            0
+          ]
+        },
+        {
+          "asset": "network-period-7/chunk-2-00001.m4s",
+          "startMs": 14514.941083,
+          "endMs": 15008.855875,
+          "status": 206,
+          "rangeStart": 8192,
+          "outcome": "complete",
+          "phaseBytesWritten": [
+            0,
+            0,
+            402,
+            0,
+            0
+          ]
+        },
+        {
+          "asset": "network-period-7/chunk-1-00001.m4s",
+          "startMs": 9899.89375,
+          "endMs": 15009.759917,
+          "status": 200,
+          "rangeStart": 0,
+          "outcome": "client_io_error",
+          "phaseBytesWritten": [
+            9216,
+            1024,
+            1024,
+            0,
+            0
+          ]
+        },
+        {
+          "asset": "network-period-7/chunk-1-00001.m4s",
+          "startMs": 14521.841208,
+          "endMs": 15022.517167,
+          "status": 206,
+          "rangeStart": 10240,
+          "outcome": "complete",
+          "phaseBytesWritten": [
+            0,
+            0,
+            15191,
+            0,
+            0
+          ]
+        }
+      ],
+      "outageRequests": [
+        {
+          "asset": "network-period-17/chunk-2-00002.m4s",
+          "startMs": 50746.398125,
+          "endMs": 75008.562542,
+          "outcome": "client_io_error",
+          "phaseBytesWritten": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "asset": "network-period-17/chunk-1-00002.m4s",
+          "startMs": 50747.699833,
+          "endMs": 75014.759375,
+          "outcome": "client_io_error",
+          "phaseBytesWritten": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "asset": "network-period-17/chunk-1-00002.m4s",
+          "startMs": 55930.498208,
+          "endMs": 75010.284917,
+          "outcome": "client_io_error",
+          "phaseBytesWritten": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "asset": "network-period-17/chunk-2-00002.m4s",
+          "startMs": 55931.546208,
+          "endMs": 75012.937458,
+          "outcome": "client_io_error",
+          "phaseBytesWritten": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "asset": "network-period-17/chunk-1-00002.m4s",
+          "startMs": 61627.117333,
+          "endMs": 75018.216208,
+          "outcome": "client_io_error",
+          "phaseBytesWritten": [
+            0,
+            0,
+            0,
+            0,
+            1024
+          ]
+        },
+        {
+          "asset": "network-period-17/chunk-2-00002.m4s",
+          "startMs": 61629.418208,
+          "endMs": 75015.647833,
+          "outcome": "client_io_error",
+          "phaseBytesWritten": [
+            0,
+            0,
+            0,
+            0,
+            1024
+          ]
+        },
+        {
+          "asset": "network-period-17/chunk-1-00002.m4s",
+          "startMs": 68325.724875,
+          "endMs": 75016.572917,
+          "outcome": "client_io_error",
+          "phaseBytesWritten": [
+            0,
+            0,
+            0,
+            0,
+            1024
+          ]
+        },
+        {
+          "asset": "network-period-17/chunk-2-00002.m4s",
+          "startMs": 68325.944958,
+          "endMs": 75017.40525,
+          "outcome": "client_io_error",
+          "phaseBytesWritten": [
+            0,
+            0,
+            0,
+            0,
+            1024
+          ]
+        }
+      ]
+    }
+  ]
+}

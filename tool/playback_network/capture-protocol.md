@@ -64,6 +64,46 @@ Both the runner and summarizer require the declared programme to finish within
 observation and all quality policies remain unchanged. No duration qualifies a
 performance baseline or physical output by itself.
 
+## Android finite-read diagnostic
+
+Use the 120-second programme, a fresh server with `--start-on-first-get --strong-etag`
+and `--profile finite-read-rebuffer-v1`, and the matching profile ID and
+hash in the client command. Keep `YL_ABR_MODE=auto` and add these flags.
+
+```sh
+--dart-define=YL_ABR_PROGRAMME_SECONDS=120 \
+--dart-define=YL_ABR_MANAGED_READ_TIMEOUT_MS=4000 \
+--dart-define=YL_ABR_EXPECT_SUSTAINED_STALL=true
+```
+
+The 10–15 s interruption can split a segment after partial delivery.
+The opt-in strong ETag identifies the complete immutable asset by SHA-256.
+It allows Android to request the remaining range safely. A stale or weak
+If-Range validator gets the full representation. The default server still
+omits the validator for negative controls.
+
+From 50 to 75 seconds, new requests wait 650 ms for headers and no body
+bytes are scheduled. Android's managed body timeout starts after headers.
+Four 4 s attempts plus 0.5, 1 and 2 s backoffs take about 19.5 s before
+header delays. With a 20 s buffer the error can arrive while playback is
+still advancing. The extra header time puts exhaustion inside the outage
+without changing the player's retry policy. A request already in progress
+at 50 s keeps its original header delay.
+
+The test requires playing, then buffering, then failure in the same session.
+`YL_ABR_RESULT.transitionTimes` records the first such state events in
+Load-relative microseconds independently of the 250 ms samples. A null
+`rebufferUs` means no transition was observed. The expected media failure
+remains in the receipt even on a passing test. Check the actual failure code
+and server trace before attributing it to a read timeout.
+
+For a separate short-buffer control, add
+`--dart-define=YL_ABR_LOW_LATENCY_BUFFER=true`. This changes only the buffer
+strategy. Keep the controls separate from automatic-buffer measurements and
+run the recovery control without the finite timeout or stall expectation.
+
+## Capture interpretation
+
 The fixed track command's ACK is recorded but does not prove its output settled;
 automatic mode observed after that ACK is flagged separately. Geometry downgrade
 checking begins after the first observed fixed 640×360 frame.

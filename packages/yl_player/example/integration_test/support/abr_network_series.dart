@@ -50,6 +50,33 @@ final class AbrNetworkSeries {
   final _samples = <Map<String, Object?>>[];
   List<Map<String, Object?>> get samples => List.unmodifiable(_samples);
 
+  // Polling can miss a complete rebuffer between two samples. Keep the
+  // transition times separate so the fixed-cadence series stays comparable.
+  int? _playingUs;
+  int? _rebufferUs;
+  int? _failureUs;
+
+  void observe(YlPlayerState state, int elapsedUs) {
+    if (state.sessionId != session || _failureUs != null) return;
+    if (state.status == YlPlaybackStatus.failed) {
+      _failureUs = elapsedUs;
+    } else if (state.status == YlPlaybackStatus.playing) {
+      _playingUs ??= elapsedUs;
+    } else if (_playingUs != null &&
+        state.status == YlPlaybackStatus.buffering) {
+      _rebufferUs ??= elapsedUs;
+    }
+  }
+
+  Map<String, int?> get transitionTimes => {
+    'playingUs': _playingUs,
+    'rebufferUs': _rebufferUs,
+    'failureUs': _failureUs,
+  };
+
+  bool get rebufferedBeforeFailure =>
+      _rebufferUs != null && _failureUs != null && _rebufferUs! <= _failureUs!;
+
   void add(YlPlayerState state, int elapsedUs) {
     if (state.sessionId != session) return;
     if (elapsedUs < 0 ||

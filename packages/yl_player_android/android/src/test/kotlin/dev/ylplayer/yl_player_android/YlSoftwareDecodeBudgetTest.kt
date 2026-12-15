@@ -77,6 +77,47 @@ class YlSoftwareDecodeBudgetTest {
         assertFailsWith<YlBoundaryException> { b.observe { YlSoftwareDecodeObservation(200, 501, 0, true) } }
         b.close()
     }
+    @Test fun irregularSamplingChargesOnlyTheWindowButStillRejectsRealOverruns() {
+        val budget = YlSoftwareDecodeBudget(limits, YlSoftwareDecodePool())
+        fun sample(time: Long, cpu: Long) = budget.observe { YlSoftwareDecodeObservation(time, cpu, 0, true) }
+        sample(1000, 0)
+        sample(1200, 100)
+        sample(2100, 550) // 50 of the first 100 CPU units were before the window.
+        assertFailsWith<YlBoundaryException> { sample(2102, 552) }
+    }
+
+    @Test fun pressureClearsAfterTheBurstLeavesTheWindow() {
+        val budget = YlSoftwareDecodeBudget(limits, YlSoftwareDecodePool())
+        fun sample(time: Long, cpu: Long) = budget.observe { YlSoftwareDecodeObservation(time, cpu, 0, true) }
+        sample(1000, 0)
+        sample(1500, 430)
+        assertTrue(budget.cpuPressure)
+        sample(2500, 490)
+        assertFalse(budget.cpuPressure)
+    }
+
+    @Test fun aShorterWindowCanStartAfterAnIdleGapWithoutDiscardingSharedHistory() {
+        val pool = YlSoftwareDecodePool()
+        val previous = YlSoftwareDecodeBudget(limits.copy(windowNs = 5000), pool)
+        previous.observe { YlSoftwareDecodeObservation(1000, 100, 0, true) }
+        previous.close()
+        val next = YlSoftwareDecodeBudget(limits, pool)
+        next.observe { YlSoftwareDecodeObservation(3000, 200, 0, true) }
+        assertEquals(2, pool.history.size)
+        assertFailsWith<YlBoundaryException> {
+            next.observe { YlSoftwareDecodeObservation(4001, 210, 0, true) }
+        }
+    }
+
+    @Test fun nativeProgressIsBoundedAcrossPacketBurstsAndResetsOnSeek() {
+        val schedule = YlNativeTickSchedule(250)
+        assertTrue(schedule.due(100, 0))
+        repeat(249) { assertFalse(schedule.due(101L + it, 0)) }
+        assertTrue(schedule.due(350, 0))
+        assertTrue(schedule.due(351, 1))
+        assertFalse(schedule.due(352, 1))
+    }
+
     @Test fun nativeReceiptsAreIdempotentAndSurviveRetirement() {
         val pool = YlSoftwareDecodePool(); val budget = YlSoftwareDecodeBudget(limits, pool)
         val id = budget.reserveNative(60, 1)

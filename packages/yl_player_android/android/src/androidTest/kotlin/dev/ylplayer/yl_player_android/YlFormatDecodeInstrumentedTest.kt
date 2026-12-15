@@ -350,7 +350,7 @@ class YlFormatDecodeInstrumentedTest {
                 val stream = session.mediaInfo.streams.single { it.kind == YlNativeStreamKind.VIDEO }
                 val name = checkNotNull(YlHardwareCodecProbe.findVideoDecoder(stream))
                 assertTrue(session.configureHardwareVideo(stream.index))
-                YlHardwareVideoDecoder(stream, reader.surface, name, session.hardwareCodecConfig()).use { decoder ->
+                YlPlatformVideoDecoder(stream, reader.surface, name, session.hardwareCodecConfig()).use { decoder ->
                     assertEquals(name, decoder.decoderIdentity)
                     while (true) {
                         val packet = session.readPacket() ?: break

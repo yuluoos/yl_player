@@ -1,15 +1,24 @@
 // Internal JNI ownership adapter. Included inside the bridge namespace.
 // A frame's AVBuffer owns its receipt and the Java budget independently of Session.
-struct SoftwareJniEnv {
-  JavaVM* vm;
-  JNIEnv* env = nullptr;
-  bool attached = false;
-  explicit SoftwareJniEnv(JavaVM* value) : vm(value) {
-    if (vm->GetEnv(reinterpret_cast<void**>(&env), JNI_VERSION_1_6) != JNI_OK)
-      attached = vm->AttachCurrentThread(&env, nullptr) == JNI_OK;
-  }
-  ~SoftwareJniEnv() { if (attached) vm->DetachCurrentThread(); }
+// FFmpeg reuses decoder workers across frames. Attaching and detaching ART
+// for each AVBuffer receipt creates a Java Thread per callback. Attach only
+// native workers, and detach them once at worker exit. Never own Java callers.
+struct SoftwareWorkerAttachment {
+  JavaVM* owner = nullptr;
+  ~SoftwareWorkerAttachment() { if (owner) owner->DetachCurrentThread(); }
 };
+
+JNIEnv* software_env(JavaVM* vm) {
+  JNIEnv* env = nullptr;
+  const jint state = vm->GetEnv(reinterpret_cast<void**>(&env), JNI_VERSION_1_6);
+  if (state == JNI_OK) return env;
+  if (state != JNI_EDETACHED) return nullptr;
+  static thread_local SoftwareWorkerAttachment worker;
+  if (vm->AttachCurrentThreadAsDaemon(&env, nullptr) != JNI_OK) return nullptr;
+  worker.owner = vm;
+  return env;
+}
+
 struct SoftwareAccounting {
   JavaVM* vm;
   jobject budget;
@@ -24,22 +33,22 @@ struct SoftwareAccounting {
     release_method = env->GetMethodID(cls, "releaseNative", "(J)V");
     env->DeleteLocalRef(cls);
   }
-  ~SoftwareAccounting() { SoftwareJniEnv call(vm); if (call.env && budget) call.env->DeleteGlobalRef(budget); }
+  ~SoftwareAccounting() { JNIEnv* env = software_env(vm); if (env && budget) env->DeleteGlobalRef(budget); }
   jlong reserve(int64_t bytes, int frames) {
     if (exhausted.load() || bytes <= 0) return 0;
-    SoftwareJniEnv call(vm);
-    if (!call.env || !reserve_method || !release_method) { exhausted.store(true); return 0; }
-    jlong receipt = call.env->CallLongMethod(budget, reserve_method, static_cast<jlong>(bytes), frames);
-    if (call.env->ExceptionCheck()) { call.env->ExceptionClear(); receipt = 0; }
+    JNIEnv* env = software_env(vm);
+    if (!env || !reserve_method || !release_method) { exhausted.store(true); return 0; }
+    jlong receipt = env->CallLongMethod(budget, reserve_method, static_cast<jlong>(bytes), frames);
+    if (env->ExceptionCheck()) { env->ExceptionClear(); receipt = 0; }
     if (!receipt) exhausted.store(true);
     return receipt;
   }
   void release(jlong receipt) {
     if (!receipt) return;
-    SoftwareJniEnv call(vm);
-    if (call.env && release_method) {
-      call.env->CallVoidMethod(budget, release_method, receipt);
-      if (call.env->ExceptionCheck()) call.env->ExceptionClear();
+    JNIEnv* env = software_env(vm);
+    if (env && release_method) {
+      env->CallVoidMethod(budget, release_method, receipt);
+      if (env->ExceptionCheck()) env->ExceptionClear();
     }
   }
 };

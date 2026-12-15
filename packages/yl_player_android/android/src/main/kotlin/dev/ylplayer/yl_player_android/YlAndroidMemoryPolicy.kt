@@ -12,3 +12,9 @@ internal fun handleAndroidTrimMemory(level: Int, shrink: () -> Unit, release: ()
     if (level >= ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) release()
     else if (level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_MODERATE) shrink()
 }
+
+/** A delayed UI_HIDDEN may arrive after the activity has already restarted.
+ * Only the visibility notification is stale. Genuine pressure still applies. */
+@Suppress("DEPRECATION")
+internal fun staleUiHidden(level: Int, startedActivities: Int) =
+    level == ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN && startedActivities > 0

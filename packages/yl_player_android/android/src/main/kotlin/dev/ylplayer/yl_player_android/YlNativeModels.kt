@@ -69,7 +69,9 @@ internal data class YlNativePcmChunk(
     val presentationTimeUs: Long,
 )
 
-internal enum class YlNativeVideoPath { HARDWARE, SOFTWARE, UNSUPPORTED }
+internal const val MAX_PENDING_CODEC_PACKETS = 30
+
+internal enum class YlNativeVideoPath { HARDWARE, SOFTWARE, PLATFORM_AV1, UNSUPPORTED }
 
 internal enum class YlVideoPacingAction { WAIT, PRESENT }
 
@@ -178,12 +180,16 @@ internal object YlAudioPlaybackRatePolicy {
 /** Hardware first; the historical geometry envelope is only an extra bound, never admission. */
 internal class YlNativePlaybackPlanner(
     private val admittedSoftware: (YlNativeStreamInfo) -> Boolean = { false },
+    private val admittedPlatformAv1: (YlNativeStreamInfo) -> Boolean = { false },
     private val supportsHardwareConfiguration: (YlNativeStreamInfo) -> Boolean,
 ) {
     fun chooseVideoPath(stream: YlNativeStreamInfo): YlNativeVideoPath {
-        // This FFmpeg route passes only AVC/HEVC to MediaCodec and has no Dolby metadata path.
         if (stream.codec == YlNativeCodec.DOLBY_VISION) {
             throw YlBoundaryException(YlFailureKind.DOLBY_VISION_UNSUPPORTED)
+        }
+        // AV1 uses raw OBUs. Never pass them through the AVC/HEVC Annex B path.
+        if (stream.codec == YlNativeCodec.AV1 && admittedPlatformAv1(stream)) {
+            return YlNativeVideoPath.PLATFORM_AV1
         }
         if (stream.codec !in setOf(YlNativeCodec.H264, YlNativeCodec.HEVC)) {
             return YlNativeVideoPath.UNSUPPORTED
@@ -192,5 +198,17 @@ internal class YlNativePlaybackPlanner(
         val inEnvelope = stream.width in 1..1920 && stream.height in 1..1080 &&
             (stream.frameRate.isFinite() && stream.frameRate > 0.0 && stream.frameRate <= 30.0)
         return if (inEnvelope && admittedSoftware(stream)) YlNativeVideoPath.SOFTWARE else YlNativeVideoPath.UNSUPPORTED
+    }
+}
+
+internal class YlNativeTickSchedule(private val intervalMs: Long) {
+    private var lastMs = 0L
+    private var generation: Long? = null
+
+    fun due(nowMs: Long, currentGeneration: Long): Boolean {
+        if (generation == currentGeneration && nowMs - lastMs < intervalMs) return false
+        generation = currentGeneration
+        lastMs = nowMs
+        return true
     }
 }

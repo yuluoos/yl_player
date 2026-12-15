@@ -112,7 +112,7 @@ internal fun needsLegacyHevcSurfaceRestart(codecName: String, apiLevel: Int = Bu
 internal fun needsLegacyTunneledAvcSurfaceRestart(codecName: String, tunneling: Boolean, apiLevel: Int = Build.VERSION.SDK_INT): Boolean =
     tunneling && apiLevel < 29 && codecName == "OMX.MS.AVC.Decoder"
 
-internal class YlHardwareVideoDecoder(
+internal class YlPlatformVideoDecoder(
     private val stream: YlNativeStreamInfo,
     surface: Surface,
     codecName: String,
@@ -120,10 +120,11 @@ internal class YlHardwareVideoDecoder(
     private val cancelled: () -> Boolean = { false },
     private val observePresented: ((Long) -> Unit)? = null,
     private val decoderPolicy: AndroidDecoderPolicy = AndroidDecoderPolicy.HARDWARE_REQUIRED,
+    private val av1: YlPlatformAv1? = null,
 ) : AutoCloseable {
     private val codec = MediaCodec.createByCodecName(codecName)
     private val info = MediaCodec.BufferInfo()
-    private val configuration = canonicalAnnexB(codecConfig.copyOf())
+    private val configuration = if (av1 != null) codecConfig.copyOf() else canonicalAnnexB(codecConfig.copyOf())
     private var resendConfiguration = false
     private var observedOutput = false
     private var presentationFloorUs = 0L
@@ -138,7 +139,10 @@ internal class YlHardwareVideoDecoder(
       try {
         val actual = codec.codecInfo
         val evidence = YlHardwareCodecProbe.evidence(actual)
-        if (actual.isEncoder || !evidence.allowsPlayback(decoderPolicy, codec.name)) {
+        val permitted = if (av1 == null) evidence.allowsPlayback(decoderPolicy, codec.name)
+        else YlPlatformAv1.accepts(stream, decoderPolicy) && codec.name == YlPlatformAv1.NAME &&
+            evidence.mode(codec.name) == AndroidDecoderMode.SOFTWARE
+        if (actual.isEncoder || !permitted) {
             throw YlBoundaryException(YlFailureKind.DECODER_UNAVAILABLE)
         }
         configureAndStart(surface)
@@ -192,7 +196,9 @@ internal class YlHardwareVideoDecoder(
             rendered=queue(configuration,0,MediaCodec.BUFFER_FLAG_CODEC_CONFIG) || rendered
             resendConfiguration=false
         }
-        return queue(canonicalAnnexB(packet.data),packet.presentationTimeUs.coerceAtLeast(0),
+        // AV1 low-overhead OBUs must never pass through NAL start-code rewriting.
+        val data = if (av1 != null) packet.data else canonicalAnnexB(packet.data)
+        return queue(data,packet.presentationTimeUs.coerceAtLeast(0),
             if(packet.keyFrame) MediaCodec.BUFFER_FLAG_KEY_FRAME else 0) || rendered
     }
     /** Drain reordered output before publishing completion; cancellation remains bounded. */
@@ -214,7 +220,16 @@ internal class YlHardwareVideoDecoder(
         while (true) {
             when (val outputIndex = codec.dequeueOutputBuffer(info, 0)) {
                 MediaCodec.INFO_TRY_AGAIN_LATER -> return rendered
-                MediaCodec.INFO_OUTPUT_FORMAT_CHANGED -> { observedOutput=true }
+                MediaCodec.INFO_OUTPUT_FORMAT_CHANGED -> {
+                    if (av1 != null) {
+                        val format = codec.outputFormat
+                        if (format.getInteger(MediaFormat.KEY_WIDTH) != stream.width ||
+                            format.getInteger(MediaFormat.KEY_HEIGHT) != stream.height) {
+                            throw YlBoundaryException(YlFailureKind.DECODER_UNSUPPORTED)
+                        }
+                    }
+                    observedOutput = true
+                }
                 else -> if (outputIndex >= 0) {
                     observedOutput=true
                     reachedEos = reachedEos || info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0
@@ -379,8 +394,8 @@ internal class YlPcmAudioOutput(
     fun positionUs(): Long? {
         val audio = output ?: return null
         if (firstPresentationUs == Long.MIN_VALUE || stream.sampleRate <= 0) return null
-        val coarseFramePosition = audio.playbackHeadPosition.toLong() and 0xffffffffL
         if (!playing) {
+            val coarseFramePosition = audio.playbackHeadPosition.toLong() and 0xffffffffL
             return firstPresentationUs + coarseFramePosition * 1_000_000L / stream.sampleRate
         }
         if (clockTimestampNs == 0L) resetClockAnchor(audio)

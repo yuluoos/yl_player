@@ -44,13 +44,13 @@ internal class YlNativeFallbackEngine(
     // Planned candidates are not evidence: publish only after successful initialization.
     private var observedDecoderMode = AndroidDecoderMode.UNKNOWN
     private var observedDecoderIdentity: String? = null
-    private var hardwareVideo: YlHardwareVideoDecoder? = null
+    private var platformVideo: YlPlatformVideoDecoder? = null
     private var audioOutput: YlPcmAudioOutput? = null
     private var output: YlVideoOutput? = null
     private var outputIdentity: YlOutputIdentity? = null
     private var playbackJob: Job? = null
     private var budgetJob: Job? = null
-    private var softwareLease: YlSoftwareDecodeLease? = null
+    private var decodeMonitor: YlSoftwareDecodeMonitor? = null
     private var terminalFailure = false
     private val decoderPolicy = options.decoderPolicyOverride ?: playerOptions.decoderPolicy
     @Volatile private var playing = false
@@ -93,7 +93,10 @@ internal class YlNativeFallbackEngine(
         selectedAudioIndex = audio?.index ?: -1
         video?.let { stream ->
             hardwareName = findHardwareDecoder(stream)
-            videoPath = YlNativePlaybackPlanner(admittedSoftware = softwareServices::isAdmitted) { hardwareName != null }.chooseVideoPath(stream)
+            videoPath = YlNativePlaybackPlanner(
+                admittedSoftware = softwareServices::isAdmitted,
+                admittedPlatformAv1 = { YlPlatformAv1.available(context, it, decoderPolicy) },
+            ) { hardwareName != null }.chooseVideoPath(stream)
             if (decoderPolicy == AndroidDecoderPolicy.HARDWARE_REQUIRED) {
                 if (videoPath != YlNativeVideoPath.HARDWARE) throw YlBoundaryException(YlFailureKind.DECODER_UNAVAILABLE)
             }
@@ -135,34 +138,45 @@ internal class YlNativeFallbackEngine(
         observedDecoderIdentity = null
         val stream = video ?: return
         val native = requireSession()
+        if (videoPath == YlNativeVideoPath.PLATFORM_AV1) {
+            val permit = YlPlatformAv1.acquire(context).also { decodeMonitor = it }
+            native.limitPacketBytes(permit.limits.maxPacketBytes)
+            permit.measured {
+                platformVideo = YlPlatformVideoDecoder(stream, surface, YlPlatformAv1.NAME, stream.codecConfig,
+                    cancelled = { closed }, observePresented = observeVideo, decoderPolicy = decoderPolicy, av1 = permit)
+            }
+            observedDecoderMode = checkNotNull(platformVideo).decoderMode
+            observedDecoderIdentity = checkNotNull(platformVideo).decoderIdentity
+        }
         if (videoPath == YlNativeVideoPath.HARDWARE) {
             val configured = native.configureHardwareVideo(stream.index)
             if (configured) {
-                hardwareVideo = runCatching {
-                    YlHardwareVideoDecoder(stream, surface, checkNotNull(hardwareName), native.hardwareCodecConfig(), cancelled = { closed }, observePresented = observeVideo, decoderPolicy = decoderPolicy)
+                platformVideo = runCatching {
+                    YlPlatformVideoDecoder(stream, surface, checkNotNull(hardwareName), native.hardwareCodecConfig(), cancelled = { closed }, observePresented = observeVideo, decoderPolicy = decoderPolicy)
                 }.getOrNull()
             }
-            if (hardwareVideo == null) {
+            if (platformVideo == null) {
                 val allowSoftware = decoderPolicy != AndroidDecoderPolicy.HARDWARE_REQUIRED &&
                     YlNativePlaybackPlanner(admittedSoftware = softwareServices::isAdmitted) { false }.chooseVideoPath(stream) == YlNativeVideoPath.SOFTWARE
                 if (!allowSoftware) throw YlBoundaryException(YlFailureKind.DECODER_UNAVAILABLE)
                 videoPath = YlNativeVideoPath.SOFTWARE
                 hardwareName = null
             } else {
-                observedDecoderMode = hardwareVideo?.decoderMode ?: AndroidDecoderMode.UNKNOWN
-                observedDecoderIdentity = hardwareVideo?.decoderIdentity
+                observedDecoderMode = platformVideo?.decoderMode ?: AndroidDecoderMode.UNKNOWN
+                observedDecoderIdentity = platformVideo?.decoderIdentity
             }
         }
         if (videoPath == YlNativeVideoPath.SOFTWARE) {
-            val lease = softwareLease ?: softwareServices.acquire(stream).also { softwareLease = it }
+            val lease = decodeMonitor as? YlSoftwareDecodeLease ?: softwareServices.acquire(stream).also { decodeMonitor = it }
             if (!native.configureSoftwareVideo(stream.index, surface, lease)) throw YlBoundaryException(YlFailureKind.DECODER_UNAVAILABLE)
             observedDecoderMode = AndroidDecoderMode.SOFTWARE
             observedDecoderIdentity = "ffmpeg-${stream.codec.name.lowercase()}"
-            if (budgetJob == null) budgetJob = scope.launch {
-                try { while (isActive && !closed) { delay(lease.observationIntervalMs); lease.observe() } }
-                catch (_: CancellationException) { }
-                catch (error: Throwable) { failOnce(error) }
-            }
+        }
+        val monitor = decodeMonitor ?: return
+        if (budgetJob == null) budgetJob = scope.launch {
+            try { while (isActive && !closed) { delay(monitor.observationIntervalMs); monitor.observe() } }
+            catch (_: CancellationException) { }
+            catch (error: Throwable) { failOnce(error) }
         }
     }
 
@@ -170,7 +184,7 @@ internal class YlNativeFallbackEngine(
         if (playbackJob?.isActive == true) return
         playbackJob = scope.launch {
             try {
-                val pendingHardwareVideo = ArrayDeque<YlNativePacket>()
+                val pendingCodecVideo = ArrayDeque<YlNativePacket>()
                 val softwareVideoFrames = if (videoPath == YlNativeVideoPath.SOFTWARE) {
                     YlSoftwareVideoFrames(
                         decodeFrameTimestamps = { requireSession().decodeSoftwareVideo(it) },
@@ -180,17 +194,23 @@ internal class YlNativeFallbackEngine(
                 } else {
                     null
                 }
+                val ticks = YlNativeTickSchedule(playerOptions.positionUpdateIntervalMs)
                 var generation = playbackGeneration
                 while (isActive && !closed) {
                     if (!playing) { delay(10); continue }
                     if (generation != playbackGeneration) {
-                        pendingHardwareVideo.clear()
+                        pendingCodecVideo.clear()
                         softwareVideoFrames?.clear()
                         generation = playbackGeneration
                     }
+                    // Match Media3's position cadence, independent of packet rate and
+                    // including periods spent waiting for AudioTrack to accept PCM.
+                    if (ticks.due(SystemClock.elapsedRealtime(), generation)) {
+                        emit(YlEngineEvent.Tick(timeline(), metrics()))
+                    }
                     if (audioOutput?.hasPendingData == true) {
                         val written = audioOutput?.drainPending() ?: 0
-                        drainDueVideo(pendingHardwareVideo)
+                        drainDueVideo(pendingCodecVideo)
                         softwareVideoFrames?.let { markFirstFrame(it.renderDue(currentPositionUs())) }
                         positionUs = currentPositionUs()
                         if (written == 0) delay(AUDIO_DRAIN_RETRY_MS) else yield()
@@ -198,12 +218,12 @@ internal class YlNativeFallbackEngine(
                     }
                     val packet = requireSession().readPacket()
                     if (packet == null) {
-                        while (pendingHardwareVideo.isNotEmpty() && playing) {
-                            if (!renderWhenDue(pendingHardwareVideo.first(), generation)) break
-                            pendingHardwareVideo.removeFirst()
+                        while (pendingCodecVideo.isNotEmpty() && playing) {
+                            if (!renderWhenDue(pendingCodecVideo.first(), generation)) break
+                            pendingCodecVideo.removeFirst()
                         }
                         if (generation != playbackGeneration || closed) continue
-                        hardwareVideo?.let { markFirstFrame(if (it.finish()) 1 else 0) }
+                        platformVideo?.let { markFirstFrame(if (it.finish()) 1 else 0) }
                         softwareVideoFrames?.let { frames ->
                             frames.finish()
                             while (frames.bufferedCount > 0 && playing && generation == playbackGeneration) renderSoftwareWhenDue(frames, generation)
@@ -215,10 +235,22 @@ internal class YlNativeFallbackEngine(
                     try { when (packet.streamIndex) {
                         selectedAudioIndex -> {
                             audioOutput?.consume(packet)
-                            drainDueVideo(pendingHardwareVideo)
+                            drainDueVideo(pendingCodecVideo)
                             softwareVideoFrames?.let { markFirstFrame(it.renderDue(currentPositionUs())) }
                         }
                         video?.index -> {
+                            // Drain queued pictures instead of decoding ahead during a CPU
+                            // burst. Keep the wait bounded even if another thread is busy.
+                            val monitor = decodeMonitor
+                            var waits = 0
+                            while (monitor?.budget?.cpuPressure == true && waits++ < 8 && playing &&
+                                generation == playbackGeneration && !closed) {
+                                softwareVideoFrames?.let { markFirstFrame(it.renderDue(currentPositionUs())) }
+                                drainDueVideo(pendingCodecVideo)
+                                delay(16)
+                                monitor.observe()
+                            }
+                            if (generation != playbackGeneration || closed) continue
                             if (softwareVideoFrames != null) {
                                 while (softwareVideoFrames.bufferedCount >= MAX_SOFTWARE_VIDEO_FRAMES && generation == playbackGeneration) {
                                     renderSoftwareWhenDue(softwareVideoFrames, generation)
@@ -227,17 +259,16 @@ internal class YlNativeFallbackEngine(
                                 softwareVideoFrames.decode(packet)
                                 markFirstFrame(softwareVideoFrames.renderDue(currentPositionUs()))
                             } else {
-                                pendingHardwareVideo.addLast(packet)
-                                drainDueVideo(pendingHardwareVideo)
-                                if (pendingHardwareVideo.size > 30) {
-                                    if (renderWhenDue(pendingHardwareVideo.first(), generation)) pendingHardwareVideo.removeFirst()
+                                pendingCodecVideo.addLast(packet)
+                                drainDueVideo(pendingCodecVideo)
+                                if (pendingCodecVideo.size > MAX_PENDING_CODEC_PACKETS) {
+                                    if (renderWhenDue(pendingCodecVideo.first(), generation)) pendingCodecVideo.removeFirst()
                                 }
                             }
                         }
                     }
                     } finally { packet.close() }
                     positionUs = currentPositionUs()
-                    emit(YlEngineEvent.Tick(timeline(), metrics()))
                     yield()
                 }
             } catch (_: CancellationException) {
@@ -282,7 +313,9 @@ internal class YlNativeFallbackEngine(
     }
 
     private fun renderVideo(packet: YlNativePacket) {
-        if (hardwareVideo?.consume(packet) == true) markFirstFrame(1)
+        val codec = platformVideo ?: return
+        val rendered = decodeMonitor?.measured { codec.consume(packet) } ?: codec.consume(packet)
+        if (rendered) markFirstFrame(1)
     }
 
     private fun markFirstFrame(renderedCount: Int) {
@@ -319,7 +352,7 @@ internal class YlNativeFallbackEngine(
         resetOutputTimeline(targetUs)
     }
     private fun resetOutputTimeline(targetUs: Long, flushHardware: Boolean = true) {
-        if (flushHardware) hardwareVideo?.flush(targetUs)
+        if (flushHardware) platformVideo?.flush(targetUs)
         audioOutput?.flush(targetUs)
         requireSession().flush()
         playbackGeneration++
@@ -333,7 +366,7 @@ internal class YlNativeFallbackEngine(
         if (source.intent != AndroidStreamIntent.LIVE) throw YlBoundaryException(YlFailureKind.POLICY_UNSUPPORTED)
         withContext(worker) {
             if (!seekNative(requireSession(), Long.MAX_VALUE)) throw YlBoundaryException(YlFailureKind.SOURCE_INVALID)
-            hardwareVideo?.flush(); audioOutput?.flush(); requireSession().flush(); firstFrame = false
+            platformVideo?.flush(); audioOutput?.flush(); requireSession().flush(); firstFrame = false
             firstFrameAtMs = 0L
             playbackGeneration++
         }
@@ -401,7 +434,7 @@ internal class YlNativeFallbackEngine(
         val public = output ?: return@withContext
         if (terminalFailure || closed || session == null) return@withContext
         val surface = public.recreateBorrowedSurface()
-        val decoder = hardwareVideo
+        val decoder = platformVideo
         if (decoder != null) {
             try {
                 val targetUs = currentPositionUs().coerceAtLeast(0)
@@ -421,7 +454,7 @@ internal class YlNativeFallbackEngine(
                 return@withContext
             }
         } else video?.let { stream ->
-            if (!requireSession().configureSoftwareVideo(stream.index, surface, checkNotNull(softwareLease))) {
+            if (!requireSession().configureSoftwareVideo(stream.index, surface, decodeMonitor as YlSoftwareDecodeLease)) {
                 throw YlBoundaryException(YlFailureKind.PLATFORM_FAILURE)
             }
             playbackGeneration++
@@ -433,10 +466,10 @@ internal class YlNativeFallbackEngine(
     private suspend fun closePlayback() = withContext(worker) {
         playing = false; budgetJob?.cancel(); budgetJob = null
         playbackJob?.cancel(); playbackJob = null
-        hardwareVideo?.close(); hardwareVideo = null
+        platformVideo?.close(); platformVideo = null
         audioOutput?.close(); audioOutput = null
         session?.close(); session = null
-        softwareLease?.close(); softwareLease = null
+        decodeMonitor?.close(); decodeMonitor = null
     }
     override fun dispose(): Deferred<Unit> {
         closed = true
@@ -489,14 +522,14 @@ internal class YlNativeFallbackEngine(
     private fun failOnce(error: Throwable) {
         if (closed || terminalFailure) return
         terminalFailure = true; playing = false; budgetJob?.cancel(); playbackJob?.cancel()
-        session?.cancel(); softwareLease?.close()
+        session?.cancel(); decodeMonitor?.close()
         emit(YlEngineEvent.Failed((error as? YlBoundaryException)?.kind ?: YlFailureKind.PLATFORM_FAILURE, error))
     }
     private fun emit(event: YlEngineEvent) { events.launch { if (!closed) callback?.invoke(identity, event) } }
     private fun requireSession() = checkNotNull(session)
 
     companion object {
-        private const val AUDIO_DRAIN_RETRY_MS = 2L
+        private const val AUDIO_DRAIN_RETRY_MS = 8L
         private const val MAX_SOFTWARE_VIDEO_FRAMES = 30
         private val supportedAudio = setOf(YlNativeCodec.AAC, YlNativeCodec.MP3, YlNativeCodec.AC3,
             YlNativeCodec.EAC3, YlNativeCodec.DTS, YlNativeCodec.FLAC, YlNativeCodec.OPUS, YlNativeCodec.VORBIS)
