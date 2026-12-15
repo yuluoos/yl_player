@@ -1,0 +1,57 @@
+package dev.ylplayer.yl_player_android
+
+import android.content.Context
+import android.util.Log
+import dev.ylplayer.yl_player_android.pigeon.*
+import java.io.File
+
+// Disposable acceptance APK only. No injected admissions or altered budgets.
+internal fun budgetProbeFactory(
+    context: Context, protectedViews: YlProtectedViewRegistry, nativeViews: YlNativeViewRegistry,
+) = YlMedia3SessionFactory(context, protectedViews = protectedViews, nativeViews = nativeViews,
+    createEngine = { identity, source, load, options ->
+        val name = File(source.locator).name
+        val observer = Probe()
+        Log.i("YlBudgetProbe", "sha=" + YlSoftwareDecodeIdentity.current(context)?.decoderBuild)
+        if (name.startsWith("public-")) {
+            YlMedia3Engine(context, identity, source, load, options)
+        } else if (name == "software.mpg") {
+            YlNativeFallbackEngine(context, identity, source, load, options, findHardwareDecoder = { null },
+                observePcm = observer::pcm)
+        } else {
+            YlNativeFallbackEngine(context, identity, source, load, options,
+                findHardwareDecoder = { stream ->
+                    Log.i("YlBudgetProbe", "video=${stream.width}x${stream.height} fps=${stream.fpsNumerator}/${stream.fpsDenominator}")
+                    YlHardwareCodecProbe.findVideoDecoder(stream, load.decoderPolicyOverride ?: options.decoderPolicy)
+                },
+                observePcm = observer::pcm, observeAudioClock = { observer.head = it },
+                observeVideo = observer::video)
+        }
+    })
+
+private class Probe {
+    var head = -1L
+    private var frames = 0
+    private var audio = 0L
+    private var positive = false
+    private var crossings = 0L
+    fun pcm(chunk: YlNativePcmChunk) {
+        val data = chunk.data
+        val step = chunk.channelCount * 2
+        var i = 0
+        while (i + 1 < data.size) {
+            val high = data[i + 1] >= 0
+            if (high && !positive) crossings++
+            positive = high
+            audio++
+            i += step
+        }
+        if (audio % 48000 < data.size / step && frames == 0)
+            Log.i("YlBudgetProbe", "audio=$audio up=$crossings")
+    }
+    fun video(pts: Long) {
+        frames++
+        if (frames == 1 || frames % 24 == 0)
+            Log.i("YlBudgetProbe", "frames=$frames pts=$pts head=$head audio=$audio up=$crossings")
+    }
+}

@@ -23,8 +23,32 @@ internal data class YlSoftwareDecodeLimits(
         maxPacketBytes <= maxOwnedBytes && windowNs > 0 && maxCpuNs > 0 && maxDecodeWallNs > 0
 }
 
-/** Production is deliberately empty until independent physical-device evidence qualifies. */
+/** Tests use an empty table by default. Production selects measured profiles explicitly. */
 internal class YlSoftwareDecodeAdmission(private val entries: Map<YlSoftwareDecodeKey, YlSoftwareDecodeLimits> = emptyMap()) {
     fun limits(key: YlSoftwareDecodeKey): YlSoftwareDecodeLimits? =
         if (key.valid) entries[key]?.takeIf { it.valid } else null
+}
+
+/** Exact Android configurations measured on CPH2065. Keep hardware selection first.
+ * The system AV1 component has an independent module version check in YlPlatformAv1. */
+internal object YlAndroidDecodeProfiles {
+    const val FIRMWARE = "OPPO/CPH2065T2/OP4BDCL1:12/SP1A.210812.016/Q.202206292303:user/release-keys"
+
+    // Main 8-bit 4:2:0 at 24 fps. Values are AV1 seq_level_idx_0, not level numbers.
+    fun av1Level(width: Int, height: Int): Int? = when {
+        width == 320 && height == 180 -> 0
+        width == 1280 && height == 720 -> 5
+        width == 1920 && height == 1080 -> 8
+        else -> null
+    }
+
+    // FFmpeg represents constrained baseline as 512 + 66.
+    private val avc = YlSoftwareDecodeKey(
+        "OPPO/CPH2065", FIRMWARE, "5452fe25d232a95e633471e9507d9f6cc92590d2e4b142a9526e5c4fbf300c3c",
+        YlNativeCodec.H264.ordinal, 578, 8, 420, 320, 180, 24, 1, 2, 1,
+    )
+    val fallback = YlSoftwareDecodeAdmission(mapOf(avc to YlSoftwareDecodeLimits(
+        maxOwnedBytes = 32L * 1024 * 1024, maxFrames = 64, maxPacketBytes = 1024 * 1024,
+        windowNs = 1_000_000_000, maxCpuNs = 600_000_000, maxDecodeWallNs = 1_000_000_000,
+    )))
 }

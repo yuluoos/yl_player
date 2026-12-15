@@ -21,16 +21,24 @@ Media3 remains the primary route. When its extractor cannot expose video or its
 decoder cannot initialize, the package makes one managed fallback attempt:
 FFmpeg demuxes MP4/MOV, Matroska/WebM, FLV, MPEG-TS and MPEG-PS into
 H.264/H.265 packets for proven hardware MediaCodec. PS uses owned demux because
-Media3's PS extractor can silently expose only its audio. AVI and AV1 remain on
-Media3. Decoder metadata uses a versioned JNI contract; mismatched libraries
-fail explicitly.
+Media3's PS extractor can silently expose only its audio. AVI stays on Media3.
+Decoder metadata uses a versioned JNI contract. Mismatched libraries fail
+explicitly.
 
-Owned H.264/H.265 software decoding requires an exact measured device, OS,
-APK/native-build and stream admission record. The production table is empty.
-Controlled tests exercise 8-bit 4:2:0 limited-range BT.601 output, actual frames,
-shared reference/packet/renderer accounting and resource exhaustion. Other
-bit depths/color paths are rejected instead of silently converted. Geometry
-limits alone never authorize software decoding.
+Two narrow software fallbacks are qualified for the OPPO CPH2065 Android 12
+firmware in `YlAndroidDecodeProfiles`. Both respect hardware-required policy.
+
+- AV1 Main 8-bit 4:2:0 at 24 fps uses the system dav1d MediaCodec with a
+  specific module version. The measured size and level pairs are 320×180
+  (2.0), 1280×720 (3.1) and 1920×1080 (4.0). The HD paths require BT.709
+  matrix and transfer metadata. The app monitors packet ownership, process
+  CPU and thermal state. Android manages the codec service separately.
+- If hardware is unavailable, constrained baseline H.264 at 320×180 and
+  24 fps can use the two-thread FFmpeg path for limited-range 8-bit 4:2:0
+  BT.601 output. Admission checks the SHA-256 of the loaded arm64 decoder
+  library, whether extracted or packaged in an APK. Replacing the library
+  invalidates this record. HEVC has no software admission.
+
 AAC, MP3, AC-3, E-AC-3, DTS, FLAC, Opus, and Vorbis audio can be decoded to PCM.
 
 The fallback accepts local files, Android content URIs, progressive HTTP, and

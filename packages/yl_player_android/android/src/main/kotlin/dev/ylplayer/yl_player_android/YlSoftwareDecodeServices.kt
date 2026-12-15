@@ -7,21 +7,52 @@ import android.os.Process
 import java.io.File
 import java.security.MessageDigest
 
-/** Exact model/OS/installed code identity. Missing identity never enables a fallback. */
+/** Resolve the actual decoder selected by the bridge's loader. Hashing the APK
+ * would also hash the admission record itself and unrelated consumer resources. */
 internal data class YlSoftwareDecodeIdentity(val model: String, val osBuild: String, val decoderBuild: String) {
     companion object {
-        fun current(context: Context): YlSoftwareDecodeIdentity? = runCatching {
+        private const val LIBRARY = "yl_player_ffmpeg"
+        private val installedHash by lazy {
+            runCatching {
+                val loader = YlFfmpegBridge::class.java.classLoader as dalvik.system.BaseDexClassLoader
+                val path = checkNotNull(loader.findLibrary(LIBRARY))
+                check(YlFfmpegBridge.available)
+                libraryHash(path)
+            }.getOrNull()
+        }
+
+        internal fun libraryHash(path: String): String {
+            val name = System.mapLibraryName(LIBRARY)
+            val archive = path.substringBefore("!/")
             val digest = MessageDigest.getInstance("SHA-256")
-            val files = listOf(File(context.applicationInfo.sourceDir)) +
-                context.applicationInfo.splitSourceDirs.orEmpty().sorted().map(::File) +
-                listOf(File(context.applicationInfo.nativeLibraryDir, "libyl_player_ffmpeg.so")).filter(File::isFile)
-            for (file in files) file.inputStream().use { input ->
-                val buffer = ByteArray(64 * 1024)
-                while (true) { val count = input.read(buffer); if (count < 0) break; digest.update(buffer, 0, count) }
+            fun hash(input: java.io.InputStream) {
+                input.use {
+                    val buffer = ByteArray(64 * 1024)
+                    while (true) {
+                        val count = it.read(buffer)
+                        if (count < 0) break
+                        digest.update(buffer, 0, count)
+                    }
+                }
             }
-            YlSoftwareDecodeIdentity("${Build.MANUFACTURER}/${Build.MODEL}", Build.FINGERPRINT,
-                digest.digest().joinToString("") { "%02x".format(it.toInt() and 255) })
-        }.getOrNull()
+            if (archive == path) {
+                require(File(path).name == name)
+                hash(File(path).inputStream())
+            } else {
+                val entry = path.substringAfter("!/")
+                require(entry == "lib/arm64-v8a/$name")
+                java.util.zip.ZipFile(archive).use { zip ->
+                    hash(zip.getInputStream(checkNotNull(zip.getEntry(entry))))
+                }
+            }
+            return digest.digest().joinToString("") { "%02x".format(it.toInt() and 255) }
+        }
+
+        fun current(context: Context): YlSoftwareDecodeIdentity? {
+            if (context.classLoader !== YlFfmpegBridge::class.java.classLoader) return null
+            return YlSoftwareDecodeIdentity("${Build.MANUFACTURER}/${Build.MODEL}", Build.FINGERPRINT,
+                installedHash ?: return null)
+        }
     }
 }
 
@@ -51,7 +82,9 @@ internal class YlSoftwareDecodeServices(
     }
     companion object {
         fun production(context: Context) = YlSoftwareDecodeServices(
-            YlSoftwareDecodeIdentity.current(context), observe = observations(context),
+            if (Build.VERSION.SDK_INT == 31 && Build.FINGERPRINT == YlAndroidDecodeProfiles.FIRMWARE)
+                YlSoftwareDecodeIdentity.current(context) else null,
+            admission = YlAndroidDecodeProfiles.fallback, observe = observations(context),
         )
 
         fun observations(context: Context): (Long) -> YlSoftwareDecodeObservation {

@@ -1,4 +1,4 @@
-"""Prepare an isolated Android example with test-only software decoder admission."""
+"""Prepare an isolated Android example with injected or production decoder admission."""
 import argparse
 import json
 from pathlib import Path
@@ -28,34 +28,48 @@ def replace_once(file, old, new):
     file.write_text(contents.replace(old, new))
 
 
-def prepare(destination):
+def prepare(destination, profiles=False):
     destination.mkdir(parents=True, exist_ok=False)
     host = destination / 'host'
     plugin = destination / 'plugin'
     copy_tracked(EXAMPLE, host, ['android', 'assets', 'lib', 'integration_test/support', 'pubspec.yaml'])
     copy_tracked(PLUGIN, plugin, ['android', 'lib', 'pubspec.yaml'])
     sources = plugin / 'android/src/main/kotlin/dev/ylplayer/yl_player_android'
-    shutil.copy2(HERE / 'Probe.kt.template', sources / 'YlBudgetProbe.kt')
+    probe = 'ProfileProbe.kt.template' if profiles else 'Probe.kt.template'
+    shutil.copy2(HERE / probe, sources / 'YlBudgetProbe.kt')
     replace_once(sources / 'YlPlayerAndroidPlugin.kt',
                  'YlMedia3SessionFactory(binding.applicationContext, protectedViews = views, nativeViews = native)',
                  'budgetProbeFactory(binding.applicationContext, views, native)')
     old_package = 'dev.ylplayer.yl_player_example'
+    if profiles:
+        main = host / 'android/app/src/main/kotlin/dev/ylplayer/yl_player_example/MainActivity.kt'
+        shutil.copy2(HERE / 'ProfileActivity.kt.template', main)
+        shutil.copy2(HERE / 'profiles.dart.template', host / 'lib/profiles.dart')
+        subprocess.run(['sh', HERE / 'generate_av1.sh', host / 'assets/test_media/format_matrix'], check=True)
     files = [host / 'android/app/build.gradle.kts', *(host / 'android/app/src').rglob('*.kt')]
+    package = 'dev.ylplayer.acceptance.decoderprofiles' if profiles else PACKAGE
     for file in files:
-        file.write_text(file.read_text().replace(old_package, PACKAGE))
+        file.write_text(file.read_text().replace(old_package, package))
     pubspec = host / 'pubspec.yaml'
     replace_once(pubspec, 'resolution: workspace\n', '')
+    if profiles:
+        # This release host runs a standalone entry point. The integration_test
+        # plugin is only packaged in debug builds.
+        replace_once(pubspec, '  integration_test:\n    sdk: flutter\n', '')
     with pubspec.open('a') as out:
         out.write('\ndependency_overrides:\n')
         for package in sorted((ROOT / 'packages').glob('yl_player*')):
             if (package / 'pubspec.yaml').is_file():
                 path = plugin if package == PLUGIN else package
                 out.write(f'  {package.name}:\n    path: {json.dumps(str(path))}\n')
-    shutil.copy2(HERE.parent / 'qualified_budget.dart.template',
-                 host / 'integration_test/qualified_budget_test.dart')
+    if not profiles:
+        shutil.copy2(HERE.parent / 'qualified_budget.dart.template',
+                     host / 'integration_test/qualified_budget_test.dart')
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('destination', type=Path, help='new directory for the test host and plugin')
-    prepare(parser.parse_args().destination.resolve())
+    parser.add_argument('--profiles', action='store_true', help='Exercise production admission with RGBW and audio checks')
+    args = parser.parse_args()
+    prepare(args.destination.resolve(), args.profiles)

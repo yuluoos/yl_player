@@ -1,0 +1,149 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/foundation.dart' show debugPrintSynchronously;
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:yl_player/yl_player.dart';
+
+const _channel = MethodChannel('yl/decoder-profiles');
+
+Future<Map<String, dynamic>?> _stats() =>
+    _channel.invokeMapMethod<String, dynamic>('thermal');
+
+void _record(Map<String, Object?> values) {
+  debugPrintSynchronously('YL_PROFILE=${jsonEncode(values)}');
+}
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final label = await _channel.invokeMethod<String>('case');
+  final player = await YlPlayerController.create(
+    options: const YlPlayerOptions(audioPolicy: YlAudioPolicy.appManaged),
+  );
+  runApp(
+    Directionality(
+      textDirection: TextDirection.ltr,
+      child: YlPlayerView(controller: player),
+    ),
+  );
+  final dir = await Directory.systemTemp.createTemp();
+  var passed = false;
+  try {
+    final profile = RegExp(
+      r'^(?:(public)-)?(control|software|720|1080)(-soak)?$',
+    ).firstMatch(label ?? '');
+    if (profile == null) throw ArgumentError('unknown profile');
+    final public = profile[1] != null;
+    final mode = profile[2]!;
+    final soak = profile[3] != null;
+    final av1 = mode == '720' || mode == '1080';
+    if (public && mode == 'software') throw ArgumentError('forced route');
+    final asset = av1
+        ? 'av1-${mode == '720' ? '1280x720' : '1920x1080'}.mkv'
+        : 'ps-avc-mp3.mpg';
+    final name = av1 ? asset : '$mode.mpg';
+    final data = await rootBundle.load(
+      'assets/test_media/format_matrix/$asset',
+    );
+    final file = await File(
+      '${dir.path}/${public ? 'public-' : ''}$name',
+    ).writeAsBytes(Uint8List.sublistView(data));
+    _record({'case': label, 'idle': await _stats()});
+    await Future<void>.delayed(const Duration(seconds: 3));
+    _record({'baseline': await _stats()});
+    final session = await player.load(
+      YlFileSource(
+        file.path,
+        format: av1 ? YlMediaFormat.automatic : YlMediaFormat.mpegPs,
+      ),
+    );
+    await session.ready.timeout(const Duration(seconds: 10));
+    await session.play();
+    await session.firstFrame.timeout(const Duration(seconds: 10));
+    final timer = Stopwatch()..start();
+    var seeks = 0;
+    var next = 0;
+    var marker = 0;
+    var priorSeeks = -1;
+    var priorPosition = -1;
+    var completed = false;
+    while (timer.elapsed.inSeconds < (soak ? 600 : 20)) {
+      final state = player.state;
+      final pos = state.timeline.position.inMilliseconds;
+      if (state.failure != null) throw StateError(state.failure!.code);
+      if (state.sessionId != session.id ||
+          state.decoderMode.name !=
+              (mode == 'control' ? 'hardware' : 'software') ||
+          (av1 && state.decoderIdentity != 'c2.android.av1-dav1d.decoder') ||
+          (mode == 'software' && state.decoderIdentity != 'ffmpeg-h264') ||
+          !state.audioTracks.any((t) => t.isSelected)) {
+        throw StateError('unexpected session, audio selection or decoder');
+      }
+      if (timer.elapsed.inSeconds >= next) {
+        if (priorSeeks == seeks && pos <= priorPosition) {
+          throw StateError('playback clock stopped');
+        }
+        priorSeeks = seeks;
+        priorPosition = pos;
+        next = timer.elapsed.inSeconds + 5;
+        final stats = await _stats();
+        _record({
+          'ms': timer.elapsedMilliseconds,
+          'positionMs': pos,
+          'seeks': seeks,
+          'session': state.sessionId?.value,
+          'decoder': state.decoderIdentity,
+          ...?stats,
+        });
+        if (stats?['thermal'] != 0) throw StateError('thermal');
+      }
+      if (marker < 4 && pos >= marker * 1000 + 350) {
+        final rgb = await _channel.invokeMethod<int>('pixel');
+        _record({'atMs': pos, 'rgb': rgb});
+        // Reference RGB after the fixture's YUV matrix conversion.
+        final expected = av1
+            ? [0xff1800, 0x00d700, 0x000fff, 0xffffff][marker]
+            : [0xff0000, 0x00ff00, 0x0000ff, 0xffffff][marker];
+        if (rgb == null ||
+            [0, 8, 16].any(
+              (shift) =>
+                  (((rgb >> shift) & 255) - ((expected >> shift) & 255)).abs() >
+                  24,
+            )) {
+          throw StateError('unexpected color at marker $marker');
+        }
+        marker++;
+      }
+      completed = state.status == YlPlaybackStatus.completed;
+      if (!soak && completed) break;
+      if (soak && (completed || pos >= (av1 ? 11000 : 3000))) {
+        await session.seekTo(const Duration(milliseconds: 200));
+        await session.play();
+        seeks++;
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    }
+    _record({
+      'endMs': timer.elapsedMilliseconds,
+      'seeks': seeks,
+      'completed': completed,
+    });
+    passed =
+        player.state.failure == null &&
+        marker >= (soak && !av1 ? 3 : 4) &&
+        (soak ? seeks > 0 && timer.elapsed.inSeconds >= 600 : completed);
+  } on YlPlayerException catch (error) {
+    _record({'code': error.failure.code});
+  } on Object catch (error) {
+    _record({
+      'error': error.runtimeType.toString(),
+      'code': player.state.failure?.code,
+    });
+  } finally {
+    await player.dispose();
+    await dir.delete(recursive: true);
+    _record({'passed': passed});
+  }
+}

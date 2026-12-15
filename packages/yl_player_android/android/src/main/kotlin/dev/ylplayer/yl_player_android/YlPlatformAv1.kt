@@ -35,20 +35,23 @@ internal class YlPlatformAv1 private constructor(observe: (Long) -> YlSoftwareDe
 
         fun accepts(stream: YlNativeStreamInfo, policy: AndroidDecoderPolicy): Boolean {
             if (policy == AndroidDecoderPolicy.HARDWARE_REQUIRED || stream.codec != YlNativeCodec.AV1 ||
-                stream.width != 320 || stream.height != 180 || stream.fpsNumerator != 24 ||
+                stream.kind != YlNativeStreamKind.VIDEO || stream.fpsNumerator != 24 ||
                 stream.fpsDenominator != 1 || stream.colorTransfer !in listOf(1, 2, 6)) return false
-            // av1C marker/version, Main level 2.0, 8-bit non-monochrome 4:2:0.
+            val level = YlAndroidDecodeProfiles.av1Level(stream.width, stream.height) ?: return false
+            if (stream.height >= 720 && (stream.colorSpace != 1 || stream.colorTransfer != 1 ||
+                    stream.colorRange != 1)) return false
+            // av1C marker/version, Main profile, 8-bit non-monochrome 4:2:0.
             // The bundled FFmpeg demuxer can leave profile/pixel format unknown.
             val config = stream.codecConfig
             return config.size in 4..MAX_PACKET && config[0] == 0x81.toByte() &&
-                config[1].toInt() == 0 && config[2].toInt() == 0x0c &&
+                config[1].toInt() == level && config[2].toInt() == 0x0c &&
                 stream.profile in listOf(-99, 0) && stream.bitDepth in listOf(0, 8) && stream.chroma in listOf(0, 420)
         }
 
         @Suppress("DEPRECATION")
         fun available(context: Context, stream: YlNativeStreamInfo, policy: AndroidDecoderPolicy): Boolean {
             if (!accepts(stream, policy) || Build.VERSION.SDK_INT != 31 ||
-                Build.FINGERPRINT != "OPPO/CPH2065T2/OP4BDCL1:12/SP1A.210812.016/Q.202206292303:user/release-keys") return false
+                Build.FINGERPRINT != YlAndroidDecodeProfiles.FIRMWARE) return false
             return runCatching {
                 val module = context.packageManager.getPackageInfo("com.google.android.media.swcodec", PackageManager.MATCH_APEX)
                 if (module.longVersionCode != 372042380L) return false

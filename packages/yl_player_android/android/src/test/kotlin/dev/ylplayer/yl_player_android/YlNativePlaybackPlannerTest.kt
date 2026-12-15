@@ -30,6 +30,27 @@ class YlNativePlaybackPlannerTest {
         }
     }
 
+    @Test fun av1HdRequiresMeasuredDimensionsLevelAndSdrMetadata() {
+        for ((width, height, level) in listOf(Triple(1280, 720, 5), Triple(1920, 1080, 8))) {
+            val stream = YlNativeStreamInfo(0, YlNativeStreamKind.VIDEO, YlNativeCodec.AV1,
+                width, height, 24.0, fpsNumerator = 24, fpsDenominator = 1, colorTransfer = 1,
+                colorSpace = 1, colorRange = 1, codecConfig = byteArrayOf(0x81.toByte(), level.toByte(), 12, 0))
+            fun accepts(s: YlNativeStreamInfo) = YlPlatformAv1.accepts(s, AndroidDecoderPolicy.SYSTEM_DEFAULT)
+            assertTrue(accepts(stream))
+            assertFalse(accepts(stream.copy(codecConfig = byteArrayOf(0x81.toByte(), 0, 12, 0))))
+            assertFalse(accepts(stream.copy(width = width - 1)))
+            assertFalse(accepts(stream.copy(kind = YlNativeStreamKind.AUDIO)))
+            assertFalse(accepts(stream.copy(colorTransfer = 2)))
+            assertFalse(accepts(stream.copy(colorTransfer = 18)))
+            assertFalse(accepts(stream.copy(colorRange = 0)))
+            assertFalse(accepts(stream.copy(colorRange = 2)))
+            assertFalse(accepts(stream.copy(colorSpace = 9)))
+            assertFalse(accepts(stream.copy(fpsNumerator = 30)))
+            assertFalse(accepts(stream.copy(bitDepth = 10)))
+            assertFalse(YlPlatformAv1.accepts(stream, AndroidDecoderPolicy.HARDWARE_REQUIRED))
+        }
+    }
+
     private val h264 = YlNativeStreamInfo(0, YlNativeStreamKind.VIDEO, YlNativeCodec.H264, 1280, 720, 30.0)
     private val hevcMain10 = YlNativeStreamInfo(0, YlNativeStreamKind.VIDEO, YlNativeCodec.HEVC, 1280, 720, 30.0, profile = 2)
 

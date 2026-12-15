@@ -2118,6 +2118,16 @@
       "path": "docs/superpowers/reports/evidence/2026-12-15-android-cph2065/playback.json",
       "sha256": "9961895b8cf7eb6399dbf8b780544ac757e678280fb78fbd32e0bcb43b7eec4b",
       "kind": "report"
+    },
+    "android-decoder-profiles-20261215": {
+      "path": "docs/superpowers/reports/2026-12-15-android-decoder-profiles.md",
+      "sha256": "f14f9a7c2943859a6073ae50b8efed68c01153b305f1842bea1c19258b8cfb11",
+      "kind": "report"
+    },
+    "android-decoder-profiles-receipt-20261215": {
+      "path": "docs/superpowers/reports/evidence/2026-12-15-android-cph2065/decoder-profiles.json",
+      "sha256": "912ec1c761c157712b6326eb8a87b1e6eb33b7a9beae378fd1c5aaab6ae0710b",
+      "kind": "report"
     }
   },
   "rows": [
@@ -2302,10 +2312,12 @@
         "android-cph2065-sweep-20261203",
         "android-cph2065-software-budget-20261203",
         "android-cph2065-playback-20261215",
-        "android-cph2065-playback-receipt-20261215"
+        "android-cph2065-playback-receipt-20261215",
+        "android-decoder-profiles-20261215",
+        "android-decoder-profiles-receipt-20261215"
       ],
       "acceptance": null,
-      "nextAction": "qualify-sustained-software-decode-across-device-builds-before-wider-admission"
+      "nextAction": "qualify-additional-software-decoder-configurations-and-device-builds"
     },
     {
       "requirement": "CAP-DECODE",
@@ -2538,10 +2550,11 @@
         "android-cph2065-sweep-20261203",
         "android-cph2065-format-matrix-20261203",
         "android-cph2065-playback-20261215",
-        "android-cph2065-playback-receipt-20261215"
+        "android-decoder-profiles-20261215",
+        "android-decoder-profiles-receipt-20261215"
       ],
       "acceptance": null,
-      "nextAction": "qualify-remaining-device-profiles-and-verify-av1-pixel-and-audio-output"
+      "nextAction": "qualify-other-av1-device-profiles-and-physical-output"
     },
     {
       "requirement": "CAP-FORMAT",

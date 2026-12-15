@@ -1,0 +1,13 @@
+#!/bin/sh
+# Generate owned SDR AV1/Opus fixtures with a one-second RGBW marker and 997 Hz tone.
+set -eu
+out=${1:?Specify a fixture directory}
+mkdir -p "$out"
+for size in 1280x720 1920x1080; do
+  ffmpeg -v error -nostdin -n \
+    -f lavfi -i "testsrc2=size=${size}:rate=24:duration=12" \
+    -f lavfi -i "sine=frequency=997:sample_rate=48000:duration=12" \
+    -vf "drawbox=iw/3:ih/3:iw/3:ih/3:red:t=fill,drawbox=iw/3:ih/3:iw/3:ih/3:lime:t=fill:enable='between(mod(t,4),1,2)',drawbox=iw/3:ih/3:iw/3:ih/3:blue:t=fill:enable='between(mod(t,4),2,3)',drawbox=iw/3:ih/3:iw/3:ih/3:white:t=fill:enable='gte(mod(t,4),3)',setparams=range=limited:color_primaries=bt709:color_trc=bt709:colorspace=bt709" \
+    -c:v libsvtav1 -svtav1-params color-primaries=1:transfer-characteristics=1:matrix-coefficients=1 -preset 10 -crf 36 -g 24 -pix_fmt yuv420p -colorspace bt709 -color_trc bt709 -color_primaries bt709 \
+    -c:a libopus -b:a 64k -fflags +bitexact -flags:v +bitexact -flags:a +bitexact "$out/av1-$size.mkv"
+done
