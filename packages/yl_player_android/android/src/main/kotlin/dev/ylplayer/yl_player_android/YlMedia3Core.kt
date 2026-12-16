@@ -221,6 +221,7 @@ internal class YlMedia3Core(
             ?: YlOutputRenderersFactory(context, outputObserver))
             .also {
                 it.dashPlayWhenReady = { wantsDashPlayback }
+                it.guardRtmpAudioClock = rtmp
                 it.allowDashPrewarming = dashVideoFamily != null && deviceProfile.tier != YlDeviceTier.CONSTRAINED
                 it.dashDecoderSizing = dashDecoderSizing.takeIf { dashVideoFamily != null }
                 it.allowEac3SoftwareAudio = protectedDrm == null && dashVideoFamily == null &&

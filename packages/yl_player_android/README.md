@@ -54,6 +54,15 @@ Live RTMP and RTMPS use the dedicated FLV transport. RTMPS defaults to port
 443, uses TLS 1.2 or 1.3 with Android certificate trust and endpoint verification,
 and never falls back to plaintext. Certificate and handshake verification errors
 return `network.rtmp_tls_failed`. The existing RTMP live restrictions also apply.
+
+For RTMP and RTMPS, a PCM output with a persistently advancing future
+timestamp can use confirmed presented frames to keep video in sync. If the
+track also consumes PCM faster than real time, the player can reduce the
+hardware playback rate by up to 2% without changing the requested media
+speed. Explicit non-default platform parameters, encoded passthrough,
+offload and tunneled audio bypass this correction. See the
+[owned clock regression](../../tool/rtmp_acceptance/README.md#android-rtmp-clock-regression).
+
 Both platform-default and Android managed networking are implemented with
 same-origin credential enforcement. Exact managed timeout/retry behavior is
 documented in the repository [policy guide](../../docs/policies.md). Exact

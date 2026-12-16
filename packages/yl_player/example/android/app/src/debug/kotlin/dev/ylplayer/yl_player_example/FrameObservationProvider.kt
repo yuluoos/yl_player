@@ -74,6 +74,9 @@ private class FrameObservation(private val flutter: FlutterEngine) {
                             val counters = player.videoDecoderCounters
                             counters?.ensureUpdated()
                             mapOf("requested" to selector.parameters.tunnelingEnabled,
+                                "clockMs" to android.os.SystemClock.elapsedRealtime(),
+                                "positionMs" to player.currentPosition,
+                                "bufferedMs" to player.totalBufferedDuration,
                                 "enabled" to player.isTunnelingEnabled,
                                 "rendered" to counters?.renderedOutputBufferCount,
                                 "dropped" to counters?.droppedBufferCount)

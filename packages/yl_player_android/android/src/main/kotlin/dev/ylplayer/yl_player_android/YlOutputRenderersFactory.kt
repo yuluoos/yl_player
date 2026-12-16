@@ -150,6 +150,7 @@ internal open class YlOutputRenderersFactory(context: Context, private val obser
     var allowEac3SoftwareAudio = false
     var useConstrainedTvAudioBuffer = false
     var useMiTvPlatformRate = false
+    var guardRtmpAudioClock = false
     var isMiTv3xRequested: (() -> Boolean)? = null
     // Keep the Google AAC input queue fed while video output and the audio
     // sink compete for playback-thread time at high rates.
@@ -169,14 +170,17 @@ internal open class YlOutputRenderersFactory(context: Context, private val obser
     @Suppress("DEPRECATION")
     override fun buildAudioSink(context: Context, enableFloatOutput: Boolean, enableAudioOutputPlaybackParams: Boolean): androidx.media3.exoplayer.audio.AudioSink? {
         val platformRate = enableAudioOutputPlaybackParams || useMiTvPlatformRate
-        val sink = if (useConstrainedTvAudioBuffer) {
+        val sink = if (useConstrainedTvAudioBuffer || guardRtmpAudioClock) {
             val builder = DefaultAudioSink.Builder(context)
                 .setEnableFloatOutput(enableFloatOutput)
                 .setEnableAudioOutputPlaybackParameters(platformRate)
             val sizes = YlTvAudioBufferSizeProvider(useMiTvPlatformRate, isMiTv3xRequested)
-            if (useMiTvPlatformRate) {
-                val provider = AudioTrackAudioOutputProvider.Builder(context).setAudioTrackBufferSizeProvider(sizes).build()
-                val playbackSink = builder.setAudioOutputProvider(YlMiTvAudioOutputProvider(provider)).build()
+            if (useMiTvPlatformRate || guardRtmpAudioClock) {
+                val output = AudioTrackAudioOutputProvider.Builder(context)
+                if (useConstrainedTvAudioBuffer) output.setAudioTrackBufferSizeProvider(sizes)
+                val provider = output.build()
+                val guarded = if (guardRtmpAudioClock) YlRtmpAudioOutputProvider(provider) else YlMiTvAudioOutputProvider(provider)
+                val playbackSink = builder.setAudioOutputProvider(guarded).build()
                 // DefaultAudioSink can only query capabilities from an unwrapped AudioTrack provider.
                 object : ForwardingAudioSink(playbackSink) {
                     override fun getAudioCapabilities() = provider.audioCapabilities

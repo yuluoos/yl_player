@@ -2138,6 +2138,16 @@
       "path": "docs/superpowers/reports/evidence/2026-12-15-android-cph2065/stability.json",
       "sha256": "c87a3092cb3cafd4c36d9c432d538610433928c54eae02d880b9c8b79cd7a996",
       "kind": "report"
+    },
+    "android-rtmp-clock-20261216": {
+      "path": "docs/superpowers/reports/2026-12-16-android-rtmp-clock.md",
+      "sha256": "ecf0c38af7718154a90608e29418a331135dd05a8524ef8219990337f21dae2b",
+      "kind": "report"
+    },
+    "android-rtmp-clock-receipt-20261216": {
+      "path": "docs/superpowers/reports/evidence/2026-12-16-android-cph2065/rtmp-clock.json",
+      "sha256": "53c7f2fc5267c250f0f7c339f08ad03aefd58fa5405818108cf64f0defa3944c",
+      "kind": "report"
     }
   },
   "rows": [
@@ -2799,7 +2809,6 @@
       "evidence": [
         "p05",
         "remaining-acceptance-20261026",
-        "remaining-local-acceptance-20261028",
         "android-oppo-playback-regressions-20261121",
         "android-oppo-network-and-resource-regressions-20261121",
         "android-oppo-dash-network-and-resolver-20261121",
@@ -2816,10 +2825,11 @@
         "android-cph2065-rtmp-20261203",
         "android-cph2065-playback-20261215",
         "android-cph2065-playback-receipt-20261215",
-        "android-cph2065-stability-20261215"
+        "android-cph2065-stability-20261215",
+        "android-rtmp-clock-20261216"
       ],
       "acceptance": null,
-      "nextAction": "verify-system-trusted-rtmps-and-investigate-periodic-rebuffering"
+      "nextAction": "verify-system-trusted-rtmps-and-validate-long-run-audio-routes"
     },
     {
       "requirement": "CAP-RTMP",
@@ -3642,7 +3652,9 @@
         "android-mitv-signed-subtitle-boundaries-20261202",
         "android-mitv-audio-track-switch-20261202",
         "android-cph2065-sweep-20261203",
-        "android-cph2065-airpods-20261203"
+        "android-cph2065-airpods-20261203",
+        "android-rtmp-clock-20261216",
+        "android-rtmp-clock-receipt-20261216"
       ],
       "acceptance": null,
       "nextAction": "requalify-focus-and-route-matrix-on-new-source-after-airpods-round-trip"
@@ -3700,7 +3712,9 @@
         "android-reg-buf-20261201",
         "apple-1202-android-reg-buf-acceptance",
         "android-cph2065-stability-20261215",
-        "android-cph2065-stability-receipt-20261215"
+        "android-cph2065-stability-receipt-20261215",
+        "android-rtmp-clock-20261216",
+        "android-rtmp-clock-receipt-20261216"
       ],
       "acceptance": "apple-1202-android-reg-buf-acceptance",
       "nextAction": "revalidate-on-relevant-source-or-acceptance-change"

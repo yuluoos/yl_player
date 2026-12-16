@@ -22,6 +22,9 @@ final class AndroidFrameObservation {
               .invokeListMethod<Object?>('read')
               .timeout(const Duration(seconds: 5)))!
           .cast<Map<Object?, Object?>>();
+  Future<Map<String, dynamic>> playbackOutput() async => (await _channel
+      .invokeMapMethod<String, dynamic>('playbackOutput')
+      .timeout(const Duration(seconds: 5)))!;
   Future<void> remove() =>
       _channel.invokeMethod<void>('remove').timeout(const Duration(seconds: 5));
 }

@@ -111,6 +111,35 @@ Missing-stream candidate survival proves **public session preservation**; it
 does not directly observe lease transfer or prove post-lease rollback. Native
 canonical AVIO/coordinator tests supply separately labeled restoration evidence.
 
+## Android RTMP clock regression
+
+From `packages/yl_player/example`, use the disposable debug example on a
+foreground, awake Android device. Forward the two loopback ports with
+`adb reverse` on USB, or pass `--dart-define=YL_RTMP_HOST=10.0.2.2` on an
+emulator. For USB, select a test device and use unoccupied ports.
+
+```sh
+(
+  set -eu
+  : "${ANDROID_SERIAL:?select a test device}"
+  adb reverse --no-rebind tcp:19351 tcp:19351
+  trap 'adb reverse --remove tcp:19351' EXIT
+  adb reverse --no-rebind tcp:19352 tcp:19352
+  trap 'adb reverse --remove tcp:19352; adb reverse --remove tcp:19351' EXIT
+  python3 ../../../tool/rtmp_acceptance/run.py -- flutter test \
+    integration_test/android_rtmp_clock_test.dart -d "$ANDROID_SERIAL" \
+    --no-pub --reporter expanded --dart-define=YL_RTMP_CLOCK_SECONDS=660
+)
+```
+
+The default and minimum duration is 360 seconds. The 660-second run covers
+two previously observed interruptions on CPH2065. The debug observer samples
+the player clock and position together about every 250 ms. The test requires
+one connection, continuing video output, zero rebuffers, at most 250 ms of
+step error and less than one second of cumulative drift. `YL_RTMP_CLOCK`
+records include buffer extrema and dropped frames. Use the owned real-time
+publisher at normal speed. These bounds apply to this fixture only.
+
 ## Focused runner regressions
 
 With the verified peer and FFmpeg prerequisites already present, from the

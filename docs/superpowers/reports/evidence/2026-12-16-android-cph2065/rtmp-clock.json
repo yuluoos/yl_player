@@ -1,0 +1,243 @@
+{
+  "date": "2026-12-16",
+  "device": "CPH2065",
+  "api": 31,
+  "abi": "arm64-v8a",
+  "build": "debug",
+  "baseCommit": "d43cd0dc5ffaa6d148ccfa921f553d1749b5b91e",
+  "sourceSha256": {
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3Core.kt": "443b53f00b775627a558d02b167b5b87e6bf574963e3a0879bdbacaf01b8aab1",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlOutputRenderersFactory.kt": "5983e5cef0fba2acf02a57dd5b56cc4482ea7b9bf79bd5da7ed11264f1b6e2f6",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlRtmpPcmClock.kt": "14d3a8529f98f10712e1c0b06a1ebd54a762047dc47519190f0d39f69b21dbe6",
+    "packages/yl_player/example/integration_test/android_rtmp_clock_test.dart": "4e01ab93178c94a802655da50909091526b6c5ad674cb6e001dabdd7d3d7cf61",
+    "packages/yl_player/example/android/app/src/debug/kotlin/dev/ylplayer/yl_player_example/FrameObservationProvider.kt": "4932d6c5d74b50d8f6f9ab0210cd818e42cb2ef0d2e5cb42718a1726d566f3e1"
+  },
+  "fixtureSha256": "cfe009b1b03b6cacf4ae9f037eed4441a32b99508d4fabccb429bea439cf570b",
+  "jvmPassed": 684,
+  "jvmLogSha256": "dc90eff9279d837f0f6067f96e5ed08bd261154e08dc474be9b0f06fb251a5cf",
+  "baseline": {
+    "apkSha256": "0642f290c6d9aa51077e58668c7f1fc87974b561d81cd922455b71404cbe2c2f",
+    "logSha256": "50ba48d6e7a56f3d3bffbf0b93610055ff189b1a9099fa64aabb2c78e814ca2b",
+    "proxy": {
+      "accepted": 1,
+      "closed": 1,
+      "active": 0,
+      "errors": [],
+      "outcome": {
+        "kind": "success",
+        "commandExitCode": 0
+      },
+      "clean": true
+    },
+    "steps": 1365,
+    "elapsedMs": 354959,
+    "mediaAdvanceMs": 354171,
+    "maxStepErrorMs": 4760,
+    "maxDriftMs": 4137,
+    "minBufferMs": 248,
+    "maxBufferMs": 5259,
+    "rendered": 8198,
+    "dropped": 195,
+    "rebuffers": 1,
+    "rebufferMs": 1838,
+    "mixer": {
+      "samples": 69,
+      "durationMs": 209714,
+      "consumedFrames": 10070016,
+      "consumedFramesPerSecond": 48017.9,
+      "underrunFramesStart": 35840,
+      "underrunFramesEnd": 191488,
+      "minReadyFrames": 2048
+    },
+    "rejectedTimestampLeadUs": 5049188,
+    "firstJump": {
+      "elapsedMs": 260,
+      "advanceMs": 5020,
+      "bufferBeforeMs": 5012,
+      "bufferAfterMs": 248
+    },
+    "independentAudioDts": {
+      "packets": 15707,
+      "spanMs": 334951,
+      "packetDurationMs": [
+        21,
+        22
+      ],
+      "sha256": "c642f3fd17cf11951c71dfff24b8bc492cd564cb3491af3a02f1e585c3f666ad"
+    }
+  },
+  "baselineTrackObservation": {
+    "apkSha256": "8e12cbbfd22c0077a2302fc5c87666f6808db9f2cd7d928dad1e6c9bc25eaf39",
+    "logSha256": "aee7a2a189018b793e569d844182a672074d1dd0c2204e257bc01992b534cd00",
+    "proxy": {
+      "accepted": 1,
+      "closed": 1,
+      "active": 0,
+      "errors": [],
+      "outcome": {
+        "kind": "success",
+        "commandExitCode": 0
+      },
+      "clean": true
+    },
+    "steps": 491,
+    "elapsedMs": 129907,
+    "mediaAdvanceMs": 128900,
+    "maxStepErrorMs": 73,
+    "maxDriftMs": 1016,
+    "minBufferMs": 1054,
+    "maxBufferMs": 2110,
+    "rendered": 3056,
+    "dropped": 0,
+    "rebuffers": 0,
+    "rebufferMs": 0,
+    "lastTimestampLeadUs": 2015901,
+    "trackUnderruns": 27,
+    "sampleRate": 48000,
+    "headFrames": 6283264,
+    "timestampFrames": 6276096,
+    "outputUs": 128906831
+  },
+  "discardedPrototypes": {
+    "positionOnly": {
+      "apkSha256": "8171b5330f49398baf44caa2a734794aac811c6963e709738bc0d3a1b976dc39",
+      "logSha256": "a2a1af728696d6bc2af63bf1f6d2a37d46dc288910945de29263a4dcac2a38ba",
+      "proxy": {
+        "accepted": 1,
+        "closed": 1,
+        "active": 0,
+        "errors": [],
+        "outcome": {
+          "kind": "success",
+          "commandExitCode": 0
+        },
+        "clean": true
+      },
+      "steps": 1364,
+      "elapsedMs": 354745,
+      "mediaAdvanceMs": 355298,
+      "maxStepErrorMs": 267,
+      "maxDriftMs": 918,
+      "minBufferMs": 220,
+      "maxBufferMs": 2029,
+      "rendered": 8414,
+      "dropped": 0,
+      "rebuffers": 3,
+      "rebufferMs": 5136
+    },
+    "rateWithUncappedMixerHead": {
+      "apkSha256": "b11e2301fb308512e23ac5e0dba2fd3fafa2210f2f2521b846beb4d49791953a",
+      "logSha256": "63788c50d7966b275e141142f5ab19f91edf67fdc39668922a03ff2dc100bcf5",
+      "proxy": {
+        "accepted": 1,
+        "closed": 1,
+        "active": 0,
+        "errors": [],
+        "outcome": {
+          "kind": "success",
+          "commandExitCode": 0
+        },
+        "clean": true
+      },
+      "steps": 1374,
+      "elapsedMs": 364992,
+      "mediaAdvanceMs": 365376,
+      "maxStepErrorMs": 363,
+      "maxDriftMs": 433,
+      "minBufferMs": 455,
+      "maxBufferMs": 1169,
+      "rendered": 8617,
+      "dropped": 16,
+      "rebuffers": 0,
+      "rebufferMs": 0,
+      "lastTimestampLeadUs": 5749748,
+      "trackUnderruns": 0,
+      "sampleRate": 48000,
+      "headFrames": 17543899,
+      "timestampFrames": 17537260,
+      "outputUs": 365384439,
+      "minimumPlatformSpeed": 0.98
+    }
+  },
+  "finalSuite": {
+    "apkSha256": "a9f9cdc61a0f067be0384e8ed8184135bfaec0374babb5069645e50d21fc002a",
+    "logSha256": "1b52978eeb145d0703e7275a67e4738d4670c2714d67f97d93a1e6f56538236f",
+    "proxy": {
+      "accepted": 20,
+      "closed": 20,
+      "active": 0,
+      "errors": [],
+      "outcome": {
+        "kind": "success",
+        "commandExitCode": 0
+      },
+      "clean": true
+    },
+    "testsPassed": 9,
+    "authenticatedTlsListeners": {
+      "19353": 3,
+      "19354": 0,
+      "19355": 0
+    },
+    "clock": {
+      "elapsedMs": 660220,
+      "samples": 2548,
+      "positionMs": 660359,
+      "rendered": 15630,
+      "dropped": 0,
+      "rebuffers": 0,
+      "minBufferMs": 628,
+      "maxBufferMs": 1200,
+      "maxDriftMs": 387,
+      "maxStepErrorMs": 171,
+      "checkpoints": [
+        {
+          "elapsedMs": 316598,
+          "positionMs": 316920,
+          "bufferedMs": 799,
+          "rendered": 7501,
+          "dropped": 0,
+          "rebuffers": 0
+        },
+        {
+          "elapsedMs": 321785,
+          "positionMs": 322103,
+          "bufferedMs": 777,
+          "rendered": 7623,
+          "dropped": 0,
+          "rebuffers": 0
+        },
+        {
+          "elapsedMs": 642421,
+          "positionMs": 642539,
+          "bufferedMs": 982,
+          "rendered": 15208,
+          "dropped": 0,
+          "rebuffers": 0
+        },
+        {
+          "elapsedMs": 647585,
+          "positionMs": 647728,
+          "bufferedMs": 954,
+          "rendered": 15331,
+          "dropped": 0,
+          "rebuffers": 0
+        }
+      ],
+      "mixer": {
+        "samples": 33,
+        "durationMs": 642851,
+        "consumedFrames": 30873478,
+        "consumedFramesPerSecond": 48025.9,
+        "underrunFramesStart": 0,
+        "underrunFramesEnd": 0,
+        "minReadyFrames": 20774,
+        "afterFirstTwoSamples": {
+          "durationMs": 602683,
+          "consumedFramesPerSecond": 47997.8
+        }
+      },
+      "singleConnectionChecked": true
+    }
+  }
+}

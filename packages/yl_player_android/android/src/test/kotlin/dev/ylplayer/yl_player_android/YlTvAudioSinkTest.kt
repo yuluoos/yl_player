@@ -11,6 +11,7 @@ import androidx.media3.exoplayer.audio.DefaultAudioSink
 import androidx.media3.exoplayer.drm.DrmSessionManager
 import androidx.media3.exoplayer.mediacodec.MediaCodecSelector
 import dev.ylplayer.yl_player_android.pigeon.AndroidMediaFormat
+import dev.ylplayer.yl_player_android.pigeon.AndroidStreamIntent
 import org.mockito.Mockito.*
 import kotlin.test.*
 
@@ -36,6 +37,26 @@ class YlTvAudioSinkTest {
         for (drm in listOf(null, mock(DrmSessionManager::class.java))) {
             withCore(coreSource = dash, protectedDrm = drm, coreDeviceProfile = device(true, YlDeviceTier.CONSTRAINED),
                 factoryObserver = { factory -> verify(factory).useConstrainedTvAudioBuffer = false }) { _, _, _ -> }
+        }
+    }
+
+    @Test fun `only RTMP and RTMPS use the guarded PCM sink`() {
+        for (scheme in listOf("rtmp", "rtmps", "https")) {
+            val live = source().copy(locator = "$scheme://example.test/live/key",
+                intent = AndroidStreamIntent.LIVE, format = AndroidMediaFormat.AUTOMATIC)
+            withCore(coreSource = live, factoryObserver = { factory ->
+                verify(factory).guardRtmpAudioClock = scheme != "https"
+            }) { _, _, _ -> }
+        }
+        for (tv in listOf(false, true)) {
+            val delegate = mock(AudioTrackAudioOutputProvider::class.java)
+            mockConstruction(AudioTrackAudioOutputProvider.Builder::class.java, withSettings().defaultAnswer(RETURNS_SELF)) { builder, _ ->
+                `when`(builder.build()).thenReturn(delegate)
+            }.use { outputs ->
+                checkFactory(enabled = tv, rtmp = true)
+                verify(outputs.constructed().single(), times(if (tv) 1 else 0))
+                    .setAudioTrackBufferSizeProvider(isA(YlTvAudioBufferSizeProvider::class.java))
+            }
         }
     }
 
@@ -67,7 +88,7 @@ class YlTvAudioSinkTest {
         }
     }
 
-    private fun checkFactory(enabled: Boolean, platformRate: Boolean = false) {
+    private fun checkFactory(enabled: Boolean, platformRate: Boolean = false, rtmp: Boolean = false) {
         val sink = mock(DefaultAudioSink::class.java)
         mockConstruction(DefaultAudioSink.Builder::class.java, withSettings().defaultAnswer(RETURNS_SELF)) { builder, _ ->
             `when`(builder.build()).thenReturn(sink)
@@ -76,12 +97,14 @@ class YlTvAudioSinkTest {
             val factory = TestFactory(context)
             factory.useConstrainedTvAudioBuffer = enabled
             factory.useMiTvPlatformRate = platformRate
+            factory.guardRtmpAudioClock = rtmp
             val actual = factory.audio(context)
-            if (platformRate) assertNotNull(actual) else assertSame(sink, actual)
+            if (platformRate || rtmp) assertNotNull(actual) else assertSame(sink, actual)
             val builder = construction.constructed().single()
             verify(builder).setEnableFloatOutput(false)
             verify(builder).setEnableAudioOutputPlaybackParameters(platformRate)
-            if (platformRate) verify(builder).setAudioOutputProvider(isA(YlMiTvAudioOutputProvider::class.java))
+            if (rtmp) verify(builder).setAudioOutputProvider(isA(YlRtmpAudioOutputProvider::class.java))
+            else if (platformRate) verify(builder).setAudioOutputProvider(isA(YlMiTvAudioOutputProvider::class.java))
             else if (enabled) verify(builder).setAudioTrackBufferSizeProvider(isA(YlTvAudioBufferSizeProvider::class.java))
             else verify(builder, never()).setAudioTrackBufferSizeProvider(any())
         }
