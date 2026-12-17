@@ -1,0 +1,222 @@
+{
+  "date": "2026-12-17",
+  "device": "CPH2065",
+  "api": 31,
+  "build": "debug",
+  "baseCommit": "fae0071b8b20fd7a547e5e7f8c27d4e60b082255",
+  "finalSourceSha256": {
+    "android_rtmp_audio_route_test.dart": "1dc670598f6c54ae409fcd19d8b8a3c74d4999b30065e8530611ace83f4e18ff",
+    "android_frame_observation.dart": "a78a3652053ff8cd450bd3f6c1716aabf90ba315104617f0180941650fc50f6f",
+    "YlRtmpPcmClock.kt": "862a580aa82da2e259f2aaf1a0832d30ab696f353cbe6c960872ce21f7105efe",
+    "FrameObservationProvider.kt": "a85860acb3e400989ab117359e6f5f0677239f0a4b35325ac2da0ad07b2bee96"
+  },
+  "fixture": "controlled RTMP H.264/AAC",
+  "route": "per-player speaker preference, A2DP stays connected",
+  "runs": [
+    {
+      "run": 1,
+      "stage": "before-initial-probe",
+      "apkSha256": "67d1a512400d0065c7c4258f1af22827a854eaa37bcb434af1bbe83f66923345",
+      "lastLoggedMs": 63737,
+      "rendered": 1503,
+      "dropped": 10,
+      "rebuffers": 0,
+      "maxForwardJumpMs": null,
+      "proxy": {
+        "accepted": 1,
+        "closed": 1,
+        "active": 0,
+        "errors": [],
+        "outcome": {
+          "kind": "success",
+          "commandExitCode": 0
+        }
+      },
+      "cleanupComplete": true
+    },
+    {
+      "run": 2,
+      "stage": "before-regression",
+      "apkSha256": "874b363fbe368835dca685ceb6db4c92cafc572ab201be33b7d49e06e405d777",
+      "lastLoggedMs": 65567,
+      "rendered": 1525,
+      "dropped": 9,
+      "rebuffers": 1,
+      "maxForwardJumpMs": 239,
+      "proxy": {
+        "accepted": 1,
+        "closed": 1,
+        "active": 0,
+        "errors": [],
+        "outcome": {
+          "kind": "nonzero_exit",
+          "commandExitCode": 1
+        }
+      },
+      "cleanupComplete": true,
+      "transitionUs": {
+        "elapsed": 12090,
+        "nativeDelta": 709384,
+        "outputDelta": 506460
+      }
+    },
+    {
+      "run": 3,
+      "stage": "after-regression",
+      "apkSha256": "ae48d9ef3e985d5ce194d5ed7c454c72f9ecd0b96c144f95afb8a1893ef7720c",
+      "lastLoggedMs": 64127,
+      "rendered": 1528,
+      "dropped": 0,
+      "rebuffers": 0,
+      "maxForwardJumpMs": 55,
+      "proxy": {
+        "accepted": 1,
+        "closed": 1,
+        "active": 0,
+        "errors": [],
+        "outcome": {
+          "kind": "success",
+          "commandExitCode": 0
+        }
+      },
+      "cleanupComplete": true,
+      "phases": [
+        {
+          "route": "a2dp",
+          "firstLoggedMs": 268,
+          "lastLoggedMs": 8041,
+          "audioHeadDelta": 368640,
+          "renderedDelta": 179,
+          "minRate": 1.0,
+          "lastRate": 1.0,
+          "maxUnderruns": 0
+        },
+        {
+          "route": "speaker",
+          "firstLoggedMs": 8592,
+          "lastLoggedMs": 48455,
+          "audioHeadDelta": 1934448,
+          "renderedDelta": 966,
+          "minRate": 0.985,
+          "lastRate": 0.985,
+          "maxUnderruns": 0
+        },
+        {
+          "route": "a2dp",
+          "firstLoggedMs": 48981,
+          "lastLoggedMs": 64127,
+          "audioHeadDelta": 708998,
+          "renderedDelta": 359,
+          "minRate": 1.0,
+          "lastRate": 1.0,
+          "maxUnderruns": 0
+        }
+      ],
+      "systemOutputSamples": [
+        {
+          "type": "BLUETOOTH_A2DP",
+          "count": 7
+        },
+        {
+          "type": "SPEAKER",
+          "count": 37
+        },
+        {
+          "type": "BLUETOOTH_A2DP",
+          "count": 13
+        },
+        {
+          "type": "no_active_track",
+          "count": 1
+        }
+      ],
+      "screenChangedPixelsOf14400": {
+        "speaker": [
+          1102,
+          1108
+        ],
+        "return": [
+          997,
+          893
+        ]
+      }
+    },
+    {
+      "run": 4,
+      "stage": "after-final-probe",
+      "apkSha256": "7922daefe9a61ded63011509e68fc192162b83e9043b3513c2e99471bea24ab8",
+      "lastLoggedMs": 64279,
+      "rendered": 1524,
+      "dropped": 0,
+      "rebuffers": 0,
+      "maxForwardJumpMs": 54,
+      "proxy": {
+        "accepted": 1,
+        "closed": 1,
+        "active": 0,
+        "errors": [],
+        "outcome": {
+          "kind": "success",
+          "commandExitCode": 0
+        }
+      },
+      "cleanupComplete": true,
+      "phases": [
+        {
+          "route": "a2dp",
+          "firstLoggedMs": 268,
+          "lastLoggedMs": 8328,
+          "audioHeadDelta": 375467,
+          "renderedDelta": 182,
+          "minRate": 1.0,
+          "lastRate": 1.0,
+          "maxUnderruns": 0
+        },
+        {
+          "route": "speaker",
+          "firstLoggedMs": 8628,
+          "lastLoggedMs": 48842,
+          "audioHeadDelta": 1948948,
+          "renderedDelta": 973,
+          "minRate": 0.985,
+          "lastRate": 0.985,
+          "maxUnderruns": 0
+        },
+        {
+          "route": "a2dp",
+          "firstLoggedMs": 49110,
+          "lastLoggedMs": 64279,
+          "audioHeadDelta": 708510,
+          "renderedDelta": 358,
+          "minRate": 1.0,
+          "lastRate": 1.0,
+          "maxUnderruns": 0
+        }
+      ],
+      "systemOutputSamples": [
+        {
+          "type": "BLUETOOTH_A2DP",
+          "count": 7
+        },
+        {
+          "type": "SPEAKER",
+          "count": 35
+        },
+        {
+          "type": "BLUETOOTH_A2DP",
+          "count": 14
+        }
+      ],
+      "screenChangedPixelsOf14400": {
+        "speaker": [
+          1032,
+          1040
+        ],
+        "return": [
+          1029,
+          1000
+        ]
+      }
+    }
+  ]
+}

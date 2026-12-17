@@ -2,6 +2,7 @@ package dev.ylplayer.yl_player_android
 
 import android.media.AudioTimestamp
 import android.media.AudioTrack
+import androidx.media3.common.C
 import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.util.Clock
 import androidx.media3.common.util.Util
@@ -96,6 +97,9 @@ internal class YlRtmpPcmOutput(output: AudioTrackAudioOutput, private val clock:
     private val stamp = AudioTimestamp()
     private val pcm = YlRtmpPcmClock()
     private var nextPollUs = 0L
+    private var lastCorrectionUs = C.TIME_UNSET
+    private var lastReadUs = 0L
+    private var lastPositionUs = 0L
     private var appliedSpeed = 1f
     private var platformDefault = true
     private var rateSupported = true
@@ -111,7 +115,7 @@ internal class YlRtmpPcmOutput(output: AudioTrackAudioOutput, private val clock:
         val nativeUs = super.getPositionUs()
         if (!platformDefault || !rateSupported) return nativeUs
         val nowUs = clock.nanoTime() / 1000
-        if (nowUs < nextPollUs) return pcm.current(nativeUs)
+        if (nowUs < nextPollUs) return position(nowUs, nativeUs)
         if (track.playState != AudioTrack.PLAYSTATE_PLAYING) {
             pcm.reset()
         } else if (!track.getTimestamp(stamp)) {
@@ -127,7 +131,29 @@ internal class YlRtmpPcmOutput(output: AudioTrackAudioOutput, private val clock:
         }
         applyRate()
         nextPollUs = nowUs + if (pcm.correcting) 10_000 else 250_000
-        return pcm.current(nativeUs)
+        return position(nowUs, nativeUs)
+    }
+
+    // Restoring 1x on a new route resets Media3's timestamp estimate. Its
+    // first reading may still lag and the next may jump to the mixer head.
+    // Bound every read, including those between timestamp polls, until the
+    // native clock has settled and matches the position we return.
+    private fun position(nowUs: Long, nativeUs: Long): Long {
+        if (pcm.correcting) {
+            lastCorrectionUs = nowUs
+            lastPositionUs = pcm.current(nativeUs)
+        } else {
+            if (lastCorrectionUs == C.TIME_UNSET) return nativeUs
+            val elapsed = nowUs - lastReadUs
+            if (elapsed !in 0..500_000 || !rateSupported) {
+                lastCorrectionUs = C.TIME_UNSET
+                return nativeUs
+            }
+            lastPositionUs = nativeUs.coerceIn(lastPositionUs, lastPositionUs + elapsed + elapsed / 20)
+            if (nowUs - lastCorrectionUs >= 1_000_000 && lastPositionUs == nativeUs) lastCorrectionUs = C.TIME_UNSET
+        }
+        lastReadUs = nowUs
+        return lastPositionUs
     }
 
     private fun applyRate() {
@@ -144,6 +170,7 @@ internal class YlRtmpPcmOutput(output: AudioTrackAudioOutput, private val clock:
     }
 
     private fun resetClock() {
+        lastCorrectionUs = C.TIME_UNSET
         pcm.reset()
         applyRate()
         nextPollUs = 0

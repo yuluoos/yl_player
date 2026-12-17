@@ -147,7 +147,7 @@ video output, zero rebuffers, at most 250 ms of step error and less than one
 second of cumulative drift. `YL_RTMP_CLOCK` records include buffer extrema and
 dropped frames. Use the owned real-time publisher at normal speed.
 
-Both Android tests enable Flutter's `fullyLive` frame policy. The player
+The Android clock and subscription tests enable Flutter's `fullyLive` frame policy. The player
 switches from a black placeholder to a texture or platform view after the
 first pump. Each five-second progress check must find the active surface
 under `YlPlayerView` with a nonempty size. Native rendered-frame counts alone
@@ -159,6 +159,31 @@ playback. On CPH2065, the `Devices` line for `STREAM_MUSIC` in
 `adb shell dumpsys audio` should report `bt_a2dp`. Pairing alone does not
 establish the route. Record route changes separately from player failures.
 Avoid archiving raw device dumps, which can contain personal identifiers.
+
+## Android RTMP audio route changes
+
+Use a phone with active Bluetooth A2DP and permission to play the test
+clip through its speaker for 40 seconds. Keep the headset connected. Use
+the USB procedure above with this command inside the port cleanup traps.
+
+```sh
+python3 ../../../tool/rtmp_acceptance/run.py -- flutter test \
+  integration_test/android_rtmp_audio_route_test.dart -d "$ANDROID_SERIAL" \
+  --no-pub --reporter expanded
+```
+
+The debug example requests the built-in speaker on the current ExoPlayer
+only, then clears that preference in a `finally` block. Each timed phase
+starts when the playing AudioTrack reports the expected routed device.
+Allow 8 seconds on A2DP, 40 on speaker to exercise drift compensation,
+and 15 back on A2DP. Inspect `YL_ROUTE` lines for the observed rate and
+route. The track probe depends on the debug app's Media3 1.11.0 fields.
+
+The test checks one session and one peer connection, audio and video
+progress, mounted video, no new dropped frames, no underruns or rebuffers,
+and at most 250 ms of forward position error per sample. Independently
+check the displayed image and the test process's active audio output.
+This test does not disconnect Bluetooth or change system routing settings.
 
 ## Focused runner regressions
 

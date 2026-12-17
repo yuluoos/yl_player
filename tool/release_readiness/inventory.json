@@ -2158,6 +2158,16 @@
       "path": "docs/superpowers/reports/evidence/2026-12-17-android-cph2065/rtmp-a2dp.json",
       "sha256": "581fff3204dfbb966e049725ae03b3849d965dfae8a027ac7939f23762dffab4",
       "kind": "report"
+    },
+    "android-rtmp-route-switch-20261217": {
+      "path": "docs/superpowers/reports/2026-12-17-android-rtmp-route-switch.md",
+      "sha256": "2d4f921bac155cf38912440f986857325f495caa9d33c222360a1e120f042034",
+      "kind": "report"
+    },
+    "android-rtmp-route-switch-receipt-20261217": {
+      "path": "docs/superpowers/reports/evidence/2026-12-17-android-cph2065/rtmp-route-switch.json",
+      "sha256": "9b7cb5c906ef8fd9a6f62aa5dce47e703a38bfbc5c7d02fcd7723191a8ec023a",
+      "kind": "report"
     }
   },
   "rows": [
@@ -2820,7 +2830,6 @@
         "p05",
         "android-oppo-playback-regressions-20261121",
         "android-oppo-network-and-resource-regressions-20261121",
-        "android-oppo-dash-network-and-resolver-20261121",
         "android-mitv-remaining-acceptance-20261122",
         "android-mitv-decoder-playback-retest-20261122",
         "android-mitv-request-budgets-consumer-20261122",
@@ -2836,7 +2845,8 @@
         "android-cph2065-playback-receipt-20261215",
         "android-cph2065-stability-20261215",
         "android-rtmp-clock-20261216",
-        "android-rtmp-a2dp-20261217"
+        "android-rtmp-a2dp-20261217",
+        "android-rtmp-route-switch-20261217"
       ],
       "acceptance": null,
       "nextAction": "verify-system-trusted-rtmps-tv-and-long-run-audio-route-transitions"
@@ -3666,7 +3676,9 @@
         "android-rtmp-clock-20261216",
         "android-rtmp-clock-receipt-20261216",
         "android-rtmp-a2dp-20261217",
-        "android-rtmp-a2dp-receipt-20261217"
+        "android-rtmp-a2dp-receipt-20261217",
+        "android-rtmp-route-switch-20261217",
+        "android-rtmp-route-switch-receipt-20261217"
       ],
       "acceptance": null,
       "nextAction": "requalify-focus-and-route-matrix-on-new-source-after-airpods-round-trip"
@@ -3728,7 +3740,8 @@
         "android-rtmp-clock-20261216",
         "android-rtmp-clock-receipt-20261216",
         "android-rtmp-a2dp-20261217",
-        "android-rtmp-a2dp-receipt-20261217"
+        "android-rtmp-a2dp-receipt-20261217",
+        "android-rtmp-route-switch-20261217"
       ],
       "acceptance": "apple-1202-android-reg-buf-acceptance",
       "nextAction": "revalidate-on-relevant-source-or-acceptance-change"

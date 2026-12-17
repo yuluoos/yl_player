@@ -25,6 +25,12 @@ final class AndroidFrameObservation {
   Future<Map<String, dynamic>> playbackOutput() async => (await _channel
       .invokeMapMethod<String, dynamic>('playbackOutput')
       .timeout(const Duration(seconds: 5)))!;
+  Future<void> preferSpeaker(bool enabled) => _channel
+      .invokeMethod<void>('preferSpeaker', enabled)
+      .timeout(const Duration(seconds: 5));
+  Future<Map<String, dynamic>?> audioRoute() => _channel
+      .invokeMapMethod<String, dynamic>('audioRoute')
+      .timeout(const Duration(seconds: 5));
   Future<void> remove() =>
       _channel.invokeMethod<void>('remove').timeout(const Duration(seconds: 5));
 }

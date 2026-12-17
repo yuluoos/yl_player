@@ -5,6 +5,9 @@ import android.app.Application
 import android.content.ContentProvider
 import android.content.ContentValues
 import android.database.Cursor
+import android.media.AudioDeviceInfo
+import android.media.AudioManager
+import android.media.AudioTrack
 import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
@@ -12,6 +15,11 @@ import android.os.Looper
 import android.view.Surface
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.analytics.AnalyticsListener
+import androidx.media3.exoplayer.audio.AudioTrackAudioOutput
+import androidx.media3.exoplayer.audio.DefaultAudioSink
+import androidx.media3.exoplayer.audio.ForwardingAudioOutput
+import androidx.media3.exoplayer.audio.ForwardingAudioSink
+import androidx.media3.exoplayer.audio.MediaCodecAudioRenderer
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.embedding.engine.plugins.FlutterPlugin
@@ -20,7 +28,7 @@ import java.lang.ref.WeakReference
 import java.util.WeakHashMap
 import java.util.concurrent.atomic.AtomicBoolean
 
-/** Debug APK only. Read-only observation of real Media3 callbacks; never controls playback. */
+/** Debug APK only. Observes Media3 callbacks and supports an opt-in per-player audio route test. */
 class FrameObservationProvider : ContentProvider(), Application.ActivityLifecycleCallbacks {
     private val observations = WeakHashMap<Activity, FrameObservation>()
     override fun onCreate(): Boolean {
@@ -33,7 +41,7 @@ class FrameObservationProvider : ContentProvider(), Application.ActivityLifecycl
         val engine = FlutterActivity::class.java.getDeclaredMethod("getFlutterEngine")
             .apply { isAccessible = true }.invoke(activity) as? FlutterEngine
         engine?.let {
-            observations[activity] = FrameObservation(it)
+            observations[activity] = FrameObservation(it, activity.getSystemService(AudioManager::class.java))
         }
     }
     override fun onActivityDestroyed(activity: Activity) { observations.remove(activity)?.close() }
@@ -51,7 +59,7 @@ class FrameObservationProvider : ContentProvider(), Application.ActivityLifecycl
 }
 
 @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
-private class FrameObservation(private val flutter: FlutterEngine) {
+private class FrameObservation(private val flutter: FlutterEngine, private val audio: AudioManager) {
     private val main = Handler(Looper.getMainLooper())
     private val channel = MethodChannel(flutter.dartExecutor.binaryMessenger, "yl_player_example/debug/frame_observation")
     private val watched = mutableListOf<WeakReference<Any>>()
@@ -66,6 +74,25 @@ private class FrameObservation(private val flutter: FlutterEngine) {
                     "watchRelease" -> install(call.argument<String>("sessionId")!!, true, result, watchOnly = true)
                     "resources" -> result.success(resources(call.argument<Boolean>("collect") == true))
                     "clockMs" -> result.success(android.os.SystemClock.elapsedRealtime())
+                    // Only the attached test player's output preference changes.
+                    // A null preference restores the system-selected route.
+                    "preferSpeaker" -> {
+                        val current = checkNotNull(attached)
+                        val speaker = if (call.arguments == true) {
+                            audio.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
+                                .first { it.type == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER }
+                        } else null
+                        onWorker(current.handler, result) {
+                            current.player.setPreferredAudioDevice(speaker)
+                            null
+                        }
+                    }
+                    "audioRoute" -> {
+                        val current = checkNotNull(attached)
+                        onWorker(Handler(current.player.playbackLooper), result) {
+                            audioRoute(current.player)
+                        }
+                    }
                     "playbackOutput" -> {
                         val current = checkNotNull(attached)
                         onWorker(current.handler, result) {
@@ -107,6 +134,30 @@ private class FrameObservation(private val flutter: FlutterEngine) {
         val pluginType = Class.forName("dev.ylplayer.yl_player_android.YlPlayerAndroidPlugin") as Class<out FlutterPlugin>
         val plugin = checkNotNull(flutter.plugins.get(pluginType))
         return field(plugin, "registry")!!
+    }
+
+    // Inspect the routed track, not the requested device. The sink and
+    // forwarding fields belong to the pinned Media3 1.11 debug dependency.
+    private fun audioRoute(player: ExoPlayer): Map<String, Any>? {
+        val renderers = field(player, "renderers") as Array<*>
+        val renderer = renderers.filterIsInstance<MediaCodecAudioRenderer>().single()
+        val wrapped = field(renderer, "audioSink")!!
+        val sink = if (wrapped is ForwardingAudioSink) {
+            ForwardingAudioSink::class.java.getDeclaredField("sink").apply { isAccessible = true }.get(wrapped)
+        } else wrapped
+        val output = field(sink as DefaultAudioSink, "audioOutput") ?: return null
+        val base = if (output is ForwardingAudioOutput) {
+            ForwardingAudioOutput::class.java.getDeclaredField("audioOutput").apply { isAccessible = true }.get(output)
+        } else output
+        val track = (base as AudioTrackAudioOutput).audioTrack
+        if (track.playState != AudioTrack.PLAYSTATE_PLAYING) return null
+        val route = when (track.routedDevice?.type) {
+            AudioDeviceInfo.TYPE_BLUETOOTH_A2DP -> "a2dp"
+            AudioDeviceInfo.TYPE_BUILTIN_SPEAKER -> "speaker"
+            else -> "other"
+        }
+        return mapOf("route" to route, "head" to (track.playbackHeadPosition.toLong() and 0xffffffffL),
+            "underruns" to track.underrunCount, "rate" to track.playbackParams.speed.toDouble())
     }
 
     private fun resources(collect: Boolean): Map<String, Any> {

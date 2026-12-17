@@ -60,6 +60,53 @@ class YlRtmpPcmOutputTest {
         verify(delegate).stop()
     }
 
+    @Test fun `returning to the normal route cannot jump to the mixer head`() {
+        exercise { output, position ->
+            assertTrue(params.speed < 1f)
+            // The new route reports a valid timestamp again. Its initial
+            // mixer position is ahead while Media3 learns the new latency.
+            doAnswer {
+                val stamp = it.getArgument<AudioTimestamp>(0)
+                stamp.nanoTime = nowUs * 1000
+                stamp.framePosition = nowUs * 48 / 1000
+                true
+            }.`when`(track).getTimestamp(any())
+            val start = nowUs
+            var last = position
+            for (n in 1L..500L) {
+                nowUs = start + n * 10_000
+                val native = position + n * 10_000 + maxOf(0L, 400_000 - n * 1000)
+                doReturn(native).`when`(delegate).positionUs
+                val current = output.positionUs
+                assertTrue(current - last in 0..10_500, "jump at sample $n")
+                assertTrue(current <= native)
+                last = current
+            }
+            assertEquals(PlaybackParameters.DEFAULT, params)
+            assertEquals(position + 5_000_000, last)
+        }
+    }
+
+    @Test fun `missing timestamps followed by a mixer jump between polls keep the clock continuous`() {
+        exercise { output, position ->
+            assertTrue(params.speed < 1f)
+            doReturn(false).`when`(track).getTimestamp(any())
+            // CPH2065 switching back to A2DP. The first reading is behind,
+            // then the native clock advances by 709 ms in just 12 ms.
+            nowUs += 110_000
+            doReturn(position - 202_924).`when`(delegate).positionUs
+            assertEquals(position, output.positionUs)
+            assertEquals(PlaybackParameters.DEFAULT, params)
+            nowUs += 12_090
+            doReturn(position + 506_460).`when`(delegate).positionUs
+            assertTrue(output.positionUs - position in 0..12_695)
+
+            output.flush()
+            doReturn(0L).`when`(delegate).positionUs
+            assertEquals(0L, output.positionUs)
+        }
+    }
+
     @Test fun `a rejected speed adjustment leaves playback on the upstream clock`() {
         doReturn(PlaybackParameters.DEFAULT).`when`(delegate).playbackParameters
         exercise { output, position ->
