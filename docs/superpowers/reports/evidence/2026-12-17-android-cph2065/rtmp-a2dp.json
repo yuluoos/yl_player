@@ -1,0 +1,548 @@
+{
+  "date": "2026-12-17",
+  "device": "CPH2065",
+  "api": 31,
+  "abi": "arm64-v8a",
+  "build": "debug",
+  "baseCommit": "6009b91a58b1fc16fe6ff9cf98c5f33127b75713",
+  "testSha256": {
+    "android_rtmp_clock_test.dart": "b4cc191bf11ef1b15a8e56b240a475dcaa094c27c2f1db42bb42289bf3ada79e",
+    "android_rtmp_subscription_test.dart": "0730afc4ac57baf59d5c2a017cecfca9872c104e837a7fb76d462192a69bfabf",
+    "support/android_rtmp_clock.dart": "510e3fd47ce89265b06ef329e5721dbcf6db4cca5873273207e51c05e3a2424d"
+  },
+  "route": "Bluetooth A2DP",
+  "routeSource": "STREAM_MUSIC Devices",
+  "mixerSource": "AudioFlinger active track for test process",
+  "historicalCheckpointsMs": [
+    320379,
+    645742,
+    966111,
+    1291447,
+    1611766
+  ],
+  "startupBeforeChange": {
+    "elapsedMs": 258,
+    "positionMs": 3,
+    "stepErrorMs": 255,
+    "rebuffers": 0,
+    "peer": {
+      "accepted": 1,
+      "closed": 1,
+      "active": 0,
+      "errors": [],
+      "outcome": {
+        "kind": "nonzero_exit",
+        "commandExitCode": 1
+      },
+      "cleanup": true
+    },
+    "apkSha256": "8274f492a000bf15cfca110401a499a2d34b2ad7de53bfefe4d151c2dfc79fb5",
+    "logSha256": "6021451e351ba081f3e96c2858a70cfa2eadb54750a08427df7d6f28b9593743"
+  },
+  "fixture": {
+    "sha256": "cfe009b1b03b6cacf4ae9f037eed4441a32b99508d4fabccb429bea439cf570b",
+    "sampleRateHz": 48000,
+    "samplesPerPacket": 1024,
+    "aacPacketsPerLoop": 95,
+    "loopPtsStepMs": 2026,
+    "offlineReplaySeconds": 1900,
+    "cumulativeErrorThresholdMs": 200,
+    "firstTwoExpectedCrossingsMs": [
+      607821,
+      1215642
+    ]
+  },
+  "controlled": {
+    "startup": [
+      {
+        "startupMs": 391,
+        "advancedMs": 105,
+        "rendered": 3
+      }
+    ],
+    "audio": {
+      "samples": 175,
+      "a2dp": 174,
+      "speaker": 0,
+      "readErrors": 1,
+      "active": 174,
+      "firstCheckpointMs": 265,
+      "lastCheckpointMs": 1792075,
+      "durationMs": 1792283,
+      "maxSampleGapMs": 26388,
+      "consumedFrames": 86029653,
+      "averageFramesPerSecond": 48000.0,
+      "minReadyFrames": 23024,
+      "maxUnderrunFrames": 0,
+      "maxFlushedFrames": 0,
+      "counterResets": 0
+    },
+    "clock": {
+      "elapsedMs": 1800251,
+      "positionMs": 1799644,
+      "bufferedMs": 2133,
+      "rendered": 42640,
+      "dropped": 0,
+      "rebuffers": 0,
+      "samples": 7032,
+      "minBufferMs": 1189,
+      "maxBufferMs": 2159,
+      "maxStepErrorMs": 118,
+      "maxDriftMs": 727
+    },
+    "checkpoints": [
+      {
+        "elapsedMs": 323617,
+        "positionMs": 323485,
+        "bufferedMs": 1679,
+        "rendered": 7666,
+        "dropped": 0,
+        "rebuffers": 0
+      },
+      {
+        "elapsedMs": 646736,
+        "positionMs": 646382,
+        "bufferedMs": 1876,
+        "rendered": 15317,
+        "dropped": 0,
+        "rebuffers": 0
+      },
+      {
+        "elapsedMs": 969197,
+        "positionMs": 968831,
+        "bufferedMs": 1859,
+        "rendered": 22956,
+        "dropped": 0,
+        "rebuffers": 0
+      },
+      {
+        "elapsedMs": 1296523,
+        "positionMs": 1295940,
+        "bufferedMs": 2130,
+        "rendered": 30705,
+        "dropped": 0,
+        "rebuffers": 0
+      },
+      {
+        "elapsedMs": 1613336,
+        "positionMs": 1612751,
+        "bufferedMs": 2122,
+        "rendered": 38211,
+        "dropped": 0,
+        "rebuffers": 0
+      }
+    ],
+    "logSha256": "8fb24e174d7b79933acb843258a8827b6bbab876773f72045fd61a26efe0a67b",
+    "apkSha256": "4acdbccbdfb936899f76035a603cec448a5f7020c7b1382d58ca78bf1c712700",
+    "passed": true,
+    "peer": {
+      "accepted": 1,
+      "closed": 1,
+      "active": 0,
+      "errors": [],
+      "outcome": {
+        "kind": "success",
+        "commandExitCode": 0
+      },
+      "cleanup": true
+    }
+  },
+  "public": {
+    "startup": [
+      {
+        "startupMs": 385,
+        "advancedMs": 232,
+        "rendered": 1
+      }
+    ],
+    "audio": {
+      "samples": 174,
+      "a2dp": 171,
+      "speaker": 0,
+      "readErrors": 3,
+      "active": 171,
+      "firstCheckpointMs": 256,
+      "lastCheckpointMs": 1792691,
+      "durationMs": 1791836,
+      "maxSampleGapMs": 26462,
+      "consumedFrames": 86006248,
+      "averageFramesPerSecond": 47999.0,
+      "minReadyFrames": 23024,
+      "maxUnderrunFrames": 0,
+      "maxFlushedFrames": 0,
+      "counterResets": 0
+    },
+    "channelChanges": [
+      {
+        "index": 0,
+        "firstFrameMs": 869,
+        "width": 1280.0,
+        "height": 720.0,
+        "advancedMs": 10220,
+        "rebufferCount": 0
+      },
+      {
+        "index": 1,
+        "firstFrameMs": 587,
+        "width": 720.0,
+        "height": 404.0,
+        "advancedMs": 10100,
+        "rebufferCount": 0
+      }
+    ],
+    "clock": {
+      "elapsedMs": 1800116,
+      "positionMs": 1800269,
+      "bufferedMs": 4245,
+      "rendered": 45004,
+      "dropped": 0,
+      "rebuffers": 0,
+      "samples": 7029,
+      "minBufferMs": 1638,
+      "maxBufferMs": 4341,
+      "maxStepErrorMs": 30,
+      "maxDriftMs": 107
+    },
+    "checkpoints": [
+      {
+        "elapsedMs": 324208,
+        "positionMs": 324441,
+        "bufferedMs": 3870,
+        "rendered": 8108,
+        "dropped": 0,
+        "rebuffers": 0
+      },
+      {
+        "elapsedMs": 647194,
+        "positionMs": 647401,
+        "bufferedMs": 4025,
+        "rendered": 16182,
+        "dropped": 0,
+        "rebuffers": 0
+      },
+      {
+        "elapsedMs": 969681,
+        "positionMs": 969883,
+        "bufferedMs": 4103,
+        "rendered": 24245,
+        "dropped": 0,
+        "rebuffers": 0
+      },
+      {
+        "elapsedMs": 1292066,
+        "positionMs": 1292244,
+        "bufferedMs": 3896,
+        "rendered": 32303,
+        "dropped": 0,
+        "rebuffers": 0
+      },
+      {
+        "elapsedMs": 1614029,
+        "positionMs": 1614203,
+        "bufferedMs": 4071,
+        "rendered": 40352,
+        "dropped": 0,
+        "rebuffers": 0
+      }
+    ],
+    "logSha256": "30a43fb7a6c4485713135970b76fd0dc89736a177906f768c31a547f01638daa",
+    "apkSha256": "543aafb449c62e78a77db3bd00dc51d88a41a942d81415239d80ab2da3e2b6a6",
+    "passed": true,
+    "selectedCodecs": [
+      [
+        {
+          "codec_name": "aac",
+          "sample_rate": "48000"
+        },
+        {
+          "codec_name": "h264",
+          "width": 1280,
+          "height": 720
+        }
+      ],
+      [
+        {
+          "codec_name": "aac",
+          "sample_rate": "48000"
+        },
+        {
+          "codec_name": "h264",
+          "width": 720,
+          "height": 404
+        }
+      ]
+    ],
+    "network": "Wi-Fi",
+    "reportedReconnectsOrDefault": 0
+  },
+  "display": {
+    "before": {
+      "ownedCountersOnly": {
+        "startup": [
+          {
+            "startupMs": 390,
+            "advancedMs": 128,
+            "rendered": 3
+          }
+        ],
+        "audio": {
+          "samples": 177,
+          "a2dp": 177,
+          "speaker": 0,
+          "readErrors": 0,
+          "active": 177,
+          "firstCheckpointMs": 265,
+          "lastCheckpointMs": 1790904,
+          "durationMs": 1793013,
+          "maxSampleGapMs": 10245,
+          "consumedFrames": 86060861,
+          "averageFramesPerSecond": 47997.9,
+          "minReadyFrames": 23024,
+          "maxUnderrunFrames": 0,
+          "maxFlushedFrames": 0,
+          "counterResets": 0
+        },
+        "clock": {
+          "elapsedMs": 1800175,
+          "positionMs": 1799720,
+          "bufferedMs": 1969,
+          "rendered": 42641,
+          "dropped": 0,
+          "rebuffers": 0,
+          "samples": 6956,
+          "minBufferMs": 1364,
+          "maxBufferMs": 1978,
+          "maxStepErrorMs": 205,
+          "maxDriftMs": 592
+        },
+        "checkpoints": [
+          {
+            "elapsedMs": 322556,
+            "positionMs": 322587,
+            "bufferedMs": 1487,
+            "rendered": 7645,
+            "dropped": 0,
+            "rebuffers": 0
+          },
+          {
+            "elapsedMs": 649432,
+            "positionMs": 649235,
+            "bufferedMs": 1686,
+            "rendered": 15384,
+            "dropped": 0,
+            "rebuffers": 0
+          },
+          {
+            "elapsedMs": 970363,
+            "positionMs": 970156,
+            "bufferedMs": 1705,
+            "rendered": 22987,
+            "dropped": 0,
+            "rebuffers": 0
+          },
+          {
+            "elapsedMs": 1295690,
+            "positionMs": 1295259,
+            "bufferedMs": 1913,
+            "rendered": 30690,
+            "dropped": 0,
+            "rebuffers": 0
+          },
+          {
+            "elapsedMs": 1615548,
+            "positionMs": 1615114,
+            "bufferedMs": 1910,
+            "rendered": 38267,
+            "dropped": 0,
+            "rebuffers": 0
+          }
+        ],
+        "logSha256": "c7e752bc94b01acbe735ef5e312c64e847d3db3231f0c1dfc08fb101cb8a3dd3",
+        "apkSha256": "ab21b8942e9896dbf82688bf1a883f79d94d2e59355601e54274140874f6946c",
+        "passed": true,
+        "peer": {
+          "accepted": 1,
+          "closed": 1,
+          "active": 0,
+          "errors": [],
+          "outcome": {
+            "kind": "success",
+            "commandExitCode": 0
+          },
+          "cleanup": true
+        }
+      },
+      "publicStopped": {
+        "elapsedMs": 928917,
+        "rendered": 23225,
+        "rebuffers": 0,
+        "samples": [
+          {
+            "low": 0,
+            "high": 0,
+            "sd": 0.0,
+            "changed": null
+          },
+          {
+            "low": 0,
+            "high": 0,
+            "sd": 0.0,
+            "changed": 0
+          },
+          {
+            "low": 0,
+            "high": 0,
+            "sd": 0.0,
+            "changed": 0
+          }
+        ]
+      }
+    },
+    "method": {
+      "width": 90,
+      "height": 160,
+      "grayScaleMax": 255,
+      "changedIfDeltaAbove": 8
+    },
+    "publicSwitch": [
+      {
+        "low": 0,
+        "high": 241,
+        "sd": 44.5,
+        "changed": null
+      },
+      {
+        "low": 0,
+        "high": 241,
+        "sd": 46.7,
+        "changed": 2249
+      },
+      {
+        "low": 0,
+        "high": 242,
+        "sd": 46.5,
+        "changed": 1814
+      }
+    ],
+    "publicStart": [
+      {
+        "low": 0,
+        "high": 239,
+        "sd": 46.5,
+        "changed": null
+      },
+      {
+        "low": 0,
+        "high": 245,
+        "sd": 61.3,
+        "changed": 4234
+      },
+      {
+        "low": 0,
+        "high": 242,
+        "sd": 41.6,
+        "changed": 4291
+      }
+    ],
+    "publicMiddle": [
+      {
+        "low": 0,
+        "high": 255,
+        "sd": 43.6,
+        "changed": null
+      },
+      {
+        "low": 0,
+        "high": 244,
+        "sd": 49.8,
+        "changed": 4075
+      },
+      {
+        "low": 0,
+        "high": 244,
+        "sd": 45.9,
+        "changed": 4061
+      }
+    ],
+    "publicEnd": [
+      {
+        "low": 0,
+        "high": 255,
+        "sd": 52.1,
+        "changed": null
+      },
+      {
+        "low": 0,
+        "high": 255,
+        "sd": 52.6,
+        "changed": 4060
+      },
+      {
+        "low": 0,
+        "high": 255,
+        "sd": 57.1,
+        "changed": 4188
+      }
+    ],
+    "ownedStart": [
+      {
+        "low": 0,
+        "high": 237,
+        "sd": 67.7,
+        "changed": null
+      },
+      {
+        "low": 0,
+        "high": 237,
+        "sd": 67.9,
+        "changed": 1021
+      },
+      {
+        "low": 0,
+        "high": 237,
+        "sd": 67.8,
+        "changed": 1019
+      }
+    ],
+    "ownedMiddle": [
+      {
+        "low": 0,
+        "high": 237,
+        "sd": 67.8,
+        "changed": null
+      },
+      {
+        "low": 0,
+        "high": 237,
+        "sd": 68.1,
+        "changed": 1004
+      },
+      {
+        "low": 0,
+        "high": 237,
+        "sd": 67.5,
+        "changed": 998
+      }
+    ],
+    "ownedEnd": [
+      {
+        "low": 0,
+        "high": 237,
+        "sd": 68.0,
+        "changed": null
+      },
+      {
+        "low": 0,
+        "high": 238,
+        "sd": 67.8,
+        "changed": 1018
+      },
+      {
+        "low": 0,
+        "high": 237,
+        "sd": 67.6,
+        "changed": 847
+      }
+    ]
+  }
+}

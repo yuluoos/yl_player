@@ -133,12 +133,32 @@ emulator. For USB, select a test device and use unoccupied ports.
 ```
 
 The default and minimum duration is 360 seconds. The 660-second run covers
-two previously observed interruptions on CPH2065. The debug observer samples
-the player clock and position together about every 250 ms. The test requires
-one connection, continuing video output, zero rebuffers, at most 250 ms of
-step error and less than one second of cumulative drift. `YL_RTMP_CLOCK`
-records include buffer extrema and dropped frames. Use the owned real-time
-publisher at normal speed. These bounds apply to this fixture only.
+two previously observed interruptions on CPH2065. For 30 minutes pass both
+`--dart-define=YL_RTMP_CLOCK_SECONDS=1800` and
+`--dart-define=YL_RTMP_EXTENDED_SOAK=true` so the host allows 40 minutes.
+
+The first video frame can arrive before Bluetooth audio starts. The observer
+checks every 50 ms for at least 100 ms of media progress and a new frame
+within 1500 ms. Startup still rejects forward jumps above 250 ms and drift
+of one second or more. `YL_RTMP_START` reports this interval separately.
+The full requested duration then runs with paired position and monotonic
+clock samples about every 250 ms. The test requires one connection, continuing
+video output, zero rebuffers, at most 250 ms of step error and less than one
+second of cumulative drift. `YL_RTMP_CLOCK` records include buffer extrema and
+dropped frames. Use the owned real-time publisher at normal speed.
+
+Both Android tests enable Flutter's `fullyLive` frame policy. The player
+switches from a black placeholder to a texture or platform view after the
+first pump. Each five-second progress check must find the active surface
+under `YlPlayerView` with a nonempty size. Native rendered-frame counts alone
+cannot establish that the view was painted. Check the displayed image on
+the device separately, including after a channel switch.
+
+For a Bluetooth run, verify the active music route before and throughout
+playback. On CPH2065, the `Devices` line for `STREAM_MUSIC` in
+`adb shell dumpsys audio` should report `bt_a2dp`. Pairing alone does not
+establish the route. Record route changes separately from player failures.
+Avoid archiving raw device dumps, which can contain personal identifiers.
 
 ## Focused runner regressions
 
@@ -229,3 +249,10 @@ run the normal peer and reverse TCP ports 19351 and 19352 as above.
   directly. Use only credential-free URLs without queries. Keep the source
   list and unfiltered logs out of version control. Remove the mappings and
   disposable APK after each run.
+- To follow the channel switches with an uninterrupted run on the first
+  reviewed channel, pass `--dart-define=YL_RTMP_PUBLIC_CLOCK_SECONDS=1800`
+  to the subscription test. Set the duration to at least 360 seconds and
+  put an audio/video channel first. This opt-in test applies the same clock
+  and buffer checks and checks for reported reconnects. A failure on an
+  external feed requires investigation of the network and source as well as
+  the player. Only the controlled test has an independent connection count.

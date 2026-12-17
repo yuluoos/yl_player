@@ -2148,6 +2148,16 @@
       "path": "docs/superpowers/reports/evidence/2026-12-16-android-cph2065/rtmp-clock.json",
       "sha256": "53c7f2fc5267c250f0f7c339f08ad03aefd58fa5405818108cf64f0defa3944c",
       "kind": "report"
+    },
+    "android-rtmp-a2dp-20261217": {
+      "path": "docs/superpowers/reports/2026-12-17-android-rtmp-a2dp.md",
+      "sha256": "a3324bac7a36230f990d14b7cc6f52883dad4edadc3a7278a5a4d2451b696b22",
+      "kind": "report"
+    },
+    "android-rtmp-a2dp-receipt-20261217": {
+      "path": "docs/superpowers/reports/evidence/2026-12-17-android-cph2065/rtmp-a2dp.json",
+      "sha256": "581fff3204dfbb966e049725ae03b3849d965dfae8a027ac7939f23762dffab4",
+      "kind": "report"
     }
   },
   "rows": [
@@ -2808,7 +2818,6 @@
       "verification": "not_run",
       "evidence": [
         "p05",
-        "remaining-acceptance-20261026",
         "android-oppo-playback-regressions-20261121",
         "android-oppo-network-and-resource-regressions-20261121",
         "android-oppo-dash-network-and-resolver-20261121",
@@ -2826,10 +2835,11 @@
         "android-cph2065-playback-20261215",
         "android-cph2065-playback-receipt-20261215",
         "android-cph2065-stability-20261215",
-        "android-rtmp-clock-20261216"
+        "android-rtmp-clock-20261216",
+        "android-rtmp-a2dp-20261217"
       ],
       "acceptance": null,
-      "nextAction": "verify-system-trusted-rtmps-and-validate-long-run-audio-routes"
+      "nextAction": "verify-system-trusted-rtmps-tv-and-long-run-audio-route-transitions"
     },
     {
       "requirement": "CAP-RTMP",
@@ -3654,7 +3664,9 @@
         "android-cph2065-sweep-20261203",
         "android-cph2065-airpods-20261203",
         "android-rtmp-clock-20261216",
-        "android-rtmp-clock-receipt-20261216"
+        "android-rtmp-clock-receipt-20261216",
+        "android-rtmp-a2dp-20261217",
+        "android-rtmp-a2dp-receipt-20261217"
       ],
       "acceptance": null,
       "nextAction": "requalify-focus-and-route-matrix-on-new-source-after-airpods-round-trip"
@@ -3714,7 +3726,9 @@
         "android-cph2065-stability-20261215",
         "android-cph2065-stability-receipt-20261215",
         "android-rtmp-clock-20261216",
-        "android-rtmp-clock-receipt-20261216"
+        "android-rtmp-clock-receipt-20261216",
+        "android-rtmp-a2dp-20261217",
+        "android-rtmp-a2dp-receipt-20261217"
       ],
       "acceptance": "apple-1202-android-reg-buf-acceptance",
       "nextAction": "revalidate-on-relevant-source-or-acceptance-change"
