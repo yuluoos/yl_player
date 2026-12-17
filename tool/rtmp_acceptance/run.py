@@ -30,6 +30,7 @@ class Proxy:
         self.closed = 0
         self.hold = False
         self.silent = False
+        self.tls_starts = 0
         self.errors = []
         self.history = []
         self.control_clients = 0
@@ -40,7 +41,7 @@ class Proxy:
     def stats(self):
         return dict(accepted=self.accepted, closed=self.closed, active=len(self.clients),
                     heldBytes=sum(c['size'] for c in self.clients), errors=self.errors,
-                    history=self.history, peakHeldBytes=self.peak_held)
+                    history=self.history, peakHeldBytes=self.peak_held, tlsStarts=self.tls_starts)
 
     async def reader(self, downstream, output):
         if len(self.clients) >= 8:
@@ -58,6 +59,9 @@ class Proxy:
         tasks = []
         try:
             if client['silent']:
+                # Count only the TLS record type. Never retain a client payload.
+                if await downstream.read(1) == b'\x16':
+                    self.tls_starts += 1
                 while await downstream.read(65536):
                     pass
                 return

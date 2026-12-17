@@ -1,0 +1,98 @@
+{
+  "date": "2026-12-17",
+  "device": "CPH2065",
+  "api": 31,
+  "baseCommit": "9eb2a44cc82d2c59ae062d99d56922b0c322f12d",
+  "build": "Flutter debug",
+  "apkSha256": "e7ed28f37232b8977255b3627b6066fc8a72db10cd5736d914ec81d7d3090941",
+  "sourceSha256": {
+    "packages/yl_player/example/integration_test/android_rtmps_recovery_test.dart": "84f0d8df3ee1e30ed7536804b1b9e5da0ad2e0db0ac4e87a82df5ba563814261",
+    "tool/rtmp_acceptance/run.py": "9066181cf9148ae779b98b7533ec3c5bb86bb0618b98e82cbd80a58f2b51add3",
+    "tool/rtmp_acceptance/secure.py": "e9b79e53b5bc76475d984195414aad58fb525c8606c53ab7ea1552c2e9068831",
+    "tool/consumer_fixtures/apple_flutter/Resources/h264_aac.flv": "cfe009b1b03b6cacf4ae9f037eed4441a32b99508d4fabccb429bea439cf570b"
+  },
+  "scope": {
+    "media": "H.264/AAC",
+    "transport": "RTMPS",
+    "trustedBy": "temporary loopback debug CA",
+    "externalChannel": false,
+    "playerMuted": true
+  },
+  "silentTls": {
+    "cancelAndCloseMs": 82,
+    "timeoutAndCloseMs": 10105,
+    "timeoutCode": "network.rtmp_handshake_failed",
+    "cancelCode": "load.cancelled",
+    "admittedSessions": 0
+  },
+  "shortHold": {
+    "releasedMs": 2127,
+    "playingMs": 2277,
+    "reopened": false
+  },
+  "recovery": {
+    "retryDelayMs": [
+      500,
+      1000,
+      2000
+    ],
+    "timeToRetryObservationMs": [
+      15135,
+      990,
+      979
+    ],
+    "stallToPlayingMs": 17691,
+    "dropToPlayingMs": 3676,
+    "sameSession": true,
+    "stopDuringThirdBackoff": true,
+    "idleCheckAfterStopMs": 2500,
+    "playingWindows": [
+      {
+        "attempt": 0,
+        "positionMs": 3015,
+        "frames": 71,
+        "audioFrames": 145408,
+        "phase": "initial"
+      },
+      {
+        "attempt": 0,
+        "positionMs": 3009,
+        "frames": 71,
+        "audioFrames": 145408,
+        "phase": "shortHold"
+      },
+      {
+        "attempt": 1,
+        "positionMs": 3010,
+        "frames": 72,
+        "audioFrames": 147456,
+        "phase": "inactivityTimeout"
+      },
+      {
+        "attempt": 2,
+        "positionMs": 3008,
+        "frames": 71,
+        "audioFrames": 145408,
+        "phase": "disconnect"
+      }
+    ]
+  },
+  "tls": {
+    "protocol": "TLSv1.2",
+    "handshakes": {
+      "19353": 3,
+      "19354": 0,
+      "19355": 0
+    }
+  },
+  "proxy": {
+    "accepted": 5,
+    "closed": 5,
+    "active": 0,
+    "tlsStarts": 2,
+    "peakHeldBytes": 638575,
+    "heldBytes": 0,
+    "errors": [],
+    "cleanupComplete": true
+  }
+}

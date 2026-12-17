@@ -127,6 +127,19 @@ class ProxyReaderTest(unittest.IsolatedAsyncioTestCase):
         self.module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(self.module)
 
+    async def test_silent_peer_counts_only_initial_tls_record_once_per_socket(self):
+        proxy = self.module.Proxy()
+        proxy.silent = True
+        for payload, starts in [(b'', 0), (b'\x03\x16', 0), (b'\x16\x16', 1), (b'\x16', 2)]:
+            downstream = asyncio.StreamReader()
+            downstream.feed_data(payload)
+            downstream.feed_eof()
+            await asyncio.wait_for(proxy.reader(downstream, MemoryWriter()), 1)
+            self.assertEqual(proxy.stats()['tlsStarts'], starts)
+            self.assertEqual(proxy.stats()['heldBytes'], 0)
+            self.assertEqual(proxy.errors, [])
+        self.assertEqual(proxy.closed, 4)
+
     async def test_repeated_eof_retires_reader_tasks(self):
         proxy = self.module.Proxy()
         tracked_counts = []

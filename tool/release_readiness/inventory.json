@@ -2198,6 +2198,16 @@
       "path": "docs/superpowers/reports/evidence/2026-12-17-android-cph2065/rtmps-system.json",
       "sha256": "1602b57339dabecd692c2dbad341a74102abfaa8b130863cce1d26ae8b60e4e7",
       "kind": "report"
+    },
+    "android-rtmps-recovery-20261217": {
+      "path": "docs/superpowers/reports/2026-12-17-android-rtmps-recovery.md",
+      "sha256": "87e9c32bd8e39bdf6af6e25c21e9997d53c148e1a755aed1aca667246d6c09ff",
+      "kind": "report"
+    },
+    "android-rtmps-recovery-receipt-20261217": {
+      "path": "docs/superpowers/reports/evidence/2026-12-17-android-cph2065/rtmps-recovery.json",
+      "sha256": "64d8a0c95c29063465f4826ea53462fcd16e7655317e7f06212a7be30af012b1",
+      "kind": "report"
     }
   },
   "rows": [
@@ -2861,13 +2871,11 @@
         "android-mitv-remaining-acceptance-20261122",
         "android-mitv-decoder-playback-retest-20261122",
         "android-mitv-request-budgets-consumer-20261122",
-        "current-candidate-20261125",
         "android-jvm-and-emulators-fca3d1ca",
         "android-mitv-distribution-rtmp-20261202",
         "android-mitv-rtmp-timestamps-and-format-20261202",
         "android-mitv-output-and-input-scope-20261202",
         "android-mitv-signed-enhanced-and-audio-only-rtmp-20261202",
-        "android-cph2065-sweep-20261203",
         "android-cph2065-rtmp-20261203",
         "android-cph2065-playback-20261215",
         "android-cph2065-playback-receipt-20261215",
@@ -2876,7 +2884,9 @@
         "android-rtmp-a2dp-20261217",
         "android-rtmp-route-switch-20261217",
         "android-rtmps-system-20261217",
-        "android-rtmps-system-receipt-20261217"
+        "android-rtmps-system-receipt-20261217",
+        "android-rtmps-recovery-20261217",
+        "android-rtmps-recovery-receipt-20261217"
       ],
       "acceptance": null,
       "nextAction": "verify-external-rtmps-tv-and-long-run-audio-route-transitions"

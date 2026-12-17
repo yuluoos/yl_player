@@ -330,6 +330,28 @@ removes its temporary resources on exit and rejects any accepted handshake
 on either invalid endpoint. The trusted endpoint permits the initial open
 and at most one restoration per rejected source replacement. Remove the test APK and reverse mappings afterwards.
 
+### Android RTMPS interruptions
+
+Run `android_rtmps_recovery_test.dart` separately in the disposable debug
+example under the same `secure.py` command. Reverse TCP 19351, 19352 and
+19353. Run Flutter with the expanded reporter and the selected device.
+The test mutes only the player. Keep the app visible throughout.
+
+The silent proxy on 19351 counts connections starting with the TLS handshake
+record type (0x16) in `tlsStarts`. The test waits for this byte before
+cancelling one load and letting the next hit its setup deadline. Neither
+connection should create a session. The remaining three connections pass
+through TLS on 19353. A short hold must reach buffering and resume on the
+same connection. A sustained hold and a dropped connection each require one
+fresh TLS handshake. All four playback windows check the mounted Flutter
+surface, decoded video, AudioTrack head and position on the original session.
+Stop during the final backoff and check for no reopen after the deadline.
+
+Expect two passing tests, three authenticated handshakes on 19353, none on
+19354 or 19355, and a final proxy receipt with two TLS starts on silent
+sockets, five accepted and closed connections, no errors and no active reader.
+The test uses a debug-only loopback CA. Run system trust coverage separately.
+
 ### Android system trust on a physical device
 
 Build `:yl_player_android:assembleDebugAndroidTest` from the example Android
