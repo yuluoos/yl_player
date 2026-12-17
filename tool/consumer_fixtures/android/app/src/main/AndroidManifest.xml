@@ -2,6 +2,10 @@
     <application
         android:name=".ConsumerApplication"
         android:label="yl_player_android_consumer">
+        <!-- Give R8 a real embedding entry point so the plugin is reachable. -->
+        <activity
+            android:name="io.flutter.embedding.android.FlutterActivity"
+            android:exported="false" />
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />

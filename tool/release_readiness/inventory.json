@@ -2208,6 +2208,16 @@
       "path": "docs/superpowers/reports/evidence/2026-12-17-android-cph2065/rtmps-recovery.json",
       "sha256": "64d8a0c95c29063465f4826ea53462fcd16e7655317e7f06212a7be30af012b1",
       "kind": "report"
+    },
+    "local-release-20261217": {
+      "path": "docs/superpowers/reports/2026-12-17-local-release.md",
+      "sha256": "f89a80c9d567b8420d6933f85f4ff7f2708cc44057d781f511a021c45760a93b",
+      "kind": "report"
+    },
+    "local-release-checks-20261217": {
+      "path": "docs/superpowers/reports/evidence/2026-12-17-local-release/checks.json",
+      "sha256": "fbb7aca6977fa1ad9b49bd459290e6348c2092bb29b14acfaa3131486ddb259e",
+      "kind": "report"
     }
   },
   "rows": [
@@ -4233,8 +4243,6 @@
         "p04",
         "p05",
         "p08",
-        "remaining-acceptance-20261026",
-        "remaining-main-merge-20261027",
         "remaining-local-acceptance-20261028",
         "remaining-device-acceptance-20261105",
         "ci-gates-20261111",
@@ -4248,7 +4256,9 @@
         "android-mitv-signed-subtitle-window-fix-20261202",
         "android-mitv-current-scope-review-20261202",
         "android-mitv-vod-hot-switch-20261202",
-        "apple-1202-distribution"
+        "apple-1202-distribution",
+        "local-release-20261217",
+        "local-release-checks-20261217"
       ],
       "acceptance": null,
       "nextAction": "qualify-remaining-distribution-profiles-and-consumer-scenarios"
@@ -4273,7 +4283,9 @@
         "release-ci-188",
         "hosted-ci-195",
         "release-ci-195",
-        "apple-1202-artifact"
+        "apple-1202-artifact",
+        "local-release-20261217",
+        "local-release-checks-20261217"
       ],
       "acceptance": null,
       "nextAction": "run-hosted-ci-and-release-gate-on-reviewed-source"

@@ -117,10 +117,14 @@ EOF
   grep -q 'project :yl_player_android' "$logs/android-dependencies.log" || { echo "Android graph omits yl_player_android" >&2; exit 1; }
   grep -q 'io.flutter:flutter_embedding_debug' "$logs/android-dependencies.log" || { echo "Android graph omits real Flutter embedding" >&2; exit 1; }
   run_logged android-assemble-debug "$android_host/android/gradlew" -p "$android_host/android" :app:assembleDebug --stacktrace
-  apk=$android_host/build/app/outputs/apk/debug/app-debug.apk
-  [ -f "$apk" ] || apk=$android_host/android/app/build/outputs/apk/debug/app-debug.apk
+  outputs=$android_host/android/app/build/outputs
+  [ -f "$outputs/apk/debug/app-debug.apk" ] || outputs=$android_host/build/app/outputs
+  apk=$outputs/apk/debug/app-debug.apk
   [ -f "$apk" ] || { echo "Android consumer APK is missing" >&2; exit 1; }
-  printf '{"case":"android","manager":"flutter-gradle","compileSdk":36,"minSdk":24,"java":17,"apk":"%s"}\n' "$apk" > "$logs/android-result.json"
+  run_logged android-assemble-release "$android_host/android/gradlew" -p "$android_host/android" :app:assembleRelease --stacktrace
+  run_logged android-verify-release python3 -B "$YL_REPO_ROOT/tool/consumer_fixtures/android/verify_release.py" \
+    "$apk" "$outputs/apk/release/app-release-unsigned.apk" \
+    "$outputs/mapping/release/mapping.txt" "$logs/android-result.json"
 fi
 
 if [ "$mode" = all ] || [ "$mode" = apple ]; then

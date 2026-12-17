@@ -84,7 +84,8 @@ void main() {
           final resumedPosition = controller.state.timeline.position;
           await stateWhere(
             controller,
-            (s) => s.sessionId == old.id && s.timeline.position > resumedPosition,
+            (s) =>
+                s.sessionId == old.id && s.timeline.position > resumedPosition,
           );
         } else {
           expect(controller.state.sessionId, isNull);

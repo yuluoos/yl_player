@@ -1,0 +1,138 @@
+{
+  "date": "2026-12-17",
+  "baseCommit": "ca39e89522d4ca5fb350f5e7ef5ce213a38b5e65",
+  "localOnly": true,
+  "releaseAcceptance": false,
+  "packageSourceHash": "b9cb77e02dc0a74fdfe313ed1ca32eb4e91f7ad1d71552854ae94cb4bec92353",
+  "pubspecLockSha256": "6eb931531ba406893ba260af8588618c98eb2630f768c1ea52b4c742bb8b284d",
+  "changedInputSha256": {
+    "packages/yl_player/example/integration_test/android_rtmp_subscription_test.dart": "ee9f83bfdbcae1994c4b22f9b1388fdb4d9822da2b7091e18ef99390ddefb4e9",
+    "packages/yl_player/example/integration_test/android_rtmp_headset_test.dart": "8bf80686b32f7ffb227796d5a22331c99dfca86e7a11c2f01bd1447eecb05cc1",
+    "packages/yl_player/example/integration_test/android_rtmp_audio_route_test.dart": "5675e587522e67ef4e59730188f80c097243444e13a08007252805596712a09e",
+    "packages/yl_player/example/integration_test/apple_session_replacement_test.dart": "ac9810ef8e56f7ec0dc2aafc5f09205ee9d120c2f751e6dc4c8ac777f295ac64",
+    "packages/yl_player/example/integration_test/rtmp_sustained_playback_test.dart": "04bccde98a2fe92803cbad570b586926a00ebff2b9b7226e959bb5c6203b8681",
+    "packages/yl_player/example/integration_test/android_rtmp_audio_focus_test.dart": "a6844e6864f53d6858afe74d43f8d06bff9c1e6074e60ac4ff15f5f4638185d7",
+    "tool/check_consumers.sh": "8c5ceea54ad719ea95e9582c8c706f0f96b252126ebb602ced70d47ce0468d1a",
+    "tool/consumer_fixtures/android/app/src/main/AndroidManifest.xml": "bfa585d55a736422dce7c1882d680c95f1294a87cf70f888eab48fafea73d267",
+    "tool/consumer_fixtures/android/verify_release.py": "187d9626604331e79c57af5b1eeca7c7480f6b130ede1cdbe3ef20ded1cdac7e",
+    "tool/check_foundation.sh": "fc1acc72902972ba27149fe97056229432ffa4e3522890e3482098bfcdfb049c",
+    "tool/test_consumers.py": "125430b6e6a387b3090594875063378e5dbcdf26ebe69ac34766b66a10085d6a"
+  },
+  "tools": {
+    "flutter": "3.44.0",
+    "dart": "3.12.0",
+    "python": "3.12.16",
+    "jdk": 17,
+    "androidBuildTools": "36.0.0"
+  },
+  "stages": {
+    "foundation": {
+      "outcome": "passed",
+      "logSha256": "60de020b0108dbde56416327be0eccf581dce39a3b4dd7952dd44ea5e4823c1b"
+    },
+    "drift": {
+      "outcome": "passed",
+      "logSha256": "b7fbdd8f1bb04195da304cd6b8768f87be759ff3fdbc7018dc66dfb76e7aacb0"
+    },
+    "public-surface": {
+      "outcome": "passed",
+      "logSha256": "ff2eea4341e7b27a7de4d1740921a193b54c9b034d2ef2601bfc9fbc62e58edf"
+    },
+    "artifact": {
+      "outcome": "passed",
+      "logSha256": "4180f3e67630fcc4043deb5a5e927b92e076f3785ca66ea8f771469dbc562691"
+    },
+    "final": {
+      "outcome": "passed",
+      "logSha256": "07ae6a0912f66636e37474eae4aeb5e1912ceff382a6c53a0e848d6849ae35a3"
+    },
+    "publication": {
+      "outcome": "passed",
+      "logSha256": "7a4c66de4355f0c6335b8dccd3c1253b42eeaf6b15966f5ff218dac12c811eeb"
+    }
+  },
+  "publication": {
+    "dryRunOnly": true,
+    "packages": [
+      "yl_player_platform_interface",
+      "yl_player_media_core",
+      "yl_player_media_delivery",
+      "yl_player_android",
+      "yl_player_apple",
+      "yl_player_source_resolver",
+      "yl_player",
+      "yl_player_cast",
+      "yl_player_cast_player_adapter"
+    ],
+    "warnings": 0
+  },
+  "foundation": {
+    "networkTests": 283,
+    "benchmarkTests": 294,
+    "dolbyReferenceSkipped": 16,
+    "separateHevcProbePasses": 2,
+    "historicalAppleEvidenceSkipped": 1,
+    "flutterPassesByInvocation": [
+      150,
+      1724,
+      112,
+      102,
+      1,
+      158,
+      11,
+      48,
+      19,
+      48
+    ]
+  },
+  "android": {
+    "consumerOnly": true,
+    "releaseSigning": "unsigned",
+    "devicePlayback": false,
+    "variants": {
+      "3.44.0": {
+        "apkSha256": "761676dbaf2c7c6676bbf5636d720271b76158188d113719d169f66b9d361d7d",
+        "bytes": 52242825,
+        "bridgeClassPresent": true,
+        "zipalign16KiB": true,
+        "jniSha256": {
+          "lib/arm64-v8a/libyl_player_ffmpeg.so": "5452fe25d232a95e633471e9507d9f6cc92590d2e4b142a9526e5c4fbf300c3c",
+          "lib/armeabi-v7a/libyl_player_ffmpeg.so": "8d5ff18e27ddfde6e4e793f8665348aa8d67e024a3303e4e4ddf5014506187b9",
+          "lib/x86_64/libyl_player_ffmpeg.so": "aac0aa5baa0b54a5c8294f0e03888c9630aa211439dbd9611b4bfc15e1bdf86d"
+        },
+        "mappingSha256": "7947e99bda2a18e9077b743af76742ac463f58708f6e2f510342bc62894a4092",
+        "debugApkSha256": "80b04b85e47fec9fb975f0df3178e9309e736f3f361602b56d854bea951867e2",
+        "r8Version": "9.0.32",
+        "gradle": "9.1.0",
+        "agp": "9.0.1"
+      },
+      "3.50.0": {
+        "apkSha256": "39d275a47bfbdcd5312bc718f33271a8f522d159b5cb38a9f49bd011af9ebe4b",
+        "bytes": 51913337,
+        "bridgeClassPresent": true,
+        "zipalign16KiB": true,
+        "jniSha256": {
+          "lib/arm64-v8a/libyl_player_ffmpeg.so": "5452fe25d232a95e633471e9507d9f6cc92590d2e4b142a9526e5c4fbf300c3c",
+          "lib/armeabi-v7a/libyl_player_ffmpeg.so": "8d5ff18e27ddfde6e4e793f8665348aa8d67e024a3303e4e4ddf5014506187b9",
+          "lib/x86_64/libyl_player_ffmpeg.so": "aac0aa5baa0b54a5c8294f0e03888c9630aa211439dbd9611b4bfc15e1bdf86d"
+        },
+        "mappingSha256": "88c23231870644b2143161a728c6244a1ebbe93e0cc3f05a06caa0151f57e295",
+        "debugApkSha256": "df0a46b64fa53b0dc67d9b5f5decd34c53df04e153c49d8d08b222ede90562d0",
+        "r8Version": "9.3.16",
+        "gradle": "9.5.0",
+        "agp": "9.3.1"
+      }
+    },
+    "beforeAddingActivityFlutter350": {
+      "apkSha256": "4cd20bac6f30391cedcb8e91261db7f96fb031d3c1d1f062bab78202ec41a488",
+      "bytes": 50710814,
+      "bridgeClassPresent": false,
+      "zipalign16KiB": true
+    },
+    "verifiedWith": [
+      "dexdump",
+      "zipalign -c -P 16 4"
+    ]
+  },
+  "consumerAndGateRegressionTests": 22
+}

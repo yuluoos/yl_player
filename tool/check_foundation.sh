@@ -14,6 +14,11 @@ case "$mode" in
     ;;
 esac
 
+if [ "$(uname -s)" = Darwin ]; then
+  # The native audio budget test links FlutterMacOS before any Flutter tests run.
+  flutter precache --macos
+fi
+
 python3 -B -m unittest discover -s tool/playback_network -p 'test_*.py'
 python3 -B -m unittest discover -s tool/playback_benchmark -p 'test_*.py'
 python3 -B -m unittest discover -s tool/dash_sidx -p 'test_*.py'

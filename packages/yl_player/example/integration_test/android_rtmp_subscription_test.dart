@@ -56,51 +56,53 @@ void main() {
   // The video surface is installed asynchronously after the initial pump.
   IntegrationTestWidgetsFlutterBinding.ensureInitialized().framePolicy =
       LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
-  testWidgets('reviewed live channels render and advance after replacement', (
-    tester,
-  ) async {
-    final channels = await _channels();
-    final player = await appleController(tester);
-    final failures = <int>[];
-    for (var index = 0; index < channels.length; index++) {
-      final watch = Stopwatch()..start();
-      final previous = player.state.sessionId;
-      final receipt = <String, Object?>{'index': index};
-      try {
-        final session = await player.load(YlNetworkSource(channels[index]));
-        await readyAndPlay(player, session);
-        expect(session.id, isNot(previous));
-        receipt['firstFrameMs'] = watch.elapsedMilliseconds;
-        final start = player.state.timeline.position;
-        final current = await stateWhere(
-          player,
-          (s) =>
-              s.sessionId == session.id &&
-              (s.failure != null ||
-                  s.timeline.position >= start + const Duration(seconds: 10)),
-          timeout: const Duration(seconds: 25),
-        );
-        expect(current.failure, isNull);
-        expect(current.timeline.isLive, isTrue);
-        expect(current.videoGeometry, isNotNull);
-        expectRtmpSurface(player);
-        receipt.addAll({
-          'width': current.videoGeometry!.encodedSize.width,
-          'height': current.videoGeometry!.encodedSize.height,
-          'advancedMs': (current.timeline.position - start).inMilliseconds,
-          'rebufferCount': current.metrics.rebufferCount,
-        });
-      } on Object catch (error) {
-        failures.add(index);
-        receipt['failure'] = error is YlPlayerException
-            ? error.failure.code
-            : player.state.failure?.code ?? error.runtimeType.toString();
+  testWidgets(
+    'reviewed live channels render and advance after replacement',
+    (tester) async {
+      final channels = await _channels();
+      final player = await appleController(tester);
+      final failures = <int>[];
+      for (var index = 0; index < channels.length; index++) {
+        final watch = Stopwatch()..start();
+        final previous = player.state.sessionId;
+        final receipt = <String, Object?>{'index': index};
+        try {
+          final session = await player.load(YlNetworkSource(channels[index]));
+          await readyAndPlay(player, session);
+          expect(session.id, isNot(previous));
+          receipt['firstFrameMs'] = watch.elapsedMilliseconds;
+          final start = player.state.timeline.position;
+          final current = await stateWhere(
+            player,
+            (s) =>
+                s.sessionId == session.id &&
+                (s.failure != null ||
+                    s.timeline.position >= start + const Duration(seconds: 10)),
+            timeout: const Duration(seconds: 25),
+          );
+          expect(current.failure, isNull);
+          expect(current.timeline.isLive, isTrue);
+          expect(current.videoGeometry, isNotNull);
+          expectRtmpSurface(player);
+          receipt.addAll({
+            'width': current.videoGeometry!.encodedSize.width,
+            'height': current.videoGeometry!.encodedSize.height,
+            'advancedMs': (current.timeline.position - start).inMilliseconds,
+            'rebufferCount': current.metrics.rebufferCount,
+          });
+        } on Object catch (error) {
+          failures.add(index);
+          receipt['failure'] = error is YlPlayerException
+              ? error.failure.code
+              : player.state.failure?.code ?? error.runtimeType.toString();
+        }
+        debugPrint('YL_PUBLIC_RTMP=${jsonEncode(receipt)}');
       }
-      debugPrint('YL_PUBLIC_RTMP=${jsonEncode(receipt)}');
-    }
-    await player.stop();
-    expect(failures, isEmpty);
-  }, timeout: const Timeout(Duration(minutes: 5)));
+      await player.stop();
+      expect(failures, isEmpty);
+    },
+    timeout: const Timeout(Duration(minutes: 5)),
+  );
 
   const seconds = int.fromEnvironment('YL_RTMP_PUBLIC_CLOCK_SECONDS');
   if (seconds != 0) {

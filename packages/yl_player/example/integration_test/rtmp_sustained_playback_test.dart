@@ -29,15 +29,7 @@ void main() {
         if (state.timeline.position <= lastPosition ||
             state.status == YlPlaybackStatus.paused) {
           debugPrint(
-            'YL_RTMP_INTERRUPTION=${jsonEncode({
-              'elapsedMs': clock.elapsedMilliseconds,
-              'positionMs': state.timeline.position.inMilliseconds,
-              'bufferedPositionMs': state.timeline.bufferedPosition.inMilliseconds,
-              'status': state.status.name,
-              'lifecycle': binding.lifecycleState?.name,
-              'reconnectCount': state.metrics.reconnectCount,
-              'failureCode': state.failure?.code,
-            })}',
+            'YL_RTMP_INTERRUPTION=${jsonEncode({'elapsedMs': clock.elapsedMilliseconds, 'positionMs': state.timeline.position.inMilliseconds, 'bufferedPositionMs': state.timeline.bufferedPosition.inMilliseconds, 'status': state.status.name, 'lifecycle': binding.lifecycleState?.name, 'reconnectCount': state.metrics.reconnectCount, 'failureCode': state.failure?.code})}',
           );
         }
         expect(state.sessionId, session.id);
