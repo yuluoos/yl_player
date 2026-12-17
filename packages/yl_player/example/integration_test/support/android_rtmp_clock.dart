@@ -115,6 +115,12 @@ Future<void> observeRtmpClock(
           maxDrift >= 1000) {
         final metrics = {
           ...sample,
+          if (maxStepError > 250) ...{
+            'stepMs': step,
+            'progressMs': delta('positionMs', previous),
+            'previousRendered': previous['rendered'],
+            'previousPositionMs': previous['positionMs'],
+          },
           'elapsedMs': elapsed,
           'samples': samples,
           'maxStepErrorMs': maxStepError,

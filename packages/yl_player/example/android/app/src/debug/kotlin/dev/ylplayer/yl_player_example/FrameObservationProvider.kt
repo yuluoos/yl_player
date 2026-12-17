@@ -74,6 +74,7 @@ private class FrameObservation(private val flutter: FlutterEngine, private val a
                     "watchRelease" -> install(call.argument<String>("sessionId")!!, true, result, watchOnly = true)
                     "resources" -> result.success(resources(call.argument<Boolean>("collect") == true))
                     "clockMs" -> result.success(android.os.SystemClock.elapsedRealtime())
+                    "a2dpAvailable" -> result.success(a2dpAvailable())
                     // Only the attached test player's output preference changes.
                     // A null preference restores the system-selected route.
                     "preferSpeaker" -> {
@@ -136,6 +137,11 @@ private class FrameObservation(private val flutter: FlutterEngine, private val a
         return field(plugin, "registry")!!
     }
 
+    // A paused track has no routed device. Observe headset availability
+    // independently while waiting for an explicit resume.
+    private fun a2dpAvailable() = audio.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
+        .any { it.type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP }
+
     // Inspect the routed track, not the requested device. The sink and
     // forwarding fields belong to the pinned Media3 1.11 debug dependency.
     private fun audioRoute(player: ExoPlayer): Map<String, Any>? {
@@ -156,9 +162,7 @@ private class FrameObservation(private val flutter: FlutterEngine, private val a
             AudioDeviceInfo.TYPE_BUILTIN_SPEAKER -> "speaker"
             else -> "other"
         }
-        val a2dpAvailable = audio.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
-            .any { it.type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP }
-        return mapOf("route" to route, "a2dpAvailable" to a2dpAvailable,
+        return mapOf("route" to route, "a2dpAvailable" to a2dpAvailable(),
             "head" to (track.playbackHeadPosition.toLong() and 0xffffffffL),
             "underruns" to track.underrunCount, "rate" to track.playbackParams.speed.toDouble())
     }

@@ -2178,6 +2178,16 @@
       "path": "docs/superpowers/reports/evidence/2026-12-17-android-cph2065/rtmp-bluetooth.json",
       "sha256": "909e1810f35d5621ba5ebdaa0a82716cc2945508c2a348b1e175cab107a1135d",
       "kind": "report"
+    },
+    "android-rtmp-focus-20261217": {
+      "path": "docs/superpowers/reports/2026-12-17-android-rtmp-focus.md",
+      "sha256": "66864dcfdff6b6611c4bf43ae698267154e387b09f58bbb68ce14ac506d39a89",
+      "kind": "report"
+    },
+    "android-rtmp-focus-receipt-20261217": {
+      "path": "docs/superpowers/reports/evidence/2026-12-17-android-cph2065/rtmp-focus.json",
+      "sha256": "7da118ed66d04511402acbb6787e1247d05b19209e2402ed3327796852fcbb93",
+      "kind": "report"
     }
   },
   "rows": [
@@ -3675,7 +3685,6 @@
         "remaining-main-merge-20261027",
         "remaining-local-acceptance-20261028",
         "android-oppo-playback-regressions-20261121",
-        "android-oppo-dash-network-and-resolver-20261121",
         "android-mitv-remaining-acceptance-20261122",
         "android-mitv-memory-lifecycle-and-focus-20261122",
         "android-mitv-output-and-input-scope-20261202",
@@ -3684,12 +3693,13 @@
         "android-cph2065-sweep-20261203",
         "android-cph2065-airpods-20261203",
         "android-rtmp-clock-20261216",
-        "android-rtmp-clock-receipt-20261216",
         "android-rtmp-a2dp-20261217",
         "android-rtmp-a2dp-receipt-20261217",
         "android-rtmp-route-switch-20261217",
         "android-rtmp-route-switch-receipt-20261217",
-        "android-rtmp-bluetooth-20261217"
+        "android-rtmp-bluetooth-20261217",
+        "android-rtmp-focus-20261217",
+        "android-rtmp-focus-receipt-20261217"
       ],
       "acceptance": null,
       "nextAction": "requalify-focus-and-route-matrix-on-new-source-after-airpods-round-trip"

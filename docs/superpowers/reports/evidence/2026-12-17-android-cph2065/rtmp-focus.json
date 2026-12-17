@@ -1,0 +1,380 @@
+{
+  "date": "2026-12-17",
+  "device": "CPH2065",
+  "api": 31,
+  "baseCommit": "ca34b9ca2155324542ff0f824dca995e465bdcc5",
+  "build": "debug",
+  "focusPeerSha256": "135be38d315bc291df1e5bc162fbf176cf3270f27cc750b4bbd3c7a4226a3e03",
+  "headset": {
+    "apkSha256": "f6c242fb6acebf0f91361962e112c69f229930de36008a5a126761d0a541c518",
+    "passed": false,
+    "proxy": {
+      "active": 0,
+      "accepted": 1,
+      "closed": 1,
+      "errors": [],
+      "outcome": {
+        "kind": "nonzero_exit",
+        "commandExitCode": 1
+      }
+    },
+    "cleanup": true,
+    "method": "Foreground, headset removed from system audio devices during playback. User closed charging case.",
+    "pauseVerified": true,
+    "reconnectTimeoutSeconds": 240,
+    "foregroundSamples": 244,
+    "samples": 244,
+    "a2dpSamples": 22,
+    "noActiveOutputSamples": 222,
+    "speakerSamples": 0,
+    "resumeVerified": false,
+    "restoredViaSettingsAfterExit": true
+  },
+  "diagnosticRuns": [
+    {
+      "apkSha256": "b3895fff3633acf09434e5cab49b022b62a6ab14b486355fd679b60c24d30a8e",
+      "passed": false,
+      "distinctPeers": true,
+      "peerPassed": true,
+      "proxy": {
+        "active": 0,
+        "accepted": 1,
+        "closed": 1,
+        "errors": [],
+        "outcome": {
+          "kind": "nonzero_exit",
+          "commandExitCode": 1
+        }
+      },
+      "cleanup": true,
+      "error": "255 ms step error before any focus request",
+      "windows": [
+        {
+          "elapsedMs": 4353,
+          "samples": 17,
+          "rendered": 98,
+          "dropped": 0,
+          "maxStepErrorMs": 255,
+          "maxDriftMs": 463,
+          "rebuffers": 0
+        }
+      ]
+    },
+    {
+      "apkSha256": "fccb1c9a7c260a0f275b3297946f4ecc889a8b4437cb0cb9650ee248a239bd8e",
+      "passed": false,
+      "distinctPeers": true,
+      "peerPassed": false,
+      "proxy": {
+        "active": 0,
+        "accepted": 2,
+        "closed": 2,
+        "errors": [],
+        "outcome": {
+          "kind": "nonzero_exit",
+          "commandExitCode": 1
+        }
+      },
+      "cleanup": true,
+      "error": "8 second timeout awaiting release after duck request",
+      "windows": [
+        {
+          "elapsedMs": 6189,
+          "samples": 24,
+          "rendered": 144,
+          "dropped": 0,
+          "maxStepErrorMs": 33,
+          "maxDriftMs": 356,
+          "rebuffers": 0
+        },
+        {
+          "elapsedMs": 6125,
+          "samples": 24,
+          "rendered": 292,
+          "dropped": 0,
+          "maxStepErrorMs": 14,
+          "maxDriftMs": 37,
+          "rebuffers": 0,
+          "case": "transient",
+          "manual": false,
+          "opens": 1
+        },
+        {
+          "elapsedMs": 6114,
+          "samples": 24,
+          "rendered": 148,
+          "dropped": 0,
+          "maxStepErrorMs": 26,
+          "maxDriftMs": 110,
+          "rebuffers": 0,
+          "case": "long-transient",
+          "manual": false,
+          "opens": 2
+        }
+      ]
+    },
+    {
+      "apkSha256": "eb1ecf8475bdfb286d8dc537f31b11903aac18bd21f3a9d6c03c3902ed593c51",
+      "passed": false,
+      "distinctPeers": true,
+      "peerPassed": false,
+      "proxy": {
+        "active": 0,
+        "accepted": 2,
+        "closed": 2,
+        "errors": [],
+        "outcome": {
+          "kind": "nonzero_exit",
+          "commandExitCode": 1
+        }
+      },
+      "cleanup": true,
+      "error": "8 second timeout awaiting transient focus request for the user-pause case",
+      "windows": [
+        {
+          "elapsedMs": 6172,
+          "samples": 24,
+          "rendered": 148,
+          "dropped": 0,
+          "maxStepErrorMs": 30,
+          "maxDriftMs": 155,
+          "rebuffers": 0
+        },
+        {
+          "elapsedMs": 6125,
+          "samples": 24,
+          "rendered": 295,
+          "dropped": 0,
+          "maxStepErrorMs": 28,
+          "maxDriftMs": 65,
+          "rebuffers": 0,
+          "case": "transient",
+          "manual": false,
+          "opens": 1
+        },
+        {
+          "elapsedMs": 6101,
+          "samples": 24,
+          "rendered": 149,
+          "dropped": 0,
+          "maxStepErrorMs": 27,
+          "maxDriftMs": 51,
+          "rebuffers": 0,
+          "case": "long-transient",
+          "manual": false,
+          "opens": 2
+        },
+        {
+          "elapsedMs": 6125,
+          "samples": 24,
+          "rendered": 297,
+          "dropped": 0,
+          "maxStepErrorMs": 19,
+          "maxDriftMs": 35,
+          "rebuffers": 0,
+          "case": "duck",
+          "manual": false,
+          "opens": 2
+        },
+        {
+          "elapsedMs": 6163,
+          "samples": 24,
+          "rendered": 447,
+          "dropped": 0,
+          "maxStepErrorMs": 14,
+          "maxDriftMs": 25,
+          "rebuffers": 0,
+          "case": "gain",
+          "manual": true,
+          "opens": 2
+        }
+      ]
+    }
+  ],
+  "firstIsolatedRun": {
+    "apkSha256": "eabde9abda18fd1981dd0511bfb299aa99dadf00268aad39bf1a39e6340491f8",
+    "passed": true,
+    "peerPassed": true,
+    "proxy": {
+      "active": 0,
+      "accepted": 2,
+      "closed": 2,
+      "errors": [],
+      "outcome": {
+        "kind": "success",
+        "commandExitCode": 0
+      }
+    },
+    "cleanup": true,
+    "partialLog": true,
+    "completed": [
+      "transient",
+      "long-transient",
+      "duck",
+      "gain",
+      "user-pause"
+    ]
+  },
+  "localAudio": {
+    "apkSha256": "5431b1fe0e5c9429547660c2061ce17102c0c494071534552865d0ef8f41e785",
+    "passed": true,
+    "distinctPeers": true,
+    "peerPassed": true,
+    "cases": [
+      {
+        "case": "transient",
+        "session": "a1-s1",
+        "afterMs": 1298,
+        "automatic": true
+      },
+      {
+        "case": "long-transient",
+        "session": "a2-s1",
+        "afterMs": 1296,
+        "automatic": true
+      },
+      {
+        "case": "duck",
+        "session": "a3-s1",
+        "afterMs": 1177,
+        "automatic": true
+      },
+      {
+        "case": "gain",
+        "session": "a4-s1",
+        "afterMs": 1207,
+        "automatic": false
+      },
+      {
+        "case": "user-pause",
+        "session": "a5-s1",
+        "afterMs": 1192,
+        "automatic": false
+      },
+      {
+        "case": "app-managed",
+        "session": "a6-s1",
+        "afterMs": 1702,
+        "automatic": true
+      }
+    ]
+  },
+  "liveAudio": {
+    "apkSha256": "857bb808597a169f2f0200bbdd85280b81ff592f4f1202dea65ce61a5a27b7ef",
+    "passed": true,
+    "distinctPeers": true,
+    "peerPassed": true,
+    "proxy": {
+      "active": 0,
+      "accepted": 2,
+      "closed": 2,
+      "errors": [],
+      "outcome": {
+        "kind": "success",
+        "commandExitCode": 0
+      }
+    },
+    "cleanup": true,
+    "windows": [
+      {
+        "elapsedMs": 6188,
+        "samples": 24,
+        "rendered": 150,
+        "dropped": 0,
+        "maxStepErrorMs": 27,
+        "maxDriftMs": 73,
+        "rebuffers": 0
+      },
+      {
+        "elapsedMs": 6122,
+        "samples": 24,
+        "rendered": 331,
+        "dropped": 0,
+        "maxStepErrorMs": 25,
+        "maxDriftMs": 38,
+        "rebuffers": 0,
+        "case": "transient",
+        "manual": false,
+        "opens": 1
+      },
+      {
+        "elapsedMs": 6107,
+        "samples": 24,
+        "rendered": 148,
+        "dropped": 0,
+        "maxStepErrorMs": 32,
+        "maxDriftMs": 64,
+        "rebuffers": 0,
+        "case": "long-transient",
+        "manual": false,
+        "opens": 2
+      },
+      {
+        "elapsedMs": 6183,
+        "samples": 24,
+        "rendered": 329,
+        "dropped": 0,
+        "maxStepErrorMs": 24,
+        "maxDriftMs": 37,
+        "rebuffers": 0,
+        "case": "duck",
+        "manual": false,
+        "opens": 2
+      },
+      {
+        "elapsedMs": 6170,
+        "samples": 24,
+        "rendered": 516,
+        "dropped": 0,
+        "maxStepErrorMs": 12,
+        "maxDriftMs": 26,
+        "rebuffers": 0,
+        "case": "gain",
+        "manual": true,
+        "opens": 2
+      },
+      {
+        "elapsedMs": 6193,
+        "samples": 24,
+        "rendered": 704,
+        "dropped": 0,
+        "maxStepErrorMs": 26,
+        "maxDriftMs": 36,
+        "rebuffers": 0,
+        "case": "user-pause",
+        "manual": true,
+        "opens": 2
+      }
+    ],
+    "instrumentations": 5,
+    "systemSamples": {
+      "count": 50,
+      "visible": 50,
+      "a2dp": 40,
+      "speaker": 0,
+      "peerFocus": 8
+    },
+    "screenChangedPixelsOf14400": [
+      1040,
+      1048
+    ],
+    "responseMs": [
+      11,
+      5,
+      2,
+      10,
+      5,
+      2,
+      6,
+      2,
+      1,
+      9,
+      7,
+      2,
+      8,
+      4,
+      2
+    ],
+    "maxObservedUnderruns": 0
+  }
+}

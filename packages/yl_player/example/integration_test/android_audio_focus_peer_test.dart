@@ -1,31 +1,20 @@
-import 'dart:async';
-import 'dart:convert';
 import 'dart:io';
-import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:yl_player/yl_player.dart';
+
+import 'support/android_focus_peer.dart';
 import 'support/android_test_support.dart';
 
 // Run with YlAudioFocusPeerInstrumentedTest on the same API 26+ device.
 // The peer owns a separate UID and never starts an Activity.
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
-  late Socket peer;
-  late StreamIterator<String> replies;
+  late FocusCommand command;
   late File media;
-  Future<void> command(String request, String expected) async {
-    peer.writeln(request);
-    await peer.flush();
-    expect(
-      await replies.moveNext().timeout(const Duration(seconds: 8)),
-      isTrue,
-    );
-    expect(replies.current, expected);
-  }
 
   setUpAll(() async {
     final directory = await Directory.systemTemp.createTemp('yl-focus-');
@@ -36,46 +25,7 @@ void main() {
     media = await File('${directory.path}/audio.m4a').writeAsBytes(
       data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
     );
-    final server = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
-    final random = Random.secure();
-    final token = List.generate(
-      16,
-      (_) => random.nextInt(256).toRadixString(16).padLeft(2, '0'),
-    ).join();
-    try {
-      debugPrint('YL_AUDIO_FOCUS_PEER port=${server.port} token=$token');
-      peer = await server.first.timeout(const Duration(seconds: 45));
-    } finally {
-      await server.close();
-    }
-    replies = StreamIterator(
-      peer
-          .cast<List<int>>()
-          .transform(utf8.decoder)
-          .transform(const LineSplitter()),
-    );
-    addTearDown(() async {
-      try {
-        await command('close', 'closed');
-      } finally {
-        peer.destroy();
-        await replies.cancel();
-      }
-    });
-    expect(
-      await replies.moveNext().timeout(const Duration(seconds: 5)),
-      isTrue,
-    );
-    final hello = replies.current.split(' ');
-    expect(hello.length, 3);
-    expect(hello[0], token);
-    expect(int.parse(hello[2]), isNot(pid));
-    final status = await File('/proc/self/status').readAsString();
-    final uid = int.parse(
-      RegExp(r'^Uid:\s+(\d+)', multiLine: true).firstMatch(status)![1]!,
-    );
-    expect(int.parse(hello[1]), isNot(uid));
-    debugPrint('YL_FOCUS_IDENTITIES playerUid=$uid peerUid=${hello[1]}');
+    command = await connectFocusPeer();
   });
 
   for (final scenario in [

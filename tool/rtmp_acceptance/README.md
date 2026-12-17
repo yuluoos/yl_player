@@ -207,6 +207,62 @@ The test checks the available A2DP output and the actual playing track in
 `YL_RTMP_OUTPUT`. Compare them with the test process's active system audio
 route. The 8, 40 and 15 second clock checks exclude time in settings.
 
+### Headset disconnect with the player in the foreground
+
+Use `android_rtmp_headset_test.dart` with the same publisher and USB port
+mappings. Keep the phone unlocked and the test activity visible throughout.
+Start with a connected headset that can reconnect without opening settings.
+This case uses plugin-managed media audio. Allow for possible speaker output
+if the device fails to signal that the headset disconnected.
+
+1. At `YL_HEADSET=disconnect`, disconnect from the headset itself. For
+   earbuds, put both in the charging case and close it.
+2. At `YL_HEADSET=reconnect`, take the earbuds out and let them reconnect.
+   Keep the player visible and leave playback controls alone.
+
+The test allows four minutes for each action. Once paused, it checks the
+session, position and absence of a playing AudioTrack about every 250 ms.
+It verifies that A2DP disappeared for at least three seconds and that
+playback stays paused for two seconds after A2DP comes back. Only then does
+the test explicitly request playback. The same RTMP connection must survive
+the pause. Inspect system audio policy independently for speaker output.
+
+### Competing audio focus
+
+Use an API 26+ phone with A2DP active. Build the separate instrumentation
+APK with `:yl_player_android:assembleDebugAndroidTest` from the example's
+Android project. Install it under an unused test package ID. Keep the
+instrumentation APK separate from the disposable Flutter example.
+
+From the example directory inside the USB port cleanup traps, set
+`peer_package` to the installed instrumentation package. Run this in Bash.
+The helper consumes each one-time marker and launches the instrumentation
+test on the selected phone. Each RTMP interruption gets a fresh peer while
+the Flutter example and live session stay open.
+
+```sh
+export ANDROID_SERIAL peer_package
+python3 ../../../tool/rtmp_acceptance/run.py -- bash -o pipefail -c '
+  flutter test --no-pub -d "$ANDROID_SERIAL" --reporter expanded \
+    integration_test/android_rtmp_audio_focus_test.dart 2>&1 |
+    python3 ../../../tool/rtmp_acceptance/focus_peer.py \
+      --device "$ANDROID_SERIAL" --package "$peer_package"
+'
+```
+
+For the six local audio cases, use `android_audio_focus_peer_test.dart`
+in the same pipeline with `--count 1` on the helper. That suite shares one
+peer and can run without the RTMP harness or port mappings. Remove only
+the disposable test packages when finished.
+
+Require both suites to pass and omit tokens from archived logs. The peer
+uses a distinct process and UID and never opens an activity. For RTMP,
+short transient loss and duck requests pause and resume automatically.
+The 4.1 second transient loss exceeds the three-second grace period and
+must release the first connection. Permanent loss and an explicit user
+pause require a play command even after focus returns. The RTMP proxy must record
+two connections in total, both closed at shutdown.
+
 ## Focused runner regressions
 
 With the verified peer and FFmpeg prerequisites already present, from the
