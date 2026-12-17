@@ -55,6 +55,21 @@ class YlCoreFrameHealthTest {
         assertEquals(0, core.value("adaptiveDowngradeCount"))
     }
 
+    @Test fun `foreground preparation does not count as a stall for adaptive quality`() = withCore { core, player, _ ->
+        val event = ready(core, player)
+        (core.value("metricsCollector") as YlMetricsCollector).start(0, true)
+        core.onPlaybackStateChanged(event, Player.STATE_READY)
+        core.releaseForLifecycle()
+        core.restoreAfterForeground()
+        core.onPlaybackStateChanged(event, Player.STATE_BUFFERING)
+        assertNull(core.value("bufferingStartedAtMs"))
+        assertEquals(0, core.value("rebufferCount"))
+        core.onPlaybackStateChanged(event, Player.STATE_READY)
+        core.onPlaybackStateChanged(event, Player.STATE_BUFFERING)
+        assertNotNull(core.value("bufferingStartedAtMs"))
+        assertEquals(1, core.value("rebufferCount"))
+    }
+
     @Test fun `repeated stalls do not pin auto quality after sustained recovery`() = withCore { core, player, _ ->
         val event = ready(core, player)
         val decoder = DecoderCounters()

@@ -156,7 +156,10 @@ private class FrameObservation(private val flutter: FlutterEngine, private val a
             AudioDeviceInfo.TYPE_BUILTIN_SPEAKER -> "speaker"
             else -> "other"
         }
-        return mapOf("route" to route, "head" to (track.playbackHeadPosition.toLong() and 0xffffffffL),
+        val a2dpAvailable = audio.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
+            .any { it.type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP }
+        return mapOf("route" to route, "a2dpAvailable" to a2dpAvailable,
+            "head" to (track.playbackHeadPosition.toLong() and 0xffffffffL),
             "underruns" to track.underrunCount, "rate" to track.playbackParams.speed.toDouble())
     }
 

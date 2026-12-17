@@ -185,6 +185,28 @@ and at most 250 ms of forward position error per sample. Independently
 check the displayed image and the test process's active audio output.
 This test does not disconnect Bluetooth or change system routing settings.
 
+### Headset disconnect and reconnect in system settings
+
+For a real connection change, run `android_rtmp_bluetooth_test.dart` in the
+same USB harness. Use a test phone with one paired, connected A2DP headset.
+Get permission for a temporary disconnect and about 40 seconds of speaker
+output. Start with the test activity visible and follow the expanded log.
+
+1. At `YL_RTMP_BLUETOOTH=disconnect`, open system Bluetooth settings.
+   Disconnect the headset without unpairing it. Wait for A2DP to disappear
+   from the available media outputs and return to the same activity.
+2. At `YL_RTMP_BLUETOOTH=reconnect`, reconnect that headset in settings.
+   Wait for A2DP to return and bring the same activity to the foreground.
+   Restore the original connection even if the test fails.
+
+Each visit must pause playback and release the live connection before the
+activity returns. Allow up to 45 seconds per lifecycle transition. With
+app-managed audio, the same public session must resume without a play command.
+The peer must record exactly three opens and three closes across the run.
+The test checks the available A2DP output and the actual playing track in
+`YL_RTMP_OUTPUT`. Compare them with the test process's active system audio
+route. The 8, 40 and 15 second clock checks exclude time in settings.
+
 ## Focused runner regressions
 
 With the verified peer and FFmpeg prerequisites already present, from the

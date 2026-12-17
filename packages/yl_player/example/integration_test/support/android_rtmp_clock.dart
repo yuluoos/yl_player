@@ -53,6 +53,7 @@ Future<void> observeRtmpClock(
   YlPlayerController player,
   YlPlaybackSession session, {
   required int seconds,
+  String? expectedRoute,
 }) async {
   final probe = AndroidFrameObservation();
   await probe.installActive(session.id.value);
@@ -73,6 +74,7 @@ Future<void> observeRtmpClock(
     var minBuffer = start['bufferedMs'] as int;
     var maxBuffer = minBuffer;
     var samples = 0;
+    int? previousHead;
     while (true) {
       await Future<void>.delayed(const Duration(milliseconds: 250));
       final sample = await probe.playbackOutput();
@@ -94,6 +96,17 @@ Future<void> observeRtmpClock(
       samples++;
       final done = elapsed >= seconds * 1000;
       final check = delta('clockMs', checkpoint) >= 5000;
+      if (expectedRoute != null && (samples == 1 || check || done)) {
+        final audio = await probe.audioRoute();
+        debugPrint('YL_RTMP_OUTPUT=${jsonEncode(audio)}');
+        expect(audio?['route'], expectedRoute);
+        expect(audio?['a2dpAvailable'], expectedRoute == 'a2dp');
+        expect(audio?['underruns'], 0);
+        expect(sample['dropped'], 0);
+        final head = audio!['head'] as int;
+        if (previousHead != null) expect(head, greaterThan(previousHead));
+        previousHead = head;
+      }
       if (samples == 1 ||
           check ||
           done ||

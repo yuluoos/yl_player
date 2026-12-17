@@ -7,19 +7,29 @@ internal class YlMetricsCollector {
     private var values = AndroidMetricsMessage()
     private var loadStarted: Long? = null
     private var bufferingStarted: Long? = null
+    private var playbackReady = false
+    val isRebuffering get() = bufferingStarted != null
     fun start(atMs: Long, managedRetries: Boolean) {
         values = AndroidMetricsMessage(reconnectCount = if (managedRetries) 0 else null)
         loadStarted = atMs
         bufferingStarted = null
+        playbackReady = false
+    }
+    // Reopening released resources must reach READY again. Keep the original
+    // load timings and accumulated stalls across this planned interruption.
+    fun playbackReleased(atMs: Long) {
+        endBuffering(atMs)
+        playbackReady = false
     }
     fun ready(atMs: Long) {
         endBuffering(atMs)
+        playbackReady = true
         if (values.loadToReadyMs == null) values = values.copy(
             loadToReadyMs = loadStarted?.let { (atMs - it).coerceAtLeast(0) },
             rebufferCount = 0, rebufferDurationMs = 0)
     }
     fun buffering(atMs: Long) {
-        if (values.loadToReadyMs == null || bufferingStarted != null) return
+        if (!playbackReady || isRebuffering) return
         bufferingStarted = atMs
         values = values.copy(rebufferCount = (values.rebufferCount ?: 0) + 1)
     }

@@ -2168,6 +2168,16 @@
       "path": "docs/superpowers/reports/evidence/2026-12-17-android-cph2065/rtmp-route-switch.json",
       "sha256": "9b7cb5c906ef8fd9a6f62aa5dce47e703a38bfbc5c7d02fcd7723191a8ec023a",
       "kind": "report"
+    },
+    "android-rtmp-bluetooth-20261217": {
+      "path": "docs/superpowers/reports/2026-12-17-android-rtmp-bluetooth.md",
+      "sha256": "0218b6f961af0be23e6fd2bb9d2fe29c135d57565227f577810b0390e7d54dea",
+      "kind": "report"
+    },
+    "android-rtmp-bluetooth-receipt-20261217": {
+      "path": "docs/superpowers/reports/evidence/2026-12-17-android-cph2065/rtmp-bluetooth.json",
+      "sha256": "909e1810f35d5621ba5ebdaa0a82716cc2945508c2a348b1e175cab107a1135d",
+      "kind": "report"
     }
   },
   "rows": [
@@ -3678,7 +3688,8 @@
         "android-rtmp-a2dp-20261217",
         "android-rtmp-a2dp-receipt-20261217",
         "android-rtmp-route-switch-20261217",
-        "android-rtmp-route-switch-receipt-20261217"
+        "android-rtmp-route-switch-receipt-20261217",
+        "android-rtmp-bluetooth-20261217"
       ],
       "acceptance": null,
       "nextAction": "requalify-focus-and-route-matrix-on-new-source-after-airpods-round-trip"
@@ -3939,7 +3950,9 @@
         "android-jvm-and-emulators-fca3d1ca",
         "apple-1202-android-reg-life-acceptance",
         "android-cph2065-stability-20261215",
-        "android-cph2065-stability-receipt-20261215"
+        "android-cph2065-stability-receipt-20261215",
+        "android-rtmp-bluetooth-20261217",
+        "android-rtmp-bluetooth-receipt-20261217"
       ],
       "acceptance": "apple-1202-android-reg-life-acceptance",
       "nextAction": "revalidate-on-relevant-source-or-acceptance-change"

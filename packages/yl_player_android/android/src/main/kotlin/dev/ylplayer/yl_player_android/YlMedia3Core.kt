@@ -436,7 +436,7 @@ internal class YlMedia3Core(
     }
 
     private fun releasePlaybackResources() {
-        metricsCollector.endBuffering(SystemClock.elapsedRealtime())
+        metricsCollector.playbackReleased(SystemClock.elapsedRealtime())
         cancelFocusGrace()
         if (!active) return
         outputObserver.invalidate()
@@ -727,8 +727,8 @@ internal class YlMedia3Core(
         if (playbackState == Player.STATE_READY && !hasBeenReady) {
             hasBeenReady = true
         }
-        if (playbackState == Player.STATE_BUFFERING && bufferingStartedAtMs == null) {
-            if (hasBeenReady) rebufferCount += 1
+        if (metricsCollector.isRebuffering && bufferingStartedAtMs == null) {
+            rebufferCount += 1
             bufferingStartedAtMs = SystemClock.elapsedRealtime()
         } else if (playbackState != Player.STATE_BUFFERING) {
             bufferingStartedAtMs?.let { rebufferDurationMs += SystemClock.elapsedRealtime() - it }

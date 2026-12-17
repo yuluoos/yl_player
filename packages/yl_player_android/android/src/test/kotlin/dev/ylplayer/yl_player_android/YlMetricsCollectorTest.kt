@@ -10,6 +10,35 @@ import org.mockito.Mockito.*
 import kotlin.test.*
 
 class YlMetricsCollectorTest {
+    @Test fun `lifecycle preparation preserves prior stalls and only counts new stalls after ready`() = withCore { core, player, events ->
+        val metrics = YlMetricsCollector().apply { start(0, true) }
+        core.field("metricsCollector", metrics)
+        core.field("active", true)
+        val item = MediaItem.Builder().setMediaId("test").build()
+        `when`(player.currentMediaItem).thenReturn(item)
+        fun state(at: Long, state: Int) {
+            `when`(android.os.SystemClock.elapsedRealtime()).thenReturn(at)
+            val time = androidx.media3.exoplayer.analytics.AnalyticsListener.EventTime(
+                at, Timeline.EMPTY, 0, null, 0, Timeline.EMPTY, 0, null, 0, 0)
+            core.onPlaybackStateChanged(time, state)
+        }
+        state(100, Player.STATE_READY)
+        state(200, Player.STATE_BUFFERING)
+        `when`(android.os.SystemClock.elapsedRealtime()).thenReturn(250L)
+        core.releaseForLifecycle()
+        core.restoreAfterForeground()
+        state(1000, Player.STATE_BUFFERING)
+        state(1200, Player.STATE_READY)
+        val restored = events.lastSnapshot().metrics
+        assertEquals(100L, restored.loadToReadyMs)
+        assertEquals(1L, restored.rebufferCount)
+        assertEquals(50L, restored.rebufferDurationMs)
+        state(1300, Player.STATE_BUFFERING)
+        state(1400, Player.STATE_READY)
+        assertEquals(2L, events.lastSnapshot().metrics.rebufferCount)
+        assertEquals(150L, events.lastSnapshot().metrics.rebufferDurationMs)
+    }
+
     @Test fun `live clock preserves real progress behind the sliding window without inventing pause progress`() = withCore { core, player, events ->
         core.field("active", true)
         core.field("hasBeenReady", true)
