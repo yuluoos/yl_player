@@ -1,0 +1,116 @@
+{
+  "date": "2026-12-17",
+  "device": "CPH2065",
+  "api": 31,
+  "baseCommit": "1bd89db4445b42d9165b51a8d29cab018c55bc8e",
+  "build": "debugAndroidTest",
+  "apkSha256": "a93e81ed4cbb81c7b727848d72949e54214987e90c527e1d94040e3fda29f45a",
+  "sourceSha256": {
+    "packages/yl_player_android/android/src/androidTest/kotlin/dev/ylplayer/yl_player_android/YlRtmpsSystemTrustInstrumentedTest.kt": "c0614f0b5ec0284e85d93fec7ea1e9c003ce5bf8843d91679e4e51f899849c65",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlRtmpDataSource.kt": "e13e12ae386aadef20ae5d77c3d780ddfc0f521bc551ec0178d9894ab42940d1",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlRtmpTransport.kt": "e3991ac12d548e5d7399696fe795f8049a6a04391d305c7008504bf49fe75131",
+    "tool/rtmp_acceptance/secure.py": "e9b79e53b5bc76475d984195414aad58fb525c8606c53ab7ea1552c2e9068831",
+    "tool/consumer_fixtures/apple_flutter/Resources/h264_aac.flv": "cfe009b1b03b6cacf4ae9f037eed4441a32b99508d4fabccb429bea439cf570b"
+  },
+  "scope": {
+    "transport": "rtmps",
+    "media": "H264/AAC",
+    "dns": "loopback override for adb reverse",
+    "externalChannel": false,
+    "clientTrust": "Android default",
+    "customTrustAnchor": false,
+    "sharedDevelopmentCertificate": true,
+    "playerMuted": true
+  },
+  "certificateDerSha256": {
+    "public": "8b5c4ab2033685ea407de206e612c4a58f07af80ca005165ce5d3cb6689ca3df",
+    "chain": "d2ac9dcc7a255029a5f5180d63f1a9ed60e11412a85c148d4b71f6ae1a36695c",
+    "cross": "a63c1398b5f8dd2d432fbe4c2c19142bea6d5d0221fae794718ae7597acca96d",
+    "system-r3": "cbb522d7b7f127ad6a0113865bdf1cd4102e7d0759af635a7cf4720dc963c53b"
+  },
+  "tls": {
+    "protocol": "TLSv1.2",
+    "cases": {
+      "19353": "success",
+      "19354": "wrong host",
+      "19355": "unknown issuer"
+    },
+    "matchingSni": {
+      "19353": 1,
+      "19354": 1,
+      "19355": 1
+    },
+    "handshakes": {
+      "19353": 1,
+      "19354": 0,
+      "19355": 0
+    },
+    "bothFailures": "RTMP_TLS_FAILED",
+    "transient": false
+  },
+  "playback": {
+    "samples": [
+      {
+        "elapsedMs": 0,
+        "positionMs": 26,
+        "audioBuffers": 31,
+        "videoBuffers": 3
+      },
+      {
+        "elapsedMs": 10003,
+        "positionMs": 10079,
+        "audioBuffers": 507,
+        "videoBuffers": 241
+      },
+      {
+        "elapsedMs": 20009,
+        "positionMs": 20084,
+        "audioBuffers": 983,
+        "videoBuffers": 478
+      },
+      {
+        "elapsedMs": 30014,
+        "positionMs": 30093,
+        "audioBuffers": 1460,
+        "videoBuffers": 715
+      },
+      {
+        "elapsedMs": 40019,
+        "positionMs": 40098,
+        "audioBuffers": 1928,
+        "videoBuffers": 951
+      },
+      {
+        "elapsedMs": 50026,
+        "positionMs": 50104,
+        "audioBuffers": 2397,
+        "videoBuffers": 1189
+      },
+      {
+        "elapsedMs": 60032,
+        "positionMs": 60112,
+        "audioBuffers": 2866,
+        "videoBuffers": 1426
+      }
+    ],
+    "playingThroughoutSamples": true,
+    "droppedVideoBuffers": 0,
+    "rebuffersAfterReady": 0,
+    "advancedMs": 60086
+  },
+  "screen": {
+    "samplePixels": 14400,
+    "grayscaleChangeThreshold": 8,
+    "changedPixels": [
+      2851,
+      3014
+    ]
+  },
+  "proxy": {
+    "accepted": 1,
+    "closed": 1,
+    "active": 0,
+    "errors": [],
+    "cleanupComplete": true
+  }
+}

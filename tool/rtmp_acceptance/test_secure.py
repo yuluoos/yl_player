@@ -1,6 +1,7 @@
 import asyncio
 from pathlib import Path
 import ssl
+import subprocess
 import tempfile
 import unittest
 
@@ -34,6 +35,39 @@ class DebugResourcesTest(unittest.TestCase):
 
 
 class CertificateTest(unittest.IsolatedAsyncioTestCase):
+    async def test_supplied_chain_keeps_hostname_and_issuer_failures_distinct(self):
+        asyncio.get_running_loop().set_debug(False)
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            chain, key = directory / 'server.pem', directory / 'server.key'
+            host = 'test.example'
+            await asyncio.to_thread(subprocess.run, [
+                'openssl', 'req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days', '1',
+                '-subj', '/CN=' + host, '-addext', 'subjectAltName=DNS:' + host,
+                '-keyout', str(key), '-out', str(chain),
+            ], check=True, stderr=subprocess.PIPE)
+            peers = await asyncio.to_thread(lambda: list(secure.certificates(directory, host, chain, key)))
+            self.assertEqual([port for port, _ in peers], [19353, 19354, 19355])
+            self.assertFalse((directory / 'trusted.pem').exists())
+            client = ssl.create_default_context(cafile=str(chain))
+            for port, context in peers:
+                with self.subTest(port=port):
+                    server = await asyncio.start_server(
+                        lambda reader, writer: writer.close(), '127.0.0.1', 0, ssl=context)
+                    async with server:
+                        name = 'wrong.invalid' if port == 19354 else host
+                        connect = asyncio.open_connection(*server.sockets[0].getsockname(),
+                                                          ssl=client, server_hostname=name)
+                        if port == 19353:
+                            _, writer = await connect
+                            writer.close()
+                            await writer.wait_closed()
+                        else:
+                            with self.assertRaises(ssl.SSLCertVerificationError) as error:
+                                await connect
+                            expected = 'Hostname mismatch' if port == 19354 else 'issuer'
+                            self.assertIn(expected, error.exception.verify_message)
+
     async def test_only_correct_identity_and_issuer_are_accepted(self):
         # The two negative handshakes deliberately reset the server side.
         asyncio.get_running_loop().set_debug(False)

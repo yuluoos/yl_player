@@ -330,6 +330,40 @@ removes its temporary resources on exit and rejects any accepted handshake
 on either invalid endpoint. The trusted endpoint permits the initial open
 and at most one restoration per rejected source replacement. Remove the test APK and reverse mappings afterwards.
 
+### Android system trust on a physical device
+
+Build `:yl_player_android:assembleDebugAndroidTest` from the example Android
+project. Install the library test APK on an unlocked device using a free test
+package ID. Set `DEVICE`, `TEST_PACKAGE` and `HOST` to the serial, installed
+test package ID and lowercase DNS name covered by a test certificate. Use a
+dedicated server certificate trusted by the device, with its intermediate
+certificates in leaf-first order. Export `YL_RTMPS_FULLCHAIN` and
+`YL_RTMPS_KEY` as absolute paths to local PEM files outside the repository.
+Keep the key on the host. The runner never downloads credentials or installs
+a trust anchor in this mode.
+
+Reverse only TCP 19353, 19354 and 19355 to the same ports with
+`adb -s "$DEVICE" reverse --no-rebind tcp:PORT tcp:PORT`. Use the pinned
+peer and OpenSSL prerequisites above. Run the following in Bash.
+
+```bash
+python3 -B tool/rtmp_acceptance/secure.py --system "$HOST" -- \
+  bash -eo pipefail -c '
+    adb -s "$1" shell am instrument -w -e rtmpsHost "$2" \
+      -e class dev.ylplayer.yl_player_android.YlRtmpsSystemTrustInstrumentedTest \
+      "$3/androidx.test.runner.AndroidJUnitRunner" |
+      awk "{ print; samples += /YL_RTMPS Sample/; ok += /OK [(]1 test[)]/ }
+           END { exit !(samples == 7 && ok == 1) }"
+  ' bash "$DEVICE" "$HOST" "$TEST_PACKAGE"
+```
+
+Only the instrumentation test resolves names to loopback. It checks a wrong
+DNS name against the supplied chain and the right name against an unknown CA,
+then plays the owned H.264/AAC stream muted for 60 seconds. The runner checks
+each SNI and requires exactly one authenticated session, on port 19353.
+The sample and JUnit checks catch failures even when adb exits successfully.
+Remove the three owned reverse mappings and the disposable APK on exit.
+
 ## Android live regression tests
 
 Use one debug app at a time on the assigned device. For the following tests

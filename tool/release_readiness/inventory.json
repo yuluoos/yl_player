@@ -2188,6 +2188,16 @@
       "path": "docs/superpowers/reports/evidence/2026-12-17-android-cph2065/rtmp-focus.json",
       "sha256": "7da118ed66d04511402acbb6787e1247d05b19209e2402ed3327796852fcbb93",
       "kind": "report"
+    },
+    "android-rtmps-system-20261217": {
+      "path": "docs/superpowers/reports/2026-12-17-android-rtmps-system.md",
+      "sha256": "0ac445f7195bd5b3c17895a923b5ee185c4624f2ed4bcb01896d8e2c1b4876bb",
+      "kind": "report"
+    },
+    "android-rtmps-system-receipt-20261217": {
+      "path": "docs/superpowers/reports/evidence/2026-12-17-android-cph2065/rtmps-system.json",
+      "sha256": "1602b57339dabecd692c2dbad341a74102abfaa8b130863cce1d26ae8b60e4e7",
+      "kind": "report"
     }
   },
   "rows": [
@@ -2848,8 +2858,6 @@
       "verification": "not_run",
       "evidence": [
         "p05",
-        "android-oppo-playback-regressions-20261121",
-        "android-oppo-network-and-resource-regressions-20261121",
         "android-mitv-remaining-acceptance-20261122",
         "android-mitv-decoder-playback-retest-20261122",
         "android-mitv-request-budgets-consumer-20261122",
@@ -2866,10 +2874,12 @@
         "android-cph2065-stability-20261215",
         "android-rtmp-clock-20261216",
         "android-rtmp-a2dp-20261217",
-        "android-rtmp-route-switch-20261217"
+        "android-rtmp-route-switch-20261217",
+        "android-rtmps-system-20261217",
+        "android-rtmps-system-receipt-20261217"
       ],
       "acceptance": null,
-      "nextAction": "verify-system-trusted-rtmps-tv-and-long-run-audio-route-transitions"
+      "nextAction": "verify-external-rtmps-tv-and-long-run-audio-route-transitions"
     },
     {
       "requirement": "CAP-RTMP",
