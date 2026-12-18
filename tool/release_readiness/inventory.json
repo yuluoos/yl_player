@@ -2248,6 +2248,11 @@
       "path": "docs/superpowers/reports/2026-12-18-android-release-stop.md",
       "sha256": "2cf86fe6ccac5660f5a8cf12ccb1432dde9bc931031d15889644ebc45ab6c005",
       "kind": "report"
+    },
+    "macos-pub-signing-20261218": {
+      "path": "docs/superpowers/reports/2026-12-18-macos-pub-signing.md",
+      "sha256": "e96ca0c7ae877ec6197f6689450d1fd89b2fa88ebaf2c301388f4fc2b3ba9709",
+      "kind": "report"
     }
   },
   "rows": [
@@ -4273,7 +4278,6 @@
         "p04",
         "p05",
         "p08",
-        "remaining-device-acceptance-20261105",
         "ci-gates-20261111",
         "android-mitv-request-budgets-consumer-20261122",
         "local-consumer-builds-5ab4ccb2",
@@ -4288,7 +4292,8 @@
         "apple-1202-distribution",
         "local-release-20261217",
         "android-release-jni-20261218",
-        "android-release-pages-20261218"
+        "android-release-pages-20261218",
+        "macos-pub-signing-20261218"
       ],
       "acceptance": null,
       "nextAction": "qualify-remaining-distribution-profiles-and-consumer-scenarios"

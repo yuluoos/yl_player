@@ -41,7 +41,11 @@ components remain disabled.
 The combined `darwin/yl_player_media_core/Frameworks/YlFFmpegBridge.xcframework`
 contains `ios-arm64` (iOS 15.0+), `ios-arm64_x86_64-simulator` (iOS 15.0+),
 and `macos-arm64_x86_64` (macOS 12.0+). The macOS framework retains its
-versioned `Versions/A` layout. The shared bridge source and public header are
+versioned `Versions/A` layout in the repository and in the local SwiftPM ZIP.
+Pub ships the same slice as flat files for CocoaPods, which restores the
+links in its build directory before compilation. When replacing the bridge,
+regenerate the ZIP from the replacement framework for SwiftPM consumers.
+The shared bridge source and public header are
 in `darwin/native/YlFFmpegBridge`.
 
 From the repository root, the canonical builder is:
@@ -79,7 +83,9 @@ sh packages/yl_player_media_core/tool/apple_ffmpeg/build_xcframework.sh --rebuil
 After reviewing the clean rebuild comparison and all provenance changes,
 replace `darwin/yl_player_media_core/Frameworks/YlFFmpegBridge.xcframework` with the
 candidate XCFramework and `tool/apple_ffmpeg/bridge-artifact.lock` with its
-candidate lock. Candidate creation does not install or accept an artifact.
+candidate lock. In the package directory, run
+`python3 tool/apple_ffmpeg/swiftpm_archive.py --write` to update the local
+SwiftPM binary target. Candidate creation does not install or accept an artifact.
 `YL_FFMPEG_ARCHIVE` and `YL_FFMPEG_SIGNATURE` may point to local copies of the
 pinned release inputs; checksum and signature validation still run.
 `YL_KEEP_FFMPEG_BUILD=1` retains temporary build evidence. The lock records

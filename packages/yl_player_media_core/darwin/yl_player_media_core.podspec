@@ -17,4 +17,24 @@ Pod::Spec.new do |s|
   s.pod_target_xcconfig = { 'DEFINES_MODULE' => 'YES' }
   s.ios.pod_target_xcconfig = { 'EXCLUDED_ARCHS[sdk=iphonesimulator*]' => 'i386' }
   s.swift_version = '5.0'
+  # Pub expands symlinks. Restore the versioned layout only in the build
+  # copy, after CocoaPods has selected the macOS slice.
+  s.osx.script_phase = {
+    :name => 'Restore versioned YlFFmpegBridge',
+    :execution_position => :before_compile,
+    :input_files => ['${PODS_XCFRAMEWORKS_BUILD_DIR}/yl_player_media_core/YlFFmpegBridge.framework'],
+    :always_out_of_date => '1',
+    :script => <<-'SCRIPT'
+set -eu
+cd "${PODS_XCFRAMEWORKS_BUILD_DIR:?}/yl_player_media_core/YlFFmpegBridge.framework"
+mkdir -p Versions/A
+if [ ! -L Versions/Current ]; then ln -s A Versions/Current; fi
+for entry in Headers Modules Resources YlFFmpegBridge; do
+  if [ ! -L "$entry" ]; then
+    mv "$entry" Versions/A/
+    ln -s "Versions/Current/$entry" "$entry"
+  fi
+done
+SCRIPT
+  }
 end

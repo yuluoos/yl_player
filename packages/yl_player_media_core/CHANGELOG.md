@@ -1,5 +1,6 @@
 ## 0.3.0-dev.8
 
+- Preserve the macOS framework layout for Release signing with SwiftPM and CocoaPods after Pub installation.
 - Update the packaged Apple FFmpeg bridge to the reproducible Xcode 27.2 build.
 
 ## 0.3.0-dev.7

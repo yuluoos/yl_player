@@ -9,6 +9,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 JNI = "android/src/main/jniLibs"
 FRAMEWORK = "darwin/yl_player_media_core/Frameworks/YlFFmpegBridge.xcframework"
+MAC_BRIDGE = f"{FRAMEWORK}/macos-arm64_x86_64/YlFFmpegBridge.framework"
 EXAMPLE = {"example/lib/main.dart", "example/README.md"}
 
 
@@ -58,9 +59,15 @@ def required_files(package):
         required.update({
             "LICENSES/FFmpeg-LGPL-2.1-or-later.txt", "LICENSES/Opus-BSD.txt",
             "LICENSES/dav1d-BSD.txt", "THIRD_PARTY_NOTICES.md", f"{FRAMEWORK}/Info.plist",
+            "darwin/yl_player_media_core.podspec", "darwin/yl_player_media_core/Package.swift",
+            f"{FRAMEWORK}.zip", f"{MAC_BRIDGE}/Resources/Info.plist",
         })
         for platform in ("ios-arm64", "ios-arm64_x86_64-simulator", "macos-arm64_x86_64"):
-            required.add(f"{FRAMEWORK}/{platform}/YlFFmpegBridge.framework/YlFFmpegBridge")
+            prefix = f"{FRAMEWORK}/{platform}/YlFFmpegBridge.framework"
+            required.update({f"{prefix}/YlFFmpegBridge", f"{prefix}/Headers/YlFFmpegBridge.h",
+                             f"{prefix}/Modules/module.modulemap"})
+            if prefix != MAC_BRIDGE:
+                required.add(f"{prefix}/Info.plist")
     return required
 
 
@@ -69,6 +76,9 @@ def verify(package, files):
     if package == "yl_player":
         forbidden.update(path for path in files
                          if path.startswith(("test/", "example/")) and path not in EXAMPLE)
+    if package == "yl_player_media_core":
+        # Pub turns the macOS framework links into duplicate files that fail codesign.
+        forbidden.update(path for path in files if path.startswith(f"{MAC_BRIDGE}/Versions/"))
     if forbidden:
         raise ValueError(f"unexpected files: {sorted(forbidden)[:5]}")
     missing = required_files(package) - files

@@ -1,6 +1,15 @@
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
 import unittest
+from zipfile import ZipFile
 
-from tool.verify_pub_archive import archive_files, required_files, verify
+from packages.yl_player_media_core.tool.apple_ffmpeg import swiftpm_archive
+from tool.verify_pub_archive import FRAMEWORK, MAC_BRIDGE, archive_files, required_files, verify
 
 
 class PubArchiveTest(unittest.TestCase):
@@ -45,6 +54,55 @@ Package has 0 warnings.
             with self.subTest(output=output), self.assertRaises(ValueError):
                 archive_files("yl_player", output)
 
+    def test_pub_must_not_expand_mac_framework_versions(self):
+        name = "yl_player_media_core"
+        files = required_files(name)
+        verify(name, files)
+        for version in ("Current", "A"):
+            extra = f"{MAC_BRIDGE}/Versions/{version}/YlFFmpegBridge"
+            with self.subTest(version=version), self.assertRaisesRegex(ValueError, "unexpected"):
+                verify(name, files | {extra})
+
+    def test_swiftpm_rejects_flattened_links_and_changed_bytes(self):
+        files = json.loads((swiftpm_archive.HERE / "bridge-artifact.lock").read_text())["files"]
+        expected = list(swiftpm_archive.entries(swiftpm_archive.FRAMEWORK, files))
+        swiftpm_archive.verify(swiftpm_archive.ARCHIVE, expected)
+        with TemporaryDirectory() as directory:
+            archive = Path(directory) / "broken.zip"
+            info, data = next(pair for pair in expected if pair[0].filename.endswith("/Versions/Current"))
+            with ZipFile(archive, "w") as bundle:
+                bundle.writestr(info.filename, data)  # Regular file with the link's text.
+            with self.assertRaisesRegex(ValueError, "mismatch"):
+                swiftpm_archive.verify(archive, [(info, data)])
+            info, data = expected[0]
+            with ZipFile(archive, "w") as bundle:
+                bundle.writestr(info, bytes(len(data)))
+            with self.assertRaisesRegex(ValueError, "mismatch"):
+                swiftpm_archive.verify(archive, [(info, data)])
+
+    def test_cocoapods_restores_versioned_framework_on_repeated_builds(self):
+        core = swiftpm_archive.HERE.parents[1]
+        spec = (core / "darwin/yl_player_media_core.podspec").read_text()
+        script = spec.split("<<-'SCRIPT'\n", 1)[1].split("\nSCRIPT\n", 1)[0]
+        source = core / MAC_BRIDGE
+        with TemporaryDirectory() as directory:
+            staged = Path(directory) / "yl_player_media_core" / source.name
+            shutil.copytree(source, staged, ignore=shutil.ignore_patterns("Versions"))
+            self.assertFalse((staged / "YlFFmpegBridge").is_symlink())
+            for _ in range(2):
+                subprocess.run(["sh", "-c", script], check=True,
+                               env={**os.environ, "PODS_XCFRAMEWORKS_BUILD_DIR": directory})
+                for entry in source.rglob("*"):
+                    target = staged / entry.relative_to(source)
+                    if entry.is_symlink():
+                        self.assertEqual(os.readlink(entry), os.readlink(target))
+                    elif entry.is_file():
+                        self.assertEqual(entry.read_bytes(), target.read_bytes())
+            if sys.platform == "darwin":
+                subprocess.run(["codesign", "--force", "--sign", "-", "--timestamp=none", staged],
+                               check=True)
+                subprocess.run(["codesign", "--verify", "--strict", "--deep", staged], check=True)
+
     def test_native_requirements_cannot_be_satisfied_by_another_directory(self):
         for package, paths in {
             "yl_player_android": (
@@ -54,6 +112,8 @@ Package has 0 warnings.
             ),
             "yl_player_media_core": (
                 "LICENSES/dav1d-BSD.txt",
+                f"{FRAMEWORK}.zip", f"{MAC_BRIDGE}/YlFFmpegBridge",
+                f"{MAC_BRIDGE}/Resources/Info.plist", f"{MAC_BRIDGE}/Modules/module.modulemap",
                 "darwin/yl_player_media_core/Frameworks/YlFFmpegBridge.xcframework/"
                 "ios-arm64_x86_64-simulator/YlFFmpegBridge.framework/YlFFmpegBridge",
             ),

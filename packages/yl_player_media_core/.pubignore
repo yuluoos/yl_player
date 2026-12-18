@@ -1,0 +1,3 @@
+# Pub dereferences symlinks. CocoaPods needs the top-level files to identify
+# the dynamic library. Its build phase restores Versions/A in the build copy.
+/darwin/yl_player_media_core/Frameworks/YlFFmpegBridge.xcframework/macos-arm64_x86_64/YlFFmpegBridge.framework/Versions

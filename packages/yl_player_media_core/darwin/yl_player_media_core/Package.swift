@@ -10,7 +10,7 @@ let package = Package(
     ],
     dependencies: [.package(name: "FlutterFramework", path: "../FlutterFramework")],
     targets: [
-        .binaryTarget(name: "YlFFmpegBridge", path: "Frameworks/YlFFmpegBridge.xcframework"),
+        .binaryTarget(name: "YlFFmpegBridge", path: "Frameworks/YlFFmpegBridge.xcframework.zip"),
         .target(name: "yl_player_media_core", dependencies: [
             .product(name: "FlutterFramework", package: "FlutterFramework"), "YlFFmpegBridge"
         ])

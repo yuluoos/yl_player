@@ -116,6 +116,9 @@ if [ "$mode" = all ]; then
     python3 packages/yl_player_media_core/tool/apple_ffmpeg/verify_artifact.py
 fi
 
+run_logged apple-swiftpm-archive \
+  python3 packages/yl_player_media_core/tool/apple_ffmpeg/swiftpm_archive.py
+
 for package_name in $package_names; do
   package="packages/$package_name"
   log="$log_root/$package_name-dry-run.log"

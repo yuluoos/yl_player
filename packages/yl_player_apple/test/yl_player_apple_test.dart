@@ -455,6 +455,8 @@ void main() {
       _rubyStringAssignment(coreSpec, 's.vendored_frameworks'),
       'yl_player_media_core/Frameworks/YlFFmpegBridge.xcframework',
     );
+    expect(coreSpec, contains('s.osx.script_phase'));
+    expect(coreSpec, isNot(contains('s.ios.script_phase')));
     expect(_rubyStringAssignment(spec, 's.ios.deployment_target'), '15.0');
     expect(_rubyStringAssignment(spec, 's.osx.deployment_target'), '12.0');
     expect(_rubyStringListAssignment(spec, 's.frameworks'), <String>[
@@ -510,7 +512,7 @@ void main() {
     ).readAsStringSync();
     expect(
       _swiftNamedCall(coreManifest, 'binaryTarget', 'YlFFmpegBridge'),
-      contains('path: "Frameworks/YlFFmpegBridge.xcframework"'),
+      contains('path: "Frameworks/YlFFmpegBridge.xcframework.zip"'),
     );
     final pluginTarget = _swiftNamedCall(manifest, 'target', 'yl_player_apple');
     expect(pluginTarget, contains('FlutterFramework'));
