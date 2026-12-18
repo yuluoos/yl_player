@@ -121,10 +121,11 @@ EOF
   [ -f "$outputs/apk/debug/app-debug.apk" ] || outputs=$android_host/build/app/outputs
   apk=$outputs/apk/debug/app-debug.apk
   [ -f "$apk" ] || { echo "Android consumer APK is missing" >&2; exit 1; }
-  run_logged android-assemble-release "$android_host/android/gradlew" -p "$android_host/android" :app:assembleRelease --stacktrace
+  run_logged android-assemble-release "$android_host/android/gradlew" -p "$android_host/android" \
+    :app:assembleRelease :app:buildReleaseSplits --stacktrace
   run_logged android-verify-release python3 -B "$YL_REPO_ROOT/tool/consumer_fixtures/android/verify_release.py" \
     "$apk" "$outputs/apk/release/app-release-unsigned.apk" \
-    "$outputs/mapping/release/mapping.txt" "$logs/android-result.json"
+    "$outputs/mapping/release/mapping.txt" "$logs/android-result.json" "$outputs/bundle/release"
 fi
 
 if [ "$mode" = all ] || [ "$mode" = apple ]; then

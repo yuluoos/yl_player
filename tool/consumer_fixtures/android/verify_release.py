@@ -1,4 +1,4 @@
-"""Check the minified independent Android consumer and its packaged JNI libraries."""
+"""Check the minified Android APK and every device split produced from its AAB."""
 import hashlib
 import json
 import os
@@ -7,6 +7,7 @@ import re
 import struct
 import subprocess
 import sys
+import tempfile
 import zipfile
 
 
@@ -57,7 +58,7 @@ def verify_elf(name, data):
         raise ValueError(f'Missing ELF load segments: {name}')
 
 
-def inspect_apk(apk):
+def inspect_apk(apk, *, dex=True):
     default = 'Library/Android/sdk' if sys.platform == 'darwin' else 'Android/Sdk'
     sdk = Path(os.getenv('ANDROID_HOME') or os.getenv('ANDROID_SDK_ROOT') or Path.home() / default)
     versions = [p for p in (sdk / 'build-tools').glob('*')
@@ -67,6 +68,8 @@ def inspect_apk(apk):
         raise ValueError('Android SDK Build Tools with dexdump and zipalign required')
     tools = max(versions, key=lambda p: tuple(map(int, p.name.split('.'))))
     subprocess.run([tools / 'zipalign', '-c', '-P', '16', '4', apk], check=True)
+    if not dex:
+        return
     return subprocess.run([tools / 'dexdump', '-n', apk], check=True,
                           stdout=subprocess.PIPE, text=True, errors='replace').stdout
 
@@ -115,46 +118,155 @@ def verify_jni(dump, mapping, libraries):
     return len(exports)
 
 
-def verify(apk, mapping, libraries):
+def verify_mapping(mapping):
     if not mapping.is_file():
         raise ValueError('Missing release R8 mapping')
     with mapping.open('rb') as source:
         if source.readline().strip() != b'# compiler: R8':
             raise ValueError('Invalid release R8 mapping')
+
+
+def payload(archive, *, bundle=False):
+    """Normalize base module paths to their installed APK paths."""
+    files = {}
+    for entry in archive.infolist():
+        name = entry.filename
+        if bundle:
+            if not name.startswith(('base/dex/', 'base/lib/')):
+                continue
+            name = name.removeprefix('base/').removeprefix('dex/')
+        if not re.fullmatch(r'lib/[^/]+/[^/]+[.]so|classes[0-9]*[.]dex', name):
+            if name.endswith('/libyl_player_ffmpeg.so'):
+                raise ValueError(f'Unexpected release JNI entry: {name}')
+            continue
+        if name in files or not entry.file_size:
+            raise ValueError(f'Empty or duplicate release entry: {name}')
+        files[name] = entry
+    return files
+
+
+def verify_module(archive, libraries, *, bundle=False):
+    files = payload(archive, bundle=bundle)
     expected = {f'lib/{abi}/libyl_player_ffmpeg.so': libraries[abi]['sha256'] for abi in ABIS}
-    with zipfile.ZipFile(apk) as archive:
-        names = archive.namelist()
-        native = [name for name in names if name.endswith('/libyl_player_ffmpeg.so')]
-        if sorted(native) != sorted(expected):
-            raise ValueError(f'Unexpected release JNI entries: {native}')
-        for abi in ABIS:
-            for target in ('libapp.so', 'libflutter.so'):
-                name = f'lib/{abi}/{target}'
-                if names.count(name) != 1 or not archive.getinfo(name).file_size:
-                    raise ValueError(f'Missing or duplicate Flutter library: {name}')
-        if not any(re.fullmatch(r'classes\d*\.dex', name) for name in names):
-            raise ValueError('Missing release DEX')
-        shared = [entry for entry in archive.infolist() if re.fullmatch(r'lib/[^/]+/[^/]+\.so', entry.filename)]
-        for entry in shared:
-            data = archive.read(entry)
-            name = entry.filename
-            if name in expected and hashlib.sha256(data).hexdigest() != expected[name]:
-                raise ValueError(f'Release JNI digest mismatch: {name}')
+    native = {name for name in files if name.endswith('/libyl_player_ffmpeg.so')}
+    if native != set(expected):
+        raise ValueError(f'Unexpected release JNI entries: {sorted(native)}')
+    for abi in ABIS:
+        for target in ('libapp.so', 'libflutter.so'):
+            if f'lib/{abi}/{target}' not in files:
+                raise ValueError(f'Missing Flutter library: lib/{abi}/{target}')
+    if not any(name.endswith('.dex') for name in files):
+        raise ValueError('Missing release DEX')
+    digests = {}
+    for name, entry in files.items():
+        data = archive.read(entry)
+        digests[name] = hashlib.sha256(data).hexdigest()
+        if name in expected and digests[name] != expected[name]:
+            raise ValueError(f'Release JNI digest mismatch: {name}')
+        if name.endswith('.so'):
             verify_elf(name, data)
+    return expected, digests
+
+
+def verify(apk, mapping, libraries):
+    verify_mapping(mapping)
+    with zipfile.ZipFile(apk) as archive:
+        expected, digests = verify_module(archive, libraries)
     native_count = verify_jni(inspect_apk(apk), mapping, libraries)
     return dict(apk=str(apk), sha256=hashlib.sha256(apk.read_bytes()).hexdigest(),
                 jniSha256=expected, mapping=str(mapping), bridgeDescriptorPresent=True,
                 nativeMethodCount=native_count, jniCallbacksVerified=True, zipalign16KiB=True,
-                elf16KiBCount=len(shared))
+                elf16KiBCount=sum(name.endswith('.so') for name in digests))
+
+
+def split_groups(toc):
+    # This consumer has one base module. Each SDK variant must be independently
+    # installable for every supported ABI, even when another variant is complete.
+    aliases = {abi.upper().replace('-', '_'): abi for abi in ABIS}
+    groups = {}
+    alternatives = set()
+    for variant in toc['variant']:
+        targeting = variant['targeting']['sdkVersionTargeting']
+        alternatives.update(item['min'] for item in targeting.get('alternatives', []))
+        sdk = targeting['value']
+        if len(sdk) != 1 or sdk[0]['min'] in groups:
+            raise ValueError('Ambiguous SDK variant')
+        minimum = sdk[0]['min']
+        base = [item for item in variant['apkSet'] if item['moduleMetadata']['name'] == 'base']
+        if len(base) != 1:
+            raise ValueError(f'Expected one base module for API {minimum}')
+        group = {}
+        for apk in base[0]['apkDescription']:
+            targets = apk['targeting'].get('abiTargeting', {}).get('value', [])
+            master = apk['splitApkMetadata'].get('isMasterSplit', False)
+            if master and not targets:
+                role = 'master'
+            elif not master and len(targets) == 1 and targets[0]['alias'] in aliases:
+                role = aliases[targets[0]['alias']]
+            else:
+                raise ValueError(f'Unexpected APK targeting: {apk["path"]}')
+            if role in group:
+                raise ValueError(f'Duplicate {role} split for API {minimum}')
+            group[role] = apk['path']
+        missing = {'master', *ABIS} - group.keys()
+        if missing:
+            raise ValueError(f'Missing splits for API {minimum}: {sorted(missing)}')
+        groups[minimum] = group
+    if not groups or min(groups) != 24:
+        raise ValueError('Missing API 24 bundle coverage')
+    if alternatives - groups.keys():
+        raise ValueError(f'Missing SDK variants: {sorted(alternatives - groups.keys())}')
+    return groups
+
+
+def verify_bundle(directory, mapping, libraries):
+    bundle = directory / 'app-release.aab'
+    toc = json.loads((directory / 'toc.json').read_text())
+    groups = split_groups(toc)
+    verify_mapping(mapping)
+    with zipfile.ZipFile(bundle) as archive:
+        if archive.read('BUNDLE-METADATA/com.android.tools.build.obfuscation/proguard.map') != mapping.read_bytes():
+            raise ValueError('Bundle R8 mapping differs from release mapping')
+        _, digests = verify_module(archive, libraries, bundle=True)
+    # The archive itself is not installed. Check zip alignment on each APK,
+    # then bind its DEX and ELF bytes to the verified base module.
+    expected = {'master': {k: v for k, v in digests.items() if k.endswith('.dex')}}
+    for abi in ABIS:
+        expected[abi] = {k: v for k, v in digests.items() if k.startswith(f'lib/{abi}/')}
+    with zipfile.ZipFile(directory / 'consumer.apks') as splits, tempfile.TemporaryDirectory() as work:
+        paths = [path for group in groups.values() for path in group.values()]
+        if len(paths) != len(set(paths)) or sorted(paths) != sorted(
+                name for name in splits.namelist() if name.endswith('.apk')):
+            raise ValueError('APK set differs from bundle targeting metadata')
+        for minimum, group in groups.items():
+            for role, path in group.items():
+                apk = Path(work) / f'{role}.apk'
+                apk.write_bytes(splits.read(path))
+                with zipfile.ZipFile(apk) as archive:
+                    files = payload(archive)
+                    actual = {k: hashlib.sha256(archive.read(v)).hexdigest() for k, v in files.items()}
+                    if actual != expected[role]:
+                        raise ValueError(f'Bundle payload mismatch for API {minimum} {role}: {path}')
+                    if any(v.compress_type != zipfile.ZIP_STORED for k, v in files.items() if k.endswith('.so')):
+                        raise ValueError(f'Compressed native library in {path}')
+                dump = inspect_apk(apk, dex=role == 'master')
+                if role == 'master':
+                    verify_jni(dump, mapping, libraries)
+    return dict(aab=str(bundle), sha256=hashlib.sha256(bundle.read_bytes()).hexdigest(),
+                bundletool=toc['bundletool']['version'], variants=groups, apkCount=len(paths),
+                jniCallbacksVerified=True, zipalign16KiB=True)
 
 
 if __name__ == '__main__':
-    debug, release, mapping, result = map(Path, sys.argv[1:])
+    debug, release, mapping, result, directory = map(Path, sys.argv[1:])
     try:
-        verified = verify(release, mapping, json.loads(MANIFEST.read_text())['libraries'])
+        libraries = json.loads(MANIFEST.read_text())['libraries']
+        verified = verify(release, mapping, libraries)
+        bundle = verify_bundle(directory, mapping, libraries)
     except (OSError, KeyError, ValueError, zipfile.BadZipFile, subprocess.CalledProcessError) as error:
         sys.exit(f'Android release verification failed: {error}')
     receipt = dict(case='android', manager='flutter-gradle', compileSdk=36, minSdk=24,
-                   java=17, apk=str(debug), release=verified)
+                   java=17, apk=str(debug), release=verified, bundle=bundle)
     result.write_text(json.dumps(receipt, indent=2) + '\n')
     print(f"Android release APK verified with R8, JNI and 16 KiB alignment for {verified['elf16KiBCount']} libraries")
+    print(f"Android release bundle verified across {bundle['apkCount']} split APKs")

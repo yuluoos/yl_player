@@ -1,4 +1,6 @@
 import hashlib
+import io
+import json
 import os
 from pathlib import Path
 import struct
@@ -38,7 +40,7 @@ def dex_class(descriptor, methods, flags='0x0011'):
     )
 
 
-class ReleaseApkTests(unittest.TestCase):
+class ReleaseInputs(unittest.TestCase):
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
@@ -65,6 +67,8 @@ class ReleaseApkTests(unittest.TestCase):
             + dex_class('Lz;', {'reserveNative': '(JI)J', 'releaseNative': '(J)V'})
         )
 
+
+class ReleaseApkTests(ReleaseInputs):
     def check_apk(self):
         with zipfile.ZipFile(self.apk, 'w') as archive:
             for name, data in self.entries.items():
@@ -190,6 +194,99 @@ class ReleaseApkTests(unittest.TestCase):
         self.mapping.write_text('# compiler: R8\n')
         with self.assertRaisesRegex(ValueError, 'JNI receiver'):
             self.check_apk()
+
+
+class ReleaseBundleTests(ReleaseInputs):
+    def setUp(self):
+        super().setUp()
+        self.root = self.apk.parent
+        self.variants = []
+        self.splits = {}
+        for sdk in (24, 32):
+            descriptions = []
+            self.variants.append({
+                'targeting': {'sdkVersionTargeting': {'value': [{'min': sdk}]}},
+                'apkSet': [{'moduleMetadata': {'name': 'base'}, 'apkDescription': descriptions}],
+            })
+            for role in ('master', *ABIS):
+                name = f'splits/{sdk}-{role}.apk'
+                targeting = {}
+                if role != 'master':
+                    alias = role.replace('-', '_').upper()
+                    targeting['abiTargeting'] = {'value': [{'alias': alias}]}
+                descriptions.append({'path': name, 'targeting': targeting,
+                                     'splitApkMetadata': {'isMasterSplit': role == 'master'}})
+                self.splits[name] = {k: v for k, v in self.entries.items()
+                                     if k.startswith(f'lib/{role}/') or (role == 'master' and k.endswith('.dex'))}
+
+    def check_bundle(self, *, compressed=None):
+        toc = {'bundletool': {'version': 'test'}, 'variant': self.variants}
+        (self.root / 'toc.json').write_text(json.dumps(toc))
+        with zipfile.ZipFile(self.root / 'app-release.aab', 'w') as bundle:
+            bundle.write(self.mapping, 'BUNDLE-METADATA/com.android.tools.build.obfuscation/proguard.map')
+            for name, data in self.entries.items():
+                bundle.writestr(('base/dex/' if name.endswith('.dex') else 'base/') + name, data)
+        with zipfile.ZipFile(self.root / 'consumer.apks', 'w') as archive:
+            for path, entries in self.splits.items():
+                contents = io.BytesIO()
+                compression = zipfile.ZIP_DEFLATED if path == compressed else zipfile.ZIP_STORED
+                with zipfile.ZipFile(contents, 'w', compression=compression) as apk:
+                    for name, data in entries.items():
+                        apk.writestr(name, data)
+                archive.writestr(path, contents.getvalue())
+        with patch.object(verify_release, 'inspect_apk', return_value=self.dump) as inspect:
+            result = verify_release.verify_bundle(self.root, self.mapping, self.libraries)
+            self.assertEqual(inspect.call_count, len(self.splits))
+            self.assertEqual(sum(call.kwargs['dex'] for call in inspect.call_args_list), len(self.variants))
+            return result
+
+    def test_checks_every_sdk_and_abi(self):
+        self.assertEqual(self.check_bundle()['apkCount'], 8)
+
+    def test_other_sdk_does_not_cover_a_missing_abi(self):
+        self.variants[1]['apkSet'][0]['apkDescription'].pop()
+        with self.assertRaisesRegex(ValueError, 'API 32.*x86_64'):
+            self.check_bundle()
+
+    def test_requires_the_minimum_sdk(self):
+        self.variants.pop(0)
+        with self.assertRaisesRegex(ValueError, 'API 24'):
+            self.check_bundle()
+
+    def test_declared_sdk_alternatives_need_a_corresponding_variant(self):
+        self.variants[0]['targeting']['sdkVersionTargeting']['alternatives'] = [{'min': 29}]
+        with self.assertRaisesRegex(ValueError, 'Missing SDK variants.*29'):
+            self.check_bundle()
+
+    def test_rejects_incomplete_or_stale_split_sets(self):
+        self.splits.pop('splits/32-master.apk')
+        with self.assertRaisesRegex(ValueError, 'targeting metadata'):
+            self.check_bundle()
+
+    def test_rejects_missing_library_mixed_abis_and_changed_dex(self):
+        for role, entry, replacement in [
+            ('arm64-v8a', 'lib/arm64-v8a/libyl_player_ffmpeg.so', None),
+            ('armeabi-v7a', 'lib/x86_64/libapp.so', shared_object('x86_64')),
+            ('master', 'classes2.dex', b'changed'),
+        ]:
+            path = f'splits/32-{role}.apk'
+            original = self.splits[path].copy()
+            if replacement is None:
+                del self.splits[path][entry]
+            else:
+                self.splits[path][entry] = replacement
+            with self.subTest(role=role), self.assertRaisesRegex(ValueError, f'API 32 {role}'):
+                self.check_bundle()
+            self.splits[path] = original
+
+    def test_rejects_compressed_native_split(self):
+        with self.assertRaisesRegex(ValueError, 'Compressed native library'):
+            self.check_bundle(compressed='splits/32-arm64-v8a.apk')
+
+    def test_rechecks_bundle_jni_callbacks(self):
+        self.dump = self.dump.replace('releaseNative', 'a')
+        with self.assertRaisesRegex(ValueError, 'YlSoftwareDecodeBudget'):
+            self.check_bundle()
 
 
 class ConsumerGateTests(unittest.TestCase):
