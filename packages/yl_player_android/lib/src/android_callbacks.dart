@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:yl_player_platform_interface/yl_player_platform_interface.dart';
 
 import 'android_codec.dart';
@@ -24,7 +25,13 @@ final class AndroidCallbacks implements AndroidPlayerFlutterApi {
   int _invalidCount = 0;
   bool _readyObserved = false;
   bool closed = false;
-  final _eventSequences = <int>{};
+  // FIFO delivery lets each kind keep just its last sequence. First Frame
+  // can be held for a protected output while newer events are delivered.
+  final _eventSequences = <Type, int>{};
+
+  @visibleForTesting
+  int get retainedEventDeduplicationCount => _eventSequences.length;
+
   final void Function(YlPlayerState state, int sequence, String? loadRequestId)
   onFullState;
   final void Function(AndroidStateDeltaMessage delta) onDelta;
@@ -91,10 +98,23 @@ final class AndroidCallbacks implements AndroidPlayerFlutterApi {
     return true;
   }
 
-  bool acceptEvent(YlPlayerEvent event, int sequence) =>
-      !closed &&
-      event.sessionId == state.sessionId &&
-      _eventSequences.add(sequence);
+  bool acceptEvent(YlPlayerEvent event, int sequence) {
+    if (closed || event.sessionId != state.sessionId) return false;
+    final previous = _eventSequences[event.runtimeType];
+    if (previous != null &&
+        (sequence <= previous ||
+            event is YlFirstFrameEvent ||
+            event is YlPlaybackFailedEvent)) {
+      return false;
+    }
+    _eventSequences[event.runtimeType] = sequence;
+    return true;
+  }
+
+  void close() {
+    closed = true;
+    _eventSequences.clear();
+  }
 
   @override
   void onState(AndroidStateMessage value) => _decode(() {

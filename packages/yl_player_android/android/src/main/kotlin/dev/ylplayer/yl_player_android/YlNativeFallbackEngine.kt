@@ -421,7 +421,19 @@ internal class YlNativeFallbackEngine(
         val point = YlEngineRestorePoint(currentPositionUs() / 1000, source.intent == AndroidStreamIntent.LIVE,
             playing, audio?.let { "ffmpeg-audio-${it.index}" }, video?.let { listOf("ffmpeg-video-${it.index}") }.orEmpty(),
             speed, volume, options.videoConstraints.maxWidth, options.videoConstraints.maxHeight, options.videoConstraints.maxBitrate)
-        playing = false; audioOutput?.pause(); point
+        playing = false
+        audioOutput?.pause()
+        // A paused MediaCodec still owns the Surface's producer connection.
+        // Release it before acknowledging the handoff. Restore will activate
+        // a fresh codec on the same output and seek the retained demuxer.
+        if (platformVideo != null) {
+            stopVideoWorker()
+            decodeMonitor?.close()
+            decodeMonitor = null
+            output = null
+            outputIdentity = null
+        }
+        point
     }
     override suspend fun restore(point: YlEngineRestorePoint, output: YlSessionVideoOutput) {
         activate(output); seekTo(point.positionMs); setPlaybackSpeed(point.speed); setVolume(point.volume)
@@ -463,10 +475,15 @@ internal class YlNativeFallbackEngine(
         outputIdentity = public.identity
     }
 
-    private suspend fun closePlayback() = withContext(worker) {
-        playing = false; budgetJob?.cancel(); budgetJob = null
+    private fun stopVideoWorker() {
+        budgetJob?.cancel(); budgetJob = null
         playbackJob?.cancel(); playbackJob = null
         platformVideo?.close(); platformVideo = null
+    }
+
+    private suspend fun closePlayback() = withContext(worker) {
+        playing = false
+        stopVideoWorker()
         audioOutput?.close(); audioOutput = null
         session?.close(); session = null
         decodeMonitor?.close(); decodeMonitor = null

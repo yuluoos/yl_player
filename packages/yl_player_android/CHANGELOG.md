@@ -1,5 +1,8 @@
 ## 0.3.0-dev.8
 
+- Allow Media3 up to two seconds to acknowledge leaving foreground mode during a source change.
+- Release the fallback MediaCodec before another source takes over the video surface. This prevents playback from hanging when switching from AVI back to Media3.
+- Keep session and event tracking bounded during repeated channel changes and retries. Ignore cancelled load replies and deliver the first frame only once per session.
 - Improve Mi TV playback when switching surfaces, changing DASH resolutions, recovering an expired HLS live window, or switching directly from 1× to 3×.
 
 ## 0.3.0-dev.7

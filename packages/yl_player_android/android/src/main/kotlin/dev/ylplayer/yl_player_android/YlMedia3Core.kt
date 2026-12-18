@@ -235,6 +235,10 @@ internal class YlMedia3Core(
             .setMediaCodecSelector(protectedSelector ?: YlPolicyCodecSelector(decoderPolicy, evidence = decoderEvidence))
         exoPlayer = ExoPlayer.Builder(context, renderersFactory)
             .setLooper(handler.looper)
+            // Leaving foreground mode waits for queued stop and codec work.
+            // Allow the same budget as surface detach, still within the 5 s
+            // lease handoff. Keep the final player release timeout independent.
+            .experimentalSetForegroundModeTimeoutMs(2_000L)
             .setTrackSelector(trackSelector)
             .setLoadControl(loadControl)
             .build()

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yl_player_android/src/android_callbacks.dart';
 import 'package:yl_player_android/src/pigeon/yl_player_android.g.dart';
 import 'package:yl_player_platform_interface/yl_player_platform_interface.dart';
 import 'support/android_fakes.dart';
@@ -9,6 +10,191 @@ Matcher failsWith(String code) => throwsA(
   isA<YlPlayerException>().having((e) => e.failure.code, 'code', code),
 );
 void main() {
+  test('late cancelled reply cannot invalidate the active session', () async {
+    final t = FakeTransport();
+    final p = await createFake(t);
+    addTearDown(p.dispose);
+    final cancelled = expectLater(
+      p.load(source),
+      failsWith(YlFailureCodes.loadCancelled),
+    );
+    await flush();
+    final old = t.loads.single;
+    final oldRequest = t.requests.single.loadRequestId;
+    final current = await commit(t, p, session: 's2');
+    await cancelled;
+    // Even a malformed late reply has no authority over the current session.
+    old.complete(AndroidLoadReply(loadRequestId: oldRequest, sessionId: 's2'));
+    await flush();
+    await p.play(current.sessionId);
+    expect(t.calls.last, 'play:s2');
+    t.callbacks!.onState(wireState(session: 's2', revision: 5, sequence: 11));
+    expect(p.state.revision, 5);
+  });
+
+  test('replacement during publication fences the cancelled session', () async {
+    final t = FakeTransport();
+    final p = await createFake(t);
+    addTearDown(p.dispose);
+    final replacement = Completer<YlPlatformLoadResult>();
+    final states = p.states.listen((snapshot) {
+      if (snapshot.sessionId?.value == 's1' && !replacement.isCompleted) {
+        replacement.complete(p.load(source));
+      }
+    });
+    addTearDown(states.cancel);
+    final cancelled = expectLater(
+      p.load(source),
+      failsWith(YlFailureCodes.loadCancelled),
+    );
+    await flush();
+    t.callbacks!.onState(wireState(session: 's1', revision: 1, sequence: 1));
+    t.loads.single.complete(
+      AndroidLoadReply(loadRequestId: 'load-1', sessionId: 's1'),
+    );
+    await cancelled;
+    await flush();
+    final old = p.state.sessionId!;
+    t.callbacks!.onState(wireState(session: 's1', revision: 8, sequence: 8));
+    expect(p.state.revision, 1);
+    await expectLater(p.play(old), failsWith(YlFailureCodes.sessionStale));
+    t.callbacks!.onState(wireState(session: 's2', revision: 2, sequence: 2));
+    t.loads.last.complete(
+      AndroidLoadReply(loadRequestId: 'load-2', sessionId: 's2'),
+    );
+    final current = await replacement.future;
+    await p.play(current.sessionId);
+    expect(t.calls.last, 'play:s2');
+    expect(p.retainedSessionAuthorityCount, 1);
+  });
+
+  test(
+    'repeated channel changes and stops release obsolete session records',
+    () async {
+      final t = FakeTransport();
+      final p = await createFake(t);
+      YlPlaybackSessionId? stale;
+      var revision = 0;
+      for (var cycle = 0; cycle < 150; cycle++) {
+        final old = p.load(source);
+        final cancelled = expectLater(
+          old,
+          failsWith(YlFailureCodes.loadCancelled),
+        );
+        await flush();
+        final oldRequest = t.requests.last.loadRequestId;
+        final oldReply = t.loads.last;
+        final oldSession = 'cancelled-$cycle';
+        t.callbacks!.onState(
+          wireState(
+            requestId: oldRequest,
+            session: oldSession,
+            revision: ++revision,
+            sequence: revision,
+          ),
+        );
+        final loading = p.load(source);
+        await cancelled;
+        await flush();
+        final request = t.requests.last.loadRequestId;
+        final session = 'current-$cycle';
+        final snapshot = wireState(
+          requestId: request,
+          session: session,
+          revision: ++revision,
+          sequence: revision,
+        );
+        // Exercise both symmetric pairing orders on one long-lived player.
+        if (cycle.isEven) t.callbacks!.onState(snapshot);
+        t.loads.last.complete(
+          AndroidLoadReply(loadRequestId: request, sessionId: session),
+        );
+        await flush();
+        if (cycle.isOdd) t.callbacks!.onState(snapshot);
+        final loaded = await loading;
+        oldReply.complete(
+          AndroidLoadReply(loadRequestId: oldRequest, sessionId: oldSession),
+        );
+        await flush();
+        t.callbacks!.onState(
+          wireState(
+            requestId: oldRequest,
+            session: oldSession,
+            revision: revision + 1,
+            sequence: revision + 1,
+          ),
+        );
+        expect(p.state.sessionId, loaded.sessionId);
+        if (stale != null) {
+          await expectLater(
+            p.play(stale),
+            failsWith(YlFailureCodes.sessionStale),
+          );
+        }
+        await p.play(loaded.sessionId);
+        expect(p.retainedSessionAuthorityCount, 1);
+        stale ??= loaded.sessionId;
+        if (cycle % 3 == 0) {
+          await p.stop();
+          await expectLater(
+            p.play(loaded.sessionId),
+            failsWith(YlFailureCodes.sessionStale),
+          );
+          t.callbacks!.onState(
+            wireState(revision: ++revision, sequence: revision),
+          );
+          expect(p.retainedSessionAuthorityCount, 0);
+        }
+      }
+      await p.dispose();
+      expect(p.retainedSessionAuthorityCount, 0);
+    },
+  );
+
+  test(
+    'retry history stays bounded and a delayed first frame fires once per session',
+    () async {
+      final t = FakeTransport();
+      final p = await createFake(t);
+      final loaded = await commit(t, p);
+      final api = t.callbacks! as AndroidCallbacks;
+      final events = <YlPlayerEvent>[];
+      final subscription = p.events.listen(events.add);
+      for (var i = 0; i < 2000; i++) {
+        final retry = AndroidRetryScheduledMessage(
+          sessionId: loaded.sessionId.value,
+          revision: 5,
+          sequence: 30 + i,
+          occurredAtMs: i,
+          retryIndex: 1,
+          delayMs: 100,
+          failure: wireFailure(),
+        );
+        api.onRetryScheduled(retry);
+        api.onRetryScheduled(retry);
+      }
+      api.onState(wireState(session: 's1', revision: 8, sequence: 3000));
+      api.onFirstFrame(wireFrame(sequence: 12));
+      api.onFirstFrame(wireFrame(sequence: 12));
+      api.onFirstFrame(wireFrame(sequence: 3001));
+      await flush();
+      expect(events.whereType<YlRetryScheduledEvent>(), hasLength(2000));
+      expect(events.whereType<YlFirstFrameEvent>(), hasLength(1));
+      expect(api.retainedEventDeduplicationCount, 2);
+      await commit(t, p, session: 's2', revision: 9, sequence: 3002);
+      expect(api.retainedEventDeduplicationCount, 0);
+      api.onFirstFrame(wireFrame(session: 's2', revision: 9, sequence: 3003));
+      await flush();
+      expect(
+        events.whereType<YlFirstFrameEvent>().map((e) => e.sessionId.value),
+        ['s1', 's2'],
+      );
+      await subscription.cancel();
+      await p.dispose();
+      expect(api.retainedEventDeduplicationCount, 0);
+    },
+  );
+
   test(
     'native TV output is explicitly negotiated and managed fallback keeps texture rendering',
     () async {

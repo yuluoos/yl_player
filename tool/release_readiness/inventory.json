@@ -2283,6 +2283,11 @@
       "path": "docs/superpowers/reports/2026-12-18-controller-disposal.md",
       "sha256": "c849105d38649d7d2c60d174db21282d5b587c68514ebaa849d11578e16c8e2d",
       "kind": "report"
+    },
+    "android-session-handoff-20261218": {
+      "path": "docs/superpowers/reports/2026-12-18-android-session-handoff.md",
+      "sha256": "26842afff9e99d860bbb80bae7e6f4e08b93dbf281bc2f902a0e2cbec60ec703",
+      "kind": "report"
     }
   },
   "rows": [
@@ -4038,7 +4043,6 @@
       "implementation": "implemented",
       "verification": "passed",
       "evidence": [
-        "p05",
         "p06",
         "p08",
         "remaining-acceptance-20261026",
@@ -4057,7 +4061,8 @@
         "android-cph2065-stability-receipt-20261215",
         "android-rtmp-bluetooth-20261217",
         "android-rtmp-bluetooth-receipt-20261217",
-        "android-release-stop-20261218"
+        "android-release-stop-20261218",
+        "android-session-handoff-20261218"
       ],
       "acceptance": "apple-1202-android-reg-life-acceptance",
       "nextAction": "revalidate-on-relevant-source-or-acceptance-change"
