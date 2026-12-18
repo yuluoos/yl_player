@@ -2273,6 +2273,11 @@
       "path": "docs/superpowers/reports/2026-12-18-resolver-release-inputs.md",
       "sha256": "ad454290547fa0d6f1b31be6b18f0e9a29f4a3b1f736bfadef123ec5fec8540c",
       "kind": "report"
+    },
+    "macos-resolver-release-20261218": {
+      "path": "docs/superpowers/reports/2026-12-18-macos-resolver-release.md",
+      "sha256": "68210f6501612037ac5c21e9d2b12952d46d10e3f42add8a1fa121d786869b04",
+      "kind": "report"
     }
   },
   "rows": [
@@ -4294,7 +4299,6 @@
       "implementation": "implemented",
       "verification": "not_run",
       "evidence": [
-        "p05",
         "p08",
         "android-mitv-request-budgets-consumer-20261122",
         "local-consumer-builds-5ab4ccb2",
@@ -4313,7 +4317,8 @@
         "ios-release-consumers-20261218",
         "android-release-bundle-20261218",
         "android-split-playback-20261218",
-        "resolver-release-inputs-20261218"
+        "resolver-release-inputs-20261218",
+        "macos-resolver-release-20261218"
       ],
       "acceptance": null,
       "nextAction": "qualify-remaining-distribution-profiles-and-consumer-scenarios"

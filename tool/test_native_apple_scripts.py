@@ -1,3 +1,4 @@
+import json
 import os
 import pathlib
 import re
@@ -19,6 +20,24 @@ BINDING = re.compile(
 REQUIRES_CAFFEINATE = unittest.skipUnless(
     pathlib.Path("/usr/bin/caffeinate").is_file(), "requires macOS caffeinate"
 )
+
+
+@unittest.skipUnless(sys.platform == "darwin", "requires macOS plutil")
+class MacOSExampleSigningTest(unittest.TestCase):
+    def test_flutter_embed_declares_app_framework_for_incremental_signing(self):
+        for package in ("yl_player", "yl_player_cast", "yl_player_source_resolver"):
+            with self.subTest(package=package):
+                project = (REPO_ROOT / "packages" / package / "example" / "macos"
+                           / "Runner.xcodeproj" / "project.pbxproj")
+                objects = json.loads(subprocess.check_output(
+                    ["plutil", "-convert", "json", "-o", "-", project]
+                ))["objects"]
+                runner, = [obj for obj in objects.values()
+                           if obj["isa"] == "PBXNativeTarget" and obj["name"] == "Runner"]
+                embed, = [objects[key] for key in runner["buildPhases"]
+                          if "macos_assemble.sh embed" in objects[key].get("shellScript", "")]
+                self.assertIn("$(TARGET_BUILD_DIR)/$(FRAMEWORKS_FOLDER_PATH)/App.framework",
+                              embed.get("outputPaths", []))
 
 
 class DisplayAwakeRunnerTest(unittest.TestCase):

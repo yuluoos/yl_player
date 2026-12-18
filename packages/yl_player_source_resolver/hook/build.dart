@@ -29,6 +29,10 @@ Future<void> main(List<String> args) async {
         '-fwrapv',
         '-funsigned-char',
         '-fvisibility=hidden',
+        // Flutter can request macOS 13 even for a macOS 12 host. CBuilder
+        // appends these flags after the toolchain's default deployment target.
+        if (os == OS.macOS && input.config.code.macOS.targetVersion > 12)
+          '-mmacos-version-min=12.0',
       ],
       libraries: os == OS.android ? ['m'] : [],
     ).run(input: input, output: output);
