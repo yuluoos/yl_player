@@ -41,6 +41,18 @@ def required_files(package):
     required = {"LICENSE", "pubspec.yaml"}
     if package == "yl_player":
         required.update(EXAMPLE | {"lib/yl_player.dart"})
+    elif package == "yl_player_source_resolver":
+        # The consumer compiles this runtime from the published source files.
+        required.update({
+            "hook/build.dart", "lib/yl_player_source_resolver.dart", "lib/src/native_runtime.dart",
+            "src/yl_script_runtime.c", "src/yl_script_runtime.h",
+            "src/cryptojs/crypto_js.inc", "src/cryptojs/crypto-js.js", "src/cryptojs/LICENSE",
+            "src/quickjs/SHA256SUMS",
+        })
+        checksums = ROOT / "packages" / package / "src/quickjs/SHA256SUMS"
+        for line in checksums.read_text().splitlines():
+            _, filename = line.split()
+            required.add(f"src/quickjs/{filename}")
     elif package == "yl_player_android":
         manifest = f"{JNI}/bridge-artifact.json"
         inputs = json.loads((ROOT / "packages" / package / manifest).read_text())["inputs"]

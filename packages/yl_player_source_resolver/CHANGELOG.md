@@ -1,5 +1,6 @@
 ## 0.3.0-dev.8
 
+- Rebuild the native resolver when its runtime header or embedded CryptoJS data changes.
 - Update the platform interface dependency and the resolver compatibility checks.
 
 ## 0.3.0-dev.7

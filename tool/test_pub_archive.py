@@ -105,6 +105,13 @@ Package has 0 warnings.
 
     def test_native_requirements_cannot_be_satisfied_by_another_directory(self):
         for package, paths in {
+            "yl_player_source_resolver": (
+                "hook/build.dart", "lib/src/native_runtime.dart",
+                "src/yl_script_runtime.c", "src/yl_script_runtime.h",
+                "src/cryptojs/crypto_js.inc", "src/cryptojs/LICENSE",
+                "src/quickjs/quickjs.c", "src/quickjs/libunicode-table.h",
+                "src/quickjs/LICENSE",
+            ),
             "yl_player_android": (
                 "android/src/main/jniLibs/x86_64/libyl_player_ffmpeg.so",
                 "android/src/main/cpp/yl_player_ffmpeg.cpp",

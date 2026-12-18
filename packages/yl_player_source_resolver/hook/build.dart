@@ -32,5 +32,11 @@ Future<void> main(List<String> args) async {
       ],
       libraries: os == OS.android ? ['m'] : [],
     ).run(input: input, output: output);
+    // CBuilder tracks sources and include directories. These quoted includes
+    // resolve relative to yl_script_runtime.c, outside src/quickjs.
+    output.dependencies.addAll([
+      input.packageRoot.resolve('src/yl_script_runtime.h'),
+      input.packageRoot.resolve('src/cryptojs/crypto_js.inc'),
+    ]);
   });
 }
