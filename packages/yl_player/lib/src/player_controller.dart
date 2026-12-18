@@ -705,8 +705,19 @@ final class YlPlayerController implements Listenable {
     }
   }
 
-  Future<void> dispose() => _disposeFuture ??= _dispose();
+  Future<void> dispose() {
+    if (_disposeFuture case final pending?) return pending;
+    // Resetting AirPlay can synchronously call back into dispose().
+    final done = Completer<void>();
+    _disposeFuture = done.future;
+    done.complete(_dispose());
+    return done.future;
+  }
+
   Future<void> _dispose() async {
+    _disposed = true;
+    // A queued backend reply can clear _pendingLoad as soon as we yield.
+    _cancelLoad(YlFailureCodes.playerDisposed);
     _textSubtitles?.reset();
     _subtitleSource = null;
     if (_textSubtitles != null) {
@@ -716,11 +727,9 @@ final class YlPlayerController implements Listenable {
       );
     }
     _licenseClient.close();
-    _disposed = true;
     _airPlayBackend?.airPlayState.removeListener(_updateAirPlay);
     _airPlay.value = const YlAirPlayState();
     await _networkTraffic.dispose();
-    _cancelLoad(YlFailureCodes.playerDisposed);
     final presentationChanged = isCurrentFramePresented;
     _milestones?.fail(_exception(YlFailureCodes.playerDisposed));
     _milestones = null;

@@ -85,6 +85,41 @@ void main() {
       await player.dispose();
     }
   });
+  for (final replyBeforeDispose in [true, false]) {
+    for (final succeeds in [true, false]) {
+      test(
+        'dispose settles load when a backend ${succeeds ? 'commit' : 'error'} '
+        'is queued ${replyBeforeDispose ? 'before' : 'after'} disposal',
+        () async {
+          final pending = player.load(source);
+          final rejected = expectLater(
+            pending.timeout(const Duration(seconds: 1)),
+            throwsA(
+              isA<YlPlayerException>().having(
+                (e) => e.failure.code,
+                'code',
+                YlFailureCodes.playerDisposed,
+              ),
+            ),
+          );
+          void reply() {
+            if (succeeds) {
+              backend.commit(s1);
+            } else {
+              backend.loads.single.completeError(failure);
+            }
+          }
+
+          if (replyBeforeDispose) reply();
+          final disposing = player.dispose();
+          if (!replyBeforeDispose) reply();
+          await Future.wait([disposing, rejected]);
+          expect(backend.disposeCount, 1);
+          expect(player.isCurrentFramePresented, isFalse);
+        },
+      );
+    }
+  }
   for (final close in [false, true]) {
     test(
       'transport ${close ? 'close' : 'error'} settles committed loading milestones without playback failure',

@@ -2278,6 +2278,11 @@
       "path": "docs/superpowers/reports/2026-12-18-macos-resolver-release.md",
       "sha256": "68210f6501612037ac5c21e9d2b12952d46d10e3f42add8a1fa121d786869b04",
       "kind": "report"
+    },
+    "controller-disposal-20261218": {
+      "path": "docs/superpowers/reports/2026-12-18-controller-disposal.md",
+      "sha256": "c849105d38649d7d2c60d174db21282d5b587c68514ebaa849d11578e16c8e2d",
+      "kind": "report"
     }
   },
   "rows": [
@@ -4090,7 +4095,8 @@
         "remaining-main-merge-20261027",
         "remaining-local-acceptance-20261028",
         "audio-disposal-20261030",
-        "apple-1202-macos-reg-life-acceptance"
+        "apple-1202-macos-reg-life-acceptance",
+        "controller-disposal-20261218"
       ],
       "acceptance": "apple-1202-macos-reg-life-acceptance",
       "nextAction": "revalidate-on-relevant-source-or-acceptance-change"

@@ -70,6 +70,24 @@ void main() {
     },
   );
 
+  test(
+    'AirPlay reset listeners can reenter dispose without a second release',
+    () async {
+      final backend = _AirPlayFake();
+      final controller = await YlPlayerController.create(
+        platform: FakePlayerPlatform(backend),
+      );
+      Future<void>? nested;
+      controller.airPlayState.addListener(() {
+        nested = controller.dispose();
+      });
+      final disposing = controller.dispose();
+      await Future.wait([disposing, nested!]);
+      expect(nested, same(disposing));
+      expect(backend.disposeCount, 1);
+    },
+  );
+
   for (final platform in [TargetPlatform.iOS, TargetPlatform.macOS]) {
     testWidgets('system picker mounts only for admitted session on $platform', (
       tester,
