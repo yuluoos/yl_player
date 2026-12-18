@@ -2243,6 +2243,11 @@
       "path": "docs/superpowers/reports/2026-12-18-android-release-pages.md",
       "sha256": "0fea1f46a68b75876dec0b9e2bef4c4fc446ac2da71002b7f210d2bf5e7417c8",
       "kind": "report"
+    },
+    "android-release-stop-20261218": {
+      "path": "docs/superpowers/reports/2026-12-18-android-release-stop.md",
+      "sha256": "2cf86fe6ccac5660f5a8cf12ccb1432dde9bc931031d15889644ebc45ab6c005",
+      "kind": "report"
     }
   },
   "rows": [
@@ -4003,7 +4008,6 @@
         "p08",
         "remaining-acceptance-20261026",
         "remaining-main-merge-20261027",
-        "remaining-local-acceptance-20261028",
         "android-oppo-playback-regressions-20261121",
         "android-oppo-network-and-resource-regressions-20261121",
         "android-oppo-dash-network-and-resolver-20261121",
@@ -4017,7 +4021,8 @@
         "android-cph2065-stability-20261215",
         "android-cph2065-stability-receipt-20261215",
         "android-rtmp-bluetooth-20261217",
-        "android-rtmp-bluetooth-receipt-20261217"
+        "android-rtmp-bluetooth-receipt-20261217",
+        "android-release-stop-20261218"
       ],
       "acceptance": "apple-1202-android-reg-life-acceptance",
       "nextAction": "revalidate-on-relevant-source-or-acceptance-change"

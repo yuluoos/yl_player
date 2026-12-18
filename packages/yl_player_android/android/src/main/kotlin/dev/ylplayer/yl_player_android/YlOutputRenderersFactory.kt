@@ -4,6 +4,7 @@ import android.content.Context
 import android.media.MediaFormat
 import android.hardware.display.DisplayManager
 import android.view.Display
+import android.os.Build
 import android.os.Handler
 import android.os.SystemClock
 import androidx.media3.exoplayer.audio.AudioSink
@@ -139,6 +140,9 @@ internal class YlVideoOutputObserver private constructor(
     }
 }
 
+internal fun needsSynchronousOpus(api: Int, codec: String, encrypted: Boolean): Boolean =
+    api == 36 && codec == "c2.android.opus.decoder" && !encrypted
+
 /** Preserves the existing factory's audio/text/etc and the pinned video Builder defaults.
  * DASH may allocate a second video renderer for Media3 to prepare a following Period. */
 internal open class YlOutputRenderersFactory(context: Context, private val observer: YlVideoOutputObserver) : DefaultRenderersFactory(context) {
@@ -164,8 +168,22 @@ internal open class YlOutputRenderersFactory(context: Context, private val obser
         }
     }
 
+    // Media3 1.11 closes its async callback thread before MediaCodec.release().
+    // API 36's Opus decoder can still post input callbacks during that gap.
+    private val defaultAdapters by lazy {
+        val ordinary = super.getCodecAdapterFactory()
+        val synchronous by lazy { DefaultMediaCodecAdapterFactory(context).forceDisableAsynchronous() }
+        MediaCodecAdapter.Factory { config ->
+            val encrypted = config.crypto != null || config.format.drmInitData != null
+            val adapter = if (needsSynchronousOpus(Build.VERSION.SDK_INT, config.codecInfo.name, encrypted)) {
+                synchronous
+            } else ordinary
+            adapter.createAdapter(config)
+        }
+    }
+
     override fun getCodecAdapterFactory(): MediaCodecAdapter.Factory =
-        if (useMiTvPlatformRate) miTvAdapters else super.getCodecAdapterFactory()
+        if (useMiTvPlatformRate) miTvAdapters else defaultAdapters
 
     @Suppress("DEPRECATION")
     override fun buildAudioSink(context: Context, enableFloatOutput: Boolean, enableAudioOutputPlaybackParams: Boolean): androidx.media3.exoplayer.audio.AudioSink? {

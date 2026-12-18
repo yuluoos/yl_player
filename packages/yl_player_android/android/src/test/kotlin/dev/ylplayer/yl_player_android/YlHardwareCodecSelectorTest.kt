@@ -7,6 +7,18 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class YlHardwareCodecSelectorTest {
+    @Test fun `only clear platform Opus on API 36 switches to synchronous buffers`() {
+        val opus = "c2.android.opus.decoder"
+        assertTrue(needsSynchronousOpus(36, opus, encrypted = false))
+        assertFalse(needsSynchronousOpus(36, opus, encrypted = true))
+        for (api in listOf(28, 31, 35, 37)) {
+            assertFalse(needsSynchronousOpus(api, opus, encrypted = false))
+        }
+        for (other in listOf("c2.vendor.opus.decoder", "c2.android.aac.decoder", "c2.android.avc.decoder")) {
+            assertFalse(needsSynchronousOpus(36, other, encrypted = false))
+        }
+    }
+
     @Test fun `production inventory reports deduplicated video MIME families excluding software audio and encoders`() {
         fun codec(name: String, types: Array<String>, hardware: Boolean = true, encoder: Boolean = false): android.media.MediaCodecInfo = org.mockito.Mockito.mock(android.media.MediaCodecInfo::class.java).also {
             org.mockito.Mockito.`when`(it.name).thenReturn(name)

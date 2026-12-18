@@ -214,7 +214,9 @@ internal class YlMedia3Engine(
                 }
                 if (safe) {
                     publicOutput?.nativeView?.unbind(nativePort)
-                    worker.await().thread.quitSafely()
+                    val owner = worker.await()
+                    owner.handler.quitAfterMedia3Release()
+                    withContext(Dispatchers.IO) { owner.thread.join() }
                     publicOutput = null
                     result.complete(Unit)
                 }
@@ -228,6 +230,18 @@ internal class YlMedia3Engine(
     }
     private fun requireCore() = checkNotNull(core)
     private data class Worker(val thread: HandlerThread, val handler: Handler, val dispatcher: CoroutineDispatcher)
+}
+
+internal fun Handler.quitAfterMedia3Release() {
+    // release() posts the final analytics events. quitSafely() would run those
+    // events but reject the listener messages they enqueue. Register from a
+    // posted turn so even an already idle queue wakes up to run the idle handler.
+    check(post {
+        Looper.myQueue().addIdleHandler {
+            looper.quitSafely()
+            false
+        }
+    })
 }
 
 internal fun requireSelectedVideo(snapshot: YlEngineSnapshot) {
