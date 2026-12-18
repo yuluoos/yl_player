@@ -2233,6 +2233,11 @@
       "path": "docs/superpowers/reports/2026-12-18-ci-release.md",
       "sha256": "b86a7506f3db190411500959e8b6dd7e8b556a8cd31f0d71516804254aae63b4",
       "kind": "report"
+    },
+    "android-release-jni-20261218": {
+      "path": "docs/superpowers/reports/2026-12-18-android-release-jni.md",
+      "sha256": "ae7c0cff24ea88a2466e92814f273fa50cfb2987eaca890a99efb7a6ef7b31f1",
+      "kind": "report"
     }
   },
   "rows": [
@@ -4273,7 +4278,7 @@
         "android-mitv-vod-hot-switch-20261202",
         "apple-1202-distribution",
         "local-release-20261217",
-        "local-release-checks-20261217"
+        "android-release-jni-20261218"
       ],
       "acceptance": null,
       "nextAction": "qualify-remaining-distribution-profiles-and-consumer-scenarios"
