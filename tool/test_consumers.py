@@ -1,6 +1,7 @@
 import hashlib
 import os
 from pathlib import Path
+import struct
 import subprocess
 import sys
 import tempfile
@@ -13,6 +14,21 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tool"))
 from consumer_fixtures.android import verify_release
 from consumer_fixtures.android.verify_release import ABIS, verify
+
+
+def shared_object(abi, alignments=(16384,), address=0):
+    # Minimal ELF shared object with a program header for each load segment.
+    bits, machine = {'arm64-v8a': (2, 183), 'armeabi-v7a': (1, 40), 'x86_64': (2, 62)}[abi]
+    ident = b'\x7fELF' + bytes([bits, 1, 1])
+    if bits == 2:
+        header = struct.pack('<16sHHIQQQIHHHHHH', ident, 3, machine, 1, 0, 64, 0, 0,
+                             64, 56, len(alignments), 0, 0, 0)
+        return header + b''.join(struct.pack('<IIQQQQQQ', 1, 5, 0, address, 0, 32, 32, align)
+                                 for align in alignments)
+    header = struct.pack('<16sHHIIIIIHHHHHH', ident, 3, machine, 1, 0, 52, 0, 0,
+                         52, 32, len(alignments), 0, 0, 0)
+    return header + b''.join(struct.pack('<IIIIIIII', 1, 0, address, 0, 32, 32, 5, align)
+                             for align in alignments)
 
 
 def dex_class(descriptor, methods, flags='0x0011'):
@@ -35,12 +51,12 @@ class ReleaseApkTests(unittest.TestCase):
             'dev.ylplayer.yl_player_android.YlSoftwareDecodeBudget -> z:\n'
         )
         self.entries = {
-            f'lib/{abi}/{name}': abi.encode()
+            f'lib/{abi}/{name}': shared_object(abi)
             for abi in ABIS for name in ('libapp.so', 'libflutter.so', 'libyl_player_ffmpeg.so')
         }
         self.entries['classes2.dex'] = b'Ldev/ylplayer/yl_player_android/YlFfmpegBridge;'
         export = 'Java_dev_ylplayer_yl_1player_1android_YlFfmpegBridge_nativeClose'
-        self.libraries = {abi: {'sha256': hashlib.sha256(abi.encode()).hexdigest(),
+        self.libraries = {abi: {'sha256': hashlib.sha256(shared_object(abi)).hexdigest(),
                                 'jniExports': [export]} for abi in ABIS}
         source = {'read': '(Ljava/nio/ByteBuffer;)I', 'seek': '(JI)J', 'seekTime': '(J)J'}
         self.dump = (
@@ -61,7 +77,46 @@ class ReleaseApkTests(unittest.TestCase):
         self.assertEqual(len(result['jniSha256']), 3)
         self.assertEqual(result['nativeMethodCount'], 1)
         self.assertTrue(result['jniCallbacksVerified'])
+        self.assertEqual(result['elf16KiBCount'], 9)
         self.assertEqual(result['sha256'], hashlib.sha256(self.apk.read_bytes()).hexdigest())
+
+    def test_checks_every_load_segment_including_additional_libraries(self):
+        for abi in ABIS:
+            with self.subTest(abi=abi):
+                path = f'lib/{abi}/libextra.so'
+                self.entries[path] = shared_object(abi, (65536, 4096))
+                with self.assertRaisesRegex(ValueError, '16 KiB.*libextra.so'):
+                    self.check_apk()
+                self.entries[path] = shared_object(abi, (65536, 16384))
+                self.assertEqual(self.check_apk()['elf16KiBCount'], 10)
+                del self.entries[path]
+
+    def test_rejects_invalid_or_incompatible_elf(self):
+        abi = 'arm64-v8a'
+        bad_size = bytearray(shared_object(abi))
+        struct.pack_into('<Q', bad_size, 64 + 32, len(bad_size) + 1)
+        for problem, content in {
+            'not ELF': b'stub',
+            'machine': shared_object('x86_64'),
+            'class': shared_object('armeabi-v7a'),
+            'no segments': shared_object(abi, ()),
+            'short program table': shared_object(abi)[:-1],
+            'invalid size': bad_size,
+            'not a power of two': shared_object(abi, (24576,)),
+            'incongruent offset': shared_object(abi, address=4096),
+        }.items():
+            with self.subTest(problem=problem):
+                self.entries[f'lib/{abi}/libflutter.so'] = content
+                with self.assertRaisesRegex(ValueError, 'libflutter.so'):
+                    self.check_apk()
+
+    def test_allows_nonzero_offset_and_ignores_non_load_alignment(self):
+        # Only the difference between p_vaddr and p_offset must be aligned.
+        data = bytearray(shared_object('arm64-v8a', (16384, 8), address=16384 + 16))
+        struct.pack_into('<Q', data, 64 + 8, 16)
+        struct.pack_into('<I', data, 64 + 56, 4)  # PT_NOTE
+        self.entries['lib/arm64-v8a/libapp.so'] = data
+        self.assertEqual(self.check_apk()['elf16KiBCount'], 9)
 
     def test_rejects_wrong_jni_bytes(self):
         self.entries['lib/arm64-v8a/libyl_player_ffmpeg.so'] = b'wrong'

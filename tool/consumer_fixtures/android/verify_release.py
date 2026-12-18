@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import re
+import struct
 import subprocess
 import sys
 import zipfile
@@ -11,11 +12,49 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[3]
 MANIFEST = ROOT / 'packages/yl_player_android/android/src/main/jniLibs/bridge-artifact.json'
-ABIS = ('arm64-v8a', 'armeabi-v7a', 'x86_64')
+# ELF class and e_machine for the Android consumer's supported ABIs.
+ELF_ABIS = {'arm64-v8a': (2, 183), 'armeabi-v7a': (1, 40), 'x86_64': (2, 62)}
+ABIS = tuple(ELF_ABIS)
 PACKAGE = 'dev.ylplayer.yl_player_android'
 EXPORT_PREFIX = 'Java_dev_ylplayer_yl_1player_1android_YlFfmpegBridge_'
 AVIO = {'read': '(Ljava/nio/ByteBuffer;)I', 'seek': '(JI)J', 'seekTime': '(J)J'}
 BUDGET = {'reserveNative': '(JI)J', 'releaseNative': '(J)V'}
+
+
+def verify_elf(name, data):
+    # zipalign checks the archive offset, not PT_LOAD inside a shared object.
+    abi = name.split('/')[1]
+    if abi not in ELF_ABIS:
+        raise ValueError(f'Unexpected native ABI: {name}')
+    elf_class, machine = ELF_ABIS[abi]
+    if elf_class == 2:
+        header = struct.Struct('<16sHHIQQQIHHHHHH')
+        segment = struct.Struct('<IIQQQQQQ')
+    else:
+        header = struct.Struct('<16sHHIIIIIHHHHHH')
+        segment = struct.Struct('<IIIIIIII')
+    if len(data) < header.size:
+        raise ValueError(f'Truncated ELF header: {name}')
+    ident, kind, arch, _, _, start, _, _, _, size, count, *_ = header.unpack_from(data)
+    if (ident[:7] != b'\x7fELF' + bytes([elf_class, 1, 1]) or kind != 3 or arch != machine
+            or start < header.size or size != segment.size or start + count * size > len(data)):
+        raise ValueError(f'Invalid ELF header or ABI: {name}')
+    found = False
+    for i in range(count):
+        fields = segment.unpack_from(data, start + i * size)
+        if fields[0] != 1:  # PT_LOAD
+            continue
+        found = True
+        if elf_class == 2:
+            _, _, offset, address, _, filesz, memsz, align = fields
+        else:
+            _, offset, address, _, filesz, memsz, _, align = fields
+        if filesz > memsz or offset + filesz > len(data):
+            raise ValueError(f'Invalid ELF load segment {i}: {name}')
+        if align < 16384 or align & (align - 1) or (address - offset) % align:
+            raise ValueError(f'ELF segment {i} incompatible with 16 KiB pages: {name} (align={align})')
+    if not found:
+        raise ValueError(f'Missing ELF load segments: {name}')
 
 
 def inspect_apk(apk):
@@ -88,9 +127,6 @@ def verify(apk, mapping, libraries):
         native = [name for name in names if name.endswith('/libyl_player_ffmpeg.so')]
         if sorted(native) != sorted(expected):
             raise ValueError(f'Unexpected release JNI entries: {native}')
-        for name, digest in expected.items():
-            if hashlib.sha256(archive.read(name)).hexdigest() != digest:
-                raise ValueError(f'Release JNI digest mismatch: {name}')
         for abi in ABIS:
             for target in ('libapp.so', 'libflutter.so'):
                 name = f'lib/{abi}/{target}'
@@ -98,10 +134,18 @@ def verify(apk, mapping, libraries):
                     raise ValueError(f'Missing or duplicate Flutter library: {name}')
         if not any(re.fullmatch(r'classes\d*\.dex', name) for name in names):
             raise ValueError('Missing release DEX')
+        shared = [entry for entry in archive.infolist() if re.fullmatch(r'lib/[^/]+/[^/]+\.so', entry.filename)]
+        for entry in shared:
+            data = archive.read(entry)
+            name = entry.filename
+            if name in expected and hashlib.sha256(data).hexdigest() != expected[name]:
+                raise ValueError(f'Release JNI digest mismatch: {name}')
+            verify_elf(name, data)
     native_count = verify_jni(inspect_apk(apk), mapping, libraries)
     return dict(apk=str(apk), sha256=hashlib.sha256(apk.read_bytes()).hexdigest(),
                 jniSha256=expected, mapping=str(mapping), bridgeDescriptorPresent=True,
-                nativeMethodCount=native_count, jniCallbacksVerified=True, zipalign16KiB=True)
+                nativeMethodCount=native_count, jniCallbacksVerified=True, zipalign16KiB=True,
+                elf16KiBCount=len(shared))
 
 
 if __name__ == '__main__':
@@ -113,4 +157,4 @@ if __name__ == '__main__':
     receipt = dict(case='android', manager='flutter-gradle', compileSdk=36, minSdk=24,
                    java=17, apk=str(debug), release=verified)
     result.write_text(json.dumps(receipt, indent=2) + '\n')
-    print('Android release APK verified with R8 mapping and three JNI/Flutter ABIs')
+    print(f"Android release APK verified with R8, JNI and 16 KiB alignment for {verified['elf16KiBCount']} libraries")
