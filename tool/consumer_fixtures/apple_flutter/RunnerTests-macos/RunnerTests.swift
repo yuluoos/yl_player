@@ -230,7 +230,8 @@ class RunnerTests: XCTestCase {
     }
   }
 
-  func testStopClearsRetainedAVSourceAndFencesQueuedCallbacks() throws {
+  @MainActor
+  func testStopClearsRetainedAVSourceAndFencesQueuedCallbacks() async throws {
     let textures = StopTextureRegistry()
     var events = [[String: Any?]]()
     let backend = YlAvPlayerBackend(
@@ -259,8 +260,10 @@ class RunnerTests: XCTestCase {
     try backend.activate()
     try backend.play()
     let drained = expectation(description: "queued AV callbacks drained")
-    DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { drained.fulfill() }
-    wait(for: [drained], timeout: 2)
+    // Opening the item queues its initial status observation on the main queue.
+    // Stop runs before the first suspension. Wait behind that observation.
+    DispatchQueue.main.async { drained.fulfill() }
+    await fulfillment(of: [drained], timeout: 10)
     XCTAssertEqual(events.count, 1, "Stop must publish one idle state and reject queued callbacks")
     XCTAssertNil(backend.copyPixelBuffer())
     XCTAssertTrue(textures.unregistered.isEmpty)

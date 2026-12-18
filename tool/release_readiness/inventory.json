@@ -2228,6 +2228,11 @@
       "path": "docs/superpowers/reports/evidence/2026-12-17-pub-archives/checks.json",
       "sha256": "c24e7f8de64a70672dc00d4b65f3ae4b9861d41cc992fd48131002706f7eb05b",
       "kind": "report"
+    },
+    "release-ci-215-20261218": {
+      "path": "docs/superpowers/reports/2026-12-18-ci-release.md",
+      "sha256": "b86a7506f3db190411500959e8b6dd7e8b556a8cd31f0d71516804254aae63b4",
+      "kind": "report"
     }
   },
   "rows": [
@@ -4297,7 +4302,8 @@
         "local-release-20261217",
         "local-release-checks-20261217",
         "pub-archives-20261217",
-        "pub-archive-checks-20261217"
+        "pub-archive-checks-20261217",
+        "release-ci-215-20261218"
       ],
       "acceptance": null,
       "nextAction": "run-hosted-ci-and-release-gate-on-reviewed-source"

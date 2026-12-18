@@ -133,6 +133,19 @@ jobs:
           flutter-version: '3.44.0'
           channel: stable
           cache: true
+      # Both example builds resolve the Flutter plugin loader and its Kotlin
+      # classpath. Share the portable module cache, excluding locks and transforms.
+      - name: Cache Android Gradle dependencies
+        uses: actions/cache@v5
+        with: &android-modules
+          path: |
+            ~/.gradle/caches/modules-2/files-2.1
+            ~/.gradle/caches/modules-2/metadata-2.*
+          key: >-
+            android-modules-v1-${{ runner.os }}-${{ runner.arch }}-${{
+            hashFiles('.github/workflows/ci.yml', 'pubspec.lock',
+            'packages/yl_player*/**/*.gradle.kts', 'packages/yl_player*/**/gradle-wrapper.properties',
+            'packages/yl_player*/**/gradle.properties') }}
       - run: flutter pub get
       - name: Android JVM once
         env:
@@ -208,6 +221,9 @@ jobs:
       - uses: android-actions/setup-android@v3
         with:
           packages: platform-tools
+      - name: Reuse dependencies resolved by Android JVM tests
+        uses: actions/cache/restore@v5
+        with: *android-modules
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
