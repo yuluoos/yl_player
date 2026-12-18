@@ -1,5 +1,6 @@
 ## 0.3.0-dev.8
 
+- Resume continuous streams and HTTP sources that disallow ranges after a failed source change. Refresh live HLS playlists before returning to the live edge.
 - Allow Media3 up to two seconds to acknowledge leaving foreground mode during a source change.
 - Release the fallback MediaCodec before another source takes over the video surface. This prevents playback from hanging when switching from AVI back to Media3.
 - Keep session and event tracking bounded during repeated channel changes and retries. Ignore cancelled load replies and deliver the first frame only once per session.

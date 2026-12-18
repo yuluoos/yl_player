@@ -28,6 +28,8 @@ import okio.BufferedSource
  * Cancellation may arrive from the UI caller and must not drain a response body. */
 internal interface YlNativeByteSource : Closeable {
     val lastFailure: Throwable? get() = null
+    val isLivePlaylist: Boolean get() = false
+    val supportsSeeking: Boolean get() = true
     fun read(target: ByteBuffer): Int
     fun seek(offset: Long, whence: Int): Long
     fun seekTime(positionUs: Long): Long = -3
@@ -128,6 +130,8 @@ private class YlHttpRangeByteSource(
     private var length = -1L
     private var response: Response? = null
     private var body: BufferedSource? = null
+    override var supportsSeeking = true
+        private set
 
     override fun read(target: ByteBuffer): Int {
         if (cancelled.get()) return -2
@@ -157,6 +161,7 @@ private class YlHttpRangeByteSource(
             }
             else -> return -3
         }.coerceAtLeast(0)
+        if (next != position && !supportsSeeking) return -3
         if (next != position) { closeResponse(); position = next }
         return position
     }
@@ -176,6 +181,7 @@ private class YlHttpRangeByteSource(
         response = next
         body = next.body?.source() ?: run { next.close(); throw EOFException("HTTP response has no body") }
         length = parseTotal(next, position)
+        supportsSeeking = !next.header("Accept-Ranges").equals("none", ignoreCase = true)
     }
 
     private fun parseTotal(response: Response, start: Long): Long {
@@ -202,6 +208,7 @@ private class YlHlsByteSource(
 ) : YlNativeByteSource {
     private val cancelled = AtomicBoolean()
     private var playlist: YlHlsPlaylist? = null
+    override val isLivePlaylist: Boolean get() = playlist?.isLive == true
     private var segmentIndex = 0
     private var lastSequence = Long.MIN_VALUE
     private var current = ByteBuffer.allocate(0)
@@ -226,8 +233,13 @@ private class YlHlsByteSource(
 
     override fun seek(offset: Long, whence: Int): Long = -3
     override fun seekTime(positionUs: Long): Long {
-        val active = playlist ?: loadPlaylist().also { playlist = it }
+        // The live window may have moved while the decoder was lent to another
+        // session. Keep the unread segment intact until the new window is valid.
+        val cached = playlist
+        val active = if (cached == null || cached.isLive) loadPlaylist() else cached
         if (active.segments.isEmpty()) return -3
+        playlist = active
+        firstPlaylist = false
         var elapsed = 0L
         var selected = 0
         active.segments.forEachIndexed { index, segment ->

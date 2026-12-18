@@ -2288,6 +2288,11 @@
       "path": "docs/superpowers/reports/2026-12-18-android-session-handoff.md",
       "sha256": "26842afff9e99d860bbb80bae7e6f4e08b93dbf281bc2f902a0e2cbec60ec703",
       "kind": "report"
+    },
+    "android-live-rollback-20261218": {
+      "path": "docs/superpowers/reports/2026-12-18-android-live-rollback.md",
+      "sha256": "317f799f3f81d09855195ead69bc52b9abf67d97994b333bdea3c1870e89c389",
+      "kind": "report"
     }
   },
   "rows": [
@@ -2845,7 +2850,8 @@
         "android-mitv-cold-speed-hls-20261122",
         "android-mitv-live-clock-20261202",
         "android-cph2065-sweep-20261203",
-        "android-cph2065-live-clock-20261203"
+        "android-cph2065-live-clock-20261203",
+        "android-live-rollback-20261218"
       ],
       "acceptance": null,
       "nextAction": "verify-frozen-latency-targets-with-physical-optical-output"

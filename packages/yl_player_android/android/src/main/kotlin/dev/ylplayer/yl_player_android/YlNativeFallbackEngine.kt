@@ -66,6 +66,7 @@ internal class YlNativeFallbackEngine(
     private var readyAtMs = 0L
     private var selectedAudioIndex = -1
     private var playbackGeneration = 0L
+    private var waitingForResumeKeyFrame = false
     private var initialPositionApplied = false
     /** Read after awaited disposal; reports ownership, not an acoustic-output claim. */
     internal val audioOutputClosed: Boolean get() = audioOutput == null
@@ -239,6 +240,10 @@ internal class YlNativeFallbackEngine(
                             softwareVideoFrames?.let { markFirstFrame(it.renderDue(currentPositionUs())) }
                         }
                         video?.index -> {
+                            if (waitingForResumeKeyFrame) {
+                                if (!packet.keyFrame) continue
+                                waitingForResumeKeyFrame = false
+                            }
                             // Drain queued pictures instead of decoding ahead during a CPU
                             // burst. Keep the wait bounded even if another thread is busy.
                             val monitor = decodeMonitor
@@ -356,20 +361,18 @@ internal class YlNativeFallbackEngine(
         audioOutput?.flush(targetUs)
         requireSession().flush()
         playbackGeneration++
+        waitingForResumeKeyFrame = false
         positionUs = targetUs
         positionAnchorUs = targetUs
         monotonicAnchorNs = System.nanoTime()
         firstFrame = false
         firstFrameAtMs = 0L
     }
-    override suspend fun seekToLiveEdge() {
-        if (source.intent != AndroidStreamIntent.LIVE) throw YlBoundaryException(YlFailureKind.POLICY_UNSUPPORTED)
-        withContext(worker) {
-            if (!seekNative(requireSession(), Long.MAX_VALUE)) throw YlBoundaryException(YlFailureKind.SOURCE_INVALID)
-            platformVideo?.flush(); audioOutput?.flush(); requireSession().flush(); firstFrame = false
-            firstFrameAtMs = 0L
-            playbackGeneration++
-        }
+    override suspend fun seekToLiveEdge() = withContext(worker) {
+        val native = requireSession()
+        if (!native.isLivePlaylist) throw YlBoundaryException(YlFailureKind.POLICY_UNSUPPORTED)
+        if (!seekNative(native, Long.MAX_VALUE)) throw YlBoundaryException(YlFailureKind.SOURCE_INVALID)
+        resetOutputTimeline(0)
     }
     override suspend fun setPlaybackSpeed(speed: Double) = withContext(worker) {
         positionUs = currentPositionUs(); positionAnchorUs = positionUs; monotonicAnchorNs = System.nanoTime()
@@ -418,7 +421,8 @@ internal class YlNativeFallbackEngine(
     }
     override suspend fun stop() { session?.cancel(); closePlayback() }
     override suspend fun quiesce(): YlEngineRestorePoint = withContext(worker) {
-        val point = YlEngineRestorePoint(currentPositionUs() / 1000, source.intent == AndroidStreamIntent.LIVE,
+        positionUs = currentPositionUs()
+        val point = YlEngineRestorePoint(positionUs / 1000, isLive,
             playing, audio?.let { "ffmpeg-audio-${it.index}" }, video?.let { listOf("ffmpeg-video-${it.index}") }.orEmpty(),
             speed, volume, options.videoConstraints.maxWidth, options.videoConstraints.maxHeight, options.videoConstraints.maxBitrate)
         playing = false
@@ -435,8 +439,23 @@ internal class YlNativeFallbackEngine(
         }
         point
     }
-    override suspend fun restore(point: YlEngineRestorePoint, output: YlSessionVideoOutput) {
-        activate(output); seekTo(point.positionMs); setPlaybackSpeed(point.speed); setVolume(point.volume)
+    override suspend fun restore(point: YlEngineRestorePoint, output: YlSessionVideoOutput) = withContext(worker) {
+        activate(output)
+        val native = requireSession()
+        when {
+            point.liveEdge && native.isLivePlaylist -> seekToLiveEdge()
+            !point.liveEdge && native.mediaInfo.seekable -> seekTo(point.positionMs)
+            else -> {
+                // Keep the demux cursor and queued audio. A new decoder cannot
+                // use inter frames whose references belonged to the old codec.
+                playbackGeneration++
+                waitingForResumeKeyFrame = video != null
+                firstFrame = false
+                firstFrameAtMs = 0L
+            }
+        }
+        setPlaybackSpeed(point.speed)
+        setVolume(point.volume)
         if (point.playbackIntended) play() else pause()
     }
     override suspend fun onForeground() = Unit
@@ -454,7 +473,7 @@ internal class YlNativeFallbackEngine(
                     firstFrame = false
                     firstFrameAtMs = 0L
                     val native = requireSession()
-                    if (source.intent != AndroidStreamIntent.LIVE && native.mediaInfo.seekable && seekNative(native, targetUs)) {
+                    if (!isLive && native.mediaInfo.seekable && seekNative(native, targetUs)) {
                         // The new codec already has fresh CSD and the presentation floor.
                         resetOutputTimeline(targetUs, flushHardware = false)
                     }
@@ -513,10 +532,10 @@ internal class YlNativeFallbackEngine(
             positionAnchorUs + ((System.nanoTime() - monotonicAnchorNs) / 1000 * speed).toLong()
         } else positionUs
     }
+    private val isLive get() = source.intent == AndroidStreamIntent.LIVE || session?.isLivePlaylist == true
     private fun timeline() = AndroidTimelineMessage(currentPositionUs().coerceAtLeast(0) / 1000,
         requireSession().mediaInfo.durationUs.takeIf { it >= 0 }?.div(1000), currentPositionUs().coerceAtLeast(0) / 1000,
-        requireSession().mediaInfo.seekable, source.intent == AndroidStreamIntent.LIVE,
-        isAtLiveEdge = source.intent == AndroidStreamIntent.LIVE)
+        requireSession().mediaInfo.seekable, isLive, isAtLiveEdge = isLive)
     private fun metrics() = AndroidMetricsMessage(
         networkBytesReceived = networkBytes?.bytesReceived,
         loadToReadyMs = readyAtMs.takeIf { it > 0 }?.minus(preparedAtMs),

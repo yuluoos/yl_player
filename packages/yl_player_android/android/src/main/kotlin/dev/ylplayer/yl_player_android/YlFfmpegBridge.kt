@@ -8,13 +8,14 @@ internal class YlFfmpegSession private constructor(
 ) : AutoCloseable {
     private var software: YlSoftwareDecodeLease? = null
     val mediaInfo: YlNativeMediaInfo
+    val isLivePlaylist: Boolean get() = source.isLivePlaylist
 
     init {
         val count = YlFfmpegBridge.nativeStreamCount(handle)
         val streams = (0 until count).map(::streamInfo)
         mediaInfo = YlNativeMediaInfo(
             YlFfmpegBridge.nativeDurationUs(handle),
-            YlFfmpegBridge.nativeIsSeekable(handle),
+            source.supportsSeeking && YlFfmpegBridge.nativeIsSeekable(handle),
             streams,
         )
     }
