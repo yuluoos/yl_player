@@ -766,6 +766,7 @@ internal class YlSessionCoordinator(
         active = null; activeLease = null
         backgroundPlayIntent = null; autoplayPending = null
         reducer.idle()
+        previous?.engine?.cancelPendingReads()
         val released = cleanup.async {
             transaction.withLock {
                 pendingBackground?.let { runCatching { it.completion.await() } }
@@ -790,6 +791,7 @@ internal class YlSessionCoordinator(
         closed = true; audioIntended = false; audioGeneration++; ++operation; pending?.cancel(); scope.cancel(); leases.cancel(playerId.toString())
         val previousLease = activeLease
         val pendingBackground = backgroundRelease
+        active?.engine?.cancelPendingReads()
         return cleanup.async {
             transaction.withLock {
                 pendingBackground?.let { runCatching { it.completion.await() } }

@@ -92,8 +92,11 @@ internal class YlManagedHttpClient(
         if (!registered) call.cancel()
     }
     fun cancelAll() = cancelCalls(closing = false)
+    // A native input cannot be reused after cancellation. Fence registrations
+    // racing with cancel, leaving pool shutdown to close() on the demux worker.
+    fun cancelPermanently() = cancelCalls(closing = true)
     fun close() {
-        cancelCalls(closing = true)
+        cancelPermanently()
         client.connectionPool.evictAll()
         client.dispatcher.executorService.shutdown()
     }

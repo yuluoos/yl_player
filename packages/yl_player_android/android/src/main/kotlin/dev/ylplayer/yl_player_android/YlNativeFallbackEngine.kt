@@ -37,6 +37,8 @@ internal class YlNativeFallbackEngine(
     private val scope = CoroutineScope(SupervisorJob() + worker)
     private var callback: ((YlSessionIdentity, YlEngineEvent) -> Unit)? = null
     private var session: YlFfmpegSession? = null
+    @Volatile private var input: YlNativeByteSource? = null
+    private var closeResult: Deferred<Unit>? = null
     private var video: YlNativeStreamInfo? = null
     private var audio: YlNativeStreamInfo? = null
     private var videoPath = YlNativeVideoPath.UNSUPPORTED
@@ -86,8 +88,25 @@ internal class YlNativeFallbackEngine(
                 delay(1000)
             }
         }
-        val opened = try { YlFfmpegSession.open(byteSource) } finally { openingTraffic.cancel() }
-        session = opened
+        input = byteSource
+        try {
+            if (closed) {
+                byteSource.close()
+                throw CancellationException("Fallback stopped")
+            }
+            // nativeOpen performs synchronous AVIO reads. A cancelled load must
+            // interrupt those reads before the lease can await worker cleanup.
+            suspendCancellableCoroutine<Unit> { pending ->
+                pending.invokeOnCancellation { byteSource.cancel() }
+                pending.resumeWith(runCatching {
+                    // Keep ownership on the worker even if cancellation wins on return.
+                    session = YlFfmpegSession.open(byteSource)
+                })
+            }
+        } finally {
+            openingTraffic.cancel()
+        }
+        val opened = checkNotNull(session)
         val media = opened.mediaInfo
         video = selectVideo(media.streams)
         audio = media.streams.firstOrNull { it.kind == YlNativeStreamKind.AUDIO && it.codec in supportedAudio }
@@ -419,7 +438,11 @@ internal class YlNativeFallbackEngine(
         this@YlNativeFallbackEngine.volume = volume; audioOutput?.setVolume(volume)
         Unit
     }
-    override suspend fun stop() { session?.cancel(); closePlayback() }
+    override fun cancelPendingReads() {
+        closed = true
+        input?.cancel()
+    }
+    override suspend fun stop() { cancelPendingReads(); closePlayback() }
     override suspend fun quiesce(): YlEngineRestorePoint = withContext(worker) {
         positionUs = currentPositionUs()
         val point = YlEngineRestorePoint(positionUs / 1000, isLive,
@@ -505,12 +528,14 @@ internal class YlNativeFallbackEngine(
         stopVideoWorker()
         audioOutput?.close(); audioOutput = null
         session?.close(); session = null
+        input = null
         decodeMonitor?.close(); decodeMonitor = null
     }
-    override fun dispose(): Deferred<Unit> {
-        closed = true
-        session?.cancel()
+    @Synchronized override fun dispose(): Deferred<Unit> {
+        closeResult?.let { return it }
         val result = CompletableDeferred<Unit>()
+        closeResult = result
+        cancelPendingReads()
         scope.launch {
             runCatching { closePlayback() }.onSuccess { result.complete(Unit) }.onFailure(result::completeExceptionally)
             events.cancel(); scope.cancel(); worker.close()

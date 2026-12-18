@@ -111,6 +111,8 @@ class YlNativeByteSourceCancellationTest {
         type.getDeclaredField("response").apply {isAccessible=true}.set(source,response)
         try {
             source.cancel()
+            // A worker may have passed its cancelled check before registering the next request.
+            assertTrue(calls.newCall(response.request).isCanceled())
             assertTrue(closedOn.isEmpty(),"Cancellation must not drain an HTTP body on the UI caller")
             assertEquals(-2,source.read(ByteBuffer.allocate(1)))
             val worker=Thread { source.close(); source.close() }

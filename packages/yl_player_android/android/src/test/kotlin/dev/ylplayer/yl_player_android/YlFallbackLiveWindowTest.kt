@@ -3,6 +3,8 @@ package dev.ylplayer.yl_player_android
 import android.content.Context
 import dev.ylplayer.yl_player_android.pigeon.*
 import java.nio.ByteBuffer
+import java.util.concurrent.FutureTask
+import java.util.concurrent.TimeUnit
 import okhttp3.mockwebserver.Dispatcher
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
@@ -32,6 +34,31 @@ class YlFallbackLiveWindowTest {
         val target = ByteBuffer.allocate(1)
         assertEquals(1, input.read(target))
         return target.get(0).toInt().toChar()
+    }
+
+    @Test fun cancellingAnIdleLiveWindowWakesTheReaderWithoutAnotherRequest() {
+        MockWebServer().use { server ->
+            server.enqueue(MockResponse().setBody("#EXTM3U\n#EXT-X-TARGETDURATION:6\n#EXTINF:6,\n1.ts\n"))
+            server.enqueue(MockResponse().setBody("a"))
+            source(server).use { input ->
+                assertEquals('a', readByte(input))
+                val next = FutureTask { input.read(ByteBuffer.allocate(1)) }
+                val reader = Thread(next).apply { start() }
+                try {
+                    val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(3)
+                    while (reader.state != Thread.State.TIMED_WAITING && !next.isDone && System.nanoTime() < deadline) {
+                        Thread.sleep(5)
+                    }
+                    assertEquals(Thread.State.TIMED_WAITING, reader.state)
+                    input.cancel()
+                    assertTrue(next.get(750, TimeUnit.MILLISECONDS) <= 0)
+                    assertEquals(2, server.requestCount)
+                } finally {
+                    input.cancel()
+                    reader.join(3000)
+                }
+            }
+        }
     }
 
     @Test fun liveEdgeReloadsTheWindowBeforeFetchingAnotherSegment() {

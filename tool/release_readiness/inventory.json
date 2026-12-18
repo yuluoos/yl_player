@@ -2293,6 +2293,11 @@
       "path": "docs/superpowers/reports/2026-12-18-android-live-rollback.md",
       "sha256": "317f799f3f81d09855195ead69bc52b9abf67d97994b333bdea3c1870e89c389",
       "kind": "report"
+    },
+    "android-network-cancellation-20261218": {
+      "path": "docs/superpowers/reports/2026-12-18-android-network-cancellation.md",
+      "sha256": "527b1a87398bf7e06d949137eb5e68b351387c26c996790fca7c4bc5900fa7cc",
+      "kind": "report"
     }
   },
   "rows": [
@@ -4135,7 +4140,8 @@
         "android-jvm-and-emulators-fca3d1ca",
         "apple-1202-android-reg-net-acceptance",
         "android-cph2065-stability-20261215",
-        "android-cph2065-stability-receipt-20261215"
+        "android-cph2065-stability-receipt-20261215",
+        "android-network-cancellation-20261218"
       ],
       "acceptance": "apple-1202-android-reg-net-acceptance",
       "nextAction": "revalidate-on-relevant-source-or-acceptance-change"

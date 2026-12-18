@@ -55,6 +55,8 @@ internal interface YlPlaybackEngineAdapter {
         throw YlBoundaryException(YlFailureKind.POLICY_UNSUPPORTED)
     }
     suspend fun setVolume(volume: Double)
+    /** Terminal stop/close only. Signal blocked reads before waiting for the transaction lock. */
+    fun cancelPendingReads() {}
     suspend fun stop()
     /** Pending means native resources may still reference the borrowed output. Never cancel it. */
     fun dispose(): Deferred<Unit>

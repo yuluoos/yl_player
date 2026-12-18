@@ -7,6 +7,27 @@ import kotlin.test.*
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class YlSessionCoordinatorTest {
+    @Test fun `stop and close signal reads before waiting for a seek transaction`() = runTest {
+        for (close in listOf(false, true)) {
+            val f = SessionFixture(StandardTestDispatcher(testScheduler), managedWrapper = true)
+            val id = f.coordinator.load(request("blocked")).sessionId
+            val engine = f.engines.single()
+            val read = CompletableDeferred<Unit>()
+            engine.seekCommandAcknowledgement = read
+            engine.onCancelReads = { read.complete(Unit) }
+            f.coordinator.seekTo(AndroidSeekCommand(id, 100))
+            runCurrent()
+            assertFalse(read.isCompleted)
+            val ending = if (close) f.coordinator.close() else async { f.coordinator.stop() }
+            runCurrent()
+            assertTrue(read.isCompleted)
+            assertTrue(ending.isCompleted)
+            ending.await()
+            assertEquals(1, engine.disposals)
+            f.finish()
+        }
+    }
+
     @Test fun `upstream status survives committed failure and stale failure cannot overwrite replacement`() = runTest {
         val f = SessionFixture(StandardTestDispatcher(testScheduler))
         f.coordinator.load(request("first"))
@@ -1102,6 +1123,8 @@ internal class FakeSessionEngine : YlPlaybackEngineAdapter {
     var quiesceError: Throwable? = null
     var quiesces = 0
     var restores = 0
+    var onCancelReads: () -> Unit = {}
+    override fun cancelPendingReads() = onCancelReads()
     var stops = 0
     var disposals = 0
     var playCalls = 0

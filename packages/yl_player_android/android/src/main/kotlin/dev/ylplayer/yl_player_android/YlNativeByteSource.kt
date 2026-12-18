@@ -15,6 +15,8 @@ import java.io.FileInputStream
 import java.io.IOException
 import java.nio.ByteBuffer
 import java.nio.channels.FileChannel
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import javax.crypto.Cipher
 import javax.crypto.spec.IvParameterSpec
@@ -196,7 +198,7 @@ private class YlHttpRangeByteSource(
     }
     // Abort the active socket immediately; closing a buffered body can perform
     // network reads, so only the demux worker may release it in close/seek.
-    override fun cancel() { cancelled.set(true); calls.cancelAll() }
+    override fun cancel() { cancelled.set(true); calls.cancelPermanently() }
     override fun close() { cancel(); try { closeResponse() } finally { calls.close() } }
 }
 
@@ -206,7 +208,7 @@ private class YlHlsByteSource(
     private val calls: YlManagedHttpClient,
     private val credentials: YlOriginCredentialPolicy,
 ) : YlNativeByteSource {
-    private val cancelled = AtomicBoolean()
+    private val cancelled = CountDownLatch(1)
     private var playlist: YlHlsPlaylist? = null
     override val isLivePlaylist: Boolean get() = playlist?.isLive == true
     private var segmentIndex = 0
@@ -217,7 +219,7 @@ private class YlHlsByteSource(
     private var firstPlaylist = true
 
     override fun read(target: ByteBuffer): Int {
-        if (cancelled.get()) return -2
+        if (cancelled.count == 0L) return -2
         var written = 0
         while (target.hasRemaining()) {
             if (!current.hasRemaining() && !advance()) break
@@ -278,8 +280,7 @@ private class YlHlsByteSource(
             return true
         }
         if (!active.isLive) return false
-        while (!cancelled.get()) {
-            Thread.sleep((active.targetDurationUs / 2_000).coerceIn(250, 2_000))
+        while (!cancelled.await((active.targetDurationUs / 2_000).coerceIn(250, 2_000), TimeUnit.MILLISECONDS)) {
             active = loadPlaylist()
             playlist = active
             segmentIndex = 0
@@ -308,7 +309,7 @@ private class YlHlsByteSource(
     }
 
     private fun fetch(uri: String, range: YlByteRange? = null): ByteArray {
-        if (cancelled.get()) throw IOException("Cancelled")
+        if (cancelled.count == 0L) throw IOException("Cancelled")
         val url = uri.toHttpUrl()
         val request = credentials.apply(Request.Builder().url(url).apply {
             range?.let { header("Range", "bytes=${it.offset}-${it.offset + it.length - 1}") }
@@ -348,7 +349,7 @@ private class YlHlsByteSource(
         }
     }
 
-    override fun cancel() { cancelled.set(true); calls.cancelAll() }
+    override fun cancel() { cancelled.countDown(); calls.cancelPermanently() }
     override fun close() { cancel(); calls.close() }
 
     companion object {

@@ -167,6 +167,7 @@ internal class YlManagedAndroidEngine(
     override suspend fun setLivePlaybackMode(mode: AndroidLivePlaybackMode, requestId: Long) =
         current.setLivePlaybackMode(mode, requestId)
     override suspend fun setVolume(volume: Double) { this.volume = volume; current.setVolume(volume) }
+    override fun cancelPendingReads() = current.cancelPendingReads()
     override suspend fun stop() {
         playing = false
         videoSelection = AndroidVideoSelectionMessage(reason = "initial")
