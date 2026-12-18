@@ -14,7 +14,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tool"))
-from consumer_fixtures.android import verify_release
+from consumer_fixtures.android import split_playback, verify_release
 from consumer_fixtures.android.verify_release import ABIS, verify
 
 
@@ -287,6 +287,63 @@ class ReleaseBundleTests(ReleaseInputs):
         self.dump = self.dump.replace('releaseNative', 'a')
         with self.assertRaisesRegex(ValueError, 'YlSoftwareDecodeBudget'):
             self.check_bundle()
+
+
+class SplitPlaybackTests(unittest.TestCase):
+    def setUp(self):
+        self.rows = [
+            dict(file=name, engine='managedFallback' if name.endswith('.avi') else 'media3',
+                 firstFrameMs=450, seekMs=2000, resumedMs=2750)
+            for name in split_playback.SAMPLES
+        ]
+
+    def test_av1_rejection_requires_recovery_and_remaining_samples(self):
+        split_playback.check_results(self.rows)
+        self.rows[2] = dict(file='mkv-av1-opus.mkv', rejected='decoder.unavailable')
+        split_playback.check_results(self.rows)
+        with self.assertRaisesRegex(RuntimeError, 'Incomplete'):
+            split_playback.check_results(self.rows[:3])
+        self.rows[3]['rejected'] = 'decoder.unavailable'
+        with self.assertRaisesRegex(RuntimeError, 'Unexpected rejection'):
+            split_playback.check_results(self.rows)
+
+    def test_wrong_engine_failed_seek_or_no_progress_fails(self):
+        for field, value in [('engine', 'media3'), ('seekMs', 0), ('resumedMs', 2000)]:
+            rows = [row.copy() for row in self.rows]
+            rows[1][field] = value
+            with self.subTest(field=field), self.assertRaisesRegex(RuntimeError, 'playback result'):
+                split_playback.check_results(rows)
+
+    def test_refuses_wrong_bundle_before_installation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            host = Path(tmp)
+            directory = host / 'android/app/build/outputs/bundle/release'
+            directory.mkdir(parents=True)
+            (directory / 'toc.json').write_text('{"packageName":"other.app"}')
+            with self.assertRaisesRegex(ValueError, 'Expected a bundle'):
+                split_playback.verify(host)
+
+    def test_never_replaces_a_preexisting_app(self):
+        serial = 'emulator-5554'
+        responses = ['1', '36', 'arm64-v8a', '16384', 'package:' + split_playback.PACKAGE]
+        with patch.object(subprocess, 'check_output', side_effect=responses) as adb, \
+                patch.object(split_playback, 'verify', return_value=(None, {'variants': {32: {}}})), \
+                patch.object(split_playback, 'sign_splits', return_value=[]):
+            with self.assertRaisesRegex(RuntimeError, 'Refusing to replace'):
+                split_playback.run(None, serial)
+        self.assertEqual(adb.call_count, 5)
+        for call in adb.call_args_list:
+            self.assertEqual(call.args[0][:4], ['adb', '-s', serial, 'shell'])
+
+    def test_uninstalls_after_failed_device_check(self):
+        responses = ['1', '36', 'arm64-v8a', '16384', '', 'Success', 'package:base.apk',
+                     'wrong-digest base.apk', 'Success']
+        with patch.object(subprocess, 'check_output', side_effect=responses) as adb, \
+                patch.object(split_playback, 'verify', return_value=(None, {'variants': {32: {}}})), \
+                patch.object(split_playback, 'sign_splits', return_value=[Path(__file__)]):
+            with self.assertRaisesRegex(RuntimeError, 'Installed APKs differ'):
+                split_playback.run(None, 'emulator-5554')
+        self.assertEqual(adb.call_args.args[0][-2:], ['uninstall', split_playback.PACKAGE])
 
 
 class ConsumerGateTests(unittest.TestCase):

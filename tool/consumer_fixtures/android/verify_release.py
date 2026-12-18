@@ -58,7 +58,7 @@ def verify_elf(name, data):
         raise ValueError(f'Missing ELF load segments: {name}')
 
 
-def inspect_apk(apk, *, dex=True):
+def build_tools():
     default = 'Library/Android/sdk' if sys.platform == 'darwin' else 'Android/Sdk'
     sdk = Path(os.getenv('ANDROID_HOME') or os.getenv('ANDROID_SDK_ROOT') or Path.home() / default)
     versions = [p for p in (sdk / 'build-tools').glob('*')
@@ -66,7 +66,11 @@ def inspect_apk(apk, *, dex=True):
                 and all((p / tool).is_file() for tool in ('dexdump', 'zipalign'))]
     if not versions:
         raise ValueError('Android SDK Build Tools with dexdump and zipalign required')
-    tools = max(versions, key=lambda p: tuple(map(int, p.name.split('.'))))
+    return max(versions, key=lambda p: tuple(map(int, p.name.split('.'))))
+
+
+def inspect_apk(apk, *, dex=True):
+    tools = build_tools()
     subprocess.run([tools / 'zipalign', '-c', '-P', '16', '4', apk], check=True)
     if not dex:
         return

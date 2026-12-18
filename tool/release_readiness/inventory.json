@@ -2263,6 +2263,11 @@
       "path": "docs/superpowers/reports/2026-12-18-android-release-bundle.md",
       "sha256": "07bddf172a97274b1125147009b0c9e1fc61e6e9e502d5ea58094085218e0bb8",
       "kind": "report"
+    },
+    "android-split-playback-20261218": {
+      "path": "docs/superpowers/reports/2026-12-18-android-split-playback.md",
+      "sha256": "1a3f52d97bd6355b1ac2a15204213e4fb1890291d269854af6b3e035b73ac433",
+      "kind": "report"
     }
   },
   "rows": [
@@ -4284,7 +4289,6 @@
       "implementation": "implemented",
       "verification": "not_run",
       "evidence": [
-        "p01",
         "p04",
         "p05",
         "p08",
@@ -4303,7 +4307,8 @@
         "android-release-pages-20261218",
         "macos-pub-signing-20261218",
         "ios-release-consumers-20261218",
-        "android-release-bundle-20261218"
+        "android-release-bundle-20261218",
+        "android-split-playback-20261218"
       ],
       "acceptance": null,
       "nextAction": "qualify-remaining-distribution-profiles-and-consumer-scenarios"
