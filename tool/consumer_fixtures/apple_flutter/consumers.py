@@ -40,6 +40,29 @@ def require_minimum_os(output, expected, label):
             f"{label} minimum OS values {values} differ from {expected}")
 
 
+def require_ios_device(arches, loads, label):
+    # arm64 is also a simulator architecture. otool can print PLATFORM_IOS as 2 or IOS.
+    require(arches.split() == ["arm64"], f"{label} must contain only arm64 for iOS devices")
+    platforms = re.findall(r"^\s*platform\s+(\S+)", loads, re.M)
+    require(len(platforms) == 1 and platforms[0].upper() in {"2", "IOS"},
+            f"{label} has unexpected iOS device platforms: {platforms}")
+
+
+def ios_release_frameworks(app, info):
+    require(info.get("CFBundleSupportedPlatforms") == ["iPhoneOS"] and
+            info.get("MinimumOSVersion") == "15.0", "Expected an iOS 15 device application")
+    frameworks = app / "Frameworks"
+    require((frameworks / "App.framework/App").is_file(), "Missing Flutter application binary")
+    require(not (frameworks / "App.framework/flutter_assets/kernel_blob.bin").exists()
+            and not list(app.glob("*.debug.dylib")), "iOS Release contains Debug artifacts")
+    binaries = []
+    for framework in sorted(frameworks.glob("*.framework")):
+        binary = framework / framework.stem
+        require(binary.is_file(), f"Missing embedded binary: {framework.name}")
+        binaries.append(binary)
+    return binaries
+
+
 ROOT = Path(os.environ["YL_REPO_ROOT"]).resolve()
 FIXTURES = Path(__file__).resolve().parent
 require(ROOT == FIXTURES.parents[2], "YL_REPO_ROOT must identify this script's active checkout")
@@ -262,7 +285,6 @@ def check(platform, manager, link, lipo_compat=False):
         configure(host, ROOT, manager, lipo_compat)
     elif lipo_compat:
         raise ValueError("--lipo-compat is macOS-only")
-    native = host / platform
     host_architecture = subprocess.check_output(["uname", "-m"], text=True).strip()
     destination = "platform=macOS,arch=" + host_architecture
     if platform == "ios":
@@ -274,16 +296,24 @@ def check(platform, manager, link, lipo_compat=False):
         runtime, device = matches[0]
         destination = "platform=iOS Simulator,id=" + device["udid"]
         (LOGS / f"{platform}-{manager}-destination.json").write_text(json.dumps({"runtime": runtime, "device": device}, indent=2) + "\n")
-    attempt = str(time.time_ns())
-    result = host / f"results-{attempt}.xcresult"
-    derived = host / ("derived-link" if link else "derived")
     run(["ruby", str(FIXTURES / "verify_project.rb"), str(host), platform, manager], ROOT, f"{platform}-{manager}-target-floors")
     run([FLUTTER, "--version"], ROOT, f"{platform}-{manager}-flutter-version")
     run(["sw_vers"], ROOT, f"{platform}-{manager}-host-os")
     run(["xcodebuild", "-version"], ROOT, f"{platform}-{manager}-xcode-version")
-    configuration = "Release" if link and platform == "macos" else "Debug"
-    if link and platform == "macos":
-        destination = "generic/platform=macOS"
+    if link:
+        if platform == "ios":
+            build_and_verify(host, platform, manager, "Debug", destination, host_architecture, link=True)
+        device = "generic/platform=iOS" if platform == "ios" else "generic/platform=macOS"
+        build_and_verify(host, platform, manager, "Release", device, host_architecture, link=True)
+    else:
+        build_and_verify(host, platform, manager, "Debug", destination, host_architecture,
+                         link=False, diagnostics=diagnostics)
+
+
+def build_and_verify(host, platform, manager, configuration, destination, host_architecture, *, link, diagnostics=None):
+    native = host / platform
+    result = host / f"results-{time.time_ns()}.xcresult"
+    derived = host / ("derived-link" if link else "derived")
     command = ["xcodebuild", "-workspace", str(native / "Runner.xcworkspace"), "-scheme", "Runner", "-configuration", configuration, "-destination", destination,
                "-parallel-testing-enabled", "NO",
                "-derivedDataPath", str(derived), "-clonedSourcePackagesDirPath", str(SOURCE_PACKAGES), "-packageCachePath", str(PACKAGE_CACHE), "-disablePackageRepositoryCache",
@@ -294,12 +324,14 @@ def check(platform, manager, link, lipo_compat=False):
         command.extend(["ARCHS=arm64 x86_64", "ONLY_ACTIVE_ARCH=NO"])
     if diagnostics == "never":
         command.extend(["-collect-test-diagnostics", "never"])
-    run(command, host, f"{platform}-{manager}-{'link' if link else 'unit'}")
+    stage = f"link-{configuration.lower()}" if link else "unit"
+    run(command, host, f"{platform}-{manager}-{stage}")
     verify_graph(host, platform, manager, link)
     verify_product(host, platform, manager, derived=derived, expect_tests=not link,
                    configuration=configuration, host_architecture=host_architecture)
     if link:
-        print(json.dumps({"platform": platform, "manager": manager, "link": "passed", "result": str(result)}), flush=True)
+        print(json.dumps({"platform": platform, "manager": manager, "configuration": configuration,
+                          "link": "passed", "result": str(result)}), flush=True)
         return
     summary = json.loads(run(["xcrun", "xcresulttool", "get", "test-results", "summary", "--path", str(result)], ROOT, f"{platform}-{manager}-summary", capture=True))
     expected_count = len(expected_identities(FIXTURES, platform))
@@ -318,7 +350,9 @@ def verify_cases(result, platform, manager):
 
 
 def verify_product(host, platform, manager, derived=None, expect_tests=True, configuration="Debug", host_architecture=None):
-    products = (derived or host / "derived") / "Build/Products" / (configuration if platform == "macos" else f"{configuration}-iphonesimulator")
+    device = platform == "ios" and configuration == "Release"
+    sdk = "iphoneos" if device else "iphonesimulator"
+    products = (derived or host / "derived") / "Build/Products" / (configuration if platform == "macos" else f"{configuration}-{sdk}")
     apps = list(products.glob("*.app"))
     require(len(apps) == 1, f"Expected one built consumer app, found {apps}")
     app = apps[0]
@@ -329,10 +363,14 @@ def verify_product(host, platform, manager, derived=None, expect_tests=True, con
     engine = "FlutterMacOS" if platform == "macos" else "Flutter"
     for name in [engine, "YlFFmpegBridge"]:
         require((frameworks / f"{name}.framework" / name).is_file(), f"Built host does not embed {name}")
-    slice_id = "macos-arm64_x86_64" if platform == "macos" else "ios-arm64_x86_64-simulator"
+    architecture = host_architecture or subprocess.check_output(["uname", "-m"], text=True).strip()
+    if device:
+        slice_id = "ios-arm64"
+        architecture = "arm64"
+    else:
+        slice_id = "macos-arm64_x86_64" if platform == "macos" else "ios-arm64_x86_64-simulator"
     original_bridge = ROOT / "packages/yl_player_media_core/darwin/yl_player_media_core/Frameworks/YlFFmpegBridge.xcframework" / slice_id / "YlFFmpegBridge.framework/YlFFmpegBridge"
     embedded_bridge = frameworks / "YlFFmpegBridge.framework/YlFFmpegBridge"
-    architecture = host_architecture or subprocess.check_output(["uname", "-m"], text=True).strip()
     with tempfile.TemporaryDirectory(prefix="yl-bridge-identity-") as temporary:
         def native_slice(path, name):
             data = path.read_bytes()
@@ -351,7 +389,8 @@ def verify_product(host, platform, manager, derived=None, expect_tests=True, con
     plugin_name = "yl_player_apple" if manager == "cocoapods" else "yl-player-apple"
     plugin_binaries = [frameworks / f"{plugin_name}.framework/{plugin_name}"]
     if manager == "swiftpm":
-        host_binaries = list(executable.parent.glob("*.debug.dylib")) or [executable]
+        host_binaries = list(executable.parent.glob("*.debug.dylib")) if configuration == "Debug" else []
+        host_binaries = host_binaries or [executable]
         host_links = "\n".join(run(["otool", "-L", str(path)], ROOT, f"{platform}-{manager}-host-linkage", capture=True) for path in host_binaries)
         version = "Versions/A/" if platform == "macos" else ""
         require(f"@rpath/{plugin_name}.framework/{version}{plugin_name}" in host_links, "Built host does not link the dynamic SwiftPM plugin")
@@ -362,11 +401,20 @@ def verify_product(host, platform, manager, derived=None, expect_tests=True, con
     if not expect_tests:
         required_architectures = {"arm64", "x86_64"} if platform == "macos" else {architecture}
         inspected = [("host", executable), ("bridge", embedded_bridge)] + [("plugin", path) for path in plugin_binaries]
+        # Flutter and generated SwiftPM products may have a lower deployment
+        # floor. They still must be device binaries, including on arm64 Macs.
+        owned = {path for _, path in inspected}
+        if device:
+            inspected.extend((path.name, path) for path in ios_release_frameworks(app, info)
+                             if path not in owned)
         for label, path in inspected:
             arches = run(["lipo", "-archs", str(path)], ROOT, f"{platform}-{manager}-{label}-architectures", capture=True)
             require_architectures(arches, required_architectures, f"{label} binary")
             loads = run(["otool", "-l", str(path)], ROOT, f"{platform}-{manager}-{label}-minimum-os", capture=True)
-            require_minimum_os(loads, floor, f"{label} binary")
+            if path in owned:
+                require_minimum_os(loads, floor, f"{label} binary")
+            if device:
+                require_ios_device(arches, loads, f"{label} binary")
         raw_plugin_symbols = "\n".join(run(["nm", "-gU", str(path)], ROOT, f"{platform}-{manager}-plugin-symbols-raw", capture=True) for path in plugin_binaries)
         plugin_symbols = run(["xcrun", "swift-demangle"], ROOT, f"{platform}-{manager}-plugin-symbols", capture=True, input_text=raw_plugin_symbols)
         require_symbols(plugin_symbols, "linked plugin", bridge=False)

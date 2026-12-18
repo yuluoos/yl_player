@@ -17,6 +17,8 @@ sh tool/check_apple_consumer.sh --platform macos --manager swiftpm --unit-only
 sh tool/check_apple_consumer.sh --platform ios --manager swiftpm --unit-only
 sh tool/check_apple_consumer.sh --platform ios --manager cocoapods --unit-only
 sh tool/check_apple_consumer.sh --platform macos --manager cocoapods --unit-only
+sh tool/check_apple_consumer.sh --platform ios --manager swiftpm --link
+sh tool/check_apple_consumer.sh --platform ios --manager cocoapods --link
 ```
 
 Capture `YL_REPO_ROOT` before leaving the checkout. Both entry points accept it
@@ -30,10 +32,17 @@ settings are changed: each generated pubspec selects its package manager.
 
 `--unit-only` compiles and runs the native characterization suites in a real
 Flutter application. It also verifies the built app/test deployment floors,
-engine/bridge linkage, embedding and runtime search paths. `--link` builds and
-checks the ordinary Debug application without running the unit suite. The iOS
-destination is an available simulator; these gates do not claim device/release
-archive coverage. `--platform` and `--manager` can limit bootstrap to one host.
+engine/bridge linkage, embedding and runtime search paths.
+
+`--link` builds a universal macOS Release app or two iOS apps, a Debug simulator
+build and an unsigned Release build for generic iOS devices. The iOS Release
+check compares the embedded bridge with the `ios-arm64` slice, verifies the
+arm64 architecture and iOS platform of the host and every embedded framework,
+and rejects Debug payloads. Each build has a separate result bundle. The iOS
+checks require an available simulator but no connected phone or signing identity.
+They do not exercise on-device playback, signing or App Store submission.
+
+`--platform` and `--manager` can limit bootstrap to one host.
 An interrupted bootstrap can resume only when its ownership marker identifies
 the same checkout. Choose a new consumer root after changing fixture templates.
 

@@ -2253,6 +2253,11 @@
       "path": "docs/superpowers/reports/2026-12-18-macos-pub-signing.md",
       "sha256": "e96ca0c7ae877ec6197f6689450d1fd89b2fa88ebaf2c301388f4fc2b3ba9709",
       "kind": "report"
+    },
+    "ios-release-consumers-20261218": {
+      "path": "docs/superpowers/reports/2026-12-18-ios-release-consumers.md",
+      "sha256": "dd3bcc3de071e55d436254efcffefe6ed162c91e55ec42deafebee232b0dede1",
+      "kind": "report"
     }
   },
   "rows": [
@@ -4278,7 +4283,6 @@
         "p04",
         "p05",
         "p08",
-        "ci-gates-20261111",
         "android-mitv-request-budgets-consumer-20261122",
         "local-consumer-builds-5ab4ccb2",
         "local-publication-20261130",
@@ -4293,7 +4297,8 @@
         "local-release-20261217",
         "android-release-jni-20261218",
         "android-release-pages-20261218",
-        "macos-pub-signing-20261218"
+        "macos-pub-signing-20261218",
+        "ios-release-consumers-20261218"
       ],
       "acceptance": null,
       "nextAction": "qualify-remaining-distribution-profiles-and-consumer-scenarios"
