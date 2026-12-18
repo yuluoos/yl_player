@@ -138,19 +138,7 @@ for package_name in $package_names; do
     echo "$package_name archive contains a build/cache/test-media/secret-log path" >&2
     exit 1
   fi
-done
-
-apple_log="$log_root/yl_player_media_core-dry-run.log"
-for required in \
-  'FFmpeg-LGPL-2.1-or-later.txt' \
-  'Opus-BSD.txt' \
-  'dav1d-BSD.txt' \
-  'THIRD_PARTY_NOTICES.md' \
-  'YlFFmpegBridge.xcframework'; do
-  if ! grep -Fq "$required" "$apple_log"; then
-    echo "yl_player_media_core archive is missing $required" >&2
-    exit 1
-  fi
+  python3 -B tool/verify_pub_archive.py "$package_name" "$log"
 done
 
 python3 - <<'PY'

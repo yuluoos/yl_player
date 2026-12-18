@@ -1,7 +1,8 @@
 .dart_tool/
 build/
-example/assets/test_media/
-example/integration_test/ios_network_mkv_playback_test.dart
-example/integration_test/support/
-example/ios/RunnerTests/
+# Keep the reusable example. Native hosts and tests need workspace fixtures.
+/example/*
+!/example/lib/
+!/example/README.md
+/test/
 **/*.mkv

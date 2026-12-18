@@ -124,6 +124,8 @@ class PlayerV2GateTest(unittest.TestCase):
     def test_ci_stage_is_labeled_as_a_shard(self) -> None:
         result = run_gate("--quick", "--stage", "common")
         self.assertEqual(result.returncode, 0, result.stdout)
+        self.assertLess(result.stdout.index("WOULD_RUN flutter pub get"),
+                        result.stdout.index("WOULD_RUN dart format"))
         self.assertIn("release_evidence=false", result.stdout)
         self.assertNotIn("CI_SHARD_ONLY", result.stdout)
         self.assertNotIn("PLAYER_V2_QUICK_PASS", result.stdout)

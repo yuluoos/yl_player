@@ -2218,6 +2218,16 @@
       "path": "docs/superpowers/reports/evidence/2026-12-17-local-release/checks.json",
       "sha256": "fbb7aca6977fa1ad9b49bd459290e6348c2092bb29b14acfaa3131486ddb259e",
       "kind": "report"
+    },
+    "pub-archives-20261217": {
+      "path": "docs/superpowers/reports/2026-12-17-pub-archives.md",
+      "sha256": "ccf075308941b8086801bd64c014db53dbd83eae452aea2c0f7d2c7cdd8a63d4",
+      "kind": "report"
+    },
+    "pub-archive-checks-20261217": {
+      "path": "docs/superpowers/reports/evidence/2026-12-17-pub-archives/checks.json",
+      "sha256": "c24e7f8de64a70672dc00d4b65f3ae4b9861d41cc992fd48131002706f7eb05b",
+      "kind": "report"
     }
   },
   "rows": [
@@ -4285,7 +4295,9 @@
         "release-ci-195",
         "apple-1202-artifact",
         "local-release-20261217",
-        "local-release-checks-20261217"
+        "local-release-checks-20261217",
+        "pub-archives-20261217",
+        "pub-archive-checks-20261217"
       ],
       "acceptance": null,
       "nextAction": "run-hosted-ci-and-release-gate-on-reviewed-source"

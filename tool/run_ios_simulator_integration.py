@@ -44,7 +44,7 @@ def terminate_after_test(run, simulator, bundle):
         print(f'Test application cleanup did not finish: {error}', flush=True)
 
 
-def launch_test_app(run, simulator, bundle, log_path):
+def launch_test_app(run, simulator, bundle, log_path, *, ci_partition=False):
     command = ['xcrun', 'simctl', 'launch', '--terminate-running-process', simulator, bundle,
                '--enable-dart-profiling', '--disable-vm-service-publication',
                '--enable-checked-mode', '--verify-entry-points']
@@ -64,8 +64,14 @@ def launch_test_app(run, simulator, bundle, log_path):
                     return int(match.group(1))
                 if attempt == 2:
                     raise
-                # CoreSimulator can still be finishing a cold launch. Wait for
-                # the same device, then replace any partially launched instance.
+                # A booted simulator can still hang on both launch and terminate.
+                # Restart only the hosted job's dedicated device before the one
+                # retry. Local and self-hosted simulators may be shared.
+                if (ci_partition and os.environ.get('RUNNER_ENVIRONMENT') == 'github-hosted'
+                        and os.environ.get('YL_IOS_SIMULATOR_ID') == simulator
+                        and re.fullmatch(r'[0-9A-Fa-f-]{36}', simulator)):
+                    print(f'Restarting unresponsive hosted simulator {simulator}', file=log, flush=True)
+                    run(['xcrun', 'simctl', 'shutdown', simulator], timeout=60)
                 run(['xcrun', 'simctl', 'bootstatus', simulator, '-b'], timeout=120)
             else:
                 print(result.stdout, result.stderr, sep='\n', file=log)
@@ -189,7 +195,8 @@ void main() {
             app = derived / 'Build/Products/Debug-iphonesimulator/Runner.app'
         run(['xcrun', 'simctl', 'install', args.simulator, str(app)])
         try:
-            pid = launch_test_app(run, args.simulator, bundle, evidence / 'launch.log')
+            pid = launch_test_app(run, args.simulator, bundle, evidence / 'launch.log',
+                                  ci_partition=args.ci_partition)
             deadline = time.monotonic() + 60
             uri = None
             while uri is None and time.monotonic() < deadline:

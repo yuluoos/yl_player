@@ -124,6 +124,8 @@ apple_unit() {
 }
 
 quick_common() {
+  step 'quick-dependencies'
+  run flutter pub get
   step 'quick-format'
   format_check
   step 'quick-analysis'

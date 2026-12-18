@@ -10,9 +10,6 @@ topics:
   - media
   - tv
 
-false_secrets:
-  - /test/fixtures/drm_tls/server.key
-
 environment:
   sdk: ^3.12.0
   flutter: '>=3.44.0'

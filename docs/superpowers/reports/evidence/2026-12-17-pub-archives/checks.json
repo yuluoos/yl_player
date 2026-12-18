@@ -1,0 +1,108 @@
+{
+  "base": "c4b631bf4ebc6a50b4d57e9bf4734e61d0ca4ba6",
+  "flutter": "3.44.0",
+  "dart": "3.12.0",
+  "inputsSha256": {
+    "packages/yl_player/.pubignore": "97d76e025dc92dcb4c8eb62e723727837d55f80313893eddb0b1abbdb478247b",
+    "packages/yl_player/CHANGELOG.md": "4ca7c6060fa836a3b740fc412e32fc239d18bcc10ca7d20f0e253e5d223e0e2a",
+    "packages/yl_player/example/README.md": "ac4848e2c22997586c942e04ce3181b051febe9b9d65fe3a3291829210abfdd7",
+    "packages/yl_player/pubspec.yaml": "32e62fbf536d33fd17f80bb73bccd59ad0a037f03b11df02b16f659845a70462",
+    "tool/check_foundation.sh": "85015bcf24167ea075ea93d9818451b867d133edcc1ca4b6d7de5757cef809b1",
+    "tool/check_player_v2.sh": "b74a1f0b07c6f46dcbbf2b6a8c95f273368d1d3d76405038393b55b8b2095031",
+    "tool/check_publication.sh": "32f13e94f7e2143926b25e13767160f84c4558e30d8ecc94f6775cfb2030bc7f",
+    "tool/run_ios_simulator_integration.py": "9645d098a820b71495616d2dc39d94a2d4014b13c84978f44c5f34d44e4b8ac4",
+    "tool/test_ios_simulator_integration.py": "fa17ebc7838b4cc641d8457b4f0687b115ed2e38ff83436413a4f33abd1d903a",
+    "tool/test_player_v2_gate.py": "f3b3ea1bd752cff2c368baace74585d0d7a96eed2f0b6b7d6f45ee18bae46e03",
+    "tool/test_pub_archive.py": "d6d2ebb4e7ca4549a1588fd9b4db27e7dfa446054116f51fbb1cd7cc1b03efbf",
+    "tool/verify_pub_archive.py": "ea8c470566a80369ded38e9e0a5aceabc19be888c552b7686d83e79dade1618c"
+  },
+  "lockfileSha256": "6eb931531ba406893ba260af8588618c98eb2630f768c1ea52b4c742bb8b284d",
+  "packages": {
+    "yl_player": {
+      "fileCount": 67,
+      "compressedSize": "137 KB",
+      "warnings": 0,
+      "usedForSample": true,
+      "contentIndexSha256": "c6f40f7da498bf01e2246b5dd42be2817553df40f513e49c600299a996413011"
+    },
+    "yl_player_android": {
+      "fileCount": 277,
+      "compressedSize": "6 MB",
+      "warnings": 0,
+      "usedForSample": true,
+      "contentIndexSha256": "4850af31c2d36b3467f39cd66a0da494a4c83d8626d98abdf59f02842bc43002"
+    },
+    "yl_player_apple": {
+      "fileCount": 181,
+      "compressedSize": "433 KB",
+      "warnings": 0,
+      "usedForSample": true,
+      "contentIndexSha256": "d8d0ed4402bb9873606fe79dff10e89f8a68a08a87b900ca6f78351fa62e1a6a"
+    },
+    "yl_player_cast": {
+      "fileCount": 116,
+      "compressedSize": "235 KB",
+      "warnings": 0,
+      "usedForSample": false,
+      "contentIndexSha256": "a63d25c0c7ee94273c191b624c1b1b5144cbf3cbf43021f59eddb73fa50504d1"
+    },
+    "yl_player_cast_player_adapter": {
+      "fileCount": 6,
+      "compressedSize": "5 KB",
+      "warnings": 0,
+      "usedForSample": false,
+      "contentIndexSha256": "603f0a2edfe4350ae2a54f4167be1a9f6ff786da01c6bb8fca1d151ebd391fbb"
+    },
+    "yl_player_media_core": {
+      "fileCount": 118,
+      "compressedSize": "17 MB",
+      "warnings": 0,
+      "usedForSample": true,
+      "contentIndexSha256": "4820b74f71578129b3c6b7918072d135cee1afa49e89386cc01a8713ddd24cfe"
+    },
+    "yl_player_media_delivery": {
+      "fileCount": 18,
+      "compressedSize": "32 KB",
+      "warnings": 0,
+      "usedForSample": false,
+      "contentIndexSha256": "30e2fd77a50c637861e4c7af733996c2ada30401dad83da044a91c87858b1f6f"
+    },
+    "yl_player_platform_interface": {
+      "fileCount": 54,
+      "compressedSize": "61 KB",
+      "warnings": 0,
+      "usedForSample": true,
+      "contentIndexSha256": "b67a2b540ef5b0b1b756c612b1c9f5aef6f904d1c8a60e54c3aeff276313bdf8"
+    },
+    "yl_player_source_resolver": {
+      "fileCount": 145,
+      "compressedSize": "912 KB",
+      "warnings": 0,
+      "usedForSample": false,
+      "contentIndexSha256": "057ec17373d3b198876bbf63863e67ca288a4bae3911d9a01e526f5f8691e7a3"
+    }
+  },
+  "sample": {
+    "source": "dry-run file lists copied into isolated path dependencies",
+    "bytes": 64218672,
+    "sha256": "1d4c42680a93119db1f8f57dedcfa5357669ae2ae452d06b102fd9bc3374e7fa",
+    "jniSha256": {
+      "lib/arm64-v8a/libyl_player_ffmpeg.so": "5452fe25d232a95e633471e9507d9f6cc92590d2e4b142a9526e5c4fbf300c3c",
+      "lib/armeabi-v7a/libyl_player_ffmpeg.so": "8d5ff18e27ddfde6e4e793f8665348aa8d67e024a3303e4e4ddf5014506187b9",
+      "lib/x86_64/libyl_player_ffmpeg.so": "aac0aa5baa0b54a5c8294f0e03888c9630aa211439dbd9611b4bfc15e1bdf86d"
+    },
+    "signing": "template-debug",
+    "minSdk": 24,
+    "targetSdk": 36,
+    "zipalign16KiB": true,
+    "bridgeClassDefinition": true,
+    "installed": false
+  },
+  "logsSha256": {
+    "publication": "39231d240c8f128cf348adb7dde9d1756c85e576c0e264bbf55a886fd19066b2",
+    "common": "cddb65d94184dbf6ccccf1e9129e9a7368b17680682b28e2b73093949bf67b78",
+    "regressions": "399106dba59206bc725df694595388940f371a3b29ce9847d57654af628f7be8",
+    "app-build": "04f7f28eb2f2cbc1682d8bfadaa60ec88716daa418156bb99a8373f84503d4ca",
+    "app-analyze": "ccc5269810312afa1300fe19fb5e67ce0da98d7b8d35c9357d67932cd5209ad2"
+  }
+}

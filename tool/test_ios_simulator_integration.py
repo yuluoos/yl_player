@@ -3,11 +3,47 @@ from pathlib import Path
 import tempfile
 import subprocess
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 from run_ios_simulator_integration import launch_test_app, service_uri, validate_results, terminate_after_test
 
 
 class SimulatorBootstrapTests(unittest.TestCase):
+    device = '12345678-1234-4321-ABCD-123456789ABC'
+
+    def test_hosted_timeout_without_pid_reboots_only_the_job_simulator(self):
+        timeout = subprocess.TimeoutExpired('simctl launch', 60)
+        launched = subprocess.CompletedProcess([], 0, 'test.bundle: 321\n', '')
+        with tempfile.TemporaryDirectory() as directory, patch.dict(
+                'os.environ', RUNNER_ENVIRONMENT='github-hosted', YL_IOS_SIMULATOR_ID=self.device):
+            log = Path(directory) / 'launch.log'
+            run = Mock(side_effect=[timeout, None, None, launched])
+            self.assertEqual(launch_test_app(run, self.device, 'test.bundle', log, ci_partition=True), 321)
+            first, shutdown, boot, retry = run.call_args_list
+            self.assertEqual(first, retry)
+            self.assertEqual(shutdown.args[0], ['xcrun', 'simctl', 'shutdown', self.device])
+            self.assertEqual(boot.args[0], ['xcrun', 'simctl', 'bootstatus', self.device, '-b'])
+            self.assertIn('Restarting', log.read_text())
+            run = Mock(side_effect=[timeout, None, None, timeout])
+            with self.assertRaises(subprocess.TimeoutExpired):
+                launch_test_app(run, self.device, 'test.bundle', log, ci_partition=True)
+            self.assertEqual(run.call_count, 4)
+
+    def test_shared_or_unselected_device_never_restarts(self):
+        for runner, selected, partition in (
+            ('self-hosted', self.device, True),
+            ('github-hosted', 'different', True),
+            ('github-hosted', self.device, False),
+        ):
+            with self.subTest(runner=runner, selected=selected, partition=partition), \
+                    tempfile.TemporaryDirectory() as directory, patch.dict(
+                        'os.environ', RUNNER_ENVIRONMENT=runner, YL_IOS_SIMULATOR_ID=selected):
+                run = Mock(side_effect=[subprocess.TimeoutExpired('simctl launch', 60), None,
+                                        subprocess.CompletedProcess([], 0, 'test.bundle: 34\n', '')])
+                launch_test_app(run, self.device, 'test.bundle', Path(directory) / 'launch.log',
+                                ci_partition=partition)
+                self.assertEqual([call.args[0][2] for call in run.call_args_list],
+                                 ['launch', 'bootstatus', 'launch'])
+
     def test_cold_launch_without_complete_pid_retries_on_same_device(self):
         first = subprocess.TimeoutExpired('simctl launch', 60, output=b'test.bundle: 12', stderr=b'cold')
         launched = subprocess.CompletedProcess([], 0, 'test.bundle: 345\n', '')
@@ -24,8 +60,11 @@ class SimulatorBootstrapTests(unittest.TestCase):
 
     def test_timeout_after_pid_keeps_the_launched_test_process(self):
         run = Mock(side_effect=subprocess.TimeoutExpired('simctl launch', 60, output=b'test.bundle: 123\n'))
-        with tempfile.TemporaryDirectory() as directory:
-            self.assertEqual(launch_test_app(run, 'device-A', 'test.bundle', Path(directory) / 'launch.log'), 123)
+        with tempfile.TemporaryDirectory() as directory, patch.dict(
+                'os.environ', RUNNER_ENVIRONMENT='github-hosted', YL_IOS_SIMULATOR_ID=self.device):
+            pid = launch_test_app(run, self.device, 'test.bundle', Path(directory) / 'launch.log',
+                                  ci_partition=True)
+            self.assertEqual(pid, 123)
         self.assertEqual(run.call_count, 1)
 
     def test_second_launch_timeout_and_explicit_launch_failure_stay_failures(self):
