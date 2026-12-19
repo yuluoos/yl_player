@@ -82,6 +82,11 @@ internal class YlDecoderLeaseCoordinator(
     fun clearForegroundChoice(candidate: YlDecoderLeaseParticipant) {
         if (foregroundChoice === candidate) foregroundChoice = null
     }
+    // An initial activation is provisional. A failed load or an audio-only
+    // discovery can still leave the video decoder free for foreground restore.
+    fun pendingVideoLoad(): Job? = current?.takeIf {
+        it.isActive && currentParticipant?.leaseCommitVersion == 0L
+    }
     fun canResume(candidate: YlDecoderLeaseParticipant): Boolean {
         if (!candidate.needsExclusiveLease) return true
         foregroundChoice?.let { return it === candidate }

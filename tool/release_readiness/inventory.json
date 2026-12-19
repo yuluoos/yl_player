@@ -2353,6 +2353,11 @@
       "path": "docs/superpowers/reports/2026-12-19-android-foreground-choice.md",
       "sha256": "5f77b920e9575952f21c979d5b064b763fd984c3e99215607b951b52176005bb",
       "kind": "report"
+    },
+    "android-foreground-load-failure-20261219": {
+      "path": "docs/superpowers/reports/2026-12-19-android-foreground-load-failure.md",
+      "sha256": "1b71311b2657286e46fedf80b9e854549406510b97a2171a3f01339fb6170ada",
+      "kind": "report"
     }
   },
   "rows": [
@@ -3810,7 +3815,8 @@
         "android-pause-handoff-20261219",
         "android-decoder-reacquire-20261219",
         "android-completed-restore-20261219",
-        "android-foreground-choice-20261219"
+        "android-foreground-choice-20261219",
+        "android-foreground-load-failure-20261219"
       ],
       "acceptance": "apple-1202-android-reg-api-acceptance",
       "nextAction": "revalidate-on-relevant-source-or-acceptance-change"

@@ -12,7 +12,13 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class YlDecoderReacquireInstrumentedTest {
-    private enum class Scenario { PEER, PAUSED, FINISHED, FINISHED_WITH_PEER, BACKGROUND_PLAY }
+    private enum class Scenario {
+        PEER, PAUSED, FINISHED, FINISHED_WITH_PEER, BACKGROUND_PLAY, FAILED_REPLACEMENT, FAILED_PEER
+    }
+
+    @Test fun failedReplacementDuringForegroundResumesVideo() = runScenario(Scenario.FAILED_REPLACEMENT)
+
+    @Test fun failedPeerDuringForegroundResumesVideo() = runScenario(Scenario.FAILED_PEER)
 
     @Test fun backgroundPlayOverridesAutomaticResumeOfPreviousOwner() = runScenario(Scenario.BACKGROUND_PLAY)
 
@@ -44,6 +50,8 @@ class YlDecoderReacquireInstrumentedTest {
         val leases = YlDecoderLeaseCoordinator()
         val released = CompletableDeferred<Unit>()
         val acknowledge = CompletableDeferred<Unit>()
+        val interrupted = CompletableDeferred<Unit>()
+        val interruptRestore = scenario == Scenario.FAILED_REPLACEMENT || scenario == Scenario.FAILED_PEER
         val frameError = AtomicReference<Throwable?>()
         class Video(val id: Long) {
             val probe = YlDashSurfaceProbe(Handler(context.mainLooper))
@@ -57,6 +65,10 @@ class YlDecoderReacquireInstrumentedTest {
             val factory = YlPlaybackEngineFactory { identity, media, load ->
                 val engine = YlMedia3Engine(context, identity, media, load, player)
                 object : YlPlaybackEngineAdapter by engine {
+                    override suspend fun prepare() {
+                        engine.prepare()
+                        if (identity.loadRequestId == "bad") throw YlBoundaryException(YlFailureKind.DECODER_UNAVAILABLE)
+                    }
                     override fun registerCallback(callback: (YlSessionIdentity, YlEngineEvent) -> Unit) {
                         var previous: AndroidPlaybackStatus? = null
                         engine.registerCallback { session, event ->
@@ -79,6 +91,10 @@ class YlDecoderReacquireInstrumentedTest {
                     override suspend fun restore(point: YlEngineRestorePoint, output: YlSessionVideoOutput) {
                         restores++
                         mark("video $id restoring at ${point.positionMs} play=${point.playbackIntended}")
+                        if (interruptRestore && id == 1L && restores == 1) {
+                            interrupted.complete(Unit)
+                            awaitCancellation()
+                        }
                         engine.restore(point, output)
                         mark("video $id restored")
                     }
@@ -110,6 +126,30 @@ class YlDecoderReacquireInstrumentedTest {
                 b.coordinator.bindLeases(leases)
                 withTimeout(30000) {
                     val first = a.start()
+                    if (interruptRestore) {
+                        val owner = checkNotNull(leases.owner)
+                        a.coordinator.onBackground()
+                        while (leases.owner != null) delay(20)
+                        val before = a.frames.get()
+                        val saved = a.coordinator.initialState.timeline.positionMs
+                        a.coordinator.onForeground()
+                        interrupted.await()
+                        val target = if (scenario == Scenario.FAILED_PEER) b else a
+                        target.coordinator.setVolume(0.0)
+                        val failure = runCatching {
+                            target.coordinator.load(AndroidLoadRequest("bad", source, options))
+                        }.exceptionOrNull()
+                        assertEquals(YlFailureKind.DECODER_UNAVAILABLE, (failure as? YlBoundaryException)?.kind)
+                        withTimeoutOrNull(5000) {
+                            while (leases.owner == null && a.coordinator.initialState.failure == null) delay(20)
+                        }
+                        mark("$scenario restored=${owner === leases.owner} attempts=${a.restores} state=${a.coordinator.initialState.status}")
+                        assertSame(owner, leases.owner)
+                        assertEquals(first.sessionId, a.coordinator.initialState.sessionId)
+                        a.progress(before, saved)
+                        mark("$scenario frames=${a.frames.get() - before} position=$saved to ${a.coordinator.initialState.timeline.positionMs}")
+                        return@withTimeout
+                    }
                     if (scenario == Scenario.BACKGROUND_PLAY) {
                         val selected = checkNotNull(leases.owner)
                         val second = b.start()

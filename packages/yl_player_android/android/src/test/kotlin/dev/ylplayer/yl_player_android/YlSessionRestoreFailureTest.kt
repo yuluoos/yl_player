@@ -349,6 +349,191 @@ class YlSessionRestoreFailureTest {
         p.close()
     }
 
+    private suspend fun TestScope.interruptedForeground(samePlayer: Boolean, prepareFails: Boolean) {
+        val p = Players(StandardTestDispatcher(testScheduler))
+        val c = p.first.coordinator
+        val first = c.load(request("a").withAutoplay(true))
+        runCurrent()
+        p.old.position = 1_234L
+        c.onBackground()
+        runCurrent()
+        val restore = CompletableDeferred<Unit>()
+        p.old.restoreAcknowledgement = restore
+        c.onForeground()
+        runCurrent()
+        assertEquals(1, p.old.restores)
+        val target = if (samePlayer) p.first else p.peer
+        val gate = CompletableDeferred<Unit>()
+        val failure = YlBoundaryException(YlFailureKind.DECODER_UNAVAILABLE)
+        target.next = FakeSessionEngine().apply {
+            preparation = gate
+            if (prepareFails) prepareError = failure else activationError = failure
+        }
+        val load = async { runCatching { target.coordinator.load(request("bad")) } }
+        runCurrent()
+        restore.complete(Unit)
+        runCurrent()
+        assertFalse(p.old.playing)
+        assertEquals(1, p.old.restores)
+        gate.complete(Unit)
+        assertSame(failure, load.await().exceptionOrNull())
+        runCurrent()
+        assertEquals(first.sessionId, c.initialState.sessionId)
+        assertTrue(p.first.events.failures.isEmpty())
+        assertEquals(2, p.old.restores)
+        assertTrue(p.old.playing)
+        assertEquals(1_234L, p.old.position)
+        assertFalse(p.old.backgrounded)
+        assertEquals(first.sessionId, p.leases.owner?.leaseId)
+        assertEquals("register", p.driver.calls.last())
+        p.close()
+    }
+
+    @Test fun failedReplacementDuringForegroundRestoresOriginalSession() = runTest {
+        interruptedForeground(samePlayer = true, prepareFails = true)
+        interruptedForeground(samePlayer = true, prepareFails = false)
+    }
+
+    @Test fun failedPeerLoadDuringForegroundReturnsDecoderToInterruptedSession() = runTest {
+        interruptedForeground(samePlayer = false, prepareFails = true)
+        interruptedForeground(samePlayer = false, prepareFails = false)
+    }
+
+    @Test fun foregroundWaitsForAlreadyPendingPeerLoadAndRecoversIfItFails() = runTest {
+        val p = Players(StandardTestDispatcher(testScheduler))
+        p.first.coordinator.load(request("a").withAutoplay(true))
+        runCurrent()
+        p.first.coordinator.onBackground()
+        runCurrent()
+        val gate = CompletableDeferred<Unit>()
+        p.peer.next = FakeSessionEngine().apply {
+            preparation = gate
+            prepareError = YlBoundaryException(YlFailureKind.NETWORK_FAILED)
+        }
+        val load = async { runCatching { p.peer.coordinator.load(request("b")) } }
+        runCurrent()
+        p.first.coordinator.onForeground()
+        runCurrent()
+        assertEquals(0, p.old.restores)
+        assertFalse(load.isCompleted)
+        gate.complete(Unit)
+        assertTrue(load.await().isFailure)
+        runCurrent()
+        assertTrue(p.old.playing)
+        assertFalse(p.old.backgrounded)
+        p.close()
+    }
+
+    @Test fun pauseAndSeekDuringFailedReplacementOverrideInterruptedRestore() = runTest {
+        val p = Players(StandardTestDispatcher(testScheduler))
+        val c = p.first.coordinator
+        val id = c.load(request("first").withAutoplay(true)).sessionId
+        runCurrent()
+        c.onBackground()
+        runCurrent()
+        p.old.restoreAcknowledgement = CompletableDeferred()
+        c.onForeground()
+        runCurrent()
+        val gate = CompletableDeferred<Unit>()
+        p.first.next = FakeSessionEngine().apply {
+            preparation = gate
+            prepareError = YlBoundaryException(YlFailureKind.NETWORK_FAILED)
+        }
+        val load = async { runCatching { c.load(request("bad")) } }
+        runCurrent()
+        p.old.restoreAcknowledgement!!.complete(Unit)
+        c.pause(AndroidSessionCommand(id))
+        c.seekTo(AndroidSeekCommand(id, 780))
+        gate.complete(Unit)
+        assertTrue(load.await().isFailure)
+        runCurrent()
+        assertEquals(id, p.leases.owner?.leaseId)
+        assertFalse(p.old.playing)
+        assertEquals(780L, p.old.position)
+        assertEquals("abandon", p.driver.calls.last())
+        c.play(AndroidSessionCommand(id))
+        assertTrue(p.old.playing)
+        p.close()
+    }
+
+    @Test fun successfulReplacementDoesNotReceiveThePreviousSessionsForegroundCallback() = runTest {
+        val p = Players(StandardTestDispatcher(testScheduler))
+        val c = p.first.coordinator
+        c.load(request("old").withAutoplay(true))
+        runCurrent()
+        c.onBackground()
+        runCurrent()
+        val load = async { c.load(request("new")) }
+        runCurrent()
+        c.onForeground()
+        val replacement = load.await()
+        runCurrent()
+        assertEquals(replacement.sessionId, c.initialState.sessionId)
+        assertEquals(0, p.first.engines.last().foregroundCalls)
+        assertEquals(0, p.old.restores)
+        assertFalse(p.first.engines.last().playing)
+        p.close()
+    }
+
+    @Test fun peerLoadResolvingToAudioLetsForegroundVideoResume() = runTest {
+        val p = Players(StandardTestDispatcher(testScheduler))
+        val first = p.first.coordinator.load(request("a").withAutoplay(true))
+        runCurrent()
+        p.first.coordinator.onBackground()
+        runCurrent()
+        val gate = CompletableDeferred<Unit>()
+        p.peer.next = FakeSessionEngine().apply {
+            preparation = gate
+            onActivate = { needsExclusiveLease = false }
+        }
+        val load = async { p.peer.coordinator.load(request("audio").withAutoplay(true)) }
+        runCurrent()
+        p.first.coordinator.onForeground()
+        runCurrent()
+        assertEquals(0, p.old.restores)
+        gate.complete(Unit)
+        load.await()
+        runCurrent()
+        assertTrue(p.peer.engines.single().playing)
+        assertTrue(p.old.playing)
+        assertEquals(first.sessionId, p.leases.owner?.leaseId)
+        p.close()
+    }
+
+    @Test fun leavingForegroundOrStoppingWhileWaitingCannotResurrectTheSession() = runTest {
+        for (stop in listOf(false, true)) {
+            val p = Players(StandardTestDispatcher(testScheduler))
+            val c = p.first.coordinator
+            c.load(request("a").withAutoplay(true))
+            runCurrent()
+            c.onBackground()
+            runCurrent()
+            val gate = CompletableDeferred<Unit>()
+            p.peer.next = FakeSessionEngine().apply {
+                preparation = gate
+                prepareError = YlBoundaryException(YlFailureKind.NETWORK_FAILED)
+            }
+            val load = async { runCatching { p.peer.coordinator.load(request("b")) } }
+            runCurrent()
+            c.onForeground()
+            runCurrent()
+            if (stop) c.stop() else c.onBackground()
+            gate.complete(Unit)
+            assertTrue(load.await().isFailure)
+            runCurrent()
+            assertEquals(0, p.old.restores)
+            assertFalse(p.old.playing)
+            assertNull(p.leases.owner)
+            if (!stop) {
+                c.onForeground()
+                runCurrent()
+                assertTrue(p.old.playing)
+                assertEquals(1, p.old.foregroundCalls)
+            }
+            p.close()
+        }
+    }
+
     @Test fun anotherPlayerWinningDuringForegroundRestoreDoesNotFailTheLoser() = runTest {
         val p = Players(StandardTestDispatcher(testScheduler))
         val first = p.first.coordinator.load(request("a").withAutoplay(true))

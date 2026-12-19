@@ -1011,18 +1011,35 @@ internal class YlSessionCoordinator(
         backgrounded = false
         val generation = ++lifecycleGeneration
         foreground.complete(Unit)
+        activeLease?.let { resumeForeground(it, generation) }
+    }
+    private fun resumeForeground(lease: SessionLease, generation: Long, afterLoad: Job? = null) {
         scope.launch {
+            // A same-player replacement needs the transaction to prepare and
+            // commit. Never wait for it while holding that transaction.
+            afterLoad?.join()
             transaction.withLock {
-                if (backgrounded || generation != lifecycleGeneration) return@withLock
-                val session = active ?: return@withLock
-                val lease = activeLease ?: return@withLock
+                if (backgrounded || generation != lifecycleGeneration || activeLease !== lease) return@withLock
+                // An explicit Play can already have delivered onForeground. A
+                // lease rollback only restores the engine and still needs it.
+                if (afterLoad != null && !lease.deferredForeground) return@withLock
+                val session = lease.session
                 var applied = false
                 var intent: Pair<YlSessionIdentity, Boolean>? = null
+                fun waitForLoad(): Boolean {
+                    val load = pending?.takeUnless { it.isCompleted }
+                        ?: (if (lease.needsExclusiveLease) leases.pendingVideoLoad() else null)
+                        ?: return false
+                    lease.deferredForeground = true
+                    resumeForeground(lease, generation, load)
+                    return true
+                }
                 runEngine(session.identity) {
                     awaitBackgroundRelease(session.identity, lease)
                     if (backgrounded || generation != lifecycleGeneration || activeLease !== lease) return@runEngine
                     lease.ensureResourcesUsable()
                     intent = backgroundPlayIntent?.takeIf { it.first == session.identity }
+                    if (lease.suspended != null && waitForLoad()) return@runEngine
                     // Reopening at EOF cannot resume playback. A late foreground
                     // callback must also respect a competing player's selection.
                     if (lease.completedTimeline != null || lease.deferForPeer(intent?.second == true)) {
@@ -1040,6 +1057,7 @@ internal class YlSessionCoordinator(
                             // Another player can win the decoder during foreground restore.
                             // The cancelled attempt retained its snapshot for explicit Play.
                             if (activeLease !== lease || lease.suspended == null) throw error
+                            if (error !is WithdrawnPlay && waitForLoad()) return@runEngine
                             lease.deactivateAfterLeaseTransfer()
                             lease.deferredForeground = true
                             applied = true
