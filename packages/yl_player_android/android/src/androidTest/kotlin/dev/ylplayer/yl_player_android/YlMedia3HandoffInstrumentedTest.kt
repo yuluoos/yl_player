@@ -12,7 +12,49 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class YlMedia3HandoffInstrumentedTest {
-    @Test fun delayedPlaybackThreadStillAcknowledgesHandoff() {
+    @Test fun delayedPlaybackThreadStillAcknowledgesHandoff() = withCore { core, exo ->
+        val finished = delayPlaybackThread(exo)
+        core.deactivate()
+        assertEquals(0L, finished.count)
+    }
+
+    @Test fun stopFollowedBySlowReleaseStillAcknowledgesDisposal() = withCore { core, exo ->
+        core.stop()
+        val finished = delayPlaybackThread(exo)
+        assertTrue("Media3 did not acknowledge release", core.dispose())
+        assertEquals(0L, finished.count)
+    }
+
+    @Test fun releaseTimeoutStillQuarantinesOutput() = withCore { core, exo ->
+        core.stop()
+        val gate = CountDownLatch(1)
+        val started = CountDownLatch(1)
+        check(Handler(exo.playbackLooper).post {
+            started.countDown()
+            gate.await(6, TimeUnit.SECONDS)
+        })
+        try {
+            assertTrue(started.await(2, TimeUnit.SECONDS))
+            assertFalse(core.dispose())
+        } finally {
+            gate.countDown()
+        }
+        assertFalse(core.dispose())
+    }
+
+    private fun delayPlaybackThread(exo: ExoPlayer): CountDownLatch {
+        val started = CountDownLatch(1)
+        val finished = CountDownLatch(1)
+        check(Handler(exo.playbackLooper).post {
+            started.countDown()
+            Thread.sleep(850)
+            finished.countDown()
+        })
+        assertTrue(started.await(2, TimeUnit.SECONDS))
+        return finished
+    }
+
+    private fun withCore(test: (YlMedia3Core, ExoPlayer) -> Unit) {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val thread = HandlerThread("media3-handoff-test").apply { start() }
         val task = FutureTask {
@@ -33,16 +75,7 @@ class YlMedia3HandoffInstrumentedTest {
                     it.isAccessible = true
                     it.get(core) as ExoPlayer
                 }
-                val started = CountDownLatch(1)
-                val finished = CountDownLatch(1)
-                check(Handler(exo.playbackLooper).post {
-                    started.countDown()
-                    Thread.sleep(850)
-                    finished.countDown()
-                })
-                assertTrue(started.await(2, TimeUnit.SECONDS))
-                core.deactivate()
-                assertEquals(0L, finished.count)
+                test(core, exo)
             } finally {
                 core.dispose()
             }

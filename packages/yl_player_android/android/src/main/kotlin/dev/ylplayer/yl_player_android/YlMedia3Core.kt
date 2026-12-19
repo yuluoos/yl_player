@@ -235,10 +235,11 @@ internal class YlMedia3Core(
             .setMediaCodecSelector(protectedSelector ?: YlPolicyCodecSelector(decoderPolicy, evidence = decoderEvidence))
         exoPlayer = ExoPlayer.Builder(context, renderersFactory)
             .setLooper(handler.looper)
-            // Leaving foreground mode waits for queued stop and codec work.
-            // Allow the same budget as surface detach, still within the 5 s
-            // lease handoff. Keep the final player release timeout independent.
+            // Queued codec work can outlast Media3's 500 ms default on the playback
+            // thread. Allow the same time as surface detach for both handoff and
+            // final release. A timeout still permanently quarantines the output.
             .experimentalSetForegroundModeTimeoutMs(2_000L)
+            .setReleaseTimeoutMs(2_000L)
             .setTrackSelector(trackSelector)
             .setLoadControl(loadControl)
             .build()

@@ -66,6 +66,7 @@ internal class YlSessionCoordinator(
     private var closed = false
     private var transacting = false
     private var inCommit = false
+    private var stopRelease: Deferred<Unit>? = null
     private var failedRelease: Deferred<Unit>? = null
     private var closeResult: Deferred<Unit>? = null
     private var volume = 1.0
@@ -211,7 +212,10 @@ internal class YlSessionCoordinator(
         val token = ++operation
         pending?.cancel()
         leases.cancel(playerId.toString())
+        val priorStop = stopRelease
         val task = scope.async {
+            // A pending Stop may still own the transaction while its engine shuts down.
+            priorStop?.waitForSafeRelease()
             transaction.withLock {
                 checkGeneration(token)
                 // A Load requested while hidden remains cancellable without allocating a decoder.
@@ -814,7 +818,12 @@ internal class YlSessionCoordinator(
         // Stop is a presentation/session fence now, independent of native safe-release latency.
         active = null; activeLease = null
         backgroundPlayIntent = null; autoplayPending = null
+        releaseAudio()
         reducer.idle()
+        stopRelease?.let {
+            it.waitForSafeRelease()
+            return it.await()
+        }
         previous?.engine?.cancelPendingReads()
         val released = cleanup.async {
             transaction.withLock {
@@ -824,11 +833,13 @@ internal class YlSessionCoordinator(
                     runCatching { engine.stop() }.exceptionOrNull()?.let { YlFailureMapper().record(it) }
                     releaseEngine(engine).await()
                 }
-                releaseAudio()
             }
             Unit
         }
+        stopRelease = released
+        released.invokeOnCompletion { if (stopRelease === released) stopRelease = null }
         previousLease?.let { leases.retire(it, released) }
+        released.waitForSafeRelease()
         released.await()
     }
     private fun releaseEngine(engine: YlPlaybackEngineAdapter): Deferred<Unit> = cleanup.async {
@@ -842,6 +853,7 @@ internal class YlSessionCoordinator(
         val previousLease = activeLease
         val pendingBackground = backgroundRelease
         val pendingFailure = failedRelease
+        releaseAudio()
         active?.engine?.cancelPendingReads()
         return cleanup.async {
             transaction.withLock {
@@ -849,7 +861,6 @@ internal class YlSessionCoordinator(
                 val failedClose = runCatching { pendingFailure?.await() }.exceptionOrNull()
                 // Safe exceptional completion still requires *every* borrower to finish.
                 val failures = owned.toList().map { engine -> async { runCatching { engine.dispose().await() }.exceptionOrNull() } }.awaitAll()
-                releaseAudio()
                 owned.clear(); active = null
                 backgroundPlayIntent = null
                 autoplayPending = null

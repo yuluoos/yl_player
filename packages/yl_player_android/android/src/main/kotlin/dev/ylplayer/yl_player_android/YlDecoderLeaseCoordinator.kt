@@ -6,6 +6,14 @@ import kotlinx.coroutines.*
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
+/** Bound the caller's wait, never the independent disposal. Only completion (including
+ * safe exceptional completion) permits reuse. A timeout leaves the owner in quarantine. */
+internal suspend fun Deferred<Unit>.waitForSafeRelease() {
+    if (withTimeoutOrNull(5_000L) { join() } == null) {
+        throw YlBoundaryException(YlFailureKind.RESOURCE_EXHAUSTED)
+    }
+}
+
 internal data class YlLeaseAttempt(val generation: Long, val deadlineMs: Long)
 internal fun interface YlCancelHandle { fun cancel() }
 /** Retains only immutable restoration inputs; mutable caller header maps are defensively copied. */
@@ -86,9 +94,7 @@ internal class YlDecoderLeaseCoordinator(
                 val retirementDependencies = (if (exclusive) listOfNotNull(owner, former) else listOfNotNull(former)) +
                     retiring.keys.filter { it.playerLeaseId == candidate.playerLeaseId }
                 suspend fun awaitRetirement(prior: YlDecoderLeaseParticipant, release: Deferred<Unit>) {
-                    // An accepted Stop/close fences presentation immediately, but is not proof
-                    // its decoder is free. Exceptional safe-close completion is an acknowledgement.
-                    withContext(NonCancellable) { runCatching { release.await() } }
+                    release.waitForSafeRelease()
                     relinquish(prior)
                     currentCoroutineContext().ensureActive()
                 }

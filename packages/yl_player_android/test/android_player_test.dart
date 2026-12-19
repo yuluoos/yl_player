@@ -1173,6 +1173,43 @@ void main() {
     },
   );
   test(
+    'Stop timeout after idle keeps the old session stale and allows retry',
+    () async {
+      final t = FakeTransport();
+      final p = await createFake(t);
+      addTearDown(p.dispose);
+      final current = await commit(t, p);
+      final stopping = Completer<void>();
+      t.stopping = () => stopping.future;
+      final stopped = expectLater(
+        p.stop(),
+        failsWith(YlFailureCodes.resourceExhausted),
+      );
+      t.callbacks!.onState(wireState(revision: 5, sequence: 11));
+      stopping.completeError(
+        PlatformException(
+          code: YlFailureCodes.resourceExhausted,
+          details: AndroidFailureMessage(
+            category: AndroidFailureCategory.resource,
+            code: YlFailureCodes.resourceExhausted,
+            message: 'Playback resources are exhausted.',
+            retryable: false,
+            scope: AndroidFailureScope.command,
+            diagnosticId: 'android-stop-timeout',
+          ),
+        ),
+      );
+      await stopped;
+      expect(p.state.status, YlPlaybackStatus.idle);
+      await expectLater(
+        p.play(current.sessionId),
+        failsWith(YlFailureCodes.sessionStale),
+      );
+      final next = await commit(t, p, session: 's2', revision: 6, sequence: 12);
+      await p.play(next.sessionId);
+    },
+  );
+  test(
     'rejected Stop preserves usable session and cancels a pending Load',
     () async {
       final t = FakeTransport();

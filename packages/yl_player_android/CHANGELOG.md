@@ -1,5 +1,6 @@
 ## 0.3.0-dev.8
 
+- Give Media3 up to two seconds to release after playback. Stop and close now give up audio focus immediately. If cleanup is still pending after five seconds, stop and loads waiting for those resources report `resource.exhausted`. The output stays reserved until cleanup finishes.
 - Release audio focus and the playback engine after a terminal playback error. Preserve HTTP errors from failed seeks and prevent queued commands from restarting a failed session.
 - Keep completed on-demand sessions at the end without reclaiming audio focus on late play or pause commands. Seek back into the media before requesting replay.
 - Keep playback paused when seeking after completion, including when Media3 switches to FFmpeg. Call play to resume from the new position.

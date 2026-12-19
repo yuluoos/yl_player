@@ -2313,6 +2313,11 @@
       "path": "docs/superpowers/reports/2026-12-19-android-session-failure.md",
       "sha256": "4ee9668f4425f6dc0a952bca4bb840fae9dd31d2cba6e3ed2aaf4ffa30c738a9",
       "kind": "report"
+    },
+    "android-stop-release-20261219": {
+      "path": "docs/superpowers/reports/2026-12-19-android-stop-release.md",
+      "sha256": "4563b0f103623aa17e58ed4a7328677eebeb8f3850836f5ec63008f4bdcf0bdc",
+      "kind": "report"
     }
   },
   "rows": [
@@ -3762,7 +3767,8 @@
         "apple-1202-android-reg-api-acceptance",
         "android-completion-seek-20261218",
         "android-completed-controls-20261219",
-        "android-session-failure-20261219"
+        "android-session-failure-20261219",
+        "android-stop-release-20261219"
       ],
       "acceptance": "apple-1202-android-reg-api-acceptance",
       "nextAction": "revalidate-on-relevant-source-or-acceptance-change"
