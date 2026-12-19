@@ -8,6 +8,103 @@ import kotlin.test.*
 @OptIn(ExperimentalCoroutinesApi::class)
 class YlSessionAudioTest {
     private val managed = sessionOptions.copy(audioPolicy = AndroidAudioPolicy.PLUGIN_MANAGED_MEDIA_PLAYBACK)
+    private val finished = YlEngineSnapshot(
+        status = AndroidPlaybackStatus.COMPLETED,
+        timeline = AndroidTimelineMessage(4000, 4000, 4000, true, false),
+    )
+
+    @Test fun `late controls and end seeks cannot reclaim focus or prime a later seek`() = runTest {
+        val driver = RecordingAudioDriver()
+        val audio = YlAudioFocusCoordinator(driver)
+        val f = SessionFixture(StandardTestDispatcher(testScheduler), options = managed, audioFocus = { audio })
+        val id = f.coordinator.load(request("finished").withAutoplay(true)).sessionId
+        runCurrent()
+        val engine = f.engines.single()
+        engine.position = 4000
+        engine.emit(YlEngineEvent.Snapshot(finished))
+        val calls = driver.calls.toList()
+        repeat(2) { f.coordinator.play(AndroidSessionCommand(id)) }
+        f.coordinator.pause(AndroidSessionCommand(id))
+        f.coordinator.seekTo(AndroidSeekCommand(id, 4000))
+        f.coordinator.seekTo(AndroidSeekCommand(id, 5000))
+        runCurrent()
+        assertEquals(calls, driver.calls)
+        assertEquals(1, engine.playCalls)
+        assertEquals(4000L, engine.position)
+        assertEquals(AndroidPlaybackStatus.COMPLETED, f.coordinator.initialState.status)
+        f.coordinator.seekTo(AndroidSeekCommand(id, 0))
+        f.coordinator.play(AndroidSessionCommand(id))
+        runCurrent()
+        assertEquals(0L, engine.position)
+        assertEquals(2, engine.playCalls)
+        assertEquals(2, driver.calls.count { it == "request" })
+        f.finish()
+    }
+
+    @Test fun `restoring a finished session keeps its final position and does not replay`() = runTest {
+        val driver = RecordingAudioDriver()
+        val audio = YlAudioFocusCoordinator(driver)
+        val f = SessionFixture(StandardTestDispatcher(testScheduler), options = managed, audioFocus = { audio })
+        val id = f.coordinator.load(request("finished").withAutoplay(true)).sessionId
+        runCurrent()
+        val engine = f.engines.single()
+        engine.position = 4000
+        engine.emit(YlEngineEvent.Snapshot(finished))
+        engine.onRestore = { engine.emit(YlEngineEvent.Snapshot(YlEngineSnapshot(status = AndroidPlaybackStatus.PAUSED))) }
+        f.coordinator.onBackground()
+        runCurrent()
+        f.coordinator.play(AndroidSessionCommand(id))
+        f.coordinator.onForeground()
+        runCurrent()
+        assertFalse(engine.playing)
+        assertEquals(1, driver.calls.count { it == "request" })
+        assertEquals(AndroidPlaybackStatus.COMPLETED, f.coordinator.initialState.status)
+        assertEquals(4000L, f.coordinator.initialState.timeline.positionMs)
+        f.coordinator.seekTo(AndroidSeekCommand(id, 1200))
+        runCurrent()
+        f.coordinator.play(AndroidSessionCommand(id))
+        runCurrent()
+        assertEquals(1200L, engine.position)
+        assertTrue(engine.playing)
+        f.finish()
+    }
+
+    @Test fun `completion during activation cancels pending autoplay`() = runTest {
+        val driver = RecordingAudioDriver()
+        val audio = YlAudioFocusCoordinator(driver)
+        val f = SessionFixture(StandardTestDispatcher(testScheduler), options = managed, audioFocus = { audio })
+        f.next = FakeSessionEngine().apply { onActivate = { emit(YlEngineEvent.Snapshot(finished)) } }
+        f.coordinator.load(request("ended").withAutoplay(true))
+        runCurrent()
+        assertEquals(AndroidPlaybackStatus.COMPLETED, f.coordinator.initialState.status)
+        assertEquals(0, f.engines.single().playCalls)
+        assertTrue(driver.calls.isEmpty())
+        f.finish()
+    }
+
+    @Test fun `immediate replay waits for the accepted interior seek even without a new snapshot`() = runTest {
+        val driver = RecordingAudioDriver()
+        val audio = YlAudioFocusCoordinator(driver)
+        val f = SessionFixture(StandardTestDispatcher(testScheduler), options = managed, audioFocus = { audio })
+        val id = f.coordinator.load(request("finished")).sessionId
+        val engine = f.engines.single()
+        engine.emit(YlEngineEvent.Snapshot(finished))
+        val seek = CompletableDeferred<Unit>()
+        engine.seekCommandAcknowledgement = seek
+        f.coordinator.seekTo(AndroidSeekCommand(id, 500))
+        val play = async(start = CoroutineStart.UNDISPATCHED) { f.coordinator.play(AndroidSessionCommand(id)) }
+        runCurrent()
+        val startedEarly = engine.playCalls > 0 || driver.calls.isNotEmpty()
+        seek.complete(Unit)
+        play.await()
+        runCurrent()
+        assertFalse(startedEarly)
+        assertEquals(500L, engine.position)
+        assertEquals(1, engine.playCalls)
+        assertEquals(1, driver.calls.count { it == "request" })
+        f.finish()
+    }
+
     @Test fun `completed seek keeps focus released until explicit replay`() = runTest {
         val driver = RecordingAudioDriver()
         val audio = YlAudioFocusCoordinator(driver)

@@ -1,5 +1,6 @@
 ## 0.3.0-dev.8
 
+- Keep completed on-demand sessions at the end without reclaiming audio focus on late play or pause commands. Seek back into the media before requesting replay.
 - Keep playback paused when seeking after completion, including when Media3 switches to FFmpeg. Call play to resume from the new position.
 - Interrupt pending FFmpeg network reads when a load is superseded or the player stops or closes. Cancelling live HLS playback also wakes a pending playlist refresh.
 - Resume continuous streams and HTTP sources that disallow ranges after a failed source change. Refresh live HLS playlists before returning to the live edge.

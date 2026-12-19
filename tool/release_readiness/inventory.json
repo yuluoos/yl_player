@@ -2303,6 +2303,11 @@
       "path": "docs/superpowers/reports/2026-12-18-android-completion-seek.md",
       "sha256": "7629d0f497fd10b62e8d07ff84b0786ed7baf942e5a943cb0db248c44ab1adaa",
       "kind": "report"
+    },
+    "android-completed-controls-20261219": {
+      "path": "docs/superpowers/reports/2026-12-19-android-completed-controls.md",
+      "sha256": "978bbe84bbd4beccf89c32efe6313c975af565fac6c3827ab1417a39e5d9bccf",
+      "kind": "report"
     }
   },
   "rows": [
@@ -3750,7 +3755,8 @@
         "remaining-local-acceptance-20261028",
         "local-publication-20261130",
         "apple-1202-android-reg-api-acceptance",
-        "android-completion-seek-20261218"
+        "android-completion-seek-20261218",
+        "android-completed-controls-20261219"
       ],
       "acceptance": "apple-1202-android-reg-api-acceptance",
       "nextAction": "revalidate-on-relevant-source-or-acceptance-change"

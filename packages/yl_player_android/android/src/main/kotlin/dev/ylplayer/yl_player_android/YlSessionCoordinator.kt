@@ -124,6 +124,7 @@ internal class YlSessionCoordinator(
     }
     private suspend fun playWithAudio(engine: YlPlaybackEngineAdapter) {
         val identity = active?.takeIf { it.engine === engine }?.identity ?: return
+        if (activeLease?.completedTimeline != null) return
         val generation = audioGeneration
         acquireAudio()
         try {
@@ -267,7 +268,7 @@ internal class YlSessionCoordinator(
                         scope.launch {
                             if (active?.identity == identity && token == operation) {
                                 backend?.let(reducer::engineChanged)
-                                snapshot?.let(reducer::snapshot)
+                                snapshot?.let { activeLease?.publishSnapshot(it) }
                                 frame?.let { reducer.firstFrame(it.output, it.occurredAtMs) }
                                 if (autoplayPending == identity && !backgrounded) {
                                     runEngine(identity) { playWithAudio(this) }
@@ -327,7 +328,26 @@ internal class YlSessionCoordinator(
             val snapshot = restorationSnapshot
             restoring = false
             restorationSnapshot = null
-            if (canRestore) snapshot?.let(reducer::snapshot)
+            if (canRestore) snapshot?.let(::publishSnapshot)
+        }
+
+        // Decoder recreation may report READY or PAUSED for drained media. Keep
+        // the final position until a new seek, even across a lease handoff.
+        var completedTimeline: AndroidTimelineMessage? = null
+        fun publishSnapshot(snapshot: YlEngineSnapshot) {
+            if (snapshot.status == AndroidPlaybackStatus.COMPLETED) {
+                if (!snapshot.timeline.isLive && session.source.intent != AndroidStreamIntent.LIVE) {
+                    completedTimeline = snapshot.timeline
+                    desiredPlay = false
+                    if (autoplayPending == session.identity) autoplayPending = null
+                    if (backgroundPlayIntent?.first == session.identity) backgroundPlayIntent = null
+                }
+                audioIntended = false
+                releaseAudio()
+            }
+            val end = completedTimeline
+            reducer.snapshot(if (end != null && snapshot.status != AndroidPlaybackStatus.FAILED)
+                snapshot.copy(status = AndroidPlaybackStatus.COMPLETED, timeline = end) else snapshot)
         }
         override var leaseCommitVersion = 0L
             private set
@@ -388,7 +408,7 @@ internal class YlSessionCoordinator(
         private fun restorePoint(point: YlEngineRestorePoint): YlEngineRestorePoint {
             val intended = backgroundPlayIntent?.takeIf { it.first == session.identity }?.second
                 ?: desiredPlay ?: if (managedAudio) audioIntended else point.playbackIntended
-            val permitted = intended && (!managedAudio || !focusPaused)
+            val permitted = completedTimeline == null && intended && (!managedAudio || !focusPaused)
             if (permitted) acquireAudio()
             return point.copy(
                 speed = desiredSpeed ?: point.speed,
@@ -561,11 +581,8 @@ internal class YlSessionCoordinator(
             return
         }
         when (event) {
-            is YlEngineEvent.Snapshot -> {
-                reducer.snapshot(event.value)
-                if (event.value.status == AndroidPlaybackStatus.COMPLETED) { audioIntended = false; releaseAudio() }
-            }
-            is YlEngineEvent.Tick -> reducer.tick(event.timeline, event.metrics)
+            is YlEngineEvent.Snapshot -> activeLease?.publishSnapshot(event.value)
+            is YlEngineEvent.Tick -> reducer.tick(activeLease?.completedTimeline ?: event.timeline, event.metrics)
             is YlEngineEvent.FirstFrame -> if (!backgrounded && event.output == (active?.engine?.presentationIdentity ?: output.identity)) {
                 reducer.updateOutput(event.output)
                 reducer.firstFrame(event.output, event.occurredAtMs)
@@ -595,6 +612,7 @@ internal class YlSessionCoordinator(
     override suspend fun play(command: AndroidSessionCommand) {
         val session = current(command.sessionId)
         activeLease?.ensureResourcesUsable()
+        if (activeLease?.completedTimeline != null) return
         activeLease?.desiredPlay = true
         audioIntended = true; audioGeneration++
         if (autoplayPending == session.identity) autoplayPending = null
@@ -613,6 +631,7 @@ internal class YlSessionCoordinator(
     }
     override fun pause(command: AndroidSessionCommand) {
         val session = current(command.sessionId)
+        if (activeLease?.completedTimeline != null) return
         activeLease?.desiredPlay = false
         audioIntended = false; audioGeneration++
         if (autoplayPending == session.identity) autoplayPending = null
@@ -624,13 +643,18 @@ internal class YlSessionCoordinator(
         YlBoundaryValidation.position(command.positionMs)
         if (YlRtmpSourcePolicy.isRtmp(session.source)) throw YlBoundaryException(YlFailureKind.POLICY_UNSUPPORTED)
         val lease = checkNotNull(activeLease)
+        val end = lease.completedTimeline
+        if (end?.durationMs != null && command.positionMs >= end.durationMs) return
         val ticket = lease.timelineIntent.issue()
         lease.timelineIntent.accept(ticket) {
+            lease.completedTimeline = null
             lease.desiredPosition = command.positionMs
             lease.desiredLiveEdge = false
         }
         val pending = YlPendingSeek(ticket, command.positionMs).also { lease.pendingSeek = it }
-        scope.launch {
+        // Queue the first seek out of EOF on the transaction before play can
+        // acquire focus. Engine work still runs on its own dispatcher.
+        scope.launch(start = if (end != null) CoroutineStart.UNDISPATCHED else CoroutineStart.DEFAULT) {
             try { transaction.withLock {
                 if (activeLease !== lease || lease.timelineIntent.supersedes(ticket) ||
                     lease.quiescing || lease.suspended != null) return@withLock
