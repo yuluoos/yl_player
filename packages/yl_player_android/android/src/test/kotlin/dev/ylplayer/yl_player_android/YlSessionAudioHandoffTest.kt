@@ -27,6 +27,154 @@ class YlSessionAudioHandoffTest {
         }
     }
 
+    @Test fun muteReachesAudibleSourceDuringPrepareAndFollowsReplacement() = runTest {
+        val h = Handoff(StandardTestDispatcher(testScheduler))
+        h.start()
+        runCurrent()
+        val load = h.replace(this, preparing = true)
+        runCurrent()
+        h.coordinator.setVolume(0.0)
+        runCurrent()
+        assertFalse(load.isCompleted)
+        assertTrue(h.old.playing)
+        assertEquals(0.0, h.old.currentVolume)
+        h.gate.complete(Unit)
+        load.await()
+        runCurrent()
+        assertTrue(h.next.playing)
+        assertEquals(0.0, h.next.currentVolume)
+        h.player.finish()
+    }
+
+    @Test fun duckAndGainUpdateTheAudibleSourceWhilePreparing() = runTest {
+        val h = Handoff(StandardTestDispatcher(testScheduler))
+        h.start()
+        runCurrent()
+        val load = h.replace(this, preparing = true)
+        runCurrent()
+        val focus = assertNotNull(h.driver.listener)
+        focus(YlAudioFocusChange.DUCK)
+        runCurrent()
+        assertEquals(0.2, h.old.currentVolume)
+        h.coordinator.setVolume(0.4)
+        runCurrent()
+        assertEquals(0.08, h.old.currentVolume, 0.000001)
+        focus(YlAudioFocusChange.GAIN)
+        runCurrent()
+        assertEquals(0.4, h.old.currentVolume)
+        assertEquals(1, h.old.playCalls)
+        assertFalse(load.isCompleted)
+        h.gate.complete(Unit)
+        load.await()
+        runCurrent()
+        assertEquals(0.4, h.next.currentVolume)
+        h.player.finish()
+    }
+
+    @Test fun duckDuringPlayVolumeAcknowledgementDoesNotCancelPlayback() = runTest {
+        val h = Handoff(StandardTestDispatcher(testScheduler))
+        val id = h.coordinator.load(request("paused")).sessionId
+        runCurrent()
+        h.old.volumeAcknowledgement = h.gate
+        val play = async { h.coordinator.play(AndroidSessionCommand(id)) }
+        runCurrent()
+        assertFalse(play.isCompleted)
+        assertNotNull(h.driver.listener)(YlAudioFocusChange.DUCK)
+        runCurrent()
+        h.gate.complete(Unit)
+        play.await()
+        runCurrent()
+        assertEquals(0.2, h.old.currentVolume)
+        assertEquals(1, h.old.playCalls)
+        assertTrue(h.old.playing)
+        h.player.finish()
+    }
+
+    @Test fun duckAfterFocusReturnsCannotCancelPendingTransientResume() = runTest {
+        val h = Handoff(StandardTestDispatcher(testScheduler))
+        h.start()
+        runCurrent()
+        val focus = assertNotNull(h.driver.listener)
+        focus(YlAudioFocusChange.LOSS_TRANSIENT)
+        runCurrent()
+        assertFalse(h.old.playing)
+        focus(YlAudioFocusChange.GAIN)
+        focus(YlAudioFocusChange.DUCK)
+        runCurrent()
+        assertEquals(0.2, h.old.currentVolume)
+        assertTrue(h.old.playing)
+        assertEquals(2, h.old.playCalls)
+        h.player.finish()
+    }
+
+    @Test fun muteDuringForegroundRestoreDoesNotWaitForReadiness() = runTest {
+        val h = Handoff(StandardTestDispatcher(testScheduler))
+        h.start()
+        runCurrent()
+        h.coordinator.onBackground()
+        runCurrent()
+        h.old.restoreAcknowledgement = h.gate
+        h.coordinator.onForeground()
+        runCurrent()
+        assertTrue(h.old.playing)
+        h.coordinator.setVolume(0.0)
+        runCurrent()
+        assertEquals(0.0, h.old.currentVolume)
+        assertFalse(h.gate.isCompleted)
+        h.gate.complete(Unit)
+        runCurrent()
+        assertTrue(h.old.playing)
+        assertEquals(0.0, h.old.currentVolume)
+        h.player.finish()
+    }
+
+    @Test fun pendingMuteIsSettledBeforeTheNextDecoderActivates() = runTest {
+        val f = SessionFixture(StandardTestDispatcher(testScheduler))
+        f.coordinator.load(request("old").withAutoplay(true))
+        runCurrent()
+        val old = f.engines.single()
+        val mute = CompletableDeferred<Unit>()
+        old.volumeAcknowledgement = mute
+        val preparing = CompletableDeferred<Unit>()
+        val next = FakeSessionEngine().apply { preparation = preparing }
+        f.next = next
+        val load = async { f.coordinator.load(request("replacement").withAutoplay(true)) }
+        runCurrent()
+        f.coordinator.setVolume(0.0)
+        preparing.complete(Unit)
+        runCurrent()
+        assertEquals(0.0, old.currentVolume)
+        assertEquals(1, old.quiesces)
+        assertEquals(0, next.activationCalls)
+        assertFalse(load.isCompleted)
+        mute.complete(Unit)
+        load.await()
+        runCurrent()
+        assertTrue(next.playing)
+        assertEquals(0.0, next.currentVolume)
+        f.finish()
+    }
+
+    @Test fun volumeOnlyFocusChangesCannotUndoPauseDuringStart() = runTest {
+        val h = Handoff(StandardTestDispatcher(testScheduler))
+        val command = AndroidSessionCommand(h.coordinator.load(request("old")).sessionId)
+        runCurrent()
+        h.old.volumeAcknowledgement = h.gate
+        val play = async { h.coordinator.play(command) }
+        runCurrent()
+        val focus = assertNotNull(h.driver.listener)
+        focus(YlAudioFocusChange.DUCK)
+        h.coordinator.pause(command)
+        focus(YlAudioFocusChange.GAIN)
+        h.gate.complete(Unit)
+        play.await()
+        runCurrent()
+        assertFalse(h.old.playing)
+        assertEquals(0, h.old.playCalls)
+        assertEquals("abandon", h.driver.calls.last())
+        h.player.finish()
+    }
+
     @Test fun unplugWhilePreparingPausesOldSourceBeforeReplacementIsReady() = runTest {
         val h = Handoff(StandardTestDispatcher(testScheduler))
         h.start()

@@ -1,5 +1,6 @@
 ## 0.3.0-dev.8
 
+- Apply mute and audio focus ducking to the current Android video while a replacement loads or playback is being restored. Volume-only focus changes no longer cancel playback startup or a pending resume after transient focus loss.
 - Resume the original Android video if a load interrupts foreground recovery and then fails. Keep the latest pause and seek requests, and let a successfully loaded video retain the decoder.
 - When multiple videos return to the foreground, honor the last video explicitly selected for playback while the app was hidden. A delayed automatic resume can no longer take the decoder back from that video.
 - Keep finished on-demand videos at the end when returning to the foreground or recovering from a failed source change. Seeking back shows a paused preview when the decoder is free. If another video is using it, the seek takes effect on explicit play.

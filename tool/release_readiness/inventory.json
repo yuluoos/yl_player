@@ -2358,6 +2358,11 @@
       "path": "docs/superpowers/reports/2026-12-19-android-foreground-load-failure.md",
       "sha256": "1b71311b2657286e46fedf80b9e854549406510b97a2171a3f01339fb6170ada",
       "kind": "report"
+    },
+    "android-volume-handoff-20261219": {
+      "path": "docs/superpowers/reports/2026-12-19-android-volume-handoff.md",
+      "sha256": "b8dde93719816d4a7b5b8dae033beee333bfe9ee00832a49e7fa3edd8c9eb1e5",
+      "kind": "report"
     }
   },
   "rows": [
@@ -3865,7 +3870,6 @@
       "evidence": [
         "p08",
         "remaining-acceptance-20261026",
-        "remaining-main-merge-20261027",
         "remaining-local-acceptance-20261028",
         "android-oppo-playback-regressions-20261121",
         "android-mitv-remaining-acceptance-20261122",
@@ -3882,7 +3886,8 @@
         "android-rtmp-route-switch-receipt-20261217",
         "android-rtmp-bluetooth-20261217",
         "android-rtmp-focus-20261217",
-        "android-rtmp-focus-receipt-20261217"
+        "android-rtmp-focus-receipt-20261217",
+        "android-volume-handoff-20261219"
       ],
       "acceptance": null,
       "nextAction": "requalify-focus-and-route-matrix-on-new-source-after-airpods-round-trip"

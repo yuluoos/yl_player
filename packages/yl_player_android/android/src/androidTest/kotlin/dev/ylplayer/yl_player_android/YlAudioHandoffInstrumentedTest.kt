@@ -12,11 +12,18 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class YlAudioHandoffInstrumentedTest {
-    @Test fun unplugDuringReplacementPausesMedia3AndRequiresExplicitReplay() = runHandoff(manualPause = false)
+    private enum class Scenario { UNPLUG, PAUSE, MUTE, DUCK }
 
-    @Test fun manualPauseDoesNotWaitForReplacementAndSurvivesFailedLoad() = runHandoff(manualPause = true)
+    @Test fun unplugDuringReplacementPausesMedia3AndRequiresExplicitReplay() = runHandoff(Scenario.UNPLUG)
 
-    private fun runHandoff(manualPause: Boolean) = runBlocking<Unit> {
+    @Test fun manualPauseDoesNotWaitForReplacementAndSurvivesFailedLoad() = runHandoff(Scenario.PAUSE)
+
+    @Test fun muteDoesNotWaitForReplacement() = runHandoff(Scenario.MUTE)
+
+    @Test fun duckDuringPlayKeepsMedia3Starting() = runHandoff(Scenario.DUCK)
+
+    private fun runHandoff(scenario: Scenario) = runBlocking<Unit> {
+        val manualPause = scenario == Scenario.PAUSE
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val context = instrumentation.targetContext
         fun mark(step: String) = instrumentation.sendStatus(2, android.os.Bundle().apply {
@@ -44,18 +51,36 @@ class YlAudioHandoffInstrumentedTest {
         val player = AndroidPlayerOptionsMessage(AndroidDecoderPolicy.HARDWARE_PREFERRED, policy, 100)
         // Do not acquire system focus or change the phone's audio route.
         var unplug: (() -> Unit)? = null
+        var focusEvent: ((YlAudioFocusChange) -> Unit)? = null
         val focus = YlAudioFocusCoordinator(object : YlAudioFocusDriver {
-            override fun request(listener: (YlAudioFocusChange) -> Unit) = true
+            override fun request(listener: (YlAudioFocusChange) -> Unit): Boolean {
+                focusEvent = listener
+                return true
+            }
             override fun abandon() = Unit
             override fun registerNoisy(listener: () -> Unit) { unplug = listener }
             override fun unregisterNoisy() { unplug = null }
         })
         val preparing = CompletableDeferred<Unit>()
         val resume = CompletableDeferred<Unit>()
+        var requestedVolume: Double? = null
+        val observedMute = CompletableDeferred<Unit>()
+        var originalStarts = 0
         var starts = 0
         val factory = YlPlaybackEngineFactory { id, media, load ->
             val engine = YlMedia3Engine(context, id, media, load, player)
-            if (id.loadRequestId == "old") engine else object : YlPlaybackEngineAdapter by engine {
+            if (id.loadRequestId == "old") object : YlPlaybackEngineAdapter by engine {
+                override suspend fun setVolume(volume: Double) {
+                    // Observe the requested level but keep device output silent.
+                    requestedVolume = volume
+                    engine.setVolume(0.0)
+                    if (volume == 0.0) observedMute.complete(Unit)
+                    if (scenario == Scenario.DUCK && focusEvent != null && preparing.complete(Unit)) {
+                        resume.await()
+                    }
+                }
+                override suspend fun play() { originalStarts++; engine.play() }
+            } else object : YlPlaybackEngineAdapter by engine {
                 override suspend fun prepare() {
                     preparing.complete(Unit)
                     resume.await()
@@ -63,6 +88,7 @@ class YlAudioHandoffInstrumentedTest {
                     engine.prepare()
                 }
                 override suspend fun play() { starts++; engine.play() }
+                override suspend fun setVolume(volume: Double) { engine.setVolume(0.0) }
             }
         }
         val coordinator = YlSessionCoordinator(17, player, output, factory, audioFocus = { focus })
@@ -76,12 +102,39 @@ class YlAudioHandoffInstrumentedTest {
         try {
             withContext(Dispatchers.Main) {
                 coordinator.bindLeases(YlDecoderLeaseCoordinator())
-                coordinator.setVolume(0.0)
+                if (scenario == Scenario.UNPLUG || manualPause) coordinator.setVolume(0.0)
                 withTimeout(25000) {
+                    if (scenario == Scenario.DUCK) {
+                        val old = coordinator.load(AndroidLoadRequest("old", source, options.copy(autoplay = false)))
+                        val play = async { coordinator.play(AndroidSessionCommand(old.sessionId)) }
+                        preparing.await()
+                        checkNotNull(focusEvent)(YlAudioFocusChange.DUCK)
+                        resume.complete(Unit)
+                        play.await()
+                        val progress = withTimeoutOrNull(2500) { awaitProgress(0); true } ?: false
+                        mark("duck requested=$requestedVolume plays=$originalStarts frames=${frames.get()} position=${coordinator.initialState.timeline.positionMs}")
+                        assertTrue(progress)
+                        assertEquals(1, originalStarts)
+                        assertEquals(0.2, requestedVolume)
+                        return@withTimeout
+                    }
                     val old = coordinator.load(AndroidLoadRequest("old", source, options))
                     awaitProgress(0)
                     val load = async { runCatching { coordinator.load(AndroidLoadRequest("new", source, options)) } }
                     preparing.await()
+                    if (scenario == Scenario.MUTE) {
+                        assertEquals(1.0, requestedVolume)
+                        val before = frames.get()
+                        coordinator.setVolume(0.0)
+                        val muted = withTimeoutOrNull(1000) { observedMute.await(); true } ?: false
+                        awaitProgress(before)
+                        mark("mute before replacement=$muted requested=$requestedVolume newFrames=${frames.get() - before} loading=${!load.isCompleted}")
+                        assertFalse(load.isCompleted)
+                        resume.complete(Unit)
+                        load.await().getOrThrow()
+                        assertTrue(muted)
+                        return@withTimeout
+                    }
                     if (manualPause) coordinator.pause(AndroidSessionCommand(old.sessionId)) else checkNotNull(unplug)()
                     val paused = withTimeoutOrNull(1000) {
                         while (coordinator.initialState.status != AndroidPlaybackStatus.PAUSED || unplug != null) delay(20)

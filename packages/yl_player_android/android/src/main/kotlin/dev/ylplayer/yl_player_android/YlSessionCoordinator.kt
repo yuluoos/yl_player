@@ -123,6 +123,12 @@ internal class YlSessionCoordinator(
                 if (backgrounded) backgroundPlayIntent = identity to false
             }
         }
+        // Duck and the gain that undoes it change the level only. Invalidating
+        // playback here can drop a Play or a pending resume after transient loss.
+        if (change == YlAudioFocusChange.DUCK || (change == YlAudioFocusChange.GAIN && !wasPaused)) {
+            applyPlayerVolume()
+            return
+        }
         val generation = ++audioGeneration
         val playingLease = activeLease ?: return
         val preparing = pendingIdentity != null && !playingLease.quiescing && playingLease.suspended == null
@@ -936,9 +942,25 @@ internal class YlSessionCoordinator(
         checkOpen()
         YlBoundaryValidation.volume(volume)
         this.volume = volume
-        // This command is player-scoped: resolve the committed engine after any transfer.
+        applyPlayerVolume()
+    }
+    private fun applyPlayerVolume() {
+        val lease = activeLease
+        if (lease != null && !backgrounded && !lease.quiescing && (lease.suspended == null || lease.restoring)) {
+            // The audible engine can keep playing throughout a slow replacement
+            // prepare. Submit now and include the worker in the handoff fence.
+            scope.launch(start = CoroutineStart.UNDISPATCHED) {
+                lease.commandWorker { runEngine(lease.session.identity) { setVolume(effectiveVolume()) } }
+            }
+            return
+        }
+        // Activation may already have assigned its volume. Resolve the final
+        // player after commit or rollback, never write to a released decoder.
         scope.launch { transaction.withLock {
-            active?.let { runEngine(it.identity) { setVolume(effectiveVolume()) } }
+            val current = activeLease ?: return@withLock
+            if (!backgrounded && !current.quiescing && current.suspended == null) {
+                runEngine(current.session.identity) { setVolume(effectiveVolume()) }
+            }
         } }
     }
     override suspend fun stop() {
