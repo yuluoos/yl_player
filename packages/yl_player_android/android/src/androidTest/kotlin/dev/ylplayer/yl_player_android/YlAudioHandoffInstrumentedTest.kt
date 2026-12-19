@@ -12,7 +12,11 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class YlAudioHandoffInstrumentedTest {
-    @Test fun unplugDuringReplacementPausesMedia3AndRequiresExplicitReplay() = runBlocking<Unit> {
+    @Test fun unplugDuringReplacementPausesMedia3AndRequiresExplicitReplay() = runHandoff(manualPause = false)
+
+    @Test fun manualPauseDoesNotWaitForReplacementAndSurvivesFailedLoad() = runHandoff(manualPause = true)
+
+    private fun runHandoff(manualPause: Boolean) = runBlocking<Unit> {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val context = instrumentation.targetContext
         fun mark(step: String) = instrumentation.sendStatus(2, android.os.Bundle().apply {
@@ -36,8 +40,8 @@ class YlAudioHandoffInstrumentedTest {
         val options = AndroidLoadOptionsMessage(true,
             bufferStrategy = AndroidBufferStrategyMessage(AndroidBufferKind.AUTOMATIC),
             videoConstraints = AndroidVideoConstraintsMessage())
-        val player = AndroidPlayerOptionsMessage(AndroidDecoderPolicy.HARDWARE_PREFERRED,
-            AndroidAudioPolicy.PLUGIN_MANAGED_MEDIA_PLAYBACK, 100)
+        val policy = if (manualPause) AndroidAudioPolicy.APP_MANAGED else AndroidAudioPolicy.PLUGIN_MANAGED_MEDIA_PLAYBACK
+        val player = AndroidPlayerOptionsMessage(AndroidDecoderPolicy.HARDWARE_PREFERRED, policy, 100)
         // Do not acquire system focus or change the phone's audio route.
         var unplug: (() -> Unit)? = null
         val focus = YlAudioFocusCoordinator(object : YlAudioFocusDriver {
@@ -55,6 +59,7 @@ class YlAudioHandoffInstrumentedTest {
                 override suspend fun prepare() {
                     preparing.complete(Unit)
                     resume.await()
+                    if (manualPause) throw YlBoundaryException(YlFailureKind.SOURCE_MISSING)
                     engine.prepare()
                 }
                 override suspend fun play() { starts++; engine.play() }
@@ -73,28 +78,37 @@ class YlAudioHandoffInstrumentedTest {
                 coordinator.bindLeases(YlDecoderLeaseCoordinator())
                 coordinator.setVolume(0.0)
                 withTimeout(25000) {
-                    coordinator.load(AndroidLoadRequest("old", source, options))
+                    val old = coordinator.load(AndroidLoadRequest("old", source, options))
                     awaitProgress(0)
-                    val load = async { coordinator.load(AndroidLoadRequest("new", source, options)) }
+                    val load = async { runCatching { coordinator.load(AndroidLoadRequest("new", source, options)) } }
                     preparing.await()
-                    checkNotNull(unplug)()
+                    if (manualPause) coordinator.pause(AndroidSessionCommand(old.sessionId)) else checkNotNull(unplug)()
                     val paused = withTimeoutOrNull(1000) {
                         while (coordinator.initialState.status != AndroidPlaybackStatus.PAUSED || unplug != null) delay(20)
                         true
                     } ?: false
-                    mark("old paused=$paused status=${coordinator.initialState.status} focusReleased=${unplug == null}")
+                    mark("manual=$manualPause old paused=$paused status=${coordinator.initialState.status} focusReleased=${unplug == null}")
+                    assertFalse(load.isCompleted)
                     resume.complete(Unit)
-                    val next = load.await()
+                    val result = load.await()
                     delay(400)
-                    mark("new starts=$starts status=${coordinator.initialState.status}")
+                    val target = if (manualPause) {
+                        assertEquals(YlFailureKind.SOURCE_MISSING, (result.exceptionOrNull() as YlBoundaryException).kind)
+                        assertEquals(old.sessionId, coordinator.initialState.sessionId)
+                        old
+                    } else result.getOrThrow()
+                    mark("new starts=$starts status=${coordinator.initialState.status} position=${coordinator.initialState.timeline.positionMs}")
                     assertTrue(paused)
                     assertEquals(0, starts)
-                    assertEquals(AndroidPlaybackStatus.READY, coordinator.initialState.status)
+                    assertEquals(if (manualPause) AndroidPlaybackStatus.PAUSED else AndroidPlaybackStatus.READY,
+                        coordinator.initialState.status)
                     assertNull(unplug)
                     val before = frames.get()
-                    coordinator.play(AndroidSessionCommand(next.sessionId))
+                    val position = coordinator.initialState.timeline.positionMs
+                    coordinator.play(AndroidSessionCommand(target.sessionId))
                     awaitProgress(before)
-                    assertEquals(1, starts)
+                    while (coordinator.initialState.timeline.positionMs <= position) delay(20)
+                    assertEquals(if (manualPause) 0 else 1, starts)
                     mark("explicit play frames=${frames.get() - before} position=${coordinator.initialState.timeline.positionMs}")
                 }
             }

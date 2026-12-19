@@ -1,5 +1,6 @@
 ## 0.3.0-dev.8
 
+- Pause the current Android session without waiting for a replacement source to load or a decoder to finish restoring. Respect the latest play or pause request across foreground transitions and keep the replacement's autoplay setting independent.
 - With plugin-managed audio, pause promptly if headphones disconnect or audio focus is lost during a source change. Cancel pending autoplay on disconnection or permanent loss. After a transient loss, wait for focus to return and respect manual pauses.
 - Report the original playback error when a suspended Android session fails to resume. Allow playback to be retried when another player interrupts recovery or audio focus is denied before an explicit resume.
 - Prevent a queued FFmpeg fallback from reclaiming video output after a source change, stop, or restore. Wait for Media3 to detach before switching decoders.

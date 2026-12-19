@@ -93,6 +93,18 @@ internal class YlSessionCoordinator(
         duckMultiplier = 1.0
         audioGeneration++
     }
+    private fun pauseOnWorker(lease: SessionLease, transient: Boolean = false) {
+        // Submit before returning to the caller. A replacement may hold the
+        // transaction through network preparation while this engine is audible.
+        val generation = audioGeneration
+        scope.launch(start = CoroutineStart.UNDISPATCHED) {
+            lease.commandWorker {
+                runEngine(lease.session.identity) { if (transient) pauseForAudioFocus() else pause() }
+            }
+            // A newer play or a successful replacement may now own the focus.
+            if (activeLease === lease && generation == audioGeneration && !audioIntended) releaseAudio()
+        }
+    }
     private fun onAudioFocus(change: YlAudioFocusChange) {
         if (closed || !managedAudio) return
         val identity = active?.identity ?: return
@@ -114,15 +126,7 @@ internal class YlSessionCoordinator(
         val playingLease = activeLease ?: return
         val preparing = pendingIdentity != null && !playingLease.quiescing && playingLease.suspended == null
         if (!backgrounded && (preparing || playingLease.restoring) && (focusPaused || !audioIntended)) {
-            // Preparing a replacement can hold the transaction for seconds. Likewise,
-            // restore can start audio before video is ready. Pause on the engine's
-            // worker immediately, tracking it like other commands during handoff.
-            scope.launch(start = CoroutineStart.UNDISPATCHED) {
-                playingLease.commandWorker {
-                    runEngine(identity) { if (focusPaused) pauseForAudioFocus() else pause() }
-                }
-                if (activeLease === playingLease && generation == audioGeneration && !audioIntended) releaseAudio()
-            }
+            pauseOnWorker(playingLease, transient = focusPaused)
             return
         }
         scope.launch {
@@ -148,7 +152,7 @@ internal class YlSessionCoordinator(
     private suspend fun playWithAudio(engine: YlPlaybackEngineAdapter) {
         val identity = active?.takeIf { it.engine === engine }?.identity ?: return
         // A play request may have waited for the decoder across an interruption.
-        if (managedAudio && !audioIntended) return
+        if (!audioIntended) return
         if (activeLease?.completedTimeline != null) return
         val generation = audioGeneration
         acquireAudio()
@@ -715,11 +719,13 @@ internal class YlSessionCoordinator(
         audioIntended = true; audioGeneration++
         if (autoplayPending == session.identity) autoplayPending = null
         if (backgrounded) { backgroundPlayIntent = session.identity to true; return }
+        backgroundPlayIntent = null
         transaction.withLock {
             val current = current(command.sessionId)
             val lease = activeLease
             if (lease != null) awaitBackgroundRelease(current.identity, lease)
             current(command.sessionId)
+            if (!audioIntended) return@withLock
             if (backgrounded) backgroundPlayIntent = current.identity to true else {
                 lease?.takeIf { it.quiescing || it.suspended != null }?.let { leases.acquire(it) {} }
                 lease?.ensureResourcesUsable()
@@ -729,12 +735,18 @@ internal class YlSessionCoordinator(
     }
     override fun pause(command: AndroidSessionCommand) {
         val session = current(command.sessionId)
-        if (activeLease?.completedTimeline != null) return
-        activeLease?.desiredPlay = false
+        val lease = checkNotNull(activeLease)
+        if (lease.completedTimeline != null) return
+        lease.desiredPlay = false
         audioIntended = false; audioGeneration++
         if (autoplayPending == session.identity) autoplayPending = null
-        if (backgrounded) backgroundPlayIntent = session.identity to false
-        enqueue(command.sessionId) { pause(); releaseAudio() }
+        // A foreground transition may still be applying an earlier background Play.
+        backgroundPlayIntent = if (backgrounded) session.identity to false else null
+        if (backgrounded || lease.quiescing || lease.suspended != null && !lease.restoring) {
+            releaseAudio()
+            return
+        }
+        pauseOnWorker(lease)
     }
     override fun seekTo(command: AndroidSeekCommand) {
         val session = current(command.sessionId)

@@ -1129,6 +1129,7 @@ internal class FakeSessionEngine : YlPlaybackEngineAdapter {
     var stops = 0
     var disposals = 0
     var playCalls = 0
+    var pauseAcknowledgement: CompletableDeferred<Unit>? = null
     val lifecycleCalls = mutableListOf<String>()
     var backgroundAcknowledgement: CompletableDeferred<Unit>? = null
     var backgrounded = false
@@ -1143,7 +1144,11 @@ internal class FakeSessionEngine : YlPlaybackEngineAdapter {
     override suspend fun quiesce(): YlEngineRestorePoint { quiesces++; quiesceAcknowledgement?.await(); quiesceError?.let { throw it }; playing = false; return YlEngineRestorePoint(position, false, playbackIntended, currentTrack, speed = currentSpeed, volume = currentVolume, maxWidth = currentConstraints.maxWidth, maxHeight = currentConstraints.maxHeight, maxBitrate = currentConstraints.maxBitrate, videoSelection = currentVideoSelection) }
     override suspend fun restore(point: YlEngineRestorePoint, output: YlSessionVideoOutput) { lifecycleCalls += "restore"; currentVideoSelection = point.videoSelection; restoredLiveEdge = point.liveEdge; currentLiveEdge = point.liveEdge; restores++; playbackIntended = point.playbackIntended; playing = playbackIntended; currentSpeed = point.speed; currentTrack = point.selectedAudioTrack; currentVolume = point.volume; currentConstraints = AndroidVideoConstraintsMessage(point.maxWidth, point.maxHeight, point.maxBitrate); position = point.positionMs; onRestore?.invoke(); restoreAcknowledgement?.await() }
     override suspend fun play() { playCalls++; playbackIntended = true; playing = true }
-    override suspend fun pause() { playbackIntended = false; playing = false }
+    override suspend fun pause() {
+        playbackIntended = false
+        playing = false
+        pauseAcknowledgement?.await()
+    }
     override suspend fun seekTo(positionMs: Long) { seekCommandAcknowledgement?.await(); seekError?.let { throw it }; position = positionMs; currentLiveEdge = false }
     override suspend fun seekToLiveEdge() { liveCommandAcknowledgement?.await(); commandError?.let { throw YlBoundaryException(YlFailureKind.POLICY_UNSUPPORTED) }; currentLiveEdge = true }
     override suspend fun setPlaybackSpeed(speed: Double) { currentSpeed = speed }
