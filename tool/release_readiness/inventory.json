@@ -2318,6 +2318,11 @@
       "path": "docs/superpowers/reports/2026-12-19-android-stop-release.md",
       "sha256": "4563b0f103623aa17e58ed4a7328677eebeb8f3850836f5ec63008f4bdcf0bdc",
       "kind": "report"
+    },
+    "android-fallback-ownership-20261219": {
+      "path": "docs/superpowers/reports/2026-12-19-android-fallback-ownership.md",
+      "sha256": "453ba14bafbd751bcf5559036ccac6b30c34f1bbcd193329c2617476eb484500",
+      "kind": "report"
     }
   },
   "rows": [
@@ -3768,7 +3773,8 @@
         "android-completion-seek-20261218",
         "android-completed-controls-20261219",
         "android-session-failure-20261219",
-        "android-stop-release-20261219"
+        "android-stop-release-20261219",
+        "android-fallback-ownership-20261219"
       ],
       "acceptance": "apple-1202-android-reg-api-acceptance",
       "nextAction": "revalidate-on-relevant-source-or-acceptance-change"

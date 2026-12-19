@@ -6,10 +6,12 @@ import dev.ylplayer.yl_player_android.pigeon.AndroidLivePlaybackMode
 import dev.ylplayer.yl_player_android.pigeon.AndroidPlaybackStatus
 import dev.ylplayer.yl_player_android.pigeon.AndroidVideoConstraintsMessage
 import dev.ylplayer.yl_player_android.pigeon.AndroidVideoSelectionMessage
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
@@ -31,7 +33,13 @@ internal class YlManagedAndroidEngine(
     private val owned = linkedSetOf(primary)
     private var current = primary
     private var callback: ((YlSessionIdentity, YlEngineEvent) -> Unit)? = null
-    private var output: YlSessionVideoOutput? = null
+    // A restored session can borrow the very same texture. Its old error callbacks
+    // must not be able to start a fallback on the new attachment.
+    private class Attachment(val output: YlSessionVideoOutput) {
+        var recovery: Job? = null
+        var failure: Throwable? = null
+    }
+    private var attachment: Attachment? = null
     private var fallbackAttempted = false
     private var closed = false
     private var closeResult: Deferred<Unit>? = null
@@ -66,14 +74,30 @@ internal class YlManagedAndroidEngine(
                 event.copy(value = event.value.copy(videoSelection = videoSelection))
             } else event
             if (event is YlEngineEvent.Failed && !fixedVideo && current.presentationIdentity == null && allowFallback && YlFallbackRoutingPolicy.shouldFallback(event.kind, fallbackAttempted)) {
-                val activeOutput = output
-                if (activeOutput != null) scope.launch {
-                    runCatching { switchToFallback(activeOutput) }
-                        .onFailure { callback?.invoke(identity, YlEngineEvent.Failed(failureKind(it), it)) }
-                }
+                recoverAsync(engine)
                 return@registerCallback
             }
             callback?.invoke(identity, forwarded)
+        }
+    }
+
+    private fun recoverAsync(engine: YlPlaybackEngineAdapter) {
+        val active = attachment ?: return
+        if (active.recovery != null) return
+        active.recovery = scope.launch {
+            switchLock.withLock {
+                if (attachment !== active || current !== engine) return@withLock
+                try {
+                    switchToFallback(active)
+                } catch (error: Throwable) {
+                    if (attachment === active) {
+                        // A concurrent handoff may already be staging callbacks. It also
+                        // needs the error directly, not a snapshot of a half-open engine.
+                        active.failure = error
+                        callback?.invoke(identity, YlEngineEvent.Failed(failureKind(error), error))
+                    }
+                }
+            }
         }
     }
 
@@ -88,34 +112,54 @@ internal class YlManagedAndroidEngine(
             notifyBackendChanged()
         }
     }
-    override suspend fun activate(output: YlSessionVideoOutput) {
-        this.output = output
+    private suspend fun attach(output: YlSessionVideoOutput, action: suspend (Attachment) -> Unit) = switchLock.withLock {
+        val active = Attachment(output).also { attachment = it }
+        try {
+            action(active)
+        } catch (error: Throwable) {
+            // The activation itself can fail after scheduling a matching callback.
+            cancelRecovery()
+            throw error
+        }
+    }
+
+    override suspend fun activate(output: YlSessionVideoOutput) = attach(output) { active ->
         try { current.activate(output) }
         catch (error: Throwable) {
             if (!shouldFallback(error)) throw error
-            switchToFallback(output)
+            switchToFallback(active)
         }
     }
 
     private fun shouldFallback(error: Throwable): Boolean =
         !fixedVideo && current.presentationIdentity == null && allowFallback && (error as? YlBoundaryException)?.kind?.let { YlFallbackRoutingPolicy.shouldFallback(it, fallbackAttempted) } == true
 
-    private suspend fun switchToFallback(output: YlSessionVideoOutput) = switchLock.withLock {
+    // Called under switchLock. No handoff may acknowledge a free output while
+    // this switch can still attach a producer.
+    private suspend fun switchToFallback(active: Attachment) {
+        if (attachment !== active) throw CancellationException()
         if (current.presentationIdentity != null) throw YlBoundaryException(YlFailureKind.DRM_PROTECTION_INSUFFICIENT)
         if (fixedVideo) throw YlBoundaryException(YlFailureKind.POLICY_UNSUPPORTED)
-        if (fallbackAttempted) return@withLock
+        if (fallbackAttempted) return
         val previous = current
+        // Retire the primary's callbacks before its stop snapshots can overwrite
+        // the position and controls to be restored. Never ignore a failed detach.
+        previous.registerCallback { _, _ -> }
+        previous.quiesce()
+        previous.stop()
+        if (attachment !== active) throw CancellationException()
         val fallback = installFallback()
-        runCatching { previous.quiesce() }
-        runCatching { previous.stop() }
         fallback.prepare()
-        fallback.activate(output)
+        if (attachment !== active) throw CancellationException()
+        fallback.activate(active.output)
         constraints?.let { fallback.setVideoConstraints(it) }
         fallback.setPlaybackSpeed(speed)
         fallback.setVolume(volume)
         if (liveEdge) runCatching { fallback.seekToLiveEdge() } else if (positionMs > 0) fallback.seekTo(positionMs)
         audioTrack?.takeIf { it.startsWith("ffmpeg-audio-") }?.let { fallback.selectAudioTrack(it) }
+        if (attachment !== active) throw CancellationException()
         if (playing) fallback.play() else fallback.pause()
+        if (attachment !== active) throw CancellationException()
         notifyBackendChanged()
         previous.dispose()
     }
@@ -137,13 +181,18 @@ internal class YlManagedAndroidEngine(
     }
 
     private fun failureKind(error: Throwable) = (error as? YlBoundaryException)?.kind ?: YlFailureKind.PLATFORM_FAILURE
-    override suspend fun quiesce(): YlEngineRestorePoint = current.quiesce().let { point ->
-        if (fallbackAttempted && point.videoSelection == YlFixedVideoState()) {
+    override suspend fun quiesce(): YlEngineRestorePoint = switchLock.withLock {
+        attachment?.failure?.let { throw it }
+        cancelRecovery()
+        val point = current.quiesce()
+        val saved = if (fallbackAttempted && point.videoSelection == YlFixedVideoState()) {
             point.copy(videoSelection = YlFixedVideoState(reason = videoSelection.reason))
         } else point
-    }.also { remember(it) }
-    override suspend fun restore(point: YlEngineRestorePoint, output: YlSessionVideoOutput) {
-        this.output = output; remember(point); current.restore(point, output)
+        saved.also(::remember)
+    }
+    override suspend fun restore(point: YlEngineRestorePoint, output: YlSessionVideoOutput) = attach(output) {
+        remember(point)
+        current.restore(point, output)
     }
     private fun remember(point: YlEngineRestorePoint) {
         videoSelection = point.videoSelection.message()
@@ -169,8 +218,17 @@ internal class YlManagedAndroidEngine(
     override suspend fun setLivePlaybackMode(mode: AndroidLivePlaybackMode, requestId: Long) =
         current.setLivePlaybackMode(mode, requestId)
     override suspend fun setVolume(volume: Double) { this.volume = volume; current.setVolume(volume) }
-    override fun cancelPendingReads() = current.cancelPendingReads()
+    private fun cancelRecovery() {
+        val active = attachment
+        attachment = null
+        active?.recovery?.cancel()
+    }
+    override fun cancelPendingReads() {
+        cancelRecovery()
+        current.cancelPendingReads()
+    }
     override suspend fun stop() {
+        cancelRecovery()
         playing = false
         videoSelection = AndroidVideoSelectionMessage(reason = "initial")
         current.stop()
@@ -182,6 +240,7 @@ internal class YlManagedAndroidEngine(
     override fun dispose(): Deferred<Unit> {
         closeResult?.let { return it }
         closed = true; callback = null
+        cancelRecovery()
         return scope.async {
             // Start every borrower release, then await all acknowledgements even when
             // one fails. A safe exceptional close must not abandon another borrower.

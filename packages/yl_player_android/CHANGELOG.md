@@ -1,5 +1,6 @@
 ## 0.3.0-dev.8
 
+- Prevent a queued FFmpeg fallback from reclaiming video output after a source change, stop, or restore. Wait for Media3 to detach before switching decoders.
 - Give Media3 up to two seconds to release after playback. Stop and close now give up audio focus immediately. If cleanup is still pending after five seconds, stop and loads waiting for those resources report `resource.exhausted`. The output stays reserved until cleanup finishes.
 - Release audio focus and the playback engine after a terminal playback error. Preserve HTTP errors from failed seeks and prevent queued commands from restarting a failed session.
 - Keep completed on-demand sessions at the end without reclaiming audio focus on late play or pause commands. Seek back into the media before requesting replay.
