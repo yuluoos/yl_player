@@ -45,9 +45,9 @@ internal interface YlDecoderLeaseParticipant {
     fun commitLease()
     fun rollbackLease(snapshot: YlLeaseSnapshot, attempt: YlLeaseAttempt, complete: (Result<Unit>) -> Unit): YlCancelHandle
     fun deactivateAfterLeaseTransfer()
-    suspend fun cancelActivation() { disposeForLease().await() }
+    suspend fun abortActivation(error: Throwable) { disposeForLease().await() }
     fun disposeForLease(): Deferred<Unit>
-    fun restorationFailed()
+    fun restorationFailed(error: Throwable? = null)
 }
 
 /** Single registry resource authority. Scarce transfers retain the global mutex through safe
@@ -160,8 +160,7 @@ internal class YlDecoderLeaseCoordinator(
                     }
                     if (!committed) withContext(NonCancellable) {
                         runCatching {
-                            if (error is CancellationException && error !is TimeoutCancellationException) candidate.cancelActivation()
-                            else candidate.disposeForLease().await()
+                            candidate.abortActivation(error)
                         }.exceptionOrNull()?.let { YlFailureMapper().record(it) }
                         var restorationError: Throwable? = null
                         if (attached) for ((prior, snapshot) in snapshots.toList().asReversed()) if (prior !in restored) {
@@ -199,7 +198,7 @@ internal class YlDecoderLeaseCoordinator(
         try { stage<Unit>(attempts, 15_000) { attempt, complete -> previous.rollbackLease(snapshot, attempt, complete) } }
         catch (error: Throwable) {
             YlFailureMapper().record(error)
-            if (attached) previous.restorationFailed()
+            if (attached) previous.restorationFailed(error)
             if (owner === previous) owner = null
             // A timed-out restore may still be using a codec/output. Quarantine transfer until
             // independent dispose acknowledges it; never infer release from a deadline.

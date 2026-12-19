@@ -298,6 +298,6 @@ private class LeasePlayer(override val leaseId: String, val calls: MutableList<S
     }
     override fun deactivateAfterLeaseTransfer() { deactivations++; calls += "$leaseId:deactivate" }
     override fun disposeForLease(): Deferred<Unit> { disposals++; calls += "$leaseId:dispose"; return release }
-    override fun restorationFailed() { restoreFailures++ }
+    override fun restorationFailed(error: Throwable?) { restoreFailures++ }
     override val canRestore get() = true
 }

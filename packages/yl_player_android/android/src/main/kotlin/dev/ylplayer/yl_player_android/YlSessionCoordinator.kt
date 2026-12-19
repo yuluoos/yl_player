@@ -328,14 +328,31 @@ internal class YlSessionCoordinator(
         private var committedOnce = false
         private var restoring = false
         private var restorationSnapshot: YlEngineSnapshot? = null
+        private var restorationFailure: YlBoundaryException? = null
         fun stageRestoration(event: YlEngineEvent) {
-            if (restoring && event is YlEngineEvent.Snapshot) restorationSnapshot = event.value
+            if (!restoring || restorationFailure != null) return
+            when (event) {
+                is YlEngineEvent.Snapshot -> restorationSnapshot = event.value
+                is YlEngineEvent.Failed -> restorationFailure = YlBoundaryException(event.kind, event.cause)
+                else -> Unit
+            }
         }
-        private fun beginRestore() { restoring = true; restorationSnapshot = null }
-        private fun publishRestoration() {
-            val snapshot = restorationSnapshot
+        private suspend fun restoreEngine(point: YlEngineRestorePoint) {
+            // Focus can be denied before a worker is touched. The suspended session
+            // is still usable in that case and an explicit Play may retry.
+            val runtime = restorePoint(point)
+            restoring = true
+            session.engine.restore(runtime, output)
+            restorationFailure?.let { throw it }
+        }
+        private fun clearRestoration() {
             restoring = false
             restorationSnapshot = null
+            restorationFailure = null
+        }
+        private fun publishRestoration() {
+            val snapshot = restorationSnapshot
+            clearRestoration()
             if (canRestore) snapshot?.let(::publishSnapshot)
         }
 
@@ -489,8 +506,7 @@ internal class YlSessionCoordinator(
             val restore = suspended
             val selectionAtRestore = selectionVersions()
             if (restore == null) session.engine.activate(output) else {
-                beginRestore()
-                session.engine.restore(restorePoint(restore.runtime), output)
+                restoreEngine(restore.runtime)
                 if (deferredForeground && canRestore) {
                     session.engine.onForeground()
                     deferredForeground = false
@@ -504,6 +520,8 @@ internal class YlSessionCoordinator(
         }
         override fun commitLease() {
             if (closed || backgrounded || stopping) throw CancellationException()
+            // An error can arrive after restore returns, while volume or tracks are applied.
+            restorationFailure?.let { throw it }
             candidateFailure?.takeIf { pendingIdentity == session.identity }?.let { throw it }
             // Linearization: all fallible validation precedes this point. The installed event
             // ingress only enqueues; asynchronous callback failure closes the host, not rollback.
@@ -519,12 +537,15 @@ internal class YlSessionCoordinator(
             publishRestoration()
         }
         override fun rollbackLease(snapshot: YlLeaseSnapshot, attempt: YlLeaseAttempt, complete: (Result<Unit>) -> Unit) = operation(complete) {
-            beginRestore()
             val selectionAtRestore = selectionVersions()
-            session.engine.restore(restorePoint(snapshot.runtime), output)
+            restoreEngine(snapshot.runtime)
             session.engine.setVolume(effectiveVolume())
             applyLateSelections(selectionAtRestore)
-            if (canRestore) { suspended = null; transacting = false; publishRestoration() }
+            restorationFailure?.let { throw it }
+            if (canRestore) { suspended = null; transacting = false }
+            // A background transition keeps the resume point, but ends this attempt.
+            // Discard its staged events before any late callbacks can reach the next one.
+            publishRestoration()
         }
         override fun deactivateAfterLeaseTransfer() {
             transacting = false
@@ -534,24 +555,42 @@ internal class YlSessionCoordinator(
                 reducer.pauseForLifecycle()
             }
         }
-        override suspend fun cancelActivation() {
+        override suspend fun abortActivation(error: Throwable) {
             if (!committedOnce || activeLease !== this || suspended == null || closed || stopping) {
                 disposeForLease().await()
                 return
             }
-            // A foreground restore still belongs to the committed session. Release any
-            // partially acquired decoder while keeping the original resume point and worker.
+            // Another owner can fail to yield before our activation even starts.
+            if (!restoring) return
+            if (error !is CancellationException || error is TimeoutCancellationException) {
+                restorationFailed(error)
+                disposeForLease().await()
+                return
+            }
+            // Cancellation preserves the original resume point and worker for a retry.
             try {
                 session.engine.quiesce()
-            } catch (error: Throwable) {
-                restorationFailed()
+                clearRestoration()
+                releaseAudio()
+            } catch (failure: Throwable) {
+                restorationFailed(failure)
                 disposeForLease().await()
-                throw error
+                throw failure
             }
         }
         override var terminalRelease: Deferred<Unit>? = null
         override fun disposeForLease() = terminalRelease ?: releaseEngine(session.engine)
-        override fun restorationFailed() { releaseAudio(); resourcesFailed = true; transacting = false; reducer.fail(YlFailureKind.RESOURCE_EXHAUSTED) }
+        override fun restorationFailed(error: Throwable?) {
+            resourcesFailed = true
+            transacting = false
+            clearRestoration()
+            val kind = when (error) {
+                null, is TimeoutCancellationException -> YlFailureKind.RESOURCE_EXHAUSTED
+                is YlBoundaryException -> error.kind
+                else -> YlFailureKind.PLATFORM_FAILURE
+            }
+            failActive(session.identity, kind, error)
+        }
     }
 
     private var trafficIdentity: YlSessionIdentity? = null
@@ -904,7 +943,13 @@ internal class YlSessionCoordinator(
                             leases.acquire(lease) {}
                         } catch (error: CancellationException) {
                             if (generation != lifecycleGeneration) return@runEngine
-                            throw error
+                            // Another player can win the decoder during foreground restore.
+                            // The cancelled attempt retained its snapshot for explicit Play.
+                            if (activeLease !== lease || lease.suspended == null) throw error
+                            lease.deactivateAfterLeaseTransfer()
+                            lease.deferredForeground = true
+                            applied = true
+                            return@runEngine
                         }
                     }
                     if (backgrounded || generation != lifecycleGeneration || activeLease !== lease) return@runEngine
