@@ -486,22 +486,19 @@ internal class YlSessionCoordinator(
         // A load owns the player transaction while preparing its candidate. The
         // committed engine can still accept ordered playback commands until it
         // starts yielding the decoder. Never reacquire a lease on this path.
-        suspend fun withPlaybackControl(action: suspend () -> Unit) {
+        suspend fun <T> withPlaybackControl(action: suspend () -> T): T {
             if (controlsDuringPrepare) {
                 playbackControls.withLock {
-                    if (controlsDuringPrepare) {
-                        commandWorker(action)
-                        return
-                    }
+                    if (controlsDuringPrepare) return commandWorker(action)
                 }
             }
             // Preparation can fail with an earlier command still in progress.
-            transaction.withLock { playbackControls.withLock { action() } }
+            return transaction.withLock { playbackControls.withLock { action() } }
         }
-        suspend fun commandWorker(action: suspend () -> Unit) {
+        suspend fun <T> commandWorker(action: suspend () -> T): T {
             val settled = CompletableDeferred<Unit>()
             commandWorkers += settled
-            try { action() }
+            try { return action() }
             finally { commandWorkers -= settled; settled.complete(Unit) }
         }
         private suspend fun applyLateSelections(appliedVersions: YlSelectionVersions) {
@@ -893,7 +890,7 @@ internal class YlSessionCoordinator(
             order.accept(ticket) { lease.remember() }; return
         }
         val token = operation
-        transaction.withLock {
+        lease.withPlaybackControl {
             current(id)
             currentCoroutineContext().ensureActive()
             if (activeLease !== lease || operation != token) throw YlBoundaryException(YlFailureKind.SESSION_STALE)
@@ -901,11 +898,11 @@ internal class YlSessionCoordinator(
             lease.ensureResourcesUsable()
             if (lease.quiescing || lease.suspended != null) {
                 if (workerRequired) throw YlBoundaryException(YlFailureKind.RESOURCE_EXHAUSTED)
-                order.accept(ticket) { lease.remember() }; return@withLock
+                order.accept(ticket) { lease.remember() }; return@withPlaybackControl
             }
             if (order.supersedes(ticket)) {
                 if (workerRequired) throw YlBoundaryException(YlFailureKind.SESSION_STALE)
-                return@withLock
+                return@withPlaybackControl
             }
             lease.commandWorker {
                 if (workerRequired || !lease.quiescing && lease.suspended == null) session.engine.apply()
@@ -959,7 +956,7 @@ internal class YlSessionCoordinator(
         val lease = checkNotNull(activeLease)
         val token = operation
         val job = scope.async(start = CoroutineStart.LAZY) {
-            transaction.withLock {
+            lease.withPlaybackControl {
                 current(command.sessionId)
                 checkGeneration(token)
                 lease.ensureResourcesUsable()
@@ -967,11 +964,9 @@ internal class YlSessionCoordinator(
                     throw YlBoundaryException(YlFailureKind.RESOURCE_EXHAUSTED)
                 if (reducer.state.livePlayback?.switchableModes?.contains(command.mode) != true)
                     throw YlBoundaryException(YlFailureKind.POLICY_UNSUPPORTED)
-                var installed: AndroidLivePlaybackStateMessage? = null
-                lease.commandWorker { installed = session.engine.setLivePlaybackMode(command.mode, command.requestId) }
+                val value = lease.commandWorker { session.engine.setLivePlaybackMode(command.mode, command.requestId) }
                 checkGeneration(token)
                 current(command.sessionId)
-                val value = checkNotNull(installed)
                 if (value.mode != command.mode || value.committedRequestId != command.requestId) throw YlBoundaryException(YlFailureKind.PROTOCOL_MISMATCH)
                 val revision = reducer.commitLiveMode(value)
                 AndroidLivePlaybackModeReply(command.sessionId, command.requestId, revision)

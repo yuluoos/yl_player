@@ -15,8 +15,10 @@ import org.junit.Test
 class YlDecoderReacquireInstrumentedTest {
     private enum class Scenario {
         PEER, PAUSED, FINISHED, FINISHED_WITH_PEER, BACKGROUND_PLAY, FAILED_REPLACEMENT, FAILED_PEER,
-        SPEED_PREPARE, SPEED_BACKGROUND
+        SPEED_PREPARE, SPEED_BACKGROUND, AUDIO_PREPARE
     }
+
+    @Test fun audioSwitchWhilePreparingSurvivesFailedActivation() = runScenario(Scenario.AUDIO_PREPARE)
 
     @Test fun speedChangesWhileReplacementPrepares() = runScenario(Scenario.SPEED_PREPARE)
 
@@ -43,7 +45,8 @@ class YlDecoderReacquireInstrumentedTest {
             putString("stream", "handoff $step\n")
         })
         val file = File.createTempFile("peer", ".mkv", context.cacheDir)
-        instrumentation.context.assets.open("format_matrix/mkv-avc-aac.mkv").use { input ->
+        val asset = if (scenario == Scenario.AUDIO_PREPARE) "two_audio_tracks.mkv" else "format_matrix/mkv-avc-aac.mkv"
+        instrumentation.context.assets.open(asset).use { input ->
             file.outputStream().use(input::copyTo)
         }
         val source = AndroidSourceMessage(AndroidSourceKind.FILE, file.absolutePath,
@@ -78,9 +81,14 @@ class YlDecoderReacquireInstrumentedTest {
                         if (identity.loadRequestId == "slow") {
                             interrupted.complete(Unit)
                             acknowledge.await()
-                            throw YlBoundaryException(YlFailureKind.SOURCE_MISSING)
+                            if (scenario != Scenario.AUDIO_PREPARE) throw YlBoundaryException(YlFailureKind.SOURCE_MISSING)
                         }
                         if (identity.loadRequestId == "bad") throw YlBoundaryException(YlFailureKind.DECODER_UNAVAILABLE)
+                    }
+                    override suspend fun activate(output: YlSessionVideoOutput) {
+                        if (scenario == Scenario.AUDIO_PREPARE && identity.loadRequestId == "slow")
+                            throw YlBoundaryException(YlFailureKind.DECODER_UNAVAILABLE)
+                        engine.activate(output)
                     }
                     override suspend fun setPlaybackSpeed(speed: Double) {
                         engine.setPlaybackSpeed(speed)
@@ -163,6 +171,37 @@ class YlDecoderReacquireInstrumentedTest {
                 b.coordinator.bindLeases(leases)
                 withTimeout(30000) {
                     val first = a.start()
+                    if (scenario == Scenario.AUDIO_PREPARE) {
+                        val current = a.coordinator
+                        // Keep this short dual-audio sample away from EOF while the candidate waits.
+                        current.pause(first)
+                        while (current.initialState.status != AndroidPlaybackStatus.PAUSED) delay(20)
+                        val target = current.initialState.audioTracks.single { !it.isSelected }
+                        fun selected() = current.initialState.audioTracks.any { it.id == target.id && it.isSelected }
+                        val load = async { runCatching { current.load(AndroidLoadRequest("slow", source, options)) } }
+                        interrupted.await()
+                        val switch = async { current.selectAudioTrack(AndroidTrackCommand(first.sessionId, target.id)) }
+                        val observed = withTimeoutOrNull(2000) {
+                            switch.await()
+                            while (!selected()) delay(20)
+                            true
+                        } == true
+                        mark("audio before handoff acknowledged=${switch.isCompleted} selected=$observed")
+                        assertFalse(load.isCompleted)
+                        acknowledge.complete(Unit)
+                        val failure = load.await().exceptionOrNull()
+                        assertEquals(YlFailureKind.DECODER_UNAVAILABLE, (failure as? YlBoundaryException)?.kind)
+                        switch.await()
+                        assertEquals(first.sessionId, current.initialState.sessionId)
+                        assertEquals(1, a.restores)
+                        val before = a.frames.get()
+                        current.play(first)
+                        a.progress(before, current.initialState.timeline.positionMs)
+                        mark("audio after rollback selected=${selected()} frames=${a.frames.get() - before}")
+                        assertTrue(observed)
+                        assertTrue(selected())
+                        return@withTimeout
+                    }
                     if (scenario == Scenario.SPEED_PREPARE) {
                         val load = async { runCatching { a.coordinator.load(AndroidLoadRequest("slow", source, options)) } }
                         interrupted.await()

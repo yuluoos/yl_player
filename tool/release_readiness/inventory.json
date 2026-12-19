@@ -2373,6 +2373,11 @@
       "path": "docs/superpowers/reports/2026-12-19-android-speed-during-prepare.md",
       "sha256": "8234b474fd1909132b5d9ec0c3cf9e4cdba38d23268c1cf49a5e148799e65dfe",
       "kind": "report"
+    },
+    "android-track-during-prepare-20261220": {
+      "path": "docs/superpowers/reports/2026-12-20-android-track-during-prepare.md",
+      "sha256": "ee5dad1384f55058c4323ccca06febb56d8808b691546b21bf90cdbb57a6dda5",
+      "kind": "report"
     }
   },
   "rows": [
@@ -3831,7 +3836,7 @@
         "android-completed-restore-20261219",
         "android-foreground-choice-20261219",
         "android-foreground-load-failure-20261219",
-        "android-speed-during-prepare-20261219"
+        "android-track-during-prepare-20261220"
       ],
       "acceptance": "apple-1202-android-reg-api-acceptance",
       "nextAction": "revalidate-on-relevant-source-or-acceptance-change"

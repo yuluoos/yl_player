@@ -7,6 +7,127 @@ import kotlin.test.*
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class YlCommandAcceptanceOrderTest {
+    @Test fun `playing session accepts track quality and live controls while replacement prepares`() = runTest {
+        val f = fixture()
+        f.engine.supportsVideoTrackSelection = true
+        f.engine.emit(YlEngineEvent.Snapshot(YlEngineSnapshot(AndroidPlaybackStatus.PLAYING,
+            timeline = emptyTimeline().copy(isLive = true), audioTracks = tracks("initial"),
+            videoTracks = listOf(AndroidTrackMessage("high", AndroidTrackKind.VIDEO, isSelected = false)),
+            livePlayback = AndroidLivePlaybackStateMessage(AndroidLivePlaybackMode.SMOOTH_PLAYBACK, AndroidLivePlaybackMode.entries))))
+        val gate = CompletableDeferred<Unit>()
+        val candidate = FakeSessionEngine().apply { preparation = gate }
+        f.a.next = candidate
+        val player = f.a.coordinator
+        val load = async { player.load(request("new")) }
+        runCurrent()
+        val cap = AndroidVideoConstraintsMessage(maxWidth = 1920)
+        val commands = listOf(
+            async { runCatching { player.selectAudioTrack(AndroidTrackCommand(f.id, "older")) } },
+            async { runCatching { player.selectVideoTrack(AndroidVideoTrackCommand(f.id, "high")) } },
+            async { runCatching { player.setVideoConstraints(AndroidVideoConstraintsCommand(f.id, cap)) } },
+            async { runCatching { player.seekToLiveEdge(AndroidSessionCommand(f.id)) } },
+            async { runCatching { player.setLivePlaybackMode(AndroidLivePlaybackModeCommand(f.id, 1, AndroidLivePlaybackMode.LOW_LATENCY)) } },
+        )
+        runCurrent()
+        assertFalse(load.isCompleted)
+        val completed = commands.map { it.isCompleted }
+        val committedMode = player.initialState.livePlayback?.committedRequestId
+        gate.complete(Unit)
+        val replacement = load.await()
+        runCurrent()
+        val errors = commands.map { it.await().exceptionOrNull() }
+        assertEquals(List(5) { true }, completed, "audio, video, constraints, live edge, mode. Errors: $errors")
+        assertTrue(errors.all { it == null })
+        assertEquals("older", f.engine.currentTrack)
+        assertEquals(listOf<String?>("high"), f.engine.videoCalls)
+        assertEquals(listOf(cap), f.engine.constraintsCalls)
+        assertTrue(f.engine.currentLiveEdge)
+        assertEquals(1L, committedMode)
+        assertEquals(replacement.sessionId, player.initialState.sessionId)
+        assertNull(candidate.currentTrack)
+        assertTrue(candidate.videoCalls.isEmpty() && candidate.constraintsCalls.isEmpty())
+        assertFalse(candidate.currentLiveEdge)
+        assertTrue(candidate.modeCalls.isEmpty())
+        f.finish()
+    }
+
+    @Test fun `rejected track during preparation returns its error without losing the prior selection on rollback`() = runTest {
+        val f = fixture()
+        val gate = CompletableDeferred<Unit>()
+        f.a.next = FakeSessionEngine().apply { preparation = gate; activationError = IllegalStateException() }
+        val load = async { runCatching { f.a.coordinator.load(request("bad")) } }
+        runCurrent()
+        f.engine.trackErrors["newer"] = YlBoundaryException(YlFailureKind.POLICY_UNSUPPORTED)
+        val selections = listOf("older", "newer").map { track ->
+            async { runCatching { f.a.coordinator.selectAudioTrack(AndroidTrackCommand(f.id, track)) } }
+        }
+        runCurrent()
+        val beforeRelease = selections.all { it.isCompleted }
+        gate.complete(Unit)
+        assertTrue(load.await().isFailure)
+        runCurrent()
+        assertTrue(beforeRelease)
+        selections.first().await().getOrThrow()
+        assertEquals(YlFailureKind.POLICY_UNSUPPORTED, (selections.last().await().exceptionOrNull() as YlBoundaryException).kind)
+        assertEquals(1, f.engine.restores)
+        assertEquals("older", f.engine.currentTrack)
+        assertTrue(f.a.events.failures.isEmpty())
+        f.finish()
+    }
+
+    @Test fun `same player handoff waits for a track already in flight and restores its accepted intent`() = runTest {
+        val f = fixture()
+        val preparing = CompletableDeferred<Unit>()
+        val selecting = CompletableDeferred<Unit>()
+        f.engine.commandAcknowledgement = selecting
+        val candidate = FakeSessionEngine().apply { preparation = preparing; activationError = IllegalStateException() }
+        f.a.next = candidate
+        val load = async { runCatching { f.a.coordinator.load(request("bad")) } }
+        runCurrent()
+        val selection = async { f.a.coordinator.selectAudioTrack(AndroidTrackCommand(f.id, "older")) }
+        runCurrent()
+        preparing.complete(Unit)
+        runCurrent()
+        val activations = candidate.activationCalls
+        selecting.complete(Unit)
+        selection.await()
+        assertTrue(load.await().isFailure)
+        assertEquals(0, activations)
+        assertEquals(1, candidate.activationCalls)
+        assertEquals(1, f.engine.restores)
+        assertEquals("older", f.engine.currentTrack)
+        f.finish()
+    }
+
+    @Test fun `stop during preparation rejects late track replies and cancels queued live mode`() = runTest {
+        val f = fixture()
+        val player = f.a.coordinator
+        f.a.next = FakeSessionEngine().apply { preparation = CompletableDeferred() }
+        val load = async { runCatching { player.load(request("slow")) } }
+        runCurrent()
+        val held = CompletableDeferred<Unit>()
+        f.engine.commandAcknowledgement = held
+        val selection = async { runCatching { player.selectAudioTrack(AndroidTrackCommand(f.id, "older")) } }
+        runCurrent()
+        val mode = async { runCatching {
+            player.setLivePlaybackMode(AndroidLivePlaybackModeCommand(f.id, 1, AndroidLivePlaybackMode.LOW_LATENCY))
+        } }
+        runCurrent()
+        assertFalse(selection.isCompleted)
+        assertFalse(mode.isCompleted)
+        val stop = async { player.stop() }
+        runCurrent()
+        assertTrue(mode.isCompleted)
+        assertTrue(mode.await().isFailure)
+        held.complete(Unit)
+        stop.await()
+        assertTrue(load.await().isFailure)
+        assertEquals(YlFailureKind.SESSION_STALE, (selection.await().exceptionOrNull() as YlBoundaryException).kind)
+        assertTrue(f.engine.modeCalls.isEmpty())
+        assertNull(player.initialState.sessionId)
+        f.finish()
+    }
+
     @Test fun `accepted position survives quiescence while its worker is active or queued behind track`() = runTest {
         for (queued in listOf(false, true)) {
             val f = fixture()
