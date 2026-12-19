@@ -541,6 +541,104 @@ class YlSessionCoordinatorTest {
         f.finish()
     }
 
+    @Test fun `speed changes reach the playing video before replacement preparation finishes`() = runTest {
+        val f = SessionFixture(StandardTestDispatcher(testScheduler))
+        val id = f.coordinator.load(request("old").withAutoplay(true)).sessionId
+        runCurrent()
+        val old = f.engines.single()
+        val gate = CompletableDeferred<Unit>()
+        f.next = FakeSessionEngine().apply { preparation = gate }
+        val load = async { f.coordinator.load(request("new")) }
+        runCurrent()
+        f.coordinator.setPlaybackSpeed(AndroidSpeedCommand(id, 2.0))
+        runCurrent()
+        assertFalse(load.isCompleted)
+        val speedDuringPrepare = old.currentSpeed
+        gate.complete(Unit)
+        load.await()
+        runCurrent()
+        assertEquals(2.0, speedDuringPrepare)
+        assertEquals(1.0, f.engines.last().currentSpeed)
+        f.finish()
+    }
+
+    @Test fun `speed queued behind a seek survives a background snapshot`() = runTest {
+        val f = SessionFixture(StandardTestDispatcher(testScheduler))
+        val id = f.coordinator.load(request("old").withAutoplay(true)).sessionId
+        runCurrent()
+        val engine = f.engines.single()
+        val gate = CompletableDeferred<Unit>()
+        engine.seekCommandAcknowledgement = gate
+        f.coordinator.seekTo(AndroidSeekCommand(id, 500))
+        runCurrent()
+        f.coordinator.setPlaybackSpeed(AndroidSpeedCommand(id, 1.75))
+        f.coordinator.onBackground()
+        runCurrent()
+        assertEquals(1, engine.quiesces)
+        gate.complete(Unit)
+        runCurrent()
+        f.coordinator.onForeground()
+        runCurrent()
+        assertEquals(1, engine.restores)
+        assertEquals(1.75, engine.currentSpeed)
+        assertTrue(engine.speedCalls.isEmpty())
+        f.finish()
+    }
+
+    @Test fun `only the latest valid suspended speed reaches the restored worker`() = runTest {
+        val f = SessionFixture(StandardTestDispatcher(testScheduler))
+        val id = f.coordinator.load(request("old")).sessionId
+        f.coordinator.onBackground()
+        runCurrent()
+        val engine = f.engines.single()
+        f.coordinator.setPlaybackSpeed(AndroidSpeedCommand(id, 1.25))
+        f.coordinator.setPlaybackSpeed(AndroidSpeedCommand(id, 1.5))
+        assertFailsWith<YlBoundaryException> { f.coordinator.setPlaybackSpeed(AndroidSpeedCommand(id, Double.NaN)) }
+        runCurrent()
+        assertTrue(engine.speedCalls.isEmpty())
+        val gate = CompletableDeferred<Unit>()
+        engine.restoreAcknowledgement = gate
+        f.coordinator.onForeground()
+        runCurrent()
+        assertEquals(1.5, engine.currentSpeed)
+        f.coordinator.setPlaybackSpeed(AndroidSpeedCommand(id, 2.0))
+        f.coordinator.setPlaybackSpeed(AndroidSpeedCommand(id, 0.75))
+        runCurrent()
+        assertTrue(engine.speedCalls.isEmpty())
+        gate.complete(Unit)
+        runCurrent()
+        assertEquals(listOf(0.75), engine.speedCalls)
+        assertEquals(0.75, engine.currentSpeed)
+        f.finish()
+    }
+
+    @Test fun `failed replacement waits for the latest speed during rollback`() = runTest {
+        val f = SessionFixture(StandardTestDispatcher(testScheduler))
+        val id = f.coordinator.load(request("old")).sessionId
+        val old = f.engines.single()
+        val restoring = CompletableDeferred<Unit>()
+        val applying = CompletableDeferred<Unit>()
+        old.restoreAcknowledgement = restoring
+        old.speedAcknowledgement = applying
+        f.next = FakeSessionEngine().apply { activationError = YlBoundaryException(YlFailureKind.DECODER_UNAVAILABLE) }
+        val load = async { runCatching { f.coordinator.load(request("new")) } }
+        runCurrent()
+        assertEquals(1, old.restores)
+        f.coordinator.setPlaybackSpeed(AndroidSpeedCommand(id, 2.0))
+        restoring.complete(Unit)
+        runCurrent()
+        assertEquals(listOf(2.0), old.speedCalls)
+        assertFalse(load.isCompleted)
+        f.coordinator.setPlaybackSpeed(AndroidSpeedCommand(id, 1.25))
+        applying.complete(Unit)
+        runCurrent()
+        assertEquals(YlFailureKind.DECODER_UNAVAILABLE, (load.await().exceptionOrNull() as YlBoundaryException).kind)
+        assertEquals(id, f.coordinator.initialState.sessionId)
+        assertEquals(listOf(2.0, 1.25), old.speedCalls)
+        assertEquals(1.25, old.currentSpeed)
+        f.finish()
+    }
+
     @Test fun `controls changed while peer activation fails survive rollback`() = runTest {
         val dispatcher = StandardTestDispatcher(testScheduler)
         val shared = YlDecoderLeaseCoordinator(dispatcher) { testScheduler.currentTime }
@@ -561,6 +659,7 @@ class YlSessionCoordinatorTest {
         assertTrue(candidate.await().isFailure)
         val restored = first.engines.single()
         assertEquals(1.5, restored.currentSpeed)
+        assertTrue(restored.speedCalls.isEmpty())
         assertEquals("french", restored.currentTrack)
         assertEquals(456L, restored.position)
         assertFalse(restored.playing)
@@ -1093,6 +1192,8 @@ internal class FakeSessionEngine : YlPlaybackEngineAdapter {
     }
     var currentVolume = 1.0
     var currentSpeed = 1.0
+    val speedCalls = mutableListOf<Double>()
+    var speedAcknowledgement: CompletableDeferred<Unit>? = null
     var currentTrack: String? = null
     var currentConstraints = AndroidVideoConstraintsMessage()
     val constraintsCalls = mutableListOf<AndroidVideoConstraintsMessage>()
@@ -1151,7 +1252,11 @@ internal class FakeSessionEngine : YlPlaybackEngineAdapter {
     }
     override suspend fun seekTo(positionMs: Long) { seekCommandAcknowledgement?.await(); seekError?.let { throw it }; position = positionMs; currentLiveEdge = false }
     override suspend fun seekToLiveEdge() { liveCommandAcknowledgement?.await(); commandError?.let { throw YlBoundaryException(YlFailureKind.POLICY_UNSUPPORTED) }; currentLiveEdge = true }
-    override suspend fun setPlaybackSpeed(speed: Double) { currentSpeed = speed }
+    override suspend fun setPlaybackSpeed(speed: Double) {
+        speedCalls += speed
+        speedAcknowledgement?.await()
+        currentSpeed = speed
+    }
     var currentVideoSelection = YlFixedVideoState()
     override var supportsVideoTrackSelection = false
     var videoAcknowledgement: CompletableDeferred<Unit>? = null

@@ -391,6 +391,7 @@ internal class YlSessionCoordinator(
             val runtime = restorePoint(point)
             restorationDone = CompletableDeferred()
             session.engine.restore(runtime, output)
+            appliedSpeed = runtime.speed
             restorationFailure?.let { throw it }
         }
         private fun clearRestoration() {
@@ -431,7 +432,16 @@ internal class YlSessionCoordinator(
             try { eventSink?.onBoundaryFailure(error) } finally { close() }
         }
         private var resourcesFailed = false
+        // A seek can hold the command queue past the decoder snapshot. Speed
+        // stays constant until the user changes it, so keep it for this lease.
         var desiredSpeed: Double? = null
+        private var appliedSpeed: Double? = null
+        suspend fun applyPendingSpeed() {
+            val speed = desiredSpeed ?: return
+            if (speed == appliedSpeed) return
+            session.engine.setPlaybackSpeed(speed)
+            appliedSpeed = speed
+        }
         var desiredTrack: String? = null
         var desiredPosition: Long? = null
         var desiredLiveEdge: Boolean? = null
@@ -474,7 +484,7 @@ internal class YlSessionCoordinator(
         val controlsDuringPrepare get() = pendingIdentity != null && canRestore && !quiescing && suspended == null
 
         // A load owns the player transaction while preparing its candidate. The
-        // committed engine can still accept ordered seek/play commands until it
+        // committed engine can still accept ordered playback commands until it
         // starts yielding the decoder. Never reacquire a lease on this path.
         suspend fun withPlaybackControl(action: suspend () -> Unit) {
             if (controlsDuringPrepare) {
@@ -512,11 +522,14 @@ internal class YlSessionCoordinator(
                     else if (desiredLiveEdge == false) desiredPosition?.let { session.engine.seekTo(it) }
                     appliedTimeline = timelineVersion
                 }
-                if (appliedTrack == trackIntent.accepted && appliedTimeline == timelineIntent.accepted) return
+                if (!canRestore) return
+                applyPendingSpeed()
+                if (appliedTrack == trackIntent.accepted && appliedTimeline == timelineIntent.accepted &&
+                    (desiredSpeed == null || desiredSpeed == appliedSpeed)) return
             }
         }
         fun resetRuntimeEdits() {
-            desiredSpeed = null; desiredTrack = null
+            desiredTrack = null
             // The worker snapshot already incorporates applied commands, but a valid seek may
             // still be queued behind a held command. Preserve only that unapplied winning seek;
             // retaining every historical seek here would rewind later natural playback progress.
@@ -777,10 +790,6 @@ internal class YlSessionCoordinator(
             failActive(identity, (error as? YlBoundaryException)?.kind ?: YlFailureKind.PLATFORM_FAILURE, error)
         }
     }
-    private fun enqueue(id: String, action: suspend YlPlaybackEngineAdapter.() -> Unit) {
-        val identity = current(id).identity
-        scope.launch { transaction.withLock { runEngine(identity, action) } }
-    }
     private fun queueBackgroundPlay(lease: SessionLease) {
         backgroundPlayIntent = lease.session.identity to true
         leases.selectForForeground(lease)
@@ -910,8 +919,15 @@ internal class YlSessionCoordinator(
     override fun setPlaybackSpeed(command: AndroidSpeedCommand) {
         current(command.sessionId)
         YlBoundaryValidation.speed(command.speed)
-        activeLease?.desiredSpeed = command.speed
-        enqueue(command.sessionId) { setPlaybackSpeed(command.speed) }
+        val lease = checkNotNull(activeLease)
+        lease.desiredSpeed = command.speed
+        if (backgrounded || lease.quiescing || lease.suspended != null && !lease.restoring) return
+        scope.launch(start = CoroutineStart.UNDISPATCHED) {
+            lease.withPlaybackControl {
+                if (!lease.canRestore || lease.quiescing || lease.suspended != null) return@withPlaybackControl
+                lease.commandWorker { runEngine(lease.session.identity) { lease.applyPendingSpeed() } }
+            }
+        }
     }
     override suspend fun selectAudioTrack(command: AndroidTrackCommand) = acceptedCommand(command.sessionId,
         intent = { trackIntent },

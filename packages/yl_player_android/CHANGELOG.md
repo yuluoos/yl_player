@@ -1,5 +1,6 @@
 ## 0.3.0-dev.8
 
+- Apply speed changes to the current video while another source loads. Keep the latest speed across failed switches and background recovery, even when a seek is pending. A new video starts at its own speed.
 - Keep the current video responsive to seek, play and audio focus recovery while a replacement source prepares. If Android denies playback, a failed source change no longer retries that rejected request during rollback.
 - Apply mute and audio focus ducking to the current Android video while a replacement loads or playback is being restored. Volume-only focus changes no longer cancel playback startup or a pending resume after transient focus loss.
 - Resume the original Android video if a load interrupts foreground recovery and then fails. Keep the latest pause and seek requests, and let a successfully loaded video retain the decoder.

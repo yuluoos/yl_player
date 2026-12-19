@@ -2368,6 +2368,11 @@
       "path": "docs/superpowers/reports/2026-12-19-android-play-during-prepare.md",
       "sha256": "6ffc5e8781ad0bf2b2d02ced729acfbf8a7ae73cf6db3be5445488aff15c8cb4",
       "kind": "report"
+    },
+    "android-speed-during-prepare-20261219": {
+      "path": "docs/superpowers/reports/2026-12-19-android-speed-during-prepare.md",
+      "sha256": "8234b474fd1909132b5d9ec0c3cf9e4cdba38d23268c1cf49a5e148799e65dfe",
+      "kind": "report"
     }
   },
   "rows": [
@@ -3811,7 +3816,6 @@
         "p04",
         "platform",
         "remaining-acceptance-20261026",
-        "remaining-main-merge-20261027",
         "remaining-local-acceptance-20261028",
         "local-publication-20261130",
         "apple-1202-android-reg-api-acceptance",
@@ -3826,7 +3830,8 @@
         "android-decoder-reacquire-20261219",
         "android-completed-restore-20261219",
         "android-foreground-choice-20261219",
-        "android-foreground-load-failure-20261219"
+        "android-foreground-load-failure-20261219",
+        "android-speed-during-prepare-20261219"
       ],
       "acceptance": "apple-1202-android-reg-api-acceptance",
       "nextAction": "revalidate-on-relevant-source-or-acceptance-change"

@@ -1,6 +1,7 @@
 package dev.ylplayer.yl_player_android
 
 import android.os.Handler
+import android.os.SystemClock
 import androidx.test.platform.app.InstrumentationRegistry
 import dev.ylplayer.yl_player_android.pigeon.*
 import io.flutter.view.TextureRegistry
@@ -13,8 +14,13 @@ import org.junit.Test
 
 class YlDecoderReacquireInstrumentedTest {
     private enum class Scenario {
-        PEER, PAUSED, FINISHED, FINISHED_WITH_PEER, BACKGROUND_PLAY, FAILED_REPLACEMENT, FAILED_PEER
+        PEER, PAUSED, FINISHED, FINISHED_WITH_PEER, BACKGROUND_PLAY, FAILED_REPLACEMENT, FAILED_PEER,
+        SPEED_PREPARE, SPEED_BACKGROUND
     }
+
+    @Test fun speedChangesWhileReplacementPrepares() = runScenario(Scenario.SPEED_PREPARE)
+
+    @Test fun queuedSpeedSurvivesBackgroundDuringSeek() = runScenario(Scenario.SPEED_BACKGROUND)
 
     @Test fun failedReplacementDuringForegroundResumesVideo() = runScenario(Scenario.FAILED_REPLACEMENT)
 
@@ -62,12 +68,30 @@ class YlDecoderReacquireInstrumentedTest {
                 override fun release() = Unit
             })
             var restores = 0
+            var restoredSpeed: Double? = null
+            var speedAcceptedAt: Long? = null
             val factory = YlPlaybackEngineFactory { identity, media, load ->
                 val engine = YlMedia3Engine(context, identity, media, load, player)
                 object : YlPlaybackEngineAdapter by engine {
                     override suspend fun prepare() {
                         engine.prepare()
+                        if (identity.loadRequestId == "slow") {
+                            interrupted.complete(Unit)
+                            acknowledge.await()
+                            throw YlBoundaryException(YlFailureKind.SOURCE_MISSING)
+                        }
                         if (identity.loadRequestId == "bad") throw YlBoundaryException(YlFailureKind.DECODER_UNAVAILABLE)
+                    }
+                    override suspend fun setPlaybackSpeed(speed: Double) {
+                        engine.setPlaybackSpeed(speed)
+                        speedAcceptedAt = SystemClock.elapsedRealtime()
+                    }
+                    override suspend fun seekTo(positionMs: Long) {
+                        engine.seekTo(positionMs)
+                        if (scenario == Scenario.SPEED_BACKGROUND) {
+                            interrupted.complete(Unit)
+                            acknowledge.await()
+                        }
                     }
                     override fun registerCallback(callback: (YlSessionIdentity, YlEngineEvent) -> Unit) {
                         var previous: AndroidPlaybackStatus? = null
@@ -81,6 +105,7 @@ class YlDecoderReacquireInstrumentedTest {
                     }
                     override suspend fun quiesce(): YlEngineRestorePoint {
                         val point = engine.quiesce()
+                        if (scenario == Scenario.SPEED_BACKGROUND) released.complete(Unit)
                         mark("video $id yielded at ${point.positionMs} play=${point.playbackIntended}")
                         if (id == 2L) {
                             released.complete(Unit)
@@ -90,6 +115,7 @@ class YlDecoderReacquireInstrumentedTest {
                     }
                     override suspend fun restore(point: YlEngineRestorePoint, output: YlSessionVideoOutput) {
                         restores++
+                        restoredSpeed = point.speed
                         mark("video $id restoring at ${point.positionMs} play=${point.playbackIntended}")
                         if (interruptRestore && id == 1L && restores == 1) {
                             interrupted.complete(Unit)
@@ -109,6 +135,17 @@ class YlDecoderReacquireInstrumentedTest {
                 mark("video $id playing")
                 return AndroidSessionCommand(reply.sessionId)
             }
+            suspend fun sampleSpeed(): Double {
+                val start = coordinator.initialState.timeline.positionMs
+                val before = frames.get()
+                val began = SystemClock.elapsedRealtime()
+                delay(750)
+                val elapsed = SystemClock.elapsedRealtime() - began
+                val advanced = coordinator.initialState.timeline.positionMs - start
+                mark("$scenario elapsed=$elapsed advanced=$advanced frames=${frames.get() - before} restoredSpeed=$restoredSpeed")
+                assertTrue(frames.get() > before)
+                return advanced.toDouble() / elapsed
+            }
             suspend fun progress(before: Int, position: Long) {
                 while (frames.get() <= before || coordinator.initialState.status != AndroidPlaybackStatus.PLAYING ||
                     coordinator.initialState.timeline.positionMs < position + 250) {
@@ -126,6 +163,42 @@ class YlDecoderReacquireInstrumentedTest {
                 b.coordinator.bindLeases(leases)
                 withTimeout(30000) {
                     val first = a.start()
+                    if (scenario == Scenario.SPEED_PREPARE) {
+                        val load = async { runCatching { a.coordinator.load(AndroidLoadRequest("slow", source, options)) } }
+                        interrupted.await()
+                        val requestedAt = SystemClock.elapsedRealtime()
+                        a.coordinator.setPlaybackSpeed(AndroidSpeedCommand(first.sessionId, 2.0))
+                        // Already queued audio can still be playing at the old rate.
+                        // Check command delivery separately from sustained media speed.
+                        a.sampleSpeed()
+                        val acceptedAfter = a.speedAcceptedAt?.minus(requestedAt)
+                        mark("speed command acknowledged after $acceptedAfter ms")
+                        val rate = a.sampleSpeed()
+                        assertFalse(load.isCompleted)
+                        acknowledge.complete(Unit)
+                        val failure = load.await().exceptionOrNull()
+                        assertEquals(YlFailureKind.SOURCE_MISSING, (failure as? YlBoundaryException)?.kind)
+                        assertEquals(first.sessionId, a.coordinator.initialState.sessionId)
+                        a.progress(a.frames.get(), a.coordinator.initialState.timeline.positionMs)
+                        assertNotNull(acceptedAfter)
+                        assertTrue("Expected 2x playback", rate > 1.4)
+                        return@withTimeout
+                    }
+                    if (scenario == Scenario.SPEED_BACKGROUND) {
+                        a.coordinator.seekTo(AndroidSeekCommand(first.sessionId, 500))
+                        interrupted.await()
+                        a.coordinator.setPlaybackSpeed(AndroidSpeedCommand(first.sessionId, 2.0))
+                        a.coordinator.onBackground()
+                        released.await()
+                        acknowledge.complete(Unit)
+                        while (leases.owner != null) delay(20)
+                        val before = a.frames.get()
+                        a.coordinator.onForeground()
+                        a.progress(before, 500)
+                        assertTrue("Expected 2x playback", a.sampleSpeed() > 1.4)
+                        assertEquals(2.0, a.restoredSpeed)
+                        return@withTimeout
+                    }
                     if (interruptRestore) {
                         val owner = checkNotNull(leases.owner)
                         a.coordinator.onBackground()
