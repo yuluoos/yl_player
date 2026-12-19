@@ -12,7 +12,11 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class YlAudioHandoffInstrumentedTest {
-    private enum class Scenario { UNPLUG, PAUSE, MUTE, DUCK }
+    private enum class Scenario { UNPLUG, PAUSE, MUTE, DUCK, SEEK_PLAY, FOCUS_GAIN }
+
+    @Test fun seekAndPlayWhileReplacementPrepares() = runHandoff(Scenario.SEEK_PLAY)
+
+    @Test fun transientGainWhileReplacementPrepares() = runHandoff(Scenario.FOCUS_GAIN)
 
     @Test fun unplugDuringReplacementPausesMedia3AndRequiresExplicitReplay() = runHandoff(Scenario.UNPLUG)
 
@@ -24,6 +28,7 @@ class YlAudioHandoffInstrumentedTest {
 
     private fun runHandoff(scenario: Scenario) = runBlocking<Unit> {
         val manualPause = scenario == Scenario.PAUSE
+        val resumeOld = scenario == Scenario.SEEK_PLAY || scenario == Scenario.FOCUS_GAIN
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val context = instrumentation.targetContext
         fun mark(step: String) = instrumentation.sendStatus(2, android.os.Bundle().apply {
@@ -84,7 +89,7 @@ class YlAudioHandoffInstrumentedTest {
                 override suspend fun prepare() {
                     preparing.complete(Unit)
                     resume.await()
-                    if (manualPause) throw YlBoundaryException(YlFailureKind.SOURCE_MISSING)
+                    if (manualPause || resumeOld) throw YlBoundaryException(YlFailureKind.SOURCE_MISSING)
                     engine.prepare()
                 }
                 override suspend fun play() { starts++; engine.play() }
@@ -122,6 +127,41 @@ class YlAudioHandoffInstrumentedTest {
                     awaitProgress(0)
                     val load = async { runCatching { coordinator.load(AndroidLoadRequest("new", source, options)) } }
                     preparing.await()
+                    if (resumeOld) {
+                        val command = AndroidSessionCommand(old.sessionId)
+                        val manual = scenario == Scenario.SEEK_PLAY
+                        if (manual) coordinator.pause(command)
+                        else checkNotNull(focusEvent)(YlAudioFocusChange.LOSS_TRANSIENT)
+                        while (coordinator.initialState.status != AndroidPlaybackStatus.PAUSED) delay(20)
+                        val before = frames.get()
+                        val start = if (manual) 1200L else coordinator.initialState.timeline.positionMs
+                        val play = if (manual) {
+                            coordinator.seekTo(AndroidSeekCommand(old.sessionId, start))
+                            async { coordinator.play(command) }
+                        } else {
+                            checkNotNull(focusEvent)(YlAudioFocusChange.GAIN)
+                            null
+                        }
+                        val advanced = withTimeoutOrNull(1600) {
+                            while (frames.get() <= before || coordinator.initialState.status != AndroidPlaybackStatus.PLAYING ||
+                                coordinator.initialState.timeline.positionMs < start + 200) {
+                                frameError.get()?.let { throw it }
+                                check(coordinator.initialState.failure == null)
+                                delay(20)
+                            }
+                            true
+                        } ?: false
+                        val state = coordinator.initialState
+                        mark("$scenario loading=${!load.isCompleted} status=${state.status} frames=${frames.get() - before} position=$start to ${state.timeline.positionMs} plays=$originalStarts")
+                        assertFalse(load.isCompleted)
+                        resume.complete(Unit)
+                        assertEquals(YlFailureKind.SOURCE_MISSING, (load.await().exceptionOrNull() as YlBoundaryException).kind)
+                        play?.await()
+                        assertTrue(advanced)
+                        assertEquals(old.sessionId, coordinator.initialState.sessionId)
+                        assertEquals(2, originalStarts)
+                        return@withTimeout
+                    }
                     if (scenario == Scenario.MUTE) {
                         assertEquals(1.0, requestedVolume)
                         val before = frames.get()

@@ -83,7 +83,15 @@ internal class YlSessionCoordinator(
     private fun acquireAudio() {
         if (!managedAudio) return
         val owner = audioOwner ?: checkNotNull(audioFocus).invoke()
-        if (!owner.acquire(audioParticipant)) throw YlBoundaryException(YlFailureKind.RESOURCE_EXHAUSTED)
+        if (!owner.acquire(audioParticipant)) {
+            // A rejected Play must not become permission to play on rollback.
+            // Transient loss retains the existing request until focus returns.
+            if (!focusPaused) {
+                audioIntended = false
+                activeLease?.desiredPlay = false
+            }
+            throw YlBoundaryException(YlFailureKind.RESOURCE_EXHAUSTED)
+        }
         audioOwner = owner
         duckMultiplier = owner.volumeMultiplier
     }
@@ -140,8 +148,8 @@ internal class YlSessionCoordinator(
             // A peer can be rolling this player back without holding our transaction.
             // Wait for that attempt before applying gain, then recheck user intent.
             playingLease.awaitRestoration()
-            transaction.withLock {
-                if (closed || activeLease !== playingLease || generation != audioGeneration) return@withLock
+            playingLease.withPlaybackControl {
+                if (closed || activeLease !== playingLease || generation != audioGeneration) return@withPlaybackControl
                 if (!backgrounded && !playingLease.quiescing && playingLease.suspended == null) runEngine(identity) {
                     setVolume(effectiveVolume())
                     if (closed || backgrounded || generation != audioGeneration ||
@@ -462,6 +470,24 @@ internal class YlSessionCoordinator(
         var pendingSeek: YlPendingSeek? = null
         private fun selectionVersions() = YlSelectionVersions(trackIntent.accepted, timelineIntent.accepted)
         private val commandWorkers = mutableSetOf<CompletableDeferred<Unit>>()
+        private val playbackControls = Mutex()
+        val controlsDuringPrepare get() = pendingIdentity != null && canRestore && !quiescing && suspended == null
+
+        // A load owns the player transaction while preparing its candidate. The
+        // committed engine can still accept ordered seek/play commands until it
+        // starts yielding the decoder. Never reacquire a lease on this path.
+        suspend fun withPlaybackControl(action: suspend () -> Unit) {
+            if (controlsDuringPrepare) {
+                playbackControls.withLock {
+                    if (controlsDuringPrepare) {
+                        commandWorker(action)
+                        return
+                    }
+                }
+            }
+            // Preparation can fail with an earlier command still in progress.
+            transaction.withLock { playbackControls.withLock { action() } }
+        }
         suspend fun commandWorker(action: suspend () -> Unit) {
             val settled = CompletableDeferred<Unit>()
             commandWorkers += settled
@@ -761,28 +787,28 @@ internal class YlSessionCoordinator(
     }
     override suspend fun play(command: AndroidSessionCommand) {
         val session = current(command.sessionId)
-        activeLease?.ensureResourcesUsable()
-        if (activeLease?.completedTimeline != null) return
-        activeLease?.desiredPlay = true
+        val lease = checkNotNull(activeLease)
+        lease.ensureResourcesUsable()
+        if (lease.completedTimeline != null) return
+        lease.desiredPlay = true
         audioIntended = true; audioGeneration++
         if (autoplayPending == session.identity) autoplayPending = null
-        if (backgrounded) { queueBackgroundPlay(checkNotNull(activeLease)); return }
+        if (backgrounded) { queueBackgroundPlay(lease); return }
         backgroundPlayIntent = null
-        transaction.withLock {
+        lease.withPlaybackControl {
             val current = current(command.sessionId)
-            val lease = activeLease
-            if (lease != null) awaitBackgroundRelease(current.identity, lease)
+            awaitBackgroundRelease(current.identity, lease)
             current(command.sessionId)
-            if (!audioIntended) return@withLock
-            if (backgrounded) queueBackgroundPlay(checkNotNull(lease)) else {
-                if (lease != null && (lease.quiescing || lease.suspended != null)) {
+            if (!audioIntended) return@withPlaybackControl
+            if (backgrounded) queueBackgroundPlay(lease) else {
+                if (lease.quiescing || lease.suspended != null) {
                     try { leases.acquire(lease) {} }
                     catch (_: WithdrawnPlay) {
                         currentCoroutineContext().ensureActive()
-                        return@withLock
+                        return@withPlaybackControl
                     }
                 }
-                lease?.ensureResourcesUsable()
+                lease.ensureResourcesUsable()
                 playWithAudio(current.engine)
             }
         }
@@ -816,14 +842,15 @@ internal class YlSessionCoordinator(
             lease.desiredLiveEdge = false
         }
         val pending = YlPendingSeek(ticket, command.positionMs).also { lease.pendingSeek = it }
-        // Queue the first seek out of EOF on the transaction before play can
-        // acquire focus. Engine work still runs on its own dispatcher.
-        scope.launch(start = if (end != null) CoroutineStart.UNDISPATCHED else CoroutineStart.DEFAULT) {
-            try { transaction.withLock {
-                if (activeLease !== lease || lease.timelineIntent.supersedes(ticket) || lease.quiescing) return@withLock
+        // Enqueue before an immediate Play can overtake a seek out of EOF or
+        // a seek submitted while the next source is preparing.
+        val immediate = end != null || lease.controlsDuringPrepare
+        scope.launch(start = if (immediate) CoroutineStart.UNDISPATCHED else CoroutineStart.DEFAULT) {
+            try { lease.withPlaybackControl {
+                if (activeLease !== lease || lease.timelineIntent.supersedes(ticket) || lease.quiescing) return@withPlaybackControl
                 if (lease.suspended != null) {
                     runEngine(session.identity) { lease.previewAfterCompletion(ticket) }
-                    return@withLock
+                    return@withPlaybackControl
                 }
                 lease.commandWorker { runEngine(session.identity) { seekTo(command.positionMs) } }
             } } finally { if (lease.pendingSeek === pending) lease.pendingSeek = null }

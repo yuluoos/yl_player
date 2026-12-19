@@ -2363,6 +2363,11 @@
       "path": "docs/superpowers/reports/2026-12-19-android-volume-handoff.md",
       "sha256": "b8dde93719816d4a7b5b8dae033beee333bfe9ee00832a49e7fa3edd8c9eb1e5",
       "kind": "report"
+    },
+    "android-play-during-prepare-20261219": {
+      "path": "docs/superpowers/reports/2026-12-19-android-play-during-prepare.md",
+      "sha256": "6ffc5e8781ad0bf2b2d02ced729acfbf8a7ae73cf6db3be5445488aff15c8cb4",
+      "kind": "report"
     }
   },
   "rows": [
@@ -3887,7 +3892,7 @@
         "android-rtmp-bluetooth-20261217",
         "android-rtmp-focus-20261217",
         "android-rtmp-focus-receipt-20261217",
-        "android-volume-handoff-20261219"
+        "android-play-during-prepare-20261219"
       ],
       "acceptance": null,
       "nextAction": "requalify-focus-and-route-matrix-on-new-source-after-airpods-round-trip"
