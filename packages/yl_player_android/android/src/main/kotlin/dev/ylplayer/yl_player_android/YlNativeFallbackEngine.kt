@@ -66,7 +66,7 @@ internal class YlNativeFallbackEngine(
     private var firstFrameAtMs = 0L
     private var preparedAtMs = 0L
     private var readyAtMs = 0L
-    private var selectedAudioIndex = -1
+    private val selectedAudioIndex get() = audio?.index ?: -1
     private var playbackGeneration = 0L
     private var waitingForResumeKeyFrame = false
     private var initialPositionApplied = false
@@ -76,7 +76,10 @@ internal class YlNativeFallbackEngine(
 
     override fun registerCallback(callback: (YlSessionIdentity, YlEngineEvent) -> Unit) { this.callback = callback }
 
-    override suspend fun prepare() = withContext(worker) {
+    override suspend fun prepare() = prepare(null)
+    override suspend fun prepareAfterFailure(point: YlEngineRestorePoint) = prepare(point)
+
+    private suspend fun prepare(resume: YlEngineRestorePoint?) = withContext(worker) {
         preparedAtMs = SystemClock.elapsedRealtime()
         val byteSource = YlNativeByteSourceFactory.create(context, source, options, networkBytes) { index, delay ->
             emit(YlEngineEvent.Retry(index.toLong(), delay, SystemClock.elapsedRealtime()))
@@ -109,8 +112,13 @@ internal class YlNativeFallbackEngine(
         val opened = checkNotNull(session)
         val media = opened.mediaInfo
         video = selectVideo(media.streams)
-        audio = media.streams.firstOrNull { it.kind == YlNativeStreamKind.AUDIO && it.codec in supportedAudio }
-        selectedAudioIndex = audio?.index ?: -1
+        audio = if (resume?.selectedAudioTrack == null) {
+            media.streams.firstOrNull { it.kind == YlNativeStreamKind.AUDIO && it.codec in supportedAudio }
+        } else {
+            val stream = resume.fallbackAudio?.resolve(media.streams)
+                ?: throw YlBoundaryException(YlFailureKind.TRACK_NOT_FOUND)
+            requireSupportedAudio(stream)
+        }
         video?.let { stream ->
             hardwareName = findHardwareDecoder(stream)
             videoPath = YlNativePlaybackPlanner(
@@ -414,19 +422,25 @@ internal class YlNativeFallbackEngine(
         this@YlNativeFallbackEngine.speed = speed; audioOutput?.setSpeed(speed)
         Unit
     }
-    override suspend fun selectAudioTrack(trackId: String) = withContext(worker) {
-        val index = trackId.removePrefix("ffmpeg-audio-").toIntOrNull()
-            ?: throw YlBoundaryException(YlFailureKind.SOURCE_MISSING)
-        val stream = requireSession().mediaInfo.streams.firstOrNull { it.index == index && it.kind == YlNativeStreamKind.AUDIO }
-            ?: throw YlBoundaryException(YlFailureKind.SOURCE_MISSING)
-        if (index == selectedAudioIndex) return@withContext
+    private fun requireSupportedAudio(stream: YlNativeStreamInfo): YlNativeStreamInfo {
         if (stream.codec !in supportedAudio) throw YlBoundaryException(YlFailureKind.DECODER_UNSUPPORTED)
+        return stream
+    }
+    private fun audioStream(trackId: String): YlNativeStreamInfo {
+        val stream = requireSession().mediaInfo.streams.firstOrNull {
+            it.kind == YlNativeStreamKind.AUDIO && trackId == "ffmpeg-audio-${it.index}"
+        } ?: throw YlBoundaryException(YlFailureKind.TRACK_NOT_FOUND)
+        return requireSupportedAudio(stream)
+    }
+    override suspend fun selectAudioTrack(trackId: String) = withContext(worker) {
+        val stream = audioStream(trackId)
+        if (stream.index == selectedAudioIndex) return@withContext
         val targetUs = currentPositionUs().coerceAtLeast(0)
         val native = requireSession()
         // A rejected seek must not destroy the selected audio output.
         if (!seekNative(native, targetUs)) throw YlBoundaryException(YlFailureKind.SOURCE_INVALID)
-        val replacement = try {
-            YlPcmAudioOutput(native, stream, observePcm).also { it.setVolume(volume); it.setSpeed(speed) }
+        try {
+            replaceAudio(stream)
         } catch (error: Throwable) {
             // Codec configuration can replace native audio state before failing.
             // Restore the prior stream at the same programme point or terminate.
@@ -434,13 +448,18 @@ internal class YlNativeFallbackEngine(
             else failOnce(error)
             throw error
         }
+        resetOutputTimeline(targetUs)
+        if (playing) audioOutput?.play()
+        emitSnapshot(if (playing) AndroidPlaybackStatus.PLAYING else AndroidPlaybackStatus.PAUSED, true)
+    }
+    private fun replaceAudio(stream: YlNativeStreamInfo) {
+        val replacement = YlPcmAudioOutput(requireSession(), stream, observePcm).also {
+            it.setVolume(volume)
+            it.setSpeed(speed)
+        }
         audioOutput?.close()
         audioOutput = replacement
-        selectedAudioIndex = index
         audio = stream
-        resetOutputTimeline(targetUs)
-        if (playing) replacement.play()
-        emitSnapshot(if (playing) AndroidPlaybackStatus.PLAYING else AndroidPlaybackStatus.PAUSED, true)
     }
     override suspend fun setVideoConstraints(constraints: AndroidVideoConstraintsMessage) {
         val stream = video ?: return
@@ -479,6 +498,11 @@ internal class YlNativeFallbackEngine(
         point
     }
     override suspend fun restore(point: YlEngineRestorePoint, output: YlSessionVideoOutput) = withContext(worker) {
+        // A suspended selection shares the restore seek, including on live inputs.
+        point.selectedAudioTrack?.let { trackId ->
+            val stream = audioStream(trackId)
+            if (stream.index != selectedAudioIndex) replaceAudio(stream)
+        }
         activate(output)
         val native = requireSession()
         when {

@@ -4,6 +4,7 @@ import androidx.media3.common.C
 import androidx.media3.common.Format
 import androidx.media3.common.TrackGroup
 import androidx.media3.common.Tracks
+import androidx.media3.common.util.Util
 import java.nio.ByteBuffer
 import java.security.MessageDigest
 import java.util.Locale
@@ -17,7 +18,43 @@ internal data class YlAudioCandidate(val id: String, val group: TrackGroup, val 
 }
 
 /** Immutable across application/playback threads and captured by rollback before observed ACKs. */
-internal data class YlAudioIntent(val id: String, val dash: Boolean)
+internal data class YlAudioIntent(val id: String, val dash: Boolean, val fallback: YlFallbackAudio? = null)
+
+/** Media3 group IDs and FFmpeg stream indices have no shared ordering or namespace. */
+internal data class YlFallbackAudio(
+    val language: String?, val mime: String, val sampleRate: Int, val channels: Int,
+) {
+    private fun matches(lang: String?, type: String?, rate: Int, count: Int) =
+        language == normalize(lang) && mime == type &&
+            (sampleRate <= 0 || sampleRate == rate) && (channels <= 0 || channels == count)
+
+    fun resolve(streams: List<YlNativeStreamInfo>): YlNativeStreamInfo = streams.singleOrNull {
+        it.kind == YlNativeStreamKind.AUDIO && matches(it.language, it.codec.mimeType, it.sampleRate, it.channelCount)
+    } ?: throw YlBoundaryException(YlFailureKind.TRACK_NOT_FOUND)
+
+    companion object {
+        private fun normalize(language: String?): String? {
+            if (language.isNullOrBlank()) return null
+            val code: String = Util.normalizeLanguageCode(language)
+            return code.takeUnless { it == "und" }
+        }
+
+        fun capture(selected: YlAudioCandidate, catalog: List<YlAudioCandidate>): YlFallbackAudio? {
+            val format = selected.group.getFormat(selected.selectedIndex())
+            val key = YlFallbackAudio(normalize(format.language), format.sampleMimeType ?: return null,
+                format.sampleRate, format.channelCount)
+            // A role or label that distinguishes two programmes can disappear during demux.
+            for (other in catalog) {
+                if (other.id == selected.id) continue
+                for (index in 0 until other.group.length) {
+                    val f = other.group.getFormat(index)
+                    if (key.matches(f.language, f.sampleMimeType, f.sampleRate, f.channelCount)) return null
+                }
+            }
+            return key
+        }
+    }
+}
 
 internal object YlAudioSelectionPolicy {
     private const val MAX_GROUPS = 128

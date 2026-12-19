@@ -63,6 +63,28 @@ class YlMedia3AudioIdentityTest {
         assertEquals(ids.reversed(), events.lastSnapshot().audioTracks.map { it.id })
     }
 
+    @Test fun `fallback matches the accepted programme without relying on indices or current tracks`() = withCore { core, player, events ->
+        val item = MediaItem.Builder().setMediaId("test").build()
+        `when`(player.currentMediaItem).thenReturn(item)
+        val actual = tracks(sound("main"), sound("dub", "zh"))
+        `when`(player.currentTracks).thenReturn(actual)
+        core.onTracksChanged(event(), actual)
+        assertNull(core.snapshotRestorePoint().fallbackAudio)
+        core.selectAudioTrack(events.lastSnapshot().audioTracks.last().id)
+        assertFailsWith<YlBoundaryException> { core.selectAudioTrack("unknown") }
+        `when`(player.currentTracks).thenReturn(Tracks.EMPTY)
+        core.onTracksChanged(event(), Tracks.EMPTY)
+        val choice = assertNotNull(core.snapshotRestorePoint().fallbackAudio)
+        val dub = YlNativeStreamInfo(7, YlNativeStreamKind.AUDIO, YlNativeCodec.AAC,
+            language = "zho", sampleRate = 48000, channelCount = 2)
+        val alternatives = listOf(dub.copy(index = 2, language = "eng"), dub.copy(index = 3, codec = YlNativeCodec.MP3),
+            dub.copy(index = 4, sampleRate = 44100), dub.copy(index = 5, channelCount = 1))
+        assertEquals(7, choice.resolve(listOf(dub) + alternatives).index)
+        for (unresolved in listOf(alternatives, listOf(dub, dub.copy(index = 8, language = "zh")))) {
+            assertEquals(YlFailureKind.TRACK_NOT_FOUND,
+                assertFailsWith<YlBoundaryException> { choice.resolve(unresolved) }.kind)
+        }
+    }
     @Test fun `accepted choice survives stale observed selection and invalid command`() = withCore { core, player, events ->
         val item = MediaItem.Builder().setMediaId("test").build(); `when`(player.currentMediaItem).thenReturn(item)
         val actual = tracks(sound("main"), sound("comment", role = C.ROLE_FLAG_COMMENTARY))
@@ -70,6 +92,7 @@ class YlMedia3AudioIdentityTest {
         val id = events.lastSnapshot().audioTracks[1].id
         core.selectAudioTrack(id)
         assertEquals(id, core.snapshotRestorePoint().selectedAudioTrack)
+        assertNull(core.snapshotRestorePoint().fallbackAudio, "Native metadata cannot distinguish commentary from main")
         assertTrue(events.lastSnapshot().audioTracks[0].isSelected, "Accepted intent must not pretend that Media3 has observed the choice")
         assertEquals(YlFailureKind.TRACK_NOT_FOUND, assertFailsWith<YlBoundaryException> { core.selectAudioTrack("missing") }.kind)
         assertEquals(id, core.snapshotRestorePoint().selectedAudioTrack)

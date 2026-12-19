@@ -47,7 +47,6 @@ internal class YlManagedAndroidEngine(
     private var playing = false
     private var speed = 1.0
     private var volume = 1.0
-    private var audioTrack: String? = null
     private var videoSelection = AndroidVideoSelectionMessage(reason = "initial")
     private val fixedVideo get() = videoSelection.fixedTrackId != null
     override val presentationIdentity get() = current.presentationIdentity
@@ -151,14 +150,13 @@ internal class YlManagedAndroidEngine(
         if (attachment !== active) throw CancellationException()
         val fallback = installFallback()
         active.resuming = resume
-        fallback.prepare()
+        if (resume) fallback.prepareAfterFailure(point) else fallback.prepare()
         if (attachment !== active) throw CancellationException()
         if (resume) fallback.activateAfterFailure(active.output, point) else fallback.activate(active.output)
         active.resuming = false
         constraints?.let { fallback.setVideoConstraints(it) }
         fallback.setPlaybackSpeed(speed)
         fallback.setVolume(volume)
-        audioTrack?.takeIf { it.startsWith("ffmpeg-audio-") }?.let { fallback.selectAudioTrack(it) }
         if (attachment !== active) throw CancellationException()
         if (playing) fallback.play() else fallback.pause()
         if (attachment !== active) throw CancellationException()
@@ -199,15 +197,15 @@ internal class YlManagedAndroidEngine(
     private fun remember(point: YlEngineRestorePoint) {
         videoSelection = point.videoSelection.message()
         playing = point.playbackIntended
-        speed = point.speed; volume = point.volume; audioTrack = point.selectedAudioTrack
+        speed = point.speed; volume = point.volume
         constraints = AndroidVideoConstraintsMessage(point.maxWidth, point.maxHeight, point.maxBitrate)
     }
     override suspend fun play() { playing = true; current.play() }
     override suspend fun pause() { playing = false; current.pause() }
     override suspend fun pauseForAudioFocus() { playing = false; current.pauseForAudioFocus() }
-    // A seek issued while the fallback opens must win over its initial
-    // position, but never run on a stopped or subsequently restored engine.
-    private suspend fun seek(action: suspend YlPlaybackEngineAdapter.() -> Unit) {
+    // Wait for the replacement to open. A queued command must never run on
+    // a stopped or subsequently restored engine.
+    private suspend fun withAttachedEngine(action: suspend YlPlaybackEngineAdapter.() -> Unit) {
         val active = attachment ?: throw YlBoundaryException(YlFailureKind.SESSION_STALE)
         switchLock.withLock {
             if (attachment !== active) throw YlBoundaryException(YlFailureKind.SESSION_STALE)
@@ -215,10 +213,10 @@ internal class YlManagedAndroidEngine(
             current.action()
         }
     }
-    override suspend fun seekTo(positionMs: Long) = seek { seekTo(positionMs) }
-    override suspend fun seekToLiveEdge() = seek { seekToLiveEdge() }
+    override suspend fun seekTo(positionMs: Long) = withAttachedEngine { seekTo(positionMs) }
+    override suspend fun seekToLiveEdge() = withAttachedEngine { seekToLiveEdge() }
     override suspend fun setPlaybackSpeed(speed: Double) { this.speed = speed; current.setPlaybackSpeed(speed) }
-    override suspend fun selectAudioTrack(trackId: String) { audioTrack = trackId; current.selectAudioTrack(trackId) }
+    override suspend fun selectAudioTrack(trackId: String) = withAttachedEngine { selectAudioTrack(trackId) }
     override suspend fun selectVideoTrack(trackId: String?) = switchLock.withLock {
         current.selectVideoTrack(trackId)
         videoSelection = AndroidVideoSelectionMessage(trackId, "user")

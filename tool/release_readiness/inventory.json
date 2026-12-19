@@ -2383,6 +2383,11 @@
       "path": "docs/superpowers/reports/2026-12-20-android-fallback-position.md",
       "sha256": "6a0b917888e8baa6b0a0ad60260083dac38d56a0fedb19f9d20b1e984018346c",
       "kind": "report"
+    },
+    "android-fallback-audio-20261220": {
+      "path": "docs/superpowers/reports/2026-12-20-android-fallback-audio.md",
+      "sha256": "1dda9fe30e40612a3f78c79320c6ea78b8f937541c267e0c1eb167e8b9333865",
+      "kind": "report"
     }
   },
   "rows": [
@@ -4038,7 +4043,8 @@
         "decoder-regression-20261202",
         "android-cph2065-reg-dec",
         "android-cph2065-reg-dec-acceptance",
-        "android-fallback-position-20261220"
+        "android-fallback-position-20261220",
+        "android-fallback-audio-20261220"
       ],
       "acceptance": "android-cph2065-reg-dec-acceptance",
       "nextAction": "retain-source-bound-acceptance"

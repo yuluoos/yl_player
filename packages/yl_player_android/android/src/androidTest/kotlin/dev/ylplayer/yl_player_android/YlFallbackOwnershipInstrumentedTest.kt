@@ -13,6 +13,113 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class YlFallbackOwnershipInstrumentedTest {
+    @Test fun explicitAudioSelectionReachesFallbackDecoder() = checkAudio(selectInBackground = false)
+
+    @Test fun suspendedAudioSelectionReachesResumedDecoder() = checkAudio(selectInBackground = true)
+
+    private fun checkAudio(selectInBackground: Boolean) = runBlocking<Unit> {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val context = instrumentation.targetContext
+        val file = File.createTempFile("fallback-audio", ".mkv", context.cacheDir)
+        instrumentation.context.assets.open("two_audio_tracks.mkv").use { file.outputStream().use(it::copyTo) }
+        val probe = YlDashSurfaceProbe(Handler(context.mainLooper))
+        val frames = AtomicInteger()
+        val failure = AtomicReference<Throwable?>()
+        probe.observe({ _, _, _, _ -> frames.incrementAndGet() }, failure::set)
+        val output = YlVideoOutput(object : TextureRegistry.SurfaceTextureEntry {
+            override fun id() = 908L
+            override fun surfaceTexture() = probe.texture
+            override fun release() = Unit
+        })
+        val source = AndroidSourceMessage(AndroidSourceKind.FILE, file.absolutePath,
+            AndroidStreamIntent.ON_DEMAND, AndroidMediaFormat.AUTOMATIC)
+        val options = AndroidLoadOptionsMessage(false,
+            bufferStrategy = AndroidBufferStrategyMessage(AndroidBufferKind.AUTOMATIC),
+            videoConstraints = AndroidVideoConstraintsMessage())
+        val player = AndroidPlayerOptionsMessage(AndroidDecoderPolicy.HARDWARE_PREFERRED,
+            AndroidAudioPolicy.APP_MANAGED, 100)
+        val pcm = CompletableDeferred<Int>()
+        var samples = 0
+        var crossings = 0
+        var previous = 0
+        fun observe(chunk: YlNativePcmChunk) {
+            if (pcm.isCompleted) return
+            // The first programme is a 440 Hz tone and the second is 880 Hz.
+            val data = java.nio.ByteBuffer.wrap(chunk.data).order(java.nio.ByteOrder.LITTLE_ENDIAN).asShortBuffer()
+            for (i in 0 until data.limit() step chunk.channelCount) {
+                val next = data[i].toInt()
+                if (previous < 0 && next >= 0) crossings++
+                previous = next
+                if (++samples == chunk.sampleRate / 4) {
+                    pcm.complete(crossings * 4)
+                    return
+                }
+            }
+        }
+        val leases = YlDecoderLeaseCoordinator()
+        lateinit var failDecoder: () -> Unit
+        val factory = YlPlaybackEngineFactory { identity, media, load ->
+            val primary = YlMedia3Engine(context, identity, media, load, player)
+            val observed = object : YlPlaybackEngineAdapter by primary {
+                override fun registerCallback(callback: (YlSessionIdentity, YlEngineEvent) -> Unit) {
+                    failDecoder = { callback(identity, YlEngineEvent.Failed(YlFailureKind.DECODER_UNSUPPORTED)) }
+                    primary.registerCallback(callback)
+                }
+            }
+            YlManagedAndroidEngine(identity, observed, {
+                YlNativeFallbackEngine(context, identity, media, load, player, observePcm = ::observe)
+            })
+        }
+        val coordinator = YlSessionCoordinator(1, player, output, factory)
+        suspend fun waitFor(condition: () -> Boolean) {
+            while (!condition()) {
+                failure.get()?.let { throw it }
+                check(coordinator.initialState.failure == null) { coordinator.initialState.failure.toString() }
+                delay(20)
+            }
+        }
+        try {
+            withContext(Dispatchers.Main) {
+                withTimeout(20000) {
+                    coordinator.bindLeases(leases)
+                    coordinator.setVolume(0.0)
+                    val id = coordinator.load(AndroidLoadRequest("audio", source, options)).sessionId
+                    fun tracks() = coordinator.initialState.audioTracks
+                    waitFor { tracks().size == 2 }
+                    val target = tracks().single { it.language in listOf("zh", "zho") }
+                    if (!selectInBackground) {
+                        coordinator.selectAudioTrack(AndroidTrackCommand(id, target.id))
+                        waitFor { tracks().any { it.id == target.id && it.isSelected } }
+                    }
+                    failDecoder()
+                    waitFor { tracks().any { it.id == "ffmpeg-audio-2" } }
+                    if (selectInBackground) {
+                        assertEquals("ffmpeg-audio-1", tracks().single { it.isSelected }.id)
+                        coordinator.onBackground()
+                        waitFor { leases.owner == null }
+                        coordinator.selectAudioTrack(AndroidTrackCommand(id, "ffmpeg-audio-2"))
+                        coordinator.onForeground()
+                        waitFor { leases.owner != null }
+                    }
+                    val before = frames.get()
+                    coordinator.play(AndroidSessionCommand(id))
+                    waitFor { pcm.isCompleted && frames.get() > before }
+                    val selected = tracks().single { it.isSelected }
+                    val hz = pcm.await()
+                    instrumentation.sendStatus(2, android.os.Bundle().apply {
+                        putString("stream", "ownership background=$selectInBackground language=${selected.language} track=${selected.id} hz=$hz frames=${frames.get() - before}\n")
+                    })
+                    assertEquals(id, coordinator.initialState.sessionId)
+                    assertEquals("ffmpeg-audio-2", selected.id)
+                    assertTrue("Expected 880 Hz, observed $hz Hz", hz in 850..910)
+                }
+            }
+        } finally {
+            try { withContext(Dispatchers.Main) { withTimeout(8000) { coordinator.close().await() } } }
+            finally { probe.close(); file.delete() }
+        }
+    }
+
     @Test fun queuedFailureCannotStealOutputButActiveFailureStillPresentsFrames() =
         checkSwitch("mkv-avc-aac.mkv", injectFailure = true)
 

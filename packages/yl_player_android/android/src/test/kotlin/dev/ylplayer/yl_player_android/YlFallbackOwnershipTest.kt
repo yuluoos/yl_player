@@ -68,6 +68,25 @@ class YlFallbackOwnershipTest {
         f.managed.dispose().await()
     }
 
+    @Test fun audioSelectionCannotReachAnUnopenedFallbackOrSurviveStop() = runTest {
+        val f = Fixture(StandardTestDispatcher(testScheduler))
+        f.start()
+        f.fallback.preparation = CompletableDeferred()
+        f.fail()
+        runCurrent()
+        val request = async { runCatching { f.managed.selectAudioTrack("audio-old") } }
+        runCurrent()
+        val premature = request.isCompleted
+        f.managed.cancelPendingReads()
+        f.managed.stop()
+        runCurrent()
+        assertFalse(premature)
+        assertTrue(request.await().isFailure)
+        assertNull(f.fallback.currentTrack)
+        assertTrue(f.events.isEmpty())
+        f.managed.dispose().await()
+    }
+
     @Test fun pausedFallbackKeepsThePositionReachedAfterAnEarlierSeek() = runTest {
         val f = Fixture(StandardTestDispatcher(testScheduler))
         f.start()

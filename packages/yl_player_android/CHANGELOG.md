@@ -1,5 +1,6 @@
 ## 0.3.0-dev.8
 
+- Keep the selected audio programme when Android falls back from Media3 to FFmpeg and apply track changes made in the background on resume. Missing or ambiguous selections report a track error.
 - Resume seekable Android videos at the interrupted position when playback switches from Media3 to FFmpeg. A seek during recovery waits for the new decoder and is discarded if playback stops.
 - Keep audio and video track selection, video constraints, live-edge seeking and live mode changes responsive on the current Android video while a replacement source prepares.
 - Apply speed changes to the current video while another source loads. Keep the latest speed across failed switches and background recovery, even when a seek is pending. A new video starts at its own speed.

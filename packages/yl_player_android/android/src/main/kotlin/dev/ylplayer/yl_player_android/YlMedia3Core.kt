@@ -365,7 +365,8 @@ internal class YlMedia3Core(
         resumeAtLiveEdge || (normalizedLiveOffset()?.let { it <= 2_000L } == true), lifecycle.state.playbackIntended,
         audioIntent?.id, videoTracks.filter { it.isSelected }.map { it.id },
         requestedPlaybackSpeed.toDouble(), exoPlayer.volume.toDouble(),
-        hostQualityConstraint.maxWidth?.toLong(), hostQualityConstraint.maxHeight?.toLong(), hostQualityConstraint.maxBitrate?.toLong(), videoSelection, dashVideoFamily?.accepted)
+        hostQualityConstraint.maxWidth?.toLong(), hostQualityConstraint.maxHeight?.toLong(), hostQualityConstraint.maxBitrate?.toLong(),
+        videoSelection, dashVideoFamily?.accepted, fallbackAudio = audioIntent?.fallback)
     fun restore(point: YlEngineRestorePoint) {
         savedPositionMs = if (rtmp) 0 else point.positionMs; resumeAtLiveEdge = rtmp || point.liveEdge
         setPlaybackSpeed(point.speed)
@@ -647,8 +648,9 @@ internal class YlMedia3Core(
 
     fun selectAudioTrack(trackId: String) {
         if (disposed || stopped) throw YlBoundaryException(YlFailureKind.SESSION_STALE)
-        YlAudioSelectionPolicy.resolve(YlAudioSelectionPolicy.candidates(commandTracks(), dashAudio), trackId)
-        audioIntent = YlAudioIntent(trackId, dashAudio)
+        val catalog = YlAudioSelectionPolicy.candidates(commandTracks(), dashAudio)
+        val selected = YlAudioSelectionPolicy.resolve(catalog, trackId)
+        audioIntent = YlAudioIntent(trackId, dashAudio, if (dashAudio) null else YlFallbackAudio.capture(selected, catalog))
         trackSelector.audioIntent = audioIntent
     }
 
