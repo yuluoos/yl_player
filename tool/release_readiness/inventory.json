@@ -2328,6 +2328,11 @@
       "path": "docs/superpowers/reports/2026-12-19-android-restore-failure.md",
       "sha256": "f50ce04583dd1a493fd005425b2e0c2863dab101827e398928e61ee0795865bd",
       "kind": "report"
+    },
+    "android-audio-handoff-20261219": {
+      "path": "docs/superpowers/reports/2026-12-19-android-audio-handoff.md",
+      "sha256": "e51772b04ccb5a3db5a0c94aa1208f1578984d1842017993835e7bad573d17a1",
+      "kind": "report"
     }
   },
   "rows": [
@@ -3780,7 +3785,8 @@
         "android-session-failure-20261219",
         "android-stop-release-20261219",
         "android-fallback-ownership-20261219",
-        "android-restore-failure-20261219"
+        "android-restore-failure-20261219",
+        "android-audio-handoff-20261219"
       ],
       "acceptance": "apple-1202-android-reg-api-acceptance",
       "nextAction": "revalidate-on-relevant-source-or-acceptance-change"

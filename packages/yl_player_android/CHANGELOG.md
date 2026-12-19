@@ -1,5 +1,6 @@
 ## 0.3.0-dev.8
 
+- With plugin-managed audio, pause promptly if headphones disconnect or audio focus is lost during a source change. Cancel pending autoplay on disconnection or permanent loss. After a transient loss, wait for focus to return and respect manual pauses.
 - Report the original playback error when a suspended Android session fails to resume. Allow playback to be retried when another player interrupts recovery or audio focus is denied before an explicit resume.
 - Prevent a queued FFmpeg fallback from reclaiming video output after a source change, stop, or restore. Wait for Media3 to detach before switching decoders.
 - Give Media3 up to two seconds to release after playback. Stop and close now give up audio focus immediately. If cleanup is still pending after five seconds, stop and loads waiting for those resources report `resource.exhausted`. The output stays reserved until cleanup finishes.

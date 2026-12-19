@@ -63,6 +63,7 @@ internal class YlSessionCoordinator(
     private fun cancelLiveModeCommands() { liveModeCommands.toList().forEach { it.cancel() } }
     private var operation = 0L
     private var loadSequence = 0L
+    private var autoplayBlockedThrough = 0L
     private var closed = false
     private var transacting = false
     private var inCommit = false
@@ -102,30 +103,52 @@ internal class YlSessionCoordinator(
             YlAudioFocusChange.LOSS_TRANSIENT -> { focusPaused = true; duckMultiplier = 1.0 }
             YlAudioFocusChange.LOSS, YlAudioFocusChange.NOISY -> {
                 focusPaused = false; duckMultiplier = 1.0; audioIntended = false
+                // The in-flight replacement was requested before the interruption too.
+                autoplayBlockedThrough = loadSequence
                 activeLease?.desiredPlay = false
                 if (autoplayPending == identity) autoplayPending = null
                 if (backgrounded) backgroundPlayIntent = identity to false
             }
         }
         val generation = ++audioGeneration
-        scope.launch { transaction.withLock {
-            if (closed || active?.identity != identity || generation != audioGeneration) return@withLock
-            val lease = activeLease ?: return@withLock
-            if (!backgrounded && !lease.quiescing && lease.suspended == null) runEngine(identity) {
-                setVolume(effectiveVolume())
-                if (closed || backgrounded || active?.identity != identity || generation != audioGeneration ||
-                    activeLease !== lease || lease.quiescing || lease.suspended != null) return@runEngine
-                when {
-                    focusPaused -> pauseForAudioFocus()
-                    !audioIntended -> pause()
-                    change == YlAudioFocusChange.GAIN && wasPaused -> { acquireAudio(); play() }
+        val playingLease = activeLease ?: return
+        val preparing = pendingIdentity != null && !playingLease.quiescing && playingLease.suspended == null
+        if (!backgrounded && (preparing || playingLease.restoring) && (focusPaused || !audioIntended)) {
+            // Preparing a replacement can hold the transaction for seconds. Likewise,
+            // restore can start audio before video is ready. Pause on the engine's
+            // worker immediately, tracking it like other commands during handoff.
+            scope.launch(start = CoroutineStart.UNDISPATCHED) {
+                playingLease.commandWorker {
+                    runEngine(identity) { if (focusPaused) pauseForAudioFocus() else pause() }
                 }
+                if (activeLease === playingLease && generation == audioGeneration && !audioIntended) releaseAudio()
             }
-            if (!audioIntended) releaseAudio()
-        } }
+            return
+        }
+        scope.launch {
+            // A peer can be rolling this player back without holding our transaction.
+            // Wait for that attempt before applying gain, then recheck user intent.
+            playingLease.awaitRestoration()
+            transaction.withLock {
+                if (closed || activeLease !== playingLease || generation != audioGeneration) return@withLock
+                if (!backgrounded && !playingLease.quiescing && playingLease.suspended == null) runEngine(identity) {
+                    setVolume(effectiveVolume())
+                    if (closed || backgrounded || generation != audioGeneration ||
+                        activeLease !== playingLease || playingLease.quiescing || playingLease.suspended != null) return@runEngine
+                    when {
+                        focusPaused -> pauseForAudioFocus()
+                        !audioIntended -> pause()
+                        change == YlAudioFocusChange.GAIN && wasPaused -> { acquireAudio(); play() }
+                    }
+                }
+                if (!audioIntended) releaseAudio()
+            }
+        }
     }
     private suspend fun playWithAudio(engine: YlPlaybackEngineAdapter) {
         val identity = active?.takeIf { it.engine === engine }?.identity ?: return
+        // A play request may have waited for the decoder across an interruption.
+        if (managedAudio && !audioIntended) return
         if (activeLease?.completedTimeline != null) return
         val generation = audioGeneration
         acquireAudio()
@@ -207,7 +230,8 @@ internal class YlSessionCoordinator(
         validate(request.source, request.options)
         stopping = false
         pendingCommitted = false
-        val identity = YlSessionIdentity("a$playerId-s${++loadSequence}", request.loadRequestId)
+        val sequence = ++loadSequence
+        val identity = YlSessionIdentity("a$playerId-s$sequence", request.loadRequestId)
         cancelLiveModeCommands()
         val token = ++operation
         pending?.cancel()
@@ -251,12 +275,12 @@ internal class YlSessionCoordinator(
                     val participant = SessionLease(candidate) {
                         val former = active
                         active = candidate
-                        audioIntended = request.options.autoplay
+                        audioIntended = request.options.autoplay && sequence > autoplayBlockedThrough
                         audioGeneration++
                         // Same-player replacement keeps its shared lease through successful handoff.
                         if (!audioIntended) releaseAudio()
                         backgroundPlayIntent = null
-                        autoplayPending = identity.takeIf { request.options.autoplay }
+                        autoplayPending = identity.takeIf { audioIntended }
                         pendingCommitted = true
                         committed = true
                         transacting = false
@@ -279,7 +303,9 @@ internal class YlSessionCoordinator(
                                 snapshot?.let { activeLease?.publishSnapshot(it) }
                                 frame?.let { reducer.firstFrame(it.output, it.occurredAtMs) }
                                 if (autoplayPending == identity && !backgrounded) {
-                                    runEngine(identity) { playWithAudio(this) }
+                                    // A transient loss keeps the shared request. Its gain
+                                    // callback will resume the newly committed session.
+                                    if (!focusPaused) runEngine(identity) { playWithAudio(this) }
                                     if (autoplayPending == identity) autoplayPending = null
                                 }
                             }
@@ -326,7 +352,9 @@ internal class YlSessionCoordinator(
             private set
         private var quiesceOperation: Deferred<YlLeaseSnapshot>? = null
         private var committedOnce = false
-        private var restoring = false
+        private var restorationDone: CompletableDeferred<Unit>? = null
+        val restoring get() = restorationDone != null
+        suspend fun awaitRestoration() { restorationDone?.await() }
         private var restorationSnapshot: YlEngineSnapshot? = null
         private var restorationFailure: YlBoundaryException? = null
         fun stageRestoration(event: YlEngineEvent) {
@@ -341,14 +369,16 @@ internal class YlSessionCoordinator(
             // Focus can be denied before a worker is touched. The suspended session
             // is still usable in that case and an explicit Play may retry.
             val runtime = restorePoint(point)
-            restoring = true
+            restorationDone = CompletableDeferred()
             session.engine.restore(runtime, output)
             restorationFailure?.let { throw it }
         }
         private fun clearRestoration() {
-            restoring = false
+            val done = restorationDone
+            restorationDone = null
             restorationSnapshot = null
             restorationFailure = null
+            done?.complete(Unit)
         }
         private fun publishRestoration() {
             val snapshot = restorationSnapshot
@@ -557,6 +587,7 @@ internal class YlSessionCoordinator(
         }
         override suspend fun abortActivation(error: Throwable) {
             if (!committedOnce || activeLease !== this || suspended == null || closed || stopping) {
+                clearRestoration()
                 disposeForLease().await()
                 return
             }
