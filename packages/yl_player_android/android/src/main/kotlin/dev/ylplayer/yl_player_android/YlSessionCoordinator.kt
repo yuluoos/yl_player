@@ -66,6 +66,7 @@ internal class YlSessionCoordinator(
     private var closed = false
     private var transacting = false
     private var inCommit = false
+    private var failedRelease: Deferred<Unit>? = null
     private var closeResult: Deferred<Unit>? = null
     private var volume = 1.0
     private val managedAudio = options.audioPolicy == AndroidAudioPolicy.PLUGIN_MANAGED_MEDIA_PLAYBACK
@@ -140,7 +141,10 @@ internal class YlSessionCoordinator(
                 return
             }
             engine.play()
-        } catch (error: Throwable) { releaseAudio(); throw error }
+        } catch (error: Throwable) {
+            if (active?.identity == identity) releaseAudio()
+            throw error
+        }
     }
     private var backgrounded = false
     private var lifecycleGeneration = 0L
@@ -215,7 +219,6 @@ internal class YlSessionCoordinator(
                 checkGeneration(token)
                 active?.let { session -> activeLease?.let { awaitBackgroundRelease(session.identity, it) } }
                 checkGeneration(token)
-                val former = active
                 var candidate: YlPreparedSession? = null
                 var committed = false
                 transacting = false
@@ -242,6 +245,7 @@ internal class YlSessionCoordinator(
                         })
                     engine.registerCallback(::onEngineEvent)
                     val participant = SessionLease(candidate) {
+                        val former = active
                         active = candidate
                         audioIntended = request.options.autoplay
                         audioGeneration++
@@ -541,7 +545,8 @@ internal class YlSessionCoordinator(
                 throw error
             }
         }
-        override fun disposeForLease() = releaseEngine(session.engine)
+        override var terminalRelease: Deferred<Unit>? = null
+        override fun disposeForLease() = terminalRelease ?: releaseEngine(session.engine)
         override fun restorationFailed() { releaseAudio(); resourcesFailed = true; transacting = false; reducer.fail(YlFailureKind.RESOURCE_EXHAUSTED) }
     }
 
@@ -587,10 +592,29 @@ internal class YlSessionCoordinator(
                 reducer.updateOutput(event.output)
                 reducer.firstFrame(event.output, event.occurredAtMs)
             }
-            is YlEngineEvent.Failed -> { releaseAudio(); reducer.fail(event.kind, event.cause) }
+            is YlEngineEvent.Failed -> failActive(identity, event.kind, event.cause)
             is YlEngineEvent.Retry -> reducer.retry(event)
             is YlEngineEvent.BackendChanged -> reducer.engineChanged(event)
         }
+    }
+    private fun failActive(identity: YlSessionIdentity, kind: YlFailureKind, cause: Throwable?) {
+        if (closed || active?.identity != identity) return
+        val lease = checkNotNull(activeLease)
+        // Fence queued commands and late callbacks before publishing failure. A replacement
+        // may already be preparing, so leave its operation and lease attempt intact.
+        active = null
+        activeLease = null
+        autoplayPending = null
+        backgroundPlayIntent = null
+        audioIntended = false
+        releaseAudio()
+        lease.session.engine.cancelPendingReads()
+        val release = releaseEngine(lease.session.engine)
+        lease.terminalRelease = release
+        failedRelease = release
+        leases.retire(lease, release)
+        release.invokeOnCompletion { if (failedRelease === release) failedRelease = null }
+        reducer.fail(kind, cause)
     }
     private fun checkOpen() { if (closed) throw YlBoundaryException(YlFailureKind.PLAYER_DISPOSED) }
     private suspend fun checkGeneration(token: Long) { checkOpen(); currentCoroutineContext().ensureActive(); if (token != operation) throw YlBoundaryException(YlFailureKind.LOAD_CANCELLED) }
@@ -602,7 +626,7 @@ internal class YlSessionCoordinator(
     private suspend fun runEngine(identity: YlSessionIdentity, action: suspend YlPlaybackEngineAdapter.() -> Unit) {
         val session = active?.takeIf { it.identity == identity } ?: return
         try { session.engine.action() } catch (error: Throwable) {
-            if (active?.identity == identity && !closed) reducer.fail((error as? YlBoundaryException)?.kind ?: YlFailureKind.PLATFORM_FAILURE)
+            failActive(identity, (error as? YlBoundaryException)?.kind ?: YlFailureKind.PLATFORM_FAILURE, error)
         }
     }
     private fun enqueue(id: String, action: suspend YlPlaybackEngineAdapter.() -> Unit) {
@@ -786,6 +810,7 @@ internal class YlSessionCoordinator(
         val previous = active
         val previousLease = activeLease
         val pendingBackground = backgroundRelease?.takeIf { it.lease === previousLease }
+        val pendingFailure = failedRelease
         // Stop is a presentation/session fence now, independent of native safe-release latency.
         active = null; activeLease = null
         backgroundPlayIntent = null; autoplayPending = null
@@ -794,6 +819,7 @@ internal class YlSessionCoordinator(
         val released = cleanup.async {
             transaction.withLock {
                 pendingBackground?.let { runCatching { it.completion.await() } }
+                pendingFailure?.await()
                 previous?.engine?.let { engine ->
                     runCatching { engine.stop() }.exceptionOrNull()?.let { YlFailureMapper().record(it) }
                     releaseEngine(engine).await()
@@ -815,10 +841,12 @@ internal class YlSessionCoordinator(
         closed = true; audioIntended = false; audioGeneration++; ++operation; pending?.cancel(); scope.cancel(); leases.cancel(playerId.toString())
         val previousLease = activeLease
         val pendingBackground = backgroundRelease
+        val pendingFailure = failedRelease
         active?.engine?.cancelPendingReads()
         return cleanup.async {
             transaction.withLock {
                 pendingBackground?.let { runCatching { it.completion.await() } }
+                val failedClose = runCatching { pendingFailure?.await() }.exceptionOrNull()
                 // Safe exceptional completion still requires *every* borrower to finish.
                 val failures = owned.toList().map { engine -> async { runCatching { engine.dispose().await() }.exceptionOrNull() } }.awaitAll()
                 releaseAudio()
@@ -826,7 +854,7 @@ internal class YlSessionCoordinator(
                 backgroundPlayIntent = null
                 autoplayPending = null
                 output.release()
-                failures.filterNotNull().firstOrNull()?.let { throw it }
+                (failedClose ?: failures.filterNotNull().firstOrNull())?.let { throw it }
                 Unit
             }
         }.also { result -> closeResult = result; previousLease?.let { leases.retire(it, result) } }

@@ -26,6 +26,7 @@ internal interface YlDecoderLeaseParticipant {
     val leaseId: String
     val playerLeaseId: String
     val needsExclusiveLease: Boolean
+    val terminalRelease: Deferred<Unit>? get() = null
     val canRestore: Boolean
     val leaseCommitVersion: Long get() = 0
     val activationTimeoutMs: Long get() = 15_000
@@ -84,12 +85,15 @@ internal class YlDecoderLeaseCoordinator(
                 if (!attached || (exclusive && request != requestGeneration)) throw CancellationException()
                 val retirementDependencies = (if (exclusive) listOfNotNull(owner, former) else listOfNotNull(former)) +
                     retiring.keys.filter { it.playerLeaseId == candidate.playerLeaseId }
-                for (prior in retirementDependencies.distinct()) retiring[prior]?.let { release ->
+                suspend fun awaitRetirement(prior: YlDecoderLeaseParticipant, release: Deferred<Unit>) {
                     // An accepted Stop/close fences presentation immediately, but is not proof
                     // its decoder is free. Exceptional safe-close completion is an acknowledgement.
                     withContext(NonCancellable) { runCatching { release.await() } }
                     relinquish(prior)
                     currentCoroutineContext().ensureActive()
+                }
+                for (prior in retirementDependencies.distinct()) {
+                    retiring[prior]?.let { awaitRetirement(prior, it) }
                 }
                 val originalOwner = owner
                 val previous = (if (exclusive) listOfNotNull(owner, former) else listOfNotNull(former))
@@ -103,6 +107,13 @@ internal class YlDecoderLeaseCoordinator(
                     prepare()
                     currentCoroutineContext().ensureActive()
                     for (prior in previous) {
+                        // The old session can fail during prepare, even finishing disposal
+                        // before we resume. It no longer has a restorable decoder snapshot.
+                        val release = prior.terminalRelease
+                        if (release != null) {
+                            awaitRetirement(prior, release)
+                            continue
+                        }
                         // Acknowledgement must survive cancellation: it contains the real worker
                         // restore point, and establishes when another transfer is safe to start.
                         stage<YlLeaseSnapshot>(attempts, 5_000, retainAcknowledgement = true) { attempt, complete ->
@@ -128,7 +139,7 @@ internal class YlDecoderLeaseCoordinator(
                     candidate.commitLease()
                     committed = true
                     if (exclusive) owner = if (candidate.needsExclusiveLease) candidate else originalOwner?.takeIf {
-                        it !in snapshots || it in restored
+                        it.terminalRelease == null && (it !in snapshots || it in restored)
                     }
                     snapshots.keys.filterNot { it in restored }.forEach { it.deactivateAfterLeaseTransfer() }
                 } catch (error: Throwable) {

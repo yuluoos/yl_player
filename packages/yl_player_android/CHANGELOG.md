@@ -1,5 +1,6 @@
 ## 0.3.0-dev.8
 
+- Release audio focus and the playback engine after a terminal playback error. Preserve HTTP errors from failed seeks and prevent queued commands from restarting a failed session.
 - Keep completed on-demand sessions at the end without reclaiming audio focus on late play or pause commands. Seek back into the media before requesting replay.
 - Keep playback paused when seeking after completion, including when Media3 switches to FFmpeg. Call play to resume from the new position.
 - Interrupt pending FFmpeg network reads when a load is superseded or the player stops or closes. Cancelling live HLS playback also wakes a pending playlist refresh.
