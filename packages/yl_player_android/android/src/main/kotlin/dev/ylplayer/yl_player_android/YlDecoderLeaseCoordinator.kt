@@ -73,9 +73,23 @@ internal class YlDecoderLeaseCoordinator(
     var owner: YlDecoderLeaseParticipant? = null
         private set
 
-    // A paused preview must not cancel an in-flight request or evict a playing peer.
-    fun canPreview(candidate: YlDecoderLeaseParticipant) =
-        !candidate.needsExclusiveLease || (owner == null && current?.isCompleted != false)
+    // Lifecycle callbacks and release acknowledgements can arrive in either order.
+    // Remember the user's selection without acquiring a decoder while hidden.
+    private var foregroundChoice: YlDecoderLeaseParticipant? = null
+    fun selectForForeground(candidate: YlDecoderLeaseParticipant) {
+        if (candidate.needsExclusiveLease) foregroundChoice = candidate
+    }
+    fun clearForegroundChoice(candidate: YlDecoderLeaseParticipant) {
+        if (foregroundChoice === candidate) foregroundChoice = null
+    }
+    fun canResume(candidate: YlDecoderLeaseParticipant): Boolean {
+        if (!candidate.needsExclusiveLease) return true
+        foregroundChoice?.let { return it === candidate }
+        // A later automatic resume or paused preview must not evict the winner.
+        // Cancelled transfers still hold the gate through cleanup, but can no
+        // longer win the decoder. Let the returning session queue behind them.
+        return (owner == null || owner === candidate) && current?.isActive != true
+    }
 
     suspend fun acquire(
         candidate: YlDecoderLeaseParticipant,
@@ -86,6 +100,8 @@ internal class YlDecoderLeaseCoordinator(
         // A known nonexclusive restore has no scarce dependency. Replacing a same-player
         // video engine still participates in the shared resource transaction.
         val exclusive = candidate.needsExclusiveLease || former?.needsExclusiveLease == true
+        // A new foreground load or explicit Play supersedes a queued selection.
+        if (exclusive && foregroundChoice !== candidate) foregroundChoice = null
         val playerGate = playerGates.getOrPut(candidate.playerLeaseId) { Mutex() }
         latestByPlayer[candidate.playerLeaseId]?.cancel()
         val request = if (exclusive) ++requestGeneration else requestGeneration
@@ -245,6 +261,7 @@ internal class YlDecoderLeaseCoordinator(
     }
 
     fun retire(participant: YlDecoderLeaseParticipant, safeRelease: Deferred<Unit>) {
+        clearForegroundChoice(participant)
         retiring[participant] = safeRelease
         cleanup.launch {
             runCatching { safeRelease.await() }
@@ -271,6 +288,7 @@ internal class YlDecoderLeaseCoordinator(
         jobs.keys.toList().forEach { it.cancel() }
         val participants = (listOfNotNull(owner, currentParticipant) + jobs.values + inFlightParticipants + retiring.keys).distinct()
         owner = null
+        foregroundChoice = null
         participants.forEach { participant -> cleanup.launch { runCatching { participant.disposeForLease().await() } } }
     }
 }

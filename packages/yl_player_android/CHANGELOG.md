@@ -1,5 +1,6 @@
 ## 0.3.0-dev.8
 
+- When multiple videos return to the foreground, honor the last video explicitly selected for playback while the app was hidden. A delayed automatic resume can no longer take the decoder back from that video.
 - Keep finished on-demand videos at the end when returning to the foreground or recovering from a failed source change. Seeking back shows a paused preview when the decoder is free. If another video is using it, the seek takes effect on explicit play.
 - Restore paused Media3 videos when the app returns to the foreground without waiting for playback to start. If playback is cancelled while reclaiming the decoder, return it to the previous player and allow a later retry.
 - Pause the current Android session without waiting for a replacement source to load or a decoder to finish restoring. Respect the latest play or pause request across foreground transitions and keep the replacement's autoplay setting independent.

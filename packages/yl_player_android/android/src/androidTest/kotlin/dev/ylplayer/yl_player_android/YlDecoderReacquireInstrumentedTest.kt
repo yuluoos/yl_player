@@ -12,7 +12,9 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class YlDecoderReacquireInstrumentedTest {
-    private enum class Scenario { PEER, PAUSED, FINISHED, FINISHED_WITH_PEER }
+    private enum class Scenario { PEER, PAUSED, FINISHED, FINISHED_WITH_PEER, BACKGROUND_PLAY }
+
+    @Test fun backgroundPlayOverridesAutomaticResumeOfPreviousOwner() = runScenario(Scenario.BACKGROUND_PLAY)
 
     @Test fun pauseBeforePeerReleaseReturnsDecoderAndAllowsRetry() = runScenario(Scenario.PEER)
 
@@ -108,6 +110,37 @@ class YlDecoderReacquireInstrumentedTest {
                 b.coordinator.bindLeases(leases)
                 withTimeout(30000) {
                     val first = a.start()
+                    if (scenario == Scenario.BACKGROUND_PLAY) {
+                        val selected = checkNotNull(leases.owner)
+                        val second = b.start()
+                        acknowledge.complete(Unit)
+                        a.coordinator.onBackground()
+                        b.coordinator.onBackground()
+                        while (leases.owner != null) delay(20)
+                        val before = a.frames.get()
+                        val saved = a.coordinator.initialState.timeline.positionMs
+                        a.coordinator.play(first)
+                        assertNull(leases.owner)
+                        a.coordinator.onForeground()
+                        b.coordinator.onForeground()
+                        while (leases.owner == null) {
+                            check(a.coordinator.initialState.failure == null && b.coordinator.initialState.failure == null)
+                            delay(20)
+                        }
+                        mark("selected A=${selected === leases.owner} restores A=${a.restores} B=${b.restores}")
+                        assertSame(selected, leases.owner)
+                        a.progress(before, saved)
+                        assertEquals(0, b.restores)
+                        assertEquals(AndroidPlaybackStatus.PAUSED, b.coordinator.initialState.status)
+                        mark("selected A frames=${a.frames.get() - before} position=$saved to ${a.coordinator.initialState.timeline.positionMs}")
+                        val last = b.frames.get()
+                        val prior = b.coordinator.initialState.timeline.positionMs
+                        b.coordinator.play(second)
+                        b.progress(last, prior)
+                        assertEquals(AndroidPlaybackStatus.PAUSED, a.coordinator.initialState.status)
+                        mark("switch B frames=${b.frames.get() - last} position=$prior to ${b.coordinator.initialState.timeline.positionMs}")
+                        return@withTimeout
+                    }
                     if (scenario == Scenario.FINISHED || scenario == Scenario.FINISHED_WITH_PEER) {
                         while (a.coordinator.initialState.status != AndroidPlaybackStatus.COMPLETED) {
                             check(a.coordinator.initialState.failure == null)

@@ -7,6 +7,147 @@ import kotlin.test.*
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class YlSessionPauseTest {
+    private class Videos(scope: TestScope) {
+        private val dispatcher = StandardTestDispatcher(scope.testScheduler)
+        val leases = YlDecoderLeaseCoordinator(dispatcher) { scope.testScheduler.currentTime }
+        val a = SessionFixture(dispatcher, 1).also { it.coordinator.bindLeases(leases) }
+        val b = SessionFixture(dispatcher, 2).also { it.coordinator.bindLeases(leases) }
+        lateinit var first: AndroidSessionCommand
+        lateinit var second: AndroidSessionCommand
+        suspend fun start() {
+            first = AndroidSessionCommand(a.coordinator.load(request("A").withAutoplay(true)).sessionId)
+            second = AndroidSessionCommand(b.coordinator.load(request("B").withAutoplay(true)).sessionId)
+        }
+        fun hide() { a.coordinator.onBackground(); b.coordinator.onBackground() }
+        suspend fun finish() { a.finish(); b.finish() }
+    }
+
+    @Test fun explicitBackgroundPlayBeatsPreviousOwnerInEitherForegroundOrder() = runTest {
+        for (selectedFirst in listOf(true, false)) {
+            val pair = Videos(this)
+            with(pair) {
+                start()
+                runCurrent()
+                hide()
+                runCurrent()
+                a.coordinator.play(first)
+                if (selectedFirst) a.coordinator.onForeground()
+                b.coordinator.onForeground()
+                if (!selectedFirst) a.coordinator.onForeground()
+                runCurrent()
+                assertTrue(a.engines.single().playing, "selectedFirst=$selectedFirst")
+                assertFalse(b.engines.single().playing)
+                assertEquals(0, b.engines.single().restores)
+                assertNull(b.coordinator.initialState.failure)
+                b.coordinator.play(second)
+                assertTrue(b.engines.single().playing)
+                assertFalse(a.engines.single().playing)
+                finish()
+            }
+        }
+    }
+
+    @Test fun slowBackgroundReleaseCannotTakeBackDecoderAfterSelectedVideoResumes() = runTest {
+        with(Videos(this)) {
+            start()
+            runCurrent()
+            val delayed = CompletableDeferred<Unit>()
+            b.engines.single().backgroundAcknowledgement = delayed
+            hide()
+            runCurrent()
+            a.coordinator.play(first)
+            a.coordinator.onForeground()
+            b.coordinator.onForeground()
+            runCurrent()
+            delayed.complete(Unit)
+            runCurrent()
+            assertTrue(a.engines.single().playing)
+            assertFalse(b.engines.single().playing)
+            assertEquals(0, b.engines.single().restores)
+            finish()
+        }
+    }
+
+    @Test fun lastExplicitBackgroundPlayWinsEvenWhenOlderRequestReturnsLast() = runTest {
+        with(Videos(this)) {
+            start()
+            runCurrent()
+            hide()
+            runCurrent()
+            b.coordinator.play(second)
+            a.coordinator.play(first)
+            a.coordinator.onForeground()
+            runCurrent()
+            assertTrue(a.engines.single().playing)
+            b.coordinator.onForeground()
+            runCurrent()
+            assertTrue(a.engines.single().playing)
+            assertFalse(b.engines.single().playing)
+            finish()
+        }
+    }
+
+    @Test fun withdrawingBackgroundSelectionAllowsPreviousOwnerToResume() = runTest {
+        for (action in listOf("pause", "stop", "close")) {
+            with(Videos(this)) {
+                start()
+                runCurrent()
+                hide()
+                runCurrent()
+                a.coordinator.play(first)
+                when (action) {
+                    "pause" -> a.coordinator.pause(first)
+                    "stop" -> a.coordinator.stop()
+                    "close" -> a.finish()
+                }
+                a.coordinator.onForeground()
+                b.coordinator.onForeground()
+                runCurrent()
+                assertTrue(b.engines.single().playing, action)
+                assertEquals(0, a.engines.single().restores, action)
+                finish()
+            }
+        }
+    }
+
+    @Test fun queuedAudioPlaybackDoesNotDisplaceVideoSelection() = runTest {
+        with(Videos(this)) {
+            b.next = FakeSessionEngine().apply { needsExclusiveLease = false }
+            start()
+            runCurrent()
+            hide()
+            runCurrent()
+            a.coordinator.play(first)
+            b.coordinator.play(second)
+            b.coordinator.onForeground()
+            a.coordinator.onForeground()
+            runCurrent()
+            assertTrue(a.engines.single().playing)
+            assertTrue(b.engines.single().playing)
+            assertEquals(first.sessionId, leases.owner?.leaseId)
+            finish()
+        }
+    }
+
+    @Test fun foregroundLoadSupersedesAnEarlierHiddenPlay() = runTest {
+        with(Videos(this)) {
+            start()
+            runCurrent()
+            hide()
+            runCurrent()
+            a.coordinator.play(first)
+            b.coordinator.onForeground()
+            val newer = b.coordinator.load(request("replacement").withAutoplay(true))
+            runCurrent()
+            a.coordinator.onForeground()
+            runCurrent()
+            assertEquals(newer.sessionId, leases.owner?.leaseId)
+            assertEquals(0, a.engines.single().restores)
+            assertTrue(b.engines.last().playing)
+            finish()
+        }
+    }
+
     @Test fun pauseDuringPrepareStopsCurrentSessionWithoutChangingNewSessionAutoplay() = runTest {
         for (policy in AndroidAudioPolicy.entries) {
             val driver = RecordingAudioDriver()

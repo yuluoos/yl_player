@@ -399,6 +399,7 @@ internal class YlSessionCoordinator(
             if (snapshot.status == AndroidPlaybackStatus.COMPLETED) {
                 if (!snapshot.timeline.isLive && session.source.intent != AndroidStreamIntent.LIVE) {
                     completedTimeline = snapshot.timeline
+                    leases.clearForegroundChoice(this)
                     desiredPlay = false
                     if (autoplayPending == session.identity) autoplayPending = null
                     if (backgroundPlayIntent?.first == session.identity) backgroundPlayIntent = null
@@ -421,16 +422,16 @@ internal class YlSessionCoordinator(
         var desiredPosition: Long? = null
         var desiredLiveEdge: Boolean? = null
         var desiredPlay: Boolean? = null
-        fun deferPreviewForPeer(): Boolean {
-            if (displacedByPeer) return true
-            if (!suspendedAtEnd || suspended == null || leases.canPreview(this)) return false
+        fun deferForPeer(playRequested: Boolean = false): Boolean {
+            if (displacedByPeer && !playRequested) return true
+            if (suspended == null || leases.canResume(this)) return false
             deactivateAfterLeaseTransfer()
             return true
         }
         suspend fun previewAfterCompletion(ticket: Long) {
             if (!suspendedAtEnd || !canRestore) return
             awaitBackgroundRelease(session.identity, this)
-            if (!canRestore || timelineIntent.supersedes(ticket) || deferPreviewForPeer()) return
+            if (!canRestore || timelineIntent.supersedes(ticket) || deferForPeer()) return
             // restorePoint consumes the seek. A competing Play may still win.
             try { leases.acquire(this) {} }
             catch (error: CancellationException) {
@@ -441,6 +442,7 @@ internal class YlSessionCoordinator(
         }
         fun withdrawPlay() {
             desiredPlay = false
+            leases.clearForegroundChoice(this)
             // Only an explicit Play can bring a displaced session back. Until
             // commit, cancelling it must restore the peer instead of taking its
             // decoder just to display a paused frame.
@@ -590,6 +592,7 @@ internal class YlSessionCoordinator(
             // Linearization: all fallible validation precedes this point. The installed event
             // ingress only enqueues; asynchronous callback failure closes the host, not rollback.
             leaseCommitVersion++
+            activeLease?.let(leases::clearForegroundChoice)
             activeLease = this
             suspended = null
             displacedByPeer = false
@@ -746,6 +749,10 @@ internal class YlSessionCoordinator(
         val identity = current(id).identity
         scope.launch { transaction.withLock { runEngine(identity, action) } }
     }
+    private fun queueBackgroundPlay(lease: SessionLease) {
+        backgroundPlayIntent = lease.session.identity to true
+        leases.selectForForeground(lease)
+    }
     override suspend fun play(command: AndroidSessionCommand) {
         val session = current(command.sessionId)
         activeLease?.ensureResourcesUsable()
@@ -753,7 +760,7 @@ internal class YlSessionCoordinator(
         activeLease?.desiredPlay = true
         audioIntended = true; audioGeneration++
         if (autoplayPending == session.identity) autoplayPending = null
-        if (backgrounded) { backgroundPlayIntent = session.identity to true; return }
+        if (backgrounded) { queueBackgroundPlay(checkNotNull(activeLease)); return }
         backgroundPlayIntent = null
         transaction.withLock {
             val current = current(command.sessionId)
@@ -761,7 +768,7 @@ internal class YlSessionCoordinator(
             if (lease != null) awaitBackgroundRelease(current.identity, lease)
             current(command.sessionId)
             if (!audioIntended) return@withLock
-            if (backgrounded) backgroundPlayIntent = current.identity to true else {
+            if (backgrounded) queueBackgroundPlay(checkNotNull(lease)) else {
                 if (lease != null && (lease.quiescing || lease.suspended != null)) {
                     try { leases.acquire(lease) {} }
                     catch (_: WithdrawnPlay) {
@@ -1016,9 +1023,9 @@ internal class YlSessionCoordinator(
                     if (backgrounded || generation != lifecycleGeneration || activeLease !== lease) return@runEngine
                     lease.ensureResourcesUsable()
                     intent = backgroundPlayIntent?.takeIf { it.first == session.identity }
-                    // Reopening at EOF cannot resume playback. An interior seek may
-                    // show a paused frame, but only explicit Play can displace a peer.
-                    if (lease.completedTimeline != null || (intent?.second != true && lease.deferPreviewForPeer())) {
+                    // Reopening at EOF cannot resume playback. A late foreground
+                    // callback must also respect a competing player's selection.
+                    if (lease.completedTimeline != null || lease.deferForPeer(intent?.second == true)) {
                         lease.deferredForeground = true
                         applied = true
                         return@runEngine

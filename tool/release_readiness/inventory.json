@@ -2348,6 +2348,11 @@
       "path": "docs/superpowers/reports/2026-12-19-android-completed-restore.md",
       "sha256": "abd9750a20226b4b98e621a64a2aa19a472566fe986c55992937bd39711299ad",
       "kind": "report"
+    },
+    "android-foreground-choice-20261219": {
+      "path": "docs/superpowers/reports/2026-12-19-android-foreground-choice.md",
+      "sha256": "5f77b920e9575952f21c979d5b064b763fd984c3e99215607b951b52176005bb",
+      "kind": "report"
     }
   },
   "rows": [
@@ -3804,7 +3809,8 @@
         "android-audio-handoff-20261219",
         "android-pause-handoff-20261219",
         "android-decoder-reacquire-20261219",
-        "android-completed-restore-20261219"
+        "android-completed-restore-20261219",
+        "android-foreground-choice-20261219"
       ],
       "acceptance": "apple-1202-android-reg-api-acceptance",
       "nextAction": "revalidate-on-relevant-source-or-acceptance-change"
