@@ -353,6 +353,7 @@ internal class YlSessionCoordinator(
         var displacedByPeer = false
             private set
         var deferredForeground = false
+        private var suspendedAtEnd = false
         var quiescing = false
             private set
         private var quiesceOperation: Deferred<YlLeaseSnapshot>? = null
@@ -420,6 +421,24 @@ internal class YlSessionCoordinator(
         var desiredPosition: Long? = null
         var desiredLiveEdge: Boolean? = null
         var desiredPlay: Boolean? = null
+        fun deferPreviewForPeer(): Boolean {
+            if (displacedByPeer) return true
+            if (!suspendedAtEnd || suspended == null || leases.canPreview(this)) return false
+            deactivateAfterLeaseTransfer()
+            return true
+        }
+        suspend fun previewAfterCompletion(ticket: Long) {
+            if (!suspendedAtEnd || !canRestore) return
+            awaitBackgroundRelease(session.identity, this)
+            if (!canRestore || timelineIntent.supersedes(ticket) || deferPreviewForPeer()) return
+            // restorePoint consumes the seek. A competing Play may still win.
+            try { leases.acquire(this) {} }
+            catch (error: CancellationException) {
+                if (error is TimeoutCancellationException) throw error
+                currentCoroutineContext().ensureActive()
+                if (canRestore && suspended != null) deactivateAfterLeaseTransfer()
+            }
+        }
         fun withdrawPlay() {
             desiredPlay = false
             // Only an explicit Play can bring a displaced session back. Until
@@ -470,7 +489,10 @@ internal class YlSessionCoordinator(
             val pendingPosition = pendingSeek?.takeUnless { timelineIntent.supersedes(it.ticket) }
             desiredPosition = pendingPosition?.positionMs
             desiredLiveEdge = pendingPosition?.let { false }
-            desiredPlay = null; desiredConstraints = null
+            // The worker may still have playWhenReady set after natural completion.
+            suspendedAtEnd = completedTimeline != null
+            desiredPlay = if (suspendedAtEnd) false else null
+            desiredConstraints = null
         }
         private fun restorePoint(point: YlEngineRestorePoint): YlEngineRestorePoint {
             val intended = backgroundPlayIntent?.takeIf { it.first == session.identity }?.second
@@ -579,6 +601,11 @@ internal class YlSessionCoordinator(
             publishRestoration()
         }
         override fun rollbackLease(snapshot: YlLeaseSnapshot, attempt: YlLeaseAttempt, complete: (Result<Unit>) -> Unit) = operation(complete) {
+            if (completedTimeline != null) {
+                transacting = false
+                leases.relinquish(this)
+                return@operation
+            }
             val selectionAtRestore = selectionVersions()
             restoreEngine(snapshot.runtime)
             session.engine.setVolume(effectiveVolume())
@@ -780,8 +807,11 @@ internal class YlSessionCoordinator(
         // acquire focus. Engine work still runs on its own dispatcher.
         scope.launch(start = if (end != null) CoroutineStart.UNDISPATCHED else CoroutineStart.DEFAULT) {
             try { transaction.withLock {
-                if (activeLease !== lease || lease.timelineIntent.supersedes(ticket) ||
-                    lease.quiescing || lease.suspended != null) return@withLock
+                if (activeLease !== lease || lease.timelineIntent.supersedes(ticket) || lease.quiescing) return@withLock
+                if (lease.suspended != null) {
+                    runEngine(session.identity) { lease.previewAfterCompletion(ticket) }
+                    return@withLock
+                }
                 lease.commandWorker { runEngine(session.identity) { seekTo(command.positionMs) } }
             } } finally { if (lease.pendingSeek === pending) lease.pendingSeek = null }
         }
@@ -986,9 +1016,9 @@ internal class YlSessionCoordinator(
                     if (backgrounded || generation != lifecycleGeneration || activeLease !== lease) return@runEngine
                     lease.ensureResourcesUsable()
                     intent = backgroundPlayIntent?.takeIf { it.first == session.identity }
-                    // A peer already owned the video decoder before HOME. Keep the
-                    // displaced session paused until an explicit play reacquires it.
-                    if (lease.displacedByPeer && intent?.second != true) {
+                    // Reopening at EOF cannot resume playback. An interior seek may
+                    // show a paused frame, but only explicit Play can displace a peer.
+                    if (lease.completedTimeline != null || (intent?.second != true && lease.deferPreviewForPeer())) {
                         lease.deferredForeground = true
                         applied = true
                         return@runEngine

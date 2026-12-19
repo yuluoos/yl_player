@@ -56,17 +56,170 @@ class YlSessionAudioTest {
         f.coordinator.play(AndroidSessionCommand(id))
         f.coordinator.onForeground()
         runCurrent()
+        assertEquals(0, engine.restores)
         assertFalse(engine.playing)
         assertEquals(1, driver.calls.count { it == "request" })
         assertEquals(AndroidPlaybackStatus.COMPLETED, f.coordinator.initialState.status)
         assertEquals(4000L, f.coordinator.initialState.timeline.positionMs)
         f.coordinator.seekTo(AndroidSeekCommand(id, 1200))
         runCurrent()
+        assertEquals(1, engine.restores)
+        assertEquals(1, engine.foregroundCalls)
+        assertEquals(1200L, engine.position)
+        assertFalse(engine.playing)
+        assertEquals(AndroidPlaybackStatus.PAUSED, f.coordinator.initialState.status)
+        assertEquals(1, driver.calls.count { it == "request" })
         f.coordinator.play(AndroidSessionCommand(id))
         runCurrent()
         assertEquals(1200L, engine.position)
         assertTrue(engine.playing)
         f.finish()
+    }
+
+    @Test fun `finished foreground and seek leave a newer video alone until explicit play`() = runTest {
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        val leases = YlDecoderLeaseCoordinator(dispatcher) { testScheduler.currentTime }
+        val a = SessionFixture(dispatcher, 1)
+        val b = SessionFixture(dispatcher, 2)
+        a.coordinator.bindLeases(leases)
+        b.coordinator.bindLeases(leases)
+        val id = a.coordinator.load(request("finished").withAutoplay(true)).sessionId
+        runCurrent()
+        val engine = a.engines.single()
+        engine.position = 4000
+        engine.emit(YlEngineEvent.Snapshot(finished))
+        a.coordinator.onBackground()
+        runCurrent()
+        b.coordinator.load(request("other").withAutoplay(true))
+        runCurrent()
+        val owner = assertNotNull(leases.owner)
+        a.coordinator.onForeground()
+        runCurrent()
+        a.coordinator.seekTo(AndroidSeekCommand(id, 900))
+        runCurrent()
+        assertSame(owner, leases.owner)
+        assertEquals(0, b.engines.single().quiesces)
+        assertTrue(b.engines.single().playing)
+        assertEquals(0, engine.restores)
+        a.coordinator.play(AndroidSessionCommand(id))
+        runCurrent()
+        assertEquals(900L, engine.position)
+        assertTrue(engine.playing)
+        assertFalse(b.engines.single().playing)
+        a.finish()
+        b.finish()
+    }
+
+    @Test fun `failed replacement leaves drained media released until an interior seek`() = runTest {
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        val leases = YlDecoderLeaseCoordinator(dispatcher) { testScheduler.currentTime }
+        val f = SessionFixture(dispatcher)
+        f.coordinator.bindLeases(leases)
+        val id = f.coordinator.load(request("finished").withAutoplay(true)).sessionId
+        runCurrent()
+        val engine = f.engines.single()
+        engine.position = 4000
+        engine.emit(YlEngineEvent.Snapshot(finished))
+        f.next = FakeSessionEngine().apply { activationError = YlBoundaryException(YlFailureKind.DECODER_UNAVAILABLE) }
+        assertFailsWith<YlBoundaryException> { f.coordinator.load(request("replacement")) }
+        assertEquals(0, engine.restores)
+        assertNull(leases.owner)
+        assertEquals(AndroidPlaybackStatus.COMPLETED, f.coordinator.initialState.status)
+        f.coordinator.seekTo(AndroidSeekCommand(id, 300))
+        runCurrent()
+        assertEquals(300L, engine.position)
+        assertFalse(engine.playing)
+        assertNotNull(leases.owner)
+        f.finish()
+    }
+
+    @Test fun `a background seek from EOF does not cancel another player loading video`() = runTest {
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        val leases = YlDecoderLeaseCoordinator(dispatcher) { testScheduler.currentTime }
+        val a = SessionFixture(dispatcher, 1)
+        val b = SessionFixture(dispatcher, 2)
+        a.coordinator.bindLeases(leases)
+        b.coordinator.bindLeases(leases)
+        val id = a.coordinator.load(request("finished")).sessionId
+        val engine = a.engines.single()
+        engine.emit(YlEngineEvent.Snapshot(finished))
+        a.coordinator.onBackground()
+        runCurrent()
+        val pending = CompletableDeferred<Unit>()
+        b.next = FakeSessionEngine().apply { activationAcknowledgement = pending }
+        val load = async { b.coordinator.load(request("video").withAutoplay(true)) }
+        runCurrent()
+        assertNull(leases.owner)
+        a.coordinator.seekTo(AndroidSeekCommand(id, 600))
+        a.coordinator.onForeground()
+        runCurrent()
+        assertFalse(load.isCompleted)
+        assertEquals(0, engine.restores)
+        pending.complete(Unit)
+        load.await()
+        runCurrent()
+        assertTrue(b.engines.single().playing)
+        a.coordinator.play(AndroidSessionCommand(id))
+        assertEquals(600L, engine.position)
+        assertTrue(engine.playing)
+        a.finish()
+        b.finish()
+    }
+
+    @Test fun `discovering an audio-only peer does not reassign the drained video decoder`() = runTest {
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        val leases = YlDecoderLeaseCoordinator(dispatcher) { testScheduler.currentTime }
+        val a = SessionFixture(dispatcher, 1)
+        val b = SessionFixture(dispatcher, 2)
+        a.coordinator.bindLeases(leases)
+        b.coordinator.bindLeases(leases)
+        val id = a.coordinator.load(request("finished")).sessionId
+        val engine = a.engines.single()
+        engine.emit(YlEngineEvent.Snapshot(finished))
+        b.next = FakeSessionEngine().apply { onActivate = { needsExclusiveLease = false } }
+        b.coordinator.load(request("audio").withAutoplay(true))
+        runCurrent()
+        assertNull(leases.owner)
+        assertEquals(0, engine.restores)
+        a.coordinator.seekTo(AndroidSeekCommand(id, 800))
+        runCurrent()
+        assertEquals(800L, engine.position)
+        assertFalse(engine.playing)
+        assertTrue(b.engines.single().playing)
+        a.finish()
+        b.finish()
+    }
+
+    @Test fun `a peer can interrupt a pending preview without losing the latest seek or failing the session`() = runTest {
+        val dispatcher = StandardTestDispatcher(testScheduler)
+        val leases = YlDecoderLeaseCoordinator(dispatcher) { testScheduler.currentTime }
+        val a = SessionFixture(dispatcher, 1)
+        val b = SessionFixture(dispatcher, 2)
+        a.coordinator.bindLeases(leases)
+        b.coordinator.bindLeases(leases)
+        val id = a.coordinator.load(request("finished")).sessionId
+        val engine = a.engines.single()
+        engine.emit(YlEngineEvent.Snapshot(finished))
+        a.coordinator.onBackground()
+        runCurrent()
+        a.coordinator.onForeground()
+        runCurrent()
+        engine.restoreAcknowledgement = CompletableDeferred()
+        a.coordinator.seekTo(AndroidSeekCommand(id, 800))
+        runCurrent()
+        assertEquals(1, engine.restores)
+        a.coordinator.seekTo(AndroidSeekCommand(id, 1600))
+        b.coordinator.load(request("video").withAutoplay(true))
+        runCurrent()
+        assertNull(a.coordinator.initialState.failure)
+        assertTrue(b.engines.single().playing)
+        engine.restoreAcknowledgement?.complete(Unit)
+        a.coordinator.play(AndroidSessionCommand(id))
+        assertEquals(1600L, engine.position)
+        assertTrue(engine.playing)
+        assertFalse(b.engines.single().playing)
+        a.finish()
+        b.finish()
     }
 
     @Test fun `completion during activation cancels pending autoplay`() = runTest {

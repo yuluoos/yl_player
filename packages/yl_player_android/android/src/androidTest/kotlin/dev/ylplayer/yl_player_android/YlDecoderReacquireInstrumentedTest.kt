@@ -12,11 +12,17 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class YlDecoderReacquireInstrumentedTest {
-    @Test fun pauseBeforePeerReleaseReturnsDecoderAndAllowsRetry() = runScenario(foreground = false)
+    private enum class Scenario { PEER, PAUSED, FINISHED, FINISHED_WITH_PEER }
 
-    @Test fun pausedForegroundRestoreCompletesBeforeExplicitReplay() = runScenario(foreground = true)
+    @Test fun pauseBeforePeerReleaseReturnsDecoderAndAllowsRetry() = runScenario(Scenario.PEER)
 
-    private fun runScenario(foreground: Boolean) = runBlocking<Unit> {
+    @Test fun pausedForegroundRestoreCompletesBeforeExplicitReplay() = runScenario(Scenario.PAUSED)
+
+    @Test fun completedForegroundWaitsForInteriorSeek() = runScenario(Scenario.FINISHED)
+
+    @Test fun completedForegroundLeavesPeerPlaying() = runScenario(Scenario.FINISHED_WITH_PEER)
+
+    private fun runScenario(scenario: Scenario) = runBlocking<Unit> {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val context = instrumentation.targetContext
         fun mark(step: String) = instrumentation.sendStatus(2, android.os.Bundle().apply {
@@ -102,7 +108,53 @@ class YlDecoderReacquireInstrumentedTest {
                 b.coordinator.bindLeases(leases)
                 withTimeout(30000) {
                     val first = a.start()
-                    if (foreground) {
+                    if (scenario == Scenario.FINISHED || scenario == Scenario.FINISHED_WITH_PEER) {
+                        while (a.coordinator.initialState.status != AndroidPlaybackStatus.COMPLETED) {
+                            check(a.coordinator.initialState.failure == null)
+                            delay(20)
+                        }
+                        val end = a.coordinator.initialState.timeline.positionMs
+                        a.coordinator.onBackground()
+                        while (leases.owner != null) delay(20)
+                        val withPeer = scenario == Scenario.FINISHED_WITH_PEER
+                        acknowledge.complete(Unit)
+                        if (withPeer) b.start()
+                        val owner = leases.owner
+                        val frames = b.frames.get()
+                        val position = b.coordinator.initialState.timeline.positionMs
+                        a.coordinator.onForeground()
+                        delay(350)
+                        mark("finished peer=$withPeer end=$end restores=${a.restores} sameOwner=${owner === leases.owner} B=${b.coordinator.initialState.status}")
+                        assertSame(owner, leases.owner)
+                        assertEquals(0, a.restores)
+                        assertEquals(AndroidPlaybackStatus.COMPLETED, a.coordinator.initialState.status)
+                        assertEquals(end, a.coordinator.initialState.timeline.positionMs)
+                        a.coordinator.seekTo(AndroidSeekCommand(first.sessionId, 1000))
+                        if (withPeer) {
+                            b.progress(frames, position)
+                            delay(200)
+                            assertSame(owner, leases.owner)
+                            assertEquals(0, a.restores)
+                            mark("B uninterrupted frames=${b.frames.get() - frames} position=$position to ${b.coordinator.initialState.timeline.positionMs}")
+                        } else {
+                            while (a.coordinator.initialState.status != AndroidPlaybackStatus.PAUSED) {
+                                check(a.coordinator.initialState.failure == null)
+                                delay(20)
+                            }
+                            delay(250)
+                            val state = a.coordinator.initialState
+                            mark("preview status=${state.status} position=${state.timeline.positionMs}")
+                            assertEquals(AndroidPlaybackStatus.PAUSED, state.status)
+                            assertTrue(state.timeline.positionMs in 950L..1100L)
+                        }
+                        val before = a.frames.get()
+                        a.coordinator.play(first)
+                        a.progress(before, 1000)
+                        assertEquals(1, a.restores)
+                        mark("finished replay frames=${a.frames.get() - before} position=${a.coordinator.initialState.timeline.positionMs}")
+                        return@withTimeout
+                    }
+                    if (scenario == Scenario.PAUSED) {
                         a.coordinator.pause(first)
                         while (a.coordinator.initialState.status != AndroidPlaybackStatus.PAUSED) delay(20)
                         val owner = checkNotNull(leases.owner)

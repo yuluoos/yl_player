@@ -73,6 +73,10 @@ internal class YlDecoderLeaseCoordinator(
     var owner: YlDecoderLeaseParticipant? = null
         private set
 
+    // A paused preview must not cancel an in-flight request or evict a playing peer.
+    fun canPreview(candidate: YlDecoderLeaseParticipant) =
+        !candidate.needsExclusiveLease || (owner == null && current?.isCompleted != false)
+
     suspend fun acquire(
         candidate: YlDecoderLeaseParticipant,
         former: YlDecoderLeaseParticipant? = null,
@@ -144,7 +148,8 @@ internal class YlDecoderLeaseCoordinator(
                     }
                     candidate.commitLease()
                     committed = true
-                    if (exclusive) owner = if (candidate.needsExclusiveLease) candidate else originalOwner?.takeIf {
+                    // Rollback may have relinquished a completed video without reopening it.
+                    if (exclusive) owner = if (candidate.needsExclusiveLease) candidate else owner?.takeIf {
                         it.terminalRelease == null && (it !in snapshots || it in restored)
                     }
                     snapshots.keys.filterNot { it in restored }.forEach { it.deactivateAfterLeaseTransfer() }

@@ -2343,6 +2343,11 @@
       "path": "docs/superpowers/reports/2026-12-19-android-decoder-reacquire.md",
       "sha256": "e0a4b4177b27bc8cc5385732b8975b14e1dcaff841689bea76e7a2758ac408b8",
       "kind": "report"
+    },
+    "android-completed-restore-20261219": {
+      "path": "docs/superpowers/reports/2026-12-19-android-completed-restore.md",
+      "sha256": "abd9750a20226b4b98e621a64a2aa19a472566fe986c55992937bd39711299ad",
+      "kind": "report"
     }
   },
   "rows": [
@@ -3798,7 +3803,8 @@
         "android-restore-failure-20261219",
         "android-audio-handoff-20261219",
         "android-pause-handoff-20261219",
-        "android-decoder-reacquire-20261219"
+        "android-decoder-reacquire-20261219",
+        "android-completed-restore-20261219"
       ],
       "acceptance": "apple-1202-android-reg-api-acceptance",
       "nextAction": "revalidate-on-relevant-source-or-acceptance-change"
