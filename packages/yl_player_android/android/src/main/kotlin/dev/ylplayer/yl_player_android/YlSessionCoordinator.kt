@@ -22,6 +22,7 @@ private class YlIntentOrder {
 }
 private data class YlSelectionVersions(val track: Long, val timeline: Long)
 private data class YlPendingSeek(val ticket: Long, val positionMs: Long)
+private class WithdrawnPlay : CancellationException()
 
 /** Main-owned transaction authority. Worker results enter only through immutable session identity. */
 internal class YlSessionCoordinator(
@@ -117,7 +118,7 @@ internal class YlSessionCoordinator(
                 focusPaused = false; duckMultiplier = 1.0; audioIntended = false
                 // The in-flight replacement was requested before the interruption too.
                 autoplayBlockedThrough = loadSequence
-                activeLease?.desiredPlay = false
+                activeLease?.withdrawPlay()
                 if (autoplayPending == identity) autoplayPending = null
                 if (backgrounded) backgroundPlayIntent = identity to false
             }
@@ -419,6 +420,13 @@ internal class YlSessionCoordinator(
         var desiredPosition: Long? = null
         var desiredLiveEdge: Boolean? = null
         var desiredPlay: Boolean? = null
+        fun withdrawPlay() {
+            desiredPlay = false
+            // Only an explicit Play can bring a displaced session back. Until
+            // commit, cancelling it must restore the peer instead of taking its
+            // decoder just to display a paused frame.
+            if (displacedByPeer && suspended != null) leases.cancelAcquisition(this, WithdrawnPlay())
+        }
         var desiredConstraints: AndroidVideoConstraintsMessage? = null
         val trackIntent = YlIntentOrder()
         val videoTrackIntent = YlIntentOrder()
@@ -727,7 +735,13 @@ internal class YlSessionCoordinator(
             current(command.sessionId)
             if (!audioIntended) return@withLock
             if (backgrounded) backgroundPlayIntent = current.identity to true else {
-                lease?.takeIf { it.quiescing || it.suspended != null }?.let { leases.acquire(it) {} }
+                if (lease != null && (lease.quiescing || lease.suspended != null)) {
+                    try { leases.acquire(lease) {} }
+                    catch (_: WithdrawnPlay) {
+                        currentCoroutineContext().ensureActive()
+                        return@withLock
+                    }
+                }
                 lease?.ensureResourcesUsable()
                 playWithAudio(current.engine)
             }
@@ -737,7 +751,7 @@ internal class YlSessionCoordinator(
         val session = current(command.sessionId)
         val lease = checkNotNull(activeLease)
         if (lease.completedTimeline != null) return
-        lease.desiredPlay = false
+        lease.withdrawPlay()
         audioIntended = false; audioGeneration++
         if (autoplayPending == session.identity) autoplayPending = null
         // A foreground transition may still be applying an earlier background Play.

@@ -29,6 +29,155 @@ class YlSessionRestoreFailureTest {
         suspend fun close() { first.finish(); peer.finish() }
     }
 
+    @Test fun pauseBeforePeerAcknowledgesDoesNotStealDecoder() = runTest {
+        val p = Players(StandardTestDispatcher(testScheduler))
+        val play = p.displace()
+        val peer = p.peer.engines.single()
+        val owner = p.leases.owner
+        val released = CompletableDeferred<Unit>()
+        peer.quiesceAcknowledgement = released
+        val attempt = async { p.first.coordinator.play(play) }
+        runCurrent()
+        assertEquals(1, peer.quiesces)
+        p.first.coordinator.pause(play)
+        runCurrent()
+        assertFalse(attempt.isCompleted)
+        released.complete(Unit)
+        attempt.await()
+        runCurrent()
+        assertSame(owner, p.leases.owner)
+        assertTrue(peer.playing)
+        assertEquals(0, p.old.restores)
+        assertEquals(1, peer.restores)
+        assertTrue(p.first.events.failures.isEmpty())
+        p.first.coordinator.play(play)
+        assertTrue(p.old.playing)
+        assertEquals(1_234L, p.old.position)
+        assertFalse(peer.playing)
+        p.close()
+    }
+
+    @Test fun pauseDuringRestoreReturnsDecoderWithoutWaitingForVideoReadiness() = runTest {
+        val p = Players(StandardTestDispatcher(testScheduler))
+        val play = p.displace()
+        val owner = p.leases.owner
+        val ready = CompletableDeferred<Unit>()
+        p.old.restoreAcknowledgement = ready
+        val attempt = async { p.first.coordinator.play(play) }
+        runCurrent()
+        assertEquals(1, p.old.restores)
+        p.first.coordinator.pause(play)
+        runCurrent()
+        assertTrue(attempt.isCompleted)
+        attempt.await()
+        assertSame(owner, p.leases.owner)
+        assertTrue(p.peer.engines.single().playing)
+        assertFalse(p.old.playing)
+        assertEquals("abandon", p.driver.calls.last())
+        assertEquals(0, p.old.disposals)
+        ready.complete(Unit)
+        runCurrent()
+        assertSame(owner, p.leases.owner)
+        p.first.coordinator.play(play)
+        assertTrue(p.old.playing)
+        p.close()
+    }
+
+    @Test fun pauseDuringForegroundReacquisitionLeavesPeerPlaying() = runTest {
+        val p = Players(StandardTestDispatcher(testScheduler))
+        val play = p.displace()
+        val owner = p.leases.owner
+        p.first.coordinator.onBackground()
+        runCurrent()
+        p.first.coordinator.play(play)
+        p.old.restoreAcknowledgement = CompletableDeferred()
+        p.first.coordinator.onForeground()
+        runCurrent()
+        assertEquals(1, p.old.restores)
+        p.first.coordinator.pause(play)
+        runCurrent()
+        assertTrue(p.peer.engines.single().playing)
+        assertSame(owner, p.leases.owner)
+        assertTrue(p.first.events.failures.isEmpty())
+        p.old.restoreAcknowledgement!!.complete(Unit)
+        p.first.coordinator.play(play)
+        assertTrue(p.old.playing)
+        assertFalse(p.old.backgrounded)
+        p.close()
+    }
+
+    @Test fun pausingDisplacedSessionDoesNotCancelItsReplacementLoad() = runTest {
+        val p = Players(StandardTestDispatcher(testScheduler))
+        val old = p.displace()
+        val gate = CompletableDeferred<Unit>()
+        p.first.next = FakeSessionEngine().apply { preparation = gate }
+        val pending = async { p.first.coordinator.load(request("replacement").withAutoplay(true)) }
+        runCurrent()
+        p.first.coordinator.pause(old)
+        runCurrent()
+        assertFalse(pending.isCompleted)
+        assertTrue(p.peer.engines.single().playing)
+        gate.complete(Unit)
+        val next = pending.await()
+        runCurrent()
+        assertEquals(next.sessionId, p.leases.owner?.leaseId)
+        assertTrue(p.first.engines.last().playing)
+        assertEquals(0, p.old.restores)
+        p.close()
+    }
+
+    @Test fun immediateRetryWaitsForCancelledTransferToRestorePeer() = runTest {
+        val p = Players(StandardTestDispatcher(testScheduler))
+        val play = p.displace()
+        val peer = p.peer.engines.single()
+        val rollback = CompletableDeferred<Unit>()
+        peer.restoreAcknowledgement = rollback
+        val ready = CompletableDeferred<Unit>()
+        p.old.restoreAcknowledgement = ready
+        val attempt = async { p.first.coordinator.play(play) }
+        runCurrent()
+        p.first.coordinator.pause(play)
+        val retry = async { p.first.coordinator.play(play) }
+        runCurrent()
+        assertEquals(1, peer.restores)
+        assertFalse(attempt.isCompleted)
+        assertFalse(retry.isCompleted)
+        assertEquals(1, p.old.restores)
+        ready.complete(Unit)
+        rollback.complete(Unit)
+        attempt.await()
+        retry.await()
+        runCurrent()
+        assertTrue(p.old.playing)
+        assertEquals(2, p.old.restores)
+        assertEquals(play.sessionId, p.leases.owner?.leaseId)
+        assertTrue(p.first.events.failures.isEmpty())
+        p.close()
+    }
+
+    @Test fun permanentAudioInterruptionAlsoWithdrawsPendingReacquisition() = runTest {
+        for (change in listOf(YlAudioFocusChange.LOSS, YlAudioFocusChange.NOISY)) {
+            val p = Players(StandardTestDispatcher(testScheduler))
+            val play = p.displace()
+            val peer = p.leases.owner
+            p.old.restoreAcknowledgement = CompletableDeferred()
+            val attempt = async { p.first.coordinator.play(play) }
+            runCurrent()
+            assertEquals(1, p.old.restores)
+            if (change == YlAudioFocusChange.LOSS) p.driver.listener!!(change) else p.driver.noisy!!()
+            runCurrent()
+            assertTrue(attempt.isCompleted)
+            attempt.await()
+            assertSame(peer, p.leases.owner)
+            assertTrue(p.peer.engines.single().playing)
+            assertFalse(p.old.playing)
+            assertEquals("abandon", p.driver.calls.last())
+            assertTrue(p.first.events.failures.isEmpty())
+            p.old.restoreAcknowledgement!!.complete(Unit)
+            p.close()
+        }
+    }
+
     @Test fun failedReplayRetiresOnlyTheBrokenSessionAndKeepsTheOriginalError() = runTest {
         for (callback in listOf(false, true)) {
             val p = Players(StandardTestDispatcher(testScheduler))

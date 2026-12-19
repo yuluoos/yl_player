@@ -247,6 +247,12 @@ internal class YlDecoderLeaseCoordinator(
             retiring.remove(participant)
         }
     }
+    /** Withdraw only this participant's own request. A peer handing its decoder
+     * back, or a new load on the same player, must still complete normally. */
+    fun cancelAcquisition(participant: YlDecoderLeaseParticipant, cause: CancellationException) {
+        val job = latestByPlayer[participant.playerLeaseId] ?: return
+        if (jobs[job] === participant) job.cancel(cause)
+    }
     fun cancel(playerId: String) {
         jobs.filterValues { it.playerLeaseId == playerId }.keys.toList().forEach { it.cancel() }
         if (currentParticipant?.playerLeaseId == playerId || owner?.playerLeaseId == playerId) current?.cancel()

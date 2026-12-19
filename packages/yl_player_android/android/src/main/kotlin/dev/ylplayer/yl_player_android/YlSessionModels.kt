@@ -83,6 +83,8 @@ internal data class YlEngineSnapshot(
     val livePlayback: AndroidLivePlaybackStateMessage? = null,
     val videoSelection: AndroidVideoSelectionMessage = AndroidVideoSelectionMessage(
         reason = "initial"),
+    // A retained PAUSED snapshot alone does not prove that the current decoder is ready.
+    val decoderReadyWhilePaused: Boolean = false,
 )
 internal sealed interface YlEngineEvent {
     data class Snapshot(val value: YlEngineSnapshot) : YlEngineEvent

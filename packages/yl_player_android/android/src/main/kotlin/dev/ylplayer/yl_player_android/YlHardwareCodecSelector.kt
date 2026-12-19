@@ -5,6 +5,7 @@ import androidx.media3.common.MimeTypes
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.mediacodec.MediaCodecInfo
 import androidx.media3.exoplayer.mediacodec.MediaCodecSelector
+import dev.ylplayer.yl_player_android.pigeon.AndroidPlaybackStatus
 
 internal data class YlCodecDescriptor(
     val name: String,
@@ -170,7 +171,11 @@ internal class YlInitializedDecoderGate(private val policy: dev.ylplayer.yl_play
     fun resetForEpoch() { if (ready.isCompleted) reset() }
     fun fail(kind: YlFailureKind, cause: Throwable? = null) { ready.completeExceptionally(YlBoundaryException(kind, cause)) }
     fun accept(snapshot: YlEngineSnapshot) {
-        if (snapshot.status !in listOf(dev.ylplayer.yl_player_android.pigeon.AndroidPlaybackStatus.READY, dev.ylplayer.yl_player_android.pigeon.AndroidPlaybackStatus.PLAYING)) return
+        when (snapshot.status) {
+            AndroidPlaybackStatus.READY, AndroidPlaybackStatus.PLAYING -> Unit
+            AndroidPlaybackStatus.PAUSED -> if (!snapshot.decoderReadyWhilePaused) return
+            else -> return
+        }
         if (policy == dev.ylplayer.yl_player_android.pigeon.AndroidDecoderPolicy.HARDWARE_REQUIRED) {
             if (snapshot.videoTracks.isEmpty() && snapshot.audioTracks.isNotEmpty()) { ready.complete(snapshot); return }
             // READY with declared but unselected video cannot initialize a

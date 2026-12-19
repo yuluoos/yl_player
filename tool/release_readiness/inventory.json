@@ -2338,6 +2338,11 @@
       "path": "docs/superpowers/reports/2026-12-19-android-pause-handoff.md",
       "sha256": "68532e23c00de535f67c0aba7afec2c4f0ba9b79f2412a7803ec298d7b6c2a95",
       "kind": "report"
+    },
+    "android-decoder-reacquire-20261219": {
+      "path": "docs/superpowers/reports/2026-12-19-android-decoder-reacquire.md",
+      "sha256": "e0a4b4177b27bc8cc5385732b8975b14e1dcaff841689bea76e7a2758ac408b8",
+      "kind": "report"
     }
   },
   "rows": [
@@ -3792,7 +3797,8 @@
         "android-fallback-ownership-20261219",
         "android-restore-failure-20261219",
         "android-audio-handoff-20261219",
-        "android-pause-handoff-20261219"
+        "android-pause-handoff-20261219",
+        "android-decoder-reacquire-20261219"
       ],
       "acceptance": "apple-1202-android-reg-api-acceptance",
       "nextAction": "revalidate-on-relevant-source-or-acceptance-change"

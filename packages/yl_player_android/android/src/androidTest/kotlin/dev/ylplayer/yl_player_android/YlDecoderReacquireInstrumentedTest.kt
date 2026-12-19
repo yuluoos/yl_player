@@ -1,0 +1,163 @@
+package dev.ylplayer.yl_player_android
+
+import android.os.Handler
+import androidx.test.platform.app.InstrumentationRegistry
+import dev.ylplayer.yl_player_android.pigeon.*
+import io.flutter.view.TextureRegistry
+import java.io.File
+import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.AtomicReference
+import kotlinx.coroutines.*
+import org.junit.Assert.*
+import org.junit.Test
+
+class YlDecoderReacquireInstrumentedTest {
+    @Test fun pauseBeforePeerReleaseReturnsDecoderAndAllowsRetry() = runScenario(foreground = false)
+
+    @Test fun pausedForegroundRestoreCompletesBeforeExplicitReplay() = runScenario(foreground = true)
+
+    private fun runScenario(foreground: Boolean) = runBlocking<Unit> {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val context = instrumentation.targetContext
+        fun mark(step: String) = instrumentation.sendStatus(2, android.os.Bundle().apply {
+            putString("stream", "handoff $step\n")
+        })
+        val file = File.createTempFile("peer", ".mkv", context.cacheDir)
+        instrumentation.context.assets.open("format_matrix/mkv-avc-aac.mkv").use { input ->
+            file.outputStream().use(input::copyTo)
+        }
+        val source = AndroidSourceMessage(AndroidSourceKind.FILE, file.absolutePath,
+            AndroidStreamIntent.ON_DEMAND, AndroidMediaFormat.AUTOMATIC)
+        val options = AndroidLoadOptionsMessage(true,
+            bufferStrategy = AndroidBufferStrategyMessage(AndroidBufferKind.AUTOMATIC),
+            videoConstraints = AndroidVideoConstraintsMessage())
+        val player = AndroidPlayerOptionsMessage(AndroidDecoderPolicy.HARDWARE_PREFERRED,
+            AndroidAudioPolicy.APP_MANAGED, 100)
+        val leases = YlDecoderLeaseCoordinator()
+        val released = CompletableDeferred<Unit>()
+        val acknowledge = CompletableDeferred<Unit>()
+        val frameError = AtomicReference<Throwable?>()
+        class Video(val id: Long) {
+            val probe = YlDashSurfaceProbe(Handler(context.mainLooper))
+            val frames = AtomicInteger()
+            val output = YlVideoOutput(object : TextureRegistry.SurfaceTextureEntry {
+                override fun id() = id
+                override fun surfaceTexture() = probe.texture
+                override fun release() = Unit
+            })
+            var restores = 0
+            val factory = YlPlaybackEngineFactory { identity, media, load ->
+                val engine = YlMedia3Engine(context, identity, media, load, player)
+                object : YlPlaybackEngineAdapter by engine {
+                    override fun registerCallback(callback: (YlSessionIdentity, YlEngineEvent) -> Unit) {
+                        var previous: AndroidPlaybackStatus? = null
+                        engine.registerCallback { session, event ->
+                            if (event is YlEngineEvent.Snapshot && previous != event.value.status) {
+                                previous = event.value.status
+                                if (restores > 0) mark("video $id state=$previous")
+                            }
+                            callback(session, event)
+                        }
+                    }
+                    override suspend fun quiesce(): YlEngineRestorePoint {
+                        val point = engine.quiesce()
+                        mark("video $id yielded at ${point.positionMs} play=${point.playbackIntended}")
+                        if (id == 2L) {
+                            released.complete(Unit)
+                            acknowledge.await()
+                        }
+                        return point
+                    }
+                    override suspend fun restore(point: YlEngineRestorePoint, output: YlSessionVideoOutput) {
+                        restores++
+                        mark("video $id restoring at ${point.positionMs} play=${point.playbackIntended}")
+                        engine.restore(point, output)
+                        mark("video $id restored")
+                    }
+                }
+            }
+            val coordinator = YlSessionCoordinator(id, player, output, factory)
+            suspend fun start(): AndroidSessionCommand {
+                probe.observe({ _, _, _, _ -> frames.incrementAndGet() }, frameError::set)
+                coordinator.setVolume(0.0)
+                val reply = coordinator.load(AndroidLoadRequest("video$id", source, options))
+                progress(0, 0)
+                mark("video $id playing")
+                return AndroidSessionCommand(reply.sessionId)
+            }
+            suspend fun progress(before: Int, position: Long) {
+                while (frames.get() <= before || coordinator.initialState.status != AndroidPlaybackStatus.PLAYING ||
+                    coordinator.initialState.timeline.positionMs < position + 250) {
+                    frameError.get()?.let { throw it }
+                    check(coordinator.initialState.failure == null)
+                    delay(20)
+                }
+            }
+        }
+        val a = Video(1)
+        val b = Video(2)
+        try {
+            withContext(Dispatchers.Main) {
+                a.coordinator.bindLeases(leases)
+                b.coordinator.bindLeases(leases)
+                withTimeout(30000) {
+                    val first = a.start()
+                    if (foreground) {
+                        a.coordinator.pause(first)
+                        while (a.coordinator.initialState.status != AndroidPlaybackStatus.PAUSED) delay(20)
+                        val owner = checkNotNull(leases.owner)
+                        a.coordinator.onBackground()
+                        while (leases.owner != null) delay(20)
+                        a.coordinator.onForeground()
+                        while (leases.owner == null && a.coordinator.initialState.failure == null) delay(20)
+                        val state = a.coordinator.initialState
+                        mark("foreground status=${state.status} error=${state.failure?.code}")
+                        assertSame(owner, leases.owner)
+                        assertEquals(AndroidPlaybackStatus.PAUSED, state.status)
+                        val frames = a.frames.get()
+                        val position = state.timeline.positionMs
+                        a.coordinator.play(first)
+                        a.progress(frames, position)
+                        mark("foreground replay frames=${a.frames.get() - frames} position=$position to ${a.coordinator.initialState.timeline.positionMs}")
+                        return@withTimeout
+                    }
+                    b.start()
+                    val peer = leases.owner
+                    val position = b.coordinator.initialState.timeline.positionMs
+                    val attempt = async { a.coordinator.play(first) }
+                    released.await()
+                    a.coordinator.pause(first)
+                    mark("A paused before B acknowledged")
+                    assertFalse(attempt.isCompleted)
+                    val before = b.frames.get()
+                    acknowledge.complete(Unit)
+                    attempt.await()
+                    mark("peer retained=${leases.owner === peer} A restores=${a.restores} B restores=${b.restores}")
+                    assertSame(peer, leases.owner)
+                    assertEquals(0, a.restores)
+                    assertEquals(1, b.restores)
+                    b.progress(before, position)
+                    mark("B frames=${b.frames.get() - before} position=$position to ${b.coordinator.initialState.timeline.positionMs}")
+                    assertEquals(AndroidPlaybackStatus.PAUSED, a.coordinator.initialState.status)
+                    val old = a.frames.get()
+                    val saved = a.coordinator.initialState.timeline.positionMs
+                    a.coordinator.play(first)
+                    a.progress(old, saved)
+                    mark("retry A frames=${a.frames.get() - old} position=$saved to ${a.coordinator.initialState.timeline.positionMs}")
+                    assertEquals(AndroidPlaybackStatus.PAUSED, b.coordinator.initialState.status)
+                }
+            }
+        } finally {
+            acknowledge.complete(Unit)
+            try {
+                withContext(Dispatchers.Main) {
+                    withTimeout(10000) { awaitAll(a.coordinator.close(), b.coordinator.close()) }
+                }
+            } finally {
+                a.probe.close()
+                b.probe.close()
+                file.delete()
+            }
+        }
+    }
+}

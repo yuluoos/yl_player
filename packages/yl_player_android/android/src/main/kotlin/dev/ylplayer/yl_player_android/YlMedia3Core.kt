@@ -1333,7 +1333,10 @@ internal class YlMedia3Core(
                 "error" -> AndroidPlaybackStatus.FAILED
                 else -> AndroidPlaybackStatus.LOADING
             }, timeline, geometry, audioTracks.toList(), videoTracks.toList(),
-            decoderEvidence.mode(decoderName), decoderName, metrics(timeline), hasBeenReady, livePlayback = livePlaybackState(timeline.isLive), videoSelection = videoSelection.message())))
+            decoderEvidence.mode(decoderName), decoderName, metrics(timeline), hasBeenReady,
+            livePlayback = livePlaybackState(timeline.isLive), videoSelection = videoSelection.message(),
+            decoderReadyWhilePaused = status == "paused" && active && !stopped &&
+                exoPlayer.playbackState == Player.STATE_READY)))
     }
     private fun visibleVideoGeometry(): AndroidVideoGeometryMessage? {
         if (isDashGap(exoPlayer.currentTracks)) return null
