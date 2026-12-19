@@ -2378,6 +2378,11 @@
       "path": "docs/superpowers/reports/2026-12-20-android-track-during-prepare.md",
       "sha256": "ee5dad1384f55058c4323ccca06febb56d8808b691546b21bf90cdbb57a6dda5",
       "kind": "report"
+    },
+    "android-fallback-position-20261220": {
+      "path": "docs/superpowers/reports/2026-12-20-android-fallback-position.md",
+      "sha256": "6a0b917888e8baa6b0a0ad60260083dac38d56a0fedb19f9d20b1e984018346c",
+      "kind": "report"
     }
   },
   "rows": [
@@ -4032,7 +4037,8 @@
         "android-jvm-and-emulators-fca3d1ca",
         "decoder-regression-20261202",
         "android-cph2065-reg-dec",
-        "android-cph2065-reg-dec-acceptance"
+        "android-cph2065-reg-dec-acceptance",
+        "android-fallback-position-20261220"
       ],
       "acceptance": "android-cph2065-reg-dec-acceptance",
       "nextAction": "retain-source-bound-acceptance"

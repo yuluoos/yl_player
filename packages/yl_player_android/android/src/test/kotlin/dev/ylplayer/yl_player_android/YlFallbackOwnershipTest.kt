@@ -1,5 +1,7 @@
 package dev.ylplayer.yl_player_android
 
+import dev.ylplayer.yl_player_android.pigeon.AndroidPlaybackStatus
+import dev.ylplayer.yl_player_android.pigeon.AndroidMetricsMessage
 import kotlinx.coroutines.*
 import kotlinx.coroutines.test.*
 import kotlin.test.*
@@ -21,6 +23,79 @@ class YlFallbackOwnershipTest {
             managed.play()
         }
         fun fail() = primary.emit(YlEngineEvent.Failed(YlFailureKind.DECODER_UNSUPPORTED))
+    }
+
+    @Test fun fallbackUsesTheFinalPrimaryPositionInsteadOfOldProgressOrStartupSnapshots() = runTest {
+        val f = Fixture(StandardTestDispatcher(testScheduler))
+        f.start()
+        f.primary.emit(YlEngineEvent.Snapshot(YlEngineSnapshot(AndroidPlaybackStatus.PLAYING,
+            timeline = emptyTimeline().copy(positionMs = 300))))
+        f.primary.emit(YlEngineEvent.Tick(emptyTimeline().copy(positionMs = 3500), AndroidMetricsMessage()))
+        f.primary.position = 3670
+        f.events.clear()
+        f.fallback.onActivate = {
+            f.fallback.emit(YlEngineEvent.Tick(emptyTimeline(), AndroidMetricsMessage()))
+            f.fallback.emit(YlEngineEvent.Snapshot(YlEngineSnapshot(AndroidPlaybackStatus.READY)))
+        }
+        f.fail()
+        runCurrent()
+        assertEquals(3670L, f.fallback.position)
+        assertTrue(f.fallback.playing)
+        assertEquals(1, f.events.filterIsInstance<YlEngineEvent.BackendChanged>().size)
+        assertTrue(f.events.filterIsInstance<YlEngineEvent.Tick>().none { it.timeline.positionMs < 3670 })
+        assertTrue(f.events.filterIsInstance<YlEngineEvent.Snapshot>().none { it.value.timeline.positionMs < 3670 })
+        f.managed.dispose().await()
+    }
+
+    @Test fun fallbackWaitsForActivationBeforeApplyingASeekDuringRecovery() = runTest {
+        val f = Fixture(StandardTestDispatcher(testScheduler))
+        f.start()
+        f.primary.position = 8100
+        val opening = CompletableDeferred<Unit>()
+        f.fallback.preparation = opening
+        f.fail()
+        runCurrent()
+        val seek = async { f.managed.seekTo(1300) }
+        runCurrent()
+        val premature = seek.isCompleted
+        val earlyPosition = f.fallback.position
+        opening.complete(Unit)
+        seek.await()
+        runCurrent()
+        assertFalse(premature)
+        assertEquals(0L, earlyPosition)
+        assertEquals(1300L, f.fallback.position)
+        f.managed.dispose().await()
+    }
+
+    @Test fun pausedFallbackKeepsThePositionReachedAfterAnEarlierSeek() = runTest {
+        val f = Fixture(StandardTestDispatcher(testScheduler))
+        f.start()
+        f.managed.seekTo(2000)
+        f.primary.position = 4500
+        f.managed.pause()
+        f.fail()
+        runCurrent()
+        assertEquals(4500L, f.fallback.position)
+        assertFalse(f.fallback.playing)
+        f.managed.dispose().await()
+    }
+
+    @Test fun stopWhileOpeningFallbackDoesNotSeekTheAbandonedDecoder() = runTest {
+        val f = Fixture(StandardTestDispatcher(testScheduler))
+        f.start()
+        f.fallback.preparation = CompletableDeferred()
+        f.fail()
+        runCurrent()
+        val seek = async { runCatching { f.managed.seekTo(2400) } }
+        runCurrent()
+        f.managed.cancelPendingReads()
+        f.managed.stop()
+        runCurrent()
+        assertEquals(0L, f.fallback.position)
+        assertTrue(seek.await().isFailure)
+        assertTrue(f.events.isEmpty())
+        f.managed.dispose().await()
     }
 
     @Test fun queuedFallbackCannotReclaimTheSameOutputAfterRestore() = runTest {

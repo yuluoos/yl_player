@@ -17,8 +17,12 @@ internal object YlPcmReference {
     }
     fun verify(track: Int, rows: List<YlNativePcmChunk>, targetUs: Long) {
         val tracks=reference.getJSONArray("tracks")
+        // Track 1 is a packet copy of mkv-avc-ac3-51. The shared stereo
+        // reference uses fixed mix levels, whereas Android follows the
+        // stream's Lo/Ro metadata. Use the pinned unmixed samples instead.
+        val channels = if (track == 1) 6 else 2
         val ref=(0 until tracks.length()).map { tracks.getJSONObject(it) }
-            .single { it.getInt("track")==track && it.getInt("channels")==2 }
+            .single { it.getInt("track")==track && it.getInt("channels")==channels }
         val packets=ref.getJSONArray("packetFrames")
         val rate=ref.getInt("rate"); val total=ref.getInt("frames")
         val packet=(0 until packets.length()).map { packets.getJSONObject(it) }.first {
@@ -53,7 +57,17 @@ internal object YlPcmReference {
             val bytes=android.util.Base64.decode(window.getString("f32le"),android.util.Base64.DEFAULT)
             val expected=ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN).asFloatBuffer()
             var peak=0f
-            for(i in 0 until 8192) peak=max(peak,abs(samples[(index-start)*2+i]-expected.get((index-window.getInt("start"))*2+i)))
+            val offset = index - window.getInt("start")
+            for (i in 0 until 8192) {
+                val frame = (offset + i / 2) * channels
+                val side = i % 2
+                val sample = if (channels == 2) expected.get(frame + side) else {
+                    // FL, FR, FC, LFE, SL, SR. Normalize each side without LFE.
+                    (expected.get(frame + side) + AC3_CENTER * expected.get(frame + 2) +
+                        AC3_SURROUND * expected.get(frame + 4 + side)) / (1 + AC3_CENTER + AC3_SURROUND)
+                }
+                peak = max(peak, abs(samples[(index - start) * 2 + i] - sample))
+            }
             assertTrue("track=$track window=$index unshifted PCM error=$peak",peak<0.0002f)
         }
         val last=rows.last();val end=packets.getJSONObject(packets.length()-1)
@@ -61,4 +75,7 @@ internal object YlPcmReference {
             last.presentationTimeUs+(last.data.size/4)*1000000L/rate)
         android.util.Log.i("P03_PCM_BOUNDARY","track=$track target=$targetUs frames=${samples.size/2} first=$firstPts last=${last.presentationTimeUs} referenceWindows=true")
     }
+
+    private const val AC3_CENTER = 0.59460354f
+    private const val AC3_SURROUND = 0.5f
 }

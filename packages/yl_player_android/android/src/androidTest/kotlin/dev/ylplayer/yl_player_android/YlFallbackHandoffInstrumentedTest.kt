@@ -25,10 +25,13 @@ import org.junit.Test
 class YlFallbackHandoffInstrumentedTest {
     @Test fun quiesceFreesTheSurfaceAndRollbackPresentsNewFrames() = checkRollback()
 
+    @Test fun fallbackAtZeroOverridesTheOriginalStartOffset() = checkRollback(resumeAtMs = 0)
+
     @Test fun liveRollbackKeepsTheStreamAndResumesAtANewKeyFrame() = checkContinuousStream(true)
     @Test fun rollbackWithoutRangeSupportKeepsTheResponseOpen() = checkContinuousStream(false)
+    @Test fun fallbackWithoutRangeSupportDoesNotSeekOrReconnect() = checkContinuousStream(false, resumeAtMs = 900)
 
-    private fun checkContinuousStream(live: Boolean) {
+    private fun checkContinuousStream(live: Boolean, resumeAtMs: Long? = null) {
         val assets = InstrumentationRegistry.getInstrumentation().context.assets
         val bytes = assets.open("format_matrix/ts-avc-ac3.ts").use { it.readBytes() }
         MockWebServer().use { server ->
@@ -39,7 +42,7 @@ class YlFallbackHandoffInstrumentedTest {
             server.enqueue(MockResponse().setResponseCode(416))
             val source = AndroidSourceMessage(AndroidSourceKind.NETWORK, "http://127.0.0.1:${server.port}/live.ts",
                 if (live) AndroidStreamIntent.LIVE else AndroidStreamIntent.ON_DEMAND, AndroidMediaFormat.AUTOMATIC)
-            checkRollback(source, live)
+            checkRollback(source, live, resumeAtMs)
             assertEquals(1, server.requestCount)
         }
     }
@@ -75,6 +78,7 @@ class YlFallbackHandoffInstrumentedTest {
     private fun checkRollback(
         source: AndroidSourceMessage? = null,
         live: Boolean = false,
+        resumeAtMs: Long? = null,
         beforeRollback: () -> Unit = {},
     ) = runBlocking<Unit> {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
@@ -93,11 +97,13 @@ class YlFallbackHandoffInstrumentedTest {
         val failure = AtomicReference<Throwable?>()
         probe.observe({ _, _, _, _ -> pixels.incrementAndGet() }, failure::set)
         val seeks = mutableListOf<Long>()
+        val firstReadyMs = AtomicLong(-1)
         fun engine(id: String, pts: AtomicLong, stream: AndroidSourceMessage? = null) = YlNativeFallbackEngine(
             context, YlSessionIdentity(id, "load-$id"),
             stream ?: AndroidSourceMessage(AndroidSourceKind.FILE, file.absolutePath, AndroidStreamIntent.ON_DEMAND,
                 AndroidMediaFormat.AUTOMATIC),
-            AndroidLoadOptionsMessage(false, bufferStrategy = AndroidBufferStrategyMessage(AndroidBufferKind.AUTOMATIC),
+            AndroidLoadOptionsMessage(false, startPositionMs = if (resumeAtMs == 0L && id == "original") 1500 else null,
+                bufferStrategy = AndroidBufferStrategyMessage(AndroidBufferKind.AUTOMATIC),
                 videoConstraints = AndroidVideoConstraintsMessage()),
             AndroidPlayerOptionsMessage(AndroidDecoderPolicy.HARDWARE_PREFERRED, AndroidAudioPolicy.APP_MANAGED, 100),
             dispatcher = Dispatchers.Unconfined, observeVideo = pts::set,
@@ -107,6 +113,8 @@ class YlFallbackHandoffInstrumentedTest {
             },
         ).also { engine ->
             engine.registerCallback { _, event ->
+                if (id == "original" && event is YlEngineEvent.Snapshot && event.value.status == AndroidPlaybackStatus.READY)
+                    firstReadyMs.compareAndSet(-1, event.value.timeline.positionMs)
                 if (event is YlEngineEvent.Failed) failure.set(AssertionError(event.kind.toString(), event.cause))
             }
         }
@@ -122,7 +130,11 @@ class YlFallbackHandoffInstrumentedTest {
         }
         try {
             original.prepare()
-            original.activate(output)
+            if (resumeAtMs != null) {
+                original.activateAfterFailure(output, YlEngineRestorePoint(resumeAtMs, false, false))
+                assertEquals(0L, firstReadyMs.get())
+                assertTrue(seeks.isEmpty())
+            } else original.activate(output)
             original.setVolume(0.0)
             original.play()
             expectFrames(originalPts, 200_000, 0)

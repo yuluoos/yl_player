@@ -37,6 +37,11 @@ internal interface YlPlaybackEngineAdapter {
     fun markCommitted() {}
     suspend fun prepare()
     suspend fun activate(output: YlSessionVideoOutput)
+    /** First activation of a replacement backend for an already running session. */
+    suspend fun activateAfterFailure(output: YlSessionVideoOutput, point: YlEngineRestorePoint) {
+        activate(output)
+        if (point.liveEdge) seekToLiveEdge() else if (point.positionMs > 0) seekTo(point.positionMs)
+    }
     suspend fun quiesce(): YlEngineRestorePoint
     suspend fun restore(point: YlEngineRestorePoint, output: YlSessionVideoOutput)
     suspend fun play()

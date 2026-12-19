@@ -38,14 +38,13 @@ internal class YlManagedAndroidEngine(
     private class Attachment(val output: YlSessionVideoOutput) {
         var recovery: Job? = null
         var failure: Throwable? = null
+        var resuming = false
     }
     private var attachment: Attachment? = null
     private var fallbackAttempted = false
     private var closed = false
     private var closeResult: Deferred<Unit>? = null
     private var playing = false
-    private var positionMs = 0L
-    private var liveEdge = false
     private var speed = 1.0
     private var volume = 1.0
     private var audioTrack: String? = null
@@ -61,10 +60,12 @@ internal class YlManagedAndroidEngine(
     private fun bind(engine: YlPlaybackEngineAdapter) {
         engine.registerCallback { eventIdentity, event ->
             if (closed || eventIdentity != identity || engine !== current) return@registerCallback
+            // The replacement's opening ticks and initial snapshots describe its
+            // own start, before it has applied the interrupted video's position.
+            if (attachment?.resuming == true && (event is YlEngineEvent.Tick || event is YlEngineEvent.Snapshot)) return@registerCallback
             val forwarded = if (event is YlEngineEvent.Snapshot) {
                 // A decoder fallback after an EOF seek must not replay a finished session.
                 if (event.value.status == AndroidPlaybackStatus.COMPLETED) playing = false
-                positionMs = event.value.timeline.positionMs
                 val incoming = event.value.videoSelection
                 // Backend replacement stays in this session. A fallback that cannot select video
                 // reports only its default initial state, not a new accepted selection intent.
@@ -88,7 +89,7 @@ internal class YlManagedAndroidEngine(
             switchLock.withLock {
                 if (attachment !== active || current !== engine) return@withLock
                 try {
-                    switchToFallback(active)
+                    switchToFallback(active, resume = true)
                 } catch (error: Throwable) {
                     if (attachment === active) {
                         // A concurrent handoff may already be staging callbacks. It also
@@ -127,7 +128,7 @@ internal class YlManagedAndroidEngine(
         try { current.activate(output) }
         catch (error: Throwable) {
             if (!shouldFallback(error)) throw error
-            switchToFallback(active)
+            switchToFallback(active, resume = false)
         }
     }
 
@@ -136,7 +137,7 @@ internal class YlManagedAndroidEngine(
 
     // Called under switchLock. No handoff may acknowledge a free output while
     // this switch can still attach a producer.
-    private suspend fun switchToFallback(active: Attachment) {
+    private suspend fun switchToFallback(active: Attachment, resume: Boolean) {
         if (attachment !== active) throw CancellationException()
         if (current.presentationIdentity != null) throw YlBoundaryException(YlFailureKind.DRM_PROTECTION_INSUFFICIENT)
         if (fixedVideo) throw YlBoundaryException(YlFailureKind.POLICY_UNSUPPORTED)
@@ -145,17 +146,18 @@ internal class YlManagedAndroidEngine(
         // Retire the primary's callbacks before its stop snapshots can overwrite
         // the position and controls to be restored. Never ignore a failed detach.
         previous.registerCallback { _, _ -> }
-        previous.quiesce()
+        val point = previous.quiesce()
         previous.stop()
         if (attachment !== active) throw CancellationException()
         val fallback = installFallback()
+        active.resuming = resume
         fallback.prepare()
         if (attachment !== active) throw CancellationException()
-        fallback.activate(active.output)
+        if (resume) fallback.activateAfterFailure(active.output, point) else fallback.activate(active.output)
+        active.resuming = false
         constraints?.let { fallback.setVideoConstraints(it) }
         fallback.setPlaybackSpeed(speed)
         fallback.setVolume(volume)
-        if (liveEdge) runCatching { fallback.seekToLiveEdge() } else if (positionMs > 0) fallback.seekTo(positionMs)
         audioTrack?.takeIf { it.startsWith("ffmpeg-audio-") }?.let { fallback.selectAudioTrack(it) }
         if (attachment !== active) throw CancellationException()
         if (playing) fallback.play() else fallback.pause()
@@ -196,15 +198,25 @@ internal class YlManagedAndroidEngine(
     }
     private fun remember(point: YlEngineRestorePoint) {
         videoSelection = point.videoSelection.message()
-        positionMs = point.positionMs; liveEdge = point.liveEdge; playing = point.playbackIntended
+        playing = point.playbackIntended
         speed = point.speed; volume = point.volume; audioTrack = point.selectedAudioTrack
         constraints = AndroidVideoConstraintsMessage(point.maxWidth, point.maxHeight, point.maxBitrate)
     }
     override suspend fun play() { playing = true; current.play() }
     override suspend fun pause() { playing = false; current.pause() }
     override suspend fun pauseForAudioFocus() { playing = false; current.pauseForAudioFocus() }
-    override suspend fun seekTo(positionMs: Long) { this.positionMs = positionMs; liveEdge = false; current.seekTo(positionMs) }
-    override suspend fun seekToLiveEdge() { liveEdge = true; current.seekToLiveEdge() }
+    // A seek issued while the fallback opens must win over its initial
+    // position, but never run on a stopped or subsequently restored engine.
+    private suspend fun seek(action: suspend YlPlaybackEngineAdapter.() -> Unit) {
+        val active = attachment ?: throw YlBoundaryException(YlFailureKind.SESSION_STALE)
+        switchLock.withLock {
+            if (attachment !== active) throw YlBoundaryException(YlFailureKind.SESSION_STALE)
+            active.failure?.let { throw it }
+            current.action()
+        }
+    }
+    override suspend fun seekTo(positionMs: Long) = seek { seekTo(positionMs) }
+    override suspend fun seekToLiveEdge() = seek { seekToLiveEdge() }
     override suspend fun setPlaybackSpeed(speed: Double) { this.speed = speed; current.setPlaybackSpeed(speed) }
     override suspend fun selectAudioTrack(trackId: String) { audioTrack = trackId; current.selectAudioTrack(trackId) }
     override suspend fun selectVideoTrack(trackId: String?) = switchLock.withLock {

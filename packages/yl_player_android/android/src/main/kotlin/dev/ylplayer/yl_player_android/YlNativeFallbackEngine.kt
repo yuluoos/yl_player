@@ -137,14 +137,30 @@ internal class YlNativeFallbackEngine(
             ?: streams.firstOrNull { it.kind == YlNativeStreamKind.VIDEO }
     }
 
-    override suspend fun activate(output: YlSessionVideoOutput) = withContext(worker) {
+    override suspend fun activate(output: YlSessionVideoOutput) = activate(output, null)
+    override suspend fun activateAfterFailure(output: YlSessionVideoOutput, point: YlEngineRestorePoint) =
+        activate(output, point)
+
+    private suspend fun activate(output: YlSessionVideoOutput, resume: YlEngineRestorePoint?) = withContext(worker) {
         val public = output as YlVideoOutput
         val surface = surfaceForOutput(public)
         this@YlNativeFallbackEngine.output = public
         outputIdentity = public.identity
         configureVideo(surface)
         if (!initialPositionApplied) {
-            if (positionUs > 0) seekAndReset(positionUs)
+            // Apply either the original start offset or the interrupted
+            // position, never both. A fresh demuxer already starts at zero.
+            val native = requireSession()
+            when {
+                resume == null -> if (positionUs > 0) seekAndReset(positionUs)
+                resume.liveEdge && native.isLivePlaylist -> seekToLiveEdge()
+                !resume.liveEdge && !isLive && native.mediaInfo.seekable && resume.positionMs > 0 ->
+                    seekAndReset(resume.positionMs * 1000)
+                else -> {
+                    positionUs = 0
+                    positionAnchorUs = 0
+                }
+            }
             initialPositionApplied = true
         }
         video?.let { public.updateGeometry(geometry(it)) }

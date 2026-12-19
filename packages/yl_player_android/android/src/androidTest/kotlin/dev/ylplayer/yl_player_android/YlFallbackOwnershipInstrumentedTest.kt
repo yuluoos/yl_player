@@ -47,6 +47,8 @@ class YlFallbackOwnershipInstrumentedTest {
         val player = AndroidPlayerOptionsMessage(AndroidDecoderPolicy.HARDWARE_PREFERRED,
             AndroidAudioPolicy.APP_MANAGED, 100)
         val primary = YlMedia3Engine(context, id, source, options, player)
+        val primaryPosition = AtomicLong()
+        val detachedAt = AtomicLong()
         // Inject only the decoder failure. Both engines use the real worker and Surface.
         lateinit var emit: (YlSessionIdentity, YlEngineEvent) -> Unit
         val observed = object : YlPlaybackEngineAdapter by primary {
@@ -54,16 +56,31 @@ class YlFallbackOwnershipInstrumentedTest {
                 emit = callback
                 primary.registerCallback(callback)
             }
+            override suspend fun quiesce() = primary.quiesce().also { detachedAt.set(it.positionMs) }
         }
         val fallbackPts = AtomicLong(-1)
+        val firstFallbackPts = AtomicLong(-1)
+        val lowestFallbackPosition = AtomicLong(Long.MAX_VALUE)
         val switches = AtomicInteger()
         val creations = AtomicInteger()
         val engine = YlManagedAndroidEngine(id, if (injectFailure) observed else primary, {
             mark("fallback created")
             creations.incrementAndGet()
-            YlNativeFallbackEngine(context, id, source, options, player, observeVideo = fallbackPts::set)
+            YlNativeFallbackEngine(context, id, source, options, player, observeVideo = { pts ->
+                firstFallbackPts.compareAndSet(-1, pts)
+                fallbackPts.set(pts)
+            })
         })
         engine.registerCallback { _, event ->
+            val position = when (event) {
+                is YlEngineEvent.Snapshot -> event.value.timeline.positionMs
+                is YlEngineEvent.Tick -> event.timeline.positionMs
+                else -> null
+            }
+            if (position != null) {
+                if (creations.get() == 0) primaryPosition.set(position)
+                else lowestFallbackPosition.set(minOf(lowestFallbackPosition.get(), position))
+            }
             if (event is YlEngineEvent.BackendChanged) switches.incrementAndGet()
             if (event is YlEngineEvent.Failed) failure.set(AssertionError(event.kind.toString(), event.cause))
         }
@@ -101,6 +118,10 @@ class YlFallbackOwnershipInstrumentedTest {
                     mark("restored")
                     awaitFrames(before, false)
                     mark("restored frames received")
+                    while (primaryPosition.get() < 1300) {
+                        failure.get()?.let { throw it }
+                        delay(20)
+                    }
                     withContext(Dispatchers.Main) { emit(id, error) }
                 }
                 withTimeout(8000) {
@@ -113,6 +134,13 @@ class YlFallbackOwnershipInstrumentedTest {
                 mark("switched")
                 awaitFrames(pixels.get(), true)
                 mark("fallback frames received at ${fallbackPts.get()} us")
+                if (injectFailure) {
+                    val saved = detachedAt.get()
+                    mark("detachedMs=$saved firstFallbackUs=${firstFallbackPts.get()} minimumMs=${lowestFallbackPosition.get()}")
+                    assertTrue(saved >= 1300)
+                    assertTrue(firstFallbackPts.get() in saved * 1000..(saved + 250) * 1000)
+                    assertTrue(lowestFallbackPosition.get() in saved..(saved + 250))
+                }
                 assertEquals(1, creations.get())
                 assertEquals(1, switches.get())
                 failure.get()?.let { throw it }

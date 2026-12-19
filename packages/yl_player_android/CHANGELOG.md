@@ -1,5 +1,6 @@
 ## 0.3.0-dev.8
 
+- Resume seekable Android videos at the interrupted position when playback switches from Media3 to FFmpeg. A seek during recovery waits for the new decoder and is discarded if playback stops.
 - Keep audio and video track selection, video constraints, live-edge seeking and live mode changes responsive on the current Android video while a replacement source prepares.
 - Apply speed changes to the current video while another source loads. Keep the latest speed across failed switches and background recovery, even when a seek is pending. A new video starts at its own speed.
 - Keep the current video responsive to seek, play and audio focus recovery while a replacement source prepares. If Android denies playback, a failed source change no longer retries that rejected request during rollback.
