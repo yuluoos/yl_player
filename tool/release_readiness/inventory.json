@@ -2298,6 +2298,11 @@
       "path": "docs/superpowers/reports/2026-12-18-android-network-cancellation.md",
       "sha256": "527b1a87398bf7e06d949137eb5e68b351387c26c996790fca7c4bc5900fa7cc",
       "kind": "report"
+    },
+    "android-completion-seek-20261218": {
+      "path": "docs/superpowers/reports/2026-12-18-android-completion-seek.md",
+      "sha256": "7629d0f497fd10b62e8d07ff84b0786ed7baf942e5a943cb0db248c44ab1adaa",
+      "kind": "report"
     }
   },
   "rows": [
@@ -3744,7 +3749,8 @@
         "remaining-main-merge-20261027",
         "remaining-local-acceptance-20261028",
         "local-publication-20261130",
-        "apple-1202-android-reg-api-acceptance"
+        "apple-1202-android-reg-api-acceptance",
+        "android-completion-seek-20261218"
       ],
       "acceptance": "apple-1202-android-reg-api-acceptance",
       "nextAction": "revalidate-on-relevant-source-or-acceptance-change"

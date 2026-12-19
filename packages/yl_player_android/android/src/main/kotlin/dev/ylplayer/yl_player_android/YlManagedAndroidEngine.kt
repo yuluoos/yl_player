@@ -1,9 +1,9 @@
 package dev.ylplayer.yl_player_android
 
-import dev.ylplayer.yl_player_android.pigeon.AndroidLivePlaybackMode
-
 import android.os.SystemClock
 import dev.ylplayer.yl_player_android.pigeon.AndroidEngine
+import dev.ylplayer.yl_player_android.pigeon.AndroidLivePlaybackMode
+import dev.ylplayer.yl_player_android.pigeon.AndroidPlaybackStatus
 import dev.ylplayer.yl_player_android.pigeon.AndroidVideoConstraintsMessage
 import dev.ylplayer.yl_player_android.pigeon.AndroidVideoSelectionMessage
 import kotlinx.coroutines.CoroutineDispatcher
@@ -54,6 +54,8 @@ internal class YlManagedAndroidEngine(
         engine.registerCallback { eventIdentity, event ->
             if (closed || eventIdentity != identity || engine !== current) return@registerCallback
             val forwarded = if (event is YlEngineEvent.Snapshot) {
+                // A decoder fallback after an EOF seek must not replay a finished session.
+                if (event.value.status == AndroidPlaybackStatus.COMPLETED) playing = false
                 positionMs = event.value.timeline.positionMs
                 val incoming = event.value.videoSelection
                 // Backend replacement stays in this session. A fallback that cannot select video

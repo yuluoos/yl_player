@@ -280,6 +280,9 @@ internal class YlMedia3Core(
     }
     fun pause() {
         if (lifecycle.state.playbackIntended) httpFlvResume.paused(SystemClock.elapsedRealtime())
+        pausePlayback()
+    }
+    private fun pausePlayback() {
         cancelFocusGrace(); lifecycle.reduce(YlLifecycleEvent.USER_PAUSE)
         syncRtmpDemand(); stallWatchdog.cancel(); exoPlayer.pause()
     }
@@ -719,6 +722,11 @@ internal class YlMedia3Core(
         if (!active) {
             emitState()
             return
+        }
+        // Media3 retains playWhenReady at EOF. Clear both it and the restore
+        // intent before completion releases audio focus, so a seek stays silent.
+        if (playbackState == Player.STATE_ENDED && exoPlayer.playbackState == Player.STATE_ENDED) {
+            pausePlayback()
         }
         when (playbackState) {
             Player.STATE_READY -> metricsCollector.ready(eventTime.realtimeMs)

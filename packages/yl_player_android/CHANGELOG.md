@@ -1,5 +1,6 @@
 ## 0.3.0-dev.8
 
+- Keep playback paused when seeking after completion, including when Media3 switches to FFmpeg. Call play to resume from the new position.
 - Interrupt pending FFmpeg network reads when a load is superseded or the player stops or closes. Cancelling live HLS playback also wakes a pending playlist refresh.
 - Resume continuous streams and HTTP sources that disallow ranges after a failed source change. Refresh live HLS playlists before returning to the live edge.
 - Allow Media3 up to two seconds to acknowledge leaving foreground mode during a source change.

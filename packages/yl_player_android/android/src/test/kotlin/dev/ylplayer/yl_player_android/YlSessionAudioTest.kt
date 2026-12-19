@@ -8,6 +8,29 @@ import kotlin.test.*
 @OptIn(ExperimentalCoroutinesApi::class)
 class YlSessionAudioTest {
     private val managed = sessionOptions.copy(audioPolicy = AndroidAudioPolicy.PLUGIN_MANAGED_MEDIA_PLAYBACK)
+    @Test fun `completed seek keeps focus released until explicit replay`() = runTest {
+        val driver = RecordingAudioDriver()
+        val audio = YlAudioFocusCoordinator(driver)
+        val f = SessionFixture(StandardTestDispatcher(testScheduler), options = managed, audioFocus = { audio })
+        val id = f.coordinator.load(request("one").withAutoplay(true)).sessionId
+        runCurrent()
+        val stale = assertNotNull(driver.listener)
+        val engine = f.engines.single()
+        engine.emit(YlEngineEvent.Snapshot(YlEngineSnapshot(status = AndroidPlaybackStatus.COMPLETED)))
+        assertEquals("abandon", driver.calls.last())
+        f.coordinator.seekTo(AndroidSeekCommand(id, 1000))
+        stale(YlAudioFocusChange.GAIN)
+        runCurrent()
+        assertEquals(1000L, engine.position)
+        assertEquals(1, engine.playCalls)
+        assertEquals(1, driver.calls.count { it == "request" })
+        f.coordinator.play(AndroidSessionCommand(id))
+        runCurrent()
+        assertEquals(2, driver.calls.count { it == "request" })
+        assertEquals(2, engine.playCalls)
+        f.finish()
+    }
+
     @Test fun `last participant release resets shared duck policy without waiting for gain`() = runTest {
         val dispatcher = StandardTestDispatcher(testScheduler)
         val driver = RecordingAudioDriver(); val audio = YlAudioFocusCoordinator(driver)

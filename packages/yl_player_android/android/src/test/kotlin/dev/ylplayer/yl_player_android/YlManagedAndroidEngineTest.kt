@@ -1,5 +1,6 @@
 package dev.ylplayer.yl_player_android
 
+import dev.ylplayer.yl_player_android.pigeon.AndroidPlaybackStatus
 import dev.ylplayer.yl_player_android.pigeon.AndroidVideoConstraintsMessage
 import dev.ylplayer.yl_player_android.pigeon.AndroidVideoSelectionMessage
 import kotlinx.coroutines.CompletableDeferred
@@ -13,6 +14,26 @@ import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class YlManagedAndroidEngineTest {
+    @Test fun `fallback after a completed seek plays only on renewed intent`() = runTest {
+        for (replay in listOf(false, true)) {
+            val primary = FakeManagedEngine()
+            val fallback = FakeManagedEngine()
+            val engine = YlManagedAndroidEngine(YlSessionIdentity("s", "r"), primary, { fallback },
+                StandardTestDispatcher(testScheduler), clockMs = { 0 })
+            engine.prepare()
+            engine.activate(FakeOutput)
+            engine.play()
+            primary.snapshot(YlEngineSnapshot(status = AndroidPlaybackStatus.COMPLETED))
+            engine.seekTo(1000)
+            if (replay) engine.play()
+            primary.fail(YlFailureKind.DECODER_UNSUPPORTED)
+            testScheduler.advanceUntilIdle()
+            assertEquals(1, fallback.activateCount)
+            assertEquals(replay, fallback.playing)
+            engine.dispose().await()
+        }
+    }
+
     @Test fun `track unavailable reason survives fallback snapshots and restoration until stop`() = runTest {
         assertFallbackRetainsReason("trackUnavailable")
     }
