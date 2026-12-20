@@ -275,7 +275,10 @@ final class YlPreparedFallback {
         }, readFailure: { result in
           ylFallbackPacketReadError(result: result, inputError: opened.lastInputError, container: container)
         }, rewind: { _ = try opened.seek(toMediaTimeUs: 0) })
-    } else if felConfiguration == nil, container == .matroska, policy.isSeekable {
+    } else if felConfiguration == nil, policy.isSeekable,
+              container == .matroska || container == .mp4 {
+      // An hev1 sample entry can carry only the hvcC header. Recover its
+      // parameter sets before the bridge validates the original Dolby metadata.
       inBandFormat = try YlHEVCInBandConfiguration.makeFormatDescription(
         context: validContext, streamIndex: selectedVideo.index,
         maxPacketBytes: budget.inFlightPacketBytes,

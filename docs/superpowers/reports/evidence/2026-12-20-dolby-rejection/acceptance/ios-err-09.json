@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "requirement": "ERR-09",
+  "platform": "ios",
+  "sourceHash": "2120e3f45afe3876aa284248d7b9edbecce1fc1402191a5ad7431c7c0d44fa3e",
+  "requirementsHash": "5bb5963e63a8330f80c72a7351aee478ecd912b2f85cd4162f5526b4ed99c1d3",
+  "coverage": "full",
+  "outcome": "passed",
+  "checks": [
+    {
+      "id": "valid-original-p81-p84-with-dovi-rpu",
+      "outcome": "passed"
+    },
+    {
+      "id": "public-nonretryable-dolby-unsupported-guidance",
+      "outcome": "passed"
+    },
+    {
+      "id": "no-base-layer-frame-or-automatic-retry",
+      "outcome": "passed"
+    },
+    {
+      "id": "damaged-control-remains-distinct",
+      "outcome": "passed"
+    },
+    {
+      "id": "safe-message-and-distinct-correlated-diagnostic-ids",
+      "outcome": "passed"
+    },
+    {
+      "id": "same-controller-avc-first-frame-and-progress-before-and-after",
+      "outcome": "passed"
+    },
+    {
+      "id": "unsupported-fel-metadata-specific-failure",
+      "outcome": "passed"
+    },
+    {
+      "id": "header-only-hev1-misdiagnosis-reproduced-and-fixed",
+      "outcome": "passed"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-dolby-rejection/ios.log.txt",
+      "sha256": "444c499d627daf14dc8a467196f6125a827bf47844c51a368a6b4542a1496265"
+    },
+    {
+      "path": "tool/dolby_reference/rejection.py",
+      "sha256": "83badeac63ade16c1dadbc6eca4db27d0587c3e657829f1c923194ed52d849d4"
+    },
+    {
+      "path": "packages/yl_player/example/tool/dolby_rejection.dart",
+      "sha256": "0baadd8e1fc7f8c97d180d875798b67fd901c25a34351265980bef5bca29d3d8"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-dolby-rejection/ios-before.log.txt",
+      "sha256": "e5f983b843921bd2db44e338e1cb4679308aab1da9deb87d1f31ccf8c546e36a"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-20-dolby-rejection.md",
+      "sha256": "d3e8c8ba71178e85b86c62c8742ba609ee31d3c28c4033523ac3575cf1a85387"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-dolby-rejection/source-review.json",
+      "sha256": "2304a0a35a519bd2598dc192cfb5930f222fa29ef7bf89c48bbe153af7c75a23"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-dolby-rejection/checks.json",
+      "sha256": "e6d95ee3eccdbc48d6acb8a197ea6501770e83c3320ed245f4e380f46e3370f0"
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "baseline": "cea511719028c6cc886619141ca27549f5ac8dce",
+  "previousSource": "407314b5bc867ea61f253b28e931bc0caaefa39effe29ac207e07978cbf50a39",
+  "currentSource": "2120e3f45afe3876aa284248d7b9edbecce1fc1402191a5ad7431c7c0d44fa3e",
+  "requirements": {
+    "path": "docs/superpowers/specs/2026-09-20-playback-expansion-requirements.md",
+    "sha256": "5bb5963e63a8330f80c72a7351aee478ecd912b2f85cd4162f5526b4ed99c1d3"
+  },
+  "fileCount": 643,
+  "changedFiles": [
+    {
+      "path": "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/FFmpeg/YlPreparedFallback.swift",
+      "previous": "067b54f952d37ea2601341984ccdacf1f988ab58c742834ef9fdc78174feb6fa",
+      "current": "a2c095ebc3dcd2be76e9aee65fac42f57935bebcb18a714e8cdb66287f2735d3"
+    },
+    {
+      "path": "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/Session/YlApplePlayerHost.swift",
+      "previous": "2200481a5cf5d75bce9a69ba7e3468f0aecb042d3d078b528c73c35d68b35cc2",
+      "current": "31b6910fc55861079804a0dd1209a8d59dad8ef09754b08fec334ba76ce35227"
+    }
+  ],
+  "scopeReview": {
+    "android": "All 12 previously accepted rows retain their product inputs. Only Apple product files changed. The example build scripts do not ship in the plugin. Rechecked the Android release probe and both selection policy suites.",
+    "appleErrors": "ERR-01 through ERR-06 and ERR-10 through ERR-12 keep their error maps and command/retry handling. Terminal event and state now share one sanitized message per identity. Host FIFO, distinct retry/next-session IDs and failure redaction were rechecked.",
+    "applePlayback": "ERR-08, REG-DEC and REG-BUF retain hardware admission and memory budgets. The existing bounded HEVC packet probe now also runs on seekable MP4 with a 23-byte hvcC and zero arrays. Checked first packet, complete config, packet limits, cancellation, malformed NAL, rewind cleanup and reactivation on iOS.",
+    "appleBoundary": "REG-API, REG-LIFE and REG-NET retain Pigeon declarations, session replacement rules and transport policy. Reviewed the isolated changes and rechecked public surface, typed callbacks, session sequencing and playback after rejection. The new branch uses the existing container-aware read error path and cancellation token."
+  },
+  "retained": [
+    "android-tvs-subscription-1220-acceptance",
+    "handoff-1220-ios-err-01",
+    "handoff-1220-macos-err-01",
+    "handoff-1220-android-err-02",
+    "handoff-1220-ios-err-02",
+    "handoff-1220-macos-err-02",
+    "handoff-1220-android-err-03",
+    "handoff-1220-ios-err-03",
+    "handoff-1220-macos-err-03",
+    "handoff-1220-android-err-04",
+    "handoff-1220-ios-err-04",
+    "handoff-1220-macos-err-04",
+    "handoff-1220-android-err-05",
+    "handoff-1220-ios-err-05",
+    "handoff-1220-macos-err-05",
+    "handoff-1220-android-err-06",
+    "handoff-1220-ios-err-06",
+    "handoff-1220-macos-err-06",
+    "handoff-1220-ios-err-08",
+    "handoff-1220-macos-err-08",
+    "handoff-1220-android-err-10",
+    "handoff-1220-ios-err-10",
+    "handoff-1220-macos-err-10",
+    "handoff-1220-android-err-11",
+    "handoff-1220-ios-err-11",
+    "handoff-1220-macos-err-11",
+    "handoff-1220-android-err-12",
+    "handoff-1220-ios-err-12",
+    "handoff-1220-macos-err-12",
+    "handoff-1220-android-reg-api",
+    "handoff-1220-ios-reg-api",
+    "handoff-1220-macos-reg-api",
+    "handoff-1220-ios-reg-buf",
+    "handoff-1220-macos-reg-buf",
+    "handoff-1220-ios-reg-dec",
+    "handoff-1220-macos-reg-dec",
+    "handoff-1220-android-reg-life",
+    "handoff-1220-ios-reg-life",
+    "handoff-1220-macos-reg-life",
+    "handoff-1220-android-reg-net",
+    "handoff-1220-ios-reg-net",
+    "handoff-1220-macos-reg-net"
+  ]
+}

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "baselineCommit": "4c7ec235ba65066f6cdfc3b148fd4f6df872637b",
+  "baselineCommit": "cea511719028c6cc886619141ca27549f5ac8dce",
   "requirements": {
     "path": "docs/superpowers/specs/2026-09-20-playback-expansion-requirements.md",
     "sha256": "5bb5963e63a8330f80c72a7351aee478ecd912b2f85cd4162f5526b4ed99c1d3"
@@ -320,7 +320,7 @@
       "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/FFmpeg/YlBoundedPacketQueue.swift": "6fad34bb8dfb15052fddbc1eeb782fe12657151281e4d38812edcc2864e58586",
       "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/FFmpeg/YlDemuxPipeline.swift": "b4e045dc58c03f630fb694c9712e28d9d11c67c5d02d2d2b51113ebf4eda8848",
       "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/FFmpeg/YlFallbackBufferBudget.swift": "97ba53d986d51218c6e2b9d01b067a5481eecc1ac5074b13c4b49e9fde4a446b",
-      "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/FFmpeg/YlPreparedFallback.swift": "067b54f952d37ea2601341984ccdacf1f988ab58c742834ef9fdc78174feb6fa",
+      "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/FFmpeg/YlPreparedFallback.swift": "a2c095ebc3dcd2be76e9aee65fac42f57935bebcb18a714e8cdb66287f2735d3",
       "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/HLS/YlHlsHeaderPolicy.swift": "414861f9e35f5135a2cfec62dc90ca8aa5c6deef9ac5c6caa6ba4f3255d55707",
       "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/HLS/YlHlsManifestRewriter.swift": "5c806a358f4673813909288cdaf015dad84d3a83538099888071c24eef8cc925",
       "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/HLS/YlHlsMediaProxy.swift": "0d045febbbf2127932bb852b4a30c963b24ef9293a54378791d8131f4c0aec1d",
@@ -331,7 +331,7 @@
       "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/Metrics/YlMetricsCollector.swift": "54b7ecd725b85fbb9a4d5f1d12c13dd34479ffbd0c7fbd06c9454beaa2885bd1",
       "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/Metrics/YlVideoGeometryResolver.swift": "88fe1b980885b5b24361320bcae82efe0009b63b59c86e644af3687c1a7d2813",
       "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/Network/YlLiveReconnectController.swift": "c12d8748fa708fe2a5367a842cc9e9b6efa8fd1def9ecc1923909b86cb4f2985",
-      "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/Session/YlApplePlayerHost.swift": "2200481a5cf5d75bce9a69ba7e3468f0aecb042d3d078b528c73c35d68b35cc2",
+      "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/Session/YlApplePlayerHost.swift": "31b6910fc55861079804a0dd1209a8d59dad8ef09754b08fec334ba76ce35227",
       "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/Session/YlApplePlayerRegistry.swift": "bcef2cbc532522ef73805b0e945cb2d48b2bff5665f51f87426fff2a73232f21",
       "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/Session/YlAppleSessionCoordinator.swift": "e32abf4544721bab53b029e99a4af00acafb5416a02152a816747e0cb6034bb7",
       "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/Session/YlAppleSessionModels.swift": "ca9916cd2abf206d93cea261f265c225bb91b789c60287294f9647605ca013b4",
@@ -651,7 +651,7 @@
       "pubspec.lock": "6eb931531ba406893ba260af8588618c98eb2630f768c1ea52b4c742bb8b284d",
       "pubspec.yaml": "652590faa81a0cb1e952c7f877ed3c87b02be9982fd3f803cf4d865a96366df1"
     },
-    "sha256": "407314b5bc867ea61f253b28e931bc0caaefa39effe29ac207e07978cbf50a39"
+    "sha256": "2120e3f45afe3876aa284248d7b9edbecce1fc1402191a5ad7431c7c0d44fa3e"
   },
   "evidence": {
     "p01": {
@@ -2873,6 +2873,241 @@
       "path": "docs/superpowers/reports/evidence/2026-12-20-android-tvs-subscription/android-err-01.json",
       "sha256": "4602505e4396a9dfd76def8ed1a8e92724a4a4721d910eb2d275c8b8ad434ce4",
       "kind": "acceptance"
+    },
+    "dolby-rejection-1220": {
+      "path": "docs/superpowers/reports/2026-12-20-dolby-rejection.md",
+      "sha256": "d3e8c8ba71178e85b86c62c8742ba609ee31d3c28c4033523ac3575cf1a85387",
+      "kind": "report"
+    },
+    "dolby-rejection-checks-1220": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-dolby-rejection/checks.json",
+      "sha256": "e6d95ee3eccdbc48d6acb8a197ea6501770e83c3320ed245f4e380f46e3370f0",
+      "kind": "report"
+    },
+    "dolby-1220-android-err-01": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-dolby-rejection/acceptance/android-err-01.json",
+      "sha256": "0a1fdd916e6a16683c7ad690e4128e5b6bf158630ee79b4295df3f9372d1a9ea",
+      "kind": "acceptance"
+    },
+    "dolby-1220-ios-err-01": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-dolby-rejection/acceptance/ios-err-01.json",
+      "sha256": "959b1469887d9fa9d06c935c3d51889e1d95812277613883613c07df95712d48",
+      "kind": "acceptance"
+    },
+    "dolby-1220-macos-err-01": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-dolby-rejection/acceptance/macos-err-01.json",
+      "sha256": "f73380fe8661dd02cffd8c9d131c4f814a2add451a4cc680dcf64cea566e398d",
+      "kind": "acceptance"
+    },
+    "dolby-1220-android-err-02": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-dolby-rejection/acceptance/android-err-02.json",
+      "sha256": "5bc27d4a2b246af0a3658bc9ad4fde43863dc610cff0095bac9a9c4386256e22",
+      "kind": "acceptance"
+    },
+    "dolby-1220-ios-err-02": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-dolby-rejection/acceptance/ios-err-02.json",
+      "sha256": "5c2f497322108256c8a7fbd82ab435a4053a595af20d813524687abdfd8fb72a",
+      "kind": "acceptance"
+    },
+    "dolby-1220-macos-err-02": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-dolby-rejection/acceptance/macos-err-02.json",
+      "sha256": "13a9f5871d56f52ef1e6156735e840946a17b681bc098db4b0c7addc0e273b8b",
+      "kind": "acceptance"
+    },
+    "dolby-1220-android-err-03": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-dolby-rejection/acceptance/android-err-03.json",
+      "sha256": "d051addb302a75b64ed79b36a327ad184eaa3ce9b347b1c9daad0dc7464d9add",
+      "kind": "acceptance"
+    },
+    "dolby-1220-ios-err-03": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-dolby-rejection/acceptance/ios-err-03.json",
+      "sha256": "0d915a4a0246f59eb974c0d30d47b36ff93f1339a857dafd35e02d8db90d27fb",
+      "kind": "acceptance"
+    },
+    "dolby-1220-macos-err-03": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-dolby-rejection/acceptance/macos-err-03.json",
+      "sha256": "a168a556ec3cada95f455000fd36b9173c84ba8a6092a28221321accabe3e320",
+      "kind": "acceptance"
+    },
+    "dolby-1220-android-err-04": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-dolby-rejection/acceptance/android-err-04.json",
+      "sha256": "95b6e9cbc4472f530ee590f68006fc39d85f2c4fe2745b37c2aaf8813ee82a7f",
+      "kind": "acceptance"
+    },
+    "dolby-1220-ios-err-04": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-dolby-rejection/acceptance/ios-err-04.json",
+      "sha256": "9d773e828e5ac3df30dbaf0b95755754909bf5507bd563b8f8376d0c814a70c7",
+      "kind": "acceptance"
+    },
+    "dolby-1220-macos-err-04": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-dolby-rejection/acceptance/macos-err-04.json",
+      "sha256": "de8901e13e80635a22939e482ab61eda37e9ef1b849995565f9ec1e59be9625f",
+      "kind": "acceptance"
+    },
+    "dolby-1220-android-err-05": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-dolby-rejection/acceptance/android-err-05.json",
+      "sha256": "a2104dbea8986e42ae0bebd62102a51a6912f480eb96178127c6019be56b557f",
+      "kind": "acceptance"
+    },
+    "dolby-1220-ios-err-05": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-dolby-rejection/acceptance/ios-err-05.json",
+      "sha256": "85749e38fc9f209eac37c3b229b5427426dfc48d725b2e84736d5e58d1e7216e",
+      "kind": "acceptance"
+    },
+    "dolby-1220-macos-err-05": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-dolby-rejection/acceptance/macos-err-05.json",
+      "sha256": "51056f19fe87ff0c867a76e31c52154f2dbd17e1ef068f460b7a57c90d9d8224",
+      "kind": "acceptance"
+    },
+    "dolby-1220-android-err-06": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-dolby-rejection/acceptance/android-err-06.json",
+      "sha256": "8ab919bfb463a9f581ccad76bc6a09086a05ccacbdc3bdaafbdc3216a9f60ea4",
+      "kind": "acceptance"
+    },
+    "dolby-1220-ios-err-06": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-dolby-rejection/acceptance/ios-err-06.json",
+      "sha256": "2491f075d30902c961b6ffb91b0c87822ae473b5125f0833871fa408ee13291a",
+      "kind": "acceptance"
+    },
+    "dolby-1220-macos-err-06": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-dolby-rejection/acceptance/macos-err-06.json",
+      "sha256": "d6b22a904f6c4d665bdbb8a90f61f0883f5242ecabd325799c27ceddf5858111",
+      "kind": "acceptance"
+    },
+    "dolby-1220-ios-err-08": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-dolby-rejection/acceptance/ios-err-08.json",
+      "sha256": "417f9d2f70377465a0ebe540849a7df8bc91f9e978db9ee08285a7210a675a48",
+      "kind": "acceptance"
+    },
+    "dolby-1220-macos-err-08": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-dolby-rejection/acceptance/macos-err-08.json",
+      "sha256": "65d493a32a2bafc38e14f5fe4e746a3a57bb06795c6de7b80e52281c2d0d9294",
+      "kind": "acceptance"
+    },
+    "dolby-1220-android-err-09": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-dolby-rejection/acceptance/android-err-09.json",
+      "sha256": "becf822151de3e27f84f1100b45eadb6996aab8c664ade0e132ca9592de80c95",
+      "kind": "acceptance"
+    },
+    "dolby-1220-ios-err-09": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-dolby-rejection/acceptance/ios-err-09.json",
+      "sha256": "93debe3eb45c8bba19b944294096dd9af8c1a41cffcb2a4c2d8dedfff693e37a",
+      "kind": "acceptance"
+    },
+    "dolby-1220-macos-err-09": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-dolby-rejection/acceptance/macos-err-09.json",
+      "sha256": "e816f222e79396128e2c15fad04f9c4d4af5df6ab29e87226e9cf3c51f88e3ea",
+      "kind": "acceptance"
+    },
+    "dolby-1220-android-err-10": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-dolby-rejection/acceptance/android-err-10.json",
+      "sha256": "5d6e3dcf9233c4fa02a7da7ab5423228407117811203dcf5d1348e88b78aa247",
+      "kind": "acceptance"
+    },
+    "dolby-1220-ios-err-10": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-dolby-rejection/acceptance/ios-err-10.json",
+      "sha256": "17396cd40e61a9973de2746c49c9150909689d939c5e8345f70ed890f7c96573",
+      "kind": "acceptance"
+    },
+    "dolby-1220-macos-err-10": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-dolby-rejection/acceptance/macos-err-10.json",
+      "sha256": "08b469db2a7ed51e478a7fcc884673812e1837c2c95d00e9333c3f1429d7a0a3",
+      "kind": "acceptance"
+    },
+    "dolby-1220-android-err-11": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-dolby-rejection/acceptance/android-err-11.json",
+      "sha256": "0e27174982508df023fa7733871d61ec2f64f54b9ac0eaaf72acf4c2ccb9a1e5",
+      "kind": "acceptance"
+    },
+    "dolby-1220-ios-err-11": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-dolby-rejection/acceptance/ios-err-11.json",
+      "sha256": "e3fd68a9b7f53d42797e8d99c38fc9f4244b11adbce9b992c03d490c1e2cac38",
+      "kind": "acceptance"
+    },
+    "dolby-1220-macos-err-11": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-dolby-rejection/acceptance/macos-err-11.json",
+      "sha256": "ecf660886aeb6ae5dcfc29b1e0150f04c5955ed8649de9dec33791a0fbf6e710",
+      "kind": "acceptance"
+    },
+    "dolby-1220-android-err-12": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-dolby-rejection/acceptance/android-err-12.json",
+      "sha256": "d22a7b85903fc09edb005d8c2069bbcc67437822a4adcff90859c96274b8db32",
+      "kind": "acceptance"
+    },
+    "dolby-1220-ios-err-12": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-dolby-rejection/acceptance/ios-err-12.json",
+      "sha256": "869fc6b5b286d51916348badf4b5bb552d21e1f98d117d72c606c16617214ff6",
+      "kind": "acceptance"
+    },
+    "dolby-1220-macos-err-12": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-dolby-rejection/acceptance/macos-err-12.json",
+      "sha256": "7bab7f26fa0447727daad3dfb8158765d7cb0dfce7e022b139e60c1ccef0eb16",
+      "kind": "acceptance"
+    },
+    "dolby-1220-android-reg-api": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-dolby-rejection/acceptance/android-reg-api.json",
+      "sha256": "6aef92017294c6435aca32d2bfd48c8a8f6cb5d039ad02b2c3b6058aaaf3d12d",
+      "kind": "acceptance"
+    },
+    "dolby-1220-ios-reg-api": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-dolby-rejection/acceptance/ios-reg-api.json",
+      "sha256": "bed5812366b4c16ad2bda0a10022805aba493ccd952d826efe7abe76e4c35b62",
+      "kind": "acceptance"
+    },
+    "dolby-1220-macos-reg-api": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-dolby-rejection/acceptance/macos-reg-api.json",
+      "sha256": "97e1fdd24c2a1cc7910d6ee035209c3bd630a74c123752b1e1eccd8c286d48f8",
+      "kind": "acceptance"
+    },
+    "dolby-1220-ios-reg-buf": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-dolby-rejection/acceptance/ios-reg-buf.json",
+      "sha256": "e4771271de45e8449b65cdbcfa9c72998ab98719c8619f69e81d15c0072e35df",
+      "kind": "acceptance"
+    },
+    "dolby-1220-macos-reg-buf": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-dolby-rejection/acceptance/macos-reg-buf.json",
+      "sha256": "76f4b9b54bd161a3b7a1070ece2a9d7c6682c71b4d8c801646ddcb547e6fa31a",
+      "kind": "acceptance"
+    },
+    "dolby-1220-ios-reg-dec": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-dolby-rejection/acceptance/ios-reg-dec.json",
+      "sha256": "a3689f6a15a854fcf7f6e39498fba26257e6d3571edf3a50ddce985b101b0b77",
+      "kind": "acceptance"
+    },
+    "dolby-1220-macos-reg-dec": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-dolby-rejection/acceptance/macos-reg-dec.json",
+      "sha256": "7e3a924d0a2439a994b718fe456355adf01978f6057c42248d7ed49fd2c30ffc",
+      "kind": "acceptance"
+    },
+    "dolby-1220-android-reg-life": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-dolby-rejection/acceptance/android-reg-life.json",
+      "sha256": "12f4c8fe5d2ad2d9c7f0e5c4f0090529f4d6beac39faa62a021a8ab47d3e23fa",
+      "kind": "acceptance"
+    },
+    "dolby-1220-ios-reg-life": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-dolby-rejection/acceptance/ios-reg-life.json",
+      "sha256": "561a29979b7c50726dfdacc2cf52ed607042506ad05788aba8b280cbaa455456",
+      "kind": "acceptance"
+    },
+    "dolby-1220-macos-reg-life": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-dolby-rejection/acceptance/macos-reg-life.json",
+      "sha256": "4073c860518f8bb0fe1d2002648188805ba7ed93b6674ea1d53280b602a07844",
+      "kind": "acceptance"
+    },
+    "dolby-1220-android-reg-net": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-dolby-rejection/acceptance/android-reg-net.json",
+      "sha256": "0dc02760223a1f21c9b368e0c36ebe2a5a9f968d50820d927732690970eeff2f",
+      "kind": "acceptance"
+    },
+    "dolby-1220-ios-reg-net": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-dolby-rejection/acceptance/ios-reg-net.json",
+      "sha256": "b6e2aa77f7031cacdee614a964b3733ce6f770e43445f758d9ce94bba8e0ccfc",
+      "kind": "acceptance"
+    },
+    "dolby-1220-macos-reg-net": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-dolby-rejection/acceptance/macos-reg-net.json",
+      "sha256": "57f1c87fb4925fd02aa636c3a8b9aed5846504d589770af10808d6a8f063aed5",
+      "kind": "acceptance"
     }
   },
   "rows": [
@@ -3670,9 +3905,9 @@
         "tvs-16k-distribution",
         "android-tvs-subscription-1220",
         "android-tvs-subscription-1220-receipt",
-        "android-tvs-subscription-1220-acceptance"
+        "dolby-1220-android-err-01"
       ],
-      "acceptance": "android-tvs-subscription-1220-acceptance",
+      "acceptance": "dolby-1220-android-err-01",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -3689,9 +3924,9 @@
         "apple-live-errors-and-release-consumers-20261201",
         "apple-1202-consumer-err01",
         "apple-1202-ios-err-01-acceptance",
-        "handoff-1220-ios-err-01"
+        "dolby-1220-ios-err-01"
       ],
-      "acceptance": "handoff-1220-ios-err-01",
+      "acceptance": "dolby-1220-ios-err-01",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -3708,9 +3943,9 @@
         "apple-live-errors-and-release-consumers-20261201",
         "apple-1202-consumer-err01",
         "apple-1202-macos-err-01-acceptance",
-        "handoff-1220-macos-err-01"
+        "dolby-1220-macos-err-01"
       ],
-      "acceptance": "handoff-1220-macos-err-01",
+      "acceptance": "dolby-1220-macos-err-01",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -3733,9 +3968,9 @@
         "android-mitv-dash-fix-network-control-20261202",
         "apple-1202-android-err-02-acceptance",
         "release-revalidation-1220",
-        "handoff-1220-android-err-02"
+        "dolby-1220-android-err-02"
       ],
-      "acceptance": "handoff-1220-android-err-02",
+      "acceptance": "dolby-1220-android-err-02",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -3752,9 +3987,9 @@
         "apple-dash-network-20261130",
         "apple-live-errors-and-release-consumers-20261201",
         "apple-1202-ios-err-02-acceptance",
-        "handoff-1220-ios-err-02"
+        "dolby-1220-ios-err-02"
       ],
-      "acceptance": "handoff-1220-ios-err-02",
+      "acceptance": "dolby-1220-ios-err-02",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -3772,9 +4007,9 @@
         "apple-live-errors-and-release-consumers-20261201",
         "macos-local-name-dash-timeout-20261202",
         "apple-1202-macos-err-02-acceptance",
-        "handoff-1220-macos-err-02"
+        "dolby-1220-macos-err-02"
       ],
-      "acceptance": "handoff-1220-macos-err-02",
+      "acceptance": "dolby-1220-macos-err-02",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -3796,9 +4031,9 @@
         "android-mitv-release-consumer-403-20261202",
         "apple-1202-android-err-03-acceptance",
         "release-revalidation-1220",
-        "handoff-1220-android-err-03"
+        "dolby-1220-android-err-03"
       ],
-      "acceptance": "handoff-1220-android-err-03",
+      "acceptance": "dolby-1220-android-err-03",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -3819,9 +4054,9 @@
         "apple-live-errors-and-release-consumers-20261201",
         "apple-1202-consumer-err03",
         "apple-1202-ios-err-03-acceptance",
-        "handoff-1220-ios-err-03"
+        "dolby-1220-ios-err-03"
       ],
-      "acceptance": "handoff-1220-ios-err-03",
+      "acceptance": "dolby-1220-ios-err-03",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -3842,9 +4077,9 @@
         "apple-live-errors-and-release-consumers-20261201",
         "apple-1202-consumer-err03",
         "apple-1202-macos-err-03-acceptance",
-        "handoff-1220-macos-err-03"
+        "dolby-1220-macos-err-03"
       ],
-      "acceptance": "handoff-1220-macos-err-03",
+      "acceptance": "dolby-1220-macos-err-03",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -3861,9 +4096,9 @@
         "android-mitv-remaining-acceptance-20261122",
         "android-mitv-errors-20261202",
         "apple-1202-android-err-04-acceptance",
-        "handoff-1220-android-err-04"
+        "dolby-1220-android-err-04"
       ],
-      "acceptance": "handoff-1220-android-err-04",
+      "acceptance": "dolby-1220-android-err-04",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -3880,9 +4115,9 @@
         "apple-live-errors-and-release-consumers-20261201",
         "apple-1202-consumer-resolver-and-fallback",
         "apple-1202-ios-err-04-acceptance",
-        "handoff-1220-ios-err-04"
+        "dolby-1220-ios-err-04"
       ],
-      "acceptance": "handoff-1220-ios-err-04",
+      "acceptance": "dolby-1220-ios-err-04",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -3899,9 +4134,9 @@
         "apple-live-errors-and-release-consumers-20261201",
         "apple-1202-consumer-resolver-and-fallback",
         "apple-1202-macos-err-04-acceptance",
-        "handoff-1220-macos-err-04"
+        "dolby-1220-macos-err-04"
       ],
-      "acceptance": "handoff-1220-macos-err-04",
+      "acceptance": "dolby-1220-macos-err-04",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -3918,9 +4153,9 @@
         "android-mitv-remaining-acceptance-20261122",
         "android-mitv-errors-20261202",
         "apple-1202-android-err-05-acceptance",
-        "handoff-1220-android-err-05"
+        "dolby-1220-android-err-05"
       ],
-      "acceptance": "handoff-1220-android-err-05",
+      "acceptance": "dolby-1220-android-err-05",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -3937,9 +4172,9 @@
         "apple-live-errors-and-release-consumers-20261201",
         "apple-1202-consumer-resolver-and-fallback",
         "apple-1202-ios-err-05-acceptance",
-        "handoff-1220-ios-err-05"
+        "dolby-1220-ios-err-05"
       ],
-      "acceptance": "handoff-1220-ios-err-05",
+      "acceptance": "dolby-1220-ios-err-05",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -3956,9 +4191,9 @@
         "apple-live-errors-and-release-consumers-20261201",
         "apple-1202-consumer-resolver-and-fallback",
         "apple-1202-macos-err-05-acceptance",
-        "handoff-1220-macos-err-05"
+        "dolby-1220-macos-err-05"
       ],
-      "acceptance": "handoff-1220-macos-err-05",
+      "acceptance": "dolby-1220-macos-err-05",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -3979,9 +4214,9 @@
         "android-mitv-distribution-rtmp-20261202",
         "apple-1202-android-err-06-acceptance",
         "release-revalidation-1220",
-        "handoff-1220-android-err-06"
+        "dolby-1220-android-err-06"
       ],
-      "acceptance": "handoff-1220-android-err-06",
+      "acceptance": "dolby-1220-android-err-06",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -3998,9 +4233,9 @@
         "apple-live-errors-and-release-consumers-20261201",
         "apple-rtmp-faults-20261202",
         "apple-1202-ios-err-06-acceptance",
-        "handoff-1220-ios-err-06"
+        "dolby-1220-ios-err-06"
       ],
-      "acceptance": "handoff-1220-ios-err-06",
+      "acceptance": "dolby-1220-ios-err-06",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -4017,9 +4252,9 @@
         "apple-live-errors-and-release-consumers-20261201",
         "apple-rtmp-faults-20261202",
         "apple-1202-macos-err-06-acceptance",
-        "handoff-1220-macos-err-06"
+        "dolby-1220-macos-err-06"
       ],
-      "acceptance": "handoff-1220-macos-err-06",
+      "acceptance": "dolby-1220-macos-err-06",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -4103,9 +4338,9 @@
         "apple-decoder-errors-20261201",
         "iphone-dvd-err08-qualification",
         "apple-1202-ios-err-08-acceptance",
-        "handoff-1220-ios-err-08"
+        "dolby-1220-ios-err-08"
       ],
-      "acceptance": "handoff-1220-ios-err-08",
+      "acceptance": "dolby-1220-ios-err-08",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -4122,54 +4357,63 @@
         "apple-decoder-errors-20261201",
         "macos-av1-err08-qualification",
         "apple-1202-macos-err-08-acceptance",
-        "handoff-1220-macos-err-08"
+        "dolby-1220-macos-err-08"
       ],
-      "acceptance": "handoff-1220-macos-err-08",
+      "acceptance": "dolby-1220-macos-err-08",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
       "requirement": "ERR-09",
       "platform": "android",
-      "implementation": "partial",
-      "verification": "not_run",
+      "implementation": "implemented",
+      "verification": "passed",
       "evidence": [
         "p07",
         "remaining-acceptance-20261026",
         "remaining-main-merge-20261027",
         "remaining-local-acceptance-20261028",
         "android-cph2065-sweep-20261203",
-        "android-cph2065-dolby-release-20261203"
+        "android-cph2065-dolby-release-20261203",
+        "dolby-rejection-1220",
+        "dolby-rejection-checks-1220",
+        "dolby-1220-android-err-09"
       ],
-      "acceptance": null,
-      "nextAction": "qualify-remaining-dolby-profiles-and-consumer-guidance-on-new-source"
+      "acceptance": "dolby-1220-android-err-09",
+      "nextAction": "retain-source-bound-acceptance"
     },
     {
       "requirement": "ERR-09",
       "platform": "ios",
-      "implementation": "partial",
-      "verification": "external_missing",
+      "implementation": "implemented",
+      "verification": "passed",
       "evidence": [
         "p07",
         "remaining-acceptance-20261026",
         "remaining-main-merge-20261027",
-        "remaining-local-acceptance-20261028"
+        "remaining-local-acceptance-20261028",
+        "dolby-rejection-1220",
+        "dolby-rejection-checks-1220",
+        "dolby-1220-ios-err-09"
       ],
-      "acceptance": null,
-      "nextAction": "verify-valid-unsupported-dolby-against-original-input"
+      "acceptance": "dolby-1220-ios-err-09",
+      "nextAction": "retain-source-bound-acceptance"
     },
     {
       "requirement": "ERR-09",
       "platform": "macos",
-      "implementation": "partial",
-      "verification": "external_missing",
+      "implementation": "implemented",
+      "verification": "passed",
       "evidence": [
         "p07",
         "remaining-acceptance-20261026",
         "remaining-main-merge-20261027",
-        "remaining-local-acceptance-20261028"
+        "remaining-local-acceptance-20261028",
+        "dolby-rejection-1220",
+        "dolby-rejection-checks-1220",
+        "dolby-1220-macos-err-09"
       ],
-      "acceptance": null,
-      "nextAction": "verify-valid-unsupported-dolby-against-original-input"
+      "acceptance": "dolby-1220-macos-err-09",
+      "nextAction": "retain-source-bound-acceptance"
     },
     {
       "requirement": "ERR-10",
@@ -4189,9 +4433,9 @@
         "android-mitv-final-manual-subtitles-20261202",
         "apple-1202-android-err-10-acceptance",
         "release-revalidation-1220",
-        "handoff-1220-android-err-10"
+        "dolby-1220-android-err-10"
       ],
-      "acceptance": "handoff-1220-android-err-10",
+      "acceptance": "dolby-1220-android-err-10",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -4206,9 +4450,9 @@
         "remaining-local-acceptance-20261028",
         "apple-subtitle-isolation-20261201",
         "apple-1202-ios-err-10-acceptance",
-        "handoff-1220-ios-err-10"
+        "dolby-1220-ios-err-10"
       ],
-      "acceptance": "handoff-1220-ios-err-10",
+      "acceptance": "dolby-1220-ios-err-10",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -4223,9 +4467,9 @@
         "remaining-local-acceptance-20261028",
         "apple-subtitle-isolation-20261201",
         "apple-1202-macos-err-10-acceptance",
-        "handoff-1220-macos-err-10"
+        "dolby-1220-macos-err-10"
       ],
-      "acceptance": "handoff-1220-macos-err-10",
+      "acceptance": "dolby-1220-macos-err-10",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -4244,9 +4488,9 @@
         "android-mitv-distribution-err11-err01-20261202",
         "apple-1202-android-err-11-acceptance",
         "release-revalidation-1220",
-        "handoff-1220-android-err-11"
+        "dolby-1220-android-err-11"
       ],
-      "acceptance": "handoff-1220-android-err-11",
+      "acceptance": "dolby-1220-android-err-11",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -4262,9 +4506,9 @@
         "apple-live-errors-and-release-consumers-20261201",
         "apple-1202-consumer-resolver-and-fallback",
         "apple-1202-ios-err-11-acceptance",
-        "handoff-1220-ios-err-11"
+        "dolby-1220-ios-err-11"
       ],
-      "acceptance": "handoff-1220-ios-err-11",
+      "acceptance": "dolby-1220-ios-err-11",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -4280,9 +4524,9 @@
         "apple-live-errors-and-release-consumers-20261201",
         "apple-1202-consumer-resolver-and-fallback",
         "apple-1202-macos-err-11-acceptance",
-        "handoff-1220-macos-err-11"
+        "dolby-1220-macos-err-11"
       ],
-      "acceptance": "handoff-1220-macos-err-11",
+      "acceptance": "dolby-1220-macos-err-11",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -4309,9 +4553,9 @@
         "android-mitv-err12-final-20261202",
         "apple-1202-android-err-12-acceptance",
         "release-revalidation-1220",
-        "handoff-1220-android-err-12"
+        "dolby-1220-android-err-12"
       ],
-      "acceptance": "handoff-1220-android-err-12",
+      "acceptance": "dolby-1220-android-err-12",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -4328,9 +4572,9 @@
         "remaining-local-acceptance-20261028",
         "apple-live-errors-and-release-consumers-20261201",
         "apple-1202-ios-err-12-acceptance",
-        "handoff-1220-ios-err-12"
+        "dolby-1220-ios-err-12"
       ],
-      "acceptance": "handoff-1220-ios-err-12",
+      "acceptance": "dolby-1220-ios-err-12",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -4347,9 +4591,9 @@
         "remaining-local-acceptance-20261028",
         "apple-live-errors-and-release-consumers-20261201",
         "apple-1202-macos-err-12-acceptance",
-        "handoff-1220-macos-err-12"
+        "dolby-1220-macos-err-12"
       ],
-      "acceptance": "handoff-1220-macos-err-12",
+      "acceptance": "dolby-1220-macos-err-12",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -4364,7 +4608,7 @@
         "remaining-acceptance-20261026",
         "remaining-local-acceptance-20261028",
         "local-publication-20261130",
-        "handoff-1220-android-reg-api",
+        "dolby-1220-android-reg-api",
         "android-completion-seek-20261218",
         "android-completed-controls-20261219",
         "android-session-failure-20261219",
@@ -4379,7 +4623,7 @@
         "android-foreground-load-failure-20261219",
         "android-track-during-prepare-20261220"
       ],
-      "acceptance": "handoff-1220-android-reg-api",
+      "acceptance": "dolby-1220-android-reg-api",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -4396,9 +4640,9 @@
         "remaining-local-acceptance-20261028",
         "local-publication-20261130",
         "apple-1202-ios-reg-api-acceptance",
-        "handoff-1220-ios-reg-api"
+        "dolby-1220-ios-reg-api"
       ],
-      "acceptance": "handoff-1220-ios-reg-api",
+      "acceptance": "dolby-1220-ios-reg-api",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -4415,9 +4659,9 @@
         "remaining-local-acceptance-20261028",
         "local-publication-20261130",
         "apple-1202-macos-reg-api-acceptance",
-        "handoff-1220-macos-reg-api"
+        "dolby-1220-macos-reg-api"
       ],
-      "acceptance": "handoff-1220-macos-reg-api",
+      "acceptance": "dolby-1220-macos-reg-api",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -4532,9 +4776,9 @@
         "apple-bounded-buffer-20261201",
         "ios-reg-buf-20261201",
         "apple-1202-ios-reg-buf-acceptance",
-        "handoff-1220-ios-reg-buf"
+        "dolby-1220-ios-reg-buf"
       ],
-      "acceptance": "handoff-1220-ios-reg-buf",
+      "acceptance": "dolby-1220-ios-reg-buf",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -4555,9 +4799,9 @@
         "apple-bounded-buffer-20261201",
         "macos-reg-buf-20261201",
         "apple-1202-macos-reg-buf-acceptance",
-        "handoff-1220-macos-reg-buf"
+        "dolby-1220-macos-reg-buf"
       ],
-      "acceptance": "handoff-1220-macos-reg-buf",
+      "acceptance": "dolby-1220-macos-reg-buf",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -4600,9 +4844,9 @@
         "ios-simulator-2db906be",
         "decoder-regression-20261202",
         "apple-1202-ios-reg-dec-acceptance",
-        "handoff-1220-ios-reg-dec"
+        "dolby-1220-ios-reg-dec"
       ],
-      "acceptance": "handoff-1220-ios-reg-dec",
+      "acceptance": "dolby-1220-ios-reg-dec",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -4619,9 +4863,9 @@
         "macos-native-and-disc-fca3d1ca",
         "decoder-regression-20261202",
         "apple-1202-macos-reg-dec-acceptance",
-        "handoff-1220-macos-reg-dec"
+        "dolby-1220-macos-reg-dec"
       ],
-      "acceptance": "handoff-1220-macos-reg-dec",
+      "acceptance": "dolby-1220-macos-reg-dec",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -4647,7 +4891,9 @@
         "android-mitv-signed-enhanced-and-audio-only-rtmp-20261202",
         "android-mitv-signed-subtitle-window-fix-20261202",
         "android-cph2065-sweep-20261203",
-        "android-cph2065-dolby-release-20261203"
+        "android-cph2065-dolby-release-20261203",
+        "dolby-rejection-1220",
+        "dolby-rejection-checks-1220"
       ],
       "acceptance": null,
       "nextAction": "qualify-remaining-error-families-after-release-dolby-and-damaged-input-correlations"
@@ -4666,10 +4912,12 @@
         "remaining-local-acceptance-20261028",
         "apple-1202-consumer-err12",
         "apple-1202-consumer-err03",
-        "apple-1202-consumer-resolver-and-fallback"
+        "apple-1202-consumer-resolver-and-fallback",
+        "dolby-rejection-1220",
+        "dolby-rejection-checks-1220"
       ],
       "acceptance": null,
-      "nextAction": "complete-cross-error-redaction-audit-including-licensed-drm-and-valid-unsupported-dolby"
+      "nextAction": "complete-cross-error-redaction-audit-including-licensed-drm"
     },
     {
       "requirement": "REG-DIAG",
@@ -4685,10 +4933,12 @@
         "remaining-local-acceptance-20261028",
         "apple-1202-consumer-err12",
         "apple-1202-consumer-err03",
-        "apple-1202-consumer-resolver-and-fallback"
+        "apple-1202-consumer-resolver-and-fallback",
+        "dolby-rejection-1220",
+        "dolby-rejection-checks-1220"
       ],
       "acceptance": null,
-      "nextAction": "complete-cross-error-redaction-audit-including-licensed-drm-and-valid-unsupported-dolby"
+      "nextAction": "complete-cross-error-redaction-audit-including-licensed-drm"
     },
     {
       "requirement": "REG-LIFE",
@@ -4709,7 +4959,7 @@
         "android-mitv-request-budgets-consumer-20261122",
         "current-candidate-20261125",
         "android-jvm-and-emulators-fca3d1ca",
-        "handoff-1220-android-reg-life",
+        "dolby-1220-android-reg-life",
         "android-cph2065-stability-20261215",
         "android-cph2065-stability-receipt-20261215",
         "android-rtmp-bluetooth-20261217",
@@ -4717,7 +4967,7 @@
         "android-release-stop-20261218",
         "android-session-handoff-20261218"
       ],
-      "acceptance": "handoff-1220-android-reg-life",
+      "acceptance": "dolby-1220-android-reg-life",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -4736,9 +4986,9 @@
         "audio-disposal-20261030",
         "ios-simulator-2db906be",
         "apple-1202-ios-reg-life-acceptance",
-        "handoff-1220-ios-reg-life"
+        "dolby-1220-ios-reg-life"
       ],
-      "acceptance": "handoff-1220-ios-reg-life",
+      "acceptance": "dolby-1220-ios-reg-life",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -4756,9 +5006,9 @@
         "audio-disposal-20261030",
         "apple-1202-macos-reg-life-acceptance",
         "controller-disposal-20261218",
-        "handoff-1220-macos-reg-life"
+        "dolby-1220-macos-reg-life"
       ],
-      "acceptance": "handoff-1220-macos-reg-life",
+      "acceptance": "dolby-1220-macos-reg-life",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -4782,13 +5032,13 @@
         "android-mitv-request-budgets-consumer-20261122",
         "android-mitv-cold-speed-hls-20261122",
         "android-jvm-and-emulators-fca3d1ca",
-        "handoff-1220-android-reg-net",
+        "dolby-1220-android-reg-net",
         "android-cph2065-stability-20261215",
         "android-cph2065-stability-receipt-20261215",
         "android-network-cancellation-20261218",
         "release-revalidation-1220"
       ],
-      "acceptance": "handoff-1220-android-reg-net",
+      "acceptance": "dolby-1220-android-reg-net",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -4808,9 +5058,9 @@
         "ios-dash-rebuffer-20261104",
         "ios-simulator-2db906be",
         "apple-1202-ios-reg-net-acceptance",
-        "handoff-1220-ios-reg-net"
+        "dolby-1220-ios-reg-net"
       ],
-      "acceptance": "handoff-1220-ios-reg-net",
+      "acceptance": "dolby-1220-ios-reg-net",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -4827,9 +5077,9 @@
         "remaining-local-acceptance-20261028",
         "ios-public-policy-20261028",
         "apple-1202-macos-reg-net-acceptance",
-        "handoff-1220-macos-reg-net"
+        "dolby-1220-macos-reg-net"
       ],
-      "acceptance": "handoff-1220-macos-reg-net",
+      "acceptance": "dolby-1220-macos-reg-net",
       "nextAction": "retain-source-bound-acceptance"
     },
     {

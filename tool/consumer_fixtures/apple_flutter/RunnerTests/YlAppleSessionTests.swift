@@ -717,6 +717,14 @@ final class YlAppleHostDeliveryTests: XCTestCase {
     XCTAssertEqual(f.callbacks.failures.first?.occurredAtMs, 13)
     XCTAssertEqual(f.callbacks.failures.first?.failure.scope, .session)
     XCTAssertFalse(f.callbacks.failures.first?.failure.message.contains("private") ?? true)
+    let terminalId = try XCTUnwrap(f.callbacks.failures.first?.failure.diagnosticId)
+    XCTAssertEqual(f.callbacks.states.last?.failure?.diagnosticId, terminalId)
+    XCTAssertNotEqual(f.callbacks.retries.first?.failure.diagnosticId, terminalId)
+    let repeated = f.host.encode(.init(identity: id, revision: 3, sequence: 7, snapshot: nil, failure: error))
+    XCTAssertEqual(repeated.failure?.diagnosticId, terminalId)
+    let next = YlAppleSessionIdentity(sessionId: "other", loadRequestId: "request")
+    let later = f.host.encode(.init(identity: next, revision: 4, sequence: 8, snapshot: nil, failure: error))
+    XCTAssertNotEqual(later.failure?.diagnosticId, terminalId)
   }
 
   func testFailedAcknowledgementDisposesHostAndUninstallsSuffixExactlyOnce() async throws {

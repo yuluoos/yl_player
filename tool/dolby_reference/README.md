@@ -1,5 +1,34 @@
 # P07 Dolby 参考调查台账
 
+## ERR-09 离线错误处理复测
+
+在临时副本的 `packages/yl_player/example/assets/test_media/format_matrix/`
+中按[运行清单](../../docs/superpowers/reports/evidence/2026-12-20-dolby-rejection/checks.json)
+的 `originals` 下载对应 LFS 原片，保留原始内容并命名为 `p81.mp4`、`p84.mp4`。
+Android 还需 `p5.mp4`。不要提交原片或将测试包分发给用户。样片为 Netflix, Inc.
+的 Sol Levante，由 Dolby, Inc. 修改并以 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+发布。旧清单中的 downloaded 标志保留当时的调查状态。
+
+在示例目录按目标构建，使用隔离的应用标识。Flutter 3.44 的 Android Release
+应让构建命令执行默认的插件注册步骤。调试注册表可能包含仅在测试时存在的插件。
+
+```sh
+flutter build apk --release --target-platform android-arm64 -t tool/dolby_rejection.dart
+flutter build ios --simulator --debug -t tool/dolby_rejection.dart
+flutter build macos --release -t tool/dolby_rejection.dart
+```
+
+在前台运行，屏幕保持可见。探针静音播放，加载前核对原片 SHA-256。
+各平台分别从 logcat、模拟器 Runner 进程统一日志、macOS 可执行文件标准输出中
+截取一次完整的 `YL_DV_` 日志。回到仓库根目录运行下面的校验，平台可选
+`android`、`ios`、`macos`。
+
+```sh
+python3 -B tool/dolby_reference/rejection.py ios /path/to/ios-run.log
+```
+
+只在预期拒绝这些输入的路径上使用。此检查不计入映射画质或原生 DV 输出验收。
+
 当前阶段已完成固定候选三端arm64构建、首份官方输入盘点和本机有限GPU实验，**Task1 未整体完成**。没有新增播放支持，也没有把现有 FEL 算术测试提升为完整画质结论。
 
 - `baseline.json`：e69d5dc 的现有源码/合成夹具哈希、当前主机上6个检查可执行程序的结果。原始 FEL 媒体缺失，媒体哈希为空。GPU 与手写 scalar 对照仅覆盖既有选定算术点。

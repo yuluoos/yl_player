@@ -1,0 +1,125 @@
+{
+  "schemaVersion": 1,
+  "requirement": "ERR-04",
+  "platform": "android",
+  "sourceHash": "2120e3f45afe3876aa284248d7b9edbecce1fc1402191a5ad7431c7c0d44fa3e",
+  "requirementsHash": "5bb5963e63a8330f80c72a7351aee478ecd912b2f85cd4162f5526b4ed99c1d3",
+  "coverage": "full",
+  "outcome": "passed",
+  "checks": [
+    {
+      "id": "configured-execution-deadline",
+      "outcome": "passed"
+    },
+    {
+      "id": "held-http-timeout-and-cancel-close-peer",
+      "outcome": "passed"
+    },
+    {
+      "id": "terminate-and-free-runtime-and-context",
+      "outcome": "passed"
+    },
+    {
+      "id": "resolver-reused-after-interruption",
+      "outcome": "passed"
+    },
+    {
+      "id": "consumer-timeout-message-and-reference",
+      "outcome": "passed"
+    },
+    {
+      "id": "scoped-source-review-and-historical-evidence-integrity",
+      "outcome": "passed"
+    },
+    {
+      "id": "locked-flutter-regression",
+      "outcome": "passed"
+    },
+    {
+      "id": "runtime-interruption-cleanup-and-reuse-regression",
+      "outcome": "passed"
+    },
+    {
+      "id": "current-consumer-feedback-regression",
+      "outcome": "passed"
+    },
+    {
+      "id": "unchanged-android-production-and-original-evidence-audit",
+      "outcome": "passed"
+    },
+    {
+      "id": "dolby-rejection-change-scope-review-and-prior-artifact-verification",
+      "outcome": "passed"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/acceptance/android-err-04.json",
+      "sha256": "34c9806461cfdab92d7ac60e5b120a11c5c82484e075c933b1a539679cd77c16"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/acceptance/android-err-04-acceptance.json",
+      "sha256": "a616b3af4d91d19808a90644fa35f0875515f7d670f723b6917e2e78c408cd03"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-release-source-review/android-err-04-acceptance.json",
+      "sha256": "6768d4d6c443a20d865e641a19857bb78437c44b99686ca4d612c06f5f6ed932"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-release-source-review/android-errors.json",
+      "sha256": "0eceaada4cf950b00651a6d19ae1a22725e55ac3e25bfb69a98cbc91a63a1346"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-release-source-review/resolver-consumer.dart.template",
+      "sha256": "9d6b054e80f3819c7d34f62b414c767593e61cfac5db1a01d10e3d609c6f0ca5"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/source-review.json",
+      "sha256": "ff7c43993dde982f17d9f93070c0dc59efc1a0e7c954365e3407af670fa6c91e"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-20-release-revalidation.md",
+      "sha256": "3595b4905156bc505fc1c5bca7c064b69b0dc7da2d9a6b6995f178b2ba17679e"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/source-review.json",
+      "sha256": "7332c20e261546555becf4b802c2632c5686a9bf5651216b11ec7e594558019f"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/checks.json",
+      "sha256": "cb896401f3bf5c7ec8688f055c595798e88c1c539e9fb3f2e5c05ddcc388bcf9"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-18-resolver-release-inputs.md",
+      "sha256": "ad454290547fa0d6f1b31be6b18f0e9a29f4a3b1f736bfadef123ec5fec8540c"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-20-apple-live-handoff.md",
+      "sha256": "e42b10738560a6c21efc8a9091345792fb855d5b5e7559d884515f8c0578b34d"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-apple-live-handoff/checks.json",
+      "sha256": "bd4a4a0169e3bf5aca60b1684d6373de1388cf27e464c55f6089612d67938ac8"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-apple-live-handoff/source-review.json",
+      "sha256": "05ad15ed9d6fef8005c0246990bd494e13ed34faea1969138a4f698529e22315"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-apple-live-handoff/acceptance/android-err-04.json",
+      "sha256": "d7691641d94d2bb324d567b715ac6f9e0dccda5084d2590405526da8f9c8e8f8"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-20-dolby-rejection.md",
+      "sha256": "d3e8c8ba71178e85b86c62c8742ba609ee31d3c28c4033523ac3575cf1a85387"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-dolby-rejection/source-review.json",
+      "sha256": "2304a0a35a519bd2598dc192cfb5930f222fa29ef7bf89c48bbe153af7c75a23"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-dolby-rejection/checks.json",
+      "sha256": "e6d95ee3eccdbc48d6acb8a197ea6501770e83c3320ed245f4e380f46e3370f0"
+    }
+  ]
+}

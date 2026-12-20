@@ -1,0 +1,141 @@
+{
+  "schemaVersion": 1,
+  "requirement": "REG-DEC",
+  "platform": "macos",
+  "sourceHash": "2120e3f45afe3876aa284248d7b9edbecce1fc1402191a5ad7431c7c0d44fa3e",
+  "requirementsHash": "5bb5963e63a8330f80c72a7351aee478ecd912b2f85cd4162f5526b4ed99c1d3",
+  "coverage": "full",
+  "outcome": "passed",
+  "checks": [
+    {
+      "id": "hardware-evidence-before-commit-and-first-frame",
+      "outcome": "passed"
+    },
+    {
+      "id": "strict-replacement-rejects-unproven-candidates-and-retains-session",
+      "outcome": "passed"
+    },
+    {
+      "id": "hardware-evidence-after-natural-avc-to-hevc-transition",
+      "outcome": "passed"
+    },
+    {
+      "id": "reverse-seek-recreates-hardware-avc-and-rejects-stale-output",
+      "outcome": "passed"
+    },
+    {
+      "id": "qualified-software-resource-failure-recovers-to-hardware",
+      "outcome": "passed"
+    },
+    {
+      "id": "scoped-source-review-and-historical-evidence-integrity",
+      "outcome": "passed"
+    },
+    {
+      "id": "locked-flutter-regression",
+      "outcome": "passed"
+    },
+    {
+      "id": "unchanged-apple-runtime-and-verified-framework",
+      "outcome": "passed"
+    },
+    {
+      "id": "native-macos-regression",
+      "outcome": "passed"
+    },
+    {
+      "id": "strict-decoder-transfer-and-late-output-regression",
+      "outcome": "passed"
+    },
+    {
+      "id": "apple-queue-release-before-worker-join-and-native-tests",
+      "outcome": "passed"
+    },
+    {
+      "id": "direct-live-hls-expiry-scope-and-reconnect-regression",
+      "outcome": "passed"
+    },
+    {
+      "id": "dolby-rejection-change-scope-review-and-prior-artifact-verification",
+      "outcome": "passed"
+    },
+    {
+      "id": "apple-host-failure-correlation-and-session-isolation",
+      "outcome": "passed"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/acceptance/macos-reg-dec.json",
+      "sha256": "1b991ec87db0f12c36404b0bb3afa3988eba89776c5043e04bdd685fedd24bb9"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/acceptance/macos-reg-dec-acceptance.json",
+      "sha256": "093f4aac505c59bdba7a995d1e09feff625e7bef5b007e6b9f2e1e32701179f8"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-decoder-regression/macos-acceptance.json",
+      "sha256": "12b1e7bc48c18e683d7adca81a7b089c99687fd88a8f314cc79f99e7fb3c7752"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-decoder-regression/results.json",
+      "sha256": "31b4525f3ef6757bdc125bded8f99802bacbf7f08e35711e728870520c239df9"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-decoder-regression/strict_period_test.dart",
+      "sha256": "3131817a42d00e9adc6b572e7783166a5c805631e0e4c4a6406cac54af054233"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-release-source-review/apple-decoder.json",
+      "sha256": "869075ec91a825b8b85124bf48eb8c685e0d1d12ec42a3f8db7a5487caf58455"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/source-review.json",
+      "sha256": "ff7c43993dde982f17d9f93070c0dc59efc1a0e7c954365e3407af670fa6c91e"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-20-release-revalidation.md",
+      "sha256": "3595b4905156bc505fc1c5bca7c064b69b0dc7da2d9a6b6995f178b2ba17679e"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/source-review.json",
+      "sha256": "7332c20e261546555becf4b802c2632c5686a9bf5651216b11ec7e594558019f"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/checks.json",
+      "sha256": "cb896401f3bf5c7ec8688f055c595798e88c1c539e9fb3f2e5c05ddcc388bcf9"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-18-macos-pub-signing.md",
+      "sha256": "e96ca0c7ae877ec6197f6689450d1fd89b2fa88ebaf2c301388f4fc2b3ba9709"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-20-apple-live-handoff.md",
+      "sha256": "e42b10738560a6c21efc8a9091345792fb855d5b5e7559d884515f8c0578b34d"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-apple-live-handoff/checks.json",
+      "sha256": "bd4a4a0169e3bf5aca60b1684d6373de1388cf27e464c55f6089612d67938ac8"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-apple-live-handoff/source-review.json",
+      "sha256": "05ad15ed9d6fef8005c0246990bd494e13ed34faea1969138a4f698529e22315"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-apple-live-handoff/acceptance/macos-reg-dec.json",
+      "sha256": "f87bcb1c4e2bd18adb6e67f5b8c2720dd7fe026c28abe5878a8207736f64bb74"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-20-dolby-rejection.md",
+      "sha256": "d3e8c8ba71178e85b86c62c8742ba609ee31d3c28c4033523ac3575cf1a85387"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-dolby-rejection/source-review.json",
+      "sha256": "2304a0a35a519bd2598dc192cfb5930f222fa29ef7bf89c48bbe153af7c75a23"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-dolby-rejection/checks.json",
+      "sha256": "e6d95ee3eccdbc48d6acb8a197ea6501770e83c3320ed245f4e380f46e3370f0"
+    }
+  ]
+}

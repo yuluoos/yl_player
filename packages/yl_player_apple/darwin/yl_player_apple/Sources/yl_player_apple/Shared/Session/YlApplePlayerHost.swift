@@ -13,6 +13,7 @@ final class YlApplePlayerHost: ApplePlayerHostApi {
   private let callbacks: ApplePlayerFlutterApiProtocol
   private let reducer: YlAppleStateReducer
   private let outbound = YlAppleOutboundQueue()
+  private var terminalFailure: (identity: YlAppleSessionIdentity, message: AppleFailureMessage)?
   private var coordinator: YlAppleSessionCoordinator!
   private var textureOwner: YlAppleTextureOwner!
   lazy var mediaDelivery = YlMediaDeliveryManager(configuration: PlayerConfiguration(positionEventIntervalMs: positionUpdateIntervalMs), service: services.mediaDeliveryService)
@@ -687,6 +688,15 @@ extension YlApplePlayerHost {
     case nil: .unknown
     }
   }
+  // The reducer permits one terminal failure per session. Project it once so
+  // snapshots and the failure event share a diagnostic ID. Retries are separate.
+  private func terminalMessage(_ error: NativePlayerError, for identity: YlAppleSessionIdentity?) -> AppleFailureMessage {
+    if let cached = terminalFailure, cached.identity == identity { return cached.message }
+    let message = YlAppleFailureMapper.message(error, scope: .session)
+    if let identity { terminalFailure = (identity, message) }
+    return message
+  }
+
   func encode(_ state: YlAppleReducedState) -> AppleStateMessage {
     let value = state.snapshot
     let status: ApplePlaybackStatus
@@ -719,7 +729,7 @@ extension YlApplePlayerHost {
       videoTracks: value?.videoTracks.map(Self.track) ?? [], engine: Self.engine(value?.engine),
       decoderMode: YlMetricsCollector.decoderMode(state: value),
       decoderIdentity: value?.decoderName, metrics: Self.metrics(value?.metrics ?? .init()),
-      failure: state.failure.map { YlAppleFailureMapper.message($0, scope: .session) },
+      failure: state.failure.map { terminalMessage($0, for: state.identity) },
       videoSelection: AppleVideoSelectionMessage(fixedTrackId: value?.videoSelection.fixedTrackId,
         reason: value?.videoSelection.reason ?? "initial"),
       livePlayback: value?.livePlayback.map { live in
@@ -789,7 +799,7 @@ extension YlApplePlayerHost {
     case let .failed(m, error):
       let event = ApplePlaybackFailedMessage(sessionId: m.identity.sessionId,
         revision: m.revision, sequence: m.sequence, occurredAtMs: m.occurredAtMs,
-        failure: YlAppleFailureMapper.message(error, scope: .session))
+        failure: terminalMessage(error, for: m.identity))
       call = { [callbacks] in try await callbacks.onPlaybackFailed(event: event) }
     }
     outbound.enqueue(call)

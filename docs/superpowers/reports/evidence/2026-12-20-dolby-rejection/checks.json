@@ -1,0 +1,265 @@
+{
+  "sourceHash": "2120e3f45afe3876aa284248d7b9edbecce1fc1402191a5ad7431c7c0d44fa3e",
+  "baseCommit": "cea511719028c6cc886619141ca27549f5ac8dce",
+  "tools": [
+    {
+      "path": "packages/yl_player/example/tool/dolby_rejection.dart",
+      "sha256": "0baadd8e1fc7f8c97d180d875798b67fd901c25a34351265980bef5bca29d3d8"
+    },
+    {
+      "path": "tool/dolby_reference/rejection.py",
+      "sha256": "83badeac63ade16c1dadbc6eca4db27d0587c3e657829f1c923194ed52d849d4"
+    },
+    {
+      "path": "tool/dolby_reference/test_rejection.py",
+      "sha256": "6aee4e79c61ae549965681b3318eaa667718614f03648248a6a70518779f7d28"
+    },
+    {
+      "path": "packages/yl_player/example/android/settings.gradle.kts",
+      "sha256": "b1ab3cfebee5987d1b900817d6b03075a74c8e40e8b0628d601a253b97869b7b"
+    },
+    {
+      "path": "packages/yl_player/example/android/gradle/wrapper/gradle-wrapper.properties",
+      "sha256": "3de516f4f385c54420ea21dbaa8d928f9493f5c811f2f1cf5f2e2393e5bf9d51"
+    }
+  ],
+  "controls": [
+    {
+      "path": "packages/yl_player/example/assets/test_media/format_matrix/mp4-avc-aac.mp4",
+      "sha256": "3be1bec9f93c98fe29bc9d725dc030fac22781acd792a5142ab6772bc8413e96"
+    },
+    {
+      "path": "packages/yl_player/example/assets/test_media/format_matrix/truncated.mp4",
+      "sha256": "b1c35f1e6d75af66f96c70ff2572346caa6812dee411ad1134cffb50e33fba5c"
+    }
+  ],
+  "attribution": "Sol Levante by Netflix, Inc. Dolby, Inc. modification. Official unmodified MP4 inputs under CC BY 4.0. Media excluded.",
+  "originals": {
+    "p5": {
+      "source": "https://github.com/DolbyLaboratories/dolby-vision-contents/blob/957c53ac160e11ae581aa1f4fe811a8ad6cf27df/SolLevante_Netflix/BL_RPU_dvhe-05_1920x1080%4024fps_0_6313.mp4",
+      "sha256": "87fe0115f3002a621d2380a9f91852ef91a15854a446efe26de8744f77ef5346",
+      "bytes": 141871521,
+      "ffprobe": {
+        "codec_tag_string": "dvhe",
+        "width": 1920,
+        "height": 1080,
+        "nb_frames": "6314",
+        "side_data_list": [
+          {
+            "side_data_type": "DOVI configuration record",
+            "dv_version_major": 1,
+            "dv_version_minor": 0,
+            "dv_profile": 5,
+            "dv_level": 3,
+            "rpu_present_flag": 1,
+            "el_present_flag": 0,
+            "bl_present_flag": 1,
+            "dv_bl_signal_compatibility_id": 0,
+            "dv_md_compression": "none"
+          }
+        ]
+      }
+    },
+    "p81": {
+      "source": "https://github.com/DolbyLaboratories/dolby-vision-contents/blob/957c53ac160e11ae581aa1f4fe811a8ad6cf27df/SolLevante_Netflix/BL_RPU_dvhe-08-mapDynamic1000-81_1920x1080%4024fps_0_6313.mp4",
+      "sha256": "5f9e9b1a6892853f95cad06a0c104bd0d857580ea0ea52bca2ef2034c1e11334",
+      "bytes": 139976302,
+      "ffprobe": {
+        "codec_tag_string": "hev1",
+        "width": 1920,
+        "height": 1080,
+        "nb_frames": "6314",
+        "side_data_list": [
+          {
+            "side_data_type": "DOVI configuration record",
+            "dv_version_major": 1,
+            "dv_version_minor": 0,
+            "dv_profile": 8,
+            "dv_level": 3,
+            "rpu_present_flag": 1,
+            "el_present_flag": 0,
+            "bl_present_flag": 1,
+            "dv_bl_signal_compatibility_id": 1,
+            "dv_md_compression": "none"
+          }
+        ]
+      }
+    },
+    "p84": {
+      "source": "https://github.com/DolbyLaboratories/dolby-vision-contents/blob/957c53ac160e11ae581aa1f4fe811a8ad6cf27df/SolLevante_Netflix/BL_RPU_dvhe-08-84_1920x1080%4024fps_0_6313.mp4",
+      "sha256": "d81d4c17958946796f30ca28a57776cee187a421649058767c8496cbc1e469bf",
+      "bytes": 143530356,
+      "ffprobe": {
+        "codec_tag_string": "hev1",
+        "width": 1920,
+        "height": 1080,
+        "nb_frames": "6314",
+        "side_data_list": [
+          {
+            "side_data_type": "DOVI configuration record",
+            "dv_version_major": 1,
+            "dv_version_minor": 0,
+            "dv_profile": 8,
+            "dv_level": 3,
+            "rpu_present_flag": 1,
+            "el_present_flag": 0,
+            "bl_present_flag": 1,
+            "dv_bl_signal_compatibility_id": 4,
+            "dv_md_compression": "none"
+          }
+        ]
+      }
+    }
+  },
+  "runtime": {
+    "flutter": "3.50.0",
+    "temporaryLockSha256": "90695577e1fb1efe7fc59299bdbdde6d061c8198cd6ba2fca7d05e99c3cc3310",
+    "androidTemporaryLockSha256": "90695577e1fb1efe7fc59299bdbdde6d061c8198cd6ba2fca7d05e99c3cc3310",
+    "android": {
+      "mode": "release",
+      "target": "API 36 arm64 emulator, 16384-byte pages",
+      "apkSha256": "8da29be9a23025e0fbd9ab90734e6de45d11db6098e8638d25495c7aae4c0bf4"
+    },
+    "ios": {
+      "mode": "debug",
+      "target": "iOS simulator, SDK 27.3",
+      "runnerSha256": "52584b80c831a339c48a135b328b224cb095a7c4864a919f5cef310f25585127"
+    },
+    "macos": {
+      "mode": "release",
+      "target": "macOS 27.2 arm64",
+      "executableSha256": "7e8c4bdfaff8f596d67b72e933fd56b29152af5380f5dcff34d9ba3f1fcfd17e"
+    }
+  },
+  "compatibilityBuild": {
+    "flutter": "3.44.0",
+    "lock": {
+      "path": "pubspec.lock",
+      "sha256": "6eb931531ba406893ba260af8588618c98eb2630f768c1ea52b4c742bb8b284d"
+    },
+    "mode": "arm64 release, compile only without external media",
+    "apkSha256": "279ec615dde7e387a5a64057062e19b703d4b43ff9dce86e7fccf7c6276f012b"
+  },
+  "nativeTestsPassed": {
+    "ios": [
+      "YlAppleHostDeliveryTests.testFailedAcknowledgementDisposesHostAndUninstallsSuffixExactlyOnce",
+      "YlAppleHostDeliveryTests.testGeneratedCallbacksSendOnPlatformThreadAfterAsyncHops",
+      "YlAppleHostDeliveryTests.testSixGeneratedCallbackMethodsShareAcknowledgedHostFIFO",
+      "YlAppleSessionTests.testAssessmentDefaultRouteMatrixAndStableEvidence",
+      "YlAppleSessionTests.testAssessmentRejectsUnsupportedContainerAndLoadKeepsCommittedSession",
+      "YlAppleSessionTests.testAVISignatureAndVodEligibilityEnforcesStrictAndRejectsLive",
+      "YlAppleSessionTests.testBoundedAndRetiredHlsHostRejectionsPreserveCommittedPlayback",
+      "YlAppleSessionTests.testBoundedScopeRejectsHlsBeforeNetworkPreparationAndKeepsCurrentItem",
+      "YlAppleSessionTests.testDeltaRetainsTimelineForLaterSemanticSnapshots",
+      "YlAppleSessionTests.testImmutableRequestAndSessionIdentityStartsAtZero",
+      "YlAppleSessionTests.testManagedUnsupportedLoadDoesNotOpenUpstreamOrReplaceSession",
+      "YlAppleSessionTests.testNegativeMeasuredLiveOffsetIsZeroAndUnknownRemainsNil",
+      "YlAppleSessionTests.testPrivateReservedFailureCategoriesMapExplicitly",
+      "YlAppleSessionTests.testReadyPrecedesFirstFrameAndEvidenceSurvivesRecovery",
+      "YlAppleSessionTests.testTransportStreamSignatureAndVodEligibilityEnforcesStrictAndRejectsLive",
+      "YlAppleSessionTests.testTypedInputPreservesRequestedNetworkBoundsForEnforcedManagedRoute",
+      "YlAppleSessionTests.testUnknownLocalSourceLoadRefinesSameAssessmentBeforeCommit",
+      "YlAppleTypedBackendTests.testPartialOrAbsentGeometryCannotInventPublicMeasurements",
+      "YlAppleTypedBackendTests.testTypedStateRetainsMeasuredMetadataWithoutTransportEnvelope",
+      "YlFELVideoPipelineTests.testEnhancementWithoutHDRTagStillRequestsTenBitPrecision",
+      "YlFELVideoPipelineTests.testOrdinaryVideoStillCreatesOneDecoderAfterResourceReplacement",
+      "YlFELVideoPipelineTests.testUnsupportedMetadataHasSpecificPublicFailure",
+      "YlFFmpegBridgeTests.testBuildEnablesMpegTransportStreamDemuxing",
+      "YlFFmpegBridgeTests.testCallbackCloseCancelsSourceAndReleasesPackets",
+      "YlFFmpegBridgeTests.testCallbackInputReadsAndSeeksRealMkv",
+      "YlFFmpegBridgeTests.testCallbackReadFailureMapsDistinctly",
+      "YlFFmpegBridgeTests.testCallbackRejectsNonMatroskaBytes",
+      "YlFFmpegBridgeTests.testCloseReleasesPacketsStillOwnedByContext",
+      "YlFFmpegBridgeTests.testCopiesAACCodecConfiguration",
+      "YlFFmpegBridgeTests.testCreatesH264FormatAndZeroCopySampleBuffer",
+      "YlFFmpegBridgeTests.testCreatesHEVCFormatAndSampleFromMpegTransportStream",
+      "YlFFmpegBridgeTests.testReadsH264AACMetadataPacketsEOFAndSeek",
+      "YlFFmpegBridgeTests.testReadsSupportedFlvCodecMetadataAndKeyframes",
+      "YlFFmpegBridgeTests.testReportsBothAudioTracks",
+      "YlFFmpegBridgeTests.testTimelineSeekCallbackResetsStreamingInput",
+      "YlObservabilityBoundaryTests.testDiagnosticFuzzAcrossNativeFailureStateRetryAndDescriptions",
+      "YlObservabilityBoundaryTests.testDiagnosticMustNotPublishEvenCredentialFreeURLs",
+      "YlObservabilityBoundaryTests.testRepeatedSafeCommandMappingPreservesClassificationWithoutRawForwarding",
+      "YlObservabilityBoundaryTests.testUnobservedFallbackRebufferCountersMustRemainAbsent",
+      "YlObservabilityBoundaryTests.testUntrustedPigeonFailureCannotBypassSafeBoundary",
+      "YlOpenedMediaTests.testMp4CompatibilityInspectionPreservesNativeAacAndRoutesHev1Dts",
+      "YlVideoToolboxDecoderTests.testInBandHEVCDoesNotProbeCompleteConfiguration",
+      "YlVideoToolboxDecoderTests.testInBandHEVCFormatPreservesFirstPacketAndSeek",
+      "YlVideoToolboxDecoderTests.testInBandHEVCLocalReactivationKeepsRecoveredFormat",
+      "YlVideoToolboxDecoderTests.testInBandHEVCPropagatesRewindFailureAndReleasesReservations",
+      "YlVideoToolboxDecoderTests.testInBandHEVCRejectsTruncatedNALAndReleasesPackets",
+      "YlVideoToolboxDecoderTests.testInBandHEVCRespectsCancellationAndPacketBudget"
+    ],
+    "macos": [
+      "YlAppleHostDeliveryTests.testFailedAcknowledgementDisposesHostAndUninstallsSuffixExactlyOnce",
+      "YlAppleHostDeliveryTests.testGeneratedCallbacksSendOnPlatformThreadAfterAsyncHops",
+      "YlAppleHostDeliveryTests.testSixGeneratedCallbackMethodsShareAcknowledgedHostFIFO",
+      "YlAppleSessionTests.testAssessmentDefaultRouteMatrixAndStableEvidence",
+      "YlAppleSessionTests.testAssessmentRejectsUnsupportedContainerAndLoadKeepsCommittedSession",
+      "YlAppleSessionTests.testAVISignatureAndVodEligibilityEnforcesStrictAndRejectsLive",
+      "YlAppleSessionTests.testBoundedAndRetiredHlsHostRejectionsPreserveCommittedPlayback",
+      "YlAppleSessionTests.testBoundedScopeRejectsHlsBeforeNetworkPreparationAndKeepsCurrentItem",
+      "YlAppleSessionTests.testDeltaRetainsTimelineForLaterSemanticSnapshots",
+      "YlAppleSessionTests.testImmutableRequestAndSessionIdentityStartsAtZero",
+      "YlAppleSessionTests.testManagedUnsupportedLoadDoesNotOpenUpstreamOrReplaceSession",
+      "YlAppleSessionTests.testNegativeMeasuredLiveOffsetIsZeroAndUnknownRemainsNil",
+      "YlAppleSessionTests.testPrivateReservedFailureCategoriesMapExplicitly",
+      "YlAppleSessionTests.testReadyPrecedesFirstFrameAndEvidenceSurvivesRecovery",
+      "YlAppleSessionTests.testTransportStreamSignatureAndVodEligibilityEnforcesStrictAndRejectsLive",
+      "YlAppleSessionTests.testTypedInputPreservesRequestedNetworkBoundsForEnforcedManagedRoute",
+      "YlAppleSessionTests.testUnknownLocalSourceLoadRefinesSameAssessmentBeforeCommit",
+      "YlAppleTypedBackendTests.testPartialOrAbsentGeometryCannotInventPublicMeasurements",
+      "YlAppleTypedBackendTests.testTypedStateRetainsMeasuredMetadataWithoutTransportEnvelope",
+      "YlFELVideoPipelineTests.testEnhancementWithoutHDRTagStillRequestsTenBitPrecision",
+      "YlFELVideoPipelineTests.testOrdinaryVideoStillCreatesOneDecoderAfterResourceReplacement",
+      "YlFELVideoPipelineTests.testUnsupportedMetadataHasSpecificPublicFailure",
+      "YlObservabilityBoundaryTests.testDiagnosticFuzzAcrossNativeFailureStateRetryAndDescriptions",
+      "YlObservabilityBoundaryTests.testDiagnosticMustNotPublishEvenCredentialFreeURLs",
+      "YlObservabilityBoundaryTests.testRepeatedSafeCommandMappingPreservesClassificationWithoutRawForwarding",
+      "YlObservabilityBoundaryTests.testUnobservedFallbackRebufferCountersMustRemainAbsent",
+      "YlObservabilityBoundaryTests.testUntrustedPigeonFailureCannotBypassSafeBoundary",
+      "YlOpenedMediaTests.testMp4CompatibilityInspectionPreservesNativeAacAndRoutesHev1Dts"
+    ],
+    "android": [
+      "YlNativePlaybackPlannerTest.rejects software video above 1080p or 30fps()",
+      "YlNativePlaybackPlannerTest.unmeasured software is not admitted by the historical resolution envelope()",
+      "YlNativePlaybackPlannerTest.av1HdRequiresMeasuredDimensionsLevelAndSdrMetadata()",
+      "YlNativePlaybackPlannerTest.rejects software codecs outside approved h264 and hevc scope()",
+      "YlNativePlaybackPlannerTest.uses software for 1080p HEVC when device decoders reject its profile level()",
+      "YlNativePlaybackPlannerTest.uses software for unsupported h264 or hevc configuration within bounded envelope()",
+      "YlNativePlaybackPlannerTest.av1FallbackRequiresTheQualifiedSdrConfigurationAndPermissivePolicy()",
+      "YlNativePlaybackPlannerTest.audio clock interpolates between coarse hardware timestamps()",
+      "YlNativePlaybackPlannerTest.non blocking pcm write retains partial data for a later scheduler turn()",
+      "YlNativePlaybackPlannerTest.software video pacing uses decoded frame time instead of reordered packet time()",
+      "YlNativePlaybackPlannerTest.normal speed does not install muting playback parameters()",
+      "YlNativePlaybackPlannerTest.unknown fps never enters software decoding()",
+      "YlNativePlaybackPlannerTest.Dolby stream cannot enter the FFmpeg base layer path()",
+      "YlNativePlaybackPlannerTest.uses hardware after FFmpeg demux when codec configuration is supported()",
+      "YlNativePlaybackPlannerTest.audio clock interpolation never advances beyond written pcm()",
+      "YlNativePlaybackPlannerTest.full video queue waits for presentation time instead of rendering a burst()",
+      "YlNativePlaybackPlannerTest.pcm flush discards bytes that were not accepted by audio track()",
+      "YlNativePlaybackPlannerTest.main10 level 62 remains software when hardware configuration probe rejects its level()",
+      "YlVideoSelectionPolicyTest.DASH automatic selection stays in accepted SDR family across Period and restore()",
+      "YlVideoSelectionPolicyTest.absence returns auto and clears override while transient empty groups retain fixed intent()",
+      "YlVideoSelectionPolicyTest.DASH Dolby family retains profile and transfer and rejects unproven FEL path()",
+      "YlVideoSelectionPolicyTest.selection boundary fixes recreated group before next Period prebuffer without changing public intent()",
+      "YlVideoSelectionPolicyTest.missing AVC fixed quality can fall back to supported SDR HEVC while preserving independent caps()",
+      "YlVideoSelectionPolicyTest.unsupported decoder cap conflict unknown constrained metadata and HDR fail safely()",
+      "YlVideoSelectionPolicyTest.DASH actual decoder color cannot contradict accepted manifest family()",
+      "YlVideoSelectionPolicyTest.SDR HEVC fixed quality preserves identity across recreated Period groups()",
+      "YlVideoSelectionPolicyTest.fixed override contains exactly requested track and survives changed IDs and order()",
+      "YlVideoSelectionPolicyTest.explicit high bitdepth AVC metadata is incompatible even when codec profile claims SDR()",
+      "YlVideoSelectionPolicyTest.auto explicit choice and reset have separate stable reasons()",
+      "YlVideoSelectionPolicyTest.short buffer allows bandwidth recovery before EOF and normal buffer keeps Media3 hysteresis()",
+      "YlVideoSelectionPolicyTest.same resolution is not identity and duplicate semantic identity is rejected()"
+    ]
+  },
+  "flutter344UnitTestsPassed": {
+    "failureAndRedaction": 35,
+    "appleFailureMessage": 28
+  },
+  "pythonDolbyTests": {
+    "passed": 114,
+    "skipped": 16
+  }
+}
