@@ -1,0 +1,77 @@
+{
+  "baseline": "56c7ee9fd306c05a3c220e294065618c0c7eb295",
+  "sourceHash": "84ab7a0c4c030454f135fec5998a5dd5bf6d672265eb9e6527af50826820450a",
+  "model": "iPhone 16",
+  "os": "iOS 27.3",
+  "flutter": "3.50.0",
+  "xcode": "27.3 (27C47)",
+  "isolatedLockSha256": "90695577e1fb1efe7fc59299bdbdde6d061c8198cd6ba2fca7d05e99c3cc3310",
+  "previousSustainedCommit": "c1b6b3874b816a516c3a68575e284363d484cbdc",
+  "unchangedTransportFiles": {
+    "packages/yl_player_media_core/darwin/yl_player_media_core/Sources/yl_player_media_core/RTMP/YlRtmpByteSource.swift": "b024704c3b0c53af4af7be8b7dbf209710b2f81e98ba97b083531f6e6dac8e8d",
+    "packages/yl_player_media_core/darwin/yl_player_media_core/Sources/yl_player_media_core/RTMP/YlRtmpPolicy.swift": "8a8cd8b3b17cde40bb14b284ba291cffb856c06616ffb8818eddb54bcf63350a",
+    "packages/yl_player_media_core/darwin/yl_player_media_core/Sources/yl_player_media_core/RTMP/YlRtmpProtocol.swift": "ba4ae413fee45f5ee97bab10b9d1e865ede44ff8f602c68708cd7ca5ba1e9c28"
+  },
+  "entrySha256": "a388876bbd2d345798391a3a0527f5ec3e995af2cb5e21324417e5f983e706f2",
+  "appFrameworkSha256": "2dea5815d4e04ba23e4c70f683588796bece80818df040144eb98205ed6eb07f",
+  "rows": [
+    {
+      "case": "reset",
+      "initialFrame": true,
+      "advancedMs": 3968,
+      "freshFrame": true,
+      "idle": true,
+      "passed": true,
+      "timestampChanged": true,
+      "connections": 2,
+      "socketsAtEnd": 0,
+      "retries": [
+        [
+          1,
+          "network.rtmp_disconnected",
+          500
+        ]
+      ]
+    },
+    {
+      "case": "wrap",
+      "initialFrame": true,
+      "advancedMs": 3946,
+      "freshFrame": true,
+      "idle": true,
+      "passed": true,
+      "timestampChanged": true,
+      "connections": 2,
+      "socketsAtEnd": 0,
+      "retries": [
+        [
+          1,
+          "network.rtmp_disconnected",
+          500
+        ]
+      ]
+    },
+    {
+      "case": "enhanced",
+      "error": "container.unsupported",
+      "idle": true,
+      "passed": true,
+      "timestampChanged": false,
+      "connections": 1,
+      "socketsAtEnd": 0,
+      "retries": []
+    },
+    {
+      "case": "non-aac",
+      "error": "container.unsupported",
+      "idle": true,
+      "passed": true,
+      "timestampChanged": false,
+      "connections": 1,
+      "socketsAtEnd": 0,
+      "retries": []
+    }
+  ],
+  "result": "passed",
+  "temporaryExampleRemoved": true
+}

@@ -1,0 +1,229 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/widgets.dart';
+import 'package:flutter/services.dart';
+import 'dart:typed_data' show BytesBuilder;
+import 'package:yl_player/yl_player.dart';
+
+const _limit = Duration(seconds: 20);
+
+void _check(bool ok) {
+  if (!ok) throw StateError('Unexpected playback state');
+}
+
+final sockets = <Socket>{};
+var connections = 0;
+Future<void> rtmp(Socket socket, ByteData stream) async {
+  sockets.add(socket);
+  final first = ++connections == 1;
+  final hello = BytesBuilder();
+  final ready = Completer<void>();
+  var sent = false;
+  socket.listen(
+    (b) {
+      if (ready.isCompleted) return;
+      hello.add(b);
+      if (!sent && hello.length >= 1537) {
+        sent = true;
+        socket.add([3, ...List.filled(1536, 0)]);
+      }
+      if (hello.length >= 3073) {
+        socket.add(hello.takeBytes().sublist(1, 1537));
+        ready.complete();
+      }
+    },
+    onError: (Object e) {
+      sockets.remove(socket);
+    },
+    onDone: () {
+      sockets.remove(socket);
+    },
+  );
+  try {
+    await ready.future.timeout(const Duration(seconds: 5));
+    final clock = Stopwatch()..start();
+    for (var i = 0; i < stream.lengthInBytes && sockets.contains(socket);) {
+      final ms = stream.getUint32(i), n = stream.getUint32(i + 4);
+      final delay = ms - clock.elapsedMilliseconds;
+      if (delay > 0) await Future<void>.delayed(Duration(milliseconds: delay));
+      if (!sockets.contains(socket)) break;
+      final b = stream.buffer.asUint8List(stream.offsetInBytes + i + 8, n);
+      socket.add(first ? change(b, ms) : b);
+      await socket.flush();
+      i += 8 + n;
+    }
+  } on SocketException {
+    return;
+  } on TimeoutException {
+    return;
+  } finally {
+    socket.destroy();
+    sockets.remove(socket);
+  }
+}
+
+String scenario = '';
+var sentJump = false;
+List<int> change(Uint8List b, int ms) {
+  if (b[7] != 8 && b[7] != 9) return b;
+  if (scenario == 'enhanced' && b[7] == 9) {
+    return [...b.take(12), 0x90, ...ascii.encode('hvc1'), ...b.skip(17)];
+  }
+  if (scenario == 'non-aac' && b[7] == 8) {
+    return [...b.take(12), 0x2f, ...b.skip(13)];
+  }
+  final time = scenario == 'wrap'
+      ? (0x100000000 - 7000 + ms) & 0xffffffff
+      : ms < 7000
+      ? ms
+      : ms - 7000;
+  if (ms >= 7000) sentJump = true;
+  if (time < 0xffffff) {
+    return [b.first, time >> 16, (time >> 8) & 255, time & 255, ...b.skip(4)];
+  }
+  final ext = (ByteData(4)..setUint32(0, time)).buffer.asUint8List();
+  final result = <int>[b.first, 255, 255, 255, ...b.getRange(4, 12), ...ext];
+  for (var i = 12; i < b.length; i++) {
+    if ((i - 12) % 129 == 128) {
+      _check(b[i] == 195);
+      result.addAll([195, ...ext]);
+    } else {
+      result.add(b[i]);
+    }
+  }
+  return result;
+}
+
+Future<void> checkCase(YlPlayerController p, ByteData data, String kind) async {
+  scenario = kind;
+  sentJump = false;
+  connections = 0;
+  final row = <String, Object?>{'case': kind};
+  final server = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+  server.listen((socket) => rtmp(socket, data));
+  final retries = <YlRetryScheduledEvent>[];
+  final sub = p.events
+      .where((e) => e is YlRetryScheduledEvent)
+      .cast<YlRetryScheduledEvent>()
+      .listen(retries.add);
+  try {
+    final src = YlNetworkSource(
+      Uri.parse('rtmp://127.0.0.1:${server.port}/live/owned'),
+      intent: YlStreamIntent.live,
+    );
+    if (kind == 'enhanced' || kind == 'non-aac') {
+      String? code;
+      try {
+        final session = await p.load(src).timeout(_limit);
+        await session.ready.timeout(_limit);
+      } on YlPlayerException catch (e) {
+        code = e.failure.code;
+      }
+      row['error'] = code;
+      _check(
+        code == 'container.unsupported' && retries.isEmpty && connections == 1,
+      );
+    } else {
+      final session = await p.load(src).timeout(_limit);
+      await session.ready.timeout(_limit);
+      await session.play().timeout(_limit);
+      await session.firstFrame.timeout(_limit);
+      _check(!sentJump && p.isCurrentFramePresented);
+      row['initialFrame'] = true;
+      final first = await p.states
+          .firstWhere(
+            (s) =>
+                s.sessionId == session.id &&
+                s.metrics.reconnectCount == 1 &&
+                s.status == YlPlaybackStatus.playing &&
+                p.isCurrentFramePresented,
+          )
+          .timeout(_limit);
+      await Future<void>.delayed(const Duration(seconds: 4));
+      final last = p.state;
+      final advance = last.timeline.position - first.timeline.position;
+      row['advancedMs'] = advance.inMilliseconds;
+      row['freshFrame'] = p.isCurrentFramePresented;
+      _check(
+        sentJump &&
+            connections == 2 &&
+            retries.length == 1 &&
+            retries.single.sessionId == session.id &&
+            retries.single.failure.code == 'network.rtmp_disconnected' &&
+            retries.single.delay.inMilliseconds == 500,
+      );
+      _check(
+        last.sessionId == session.id &&
+            last.status == YlPlaybackStatus.playing &&
+            last.failure == null &&
+            p.isCurrentFramePresented &&
+            advance.inMilliseconds >= 3000,
+      );
+    }
+    await p.stop().timeout(_limit);
+    await Future<void>.delayed(const Duration(seconds: 3));
+    row['idle'] =
+        p.state.status == YlPlaybackStatus.idle && p.state.sessionId == null;
+    _check(
+      row['idle'] == true &&
+          sockets.isEmpty &&
+          connections == (sentJump ? 2 : 1),
+    );
+    row['passed'] = true;
+  } finally {
+    row['timestampChanged'] = sentJump;
+    row['connections'] = connections;
+    row['socketsAtEnd'] = sockets.length;
+    row['retries'] = [
+      for (final r in retries)
+        [r.retryIndex, r.failure.code, r.delay.inMilliseconds],
+    ];
+    stdout.writeln('YL_CASE ${jsonEncode(row)}');
+    await stdout.flush();
+    await sub.cancel();
+    await server.close();
+    for (final s in sockets.toList()) {
+      s.destroy();
+    }
+  }
+}
+
+Future<void> _run(YlPlayerController p) async {
+  final data = await rootBundle.load('assets/test_media/dash/owned.bin');
+  for (final kind in ['reset', 'wrap', 'enhanced', 'non-aac']) {
+    await checkCase(p, data, kind);
+  }
+}
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  var stage = 'playlist';
+  try {
+    stage = 'create';
+    final player = await YlPlayerController.create(
+      options: const YlPlayerOptions(audioPolicy: YlAudioPolicy.appManaged),
+    );
+    try {
+      await player.setVolume(0);
+      runApp(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: YlPlayerView(controller: player),
+        ),
+      );
+      await WidgetsBinding.instance.endOfFrame.timeout(_limit);
+      stage = 'playback';
+      await _run(player);
+      stage = 'dispose';
+    } finally {
+      await player.dispose().timeout(_limit);
+    }
+    stdout.writeln('YL_SUBSCRIPTION passed');
+  } on Object {
+    stdout.writeln('YL_SUBSCRIPTION failed $stage');
+  } finally {
+    await stdout.flush();
+  }
+}

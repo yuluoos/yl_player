@@ -1,0 +1,236 @@
+--- a/packages/yl_player/example/integration_test/live_mode_switch_test.dart
++++ b/packages/yl_player/example/integration_test/live_mode_switch_test.dart
+@@ -9,23 +9,19 @@
+ import 'support/live_mode_series.dart';
+ import 'support/resource_series.dart';
+
+-void main() {
++late String protocol, target;
++void register(String label) {
+   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+-  testWidgets('owned live smooth-low-smooth transaction capture', (
++  testWidgets('$label owned live smooth-low-smooth transaction capture', (
+     tester,
+   ) async {
+     final config = parseLiveModeConfig({
+-      'runId': const String.fromEnvironment('YL_LIVE_RUN'),
+-      'protocol': const String.fromEnvironment('YL_LIVE_PROTOCOL'),
+-      'url': const String.fromEnvironment('YL_LIVE_URL'),
+-      'owned': const String.fromEnvironment('YL_LIVE_OWNED'),
+-      'ownedHost': const String.fromEnvironment(
+-        'YL_LIVE_OWNED_HOST',
+-        defaultValue: '127.0.0.1',
+-      ),
+-      'mediaHash': const String.fromEnvironment('YL_LIVE_MEDIA_SHA256'),
+-      'profileId': const String.fromEnvironment('YL_LIVE_PROFILE'),
+-      'profileHash': const String.fromEnvironment('YL_LIVE_PROFILE_SHA256'),
++      'runId': 'phone-$protocol',
++      'protocol': protocol,
++      'url': target,
++      'owned': 'true',
++      'mediaHash':
++          'cfe009b1b03b6cacf4ae9f037eed4441a32b99508d4fabccb429bea439cf570b',
+     });
+     YlPlayerController? player;
+     LiveModeSeries? series;
+@@ -55,6 +51,7 @@
+         release: (value) => value.dispose(),
+       );
+       player = owner;
++      await owner.setVolume(0);
+       await tester.pumpWidget(
+         MaterialApp(home: YlPlayerView(controller: owner)),
+       );
+@@ -241,21 +238,19 @@
+         cleaned = false;
+       }
+       for (final sample in series?.samples ?? <Map<String, Object?>>[]) {
+-        debugPrint(
++        stdout.writeln(
+           'YL_LIVE_SAMPLE=${jsonEncode({'runId': config['runId'], ...sample})}',
+-          wrapWidth: 100000,
+-        );
+-      }
+-      debugPrint(
++        );
++      }
++      stdout.writeln(
+         'YL_LIVE_RESULT=${jsonEncode({'schemaVersion': 2, 'sessionId': sessionId, 'sampleCount': series?.samples.length ?? 0, 'profileId': config['profileId'], 'profileHash': config['profileHash'], 'rapidSwitchVerified': rapidSwitchVerified, 'staleStopVerified': staleStopVerified, 'endToEndLatencyUs': null, 'runId': config['runId'], 'protocol': config['protocol'], 'declaredMediaHash': config['mediaHash'], 'platform': Platform.operatingSystem, 'buildMode': kReleaseMode
+             ? 'release'
+             : kProfileMode
+             ? 'profile'
+             : 'debug', 'outcome': outcome, 'stage': stage, 'appLifecycle': lifecycle, 'failureKind': failureKind, 'failureCode': commandFailureCode ?? player?.state.failure?.code, 'cleaned': cleaned, 'commits': commits, 'endToEndLatency': 'unavailable', 'evidence': 'public-state-only'})}',
+-        wrapWidth: 100000,
+       );
+       // Preserve every sample and the result before the test process exits.
+-      await debugPrintDone.timeout(const Duration(seconds: 30));
++      await stdout.flush().timeout(const Duration(seconds: 30));
+     }
+     expect(outcome, 'completed');
+     expect(cleaned, isTrue);
+--- /dev/null
++++ b/packages/yl_player/example/tool/live.dart
+@@ -0,0 +1,163 @@
++import 'dart:async';
++import 'dart:io';
++import 'dart:convert';
++import 'package:flutter/services.dart';
++import 'package:integration_test/integration_test.dart';
++import 'package:flutter_test/flutter_test.dart';
++import '../integration_test/live_mode_switch_test.dart' as suite;
++import '../integration_test/support/live_flv_server.dart';
++
++const folder = 'assets/test_media/dash/';
++final sockets = <Socket>{};
++var connections = 0;
++Future<void> rtmp(Socket socket, ByteData stream) async {
++  sockets.add(socket);
++  connections++;
++  final hello = BytesBuilder();
++  final ready = Completer<void>();
++  var sent = false;
++  socket.listen(
++    (b) {
++      if (ready.isCompleted) return;
++      hello.add(b);
++      if (!sent && hello.length >= 1537) {
++        sent = true;
++        socket.add([3, ...List.filled(1536, 0)]);
++      }
++      if (hello.length >= 3073) {
++        socket.add(hello.takeBytes().sublist(1, 1537));
++        ready.complete();
++      }
++    },
++    onError: (Object e) {
++      sockets.remove(socket);
++    },
++    onDone: () {
++      sockets.remove(socket);
++    },
++  );
++  try {
++    await ready.future.timeout(const Duration(seconds: 5));
++    final clock = Stopwatch()..start();
++    for (var i = 0; i < stream.lengthInBytes && sockets.contains(socket);) {
++      final ms = stream.getUint32(i), n = stream.getUint32(i + 4);
++      final delay = ms - clock.elapsedMilliseconds;
++      if (delay > 0) await Future<void>.delayed(Duration(milliseconds: delay));
++      if (!sockets.contains(socket)) break;
++      socket.add(stream.buffer.asUint8List(stream.offsetInBytes + i + 8, n));
++      await socket.flush();
++      i += 8 + n;
++    }
++  } on SocketException {
++  } on TimeoutException {
++  } finally {
++    socket.destroy();
++    sockets.remove(socket);
++  }
++}
++
++void main() {
++  final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
++  binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
++  final original = reportTestException;
++  reportTestException = (details, description) {
++    stdout.writeln(
++      'YL_ERROR ' + details.exceptionAsString().split('\n').take(4).join(' '),
++    );
++    original(details, description);
++  };
++  binding.allTestsPassed.future.then((ok) async {
++    stdout.writeln(
++      'YL_LIVE_END ' +
++          jsonEncode({
++            'ok': ok,
++            'count': binding.results.length,
++            'cases': binding.results.keys.toList(),
++          }),
++    );
++    await stdout.flush();
++  });
++  for (final proto in ['flv', 'hls', 'rtmp']) {
++    group(proto, () {
++      setUp(() async {
++        stdout.writeln('YL_LIVE_BEGIN $proto');
++        final loop = InternetAddress.loopbackIPv4;
++        Uri uri;
++        if (proto == 'flv') {
++          final server = await LiveFlvServer.start(
++            asset: folder + 'owned.flv',
++            chunkSize: 2048,
++            chunkDelay: const Duration(milliseconds: 44),
++            repeat: false,
++          );
++          addTearDown(() async {
++            await server.close();
++            stdout.writeln('YL_PEER flv ${server.connectionCount}');
++          });
++          uri = server.streamUri;
++        } else if (proto == 'hls') {
++          final http = await HttpServer.bind(loop, 0);
++          final clock = Stopwatch()..start();
++          var manifests = 0, segments = 0;
++          http.listen(
++            (req) async {
++              final res = req.response;
++              try {
++                res.headers.set('Cache-Control', 'no-store');
++                final path = req.uri.path;
++                if (path == '/live.m3u8') {
++                  manifests++;
++                  final i = (clock.elapsedMilliseconds ~/ 2026).clamp(0, 59);
++                  res.headers.set(
++                    'Content-Type',
++                    'application/vnd.apple.mpegurl',
++                  );
++                  res.write(
++                    '#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:2\n#EXT-X-MEDIA-SEQUENCE:$i\n',
++                  );
++                  for (var j = i; j < i + 8; j++) {
++                    res.write('#EXTINF:2.026000,\nowned$j.ts\n');
++                  }
++                } else if (RegExp(r'^/owned[0-9]{1,2}\.ts$').hasMatch(path)) {
++                  segments++;
++                  final b = await rootBundle.load(folder + path.substring(1));
++                  res.headers.set('Content-Type', 'video/mp2t');
++                  res.contentLength = b.lengthInBytes;
++                  res.add(
++                    b.buffer.asUint8List(b.offsetInBytes, b.lengthInBytes),
++                  );
++                } else {
++                  res.statusCode = 404;
++                }
++                await res.close();
++              } on SocketException {}
++            },
++            onError: (Object e) {
++              if (e is! SocketException) throw e;
++            },
++          );
++          addTearDown(() async {
++            await http.close(force: true);
++            stdout.writeln('YL_PEER hls $manifests $segments');
++          });
++          uri = Uri.parse('http://127.0.0.1:${http.port}/live.m3u8');
++        } else {
++          final server = await ServerSocket.bind(loop, 0);
++          final data = await rootBundle.load(folder + 'owned.bin');
++          server.listen((s) => unawaited(rtmp(s, data)));
++          addTearDown(() async {
++            await server.close();
++            for (final s in sockets.toList()) {
++              s.destroy();
++            }
++            stdout.writeln('YL_PEER rtmp $connections');
++          });
++          uri = Uri.parse('rtmp://127.0.0.1:${server.port}/live/owned');
++        }
++        suite.target = uri.toString();
++        suite.protocol = proto;
++      });
++      suite.register(proto);
++    });
++  }
++}

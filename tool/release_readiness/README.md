@@ -16,8 +16,8 @@ python3 -B -m unittest discover -s tool/playback_benchmark -p test_release_readi
 
 ## 2026-12-20 发布复核
 
-产品源码清单 `84ab7a0c` 对应 102 行。当前 45 行通过，57 行仍阻止发布。
-其中 29 行待完成整组验证，28 行缺少外部条件。
+产品源码清单 `84ab7a0c` 对应 102 行。当前 46 行通过，56 行仍阻止发布。
+其中 28 行待完成整组验证，28 行缺少外部条件。
 [首轮复核](../../docs/superpowers/reports/2026-12-20-release-revalidation.md)通过 32 行，
 [Android 网络、错误处理和会话复测](../../docs/superpowers/reports/2026-12-20-android-network-release.md)
 新增通过 9 行。原先需要重测的 12 行中，ERR-08、REG-DEC、REG-BUF 仍需合格设备上的测量。
@@ -47,6 +47,9 @@ REG-DIAG 仍缺授权 DRM 等真实错误场景，本轮未新增整组通过。
 [iPhone 16 真机播放复核](../../docs/superpowers/reports/2026-12-20-iphone16-playback.md)
 记录了 34 项 XCTest、30 项 Release 集成测试、DASH 首轮及定向补验、73 项格式检查和 15 轮音画联合观测。
 已校正 DASH 的旧断言，最低系统、长播及物理输出等整组条件仍未满足。
+[iPhone 16 直播与 RTMP 验收](../../docs/superpowers/reports/2026-12-20-iphone16-live.md)
+补齐三条公开订阅 RTMP、两条受控系统信任 RTMPS 路径、时间戳回退和回绕、编码拒绝的真机证据。
+iOS CAP-RTMP 通过，iOS 剩余 16 行。三种直播协议已验证模式切换，CAP-LIVE 仍需冻结目标并复测相同弱网轨迹。
 下方按日期保留的设备记录只描述当时的验收范围。
 
 判断当前结果时，先看 `releaseReady`、`currentPasses` 和 `blockerCounts`。

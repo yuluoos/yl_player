@@ -1,0 +1,244 @@
+{
+  "baseline": "56c7ee9fd306c05a3c220e294065618c0c7eb295",
+  "sourceHash": "84ab7a0c4c030454f135fec5998a5dd5bf6d672265eb9e6527af50826820450a",
+  "model": "iPhone 16",
+  "os": "iOS 27.3",
+  "flutter": "3.50.0",
+  "xcode": "27.3 (27C47)",
+  "isolatedLockSha256": "90695577e1fb1efe7fc59299bdbdde6d061c8198cd6ba2fca7d05e99c3cc3310",
+  "appFrameworkSha256": "ff3af4353fbaa5409547c07c97e0fead9795af4e50ac66528dceb6e90f381454",
+  "initialDuplicateLabels": {
+    "ok": true,
+    "count": 1
+  },
+  "firstDistinctLabels": "XPC connection invalidated before first result",
+  "results": [
+    {
+      "schemaVersion": 2,
+      "sessionId": "apple-1-s1",
+      "sampleCount": 193,
+      "profileId": null,
+      "profileHash": null,
+      "rapidSwitchVerified": true,
+      "staleStopVerified": true,
+      "endToEndLatencyUs": null,
+      "runId": "phone-flv",
+      "protocol": "flv",
+      "declaredMediaHash": "cfe009b1b03b6cacf4ae9f037eed4441a32b99508d4fabccb429bea439cf570b",
+      "platform": "ios",
+      "buildMode": "release",
+      "outcome": "completed",
+      "stage": "stop",
+      "appLifecycle": [
+        {
+          "elapsedUs": 0,
+          "state": "inactive"
+        },
+        {
+          "elapsedUs": 116307,
+          "state": "resumed"
+        }
+      ],
+      "failureKind": null,
+      "failureCode": null,
+      "cleaned": true,
+      "commits": [
+        {
+          "mode": "lowLatency",
+          "startedUs": 14086458,
+          "elapsedUs": 16000511,
+          "revision": 77
+        },
+        {
+          "mode": "smoothPlayback",
+          "startedUs": 43292885,
+          "elapsedUs": 45239350,
+          "revision": 228
+        }
+      ],
+      "endToEndLatency": "unavailable",
+      "evidence": "public-state-only",
+      "statusCounts": {
+        "playing": 183,
+        "paused": 2,
+        "buffering": 8
+      },
+      "commitMs": [
+        1914.053,
+        1946.465
+      ],
+      "stageSamples": {
+        "smooth": 48,
+        "paused-low": 1,
+        "low": 48,
+        "low-resume": 48,
+        "smooth-again": 48
+      },
+      "observedReconnects": [
+        0,
+        1
+      ],
+      "observedRebuffers": [
+        0,
+        1
+      ],
+      "maxLiveOffsetUs": null
+    },
+    {
+      "schemaVersion": 2,
+      "sessionId": "apple-2-s1",
+      "sampleCount": 193,
+      "profileId": null,
+      "profileHash": null,
+      "rapidSwitchVerified": true,
+      "staleStopVerified": true,
+      "endToEndLatencyUs": null,
+      "runId": "phone-hls",
+      "protocol": "hls",
+      "declaredMediaHash": "cfe009b1b03b6cacf4ae9f037eed4441a32b99508d4fabccb429bea439cf570b",
+      "platform": "ios",
+      "buildMode": "release",
+      "outcome": "completed",
+      "stage": "stop",
+      "appLifecycle": [
+        {
+          "elapsedUs": 0,
+          "state": null
+        }
+      ],
+      "failureKind": null,
+      "failureCode": null,
+      "cleaned": true,
+      "commits": [
+        {
+          "mode": "lowLatency",
+          "startedUs": 12221157,
+          "elapsedUs": 12269056,
+          "revision": 84
+        },
+        {
+          "mode": "smoothPlayback",
+          "startedUs": 40057704,
+          "elapsedUs": 40152360,
+          "revision": 356
+        }
+      ],
+      "endToEndLatency": "unavailable",
+      "evidence": "public-state-only",
+      "statusCounts": {
+        "ready": 1,
+        "playing": 190,
+        "paused": 2
+      },
+      "commitMs": [
+        47.899,
+        94.656
+      ],
+      "stageSamples": {
+        "smooth": 48,
+        "paused-low": 1,
+        "low": 48,
+        "low-resume": 48,
+        "smooth-again": 48
+      },
+      "observedReconnects": [
+        0
+      ],
+      "observedRebuffers": [
+        0
+      ],
+      "maxLiveOffsetUs": 3357000
+    },
+    {
+      "schemaVersion": 2,
+      "sessionId": "apple-3-s1",
+      "sampleCount": 193,
+      "profileId": null,
+      "profileHash": null,
+      "rapidSwitchVerified": true,
+      "staleStopVerified": true,
+      "endToEndLatencyUs": null,
+      "runId": "phone-rtmp",
+      "protocol": "rtmp",
+      "declaredMediaHash": "cfe009b1b03b6cacf4ae9f037eed4441a32b99508d4fabccb429bea439cf570b",
+      "platform": "ios",
+      "buildMode": "release",
+      "outcome": "completed",
+      "stage": "stop",
+      "appLifecycle": [
+        {
+          "elapsedUs": 0,
+          "state": null
+        }
+      ],
+      "failureKind": null,
+      "failureCode": null,
+      "cleaned": true,
+      "commits": [
+        {
+          "mode": "lowLatency",
+          "startedUs": 13879386,
+          "elapsedUs": 15639701,
+          "revision": 77
+        },
+        {
+          "mode": "smoothPlayback",
+          "startedUs": 42942263,
+          "elapsedUs": 44729524,
+          "revision": 227
+        }
+      ],
+      "endToEndLatency": "unavailable",
+      "evidence": "public-state-only",
+      "statusCounts": {
+        "playing": 183,
+        "paused": 3,
+        "buffering": 7
+      },
+      "commitMs": [
+        1760.315,
+        1787.261
+      ],
+      "stageSamples": {
+        "smooth": 48,
+        "paused-low": 1,
+        "low": 48,
+        "low-resume": 48,
+        "smooth-again": 48
+      },
+      "observedReconnects": [
+        0,
+        1
+      ],
+      "observedRebuffers": [
+        0,
+        1
+      ],
+      "maxLiveOffsetUs": null
+    }
+  ],
+  "peerCounts": [
+    [
+      "flv",
+      "7"
+    ],
+    [
+      "hls",
+      "32",
+      "31"
+    ],
+    [
+      "rtmp",
+      "7"
+    ]
+  ],
+  "end": {
+    "ok": true,
+    "count": 3,
+    "cases": [
+      "flv owned live smooth-low-smooth transaction capture",
+      "hls owned live smooth-low-smooth transaction capture",
+      "rtmp owned live smooth-low-smooth transaction capture"
+    ]
+  }
+}

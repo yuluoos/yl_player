@@ -1,0 +1,281 @@
+{
+  "baseline": "56c7ee9fd306c05a3c220e294065618c0c7eb295",
+  "sourceHash": "84ab7a0c4c030454f135fec5998a5dd5bf6d672265eb9e6527af50826820450a",
+  "model": "iPhone 16",
+  "os": "iOS 27.3",
+  "flutter": "3.50.0",
+  "xcode": "27.3 (27C47)",
+  "isolatedLockSha256": "90695577e1fb1efe7fc59299bdbdde6d061c8198cd6ba2fca7d05e99c3cc3310",
+  "source": {
+    "status": 200,
+    "redirects": [],
+    "contentType": "text/html",
+    "bytes": 3842549,
+    "m3u": true,
+    "protocols": {
+      "https": 5152,
+      "http": 17707,
+      "rtmp": 30,
+      "rtsp": 92
+    }
+  },
+  "reviewedIndicesZeroBased": [
+    18,
+    22,
+    25
+  ],
+  "appFrameworkSha256": "e65afe1c576ca54e74b885ef5c0619138259bd68d7f9c765b8e1f8892e0923bc",
+  "entrySha256": "6af8140a59807e1839e1dcb678f94d845e6226bafb4d2473f684c436c0c73afd",
+  "afterNetworkPermissionExcludedForTimestampJump": [
+    {
+      "index": 0,
+      "scheme": "rtmp",
+      "firstFrameMs": 350,
+      "advancedMs": 998991593,
+      "width": 720.0,
+      "height": 404.0,
+      "reconnects": 0,
+      "rebuffers": 0,
+      "decoder": "hardware",
+      "audioTracks": 1,
+      "frame": true,
+      "stage": "passed"
+    },
+    {
+      "index": 1,
+      "scheme": "rtmp",
+      "firstFrameMs": 372,
+      "advancedMs": 974934152,
+      "width": 1280.0,
+      "height": 720.0,
+      "reconnects": 0,
+      "rebuffers": 0,
+      "decoder": "hardware",
+      "audioTracks": 1,
+      "frame": true,
+      "stage": "passed"
+    },
+    {
+      "index": 2,
+      "scheme": "rtmp",
+      "firstFrameMs": 3124,
+      "advancedMs": 10012,
+      "width": 1920.0,
+      "height": 1080.0,
+      "reconnects": 0,
+      "rebuffers": 0,
+      "decoder": "hardware",
+      "audioTracks": 1,
+      "frame": true,
+      "stage": "passed"
+    }
+  ],
+  "verified": [
+    {
+      "index": 0,
+      "scheme": "rtmp",
+      "firstFrameMs": 374,
+      "elapsedAndProgressMs": [
+        [
+          1002,
+          789
+        ],
+        [
+          2004,
+          1856
+        ],
+        [
+          3006,
+          2901
+        ],
+        [
+          4009,
+          3968
+        ],
+        [
+          5011,
+          4757
+        ],
+        [
+          6014,
+          5824
+        ],
+        [
+          7017,
+          6890
+        ],
+        [
+          8021,
+          7936
+        ],
+        [
+          9023,
+          9002
+        ],
+        [
+          10026,
+          9792
+        ],
+        [
+          11028,
+          10858
+        ]
+      ],
+      "advancedMs": 10858,
+      "width": 720.0,
+      "height": 404.0,
+      "reconnects": 0,
+      "rebuffers": 0,
+      "decoder": "hardware",
+      "audioTracks": 1,
+      "frame": true,
+      "stage": "passed"
+    },
+    {
+      "index": 1,
+      "scheme": "rtmp",
+      "firstFrameMs": 445,
+      "elapsedAndProgressMs": [
+        [
+          1002,
+          811
+        ],
+        [
+          2005,
+          1856
+        ],
+        [
+          3008,
+          2923
+        ],
+        [
+          4010,
+          3989
+        ],
+        [
+          5013,
+          4779
+        ],
+        [
+          6016,
+          5824
+        ],
+        [
+          7019,
+          6891
+        ],
+        [
+          8021,
+          7957
+        ],
+        [
+          9024,
+          9003
+        ],
+        [
+          10028,
+          9813
+        ],
+        [
+          11035,
+          10859
+        ]
+      ],
+      "advancedMs": 10859,
+      "width": 1280.0,
+      "height": 720.0,
+      "reconnects": 0,
+      "rebuffers": 0,
+      "decoder": "hardware",
+      "audioTracks": 1,
+      "frame": true,
+      "stage": "passed"
+    },
+    {
+      "index": 2,
+      "scheme": "rtmp",
+      "firstFrameMs": 2543,
+      "elapsedAndProgressMs": [
+        [
+          1001,
+          810
+        ],
+        [
+          2003,
+          1856
+        ],
+        [
+          3005,
+          2923
+        ],
+        [
+          4008,
+          3990
+        ],
+        [
+          5010,
+          4779
+        ],
+        [
+          6012,
+          5825
+        ],
+        [
+          7015,
+          6892
+        ],
+        [
+          8017,
+          7959
+        ],
+        [
+          9019,
+          9004
+        ],
+        [
+          10021,
+          9815
+        ],
+        [
+          11024,
+          10861
+        ]
+      ],
+      "advancedMs": 10861,
+      "width": 1920.0,
+      "height": 1080.0,
+      "reconnects": 0,
+      "rebuffers": 0,
+      "decoder": "hardware",
+      "audioTracks": 1,
+      "frame": true,
+      "stage": "passed"
+    }
+  ],
+  "result": "passed",
+  "initial": {
+    "appFrameworkSha256": "9470e562dc9574504835ffd58c5eefae5f25893f135fca45afc704085669ffd8",
+    "wirelessAccessPromptPending": true,
+    "rows": [
+      {
+        "index": 0,
+        "scheme": "rtmp",
+        "error": "network.rtmp_handshake_failed",
+        "stage": "load"
+      },
+      {
+        "index": 1,
+        "scheme": "rtmp",
+        "error": "network.rtmp_handshake_failed",
+        "stage": "load"
+      },
+      {
+        "index": 2,
+        "scheme": "rtmp",
+        "error": "network.rtmp_handshake_failed",
+        "stage": "load"
+      }
+    ],
+    "result": "blocked"
+  }
+}

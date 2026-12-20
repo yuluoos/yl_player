@@ -3613,6 +3613,66 @@
       "path": "docs/superpowers/reports/evidence/2026-12-20-iphone16-playback/formats.jsonl",
       "sha256": "3132807f207249f70972dcee7673c8a7d93d8514933e68c1a792d4445ae5de54",
       "kind": "report"
+    },
+    "iphone16-live-review-1220": {
+      "path": "docs/superpowers/reports/2026-12-20-iphone16-live.md",
+      "sha256": "0d839f221b6ac9f5e3c91ce00778fa96c68218ac5265499cbe905ed8d3851883",
+      "kind": "report"
+    },
+    "iphone16-live-xctest-1220": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-iphone16-live/native.json",
+      "sha256": "22e09aec06fb8133eb968369ca319b242381708924582113866dd68f455cf616",
+      "kind": "report"
+    },
+    "iphone16-live-modes-1220": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-iphone16-live/modes.json",
+      "sha256": "132e47b88327ce0c6b5373549e40b6544ef415ccad3df47f42d298cd88908897",
+      "kind": "report"
+    },
+    "iphone16-live-samples-1220": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-iphone16-live/modes.jsonl",
+      "sha256": "46802708a22b846c237a8d35c9a52f78658a6cb35654cb81ffa1548144d867ae",
+      "kind": "report"
+    },
+    "iphone16-live-subscription-1220": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-iphone16-live/subscription.json",
+      "sha256": "300ea469de8d0a696dfa4d75bdb120e2ebf1ee4315e4da682dc14ec09304741e",
+      "kind": "report"
+    },
+    "iphone16-live-tls-1220": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-iphone16-live/rtmps.json",
+      "sha256": "ac145d941027f3eaf92203b1e55dd2a2ef1331f86ee60ab401b7917d42036b6b",
+      "kind": "report"
+    },
+    "iphone16-live-boundaries-1220": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-iphone16-live/boundaries.json",
+      "sha256": "6f705b27a650093a131ed15fe0146e138f778b0d2257f0231fac62ee082128f2",
+      "kind": "report"
+    },
+    "iphone16-live-prepare-1220": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-iphone16-live/prepare.py",
+      "sha256": "8a40c40e76689c55018730c2e5d1bac5346e580c92dea5d7f1af07740109eaaf",
+      "kind": "report"
+    },
+    "iphone16-live-harness-1220": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-iphone16-live/live-harness.patch",
+      "sha256": "96cce71ea424b2ca95abc6418bf8e8b62cb9827ed6e747a8869db824b90f3f59",
+      "kind": "report"
+    },
+    "iphone16-live-clock-1220": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-iphone16-live/rtmp-boundaries.dart.txt",
+      "sha256": "a388876bbd2d345798391a3a0527f5ec3e995af2cb5e21324417e5f983e706f2",
+      "kind": "report"
+    },
+    "iphone16-live-probe-1220": {
+      "path": "packages/yl_player/example/tool/ios_rtmp_subscription.dart",
+      "sha256": "6af8140a59807e1839e1dcb678f94d845e6226bafb4d2473f684c436c0c73afd",
+      "kind": "report"
+    },
+    "iphone16-live-acceptance-1220": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-iphone16-live/ios-cap-rtmp.json",
+      "sha256": "f7cd7483eef264e240d4a3c345e8117e924aba12f4fe4b1c48e93983590e6543",
+      "kind": "acceptance"
     }
   },
   "rows": [
@@ -3651,7 +3711,6 @@
       "implementation": "partial",
       "verification": "not_run",
       "evidence": [
-        "remaining-main-merge-20261027",
         "abr-recovery-20261027",
         "abr-penalty-recovery-20261027",
         "abr-auto-recovery-20261027",
@@ -3670,7 +3729,8 @@
         "abr-main-merge-20261029",
         "network-root-followup-20261030",
         "ios-dash-rebuffer-20261104",
-        "iphone16-physical-1220"
+        "iphone16-physical-1220",
+        "iphone16-live-review-1220"
       ],
       "acceptance": null,
       "nextAction": "qualify-minimum-os-repeat-long-run-and-physical-output-after-controlled-25s-rebuffer-and-policy-pass"
@@ -3742,7 +3802,6 @@
       "verification": "not_run",
       "evidence": [
         "p01",
-        "abr-frame-retention-20261027",
         "ios-device-recovery-causes-20261027",
         "ios-device-stall-followup-20261027",
         "ios-request-boundary-20261027",
@@ -3760,7 +3819,8 @@
         "dart-credential-race-20261028",
         "ios-dash-rebuffer-20261104",
         "dash-subtitle-recovery-1220",
-        "iphone16-physical-1220"
+        "iphone16-physical-1220",
+        "iphone16-live-review-1220"
       ],
       "acceptance": null,
       "nextAction": "complete-full-device-period-and-output-acceptance-preserving-controlled-25s-rebuffer-pass"
@@ -4203,10 +4263,16 @@
         "remaining-local-acceptance-20261028",
         "iphone16-physical-1220",
         "iphone16-native-1220",
-        "iphone16-release-1220"
+        "iphone16-release-1220",
+        "iphone16-live-review-1220",
+        "iphone16-live-xctest-1220",
+        "iphone16-live-modes-1220",
+        "iphone16-live-samples-1220",
+        "iphone16-live-prepare-1220",
+        "iphone16-live-harness-1220"
       ],
       "acceptance": null,
-      "nextAction": "measure-three-protocols-and-freeze-mode-targets"
+      "nextAction": "freeze-mode-targets-and-compare-three-protocols-on-matched-network-traces"
     },
     {
       "requirement": "CAP-LIVE",
@@ -4271,7 +4337,9 @@
         "iphone16-physical-1220",
         "iphone16-native-1220",
         "iphone16-release-1220",
-        "iphone16-joint-1220"
+        "iphone16-joint-1220",
+        "iphone16-live-review-1220",
+        "iphone16-live-xctest-1220"
       ],
       "acceptance": null,
       "nextAction": "finish-cross-period-output-and-device-matrix"
@@ -4326,8 +4394,8 @@
     {
       "requirement": "CAP-RTMP",
       "platform": "ios",
-      "implementation": "partial",
-      "verification": "not_run",
+      "implementation": "implemented",
+      "verification": "passed",
       "evidence": [
         "p05",
         "remaining-acceptance-20261026",
@@ -4335,10 +4403,19 @@
         "remaining-local-acceptance-20261028",
         "apple-live-errors-and-release-consumers-20261201",
         "apple-rtmp-faults-20261202",
-        "apple-rtmp-sustained-20261202"
+        "apple-rtmp-sustained-20261202",
+        "iphone16-live-review-1220",
+        "iphone16-live-xctest-1220",
+        "iphone16-live-subscription-1220",
+        "iphone16-live-tls-1220",
+        "iphone16-live-boundaries-1220",
+        "iphone16-live-prepare-1220",
+        "iphone16-live-clock-1220",
+        "iphone16-live-probe-1220",
+        "iphone16-live-acceptance-1220"
       ],
-      "acceptance": null,
-      "nextAction": "verify-representative-subscription-and-system-trusted-rtmps-device-playback"
+      "acceptance": "iphone16-live-acceptance-1220",
+      "nextAction": "retain-source-bound-acceptance"
     },
     {
       "requirement": "CAP-RTMP",
@@ -5240,7 +5317,9 @@
         "remaining-main-merge-20261027",
         "remaining-local-acceptance-20261028",
         "iphone16-physical-1220",
-        "iphone16-release-1220"
+        "iphone16-release-1220",
+        "iphone16-live-review-1220",
+        "iphone16-live-xctest-1220"
       ],
       "acceptance": null,
       "nextAction": "verify-real-route-interruption-background-and-peers"
