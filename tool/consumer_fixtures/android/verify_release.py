@@ -16,6 +16,9 @@ MANIFEST = ROOT / 'packages/yl_player_android/android/src/main/jniLibs/bridge-ar
 # ELF class and e_machine for the Android consumer's supported ABIs.
 ELF_ABIS = {'arm64-v8a': (2, 183), 'armeabi-v7a': (1, 40), 'x86_64': (2, 62)}
 ABIS = tuple(ELF_ABIS)
+RESOLVER_TARGETS = {'arm64-v8a': 'android_arm64', 'armeabi-v7a': 'android_arm', 'x86_64': 'android_x64'}
+RESOLVER_ASSET = 'package:yl_player_source_resolver/src/native_runtime.dart'
+RESOLVER_LIB = 'libyl_script_runtime.so'
 PACKAGE = 'dev.ylplayer.yl_player_android'
 EXPORT_PREFIX = 'Java_dev_ylplayer_yl_1player_1android_YlFfmpegBridge_'
 AVIO = {'read': '(Ljava/nio/ByteBuffer;)I', 'seek': '(JI)J', 'seekTime': '(J)J'}
@@ -172,13 +175,74 @@ def verify_module(archive, libraries, *, bundle=False):
     return expected, digests
 
 
-def verify(apk, mapping, libraries):
+def verify_resolver_manifest(archive, *, bundle=False, split=None):
+    def unique_keys(pairs):
+        result = dict(pairs)
+        if len(result) != len(pairs):
+            raise ValueError(f'Duplicate key in {name} in {location}')
+        return result
+
+    location = split or archive.filename
+    name = ('base/' if bundle else '') + 'assets/flutter_assets/NativeAssetsManifest.json'
+    if archive.namelist().count(name) != 1:
+        raise ValueError(f'Expected one {name} in {location}')
+    manifest = json.loads(archive.read(name), object_pairs_hook=unique_keys)
+    if not isinstance(manifest, dict) or manifest.get('format-version') != [1, 0, 0]:
+        raise ValueError(f'Unsupported {name} format')
+    assets = manifest.get('native-assets')
+    for abi in ABIS:
+        target = RESOLVER_TARGETS[abi]
+        entries = assets.get(target) if isinstance(assets, dict) else None
+        if not isinstance(entries, dict) or entries.get(RESOLVER_ASSET) != ['absolute', RESOLVER_LIB]:
+            raise ValueError(f'Invalid resolver binding for {target} in {location}')
+
+
+def parse_dynamic_functions(dump):
+    return set(re.findall(r'^\s*\d+:\s+\w+\s+\d+\s+FUNC\s+GLOBAL\s+DEFAULT\s+\d+\s+(\w+)\s*$',
+                          dump, re.MULTILINE))
+
+
+def dynamic_functions(data):
+    ndk = build_tools().parents[1] / 'ndk'
+    readers = sorted(ndk.glob('*/toolchains/llvm/prebuilt/*/bin/llvm-readelf'))
+    if not readers:
+        raise ValueError('Android NDK with llvm-readelf required')
+    with tempfile.TemporaryDirectory() as work:
+        library = Path(work) / RESOLVER_LIB
+        library.write_bytes(data)
+        dump = subprocess.run([readers[-1], '--dyn-syms', '--wide', library], check=True,
+                              stdout=subprocess.PIPE, text=True).stdout
+    return parse_dynamic_functions(dump)
+
+
+def verify_resolver(archive):
+    verify_resolver_manifest(archive)
+    bindings = (ROOT / 'packages/yl_player_source_resolver/lib/src/native_runtime.dart').read_text()
+    symbols = set(re.findall(r"symbol:\s*'(\w+)',\s*assetId:\s*_asset", bindings))
+    if (not symbols or len(symbols) != bindings.count('@Native<')
+            or f"const _asset = '{RESOLVER_ASSET}';" not in bindings):
+        raise ValueError('Cannot identify resolver Dart bindings')
+    digests = {}
+    for abi in ABIS:
+        name = f'lib/{abi}/{RESOLVER_LIB}'
+        if archive.namelist().count(name) != 1:
+            raise ValueError(f'Expected one resolver library: {name}')
+        data = archive.read(name)
+        missing = symbols - dynamic_functions(data)
+        if missing:
+            raise ValueError(f'Missing resolver exports for {abi}: {sorted(missing)}')
+        digests[name] = hashlib.sha256(data).hexdigest()
+    return digests
+
+
+def verify(apk, mapping, libraries, *, require_resolver=False):
     verify_mapping(mapping)
     with zipfile.ZipFile(apk) as archive:
         expected, digests = verify_module(archive, libraries)
+        resolver = verify_resolver(archive) if require_resolver else None
     native_count = verify_jni(inspect_apk(apk), mapping, libraries)
     return dict(apk=str(apk), sha256=hashlib.sha256(apk.read_bytes()).hexdigest(),
-                jniSha256=expected, mapping=str(mapping), bridgeDescriptorPresent=True,
+                jniSha256=expected, resolverSha256=resolver, mapping=str(mapping), bridgeDescriptorPresent=True,
                 nativeMethodCount=native_count, jniCallbacksVerified=True, zipalign16KiB=True,
                 elf16KiBCount=sum(name.endswith('.so') for name in digests))
 
@@ -223,7 +287,7 @@ def split_groups(toc):
     return groups
 
 
-def verify_bundle(directory, mapping, libraries):
+def verify_bundle(directory, mapping, libraries, *, resolver=None):
     bundle = directory / 'app-release.aab'
     toc = json.loads((directory / 'toc.json').read_text())
     groups = split_groups(toc)
@@ -232,6 +296,13 @@ def verify_bundle(directory, mapping, libraries):
         if archive.read('BUNDLE-METADATA/com.android.tools.build.obfuscation/proguard.map') != mapping.read_bytes():
             raise ValueError('Bundle R8 mapping differs from release mapping')
         _, digests = verify_module(archive, libraries, bundle=True)
+        if resolver is not None:
+            verify_resolver_manifest(archive, bundle=True)
+            # Reuse the APK export check only for byte-identical libraries.
+            for abi in ABIS:
+                name = f'lib/{abi}/{RESOLVER_LIB}'
+                if name not in resolver or resolver[name] != digests.get(name):
+                    raise ValueError(f'Bundle resolver differs from APK: {name}')
     # The archive itself is not installed. Check zip alignment on each APK,
     # then bind its DEX and ELF bytes to the verified base module.
     expected = {'master': {k: v for k, v in digests.items() if k.endswith('.dex')}}
@@ -247,6 +318,8 @@ def verify_bundle(directory, mapping, libraries):
                 apk = Path(work) / f'{role}.apk'
                 apk.write_bytes(splits.read(path))
                 with zipfile.ZipFile(apk) as archive:
+                    if resolver is not None and role == 'master':
+                        verify_resolver_manifest(archive, split=f'API {minimum} {path}')
                     files = payload(archive)
                     actual = {k: hashlib.sha256(archive.read(v)).hexdigest() for k, v in files.items()}
                     if actual != expected[role]:
@@ -265,12 +338,12 @@ if __name__ == '__main__':
     debug, release, mapping, result, directory = map(Path, sys.argv[1:])
     try:
         libraries = json.loads(MANIFEST.read_text())['libraries']
-        verified = verify(release, mapping, libraries)
-        bundle = verify_bundle(directory, mapping, libraries)
+        verified = verify(release, mapping, libraries, require_resolver=True)
+        bundle = verify_bundle(directory, mapping, libraries, resolver=verified['resolverSha256'])
     except (OSError, KeyError, ValueError, zipfile.BadZipFile, subprocess.CalledProcessError) as error:
         sys.exit(f'Android release verification failed: {error}')
     receipt = dict(case='android', manager='flutter-gradle', compileSdk=36, minSdk=24,
                    java=17, apk=str(debug), release=verified, bundle=bundle)
     result.write_text(json.dumps(receipt, indent=2) + '\n')
-    print(f"Android release APK verified with R8, JNI and 16 KiB alignment for {verified['elf16KiBCount']} libraries")
+    print(f"Android release APK verified with R8, JNI, resolver FFI and 16 KiB alignment for {verified['elf16KiBCount']} libraries")
     print(f"Android release bundle verified across {bundle['apkCount']} split APKs")

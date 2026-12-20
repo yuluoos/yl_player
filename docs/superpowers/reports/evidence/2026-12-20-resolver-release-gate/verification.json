@@ -1,0 +1,93 @@
+{
+  "baseCommit": "0bef757f70aa1b6bbf411708221c936bd9cfdf1e",
+  "source": "407314b5bc867ea61f253b28e931bc0caaefa39effe29ac207e07978cbf50a39",
+  "gateFiles": {
+    ".github/workflows/ci.yml": "12071201939c94bf0b76c53efc38ff97edb6d2926335d2fe701a96adcdda18d4",
+    "tool/check_consumers.sh": "fc0df486bbebd262a44bb3e928fd23431807b306bfd7273e9ece4554599c484d",
+    "tool/check_foundation.sh": "f05e6c53677340bececda82c01ffcf1992cff4eadd5a00eb90738f24213d4339",
+    "tool/check_player_v2.sh": "ef24228f41b67d7260aba629cb60e768e9032124a9abc9e2a2131a6f0827709f",
+    "tool/consumer_fixtures/android/main.dart": "0dd45bd910c8c80a35bcd0172d6f986f14f7b7888fa4b1f42f00ad6bf14e476b",
+    "tool/consumer_fixtures/android/verify_release.py": "d4e3f93070253c67a587156cd09ff6add8ed469a25967cfbbf412b22e621ff8a",
+    "tool/test_consumers.py": "4aef72a811a20211a2d9f4c9c1b69cfc385808a8d1af26508461f3dcdb7cb592",
+    "tool/test_player_v2_gate.py": "d5f1680e5504f1ffe2cb0af218c5474f84b59bf0267b435ac6b2edcb0f36a43a"
+  },
+  "host": "macOS arm64",
+  "androidDeviceRun": false,
+  "originalScriptsExecuted": 0,
+  "hostedCiRun": false,
+  "builds": [
+    {
+      "flutter": "3.44.0",
+      "revision": "559ffa3f75e7402d65a8def9c28389a9b2e6fe42",
+      "dart": "3.12.0",
+      "resolverTests": 66,
+      "apkSha256": "1bd983bc8e67e8c60786eaf01d62e1bc323c269ad87540654cf2bfbebc62b1fd",
+      "aabSha256": "00a24b41732444431c7ac9a8159f6e74debc095932e200caccd9947db5b43cb0",
+      "splitSetSha256": "42e96d585a39185c0b7d669193565653ed1549c7d2196da98ebabdcd6a18134c",
+      "bundletool": "1.18.3",
+      "sdkMinima": [
+        24,
+        29,
+        32
+      ],
+      "splitCount": 12,
+      "jniMethodCount": 25,
+      "elf16KiBCount": 12,
+      "resolverSha256": {
+        "lib/arm64-v8a/libyl_script_runtime.so": "11cdb65c972ea6bca5cab6add9c5459b5a700457aa0e89dd4cfc23e3711d73e4",
+        "lib/armeabi-v7a/libyl_script_runtime.so": "a4b5cfc264204c97efe1b704d1bceba35bb17df2bc2f434bc1c906635fc99af0",
+        "lib/x86_64/libyl_script_runtime.so": "925e50b299533cbd8b59d2815fc62d4a8249ff89b6899255eccb969f3f67948f"
+      }
+    },
+    {
+      "flutter": "3.50.0",
+      "revision": "ab2912035e160d9cad6306df307576da6128ebdb",
+      "dart": "3.14.0",
+      "resolverTests": 66,
+      "apkSha256": "9dad3b31e3d3bfa4af3d554d1ec49fd522e01feea21d906ca37802b94eaa2927",
+      "aabSha256": "91de0cd5077288753091012b268559a8f573b625c07743771996bdde7de0abfb",
+      "splitSetSha256": "b7c4c75a2e89371aea05117605c54511c904a3a8154a2f9e0a73c70943cea952",
+      "bundletool": "1.18.3",
+      "sdkMinima": [
+        24,
+        29,
+        32
+      ],
+      "splitCount": 12,
+      "jniMethodCount": 25,
+      "elf16KiBCount": 12,
+      "resolverSha256": {
+        "lib/arm64-v8a/libyl_script_runtime.so": "11cdb65c972ea6bca5cab6add9c5459b5a700457aa0e89dd4cfc23e3711d73e4",
+        "lib/armeabi-v7a/libyl_script_runtime.so": "a4b5cfc264204c97efe1b704d1bceba35bb17df2bc2f434bc1c906635fc99af0",
+        "lib/x86_64/libyl_script_runtime.so": "925e50b299533cbd8b59d2815fc62d4a8249ff89b6899255eccb969f3f67948f"
+      }
+    }
+  ],
+  "negativeControls": [
+    {
+      "case": "renamed-x86_64-export",
+      "sha256": "1e9183bc03effc65a237e46c122d808dd6b5ebd0c03926a5197414ca5bbbfb24",
+      "oldCheck": "passed",
+      "newCheck": "rejected",
+      "diagnosis": "yl_js_cancel"
+    },
+    {
+      "case": "wrong-aab-target",
+      "sha256": "eced8d1ac92db9186babbf01718e4c2287d242f819c0a4242fb52d180ace07fa",
+      "oldCheck": "passed",
+      "newCheck": "rejected",
+      "diagnosis": "android_x64"
+    },
+    {
+      "case": "wrong-api32-master-target",
+      "sha256": "d44e5d04666622dd8cf4938aa802bcc45bff232a75770dd61425aa57102a2961",
+      "oldCheck": "passed",
+      "newCheck": "rejected",
+      "diagnosis": "android_arm64"
+    }
+  ],
+  "nativeHarness": [
+    "183 checks, 0 failures",
+    "438 checks, 60 contexts and runtimes created/freed, 0 failures"
+  ]
+}

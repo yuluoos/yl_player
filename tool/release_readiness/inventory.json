@@ -2848,6 +2848,16 @@
       "path": "docs/superpowers/reports/evidence/2026-12-20-android-tvs-16k/distribution.json",
       "sha256": "0bc20d04ce35f56ce0d58a5a7e2163be43cc03783732f5b968be1a9c5c9ee84f",
       "kind": "report"
+    },
+    "resolver-gate-20261220": {
+      "path": "docs/superpowers/reports/2026-12-20-resolver-release-gate.md",
+      "sha256": "452bf3a2bd2d6e7283138ab6c579b417b54a861fe5f850a9eaba4c6ab280522d",
+      "kind": "report"
+    },
+    "resolver-gate-evidence-20261220": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-resolver-release-gate/verification.json",
+      "sha256": "c911358fa3009eb11e7078bd43dd3f138433eee2959a4eecdf58b605fae29390",
+      "kind": "report"
     }
   },
   "rows": [
@@ -3351,7 +3361,9 @@
         "android-mitv-output-and-input-scope-20261202",
         "android-mitv-nine-substitute-handoffs-20261202",
         "android-cph2065-sweep-20261203",
-        "android-cph2065-external-inputs-20261203"
+        "android-cph2065-external-inputs-20261203",
+        "resolver-gate-20261220",
+        "resolver-gate-evidence-20261220"
       ],
       "acceptance": null,
       "nextAction": "supply-nine-hash-matched-originals-after-project-and-consumer-search"
@@ -3366,7 +3378,8 @@
         "remaining-acceptance-20261026",
         "remaining-main-merge-20261027",
         "remaining-local-acceptance-20261028",
-        "apple-script-handoff-20261202"
+        "apple-script-handoff-20261202",
+        "resolver-gate-20261220"
       ],
       "acceptance": null,
       "nextAction": "restore-nine-hash-matched-originals-and-run-controlled-media-handoffs"
@@ -3381,7 +3394,8 @@
         "remaining-acceptance-20261026",
         "remaining-main-merge-20261027",
         "remaining-local-acceptance-20261028",
-        "apple-script-handoff-20261202"
+        "apple-script-handoff-20261202",
+        "resolver-gate-20261220"
       ],
       "acceptance": null,
       "nextAction": "restore-nine-hash-matched-originals-and-run-controlled-media-handoffs"

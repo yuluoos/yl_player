@@ -26,6 +26,9 @@ python3 -B -m unittest discover -s tool/playback_benchmark -p test_release_readi
 原 41 行已按差异复核。[TVS 16 KiB 分包与订阅恢复](../../docs/superpowers/reports/2026-12-20-android-tvs-16k.md)
 验证了同版本 Node 候选库、三份 APK、255 个分包及 API 36 模拟器冷启动。
 正式宿主仍需确认依赖来源并复验最终签名产物。
+[脚本解析器交付和 CI 漏检复核](../../docs/superpowers/reports/2026-12-20-resolver-release-gate.md)
+记录了两版 Flutter 的 Android 解析库与分包检查，以及工作流漏选修复。
+九份冻结脚本和远程 CI 结果仍待补齐。
 下方按日期保留的设备记录只描述当时的验收范围。
 
 判断当前结果时，先看 `releaseReady`、`currentPasses` 和 `blockerCounts`。

@@ -11,6 +11,8 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "tool/check_player_v2.sh"
+NO_SELECTION = {f"YL_SELECTED_{name}": "false"
+                for name in ("ANDROID", "APPLE", "CONSUMERS", "ARTIFACT")}
 
 
 def run_gate(*arguments: str, **environment: str) -> subprocess.CompletedProcess[str]:
@@ -77,16 +79,20 @@ class PlayerV2GateTest(unittest.TestCase):
                     self.assertEqual(result.returncode, 0, result.stdout)
                     self.assertIn("PLAYER_V2_STEP " + marker, result.stdout)
 
-    def test_actual_workflow_selects_native_and_consumers_for_root_dependencies(self) -> None:
+    def test_workflow_and_local_selection_for_dependencies_and_package_changes(self) -> None:
         # Execute the real workflow selection shell against real Git changes;
         # asserting only its regex text would miss broken branching or outputs.
         workflow = (ROOT / ".github/workflows/ci.yml").read_text()
         selection = workflow.split("      - id: select\n", 1)[1].split("\n  foundation:", 1)[0]
         shell = textwrap.dedent(selection.split("        run: |\n", 1)[1])
-        cases = (("pubspec.lock", "true"), ("pubspec.yaml", "true"),
-                 ("docs/release-notes.md", "false"))
-        for path, expected in cases:
-            with self.subTest(path=path), tempfile.TemporaryDirectory(prefix="yl-ci-select-") as temp:
+        cases = (("pubspec.lock", "add", "true"), ("pubspec.yaml", "add", "true"),
+                 ("docs/release-notes.md", "add", "false"),
+                 ("packages/yl_player_platform_interface/播放.dart", "add", "true"),
+                 ('packages/yl_player_platform_interface/a"b.dart', "add", "true"),
+                 ("packages/yl_player_platform_interface/old.dart", "move", "true"),
+                 ("packages/yl_player_platform_interface/new.dart", "rollback", "true"))
+        for path, change, expected in cases:
+            with self.subTest(path=path, change=change), tempfile.TemporaryDirectory(prefix="yl-ci-select-") as temp:
                 checkout = Path(temp)
                 def git(*args):
                     return subprocess.check_output(["git", *args], cwd=checkout, text=True).strip()
@@ -94,14 +100,25 @@ class PlayerV2GateTest(unittest.TestCase):
                 git("config", "user.email", "gate@example.invalid")
                 git("config", "user.name", "Gate Test")
                 (checkout / "base").write_text("base\n")
+                (checkout / "tool").mkdir()
+                shutil.copy2(SCRIPT, checkout / "tool/check_player_v2.sh")
+                target = checkout / path
+                target.parent.mkdir(parents=True, exist_ok=True)
+                if change == "move":
+                    target.write_text("moved out of the package\n")
                 git("add", ".")
                 git("commit", "-qm", "base")
                 base = git("rev-parse", "HEAD")
-                target = checkout / path
-                target.parent.mkdir(parents=True, exist_ok=True)
-                target.write_text("dependency update\n")
+                if change == "move":
+                    target.rename(checkout / "archived.txt")
+                else:
+                    target.write_text("dependency update\n")
                 git("add", ".")
                 git("commit", "-qm", "change")
+                if change == "rollback":
+                    previous = git("rev-parse", "HEAD")
+                    git("checkout", "-q", "--detach", base)
+                    base = previous
                 output = checkout / "outputs"
                 result = subprocess.run(["sh", "-eu", "-c", shell], cwd=checkout,
                     env=dict(os.environ, EVENT_NAME="push", EVENT_BASE=base, GITHUB_OUTPUT=str(output)),
@@ -111,6 +128,11 @@ class PlayerV2GateTest(unittest.TestCase):
                 self.assertEqual({key: values[key] for key in ("android", "apple", "consumers")},
                                  {key: expected for key in ("android", "apple", "consumers")})
                 self.assertEqual(values["artifact"], "false")
+                local = subprocess.run(["sh", "tool/check_player_v2.sh", "--quick"], cwd=checkout,
+                    env=dict(os.environ, YL_GATE_TEST_MODE="1", YL_BASE_REF=base),
+                    text=True, capture_output=True, check=True, timeout=20)
+                for name in ("android-jvm-unit", "apple-ios-native-unit"):
+                    self.assertEqual("PLAYER_V2_STEP " + name in local.stdout, expected == "true")
 
     def test_android_shard_configures_fresh_checkout_before_jvm_without_apk_build(self) -> None:
         result = run_gate("--quick", "--stage", "android-unit",
@@ -202,7 +224,7 @@ class PlayerV2GateTest(unittest.TestCase):
         result = run_gate(
             "--aggregate-quick",
             YL_RESULT_FOUNDATION="success",
-            YL_SELECTED_APPLE="true",
+            **{**NO_SELECTION, "YL_SELECTED_APPLE": "true"},
             YL_RESULT_APPLE_UNIT="success",
             YL_RESULT_IOS="skipped",
             YL_RESULT_MACOS="success",
@@ -211,10 +233,27 @@ class PlayerV2GateTest(unittest.TestCase):
         self.assertIn("Required ios-integration result was skipped", result.stdout)
         self.assertNotIn("AGGREGATE_PASS", result.stdout)
 
+    def test_quick_aggregation_requires_explicit_selection(self) -> None:
+        for key in NO_SELECTION:
+            for value in ("", "unknown"):
+                with self.subTest(key=key, value=value):
+                    result = run_gate("--aggregate-quick", YL_RESULT_FOUNDATION="success",
+                                      **{**NO_SELECTION, key: value})
+                    self.assertNotEqual(result.returncode, 0, result.stdout)
+                    self.assertIn(key, result.stdout)
+
+    def test_quick_aggregation_rejects_skipped_consumer(self) -> None:
+        result = run_gate("--aggregate-quick", YL_RESULT_FOUNDATION="success",
+                          YL_RESULT_ANDROID_CONSUMER="skipped", YL_RESULT_APPLE_CONSUMERS="success",
+                          **{**NO_SELECTION, "YL_SELECTED_CONSUMERS": "true"})
+        self.assertNotEqual(result.returncode, 0, result.stdout)
+        self.assertIn("Required android-consumer result was skipped", result.stdout)
+
     def test_test_mode_never_emits_aggregate_release_pass(self) -> None:
         result = run_gate(
             "--aggregate-quick",
             YL_RESULT_FOUNDATION="success",
+            **NO_SELECTION,
         )
         self.assertEqual(result.returncode, 0, result.stdout)
         self.assertIn("release_evidence=false", result.stdout)

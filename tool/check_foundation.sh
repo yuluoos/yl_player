@@ -64,7 +64,8 @@ flutter test packages/yl_player_apple/test
 flutter test packages/yl_player_media_delivery/test
 if [ "$(uname -s)" = Darwin ]; then
   # The resolver's native build hook supports macOS as a desktop test host.
-  (cd packages/yl_player_source_resolver && flutter test --no-pub test/build_hook_test.dart)
+  (cd packages/yl_player_source_resolver && flutter test --no-pub test)
+  sh packages/yl_player_source_resolver/tool/test_native.sh
 fi
 flutter test packages/yl_player_cast/test
 flutter test packages/yl_player_cast_player_adapter/test

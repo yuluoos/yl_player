@@ -41,6 +41,17 @@ def dex_class(descriptor, methods, flags='0x0011'):
 
 
 class ReleaseInputs(unittest.TestCase):
+    asset = 'package:yl_player_source_resolver/src/native_runtime.dart'
+    manifest = 'assets/flutter_assets/NativeAssetsManifest.json'
+    runtime = 'libyl_script_runtime.so'
+
+    def add_resolver(self):
+        self.assets = {target: {self.asset: ['absolute', self.runtime]}
+                       for target in ('android_arm', 'android_arm64', 'android_x64')}
+        self.entries[self.manifest] = json.dumps({'format-version': [1, 0, 0], 'native-assets': self.assets})
+        for abi in ABIS:
+            self.entries[f'lib/{abi}/{self.runtime}'] = shared_object(abi)
+
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
@@ -125,6 +136,53 @@ class TvsNodeTests(ReleaseInputs):
         del self.entries[path]
         with self.assertRaisesRegex(ValueError, 'Missing TVS'):
             self.audit(bundle=True)
+
+
+class ResolverTests(ReleaseInputs):
+    def setUp(self):
+        super().setUp()
+        self.add_resolver()
+        self.symbols = {f'yl_js_{s}' for s in ('start', 'status', 'take_request', 'reply',
+                                               'result', 'cancel', 'destroy', 'free')}
+
+    def check_runtime(self):
+        with zipfile.ZipFile(self.apk, 'w') as archive:
+            for name, data in self.entries.items():
+                archive.writestr(name, data)
+        with zipfile.ZipFile(self.apk) as archive:
+            return verify_release.verify_resolver(archive)
+
+    def test_requires_every_mapping_and_runtime(self):
+        with patch.object(verify_release, 'dynamic_functions', return_value=self.symbols):
+            self.assertEqual(len(self.check_runtime()), 3)
+            path = f'lib/x86_64/{self.runtime}'
+            del self.entries[path]
+            with self.assertRaisesRegex(ValueError, 'x86_64'):
+                self.check_runtime()
+            self.entries[path] = shared_object('x86_64')
+            self.assets['android_arm'][self.asset][1] = 'libapp.so'
+            self.entries[self.manifest] = json.dumps({'format-version': [1, 0, 0], 'native-assets': self.assets})
+            with self.assertRaisesRegex(ValueError, 'android_arm'):
+                self.check_runtime()
+
+    def test_requires_defined_exports_on_last_abi(self):
+        with patch.object(verify_release, 'dynamic_functions',
+                          side_effect=[self.symbols, self.symbols, self.symbols - {'yl_js_cancel'}]):
+            with self.assertRaisesRegex(ValueError, 'x86_64.*yl_js_cancel'):
+                self.check_runtime()
+
+    def test_rejects_ambiguous_native_assets(self):
+        self.entries[self.manifest] = self.entries[self.manifest].replace(
+            '"android_arm":', '"android_arm": {}, "android_arm":')
+        with self.assertRaisesRegex(ValueError, 'Duplicate key'):
+            self.check_runtime()
+
+    def test_undefined_hidden_and_data_symbols_do_not_count(self):
+        dump = (' 77: 0000  20 FUNC GLOBAL DEFAULT 12 yl_js_start\n'
+                ' 78: 0000   0 FUNC GLOBAL DEFAULT UND yl_js_cancel\n'
+                ' 79: 0000   8 OBJECT GLOBAL DEFAULT 12 yl_js_status\n'
+                ' 80: 0000  12 FUNC GLOBAL HIDDEN 12 yl_js_free\n')
+        self.assertEqual(verify_release.parse_dynamic_functions(dump), {'yl_js_start'})
 
 
 class ReleaseApkTests(ReleaseInputs):
@@ -294,16 +352,38 @@ class ReleaseBundleTests(ReleaseInputs):
                         apk.writestr(name, data)
                 archive.writestr(path, contents.getvalue())
 
-    def check_bundle(self, *, compressed=None):
+    def check_bundle(self, *, compressed=None, resolver=None):
         self.write_bundle(compressed)
         with patch.object(verify_release, 'inspect_apk', return_value=self.dump) as inspect:
-            result = verify_release.verify_bundle(self.root, self.mapping, self.libraries)
+            result = verify_release.verify_bundle(self.root, self.mapping, self.libraries, resolver=resolver)
             self.assertEqual(inspect.call_count, len(self.splits))
             self.assertEqual(sum(call.kwargs['dex'] for call in inspect.call_args_list), len(self.variants))
             return result
 
     def test_checks_every_sdk_and_abi(self):
         self.assertEqual(self.check_bundle()['apkCount'], 8)
+
+    def test_resolver_in_bundle_and_every_master(self):
+        self.add_resolver()
+        digests = {}
+        for sdk in (24, 32):
+            self.splits[f'splits/{sdk}-master.apk'][self.manifest] = self.entries[self.manifest]
+            for abi in ABIS:
+                name = f'lib/{abi}/{self.runtime}'
+                self.splits[f'splits/{sdk}-{abi}.apk'][name] = self.entries[name]
+                digests[name] = hashlib.sha256(self.entries[name]).hexdigest()
+        self.assertEqual(self.check_bundle(resolver=digests)['apkCount'], 8)
+        original = self.entries[self.manifest]
+        self.entries[self.manifest] = original.replace('android_x64', 'android_x86')
+        with self.assertRaisesRegex(ValueError, 'android_x64'):
+            self.check_bundle(resolver=digests)
+        self.entries[self.manifest] = original
+        del self.splits['splits/32-master.apk'][self.manifest]
+        with self.assertRaisesRegex(ValueError, 'NativeAssetsManifest.*API 32'):
+            self.check_bundle(resolver=digests)
+        self.entries[f'lib/x86_64/{self.runtime}'] += b'changed'
+        with self.assertRaisesRegex(ValueError, 'resolver.*x86_64'):
+            self.check_bundle(resolver=digests)
 
     def test_tvs_checks_resource_splits_and_compressed_native_payload(self):
         path = 'splits/en.apk'

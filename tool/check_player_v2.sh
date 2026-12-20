@@ -78,14 +78,19 @@ collect_changes() {
     echo 'AFFECTED_SELECTION=all reason=missing-or-invalid-YL_BASE_REF'
     return
   fi
-  changed_paths=$(
-    {
-      git diff --name-only "$base"...HEAD
-      git diff --name-only
-      git diff --cached --name-only
-      git ls-files --others --exclude-standard
-    } | sort -u
-  )
+  # Match the hosted selector, including files moved out of a package.
+  # Keep Git errors visible instead of returning the status of a final sort.
+  if ! changed_paths=$(
+    git -c core.quotePath=false diff --no-renames --name-only "$base" HEAD &&
+    git -c core.quotePath=false diff --no-renames --name-only &&
+    git -c core.quotePath=false diff --no-renames --cached --name-only &&
+    git -c core.quotePath=false ls-files --others --exclude-standard
+  ); then
+    changed_paths='*'
+    echo 'AFFECTED_SELECTION=all reason=git-diff-failed'
+    return
+  fi
+  changed_paths=$(printf '%s\n' "$changed_paths" | sed 's/^"//')
   echo "AFFECTED_SELECTION=diff base=$base"
 }
 
@@ -329,22 +334,33 @@ aggregate_full() {
   fi
 }
 
+require_selection() {
+  case "$2" in
+    true|false) ;;
+    *) echo "Missing or invalid $1. Expected true or false." >&2; return 1 ;;
+  esac
+}
+
 aggregate_quick() {
   require_success foundation "${YL_RESULT_FOUNDATION:-}"
-  if [ "${YL_SELECTED_ANDROID:-false}" = true ]; then
+  require_selection YL_SELECTED_ANDROID "${YL_SELECTED_ANDROID:-}"
+  require_selection YL_SELECTED_APPLE "${YL_SELECTED_APPLE:-}"
+  require_selection YL_SELECTED_CONSUMERS "${YL_SELECTED_CONSUMERS:-}"
+  require_selection YL_SELECTED_ARTIFACT "${YL_SELECTED_ARTIFACT:-}"
+  if [ "$YL_SELECTED_ANDROID" = true ]; then
     require_success android-unit "${YL_RESULT_ANDROID_UNIT:-}"
     require_success android-integration "${YL_RESULT_ANDROID_INTEGRATION:-}"
   fi
-  if [ "${YL_SELECTED_APPLE:-false}" = true ]; then
+  if [ "$YL_SELECTED_APPLE" = true ]; then
     require_success apple-unit "${YL_RESULT_APPLE_UNIT:-}"
     require_success ios-integration "${YL_RESULT_IOS:-}"
     require_success macos-integration "${YL_RESULT_MACOS:-}"
   fi
-  if [ "${YL_SELECTED_CONSUMERS:-false}" = true ]; then
+  if [ "$YL_SELECTED_CONSUMERS" = true ]; then
     require_success android-consumer "${YL_RESULT_ANDROID_CONSUMER:-}"
     require_success apple-consumers "${YL_RESULT_APPLE_CONSUMERS:-}"
   fi
-  if [ "${YL_SELECTED_ARTIFACT:-false}" = true ]; then
+  if [ "$YL_SELECTED_ARTIFACT" = true ]; then
     require_success ffmpeg-reproducibility "${YL_RESULT_REPRODUCIBILITY:-}"
   fi
   if [ "$test_mode" = 1 ]; then

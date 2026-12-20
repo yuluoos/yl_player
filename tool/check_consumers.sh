@@ -106,6 +106,8 @@ dependencies:
     sdk: flutter
   yl_player_android:
     path: $YL_REPO_ROOT/packages/yl_player_android
+  yl_player_source_resolver:
+    path: $YL_REPO_ROOT/packages/yl_player_source_resolver
 dependency_overrides:
   yl_player_platform_interface:
     path: $YL_REPO_ROOT/packages/yl_player_platform_interface
