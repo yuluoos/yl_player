@@ -1,0 +1,141 @@
+{
+  "schemaVersion": 1,
+  "requirement": "ERR-11",
+  "platform": "ios",
+  "sourceHash": "e93f8e204d20afbe443e62da21ed246a6e431740d5864fdf85d16be3b1c350a6",
+  "requirementsHash": "5bb5963e63a8330f80c72a7351aee478ecd912b2f85cd4162f5526b4ed99c1d3",
+  "coverage": "full",
+  "outcome": "passed",
+  "checks": [
+    {
+      "id": "previous-acceptance-and-artifact-review",
+      "outcome": "passed"
+    },
+    {
+      "id": "ios-direct-live-hls-source-scope",
+      "outcome": "passed"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/acceptance/ios-err-11.json",
+      "sha256": "4bcfbcc7a00fda9f6e90a7d7ea9eaa61e167ba0bce0ffdc75d2fbbc2e15bb0da"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/acceptance/ios-err-11-acceptance.json",
+      "sha256": "d9e5d8985e31e982afa0fbfd71e92108a8b26363496c4334df0fb87afee59f1d"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/consumer-resolver-and-fallback.json",
+      "sha256": "90377b7c08b393e38aacd4fe0a7b738a2e14783841165d78b908f4507f3b369f"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-01-apple-live-errors/results.json",
+      "sha256": "950fa37f8b8b50f3709addf5f31dd3e77b65384feeee089144ff98ba22d7c100"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/source-review.json",
+      "sha256": "ff7c43993dde982f17d9f93070c0dc59efc1a0e7c954365e3407af670fa6c91e"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-20-release-revalidation.md",
+      "sha256": "3595b4905156bc505fc1c5bca7c064b69b0dc7da2d9a6b6995f178b2ba17679e"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/source-review.json",
+      "sha256": "7332c20e261546555becf4b802c2632c5686a9bf5651216b11ec7e594558019f"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/checks.json",
+      "sha256": "cb896401f3bf5c7ec8688f055c595798e88c1c539e9fb3f2e5c05ddcc388bcf9"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-18-ios-release-consumers.md",
+      "sha256": "dd3bcc3de071e55d436254efcffefe6ed162c91e55ec42deafebee232b0dede1"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-20-apple-live-handoff.md",
+      "sha256": "e42b10738560a6c21efc8a9091345792fb855d5b5e7559d884515f8c0578b34d"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-apple-live-handoff/checks.json",
+      "sha256": "bd4a4a0169e3bf5aca60b1684d6373de1388cf27e464c55f6089612d67938ac8"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-apple-live-handoff/source-review.json",
+      "sha256": "05ad15ed9d6fef8005c0246990bd494e13ed34faea1969138a4f698529e22315"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-apple-live-handoff/acceptance/ios-err-11.json",
+      "sha256": "f6c30207fea1a05bf536efab8b676285bfb313be935deac548916e5b5e0ae501"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-20-dolby-rejection.md",
+      "sha256": "d3e8c8ba71178e85b86c62c8742ba609ee31d3c28c4033523ac3575cf1a85387"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-dolby-rejection/source-review.json",
+      "sha256": "2304a0a35a519bd2598dc192cfb5930f222fa29ef7bf89c48bbe153af7c75a23"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-dolby-rejection/checks.json",
+      "sha256": "e6d95ee3eccdbc48d6acb8a197ea6501770e83c3320ed245f4e380f46e3370f0"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-dolby-rejection/acceptance/ios-err-11.json",
+      "sha256": "e3fd68a9b7f53d42797e8d99c38fc9f4244b11adbce9b992c03d490c1e2cac38"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-20-retry-diagnostics.md",
+      "sha256": "ea3f25be303000830899907ceaab321f2f7830d0ab74ed7af46daff715ad3e26"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-retry-diagnostics/checks.json",
+      "sha256": "abd452aff94d19087b6b9cf30759dd2a34a66e4f4ad5983abe6ef6d60dcf5dea"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-retry-diagnostics/source-review.json",
+      "sha256": "d74b9ed7075d553d1d436b9e727057507483739aa8f1835b1b2458be39b44eb7"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-retry-diagnostics/acceptance/ios-err-11.json",
+      "sha256": "fcde242066bee7b87e9a95b88929f74fdd8356d10e09e9d7f4f74334950512db"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-20-dash-subtitle-recovery.md",
+      "sha256": "45a165c06f3f344006185ec1c6de9bac7e0d0f8c9fc828e22a2da49ca018ddd0"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-dash-subtitle-recovery/checks.json",
+      "sha256": "c5c28d8719c9bfb31f347a2d7982795c9cfe8dd757edf10c7006f8568856c1e6"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-dash-subtitle-recovery/source-review.json",
+      "sha256": "d04c954cd9563cf7521a343fcb3e0690742fdb2cccb98bb8f13c7d4093719912"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-dash-subtitle-recovery/acceptance/ios-err-11.json",
+      "sha256": "7b718127c96b233700d6bd08f5ae6ac541391e283da127679aabee815932c08a"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-hls-refill/source-review.json",
+      "sha256": "91ffd037d6ef5f0933ae5f4b5e3a14eac3fbce8fc11c472a1f5aa75878263681"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-21-ios-hls-refill.md",
+      "sha256": "a2e1145750e37b59cabcb473a9db2e2b25739d371c0f76bb58b7025185f221fc"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-hls-refill/acceptance/ios-err-11.json",
+      "sha256": "493cc68820f6c5f4d33460ea3eda4ec46246b0dccdc72c44742ad8d0d8e8b41a"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-hls-recovery/source-review.json",
+      "sha256": "c732ba15e68a9d691b63d5849c3e34ad4fb041e723bd9a03679d0b13baf4b481"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-21-ios-hls-recovery.md",
+      "sha256": "3fd8cf24f15b33bc75f6744b19c3a5c8179279fbac4f04f6b4423c8be742bea1"
+    }
+  ]
+}

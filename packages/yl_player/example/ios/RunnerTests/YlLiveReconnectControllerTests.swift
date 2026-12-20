@@ -5,6 +5,33 @@ import XCTest
 
 final class YlLiveReconnectControllerTests: XCTestCase {
   @MainActor
+  func testSwitchingFromLowLatencyCannotStartAnUnrequestedOrPausedItem() throws {
+    let player = StalledLivePlayer()
+    let services = YlPlatformServices(platform: .ios, textureOutput: AppleTestTexture(),
+      makeDisplayDriver: { _ in AppleTestDisplay() })
+    let backend = YlAvPlayerBackend(playerId: 99, services: services,
+      configuration: PlayerConfiguration(map: [:]), player: player, emit: { _ in })
+    defer { backend.dispose() }
+    var live = source(uri: "https://example.test/live.m3u8", formatHint: .hls, isLive: true)
+    live.loadOptions = YlAppleLoadOptions(bufferStrategy: .lowLatency)
+    try backend.open(live)
+    _ = try backend.setLivePlaybackMode(.smoothPlayback, requestId: 1)
+    XCTAssertTrue(player.automaticallyWaitsToMinimizeStalling)
+    XCTAssertTrue(player.waitingRates.isEmpty)
+    _ = try backend.setLivePlaybackMode(.lowLatency, requestId: 2)
+    try backend.play()
+    try backend.pause()
+    NotificationCenter.default.post(name: .AVPlayerItemPlaybackStalled, object: player.currentItem)
+    _ = try backend.setLivePlaybackMode(.smoothPlayback, requestId: 3)
+    XCTAssertFalse(backend.playbackIntent)
+    XCTAssertTrue(player.waitingRates.isEmpty)
+    XCTAssertEqual(player.immediateRates, [1])
+    try backend.play()
+    XCTAssertEqual(player.waitingRates, [1])
+    XCTAssertEqual(player.installedItems.count, 1)
+  }
+
+  @MainActor
   func testLiveRefillRequiresModeSpecificReserveAndTransportState() {
     func time(_ ms: Int64) -> CMTime { CMTime(value: ms, timescale: 1000) }
     func span(_ start: Int64, _ end: Int64) -> CMTimeRange {

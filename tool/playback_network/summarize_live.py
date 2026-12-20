@@ -1,10 +1,81 @@
 #!/usr/bin/env python3
 """Validate public live mode observations against a same-run local relay trace."""
 import argparse
+from collections import deque
 import json
 from pathlib import Path
 import re
 from summarize_capture import number, require
+
+
+def _recovery_checks(result, samples, commits, receipt, phases, connections, violations):
+    """The wired HLS exercise uses the app's load clock and the relay's request clock."""
+    from network_profile import load_profiles
+    profile = load_profiles(Path(__file__).with_name('profiles.json'))['short-buffer-recovery-v1']
+    require(result['protocol'] == 'hls' and result['profileId'] == profile.id and
+            result['profileHash'] == profile.sha256 and
+            receipt['phaseBoundariesMs'] == [s['atMs'] for s in profile.steps])
+    if any(bool(n) != bool(step['bytesPerSecond']) for n, step in zip(phases, profile.steps)):
+        violations.add('recovery_phases_incomplete')
+    if not any(r['outcome'] == 'disconnected' and r['startMs'] is not None and
+               r['startMs'] < 100000 and r['endMs'] >= 99000 for r in connections):
+        violations.add('disconnect_unobserved')
+    mode = result['baselineMode']
+    other = 'lowLatency' if mode == 'smoothPlayback' else 'smoothPlayback'
+    if [c['mode'] for c in commits] != [other, mode, other]:
+        violations.add('mode_commits_incomplete')
+        return
+    for second, commit in zip((20, 57, 82), commits):
+        start = second * 1000000
+        if not start <= commit['startedUs'] <= commit['elapsedUs'] <= start + 1000000:
+            violations.add('switch_outside_window')
+    if (not samples or not number(result.get('firstFrameUs')) or
+            samples[0]['elapsedUs'] - result['firstFrameUs'] > 500000 or
+            samples[-1]['elapsedUs'] - result['firstFrameUs'] < 134500000 or
+            any(b['elapsedUs'] - a['elapsedUs'] > 500000 for a, b in zip(samples, samples[1:]))):
+        violations.add('recovery_window_incomplete')
+        return
+    for s in samples:
+        prior = [c for c in commits if c['elapsedUs'] <= s['elapsedUs']]
+        expected = prior[-1]['mode'] if prior else mode
+        if (s['stage'] != 'recovery' or s['mode'] != expected or
+                (prior and s['revision'] < prior[-1]['revision'])):
+            violations.add('recovery_mode_mismatch')
+    limit = 5000000 if other == 'lowLatency' else 30000000
+    if samples[-1]['liveOffsetUs'] is None or samples[-1]['liveOffsetUs'] > limit:
+        violations.add('final_offset_outside_reserve')
+
+    # The first request follows load and precedes first frame. Count progress
+    # only inside the overlap for every possible origin within those bounds.
+    def progress_time(start, end):
+        window = deque()
+        for s in samples:
+            if not start <= s['elapsedUs'] <= end:
+                continue
+            if s['status'] != 'playing':
+                window.clear()
+                continue
+            if window and (not 0 <= s['positionUs'] - window[-1]['positionUs'] <= 750000 or
+                           s['reconnectCount'] != window[-1]['reconnectCount']):
+                window.clear()
+            window.append(s)
+            while s['elapsedUs'] - window[0]['elapsedUs'] > 2000000:
+                window.popleft()
+            if s['positionUs'] - window[0]['positionUs'] >= 1000000:
+                return s['elapsedUs']
+        return None
+    evidence = []
+    for second in (36, 64, 87, 100):
+        at = second * 1000000
+        advanced = progress_time(at + result['firstFrameUs'], at + 12000000)
+        evidence.append(dict(phaseStartMs=second * 1000,
+                             progressUpperBoundUs=None if advanced is None else advanced - at))
+        if advanced is None:
+            violations.add(f'no_recovery_after_{second}s')
+    last = samples[-1]['elapsedUs']
+    if samples[-1]['status'] != 'playing' or progress_time(last - 2000000, last) is None:
+        violations.add('final_clock_not_advancing')
+    return evidence
 
 
 def summarize(result, samples, receipt, connections, *, exit_code):
@@ -29,9 +100,9 @@ def summarize(result, samples, receipt, connections, *, exit_code):
     require(result.get('sessionId') is None or (isinstance(result['sessionId'], str) and
             0 < len(result['sessionId']) <= 200))
     scenario = result.get('scenario', 'switch')
-    require(scenario in ('switch', 'baseline'))
+    require(scenario in ('switch', 'baseline', 'recovery'))
     baseline_mode = result.get('baselineMode')
-    require(scenario != 'baseline' or baseline_mode in ('smoothPlayback', 'lowLatency'))
+    require(scenario == 'switch' or baseline_mode in ('smoothPlayback', 'lowLatency'))
     violations = set()
     previous = -1
     revision = -1
@@ -50,8 +121,11 @@ def summarize(result, samples, receipt, connections, *, exit_code):
             require(key in sample and (sample[key] is None or number(sample[key])))
         if sample['failed']:
             violations.add('session_failed')
-    groups = ([('baseline', baseline_mode)] if scenario == 'baseline' else
-              [('smooth', 'smoothPlayback'), ('low', 'lowLatency'), ('smooth-again', 'smoothPlayback')])
+    groups = []
+    if scenario == 'baseline':
+        groups = [('baseline', baseline_mode)]
+    elif scenario == 'switch':
+        groups = [('smooth', 'smoothPlayback'), ('low', 'lowLatency'), ('smooth-again', 'smoothPlayback')]
     for stage, mode in groups:
         group = [s for s in samples if s['stage'] == stage]
         if not group or any(s['mode'] != mode for s in group):
@@ -75,7 +149,7 @@ def summarize(result, samples, receipt, connections, *, exit_code):
         if (len(baseline_samples) != len(samples) or len(baseline_samples) < 2 or
                 baseline_samples[-1]['elapsedUs']-baseline_samples[0]['elapsedUs'] < 35000000):
             violations.add('baseline_window_incomplete')
-    else:
+    elif scenario == 'switch':
         paused = [s for s in samples if s['stage'] == 'paused-low']
         if not paused or any(s['status'] != 'paused' or s['mode'] != 'lowLatency' for s in paused):
             violations.add('pause_intent_lost')
@@ -94,7 +168,7 @@ def summarize(result, samples, receipt, connections, *, exit_code):
         last_time, last_revision = commit['elapsedUs'], commit['revision']
         latencies.append(commit['elapsedUs']-commit['startedUs'])
     expected_commits = [] if scenario == 'baseline' else ['lowLatency', 'smoothPlayback']
-    if [c['mode'] for c in commits] != expected_commits:
+    if scenario != 'recovery' and [c['mode'] for c in commits] != expected_commits:
         violations.add('mode_commits_incomplete')
     for key in ('acceptedConnections', 'rejectedConnections', 'recordedConnections', 'activeConnections'):
         require(type(receipt.get(key)) is int and receipt[key] >= 0)
@@ -130,6 +204,10 @@ def summarize(result, samples, receipt, connections, *, exit_code):
         total += row['downstreamBytesWritten']
         phases = [a+b for a, b in zip(phases, row['phaseBytes'])]
     require(ids == set(range(1, len(ids)+1)))
+    extra = {}
+    if scenario == 'recovery':
+        extra['progressAfterRecovery'] = _recovery_checks(
+            result, samples, commits, receipt, phases, connections, violations)
     server_complete = (receipt['cleaned'] and receipt['activeConnections'] == 0 and
                        receipt['acceptedConnections'] == len(connections) and
                        receipt['rejectedConnections'] == 0)
@@ -163,7 +241,7 @@ def summarize(result, samples, receipt, connections, *, exit_code):
                 finalLiveOffsetUs=samples[-1]['liveOffsetUs'] if samples else None,
                 maximumSampleGapUs=max((b['elapsedUs']-a['elapsedUs'] for a,b in zip(samples,samples[1:])), default=None),
                 endToEndLatencyUs=None, capabilityAccepted=False, physicalOutputVerified=False,
-                mediaIdentityVerified=False, baselineComparable=False)
+                mediaIdentityVerified=False, baselineComparable=False, **extra)
 
 
 def read_bounded(path, limit=16*1024*1024):

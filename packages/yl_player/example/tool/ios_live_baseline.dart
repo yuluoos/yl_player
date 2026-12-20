@@ -125,6 +125,10 @@ Future<void> main() async {
 
 Future<void> _measure(Map<String, String> config) async {
   final mode = YlLivePlaybackMode.values.byName(config['baselineMode']!);
+  final cycle = config['profileId'] == 'short-buffer-recovery-v1';
+  const switchSeconds = [20, 57, 82];
+  final commits = <Map<String, Object>>[];
+  var expectedMode = mode;
   final player = await YlPlayerController.create(
     options: const YlPlayerOptions(audioPolicy: YlAudioPolicy.appManaged),
   ).timeout(_limit);
@@ -168,17 +172,43 @@ Future<void> _measure(Map<String, String> config) async {
     await session.play().timeout(_limit);
     await session.firstFrame.timeout(_limit);
     firstFrameUs = timer.elapsedMicroseconds;
-    stage = 'baseline';
-    while (timer.elapsedMicroseconds - firstFrameUs < 36000000) {
+    stage = cycle ? 'recovery' : 'baseline';
+    final durationUs = cycle ? 135000000 : 36000000;
+    var nextPoint = 0;
+    while (timer.elapsedMicroseconds - firstFrameUs < durationUs) {
+      if (cycle &&
+          commits.length < switchSeconds.length &&
+          timer.elapsed.inSeconds >= switchSeconds[commits.length]) {
+        final before = player.state.revision;
+        final started = timer.elapsedMicroseconds;
+        expectedMode = expectedMode == YlLivePlaybackMode.smoothPlayback
+            ? YlLivePlaybackMode.lowLatency
+            : YlLivePlaybackMode.smoothPlayback;
+        await session.setLivePlaybackMode(expectedMode).timeout(_limit);
+        _require(player.state.revision > before);
+        commits.add({
+          'mode': expectedMode.name,
+          'startedUs': started,
+          'elapsedUs': timer.elapsedMicroseconds,
+          'revision': player.state.revision,
+        });
+      }
       final state = player.state;
       _require(
         state.sessionId == session.id &&
             state.failure == null &&
-            state.livePlayback?.mode == mode,
+            state.livePlayback?.mode == expectedMode,
       );
       series.add(state, timer.elapsedMicroseconds, stage: stage);
+      if (cycle && timer.elapsed.inSeconds >= nextPoint) {
+        nextPoint = timer.elapsed.inSeconds + 1;
+        stdout.writeln(
+          'YL_LIVE_POINT=${jsonEncode({'elapsedUs': timer.elapsedMicroseconds, 'revision': state.revision, 'positionUs': state.timeline.position.inMicroseconds, 'bufferedPositionUs': state.timeline.bufferedPosition.inMicroseconds, 'framePresented': player.isCurrentFramePresented, 'status': state.status.name, 'mode': expectedMode.name, 'reconnects': state.metrics.reconnectCount, 'liveOffsetUs': state.timeline.liveOffset?.inMicroseconds})}',
+        );
+      }
       await Future<void>.delayed(const Duration(milliseconds: 250));
     }
+    _require(!cycle || commits.length == switchSeconds.length);
     final rows = series.samples;
     int position(Map<String, Object?> s) =>
         (s['mediaClockUs'] ?? s['positionUs']) as int;
@@ -212,7 +242,7 @@ Future<void> _measure(Map<String, String> config) async {
       }
       final result = <String, Object?>{
         'schemaVersion': 2,
-        'scenario': 'baseline',
+        'scenario': cycle ? 'recovery' : 'baseline',
         'baselineMode': mode.name,
         'sessionId': id,
         'sampleCount': samples.length,
@@ -229,7 +259,7 @@ Future<void> _measure(Map<String, String> config) async {
         'stage': stage,
         'firstFrameUs': firstFrameUs,
         'cleaned': cleaned,
-        'commits': <Object>[],
+        'commits': commits,
         'rapidSwitchVerified': false,
         'staleStopVerified': false,
         'endToEndLatencyUs': null,

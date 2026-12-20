@@ -52,6 +52,76 @@ def baseline_evidence(mode='smoothPlayback'):
     return result, samples, receipt, connections
 
 
+def recovery_evidence():
+    from pathlib import Path
+    from network_profile import load_profiles
+    profile = load_profiles(Path(__file__).with_name('profiles.json'))['short-buffer-recovery-v1']
+    result, samples, receipt, connections = baseline_evidence()
+    for obj in (result, receipt, connections[0]):
+        obj.update(profileId=profile.id, profileHash=profile.sha256)
+    receipt.update(phaseBoundariesMs=[s['atMs'] for s in profile.steps],
+                   acceptedConnections=3, recordedConnections=3)
+    base = connections[0]
+    connections = [dict(base, connectionId=i, startMs=start, endMs=end, outcome=outcome,
+                        phaseBytes=counts, downstreamBytesWritten=sum(counts))
+                   for i, start, end, outcome, counts in (
+                       (1, 0, 98000, 'complete', [1, 2, 3, 0, 4, 0, 5, 0, 0]),
+                       (2, 98900, 99000, 'disconnected', [0]*9),
+                       (3, 100500, 135000, 'complete', [0]*8 + [6]))]
+    modes = ['smoothPlayback', 'lowLatency', 'smoothPlayback', 'lowLatency']
+    switches = [20, 57, 82]
+    samples = [dict(samples[0], stage='recovery', status='playing', elapsedUs=i*250000,
+                    mode=modes[sum(i >= 4*t for t in switches)], positionUs=i*250000,
+                    revision=i, liveOffsetUs=2000000, reconnectCount=0, mediaClockUs=None)
+               for i in range(1, 541)]
+    result.update(scenario='recovery', sampleCount=len(samples), firstFrameUs=250000,
+                  commits=[dict(mode=mode, startedUs=t*1000000, elapsedUs=t*1000000,
+                                revision=t*4) for mode, t in zip(modes[1:], switches)])
+    return result, samples, receipt, connections
+
+
+class LiveRecoveryTests(unittest.TestCase):
+    def test_wrong_network_identity_and_late_commit_cannot_pass(self):
+        args = recovery_evidence()
+        args[0]['commits'][1]['elapsedUs'] += 1500000
+        self.assertIn('switch_outside_window', summarize(*args, exit_code=0)['violations'])
+        args[0]['profileHash'] = args[2]['profileHash'] = 'e' * 64
+        for row in args[3]:
+            row['profileHash'] = 'e' * 64
+        with self.assertRaises(ValueError):
+            summarize(*args, exit_code=0)
+
+    def test_recovery_needs_each_real_outage_and_correct_mode(self):
+        args = recovery_evidence()
+        report = summarize(*args, exit_code=0)
+        self.assertTrue(report['captureComplete'])
+        self.assertEqual([x['progressUpperBoundUs'] for x in report['progressAfterRecovery']],
+                         [1250000] * 4)
+        args[3][1]['outcome'] = 'complete'
+        args[1][100]['mode'] = 'smoothPlayback'
+        errors = summarize(*args, exit_code=0)['violations']
+        self.assertIn('disconnect_unobserved', errors)
+        self.assertIn('recovery_mode_mismatch', errors)
+
+    def test_switch_ack_or_clock_jump_cannot_replace_progress(self):
+        args = recovery_evidence()
+        for s in args[1]:
+            if 64000000 <= s['elapsedUs'] <= 76000000:
+                s['positionUs'] = 0 if s['elapsedUs'] < 70000000 else 3000000
+        self.assertIn('no_recovery_after_64s', summarize(*args, exit_code=0)['violations'])
+
+    def test_recovery_rejects_missing_phases_samples_or_excess_offset(self):
+        args = recovery_evidence()
+        args[3][0]['phaseBytes'][:2] = [3, 0]
+        args[1][-1]['liveOffsetUs'] = 6000000
+        errors = summarize(*args, exit_code=0)['violations']
+        self.assertIn('recovery_phases_incomplete', errors)
+        self.assertIn('final_offset_outside_reserve', errors)
+        del args[1][300:320]
+        args[0]['sampleCount'] = len(args[1])
+        self.assertIn('recovery_window_incomplete', summarize(*args, exit_code=0)['violations'])
+
+
 class LiveSummaryTests(unittest.TestCase):
     def setUp(self):
         self.assertIsNotNone(summarize, 'Live capture validation is missing')

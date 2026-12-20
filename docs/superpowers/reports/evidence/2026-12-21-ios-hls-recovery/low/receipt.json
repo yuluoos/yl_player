@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "runId": "low",
+  "protocol": "hls",
+  "profileId": "short-buffer-recovery-v1",
+  "profileHash": "436505d36ac901f6bf302cdd312f3d07858fd47c3ef0c578f08cbe1d2d4d0079",
+  "declaredMediaHash": "cfe009b1b03b6cacf4ae9f037eed4441a32b99508d4fabccb429bea439cf570b",
+  "acceptedConnections": 237,
+  "rejectedConnections": 0,
+  "recordedConnections": 237,
+  "activeConnections": 0,
+  "cleaned": true,
+  "timelineMode": "first-client-bytes",
+  "byteScope": "downstream-tcp-including-protocol-headers",
+  "phaseBoundariesMs": [
+    0,
+    8000,
+    36000,
+    55000,
+    64000,
+    78000,
+    87000,
+    99000,
+    100000
+  ],
+  "physicalOutputVerified": false,
+  "endToEndLatencyUs": null
+}

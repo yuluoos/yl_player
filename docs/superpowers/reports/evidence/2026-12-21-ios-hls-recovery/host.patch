@@ -1,0 +1,84 @@
+--- host.py
++++ host.py
+@@ -24 +24 @@
+-PROFILE = load_profiles(NET / 'profiles.json')['down-and-recover-v1']
++PROFILE = load_profiles(NET / 'profiles.json')['short-buffer-recovery-v1']
+@@ -152 +152 @@
+-            async with asyncio.timeout(90):
++            async with asyncio.timeout(195):
+@@ -168,0 +169,2 @@
++                    if line.startswith(b'YL_LIVE_POINT='):
++                        out.write('YL_RELAY_TIME_US=' + str(round(relay.elapsed()*1e6)) + '\n')
+@@ -180 +182 @@
+-async def main(device, copy, archive, work_root, iproxy, peer, name, attempts):
++async def main(device, root, temp, iproxy, name, mode):
+@@ -182,43 +184,26 @@
+-    bundle = peer / 'mediamtx.tar.gz'
+-    assert sha(bundle) == '25e20ed41611f1f3103b8359585210b29b11b69fa0d9e11bd11b92f7bbcb42ef'
+-    with tarfile.open(bundle) as tar:
+-        assert hashlib.sha256(tar.extractfile('mediamtx').read()).hexdigest() == sha(peer / 'mediamtx')
+-    manifest = json.loads((ROOT/'tool/release_readiness/inventory.json').read_text())
+-    conditions = dict(platform='ios', device='iPhone16', os='27.3', architecture='arm64',
+-        deviceKind='physical', buildMode='release', profileId=PROFILE.id, profileHash=PROFILE.sha256,
+-        sourceSha256=manifest['source']['sha256'], dependencySha256=sha(copy/'pubspec.lock'),
+-        artifactSha256=sha(copy/'baseline.app/Frameworks/App.framework/App'),mediaHash=SOURCE_SHA256)
+-    plan = make_plan(name, conditions, int(attempts), ['os-cache-uncontrolled'])
+-    archive.mkdir()
+-    work_root.mkdir()
+-    save(archive/'plan.json', plan)
+-    for trial in plan['trials']:
+-        tag = trial['runId']
+-        print('start',tag,flush=True)
+-        work = work_root / tag
+-        work.mkdir()
+-        files = {key:archive/(tag+'.'+suffix) for key,suffix in
+-                 [('capture','capture.log'),('connections','connections.jsonl'),('receipt','receipt.json')]}
+-        with publisher(trial,work,peer) as upstream, files['connections'].open('x') as log:
+-            relay=LiveRelay(PROFILE, log, run_id=tag,protocol=trial['protocol'],
+-                            media_hash=SOURCE_SHA256, upstream_port=upstream)
+-            await relay.start()
+-            try:
+-                result = await capture(trial,work,files['capture'],relay,device,iproxy)
+-            finally:
+-                await relay.close()
+-                save(files['receipt'],relay.receipt())
+-        trial['exitCode']=result
+-        trial['artifacts']={k:dict(path=p.name,sha256=sha(p)) for k,p in files.items()}
+-        save(archive/'experiment.json',plan)
+-        summary=summarize_experiment(plan, archive)
+-        row=next(x for x in summary['trials'] if x['runId']==tag)
+-        print('finish',tag,result,row['status'],relay.receipt()['recordedConnections'],flush=True)
+-        save(archive/'summary.json',summary)
+-        if row['status']!='eligible':
+-            return 1
+-    return 0 if summary['matrixComplete'] else 1
+-
+-
+-if __name__=='__main__':
+-    sys.exit(asyncio.run(main(sys.argv[1],*map(Path,sys.argv[2:7]),*sys.argv[7:])))
++    assert mode in ('smoothPlayback', 'lowLatency')
++    trial = dict(runId=name, protocol='hls', baselineMode=mode)
++    work = root / (name + '-work')
++    work.mkdir()
++    out = root / name
++    out.mkdir()
++    app = temp / 'cycle.app'
++    save(out/'plan.json', dict(trial=trial, profileId=PROFILE.id, profileHash=PROFILE.sha256,
++        mediaHash=SOURCE_SHA256, sourceHash=(root/'source.hash').read_text().strip(),
++        harnessHash=sha(temp/'packages/yl_player/example/tool/ios_live_baseline.dart'),
++        dependencyHash=sha(temp/'pubspec.lock'), dartHash=sha(app/'Frameworks/App.framework/App'),
++        nativeHash=sha(app/'Frameworks/yl-player-apple.framework/yl-player-apple')))
++    print('starting',name,mode,flush=True)
++    with publisher(trial,work,None) as upstream, (out/'connections.jsonl').open('x') as log:
++        relay=LiveRelay(PROFILE,log,run_id=name,protocol='hls',media_hash=SOURCE_SHA256,upstream_port=upstream)
++        await relay.start()
++        try:
++            result=await capture(trial,work,out/'capture.txt',relay,device,iproxy)
++        finally:
++            await relay.close()
++            save(out/'receipt.json',relay.receipt())
++    print('exit',result,relay.receipt()['recordedConnections'])
++    return result
++
++if __name__ == '__main__':
++    sys.exit(asyncio.run(main(sys.argv[1],*map(Path,sys.argv[2:5]),*sys.argv[5:])))

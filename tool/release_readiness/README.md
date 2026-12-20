@@ -16,7 +16,7 @@ python3 -B -m unittest discover -s tool/playback_benchmark -p test_release_readi
 
 ## 2026-12-21 发布复核
 
-产品源码清单 `3136c130` 对应 102 行。当前 46 行通过，56 行仍阻止发布。
+产品源码清单 `e93f8e20` 对应 102 行。当前 46 行通过，56 行仍阻止发布。
 其中 28 行待完成整组验证，28 行缺少外部条件。
 [首轮复核](../../docs/superpowers/reports/2026-12-20-release-revalidation.md)通过 32 行，
 [Android 网络、错误处理和会话复测](../../docs/superpowers/reports/2026-12-20-android-network-release.md)
@@ -56,6 +56,9 @@ iOS CAP-RTMP 通过，iOS 剩余 16 行。三种直播协议已验证模式切�
 [iPhone 16 HLS 弱网恢复](../../docs/superpowers/reports/2026-12-21-ios-hls-refill.md)
 复测流畅和低延迟模式各两轮，并按本次 iOS 播放恢复改动复核已通过的 46 行。
 本次工程检查只覆盖直接播放的明文 HLS，iOS 仍有 16 行待完成。
+[断流时切换模式的恢复](../../docs/superpowers/reports/2026-12-21-ios-hls-recovery.md)
+复核从低延迟切回流畅时的内部暂停，记录两种初始模式各自的同轨迹前后对照。
+仍需正式分协议目标、长期积压与物理输出验证。
 下方按日期保留的设备记录只描述当时的验收范围。
 
 判断当前结果时，先看 `releaseReady`、`currentPasses` 和 `blockerCounts`。

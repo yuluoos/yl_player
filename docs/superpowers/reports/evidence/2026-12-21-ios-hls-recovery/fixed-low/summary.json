@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "runId": "low",
+  "protocol": "hls",
+  "scenario": "recovery",
+  "baselineMode": "lowLatency",
+  "outcome": "completed",
+  "processExitCode": 0,
+  "captureComplete": true,
+  "violations": [],
+  "modeSwitchLatencyUs": [
+    3949,
+    2416,
+    20178
+  ],
+  "rebufferCountDelta": 5,
+  "rebufferDurationUsDelta": 14870000,
+  "reconnectCountDelta": 1,
+  "networkPhaseBytes": [
+    483660,
+    1160838,
+    1113108,
+    0,
+    740433,
+    0,
+    867335,
+    0,
+    1743136
+  ],
+  "networkPhasesObserved": [
+    0,
+    1,
+    2,
+    4,
+    6,
+    8
+  ],
+  "downstreamBytesWritten": 6108510,
+  "firstFrameUs": 325478,
+  "maximumManagedBufferedUs": null,
+  "maximumLiveOffsetUs": null,
+  "finalLiveOffsetUs": 3124000,
+  "maximumSampleGapUs": 301398,
+  "endToEndLatencyUs": null,
+  "capabilityAccepted": false,
+  "physicalOutputVerified": false,
+  "mediaIdentityVerified": false,
+  "baselineComparable": false,
+  "progressAfterRecovery": [
+    {
+      "phaseStartMs": 36000,
+      "progressUpperBoundUs": 1453232
+    },
+    {
+      "phaseStartMs": 64000,
+      "progressUpperBoundUs": 2219814
+    },
+    {
+      "phaseStartMs": 87000,
+      "progressUpperBoundUs": 1701898
+    },
+    {
+      "phaseStartMs": 100000,
+      "progressUpperBoundUs": 1571888
+    }
+  ]
+}

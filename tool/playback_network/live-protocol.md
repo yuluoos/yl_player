@@ -76,6 +76,26 @@ This is not CAP acceptance. Unknown counters, resets and absent physical/source
 clock evidence remain unavailable. Phase byte counts are successful writes by
 completion phase and do not prove client consumption or fairness.
 
+## iOS HLS recovery during mode changes
+
+The wired iOS entry `packages/yl_player/example/tool/ios_live_baseline.dart`
+selects the separate `recovery` scenario for `short-buffer-recovery-v1`.
+Use direct HLS and run both initial modes. The app alternates modes 20, 57
+and 82 seconds after load and observes 135 seconds after first frame.
+The last two changes fall inside separate nine-second outages. The relay
+also cuts connections at 99 seconds. Allow at least 195 seconds for capture.
+
+Use the single-run summary command above. It checks the registered profile,
+each delivery phase, the disconnect, mode revisions and the final offset.
+After each recovery it looks for one second of continuous playback progress
+within a two-second interval, completed within twelve seconds. Buffering,
+reconnects, backward steps and large position jumps break the interval.
+The relay starts after load but before first frame. The check uses the
+intersection of all possible recovery windows across these clock origins.
+`progressUpperBoundUs` includes the time spent confirming progress.
+This fault exercise stays separate from the six-cohort baseline and does
+not measure physical latency.
+
 ## Repeated measurements and explicit targets
 
 Use the conditions schema from [experiment-protocol.md](experiment-protocol.md).

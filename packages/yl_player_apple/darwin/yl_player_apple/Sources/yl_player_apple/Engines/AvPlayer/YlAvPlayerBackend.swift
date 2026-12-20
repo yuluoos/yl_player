@@ -234,11 +234,23 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
           livePlaybackState(sourceIsLive || isIndefinite(player.currentItem?.duration)) != nil else {
       throw YlNativeLivePlayback.unsupported
     }
+    #if os(iOS)
+    let restoreWaiting = liveMode == .lowLatency && mode == .smoothPlayback
+    #endif
     liveMode = mode
     lastSource?.loadOptions?.bufferStrategy = mode == .lowLatency ? .lowLatency : .smoothPlayback
     lastSource?.livePlaybackRequestId = requestId
     liveModeRequestId = requestId
     applyLiveBufferPolicy()
+    #if os(iOS)
+    // Disabling automatic waiting can leave AVPlayer paused at an underrun.
+    // Enabling it again does not restore the requested rate. Resume preroll
+    // only for a confirmed stall, retaining its original timeout and KVO.
+    if restoreWaiting, let item = player.currentItem,
+       canRecoverLiveStall(item, generation: itemGeneration), player.timeControlStatus == .paused {
+      try? startOutput()
+    }
+    #endif
     return YlNativeLivePlayback(mode: mode, switchableModes: [.smoothPlayback, .lowLatency], committedRequestId: requestId)
   }
   private var sourceIsLive = false
@@ -1115,14 +1127,18 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
     }
   }
 
+  private func canRecoverLiveStall(_ item: AVPlayerItem, generation: UInt64) -> Bool {
+    liveRefillObservation != nil && isCurrent(item, generation: generation) &&
+      !stopped && !airPlayActive && currentError == nil && firstFrameSent && playRequested &&
+      awaitingReconnectFrame == nil && pendingRuntimeResume == nil &&
+      pendingUserSeek == nil && pendingLiveReconnect == nil && automaticLiveCatchUpAllowed &&
+      desiredRate == 1 && status == "buffering" && item.status == .readyToPlay
+  }
+
   @discardableResult
   private func resumeRefilledLiveItem(_ item: AVPlayerItem, generation: UInt64,
     windowExpired: Bool = false) -> Bool {
-    guard liveRefillObservation != nil, isCurrent(item, generation: generation),
-          !stopped, !airPlayActive, currentError == nil, firstFrameSent, playRequested,
-          awaitingReconnectFrame == nil, pendingRuntimeResume == nil,
-          pendingUserSeek == nil, pendingLiveReconnect == nil, automaticLiveCatchUpAllowed,
-          desiredRate == 1, status == "buffering", item.status == .readyToPlay,
+    guard canRecoverLiveStall(item, generation: generation),
           !item.isPlaybackBufferEmpty, let liveMode,
           Self.canResumeLiveItem(mode: liveMode, control: player.timeControlStatus,
             reason: player.reasonForWaitingToPlay, position: item.currentTime(),
