@@ -81,6 +81,14 @@ safe `httpStatus`, `code`, `reason` and `diagnosticId` fields. Retry responses
 record the actual upstream status after restoring any internal transport
 sentinel. Body-read failures also record the response status when available.
 Attempt IDs are separate from the final command/session failure ID.
+On Android, managed HTTP retries carry the admitted HTTP status or transport
+failure in `YlRetryScheduledEvent.failure`. RTMP recovery preserves a transient
+handshake or disconnect code. A live-edge refresh without a classified transport
+error can still report `network.failed`. Each published retry has a separate
+session-scoped diagnostic ID. A retry does not set `state.failure`.
+The managed policy declines retries when a cause chain cycles or extends
+beyond eight exceptions, since it cannot rule out a terminal cause.
+
 Media3 errors keep their cause through decoder readiness and session publication;
 FFmpeg byte sources retain read/seek failures across JNI exception clearing.
 Successful byte reads clear retained evidence. HTTP 401/404/429/5xx, DNS,
@@ -99,6 +107,11 @@ scope, app build, package version, platform/OS version, and a local timestamp in
 support logs. The ID is useful only when matched to protected implementation
 logs from the same run; it is not a source locator or globally unique incident
 number.
+
+Dart controller errors use a per-isolate sequence. Pending readiness and
+first-frame futures rejected by one session invalidation share that failure.
+A later command on the old handle receives a new ID and `session.stale` with
+category `cancelled`. It leaves the current session unchanged.
 
 ```dart
 try {

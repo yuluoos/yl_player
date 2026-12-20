@@ -81,8 +81,8 @@ internal class YlNativeFallbackEngine(
 
     private suspend fun prepare(resume: YlEngineRestorePoint?) = withContext(worker) {
         preparedAtMs = SystemClock.elapsedRealtime()
-        val byteSource = YlNativeByteSourceFactory.create(context, source, options, networkBytes) { index, delay ->
-            emit(YlEngineEvent.Retry(index.toLong(), delay, SystemClock.elapsedRealtime()))
+        val byteSource = YlNativeByteSourceFactory.create(context, source, options, networkBytes) { retry ->
+            emit(YlEngineEvent.Retry(retry.index.toLong(), retry.delayMs, SystemClock.elapsedRealtime(), retry.failure))
         }
         val openingTraffic = events.launch {
             while (isActive && !closed) {

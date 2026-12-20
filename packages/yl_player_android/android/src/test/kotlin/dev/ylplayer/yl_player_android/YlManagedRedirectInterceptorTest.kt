@@ -47,7 +47,7 @@ class YlManagedRedirectInterceptorTest {
 
     private fun MockWebServer.address(path: String) = url(path).newBuilder().host("127.0.0.1").build()
     private fun network(retries: Int = 0, redirects: Int = 4, headers: Int = 500, body: Int = 150) = NetworkConfiguration(headers, body, retries, 0, 1000, redirects)
-    private fun client(server: MockWebServer, managed: Boolean = true, config: NetworkConfiguration = network(), retries: (Int, Long) -> Unit = { _, _ -> }) =
+    private fun client(server: MockWebServer, managed: Boolean = true, config: NetworkConfiguration = network(), retries: (YlHttpRetry) -> Unit = {}) =
         YlManagedHttpClient(YlOriginCredentialPolicy(server.address("/"), mapOf("X-Ordinary" to "ok"), mapOf("Authorization" to "secret", "X-Api-Key" to "key")), if (managed) config else null, onRetry = retries)
     @Test fun `both policies keep same origin headers and permanently strip custom credentials across redirects`() {
         for (managed in listOf(false, true)) MockWebServer().use { first -> MockWebServer().use { second ->
@@ -67,7 +67,7 @@ class YlManagedRedirectInterceptorTest {
             server.enqueue(MockResponse().setResponseCode(302).setHeader("Location", "/child"))
             server.enqueue(MockResponse().setResponseCode(503))
             server.enqueue(MockResponse().setBody("done"))
-            val transport = YlManagedHttpClient(YlOriginCredentialPolicy(server.address("/"), emptyMap(), emptyMap()), network(1, 1).copy(baseRetryDelayMs = 100), clock, { index, delay -> scheduled += index to delay })
+            val transport = YlManagedHttpClient(YlOriginCredentialPolicy(server.address("/"), emptyMap(), emptyMap()), network(1, 1).copy(baseRetryDelayMs = 100), clock, { scheduled += it.index to it.delayMs })
             val executor = Executors.newSingleThreadExecutor()
             try {
                 val result = executor.submit<String> { transport.newCall(Request.Builder().url(server.address("/")).build()).execute().use { it.body!!.string() } }
@@ -119,7 +119,7 @@ class YlManagedRedirectInterceptorTest {
         MockWebServer().use { server ->
             server.enqueue(MockResponse().setResponseCode(421).setHeader("X-Origin", "server").setBody("status"))
             val events = mutableListOf<Int>()
-            client(server, config = network(2), retries = { index, _ -> events += index }).newCall(Request.Builder().url(server.address("/")).build()).execute().use {
+            client(server, config = network(2), retries = { events += it.index }).newCall(Request.Builder().url(server.address("/")).build()).execute().use {
                 assertEquals(421, it.code); assertEquals("server", it.header("X-Origin")); assertEquals("status", it.body!!.string())
             }
             assertTrue(events.isEmpty()); assertEquals(1, server.requestCount)
@@ -210,9 +210,14 @@ class YlManagedRedirectInterceptorTest {
     @Test fun `managed status retry count and events are exact`() {
         for (status in listOf(408,429,500,502,503,504)) MockWebServer().use { server ->
             repeat(3) { server.enqueue(MockResponse().setResponseCode(status)) }
-            val scheduled = mutableListOf<Int>()
-            client(server, config = network(2), retries = { index, _ -> scheduled += index }).newCall(Request.Builder().url(server.address("/resource")).build()).execute().close()
-            assertEquals(3, server.requestCount); assertEquals(listOf(1,2), scheduled)
+            val scheduled = mutableListOf<YlHttpRetry>()
+            val transport = client(server, config = network(2), retries = { scheduled += it })
+            try {
+                transport.newCall(Request.Builder().url(server.address("/resource")).build()).execute().close()
+                assertEquals(3, server.requestCount)
+                assertEquals(listOf(1, 2), scheduled.map { it.index })
+                assertTrue(scheduled.all { it.failure.code == "network.http_status.$status" && it.failure.retryable })
+            } finally { transport.close() }
         }
         MockWebServer().use { server ->
             server.enqueue(MockResponse().setResponseCode(503))
@@ -272,11 +277,12 @@ class YlManagedRedirectInterceptorTest {
             server.enqueue(MockResponse().setBody("abcdefgh").setHeader("ETag", "\"v1\"").setSocketPolicy(SocketPolicy.DISCONNECT_DURING_RESPONSE_BODY))
             server.enqueue(MockResponse().setResponseCode(206).setHeader("ETag", "\"v1\"").setHeader("Content-Range", "bytes 4-$rangeEnd/8").setChunkedBody("ef", 1))
             server.enqueue(MockResponse().setResponseCode(206).setHeader("ETag", "\"v1\"").setHeader("Content-Range", "bytes 6-7/8").setChunkedBody("gh", 1))
-            val retries = mutableListOf<Int>()
-            val transport = client(server, config = network(2), retries = { index, _ -> retries += index })
+            val retries = mutableListOf<YlHttpRetry>()
+            val transport = client(server, config = network(2), retries = { retries += it })
             try {
                 transport.newCall(Request.Builder().url(server.address("/")).build()).execute().use { assertEquals("abcdefgh", it.body!!.string()) }
-                assertEquals(listOf(1, 2), retries)
+                assertEquals(listOf(1, 2), retries.map { it.index })
+                assertTrue(retries.all { it.failure.kind == YlFailureKind.NETWORK_CONNECTION_LOST })
                 server.takeRequest(); assertEquals("bytes=4-", server.takeRequest().getHeader("Range")); assertEquals("bytes=6-", server.takeRequest().getHeader("Range"))
                 assertEquals(3, server.requestCount)
             } finally { transport.close() }
@@ -318,7 +324,7 @@ class YlManagedRedirectInterceptorTest {
                 }
             }.build()
             val transport = YlManagedHttpClient(YlOriginCredentialPolicy(server.address("/"), emptyMap(), emptyMap()), network(2, body = if (cancel) 2000 else 150),
-                onRetry = { index, _ -> retries += index }, transport = delegate)
+                onRetry = { retries += it.index }, transport = delegate)
             val call = transport.newCall(Request.Builder().url(server.address("/")).build())
             val executor = Executors.newSingleThreadExecutor()
             try {

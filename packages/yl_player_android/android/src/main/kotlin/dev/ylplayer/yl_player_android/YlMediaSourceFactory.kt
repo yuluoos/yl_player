@@ -34,7 +34,7 @@ internal fun requiresHlsCredentialAncestry(
 
 /** One factory and provenance graph per source, retained through stop/restore/recovery. */
 @OptIn(UnstableApi::class)
-internal class YlMediaSourceFactory(source: AndroidSourceMessage, network: NetworkConfiguration, private val drmManager: androidx.media3.exoplayer.drm.DrmSessionManager? = null, private val networkBytes: YlNetworkByteCounter? = null, private val dashDecoderSizing: YlDashDecoderSizing? = null, onRetry: (Int, Long) -> Unit) {
+internal class YlMediaSourceFactory(source: AndroidSourceMessage, network: NetworkConfiguration, private val drmManager: androidx.media3.exoplayer.drm.DrmSessionManager? = null, private val networkBytes: YlNetworkByteCounter? = null, private val dashDecoderSizing: YlDashDecoderSizing? = null, onRetry: (YlHttpRetry) -> Unit) {
     private val routeFlvForSeek = requiresOwnedFlvSeek(source.kind, source.intent)
     private val rtmp = if (YlRtmpSourcePolicy.isRtmp(source)) YlRtmpDataSources(source.locator, networkBytes) else null
     private val managed = source.networkPolicy?.kind == AndroidNetworkPolicyKind.MANAGED

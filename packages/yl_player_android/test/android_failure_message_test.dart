@@ -9,6 +9,10 @@ void main() {
   const hostile =
       'https://user:secret@private.test/media?token=secret Authorization: Bearer secret';
   const messages = {
+    'source.missing':
+        'The media could not be found. Check the file location or source address.',
+    'session.stale':
+        'This playback session is no longer active. Use the current session or reload the source.',
     'decoder.dolby_vision_unsupported':
         'The playback path does not support this Dolby Vision profile or display metadata.',
     'network.protocol_unsupported':
@@ -33,6 +37,48 @@ void main() {
     'policy.unsupported':
         'The requested playback policy is unsupported. Check the playback configuration.',
   };
+  test('scheduled retries retain safe reasons and separate IDs', () async {
+    final transport = FakeTransport();
+    final player = await createFake(transport);
+    addTearDown(player.dispose);
+    await commit(transport, player);
+    final observed = <YlPlayerEvent>[];
+    final subscription = player.events.listen(observed.add);
+    addTearDown(subscription.cancel);
+    const codes = [
+      'network.http_status.503',
+      'network.connection_lost',
+      'network.rtmp_disconnected',
+    ];
+    for (var i = 0; i < codes.length; i++) {
+      transport.callbacks!.onRetryScheduled(
+        AndroidRetryScheduledMessage(
+          sessionId: 's1',
+          revision: 4,
+          sequence: 11 + i,
+          occurredAtMs: 100 + i,
+          retryIndex: i + 1,
+          delayMs: 500,
+          failure: wireFailure()
+            ..code = codes[i]
+            ..diagnosticId = 'retry-$i',
+        ),
+      );
+    }
+    await flush();
+    final retries = observed.whereType<YlRetryScheduledEvent>().toList();
+    expect(retries.map((event) => event.failure.code), codes);
+    for (var i = 0; i < retries.length; i++) {
+      final failure = retries[i].failure;
+      expect(failure.scope, YlFailureScope.session);
+      expect(failure.retryable, isTrue);
+      expect(failure.diagnosticId, 'retry-$i');
+      expect(failure.message, isNot(contains('secret')));
+      expect(failure.message, isNot('Playback operation failed.'));
+    }
+    expect(retries.first.failure.message, startsWith('HTTP 503'));
+    expect(player.state.failure, isNull);
+  });
   for (final entry in messages.entries) {
     test(
       'known ${entry.key} gives safe guidance at native and adapter boundaries',

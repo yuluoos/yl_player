@@ -28,7 +28,7 @@ class YlFallbackLiveWindowTest {
             if (hls) AndroidMediaFormat.HLS else AndroidMediaFormat.AUTOMATIC),
         AndroidLoadOptionsMessage(false, bufferStrategy = AndroidBufferStrategyMessage(AndroidBufferKind.AUTOMATIC),
             videoConstraints = AndroidVideoConstraintsMessage()),
-    ) { _, _ -> }
+    ) {}
 
     private fun readByte(input: YlNativeByteSource): Char {
         val target = ByteBuffer.allocate(1)

@@ -1,0 +1,126 @@
+{
+  "baseline": "f205a960fce30a1916f1ae4c37d326a4b553367d",
+  "previousSource": "2120e3f45afe3876aa284248d7b9edbecce1fc1402191a5ad7431c7c0d44fa3e",
+  "currentSource": "94ae17a0f7cec655117fedf6b743ab2bca12b7122994fa3aa02cbf8d9a2c4a10",
+  "fileCount": 643,
+  "requirements": {
+    "path": "docs/superpowers/specs/2026-09-20-playback-expansion-requirements.md",
+    "sha256": "5bb5963e63a8330f80c72a7351aee478ecd912b2f85cd4162f5526b4ed99c1d3"
+  },
+  "changedFiles": [
+    {
+      "path": "packages/yl_player/lib/src/player_controller.dart",
+      "previous": "cf0b040cf606b2ee08d9948b4f0e544ac16379a13885ed9dca9d7509a93ceb98",
+      "current": "d32397f88563f7d2a66346bd24886c5dfa7daec634d0113246ada60e91ee6f3f"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlFailureMapper.kt",
+      "previous": "1a7b6fddf1e69c4991ccb79ea66a3753c94b3b890f744c9bb01f3a8a626a26ac",
+      "current": "6ea5584c12324d6634c6d32b6fd7b5459c7f03dd9285e09bb127c6839fb855c0"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlManagedHttpClient.kt",
+      "previous": "ceee5c31f1551893bceacdda75f103d1ac569d55565c4df59c496cd6246c6b6f",
+      "current": "9a2283fcbca009a66e26133e875e03e1a44a0bacebb7afeac3e25fcf50f7aba2"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlManagedRetryPolicy.kt",
+      "previous": "520ce33d25d569db93942454012c05a2e880976adeb17c4b950da0ca328f83ba",
+      "current": "c2c1029b33ed7449937a3ce3042569027d48d9666f644168868466140c9a1b59"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3Core.kt",
+      "previous": "4eaa185dbf19d244ea64c9140af52581b7585e8df25f902e53c07cf71a09b494",
+      "current": "18e37219dbabd403717c6ac5c5a14264deaf0ab4688844e92b0eb68583434394"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMediaSourceFactory.kt",
+      "previous": "d2af0525d63e42787ee374a1b60210d0c45c8369ec0c611925557e2d7093e6dd",
+      "current": "f220f1e804de2a612807e57708f3c4382aa515674b7e30401196907318b034a2"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlNativeByteSource.kt",
+      "previous": "bc4122466f404bbd4dac3eb1c437de845a9e9b79d0b33e8927a43e5739c30dbf",
+      "current": "a322719a817f2f071d876f38e3a463178a361d76c3c9759a5ee8194a4e01149a"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlNativeFallbackEngine.kt",
+      "previous": "667a82831e800af801fe76bedf3ed93625198d39df8f8d6c7af02abcf179ff05",
+      "current": "0c35f657c8859040253633cc36981c4dfeba57b2e0ea3c761b4682c0980cd4b9"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlSafeDiagnostics.kt",
+      "previous": "1acb3800789c3b0578d034f5494edaae95a877919482357267c035dcaef660ee",
+      "current": "25c3761fdcfe89ce5d054ed110132546853103c69fdf9cd2cd54cec9abc8bdfa"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlSessionModels.kt",
+      "previous": "c7b9b8c6b8ace12bac0f364243c9357316c77f8207f25e7868b5a32adff6c67d",
+      "current": "78300c6c5c58bd0f3cb615ce13b60baa7f2ddba7d6f43d2410c6558edd78e145"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlStateReducer.kt",
+      "previous": "ce312728eb07ecc4924243bd38dbbe31c2ac45bde65916540b8c701f47d37ca2",
+      "current": "4b35bfb20ec31460725b09f2def0489fbd806f58835477a9f081ed80b78b7df4"
+    },
+    {
+      "path": "packages/yl_player_platform_interface/lib/src/diagnostics/safe_diagnostics.dart",
+      "previous": "2973e30f0b491d919ebf5ddb1c6b483779582d6c170155b103d95f871c2fd0f5",
+      "current": "6bf492de1e013760e0dec605f0e6054fea88fbdb2daeb20c006816c78ee100ea"
+    }
+  ],
+  "scopeReview": {
+    "ERR-01, ERR-03 through ERR-05, ERR-10 and ERR-11": "No changes to subscriptions, resolver, subtitle policy or multi-source aggregation. Native detail remains excluded from Dart guidance. HTTP 403 and denied access stay terminal. Rechecked command messages and Android credential isolation.",
+    "ERR-02, ERR-06 and REG-NET": "Reviewed the typed HTTP and RTMP paths including the HTTP resume budget and retry occurrence time before candidate commit. Verified real loopback statuses, retries, redirect policy, simulated transient RTMP causes, pause/resume and exhaustion on the JVM. The previous Android RTMP receipt describes the old generic retry reason. It remains playback evidence only. No new peer or device run.",
+    "ERR-08 and ERR-09": "Hardware admission, resource and Dolby error codes, their text and media paths are unchanged. Checked previous recordings and all native Android failure kinds. No new physical output claims.",
+    "ERR-12, REG-LIFE and REG-API": "Reviewed cancellation, session stale and protocol errors. Rechecked stale milestones, command isolation, candidate replay/discard, transport failures, controller adapters and public exports. No schema or signature changes. Diagnostic IDs are opaque.",
+    "REG-BUF and REG-DEC": "Previously accepted on Apple only. No changes to native Apple media paths, resource allocation or decoder policy. Dart changes concern error guidance and lifecycle metadata only."
+  },
+  "retained": [
+    "dolby-1220-android-err-01",
+    "dolby-1220-ios-err-01",
+    "dolby-1220-macos-err-01",
+    "dolby-1220-android-err-02",
+    "dolby-1220-ios-err-02",
+    "dolby-1220-macos-err-02",
+    "dolby-1220-android-err-03",
+    "dolby-1220-ios-err-03",
+    "dolby-1220-macos-err-03",
+    "dolby-1220-android-err-04",
+    "dolby-1220-ios-err-04",
+    "dolby-1220-macos-err-04",
+    "dolby-1220-android-err-05",
+    "dolby-1220-ios-err-05",
+    "dolby-1220-macos-err-05",
+    "dolby-1220-android-err-06",
+    "dolby-1220-ios-err-06",
+    "dolby-1220-macos-err-06",
+    "dolby-1220-ios-err-08",
+    "dolby-1220-macos-err-08",
+    "dolby-1220-android-err-09",
+    "dolby-1220-ios-err-09",
+    "dolby-1220-macos-err-09",
+    "dolby-1220-android-err-10",
+    "dolby-1220-ios-err-10",
+    "dolby-1220-macos-err-10",
+    "dolby-1220-android-err-11",
+    "dolby-1220-ios-err-11",
+    "dolby-1220-macos-err-11",
+    "dolby-1220-android-err-12",
+    "dolby-1220-ios-err-12",
+    "dolby-1220-macos-err-12",
+    "dolby-1220-android-reg-api",
+    "dolby-1220-ios-reg-api",
+    "dolby-1220-macos-reg-api",
+    "dolby-1220-ios-reg-buf",
+    "dolby-1220-macos-reg-buf",
+    "dolby-1220-ios-reg-dec",
+    "dolby-1220-macos-reg-dec",
+    "dolby-1220-android-reg-life",
+    "dolby-1220-ios-reg-life",
+    "dolby-1220-macos-reg-life",
+    "dolby-1220-android-reg-net",
+    "dolby-1220-ios-reg-net",
+    "dolby-1220-macos-reg-net"
+  ]
+}

@@ -62,7 +62,7 @@ internal object YlNativeByteSourceFactory {
         source: AndroidSourceMessage,
         options: AndroidLoadOptionsMessage,
         networkBytes: YlNetworkByteCounter? = null,
-        onRetry: (Int, Long) -> Unit,
+        onRetry: (YlHttpRetry) -> Unit,
     ): YlNativeByteSource {
         if (source.kind == AndroidSourceKind.FILE) {
             return YlFileByteSource(File(Uri.parse(source.locator).path ?: source.locator).inputStream().channel)

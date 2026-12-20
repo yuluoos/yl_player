@@ -286,12 +286,32 @@ void main() {
     },
   );
   test('stop invalidates milestones and rejects old handle locally', () async {
+    Future<YlFailure> rejected(Future<void> operation) async {
+      try {
+        await operation;
+        fail('Expected a stale session');
+      } on YlPlayerException catch (error) {
+        return error.failure;
+      }
+    }
+
     final loading = player.load(source);
     backend.commit(s1);
     final session = await loading;
     await player.stop();
-    await expectLater(session.play(), throwsA(isA<YlPlayerException>()));
-    await expectLater(session.ready, throwsA(isA<YlPlayerException>()));
+    final ready = await rejected(session.ready);
+    final frame = await rejected(session.firstFrame);
+    final play = await rejected(session.play());
+    expect(ready, frame);
+    expect(play.diagnosticId, isNot(ready.diagnosticId));
+    for (final failure in [ready, play]) {
+      expect(failure.code, YlFailureCodes.sessionStale);
+      expect(failure.category, YlFailureCategory.cancelled);
+      expect(failure.scope, YlFailureScope.command);
+      expect(failure.retryable, isFalse);
+      expect(failure.message, contains('current session'));
+    }
+    expect(player.state.failure, isNull);
   });
   test(
     'successful Stop invalidates commands before delayed idle delivery',

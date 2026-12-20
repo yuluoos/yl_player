@@ -16,7 +16,7 @@ python3 -B -m unittest discover -s tool/playback_benchmark -p test_release_readi
 
 ## 2026-12-20 发布复核
 
-产品源码清单 `2120e3f4` 共 102 行。当前 45 行通过，57 行仍阻止发布。
+产品源码清单 `94ae17a0` 共 102 行。当前 45 行通过，57 行仍阻止发布。
 其中 29 行待完成整组验证，28 行缺少外部条件。
 [首轮复核](../../docs/superpowers/reports/2026-12-20-release-revalidation.md)通过 32 行，
 [Android 网络、错误处理和会话复测](../../docs/superpowers/reports/2026-12-20-android-network-release.md)
@@ -35,6 +35,9 @@ python3 -B -m unittest discover -s tool/playback_benchmark -p test_release_readi
 [杜比错误处理复核](../../docs/superpowers/reports/2026-12-20-dolby-rejection.md)
 新增 Android、iOS、macOS 的 ERR-09 三行。原 42 行已按两处 Apple 源码差异复核。
 映射画质、原生输出链和完整跨错误诊断仍待验收。
+[重试与错误诊断复核](../../docs/superpowers/reports/2026-12-20-retry-diagnostics.md)
+补充 Android 重试原因、异常链上限、三端错误提示与原有 45 行差异复核。
+REG-DIAG 仍缺授权 DRM 等真实错误场景，本轮未新增整组通过。
 下方按日期保留的设备记录只描述当时的验收范围。
 
 判断当前结果时，先看 `releaseReady`、`currentPasses` 和 `blockerCounts`。

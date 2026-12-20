@@ -755,19 +755,23 @@ final class YlPlayerController implements Listenable {
   }
 }
 
+int _lifecycleFailureSerial = 0;
+
 YlPlayerException _exception(String code) => YlPlayerException(
   YlFailure(
     category: switch (code) {
-      YlFailureCodes.loadCancelled => YlFailureCategory.cancelled,
+      YlFailureCodes.loadCancelled ||
+      YlFailureCodes.sessionStale => YlFailureCategory.cancelled,
+      YlFailureCodes.protocolMismatch => YlFailureCategory.protocol,
       YlFailureCodes.policyUnsupported => YlFailureCategory.unsupported,
       YlFailureCodes.resourceExhausted => YlFailureCategory.resource,
       _ => YlFailureCategory.platform,
     },
     code: code,
-    message: 'Playback operation failed.',
+    message: YlSafeDiagnostics.messageForCode(code),
     retryable: false,
     scope: YlFailureScope.command,
-    diagnosticId: 'dart-lifecycle',
+    diagnosticId: 'dart-lifecycle-${++_lifecycleFailureSerial}',
   ),
 );
 

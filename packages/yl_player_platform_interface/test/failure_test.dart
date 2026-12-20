@@ -2,6 +2,29 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:yl_player_platform_interface/yl_player_platform_interface.dart';
 
 void main() {
+  test('known command failures retain safe, distinct guidance', () {
+    for (final entry in {
+      YlFailureCodes.playerDisposed: 'new player',
+      YlFailureCodes.platformUnavailable: 'plugin',
+      YlFailureCodes.platformIncompatible: 'versions',
+      YlFailureCodes.sessionStale: 'current session',
+      YlFailureCodes.sourceInvalid: 'source',
+      YlFailureCodes.sourceMissing: 'file',
+      'track.not_found': 'track',
+      YlFailureCodes.decoderUnsupported: 'codec',
+      YlFailureCodes.protocolMismatch: 'communication',
+      YlFailureCodes.platformFailure: 'platform',
+      YlFailureCodes.internal: 'internal',
+    }.entries) {
+      final message = YlSafeDiagnostics.messageForCode(entry.key);
+      expect(message, contains(entry.value), reason: entry.key);
+      expect(YlSafeDiagnostics.publicMessage(message), message);
+      expect(
+        YlSafeDiagnostics.messageForCode('${entry.key}.extra'),
+        'Playback operation failed.',
+      );
+    }
+  });
   test('AirPlay diagnostics give fixed safe preparation requirements', () {
     const guidance = {
       'airplay.unsupported_source': 'unprotected file, HTTP source or RTMP',

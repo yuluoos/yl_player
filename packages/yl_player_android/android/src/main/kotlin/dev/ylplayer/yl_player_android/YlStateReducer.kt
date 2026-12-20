@@ -6,6 +6,7 @@ import android.os.SystemClock
 /** Main-owned sole author of revisions and the overall callback sequence. */
 internal class YlStateReducer(
     private var events: YlPlayerEventSink? = null,
+    private val failures: YlFailureMapper = YlFailureMapper(),
     private val clockMs: () -> Long = SystemClock::elapsedRealtime,
 ) {
     private var revision = 0L
@@ -14,7 +15,6 @@ internal class YlStateReducer(
     private var sentFrame = false
     private var terminal = false
     private var output: YlOutputIdentity? = null
-    private val failures = YlFailureMapper()
     var state = idleState()
         private set
     fun attach(events: YlPlayerEventSink) { this.events = events }
@@ -92,7 +92,7 @@ internal class YlStateReducer(
     fun retry(event: YlEngineEvent.Retry) {
         val id = state.sessionId ?: return
         if (terminal) return
-        val failure = failures.toMessage(YlBoundaryException(YlFailureKind.NETWORK_FAILED), AndroidFailureScope.SESSION)
+        val failure = failures.retryMessage(event.failure)
         events?.onRetryScheduled(AndroidRetryScheduledMessage(id, revision, ++sequence, event.occurredAtMs, event.index, event.delayMs, failure))
     }
     fun engineChanged(event: YlEngineEvent.BackendChanged) {

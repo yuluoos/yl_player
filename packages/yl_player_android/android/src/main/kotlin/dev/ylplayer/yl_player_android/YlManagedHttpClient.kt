@@ -41,7 +41,7 @@ internal class YlManagedHttpClient(
     private val credentials: YlOriginCredentialPolicy,
     private val network: NetworkConfiguration?,
     private val clock: YlNetworkClock = YlSystemNetworkClock,
-    private val onRetry: (Int, Long) -> Unit = { _, _ -> },
+    private val onRetry: (YlHttpRetry) -> Unit = {},
     transport: OkHttpClient = OkHttpClient(),
     private val dashCandidates: ((HttpUrl) -> List<HttpUrl>)? = null,
     private val networkBytes: YlNetworkByteCounter? = null,
@@ -192,9 +192,9 @@ internal class YlManagedHttpClient(
                     stripped = stripped || credentials.isStripped(follow.url)
                     response.close(); request = follow; continue
                 }
-                val delay = retries?.delay(request.method, retryCount + 1, response.code, response.header("Retry-After"))
-                if (delay != null) {
-                    response.close(); waitForRetry(delay)
+                val retry = retries?.plan(request.method, retryCount + 1, response.code, response.header("Retry-After"))
+                if (retry != null) {
+                    response.close(); waitForRetry(retry)
                     request = advanceCandidate(initial, request, allowCandidateSwitch)
                     continue
                 }
@@ -230,20 +230,20 @@ internal class YlManagedHttpClient(
         } catch (error: ExecutionException) { throw (error.cause as? IOException ?: IOException("Transport failure")) }
         private fun scheduleRetry(method: String, error: IOException): Unit? {
             checkCancelled()
-            val delay = retries?.delay(method, retryCount + 1, error = error) ?: return null
-            waitForRetry(delay)
+            val retry = retries?.plan(method, retryCount + 1, error = error) ?: return null
+            waitForRetry(retry)
             return Unit
         }
-        private fun waitForRetry(delay: Long) {
+        private fun waitForRetry(retry: YlHttpRetry) {
             val result = CompletableFuture<Unit>()
             val scheduled: Closeable
             synchronized(lock) {
                 checkCancelled()
                 pending = result
                 val began = clock.monotonicMs()
-                scheduled = clock.schedule((delay - (clock.monotonicMs() - began)).coerceAtLeast(0)) { result.complete(Unit) }
-                retryCount++
-                onRetry(retryCount, delay)
+                scheduled = clock.schedule((retry.delayMs - (clock.monotonicMs() - began)).coerceAtLeast(0)) { result.complete(Unit) }
+                retryCount = retry.index
+                onRetry(retry)
             }
             try { await(result); checkCancelled() } finally {
                 scheduled.close()

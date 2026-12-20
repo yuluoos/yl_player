@@ -6,6 +6,44 @@ import android.os.SystemClock
 import org.mockito.Mockito.*
 
 class YlStateReducerTest {
+    @Test fun `each terminal kind correlates state event and safe log without reusing a retry ID`() {
+        val ids = mutableSetOf<String>()
+        val lines = mutableListOf<String>()
+        val mapper = YlFailureMapper(YlSafeDiagnostics(lines::add))
+        val secret = "https://private.invalid/live?token=secret Authorization: Bearer private-value"
+        for (kind in YlFailureKind.entries) {
+            lines.clear()
+            val events = SessionEvents()
+            val reducer = YlStateReducer(events, mapper, clockMs = { 200L })
+            reducer.commit(YlSessionIdentity("a1-s1", "r1"), YlOutputIdentity(1, true))
+            val retry = YlEngineEvent.Retry(1, 20, 100, YlFailureDescriptions.http(503))
+            reducer.retry(retry)
+            reducer.fail(kind, IllegalStateException(secret))
+            reducer.retry(retry)
+            reducer.fail(YlFailureKind.INTERNAL)
+
+            val scheduled = events.retries.single().failure
+            val terminal = events.failures.single().failure
+            assertEquals(terminal, events.states.last().failure)
+            assertEquals(terminal, reducer.state.failure)
+            assertEquals(kind.code, terminal.code)
+            assertEquals(kind.category, terminal.category)
+            assertEquals(kind.retryable, terminal.retryable)
+            assertEquals("network.http_status.503", scheduled.code)
+            assertTrue(lines.first().contains("httpStatus=503"))
+            assertEquals(2, lines.size)
+            for ((failure, line) in listOf(scheduled, terminal).zip(lines)) {
+                assertEquals(AndroidFailureScope.SESSION, failure.scope)
+                assertTrue(failure.diagnosticId.isNotBlank() && ids.add(failure.diagnosticId))
+                assertTrue(line.contains("diagnosticId=${failure.diagnosticId} "))
+                assertTrue(line.contains("code=${failure.code} reason=${failure.message}"))
+                for (marker in listOf("private", "secret", "Authorization", "https:", "IllegalStateException")) {
+                    assertFalse(line.contains(marker) || failure.toString().contains(marker))
+                }
+            }
+        }
+    }
+
     @Test fun `failure shares the monotonic epoch of rendered frame and retry`() {
         val events = SessionEvents()
         val output = YlOutputIdentity(1, true)

@@ -1,0 +1,465 @@
+{
+  "sourceHash": "94ae17a0f7cec655117fedf6b743ab2bca12b7122994fa3aa02cbf8d9a2c4a10",
+  "baseline": "f205a960fce30a1916f1ae4c37d326a4b553367d",
+  "testFiles": [
+    {
+      "path": "packages/yl_player/test/playback_session_test.dart",
+      "sha256": "32f3ee75d4fe293604b4c5fa40bf462a4da790ee576aaae933df266610453c17"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlDashCandidateHttpTest.kt",
+      "sha256": "f820f49ab9e1f6e573de78af9cfb2005af4af5cdf04da23874c1eed9085ac679"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlFallbackLiveWindowTest.kt",
+      "sha256": "3b26edd9dda933225f8ec8696cadfb0d971c8245a6124fb0b0a6c5d6802d2f01"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlManagedRedirectInterceptorTest.kt",
+      "sha256": "f2d1494f398ce9d35d8e14376a02436666a01a32e79a939c86dd6514c0d198a0"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlManagedRetryPolicyTest.kt",
+      "sha256": "64a816f4969f1a27afe7cf3441d6cc44a133183f39d3bd89593b8efea0c4e2ae"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlRtmpLifecycleTest.kt",
+      "sha256": "d5a16718ec43ad930d0aa3acc9f62108b8930e3b6f31020b3c130e59ce44252e"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlSessionCoordinatorTest.kt",
+      "sha256": "1aaa3b00dbb0f9ba3af6d84f73ae987199fc3c344a2eaa30e6f791d1e5f7a3fd"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlStateReducerTest.kt",
+      "sha256": "e146ebb08a39af2614dc006944ee62a5ff714619fd9100c49f0d3e29925e3c9c"
+    },
+    {
+      "path": "packages/yl_player_android/test/android_failure_message_test.dart",
+      "sha256": "fc4a55cbfe871887a548bad36ab939106537fa9fa54364123331e53b45d7be1c"
+    },
+    {
+      "path": "packages/yl_player_apple/test/apple_failure_message_test.dart",
+      "sha256": "7911994d43e5cdde0d94ea7ba56fc78a46c1a3af39b48b644ba7a2fb0d07f3e0"
+    },
+    {
+      "path": "packages/yl_player_platform_interface/test/failure_test.dart",
+      "sha256": "f9b5400f619347d926498dcb08dbe0775fbf7403fad6f7e4fcac15b4d92d7762"
+    }
+  ],
+  "preFixFailed": {
+    "android": [
+      "cyclic or truncated cause chains cannot consume a retry or hang the loader()",
+      "wrapped cancellation and access denial take precedence over a transient socket()",
+      "recovery publishes the typed RTMP cause after play resumes()"
+    ],
+    "dart": [
+      "known command failures retain safe, distinct guidance",
+      "stop invalidates milestones and rejects old handle locally"
+    ]
+  },
+  "dartPassed": {
+    "yl_player_platform_interface": 36,
+    "yl_player": 29,
+    "yl_player_android": 17,
+    "yl_player_apple": 31,
+    "controller": 26
+  },
+  "androidDebugJvmPassed": {
+    "YlDashCandidateHttpTest": [
+      "managed DASH starts at declared first candidate regardless of Media3 choice()",
+      "body resume stays on validated candidate and shares its retry budget()",
+      "foreign fallback and return origin do not restore custom credentials()",
+      "candidate switching shares one retry budget rather than retries per URL()",
+      "cancel during scheduled candidate retry prevents the next request()",
+      "candidate changes cannot refund redirect budget()",
+      "caller entity validator pins original candidate rather than restarting at first()"
+    ],
+    "YlDashCandidateRegistryTest": [
+      "bounded conflicting graph publication cannot replace accepted alternatives()",
+      "lookup ignores Media3 choice and retains declaration order()"
+    ],
+    "YlDefaultLoadErrorPolicyTest": [
+      "terminal HTTP denial skips retries and transient errors keep Media3 delay()"
+    ],
+    "YlDrmBridgeTest": [
+      "redirect rejection retains its actionable failure code()",
+      "coordinator routes DRM through protected factory and license bridge then returns descriptor()",
+      "cancelled native request sends cancellation and never installs late reply()",
+      "view ACK waits for worker attachment and rejects wrong owner()",
+      "cancelling exact pending load preserves current session and cannot cancel a newer request()",
+      "binary reply must match complete exchange identity and standard errors retain meaning()"
+    ],
+    "YlDrmKeySessionTest": [
+      "challenge copies and diagnostics never print binary data()",
+      "pending then key-required starts a renewal without waiting for usable()",
+      "oversize response and system output restriction fail closed()",
+      "denial is not expiry and explicit system expiry is distinguished()",
+      "queued renewal challenge failure completes failure instead of losing its deadline()",
+      "failed candidate cannot revoke another session and open failure releases driver()",
+      "synchronous install callbacks are processed after successful installation only()",
+      "pending status revokes usable state and cannot wait forever()",
+      "renewal coalesces repeated events and dispose discards late results()",
+      "timeout cancels transport and late result cannot install even before dispose()",
+      "background cancels old callbacks and foreground owns a new driver()",
+      "queued initial key request cannot publish readiness before renewal finishes()",
+      "deadline includes waiting for system usable keys()",
+      "HTTP success is not usable keys and duplicate response cannot install twice()"
+    ],
+    "YlFailureMapperTest": [
+      "generic boundary retains HTTP cause but explicit decoder and cancellation keep authority()",
+      "only proven cancellation is reported as cancelled()",
+      "known failures have stable codes and unknown FlutterErrors cannot bypass sanitization()",
+      "transport exceptions retain specific reasons through a wrapper()",
+      "structured http 403 crosses mapper media and Flutter boundaries without retry()",
+      "upstream status and safe reason survive wrapped command and session failures()",
+      "media cancellation outranks competing dns evidence()",
+      "explicit policy and cancellation classifications outrank nested network evidence()",
+      "dns failures are classified from bounded cause chain without leaking prose()",
+      "public failures and local diagnostics never contain untrusted exception prose()",
+      "logging failure cannot escape the safe boundary()",
+      "media playback preserves structured dns cause()"
+    ],
+    "YlFallbackLiveWindowTest": [
+      "aServerThatExplicitlyDisallowsRangesKeepsItsOpenResponse()",
+      "cancellingAnIdleLiveWindowWakesTheReaderWithoutAnotherRequest()",
+      "onDemandSeekReusesThePlaylistAndHonoursPosition()",
+      "failedRefreshDoesNotDiscardUnreadBytesOrRewindTheOldWindow()",
+      "liveEdgeReloadsTheWindowBeforeFetchingAnotherSegment()"
+    ],
+    "YlFallbackRoutingPolicyTest": [
+      "container and decoder failures route once to native fallback()",
+      "network source policy and resource failures never route to decoder fallback()",
+      "first frame timeout routes only with progressing input and video packets()"
+    ],
+    "YlManagedAndroidEngineTest": [
+      "fixed selection delegates and blocks incompatible fallback until authoritative auto snapshot()",
+      "rejected constraints do not poison later fallback policy()",
+      "DASH disabled fallback preserves terminal prepare and asynchronous failures()",
+      "already completed release remains successful with immediate dispatch()",
+      "fallback after a completed seek plays only on renewed intent()",
+      "explicit auto reason survives fallback snapshots and restoration until stop()",
+      "failed borrower release still waits for every other owned release()",
+      "decoder failure during activation switches once and restores controls()",
+      "track unavailable reason survives fallback snapshots and restoration until stop()",
+      "decoder failure during preparation publishes the backend switch()",
+      "disposal acknowledgement waits for owned release and completes without self cancellation()"
+    ],
+    "YlManagedRedirectInterceptorTest": [
+      "resumed framing mismatch fails before delivering bytes beyond the validated range()",
+      "mismatching resume and cancellation cannot produce concatenated body or extra retry()",
+      "managed requests disable transparent gzip and unsafe encoded resume()",
+      "connected server header stall expires and body timeout starts only after headers()",
+      "chunked shortened range cannot leak wrong bytes inside the original resource length()",
+      "logs retain real upstream statuses across managed retries without exposing request data()",
+      "actual HLS parser propagates master media key segment and return-origin provenance for both policies()",
+      "OkHttp status recovery cannot bypass zero managed retry budget()",
+      "both policies keep same origin headers and permanently strip custom credentials across redirects()",
+      "chunked full remaining range overrun fails before completing a capped caller read()",
+      "managed status retry count and events are exact()",
+      "chunked final span EOF probe preserves inactivity retry and cancellation()",
+      "managed rejects mismatched initial range and body retry header changes()",
+      "chunked premature EOF cannot reset an exhausted retry budget()",
+      "chunked short EOF and valid shortened spans resume inside the original retry budget()",
+      "injected clock schedules one retry and fresh hop deadlines while preserving counters()",
+      "partial body resumes exactly with same budget and strong validator()",
+      "nonretryable 421 stays visible and no retry event is emitted()",
+      "redirect limit log includes the actual upstream redirect status()",
+      "premature fixed length disconnect resumes with same strong representation()",
+      "307 and 308 retain method body and redirect counter survives retries()",
+      "cancellation while body resume retry is scheduled prevents reopening()",
+      "header deadline settles while DNS is still blocked and late lookup cannot consume another budget()"
+    ],
+    "YlManagedRetryPolicyTest": [
+      "Retry After valid date and seconds replace backoff but excessive value refuses retry()",
+      "retry count excludes initial and exponential delay saturates without jitter()",
+      "only idempotent requests and specified statuses or transient errors retry()",
+      "cyclic or truncated cause chains cannot consume a retry or hang the loader()",
+      "wrapped cancellation and access denial take precedence over a transient socket()"
+    ],
+    "YlMedia3DrmSessionTest": [
+      "bounded key wait maps timeout and never claims expired()",
+      "clear and incompatible encryption do not open driver or send license()",
+      "changed Period initialization has independent session and bounded concurrency()",
+      "last release cancels license and discards late response and callback()",
+      "format bytes copied and ambiguous or oversized init never creates session()",
+      "dispose before scheduled start allocates nothing and bad close cannot escape coroutine()",
+      "DASH capability probe accepts missing manifest PSSH but acquisition still requires init bytes()",
+      "event subscriptions balance duplicate acquires and late subscriber receives current state()",
+      "reference counts retain decoder borrowed keys through manager release and system failure()",
+      "last release closes CDM and clears challenge before playback looper can quit()",
+      "candidate waits for usable system keys and failure ends readiness wait()",
+      "Media3 cannot decode until system keys usable and pending revokes usability()"
+    ],
+    "YlMedia3StatePolicyTest": [
+      "a paused seek remains paused when buffering finishes()",
+      "terminal error survives later ready and idle callbacks()",
+      "initial buffering does not establish readiness()"
+    ],
+    "YlMetricsCollectorTest": [
+      "real analytics callbacks map bandwidth and observed counters while selected bitrate stays on track()",
+      "selected representation bitrate is not a bandwidth estimate()",
+      "timestamped observations exclude initial buffering and preserve immutable snapshots()",
+      "public texture resizes to renderer dimensions without coded rotation or PAR()",
+      "live clock preserves real progress behind the sliding window without inventing pause progress()",
+      "lifecycle preparation preserves prior stalls and only counts new stalls after ready()",
+      "three times speed with sustained frame drops keeps a fixed video playing()",
+      "measured zero counters and bandwidth remain distinct from unknown and allocator bytes()",
+      "real core fresh metrics do not claim unobserved zero or managed allocator bytes()",
+      "real core keeps PAR out of rendered dimensions and uses coded format dimensions()",
+      "periodic metrics delta does not repeat static video geometry()"
+    ],
+    "YlNativeByteSourceCancellationTest": [
+      "closeCancelsClonesAndPreventsNewWork()",
+      "cancellationDoesNotCloseTheResponseOnTheCallingThread()",
+      "realRangeAndHlsSourcesRetainUpstreamStatusForAvio()",
+      "bulkCancellationKeepsConcurrentCallsReachableUntilCancelled()",
+      "failedAvioReadRetainsCauseAcrossSeekAndClearsAfterSuccessfulRead()"
+    ],
+    "YlNetworkByteCounterTest": [
+      "concurrent reads accumulate once and separate loads stay isolated()",
+      "HTTP counts body payload for both policies and repeated requests without bitrate estimates()",
+      "RTMP counts received handshake bytes before media readiness or protocol failure()"
+    ],
+    "YlPlayerErrorPolicyTest": [
+      "resource and live recovery errors are stable()",
+      "missing hardware decoder has a stable public error()",
+      "codec diagnostic cannot contain a URL or headers()",
+      "adaptive decoder initialization can retry only once()",
+      "capability and decoder failures keep distinct codes()"
+    ],
+    "YlRedirectCredentialPolicyTest": [
+      "HLS reload query and cached graph edges cannot restore stripped credentials()",
+      "HLS ancestry graph is skipped when requests contain no sensitive credentials()",
+      "effective port change strips every credential()",
+      "same origin keeps caller credentials including implicit https port()",
+      "HLS ancestry graph is retained for every supported credential source()",
+      "host change strips every credential but keeps ordinary headers()",
+      "scheme downgrade strips every credential()",
+      "same origin keeps credentials with implicit http port()",
+      "credentials removed on first hop cannot reappear on second hop()"
+    ],
+    "YlRtmpAdmissionTest": [
+      "unsupported policies have stable rejection()",
+      "rtmp routes before HTTP conversion()",
+      "secure routes preserve the scheme raw playpath and explicit port()",
+      "nested errors map safe phase codes and preserve permanent handshake rejection()",
+      "opaque app playpath query and port preserve lexical identity()",
+      "malformed and decoded control values rejected()"
+    ],
+    "YlRtmpLifecycleTest": [
+      "runtime time seek rejects zero and nonzero before changing intent()",
+      "secure live session uses the same no seek policy()",
+      "hiddenTrimAndImmediateForegroundRestoreOnlyOnce()",
+      "Stop discards unreserved paused recovery and play does not resurrect it()",
+      "Core pause retains reserved backoff and rapid play cannot lose or double debit continuation()",
+      "delayedVisibilityTrimCannotParkAnAlreadyVisiblePlayer()",
+      "frozenReadyClockRequiresContinuousDemandInTheSameEpoch()",
+      "frozenReadyClockRestartsOnceAndUsesTheSharedBudget()",
+      "Core defers transient failure while paused without reserving and Stop discards it()",
+      "Core keeps permanent and exhausted failures terminal while paused()",
+      "recovery publishes the typed RTMP cause after play resumes()",
+      "fresh epochs fence stale callbacks and preserve spent automatic budget()"
+    ],
+    "YlRtmpProtocolTest": [
+      "timestamp resets are per track and force a fresh epoch()",
+      "declared codec configurations are immutable within a demux epoch()",
+      "late AAC after video-only header rejects explicitly before tag output()",
+      "AMF real object vectors preserve types and enforce recursion entries and strings()",
+      "fmt zero one two three timestamps inherit and advance()",
+      "chunk stream count and aggregate reassembly bytes are bounded()",
+      "recovery only after commit and has one lifetime budget()",
+      "AVC AAC preserve payload composition and timestamp but reject enhanced codecs()",
+      "chunk reader handles partial input extended timestamp and multi chunks()",
+      "bounds reject before allocation and abort releases accounting()",
+      "valid config reset takes epoch precedence but malformed reset stays permanent()",
+      "new fmt3 after fmt0 inherits nonzero timestamp as delta including extended values()",
+      "interleaved chunks reassemble independently and abort drops pending buffer()"
+    ],
+    "YlRtmpReadinessTest": [
+      "terminal failure after an automatic epoch reaches original operation waiter()",
+      "automatic epoch replacement resolves existing restore waiter with fresh decoder evidence()",
+      "completed epoch never supplies readiness to the next epoch()",
+      "committed coordinator foreground restore completes through automatic recovery epoch()"
+    ],
+    "YlRtmpTransportTest": [
+      "close wakes TLS handshake without waiting for setup()",
+      "secure connection rejects plaintext without disclosing RTMP data or falling back()",
+      "close interrupts a published connecting socket()",
+      "silent and trickling peers cannot extend absolute setup deadline()",
+      "DNS admission remains held after cancellation until actual OS lookup exit()",
+      "close interrupts a blocked socket write()",
+      "close wakes blocked handshake without waiting for setup()"
+    ],
+    "YlSessionCoordinatorTest": [
+      "new load in retained background waits without allocation or autoplay()",
+      "pending retry events replay once after initial or replacement commit before live retries()",
+      "held background release survives stop close and caller cancellation before safe cleanup()",
+      "background during held foreground restore retains unapplied explicit play()",
+      "committed failure emits failed state and exactly one session failure()",
+      "commit publishes correlated loading and uses player local monotonic identity()",
+      "candidate failure callback before commit keeps former authoritative()",
+      "volume changed after worker assignment follows committed player()",
+      "background at committed loading keeps reply and saves not yet dispatched autoplay()",
+      "rollback uses current position after earlier seek has advanced()",
+      "safe exceptional close waits for other retired engine release before freeing output()",
+      "play and pause while backgrounded only change foreground playback intention()",
+      "old session command is stale and stop cancels candidate while preserving output()",
+      "candidate preparation failure leaves former decoder untouched()",
+      "failed and stopped candidates discard provisional retries()",
+      "play during held predecessor quiesce cannot bypass shared lease()",
+      "play queued during failed quiesce cannot reactivate failed resources()",
+      "upstream status survives committed failure and stale failure cannot overwrite replacement()",
+      "stop and close signal reads before waiting for a seek transaction()",
+      "foreground publishes snapshot observed during held restoration only after acknowledgement()",
+      "speed changes reach the playing video before replacement preparation finishes()",
+      "managed credentials share assessment and load route without interim rejection()",
+      "pause of playing background session remains paused after lease restoration()",
+      "replacement waits captured background release and cannot lose new lease to its continuation()",
+      "safe cleanup error does not touch former or replace original preparation failure()",
+      "private frame does not consume public gate and late output frames are ignored()",
+      "strict activation deadline reports decoder unavailable and restores former session()",
+      "caller cancellation retains completed quiesce snapshot for rollback()",
+      "failed replacement waits for the latest speed during rollback()",
+      "candidate traffic arrives before commit and old candidate cannot publish after stop()",
+      "activation failure restores same player old engine before returning()",
+      "controls changed while peer activation fails survive rollback()",
+      "speed queued behind a seek survives a background snapshot()",
+      "foreground waits held background quiesce before restoring original play intent()",
+      "real managed wrapper stop succeeds for active and pending replacement while load cancels()",
+      "background cancels held first load before it can autoplay()",
+      "foreground restores only the video owner until the displaced peer requests play()",
+      "candidate upstream failure preserves HTTP cause and former session()",
+      "close remains pending until every engine safely releases and main keeps running()",
+      "foreground background bounce preserves explicit play until applied()",
+      "two nonexclusive sessions suspend on background and retain independent intent()",
+      "managed close preserves output until every borrower acknowledges even after failure()",
+      "validation and prepare failure retain old session with no new state()",
+      "background shares held peer quiesce and completes before candidate disposal()",
+      "memory notification reaches candidate held in decoder activation()",
+      "stop and close retain lease until acknowledged disposal while stop fences presentation()",
+      "background cancels held replacement and foreground restores only saved intent()",
+      "stop cancels candidate without waiting for old restoration()",
+      "peer retains metadata and reacquires lease on play()",
+      "background release stays independent of unacknowledged candidate cleanup()",
+      "network on demand activation may continue beyond the live deadline()",
+      "quiesce failure cannot retain a false playing state()",
+      "held restore cannot acknowledge constraints without worker application()",
+      "opening another document picker during decoder restore keeps the session usable()",
+      "second load cancels uncommitted candidate and ignores its late callback()",
+      "worker rejection does not replace remembered video constraints()",
+      "video command rejects unimplemented engine without changing mode()",
+      "fixed commands require worker acknowledgement and reject held restoration()",
+      "fixed semantic restore point survives replacement rollback and old session cannot affect replacement or stop()",
+      "only the latest valid suspended speed reaches the restored worker()",
+      "synchronous publication failure closes accepted session without restoring former()"
+    ],
+    "YlSessionFailureTest": [
+      "engineFailureRejectsQueuedPlayAndNeverResurrectsOnForeground()",
+      "audioOnlyPeerCannotReinstateAnOwnerThatFailedDuringPreparation()",
+      "stopAndCloseAwaitTheOriginalFailureRelease()",
+      "failedSeekKeepsTheHttpCauseAndReleasesFocusAndOutput()",
+      "replacementAlreadyPreparingWaitsForFailedPredecessorWithoutRestoringIt()"
+    ],
+    "YlSessionRestoreFailureTest": [
+      "cancelledExplicitRestoreReleasesFocusButCanResumeFromTheOriginalPoint()",
+      "leavingForegroundOrStoppingWhileWaitingCannotResurrectTheSession()",
+      "pauseBeforePeerAcknowledgesDoesNotStealDecoder()",
+      "pauseAndSeekDuringFailedReplacementOverrideInterruptedRestore()",
+      "failedRollbackCannotPublishAHealthySnapshot()",
+      "deniedFocusDoesNotDestroyAnUntouchedEngine()",
+      "peerLoadResolvingToAudioLetsForegroundVideoResume()",
+      "callbackDuringVolumeRestoreVetoesCommit()",
+      "failedReplacementDuringForegroundRestoresOriginalSession()",
+      "failedPeerLoadDuringForegroundReturnsDecoderToInterruptedSession()",
+      "anotherPlayerWinningDuringForegroundRestoreDoesNotFailTheLoser()",
+      "pauseDuringForegroundReacquisitionLeavesPeerPlaying()",
+      "backgroundDuringRollbackDoesNotCarryLateErrorsIntoForeground()",
+      "pauseDuringRestoreReturnsDecoderWithoutWaitingForVideoReadiness()",
+      "failureBeforeRestoreBeginsLeavesDisplacedPlayerAvailableForRetry()",
+      "failedReplayRetiresOnlyTheBrokenSessionAndKeepsTheOriginalError()",
+      "successfulReplacementDoesNotReceiveThePreviousSessionsForegroundCallback()",
+      "pausingDisplacedSessionDoesNotCancelItsReplacementLoad()",
+      "immediateRetryWaitsForCancelledTransferToRestorePeer()",
+      "foregroundWaitsForAlreadyPendingPeerLoadAndRecoversIfItFails()",
+      "permanentAudioInterruptionAlsoWithdrawsPendingReacquisition()",
+      "failedForegroundCallbackDoesNotPublishReadyOrLeakAudioFocus()"
+    ],
+    "YlStateReducerTest": [
+      "failures and public frame milestones deduplicate independently of state revisions()",
+      "failure shares the monotonic epoch of rendered frame and retry()",
+      "timeline metadata changes publish full state and metrics only snapshots use delta()",
+      "output replacement rejects old public output without consuming the milestone()",
+      "each terminal kind correlates state event and safe log without reusing a retry ID()",
+      "initial buffering remains loading and later buffering retains reached Ready()",
+      "semantic changes and timeline deltas each own consecutive revisions and sequences()"
+    ],
+    "YlWidevineDriverTest": [
+      "session requests hardware protection and releases exactly once()",
+      "lower protection or unknown API capability never falls back()",
+      "provisioning is explicit and close failure still releases object()",
+      "only current nonempty all-usable statuses are usable and closed callbacks are ignored()",
+      "denied response never maps to expired and streaming has no default URL transport()",
+      "Media3 receives copied secure session handle only while driver is open()"
+    ]
+  },
+  "androidKindsChecked": {
+    "DRM_CONFIG_INVALID": "drm.config_invalid",
+    "DRM_LICENSE_REDIRECT_REJECTED": "drm.license_redirect_rejected",
+    "DRM_LICENSE_DENIED": "drm.license_denied",
+    "DRM_LICENSE_EXPIRED": "drm.license_expired",
+    "DRM_LICENSE_TIMEOUT": "drm.license_timeout",
+    "DRM_LICENSE_FAILED": "drm.license_failed",
+    "DRM_LICENSE_RESPONSE_INVALID": "drm.license_response_invalid",
+    "DRM_PAYLOAD_TOO_LARGE": "drm.payload_too_large",
+    "DRM_SESSION_FAILED": "drm.session_failed",
+    "DRM_PROTECTION_INSUFFICIENT": "drm.protection_insufficient",
+    "DRM_PROVISIONING_REQUIRED": "drm.provisioning_required",
+    "DRM_UNSUPPORTED": "drm.unsupported",
+    "DRM_ENCRYPTION_MODE_UNSUPPORTED": "drm.encryption_mode_unsupported",
+    "PLAYER_DISPOSED": "player.disposed",
+    "PLATFORM_UNAVAILABLE": "platform.unavailable",
+    "PLATFORM_INCOMPATIBLE": "platform.incompatible",
+    "LOAD_CANCELLED": "load.cancelled",
+    "SESSION_STALE": "session.stale",
+    "POLICY_UNSUPPORTED": "policy.unsupported",
+    "SOURCE_INVALID": "source.invalid",
+    "TRACK_NOT_FOUND": "track.not_found",
+    "SOURCE_MISSING": "source.missing",
+    "NETWORK_FAILED": "network.failed",
+    "NETWORK_DNS_FAILED": "network.dns_failed",
+    "NETWORK_HTTP_FORBIDDEN": "network.http_forbidden",
+    "NETWORK_CONNECT_TIMEOUT": "network.connect_timeout",
+    "NETWORK_READ_TIMEOUT": "network.read_timeout",
+    "NETWORK_TLS_FAILED": "network.tls_failed",
+    "NETWORK_CONNECTION_FAILED": "network.connection_failed",
+    "NETWORK_CONNECTION_LOST": "network.connection_lost",
+    "NETWORK_REDIRECT_LIMIT": "network.redirect_limit",
+    "NETWORK_PROTOCOL_UNSUPPORTED": "network.protocol_unsupported",
+    "RTMP_TLS_FAILED": "network.rtmp_tls_failed",
+    "RTMP_HANDSHAKE_FAILED": "network.rtmp_handshake_failed",
+    "RTMP_HANDSHAKE_INVALID": "network.rtmp_handshake_failed",
+    "RTMP_DISCONNECTED": "network.rtmp_disconnected",
+    "RTMP_STREAM_UNAVAILABLE": "network.rtmp_stream_unavailable",
+    "RTMP_TRACK_LAYOUT_CHANGED": "container.rtmp_track_layout_changed",
+    "CONTAINER_UNSUPPORTED": "container.unsupported",
+    "DOLBY_VISION_UNSUPPORTED": "decoder.dolby_vision_unsupported",
+    "DECODER_UNSUPPORTED": "decoder.unsupported",
+    "DECODER_UNAVAILABLE": "decoder.unavailable",
+    "RESOURCE_EXHAUSTED": "resource.exhausted",
+    "PROTOCOL_MISMATCH": "protocol.mismatch",
+    "PLATFORM_FAILURE": "platform.failure",
+    "INTERNAL": "internal.failure"
+  },
+  "androidDebugDeviceTests": "compiled only",
+  "build": {
+    "flutter": "3.50.0",
+    "jdk": "17",
+    "temporaryLockSha256": "90695577e1fb1efe7fc59299bdbdde6d061c8198cd6ba2fca7d05e99c3cc3310",
+    "repositoryLockSha256": "6eb931531ba406893ba260af8588618c98eb2630f768c1ea52b4c742bb8b284d",
+    "arm64ExampleReleaseApkSha256": "986128f513a0d06b9dd0c04a47a958beb0142003aeb97c9f5648df0282c43c56",
+    "signature": "example debug key, APK v2 verified",
+    "runtime": "not installed or played"
+  },
+  "scope": "Local regression only. No production provider or device qualification."
+}

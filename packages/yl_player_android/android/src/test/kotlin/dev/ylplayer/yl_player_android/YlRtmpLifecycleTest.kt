@@ -152,7 +152,27 @@ class YlRtmpLifecycleTest {
         core.stop();core.play()
         assertEquals(0,ledger.attempts);assertTrue(queue.isEmpty())
     }
-    private fun recoveryCore(action:(YlMedia3Core,YlRtmpRecovery,MutableList<Pair<Runnable,Long>>)->Unit) {
+    @Test fun `recovery publishes the typed RTMP cause after play resumes`() {
+        for (kind in listOf(YlFailureKind.RTMP_DISCONNECTED, YlFailureKind.RTMP_HANDSHAKE_FAILED)) {
+            val observed = mutableListOf<YlEngineEvent>()
+            recoveryCore(observed) { core, _, _ ->
+                core.pause()
+                assertTrue(core.recover(kind, true))
+                core.play()
+            }
+            val events = SessionEvents()
+            val reducer = YlStateReducer(events, clockMs = { 10L })
+            reducer.commit(YlSessionIdentity("a1-s1", "r1"), YlOutputIdentity(1, true))
+            reducer.retry(observed.filterIsInstance<YlEngineEvent.Retry>().single())
+            val retry = events.retries.single()
+            assertEquals(kind.code, retry.failure.code)
+            assertEquals(AndroidFailureScope.SESSION, retry.failure.scope)
+            assertTrue(retry.failure.retryable)
+            assertEquals(500L, retry.delayMs)
+        }
+    }
+
+    private fun recoveryCore(observed: MutableList<YlEngineEvent>? = null, action:(YlMedia3Core,YlRtmpRecovery,MutableList<Pair<Runnable,Long>>)->Unit) {
         val handler=org.mockito.Mockito.mock(android.os.Handler::class.java)
         val queue=mutableListOf<Pair<Runnable,Long>>()
         org.mockito.Mockito.doAnswer { call -> queue.add((call.arguments[0] as Runnable) to (call.arguments[1] as Long));true }
@@ -160,10 +180,11 @@ class YlRtmpLifecycleTest {
         org.mockito.Mockito.doAnswer { call -> queue.removeAll { it.first === call.arguments[0] };null }
             .`when`(handler).removeCallbacks(org.mockito.Mockito.any(Runnable::class.java))
         org.mockito.Mockito.doAnswer { queue.clear();null }.`when`(handler).removeCallbacksAndMessages(null)
-        withCore(coreSource=rtmp("core").source,coreHandler=handler) { core,_,_ ->
+        withCore(coreSource=rtmp("core").source,coreHandler=handler) { core,_,events ->
             val ledger=YlRtmpRecovery().apply { committed=true }
             core.field("rtmpRecovery",ledger);core.field("active",true)
             action(core,ledger,queue)
+            observed?.addAll(events)
         }
     }
     private fun YlMedia3Core.recover(kind:YlFailureKind, transient:Boolean):Boolean =

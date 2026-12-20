@@ -99,7 +99,12 @@ internal sealed interface YlEngineEvent {
     data class Tick(val timeline: AndroidTimelineMessage, val metrics: AndroidMetricsMessage) : YlEngineEvent
     data class FirstFrame(val output: YlOutputIdentity, val occurredAtMs: Long) : YlEngineEvent
     data class Failed(val kind: YlFailureKind, val cause: Throwable? = null) : YlEngineEvent
-    data class Retry(val index: Long, val delayMs: Long, val occurredAtMs: Long) : YlEngineEvent
+    data class Retry(
+        val index: Long,
+        val delayMs: Long,
+        val occurredAtMs: Long,
+        val failure: YlFailureDescription = YlFailureDescription(YlFailureKind.NETWORK_FAILED),
+    ) : YlEngineEvent
     data class BackendChanged(val previous: AndroidEngine, val current: AndroidEngine, val occurredAtMs: Long) : YlEngineEvent
 }
 internal fun emptyTimeline() = AndroidTimelineMessage(0, bufferedPositionMs = 0, isSeekable = false, isLive = false)

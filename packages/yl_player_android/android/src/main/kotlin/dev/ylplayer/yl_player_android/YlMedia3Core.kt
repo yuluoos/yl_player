@@ -81,9 +81,9 @@ internal class YlMedia3Core(
         backBufferDurationUs = if (useMiTvPlatformRate) 2_000_000L else 0L,
     )
     private val trackSelector = YlFixedVideoTrackSelector(context, loadControl)
-    private val sourceFactory = YlMediaSourceFactory(source, configuration.network, protectedDrm, networkBytes, dashDecoderSizing) { attempt, delayMs ->
+    private val sourceFactory = YlMediaSourceFactory(source, configuration.network, protectedDrm, networkBytes, dashDecoderSizing) { retry ->
         val occurredAtMs = SystemClock.elapsedRealtime()
-        handler.post { if (!disposed && !stopped) recordRetry(attempt, delayMs, occurredAtMs) }
+        handler.post { if (!disposed && !stopped) recordRetry(retry.index, retry.delayMs, occurredAtMs, retry.failure) }
     }.also { trackSelector.isDashGapGroup = it::isDashGapGroup }
     @Volatile private var wantsDashPlayback = false
     private lateinit var exoPlayer: ExoPlayer
@@ -998,7 +998,7 @@ internal class YlMedia3Core(
         rtmpPendingFailure = null
         val epoch = mediaEpoch
         rtmpBackoffRemainingMs = delay
-        recordRetry(rtmpRecovery.attempts, delay, SystemClock.elapsedRealtime())
+        recordRetry(rtmpRecovery.attempts, delay, SystemClock.elapsedRealtime(), YlFailureDescription(failure.kind))
         rtmpBackoff = object : Runnable {
             override fun run() {
                 if (rtmpBackoff !== this) return
@@ -1289,11 +1289,16 @@ internal class YlMedia3Core(
         metricsCollector.underrun()
     }
 
-    private fun recordRetry(attempt: Int, delayMs: Long, occurredAtMs: Long) {
+    private fun recordRetry(
+        attempt: Int,
+        delayMs: Long,
+        occurredAtMs: Long,
+        failure: YlFailureDescription = YlFailureDescription(YlFailureKind.NETWORK_FAILED),
+    ) {
         if (disposed) return
         reconnectCount += 1
         metricsCollector.retry()
-        emit(YlEngineEvent.Retry(attempt.toLong(), delayMs, occurredAtMs))
+        emit(YlEngineEvent.Retry(attempt.toLong(), delayMs, occurredAtMs, failure))
         emitState()
     }
 

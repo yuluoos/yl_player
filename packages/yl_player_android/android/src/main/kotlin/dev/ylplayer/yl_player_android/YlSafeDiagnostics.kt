@@ -8,11 +8,18 @@ internal class YlSafeDiagnostics(
     private val writeLine: (String) -> Unit = { Log.e("YlPlayer", it); Unit },
 ) {
     fun record(error: Throwable, httpStatus: Int? = null): String {
-        val id = UUID.randomUUID().toString()
         val failure = YlFailureDescriptions.describe(error)
         val status = httpStatus?.takeIf { it in 100..599 } ?: failure.httpStatus
         // Code-owned wording only; no raw message, URI, headers or stack.
         val type = error.javaClass.simpleName.replace(Regex("[^A-Za-z0-9_$]"), "_").take(80)
+        return record(type, status, failure)
+    }
+
+    fun recordRetry(failure: YlFailureDescription): String =
+        record("Retry", failure.httpStatus, failure)
+
+    private fun record(type: String, status: Int?, failure: YlFailureDescription): String {
+        val id = UUID.randomUUID().toString()
         try {
             writeLine("diagnosticId=$id type=$type httpStatus=${status ?: "none"} code=${failure.code} reason=${failure.message}")
         } catch (_: Throwable) {

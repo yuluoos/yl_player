@@ -274,7 +274,10 @@ class YlSessionCoordinatorTest {
             if (replacement) f.coordinator.load(request("old"))
             val gate = CompletableDeferred<Unit>()
             val engine = FakeSessionEngine().apply { activationAcknowledgement = gate }
-            engine.onActivate = { engine.emit(YlEngineEvent.Retry(1, 100, 10)); engine.emit(YlEngineEvent.Retry(2, 200, 20)) }
+            engine.onActivate = {
+                engine.emit(YlEngineEvent.Retry(1, 100, 10, YlFailureDescriptions.http(503)))
+                engine.emit(YlEngineEvent.Retry(2, 200, 20, YlFailureDescription(YlFailureKind.NETWORK_DNS_FAILED)))
+            }
             f.next = engine
             val load = async { f.coordinator.load(request("candidate")) }
             runCurrent()
@@ -286,6 +289,9 @@ class YlSessionCoordinatorTest {
             assertEquals(listOf(100L, 200L, 400L), f.events.retries.map { it.delayMs })
             assertEquals(listOf(10L, 20L, 30L), f.events.retries.map { it.occurredAtMs })
             assertTrue(f.events.retries.all { it.sessionId == committed.sessionId })
+            assertEquals(listOf("network.http_status.503", "network.dns_failed", "network.failed"),
+                f.events.retries.map { it.failure.code })
+            assertEquals(3, f.events.retries.map { it.failure.diagnosticId }.distinct().size)
             f.finish()
         }
     }

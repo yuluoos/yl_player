@@ -9,6 +9,12 @@ void main() {
   const hostile =
       'https://user:secret@private.test/media?token=secret Authorization: Bearer secret';
   const messages = {
+    'source.invalid_uri':
+        'The media source is invalid. Check the address and source configuration.',
+    'session.failed':
+        'This session has failed. Reload the source to start a new session.',
+    'track.not_found':
+        'The selected track is unavailable. Choose a track from the current session.',
     'airplay.unsupported_source':
         'AirPlay requires a supported unprotected file, HTTP source or RTMP live stream.',
     'airplay.unsupported_codec':

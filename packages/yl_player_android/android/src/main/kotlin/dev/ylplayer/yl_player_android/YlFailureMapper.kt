@@ -82,8 +82,9 @@ internal data class YlFailureDescription(
 /** Derives public data only from exception types and numeric HTTP evidence. */
 internal object YlFailureDescriptions {
     private val generic = setOf(YlFailureKind.NETWORK_FAILED, YlFailureKind.PLATFORM_FAILURE, YlFailureKind.INTERNAL)
-    fun describe(error: Throwable): YlFailureDescription {
-        val causes = error.boundedCauses().toList()
+    fun describe(error: Throwable): YlFailureDescription = describe(error.boundedCauses().toList())
+
+    fun describe(causes: List<Throwable>): YlFailureDescription {
         val status = causes.firstNotNullOfOrNull {
             when (it) {
                 is YlHttpStatusException -> it.status
@@ -115,6 +116,11 @@ internal object YlFailureDescriptions {
         return YlFailureDescription(kind)
     }
 
+    fun isRetryableStatus(status: Int): Boolean = when (status) {
+        408, 429, 500, 502, 503, 504 -> true
+        else -> false
+    }
+
     fun http(status: Int): YlFailureDescription {
         if (status !in 100..599) return YlFailureDescription(YlFailureKind.NETWORK_FAILED)
         val reason = when (status) {
@@ -132,16 +138,21 @@ internal object YlFailureDescriptions {
         return YlFailureDescription(
             if (status == 403) YlFailureKind.NETWORK_HTTP_FORBIDDEN else YlFailureKind.NETWORK_FAILED,
             if (status == 403) "network.http_forbidden" else "network.http_status.$status",
-            "HTTP $status: $reason", status, status in listOf(408, 429, 500, 502, 503, 504))
+            "HTTP $status: $reason", status, isRetryableStatus(status))
     }
 }
 
 internal class YlFailureMapper(private val diagnostics: YlSafeDiagnostics = YlSafeDiagnostics()) {
     fun toMessage(error: Throwable, scope: AndroidFailureScope = AndroidFailureScope.COMMAND): AndroidFailureMessage {
         val failure = YlFailureDescriptions.describe(error)
-        return AndroidFailureMessage(failure.kind.category, failure.code, failure.message,
-            failure.retryable, scope, diagnostics.record(error))
+        return failure.toMessage(scope, diagnostics.record(error))
     }
+
+    fun retryMessage(failure: YlFailureDescription): AndroidFailureMessage =
+        failure.toMessage(AndroidFailureScope.SESSION, diagnostics.recordRetry(failure))
+
+    private fun YlFailureDescription.toMessage(scope: AndroidFailureScope, id: String) =
+        AndroidFailureMessage(kind.category, code, message, retryable, scope, id)
 
     fun toFlutterError(error: Throwable, scope: AndroidFailureScope = AndroidFailureScope.COMMAND): FlutterError {
         val failure = toMessage(error, scope)

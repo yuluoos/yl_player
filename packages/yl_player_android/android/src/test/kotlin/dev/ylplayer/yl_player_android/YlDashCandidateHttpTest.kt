@@ -31,7 +31,7 @@ class YlDashCandidateHttpTest {
             val urls = listOf(server.address("/a"), server.address("/b"))
             val indices = mutableListOf<Int>()
             val client = YlManagedHttpClient(YlOriginCredentialPolicy(urls[0], emptyMap(), emptyMap()), network(2),
-                onRetry = { index, _ -> indices += index }, dashCandidates = { urls })
+                onRetry = { indices += it.index }, dashCandidates = { urls })
             try {
                 client.newCall(Request.Builder().url(urls[0]).build()).execute().use { assertEquals(503, it.code) }
                 assertEquals(listOf(1, 2), indices)
@@ -113,7 +113,7 @@ class YlDashCandidateHttpTest {
             val urls = listOf(server.address("/a"), server.address("/b"))
             val scheduled = java.util.concurrent.CountDownLatch(1)
             val client = YlManagedHttpClient(YlOriginCredentialPolicy(urls[0], emptyMap(), emptyMap()), network(1).copy(baseRetryDelayMs = 500),
-                onRetry = { _, _ -> scheduled.countDown() }, dashCandidates = { urls })
+                onRetry = { scheduled.countDown() }, dashCandidates = { urls })
             val executor = java.util.concurrent.Executors.newSingleThreadExecutor()
             val call = client.newCall(Request.Builder().url(urls[0]).build())
             try {

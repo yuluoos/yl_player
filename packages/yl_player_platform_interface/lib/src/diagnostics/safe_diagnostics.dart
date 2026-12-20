@@ -38,6 +38,30 @@ abstract final class YlSafeDiagnostics {
       _httpMessage(code) ?? _fixedMessageForCode(code);
 
   static String _fixedMessageForCode(String code) => switch (code) {
+    YlFailureCodes.playerDisposed =>
+      'This player has been disposed. Create a new player to continue.',
+    YlFailureCodes.platformUnavailable =>
+      'The playback plugin is unavailable. Check plugin registration on this platform.',
+    YlFailureCodes.platformIncompatible =>
+      'The player and platform plugin are incompatible. Check their versions.',
+    YlFailureCodes.sessionStale =>
+      'This playback session is no longer active. Use the current session or reload the source.',
+    'session.failed' =>
+      'This session has failed. Reload the source to start a new session.',
+    YlFailureCodes.sourceInvalid || 'source.invalid_uri' =>
+      'The media source is invalid. Check the address and source configuration.',
+    YlFailureCodes.sourceMissing =>
+      'The media could not be found. Check the file location or source address.',
+    'track.not_found' =>
+      'The selected track is unavailable. Choose a track from the current session.',
+    YlFailureCodes.decoderUnsupported =>
+      'This playback path does not support the media codec. Choose a compatible track or source.',
+    YlFailureCodes.protocolMismatch =>
+      'Player communication failed. Check the player and plugin versions.',
+    YlFailureCodes.platformFailure =>
+      'The playback platform failed for an unknown reason. Include the diagnostic ID when reporting this issue.',
+    YlFailureCodes.internal =>
+      'An internal playback error occurred. Include the diagnostic ID when reporting this issue.',
     'airplay.delivery_unavailable' =>
       'Custom AirPlay requires the yl_player_media_delivery plugin.',
     'airplay.unsupported_source' =>
