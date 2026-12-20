@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 1,
+  "requirement": "REG-API",
+  "platform": "android",
+  "sourceHash": "5d53f40cd7bd44005f71e65f95643583c6404aa98af0add394bb08ada204a739",
+  "requirementsHash": "5bb5963e63a8330f80c72a7351aee478ecd912b2f85cd4162f5526b4ed99c1d3",
+  "coverage": "full",
+  "outcome": "passed",
+  "checks": [
+    {
+      "id": "player-session-identity-assessment-and-event-correlation",
+      "outcome": "passed"
+    },
+    {
+      "id": "capabilities-and-optional-adapter-combinations",
+      "outcome": "passed"
+    },
+    {
+      "id": "public-barrel-and-schema-compatibility",
+      "outcome": "passed"
+    },
+    {
+      "id": "existing-tvs-and-cast-consumers",
+      "outcome": "passed"
+    },
+    {
+      "id": "versioned-migration-and-api-source-comparison",
+      "outcome": "passed"
+    },
+    {
+      "id": "current-source-scope-and-original-artifact-review",
+      "outcome": "passed"
+    },
+    {
+      "id": "unchanged-public-exports-and-regenerated-pigeon-bindings",
+      "outcome": "passed"
+    },
+    {
+      "id": "current-tvs-release-callback-order-and-frame-ownership",
+      "outcome": "passed"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/acceptance/android-reg-api-acceptance.json",
+      "sha256": "11ee0e2174db124be096aeefa6fe6e795ec530be5770abae2eac6b6db0b8c4d0"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-api-network-lifecycle/android-reg-api-acceptance.json",
+      "sha256": "9c12190f54838e8b019105db4343bfb24fae976448781b9c3688045494eb24f4"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-api-network-lifecycle/android.json",
+      "sha256": "74510dbf49427ef785162494d873cb8f9104c1eb258b3f3dd1ffcc324ecef3dc"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-api-network-lifecycle/contracts.json",
+      "sha256": "5eabd60ee3f7365e670fc2e06b0d85b548f69c1fa08b40da191ad7d92c846990"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/source-review.json",
+      "sha256": "ff7c43993dde982f17d9f93070c0dc59efc1a0e7c954365e3407af670fa6c91e"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-20-android-network-release.md",
+      "sha256": "b4f64613d4a458a1eb44d42368541f3c4cba7dae4221b8c5d38c32c109fdfe01"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-android-network-release/checks.json",
+      "sha256": "60d899ecf1e2754ed68d94dd6798be35484989fa258238fc5c377e17eeb7814a"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/source-review.json",
+      "sha256": "7332c20e261546555becf4b802c2632c5686a9bf5651216b11ec7e594558019f"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/checks.json",
+      "sha256": "cb896401f3bf5c7ec8688f055c595798e88c1c539e9fb3f2e5c05ddcc388bcf9"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-20-release-revalidation.md",
+      "sha256": "3595b4905156bc505fc1c5bca7c064b69b0dc7da2d9a6b6995f178b2ba17679e"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-release-consumer/prepare.py",
+      "sha256": "3b1263948ccbb92327cad11999afc81992dc98c5519659effec4f4a95460d4c0"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-android-network-release/net_gate_test.dart",
+      "sha256": "71cd29e08ca8914ee65cfcbc5397cbf5b47a76701166f9ab36df5a7b7c33ad0f"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-android-network-release/network.dart",
+      "sha256": "2eab816863370820794b0683874452c4ee2a2130005ad8e089e4527a7923ea11"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-release-consumer/consumer.dart",
+      "sha256": "bebd9e630357940f91f47782ce683fc35e4575c7f627e9d832e5f304bc435f66"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-live-errors/live_errors.dart",
+      "sha256": "ced21da5686376eac72b7320f6dd8b7a11a2aa5a5647f74d7424ca72ab564acb"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-18-controller-disposal.md",
+      "sha256": "c849105d38649d7d2c60d174db21282d5b587c68514ebaa849d11578e16c8e2d"
+    }
+  ]
+}

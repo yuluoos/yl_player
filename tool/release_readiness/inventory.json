@@ -2578,6 +2578,51 @@
       "path": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/acceptance/macos-reg-net.json",
       "sha256": "6f7b792ab7328487a336cbacb0f895150c978f23f7730beb70c9bfcdfa89c35f",
       "kind": "acceptance"
+    },
+    "network-1220-android-err-02": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-android-network-release/acceptance/android-err-02.json",
+      "sha256": "5602019825d04bf07957536bd23e2bc5356269f6e5df0b8741641402c32a227d",
+      "kind": "acceptance"
+    },
+    "network-1220-android-err-03": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-android-network-release/acceptance/android-err-03.json",
+      "sha256": "a3ec0bf05ef9d7bfcd2929a6e102c2eb101a179f149b8aa88e2852f6168c1da4",
+      "kind": "acceptance"
+    },
+    "network-1220-android-err-06": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-android-network-release/acceptance/android-err-06.json",
+      "sha256": "842b22252fe3b518cde06553143b930155de9a80efe91941f62615b794f0c6fc",
+      "kind": "acceptance"
+    },
+    "network-1220-android-err-10": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-android-network-release/acceptance/android-err-10.json",
+      "sha256": "9de408ebe5337e29b360360bfafdf1a26927eb6d5ac508a24578817fb86f2c03",
+      "kind": "acceptance"
+    },
+    "network-1220-android-err-11": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-android-network-release/acceptance/android-err-11.json",
+      "sha256": "f6da6a1aa345581f7d3e05034e05ba94794b639b16a843283cc6a31e7e95d7c8",
+      "kind": "acceptance"
+    },
+    "network-1220-android-err-12": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-android-network-release/acceptance/android-err-12.json",
+      "sha256": "b71702538080223887bd5f47fb9aa8c875614b87592881b714ac1c0cc51d7ca9",
+      "kind": "acceptance"
+    },
+    "network-1220-android-reg-api": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-android-network-release/acceptance/android-reg-api.json",
+      "sha256": "318f6044003a77a018d08cec821b2fbf1bbe43922120f0cd9364458866227bb0",
+      "kind": "acceptance"
+    },
+    "network-1220-android-reg-life": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-android-network-release/acceptance/android-reg-life.json",
+      "sha256": "a4b1e1400e98377a75c6863e94cafe52dc79116350144288943ba5a5cb74426b",
+      "kind": "acceptance"
+    },
+    "network-1220-android-reg-net": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-android-network-release/acceptance/android-reg-net.json",
+      "sha256": "14b90cd97f5a4a477dbc0968b9f3e2a8da7faf552ceb1867844fd6b601af46ab",
+      "kind": "acceptance"
     }
   },
   "rows": [
@@ -3411,7 +3456,7 @@
       "requirement": "ERR-02",
       "platform": "android",
       "implementation": "implemented",
-      "verification": "not_run",
+      "verification": "passed",
       "evidence": [
         "p05",
         "p06",
@@ -3426,10 +3471,11 @@
         "android-mitv-distribution-dns-fix-20261202",
         "android-mitv-dash-fix-network-control-20261202",
         "apple-1202-android-err-02-acceptance",
-        "release-revalidation-1220"
+        "release-revalidation-1220",
+        "network-1220-android-err-02"
       ],
-      "acceptance": null,
-      "nextAction": "recheck-android-dns-classification-and-retry-budget-on-current-transport"
+      "acceptance": "network-1220-android-err-02",
+      "nextAction": "retain-source-bound-acceptance"
     },
     {
       "requirement": "ERR-02",
@@ -3474,7 +3520,7 @@
       "requirement": "ERR-03",
       "platform": "android",
       "implementation": "implemented",
-      "verification": "not_run",
+      "verification": "passed",
       "evidence": [
         "p05",
         "p06",
@@ -3488,10 +3534,11 @@
         "android-mitv-http-403-20261202",
         "android-mitv-release-consumer-403-20261202",
         "apple-1202-android-err-03-acceptance",
-        "release-revalidation-1220"
+        "release-revalidation-1220",
+        "network-1220-android-err-03"
       ],
-      "acceptance": null,
-      "nextAction": "recheck-android-403-refusal-range-and-authenticated-manifest-recovery"
+      "acceptance": "network-1220-android-err-03",
+      "nextAction": "retain-source-bound-acceptance"
     },
     {
       "requirement": "ERR-03",
@@ -3657,7 +3704,7 @@
       "requirement": "ERR-06",
       "platform": "android",
       "implementation": "implemented",
-      "verification": "not_run",
+      "verification": "passed",
       "evidence": [
         "p05",
         "p04",
@@ -3670,10 +3717,11 @@
         "android-mitv-decoder-playback-retest-20261122",
         "android-mitv-distribution-rtmp-20261202",
         "apple-1202-android-err-06-acceptance",
-        "release-revalidation-1220"
+        "release-revalidation-1220",
+        "network-1220-android-err-06"
       ],
-      "acceptance": null,
-      "nextAction": "repeat-android-handshake-disconnect-and-reconnect-budget-on-two-servers"
+      "acceptance": "network-1220-android-err-06",
+      "nextAction": "retain-source-bound-acceptance"
     },
     {
       "requirement": "ERR-06",
@@ -3866,7 +3914,7 @@
       "requirement": "ERR-10",
       "platform": "android",
       "implementation": "implemented",
-      "verification": "not_run",
+      "verification": "passed",
       "evidence": [
         "p02",
         "remaining-acceptance-20261026",
@@ -3879,10 +3927,11 @@
         "android-mitv-signed-subtitle-window-fix-20261202",
         "android-mitv-final-manual-subtitles-20261202",
         "apple-1202-android-err-10-acceptance",
-        "release-revalidation-1220"
+        "release-revalidation-1220",
+        "network-1220-android-err-10"
       ],
-      "acceptance": null,
-      "nextAction": "repeat-android-subtitle-command-isolation-and-video-recovery-during-switches"
+      "acceptance": "network-1220-android-err-10",
+      "nextAction": "retain-source-bound-acceptance"
     },
     {
       "requirement": "ERR-10",
@@ -3922,7 +3971,7 @@
       "requirement": "ERR-11",
       "platform": "android",
       "implementation": "implemented",
-      "verification": "not_run",
+      "verification": "passed",
       "evidence": [
         "p05",
         "remaining-acceptance-20261026",
@@ -3933,10 +3982,11 @@
         "android-mitv-release-live-errors-20261202",
         "android-mitv-distribution-err11-err01-20261202",
         "apple-1202-android-err-11-acceptance",
-        "release-revalidation-1220"
+        "release-revalidation-1220",
+        "network-1220-android-err-11"
       ],
-      "acceptance": null,
-      "nextAction": "verify-android-multi-route-summary-order-and-references-after-transport-changes"
+      "acceptance": "network-1220-android-err-11",
+      "nextAction": "retain-source-bound-acceptance"
     },
     {
       "requirement": "ERR-11",
@@ -3978,7 +4028,7 @@
       "requirement": "ERR-12",
       "platform": "android",
       "implementation": "implemented",
-      "verification": "not_run",
+      "verification": "passed",
       "evidence": [
         "p01",
         "p05",
@@ -3997,10 +4047,11 @@
         "android-mitv-distribution-err12-20261202",
         "android-mitv-err12-final-20261202",
         "apple-1202-android-err-12-acceptance",
-        "release-revalidation-1220"
+        "release-revalidation-1220",
+        "network-1220-android-err-12"
       ],
-      "acceptance": null,
-      "nextAction": "repeat-android-cancel-stale-and-unknown-error-correlation-in-release-consumer"
+      "acceptance": "network-1220-android-err-12",
+      "nextAction": "retain-source-bound-acceptance"
     },
     {
       "requirement": "ERR-12",
@@ -4044,7 +4095,7 @@
       "requirement": "REG-API",
       "platform": "android",
       "implementation": "implemented",
-      "verification": "not_run",
+      "verification": "passed",
       "evidence": [
         "p01",
         "p04",
@@ -4052,7 +4103,7 @@
         "remaining-acceptance-20261026",
         "remaining-local-acceptance-20261028",
         "local-publication-20261130",
-        "apple-1202-android-reg-api-acceptance",
+        "network-1220-android-reg-api",
         "android-completion-seek-20261218",
         "android-completed-controls-20261219",
         "android-session-failure-20261219",
@@ -4067,8 +4118,8 @@
         "android-foreground-load-failure-20261219",
         "android-track-during-prepare-20261220"
       ],
-      "acceptance": null,
-      "nextAction": "verify-android-callback-and-capability-contracts-with-current-release-consumers"
+      "acceptance": "network-1220-android-reg-api",
+      "nextAction": "retain-source-bound-acceptance"
     },
     {
       "requirement": "REG-API",
@@ -4382,7 +4433,7 @@
       "requirement": "REG-LIFE",
       "platform": "android",
       "implementation": "implemented",
-      "verification": "not_run",
+      "verification": "passed",
       "evidence": [
         "p06",
         "p08",
@@ -4397,7 +4448,7 @@
         "android-mitv-request-budgets-consumer-20261122",
         "current-candidate-20261125",
         "android-jvm-and-emulators-fca3d1ca",
-        "apple-1202-android-reg-life-acceptance",
+        "network-1220-android-reg-life",
         "android-cph2065-stability-20261215",
         "android-cph2065-stability-receipt-20261215",
         "android-rtmp-bluetooth-20261217",
@@ -4405,8 +4456,8 @@
         "android-release-stop-20261218",
         "android-session-handoff-20261218"
       ],
-      "acceptance": null,
-      "nextAction": "repeat-android-release-stop-dispose-rollback-and-late-callback-matrix"
+      "acceptance": "network-1220-android-reg-life",
+      "nextAction": "retain-source-bound-acceptance"
     },
     {
       "requirement": "REG-LIFE",
@@ -4453,7 +4504,7 @@
       "requirement": "REG-NET",
       "platform": "android",
       "implementation": "implemented",
-      "verification": "not_run",
+      "verification": "passed",
       "evidence": [
         "p01",
         "p05",
@@ -4470,14 +4521,14 @@
         "android-mitv-request-budgets-consumer-20261122",
         "android-mitv-cold-speed-hls-20261122",
         "android-jvm-and-emulators-fca3d1ca",
-        "apple-1202-android-reg-net-acceptance",
+        "network-1220-android-reg-net",
         "android-cph2065-stability-20261215",
         "android-cph2065-stability-receipt-20261215",
         "android-network-cancellation-20261218",
         "release-revalidation-1220"
       ],
-      "acceptance": null,
-      "nextAction": "verify-android-credential-filtering-retry-and-redirect-bounds-on-current-build"
+      "acceptance": "network-1220-android-reg-net",
+      "nextAction": "retain-source-bound-acceptance"
     },
     {
       "requirement": "REG-NET",

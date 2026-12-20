@@ -16,9 +16,11 @@ python3 -B -m unittest discover -s tool/playback_benchmark -p test_release_readi
 
 ## 2026-12-20 发布复核
 
-产品源码 `3dad0370` 共 102 行。复核后 32 行通过，70 行仍阻止发布。
-其中 40 行待完成整组验证（含 12 行 Android 旧验收需要复测），30 行缺少外部条件。
-详见[逐平台结果、适用范围与复测记录](../../docs/superpowers/reports/2026-12-20-release-revalidation.md)。
+产品源码 `3dad0370` 共 102 行。当前 41 行通过，61 行仍阻止发布。
+其中 31 行待完成整组验证，30 行缺少外部条件。
+[首轮复核](../../docs/superpowers/reports/2026-12-20-release-revalidation.md)通过 32 行，
+[Android 网络、错误处理和会话复测](../../docs/superpowers/reports/2026-12-20-android-network-release.md)
+新增通过 9 行。原先需要重测的 12 行中，ERR-08、REG-DEC、REG-BUF 仍需合格设备上的测量。
 下方按日期保留的设备记录只描述当时的验收范围。
 
 判断当前结果时，先看 `releaseReady`、`currentPasses` 和 `blockerCounts`。
