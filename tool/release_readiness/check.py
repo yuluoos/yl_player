@@ -212,17 +212,22 @@ def check(root, manifest):
                        manifest['requirements']['sha256'])
         else:
             require(row['acceptance'] is None)
-        if row['verification'] != 'passed' or not source_matches:
+        # Source drift invalidates prior passes. It does not explain missing
+        # equipment, failed checks, or work that was already outstanding.
+        stale = row['verification'] == 'passed' and not source_matches
+        if row['verification'] != 'passed' or stale:
             blockers.append(dict(requirement=identity[0], platform=identity[1],
                 implementation=row['implementation'], verification=row['verification'],
-                reason='source_changed' if not source_matches else row['verification'],
-                nextAction=row['nextAction'], evidence=refs))
+                reason='source_changed' if stale else row['verification'],
+                nextAction='review-source-changes-and-revalidate' if stale else row['nextAction'],
+                evidence=refs))
     require(seen == expected)
     return dict(schemaVersion=1, baselineCommit=manifest['baselineCommit'],
         sourceHash=frozen['sha256'], currentSourceHash=current['sha256'], sourceMatches=source_matches,
         requirementGroups=len(ids), rowCount=len(rows), verificationCounts=dict(verification_counts),
         implementationCounts=dict(implementation_counts),
         currentPasses=verification_counts['passed'] if source_matches else 0,
+        blockerCounts=dict(Counter(item['reason'] for item in blockers)),
         releaseReady=not blockers, blockers=blockers)
 
 

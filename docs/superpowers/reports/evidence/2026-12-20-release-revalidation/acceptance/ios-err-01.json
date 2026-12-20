@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "requirement": "ERR-01",
+  "platform": "ios",
+  "sourceHash": "5d53f40cd7bd44005f71e65f95643583c6404aa98af0add394bb08ada204a739",
+  "requirementsHash": "5bb5963e63a8330f80c72a7351aee478ecd912b2f85cd4162f5526b4ed99c1d3",
+  "coverage": "full",
+  "outcome": "passed",
+  "checks": [
+    {
+      "id": "public-refresh-html-guidance-and-reference",
+      "outcome": "passed"
+    },
+    {
+      "id": "saved-channels-retained",
+      "outcome": "passed"
+    },
+    {
+      "id": "reopen-and-valid-refresh-recover",
+      "outcome": "passed"
+    },
+    {
+      "id": "scoped-source-review-and-historical-evidence-integrity",
+      "outcome": "passed"
+    },
+    {
+      "id": "locked-flutter-regression",
+      "outcome": "passed"
+    },
+    {
+      "id": "unchanged-apple-runtime-and-verified-framework",
+      "outcome": "passed"
+    },
+    {
+      "id": "native-ios-regression",
+      "outcome": "passed"
+    },
+    {
+      "id": "current-consumer-feedback-regression",
+      "outcome": "passed"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/acceptance/ios-err-01-acceptance.json",
+      "sha256": "41057daefa00f7407228aac25f31cb54151461cc7875eb924d4a7b4c667c9c34"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/consumer-err01.json",
+      "sha256": "dc72fcd6e79818832e8baabd321f28ee159d598b061a54143ff218cdf7536110"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-01-apple-subscription-refresh/results.json",
+      "sha256": "34e8a8a5740217ed6fd6249ad7ca510c3da67dcacd4dea231abcf4628833a7ed"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-01-apple-live-errors/results.json",
+      "sha256": "950fa37f8b8b50f3709addf5f31dd3e77b65384feeee089144ff98ba22d7c100"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-20-release-revalidation.md",
+      "sha256": "3595b4905156bc505fc1c5bca7c064b69b0dc7da2d9a6b6995f178b2ba17679e"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/source-review.json",
+      "sha256": "7332c20e261546555becf4b802c2632c5686a9bf5651216b11ec7e594558019f"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/checks.json",
+      "sha256": "cb896401f3bf5c7ec8688f055c595798e88c1c539e9fb3f2e5c05ddcc388bcf9"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-18-ios-release-consumers.md",
+      "sha256": "dd3bcc3de071e55d436254efcffefe6ed162c91e55ec42deafebee232b0dede1"
+    }
+  ]
+}

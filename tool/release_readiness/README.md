@@ -14,6 +14,20 @@ python3 -B tool/release_readiness/check.py --require-ready
 python3 -B -m unittest discover -s tool/playback_benchmark -p test_release_readiness.py
 ```
 
+## 2026-12-20 发布复核
+
+产品源码 `3dad0370` 共 102 行。复核后 32 行通过，70 行仍阻止发布。
+其中 40 行待完成整组验证（含 12 行 Android 旧验收需要复测），30 行缺少外部条件。
+详见[逐平台结果、适用范围与复测记录](../../docs/superpowers/reports/2026-12-20-release-revalidation.md)。
+下方按日期保留的设备记录只描述当时的验收范围。
+
+判断当前结果时，先看 `releaseReady`、`currentPasses` 和 `blockerCounts`。
+`verificationCounts` 统计登记的验证状态。产品源码再次变化时，只有此前通过的行
+会以 `source_changed` 阻塞并提示复核。其他行保留原原因和具体动作。所有行仍需
+匹配同一份完整源码清单，任何源码不一致都会令当前通过数归零。
+
+## 台账和源码范围
+
 `inventory.json`记录审核基线commit、需求文档hash、源码/制品文件清单、报告hash、
 各组独立的implementation和verification及下一步动作。报告存在、编译成功、
 历史单项通过、模拟器成功均不能自动把整组改为passed。历史单项通过留在报告，`not_run`意为**尚未完成当前整组共同验收**，不抹去已执行子项。

@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "requirement": "REG-NET",
+  "platform": "ios",
+  "sourceHash": "5d53f40cd7bd44005f71e65f95643583c6404aa98af0add394bb08ada204a739",
+  "requirementsHash": "5bb5963e63a8330f80c72a7351aee478ecd912b2f85cd4162f5526b4ed99c1d3",
+  "coverage": "full",
+  "outcome": "passed",
+  "checks": [
+    {
+      "id": "managed-credentials-same-cross-and-returned-origin",
+      "outcome": "passed"
+    },
+    {
+      "id": "media-child-requests-and-auth-denials",
+      "outcome": "passed"
+    },
+    {
+      "id": "redirect-and-retry-bounds-across-refresh-or-reopen",
+      "outcome": "passed"
+    },
+    {
+      "id": "script-http-isolated-budget-and-cancellation",
+      "outcome": "passed"
+    },
+    {
+      "id": "license-post-explicit-idempotency-and-redirect-policy",
+      "outcome": "passed"
+    },
+    {
+      "id": "scoped-source-review-and-historical-evidence-integrity",
+      "outcome": "passed"
+    },
+    {
+      "id": "locked-flutter-regression",
+      "outcome": "passed"
+    },
+    {
+      "id": "unchanged-apple-runtime-and-verified-framework",
+      "outcome": "passed"
+    },
+    {
+      "id": "native-ios-regression",
+      "outcome": "passed"
+    },
+    {
+      "id": "runtime-interruption-cleanup-and-reuse-regression",
+      "outcome": "passed"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/acceptance/ios-reg-net-acceptance.json",
+      "sha256": "26984825131059b64e3fc881af2c95c12936a91b1a6b62fbbcd60bb6cc9479b2"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-api-network-lifecycle/ios-reg-net-acceptance.json",
+      "sha256": "25274521fca3c8fdf06d976f6276ff5551bbc7b01459a887affd88a08a6939ac"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-api-network-lifecycle/ios.json",
+      "sha256": "802922793113da280c0d4cbbaa5e8f1d3f17f029454d465856fb825a0ec17dcc"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-api-network-lifecycle/contracts.json",
+      "sha256": "5eabd60ee3f7365e670fc2e06b0d85b548f69c1fa08b40da191ad7d92c846990"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/source-review.json",
+      "sha256": "ff7c43993dde982f17d9f93070c0dc59efc1a0e7c954365e3407af670fa6c91e"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-20-release-revalidation.md",
+      "sha256": "3595b4905156bc505fc1c5bca7c064b69b0dc7da2d9a6b6995f178b2ba17679e"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/source-review.json",
+      "sha256": "7332c20e261546555becf4b802c2632c5686a9bf5651216b11ec7e594558019f"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/checks.json",
+      "sha256": "cb896401f3bf5c7ec8688f055c595798e88c1c539e9fb3f2e5c05ddcc388bcf9"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-18-ios-release-consumers.md",
+      "sha256": "dd3bcc3de071e55d436254efcffefe6ed162c91e55ec42deafebee232b0dede1"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-18-resolver-release-inputs.md",
+      "sha256": "ad454290547fa0d6f1b31be6b18f0e9a29f4a3b1f736bfadef123ec5fec8540c"
+    }
+  ]
+}

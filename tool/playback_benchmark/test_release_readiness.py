@@ -130,6 +130,27 @@ class ReleaseReadinessTests(unittest.TestCase):
         (self.root/'packages/core/lib/new.dart').unlink()
         (self.root/'packages/core/lib/player.dart').unlink();self.assertFalse(self.check()['sourceMatches'])
 
+    def test_source_drift_only_supersedes_completed_verifications(self):
+        rows=self.manifest['rows']
+        self.accept(rows[0])
+        rows[0]['nextAction']='retain-source-bound-acceptance'
+        for row,state in zip(rows[1:],['external_missing','failed','skipped']):
+            row['verification']=state
+        before=self.check()
+        self.put('packages/core/lib/player.dart',b'changed')
+        after=self.check()
+        self.assertFalse(after['sourceMatches'])
+        self.assertFalse(after['releaseReady'])
+        self.assertEqual(after['currentPasses'],0)
+        self.assertEqual(after['verificationCounts'],before['verificationCounts'])
+        self.assertEqual(after['blockers'][1:],before['blockers'])
+        stale=after['blockers'][0]
+        self.assertEqual(stale['reason'],'source_changed')
+        self.assertEqual(stale['nextAction'],'review-source-changes-and-revalidate')
+        self.assertEqual(after['blockerCounts'],dict(source_changed=1,external_missing=1,
+                                                     failed=1,skipped=1,not_run=8))
+        self.assertEqual(rows[0]['nextAction'],'retain-source-bound-acceptance')
+
     def test_framework_symlink_identity_and_target_bytes_are_both_bound(self):
         self.put('packages/core/Versions/A/binary',b'v1')
         self.put('packages/core/Versions/B/binary',b'v1')

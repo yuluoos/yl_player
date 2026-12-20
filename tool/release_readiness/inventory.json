@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "baselineCommit": "b463413fe0ddda565387f2dd9840f4244ed46f4c",
+  "baselineCommit": "3dad037037f7300ea561c9b0d028b6393ef87dcb",
   "requirements": {
     "path": "docs/superpowers/specs/2026-09-20-playback-expansion-requirements.md",
     "sha256": "5bb5963e63a8330f80c72a7351aee478ecd912b2f85cd4162f5526b4ed99c1d3"
@@ -9,8 +9,8 @@
     "files": {
       "packages/yl_player/.gitignore": "ade895c6374f13aafb7e03437feca1dd64fda1f5891c312e53130cdf4c027b64",
       "packages/yl_player/.metadata": "50adf38bd2c1cf99de92ca5ef20b02e1920911ce5e5982eebe98364dd7ae8e39",
-      "packages/yl_player/.pubignore": "571206497ec521567a8960f6914ab1069efbef2feb047748f67c368d846cd8a4",
-      "packages/yl_player/CHANGELOG.md": "a11edc5990ca0f5abb978fde7822264a017e0907786049b3f3b032e2f24f4d5f",
+      "packages/yl_player/.pubignore": "97d76e025dc92dcb4c8eb62e723727837d55f80313893eddb0b1abbdb478247b",
+      "packages/yl_player/CHANGELOG.md": "831a1bd5f8ab1e7cde4d46267c43c76854c022113177505ba24386fe65f94bbc",
       "packages/yl_player/LICENSE": "54bac49375e118f24f71b6f59ba659775667440695a137ae1c9a399a668c2aa0",
       "packages/yl_player/README.md": "d783dc01b965f2cf08209eab864efc99eb003ae705a5656fbc8202185d0aafee",
       "packages/yl_player/analysis_options.yaml": "df692318073ecc5f3b8a759a1f9338eb21995900d3c2bc1fbcd2c7780a1c7c6e",
@@ -32,7 +32,7 @@
       "packages/yl_player/lib/src/iso/udf.dart": "a767f9e76368a62c5ed8a43bde8d7ae6dca62798accc62336da6d492936c3635",
       "packages/yl_player/lib/src/network_traffic.dart": "e9b1e1897e5eb084a6bc1476ba53a9d23b20827d5c80521dfb9a961df5c92fa7",
       "packages/yl_player/lib/src/playback_session.dart": "3de288306cd43a4a93aed508811c8ef760d183d9e682f5252b328c352abc6f7b",
-      "packages/yl_player/lib/src/player_controller.dart": "9b886c344d8d828e3b6f034c538405882f11dfe7a30a2fb560c0876fb685548d",
+      "packages/yl_player/lib/src/player_controller.dart": "cf0b040cf606b2ee08d9948b4f0e544ac16379a13885ed9dca9d7509a93ceb98",
       "packages/yl_player/lib/src/player_view.dart": "41ec8edce6bf79ed4dd2076ce438e1678b35446567beeb8a4bd43aec54626b05",
       "packages/yl_player/lib/src/subtitles/ass_overlay.dart": "d00087377f162d2dc96a49d4fe3ff0443276729baa6f3194c56006d7def954c4",
       "packages/yl_player/lib/src/subtitles/ass_parser.dart": "595ec7615d5a36e7c232e1f22730bbacf54805786d164729a3905395b836aa6e",
@@ -73,21 +73,23 @@
       "packages/yl_player/lib/src/subtitles/vobsub_parser.dart": "219defef009b3e547fd8d036dcc9a0228d2dc4541b8a7adf16c9c67a13c6daaa",
       "packages/yl_player/lib/src/subtitles/webvtt_settings.dart": "7295c36841a936f2cbd26623afddc65a3ace553e3a3ba11a04af3347692dd377",
       "packages/yl_player/lib/yl_player.dart": "a4d46674143c7602a97f4e8d2a9b42150f9a86fda681842e109c3404b8e6c2fd",
-      "packages/yl_player/pubspec.yaml": "ac527cf50c7f94f339808c2ed4f0e5073ff39f9191808eeab4c46cf5cae604fd",
+      "packages/yl_player/pubspec.yaml": "32e62fbf536d33fd17f80bb73bccd59ad0a037f03b11df02b16f659845a70462",
       "packages/yl_player/tool/iso_ranges.dart": "821047faf75270fb1d1deda70e8cbec65ef31c081337d58f225e8925119f3fab",
       "packages/yl_player_android/.gitignore": "ae768b0bfed9e44a618f24e4356f3ed3353422f5e810604601bdc2cefbd10fe6",
       "packages/yl_player_android/.metadata": "a79bfb2f2cc54f642f042734a5cecfcaa70c5610bf3cd4c28f51864fbac0cb2a",
-      "packages/yl_player_android/CHANGELOG.md": "b228e9f9a0e570262111eeb400184ff991d9041d801c15119308b659dc0be1d5",
+      "packages/yl_player_android/CHANGELOG.md": "960503b3989e5f5aaec0e6a6ff5152cdebc9a56b649ed97b4c8d511e21368080",
       "packages/yl_player_android/LICENSE": "54bac49375e118f24f71b6f59ba659775667440695a137ae1c9a399a668c2aa0",
       "packages/yl_player_android/LICENSES/FFmpeg-LGPL-2.1-or-later.txt": "75699c19c96232163a9094b942faa2ee783ecf5ba8669b780ea002758ee1f116",
       "packages/yl_player_android/LICENSES/FFmpeg-NOTICE.txt": "76d7c2c47df0924597c534403031153c9af86e966138a9a5aff79bde580ddd2a",
-      "packages/yl_player_android/README.md": "1efeca9a4f52f739219525e478bf7b0b35a6dc197089d11c5a4d71001e5cc586",
+      "packages/yl_player_android/README.md": "2317ee703bcd1a10cde6ca880b63e6cabb3a518714f0a7fe3d1adb00e6a70a2e",
       "packages/yl_player_android/analysis_options.yaml": "df692318073ecc5f3b8a759a1f9338eb21995900d3c2bc1fbcd2c7780a1c7c6e",
       "packages/yl_player_android/android/.gitignore": "419c1e3c95573dbbc3676451a01808dcd07953c55aff02fff27e201703af725c",
-      "packages/yl_player_android/android/build.gradle.kts": "be10d1b169cdf6bad2771d63e1c195663f5c3759ef64f5e9eb6338015cd93b76",
+      "packages/yl_player_android/android/build.gradle.kts": "c0ecd78e247849e1528f3c24f9bf839f9c020f97fde869762af93e8a31067c70",
+      "packages/yl_player_android/android/consumer-rules.pro": "82e1bc71afb1d51229434696db0cee87d4375f44d93bd3810ab5102c0f688faa",
       "packages/yl_player_android/android/settings.gradle.kts": "0324ef9d58205357ec3b60ed067fabf04d510a83d0350e935090e3c65f88ffbd",
       "packages/yl_player_android/android/src/androidTest/AndroidManifest.xml": "bcded1186f82196d95716ab58eee465467f5d0d77d70017634eb11b4adf2e889",
       "packages/yl_player_android/android/src/androidTest/kotlin/dev/ylplayer/yl_player_android/YlAudioFocusPeerInstrumentedTest.kt": "7a963391504136c0a6beba1239069306415f21a8dce678f202a988f3906f798a",
+      "packages/yl_player_android/android/src/androidTest/kotlin/dev/ylplayer/yl_player_android/YlAudioHandoffInstrumentedTest.kt": "c1ea386e445d3093090609b1d257f0cbf79ecb5da1c1efd669ad260688423a81",
       "packages/yl_player_android/android/src/androidTest/kotlin/dev/ylplayer/yl_player_android/YlBoundAVInstrumentedTest.kt": "b437b3b5ca2e780d8afa5346dc7c0611f4bc3001cb2fc1a25c1345c0b75256cf",
       "packages/yl_player_android/android/src/androidTest/kotlin/dev/ylplayer/yl_player_android/YlBoundMedia3AudioInstrumentedTest.kt": "24d0a80f1b321f396de8e5db35956884630e8ac183e32a7d3aa33addbb84b1b1",
       "packages/yl_player_android/android/src/androidTest/kotlin/dev/ylplayer/yl_player_android/YlDashDnsInstrumentedTest.kt": "654b230b3619121ce268f2b8da37c8076132d08621144acc9a2f9af594d9ab5d",
@@ -96,31 +98,39 @@
       "packages/yl_player_android/android/src/androidTest/kotlin/dev/ylplayer/yl_player_android/YlDashPcmInstrumentedTest.kt": "f1809113db1a99f5f638303340f5707ae7a39a77ce671f4beb40da47add94f24",
       "packages/yl_player_android/android/src/androidTest/kotlin/dev/ylplayer/yl_player_android/YlDashSurfaceProbe.kt": "1062cb46cb487ba92f968e5a1fe5f9ba0d3ee71e592c7bdec79c883ca99b2f69",
       "packages/yl_player_android/android/src/androidTest/kotlin/dev/ylplayer/yl_player_android/YlDashTimingTrace.kt": "c5aaa10a2a5372c00a53c1085c5039b8672202b1aa430cc7e5063a84717edf5f",
+      "packages/yl_player_android/android/src/androidTest/kotlin/dev/ylplayer/yl_player_android/YlDecoderReacquireInstrumentedTest.kt": "134395a453a2389e749b66bde38abdb705fa25aaf702be38d4f5f1e3f34e9a8d",
       "packages/yl_player_android/android/src/androidTest/kotlin/dev/ylplayer/yl_player_android/YlEac3AudioInstrumentedTest.kt": "7e40735b7cc87de692dfd89eb8768bcf25dc0f70fb95d6173de55d570b60c59f",
-      "packages/yl_player_android/android/src/androidTest/kotlin/dev/ylplayer/yl_player_android/YlFormatDecodeInstrumentedTest.kt": "9eb6dc344b9bf6b182b504eab671c85aa0e07e6fc7827dba915d29c7748a5572",
+      "packages/yl_player_android/android/src/androidTest/kotlin/dev/ylplayer/yl_player_android/YlFallbackCancellationInstrumentedTest.kt": "bf447b3e796139bf641086f3cc31441be1e13291f0abc4bd8347f586744af7d1",
+      "packages/yl_player_android/android/src/androidTest/kotlin/dev/ylplayer/yl_player_android/YlFallbackHandoffInstrumentedTest.kt": "871a90855f1a56139dd22951edfefc00d330982548d35862a9253c11075188db",
+      "packages/yl_player_android/android/src/androidTest/kotlin/dev/ylplayer/yl_player_android/YlFallbackOwnershipInstrumentedTest.kt": "9d2fe69f073b44f71fa6cf5c6545f8db2deb031b29f57c6146848bad2d234cb3",
+      "packages/yl_player_android/android/src/androidTest/kotlin/dev/ylplayer/yl_player_android/YlFormatDecodeInstrumentedTest.kt": "5dcac0ddd40d3143b0190ddcea29a84d9abedf2537bad09b0375989101428611",
       "packages/yl_player_android/android/src/androidTest/kotlin/dev/ylplayer/yl_player_android/YlLegacyHevcSurfaceInstrumentedTest.kt": "313661869ed4904c9fd9e27826864c3b333f7e2845a41d768a196e8fb9090a23",
+      "packages/yl_player_android/android/src/androidTest/kotlin/dev/ylplayer/yl_player_android/YlMedia3CompletionInstrumentedTest.kt": "4c1b831870945d71179c2f24a54cb4e9479c5c03663b7f7a8ee1e56cd265604b",
+      "packages/yl_player_android/android/src/androidTest/kotlin/dev/ylplayer/yl_player_android/YlMedia3HandoffInstrumentedTest.kt": "30398bd08824cfb71be78e7ea3d06fda790c1d2f28b0d8e3969a5fb823c04b7f",
+      "packages/yl_player_android/android/src/androidTest/kotlin/dev/ylplayer/yl_player_android/YlMedia3WorkerInstrumentedTest.kt": "2f2cb99418752e3f77a88472563b9041ed46374b14fcf33aabb9ed0ec2ce3ea3",
       "packages/yl_player_android/android/src/androidTest/kotlin/dev/ylplayer/yl_player_android/YlPcmOutputInstrumentedTest.kt": "e3da266afbc5036739ec9b6078818e0aa2a130a330b34e18d2abeed18afcbecd",
-      "packages/yl_player_android/android/src/androidTest/kotlin/dev/ylplayer/yl_player_android/YlPcmReference.kt": "e17c6b2bb6a0420b20815e94a692382eadf511c4eaf90b4cd958afb5b0658a2c",
+      "packages/yl_player_android/android/src/androidTest/kotlin/dev/ylplayer/yl_player_android/YlPcmReference.kt": "a807102c2ce866176d9f1e9f2447cb3d096128e6b39886f2d964176e6af47f8d",
+      "packages/yl_player_android/android/src/androidTest/kotlin/dev/ylplayer/yl_player_android/YlRtmpsSystemTrustInstrumentedTest.kt": "c0614f0b5ec0284e85d93fec7ea1e9c003ce5bf8843d91679e4e51f899849c65",
       "packages/yl_player_android/android/src/boundAv/kotlin/dev/ylplayer/yl_player_android/YlBoundFlutterProbe.kt": "b2624a3d70385febdbf20e7ea31b606a016a0da00926fbac762128cadbf62864",
       "packages/yl_player_android/android/src/boundAv/kotlin/dev/ylplayer/yl_player_android/YlBoundMedia3Audio.kt": "3b2732c1990862bc79934d2453d29bf69799d134512a63eb2bef412987d7144f",
-      "packages/yl_player_android/android/src/main/AndroidManifest.xml": "90b810ac5ac13c90e87a41e6bdf59acb0bff05ec771aa41eeedca3258fcf46a0",
+      "packages/yl_player_android/android/src/main/AndroidManifest.xml": "f64e8082d2c93957af93465c4dab6978a2541bc6b4866399aa9206b8c225adef",
       "packages/yl_player_android/android/src/main/cpp/YlAudioDownmix.h": "4ea9f4e4d4b38460ecf86101ae0153d928edb00909d769e23def6d82c1afbedc",
-      "packages/yl_player_android/android/src/main/cpp/YlSoftwareVideoBudget.inc": "61d0e05273a202123062b378d5e5eac2c53c81fb199010ff6015722230e9ce41",
-      "packages/yl_player_android/android/src/main/cpp/yl_player_ffmpeg.cpp": "45998f2c1464644c22466eb8ea737b0ce5cd150629d59785dcf7b9c3e7148651",
+      "packages/yl_player_android/android/src/main/cpp/YlSoftwareVideoBudget.inc": "7e7463ecf77163cab31f7179291710199cb6c5654107dd9bfda8c3ed16a45f5f",
+      "packages/yl_player_android/android/src/main/cpp/yl_player_ffmpeg.cpp": "74061bc0c0189f876856f44f56ff5fbbb53c53c7cc1c859d2993483956f540e8",
       "packages/yl_player_android/android/src/main/java/androidx/media3/exoplayer/dash/manifest/YlSegmentClockAccess.java": "7d4acc92d55b1b0b8497b4d43631335236c63b94614a68df1c95e3749e787a12",
-      "packages/yl_player_android/android/src/main/jniLibs/arm64-v8a/libyl_player_ffmpeg.so": "a693de5e873c66f1ffcd0720696e9734f99b1a276a61f70c7191e265309753ba",
-      "packages/yl_player_android/android/src/main/jniLibs/armeabi-v7a/libyl_player_ffmpeg.so": "48688ca898966f7d7d44099f9cedd37d08272827bce250fb97e4cc9834fad16a",
-      "packages/yl_player_android/android/src/main/jniLibs/bridge-artifact.json": "b1215844bf70eed0eef6a0ec58d3a2b3e19cc178fbd56d99e57c7efbc145fe8d",
+      "packages/yl_player_android/android/src/main/jniLibs/arm64-v8a/libyl_player_ffmpeg.so": "5452fe25d232a95e633471e9507d9f6cc92590d2e4b142a9526e5c4fbf300c3c",
+      "packages/yl_player_android/android/src/main/jniLibs/armeabi-v7a/libyl_player_ffmpeg.so": "8d5ff18e27ddfde6e4e793f8665348aa8d67e024a3303e4e4ddf5014506187b9",
+      "packages/yl_player_android/android/src/main/jniLibs/bridge-artifact.json": "9976917f24aa37d885cac0cbbd21e828c0eb8c51604fe925c41dca59a29f8808",
       "packages/yl_player_android/android/src/main/jniLibs/configure-contract.txt": "07bfe96894802b010190443570aec8dfa95df1a65e79766dab643301c9d527a0",
       "packages/yl_player_android/android/src/main/jniLibs/ffmpeg-9.0.1.lock": "79783ae110c2c1bf95f457efe1f3099597dddc1c127eb38a7c1ca8c636b468a1",
-      "packages/yl_player_android/android/src/main/jniLibs/x86_64/libyl_player_ffmpeg.so": "ebad4a103f45510f67e88d5f8c4966ffa320b7e78d14bad8af6140b731e13c83",
+      "packages/yl_player_android/android/src/main/jniLibs/x86_64/libyl_player_ffmpeg.so": "aac0aa5baa0b54a5c8294f0e03888c9630aa211439dbd9611b4bfc15e1bdf86d",
       "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlAdaptiveLoadControl.kt": "09c00b26d17853cd5f93d48594d20f57b3f64c05a753088bca7c83576b21a782",
       "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlAndroidDeviceProfile.kt": "99cbb4760cfc5f1d56160b8ceb9cb95e1e06d23884e1acdb1dd833d90af8a6e8",
-      "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlAndroidMemoryPolicy.kt": "9b890edf23c2023e3c596640c87b0262a0a66fbaf917f2dfa7e29a932f9fc1a5",
+      "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlAndroidMemoryPolicy.kt": "f2f7dcd75320f85e356bd90ce5858b69af6a8c013100ca8665f0f9d74f04281d",
       "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlAndroidNetwork.kt": "1bcc305b8609b72c9e877f0a92819b08b6be310e7690af442b49e560299c72a8",
       "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlAnnexB.kt": "c9466f737f4f88f57e9456c586107eaec4e4fabd09edf12cf56cd08fb54a535b",
       "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlAudioFocusCoordinator.kt": "7da85ad2285558b9d5e3ac1bd5f82fef5b621727926e4fd2ba678bde511f6a08",
-      "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlAudioSelectionPolicy.kt": "e98a1be78a0d4f66532332e134577c39e8652ba0ea2f19b1fcbeaa1e0f7f52f4",
+      "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlAudioSelectionPolicy.kt": "4f83ef3d95819bf4cb32e0c0e47ee049891e3ac571f86532ad49f106b8c66e7c",
       "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlBoundaryValidation.kt": "146d55d99606d848d0406ca5174083c62684362db3d954c0b9c6e23cb24047eb",
       "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlCallbackDispatcher.kt": "7af0f39d0fce81eea49de4330d4801b7994b62bbac22e5eb0a9bd7b185af042b",
       "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlCandidateVideoOutput.kt": "fe1df6c29c7f8a5a2ad4f873b1506dd28c1adffca9fdf25fafe189354314a208",
@@ -132,52 +142,53 @@
       "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlDashProgramMediaSource.kt": "fa459d49e9dd489c74f2f67f7218d159db302ecaf9c87630d37fe5da478957a2",
       "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlDashProgramTiming.kt": "8fac11ae79322413431472a2d803396246c49505c3c95069227a32a4c7c563c9",
       "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlDashStartupFrameGate.kt": "49dab56ac9a249ee5b0ed22602ead3384fc7eb6498ab5fb41acb0887958623b4",
-      "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlDashTransitionRenderer.kt": "63f88caeb59b40e21aed9f86954d14ab24f90d3f0fba0604bfb5222a0e15337a",
+      "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlDashTransitionRenderer.kt": "915e6874bbc50eafba5ea3de7c2c0ae712bfc32213addd3e1902f02f32fa27dd",
       "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlDashVideoCoverage.kt": "7ac12deedc6d26e926c68472803cbeacc4a5813a7c34adf5f12457766c8c184a",
       "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlDashVideoFamilyPolicy.kt": "6e48d5b49cb3d2f8a85da4003546a210f16af3072a8229697f3ce367248640af",
-      "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlDecoderLeaseCoordinator.kt": "386c629e9988b2d71a8bd972649fb096c1709a704287f876ecb388c8cde4b388",
+      "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlDecoderLeaseCoordinator.kt": "276705c660e11fec9c1f11fe7025dbb665ecd628aa9885f2fea5654e8dff5324",
       "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlDrmBridge.kt": "f04543697748d61856e73a0ff25cf5f8b95439386a442727cade4502fae1c2d4",
       "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlDrmKeySession.kt": "d9a0457e0d9ef6ea37c1b02e27d877753416f7bd08f0c82ff5f2a60378f95c8d",
       "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlEac3AudioRenderer.kt": "5b4042010f532c5b75f57bcd5a07f9f4cd4d6774dd98ff84c17ac2da601e3d72",
-      "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlFailureMapper.kt": "a7021270c92117e2aa64a0f5578565f9a887377e6090f1cd3f3fddf61903aea2",
+      "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlFailureMapper.kt": "1a7b6fddf1e69c4991ccb79ea66a3753c94b3b890f744c9bb01f3a8a626a26ac",
       "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlFallbackRoutingPolicy.kt": "99554ee13179fec0b3cd3e5e90b61258e37f958b9409193808a5c4e3c86eb55e",
-      "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlFfmpegBridge.kt": "45418c49a147790e14d1f75c03933809a292ac6f7d911872ae6707a85bd8c66d",
+      "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlFfmpegBridge.kt": "3cb39cc277c79c8c8683e88d772964f0ca499fd91eca1811d5738e5f363a601a",
       "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlFirstFrameGate.kt": "43744521bfc485f1439bff83344e2af503499b19c0435a86ce65c1e3e4be60a2",
-      "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlFixedVideoTrackSelector.kt": "30c02f5675609d6833a0198597319aee5d9b9d2375ae6d00506529df3f6118ec",
-      "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlHardwareCodecSelector.kt": "4a94189ac6e9b61ca32e8a81b0d3cc5d7f530438a5af89c9ed489f648d46f810",
+      "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlFixedVideoTrackSelector.kt": "497fd8edac15bae9992b7b224821bcce47a31717b515408df91c2868b4fd609b",
+      "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlHardwareCodecSelector.kt": "6ed43d79e61cb62a08cd3e104d152a7ac277d4f786e1140d06e00cbd233f589e",
       "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlHlsPlaylistParser.kt": "4fbe904e9567c60b437e3dd46eecb6ba89830910e7cab99a248683ff6037e3ca",
       "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlLifecyclePolicy.kt": "b8bad9139a93af1158c114664ecbd05368cefbc6a03c3cc4801133f534de259b",
-      "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlLiveModePolicy.kt": "ab26316b2c13b45997078cf216435083036b83558753e4739283d595ad6ca679",
-      "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlManagedAndroidEngine.kt": "76e0786084d52bad63174efc1523dbbaac198988d317e21be116829d40e88c03",
-      "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlManagedHttpClient.kt": "3615e896fb302c988f518afd0aec0410cd9527227be304b1ce590d81fdee0688",
+      "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlLiveModePolicy.kt": "be8592d899ec3ff308d56c68a1360ba49be357f7a80e54fdf706f54122ca4cfa",
+      "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlManagedAndroidEngine.kt": "9fd009ef633a126e9248331a1abbd92908d0dda7f3d70d3f1dcc88aa80fb8123",
+      "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlManagedHttpClient.kt": "ceee5c31f1551893bceacdda75f103d1ac569d55565c4df59c496cd6246c6b6f",
       "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlManagedRedirectInterceptor.kt": "ed4a2498b5883459c8ef04d9f340710a328726081f6b32d4aa0bed3fdbe86eb3",
       "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlManagedRetryPolicy.kt": "520ce33d25d569db93942454012c05a2e880976adeb17c4b950da0ca328f83ba",
       "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3Acknowledgement.kt": "20ed21ceb26ba8d05ad5f17abdedf567efde4a9fc6498824796214eceb7580b3",
       "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3Configuration.kt": "6afe6ca89467ed1db0c77ecad8e3dbd787d5dae832175ee66c67d800ccef63db",
-      "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3Core.kt": "bc96cfbf412a5aa5cea5b6b0d76bbe8b45752ad4dd5bfc1b41d0027164ce9a58",
+      "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3Core.kt": "4eaa185dbf19d244ea64c9140af52581b7585e8df25f902e53c07cf71a09b494",
       "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3DrmSessionManager.kt": "fce63143c5ec1417b2ca8510f3aa8570210fdfbd081d773e3d2daed2471b5879",
-      "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3Engine.kt": "6594f0dd7775d242221aa95d7c5ef91059059c0e7a6c9e82ef01a45049f89a19",
+      "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3Engine.kt": "fa5144fcb5a418a5f62d2868bcec0989a61d0bfb77a9e5ce3951fad5a6e2e9b1",
       "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3StatePolicy.kt": "f094f26e04b8913b3f9ca912e180f082e7145e8f8b0a1d3ff5e7b1f60f3f7975",
       "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMediaSourceFactory.kt": "d2af0525d63e42787ee374a1b60210d0c45c8369ec0c611925557e2d7093e6dd",
-      "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMetricsCollector.kt": "f725df7f758486bbab67cf5e3d3ae62ed2f345a0649d9874d6a202224923f773",
+      "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMetricsCollector.kt": "b664c1b03242b5bc7da7d4070c6b1729d652963484283243a369281d5cb82899",
       "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMiTvAudioOutputProvider.kt": "8415e8f245cd0777520586202ea4b7a6a3798955447861ba7192d595a1a57148",
-      "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMiTvSpeedVideoRenderer.kt": "7d1d07411d4f98a835e9d76b22c81594932e57b186380bbb986bf1443e34a3ba",
-      "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlNativeByteSource.kt": "6febab1f3b7da3b436bac845b2c8e6c7afc09cc7a40b7014133902ab46c52a88",
-      "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlNativeCodecs.kt": "f801269fb9d3f54dbdf53bf0d4f221e2c5cc2386936d9cb89b98676a493b2b1c",
-      "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlNativeFallbackEngine.kt": "06f4e14f2790bbb8659cf69de09e07d62c41602d7f5a064ff056eb3fe3cf4bc1",
-      "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlNativeModels.kt": "e95139861d3501b8528ad8f85fc35a0667804e7d512fcaf880b795f8f2971618",
+      "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMiTvSpeedVideoRenderer.kt": "21f248f4db37b48bcd143310948673bab96d35aea4382beb0c269f6c42a6498c",
+      "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlNativeByteSource.kt": "bc4122466f404bbd4dac3eb1c437de845a9e9b79d0b33e8927a43e5739c30dbf",
+      "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlNativeCodecs.kt": "e051b68feccc9d857aca117e35df921fbb6d876348bda1ee5df81e3140129d01",
+      "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlNativeFallbackEngine.kt": "667a82831e800af801fe76bedf3ed93625198d39df8f8d6c7af02abcf179ff05",
+      "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlNativeModels.kt": "7f75c696582850fe33563710009694a43064e3f9190e549e35ae9ecd27cbb1b1",
       "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlNativePcmPreroll.kt": "cd3afb47318eb273a2ee01065c4a322aa8bd9dbb3f0dbdd9dd39f4de2db5d5d4",
       "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlNativeViewBinding.kt": "77d473200beea374fca70ea9c594c050b1608b364335a419036e90f6a6e2cc20",
       "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlNativeViewFactory.kt": "c4ae375ddb641d3d1c6e7696d185b2b2df21c2a66e22f70b430aae7fb51ef75b",
       "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlNetworkByteCounter.kt": "d1a4754e61c08e36ea26b8acd4c09d2fb8c4130705d31e8da30edf2324afb1f9",
       "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlOriginCredentialPolicy.kt": "05ad159fde19d6d8ea1d4276fa6dc9e724d508793a839dc07d53a8c4472428da",
-      "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlOutputRenderersFactory.kt": "65f59f4eaaf8c033383c79324170ddd7fa168fa76c434448b895850a219c6667",
+      "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlOutputRenderersFactory.kt": "b18a44cf729fe5bb091117d57f72588608379dd0ba0fc4e575b674bc254b7d2d",
       "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlPigeonPlayerHost.kt": "436fd35e7260aedc10a03cb846de17ca1b77ef78ef99f00b5e63117dc01f4b31",
-      "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlPlaybackHealthMonitor.kt": "45a41622793c1c4060b52007ebb1c65dcda9cd2809215ccc41b3cb72bc2ca75e",
+      "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlPlatformAv1.kt": "4a680656b2963bc229f14db5022ab67410b73f82501b659b64037c88444abb56",
+      "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlPlaybackHealthMonitor.kt": "fc6c959ec02a8f8ad25fcae2e10327fbaa4c0ea04a8787933163f8044b345f55",
       "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlPlaybackPolicy.kt": "41829164299a4d41d34a14e60b07fa4719121e8f13f189281e9dc27b3a67ee4b",
       "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlPlaybackSpeedDiagnostics.kt": "38446763d5eaf684ef61c3d372bc07aa534ed98e0ece6adc1a518d53e3dd9b2a",
       "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlPlaybackStallWatchdog.kt": "c4d5a7c938f8c5b75063996e73bb239aea7ad21bfb7989245a0a7a9c3f2babaf",
-      "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlPlayerAndroidPlugin.kt": "da6f93a54b91e90ac11830e040168968103530a452c9c449dd14069fa2cf89c6",
+      "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlPlayerAndroidPlugin.kt": "3ea73a50ed6925860ca87f00a1b85c81541052e010f519cfae91ded1e60207c6",
       "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlPlayerErrorPolicy.kt": "51505e651515ecf0629c084cc7b482ac41e91924bca3da003cb12aefaef1488a",
       "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlPlayerRegistry.kt": "8c6bb04241e06cd2966cfa9dcd11ebd3b022453b93db42b372b82a6b737e8c77",
       "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlProgressiveExtractors.kt": "c8bd4604c145c5bf6fd35d9f763f5726a0421dec4f562f5e917412050f34369c",
@@ -185,20 +196,21 @@
       "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlProtectedViewFactory.kt": "957514685a9fc15c3a46cc35fe0cb92ac9934907261b3304ab2dbf14fb467b97",
       "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlProtectedViewRegistry.kt": "1a5babde9c63c40895bbb2ba15e1b2fa63f2d990839f8f9401d1df06a2d6b1e2",
       "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlRtmpAmf.kt": "4ac63fd320c7be7d6c4472297c28b1d1aace0167a3628679c6ba9869960748c2",
-      "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlRtmpDataSource.kt": "5c0e637ebbb19c14ac3201c2cb6f225bf4e0b0b358bb6cbb3742f0d73b212eec",
+      "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlRtmpDataSource.kt": "e13e12ae386aadef20ae5d77c3d780ddfc0f521bc551ec0178d9894ab42940d1",
       "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlRtmpDns.kt": "1e032ec4acdbeeed60d365f36fe97ce3efbf5cbe7799b3e51f6308d5835685fb",
       "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlRtmpFlowControl.kt": "3481faf6f25193ab2f6cb836b8b6736f0cd6302b21c1ac5dad7a7177acdfd1aa",
       "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlRtmpFlvStream.kt": "8bc4bf5e5fc2c76c70131ebc3370490bf5ac9e0f0de7dcbd20676dfdd3c24a89",
+      "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlRtmpPcmClock.kt": "862a580aa82da2e259f2aaf1a0832d30ab696f353cbe6c960872ce21f7105efe",
       "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlRtmpProtocol.kt": "9d016811c5a7c40c3e23f1dbc0d2846122886690dfc52998912ea100b2a88827",
       "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlRtmpRecovery.kt": "920da97f41c01c3bed8ba234c4350bc4f503049e1699d266af55591dbc1f2ca1",
-      "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlRtmpSourcePolicy.kt": "4ac1a4604c1fa5e7a8907e1f08dd62b6bb0c230539cfa18d7de5b33e19625d90",
-      "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlRtmpTransport.kt": "8821968ecbc4b42f3589ba9b37a16505b0ee52f33478c33ce636936a3abed1b3",
+      "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlRtmpSourcePolicy.kt": "dc34af1aec6082de3dad237464c43b45a9a188d28026d915f69645a1b63c38b1",
+      "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlRtmpTransport.kt": "e3991ac12d548e5d7399696fe795f8049a6a04391d305c7008504bf49fe75131",
       "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlSafeDiagnostics.kt": "1acb3800789c3b0578d034f5494edaae95a877919482357267c035dcaef660ee",
-      "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlSessionCoordinator.kt": "376596ceec4a2963c971eb0ea8566ca61fc899aa139a8873fc08ed815f27fde1",
-      "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlSessionModels.kt": "2402dd7c593e2950e77f13371d8a8c375e37e6197e4d8edf39641036bc74ad7c",
-      "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlSoftwareDecodeAdmission.kt": "d4342e8a7e1de581f9bd1e2c41188e48db68e4e60dd5b38c9054b4a4769e06ed",
-      "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlSoftwareDecodeBudget.kt": "98ccd73fdf5c1f9399008a9a5768fdc48362fbf9a2bc25cd363e52f28bb7e205",
-      "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlSoftwareDecodeServices.kt": "d500aa0806340ae2838ced066ef33ef619314ab2a86617347a76889d2c19a86d",
+      "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlSessionCoordinator.kt": "dd96f223a07fe5b8c59a67ed09e46e9edb791736ae8c4a3c921a449c5c8d0485",
+      "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlSessionModels.kt": "c7b9b8c6b8ace12bac0f364243c9357316c77f8207f25e7868b5a32adff6c67d",
+      "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlSoftwareDecodeAdmission.kt": "e9b5b5294d71e5ba442a6b5fee3ff15a5e0dbfe064a424a90f7c634dfa4dacd8",
+      "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlSoftwareDecodeBudget.kt": "009a89e462054c5123f8d618368fb69eb069f8a0ae9cca19b6148a43c80d670f",
+      "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlSoftwareDecodeServices.kt": "6d64079785082715e9c0ae68b62adbbb76b6d3aaddedb8950dba2f3a0ca66df4",
       "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlSourceAssessment.kt": "bf6a17d652777a8263f5c54a953323c281c5aa81ca0ba7e07015b95590d88616",
       "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlStateReducer.kt": "ce312728eb07ecc4924243bd38dbbe31c2ac45bde65916540b8c701f47d37ca2",
       "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlStopPolicy.kt": "fa32c4d792f5417276adaa41b667a416353347773260d1e11cda7aec5830c2e2",
@@ -209,10 +221,10 @@
       "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlVideoSurfaceSize.kt": "baff60ded9d14fc6c33be7f4a99f7b320def6ec440137e300655da1f641b5330",
       "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlWidevineDriver.kt": "62a8d13d3b17366b4ddb1d97439fb7e70ff5c8324bf38941302aea05f43fc918",
       "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/pigeon/YlPlayerAndroid.g.kt": "347b0508defa757e005980f13eb13b16fa045fb38df291ae5005c4b3000c73b8",
-      "packages/yl_player_android/lib/src/android_callbacks.dart": "1747f46c5828ecaa5960e2b43a9eb3decaf7038e90a5989eb7dc2b4d298cc6b0",
+      "packages/yl_player_android/lib/src/android_callbacks.dart": "16aa50ed44cebaafc6db9ea2330b8d07c7c9bb876ac10c59cafd204f79cbb083",
       "packages/yl_player_android/lib/src/android_codec.dart": "212985f3847d1d9b999c2f5febb809c8f22cb819e7a61b6b365f48da7f8b0f4e",
       "packages/yl_player_android/lib/src/android_drm.dart": "f2e877da9325c2f88b2f3c77ccbb51e3bfc9f318fcd55198ea2771cac4650e4c",
-      "packages/yl_player_android/lib/src/android_player.dart": "06221ef3ba5a4f291ee534349842bf5c99c20d674ec5c6c2e7d137d341648720",
+      "packages/yl_player_android/lib/src/android_player.dart": "172d53df1bd1898d1ebf86f13abe2f63f972fbe2615ae79de289c94a9514bbbf",
       "packages/yl_player_android/lib/src/android_transport.dart": "6c17f9aa81ebdf9bc7fb2c0124a50f4b7d03e13fc0a5d99c786d04d2fa9871b9",
       "packages/yl_player_android/lib/src/live_mode_barrier.dart": "52ca9c05f54b228d08d001cdbd83b198cbfa6b1486c9a3e6fdb2a0cd6223cfb6",
       "packages/yl_player_android/lib/src/pigeon/yl_player_android.g.dart": "bbc262f02c29e78fca5ff21ea9e50fada43a5fd5dccf8594542461d88d8df7a4",
@@ -422,20 +434,22 @@
       "packages/yl_player_cast_player_adapter/README.md": "d91eb9feaf777336aa38d02f3430666d57b5ef4e9e0782bfb50f1884649ded28",
       "packages/yl_player_cast_player_adapter/lib/yl_player_cast_player_adapter.dart": "5a8a8f46b06aeccca8f6df832e0bb5893b0797a9afef422b0d37f608ce87d984",
       "packages/yl_player_cast_player_adapter/pubspec.yaml": "f96cf1c93ddfcdde97c54f5464bda927af9e48b906b80f5a566c0a07f2ecb42f",
-      "packages/yl_player_media_core/CHANGELOG.md": "bd2b21053d1aba9794a5be5a4a4f21b647a4a19acf09ec52627d32fac30ff1a9",
+      "packages/yl_player_media_core/.pubignore": "a8f96773259e605edafe9929831b40c157e95fecddf4b132ecf6e3b75cf8481a",
+      "packages/yl_player_media_core/CHANGELOG.md": "14d96552104786c49ffe93cff588803fd222cfabf787dcdbf190be8be980d22d",
       "packages/yl_player_media_core/LICENSE": "54bac49375e118f24f71b6f59ba659775667440695a137ae1c9a399a668c2aa0",
       "packages/yl_player_media_core/LICENSES/FFmpeg-LGPL-2.1-or-later.txt": "75699c19c96232163a9094b942faa2ee783ecf5ba8669b780ea002758ee1f116",
       "packages/yl_player_media_core/LICENSES/Opus-BSD.txt": "01e1167d54a096d123cf6dfbbeb19587278845c6481d2d66d545669846079551",
       "packages/yl_player_media_core/LICENSES/dav1d-BSD.txt": "dd92c3c2247c5651606fc23a5e2d6a1ebc5ace9a3e49cbde0e12f05ad1cb1ee5",
-      "packages/yl_player_media_core/README.md": "b9e2edcb7328b5f53a93fcd77cb32b3a0ea5edadecf147c659ddbd6c25f44706",
-      "packages/yl_player_media_core/THIRD_PARTY_NOTICES.md": "26591b7b0c939a412af074a8166cf23781f592633294eb0452d407b6906ac957",
+      "packages/yl_player_media_core/README.md": "f8f6e5214824a514254e7dce99fcb5a0342119d75cfcf93d5eeef6d1a1ccd823",
+      "packages/yl_player_media_core/THIRD_PARTY_NOTICES.md": "b5819e89e3cdd1067fbb91820b3c32e8440dc11a63fc1bbfd04b208f9e86f940",
       "packages/yl_player_media_core/darwin/native/YlFFmpegBridge/YlFELBridge.inc": "1e3e2ce10591b2b8561f1b6676beee313326d4796f7126a2a3a46e55d70d9973",
       "packages/yl_player_media_core/darwin/native/YlFFmpegBridge/YlFFmpegBridge.m": "a132e48fc4229a2406c725506d07b5b8a35d9fb79c8aeeb2e6b6b294385a2abb",
       "packages/yl_player_media_core/darwin/native/YlFFmpegBridge/YlSoftwareVideoBridge.inc": "32361c2a507f2ff914aec53d531543b58e7769c4316e03d9cfdb63eb762f45c3",
       "packages/yl_player_media_core/darwin/native/YlFFmpegBridge/YlVorbisBridge.inc": "51f44a92c106cb5ae4c1b92d5f8f2874104fa7aaf8f402e5a1661369c3f28522",
       "packages/yl_player_media_core/darwin/native/YlFFmpegBridge/include/YlFFmpegBridge.h": "9c9b903c922366b3a7460633e08fd2d5b94750eff8afb48ad13166e6ed4a6020",
       "packages/yl_player_media_core/darwin/native/YlFFmpegBridge/module.modulemap": "07b626cfd01759b3d6586317975779dadc3afad2611abbdf92e03ca7db0bea40",
-      "packages/yl_player_media_core/darwin/yl_player_media_core.podspec": "6861f975d1dfa06c58b088708c510c22e684301d50b8d6d51d68241042b65571",
+      "packages/yl_player_media_core/darwin/yl_player_media_core.podspec": "798dca880596a81660234bd4ad897c5a77e3efe83c36706357791d52ded08cab",
+      "packages/yl_player_media_core/darwin/yl_player_media_core/Frameworks/YlFFmpegBridge.xcframework.zip": "9f793d7da1643731cde32213f0674eac49122b584aa08ea7cf6c0bfbee74df96",
       "packages/yl_player_media_core/darwin/yl_player_media_core/Frameworks/YlFFmpegBridge.xcframework/Info.plist": "ca81b15b1b3a63e168749a4264517398d1a4e848d211dc5b9234fd269b52b552",
       "packages/yl_player_media_core/darwin/yl_player_media_core/Frameworks/YlFFmpegBridge.xcframework/ios-arm64/YlFFmpegBridge.framework/Headers/YlFFmpegBridge.h": "9c9b903c922366b3a7460633e08fd2d5b94750eff8afb48ad13166e6ed4a6020",
       "packages/yl_player_media_core/darwin/yl_player_media_core/Frameworks/YlFFmpegBridge.xcframework/ios-arm64/YlFFmpegBridge.framework/Info.plist": "0d607ac3ede166cb2d2667d809276f7f03729cfbdf19fb71eb9fc4c6efe4e4c1",
@@ -454,7 +468,7 @@
       "packages/yl_player_media_core/darwin/yl_player_media_core/Frameworks/YlFFmpegBridge.xcframework/macos-arm64_x86_64/YlFFmpegBridge.framework/Versions/A/YlFFmpegBridge": "d6b0ceb6e42f1cd0e76bf0035051c02dc86a86a92fe1b32e86ffb2f811a2cf15",
       "packages/yl_player_media_core/darwin/yl_player_media_core/Frameworks/YlFFmpegBridge.xcframework/macos-arm64_x86_64/YlFFmpegBridge.framework/Versions/Current": "68a65c548625c8436a337b1f025d41bb7c559fbca7aed668f693444913c64539",
       "packages/yl_player_media_core/darwin/yl_player_media_core/Frameworks/YlFFmpegBridge.xcframework/macos-arm64_x86_64/YlFFmpegBridge.framework/YlFFmpegBridge": "8cee0e96c86fd4b2ac30d5e4c89c940c30c55c44d43a62f27f5a65e3ea70a193",
-      "packages/yl_player_media_core/darwin/yl_player_media_core/Package.swift": "9caf4c6390277b844da66d6907e47a3fbcf7205d9022db374c7a5ac02336879e",
+      "packages/yl_player_media_core/darwin/yl_player_media_core/Package.swift": "78a2d54c140af2b26bae93d13f87c133946aadb209edaed0e6214bedb9a1f2a6",
       "packages/yl_player_media_core/darwin/yl_player_media_core/Sources/yl_player_media_core/Dependencies/NativePlayerError.swift": "3200aa5f7d8b2f95a3d7694f4d097d4749c1d8c3bb883797e71bad200ee9bad4",
       "packages/yl_player_media_core/darwin/yl_player_media_core/Sources/yl_player_media_core/Dependencies/YlFallbackContainer.swift": "f861c68157899b5e8eb57044aeccd249b8cba60efd57300282a99a422c0ae9f9",
       "packages/yl_player_media_core/darwin/yl_player_media_core/Sources/yl_player_media_core/Dependencies/YlInt64.swift": "243dc610ede1a8b79a024bd597dcd07df5a4afd4e5e2dae626ed79d401f2892b",
@@ -495,6 +509,7 @@
       "packages/yl_player_media_core/tool/apple_ffmpeg/patches/dav1d-owned-pictures.patch": "de4cf4bf7944d396ba2c4350abddd12559218599bd6eed8823c5e7fecb3dc13c",
       "packages/yl_player_media_core/tool/apple_ffmpeg/patches/vorbis-aarch64-zero-coupling.patch": "2c64fba387b9240cdc7d65ef5fcea52a965389b88d88d3d0ad472dcd9d26f851",
       "packages/yl_player_media_core/tool/apple_ffmpeg/software_video_reference.py": "d9b4a02547bd40037912ffcd772cc885d04edc98cb589e40f359eeda30526c2e",
+      "packages/yl_player_media_core/tool/apple_ffmpeg/swiftpm_archive.py": "6b389cb22a195dc9dcb028e4566f8fc5789514f2dd97de0a8b7ead2970c0ce50",
       "packages/yl_player_media_core/tool/apple_ffmpeg/test_audio_codecs.m": "646993f7159004393b902db267425d92e0b02da7ab3fa2a4617d1762639495cc",
       "packages/yl_player_media_core/tool/apple_ffmpeg/test_audio_codecs.sh": "52641c404e5271b38c8337ebe81ff45d268200e78d4edc3132073edb1209f765",
       "packages/yl_player_media_core/tool/apple_ffmpeg/test_avi.m": "ed495a15c305752462e71fdd141c3531702a14c6be2c5772cba92bd3c4d0b59e",
@@ -557,7 +572,7 @@
       "packages/yl_player_platform_interface/LICENSE": "54bac49375e118f24f71b6f59ba659775667440695a137ae1c9a399a668c2aa0",
       "packages/yl_player_platform_interface/README.md": "df781c5b18a7cc9978425010fa2c34521db3b37b24b3b5071f7e87646c0259d2",
       "packages/yl_player_platform_interface/analysis_options.yaml": "df692318073ecc5f3b8a759a1f9338eb21995900d3c2bc1fbcd2c7780a1c7c6e",
-      "packages/yl_player_platform_interface/lib/src/diagnostics/safe_diagnostics.dart": "d971c816be44a1c41b1ea9ab2126e72b5b054a789b78641c1c2402a18164ed61",
+      "packages/yl_player_platform_interface/lib/src/diagnostics/safe_diagnostics.dart": "2973e30f0b491d919ebf5ddb1c6b483779582d6c170155b103d95f871c2fd0f5",
       "packages/yl_player_platform_interface/lib/src/drm/drm_config.dart": "5d7394c18f7102a4fe4084d0b90cb553322cf8c09499515fc0236ea66c62c6ff",
       "packages/yl_player_platform_interface/lib/src/drm/drm_transport.dart": "36187192ee95c9878eed22bd9464b2617c1b9f209f63c6199278384b617e0517",
       "packages/yl_player_platform_interface/lib/src/model/capabilities.dart": "b6f0881c6fb686b340c332bfca0cf941ef40c2972d2511a79a6bd54c509beb61",
@@ -586,7 +601,7 @@
       "packages/yl_player_platform_interface/lib/src/platform/platform_player.dart": "31d47057b1fc4f9968c53a125131908b8ebe7a59da5e9a54aace5f002f44e7ab",
       "packages/yl_player_platform_interface/lib/src/platform/player_platform.dart": "7a3dbf8b343870deaa47fb8ed18b228016e150d677540bbfce8110e7c3c7bee9",
       "packages/yl_player_platform_interface/lib/src/source/http_request.dart": "f01619be18f6f8b871057227ba3049dd0048b7eb1a3d0cb8e19e1611464ad77d",
-      "packages/yl_player_platform_interface/lib/src/source/media_source.dart": "202834d22067d7e66334f02aa947434157cbde13f161b276a6b9213132015514",
+      "packages/yl_player_platform_interface/lib/src/source/media_source.dart": "5e38a16e5c1bfa8205c3e4a8d5c937dcc6911b47a458519ece6fa283367ed671",
       "packages/yl_player_platform_interface/lib/src/testing/platform_conformance.dart": "8cdc0a45fe9f9d82b0fe4e3098f8cf0e485f33ca8cf3509648ba7d527d947cbf",
       "packages/yl_player_platform_interface/lib/src/validation/state_validation.dart": "d4fbd7dfbe61c16387e1ae9c3d1bbeebcc9285d6d9ed6fbf2d926e0107c6e347",
       "packages/yl_player_platform_interface/lib/src/validation/subtitle_validation.dart": "e96723041113be76ad3cc28775e49625da61bac995db5b80ad65b47c2a83fa36",
@@ -595,13 +610,13 @@
       "packages/yl_player_platform_interface/lib/yl_player_platform_interface.dart": "e165260e7f6c3a8427f172106337dae73634de60cda5a01430201274f0ca8087",
       "packages/yl_player_platform_interface/pubspec.yaml": "381a2f0cd2ce134d23a53757f86144c1733aef994bb98640605c1fdc95a83950",
       "packages/yl_player_source_resolver/.gitignore": "b3e3b41b680a71121c285a1cf7fead55d33cc3297a411821c22f7a4d49483c87",
-      "packages/yl_player_source_resolver/CHANGELOG.md": "22e932eb2d2e3f385802a4a0bb9d13e53351331e6daf53a90e3ef98564c5e87f",
+      "packages/yl_player_source_resolver/CHANGELOG.md": "b9d8be3dfedfd829f4ffffabd79a3e0a6b0a0d8080b75bc52a9d72a5ecd40bb2",
       "packages/yl_player_source_resolver/LICENSE": "54bac49375e118f24f71b6f59ba659775667440695a137ae1c9a399a668c2aa0",
-      "packages/yl_player_source_resolver/README.md": "0dbf12d7dffd18e14d3248ba096407205b67c30e32a27cda161b1ff8ddd2c854",
-      "packages/yl_player_source_resolver/hook/build.dart": "26f4ced63b2f398c08a69d8ff6890ecee5c4470ba5be2c6bce1d9a7f3adc2c4b",
+      "packages/yl_player_source_resolver/README.md": "f7992cc9266f7ea51c92fa22b8a95417e092446a6790e2fbc52e36dc66debff4",
+      "packages/yl_player_source_resolver/hook/build.dart": "37241652afd25735be2a1bcaad8f840f52184afb9d71aa64357b255af2e55b8c",
       "packages/yl_player_source_resolver/lib/src/native_runtime.dart": "e9074108d45a2eabcf0b79375bc763117397db05d7c8863481b1a7190f215404",
       "packages/yl_player_source_resolver/lib/src/script_http.dart": "f90be3908e77ea969224bce2fde2b0228c720379e62ef494d596190678e91826",
-      "packages/yl_player_source_resolver/lib/src/script_models.dart": "377c67b81049f1af1dde0538179ae059571e13d47871619559c597dfa8a10719",
+      "packages/yl_player_source_resolver/lib/src/script_models.dart": "be861383ce3d0df6d7c34d8309c8a257bf1668f97bcd27fd9abcab0dbcb76ba3",
       "packages/yl_player_source_resolver/lib/src/script_resolver.dart": "6f39aeab8a39031ce0b8cfea42761da8bcb1caa1102957f2905aedeb933512a0",
       "packages/yl_player_source_resolver/lib/yl_player_source_resolver.dart": "32da8c3bbdf83c90d058eba0d1f5827b866bcdd9c620839bbb4ba1b0ba932231",
       "packages/yl_player_source_resolver/pubspec.yaml": "4adf810993db446e71f41db1b24fbc23bbba3de1d7e497bf719d613f0c56ab01",
@@ -636,7 +651,7 @@
       "pubspec.lock": "6eb931531ba406893ba260af8588618c98eb2630f768c1ea52b4c742bb8b284d",
       "pubspec.yaml": "652590faa81a0cb1e952c7f877ed3c87b02be9982fd3f803cf4d865a96366df1"
     },
-    "sha256": "68c8142cf64f3d27e1019c838d4b2d809df0d1b522abb5f71798be3ebb176e41"
+    "sha256": "5d53f40cd7bd44005f71e65f95643583c6404aa98af0add394bb08ada204a739"
   },
   "evidence": {
     "p01": {
@@ -2388,6 +2403,181 @@
       "path": "docs/superpowers/reports/2026-12-20-android-fallback-audio.md",
       "sha256": "1dda9fe30e40612a3f78c79320c6ea78b8f937541c267e0c1eb167e8b9333865",
       "kind": "report"
+    },
+    "release-revalidation-1220": {
+      "path": "docs/superpowers/reports/2026-12-20-release-revalidation.md",
+      "sha256": "3595b4905156bc505fc1c5bca7c064b69b0dc7da2d9a6b6995f178b2ba17679e",
+      "kind": "report"
+    },
+    "source-review-1220": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/source-review.json",
+      "sha256": "7332c20e261546555becf4b802c2632c5686a9bf5651216b11ec7e594558019f",
+      "kind": "report"
+    },
+    "release-tests-1220": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/checks.json",
+      "sha256": "cb896401f3bf5c7ec8688f055c595798e88c1c539e9fb3f2e5c05ddcc388bcf9",
+      "kind": "report"
+    },
+    "review-1220-ios-err-01": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/acceptance/ios-err-01.json",
+      "sha256": "b3c555a7c69109dbb20356a0c20ad0cd7b91305bd609f8f1c7230a9c3395bf80",
+      "kind": "acceptance"
+    },
+    "review-1220-macos-err-01": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/acceptance/macos-err-01.json",
+      "sha256": "04ccf7f4b1dd83d48067bc283635d14947581ebe63a54a53940cb1f80c1a5eba",
+      "kind": "acceptance"
+    },
+    "review-1220-ios-err-02": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/acceptance/ios-err-02.json",
+      "sha256": "9a4cb5e6e2618e5b121c6374193ee55ee7185f4f469d4301dcf0952b0d32e4c3",
+      "kind": "acceptance"
+    },
+    "review-1220-macos-err-02": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/acceptance/macos-err-02.json",
+      "sha256": "669fce5abbe6fe928d694b3e9de106471ef23c7c9b21384e5dc72af6e40b1d5c",
+      "kind": "acceptance"
+    },
+    "review-1220-ios-err-03": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/acceptance/ios-err-03.json",
+      "sha256": "7cbdccfdf1a9d8612619ffca3bacefe62bbdffa60e062a741b3060cfbe6dab10",
+      "kind": "acceptance"
+    },
+    "review-1220-macos-err-03": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/acceptance/macos-err-03.json",
+      "sha256": "68f0fb7ee5c6e8a9e28201b18526e8d42c1dea96eddc5bc53e2531176c71f89e",
+      "kind": "acceptance"
+    },
+    "review-1220-android-err-04": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/acceptance/android-err-04.json",
+      "sha256": "34c9806461cfdab92d7ac60e5b120a11c5c82484e075c933b1a539679cd77c16",
+      "kind": "acceptance"
+    },
+    "review-1220-ios-err-04": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/acceptance/ios-err-04.json",
+      "sha256": "d9557f0e13dc5cef65572fa7a8f34851a1fb44b9a892a16cbffaf79b7813016b",
+      "kind": "acceptance"
+    },
+    "review-1220-macos-err-04": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/acceptance/macos-err-04.json",
+      "sha256": "d317d53a417320fb02055f3670ed83623fbde530b74f1fc6f162f59e5781a337",
+      "kind": "acceptance"
+    },
+    "review-1220-android-err-05": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/acceptance/android-err-05.json",
+      "sha256": "ab5ec65aba746a0c938919e8630850035b31c2e361126a299e6deca6ae4cc313",
+      "kind": "acceptance"
+    },
+    "review-1220-ios-err-05": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/acceptance/ios-err-05.json",
+      "sha256": "0075146012aff977e1f99f97be5e9f956a01e6d732ec656cd80c99d1973ef4d6",
+      "kind": "acceptance"
+    },
+    "review-1220-macos-err-05": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/acceptance/macos-err-05.json",
+      "sha256": "c34034430d7ec7724b9826f62888264a16faad58c0da667a9df9d8d4e4c0f416",
+      "kind": "acceptance"
+    },
+    "review-1220-ios-err-06": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/acceptance/ios-err-06.json",
+      "sha256": "9c3daf1fd39e31b69dbd5c2fad7ed0e39c8ede4cea16d2768c18134d6a3cca34",
+      "kind": "acceptance"
+    },
+    "review-1220-macos-err-06": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/acceptance/macos-err-06.json",
+      "sha256": "d74eb72e04f78dacfc003d40a3770f95ed3815fb1a691a42aa4674adf2484ec5",
+      "kind": "acceptance"
+    },
+    "review-1220-ios-err-08": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/acceptance/ios-err-08.json",
+      "sha256": "287eef6cda8ce43628985e11b2b4693b1c2cc1f3becffe43ff2b74138087ab37",
+      "kind": "acceptance"
+    },
+    "review-1220-macos-err-08": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/acceptance/macos-err-08.json",
+      "sha256": "9d7fcd2eae78b0e56be459af05c0a7028cfe7a33cda00236f1d322f5ce5b9769",
+      "kind": "acceptance"
+    },
+    "review-1220-ios-err-10": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/acceptance/ios-err-10.json",
+      "sha256": "10b7edccf2f0f101c2396bd66cfd5a06bdc589fb2b6f9165ae4e00b604b148f1",
+      "kind": "acceptance"
+    },
+    "review-1220-macos-err-10": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/acceptance/macos-err-10.json",
+      "sha256": "30300fb61344fcefcf93629577657a48237c9ef4392d850ecbe3c0be8740d4cb",
+      "kind": "acceptance"
+    },
+    "review-1220-ios-err-11": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/acceptance/ios-err-11.json",
+      "sha256": "4bcfbcc7a00fda9f6e90a7d7ea9eaa61e167ba0bce0ffdc75d2fbbc2e15bb0da",
+      "kind": "acceptance"
+    },
+    "review-1220-macos-err-11": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/acceptance/macos-err-11.json",
+      "sha256": "a6d13eb44693edecdd602826482c686ece0121e1363ab4e84a37369be3203fc7",
+      "kind": "acceptance"
+    },
+    "review-1220-ios-err-12": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/acceptance/ios-err-12.json",
+      "sha256": "917f169038bd00370c654028d0bed24892a2dfa090c7efc55526c20abc97602f",
+      "kind": "acceptance"
+    },
+    "review-1220-macos-err-12": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/acceptance/macos-err-12.json",
+      "sha256": "c144fa9000878465a2ed8ec2038cb9b8db488bf1f53506d9f07560673fca4fc7",
+      "kind": "acceptance"
+    },
+    "review-1220-ios-reg-api": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/acceptance/ios-reg-api.json",
+      "sha256": "ec4567391e2aff927d1efa978a10b6cb42ebc40b9566ee310bfb7d0d4b35edd1",
+      "kind": "acceptance"
+    },
+    "review-1220-macos-reg-api": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/acceptance/macos-reg-api.json",
+      "sha256": "161070f730c845c0db75f3e8ce58f13106d29d539501ace3f0902dbb10cb25f6",
+      "kind": "acceptance"
+    },
+    "review-1220-ios-reg-buf": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/acceptance/ios-reg-buf.json",
+      "sha256": "9b6f759fb3a309f5f7460b70fa178eddc81384a933be767362860a3f301d9afe",
+      "kind": "acceptance"
+    },
+    "review-1220-macos-reg-buf": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/acceptance/macos-reg-buf.json",
+      "sha256": "4732817eb87ebbfd1491d7b86fd8fbc66f1d0a89fd796aee318f48c54f08f784",
+      "kind": "acceptance"
+    },
+    "review-1220-ios-reg-dec": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/acceptance/ios-reg-dec.json",
+      "sha256": "8416d774cc124b62d1a04ca6727ebd3cc2c9e80926a3405977b2654dec7caa72",
+      "kind": "acceptance"
+    },
+    "review-1220-macos-reg-dec": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/acceptance/macos-reg-dec.json",
+      "sha256": "1b991ec87db0f12c36404b0bb3afa3988eba89776c5043e04bdd685fedd24bb9",
+      "kind": "acceptance"
+    },
+    "review-1220-ios-reg-life": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/acceptance/ios-reg-life.json",
+      "sha256": "9750ecb2961f8ab80d3aadacc18db8c2af4ea14bd32df37e45111e17a98075ee",
+      "kind": "acceptance"
+    },
+    "review-1220-macos-reg-life": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/acceptance/macos-reg-life.json",
+      "sha256": "30af5ef0b0e6c5990597b4b3016080fb364bd1350af543519e133a6f9cd0e6ca",
+      "kind": "acceptance"
+    },
+    "review-1220-ios-reg-net": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/acceptance/ios-reg-net.json",
+      "sha256": "4f002949eb3acf7acaea3cb5f65a0ed2d27a0db749364eb1e7cacbf564bcb3c0",
+      "kind": "acceptance"
+    },
+    "review-1220-macos-reg-net": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/acceptance/macos-reg-net.json",
+      "sha256": "6f7b792ab7328487a336cbacb0f895150c978f23f7730beb70c9bfcdfa89c35f",
+      "kind": "acceptance"
     }
   },
   "rows": [
@@ -3192,9 +3382,10 @@
         "apple-subscription-refresh-20261201",
         "apple-live-errors-and-release-consumers-20261201",
         "apple-1202-consumer-err01",
-        "apple-1202-ios-err-01-acceptance"
+        "apple-1202-ios-err-01-acceptance",
+        "review-1220-ios-err-01"
       ],
-      "acceptance": "apple-1202-ios-err-01-acceptance",
+      "acceptance": "review-1220-ios-err-01",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -3210,16 +3401,17 @@
         "apple-subscription-refresh-20261201",
         "apple-live-errors-and-release-consumers-20261201",
         "apple-1202-consumer-err01",
-        "apple-1202-macos-err-01-acceptance"
+        "apple-1202-macos-err-01-acceptance",
+        "review-1220-macos-err-01"
       ],
-      "acceptance": "apple-1202-macos-err-01-acceptance",
+      "acceptance": "review-1220-macos-err-01",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
       "requirement": "ERR-02",
       "platform": "android",
       "implementation": "implemented",
-      "verification": "passed",
+      "verification": "not_run",
       "evidence": [
         "p05",
         "p06",
@@ -3233,10 +3425,11 @@
         "android-mitv-distribution-dns-20261202",
         "android-mitv-distribution-dns-fix-20261202",
         "android-mitv-dash-fix-network-control-20261202",
-        "apple-1202-android-err-02-acceptance"
+        "apple-1202-android-err-02-acceptance",
+        "release-revalidation-1220"
       ],
-      "acceptance": "apple-1202-android-err-02-acceptance",
-      "nextAction": "revalidate-on-relevant-source-or-acceptance-change"
+      "acceptance": null,
+      "nextAction": "recheck-android-dns-classification-and-retry-budget-on-current-transport"
     },
     {
       "requirement": "ERR-02",
@@ -3251,9 +3444,10 @@
         "remaining-local-acceptance-20261028",
         "apple-dash-network-20261130",
         "apple-live-errors-and-release-consumers-20261201",
-        "apple-1202-ios-err-02-acceptance"
+        "apple-1202-ios-err-02-acceptance",
+        "review-1220-ios-err-02"
       ],
-      "acceptance": "apple-1202-ios-err-02-acceptance",
+      "acceptance": "review-1220-ios-err-02",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -3270,16 +3464,17 @@
         "apple-dash-network-20261130",
         "apple-live-errors-and-release-consumers-20261201",
         "macos-local-name-dash-timeout-20261202",
-        "apple-1202-macos-err-02-acceptance"
+        "apple-1202-macos-err-02-acceptance",
+        "review-1220-macos-err-02"
       ],
-      "acceptance": "apple-1202-macos-err-02-acceptance",
+      "acceptance": "review-1220-macos-err-02",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
       "requirement": "ERR-03",
       "platform": "android",
       "implementation": "implemented",
-      "verification": "passed",
+      "verification": "not_run",
       "evidence": [
         "p05",
         "p06",
@@ -3292,10 +3487,11 @@
         "android-mitv-request-budgets-consumer-20261122",
         "android-mitv-http-403-20261202",
         "android-mitv-release-consumer-403-20261202",
-        "apple-1202-android-err-03-acceptance"
+        "apple-1202-android-err-03-acceptance",
+        "release-revalidation-1220"
       ],
-      "acceptance": "apple-1202-android-err-03-acceptance",
-      "nextAction": "revalidate-on-relevant-source-or-acceptance-change"
+      "acceptance": null,
+      "nextAction": "recheck-android-403-refusal-range-and-authenticated-manifest-recovery"
     },
     {
       "requirement": "ERR-03",
@@ -3314,9 +3510,10 @@
         "apple-http-403-boundaries-20261201",
         "apple-live-errors-and-release-consumers-20261201",
         "apple-1202-consumer-err03",
-        "apple-1202-ios-err-03-acceptance"
+        "apple-1202-ios-err-03-acceptance",
+        "review-1220-ios-err-03"
       ],
-      "acceptance": "apple-1202-ios-err-03-acceptance",
+      "acceptance": "review-1220-ios-err-03",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -3336,9 +3533,10 @@
         "apple-http-403-boundaries-20261201",
         "apple-live-errors-and-release-consumers-20261201",
         "apple-1202-consumer-err03",
-        "apple-1202-macos-err-03-acceptance"
+        "apple-1202-macos-err-03-acceptance",
+        "review-1220-macos-err-03"
       ],
-      "acceptance": "apple-1202-macos-err-03-acceptance",
+      "acceptance": "review-1220-macos-err-03",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -3354,10 +3552,11 @@
         "android-oppo-dash-network-and-resolver-20261121",
         "android-mitv-remaining-acceptance-20261122",
         "android-mitv-errors-20261202",
-        "apple-1202-android-err-04-acceptance"
+        "apple-1202-android-err-04-acceptance",
+        "review-1220-android-err-04"
       ],
-      "acceptance": "apple-1202-android-err-04-acceptance",
-      "nextAction": "revalidate-on-relevant-source-or-acceptance-change"
+      "acceptance": "review-1220-android-err-04",
+      "nextAction": "retain-source-bound-acceptance"
     },
     {
       "requirement": "ERR-04",
@@ -3372,9 +3571,10 @@
         "apple-script-runtime-20261201",
         "apple-live-errors-and-release-consumers-20261201",
         "apple-1202-consumer-resolver-and-fallback",
-        "apple-1202-ios-err-04-acceptance"
+        "apple-1202-ios-err-04-acceptance",
+        "review-1220-ios-err-04"
       ],
-      "acceptance": "apple-1202-ios-err-04-acceptance",
+      "acceptance": "review-1220-ios-err-04",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -3390,9 +3590,10 @@
         "apple-script-runtime-20261201",
         "apple-live-errors-and-release-consumers-20261201",
         "apple-1202-consumer-resolver-and-fallback",
-        "apple-1202-macos-err-04-acceptance"
+        "apple-1202-macos-err-04-acceptance",
+        "review-1220-macos-err-04"
       ],
-      "acceptance": "apple-1202-macos-err-04-acceptance",
+      "acceptance": "review-1220-macos-err-04",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -3408,10 +3609,11 @@
         "android-oppo-dash-network-and-resolver-20261121",
         "android-mitv-remaining-acceptance-20261122",
         "android-mitv-errors-20261202",
-        "apple-1202-android-err-05-acceptance"
+        "apple-1202-android-err-05-acceptance",
+        "review-1220-android-err-05"
       ],
-      "acceptance": "apple-1202-android-err-05-acceptance",
-      "nextAction": "revalidate-on-relevant-source-or-acceptance-change"
+      "acceptance": "review-1220-android-err-05",
+      "nextAction": "retain-source-bound-acceptance"
     },
     {
       "requirement": "ERR-05",
@@ -3426,9 +3628,10 @@
         "apple-script-runtime-20261201",
         "apple-live-errors-and-release-consumers-20261201",
         "apple-1202-consumer-resolver-and-fallback",
-        "apple-1202-ios-err-05-acceptance"
+        "apple-1202-ios-err-05-acceptance",
+        "review-1220-ios-err-05"
       ],
-      "acceptance": "apple-1202-ios-err-05-acceptance",
+      "acceptance": "review-1220-ios-err-05",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -3444,16 +3647,17 @@
         "apple-script-runtime-20261201",
         "apple-live-errors-and-release-consumers-20261201",
         "apple-1202-consumer-resolver-and-fallback",
-        "apple-1202-macos-err-05-acceptance"
+        "apple-1202-macos-err-05-acceptance",
+        "review-1220-macos-err-05"
       ],
-      "acceptance": "apple-1202-macos-err-05-acceptance",
+      "acceptance": "review-1220-macos-err-05",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
       "requirement": "ERR-06",
       "platform": "android",
       "implementation": "implemented",
-      "verification": "passed",
+      "verification": "not_run",
       "evidence": [
         "p05",
         "p04",
@@ -3465,10 +3669,11 @@
         "android-mitv-remaining-acceptance-20261122",
         "android-mitv-decoder-playback-retest-20261122",
         "android-mitv-distribution-rtmp-20261202",
-        "apple-1202-android-err-06-acceptance"
+        "apple-1202-android-err-06-acceptance",
+        "release-revalidation-1220"
       ],
-      "acceptance": "apple-1202-android-err-06-acceptance",
-      "nextAction": "revalidate-on-relevant-source-or-acceptance-change"
+      "acceptance": null,
+      "nextAction": "repeat-android-handshake-disconnect-and-reconnect-budget-on-two-servers"
     },
     {
       "requirement": "ERR-06",
@@ -3483,10 +3688,11 @@
         "remaining-local-acceptance-20261028",
         "apple-live-errors-and-release-consumers-20261201",
         "apple-rtmp-faults-20261202",
-        "apple-1202-ios-err-06-acceptance"
+        "apple-1202-ios-err-06-acceptance",
+        "review-1220-ios-err-06"
       ],
-      "acceptance": "apple-1202-ios-err-06-acceptance",
-      "nextAction": "revalidate-on-relevant-source-or-acceptance-change"
+      "acceptance": "review-1220-ios-err-06",
+      "nextAction": "retain-source-bound-acceptance"
     },
     {
       "requirement": "ERR-06",
@@ -3501,10 +3707,11 @@
         "remaining-local-acceptance-20261028",
         "apple-live-errors-and-release-consumers-20261201",
         "apple-rtmp-faults-20261202",
-        "apple-1202-macos-err-06-acceptance"
+        "apple-1202-macos-err-06-acceptance",
+        "review-1220-macos-err-06"
       ],
-      "acceptance": "apple-1202-macos-err-06-acceptance",
-      "nextAction": "revalidate-on-relevant-source-or-acceptance-change"
+      "acceptance": "review-1220-macos-err-06",
+      "nextAction": "retain-source-bound-acceptance"
     },
     {
       "requirement": "ERR-07",
@@ -3554,7 +3761,7 @@
       "requirement": "ERR-08",
       "platform": "android",
       "implementation": "implemented",
-      "verification": "passed",
+      "verification": "not_run",
       "evidence": [
         "p03",
         "remaining-acceptance-20261026",
@@ -3567,10 +3774,11 @@
         "android-process-budget-20261201",
         "android-mitv-errors-20261202",
         "android-cph2065-err-08",
-        "android-cph2065-err-08-acceptance"
+        "android-cph2065-err-08-acceptance",
+        "release-revalidation-1220"
       ],
-      "acceptance": "android-cph2065-err-08-acceptance",
-      "nextAction": "retain-source-bound-acceptance"
+      "acceptance": null,
+      "nextAction": "repeat-android-strict-rejection-cpu-exhaustion-and-recovery-on-admitted-device"
     },
     {
       "requirement": "ERR-08",
@@ -3585,10 +3793,11 @@
         "decoder-errors-20261201",
         "apple-decoder-errors-20261201",
         "iphone-dvd-err08-qualification",
-        "apple-1202-ios-err-08-acceptance"
+        "apple-1202-ios-err-08-acceptance",
+        "review-1220-ios-err-08"
       ],
-      "acceptance": "apple-1202-ios-err-08-acceptance",
-      "nextAction": "revalidate-on-relevant-source-or-acceptance-change"
+      "acceptance": "review-1220-ios-err-08",
+      "nextAction": "retain-source-bound-acceptance"
     },
     {
       "requirement": "ERR-08",
@@ -3603,10 +3812,11 @@
         "decoder-errors-20261201",
         "apple-decoder-errors-20261201",
         "macos-av1-err08-qualification",
-        "apple-1202-macos-err-08-acceptance"
+        "apple-1202-macos-err-08-acceptance",
+        "review-1220-macos-err-08"
       ],
-      "acceptance": "apple-1202-macos-err-08-acceptance",
-      "nextAction": "revalidate-on-relevant-source-or-acceptance-change"
+      "acceptance": "review-1220-macos-err-08",
+      "nextAction": "retain-source-bound-acceptance"
     },
     {
       "requirement": "ERR-09",
@@ -3656,7 +3866,7 @@
       "requirement": "ERR-10",
       "platform": "android",
       "implementation": "implemented",
-      "verification": "passed",
+      "verification": "not_run",
       "evidence": [
         "p02",
         "remaining-acceptance-20261026",
@@ -3668,10 +3878,11 @@
         "android-mitv-signed-subtitle-boundaries-20261202",
         "android-mitv-signed-subtitle-window-fix-20261202",
         "android-mitv-final-manual-subtitles-20261202",
-        "apple-1202-android-err-10-acceptance"
+        "apple-1202-android-err-10-acceptance",
+        "release-revalidation-1220"
       ],
-      "acceptance": "apple-1202-android-err-10-acceptance",
-      "nextAction": "revalidate-on-relevant-source-or-acceptance-change"
+      "acceptance": null,
+      "nextAction": "repeat-android-subtitle-command-isolation-and-video-recovery-during-switches"
     },
     {
       "requirement": "ERR-10",
@@ -3684,9 +3895,10 @@
         "remaining-main-merge-20261027",
         "remaining-local-acceptance-20261028",
         "apple-subtitle-isolation-20261201",
-        "apple-1202-ios-err-10-acceptance"
+        "apple-1202-ios-err-10-acceptance",
+        "review-1220-ios-err-10"
       ],
-      "acceptance": "apple-1202-ios-err-10-acceptance",
+      "acceptance": "review-1220-ios-err-10",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -3700,16 +3912,17 @@
         "remaining-main-merge-20261027",
         "remaining-local-acceptance-20261028",
         "apple-subtitle-isolation-20261201",
-        "apple-1202-macos-err-10-acceptance"
+        "apple-1202-macos-err-10-acceptance",
+        "review-1220-macos-err-10"
       ],
-      "acceptance": "apple-1202-macos-err-10-acceptance",
+      "acceptance": "review-1220-macos-err-10",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
       "requirement": "ERR-11",
       "platform": "android",
       "implementation": "implemented",
-      "verification": "passed",
+      "verification": "not_run",
       "evidence": [
         "p05",
         "remaining-acceptance-20261026",
@@ -3719,10 +3932,11 @@
         "android-mitv-request-budgets-consumer-20261122",
         "android-mitv-release-live-errors-20261202",
         "android-mitv-distribution-err11-err01-20261202",
-        "apple-1202-android-err-11-acceptance"
+        "apple-1202-android-err-11-acceptance",
+        "release-revalidation-1220"
       ],
-      "acceptance": "apple-1202-android-err-11-acceptance",
-      "nextAction": "revalidate-on-relevant-source-or-acceptance-change"
+      "acceptance": null,
+      "nextAction": "verify-android-multi-route-summary-order-and-references-after-transport-changes"
     },
     {
       "requirement": "ERR-11",
@@ -3736,9 +3950,10 @@
         "remaining-local-acceptance-20261028",
         "apple-live-errors-and-release-consumers-20261201",
         "apple-1202-consumer-resolver-and-fallback",
-        "apple-1202-ios-err-11-acceptance"
+        "apple-1202-ios-err-11-acceptance",
+        "review-1220-ios-err-11"
       ],
-      "acceptance": "apple-1202-ios-err-11-acceptance",
+      "acceptance": "review-1220-ios-err-11",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -3753,16 +3968,17 @@
         "remaining-local-acceptance-20261028",
         "apple-live-errors-and-release-consumers-20261201",
         "apple-1202-consumer-resolver-and-fallback",
-        "apple-1202-macos-err-11-acceptance"
+        "apple-1202-macos-err-11-acceptance",
+        "review-1220-macos-err-11"
       ],
-      "acceptance": "apple-1202-macos-err-11-acceptance",
+      "acceptance": "review-1220-macos-err-11",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
       "requirement": "ERR-12",
       "platform": "android",
       "implementation": "implemented",
-      "verification": "passed",
+      "verification": "not_run",
       "evidence": [
         "p01",
         "p05",
@@ -3780,10 +3996,11 @@
         "android-mitv-release-stateerror-fix-20261202",
         "android-mitv-distribution-err12-20261202",
         "android-mitv-err12-final-20261202",
-        "apple-1202-android-err-12-acceptance"
+        "apple-1202-android-err-12-acceptance",
+        "release-revalidation-1220"
       ],
-      "acceptance": "apple-1202-android-err-12-acceptance",
-      "nextAction": "revalidate-on-relevant-source-or-acceptance-change"
+      "acceptance": null,
+      "nextAction": "repeat-android-cancel-stale-and-unknown-error-correlation-in-release-consumer"
     },
     {
       "requirement": "ERR-12",
@@ -3798,9 +4015,10 @@
         "remaining-main-merge-20261027",
         "remaining-local-acceptance-20261028",
         "apple-live-errors-and-release-consumers-20261201",
-        "apple-1202-ios-err-12-acceptance"
+        "apple-1202-ios-err-12-acceptance",
+        "review-1220-ios-err-12"
       ],
-      "acceptance": "apple-1202-ios-err-12-acceptance",
+      "acceptance": "review-1220-ios-err-12",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -3816,16 +4034,17 @@
         "remaining-main-merge-20261027",
         "remaining-local-acceptance-20261028",
         "apple-live-errors-and-release-consumers-20261201",
-        "apple-1202-macos-err-12-acceptance"
+        "apple-1202-macos-err-12-acceptance",
+        "review-1220-macos-err-12"
       ],
-      "acceptance": "apple-1202-macos-err-12-acceptance",
+      "acceptance": "review-1220-macos-err-12",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
       "requirement": "REG-API",
       "platform": "android",
       "implementation": "implemented",
-      "verification": "passed",
+      "verification": "not_run",
       "evidence": [
         "p01",
         "p04",
@@ -3848,8 +4067,8 @@
         "android-foreground-load-failure-20261219",
         "android-track-during-prepare-20261220"
       ],
-      "acceptance": "apple-1202-android-reg-api-acceptance",
-      "nextAction": "revalidate-on-relevant-source-or-acceptance-change"
+      "acceptance": null,
+      "nextAction": "verify-android-callback-and-capability-contracts-with-current-release-consumers"
     },
     {
       "requirement": "REG-API",
@@ -3864,10 +4083,11 @@
         "remaining-main-merge-20261027",
         "remaining-local-acceptance-20261028",
         "local-publication-20261130",
-        "apple-1202-ios-reg-api-acceptance"
+        "apple-1202-ios-reg-api-acceptance",
+        "review-1220-ios-reg-api"
       ],
-      "acceptance": "apple-1202-ios-reg-api-acceptance",
-      "nextAction": "revalidate-on-relevant-source-or-acceptance-change"
+      "acceptance": "review-1220-ios-reg-api",
+      "nextAction": "retain-source-bound-acceptance"
     },
     {
       "requirement": "REG-API",
@@ -3882,10 +4102,11 @@
         "remaining-main-merge-20261027",
         "remaining-local-acceptance-20261028",
         "local-publication-20261130",
-        "apple-1202-macos-reg-api-acceptance"
+        "apple-1202-macos-reg-api-acceptance",
+        "review-1220-macos-reg-api"
       ],
-      "acceptance": "apple-1202-macos-reg-api-acceptance",
-      "nextAction": "revalidate-on-relevant-source-or-acceptance-change"
+      "acceptance": "review-1220-macos-reg-api",
+      "nextAction": "retain-source-bound-acceptance"
     },
     {
       "requirement": "REG-AUDIO",
@@ -3954,7 +4175,7 @@
       "requirement": "REG-BUF",
       "platform": "android",
       "implementation": "implemented",
-      "verification": "passed",
+      "verification": "not_run",
       "evidence": [
         "p03",
         "p04",
@@ -3977,8 +4198,8 @@
         "android-rtmp-a2dp-receipt-20261217",
         "android-rtmp-route-switch-20261217"
       ],
-      "acceptance": "apple-1202-android-reg-buf-acceptance",
-      "nextAction": "revalidate-on-relevant-source-or-acceptance-change"
+      "acceptance": null,
+      "nextAction": "measure-android-overlap-reconnect-seek-and-reordering-on-current-device-build"
     },
     {
       "requirement": "REG-BUF",
@@ -3998,10 +4219,11 @@
         "ios-dash-rebuffer-20261104",
         "apple-bounded-buffer-20261201",
         "ios-reg-buf-20261201",
-        "apple-1202-ios-reg-buf-acceptance"
+        "apple-1202-ios-reg-buf-acceptance",
+        "review-1220-ios-reg-buf"
       ],
-      "acceptance": "apple-1202-ios-reg-buf-acceptance",
-      "nextAction": "revalidate-on-relevant-source-or-acceptance-change"
+      "acceptance": "review-1220-ios-reg-buf",
+      "nextAction": "retain-source-bound-acceptance"
     },
     {
       "requirement": "REG-BUF",
@@ -4020,16 +4242,17 @@
         "dash-pcm-ownership-20261031",
         "apple-bounded-buffer-20261201",
         "macos-reg-buf-20261201",
-        "apple-1202-macos-reg-buf-acceptance"
+        "apple-1202-macos-reg-buf-acceptance",
+        "review-1220-macos-reg-buf"
       ],
-      "acceptance": "apple-1202-macos-reg-buf-acceptance",
-      "nextAction": "revalidate-on-relevant-source-or-acceptance-change"
+      "acceptance": "review-1220-macos-reg-buf",
+      "nextAction": "retain-source-bound-acceptance"
     },
     {
       "requirement": "REG-DEC",
       "platform": "android",
       "implementation": "implemented",
-      "verification": "passed",
+      "verification": "not_run",
       "evidence": [
         "p03",
         "remaining-acceptance-20261026",
@@ -4044,10 +4267,11 @@
         "android-cph2065-reg-dec",
         "android-cph2065-reg-dec-acceptance",
         "android-fallback-position-20261220",
-        "android-fallback-audio-20261220"
+        "android-fallback-audio-20261220",
+        "release-revalidation-1220"
       ],
-      "acceptance": "android-cph2065-reg-dec-acceptance",
-      "nextAction": "retain-source-bound-acceptance"
+      "acceptance": null,
+      "nextAction": "verify-android-hardware-evidence-after-period-switch-recreation-and-fallback"
     },
     {
       "requirement": "REG-DEC",
@@ -4063,10 +4287,11 @@
         "physical-ios-native-5ab4ccb2",
         "ios-simulator-2db906be",
         "decoder-regression-20261202",
-        "apple-1202-ios-reg-dec-acceptance"
+        "apple-1202-ios-reg-dec-acceptance",
+        "review-1220-ios-reg-dec"
       ],
-      "acceptance": "apple-1202-ios-reg-dec-acceptance",
-      "nextAction": "revalidate-on-relevant-source-or-acceptance-change"
+      "acceptance": "review-1220-ios-reg-dec",
+      "nextAction": "retain-source-bound-acceptance"
     },
     {
       "requirement": "REG-DEC",
@@ -4081,10 +4306,11 @@
         "macos-route-av1-qualification-20261103",
         "macos-native-and-disc-fca3d1ca",
         "decoder-regression-20261202",
-        "apple-1202-macos-reg-dec-acceptance"
+        "apple-1202-macos-reg-dec-acceptance",
+        "review-1220-macos-reg-dec"
       ],
-      "acceptance": "apple-1202-macos-reg-dec-acceptance",
-      "nextAction": "revalidate-on-relevant-source-or-acceptance-change"
+      "acceptance": "review-1220-macos-reg-dec",
+      "nextAction": "retain-source-bound-acceptance"
     },
     {
       "requirement": "REG-DIAG",
@@ -4156,7 +4382,7 @@
       "requirement": "REG-LIFE",
       "platform": "android",
       "implementation": "implemented",
-      "verification": "passed",
+      "verification": "not_run",
       "evidence": [
         "p06",
         "p08",
@@ -4179,8 +4405,8 @@
         "android-release-stop-20261218",
         "android-session-handoff-20261218"
       ],
-      "acceptance": "apple-1202-android-reg-life-acceptance",
-      "nextAction": "revalidate-on-relevant-source-or-acceptance-change"
+      "acceptance": null,
+      "nextAction": "repeat-android-release-stop-dispose-rollback-and-late-callback-matrix"
     },
     {
       "requirement": "REG-LIFE",
@@ -4197,10 +4423,11 @@
         "ios-format-physical-followup-20261029",
         "audio-disposal-20261030",
         "ios-simulator-2db906be",
-        "apple-1202-ios-reg-life-acceptance"
+        "apple-1202-ios-reg-life-acceptance",
+        "review-1220-ios-reg-life"
       ],
-      "acceptance": "apple-1202-ios-reg-life-acceptance",
-      "nextAction": "revalidate-on-relevant-source-or-acceptance-change"
+      "acceptance": "review-1220-ios-reg-life",
+      "nextAction": "retain-source-bound-acceptance"
     },
     {
       "requirement": "REG-LIFE",
@@ -4216,16 +4443,17 @@
         "remaining-local-acceptance-20261028",
         "audio-disposal-20261030",
         "apple-1202-macos-reg-life-acceptance",
-        "controller-disposal-20261218"
+        "controller-disposal-20261218",
+        "review-1220-macos-reg-life"
       ],
-      "acceptance": "apple-1202-macos-reg-life-acceptance",
-      "nextAction": "revalidate-on-relevant-source-or-acceptance-change"
+      "acceptance": "review-1220-macos-reg-life",
+      "nextAction": "retain-source-bound-acceptance"
     },
     {
       "requirement": "REG-NET",
       "platform": "android",
       "implementation": "implemented",
-      "verification": "passed",
+      "verification": "not_run",
       "evidence": [
         "p01",
         "p05",
@@ -4245,10 +4473,11 @@
         "apple-1202-android-reg-net-acceptance",
         "android-cph2065-stability-20261215",
         "android-cph2065-stability-receipt-20261215",
-        "android-network-cancellation-20261218"
+        "android-network-cancellation-20261218",
+        "release-revalidation-1220"
       ],
-      "acceptance": "apple-1202-android-reg-net-acceptance",
-      "nextAction": "revalidate-on-relevant-source-or-acceptance-change"
+      "acceptance": null,
+      "nextAction": "verify-android-credential-filtering-retry-and-redirect-bounds-on-current-build"
     },
     {
       "requirement": "REG-NET",
@@ -4266,10 +4495,11 @@
         "ios-format-physical-followup-20261029",
         "ios-dash-rebuffer-20261104",
         "ios-simulator-2db906be",
-        "apple-1202-ios-reg-net-acceptance"
+        "apple-1202-ios-reg-net-acceptance",
+        "review-1220-ios-reg-net"
       ],
-      "acceptance": "apple-1202-ios-reg-net-acceptance",
-      "nextAction": "revalidate-on-relevant-source-or-acceptance-change"
+      "acceptance": "review-1220-ios-reg-net",
+      "nextAction": "retain-source-bound-acceptance"
     },
     {
       "requirement": "REG-NET",
@@ -4284,10 +4514,11 @@
         "remaining-main-merge-20261027",
         "remaining-local-acceptance-20261028",
         "ios-public-policy-20261028",
-        "apple-1202-macos-reg-net-acceptance"
+        "apple-1202-macos-reg-net-acceptance",
+        "review-1220-macos-reg-net"
       ],
-      "acceptance": "apple-1202-macos-reg-net-acceptance",
-      "nextAction": "revalidate-on-relevant-source-or-acceptance-change"
+      "acceptance": "review-1220-macos-reg-net",
+      "nextAction": "retain-source-bound-acceptance"
     },
     {
       "requirement": "REG-OS",

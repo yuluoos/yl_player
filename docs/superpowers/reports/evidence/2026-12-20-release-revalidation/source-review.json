@@ -1,0 +1,662 @@
+{
+  "previousInventoryParent": "b463413fe0ddda565387f2dd9840f4244ed46f4c",
+  "previousTree": "005692c404b6ab716be96b1eab946b34ba7cf3c4",
+  "previousHash": "68c8142cf64f3d27e1019c838d4b2d809df0d1b522abb5f71798be3ebb176e41",
+  "previousFileCount": 628,
+  "candidateCommit": "3dad037037f7300ea561c9b0d028b6393ef87dcb",
+  "candidateHash": "5d53f40cd7bd44005f71e65f95643583c6404aa98af0add394bb08ada204a739",
+  "currentFileCount": 643,
+  "requirementsHash": "5bb5963e63a8330f80c72a7351aee478ecd912b2f85cd4162f5526b4ed99c1d3",
+  "changedFiles": {
+    "packages/yl_player/.pubignore": {
+      "old": "571206497ec521567a8960f6914ab1069efbef2feb047748f67c368d846cd8a4",
+      "new": "97d76e025dc92dcb4c8eb62e723727837d55f80313893eddb0b1abbdb478247b"
+    },
+    "packages/yl_player/CHANGELOG.md": {
+      "old": "a11edc5990ca0f5abb978fde7822264a017e0907786049b3f3b032e2f24f4d5f",
+      "new": "831a1bd5f8ab1e7cde4d46267c43c76854c022113177505ba24386fe65f94bbc"
+    },
+    "packages/yl_player/lib/src/player_controller.dart": {
+      "old": "9b886c344d8d828e3b6f034c538405882f11dfe7a30a2fb560c0876fb685548d",
+      "new": "cf0b040cf606b2ee08d9948b4f0e544ac16379a13885ed9dca9d7509a93ceb98"
+    },
+    "packages/yl_player/pubspec.yaml": {
+      "old": "ac527cf50c7f94f339808c2ed4f0e5073ff39f9191808eeab4c46cf5cae604fd",
+      "new": "32e62fbf536d33fd17f80bb73bccd59ad0a037f03b11df02b16f659845a70462"
+    },
+    "packages/yl_player_android/CHANGELOG.md": {
+      "old": "b228e9f9a0e570262111eeb400184ff991d9041d801c15119308b659dc0be1d5",
+      "new": "960503b3989e5f5aaec0e6a6ff5152cdebc9a56b649ed97b4c8d511e21368080"
+    },
+    "packages/yl_player_android/README.md": {
+      "old": "1efeca9a4f52f739219525e478bf7b0b35a6dc197089d11c5a4d71001e5cc586",
+      "new": "2317ee703bcd1a10cde6ca880b63e6cabb3a518714f0a7fe3d1adb00e6a70a2e"
+    },
+    "packages/yl_player_android/android/build.gradle.kts": {
+      "old": "be10d1b169cdf6bad2771d63e1c195663f5c3759ef64f5e9eb6338015cd93b76",
+      "new": "c0ecd78e247849e1528f3c24f9bf839f9c020f97fde869762af93e8a31067c70"
+    },
+    "packages/yl_player_android/android/consumer-rules.pro": {
+      "old": null,
+      "new": "82e1bc71afb1d51229434696db0cee87d4375f44d93bd3810ab5102c0f688faa"
+    },
+    "packages/yl_player_android/android/src/androidTest/kotlin/dev/ylplayer/yl_player_android/YlAudioHandoffInstrumentedTest.kt": {
+      "old": null,
+      "new": "c1ea386e445d3093090609b1d257f0cbf79ecb5da1c1efd669ad260688423a81"
+    },
+    "packages/yl_player_android/android/src/androidTest/kotlin/dev/ylplayer/yl_player_android/YlDecoderReacquireInstrumentedTest.kt": {
+      "old": null,
+      "new": "134395a453a2389e749b66bde38abdb705fa25aaf702be38d4f5f1e3f34e9a8d"
+    },
+    "packages/yl_player_android/android/src/androidTest/kotlin/dev/ylplayer/yl_player_android/YlFallbackCancellationInstrumentedTest.kt": {
+      "old": null,
+      "new": "bf447b3e796139bf641086f3cc31441be1e13291f0abc4bd8347f586744af7d1"
+    },
+    "packages/yl_player_android/android/src/androidTest/kotlin/dev/ylplayer/yl_player_android/YlFallbackHandoffInstrumentedTest.kt": {
+      "old": null,
+      "new": "871a90855f1a56139dd22951edfefc00d330982548d35862a9253c11075188db"
+    },
+    "packages/yl_player_android/android/src/androidTest/kotlin/dev/ylplayer/yl_player_android/YlFallbackOwnershipInstrumentedTest.kt": {
+      "old": null,
+      "new": "9d2fe69f073b44f71fa6cf5c6545f8db2deb031b29f57c6146848bad2d234cb3"
+    },
+    "packages/yl_player_android/android/src/androidTest/kotlin/dev/ylplayer/yl_player_android/YlFormatDecodeInstrumentedTest.kt": {
+      "old": "9eb6dc344b9bf6b182b504eab671c85aa0e07e6fc7827dba915d29c7748a5572",
+      "new": "5dcac0ddd40d3143b0190ddcea29a84d9abedf2537bad09b0375989101428611"
+    },
+    "packages/yl_player_android/android/src/androidTest/kotlin/dev/ylplayer/yl_player_android/YlMedia3CompletionInstrumentedTest.kt": {
+      "old": null,
+      "new": "4c1b831870945d71179c2f24a54cb4e9479c5c03663b7f7a8ee1e56cd265604b"
+    },
+    "packages/yl_player_android/android/src/androidTest/kotlin/dev/ylplayer/yl_player_android/YlMedia3HandoffInstrumentedTest.kt": {
+      "old": null,
+      "new": "30398bd08824cfb71be78e7ea3d06fda790c1d2f28b0d8e3969a5fb823c04b7f"
+    },
+    "packages/yl_player_android/android/src/androidTest/kotlin/dev/ylplayer/yl_player_android/YlMedia3WorkerInstrumentedTest.kt": {
+      "old": null,
+      "new": "2f2cb99418752e3f77a88472563b9041ed46374b14fcf33aabb9ed0ec2ce3ea3"
+    },
+    "packages/yl_player_android/android/src/androidTest/kotlin/dev/ylplayer/yl_player_android/YlPcmReference.kt": {
+      "old": "e17c6b2bb6a0420b20815e94a692382eadf511c4eaf90b4cd958afb5b0658a2c",
+      "new": "a807102c2ce866176d9f1e9f2447cb3d096128e6b39886f2d964176e6af47f8d"
+    },
+    "packages/yl_player_android/android/src/androidTest/kotlin/dev/ylplayer/yl_player_android/YlRtmpsSystemTrustInstrumentedTest.kt": {
+      "old": null,
+      "new": "c0614f0b5ec0284e85d93fec7ea1e9c003ce5bf8843d91679e4e51f899849c65"
+    },
+    "packages/yl_player_android/android/src/main/AndroidManifest.xml": {
+      "old": "90b810ac5ac13c90e87a41e6bdf59acb0bff05ec771aa41eeedca3258fcf46a0",
+      "new": "f64e8082d2c93957af93465c4dab6978a2541bc6b4866399aa9206b8c225adef"
+    },
+    "packages/yl_player_android/android/src/main/cpp/YlSoftwareVideoBudget.inc": {
+      "old": "61d0e05273a202123062b378d5e5eac2c53c81fb199010ff6015722230e9ce41",
+      "new": "7e7463ecf77163cab31f7179291710199cb6c5654107dd9bfda8c3ed16a45f5f"
+    },
+    "packages/yl_player_android/android/src/main/cpp/yl_player_ffmpeg.cpp": {
+      "old": "45998f2c1464644c22466eb8ea737b0ce5cd150629d59785dcf7b9c3e7148651",
+      "new": "74061bc0c0189f876856f44f56ff5fbbb53c53c7cc1c859d2993483956f540e8"
+    },
+    "packages/yl_player_android/android/src/main/jniLibs/arm64-v8a/libyl_player_ffmpeg.so": {
+      "old": "a693de5e873c66f1ffcd0720696e9734f99b1a276a61f70c7191e265309753ba",
+      "new": "5452fe25d232a95e633471e9507d9f6cc92590d2e4b142a9526e5c4fbf300c3c"
+    },
+    "packages/yl_player_android/android/src/main/jniLibs/armeabi-v7a/libyl_player_ffmpeg.so": {
+      "old": "48688ca898966f7d7d44099f9cedd37d08272827bce250fb97e4cc9834fad16a",
+      "new": "8d5ff18e27ddfde6e4e793f8665348aa8d67e024a3303e4e4ddf5014506187b9"
+    },
+    "packages/yl_player_android/android/src/main/jniLibs/bridge-artifact.json": {
+      "old": "b1215844bf70eed0eef6a0ec58d3a2b3e19cc178fbd56d99e57c7efbc145fe8d",
+      "new": "9976917f24aa37d885cac0cbbd21e828c0eb8c51604fe925c41dca59a29f8808"
+    },
+    "packages/yl_player_android/android/src/main/jniLibs/x86_64/libyl_player_ffmpeg.so": {
+      "old": "ebad4a103f45510f67e88d5f8c4966ffa320b7e78d14bad8af6140b731e13c83",
+      "new": "aac0aa5baa0b54a5c8294f0e03888c9630aa211439dbd9611b4bfc15e1bdf86d"
+    },
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlAndroidMemoryPolicy.kt": {
+      "old": "9b890edf23c2023e3c596640c87b0262a0a66fbaf917f2dfa7e29a932f9fc1a5",
+      "new": "f2f7dcd75320f85e356bd90ce5858b69af6a8c013100ca8665f0f9d74f04281d"
+    },
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlAudioSelectionPolicy.kt": {
+      "old": "e98a1be78a0d4f66532332e134577c39e8652ba0ea2f19b1fcbeaa1e0f7f52f4",
+      "new": "4f83ef3d95819bf4cb32e0c0e47ee049891e3ac571f86532ad49f106b8c66e7c"
+    },
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlDashTransitionRenderer.kt": {
+      "old": "63f88caeb59b40e21aed9f86954d14ab24f90d3f0fba0604bfb5222a0e15337a",
+      "new": "915e6874bbc50eafba5ea3de7c2c0ae712bfc32213addd3e1902f02f32fa27dd"
+    },
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlDecoderLeaseCoordinator.kt": {
+      "old": "386c629e9988b2d71a8bd972649fb096c1709a704287f876ecb388c8cde4b388",
+      "new": "276705c660e11fec9c1f11fe7025dbb665ecd628aa9885f2fea5654e8dff5324"
+    },
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlFailureMapper.kt": {
+      "old": "a7021270c92117e2aa64a0f5578565f9a887377e6090f1cd3f3fddf61903aea2",
+      "new": "1a7b6fddf1e69c4991ccb79ea66a3753c94b3b890f744c9bb01f3a8a626a26ac"
+    },
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlFfmpegBridge.kt": {
+      "old": "45418c49a147790e14d1f75c03933809a292ac6f7d911872ae6707a85bd8c66d",
+      "new": "3cb39cc277c79c8c8683e88d772964f0ca499fd91eca1811d5738e5f363a601a"
+    },
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlFixedVideoTrackSelector.kt": {
+      "old": "30c02f5675609d6833a0198597319aee5d9b9d2375ae6d00506529df3f6118ec",
+      "new": "497fd8edac15bae9992b7b224821bcce47a31717b515408df91c2868b4fd609b"
+    },
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlHardwareCodecSelector.kt": {
+      "old": "4a94189ac6e9b61ca32e8a81b0d3cc5d7f530438a5af89c9ed489f648d46f810",
+      "new": "6ed43d79e61cb62a08cd3e104d152a7ac277d4f786e1140d06e00cbd233f589e"
+    },
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlLiveModePolicy.kt": {
+      "old": "ab26316b2c13b45997078cf216435083036b83558753e4739283d595ad6ca679",
+      "new": "be8592d899ec3ff308d56c68a1360ba49be357f7a80e54fdf706f54122ca4cfa"
+    },
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlManagedAndroidEngine.kt": {
+      "old": "76e0786084d52bad63174efc1523dbbaac198988d317e21be116829d40e88c03",
+      "new": "9fd009ef633a126e9248331a1abbd92908d0dda7f3d70d3f1dcc88aa80fb8123"
+    },
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlManagedHttpClient.kt": {
+      "old": "3615e896fb302c988f518afd0aec0410cd9527227be304b1ce590d81fdee0688",
+      "new": "ceee5c31f1551893bceacdda75f103d1ac569d55565c4df59c496cd6246c6b6f"
+    },
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3Core.kt": {
+      "old": "bc96cfbf412a5aa5cea5b6b0d76bbe8b45752ad4dd5bfc1b41d0027164ce9a58",
+      "new": "4eaa185dbf19d244ea64c9140af52581b7585e8df25f902e53c07cf71a09b494"
+    },
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3Engine.kt": {
+      "old": "6594f0dd7775d242221aa95d7c5ef91059059c0e7a6c9e82ef01a45049f89a19",
+      "new": "fa5144fcb5a418a5f62d2868bcec0989a61d0bfb77a9e5ce3951fad5a6e2e9b1"
+    },
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMetricsCollector.kt": {
+      "old": "f725df7f758486bbab67cf5e3d3ae62ed2f345a0649d9874d6a202224923f773",
+      "new": "b664c1b03242b5bc7da7d4070c6b1729d652963484283243a369281d5cb82899"
+    },
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMiTvSpeedVideoRenderer.kt": {
+      "old": "7d1d07411d4f98a835e9d76b22c81594932e57b186380bbb986bf1443e34a3ba",
+      "new": "21f248f4db37b48bcd143310948673bab96d35aea4382beb0c269f6c42a6498c"
+    },
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlNativeByteSource.kt": {
+      "old": "6febab1f3b7da3b436bac845b2c8e6c7afc09cc7a40b7014133902ab46c52a88",
+      "new": "bc4122466f404bbd4dac3eb1c437de845a9e9b79d0b33e8927a43e5739c30dbf"
+    },
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlNativeCodecs.kt": {
+      "old": "f801269fb9d3f54dbdf53bf0d4f221e2c5cc2386936d9cb89b98676a493b2b1c",
+      "new": "e051b68feccc9d857aca117e35df921fbb6d876348bda1ee5df81e3140129d01"
+    },
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlNativeFallbackEngine.kt": {
+      "old": "06f4e14f2790bbb8659cf69de09e07d62c41602d7f5a064ff056eb3fe3cf4bc1",
+      "new": "667a82831e800af801fe76bedf3ed93625198d39df8f8d6c7af02abcf179ff05"
+    },
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlNativeModels.kt": {
+      "old": "e95139861d3501b8528ad8f85fc35a0667804e7d512fcaf880b795f8f2971618",
+      "new": "7f75c696582850fe33563710009694a43064e3f9190e549e35ae9ecd27cbb1b1"
+    },
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlOutputRenderersFactory.kt": {
+      "old": "65f59f4eaaf8c033383c79324170ddd7fa168fa76c434448b895850a219c6667",
+      "new": "b18a44cf729fe5bb091117d57f72588608379dd0ba0fc4e575b674bc254b7d2d"
+    },
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlPlatformAv1.kt": {
+      "old": null,
+      "new": "4a680656b2963bc229f14db5022ab67410b73f82501b659b64037c88444abb56"
+    },
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlPlaybackHealthMonitor.kt": {
+      "old": "45a41622793c1c4060b52007ebb1c65dcda9cd2809215ccc41b3cb72bc2ca75e",
+      "new": "fc6c959ec02a8f8ad25fcae2e10327fbaa4c0ea04a8787933163f8044b345f55"
+    },
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlPlayerAndroidPlugin.kt": {
+      "old": "da6f93a54b91e90ac11830e040168968103530a452c9c449dd14069fa2cf89c6",
+      "new": "3ea73a50ed6925860ca87f00a1b85c81541052e010f519cfae91ded1e60207c6"
+    },
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlRtmpDataSource.kt": {
+      "old": "5c0e637ebbb19c14ac3201c2cb6f225bf4e0b0b358bb6cbb3742f0d73b212eec",
+      "new": "e13e12ae386aadef20ae5d77c3d780ddfc0f521bc551ec0178d9894ab42940d1"
+    },
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlRtmpPcmClock.kt": {
+      "old": null,
+      "new": "862a580aa82da2e259f2aaf1a0832d30ab696f353cbe6c960872ce21f7105efe"
+    },
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlRtmpSourcePolicy.kt": {
+      "old": "4ac1a4604c1fa5e7a8907e1f08dd62b6bb0c230539cfa18d7de5b33e19625d90",
+      "new": "dc34af1aec6082de3dad237464c43b45a9a188d28026d915f69645a1b63c38b1"
+    },
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlRtmpTransport.kt": {
+      "old": "8821968ecbc4b42f3589ba9b37a16505b0ee52f33478c33ce636936a3abed1b3",
+      "new": "e3991ac12d548e5d7399696fe795f8049a6a04391d305c7008504bf49fe75131"
+    },
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlSessionCoordinator.kt": {
+      "old": "376596ceec4a2963c971eb0ea8566ca61fc899aa139a8873fc08ed815f27fde1",
+      "new": "dd96f223a07fe5b8c59a67ed09e46e9edb791736ae8c4a3c921a449c5c8d0485"
+    },
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlSessionModels.kt": {
+      "old": "2402dd7c593e2950e77f13371d8a8c375e37e6197e4d8edf39641036bc74ad7c",
+      "new": "c7b9b8c6b8ace12bac0f364243c9357316c77f8207f25e7868b5a32adff6c67d"
+    },
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlSoftwareDecodeAdmission.kt": {
+      "old": "d4342e8a7e1de581f9bd1e2c41188e48db68e4e60dd5b38c9054b4a4769e06ed",
+      "new": "e9b5b5294d71e5ba442a6b5fee3ff15a5e0dbfe064a424a90f7c634dfa4dacd8"
+    },
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlSoftwareDecodeBudget.kt": {
+      "old": "98ccd73fdf5c1f9399008a9a5768fdc48362fbf9a2bc25cd363e52f28bb7e205",
+      "new": "009a89e462054c5123f8d618368fb69eb069f8a0ae9cca19b6148a43c80d670f"
+    },
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlSoftwareDecodeServices.kt": {
+      "old": "d500aa0806340ae2838ced066ef33ef619314ab2a86617347a76889d2c19a86d",
+      "new": "6d64079785082715e9c0ae68b62adbbb76b6d3aaddedb8950dba2f3a0ca66df4"
+    },
+    "packages/yl_player_android/lib/src/android_callbacks.dart": {
+      "old": "1747f46c5828ecaa5960e2b43a9eb3decaf7038e90a5989eb7dc2b4d298cc6b0",
+      "new": "16aa50ed44cebaafc6db9ea2330b8d07c7c9bb876ac10c59cafd204f79cbb083"
+    },
+    "packages/yl_player_android/lib/src/android_player.dart": {
+      "old": "06221ef3ba5a4f291ee534349842bf5c99c20d674ec5c6c2e7d137d341648720",
+      "new": "172d53df1bd1898d1ebf86f13abe2f63f972fbe2615ae79de289c94a9514bbbf"
+    },
+    "packages/yl_player_media_core/.pubignore": {
+      "old": null,
+      "new": "a8f96773259e605edafe9929831b40c157e95fecddf4b132ecf6e3b75cf8481a"
+    },
+    "packages/yl_player_media_core/CHANGELOG.md": {
+      "old": "bd2b21053d1aba9794a5be5a4a4f21b647a4a19acf09ec52627d32fac30ff1a9",
+      "new": "14d96552104786c49ffe93cff588803fd222cfabf787dcdbf190be8be980d22d"
+    },
+    "packages/yl_player_media_core/README.md": {
+      "old": "b9e2edcb7328b5f53a93fcd77cb32b3a0ea5edadecf147c659ddbd6c25f44706",
+      "new": "f8f6e5214824a514254e7dce99fcb5a0342119d75cfcf93d5eeef6d1a1ccd823"
+    },
+    "packages/yl_player_media_core/THIRD_PARTY_NOTICES.md": {
+      "old": "26591b7b0c939a412af074a8166cf23781f592633294eb0452d407b6906ac957",
+      "new": "b5819e89e3cdd1067fbb91820b3c32e8440dc11a63fc1bbfd04b208f9e86f940"
+    },
+    "packages/yl_player_media_core/darwin/yl_player_media_core.podspec": {
+      "old": "6861f975d1dfa06c58b088708c510c22e684301d50b8d6d51d68241042b65571",
+      "new": "798dca880596a81660234bd4ad897c5a77e3efe83c36706357791d52ded08cab"
+    },
+    "packages/yl_player_media_core/darwin/yl_player_media_core/Frameworks/YlFFmpegBridge.xcframework.zip": {
+      "old": null,
+      "new": "9f793d7da1643731cde32213f0674eac49122b584aa08ea7cf6c0bfbee74df96"
+    },
+    "packages/yl_player_media_core/darwin/yl_player_media_core/Package.swift": {
+      "old": "9caf4c6390277b844da66d6907e47a3fbcf7205d9022db374c7a5ac02336879e",
+      "new": "78a2d54c140af2b26bae93d13f87c133946aadb209edaed0e6214bedb9a1f2a6"
+    },
+    "packages/yl_player_media_core/tool/apple_ffmpeg/swiftpm_archive.py": {
+      "old": null,
+      "new": "6b389cb22a195dc9dcb028e4566f8fc5789514f2dd97de0a8b7ead2970c0ce50"
+    },
+    "packages/yl_player_platform_interface/lib/src/diagnostics/safe_diagnostics.dart": {
+      "old": "d971c816be44a1c41b1ea9ab2126e72b5b054a789b78641c1c2402a18164ed61",
+      "new": "2973e30f0b491d919ebf5ddb1c6b483779582d6c170155b103d95f871c2fd0f5"
+    },
+    "packages/yl_player_platform_interface/lib/src/source/media_source.dart": {
+      "old": "202834d22067d7e66334f02aa947434157cbde13f161b276a6b9213132015514",
+      "new": "5e38a16e5c1bfa8205c3e4a8d5c937dcc6911b47a458519ece6fa283367ed671"
+    },
+    "packages/yl_player_source_resolver/CHANGELOG.md": {
+      "old": "22e932eb2d2e3f385802a4a0bb9d13e53351331e6daf53a90e3ef98564c5e87f",
+      "new": "b9d8be3dfedfd829f4ffffabd79a3e0a6b0a0d8080b75bc52a9d72a5ecd40bb2"
+    },
+    "packages/yl_player_source_resolver/README.md": {
+      "old": "0dbf12d7dffd18e14d3248ba096407205b67c30e32a27cda161b1ff8ddd2c854",
+      "new": "f7992cc9266f7ea51c92fa22b8a95417e092446a6790e2fbc52e36dc66debff4"
+    },
+    "packages/yl_player_source_resolver/hook/build.dart": {
+      "old": "26f4ced63b2f398c08a69d8ff6890ecee5c4470ba5be2c6bce1d9a7f3adc2c4b",
+      "new": "37241652afd25735be2a1bcaad8f840f52184afb9d71aa64357b255af2e55b8c"
+    },
+    "packages/yl_player_source_resolver/lib/src/script_models.dart": {
+      "old": "377c67b81049f1af1dde0538179ae059571e13d47871619559c597dfa8a10719",
+      "new": "be861383ce3d0df6d7c34d8309c8a257bf1668f97bcd27fd9abcab0dbcb76ba3"
+    }
+  },
+  "previousDeclarations": {
+    "ios/ERR-01": {
+      "historicalDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/acceptance/ios-err-01-acceptance.json",
+        "sha256": "41057daefa00f7407228aac25f31cb54151461cc7875eb924d4a7b4c667c9c34"
+      },
+      "decision": "revalidated",
+      "reason": "Subscription HTML classification, cached channel retention and refresh recovery do not use teardown or native decode. TVS parser and refresh tests cover the current client boundary."
+    },
+    "macos/ERR-01": {
+      "historicalDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/acceptance/macos-err-01-acceptance.json",
+        "sha256": "088689bf91a735f9967f5563be865fc15baa9737fb02b8d1acd4db4b8682e64d"
+      },
+      "decision": "revalidated",
+      "reason": "Subscription HTML classification, cached channel retention and refresh recovery do not use teardown or native decode. TVS parser and refresh tests cover the current client boundary."
+    },
+    "android/ERR-02": {
+      "historicalDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/acceptance/android-err-02-acceptance.json",
+        "sha256": "e375c1b72746895ba4362c0efaec0de7fa757ca7048c279f086340d71896c858"
+      },
+      "decision": "repeat",
+      "reason": "recheck-android-dns-classification-and-retry-budget-on-current-transport"
+    },
+    "ios/ERR-02": {
+      "historicalDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/acceptance/ios-err-02-acceptance.json",
+        "sha256": "19c9e6ffa7693ca22683f684739c8f809c2265393c14d023d39efd475440e013"
+      },
+      "decision": "revalidated",
+      "reason": "The reviewed snapshot already includes negative DNS lookup and session timer handling. Neither Swift path changed. Replayed byte source, request policy, open and publication tests."
+    },
+    "macos/ERR-02": {
+      "historicalDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/acceptance/macos-err-02-acceptance.json",
+        "sha256": "df67fc756f28cd488e0511c07f3cd6354124743e03461b1d1e6cb3bb1c985a49"
+      },
+      "decision": "revalidated",
+      "reason": "The reviewed snapshot already includes negative DNS lookup and session timer handling. Neither Swift path changed. Replayed byte source, request policy, open and publication tests."
+    },
+    "android/ERR-03": {
+      "historicalDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/acceptance/android-err-03-acceptance.json",
+        "sha256": "98811dfc641cc5b64403ae71088bf67086552a767644fc7219eda3882e9fa6fb"
+      },
+      "decision": "repeat",
+      "reason": "recheck-android-403-refusal-range-and-authenticated-manifest-recovery"
+    },
+    "ios/ERR-03": {
+      "historicalDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/acceptance/ios-err-03-acceptance.json",
+        "sha256": "e2f0716097b4268f12c687cd19e22e058a2fa711323bd62af6c67745fbdf026c"
+      },
+      "decision": "revalidated",
+      "reason": "HTTP status conversion, HLS credentials, DASH transport and refusal budgets are unchanged. Replayed managed request, HLS and license policy tests. The new diagnostic only describes Dolby Vision."
+    },
+    "macos/ERR-03": {
+      "historicalDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/acceptance/macos-err-03-acceptance.json",
+        "sha256": "ee07d1ad8c216be04122b4467e85605924394140d0d3ee8343dc0c5b73c33928"
+      },
+      "decision": "revalidated",
+      "reason": "HTTP status conversion, HLS credentials, DASH transport and refusal budgets are unchanged. Replayed managed request, HLS and license policy tests. The new diagnostic only describes Dolby Vision."
+    },
+    "android/ERR-04": {
+      "historicalDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/acceptance/android-err-04-acceptance.json",
+        "sha256": "a616b3af4d91d19808a90644fa35f0875515f7d670f723b6917e2e78c408cd03"
+      },
+      "decision": "revalidated",
+      "reason": "The script deadline and interrupt path runs before the Android player. The build hook now tracks included files. Android output for unchanged inputs was compared in the resolver build review. Replayed timeout, blocked HTTP, cleanup and reuse tests."
+    },
+    "ios/ERR-04": {
+      "historicalDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/acceptance/ios-err-04-acceptance.json",
+        "sha256": "81d90200f46da17ff0d2a76caf7bb374bf2e59877b2840173593ed786947934f"
+      },
+      "decision": "revalidated",
+      "reason": "Script deadline, interrupt, peer cancellation and playback handoff sources are unchanged. Replayed actual loop interruption, held HTTP and reuse including the new build inputs."
+    },
+    "macos/ERR-04": {
+      "historicalDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/acceptance/macos-err-04-acceptance.json",
+        "sha256": "5c556a6d51da3312c77bcf125414bd45bdb38079a96a5455c7da2bac4cdeb2f2"
+      },
+      "decision": "revalidated",
+      "reason": "Script deadline, interrupt, peer cancellation and playback handoff sources are unchanged. Replayed actual loop interruption, held HTTP and reuse including the new build inputs. macOS compiler target was corrected to 12. Runtime sources are identical. Checked native cleanup and both prior distribution builds."
+    },
+    "android/ERR-05": {
+      "historicalDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/acceptance/android-err-05-acceptance.json",
+        "sha256": "ec7a311705826d00d4c039a1714f478d0075c340a9781082dd91dee043156929"
+      },
+      "decision": "revalidated",
+      "reason": "Both failure kinds originate in the unchanged resolver before Android playback. The shared diagnostic addition concerns only Dolby Vision. Replayed native invalid results, unsupported APIs, stable references and TVS feedback."
+    },
+    "ios/ERR-05": {
+      "historicalDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/acceptance/ios-err-05-acceptance.json",
+        "sha256": "e78df9b86ef8b36790aefcfc1b42636c72388a92c488db64339f3868f0b9d674"
+      },
+      "decision": "revalidated",
+      "reason": "Unsupported host and invalid result are still resolved before media loading. Replayed native script failures, reference correlation, TVS live guidance and reuse."
+    },
+    "macos/ERR-05": {
+      "historicalDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/acceptance/macos-err-05-acceptance.json",
+        "sha256": "40e326989b8b3fda39dcab72ac5204a67b145151fa0bea4d7a0d8333c6f20021"
+      },
+      "decision": "revalidated",
+      "reason": "Unsupported host and invalid result are still resolved before media loading. Replayed native script failures, reference correlation, TVS live guidance and reuse. macOS compiler target was corrected to 12. Runtime sources are identical. Checked native cleanup and both prior distribution builds."
+    },
+    "android/ERR-06": {
+      "historicalDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/acceptance/android-err-06-acceptance.json",
+        "sha256": "09ee99a138ebfbbd2c032a3583b8146e4647a7d849af88cd6c47e3fc304a85da"
+      },
+      "decision": "repeat",
+      "reason": "repeat-android-handshake-disconnect-and-reconnect-budget-on-two-servers"
+    },
+    "ios/ERR-06": {
+      "historicalDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/acceptance/ios-err-06-acceptance.json",
+        "sha256": "33251421daa4fecc4a18ae916b0ba857ee89219e800e696f7842d99a816b4126"
+      },
+      "decision": "revalidated",
+      "reason": "The new RTMPS transport is Android-only. Apple RTMP transport, route, protocol, disconnect budget and session restoration were exercised against unchanged Apple code."
+    },
+    "macos/ERR-06": {
+      "historicalDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/acceptance/macos-err-06-acceptance.json",
+        "sha256": "6fa49af0bbf71f4a041fd15934a343f593f437a2b2fce35773144de637a1ff37"
+      },
+      "decision": "revalidated",
+      "reason": "The new RTMPS transport is Android-only. Apple RTMP transport, route, protocol, disconnect budget and session restoration were exercised against unchanged Apple code."
+    },
+    "android/ERR-08": {
+      "historicalDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-02-android-cph2065/err-08-acceptance.json",
+        "sha256": "4f06b5f50ae10a1c7f40fe2f63849d600d881f21b4e055ee57ab2228f7538066"
+      },
+      "decision": "repeat",
+      "reason": "repeat-android-strict-rejection-cpu-exhaustion-and-recovery-on-admitted-device"
+    },
+    "ios/ERR-08": {
+      "historicalDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/acceptance/ios-err-08-acceptance.json",
+        "sha256": "128eab45a1961d06b0c3909808c7a53ba74ada7716621f1f3ae32633cdeada30"
+      },
+      "decision": "revalidated",
+      "reason": "The exact decoder binaries and Swift admission and CPU policy are unchanged. Replayed assessment and software budget checks. Retain only the original qualified profiles and build restrictions."
+    },
+    "macos/ERR-08": {
+      "historicalDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/acceptance/macos-err-08-acceptance.json",
+        "sha256": "301b3bf3e9501699186262226feaa003184511f0217fd6f8cac74934530fdba7"
+      },
+      "decision": "revalidated",
+      "reason": "The exact decoder binaries and Swift admission and CPU policy are unchanged. Replayed assessment and software budget checks. Retain only the original qualified profiles and build restrictions."
+    },
+    "android/ERR-10": {
+      "historicalDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/acceptance/android-err-10-acceptance.json",
+        "sha256": "e719407c32caecd4b002d093b6bfa0dc5baea127abb3fa40be92e3d6d48987d8"
+      },
+      "decision": "repeat",
+      "reason": "repeat-android-subtitle-command-isolation-and-video-recovery-during-switches"
+    },
+    "ios/ERR-10": {
+      "historicalDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/acceptance/ios-err-10-acceptance.json",
+        "sha256": "121004bfd3a45caf66922c97cd7529cb0eaba0f21d1f564db952ce1a4ba26e41"
+      },
+      "decision": "revalidated",
+      "reason": "Subtitle parser, graphics, fonts and command error routing are unchanged. The earlier disposal fence applies after teardown. Replayed embedded subtitle sessions and TVS video error guards."
+    },
+    "macos/ERR-10": {
+      "historicalDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/acceptance/macos-err-10-acceptance.json",
+        "sha256": "caaf79aec4ca09c97a202810e783fad403f6dc423123092ab783fefa1c66f02c"
+      },
+      "decision": "revalidated",
+      "reason": "Subtitle parser, graphics, fonts and command error routing are unchanged. The earlier disposal fence applies after teardown. Replayed embedded subtitle sessions and TVS video error guards."
+    },
+    "android/ERR-11": {
+      "historicalDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/acceptance/android-err-11-acceptance.json",
+        "sha256": "882697c1e1681a8b28d1c42f4a27a1061dfa8429954610546bd0d59f1daeb623"
+      },
+      "decision": "repeat",
+      "reason": "verify-android-multi-route-summary-order-and-references-after-transport-changes"
+    },
+    "ios/ERR-11": {
+      "historicalDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/acceptance/ios-err-11-acceptance.json",
+        "sha256": "d9e5d8985e31e982afa0fbfd71e92108a8b26363496c4334df0fb87afee59f1d"
+      },
+      "decision": "revalidated",
+      "reason": "Ordered failures, omission counts, reference handling and skip policy are independent of the packaging change. Replayed TVS live diagnostics and the existing client message contract."
+    },
+    "macos/ERR-11": {
+      "historicalDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/acceptance/macos-err-11-acceptance.json",
+        "sha256": "7b505bde8460c4e2921c4bd16609f4c3ae1e546bd221e206b7ca23010bf54b3f"
+      },
+      "decision": "revalidated",
+      "reason": "Ordered failures, omission counts, reference handling and skip policy are independent of the packaging change. Replayed TVS live diagnostics and the existing client message contract."
+    },
+    "android/ERR-12": {
+      "historicalDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/acceptance/android-err-12-acceptance.json",
+        "sha256": "26f666c122e0ef1ed9d697a08dcafa1559328119976e6e22edafc5cb037be9c7"
+      },
+      "decision": "repeat",
+      "reason": "repeat-android-cancel-stale-and-unknown-error-correlation-in-release-consumer"
+    },
+    "ios/ERR-12": {
+      "historicalDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/acceptance/ios-err-12-acceptance.json",
+        "sha256": "214a20557247d5cd06231c8d62f4ff037536de7fc91ffaa742b7832c6d145eb9"
+      },
+      "decision": "revalidated",
+      "reason": "Disposal now settles queued successes and errors before the first await. Verified four interleavings and reentrant disposal, stale replies, command errors and native publication against the unchanged fallback mapping."
+    },
+    "macos/ERR-12": {
+      "historicalDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/acceptance/macos-err-12-acceptance.json",
+        "sha256": "e340b9321188617907c07a9d5cfacb2f2927d6d27608567468e71e611065faf7"
+      },
+      "decision": "revalidated",
+      "reason": "Disposal now settles queued successes and errors before the first await. Verified four interleavings and reentrant disposal, stale replies, command errors and native publication against the unchanged fallback mapping."
+    },
+    "android/REG-API": {
+      "historicalDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/acceptance/android-reg-api-acceptance.json",
+        "sha256": "11ee0e2174db124be096aeefa6fe6e795ec530be5770abae2eac6b6db0b8c4d0"
+      },
+      "decision": "repeat",
+      "reason": "verify-android-callback-and-capability-contracts-with-current-release-consumers"
+    },
+    "ios/REG-API": {
+      "historicalDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/acceptance/ios-reg-api-acceptance.json",
+        "sha256": "4fe1e64a9578a9f7836017cf798ac0731e2565c47b5f8afb1b331bc7b6552b16"
+      },
+      "decision": "revalidated",
+      "reason": "No API, Pigeon schema or optional capability signature changed. Replayed public surface, platform conformance, adapters, Cast integration, TVS and session identity tests."
+    },
+    "macos/REG-API": {
+      "historicalDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/acceptance/macos-reg-api-acceptance.json",
+        "sha256": "ae8f33cfa60c426b8df719dc5a464a8f7640845e5a073dc82d7d62fea6e3563c"
+      },
+      "decision": "revalidated",
+      "reason": "No API, Pigeon schema or optional capability signature changed. Replayed public surface, platform conformance, adapters, Cast integration, TVS and session identity tests."
+    },
+    "android/REG-BUF": {
+      "historicalDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/acceptance/android-reg-buf-acceptance.json",
+        "sha256": "3cba6b43c49f6bfd54aa1f82e1fd4e47a9c48b6f1570937bc886ad8b685daee3"
+      },
+      "decision": "repeat",
+      "reason": "measure-android-overlap-reconnect-seek-and-reordering-on-current-device-build"
+    },
+    "ios/REG-BUF": {
+      "historicalDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/acceptance/ios-reg-buf-acceptance.json",
+        "sha256": "ab2a89d318ffd4c4d3b390953c493612ac970ca6c03cf7c69fa45d8fcc65cd83"
+      },
+      "decision": "revalidated",
+      "reason": "The Swift ledger and media admission limits are unchanged. Replayed shared budgets, fallback buffering, network backpressure, software budgets and RTMP recovery. No new memory or performance claims."
+    },
+    "macos/REG-BUF": {
+      "historicalDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/acceptance/macos-reg-buf-acceptance.json",
+        "sha256": "bb7885376e94fd665ef40641941691a5ec8d24d5496c4366f04a454ca662b0d8"
+      },
+      "decision": "revalidated",
+      "reason": "The Swift ledger and media admission limits are unchanged. Replayed shared budgets, fallback buffering, network backpressure, software budgets and RTMP recovery. No new memory or performance claims."
+    },
+    "android/REG-DEC": {
+      "historicalDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-02-android-cph2065/reg-dec-acceptance.json",
+        "sha256": "3ff384959ababead43c13bf539e24209e1824867e7d2be5966ccd896f2ced1a1"
+      },
+      "decision": "repeat",
+      "reason": "verify-android-hardware-evidence-after-period-switch-recreation-and-fallback"
+    },
+    "ios/REG-DEC": {
+      "historicalDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/acceptance/ios-reg-dec-acceptance.json",
+        "sha256": "a119008ecfc6f546bf781601230f987e6cf9c8156d9d3664736d437b84927cfc"
+      },
+      "decision": "revalidated",
+      "reason": "Hardware evidence and transition code and the shipped bridge bytes match the prior review. Replayed native assessment, fallback state and session tests. Keep hardware and software evidence limited to its original devices."
+    },
+    "macos/REG-DEC": {
+      "historicalDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/acceptance/macos-reg-dec-acceptance.json",
+        "sha256": "093f4aac505c59bdba7a995d1e09feff625e7bef5b007e6b9f2e1e32701179f8"
+      },
+      "decision": "revalidated",
+      "reason": "Hardware evidence and transition code and the shipped bridge bytes match the prior review. Replayed native assessment, fallback state and session tests. Keep hardware and software evidence limited to its original devices."
+    },
+    "android/REG-LIFE": {
+      "historicalDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/acceptance/android-reg-life-acceptance.json",
+        "sha256": "a79053ae1d19e8f23490dbff1ff6827e7d523b61e64e0d4c3b31924e5228ee8b"
+      },
+      "decision": "repeat",
+      "reason": "repeat-android-release-stop-dispose-rollback-and-late-callback-matrix"
+    },
+    "ios/REG-LIFE": {
+      "historicalDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/acceptance/ios-reg-life-acceptance.json",
+        "sha256": "7c6bfc29bb31f48343f32e6d103342e04a9fd6ff30f766a470a4ea67d1975c53"
+      },
+      "decision": "revalidated",
+      "reason": "The shared controller now publishes its disposal future before callbacks and cancels a pending load synchronously. Replayed commit and error races, reentrancy, late events, session rollback, script cleanup and key handling."
+    },
+    "macos/REG-LIFE": {
+      "historicalDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/acceptance/macos-reg-life-acceptance.json",
+        "sha256": "3f29d3db8b84e91cf799987886efbcec8eaa8aadf3ec17ee191f25d970dc6afc"
+      },
+      "decision": "revalidated",
+      "reason": "The shared controller now publishes its disposal future before callbacks and cancels a pending load synchronously. Replayed commit and error races, reentrancy, late events, session rollback, script cleanup and key handling. macOS compiler target was corrected to 12. Runtime sources are identical. Checked native cleanup and both prior distribution builds."
+    },
+    "android/REG-NET": {
+      "historicalDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/acceptance/android-reg-net-acceptance.json",
+        "sha256": "caea96433b18191bf7c6207b5345194275b388f40de17f9a35ba75e1ba22a11c"
+      },
+      "decision": "repeat",
+      "reason": "verify-android-credential-filtering-retry-and-redirect-bounds-on-current-build"
+    },
+    "ios/REG-NET": {
+      "historicalDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/acceptance/ios-reg-net-acceptance.json",
+        "sha256": "26984825131059b64e3fc881af2c95c12936a91b1a6b62fbbcd60bb6cc9479b2"
+      },
+      "decision": "revalidated",
+      "reason": "Swift network policy and TLS transport, script HTTP, and license POST code are unchanged. Replayed redirect, retry, authorization, header, cancellation and license boundary tests."
+    },
+    "macos/REG-NET": {
+      "historicalDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/acceptance/macos-reg-net-acceptance.json",
+        "sha256": "e22334a97c28bf98657e390bd004285641abc83744be6d631f0dbd8c99a94fe1"
+      },
+      "decision": "revalidated",
+      "reason": "Swift network policy and TLS transport, script HTTP, and license POST code are unchanged. Replayed redirect, retry, authorization, header, cancellation and license boundary tests. Initial buffer fill missed the deadline once. Same binary passed four isolated repeats, the entire suite, and three network suites. Cause undetermined. macOS compiler target was corrected to 12. Runtime sources are identical. Checked native cleanup and both prior distribution builds."
+    }
+  }
+}

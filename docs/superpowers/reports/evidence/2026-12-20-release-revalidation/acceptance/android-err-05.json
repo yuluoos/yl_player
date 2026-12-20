@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "requirement": "ERR-05",
+  "platform": "android",
+  "sourceHash": "5d53f40cd7bd44005f71e65f95643583c6404aa98af0add394bb08ada204a739",
+  "requirementsHash": "5bb5963e63a8330f80c72a7351aee478ecd912b2f85cd4162f5526b4ed99c1d3",
+  "coverage": "full",
+  "outcome": "passed",
+  "checks": [
+    {
+      "id": "unsupported-host-api-and-invalid-result-distinct",
+      "outcome": "passed"
+    },
+    {
+      "id": "safe-source-resolver-scope-and-matched-reference",
+      "outcome": "passed"
+    },
+    {
+      "id": "consumer-messages-remain-distinct-and-redacted",
+      "outcome": "passed"
+    },
+    {
+      "id": "nonretryable-script-errors-and-resolver-reuse",
+      "outcome": "passed"
+    },
+    {
+      "id": "scoped-source-review-and-historical-evidence-integrity",
+      "outcome": "passed"
+    },
+    {
+      "id": "locked-flutter-regression",
+      "outcome": "passed"
+    },
+    {
+      "id": "runtime-interruption-cleanup-and-reuse-regression",
+      "outcome": "passed"
+    },
+    {
+      "id": "current-consumer-feedback-regression",
+      "outcome": "passed"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/acceptance/android-err-05-acceptance.json",
+      "sha256": "ec7a311705826d00d4c039a1714f478d0075c340a9781082dd91dee043156929"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-release-source-review/android-err-05-acceptance.json",
+      "sha256": "bba70712e52e232d7a850ca65e6be0942ed55443b5704c8644aece4e4b118f56"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-release-source-review/android-errors.json",
+      "sha256": "0eceaada4cf950b00651a6d19ae1a22725e55ac3e25bfb69a98cbc91a63a1346"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-release-source-review/resolver-consumer.dart.template",
+      "sha256": "9d6b054e80f3819c7d34f62b414c767593e61cfac5db1a01d10e3d609c6f0ca5"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/source-review.json",
+      "sha256": "ff7c43993dde982f17d9f93070c0dc59efc1a0e7c954365e3407af670fa6c91e"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-20-release-revalidation.md",
+      "sha256": "3595b4905156bc505fc1c5bca7c064b69b0dc7da2d9a6b6995f178b2ba17679e"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/source-review.json",
+      "sha256": "7332c20e261546555becf4b802c2632c5686a9bf5651216b11ec7e594558019f"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/checks.json",
+      "sha256": "cb896401f3bf5c7ec8688f055c595798e88c1c539e9fb3f2e5c05ddcc388bcf9"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-18-resolver-release-inputs.md",
+      "sha256": "ad454290547fa0d6f1b31be6b18f0e9a29f4a3b1f736bfadef123ec5fec8540c"
+    }
+  ]
+}
