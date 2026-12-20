@@ -50,6 +50,9 @@ REG-DIAG 仍缺授权 DRM 等真实错误场景，本轮未新增整组通过。
 [iPhone 16 直播与 RTMP 验收](../../docs/superpowers/reports/2026-12-20-iphone16-live.md)
 补齐三条公开订阅 RTMP、两条受控系统信任 RTMPS 路径、时间戳回退和回绕、编码拒绝的真机证据。
 iOS CAP-RTMP 通过，iOS 剩余 16 行。三种直播协议已验证模式切换，CAP-LIVE 仍需冻结目标并复测相同弱网轨迹。
+[iPhone 16 直播弱网复测](../../docs/superpowers/reports/2026-12-20-iphone16-weak-network.md)
+补齐三种协议与两种模式的两轮同轨迹对照，修正单阶段回执被误计为完整测试的问题。
+仍需确认分协议目标、校准物理输出和验证长期积压，未新增整组通过。
 下方按日期保留的设备记录只描述当时的验收范围。
 
 判断当前结果时，先看 `releaseReady`、`currentPasses` 和 `blockerCounts`。

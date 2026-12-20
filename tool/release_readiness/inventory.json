@@ -3673,6 +3673,36 @@
       "path": "docs/superpowers/reports/evidence/2026-12-20-iphone16-live/ios-cap-rtmp.json",
       "sha256": "f7cd7483eef264e240d4a3c345e8117e924aba12f4fe4b1c48e93983590e6543",
       "kind": "acceptance"
+    },
+    "ios-weak-1220-review": {
+      "kind": "report",
+      "path": "docs/superpowers/reports/2026-12-20-iphone16-weak-network.md",
+      "sha256": "f533e69e2435f20f7706ad91e8809712408bcdea656488d818ab90bf85a26443"
+    },
+    "ios-weak-1220-first": {
+      "kind": "report",
+      "path": "docs/superpowers/reports/evidence/2026-12-20-iphone16-weak-network/ios1/experiment.json",
+      "sha256": "001f36da972a7fa841ef136c1ad8218a478a807a34ad0a4d4ce5499cc5416bf7"
+    },
+    "ios-weak-1220-repeat": {
+      "kind": "report",
+      "path": "docs/superpowers/reports/evidence/2026-12-20-iphone16-weak-network/ios2/experiment.json",
+      "sha256": "93db8a5f34a5c4145441ddce292a3a2111bf948385aacc6aa5edba72396e23e2"
+    },
+    "ios-weak-1220-verify": {
+      "kind": "report",
+      "path": "docs/superpowers/reports/evidence/2026-12-20-iphone16-weak-network/verify.py",
+      "sha256": "edab194112a21f7bfa61261ea3e347553f7678a7205080dd7f7b62c57ff1207d"
+    },
+    "ios-weak-1220-host": {
+      "kind": "report",
+      "path": "docs/superpowers/reports/evidence/2026-12-20-iphone16-weak-network/host.py",
+      "sha256": "efd2fb87149ff47d056de8cc24f09e8bef5b9cef9bb7e74087dd39d8d1033a7d"
+    },
+    "ios-weak-1220-probe": {
+      "kind": "report",
+      "path": "packages/yl_player/example/tool/ios_live_baseline.dart",
+      "sha256": "c6531cbe9e908213852aa764b0b4b64ed56d0cafae9f5a7fffe33e78c1728df4"
     }
   },
   "rows": [
@@ -4269,10 +4299,16 @@
         "iphone16-live-modes-1220",
         "iphone16-live-samples-1220",
         "iphone16-live-prepare-1220",
-        "iphone16-live-harness-1220"
+        "iphone16-live-harness-1220",
+        "ios-weak-1220-review",
+        "ios-weak-1220-first",
+        "ios-weak-1220-repeat",
+        "ios-weak-1220-verify",
+        "ios-weak-1220-host",
+        "ios-weak-1220-probe"
       ],
       "acceptance": null,
-      "nextAction": "freeze-mode-targets-and-compare-three-protocols-on-matched-network-traces"
+      "nextAction": "freeze-protocol-targets-and-verify-output-and-long-run-backlog-on-qualified-devices"
     },
     {
       "requirement": "CAP-LIVE",
@@ -5828,7 +5864,8 @@
         "audio-disposal-20261030",
         "macos-route-av1-qualification-20261103",
         "remaining-device-acceptance-20261105",
-        "android-mitv-live-clock-20261202"
+        "android-mitv-live-clock-20261202",
+        "ios-weak-1220-review"
       ],
       "acceptance": null,
       "nextAction": "obtain-eligible-devices-output-calibration-and-frozen-targets-before-formal-baselines"

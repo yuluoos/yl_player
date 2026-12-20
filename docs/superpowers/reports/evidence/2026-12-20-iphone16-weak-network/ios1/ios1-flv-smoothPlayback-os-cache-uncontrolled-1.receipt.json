@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "runId": "ios1-flv-smoothPlayback-os-cache-uncontrolled-1",
+  "protocol": "flv",
+  "profileId": "down-and-recover-v1",
+  "profileHash": "4e4f256c59465f4a573d6ab1c48f7a7571294638025088d0cddba9325f5032ea",
+  "declaredMediaHash": "cfe009b1b03b6cacf4ae9f037eed4441a32b99508d4fabccb429bea439cf570b",
+  "acceptedConnections": 1,
+  "rejectedConnections": 0,
+  "recordedConnections": 1,
+  "activeConnections": 0,
+  "cleaned": true,
+  "timelineMode": "first-client-bytes",
+  "byteScope": "downstream-tcp-including-protocol-headers",
+  "phaseBoundariesMs": [
+    0,
+    10000,
+    25000
+  ],
+  "physicalOutputVerified": false,
+  "endToEndLatencyUs": null
+}

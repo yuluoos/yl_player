@@ -5,18 +5,22 @@ import json
 from pathlib import Path, PurePosixPath
 from aggregate_experiment import (ArtifactError, CACHES, counts, digest, distribution,
     read_manifest, read_verified, require, token, validate_conditions)
+from network_profile import load_profiles
 from summarize_live import summarize
 
 PROTOCOLS = ('hls', 'flv', 'rtmp')
 MODES = ('smoothPlayback', 'lowLatency')
+PROFILE = load_profiles(Path(__file__).with_name('profiles.json'))['down-and-recover-v1']
 LIMITS = dict(capture=16*1024*1024, connections=16*1024*1024, receipt=65536)
-METRICS = ('rebufferCountDelta', 'rebufferDurationUsDelta',
+METRICS = ('firstFrameUs', 'maximumLiveOffsetUs', 'finalLiveOffsetUs',
+           'rebufferCountDelta', 'rebufferDurationUsDelta',
            'reconnectCountDelta', 'maximumManagedBufferedUs', 'maximumSampleGapUs')
 
 
 def make_plan(identity, conditions, attempts, caches):
     require(token(identity, 30))
     validate_conditions(conditions)
+    require(conditions['profileId'] == PROFILE.id and conditions['profileHash'] == PROFILE.sha256)
     require(type(attempts) is int and 1 <= attempts <= 16)
     require(isinstance(caches, list) and caches and all(c in CACHES for c in caches) and
             len(set(caches)) == len(caches) and len(caches)*6*attempts <= 100)
@@ -70,6 +74,9 @@ def trial_summary(trial, conditions, root, budget):
         require(all(result.get(k) == conditions[k] for k in ('profileId', 'profileHash', 'platform', 'buildMode')) and
                 result.get('declaredMediaHash') == conditions['mediaHash'])
         receipt = json.loads(raw['receipt'])
+        # The receipt cannot define the number of phases needed for approval.
+        require(isinstance(receipt, dict) and
+                receipt.get('phaseBoundariesMs') == [step['atMs'] for step in PROFILE.steps])
         summary = summarize(result, samples, receipt,
             [json.loads(line) for line in raw['connections'].splitlines()], exit_code=trial['exitCode'])
         if summary['outcome'] == 'timeout': status = 'timeout'

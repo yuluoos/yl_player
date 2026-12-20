@@ -104,6 +104,10 @@ timeout, invalid and policy-violating trials. All network phases must have write
 before a run enters descriptive statistics. `down-and-recover-v1` is the current
 repeatable comparison profile; zero-throughput fault profiles are diagnostic
 runs and need different phase acceptance criteria before SLO comparison.
+The live planner and aggregator check the registered profile digest. The
+receipt must use the same phase boundaries as `profiles.json`. A nonzero
+phase counter also requires a connection lifetime overlapping that phase.
+Changing a digest in both the app and receipt cannot redefine the profile.
 
 ```
 python3 -B tool/playback_network/aggregate_live.py summarize \
@@ -114,6 +118,14 @@ Metrics are per protocol/mode/cache p50/p95, with observed/unavailable counts. M
 summary. Native rebuffer/reconnect deltas require monotonic, complete samples. Maximum
 managed buffer requires every baseline sample to provide telemetry; otherwise
 it is unavailable. It remains a sampled observation, not proof of a byte bound.
+The optional `firstFrameUs` measures public load to session first frame.
+Older captures without that timer keep a null value. `maximumLiveOffsetUs`
+requires a known offset in every sample, including during reconnects.
+`finalLiveOffsetUs` uses only the final sample. Neither value measures
+source-to-display latency. Missing values cannot satisfy a frozen limit.
+
+For the physical iPhone workflow see the
+[USB Release run and paired host](../../docs/superpowers/reports/2026-12-20-iphone16-weak-network.md).
 
 After a complete baseline, provide one explicit limits row per cohort, for
 example (illustrative shape only; 123456 is **not** a recommended target):

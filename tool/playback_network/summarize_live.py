@@ -121,6 +121,12 @@ def summarize(result, samples, receipt, connections, *, exit_code):
         require(isinstance(row.get('phaseBytes'), list) and len(row['phaseBytes']) == len(phases) and
                 all(type(v) is int and v >= 0 for v in row['phaseBytes']) and
                 sum(row['phaseBytes']) == row['downstreamBytesWritten'])
+        # Writes are charged on completion. A positive counter requires that
+        # this connection was open at some time in the half-open phase.
+        for i, written in enumerate(row['phaseBytes']):
+            if written:
+                require(row['startMs'] is not None and row['endMs'] >= boundaries[i] and
+                        (i + 1 == len(boundaries) or row['startMs'] < boundaries[i + 1]))
         total += row['downstreamBytesWritten']
         phases = [a+b for a, b in zip(phases, row['phaseBytes'])]
     require(ids == set(range(1, len(ids)+1)))
@@ -131,7 +137,16 @@ def summarize(result, samples, receipt, connections, *, exit_code):
         values = [s[key] for s in samples]
         return (values[-1]-values[0] if values and all(v is not None for v in values) and
                 all(b >= a for a, b in zip(values, values[1:])) else None)
-    buffers = [s['managedBufferedUs'] for s in samples]
+    def observed_maximum(key):
+        values = [s[key] for s in samples]
+        return max(values) if values and all(v is not None for v in values) else None
+
+    # A session's initial playing timestamp may be far from zero. Accept only
+    # the probe's explicit load-to-frame duration, never a media position.
+    first_frame = result.get('firstFrameUs')
+    if first_frame is not None:
+        require(type(first_frame) is int and first_frame >= 0 and
+                (not samples or first_frame <= samples[0]['elapsedUs']))
     return dict(schemaVersion=1, runId=result['runId'], protocol=result['protocol'],
                 scenario=scenario, baselineMode=baseline_mode,
                 outcome=result['outcome'], processExitCode=exit_code,
@@ -142,7 +157,10 @@ def summarize(result, samples, receipt, connections, *, exit_code):
                 reconnectCountDelta=delta('reconnectCount'), networkPhaseBytes=phases,
                 networkPhasesObserved=[i for i, size in enumerate(phases) if size > 0],
                 downstreamBytesWritten=total,
-                maximumManagedBufferedUs=max(buffers) if buffers and all(v is not None for v in buffers) else None,
+                firstFrameUs=first_frame,
+                maximumManagedBufferedUs=observed_maximum('managedBufferedUs'),
+                maximumLiveOffsetUs=observed_maximum('liveOffsetUs'),
+                finalLiveOffsetUs=samples[-1]['liveOffsetUs'] if samples else None,
                 maximumSampleGapUs=max((b['elapsedUs']-a['elapsedUs'] for a,b in zip(samples,samples[1:])), default=None),
                 endToEndLatencyUs=None, capabilityAccepted=False, physicalOutputVerified=False,
                 mediaIdentityVerified=False, baselineComparable=False)

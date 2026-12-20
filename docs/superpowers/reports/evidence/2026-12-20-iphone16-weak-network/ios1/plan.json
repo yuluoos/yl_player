@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "kind": "live",
+  "experimentId": "ios1",
+  "conditions": {
+    "platform": "ios",
+    "device": "iPhone16",
+    "os": "27.3",
+    "architecture": "arm64",
+    "deviceKind": "physical",
+    "buildMode": "release",
+    "profileId": "down-and-recover-v1",
+    "profileHash": "4e4f256c59465f4a573d6ab1c48f7a7571294638025088d0cddba9325f5032ea",
+    "sourceSha256": "84ab7a0c4c030454f135fec5998a5dd5bf6d672265eb9e6527af50826820450a",
+    "dependencySha256": "90695577e1fb1efe7fc59299bdbdde6d061c8198cd6ba2fca7d05e99c3cc3310",
+    "artifactSha256": "01ffb58f8525d971fcfb15ad99c9a48274189a22a3afea554fc39fa1a0d10957",
+    "mediaHash": "cfe009b1b03b6cacf4ae9f037eed4441a32b99508d4fabccb429bea439cf570b"
+  },
+  "attemptsPerProtocol": 1,
+  "cacheStates": [
+    "os-cache-uncontrolled"
+  ],
+  "trials": [
+    {
+      "runId": "ios1-hls-smoothPlayback-os-cache-uncontrolled-1",
+      "protocol": "hls",
+      "baselineMode": "smoothPlayback",
+      "cacheState": "os-cache-uncontrolled",
+      "attempt": 1,
+      "exitCode": null,
+      "artifacts": null
+    },
+    {
+      "runId": "ios1-hls-lowLatency-os-cache-uncontrolled-1",
+      "protocol": "hls",
+      "baselineMode": "lowLatency",
+      "cacheState": "os-cache-uncontrolled",
+      "attempt": 1,
+      "exitCode": null,
+      "artifacts": null
+    },
+    {
+      "runId": "ios1-flv-smoothPlayback-os-cache-uncontrolled-1",
+      "protocol": "flv",
+      "baselineMode": "smoothPlayback",
+      "cacheState": "os-cache-uncontrolled",
+      "attempt": 1,
+      "exitCode": null,
+      "artifacts": null
+    },
+    {
+      "runId": "ios1-flv-lowLatency-os-cache-uncontrolled-1",
+      "protocol": "flv",
+      "baselineMode": "lowLatency",
+      "cacheState": "os-cache-uncontrolled",
+      "attempt": 1,
+      "exitCode": null,
+      "artifacts": null
+    },
+    {
+      "runId": "ios1-rtmp-smoothPlayback-os-cache-uncontrolled-1",
+      "protocol": "rtmp",
+      "baselineMode": "smoothPlayback",
+      "cacheState": "os-cache-uncontrolled",
+      "attempt": 1,
+      "exitCode": null,
+      "artifacts": null
+    },
+    {
+      "runId": "ios1-rtmp-lowLatency-os-cache-uncontrolled-1",
+      "protocol": "rtmp",
+      "baselineMode": "lowLatency",
+      "cacheState": "os-cache-uncontrolled",
+      "attempt": 1,
+      "exitCode": null,
+      "artifacts": null
+    }
+  ]
+}

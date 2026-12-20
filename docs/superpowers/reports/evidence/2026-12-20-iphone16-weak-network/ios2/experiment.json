@@ -1,0 +1,157 @@
+{
+  "schemaVersion": 1,
+  "kind": "live",
+  "experimentId": "ios2",
+  "conditions": {
+    "platform": "ios",
+    "device": "iPhone16",
+    "os": "27.3",
+    "architecture": "arm64",
+    "deviceKind": "physical",
+    "buildMode": "release",
+    "profileId": "down-and-recover-v1",
+    "profileHash": "4e4f256c59465f4a573d6ab1c48f7a7571294638025088d0cddba9325f5032ea",
+    "sourceSha256": "84ab7a0c4c030454f135fec5998a5dd5bf6d672265eb9e6527af50826820450a",
+    "dependencySha256": "90695577e1fb1efe7fc59299bdbdde6d061c8198cd6ba2fca7d05e99c3cc3310",
+    "artifactSha256": "01ffb58f8525d971fcfb15ad99c9a48274189a22a3afea554fc39fa1a0d10957",
+    "mediaHash": "cfe009b1b03b6cacf4ae9f037eed4441a32b99508d4fabccb429bea439cf570b"
+  },
+  "attemptsPerProtocol": 1,
+  "cacheStates": [
+    "os-cache-uncontrolled"
+  ],
+  "trials": [
+    {
+      "runId": "ios2-hls-smoothPlayback-os-cache-uncontrolled-1",
+      "protocol": "hls",
+      "baselineMode": "smoothPlayback",
+      "cacheState": "os-cache-uncontrolled",
+      "attempt": 1,
+      "exitCode": 0,
+      "artifacts": {
+        "capture": {
+          "path": "ios2-hls-smoothPlayback-os-cache-uncontrolled-1.capture.txt",
+          "sha256": "afe3b0642d17ca0327b1291d781d0e72d58fc0396b1c095f79733e77c3c19b24"
+        },
+        "connections": {
+          "path": "ios2-hls-smoothPlayback-os-cache-uncontrolled-1.connections.jsonl",
+          "sha256": "0ac686768a68f837959e93233dd3adb7ea0adb7d02a3ef4383f93144eb583442"
+        },
+        "receipt": {
+          "path": "ios2-hls-smoothPlayback-os-cache-uncontrolled-1.receipt.json",
+          "sha256": "2f8c46a4d6af848590ddb7bbd9ff04baf269c01e889e59e9b414ef4e84cf81e8"
+        }
+      }
+    },
+    {
+      "runId": "ios2-hls-lowLatency-os-cache-uncontrolled-1",
+      "protocol": "hls",
+      "baselineMode": "lowLatency",
+      "cacheState": "os-cache-uncontrolled",
+      "attempt": 1,
+      "exitCode": 0,
+      "artifacts": {
+        "capture": {
+          "path": "ios2-hls-lowLatency-os-cache-uncontrolled-1.capture.txt",
+          "sha256": "3177ccf78d230418854eea9e1d0154a984b2ace9f4f99dbd11c9916acb41fe3a"
+        },
+        "connections": {
+          "path": "ios2-hls-lowLatency-os-cache-uncontrolled-1.connections.jsonl",
+          "sha256": "302aad49d480506022554bdb2b2bb40cc10244ec63aec5398b4acd5644c570ea"
+        },
+        "receipt": {
+          "path": "ios2-hls-lowLatency-os-cache-uncontrolled-1.receipt.json",
+          "sha256": "14922d9a1ef21b13ad0553de9b513088de89d4700a90cbe692073f970faf724e"
+        }
+      }
+    },
+    {
+      "runId": "ios2-flv-smoothPlayback-os-cache-uncontrolled-1",
+      "protocol": "flv",
+      "baselineMode": "smoothPlayback",
+      "cacheState": "os-cache-uncontrolled",
+      "attempt": 1,
+      "exitCode": 0,
+      "artifacts": {
+        "capture": {
+          "path": "ios2-flv-smoothPlayback-os-cache-uncontrolled-1.capture.txt",
+          "sha256": "0584c286a45edc5ef827d7fcc2e5472ef51624e3dccbfabb61b70a0895eca59e"
+        },
+        "connections": {
+          "path": "ios2-flv-smoothPlayback-os-cache-uncontrolled-1.connections.jsonl",
+          "sha256": "82e909b0cc066e1435dd6b7860dd96358225cbf4228a21147a912a36792c9322"
+        },
+        "receipt": {
+          "path": "ios2-flv-smoothPlayback-os-cache-uncontrolled-1.receipt.json",
+          "sha256": "66c8a377d7878fcdc1e5ffbf25e4b45cb1e6bddc0b8c3fe460a7c2bfed65ccab"
+        }
+      }
+    },
+    {
+      "runId": "ios2-flv-lowLatency-os-cache-uncontrolled-1",
+      "protocol": "flv",
+      "baselineMode": "lowLatency",
+      "cacheState": "os-cache-uncontrolled",
+      "attempt": 1,
+      "exitCode": 0,
+      "artifacts": {
+        "capture": {
+          "path": "ios2-flv-lowLatency-os-cache-uncontrolled-1.capture.txt",
+          "sha256": "444dc1ce3e39a4c3abd1130b807bdb7b0fe2c33928503e42c9b84f31ce16e6a7"
+        },
+        "connections": {
+          "path": "ios2-flv-lowLatency-os-cache-uncontrolled-1.connections.jsonl",
+          "sha256": "448166e095e88569d537ffe4a5593d123e75d3ff67848c35a2286822dd6d1555"
+        },
+        "receipt": {
+          "path": "ios2-flv-lowLatency-os-cache-uncontrolled-1.receipt.json",
+          "sha256": "01b2cf309c54c1ae0e66b7d1352ef871012d1e0074b0ec41d0cc154df35103d6"
+        }
+      }
+    },
+    {
+      "runId": "ios2-rtmp-smoothPlayback-os-cache-uncontrolled-1",
+      "protocol": "rtmp",
+      "baselineMode": "smoothPlayback",
+      "cacheState": "os-cache-uncontrolled",
+      "attempt": 1,
+      "exitCode": 0,
+      "artifacts": {
+        "capture": {
+          "path": "ios2-rtmp-smoothPlayback-os-cache-uncontrolled-1.capture.txt",
+          "sha256": "53a91476d88a97f2174cebd64c90af51ffd3444f4a1eaf935f416bbdda261294"
+        },
+        "connections": {
+          "path": "ios2-rtmp-smoothPlayback-os-cache-uncontrolled-1.connections.jsonl",
+          "sha256": "b43091318e57f76ec5874b33824bc8c2cade4cb8a95a5109a3dafc815845a1a3"
+        },
+        "receipt": {
+          "path": "ios2-rtmp-smoothPlayback-os-cache-uncontrolled-1.receipt.json",
+          "sha256": "50f42b6d02eed2e0c5048b54264ac3a770125e274b294c6799e66be2777ed22d"
+        }
+      }
+    },
+    {
+      "runId": "ios2-rtmp-lowLatency-os-cache-uncontrolled-1",
+      "protocol": "rtmp",
+      "baselineMode": "lowLatency",
+      "cacheState": "os-cache-uncontrolled",
+      "attempt": 1,
+      "exitCode": 0,
+      "artifacts": {
+        "capture": {
+          "path": "ios2-rtmp-lowLatency-os-cache-uncontrolled-1.capture.txt",
+          "sha256": "a659ce894ba8e03db50d2c8561706305e4605be25d34487cac64843092d3fb6c"
+        },
+        "connections": {
+          "path": "ios2-rtmp-lowLatency-os-cache-uncontrolled-1.connections.jsonl",
+          "sha256": "1e7b8ca5ebd640148fc0872af120b239fd8ca048f8dbc673bf8b54136a15dd6e"
+        },
+        "receipt": {
+          "path": "ios2-rtmp-lowLatency-os-cache-uncontrolled-1.receipt.json",
+          "sha256": "71638cf2543078d995306e030a2946f15b61f5a1bf0ce2848b08861b4824f14c"
+        }
+      }
+    }
+  ]
+}

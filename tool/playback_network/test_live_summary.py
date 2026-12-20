@@ -56,6 +56,30 @@ class LiveSummaryTests(unittest.TestCase):
     def setUp(self):
         self.assertIsNotNone(summarize, 'Live capture validation is missing')
 
+    def test_first_frame_and_live_edge_metrics_need_actual_observations(self):
+        result, samples, receipt, connections = baseline_evidence()
+        def read():
+            return summarize(result, samples, receipt, connections, exit_code=0)
+        # Legacy captures did not time load to first frame.
+        self.assertIsNone(read()['firstFrameUs'])
+        self.assertIsNone(read()['maximumLiveOffsetUs'])
+        self.assertIsNone(read()['finalLiveOffsetUs'])
+        result['firstFrameUs'] = 800000
+        samples[0].update(elapsedUs=800001, liveOffsetUs=3200000)
+        samples[1]['liveOffsetUs'] = 0
+        report = read()
+        self.assertEqual(report['firstFrameUs'], 800000)
+        self.assertEqual(report['maximumLiveOffsetUs'], 3200000)
+        self.assertEqual(report['finalLiveOffsetUs'], 0)
+        self.assertIsNone(report['endToEndLatencyUs'])
+        samples[0]['liveOffsetUs'] = None
+        self.assertIsNone(read()['maximumLiveOffsetUs'])
+        self.assertEqual(read()['finalLiveOffsetUs'], 0)
+        for invalid in (-1, True, 800002, float('nan')):
+            result['firstFrameUs'] = invalid
+            with self.assertRaises(ValueError):
+                read()
+
     def test_complete_mode_sequence_retains_unknown_metrics_and_declared_hash(self):
         report = summarize(*evidence(), exit_code=0)
         self.assertTrue(report['captureComplete'])
@@ -77,6 +101,13 @@ class LiveSummaryTests(unittest.TestCase):
             if mutation == 'nan': s[1]['elapsedUs'] = float('nan')
             with self.subTest(mutation=mutation), self.assertRaises(ValueError):
                 summarize(r, s, receipt, connections, exit_code=0)
+
+    def test_phase_bytes_must_overlap_the_connection_lifetime(self):
+        for start, end in [(None, None), (10, 30), (0, 19.99)]:
+            result, samples, receipt, connections = evidence()
+            connections[0].update(startMs=start, endMs=end)
+            with self.subTest(start=start, end=end), self.assertRaises(ValueError):
+                summarize(result, samples, receipt, connections, exit_code=0)
 
     def test_missing_progress_wrong_mode_and_pause_violation_fail(self):
         for mutation, expected in [('progress', 'low_clock_not_advancing'),

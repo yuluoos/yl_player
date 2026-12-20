@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:yl_player/yl_player.dart';
@@ -31,6 +31,7 @@ void main() {
       YlPlayerController? player;
       LiveModeSeries? series;
       String? sessionId;
+      int? firstFrameUs;
       var outcome = 'failed', stage = 'create', cleaned = false;
       try {
         final owner = await createResourceOwner<YlPlayerController>(
@@ -40,9 +41,13 @@ void main() {
         );
         player = owner;
         await tester.pumpWidget(
-          MaterialApp(home: YlPlayerView(controller: owner)),
+          Directionality(
+            textDirection: TextDirection.ltr,
+            child: YlPlayerView(controller: owner),
+          ),
         );
         stage = 'load';
+        final loadStartedUs = clock.elapsedMicroseconds;
         final session = await owner
             .load(
               YlNetworkSource(
@@ -65,6 +70,7 @@ void main() {
         series = LiveModeSeries(session.id);
         await session.play().timeout(const Duration(seconds: 10));
         await session.firstFrame.timeout(const Duration(seconds: 20));
+        firstFrameUs = clock.elapsedMicroseconds - loadStartedUs;
         stage = 'baseline';
         final start = clock.elapsed;
         while (clock.elapsed - start < const Duration(seconds: 36)) {
@@ -103,7 +109,7 @@ void main() {
           );
         }
         debugPrint(
-          'YL_LIVE_RESULT=${jsonEncode({'schemaVersion': 2, 'scenario': 'baseline', 'baselineMode': config['baselineMode'], 'sessionId': sessionId, 'sampleCount': series?.samples.length ?? 0, 'runId': config['runId'], 'protocol': config['protocol'], 'profileId': config['profileId'], 'profileHash': config['profileHash'], 'declaredMediaHash': config['mediaHash'], 'platform': Platform.operatingSystem, 'buildMode': kReleaseMode
+          'YL_LIVE_RESULT=${jsonEncode({'schemaVersion': 2, 'scenario': 'baseline', 'baselineMode': config['baselineMode'], 'sessionId': sessionId, 'firstFrameUs': firstFrameUs, 'sampleCount': series?.samples.length ?? 0, 'runId': config['runId'], 'protocol': config['protocol'], 'profileId': config['profileId'], 'profileHash': config['profileHash'], 'declaredMediaHash': config['mediaHash'], 'platform': Platform.operatingSystem, 'buildMode': kReleaseMode
               ? 'release'
               : kProfileMode
               ? 'profile'

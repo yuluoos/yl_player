@@ -4,11 +4,18 @@ from pathlib import Path
 import tempfile
 import unittest
 from test_live_summary import baseline_evidence
-from test_aggregate_experiment import conditions
+from network_profile import load_profiles
+from test_aggregate_experiment import conditions as abr_conditions
 try:
     from aggregate_live import make_plan, summarize_experiment
 except ImportError:
     make_plan = summarize_experiment = None
+
+
+def conditions():
+    values = abr_conditions()
+    profile = load_profiles(Path(__file__).with_name('profiles.json'))[values['profileId']]
+    return dict(values, profileHash=profile.sha256)
 
 
 class AggregateLiveTests(unittest.TestCase):
@@ -29,7 +36,12 @@ class AggregateLiveTests(unittest.TestCase):
         plan = make_plan('live', conditions(), 1, ['cold'])
         for trial in plan['trials']:
             r, s, receipt, connections = baseline_evidence(trial['baselineMode'])
-            for row in s: row['managedBufferedUs'] = 100
+            receipt['phaseBoundariesMs'] = [0, 10000, 25000]
+            connections[0]['endMs'] = 36000
+            for row in s: row.update(managedBufferedUs=100, liveOffsetUs=200)
+            r['firstFrameUs'] = 500000
+            s[0]['elapsedUs'] = 500000
+            s[-1]['liveOffsetUs'] = 0
             for row in [r, receipt, *connections]:
                 row.update(runId=trial['runId'], protocol=trial['protocol'],
                            profileId=conditions()['profileId'], profileHash=conditions()['profileHash'],
@@ -48,6 +60,10 @@ class AggregateLiveTests(unittest.TestCase):
         report = summarize_experiment(plan, self.root)
         self.assertTrue(report['matrixComplete'])
         self.assertEqual(report['cohorts'][0]['metrics']['maximumManagedBufferedUs']['p95'], 100)
+        metrics = report['cohorts'][0]['metrics']
+        self.assertEqual(metrics['firstFrameUs']['p95'], 500000)
+        self.assertEqual(metrics['maximumLiveOffsetUs']['p95'], 200)
+        self.assertEqual(metrics['finalLiveOffsetUs']['p95'], 0)
         self.assertFalse(report['capabilityAccepted'])
         plan['trials'][0]['exitCode'] = 1
         (self.root / plan['trials'][1]['artifacts']['receipt']['path']).write_text('tampered')
@@ -56,6 +72,20 @@ class AggregateLiveTests(unittest.TestCase):
         self.assertEqual(report['statusCounts']['invalid_artifacts'], 1)
         self.assertEqual(report['eligible'], 4)
         self.assertEqual(report['planned'], 6)
+        # A clean, rehashed one-phase receipt cannot stand in for a complete
+        # degradation and recovery trace, even with the expected profile ID.
+        refs = plan['trials'][2]['artifacts']
+        for key, change in [('receipt', dict(phaseBoundariesMs=[0])),
+                            ('connections', dict(phaseBytes=[60]))]:
+            path = self.root / refs[key]['path']
+            path.write_text(json.dumps(dict(json.loads(path.read_text()), **change)))
+            refs[key]['sha256'] = hashlib.sha256(path.read_bytes()).hexdigest()
+        report = summarize_experiment(plan, self.root)
+        self.assertEqual(report['trials'][2]['status'], 'invalid_artifacts')
+
+    def test_named_live_trace_requires_the_registered_profile_hash(self):
+        with self.assertRaises(ValueError):
+            make_plan('live', dict(conditions(), profileHash='d'*64), 1, ['cold'])
 
     def test_array_null_scalar_results_are_invalid_trials_not_experiment_crashes(self):
         for invalid in ([], None, 1, 'bad'):
