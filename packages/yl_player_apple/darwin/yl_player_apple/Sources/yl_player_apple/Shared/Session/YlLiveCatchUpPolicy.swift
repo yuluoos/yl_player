@@ -28,6 +28,16 @@ enum YlLiveCatchUpPolicy {
 /// A pause longer than the low-mode target can leave old data in TCP/demux
 /// queues. Refresh once on resumed demand; smooth mode preserves that media.
 enum YlLiveResumePolicy {
+  /// Reaching the advancing end can be normal. Only an expired start proves
+  /// that the stalled position is no longer in any advertised range.
+  static func expiredDuringStall(lowLatency: Bool, playRequested: Bool,
+    automaticEdgeAllowed: Bool, requestedRate: Float, positionMs: Int64?,
+    startMs: Int64?, endMs: Int64?) -> Bool {
+    guard lowLatency, playRequested, automaticEdgeAllowed, requestedRate == 1,
+          let positionMs, positionMs >= 0, let startMs, let endMs, endMs > startMs else { return false }
+    return positionMs < startMs
+  }
+
   /// AVPlayer can retain buffered bytes while its paused HLS seekable window
   /// expires. Restarting rate alone can immediately pause internally again.
   static func requiresHlsRefresh(lowLatency: Bool, live: Bool, pausedAt: TimeInterval?,

@@ -16,6 +16,12 @@ def require(condition):
         raise ValueError('Invalid or mismatched ABR capture')
 
 
+def playing_after_first_frame(sample, result):
+    # Geometry may already describe a pending rendition while output is stalled.
+    return (sample['status'] == 'playing' and not sample['failed'] and
+            result.get('firstFrameUs') is not None and sample['elapsedUs'] >= result['firstFrameUs'])
+
+
 def summarize(result, samples, requests, *, exit_code, server_summary=None):
     require(isinstance(result, dict) and result.get('schemaVersion') == 1)
     require(type(exit_code) is int)
@@ -72,10 +78,12 @@ def summarize(result, samples, requests, *, exit_code, server_summary=None):
         if result['mode'] == 'auto' and not sample['automatic']:
             violations.add('auto_mode_not_retained')
         if result['mode'] == 'fixed':
-            if sample['automatic'] is False and geometry == (640,360):
+            acknowledged = (result.get('policyAckUs') is not None and
+                            sample['elapsedUs'] >= result['policyAckUs'])
+            if (acknowledged and not sample['automatic'] and geometry == (640,360) and
+                    playing_after_first_frame(sample, result)):
                 high_confirmed = True
-            if (result.get('policyAckUs') is not None and
-                    sample['elapsedUs'] >= result['policyAckUs'] and sample['automatic']):
+            if acknowledged and sample['automatic']:
                 violations.add('fixed_returned_to_auto')
             if high_confirmed and geometry is not None and geometry != (640,360):
                 violations.add('fixed_output_downgraded')
@@ -168,6 +176,8 @@ def summarize(result, samples, requests, *, exit_code, server_summary=None):
         offset_min = alignment['beforeUs'] - alignment['serverUs']
         offset_max = alignment['afterUs'] - alignment['serverUs']
         for sample in samples:
+            if not playing_after_first_frame(sample, result):
+                continue
             lo, hi = sample['elapsedUs'] - offset_max, sample['elapsedUs'] - offset_min
             geometry = sample['width'], sample['height']
             if geometry == (640, 360) and hi < 10000000:

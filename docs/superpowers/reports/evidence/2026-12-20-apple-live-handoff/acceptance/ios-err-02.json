@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "requirement": "ERR-02",
+  "platform": "ios",
+  "sourceHash": "407314b5bc867ea61f253b28e931bc0caaefa39effe29ac207e07978cbf50a39",
+  "requirementsHash": "5bb5963e63a8330f80c72a7351aee478ecd912b2f85cd4162f5526b4ed99c1d3",
+  "coverage": "full",
+  "outcome": "passed",
+  "checks": [
+    {
+      "id": "independent-negative-resolution-and-waiting-transport-state",
+      "outcome": "passed"
+    },
+    {
+      "id": "public-manifest-and-child-map-confirmed-dns-failure",
+      "outcome": "passed"
+    },
+    {
+      "id": "redacted-correlated-diagnostics-with-actionable-guidance",
+      "outcome": "passed"
+    },
+    {
+      "id": "budgeted-retry-and-terminal-intent-reuse",
+      "outcome": "passed"
+    },
+    {
+      "id": "positive-host-and-partial-body-remain-distinct-from-dns",
+      "outcome": "passed"
+    },
+    {
+      "id": "scoped-source-review-and-historical-evidence-integrity",
+      "outcome": "passed"
+    },
+    {
+      "id": "locked-flutter-regression",
+      "outcome": "passed"
+    },
+    {
+      "id": "unchanged-apple-runtime-and-verified-framework",
+      "outcome": "passed"
+    },
+    {
+      "id": "native-ios-regression",
+      "outcome": "passed"
+    },
+    {
+      "id": "dns-classification-and-request-budget-review",
+      "outcome": "passed"
+    },
+    {
+      "id": "apple-queue-release-before-worker-join-and-native-tests",
+      "outcome": "passed"
+    },
+    {
+      "id": "direct-live-hls-expiry-scope-and-reconnect-regression",
+      "outcome": "passed"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/acceptance/ios-err-02.json",
+      "sha256": "9a4cb5e6e2618e5b121c6374193ee55ee7185f4f469d4301dcf0952b0d32e4c3"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/acceptance/ios-err-02-acceptance.json",
+      "sha256": "19c9e6ffa7693ca22683f684739c8f809c2265393c14d023d39efd475440e013"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/dns.json",
+      "sha256": "d16a1e816c70f0dcfcf44e504939350ee4724863173202f753d45ce7f8ab49ef"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/lifecycle.json",
+      "sha256": "109e13b3317835d393e1da296f535b74e68bd5e4bdaa54915f4a5d4880a54b9b"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/source-review.json",
+      "sha256": "ff7c43993dde982f17d9f93070c0dc59efc1a0e7c954365e3407af670fa6c91e"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-11-30-apple-dash-network/results.json",
+      "sha256": "5285406634ba618c9c9a6bfe703ef6d973ff028d777dac855df8d18d97675426"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-01-apple-live-errors/results.json",
+      "sha256": "950fa37f8b8b50f3709addf5f31dd3e77b65384feeee089144ff98ba22d7c100"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-20-release-revalidation.md",
+      "sha256": "3595b4905156bc505fc1c5bca7c064b69b0dc7da2d9a6b6995f178b2ba17679e"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/source-review.json",
+      "sha256": "7332c20e261546555becf4b802c2632c5686a9bf5651216b11ec7e594558019f"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/checks.json",
+      "sha256": "cb896401f3bf5c7ec8688f055c595798e88c1c539e9fb3f2e5c05ddcc388bcf9"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-18-ios-release-consumers.md",
+      "sha256": "dd3bcc3de071e55d436254efcffefe6ed162c91e55ec42deafebee232b0dede1"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-20-apple-live-handoff.md",
+      "sha256": "e42b10738560a6c21efc8a9091345792fb855d5b5e7559d884515f8c0578b34d"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-apple-live-handoff/checks.json",
+      "sha256": "bd4a4a0169e3bf5aca60b1684d6373de1388cf27e464c55f6089612d67938ac8"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-apple-live-handoff/source-review.json",
+      "sha256": "05ad15ed9d6fef8005c0246990bd494e13ed34faea1969138a4f698529e22315"
+    }
+  ]
+}

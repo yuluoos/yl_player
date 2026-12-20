@@ -111,6 +111,45 @@ class SummaryTests(unittest.TestCase):
         result['clockAlignment']['afterUs']=-1
         with self.assertRaises(ValueError): summarize(result,samples,requests,exit_code=0)
 
+    def test_auto_requires_playing_geometry_at_each_transition(self):
+        result, samples, requests = data()
+        result.update(mode='auto', clockRelation='profile-head-bracket',
+                      clockAlignment=dict(beforeUs=0, afterUs=0, serverUs=0), sampleCount=4)
+        samples = [dict(samples[0], elapsedUs=t, width=w, height=h, positionUs=t-1000000)
+                   for t, w, h in [(9000000,640,360), (12000000,320,180), (27000000,640,360)]] + [samples[-1]]
+        samples[-1].update(width=640, height=360)
+        requests.append(dict(requests[-1], requestId=3, startMs=11000, endMs=12000))
+        requests[1]['asset'] = 'network-period-8/chunk-1-00001.m4s'
+        server = dict(acceptedConnections=3, rejectedConnections=0, recordedRequests=3)
+        for index, status in enumerate(('loading', 'buffering', 'paused')):
+            with self.subTest(status=status):
+                trace = [dict(s) for s in samples]
+                trace[index]['status'] = status
+                report = summarize(result, trace, requests, exit_code=0, server_summary=server)
+                self.assertTrue(report['captureComplete'])
+                self.assertFalse(report['adaptationObserved'])
+                self.assertIsNone(report['upshiftLatencyUs'])
+        # During a stall geometry can change before position starts moving again.
+        samples.insert(1, dict(samples[1], status='buffering', elapsedUs=10500000))
+        result['sampleCount'] = len(samples)
+        report = summarize(result, samples, requests, exit_code=0, server_summary=server)
+        self.assertTrue(report['adaptationObserved'])
+        self.assertEqual(report['downshiftLatencyUs'], dict(min=2000000, max=2000000))
+
+    def test_fixed_requires_playing_high_after_ack_and_first_frame(self):
+        result, samples, requests = data()
+        result['mode'] = 'fixed'
+        for sample in samples:
+            sample.update(width=640, height=360, automatic=False)
+        for change in (dict(policyAckUs=None), dict(policyAckUs=101), dict(firstFrameUs=101)):
+            with self.subTest(change=change):
+                report = summarize(dict(result, **change), samples, requests, exit_code=0)
+                self.assertIn('fixed_high_unobserved', report['violations'])
+        samples[0]['status'] = 'buffering'
+        report = summarize(result, samples, requests, exit_code=0)
+        self.assertFalse(report['fixedHighObserved'])
+        self.assertIn('fixed_high_unobserved', report['violations'])
+
     def test_caps_checks_requests_and_geometry_independently(self):
         result,samples,requests=data()
         samples[-1]['height']=360

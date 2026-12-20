@@ -1,0 +1,277 @@
+{
+  "baseline": "4c7ec235ba65066f6cdfc3b148fd4f6df872637b",
+  "previousSource": "5d53f40cd7bd44005f71e65f95643583c6404aa98af0add394bb08ada204a739",
+  "currentSource": "407314b5bc867ea61f253b28e931bc0caaefa39effe29ac207e07978cbf50a39",
+  "requirements": {
+    "path": "docs/superpowers/specs/2026-09-20-playback-expansion-requirements.md",
+    "sha256": "5bb5963e63a8330f80c72a7351aee478ecd912b2f85cd4162f5526b4ed99c1d3"
+  },
+  "fileCount": 643,
+  "changedFiles": [
+    {
+      "path": "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Engines/AvPlayer/YlAvPlayerBackend.swift",
+      "previous": "02fd399d13a0563c50624d70741b297bffe6020c82e4df21e61fc4345792ce65",
+      "current": "a5ceb4707e60108831eea60af3911541103d258d4d29df57a9bf2eed8c35093a"
+    },
+    {
+      "path": "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/Session/YlLiveCatchUpPolicy.swift",
+      "previous": "6469f46c1943558147def9a066ca2afe2bd1255e6663f37d9e83062f0067ae1b",
+      "current": "854cc8cb6c3a4c46abaf64265f0f81fab3b0db0029950dea35c9cd5a96a9f1b6"
+    },
+    {
+      "path": "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/Session/YlManagedPlaybackSession.swift",
+      "previous": "4f8185ed70be7f008c2cdffbe798098b19de111afeee177f4954ad74146df556",
+      "current": "18c0c9854d68498523ce40184085f91bf508352338e4c9d38f7ba46ca0b3881b"
+    }
+  ],
+  "unchangedAndroid": true,
+  "rows": [
+    {
+      "platform": "ios",
+      "requirement": "ERR-01",
+      "prior": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/acceptance/ios-err-01.json",
+      "reason": "订阅 HTML、解析与持久化在播放器加载前完成。TVS 两个订阅套件重测，保留原消费者恢复依据。"
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-01",
+      "prior": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/acceptance/macos-err-01.json",
+      "reason": "订阅 HTML、解析与持久化在播放器加载前完成。TVS 两个订阅套件重测，保留原消费者恢复依据。"
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-02",
+      "prior": "docs/superpowers/reports/evidence/2026-12-20-android-network-release/acceptance/android-err-02.json",
+      "reason": "仅 Apple 原生 Swift 变更，Android 产品代码、公共依赖及分发制品逐项不变。保留原平台和设备范围。"
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-02",
+      "prior": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/acceptance/ios-err-02.json",
+      "reason": "未改解析域名和网络分类。窗口恢复仅作用于已出帧的直连直播，首次 DNS 失败不会触发。复核网络预算和错误用例。"
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-02",
+      "prior": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/acceptance/macos-err-02.json",
+      "reason": "未改解析域名和网络分类。窗口恢复仅作用于已出帧的直连直播，首次 DNS 失败不会触发。复核网络预算和错误用例。"
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-03",
+      "prior": "docs/superpowers/reports/evidence/2026-12-20-android-network-release/acceptance/android-err-03.json",
+      "reason": "仅 Apple 原生 Swift 变更，Android 产品代码、公共依赖及分发制品逐项不变。保留原平台和设备范围。"
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-03",
+      "prior": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/acceptance/ios-err-03.json",
+      "reason": "无 HTTP 状态及拒绝分类变化。首帧前拒绝和资源加载器不进入窗口恢复，已失败的 AVPlayerItem 不参与。复测 HLS、凭据与拒绝路径。"
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-03",
+      "prior": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/acceptance/macos-err-03.json",
+      "reason": "无 HTTP 状态及拒绝分类变化。首帧前拒绝和资源加载器不进入窗口恢复，已失败的 AVPlayerItem 不参与。复测 HLS、凭据与拒绝路径。"
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-04",
+      "prior": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/acceptance/android-err-04.json",
+      "reason": "仅 Apple 原生 Swift 变更，Android 产品代码、公共依赖及分发制品逐项不变。保留原平台和设备范围。"
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-04",
+      "prior": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/acceptance/ios-err-04.json",
+      "reason": "脚本时限和取消先于播放器准入，两处修改都不在脚本执行路径中。"
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-04",
+      "prior": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/acceptance/macos-err-04.json",
+      "reason": "脚本时限和取消先于播放器准入，两处修改都不在脚本执行路径中。"
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-05",
+      "prior": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/acceptance/android-err-05.json",
+      "reason": "仅 Apple 原生 Swift 变更，Android 产品代码、公共依赖及分发制品逐项不变。保留原平台和设备范围。"
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-05",
+      "prior": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/acceptance/ios-err-05.json",
+      "reason": "无效解析结果的验证及拦截先于加载，不经过直播观察或解码器交接。"
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-05",
+      "prior": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/acceptance/macos-err-05.json",
+      "reason": "无效解析结果的验证及拦截先于加载，不经过直播观察或解码器交接。"
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-06",
+      "prior": "docs/superpowers/reports/evidence/2026-12-20-android-network-release/acceptance/android-err-06.json",
+      "reason": "仅 Apple 原生 Swift 变更，Android 产品代码、公共依赖及分发制品逐项不变。保留原平台和设备范围。"
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-06",
+      "prior": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/acceptance/ios-err-06.json",
+      "reason": "RTMP 握手、错误映射及恢复账本未变。复测传输、恢复、交接和 macOS 回环切换。HLS 新观察仅用于直连 HLS。"
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-06",
+      "prior": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/acceptance/macos-err-06.json",
+      "reason": "RTMP 握手、错误映射及恢复账本未变。复测传输、恢复、交接和 macOS 回环切换。HLS 新观察仅用于直连 HLS。"
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-08",
+      "prior": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/acceptance/ios-err-08.json",
+      "reason": "未放宽软硬解准入和资源上限。解码器交接时先作废旧帧，复测预算与严格硬解许可转移。"
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-08",
+      "prior": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/acceptance/macos-err-08.json",
+      "reason": "未放宽软硬解准入和资源上限。解码器交接时先作废旧帧，复测预算与严格硬解许可转移。"
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-10",
+      "prior": "docs/superpowers/reports/evidence/2026-12-20-android-network-release/acceptance/android-err-10.json",
+      "reason": "仅 Apple 原生 Swift 变更，Android 产品代码、公共依赖及分发制品逐项不变。保留原平台和设备范围。"
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-10",
+      "prior": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/acceptance/ios-err-10.json",
+      "reason": "字幕解析及错误隔离未动。旧代次视频清理不接管字幕事件。新增窗口回调检查当前条目和代次，复测旧输出隔离。"
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-10",
+      "prior": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/acceptance/macos-err-10.json",
+      "reason": "字幕解析及错误隔离未动。旧代次视频清理不接管字幕事件。新增窗口回调检查当前条目和代次，复测旧输出隔离。"
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-11",
+      "prior": "docs/superpowers/reports/evidence/2026-12-20-android-network-release/acceptance/android-err-11.json",
+      "reason": "仅 Apple 原生 Swift 变更，Android 产品代码、公共依赖及分发制品逐项不变。保留原平台和设备范围。"
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-11",
+      "prior": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/acceptance/ios-err-11.json",
+      "reason": "线路选择与最终诊断未改。直连 HLS 仍使用原同源重连、次数及退避，未切换线路。复核原有诊断和网络回归。"
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-11",
+      "prior": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/acceptance/macos-err-11.json",
+      "reason": "线路选择与最终诊断未改。直连 HLS 仍使用原同源重连、次数及退避，未切换线路。复核原有诊断和网络回归。"
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-12",
+      "prior": "docs/superpowers/reports/evidence/2026-12-20-android-network-release/acceptance/android-err-12.json",
+      "reason": "仅 Apple 原生 Swift 变更，Android 产品代码、公共依赖及分发制品逐项不变。保留原平台和设备范围。"
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-12",
+      "prior": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/acceptance/ios-err-12.json",
+      "reason": "帧代次先更新，移除条目时撤销窗口监听，过期回调检查条目与代次。复测替换失败、取消、迟到事件和停止竞态。"
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-12",
+      "prior": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/acceptance/macos-err-12.json",
+      "reason": "帧代次先更新，移除条目时撤销窗口监听，过期回调检查条目与代次。复测替换失败、取消、迟到事件和停止竞态。"
+    },
+    {
+      "platform": "android",
+      "requirement": "REG-API",
+      "prior": "docs/superpowers/reports/evidence/2026-12-20-android-network-release/acceptance/android-reg-api.json",
+      "reason": "仅 Apple 原生 Swift 变更，Android 产品代码、公共依赖及分发制品逐项不变。保留原平台和设备范围。"
+    },
+    {
+      "platform": "ios",
+      "requirement": "REG-API",
+      "prior": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/acceptance/ios-reg-api.json",
+      "reason": "接口、事件协议、业务命令与错误码未变。复测会话命令、发布顺序、旧订阅和公共接口检查。"
+    },
+    {
+      "platform": "macos",
+      "requirement": "REG-API",
+      "prior": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/acceptance/macos-reg-api.json",
+      "reason": "接口、事件协议、业务命令与错误码未变。复测会话命令、发布顺序、旧订阅和公共接口检查。"
+    },
+    {
+      "platform": "ios",
+      "requirement": "REG-BUF",
+      "prior": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/acceptance/ios-reg-buf.json",
+      "reason": "清理时机前移，帧队列和缓冲上限不变。复测满队列暂停、预算归还及定位。窗口过期复用先移除旧条目的重连路径。"
+    },
+    {
+      "platform": "macos",
+      "requirement": "REG-BUF",
+      "prior": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/acceptance/macos-reg-buf.json",
+      "reason": "清理时机前移，帧队列和缓冲上限不变。复测满队列暂停、预算归还及定位。窗口过期复用先移除旧条目的重连路径。"
+    },
+    {
+      "platform": "ios",
+      "requirement": "REG-DEC",
+      "prior": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/acceptance/ios-reg-dec.json",
+      "reason": "旧帧先失效，解码器移交次序和资格未变。复测许可交接、候选失败与迟到输出。"
+    },
+    {
+      "platform": "macos",
+      "requirement": "REG-DEC",
+      "prior": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/acceptance/macos-reg-dec.json",
+      "reason": "旧帧先失效，解码器移交次序和资格未变。复测许可交接、候选失败与迟到输出。"
+    },
+    {
+      "platform": "android",
+      "requirement": "REG-LIFE",
+      "prior": "docs/superpowers/reports/evidence/2026-12-20-android-network-release/acceptance/android-reg-life.json",
+      "reason": "仅 Apple 原生 Swift 变更，Android 产品代码、公共依赖及分发制品逐项不变。保留原平台和设备范围。"
+    },
+    {
+      "platform": "ios",
+      "requirement": "REG-LIFE",
+      "prior": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/acceptance/ios-reg-life.json",
+      "reason": "复测满帧队列暂停后替换、停用、停止和销毁。窗口恢复受用户意图、活跃状态和条目代次约束，复测重连、停止和快速切换。"
+    },
+    {
+      "platform": "macos",
+      "requirement": "REG-LIFE",
+      "prior": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/acceptance/macos-reg-life.json",
+      "reason": "复测满帧队列暂停后替换、停用、停止和销毁。窗口恢复受用户意图、活跃状态和条目代次约束，复测重连、停止和快速切换。"
+    },
+    {
+      "platform": "android",
+      "requirement": "REG-NET",
+      "prior": "docs/superpowers/reports/evidence/2026-12-20-android-network-release/acceptance/android-reg-net.json",
+      "reason": "仅 Apple 原生 Swift 变更，Android 产品代码、公共依赖及分发制品逐项不变。保留原平台和设备范围。"
+    },
+    {
+      "platform": "ios",
+      "requirement": "REG-NET",
+      "prior": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/acceptance/ios-reg-net.json",
+      "reason": "未增加请求类型或外部目的地。只对直连 HLS 使用既有退避，耗尽时保留超时处理。复测取消、网络时限、HLS 凭据和重连控制。"
+    },
+    {
+      "platform": "macos",
+      "requirement": "REG-NET",
+      "prior": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/acceptance/macos-reg-net.json",
+      "reason": "未增加请求类型或外部目的地。只对直连 HLS 使用既有退避，耗尽时保留超时处理。复测取消、网络时限、HLS 凭据和重连控制。"
+    }
+  ],
+  "priorArtifactCountIncludingReceipts": 201
+}

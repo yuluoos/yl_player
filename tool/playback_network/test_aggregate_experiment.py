@@ -42,7 +42,7 @@ class ExperimentTests(unittest.TestCase):
                       selectedWidth=640 if high else 320,selectedHeight=360 if high else 180,
                       selectedBitrate=700000 if high else 350000,failed=False,
                       rebufferCount=rebuffer,rebufferUs=None) for t,p,status in
-                 [(100,0,'playing'),(40000100,40000000,'completed')]]
+                 [(first_frame,0,'playing'),(first_frame+40000000,40000000,'completed')]]
         rows=[dict(schemaVersion=1,runId=run,requestId=i,profile='down-and-recover-v1',
                    profileSha256='d'*64,timelineMode='first-get',timelineState='active',
                    method='GET',asset=asset,assetSha256=digest,status=200,

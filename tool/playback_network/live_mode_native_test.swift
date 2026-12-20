@@ -58,6 +58,21 @@ struct LiveModeNativeTest {
     check(!expiredResume(rate: 1.5), "explicit rate survives long pause")
     check(expiredResume(start: 40_000, end: 40_000), "empty live window is expired")
     check(expiredResume(position: 43_000, start: 40_000, end: 43_000), "exclusive end is not playable")
+    func expiredStall(low: Bool = true, playing: Bool = true, edge: Bool = true, rate: Float = 1,
+      position: Int64? = 21_094, start: Int64? = 22_000, end: Int64? = 27_000) -> Bool {
+      YlLiveResumePolicy.expiredDuringStall(lowLatency: low, playRequested: playing,
+        automaticEdgeAllowed: edge, requestedRate: rate, positionMs: position, startMs: start, endMs: end)
+    }
+    check(expiredStall(), "stalled low HLS falls behind the oldest window")
+    check(!expiredStall(low: false), "smooth playback keeps its buffer")
+    check(!expiredStall(playing: false), "user pause does not spend retry budget")
+    check(!expiredStall(edge: false), "explicit DVR seek survives stall")
+    check(!expiredStall(rate: 1.5), "explicit rate survives stall")
+    check(!expiredStall(position: 22_000), "start is inclusive")
+    check(!expiredStall(position: 27_000), "waiting for the next segment is not expiry")
+    check(!expiredStall(position: nil) && !expiredStall(position: -1), "missing playhead")
+    check(!expiredStall(start: nil) && !expiredStall(end: nil), "missing window")
+    check(!expiredStall(end: 22_000) && !expiredStall(end: 21_000), "invalid window")
     let rtmpBudget = YlRtmpRecoveryBudget()
     let resumeRecovery = YlRecoveryCoordinator(configuration: .init(map: ["maxRetries": 3]), scheduler: YlDispatchRecoveryScheduler(queue: .main), rtmpBudget: rtmpBudget)
     check(resumeRecovery.reserveLiveRefresh(), "low resume consumes shared RTMP retry budget")

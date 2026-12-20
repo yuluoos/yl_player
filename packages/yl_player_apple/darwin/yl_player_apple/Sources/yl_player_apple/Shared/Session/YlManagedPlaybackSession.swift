@@ -417,6 +417,9 @@ final class YlManagedPlaybackSession: NSObject, YlVideoPipelineOutput, YlAudioPi
     reconnectTokenToCancel?.cancel()
 
     presentation.retireDisplay()
+    // A decoder callback may be waiting for space in the paused frame queue.
+    // Retire its generation before joining the demux and decode workers.
+    presentation.flushFrames(generation: currentGeneration)
     currentAudioRenderer?.pause()
     presentation.pause(atHostTimeUs: Self.hostTimeUs())
     media?.interruptRead()
@@ -428,7 +431,6 @@ final class YlManagedPlaybackSession: NSObject, YlVideoPipelineOutput, YlAudioPi
       }
     }
     media?.resumeReads()
-    presentation.flushFrames(generation: currentGeneration)
     boundedStarted = false; boundedProducerLimited = false
     bufferBudget.bufferScope?.beginMediaGeneration()
     stateLock.withLock {

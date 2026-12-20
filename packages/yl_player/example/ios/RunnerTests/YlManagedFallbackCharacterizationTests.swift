@@ -1651,7 +1651,7 @@ final class YlManagedFallbackCharacterizationTests: XCTestCase {
   }
 
   func testTeardownCancelsBlockedPresentationBeforeJoiningDecoder() async throws {
-    for action in ["stop", "deactivate", "dispose"] {
+    for action in ["stop", "deactivate", "replace", "dispose"] {
       let factory = Factory(), output = Output()
       factory.automaticFrames = true
       let scheduler = YlFrameScheduler(maxFrames: 1, collectDropDiagnostics: true)
@@ -1672,6 +1672,21 @@ final class YlManagedFallbackCharacterizationTests: XCTestCase {
       switch action {
       case "stop": instance.stop()
       case "deactivate": instance.deactivate()
+      case "replace":
+        // A paused, full queue cannot drain on its own. Rescue a broken
+        // implementation so the assertion fails instead of hanging XCTest.
+        try instance.pause()
+        let trace = Trace()
+        let generation = try XCTUnwrap(factory.sessions.first?.lastGeneration)
+        DispatchQueue.global().asyncAfter(deadline: .now() + 1) {
+          if !trace.values.contains("returned") {
+            trace.add("rescued")
+            scheduler.flush(generation: generation + 1)
+          }
+        }
+        instance.quiesceForReplacement()
+        trace.add("returned")
+        XCTAssertFalse(trace.values.contains("rescued"), "Replacement waited on a paused frame queue")
       default: instance.dispose()
       }
       XCTAssertEqual(scheduler.lateFrameDropCount, 0, "\(action) must cancel the wait, not time it out")

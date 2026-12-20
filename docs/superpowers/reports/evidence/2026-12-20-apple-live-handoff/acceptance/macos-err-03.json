@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 1,
+  "requirement": "ERR-03",
+  "platform": "macos",
+  "sourceHash": "407314b5bc867ea61f253b28e931bc0caaefa39effe29ac207e07978cbf50a39",
+  "requirementsHash": "5bb5963e63a8330f80c72a7351aee478ecd912b2f85cd4162f5526b4ed99c1d3",
+  "coverage": "full",
+  "outcome": "passed",
+  "checks": [
+    {
+      "id": "live-entry-forbidden-ui-and-matched-safe-reference",
+      "outcome": "passed"
+    },
+    {
+      "id": "permanent-denial-no-automatic-retry",
+      "outcome": "passed"
+    },
+    {
+      "id": "healthy-playback-recovers",
+      "outcome": "passed"
+    },
+    {
+      "id": "authenticated-hls-and-dash-denial-and-recovery",
+      "outcome": "passed"
+    },
+    {
+      "id": "scoped-source-review-and-historical-evidence-integrity",
+      "outcome": "passed"
+    },
+    {
+      "id": "locked-flutter-regression",
+      "outcome": "passed"
+    },
+    {
+      "id": "unchanged-apple-runtime-and-verified-framework",
+      "outcome": "passed"
+    },
+    {
+      "id": "native-macos-regression",
+      "outcome": "passed"
+    },
+    {
+      "id": "http-refusal-and-recovery-policy-review",
+      "outcome": "passed"
+    },
+    {
+      "id": "apple-queue-release-before-worker-join-and-native-tests",
+      "outcome": "passed"
+    },
+    {
+      "id": "direct-live-hls-expiry-scope-and-reconnect-regression",
+      "outcome": "passed"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/acceptance/macos-err-03.json",
+      "sha256": "68f0fb7ee5c6e8a9e28201b18526e8d42c1dea96eddc5bc53e2531176c71f89e"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/acceptance/macos-err-03-acceptance.json",
+      "sha256": "ee07d1ad8c216be04122b4467e85605924394140d0d3ee8343dc0c5b73c33928"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/consumer-err03.json",
+      "sha256": "134f31f58ea29d3af5cef823448c6f83ae41d0cf9251d7bdae2a3bc3ff88458d"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-01-apple-http-403-boundaries/results.json",
+      "sha256": "c0032e5d15ebb099efce125c0d49c86adf529af224fe5080eef657e681475946"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-01-apple-live-errors/results.json",
+      "sha256": "950fa37f8b8b50f3709addf5f31dd3e77b65384feeee089144ff98ba22d7c100"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/source-review.json",
+      "sha256": "ff7c43993dde982f17d9f93070c0dc59efc1a0e7c954365e3407af670fa6c91e"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-20-release-revalidation.md",
+      "sha256": "3595b4905156bc505fc1c5bca7c064b69b0dc7da2d9a6b6995f178b2ba17679e"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/source-review.json",
+      "sha256": "7332c20e261546555becf4b802c2632c5686a9bf5651216b11ec7e594558019f"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/checks.json",
+      "sha256": "cb896401f3bf5c7ec8688f055c595798e88c1c539e9fb3f2e5c05ddcc388bcf9"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-18-macos-pub-signing.md",
+      "sha256": "e96ca0c7ae877ec6197f6689450d1fd89b2fa88ebaf2c301388f4fc2b3ba9709"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-20-apple-live-handoff.md",
+      "sha256": "e42b10738560a6c21efc8a9091345792fb855d5b5e7559d884515f8c0578b34d"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-apple-live-handoff/checks.json",
+      "sha256": "bd4a4a0169e3bf5aca60b1684d6373de1388cf27e464c55f6089612d67938ac8"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-apple-live-handoff/source-review.json",
+      "sha256": "05ad15ed9d6fef8005c0246990bd494e13ed34faea1969138a4f698529e22315"
+    }
+  ]
+}

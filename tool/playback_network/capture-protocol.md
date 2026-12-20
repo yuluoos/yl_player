@@ -106,7 +106,9 @@ run the recovery control without the finite timeout or stall expectation.
 
 The fixed track command's ACK is recorded but does not prove its output settled;
 automatic mode observed after that ACK is flagged separately. Geometry downgrade
-checking begins after the first observed fixed 640×360 frame.
+checking begins after a fixed 640×360 sample in the playing state, at or
+after both the ACK and the correlated first-frame event. Loading, buffering,
+paused and completed states cannot establish that the selection took effect.
 No such observation produces `fixed_high_unobserved`. Native ready/load/firstFrame
 have separate finite timeouts. An outer four-minute test timeout is a guard;
 missing final logs after a crash/hard timeout make the capture incomplete.
@@ -170,8 +172,11 @@ inside that client interval; mapping a client observation back to profile time
 therefore yields an interval, not a falsely precise point. HEAD never arms an
 unused timeline. Old captures without this bracket remain supported and unaligned.
 
-`downshiftLatencyUs` and `upshiftLatencyUs` are the first sampled public geometry
-changes relative to the 10 s weak and 25 s recovery boundaries, with min/max bounds
+`downshiftLatencyUs` and `upshiftLatencyUs` use the first public geometry
+observations while playing after the first frame. This applies to the initial high
+rendition as well as the subsequent low and high renditions. A pending resize
+during buffering still contributes to the raw geometry switch count. Times are
+relative to the 10 s weak and 25 s recovery boundaries, with min/max bounds
 from that clock bracket. They include playback-buffer delay and sample cadence;
 they are **not** native ABR decision latency. A delayed downshift can first appear
 after network recovery. `weakLowRequestLatencyUs` and

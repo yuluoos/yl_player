@@ -1,0 +1,161 @@
+{
+  "schemaVersion": 1,
+  "requirement": "ERR-10",
+  "platform": "android",
+  "sourceHash": "407314b5bc867ea61f253b28e931bc0caaefa39effe29ac207e07978cbf50a39",
+  "requirementsHash": "5bb5963e63a8330f80c72a7351aee478ecd912b2f85cd4162f5526b4ed99c1d3",
+  "coverage": "full",
+  "outcome": "passed",
+  "checks": [
+    {
+      "id": "malformed-text-rejected-with-subtitle-only-feedback",
+      "outcome": "passed"
+    },
+    {
+      "id": "absent-font-falls-back-and-supported-glyphs-render",
+      "outcome": "passed"
+    },
+    {
+      "id": "unsupported-and-over-budget-fonts-report-subtitle-errors",
+      "outcome": "passed"
+    },
+    {
+      "id": "unreadable-graphic-resource-and-missing-pgs-object-isolated",
+      "outcome": "passed"
+    },
+    {
+      "id": "valid-bitmap-retained-after-rejected-replacement",
+      "outcome": "passed"
+    },
+    {
+      "id": "bitmap-resource-failure-event-current-only-and-video-continues-in-controlled-sdk-regressions",
+      "outcome": "passed"
+    },
+    {
+      "id": "signed-consumer-distinguishes-asynchronous-command-errors-and-ignores-stale-or-unrelated-errors",
+      "outcome": "passed"
+    },
+    {
+      "id": "two-process-subtitle-window-failure-with-onscreen-and-log-reference",
+      "outcome": "passed"
+    },
+    {
+      "id": "same-session-video-and-healthy-subtitles-recover-after-seek",
+      "outcome": "passed"
+    },
+    {
+      "id": "final-package-manual-text-and-graphic-regression",
+      "outcome": "passed"
+    },
+    {
+      "id": "current-source-scope-and-original-artifact-review",
+      "outcome": "passed"
+    },
+    {
+      "id": "release-preserved-rendered-cue-after-malformed-replacement-and-seek",
+      "outcome": "passed"
+    },
+    {
+      "id": "current-consumer-command-guard-and-stale-event-after-replacement",
+      "outcome": "passed"
+    },
+    {
+      "id": "oversized-pgs-and-rendered-ass-font-fallback",
+      "outcome": "passed"
+    },
+    {
+      "id": "unchanged-android-production-and-original-evidence-audit",
+      "outcome": "passed"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-android-network-release/acceptance/android-err-10.json",
+      "sha256": "9de408ebe5337e29b360360bfafdf1a26927eb6d5ac508a24578817fb86f2c03"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/acceptance/android-err-10-acceptance.json",
+      "sha256": "e719407c32caecd4b002d093b6bfa0dc5baea127abb3fa40be92e3d6d48987d8"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-remaining-sweep/err10-acceptance.json",
+      "sha256": "9794b2a81e53507fcd65a0b708332f49975440d5c90645033136da5863bd6556"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-remaining-sweep/subtitles.json",
+      "sha256": "5fb8f8bdd7201da39bd6b15102e680eef1a97341577c14e4cff46bc6bfc525a2"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-remaining-sweep/subtitle-captures.tar.xz",
+      "sha256": "bf4a8798214e04d25ae0456d488fb81df98d6b79b17f8161b0c2497c0999a916"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-remaining-sweep/subtitle-window.json",
+      "sha256": "ca153b13a628fc21c0ddb6086cddd1cab129265294fb75e9a9153aef511a235b"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-remaining-sweep/subtitle-window-captures.tar.xz",
+      "sha256": "dce2300a74fc44a179040d5f59f1440c3bb186b35e9109dd261acc7fb0e5a62a"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-remaining-sweep/subtitle-verification.tar.xz",
+      "sha256": "3ccf8c52488519e5011728d32d46385ec2a853b0a9f89ae16f6415423a601b6b"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-remaining-sweep/final-manual-subtitles.json",
+      "sha256": "f86a84442efee9c3c2bbb20fafb6eb2987852df1d75903c741a2672095b8eaa1"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-remaining-sweep/final-manual-subtitle-captures.tar.xz",
+      "sha256": "3a73879f6f45213411b5ed108155c7ef5a207d794242a6d94d15e074afd7bdb6"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/source-review.json",
+      "sha256": "ff7c43993dde982f17d9f93070c0dc59efc1a0e7c954365e3407af670fa6c91e"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-20-android-network-release.md",
+      "sha256": "b4f64613d4a458a1eb44d42368541f3c4cba7dae4221b8c5d38c32c109fdfe01"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-android-network-release/checks.json",
+      "sha256": "60d899ecf1e2754ed68d94dd6798be35484989fa258238fc5c377e17eeb7814a"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/source-review.json",
+      "sha256": "7332c20e261546555becf4b802c2632c5686a9bf5651216b11ec7e594558019f"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/checks.json",
+      "sha256": "cb896401f3bf5c7ec8688f055c595798e88c1c539e9fb3f2e5c05ddcc388bcf9"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-20-release-revalidation.md",
+      "sha256": "3595b4905156bc505fc1c5bca7c064b69b0dc7da2d9a6b6995f178b2ba17679e"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-release-consumer/prepare.py",
+      "sha256": "3b1263948ccbb92327cad11999afc81992dc98c5519659effec4f4a95460d4c0"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-android-network-release/net_gate_test.dart",
+      "sha256": "71cd29e08ca8914ee65cfcbc5397cbf5b47a76701166f9ab36df5a7b7c33ad0f"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-android-network-release/subtitles.dart",
+      "sha256": "0d238ceb2cc63b56e87672c190d2646951bfb748b02f489b9242e902f8cf88d2"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-20-apple-live-handoff.md",
+      "sha256": "e42b10738560a6c21efc8a9091345792fb855d5b5e7559d884515f8c0578b34d"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-apple-live-handoff/checks.json",
+      "sha256": "bd4a4a0169e3bf5aca60b1684d6373de1388cf27e464c55f6089612d67938ac8"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-apple-live-handoff/source-review.json",
+      "sha256": "05ad15ed9d6fef8005c0246990bd494e13ed34faea1969138a4f698529e22315"
+    }
+  ]
+}

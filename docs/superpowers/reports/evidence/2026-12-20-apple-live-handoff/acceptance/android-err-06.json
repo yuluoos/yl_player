@@ -1,0 +1,145 @@
+{
+  "schemaVersion": 1,
+  "requirement": "ERR-06",
+  "platform": "android",
+  "sourceHash": "407314b5bc867ea61f253b28e931bc0caaefa39effe29ac207e07978cbf50a39",
+  "requirementsHash": "5bb5963e63a8330f80c72a7351aee478ecd912b2f85cd4162f5526b4ed99c1d3",
+  "coverage": "full",
+  "outcome": "passed",
+  "checks": [
+    {
+      "id": "initial-handshake-failure-correlation",
+      "outcome": "passed"
+    },
+    {
+      "id": "established-stream-disconnect-correlation",
+      "outcome": "passed"
+    },
+    {
+      "id": "three-transient-cuts-recover-to-new-frames",
+      "outcome": "passed"
+    },
+    {
+      "id": "no-fourth-automatic-reconnect",
+      "outcome": "passed"
+    },
+    {
+      "id": "explicit-new-playback-after-exhaustion",
+      "outcome": "passed"
+    },
+    {
+      "id": "two-independent-rtmp-servers",
+      "outcome": "passed"
+    },
+    {
+      "id": "current-source-scope-and-original-artifact-review",
+      "outcome": "passed"
+    },
+    {
+      "id": "two-independent-peers-current-surface-after-each-retry",
+      "outcome": "passed"
+    },
+    {
+      "id": "release-handshake-and-terminal-disconnect-log-correlation",
+      "outcome": "passed"
+    },
+    {
+      "id": "thirteen-second-quiet-period-and-explicit-new-first-frame",
+      "outcome": "passed"
+    },
+    {
+      "id": "unchanged-android-production-and-original-evidence-audit",
+      "outcome": "passed"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-android-network-release/acceptance/android-err-06.json",
+      "sha256": "842b22252fe3b518cde06553143b930155de9a80efe91941f62615b794f0c6fc"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/acceptance/android-err-06-acceptance.json",
+      "sha256": "09ee99a138ebfbbd2c032a3583b8146e4647a7d849af88cd6c47e3fc304a85da"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-distribution-dns-rtmp/err06-acceptance.json",
+      "sha256": "3ae251a589daded383c5e72e11c1618acdbab311a71a509a1f1db26f4bdba6a5"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-distribution-dns-rtmp/rtmp.json",
+      "sha256": "0810990ebcbdea914eca3e40d6d957f068ac145b9b7d15e5c6b967fb738803a7"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-distribution-dns-rtmp/handshake-result.png",
+      "sha256": "7fa03048787bf9d78b56da8f550d43ca271035869dcfa72d7c148fe88a00cf28"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-distribution-dns-rtmp/ff-final.png",
+      "sha256": "24b538111da67c8492d6ea2c4e22b0bea1fae3aec11c1171bc2b114e64127217"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-distribution-dns-rtmp/ff-reopened.png",
+      "sha256": "d00841168672ff5de2919f39cd59082b096232fb69a45c4cdaf00192b2cd1664"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/source-review.json",
+      "sha256": "ff7c43993dde982f17d9f93070c0dc59efc1a0e7c954365e3407af670fa6c91e"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-20-android-network-release.md",
+      "sha256": "b4f64613d4a458a1eb44d42368541f3c4cba7dae4221b8c5d38c32c109fdfe01"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-android-network-release/checks.json",
+      "sha256": "60d899ecf1e2754ed68d94dd6798be35484989fa258238fc5c377e17eeb7814a"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/source-review.json",
+      "sha256": "7332c20e261546555becf4b802c2632c5686a9bf5651216b11ec7e594558019f"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/checks.json",
+      "sha256": "cb896401f3bf5c7ec8688f055c595798e88c1c539e9fb3f2e5c05ddcc388bcf9"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-20-release-revalidation.md",
+      "sha256": "3595b4905156bc505fc1c5bca7c064b69b0dc7da2d9a6b6995f178b2ba17679e"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-release-consumer/prepare.py",
+      "sha256": "3b1263948ccbb92327cad11999afc81992dc98c5519659effec4f4a95460d4c0"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-android-network-release/rtmp.dart",
+      "sha256": "405a262082c6c8a7532e2a95692f9ea4a2bfd8ad55b996566179ee1d782c7011"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-android-network-release/rtmp_peer_errors_test.dart",
+      "sha256": "db24d459d0cc33f3e516499a68b8464f3f14091f85f617f62df51f7efe2a1a7b"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-apple-rtmp/ffmpeg_peer.py",
+      "sha256": "bb03f9abd36c5282458b4642e8b0eb2e987c6d13c857ed59346e8678e8a34e39"
+    },
+    {
+      "path": "tool/rtmp_acceptance/run.py",
+      "sha256": "9066181cf9148ae779b98b7533ec3c5bb86bb0618b98e82cbd80a58f2b51add3"
+    },
+    {
+      "path": "packages/yl_player/example/integration_test/rtmp_playback_test.dart",
+      "sha256": "2758b9825e784d3551fc4247cc65315e0af21e60183c1ffc842e9d11f49b8cc5"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-20-apple-live-handoff.md",
+      "sha256": "e42b10738560a6c21efc8a9091345792fb855d5b5e7559d884515f8c0578b34d"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-apple-live-handoff/checks.json",
+      "sha256": "bd4a4a0169e3bf5aca60b1684d6373de1388cf27e464c55f6089612d67938ac8"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-apple-live-handoff/source-review.json",
+      "sha256": "05ad15ed9d6fef8005c0246990bd494e13ed34faea1969138a4f698529e22315"
+    }
+  ]
+}

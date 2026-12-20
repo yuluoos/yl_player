@@ -162,6 +162,7 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
   private var displayLink: (any YlDisplayDriving)?
   private var periodicObserver: Any?
   private var itemStatusObservation: NSKeyValueObservation?
+  private var liveWindowObservation: NSKeyValueObservation?
   private var timeControlObservation: NSKeyValueObservation?
   private var endObserver: NSObjectProtocol?
   private var failedObserver: NSObjectProtocol?
@@ -1043,6 +1044,15 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
   }
 
   private func observe(_ item: AVPlayerItem, generation: UInt64) {
+    if let source = lastSource, services.compatibility.reconnectsAvPlayer,
+       YlAvPlayerRecoveryPolicy.isDirectLiveHls(source, usesResourceLoader: hlsResourceLoader != nil) {
+      // A stalled media clock need not fire the periodic catch-up observer.
+      liveWindowObservation = item.observe(\.seekableTimeRanges, options: [.new]) { [weak self] item, _ in
+        DispatchQueue.main.async { [weak self] in
+          self?.recoverExpiredWindow(item, generation: generation)
+        }
+      }
+    }
     itemStatusObservation = item.observe(\.status, options: [.initial, .new]) {
       [weak self] item, _ in
       DispatchQueue.main.async { self?.handleItemStatus(item, generation: generation) }
@@ -1066,6 +1076,21 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
       let error = notification.userInfo?[AVPlayerItemFailedToPlayToEndTimeErrorKey] as? Error
       self?.handleFailure(error, item: item, generation: generation)
     }
+  }
+
+  private func recoverExpiredWindow(_ item: AVPlayerItem, generation: UInt64) {
+    guard itemGeneration == generation, player.currentItem === item, active, !stopped, !disposed,
+          !airPlayActive, currentError == nil, firstFrameSent, awaitingReconnectFrame == nil,
+          pendingRuntimeResume == nil, pendingUserSeek == nil, pendingLiveReconnect == nil,
+          status == "buffering", player.timeControlStatus != .playing, item.status == .readyToPlay,
+          let source = lastSource, let oldest = item.seekableTimeRanges.first?.timeRangeValue,
+          YlLiveResumePolicy.expiredDuringStall(lowLatency: liveMode == .lowLatency,
+            playRequested: playRequested, automaticEdgeAllowed: automaticLiveCatchUpAllowed,
+            requestedRate: desiredRate, positionMs: milliseconds(player.currentTime()),
+            startMs: milliseconds(oldest.start), endMs: milliseconds(CMTimeRangeGetEnd(oldest)))
+    else { return }
+    // Leave the original deadline armed if no retry is available.
+    _ = scheduleLiveReconnect(source: source)
   }
 
   private func handleItemStatus(_ item: AVPlayerItem, generation: UInt64) {
@@ -1933,6 +1958,8 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
   }
 
   private func removeItemObservers() {
+    liveWindowObservation?.invalidate()
+    liveWindowObservation = nil
     itemStatusObservation?.invalidate()
     itemStatusObservation = nil
     if let observer = endObserver { NotificationCenter.default.removeObserver(observer) }

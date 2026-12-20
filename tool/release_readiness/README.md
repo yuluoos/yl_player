@@ -16,11 +16,14 @@ python3 -B -m unittest discover -s tool/playback_benchmark -p test_release_readi
 
 ## 2026-12-20 发布复核
 
-产品源码 `3dad0370` 共 102 行。当前 41 行通过，61 行仍阻止发布。
+产品源码清单 `407314b5` 共 102 行。当前 41 行通过，61 行仍阻止发布。
 其中 31 行待完成整组验证，30 行缺少外部条件。
 [首轮复核](../../docs/superpowers/reports/2026-12-20-release-revalidation.md)通过 32 行，
 [Android 网络、错误处理和会话复测](../../docs/superpowers/reports/2026-12-20-android-network-release.md)
 新增通过 9 行。原先需要重测的 12 行中，ERR-08、REG-DEC、REG-BUF 仍需合格设备上的测量。
+[Apple 直播交接与弱网复核](../../docs/superpowers/reports/2026-12-20-apple-live-handoff.md)
+记录了暂停交接死锁、HLS 滑窗过期、清晰度统计的修复，以及 TVS 分架构构建结果。
+TVS 两个 64 位包的宿主 `libnode.so` 仍需处理 16 KiB 对齐。原 41 行已按差异复核。
 下方按日期保留的设备记录只描述当时的验收范围。
 
 判断当前结果时，先看 `releaseReady`、`currentPasses` 和 `blockerCounts`。
