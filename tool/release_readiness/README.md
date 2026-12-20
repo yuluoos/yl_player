@@ -16,8 +16,8 @@ python3 -B -m unittest discover -s tool/playback_benchmark -p test_release_readi
 
 ## 2026-12-20 发布复核
 
-产品源码清单 `407314b5` 共 102 行。当前 41 行通过，61 行仍阻止发布。
-其中 31 行待完成整组验证，30 行缺少外部条件。
+产品源码清单 `407314b5` 共 102 行。当前 42 行通过，60 行仍阻止发布。
+其中 30 行待完成整组验证，30 行缺少外部条件。
 [首轮复核](../../docs/superpowers/reports/2026-12-20-release-revalidation.md)通过 32 行，
 [Android 网络、错误处理和会话复测](../../docs/superpowers/reports/2026-12-20-android-network-release.md)
 新增通过 9 行。原先需要重测的 12 行中，ERR-08、REG-DEC、REG-BUF 仍需合格设备上的测量。
@@ -29,6 +29,9 @@ python3 -B -m unittest discover -s tool/playback_benchmark -p test_release_readi
 [脚本解析器交付和 CI 漏检复核](../../docs/superpowers/reports/2026-12-20-resolver-release-gate.md)
 记录了两版 Flutter 的 Android 解析库与分包检查，以及工作流漏选修复。
 九份冻结脚本和远程 CI 结果仍待补齐。
+[Android TVS 订阅复核](../../docs/superpowers/reports/2026-12-20-android-tvs-subscription.md)
+确认 Android ERR-01 范围仅含 TVS。修复网页片段误导入并验证冷启动恢复后新增通过 1 行。
+交付 TVS 时需包含回执记录的解析器修复，播放器源码清单不包含外部宿主文件。
 下方按日期保留的设备记录只描述当时的验收范围。
 
 判断当前结果时，先看 `releaseReady`、`currentPasses` 和 `blockerCounts`。

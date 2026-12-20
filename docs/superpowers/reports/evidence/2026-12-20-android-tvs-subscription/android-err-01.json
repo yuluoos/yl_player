@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "requirement": "ERR-01",
+  "platform": "android",
+  "sourceHash": "407314b5bc867ea61f253b28e931bc0caaefa39effe29ac207e07978cbf50a39",
+  "requirementsHash": "5bb5963e63a8330f80c72a7351aee478ecd912b2f85cd4162f5526b4ed99c1d3",
+  "coverage": "full",
+  "outcome": "passed",
+  "checks": [
+    {
+      "id": "tvs-only-android-consumer-scope-reviewed",
+      "outcome": "passed"
+    },
+    {
+      "id": "html-preamble-and-fragment-rejection",
+      "outcome": "passed"
+    },
+    {
+      "id": "html-with-misleading-playlist-content-type",
+      "outcome": "passed"
+    },
+    {
+      "id": "add-no-write-and-same-url-retry",
+      "outcome": "passed"
+    },
+    {
+      "id": "refresh-preserves-bytes-and-saved-channel-identity",
+      "outcome": "passed"
+    },
+    {
+      "id": "actionable-guidance-safe-independent-references",
+      "outcome": "passed"
+    },
+    {
+      "id": "batch-partial-failure-and-valid-format-controls",
+      "outcome": "passed"
+    },
+    {
+      "id": "valid-refresh-after-failure-and-cold-start-persistence",
+      "outcome": "passed"
+    },
+    {
+      "id": "phone-tv-api24-and-api36-historical-review",
+      "outcome": "passed"
+    },
+    {
+      "id": "current-tvs-lock-and-android-release-16k-apk",
+      "outcome": "passed"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "docs/superpowers/reports/2026-12-20-android-tvs-subscription.md",
+      "sha256": "a48ad0f39420b7130315cc0429bc4429023f65c6319aee4a65c7c4b512eb1a45"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-android-tvs-subscription/verification.json",
+      "sha256": "d386bfe2f4a1b4c1ca2c4d1b9dc086adc4226a3b4f8eaf8c76c0bcbd8de1c312"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-distribution-err11-err01/results.json",
+      "sha256": "7a5833a10ec10d600fbb1c8812dfa83cd0be936e898b1ed6cbee01783f45c173"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-api24-arm64/tvs-distribution.json",
+      "sha256": "a81ea584429b40310a0d2240d5e87650db5dd601b698765d07a8112286763997"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-cph2065/tvs-subscription.json",
+      "sha256": "efa675f28eb8e7bb2be89f7fa83cd49f04e73900bcc78efe8c1336376cb1c4d6"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-android-tvs-16k/subscription.json",
+      "sha256": "aa0bfb94250d98f88cc03b419f58b589089898f484eba9577de77126854d932f"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-android-tvs-16k/distribution.json",
+      "sha256": "0bc20d04ce35f56ce0d58a5a7e2163be43cc03783732f5b968be1a9c5c9ee84f"
+    }
+  ]
+}

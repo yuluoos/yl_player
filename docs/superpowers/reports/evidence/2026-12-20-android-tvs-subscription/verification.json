@@ -1,0 +1,164 @@
+{
+  "playerCommit": "0ea7e9d1955fcbbd7ae9c6b0e16ee5bbba022e22",
+  "sourceHash": "407314b5bc867ea61f253b28e931bc0caaefa39effe29ac207e07978cbf50a39",
+  "tvsBaseCommit": "54a642a191c0975b10800f7ec98b065992080cd3",
+  "tvsCommit": "efc3b72f6a3e5d5e33b34543dafacf58ebfcda63",
+  "tvsChanges": [
+    "lib/utils/live_source_parser.dart",
+    "test/modules/live/features/live_source_add_transaction_test.dart",
+    "test/modules/live/features/live_source_parser_test.dart",
+    "test/modules/live/features/live_source_refresh_transaction_test.dart",
+    "test/modules/live/features/live_subscription_errors_test.dart"
+  ],
+  "tvsInputsSha256": {
+    "lib/providers/live_source_provider.dart": "871f7d859fd97b1807471af1a4f5876128a9573b88e0c185ea19fc1593eedf19",
+    "lib/utils/live_source_error.dart": "5a5c4da56814b935ad7fb975b765702571d36d3c5c5f2bb7601a8d9160ea12f4",
+    "lib/utils/live_source_manager.dart": "acdf48eb0d2ef473e5d51b8d346c95e79f1c745291cc0f04a55497406d0ab8b8",
+    "lib/utils/live_source_parser.dart": "6af25942bacd3d3151420288194e9bd2526cc1bbc891cd51c226308fde7d4169",
+    "pubspec.lock": "eddb2a63b4cc727c5844686504ec0e3b753e074e86fa8abd0a2803c97bbf0784",
+    "pubspec.yaml": "42a15fccce8eedba64f0c496f703c1b10ea82ae031013a22d603707d00a123f2",
+    "pubspec_overrides.yaml": "e38debff8d308f1a3e8415f8544160366298991fe7dd2db103d22318203c9abb",
+    "test/modules/live/features/live_source_add_transaction_test.dart": "82881c0ddf9a62a4c6d5e6c6c0c553211cbd64f24412ec904ad44286d80cc0c8",
+    "test/modules/live/features/live_source_mutation_test.dart": "2d3f986cf2502fe0c5a48da1da024d367a7592d70601fa2658326acc9ceb4d04",
+    "test/modules/live/features/live_source_notifier_test.dart": "1efcfa81ed66474a7d541d651cb14949002fbb74b42a39070077a3a920bacd6f",
+    "test/modules/live/features/live_source_parser_test.dart": "47206f0c1a20dfc88e3599b2ad9356af5f3e818047dd75528cde32521965b1f6",
+    "test/modules/live/features/live_source_refresh_transaction_test.dart": "0b75da54dc319e4865cf36b00afb4e243c890ed1909cd9c2a24c1201052aaaaf",
+    "test/modules/live/features/live_source_storage_errors_test.dart": "4e5bb5934b08b5e4fbf7c2b8dc3a1981d4b887640c24fd2feec0b710c7265134",
+    "test/modules/live/features/live_subscription_errors_test.dart": "88d12a886f7612b52fce305c29bd8ba475acaa074c1f28df1f50855e931bfea6",
+    "test/modules/subscription/features/subscription_utils_test.dart": "c1ff654d084345ab440172f0323f7319d38ef87cc3399ddeac4632a418ff2ddf"
+  },
+  "flutter": "3.50.0",
+  "dart": "3.14.0",
+  "jdk": 21,
+  "ndk": "28.2.13676358",
+  "lockUnchanged": true,
+  "tests": [
+    "test/modules/live/features/live_subscription_errors_test.dart",
+    "test/modules/live/features/live_source_add_transaction_test.dart",
+    "test/modules/live/features/live_source_refresh_transaction_test.dart",
+    "test/modules/live/features/live_source_parser_test.dart",
+    "test/modules/live/features/live_source_mutation_test.dart",
+    "test/modules/live/features/live_source_storage_errors_test.dart",
+    "test/modules/live/features/live_source_notifier_test.dart",
+    "test/modules/subscription/features/subscription_utils_test.dart"
+  ],
+  "priorTests": 127,
+  "newTests": 9,
+  "failuresBeforeFix": 8,
+  "passedAfterFix": 136,
+  "analysis": "passed",
+  "android": {
+    "package": "com.example.tvs",
+    "version": "1.2.10+2003",
+    "variant": "Release",
+    "minSdk": 24,
+    "targetSdk": 36,
+    "officialSigning": false,
+    "nodeArchiveSha256": "16f70c90946f24c45858fdc0943b8b8d1c0a70c153d7fd19f9a55442d1f38e26",
+    "apk": {
+      "arm64-v8a": {
+        "sha256": "64a0229baec7c4c18edc36328edcc5364a94903beeee7e88496f14b8b954a25f",
+        "jniMethods": 25,
+        "resolverFunctions": 8,
+        "libraries": 11,
+        "debugSignatureVerified": true,
+        "nodeSha256": "a01b165d8ad2a8663c45056c28c139dc23be5c6b4ebd8a93c383ebf2c7a6f791",
+        "resolverSha256": "11cdb65c972ea6bca5cab6add9c5459b5a700457aa0e89dd4cfc23e3711d73e4"
+      },
+      "armeabi-v7a": {
+        "sha256": "33345ef9ef846c8fcb03f93ef96fd0c83aaae60a9715e766c43591343e90a023",
+        "jniMethods": 25,
+        "resolverFunctions": 8,
+        "libraries": 11,
+        "debugSignatureVerified": true,
+        "nodeSha256": "bb9a25ccb259625448e732a351244d5356625e4a6a22d3b51706d0310c9558cb",
+        "resolverSha256": "a4b5cfc264204c97efe1b704d1bceba35bb17df2bc2f434bc1c906635fc99af0"
+      },
+      "x86_64": {
+        "sha256": "308d6ffea4f1bc16ba1dc8d6c7240531373d4f8c74f7848eb8e5f4ed97e36cf3",
+        "jniMethods": 25,
+        "resolverFunctions": 8,
+        "libraries": 11,
+        "debugSignatureVerified": true,
+        "nodeSha256": "6ac9b406027c43f6670e62258f622665001093745658e967747390ab51bd3105",
+        "resolverSha256": "925e50b299533cbd8b59d2815fc62d4a8249ff89b6899255eccb969f3f67948f"
+      }
+    }
+  },
+  "execution": {
+    "device": "API 36 arm64-v8a emulator",
+    "pageSize": 16384,
+    "pageSizeCompat": 0,
+    "defaultNetwork": "none",
+    "installedSha256": "64a0229baec7c4c18edc36328edcc5364a94903beeee7e88496f14b8b954a25f",
+    "subscription": "http://127.0.0.1:17986/local.m3u",
+    "requests": [
+      {
+        "mode": "title",
+        "status": 200,
+        "mime": "text/html",
+        "sha256": "308c6b9bd709e9200808935a2b4ca948da58888e0329b8257f189c419765a375"
+      },
+      {
+        "mode": "2",
+        "status": 200,
+        "mime": "application/vnd.apple.mpegurl",
+        "sha256": "b365d77e628930714d0ba84c968e8d5642aadcce88f3cfc48e93f1e33415b73d"
+      },
+      {
+        "mode": "div",
+        "status": 200,
+        "mime": "application/vnd.apple.mpegurl",
+        "sha256": "20d3e98c6b7a031961a2746b173b863324f4bc74b166789a09986902c55d534c"
+      },
+      {
+        "mode": "html",
+        "status": 200,
+        "mime": "application/vnd.apple.mpegurl",
+        "sha256": "97d83f6643592d7665f02b97626287e583573fb76b4697faef87f52c115f96f7"
+      },
+      {
+        "mode": "3",
+        "status": 200,
+        "mime": "application/vnd.apple.mpegurl",
+        "sha256": "bc2e7efd3d94613cf3931b84428bc30e2bd6f18881bc9329fecf6f59c93a622d"
+      }
+    ],
+    "labels": {
+      "reject": [
+        "添加订阅失败：本次返回网页内容，未添加订阅。请确认订阅内容或稍后重试。参考编号：078fdb524b67bb05",
+        "暂无直播源 按确认键添加"
+      ],
+      "added": [
+        "ERR01 http://127.0.0.1:17986/local.m3u 2 个频道",
+        "添加成功"
+      ],
+      "failed_refresh": [
+        "ERR01 http://127.0.0.1:17986/local.m3u 2 个频道",
+        "刷新订阅失败：本次返回网页内容，未更新频道。请确认订阅内容或稍后重试。参考编号：d46e01e20964297a"
+      ],
+      "kept": [
+        "Gate 1",
+        "Gate 2"
+      ],
+      "html_refresh": [
+        "ERR01 http://127.0.0.1:17986/local.m3u 2 个频道",
+        "刷新订阅失败：本次返回网页内容，未更新频道。请确认订阅内容或稍后重试。参考编号：236bdf477f6bb312"
+      ],
+      "restored": [
+        "ERR01 http://127.0.0.1:17986/local.m3u 3 个频道",
+        "刷新成功"
+      ],
+      "recovered": [
+        "Gate 1",
+        "Gate 2",
+        "Gate 3"
+      ]
+    },
+    "coldStarts": [
+      "kept",
+      "recovered"
+    ],
+    "channelPlaybackTested": false
+  }
+}

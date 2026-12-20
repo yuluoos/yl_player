@@ -2858,6 +2858,21 @@
       "path": "docs/superpowers/reports/evidence/2026-12-20-resolver-release-gate/verification.json",
       "sha256": "c911358fa3009eb11e7078bd43dd3f138433eee2959a4eecdf58b605fae29390",
       "kind": "report"
+    },
+    "android-tvs-subscription-1220": {
+      "path": "docs/superpowers/reports/2026-12-20-android-tvs-subscription.md",
+      "sha256": "a48ad0f39420b7130315cc0429bc4429023f65c6319aee4a65c7c4b512eb1a45",
+      "kind": "report"
+    },
+    "android-tvs-subscription-1220-receipt": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-android-tvs-subscription/verification.json",
+      "sha256": "d386bfe2f4a1b4c1ca2c4d1b9dc086adc4226a3b4f8eaf8c76c0bcbd8de1c312",
+      "kind": "report"
+    },
+    "android-tvs-subscription-1220-acceptance": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-android-tvs-subscription/android-err-01.json",
+      "sha256": "4602505e4396a9dfd76def8ed1a8e92724a4a4721d910eb2d275c8b8ad434ce4",
+      "kind": "acceptance"
     }
   },
   "rows": [
@@ -3640,7 +3655,7 @@
       "requirement": "ERR-01",
       "platform": "android",
       "implementation": "implemented",
-      "verification": "not_run",
+      "verification": "passed",
       "evidence": [
         "p05",
         "remaining-acceptance-20261026",
@@ -3652,10 +3667,13 @@
         "android-cph2065-err-01",
         "tvs-16k-20261220",
         "tvs-16k-subscription",
-        "tvs-16k-distribution"
+        "tvs-16k-distribution",
+        "android-tvs-subscription-1220",
+        "android-tvs-subscription-1220-receipt",
+        "android-tvs-subscription-1220-acceptance"
       ],
-      "acceptance": null,
-      "nextAction": "confirm-other-android-subscription-consumers-after-tvs-phone-tv-and-api36-split-recovery"
+      "acceptance": "android-tvs-subscription-1220-acceptance",
+      "nextAction": "retain-source-bound-acceptance"
     },
     {
       "requirement": "ERR-01",
