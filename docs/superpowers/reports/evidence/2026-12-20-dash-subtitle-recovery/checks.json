@@ -1,0 +1,176 @@
+{
+  "sourceHash": "84ab7a0c4c030454f135fec5998a5dd5bf6d672265eb9e6527af50826820450a",
+  "baseline": "4118ae9de7f3fda04da3919b86de173af04a66fc",
+  "testFiles": [
+    {
+      "path": "packages/yl_player/test/dash_subtitle_runtime_test.dart",
+      "sha256": "4220412ba8ad872fb3b027fd0380e4f91cd4a0320fa25da52037885b0754475c"
+    },
+    {
+      "path": "packages/yl_player/test/dash_subtitle_session_test.dart",
+      "sha256": "8e05cae94a825ea4b236076ae7f93a7dfb7b92b2ea919f07acf890a1469c4651"
+    },
+    {
+      "path": "packages/yl_player/test/dash_subtitle_window_test.dart",
+      "sha256": "d4ea642e9b3bad98901acdda8b61f468c5c9b12a804f17f2c374b2c307142e27"
+    }
+  ],
+  "preFixFailed": [
+    "public selection renders DASH cues; subsequent subtitle error preserves video",
+    "DASH discovery is lazy, selected windows advance and isolate later failures",
+    "pending DASH selection stays private during seek",
+    "pending DASH selection stays private during failed switch"
+  ],
+  "dartPassed": {
+    "subtitleAndPlayback": 365,
+    "selectedSessionAndRuntime": 40
+  },
+  "dartTestFiles": [
+    "chain_subtitle_network_test.dart",
+    "compressed_subtitle_network_test.dart",
+    "dash_subtitle_catalog_test.dart",
+    "dash_subtitle_resource_test.dart",
+    "dash_subtitle_runtime_test.dart",
+    "dash_subtitle_session_test.dart",
+    "dash_subtitle_window_test.dart",
+    "embedded_subtitle_test.dart",
+    "fmp4_network_test.dart",
+    "mp4_network_test.dart",
+    "network_matroska_test.dart",
+    "network_matroska_tls_test.dart",
+    "playback_session_test.dart",
+    "private_subtitle_network_test.dart",
+    "subtitle_document_test.dart",
+    "subtitle_managed_network_test.dart",
+    "subtitle_resource_test.dart",
+    "subtitle_retry_policy_test.dart",
+    "subtitle_session_test.dart",
+    "subtitle_text_test.dart",
+    "webm_subtitle_network_test.dart"
+  ],
+  "additionalTestFilter": "^(bitmap resource failure|real file catalog|bad replacement|managed |events share|session replacement|native subtitle owner|unsupported |selection and offset|aggregate bytes|paused and buffering|pending seek|network failure leaves|held range is cancelled)",
+  "additionalTestFiles": [
+    "text_subtitle_runtime_test.dart",
+    "mp4_session_test.dart",
+    "network_matroska_session_test.dart",
+    "fmp4_session_test.dart"
+  ],
+  "release": {
+    "host": "macOS 27.2 arm64",
+    "flutter": "3.50.0",
+    "temporaryLockSha256": "90695577e1fb1efe7fc59299bdbdde6d061c8198cd6ba2fca7d05e99c3cc3310",
+    "repositoryLockSha256": "6eb931531ba406893ba260af8588618c98eb2630f768c1ea52b4c742bb8b284d",
+    "probe": {
+      "path": "packages/yl_player/example/tool/dash_subtitle_recovery.dart",
+      "sha256": "c9a1437b5ef3732e4f19d122758c22654f8027a2a810b12030dc32dff2142260"
+    },
+    "manifest": {
+      "path": "packages/yl_player/example/assets/test_media/dash_timeline/gap.mpd",
+      "sha256": "4e3b1bd6efa0b0d4319d70ad27fae90d1c102c77cae178400e0c1dbac82b8b1c"
+    },
+    "server": {
+      "path": "packages/yl_player/example/integration_test/support/dash_server.dart",
+      "sha256": "eb8ac5cdc65b752754586ecc168135b0bcd9673e4d6e8c29d8b3a509419028c7"
+    },
+    "before": {
+      "executableSha256": "39ae0d2055391623a30bc83802dc023311ba845ca475a5dc955be1a0e3cb1515",
+      "appFrameworkSha256": "42395073117e69ac8fc8a8e639879ae754bcb59c429bdaf7c56d17e2c41098c9",
+      "observations": [
+        {
+          "positionMs": 502,
+          "expected": "P0 A",
+          "labels": [
+            "P0 A"
+          ],
+          "frame": true,
+          "matches": true,
+          "errors": []
+        },
+        {
+          "positionMs": 2502,
+          "expected": "P0 B",
+          "labels": [],
+          "frame": true,
+          "matches": false,
+          "errors": []
+        }
+      ],
+      "result": "ERROR StateError"
+    },
+    "after": {
+      "executableSha256": "d51676e2c2919e347c64545ecb8de40034a92395c972de8dac364d9442314199",
+      "appFrameworkSha256": "6429e5e8d9b0bfad85fc8da3f1fe0a02df9e1869894907155a285659e4d3b32c",
+      "observations": [
+        {
+          "positionMs": 562,
+          "expected": "P0 A",
+          "labels": [
+            "P0 A"
+          ],
+          "frame": true,
+          "matches": true,
+          "errors": []
+        },
+        {
+          "positionMs": 2512,
+          "expected": "P0 B",
+          "labels": [
+            "P0 B"
+          ],
+          "frame": true,
+          "matches": true,
+          "errors": []
+        },
+        {
+          "positionMs": 3596,
+          "expected": "P0 B",
+          "labels": [
+            "P0 B"
+          ],
+          "frame": true,
+          "matches": true,
+          "errors": [
+            "subtitle.malformed"
+          ]
+        },
+        {
+          "positionMs": 4539,
+          "expected": null,
+          "labels": [],
+          "frame": true,
+          "matches": true,
+          "errors": [
+            "subtitle.malformed",
+            "subtitle.malformed"
+          ]
+        },
+        {
+          "positionMs": 5551,
+          "expected": null,
+          "labels": [],
+          "frame": true,
+          "matches": true,
+          "errors": [
+            "subtitle.malformed",
+            "subtitle.malformed"
+          ]
+        },
+        {
+          "positionMs": 7534,
+          "expected": "P1 B",
+          "labels": [
+            "P1 B"
+          ],
+          "frame": true,
+          "matches": true,
+          "errors": [
+            "subtitle.malformed",
+            "subtitle.malformed"
+          ]
+        }
+      ],
+      "result": "COMPLETE"
+    }
+  },
+  "scope": "Muted local playback. Checks player frame state and subtitle RichText content at sampled times. No pixel, protected output, HDR or mobile device claims."
+}

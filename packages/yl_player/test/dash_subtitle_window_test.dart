@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:yl_player/src/subtitles/dash_subtitles.dart';
 import 'package:yl_player/src/subtitles/dash_subtitle_resource.dart';
 import 'package:yl_player/src/subtitles/subtitle_resource.dart';
+import 'package:yl_player/yl_player.dart'
+    show YlFailureCodes, YlPlayerException;
 import 'support/fmp4_fixture.dart' as mp4;
 import 'package:yl_player/src/subtitles/subtitle_document.dart';
 
@@ -37,6 +39,37 @@ void main() {
   final origin = DashSubtitleLocation(Uri.parse('https://owned.test/root.mpd'));
   const xml =
       '''<MPD mediaPresentationDuration="PT6S"><Period duration="PT6S"><AdaptationSet id="1" mimeType="text/vtt"><Representation id="t"><SegmentTemplate timescale="1" presentationTimeOffset="10" media="s-\$Time\$.vtt"><SegmentTimeline><S t="10" d="2" r="2"/></SegmentTimeline></SegmentTemplate></Representation></AdaptationSet></Period></MPD>''';
+  test(
+    'a partial window cannot publish more cues than the remaining budget',
+    () async {
+      final catalog = DashSubtitleCatalog.parse(utf8.encode(xml), origin);
+      final reader = Reader({
+        '/s-10.vtt': utf8.encode(
+          'WEBVTT\n\n00:00:10.000 --> 00:00:11.000\nfirst\n\n'
+          '00:00:11.000 --> 00:00:12.000\nsecond\n',
+        ),
+      });
+      final current = <SubtitleDocument>[];
+      await expectLater(
+        DashSubtitleWindowLoader(catalog, reader).load(
+          catalog.tracks.single.id,
+          Duration.zero,
+          SubtitleCancellation(),
+          maxCues: 1,
+          onCurrent: current.add,
+        ),
+        throwsA(
+          isA<YlPlayerException>().having(
+            (e) => e.failure.code,
+            'code',
+            YlFailureCodes.subtitleTooLarge,
+          ),
+        ),
+      );
+      expect(current, isEmpty);
+      expect(reader.readPaths, ['/s-10.vtt']);
+    },
+  );
   test(
     'selected window loads only current and next, caches, maps PTO and clips cues',
     () async {

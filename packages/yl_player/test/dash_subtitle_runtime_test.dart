@@ -9,6 +9,7 @@ void main() {
     'DASH discovery is lazy, selected windows advance and isolate later failures',
     () async {
       final requests = <String>[];
+      final lookahead = Completer<HttpRequest>();
       final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
       addTearDown(() => server.close(force: true));
       server.listen((r) {
@@ -18,7 +19,8 @@ void main() {
             '''<MPD mediaPresentationDuration="PT8S"><Period duration="PT8S"><AdaptationSet id="1" mimeType="text/vtt"><Representation id="sub"><SegmentTemplate duration="2" media="s-\$Number\$.vtt"/></Representation></AdaptationSet></Period></MPD>''',
           );
         } else if (r.uri.path == '/s-4.vtt') {
-          r.response.write('damaged subtitle');
+          lookahead.complete(r);
+          return;
         } else {
           final n = int.parse(r.uri.path.split('-')[1].split('.')[0]);
           r.response.write(
@@ -50,13 +52,25 @@ void main() {
       await runtime.replace([]);
       expect(runtime.state.selectedTrackId, isNotNull);
       runtime.updatePosition(const Duration(seconds: 4));
+      final held = await lookahead.future.timeout(const Duration(seconds: 3));
+      expect(
+        runtime.cuesAt(const Duration(seconds: 4)).single.cue.payload,
+        'segment 3',
+      );
+      expect(failure.isCompleted, isFalse);
+      held.response.write('damaged subtitle');
+      await held.response.close();
       expect(
         (await failure.future.timeout(
           const Duration(seconds: 3),
         )).failure.scope,
         YlFailureScope.command,
       );
-      expect(runtime.cuesAt(const Duration(seconds: 4)), isEmpty);
+      expect(
+        runtime.cuesAt(const Duration(seconds: 4)).single.cue.payload,
+        'segment 3',
+      );
+      expect(runtime.cuesAt(const Duration(seconds: 6)), isEmpty);
       expect(runtime.state.selectedTrackId, isNotNull);
       final count = requests.length;
       runtime.updatePosition(const Duration(milliseconds: 4500));
@@ -163,6 +177,41 @@ void main() {
       await rejected;
       expect(runtime.cuesAt(const Duration(seconds: 1)), isEmpty);
       expect(changes, 0);
+    },
+  );
+  test(
+    'a damaged lookahead rejects a new selection before publication',
+    () async {
+      final dir = await Directory.systemTemp.createTemp('yl-dash-lookahead-');
+      addTearDown(() => dir.delete(recursive: true));
+      final root = await File('${dir.path}/root.mpd').writeAsString(
+        '<MPD mediaPresentationDuration="PT4S"><Period duration="PT4S">'
+        '<AdaptationSet id="1" mimeType="text/vtt"><Representation id="en">'
+        '<SegmentTemplate duration="2" media="s-\$Number\$.vtt"/>'
+        '</Representation></AdaptationSet></Period></MPD>',
+      );
+      await File(
+        '${dir.path}/s-1.vtt',
+      ).writeAsString('WEBVTT\n\n00:00:00.000 --> 00:00:02.000\ncandidate\n');
+      await File('${dir.path}/s-2.vtt').writeAsString('damaged');
+      final runtime = TextSubtitleRuntime();
+      addTearDown(runtime.reset);
+      await runtime.discover(YlFileSource(root.path));
+      var changes = 0;
+      runtime.onChanged = () => changes++;
+      await expectLater(
+        runtime.selectAt(runtime.state.tracks.single.id, Duration.zero),
+        throwsA(
+          isA<YlPlayerException>().having(
+            (e) => e.failure.code,
+            'code',
+            YlFailureCodes.subtitleMalformed,
+          ),
+        ),
+      );
+      expect(changes, 0);
+      expect(runtime.state.selectedTrackId, isNull);
+      expect(runtime.cuesAt(Duration.zero), isEmpty);
     },
   );
   test('failed DASH selection retains the previously accepted track', () async {

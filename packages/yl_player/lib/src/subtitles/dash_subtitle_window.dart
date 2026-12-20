@@ -76,6 +76,7 @@ final class DashSubtitleWindowLoader implements SubtitleWindowLoader {
     SubtitleCancellation token, {
     int maxInputBytes = 4 * 1024 * 1024,
     int maxCues = 10000,
+    void Function(SubtitleDocument)? onCurrent,
   }) async {
     if (maxInputBytes < 1 ||
         maxInputBytes > 4 * 1024 * 1024 ||
@@ -120,6 +121,12 @@ final class DashSubtitleWindowLoader implements SubtitleWindowLoader {
           end: Duration(microseconds: cell.end.microseconds()),
         ),
       );
+      // During playback the next request can block or fail. The current
+      // segment is already clipped to its own half-open programme interval.
+      if (onCurrent != null && i == index && i + 1 < cells.length) {
+        if (result.first.cues.length > maxCues) _dashLimit();
+        onCurrent(result.first);
+      }
     }
     token.check();
     return SubtitleDocument.combine(

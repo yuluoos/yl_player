@@ -1,0 +1,88 @@
+{
+  "baseline": "4118ae9de7f3fda04da3919b86de173af04a66fc",
+  "previousSource": "94ae17a0f7cec655117fedf6b743ab2bca12b7122994fa3aa02cbf8d9a2c4a10",
+  "currentSource": "84ab7a0c4c030454f135fec5998a5dd5bf6d672265eb9e6527af50826820450a",
+  "fileCount": 643,
+  "requirements": {
+    "path": "docs/superpowers/specs/2026-09-20-playback-expansion-requirements.md",
+    "sha256": "5bb5963e63a8330f80c72a7351aee478ecd912b2f85cd4162f5526b4ed99c1d3"
+  },
+  "changedFiles": [
+    {
+      "path": "packages/yl_player/lib/src/subtitles/dash_subtitle_window.dart",
+      "previous": "6221d3912fabd3bfaba22dbc046be34c7ef4636c1a4f56abe7aa203203780cb4",
+      "current": "937c3f38c80e9064aa215b62b8dde0110677da2bba4aeaa3bfd5c4468d6540d3"
+    },
+    {
+      "path": "packages/yl_player/lib/src/subtitles/text_subtitle_runtime.dart",
+      "previous": "8642b39b62b0e5fd1af7dc534ce9ec16640678a77892f220b67b79850d586d21",
+      "current": "13d9291c95ef30f2e4be8935ad0761d771ebae6e2e7b7275c23308288d71fbaf"
+    }
+  ],
+  "scopeReview": {
+    "ERR-10": "Runtime and controller tests cover rejection before publication, retaining an accepted track on replacement failure, bitmap error ownership, and current cues during a slow or malformed lookahead. The macOS Release run shows command failures, no video failure and subsequent cue recovery. Earlier device receipts remain evidence for native surfaces, external resources and error isolation only. Old early clearing of a still-current DASH cue has been superseded.",
+    "ERR-12, REG-LIFE and REG-API": "Reviewed public selection, seek admission, command completion and late responses. The optional callback is internal. Only a validated selection commits. The controller still publishes accepted changes. Verified cancellation, offset, seek, post-ACK position gating, stale ownership, session replacement, disposal, range cancellation and public exports.",
+    "REG-NET and ERR-02, ERR-03": "The same readers and per-resource policy apply. Advancing can publish before the second read. No additional retry loop, transport, origin, TLS or classification changes. Checked local managed requests, redirects, trust failures, timeouts and retry budgets.",
+    "ERR-01, ERR-04 through ERR-06 and ERR-11": "Neither changed file processes subscriptions, scripts, RTMP or source aggregation. No modifications to these errors, adapters or their diagnostic mappings.",
+    "ERR-08, ERR-09, REG-BUF and REG-DEC": "No decoder, Dolby, native media path or media buffer changes. Subtitle windows retain the separate two-segment cache. Current output is clipped, subject to remaining input, cue and render budgets. The selected replacement must pass combined validation. No new hardware qualification."
+  },
+  "priorReportLinks": [
+    {
+      "id": "remaining-main-merge-20261027",
+      "path": "docs/superpowers/reports/2026-10-27-remaining-main-merge.md",
+      "sha256": "51177cfea07362d4429fcfe982f3e766ccbd23dea2d420eaa4ff551c21b4a17e",
+      "kind": "report",
+      "groups": [
+        "ios CAP-DASH",
+        "android CAP-PERIOD"
+      ]
+    }
+  ],
+  "retained": [
+    "retry-1220-android-err-01",
+    "retry-1220-ios-err-01",
+    "retry-1220-macos-err-01",
+    "retry-1220-android-err-02",
+    "retry-1220-ios-err-02",
+    "retry-1220-macos-err-02",
+    "retry-1220-android-err-03",
+    "retry-1220-ios-err-03",
+    "retry-1220-macos-err-03",
+    "retry-1220-android-err-04",
+    "retry-1220-ios-err-04",
+    "retry-1220-macos-err-04",
+    "retry-1220-android-err-05",
+    "retry-1220-ios-err-05",
+    "retry-1220-macos-err-05",
+    "retry-1220-android-err-06",
+    "retry-1220-ios-err-06",
+    "retry-1220-macos-err-06",
+    "retry-1220-ios-err-08",
+    "retry-1220-macos-err-08",
+    "retry-1220-android-err-09",
+    "retry-1220-ios-err-09",
+    "retry-1220-macos-err-09",
+    "retry-1220-android-err-10",
+    "retry-1220-ios-err-10",
+    "retry-1220-macos-err-10",
+    "retry-1220-android-err-11",
+    "retry-1220-ios-err-11",
+    "retry-1220-macos-err-11",
+    "retry-1220-android-err-12",
+    "retry-1220-ios-err-12",
+    "retry-1220-macos-err-12",
+    "retry-1220-android-reg-api",
+    "retry-1220-ios-reg-api",
+    "retry-1220-macos-reg-api",
+    "retry-1220-ios-reg-buf",
+    "retry-1220-macos-reg-buf",
+    "retry-1220-ios-reg-dec",
+    "retry-1220-macos-reg-dec",
+    "retry-1220-android-reg-life",
+    "retry-1220-ios-reg-life",
+    "retry-1220-macos-reg-life",
+    "retry-1220-android-reg-net",
+    "retry-1220-ios-reg-net",
+    "retry-1220-macos-reg-net"
+  ]
+}

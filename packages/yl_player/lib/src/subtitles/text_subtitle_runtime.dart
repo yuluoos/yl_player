@@ -85,21 +85,22 @@ final class TextSubtitleRuntime {
     );
   }
 
-  Future<void> _loadWindow(Duration position, {bool command = false}) {
-    final loader = _loader, id = state.selectedTrackId;
+  Future<void> _loadWindow(Duration position, {String? selection}) {
+    final command = selection != null;
+    final loader = _loader, id = selection ?? state.selectedTrackId;
     if (loader == null || id == null || !loader.tracks.any((t) => t.id == id)) {
       return Future.value();
     }
     final at = position - state.offset;
     final key = loader.windowKey(id, at);
-    if (_windowKey == key) return _windowTail;
+    if (!command && _windowKey == key) return _windowTail;
+    if (_windowToken != null) _windowKey = null;
     _windowToken?.cancel();
     final token = SubtitleCancellation();
     _windowToken = token;
-    _windowKey = key;
-    // Keep valid lookahead visible while fetching the next sample window.
-    // Seek, offset and track changes already clear the previous document.
-    if (loader is DashSubtitleWindowLoader) _window = null;
+    // Keep the committed selection and its time-clipped cues until a
+    // replacement has passed both parsing and rendering limits.
+    if (!command) _windowKey = key;
     final prior = _windowTail;
     final work = () async {
       try {
@@ -116,16 +117,35 @@ final class TextSubtitleRuntime {
             );
         final runs =
             20000 - _documents.values.fold<int>(0, (n, d) => n + d.runs);
-        final document = await loader.load(
-          id,
-          at,
-          token,
-          maxInputBytes: bytes,
-          maxCues: cues,
-        );
+        final document = loader is DashSubtitleWindowLoader && !command
+            ? await loader.load(
+                id,
+                at,
+                token,
+                maxInputBytes: bytes,
+                maxCues: cues,
+                onCurrent: (current) {
+                  token.check();
+                  _window = _renderDocument(current, runs);
+                  onChanged?.call();
+                },
+              )
+            : await loader.load(
+                id,
+                at,
+                token,
+                maxInputBytes: bytes,
+                maxCues: cues,
+              );
         token.check();
         _window = _renderDocument(document, runs);
-        onChanged?.call();
+        if (command) {
+          _failedCues.clear();
+          _windowKey = key;
+          state = state.copyWith(selectedTrackId: id);
+        } else {
+          onChanged?.call();
+        }
       } catch (error) {
         // check() suppresses stale errors as well as stale cue publication.
         token.check();
@@ -162,26 +182,22 @@ final class TextSubtitleRuntime {
   }
 
   Future<void> selectAt(String? id, Duration position) async {
-    final accepted = state.selectedTrackId;
-    final document = _window, key = _windowKey;
-    select(id);
-    final generation = _selectionGeneration;
+    if (id == null || !(_loader?.tracks.any((t) => t.id == id) ?? false)) {
+      select(id);
+      _position = position;
+      return;
+    }
+    final generation = ++_selectionGeneration;
     _selecting = generation;
     _position = position;
     try {
-      await _loadWindow(position, command: true);
-    } catch (_) {
-      if (_selectionGeneration == generation) {
-        state = state.copyWith(selectedTrackId: accepted);
-        _window = document;
-        _windowKey = key;
-        onChanged?.call();
-      }
-      rethrow;
+      await _loadWindow(position, selection: id);
     } finally {
       if (_selecting == generation) {
         _selecting = null;
-        if (_position != position) updatePosition(_position);
+        if (_position != position || _windowKey == null) {
+          updatePosition(_position);
+        }
       }
     }
   }
