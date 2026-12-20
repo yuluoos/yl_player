@@ -23,7 +23,9 @@ python3 -B -m unittest discover -s tool/playback_benchmark -p test_release_readi
 新增通过 9 行。原先需要重测的 12 行中，ERR-08、REG-DEC、REG-BUF 仍需合格设备上的测量。
 [Apple 直播交接与弱网复核](../../docs/superpowers/reports/2026-12-20-apple-live-handoff.md)
 记录了暂停交接死锁、HLS 滑窗过期、清晰度统计的修复，以及 TVS 分架构构建结果。
-TVS 两个 64 位包的宿主 `libnode.so` 仍需处理 16 KiB 对齐。原 41 行已按差异复核。
+原 41 行已按差异复核。[TVS 16 KiB 分包与订阅恢复](../../docs/superpowers/reports/2026-12-20-android-tvs-16k.md)
+验证了同版本 Node 候选库、三份 APK、255 个分包及 API 36 模拟器冷启动。
+正式宿主仍需确认依赖来源并复验最终签名产物。
 下方按日期保留的设备记录只描述当时的验收范围。
 
 判断当前结果时，先看 `releaseReady`、`currentPasses` 和 `blockerCounts`。

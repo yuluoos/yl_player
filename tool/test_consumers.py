@@ -14,7 +14,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tool"))
-from consumer_fixtures.android import split_playback, verify_release
+from consumer_fixtures.android import split_playback, tvs_node, verify_release
 from consumer_fixtures.android.verify_release import ABIS, verify
 
 
@@ -66,6 +66,65 @@ class ReleaseInputs(unittest.TestCase):
             + dex_class('La/b;', source) + dex_class('Lq;', source)
             + dex_class('Lz;', {'reserveNative': '(JI)J', 'releaseNative': '(J)V'})
         )
+
+
+class TvsNodeTests(ReleaseInputs):
+    def test_staging_checks_identity_and_never_overwrites(self):
+        destination = self.apk.parent / 'libnode'
+        with zipfile.ZipFile(self.apk, 'w') as archive:
+            for abi in ABIS:
+                archive.writestr(f'bin/{abi}/libnode.so', shared_object(abi))
+            archive.writestr('../other', b'unrelated')
+        with self.assertRaisesRegex(ValueError, 'SHA-256'):
+            tvs_node.stage(self.apk, destination)
+        self.assertFalse(destination.exists())
+        with patch.object(tvs_node, 'ARCHIVE_SHA256', hashlib.sha256(self.apk.read_bytes()).hexdigest()):
+            tvs_node.stage(self.apk, destination)
+            self.assertFalse((destination.parent / 'other').exists())
+            for abi in ABIS:
+                self.assertEqual((destination / abi / 'libnode.so').read_bytes(), shared_object(abi))
+            with self.assertRaises(FileExistsError):
+                tvs_node.stage(self.apk, destination)
+
+    def test_bad_last_abi_leaves_no_partial_runtime(self):
+        destination = self.apk.parent / 'libnode'
+        with zipfile.ZipFile(self.apk, 'w') as archive:
+            for abi in ABIS:
+                archive.writestr(f'bin/{abi}/libnode.so',
+                                 shared_object(abi, (16384, 4096) if abi == ABIS[-1] else (16384,)))
+        with patch.object(tvs_node, 'ARCHIVE_SHA256', hashlib.sha256(self.apk.read_bytes()).hexdigest()):
+            with self.assertRaisesRegex(ValueError, '16 KiB'):
+                tvs_node.stage(self.apk, destination)
+        self.assertFalse(destination.exists())
+
+    def audit(self, bundle=False):
+        with zipfile.ZipFile(self.apk, 'w') as archive:
+            for name, data in self.entries.items():
+                archive.writestr(('base/' if bundle else '') + name, data)
+        pins = {abi: self.libraries[abi]['sha256'] for abi in ABIS}
+        with zipfile.ZipFile(self.apk) as archive, patch.object(tvs_node, 'STRIPPED', pins):
+            return tvs_node.audit(archive, ABIS, self.libraries, bundle=bundle)
+
+    def test_release_checks_consumer_libraries_and_pins(self):
+        for abi in ABIS:
+            for name in ('libc++_shared.so', 'libnode.so', 'libnode_bridge.so'):
+                self.entries[f'lib/{abi}/{name}'] = shared_object(abi)
+        self.entries['lib/armeabi-v7a/libnode_bridge.so'] = shared_object('armeabi-v7a', (4096,))
+        self.assertEqual(self.audit(), self.audit(bundle=True))
+        for abi in ('arm64-v8a', 'x86_64'):
+            with self.subTest(abi=abi):
+                path = f'lib/{abi}/libextra.so'
+                self.entries[path] = shared_object(abi, (16384, 4096))
+                with self.assertRaisesRegex(ValueError, '16 KiB'):
+                    self.audit(bundle=True)
+                del self.entries[path]
+        path = 'lib/arm64-v8a/libnode.so'
+        self.entries[path] += b'changed'
+        with self.assertRaisesRegex(ValueError, 'packaged Node'):
+            self.audit()
+        del self.entries[path]
+        with self.assertRaisesRegex(ValueError, 'Missing TVS'):
+            self.audit(bundle=True)
 
 
 class ReleaseApkTests(ReleaseInputs):
@@ -219,7 +278,7 @@ class ReleaseBundleTests(ReleaseInputs):
                 self.splits[name] = {k: v for k, v in self.entries.items()
                                      if k.startswith(f'lib/{role}/') or (role == 'master' and k.endswith('.dex'))}
 
-    def check_bundle(self, *, compressed=None):
+    def write_bundle(self, compressed=None):
         toc = {'bundletool': {'version': 'test'}, 'variant': self.variants}
         (self.root / 'toc.json').write_text(json.dumps(toc))
         with zipfile.ZipFile(self.root / 'app-release.aab', 'w') as bundle:
@@ -234,6 +293,9 @@ class ReleaseBundleTests(ReleaseInputs):
                     for name, data in entries.items():
                         apk.writestr(name, data)
                 archive.writestr(path, contents.getvalue())
+
+    def check_bundle(self, *, compressed=None):
+        self.write_bundle(compressed)
         with patch.object(verify_release, 'inspect_apk', return_value=self.dump) as inspect:
             result = verify_release.verify_bundle(self.root, self.mapping, self.libraries)
             self.assertEqual(inspect.call_count, len(self.splits))
@@ -242,6 +304,34 @@ class ReleaseBundleTests(ReleaseInputs):
 
     def test_checks_every_sdk_and_abi(self):
         self.assertEqual(self.check_bundle()['apkCount'], 8)
+
+    def test_tvs_checks_resource_splits_and_compressed_native_payload(self):
+        path = 'splits/en.apk'
+        self.variants[0]['apkSet'][0]['apkDescription'].append({
+            'path': path, 'targeting': {'languageTargeting': {'value': ['en']}},
+            'splitApkMetadata': {},
+        })
+        self.splits[path] = {'resources.arsc': b'strings'}
+
+        def check():
+            self.write_bundle(compressed='splits/32-arm64-v8a.apk')
+            with zipfile.ZipFile(self.root / 'app-release.aab') as bundle, \
+                    patch.object(verify_release, 'inspect_apk') as inspect:
+                result = tvs_node.audit_splits(self.root, bundle)
+                self.assertEqual(inspect.call_count, result)
+                return result
+
+        self.assertEqual(check(), 9)
+        self.splits[path]['classes.dex'] = b'unexpected'
+        with self.assertRaisesRegex(ValueError, 'payload mismatch'):
+            check()
+        del self.splits[path]['classes.dex']
+        del self.splits['splits/32-arm64-v8a.apk']['lib/arm64-v8a/libapp.so']
+        with self.assertRaisesRegex(ValueError, 'payload mismatch'):
+            check()
+        del self.splits[path]
+        with self.assertRaisesRegex(ValueError, 'split set'):
+            check()
 
     def test_other_sdk_does_not_cover_a_missing_abi(self):
         self.variants[1]['apkSet'][0]['apkDescription'].pop()

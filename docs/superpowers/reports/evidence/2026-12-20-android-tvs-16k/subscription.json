@@ -1,0 +1,199 @@
+{
+  "sourceHash": "407314b5bc867ea61f253b28e931bc0caaefa39effe29ac207e07978cbf50a39",
+  "tvsCommit": "a32d9588016114c7b6e72b14886f9af459247cff",
+  "install": {
+    "coldStart": true,
+    "installed": {
+      "base.apk": "9c93f5ff0e875fd50c829de7d2cdc3813d1215eb830a53c753d3eb4dc7b346a4",
+      "split_config.arm64_v8a.apk": "7a7815750b48dc4b371ecdb22ea4c30c25c8b5b7a3187a20fa8d4511b2959304",
+      "split_config.en.apk": "92333e98ac3ce9a8e3dcb9a819d92551cb75abd7b1baf4ef494b101584a9af7d",
+      "split_config.xxhdpi.apk": "e3db5fc2bee62f0641a78f1e76a0c27e05ca9a759189e6c852bd1c786afe811d"
+    },
+    "pageSizeCompat": 0,
+    "home": true
+  },
+  "requests": [
+    [
+      "html",
+      "text/html",
+      "5e16fbd620573043fadf0ce8b4030ea38b447e70004c7878bf529f6046d1833c"
+    ],
+    [
+      "html",
+      "text/html",
+      "5e16fbd620573043fadf0ce8b4030ea38b447e70004c7878bf529f6046d1833c"
+    ],
+    [
+      "2",
+      "application/vnd.apple.mpegurl",
+      "41f80a0b3f0f24eccdabed89fbb54740c37c912e01e9f7221fc59481da4b1fda"
+    ],
+    [
+      "html",
+      "text/html",
+      "5e16fbd620573043fadf0ce8b4030ea38b447e70004c7878bf529f6046d1833c"
+    ],
+    [
+      "3",
+      "application/vnd.apple.mpegurl",
+      "04ef0dbf80f4ad37976c26b833e28658ef94703b8f1441f5d3a16558fd563d06"
+    ]
+  ],
+  "labels": {
+    "reject2": [
+      "Back",
+      "添加",
+      "直播源管理",
+      "添加订阅失败：本次返回网页内容，未添加订阅。请确认订阅内容或稍后重试。参考编号：de64e821d443bc1b",
+      "暂无直播源 按确认键添加"
+    ],
+    "valid": [
+      "Back",
+      "添加",
+      "直播源管理",
+      "TVS16 http://127.0.0.1:17984/local.m3u 2 个频道",
+      "刷新直播源",
+      "添加直播源",
+      "添加成功"
+    ],
+    "failed_refresh": [
+      "Back",
+      "添加",
+      "直播源管理",
+      "TVS16 http://127.0.0.1:17984/local.m3u 2 个频道",
+      "刷新直播源",
+      "添加直播源",
+      "刷新订阅失败：本次返回网页内容，未更新频道。请确认订阅内容或稍后重试。参考编号：951374ffba448655"
+    ],
+    "kept": [
+      "TVS16",
+      "直播",
+      "选择频道开始播放",
+      "Owned",
+      "Gate 1",
+      "Gate 2",
+      "首页 Tab 1 of 3",
+      "直播 Tab 2 of 3",
+      "我的 Tab 3 of 3"
+    ],
+    "restored": [
+      "Back",
+      "添加",
+      "直播源管理",
+      "TVS16 http://127.0.0.1:17984/local.m3u 3 个频道",
+      "刷新直播源",
+      "添加直播源",
+      "刷新成功"
+    ],
+    "recovered": [
+      "TVS16",
+      "直播",
+      "选择频道开始播放",
+      "Owned",
+      "Gate 1",
+      "Gate 2",
+      "Gate 3",
+      "首页 Tab 1 of 3",
+      "直播 Tab 2 of 3",
+      "我的 Tab 3 of 3"
+    ],
+    "play1": [
+      "TVS16",
+      "直播",
+      "Gate 1 正在播放",
+      "全屏播放",
+      "线路 1 / 1",
+      "Owned",
+      "Gate 1 正在播放",
+      "Gate 2",
+      "Gate 3",
+      "首页 Tab 1 of 3",
+      "直播 Tab 2 of 3",
+      "我的 Tab 3 of 3"
+    ],
+    "play2": [
+      "TVS16",
+      "直播",
+      "Gate 2 正在播放",
+      "全屏播放",
+      "线路 1 / 1",
+      "Owned",
+      "Gate 1",
+      "Gate 2 正在播放",
+      "Gate 3",
+      "首页 Tab 1 of 3",
+      "直播 Tab 2 of 3",
+      "我的 Tab 3 of 3"
+    ],
+    "play3": [
+      "TVS16",
+      "直播",
+      "Gate 3 正在播放",
+      "全屏播放",
+      "线路 1 / 1",
+      "Owned",
+      "Gate 1",
+      "Gate 2",
+      "Gate 3 正在播放",
+      "首页 Tab 1 of 3",
+      "直播 Tab 2 of 3",
+      "我的 Tab 3 of 3"
+    ]
+  },
+  "independentReferenceIds": [
+    "de64e821d443bc1b",
+    "951374ffba448655"
+  ],
+  "coldStartsAfterRefresh": [
+    2,
+    3
+  ],
+  "mediaSha256": "cfe009b1b03b6cacf4ae9f037eed4441a32b99508d4fabccb429bea439cf570b",
+  "segmentResponses": 39,
+  "segmentBytes": 1843152,
+  "videoRegion": [
+    240,
+    350,
+    840,
+    660
+  ],
+  "samples": [
+    {
+      "channel": 1,
+      "screens": [
+        "b5c4124051aef1383876eb813792268092c2449b4578e0df1900345afa9f0825",
+        "6f3c83a132609049f76af320a144ad944c6470a9139567e2c80020dd602331c2"
+      ],
+      "meanAbsoluteRgbChange": [
+        18.684182795698923,
+        8.540978494623657,
+        12.987284946236558
+      ]
+    },
+    {
+      "channel": 2,
+      "screens": [
+        "0adf80896cbffa9434518beb47f59cd8968793dfb77d3a56fa4727449af9eb22",
+        "89db07a7b987589093da9f1ad70610e6267756747babc214b0ca0d1431c5a36d"
+      ],
+      "meanAbsoluteRgbChange": [
+        4.764532258064516,
+        5.146854838709677,
+        4.403059139784946
+      ]
+    },
+    {
+      "channel": 3,
+      "screens": [
+        "d74552b3c54b1be16e866eee04d38e90af5323a8551e4559f89944fa2207c24c",
+        "ce9fc1f089a8e1167e28735a4e37df2bcf9801b1ac15c012662ca1f3b3af3498"
+      ],
+      "meanAbsoluteRgbChange": [
+        11.53493010752688,
+        6.529682795698925,
+        11.481741935483871
+      ]
+    }
+  ],
+  "physicalOutputVerified": false
+}

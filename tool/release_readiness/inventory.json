@@ -2833,6 +2833,21 @@
       "path": "docs/superpowers/reports/evidence/2026-12-20-apple-live-handoff/acceptance/macos-reg-net.json",
       "sha256": "18d2227f2250711aefca6622d770cb2f47e5d62c2fcd77ae56c886a7514ae2c4",
       "kind": "acceptance"
+    },
+    "tvs-16k-20261220": {
+      "path": "docs/superpowers/reports/2026-12-20-android-tvs-16k.md",
+      "sha256": "7aef784773d03a2c5e68683e7092756ddc1e49952844ffe6c71aad3bdf93dd04",
+      "kind": "report"
+    },
+    "tvs-16k-subscription": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-android-tvs-16k/subscription.json",
+      "sha256": "aa0bfb94250d98f88cc03b419f58b589089898f484eba9577de77126854d932f",
+      "kind": "report"
+    },
+    "tvs-16k-distribution": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-android-tvs-16k/distribution.json",
+      "sha256": "0bc20d04ce35f56ce0d58a5a7e2163be43cc03783732f5b968be1a9c5c9ee84f",
+      "kind": "report"
     }
   },
   "rows": [
@@ -3620,10 +3635,13 @@
         "android-mitv-request-budgets-consumer-20261122",
         "android-mitv-distribution-err11-err01-20261202",
         "android-api24-arm64-tvs-distribution-20261202",
-        "android-cph2065-err-01"
+        "android-cph2065-err-01",
+        "tvs-16k-20261220",
+        "tvs-16k-subscription",
+        "tvs-16k-distribution"
       ],
       "acceptance": null,
-      "nextAction": "qualify-remaining-android-consumers-after-tvs-armv7-and-arm64-device-and-cache-recovery"
+      "nextAction": "confirm-other-android-subscription-consumers-after-tvs-phone-tv-and-api36-split-recovery"
     },
     {
       "requirement": "ERR-01",
@@ -4930,7 +4948,7 @@
         "android-mitv-current-scope-review-20261202",
         "android-mitv-vod-hot-switch-20261202",
         "apple-1202-distribution",
-        "local-release-20261217",
+        "tvs-16k-20261220",
         "android-release-jni-20261218",
         "android-release-pages-20261218",
         "macos-pub-signing-20261218",
@@ -4941,7 +4959,7 @@
         "macos-resolver-release-20261218"
       ],
       "acceptance": null,
-      "nextAction": "rebuild-tvs-64bit-libnode-for-16k-and-qualify-final-distributions-and-consumer-scenarios"
+      "nextAction": "adopt-reviewed-tvs-node-build-and-qualify-signed-distributions-and-remaining-consumer-scenarios"
     },
     {
       "requirement": "RELEASE-CI",

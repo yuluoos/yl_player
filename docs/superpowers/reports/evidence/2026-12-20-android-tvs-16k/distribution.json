@@ -1,0 +1,163 @@
+{
+  "playerCommit": "7f6725fb4a305f304fa40385b3e276e93761cab4",
+  "sourceHash": "407314b5bc867ea61f253b28e931bc0caaefa39effe29ac207e07978cbf50a39",
+  "tvsCommit": "a32d9588016114c7b6e72b14886f9af459247cff",
+  "tvsVersion": "1.2.10+3",
+  "tvsLockSha256": "eddb2a63b4cc727c5844686504ec0e3b753e074e86fa8abd0a2803c97bbf0784",
+  "flutter": "3.50.0",
+  "jdk": 21,
+  "ndk": "28.2.13676358",
+  "archive": "https://github.com/digidem/nodejs-mobile/releases/download/v18.20.4/nodejs-mobile-v18.20.4-android.zip",
+  "archiveSha256": "16f70c90946f24c45858fdc0943b8b8d1c0a70c153d7fd19f9a55442d1f38e26",
+  "prestrip": {
+    "arm64-v8a": "8ce0cc6d1753afbd92fc0e3656789f8af50f786a162c2f157b2b61d5e742b7a1",
+    "armeabi-v7a": "182b5227b4beb7c5fd30c00f23e8432a890e66d8b8a21aa9ae23f4467f6306fc",
+    "x86_64": "d0a5acb6d6deddd71d8414d89fd1cebf500c2cbedee5bed2587faeb50bbf04c5"
+  },
+  "nativeSha256": {
+    "arm64-v8a": {
+      "libapp.so": "01ff22ef8489371ec92fdb6484870f9af483c1a2ce22f24536113cf202806713",
+      "libc++_shared.so": "cd61762848882a16c8244c964a6f396c0caa0b440588a210ce9cc4ab0e6d9f0c",
+      "libdartjni.so": "09cdc09e3a76465c4789dccf37e063df72edda152e5be20ae55f72e47c3d6624",
+      "libdatastore_shared_counter.so": "d3e48717c9aa147e0ab21063ba0e8e0211cabf8bf40b222640829519edbf58e1",
+      "libfastdev_quickjs_runtime.so": "1544f5e883a53b7298fd10be9988b1dceb27b93ce8c18480df3f962572de46e9",
+      "libflutter.so": "897269cb58e4ae58e67be458235a15180eee37dd8a0fd648bfc095798bf1a005",
+      "libisar.so": "0a69f17cd4494d63f79f7589dc9fd1d6f569d1ba3dd0a0cb64c884e2935f946e",
+      "libnode.so": "a01b165d8ad2a8663c45056c28c139dc23be5c6b4ebd8a93c383ebf2c7a6f791",
+      "libnode_bridge.so": "595ad18e5b86cc5cf00e444dc0d7f198faef5f25a9c7dd2a2bc4446aaa004e70",
+      "libyl_player_ffmpeg.so": "5452fe25d232a95e633471e9507d9f6cc92590d2e4b142a9526e5c4fbf300c3c",
+      "libyl_script_runtime.so": "11cdb65c972ea6bca5cab6add9c5459b5a700457aa0e89dd4cfc23e3711d73e4"
+    },
+    "armeabi-v7a": {
+      "libapp.so": "0f5c9a61049d61710d5b8e772abd8b8f8d20d84bf22a46f3064adafdc371481d",
+      "libc++_shared.so": "e7e20f6e0f3f181e853cea50373ecee2ccfe95c668dce72d0999b2469c92d0e1",
+      "libdartjni.so": "e9dce0cdd1a4f24d064c355393412349dbb8f2e3b0898993fc619402ca19ab84",
+      "libdatastore_shared_counter.so": "716c5d8d2cac8ca0edf65da8f139c7886b726ac79d542a14edeb94994ba6d3dc",
+      "libfastdev_quickjs_runtime.so": "17a0c365b2d9aef91e3d502965009911ab991076a58e500dc7ab55edc3581cdf",
+      "libflutter.so": "d5e7b4070acc3aa661a44bcf12fe160a9c57a0d3b077b517d5a6bf9e422164ec",
+      "libisar.so": "813bb448d558a04471aa839253d941de611837d4bfaadb36ed14968b99729d72",
+      "libnode.so": "bb9a25ccb259625448e732a351244d5356625e4a6a22d3b51706d0310c9558cb",
+      "libnode_bridge.so": "7b7e876afd8f9374e5b6a6ea7acb90a1f3909c02f6f4aedbad61e86fc9c3d848",
+      "libyl_player_ffmpeg.so": "8d5ff18e27ddfde6e4e793f8665348aa8d67e024a3303e4e4ddf5014506187b9",
+      "libyl_script_runtime.so": "a4b5cfc264204c97efe1b704d1bceba35bb17df2bc2f434bc1c906635fc99af0"
+    },
+    "x86_64": {
+      "libapp.so": "0c2c504e6c4fa4c1c3298aabff6a0ec4275c336657ae6bbd1cd7800dcaf835d4",
+      "libc++_shared.so": "2e855857f80819737d25a663109fedf816a5e996a85423166806014a06593256",
+      "libdartjni.so": "cbe6307fb25e04f1a938719784354fd1243c556ab7a461c7357d67bac0c5867b",
+      "libdatastore_shared_counter.so": "fb6c9208988c49ae94943bc3236fa763ba584722e044fa4ea9a12d2941027105",
+      "libfastdev_quickjs_runtime.so": "e177d9d1ec5083b85df2158f09f137cc0737ea0fba06fc9d1017e1f11fae3d0f",
+      "libflutter.so": "dee9d6ee522b4024edc002953307dca92c731cad84dad2a9e66a329cc2e6436c",
+      "libisar.so": "c6a064ebae43b4deee833f2c68873cef6d41fe33074cd4c3944bf7248d943f30",
+      "libnode.so": "6ac9b406027c43f6670e62258f622665001093745658e967747390ab51bd3105",
+      "libnode_bridge.so": "8a1b56236514e66d72ade228289371b5dcab886280b6b44ede768b20229314e2",
+      "libyl_player_ffmpeg.so": "aac0aa5baa0b54a5c8294f0e03888c9630aa211439dbd9611b4bfc15e1bdf86d",
+      "libyl_script_runtime.so": "925e50b299533cbd8b59d2815fc62d4a8249ff89b6899255eccb969f3f67948f"
+    }
+  },
+  "zipalign16KiB": true,
+  "localOnly": true,
+  "officialSigning": false,
+  "upload": false,
+  "tvsTests": 58,
+  "consumerTests": 31,
+  "aab": {
+    "sha256": "87f6b7c746f62b0598205fc7e7dc3316816e66ed06ea1ea66f0124c9cb11c512",
+    "size": 193445695
+  },
+  "apk": {
+    "arm64-v8a": {
+      "sha256": "64e11b4c9af3c9e2d2f4c1796a177078f4d10a5c9768c880661487667e890476",
+      "size": 34147555,
+      "jni": 25
+    },
+    "armeabi-v7a": {
+      "sha256": "4e68146d7e87bac27a38b876209980607936b63e4d2294b58e75d9f20b68b2dd",
+      "size": 33078401,
+      "jni": 25
+    },
+    "x86_64": {
+      "sha256": "a73cd081e8d432ed15644bf592f597a79016887657edec716dc161ed31cd3dfc",
+      "size": 35800198,
+      "jni": 25
+    }
+  },
+  "sdkVariants": {
+    "24": {
+      "splitCount": 85,
+      "native": {
+        "arm64-v8a": "splits/base-arm64_v8a.apk",
+        "armeabi-v7a": "splits/base-armeabi_v7a.apk",
+        "x86_64": "splits/base-x86_64.apk"
+      },
+      "matchedCount": 34,
+      "jni": 25
+    },
+    "29": {
+      "splitCount": 85,
+      "native": {
+        "arm64-v8a": "splits/base-arm64_v8a_2.apk",
+        "armeabi-v7a": "splits/base-armeabi_v7a_2.apk",
+        "x86_64": "splits/base-x86_64_2.apk"
+      },
+      "matchedCount": 34,
+      "jni": 25
+    },
+    "32": {
+      "splitCount": 85,
+      "native": {
+        "arm64-v8a": "splits/base-arm64_v8a_3.apk",
+        "armeabi-v7a": "splits/base-armeabi_v7a_3.apk",
+        "x86_64": "splits/base-x86_64_3.apk"
+      },
+      "matchedCount": 34,
+      "jni": 25
+    }
+  },
+  "bundletool": {
+    "version": "1.18.3"
+  },
+  "splits": 255,
+  "tocHash": "332821c849eaf1e90e34b644439b430a3065e5e2a064b3cb7e515104b6100206",
+  "setHash": "cb99d28afd9bf1a7ddee3342a5a02e47f70a46c4e18760495119a571f975a838",
+  "nodeStartExport": "_ZN4node5StartEiPPc",
+  "device": {
+    "api": 36,
+    "pageSize": 16384,
+    "abi": "arm64-v8a",
+    "sdkImage": "arm64-v8a-ps16k-36_r07.zip",
+    "build": "13894323",
+    "emulator": true,
+    "apk": {
+      "coldStart": true,
+      "installed": {
+        "base.apk": "64e11b4c9af3c9e2d2f4c1796a177078f4d10a5c9768c880661487667e890476"
+      },
+      "pageSizeCompat": 0,
+      "home": true
+    },
+    "splits": {
+      "coldStart": true,
+      "installed": {
+        "base.apk": "9c93f5ff0e875fd50c829de7d2cdc3813d1215eb830a53c753d3eb4dc7b346a4",
+        "split_config.arm64_v8a.apk": "7a7815750b48dc4b371ecdb22ea4c30c25c8b5b7a3187a20fa8d4511b2959304",
+        "split_config.en.apk": "92333e98ac3ce9a8e3dcb9a819d92551cb75abd7b1baf4ef494b101584a9af7d",
+        "split_config.xxhdpi.apk": "e3db5fc2bee62f0641a78f1e76a0c27e05ca9a759189e6c852bd1c786afe811d"
+      },
+      "pageSizeCompat": 0,
+      "home": true
+    }
+  },
+  "probe": {
+    "sha256": "aac5fee40d786f240586ac7e7f436e4ec38e35fcde8a9932682ebf85b0ea9e0e",
+    "pageSizeCompat": 0,
+    "networkPermission": false,
+    "sameLibraries": [
+      "libc++_shared.so",
+      "libnode.so",
+      "libnode_bridge.so",
+      "libyl_player_ffmpeg.so"
+    ],
+    "nodeStart": "PASS v18.20.4:arm64:42 rc=0"
+  }
+}
