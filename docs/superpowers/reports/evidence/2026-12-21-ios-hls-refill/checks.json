@@ -1,0 +1,66 @@
+[
+  {
+    "runId": "accepted-hls-smoothPlayback-os-cache-uncontrolled-1",
+    "checks": {
+      "complete": true,
+      "firstFrame": true,
+      "rebufferTime": true,
+      "count": true,
+      "reconnects": true,
+      "finalOffset": true,
+      "progress": true,
+      "window": true
+    },
+    "progressUs": 1750000,
+    "intervalUs": 1768750,
+    "samples": 143
+  },
+  {
+    "runId": "accepted-hls-smoothPlayback-os-cache-uncontrolled-2",
+    "checks": {
+      "complete": true,
+      "firstFrame": true,
+      "rebufferTime": true,
+      "count": true,
+      "reconnects": true,
+      "finalOffset": true,
+      "progress": true,
+      "window": true
+    },
+    "progressUs": 1750000,
+    "intervalUs": 1764672,
+    "samples": 143
+  },
+  {
+    "runId": "accepted-hls-lowLatency-os-cache-uncontrolled-1",
+    "checks": {
+      "complete": true,
+      "firstFrame": true,
+      "rebufferTime": true,
+      "count": true,
+      "reconnects": true,
+      "finalOffset": true,
+      "progress": true,
+      "window": true
+    },
+    "progressUs": 1746000,
+    "intervalUs": 1765419,
+    "samples": 143
+  },
+  {
+    "runId": "accepted-hls-lowLatency-os-cache-uncontrolled-2",
+    "checks": {
+      "complete": true,
+      "firstFrame": true,
+      "rebufferTime": true,
+      "count": true,
+      "reconnects": true,
+      "finalOffset": true,
+      "progress": true,
+      "window": true
+    },
+    "progressUs": 1749000,
+    "intervalUs": 1765226,
+    "samples": 143
+  }
+]

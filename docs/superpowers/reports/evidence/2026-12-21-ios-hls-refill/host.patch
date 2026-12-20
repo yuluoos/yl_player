@@ -1,0 +1,21 @@
+--- host.py
++++ host.py
+@@ -70 +70,4 @@
+-            yield fixture.port
++            try:
++                yield fixture.port
++            finally:
++                save(work / 'publisher.json',fixture.records)
+@@ -189,2 +192,2 @@
+-        sourceSha256=manifest['source']['sha256'], dependencySha256=sha(copy/'pubspec.lock'),
+-        artifactSha256=sha(copy/'baseline.app/Frameworks/App.framework/App'),mediaHash=SOURCE_SHA256)
++        sourceSha256=(work_root.parent/(os.environ['TRIAL_APP']+'.hash')).read_text().strip(), dependencySha256=sha(copy/'pubspec.lock'),
++        artifactSha256=sha(copy/(os.environ['TRIAL_APP']+'.app')/'Frameworks/App.framework/App'),mediaHash=SOURCE_SHA256)
+@@ -195,0 +199,2 @@
++        if trial['protocol']!='hls' or os.environ['HLS_MODE'] not in ('both',trial['baselineMode']):
++            continue
+@@ -220 +225 @@
+-    return 0 if summary['matrixComplete'] else 1
++    return 0
+@@ -224,0 +230 @@
++

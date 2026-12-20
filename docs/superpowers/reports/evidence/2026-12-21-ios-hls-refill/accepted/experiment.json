@@ -1,0 +1,185 @@
+{
+  "schemaVersion": 1,
+  "kind": "live",
+  "experimentId": "accepted",
+  "conditions": {
+    "platform": "ios",
+    "device": "iPhone16",
+    "os": "27.3",
+    "architecture": "arm64",
+    "deviceKind": "physical",
+    "buildMode": "release",
+    "profileId": "down-and-recover-v1",
+    "profileHash": "4e4f256c59465f4a573d6ab1c48f7a7571294638025088d0cddba9325f5032ea",
+    "sourceSha256": "3136c13083727725f74768c79666cb920b57a192257093c84daa1ba7b70b9747",
+    "dependencySha256": "90695577e1fb1efe7fc59299bdbdde6d061c8198cd6ba2fca7d05e99c3cc3310",
+    "artifactSha256": "46d66da6c35f31a80c7b1a97d66e12f9ac5611b4338bf0e08cb5f42fc31580d3",
+    "mediaHash": "cfe009b1b03b6cacf4ae9f037eed4441a32b99508d4fabccb429bea439cf570b"
+  },
+  "attemptsPerProtocol": 2,
+  "cacheStates": [
+    "os-cache-uncontrolled"
+  ],
+  "trials": [
+    {
+      "runId": "accepted-hls-smoothPlayback-os-cache-uncontrolled-1",
+      "protocol": "hls",
+      "baselineMode": "smoothPlayback",
+      "cacheState": "os-cache-uncontrolled",
+      "attempt": 1,
+      "exitCode": 0,
+      "artifacts": {
+        "capture": {
+          "path": "accepted-hls-smoothPlayback-os-cache-uncontrolled-1.capture.txt",
+          "sha256": "bfee79357d0291379bd55cfe49b8339ea0cbe7dae15921080e8d91aa71531173"
+        },
+        "connections": {
+          "path": "accepted-hls-smoothPlayback-os-cache-uncontrolled-1.connections.jsonl",
+          "sha256": "d5d446bdae92a795c128bafe9469cd2ac65e180b8ef50fc3bb99419b3246e8fd"
+        },
+        "receipt": {
+          "path": "accepted-hls-smoothPlayback-os-cache-uncontrolled-1.receipt.json",
+          "sha256": "af425c0cd88d7cb5c90e7d0f899f0a087e558419ee6a4ffc75f6442c0bd54bc5"
+        }
+      }
+    },
+    {
+      "runId": "accepted-hls-smoothPlayback-os-cache-uncontrolled-2",
+      "protocol": "hls",
+      "baselineMode": "smoothPlayback",
+      "cacheState": "os-cache-uncontrolled",
+      "attempt": 2,
+      "exitCode": 0,
+      "artifacts": {
+        "capture": {
+          "path": "accepted-hls-smoothPlayback-os-cache-uncontrolled-2.capture.txt",
+          "sha256": "16083ff20a8cbc2cb727909b7c004afa079bcbf8a8ee754bfd8e58597e1e857b"
+        },
+        "connections": {
+          "path": "accepted-hls-smoothPlayback-os-cache-uncontrolled-2.connections.jsonl",
+          "sha256": "cc724873f908dd6ed73905d5f1d3c4d7078d8c4d9ce7209d3d7db138a2b3a7cc"
+        },
+        "receipt": {
+          "path": "accepted-hls-smoothPlayback-os-cache-uncontrolled-2.receipt.json",
+          "sha256": "77a4ad10ac4ce3d8738874bb01617d4093f3643c5e10231447c510cb490d509c"
+        }
+      }
+    },
+    {
+      "runId": "accepted-hls-lowLatency-os-cache-uncontrolled-1",
+      "protocol": "hls",
+      "baselineMode": "lowLatency",
+      "cacheState": "os-cache-uncontrolled",
+      "attempt": 1,
+      "exitCode": 0,
+      "artifacts": {
+        "capture": {
+          "path": "accepted-hls-lowLatency-os-cache-uncontrolled-1.capture.txt",
+          "sha256": "abb56f85838d1767b057d44562c53458288e6faf827cf6c63b01ee33fb2c4a38"
+        },
+        "connections": {
+          "path": "accepted-hls-lowLatency-os-cache-uncontrolled-1.connections.jsonl",
+          "sha256": "7a8712f9a57f5637271236b16aeb0fd5bf2b2eb474767730b282d8583e12e689"
+        },
+        "receipt": {
+          "path": "accepted-hls-lowLatency-os-cache-uncontrolled-1.receipt.json",
+          "sha256": "d3d43f3fa24da6f1f57a4ac7fee0395f27a77d322b56c3f762c7da7344948fe8"
+        }
+      }
+    },
+    {
+      "runId": "accepted-hls-lowLatency-os-cache-uncontrolled-2",
+      "protocol": "hls",
+      "baselineMode": "lowLatency",
+      "cacheState": "os-cache-uncontrolled",
+      "attempt": 2,
+      "exitCode": 0,
+      "artifacts": {
+        "capture": {
+          "path": "accepted-hls-lowLatency-os-cache-uncontrolled-2.capture.txt",
+          "sha256": "18eb4a22379a8e13bbfc9b937fecd72728f5cfd9d943f2f09d79c6d33a1a142e"
+        },
+        "connections": {
+          "path": "accepted-hls-lowLatency-os-cache-uncontrolled-2.connections.jsonl",
+          "sha256": "c54e9dfd0465a911dc44cad72a6d63075504d01123ac965db07daeab57aff2e3"
+        },
+        "receipt": {
+          "path": "accepted-hls-lowLatency-os-cache-uncontrolled-2.receipt.json",
+          "sha256": "534707f1c6a5b02607b6b0138eb209fd722d646a0a021f9c57d64eadbd484acf"
+        }
+      }
+    },
+    {
+      "runId": "accepted-flv-smoothPlayback-os-cache-uncontrolled-1",
+      "protocol": "flv",
+      "baselineMode": "smoothPlayback",
+      "cacheState": "os-cache-uncontrolled",
+      "attempt": 1,
+      "exitCode": null,
+      "artifacts": null
+    },
+    {
+      "runId": "accepted-flv-smoothPlayback-os-cache-uncontrolled-2",
+      "protocol": "flv",
+      "baselineMode": "smoothPlayback",
+      "cacheState": "os-cache-uncontrolled",
+      "attempt": 2,
+      "exitCode": null,
+      "artifacts": null
+    },
+    {
+      "runId": "accepted-flv-lowLatency-os-cache-uncontrolled-1",
+      "protocol": "flv",
+      "baselineMode": "lowLatency",
+      "cacheState": "os-cache-uncontrolled",
+      "attempt": 1,
+      "exitCode": null,
+      "artifacts": null
+    },
+    {
+      "runId": "accepted-flv-lowLatency-os-cache-uncontrolled-2",
+      "protocol": "flv",
+      "baselineMode": "lowLatency",
+      "cacheState": "os-cache-uncontrolled",
+      "attempt": 2,
+      "exitCode": null,
+      "artifacts": null
+    },
+    {
+      "runId": "accepted-rtmp-smoothPlayback-os-cache-uncontrolled-1",
+      "protocol": "rtmp",
+      "baselineMode": "smoothPlayback",
+      "cacheState": "os-cache-uncontrolled",
+      "attempt": 1,
+      "exitCode": null,
+      "artifacts": null
+    },
+    {
+      "runId": "accepted-rtmp-smoothPlayback-os-cache-uncontrolled-2",
+      "protocol": "rtmp",
+      "baselineMode": "smoothPlayback",
+      "cacheState": "os-cache-uncontrolled",
+      "attempt": 2,
+      "exitCode": null,
+      "artifacts": null
+    },
+    {
+      "runId": "accepted-rtmp-lowLatency-os-cache-uncontrolled-1",
+      "protocol": "rtmp",
+      "baselineMode": "lowLatency",
+      "cacheState": "os-cache-uncontrolled",
+      "attempt": 1,
+      "exitCode": null,
+      "artifacts": null
+    },
+    {
+      "runId": "accepted-rtmp-lowLatency-os-cache-uncontrolled-2",
+      "protocol": "rtmp",
+      "baselineMode": "lowLatency",
+      "cacheState": "os-cache-uncontrolled",
+      "attempt": 2,
+      "exitCode": null,
+      "artifacts": null
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "requirement": "CAP-RTMP",
+  "platform": "ios",
+  "sourceHash": "3136c13083727725f74768c79666cb920b57a192257093c84daa1ba7b70b9747",
+  "requirementsHash": "5bb5963e63a8330f80c72a7351aee478ecd912b2f85cd4162f5526b4ed99c1d3",
+  "coverage": "full",
+  "outcome": "passed",
+  "checks": [
+    {
+      "id": "previous-acceptance-and-artifact-review",
+      "outcome": "passed"
+    },
+    {
+      "id": "ios-direct-live-hls-source-scope",
+      "outcome": "passed"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "docs/superpowers/reports/2026-12-20-iphone16-live.md",
+      "sha256": "0d839f221b6ac9f5e3c91ce00778fa96c68218ac5265499cbe905ed8d3851883"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-iphone16-live/native.json",
+      "sha256": "22e09aec06fb8133eb968369ca319b242381708924582113866dd68f455cf616"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-iphone16-live/subscription.json",
+      "sha256": "300ea469de8d0a696dfa4d75bdb120e2ebf1ee4315e4da682dc14ec09304741e"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-iphone16-live/rtmps.json",
+      "sha256": "ac145d941027f3eaf92203b1e55dd2a2ef1331f86ee60ab401b7917d42036b6b"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-iphone16-live/boundaries.json",
+      "sha256": "6f705b27a650093a131ed15fe0146e138f778b0d2257f0231fac62ee082128f2"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-iphone16-live/prepare.py",
+      "sha256": "8a40c40e76689c55018730c2e5d1bac5346e580c92dea5d7f1af07740109eaaf"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-iphone16-live/rtmp-boundaries.dart.txt",
+      "sha256": "a388876bbd2d345798391a3a0527f5ec3e995af2cb5e21324417e5f983e706f2"
+    },
+    {
+      "path": "packages/yl_player/example/tool/ios_rtmp_subscription.dart",
+      "sha256": "6af8140a59807e1839e1dcb678f94d845e6226bafb4d2473f684c436c0c73afd"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-apple-rtmp/faults.json",
+      "sha256": "26dd59049781eb2fc13075a3c99a99035fda99f6e7f66458206064ed517e8d58"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-apple-rtmp/sustained.json",
+      "sha256": "92169a95eaa04b8007f63e4f27cb1b3449d364672477c952db428b781d85434b"
+    },
+    {
+      "path": "docs/superpowers/specs/2026-10-19-rtmps-design.md",
+      "sha256": "f3193453a578a27d4ffdd70d739e53ea8e4f26cb0a28a32ed28aa5bc1931d51a"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-iphone16-live/ios-cap-rtmp.json",
+      "sha256": "f7cd7483eef264e240d4a3c345e8117e924aba12f4fe4b1c48e93983590e6543"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-hls-refill/source-review.json",
+      "sha256": "91ffd037d6ef5f0933ae5f4b5e3a14eac3fbce8fc11c472a1f5aa75878263681"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-21-ios-hls-refill.md",
+      "sha256": "a2e1145750e37b59cabcb473a9db2e2b25739d371c0f76bb58b7025185f221fc"
+    }
+  ]
+}

@@ -4,6 +4,40 @@ import XCTest
 
 final class YlLiveReconnectControllerTests: XCTestCase {
   @MainActor
+  func testLiveRefillRequiresModeSpecificReserveAndTransportState() {
+    func time(_ ms: Int64) -> CMTime { CMTime(value: ms, timescale: 1000) }
+    func span(_ start: Int64, _ end: Int64) -> CMTimeRange {
+      CMTimeRange(start: time(start), end: time(end))
+    }
+    func smooth(_ ranges: [CMTimeRange], start: CMTime? = nil,
+      reason: AVPlayer.WaitingReason? = .toMinimizeStalls, position: CMTime? = nil) -> Bool {
+      YlAvPlayerBackend.canResumeLiveItem(mode: .smoothPlayback,
+        control: .waitingToPlayAtSpecifiedRate, reason: reason,
+        position: position ?? time(20050), ranges: ranges, windowStart: start)
+    }
+    XCTAssertFalse(smooth([span(18234, 22166)]))
+    XCTAssertTrue(smooth([span(18234, 23211)]))
+    XCTAssertFalse(smooth([span(18234, 22166), span(22200, 25500)]))
+    XCTAssertFalse(smooth([span(20259, 23211)]))
+    XCTAssertTrue(smooth([span(20259, 23211)], start: time(20259)))
+    XCTAssertFalse(smooth([span(21285, 24192)], start: time(21285)))
+    XCTAssertFalse(smooth([span(18234, 23211)], reason: .evaluatingBufferingRate))
+    XCTAssertFalse(smooth([span(18234, 23211)], position: .invalid))
+
+    func low(_ end: Int64, expired: Bool = false,
+      control: AVPlayer.TimeControlStatus = .paused) -> Bool {
+      YlAvPlayerBackend.canResumeLiveItem(mode: .lowLatency, control: control,
+        reason: nil, position: time(19068), ranges: [span(17234, end)], windowExpired: expired)
+    }
+    XCTAssertTrue(low(21184))
+    XCTAssertFalse(low(20139))
+    XCTAssertTrue(low(20139, expired: true))
+    XCTAssertFalse(low(20067, expired: true))
+    XCTAssertFalse(low(21184, control: .playing))
+    XCTAssertFalse(low(21184, control: .waitingToPlayAtSpecifiedRate))
+  }
+
+  @MainActor
   func testStableBufferingRespectsWaitPolicyAndPlaybackSpeed() throws {
     let live = source(uri: "https://example.test/live.m3u8", formatHint: .hls, isLive: true)
     let file = YlAppleSourceDescriptor(uri: "file:///fixture.mp4", kind: .file, formatHint: .mp4)

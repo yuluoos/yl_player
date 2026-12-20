@@ -1,0 +1,699 @@
+{
+  "schemaVersion": 1,
+  "kind": "live",
+  "experimentId": "accepted",
+  "conditions": {
+    "platform": "ios",
+    "device": "iPhone16",
+    "os": "27.3",
+    "architecture": "arm64",
+    "deviceKind": "physical",
+    "buildMode": "release",
+    "profileId": "down-and-recover-v1",
+    "profileHash": "4e4f256c59465f4a573d6ab1c48f7a7571294638025088d0cddba9325f5032ea",
+    "sourceSha256": "3136c13083727725f74768c79666cb920b57a192257093c84daa1ba7b70b9747",
+    "dependencySha256": "90695577e1fb1efe7fc59299bdbdde6d061c8198cd6ba2fca7d05e99c3cc3310",
+    "artifactSha256": "46d66da6c35f31a80c7b1a97d66e12f9ac5611b4338bf0e08cb5f42fc31580d3",
+    "mediaHash": "cfe009b1b03b6cacf4ae9f037eed4441a32b99508d4fabccb429bea439cf570b"
+  },
+  "planned": 12,
+  "eligible": 4,
+  "statusCounts": {
+    "not_run": 8,
+    "eligible": 4,
+    "timeout": 0,
+    "failed": 0,
+    "incomplete": 0,
+    "policy_violation": 0,
+    "network_not_exercised": 0,
+    "invalid_artifacts": 0
+  },
+  "matrixComplete": false,
+  "trials": [
+    {
+      "runId": "accepted-hls-smoothPlayback-os-cache-uncontrolled-1",
+      "protocol": "hls",
+      "baselineMode": "smoothPlayback",
+      "cacheState": "os-cache-uncontrolled",
+      "attempt": 1,
+      "exitCode": 0,
+      "status": "eligible",
+      "summary": {
+        "schemaVersion": 1,
+        "runId": "accepted-hls-smoothPlayback-os-cache-uncontrolled-1",
+        "protocol": "hls",
+        "scenario": "baseline",
+        "baselineMode": "smoothPlayback",
+        "outcome": "completed",
+        "processExitCode": 0,
+        "captureComplete": true,
+        "violations": [],
+        "modeSwitchLatencyUs": [],
+        "rebufferCountDelta": 1,
+        "rebufferDurationUsDelta": 2495000,
+        "reconnectCountDelta": 0,
+        "networkPhaseBytes": [
+          581556,
+          578244,
+          682682
+        ],
+        "networkPhasesObserved": [
+          0,
+          1,
+          2
+        ],
+        "downstreamBytesWritten": 1842482,
+        "firstFrameUs": 556786,
+        "maximumManagedBufferedUs": null,
+        "maximumLiveOffsetUs": 3244000,
+        "finalLiveOffsetUs": 2296000,
+        "maximumSampleGapUs": 255967,
+        "endToEndLatencyUs": null,
+        "capabilityAccepted": false,
+        "physicalOutputVerified": false,
+        "mediaIdentityVerified": false,
+        "baselineComparable": false,
+        "modeSwitchMaxUs": null
+      }
+    },
+    {
+      "runId": "accepted-hls-smoothPlayback-os-cache-uncontrolled-2",
+      "protocol": "hls",
+      "baselineMode": "smoothPlayback",
+      "cacheState": "os-cache-uncontrolled",
+      "attempt": 2,
+      "exitCode": 0,
+      "status": "eligible",
+      "summary": {
+        "schemaVersion": 1,
+        "runId": "accepted-hls-smoothPlayback-os-cache-uncontrolled-2",
+        "protocol": "hls",
+        "scenario": "baseline",
+        "baselineMode": "smoothPlayback",
+        "outcome": "completed",
+        "processExitCode": 0,
+        "captureComplete": true,
+        "violations": [],
+        "modeSwitchLatencyUs": [],
+        "rebufferCountDelta": 1,
+        "rebufferDurationUsDelta": 2794000,
+        "reconnectCountDelta": 0,
+        "networkPhaseBytes": [
+          581556,
+          555716,
+          705210
+        ],
+        "networkPhasesObserved": [
+          0,
+          1,
+          2
+        ],
+        "downstreamBytesWritten": 1842482,
+        "firstFrameUs": 603837,
+        "maximumManagedBufferedUs": null,
+        "maximumLiveOffsetUs": 3389000,
+        "finalLiveOffsetUs": 2796000,
+        "maximumSampleGapUs": 255256,
+        "endToEndLatencyUs": null,
+        "capabilityAccepted": false,
+        "physicalOutputVerified": false,
+        "mediaIdentityVerified": false,
+        "baselineComparable": false,
+        "modeSwitchMaxUs": null
+      }
+    },
+    {
+      "runId": "accepted-hls-lowLatency-os-cache-uncontrolled-1",
+      "protocol": "hls",
+      "baselineMode": "lowLatency",
+      "cacheState": "os-cache-uncontrolled",
+      "attempt": 1,
+      "exitCode": 0,
+      "status": "eligible",
+      "summary": {
+        "schemaVersion": 1,
+        "runId": "accepted-hls-lowLatency-os-cache-uncontrolled-1",
+        "protocol": "hls",
+        "scenario": "baseline",
+        "baselineMode": "lowLatency",
+        "outcome": "completed",
+        "processExitCode": 0,
+        "captureComplete": true,
+        "violations": [],
+        "modeSwitchLatencyUs": [],
+        "rebufferCountDelta": 2,
+        "rebufferDurationUsDelta": 2478000,
+        "reconnectCountDelta": 0,
+        "networkPhaseBytes": [
+          581460,
+          535701,
+          629547
+        ],
+        "networkPhasesObserved": [
+          0,
+          1,
+          2
+        ],
+        "downstreamBytesWritten": 1746708,
+        "firstFrameUs": 575548,
+        "maximumManagedBufferedUs": null,
+        "maximumLiveOffsetUs": 3410000,
+        "finalLiveOffsetUs": 2292000,
+        "maximumSampleGapUs": 280825,
+        "endToEndLatencyUs": null,
+        "capabilityAccepted": false,
+        "physicalOutputVerified": false,
+        "mediaIdentityVerified": false,
+        "baselineComparable": false,
+        "modeSwitchMaxUs": null
+      }
+    },
+    {
+      "runId": "accepted-hls-lowLatency-os-cache-uncontrolled-2",
+      "protocol": "hls",
+      "baselineMode": "lowLatency",
+      "cacheState": "os-cache-uncontrolled",
+      "attempt": 2,
+      "exitCode": 0,
+      "status": "eligible",
+      "summary": {
+        "schemaVersion": 1,
+        "runId": "accepted-hls-lowLatency-os-cache-uncontrolled-2",
+        "protocol": "hls",
+        "scenario": "baseline",
+        "baselineMode": "lowLatency",
+        "outcome": "completed",
+        "processExitCode": 0,
+        "captureComplete": true,
+        "violations": [],
+        "modeSwitchLatencyUs": [],
+        "rebufferCountDelta": 2,
+        "rebufferDurationUsDelta": 2461000,
+        "reconnectCountDelta": 0,
+        "networkPhaseBytes": [
+          581460,
+          535701,
+          629547
+        ],
+        "networkPhasesObserved": [
+          0,
+          1,
+          2
+        ],
+        "downstreamBytesWritten": 1746708,
+        "firstFrameUs": 585920,
+        "maximumManagedBufferedUs": null,
+        "maximumLiveOffsetUs": 3436000,
+        "finalLiveOffsetUs": 2291000,
+        "maximumSampleGapUs": 277583,
+        "endToEndLatencyUs": null,
+        "capabilityAccepted": false,
+        "physicalOutputVerified": false,
+        "mediaIdentityVerified": false,
+        "baselineComparable": false,
+        "modeSwitchMaxUs": null
+      }
+    },
+    {
+      "runId": "accepted-flv-smoothPlayback-os-cache-uncontrolled-1",
+      "protocol": "flv",
+      "baselineMode": "smoothPlayback",
+      "cacheState": "os-cache-uncontrolled",
+      "attempt": 1,
+      "exitCode": null,
+      "status": "not_run"
+    },
+    {
+      "runId": "accepted-flv-smoothPlayback-os-cache-uncontrolled-2",
+      "protocol": "flv",
+      "baselineMode": "smoothPlayback",
+      "cacheState": "os-cache-uncontrolled",
+      "attempt": 2,
+      "exitCode": null,
+      "status": "not_run"
+    },
+    {
+      "runId": "accepted-flv-lowLatency-os-cache-uncontrolled-1",
+      "protocol": "flv",
+      "baselineMode": "lowLatency",
+      "cacheState": "os-cache-uncontrolled",
+      "attempt": 1,
+      "exitCode": null,
+      "status": "not_run"
+    },
+    {
+      "runId": "accepted-flv-lowLatency-os-cache-uncontrolled-2",
+      "protocol": "flv",
+      "baselineMode": "lowLatency",
+      "cacheState": "os-cache-uncontrolled",
+      "attempt": 2,
+      "exitCode": null,
+      "status": "not_run"
+    },
+    {
+      "runId": "accepted-rtmp-smoothPlayback-os-cache-uncontrolled-1",
+      "protocol": "rtmp",
+      "baselineMode": "smoothPlayback",
+      "cacheState": "os-cache-uncontrolled",
+      "attempt": 1,
+      "exitCode": null,
+      "status": "not_run"
+    },
+    {
+      "runId": "accepted-rtmp-smoothPlayback-os-cache-uncontrolled-2",
+      "protocol": "rtmp",
+      "baselineMode": "smoothPlayback",
+      "cacheState": "os-cache-uncontrolled",
+      "attempt": 2,
+      "exitCode": null,
+      "status": "not_run"
+    },
+    {
+      "runId": "accepted-rtmp-lowLatency-os-cache-uncontrolled-1",
+      "protocol": "rtmp",
+      "baselineMode": "lowLatency",
+      "cacheState": "os-cache-uncontrolled",
+      "attempt": 1,
+      "exitCode": null,
+      "status": "not_run"
+    },
+    {
+      "runId": "accepted-rtmp-lowLatency-os-cache-uncontrolled-2",
+      "protocol": "rtmp",
+      "baselineMode": "lowLatency",
+      "cacheState": "os-cache-uncontrolled",
+      "attempt": 2,
+      "exitCode": null,
+      "status": "not_run"
+    }
+  ],
+  "cohorts": [
+    {
+      "mode": "hls-smoothPlayback",
+      "cacheState": "os-cache-uncontrolled",
+      "planned": 2,
+      "eligible": 2,
+      "excluded": 0,
+      "statusCounts": {
+        "not_run": 0,
+        "eligible": 2,
+        "timeout": 0,
+        "failed": 0,
+        "incomplete": 0,
+        "policy_violation": 0,
+        "network_not_exercised": 0,
+        "invalid_artifacts": 0
+      },
+      "metrics": {
+        "firstFrameUs": {
+          "observed": 2,
+          "unavailable": 0,
+          "p50": 556786,
+          "p95": 603837
+        },
+        "maximumLiveOffsetUs": {
+          "observed": 2,
+          "unavailable": 0,
+          "p50": 3244000,
+          "p95": 3389000
+        },
+        "finalLiveOffsetUs": {
+          "observed": 2,
+          "unavailable": 0,
+          "p50": 2296000,
+          "p95": 2796000
+        },
+        "rebufferCountDelta": {
+          "observed": 2,
+          "unavailable": 0,
+          "p50": 1,
+          "p95": 1
+        },
+        "rebufferDurationUsDelta": {
+          "observed": 2,
+          "unavailable": 0,
+          "p50": 2495000,
+          "p95": 2794000
+        },
+        "reconnectCountDelta": {
+          "observed": 2,
+          "unavailable": 0,
+          "p50": 0,
+          "p95": 0
+        },
+        "maximumManagedBufferedUs": {
+          "observed": 0,
+          "unavailable": 2,
+          "p50": null,
+          "p95": null
+        },
+        "maximumSampleGapUs": {
+          "observed": 2,
+          "unavailable": 0,
+          "p50": 255256,
+          "p95": 255967
+        }
+      }
+    },
+    {
+      "mode": "hls-lowLatency",
+      "cacheState": "os-cache-uncontrolled",
+      "planned": 2,
+      "eligible": 2,
+      "excluded": 0,
+      "statusCounts": {
+        "not_run": 0,
+        "eligible": 2,
+        "timeout": 0,
+        "failed": 0,
+        "incomplete": 0,
+        "policy_violation": 0,
+        "network_not_exercised": 0,
+        "invalid_artifacts": 0
+      },
+      "metrics": {
+        "firstFrameUs": {
+          "observed": 2,
+          "unavailable": 0,
+          "p50": 575548,
+          "p95": 585920
+        },
+        "maximumLiveOffsetUs": {
+          "observed": 2,
+          "unavailable": 0,
+          "p50": 3410000,
+          "p95": 3436000
+        },
+        "finalLiveOffsetUs": {
+          "observed": 2,
+          "unavailable": 0,
+          "p50": 2291000,
+          "p95": 2292000
+        },
+        "rebufferCountDelta": {
+          "observed": 2,
+          "unavailable": 0,
+          "p50": 2,
+          "p95": 2
+        },
+        "rebufferDurationUsDelta": {
+          "observed": 2,
+          "unavailable": 0,
+          "p50": 2461000,
+          "p95": 2478000
+        },
+        "reconnectCountDelta": {
+          "observed": 2,
+          "unavailable": 0,
+          "p50": 0,
+          "p95": 0
+        },
+        "maximumManagedBufferedUs": {
+          "observed": 0,
+          "unavailable": 2,
+          "p50": null,
+          "p95": null
+        },
+        "maximumSampleGapUs": {
+          "observed": 2,
+          "unavailable": 0,
+          "p50": 277583,
+          "p95": 280825
+        }
+      }
+    },
+    {
+      "mode": "flv-smoothPlayback",
+      "cacheState": "os-cache-uncontrolled",
+      "planned": 2,
+      "eligible": 0,
+      "excluded": 2,
+      "statusCounts": {
+        "not_run": 2,
+        "eligible": 0,
+        "timeout": 0,
+        "failed": 0,
+        "incomplete": 0,
+        "policy_violation": 0,
+        "network_not_exercised": 0,
+        "invalid_artifacts": 0
+      },
+      "metrics": {
+        "firstFrameUs": {
+          "observed": 0,
+          "unavailable": 0,
+          "p50": null,
+          "p95": null
+        },
+        "maximumLiveOffsetUs": {
+          "observed": 0,
+          "unavailable": 0,
+          "p50": null,
+          "p95": null
+        },
+        "finalLiveOffsetUs": {
+          "observed": 0,
+          "unavailable": 0,
+          "p50": null,
+          "p95": null
+        },
+        "rebufferCountDelta": {
+          "observed": 0,
+          "unavailable": 0,
+          "p50": null,
+          "p95": null
+        },
+        "rebufferDurationUsDelta": {
+          "observed": 0,
+          "unavailable": 0,
+          "p50": null,
+          "p95": null
+        },
+        "reconnectCountDelta": {
+          "observed": 0,
+          "unavailable": 0,
+          "p50": null,
+          "p95": null
+        },
+        "maximumManagedBufferedUs": {
+          "observed": 0,
+          "unavailable": 0,
+          "p50": null,
+          "p95": null
+        },
+        "maximumSampleGapUs": {
+          "observed": 0,
+          "unavailable": 0,
+          "p50": null,
+          "p95": null
+        }
+      }
+    },
+    {
+      "mode": "flv-lowLatency",
+      "cacheState": "os-cache-uncontrolled",
+      "planned": 2,
+      "eligible": 0,
+      "excluded": 2,
+      "statusCounts": {
+        "not_run": 2,
+        "eligible": 0,
+        "timeout": 0,
+        "failed": 0,
+        "incomplete": 0,
+        "policy_violation": 0,
+        "network_not_exercised": 0,
+        "invalid_artifacts": 0
+      },
+      "metrics": {
+        "firstFrameUs": {
+          "observed": 0,
+          "unavailable": 0,
+          "p50": null,
+          "p95": null
+        },
+        "maximumLiveOffsetUs": {
+          "observed": 0,
+          "unavailable": 0,
+          "p50": null,
+          "p95": null
+        },
+        "finalLiveOffsetUs": {
+          "observed": 0,
+          "unavailable": 0,
+          "p50": null,
+          "p95": null
+        },
+        "rebufferCountDelta": {
+          "observed": 0,
+          "unavailable": 0,
+          "p50": null,
+          "p95": null
+        },
+        "rebufferDurationUsDelta": {
+          "observed": 0,
+          "unavailable": 0,
+          "p50": null,
+          "p95": null
+        },
+        "reconnectCountDelta": {
+          "observed": 0,
+          "unavailable": 0,
+          "p50": null,
+          "p95": null
+        },
+        "maximumManagedBufferedUs": {
+          "observed": 0,
+          "unavailable": 0,
+          "p50": null,
+          "p95": null
+        },
+        "maximumSampleGapUs": {
+          "observed": 0,
+          "unavailable": 0,
+          "p50": null,
+          "p95": null
+        }
+      }
+    },
+    {
+      "mode": "rtmp-smoothPlayback",
+      "cacheState": "os-cache-uncontrolled",
+      "planned": 2,
+      "eligible": 0,
+      "excluded": 2,
+      "statusCounts": {
+        "not_run": 2,
+        "eligible": 0,
+        "timeout": 0,
+        "failed": 0,
+        "incomplete": 0,
+        "policy_violation": 0,
+        "network_not_exercised": 0,
+        "invalid_artifacts": 0
+      },
+      "metrics": {
+        "firstFrameUs": {
+          "observed": 0,
+          "unavailable": 0,
+          "p50": null,
+          "p95": null
+        },
+        "maximumLiveOffsetUs": {
+          "observed": 0,
+          "unavailable": 0,
+          "p50": null,
+          "p95": null
+        },
+        "finalLiveOffsetUs": {
+          "observed": 0,
+          "unavailable": 0,
+          "p50": null,
+          "p95": null
+        },
+        "rebufferCountDelta": {
+          "observed": 0,
+          "unavailable": 0,
+          "p50": null,
+          "p95": null
+        },
+        "rebufferDurationUsDelta": {
+          "observed": 0,
+          "unavailable": 0,
+          "p50": null,
+          "p95": null
+        },
+        "reconnectCountDelta": {
+          "observed": 0,
+          "unavailable": 0,
+          "p50": null,
+          "p95": null
+        },
+        "maximumManagedBufferedUs": {
+          "observed": 0,
+          "unavailable": 0,
+          "p50": null,
+          "p95": null
+        },
+        "maximumSampleGapUs": {
+          "observed": 0,
+          "unavailable": 0,
+          "p50": null,
+          "p95": null
+        }
+      }
+    },
+    {
+      "mode": "rtmp-lowLatency",
+      "cacheState": "os-cache-uncontrolled",
+      "planned": 2,
+      "eligible": 0,
+      "excluded": 2,
+      "statusCounts": {
+        "not_run": 2,
+        "eligible": 0,
+        "timeout": 0,
+        "failed": 0,
+        "incomplete": 0,
+        "policy_violation": 0,
+        "network_not_exercised": 0,
+        "invalid_artifacts": 0
+      },
+      "metrics": {
+        "firstFrameUs": {
+          "observed": 0,
+          "unavailable": 0,
+          "p50": null,
+          "p95": null
+        },
+        "maximumLiveOffsetUs": {
+          "observed": 0,
+          "unavailable": 0,
+          "p50": null,
+          "p95": null
+        },
+        "finalLiveOffsetUs": {
+          "observed": 0,
+          "unavailable": 0,
+          "p50": null,
+          "p95": null
+        },
+        "rebufferCountDelta": {
+          "observed": 0,
+          "unavailable": 0,
+          "p50": null,
+          "p95": null
+        },
+        "rebufferDurationUsDelta": {
+          "observed": 0,
+          "unavailable": 0,
+          "p50": null,
+          "p95": null
+        },
+        "reconnectCountDelta": {
+          "observed": 0,
+          "unavailable": 0,
+          "p50": null,
+          "p95": null
+        },
+        "maximumManagedBufferedUs": {
+          "observed": 0,
+          "unavailable": 0,
+          "p50": null,
+          "p95": null
+        },
+        "maximumSampleGapUs": {
+          "observed": 0,
+          "unavailable": 0,
+          "p50": null,
+          "p95": null
+        }
+      }
+    }
+  ],
+  "percentileMethod": "nearest-rank",
+  "capabilityAccepted": false,
+  "physicalOutputVerified": false,
+  "baselineComparable": false,
+  "mediaIdentityVerified": false
+}

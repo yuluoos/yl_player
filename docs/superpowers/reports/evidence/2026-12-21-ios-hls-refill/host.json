@@ -1,0 +1,28 @@
+{
+  "summary": {
+    "totalTestCount": 13,
+    "passedTests": 13,
+    "failedTests": 0,
+    "skippedTests": 0
+  },
+  "runtimeWarningCount": 1,
+  "cases": {
+    "YlAirPlayHostTests/testAutomaticHlsLiveLoadsReadyWithAirPlayEnabled()": "Passed",
+    "YlAppleHostTests/testCancelOpenMatchesOnlyThePreparingCandidate()": "Passed",
+    "YlAppleHostTests/testCapabilitiesDescribeCompletePlayerWithCanonicalMimeCodecs()": "Passed",
+    "YlAppleHostTests/testCapabilitiesOmitUnsupportedHardwareCodecs()": "Passed",
+    "YlAppleHostTests/testChannelGenerationsAreStrictlyIncreasing()": "Passed",
+    "YlAppleHostTests/testDeltaEnvelopeContainsOnlyDynamicPayload()": "Passed",
+    "YlAppleHostTests/testFailedReplacementThenReactivationPreservesAcceptedSessionControls()": "Passed",
+    "YlAppleHostTests/testFallbackMetricsUseDartContractDroppedFrameKey()": "Passed",
+    "YlAppleHostTests/testFullStateEnvelopeUsesVersionedGeneration()": "Passed",
+    "YlAppleHostTests/testPlayerPersistsSuccessfulQualityConstraint()": "Passed",
+    "YlAppleHostTests/testPlayerVolumeAndCandidateOptionsSurviveFailedReplacementAndStop()": "Passed",
+    "YlAppleHostTests/testStopCancelsPendingOpenRetainsTextureAndAllowsFreshOpen()": "Passed",
+    "YlAppleMemoryWarningTests/testExternalPlaybackSurvivesBackgroundAndRevocationSuspends()": "Passed"
+  },
+  "device": "iPhone 16",
+  "os": "27.3",
+  "sourceSha256": "3136c13083727725f74768c79666cb920b57a192257093c84daa1ba7b70b9747",
+  "hostTestsSha256": "7f11166ba305a72608aa53cd2bd1b83706129468d3343aac4a1ed7b441d63c35"
+}
