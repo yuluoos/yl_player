@@ -1,0 +1,46 @@
+{
+  "summary": {
+    "totalTestCount": 3,
+    "passedTests": 3,
+    "failedTests": 0,
+    "skippedTests": 0
+  },
+  "runtimeWarnings": {},
+  "warningCases": [],
+  "cases": {
+    "YlAppleHostTests/testFailedReplacementThenReactivationPreservesAcceptedSessionControls()": "Passed",
+    "YlAudioRendererTests/testSystemOutputResetDropsOldPCMAndDisposalReleasesNodes()": "Passed",
+    "YlManagedFallbackCharacterizationTests/testBoundedFLVRealManagedFixtureMustProgressAndReleasePayload()": "Passed"
+  },
+  "demuxSha256": "a863bd4951fc20262d3e3cc979f843f97522ba04fb730196d3955be09f3a6a5a",
+  "device": "iPhone 16",
+  "system": "iOS 27.3",
+  "sourceSha256": "fa676c8108ee2ed9e7e750dc0c0b98880c8e7428049cb2fd9a1cb0eec6d50bf5",
+  "rendererSha256": "5c37f228c093314b0e206c4eb59fcba15a59cfc9cff2af8c603b9d1910acad60",
+  "appleFrameworkSha256": "7c5135641a745b3546cf6c60f7507e15ac9888a2b4a914996ff393d664359636",
+  "dependencySha256": "90695577e1fb1efe7fc59299bdbdde6d061c8198cd6ba2fca7d05e99c3cc3310",
+  "testSha256": "7e81ff82fa333e4c3ac4097b1b206938ec8dda45dd6c982eec503ae34911990c",
+  "runs": {
+    "YlAppleHostTests/testFailedReplacementThenReactivationPreservesAcceptedSessionControls()": [
+      "Passed",
+      "Passed",
+      "Passed",
+      "Passed",
+      "Passed"
+    ],
+    "YlAudioRendererTests/testSystemOutputResetDropsOldPCMAndDisposalReleasesNodes()": [
+      "Passed",
+      "Passed",
+      "Passed",
+      "Passed",
+      "Passed"
+    ],
+    "YlManagedFallbackCharacterizationTests/testBoundedFLVRealManagedFixtureMustProgressAndReleasePayload()": [
+      "Passed",
+      "Passed",
+      "Passed",
+      "Passed",
+      "Passed"
+    ]
+  }
+}

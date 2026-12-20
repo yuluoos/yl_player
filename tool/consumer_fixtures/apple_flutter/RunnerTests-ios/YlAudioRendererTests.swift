@@ -5,6 +5,55 @@ import YlFFmpegBridge
 
 final class YlAudioRendererTests: XCTestCase {
 
+  func testSystemOutputResetDropsOldPCMAndDisposalReleasesNodes() async throws {
+    let format = try XCTUnwrap(AVAudioFormat(standardFormatWithSampleRate: 48_000, channels: 2))
+    let engine = AVAudioEngine()
+    try engine.enableManualRenderingMode(.offline, format: format, maximumFrameCount: 1024)
+    let output = YlSystemAudioOutput(engine: engine)
+    defer { output.dispose() }
+    try output.configure(format: format)
+    output.rate = 1
+    let rendered = try XCTUnwrap(AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 1024))
+    func enqueue(_ level: Float, generation: UInt64, completed: XCTestExpectation) throws {
+      let pcm = try XCTUnwrap(AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 8192))
+      pcm.frameLength = 8192
+      let data = try XCTUnwrap(pcm.floatChannelData)
+      for channel in 0..<2 { data[channel].update(repeating: level, count: 8192) }
+      output.schedule(.init(payload: pcm, ptsUs: 0, durationUs: 170667, byteCount: 65536,
+        generation: generation), mode: .renderedResource, callbacks: .init(
+          resourcesReleased: { completed.fulfill() }, playedBack: { XCTFail("Offline rendering has no device playback") }))
+    }
+    let old = expectation(description: "Old buffers released")
+    let next = expectation(description: "Replacement buffers released")
+    try enqueue(0.25, generation: 1, completed: old)
+    try output.play()
+    XCTAssertEqual(try engine.renderOffline(1024, to: rendered), .success)
+    XCTAssertGreaterThan(try XCTUnwrap(rendered.floatChannelData)[0][900], 0.1)
+    output.reset()
+    output.reset()
+    try enqueue(-0.25, generation: 2, completed: next)
+    try output.play()
+    XCTAssertEqual(try engine.renderOffline(1024, to: rendered), .success)
+    let samples = try XCTUnwrap(rendered.floatChannelData)
+    for channel in 0..<2 {
+      let block = UnsafeBufferPointer(start: samples[channel], count: Int(rendered.frameLength))
+      XCTAssertFalse(block.contains { $0 > 0.01 }, "Previous audio leaked across reset")
+      XCTAssertTrue(block.contains { $0 < -0.1 })
+    }
+    output.dispose()
+    output.dispose()
+    XCTAssertFalse(engine.isRunning)
+    XCTAssertThrowsError(try output.play())
+    await fulfillment(of: [old, next], timeout: 2)
+    func hasPlaybackNodes() -> Bool {
+      engine.attachedNodes.contains { $0 is AVAudioPlayerNode || $0 is AVAudioUnitTimePitch }
+    }
+    for _ in 0..<100 where hasPlaybackNodes() {
+      try await Task.sleep(nanoseconds: 10_000_000)
+    }
+    XCTAssertFalse(hasPlaybackNodes())
+  }
+
   func testDolbySurroundConvertsCenterWithoutChangingSpeakerOrderAndResets() throws {
     // Synthetic center-only 440 Hz tones, AC-3 / E-AC-3, 48 kHz 5.1(side).
     let fixtures: [(YlAudioCodec, String)] = [

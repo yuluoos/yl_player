@@ -16,7 +16,7 @@ python3 -B -m unittest discover -s tool/playback_benchmark -p test_release_readi
 
 ## 2026-12-21 发布复核
 
-产品源码清单 `e93f8e20` 对应 102 行。当前 46 行通过，56 行仍阻止发布。
+产品源码清单 `fa676c81` 对应 102 行。当前 46 行通过，56 行仍阻止发布。
 其中 28 行待完成整组验证，28 行缺少外部条件。
 [首轮复核](../../docs/superpowers/reports/2026-12-20-release-revalidation.md)通过 32 行，
 [Android 网络、错误处理和会话复测](../../docs/superpowers/reports/2026-12-20-android-network-release.md)
@@ -59,6 +59,9 @@ iOS CAP-RTMP 通过，iOS 剩余 16 行。三种直播协议已验证模式切�
 [断流时切换模式的恢复](../../docs/superpowers/reports/2026-12-21-ios-hls-recovery.md)
 复核从低延迟切回流畅时的内部暂停，记录两种初始模式各自的同轨迹前后对照。
 仍需正式分协议目标、长期积压与物理输出验证。
+[iPhone 16 线程优先级与音频重置](../../docs/superpowers/reports/2026-12-21-ios-audio-priority.md)
+复测固定清单 34 条和专项 119 条，均通过。固定清单的优先级反转警告从 28 条降至零。
+DASH 一次音画偏差达到 43.765 毫秒，超过 30 毫秒上限，跨段和真实音频路由验收仍待完成。
 下方按日期保留的设备记录只描述当时的验收范围。
 
 判断当前结果时，先看 `releaseReady`、`currentPasses` 和 `blockerCounts`。

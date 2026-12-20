@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "baselineCommit": "2f4f825a7e20e7eb05112de87b260b8c3694ca21",
+  "baselineCommit": "7e4f2453b51809645450028d1146f3cec9bc2255",
   "requirements": {
     "path": "docs/superpowers/specs/2026-09-20-playback-expansion-requirements.md",
     "sha256": "5bb5963e63a8330f80c72a7351aee478ecd912b2f85cd4162f5526b4ed99c1d3"
@@ -269,7 +269,7 @@
       "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/Audio/YlAudioCompletionPolicy.swift": "87789208448534120fefdd5882dfb9d5722d38df6e8dbffd42768e7b0cb709ac",
       "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/Audio/YlAudioOwnershipCoordinator.swift": "43ea3c7612111d4038c07827bcea0ee4fd8ac4b6bbcc429d85ec1977de6d0a6c",
       "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/Audio/YlAudioPipeline.swift": "e405250c54c1dd9b55d743db6df877811eff7364f2163737a850ae0ca5286259",
-      "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/Audio/YlAudioRenderer.swift": "3a73e71db64984b85fa1a294c8ae95412d4ffceb6c6be83ddc0ab4206273c5db",
+      "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/Audio/YlAudioRenderer.swift": "5c37f228c093314b0e206c4eb59fcba15a59cfc9cff2af8c603b9d1910acad60",
       "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/Audio/YlAudioSessionDriving.swift": "627cc82c1d28587b41605d2b6b5dd1fd1aaea3a8c35804035534ee1786188deb",
       "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/Audio/YlAudioTerminalState.swift": "db205b02848ed0f86b15ade78b6cafb70918d85c7690cdea73b18dfb5f97d5a0",
       "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/Audio/YlDtsAudioConverter.swift": "4def46c3d3bd89deb797e7d847b0f37f5e3f0c2f78bf2f3b41cd3e5e7bc891ff",
@@ -318,7 +318,7 @@
       "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/Diagnostics/YlBoundFlutterProbe.swift": "0f03a73345b93e4c2e706d9137ed875e7dae2e3e43d16b82d38fb4ee5db328f9",
       "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/Diagnostics/YlBoundLaunchPlan.swift": "5116be98d23c1f3e0e4ddb4ea0d2ff2f7f9da7835927077354cecc282d63219c",
       "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/FFmpeg/YlBoundedPacketQueue.swift": "6fad34bb8dfb15052fddbc1eeb782fe12657151281e4d38812edcc2864e58586",
-      "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/FFmpeg/YlDemuxPipeline.swift": "b4e045dc58c03f630fb694c9712e28d9d11c67c5d02d2d2b51113ebf4eda8848",
+      "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/FFmpeg/YlDemuxPipeline.swift": "a863bd4951fc20262d3e3cc979f843f97522ba04fb730196d3955be09f3a6a5a",
       "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/FFmpeg/YlFallbackBufferBudget.swift": "97ba53d986d51218c6e2b9d01b067a5481eecc1ac5074b13c4b49e9fde4a446b",
       "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/FFmpeg/YlPreparedFallback.swift": "a2c095ebc3dcd2be76e9aee65fac42f57935bebcb18a714e8cdb66287f2735d3",
       "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/HLS/YlHlsHeaderPolicy.swift": "414861f9e35f5135a2cfec62dc90ca8aa5c6deef9ac5c6caa6ba4f3255d55707",
@@ -651,7 +651,7 @@
       "pubspec.lock": "6eb931531ba406893ba260af8588618c98eb2630f768c1ea52b4c742bb8b284d",
       "pubspec.yaml": "652590faa81a0cb1e952c7f877ed3c87b02be9982fd3f803cf4d865a96366df1"
     },
-    "sha256": "e93f8e204d20afbe443e62da21ed246a6e431740d5864fdf85d16be3b1c350a6"
+    "sha256": "fa676c8108ee2ed9e7e750dc0c0b98880c8e7428049cb2fd9a1cb0eec6d50bf5"
   },
   "evidence": {
     "p01": {
@@ -4218,6 +4218,276 @@
       "path": "docs/superpowers/reports/evidence/2026-12-21-ios-hls-recovery/acceptance/macos-reg-net.json",
       "sha256": "d8653b08906de7bcef8e6ffb8083083844e8d80e1080842d4f46ef6e60676785",
       "kind": "acceptance"
+    },
+    "ios-audio-qos-1221-review": {
+      "path": "docs/superpowers/reports/2026-12-21-ios-audio-priority.md",
+      "sha256": "77842d48635946df55ea85d878c6e0b50f82b97d616dee979c2749d40cc37904",
+      "kind": "report"
+    },
+    "ios-audio-qos-1221-source": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-audio-priority/source-review.json",
+      "sha256": "c69fce8672d810bda3db55366b7093e3d79a82fc0209eb2189678fb8c241048c",
+      "kind": "report"
+    },
+    "ios-audio-qos-1221-physical": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-audio-priority/physical.json",
+      "sha256": "6b0fef4516c3fb21a2ef258ca4cb9cdbb9cc80c1b102cb7226bdd7d9853b96e6",
+      "kind": "report"
+    },
+    "ios-audio-qos-1221-focused": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-audio-priority/focused.json",
+      "sha256": "fa7f6e5a7cdc2e30ed145674af81780e4cd55159304d282d89c03ac2a7bd71e2",
+      "kind": "report"
+    },
+    "ios-audio-qos-1221-joint": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-audio-priority/joint-summary.json",
+      "sha256": "52919743e0ef74671d7c5d0c77e2841aee93770f66ed1e073208600874a891dc",
+      "kind": "report"
+    },
+    "ios-audio-qos-1221-recheck": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-audio-priority/recheck-summary.json",
+      "sha256": "ebaf13a37a9b537a2618e4c9e5314838135973ef8832370c97757116025c0895",
+      "kind": "report"
+    },
+    "ios-audio-qos-1221-trace": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-audio-priority/diagnosis.json",
+      "sha256": "89ad0aebe655e8e3ac28b371b07cebbf26ea896fc4727189dd503b8227af0d8c",
+      "kind": "report"
+    },
+    "ios-audio-qos-1221-repeat": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-audio-priority/repeat.json",
+      "sha256": "7e4232b3f3b02b44da74de9c26009112f86f7ce6757bfe03ab9bbd695918e3b4",
+      "kind": "report"
+    },
+    "ios-cap-rtmp-audio-qos-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-audio-priority/acceptance/ios-cap-rtmp.json",
+      "sha256": "1662e066331182b3056c06db32b04a39277599b994da49207767a16db4a6966f",
+      "kind": "acceptance"
+    },
+    "android-err-01-audio-qos-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-audio-priority/acceptance/android-err-01.json",
+      "sha256": "429d2ddb1ba9f363e1ad0f60920387c75eab9e335febbaccc97a5eb82d74b2ca",
+      "kind": "acceptance"
+    },
+    "ios-err-01-audio-qos-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-audio-priority/acceptance/ios-err-01.json",
+      "sha256": "cc362b24ab1d7f4a5bad355f36f477711cc3caa8b29ab90263893e4c03345633",
+      "kind": "acceptance"
+    },
+    "macos-err-01-audio-qos-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-audio-priority/acceptance/macos-err-01.json",
+      "sha256": "702ba5029268c38b5767d3c29f5e61c9ce8c4431cba389abc6193bd722a8b9eb",
+      "kind": "acceptance"
+    },
+    "android-err-02-audio-qos-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-audio-priority/acceptance/android-err-02.json",
+      "sha256": "642e5e911ec35d2e5913ddeb251b2c93f3c5e2f07e069fd954cdad64b4468d02",
+      "kind": "acceptance"
+    },
+    "ios-err-02-audio-qos-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-audio-priority/acceptance/ios-err-02.json",
+      "sha256": "5f36e3118c9e1bc57b3c4d8972770e00d6aac7b6c49e2706ace212a4290b62cc",
+      "kind": "acceptance"
+    },
+    "macos-err-02-audio-qos-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-audio-priority/acceptance/macos-err-02.json",
+      "sha256": "953fef871612b7aedea491647d26ab8c52d05628366efa7c56b947954a0ec56b",
+      "kind": "acceptance"
+    },
+    "android-err-03-audio-qos-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-audio-priority/acceptance/android-err-03.json",
+      "sha256": "294597cb4521c01d76d128033701bf7a7cf50e1b13053e6ce0f30145c54e7135",
+      "kind": "acceptance"
+    },
+    "ios-err-03-audio-qos-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-audio-priority/acceptance/ios-err-03.json",
+      "sha256": "978cdede99151a810469dc0da0d809e544eaaa6710cfa0235b977cf68cb6679c",
+      "kind": "acceptance"
+    },
+    "macos-err-03-audio-qos-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-audio-priority/acceptance/macos-err-03.json",
+      "sha256": "b023f30f2b11a64528a6d62c32c47c08549a1719607532e55a8658cbf67adfb9",
+      "kind": "acceptance"
+    },
+    "android-err-04-audio-qos-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-audio-priority/acceptance/android-err-04.json",
+      "sha256": "2a549d581a7735512c3c57225a80ef905a3f88e3e2a201e3c7f8713209eac626",
+      "kind": "acceptance"
+    },
+    "ios-err-04-audio-qos-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-audio-priority/acceptance/ios-err-04.json",
+      "sha256": "596ec640d4f9e0b0553b0fc73bfce46e3e9191b6483ff696263623cbf0b88ed5",
+      "kind": "acceptance"
+    },
+    "macos-err-04-audio-qos-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-audio-priority/acceptance/macos-err-04.json",
+      "sha256": "114404273626c8a7ed135dda00768046e1d56aab3b64d451bea585c24e3fb2e9",
+      "kind": "acceptance"
+    },
+    "android-err-05-audio-qos-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-audio-priority/acceptance/android-err-05.json",
+      "sha256": "57dc60a3b79d7370e2ff32387ca02b9c2a73f8a812921a8d64a78472d387ad78",
+      "kind": "acceptance"
+    },
+    "ios-err-05-audio-qos-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-audio-priority/acceptance/ios-err-05.json",
+      "sha256": "cf662132e3f99e71168d3618170b59f07ddd8ae9a6b149dbe188c9118075fbca",
+      "kind": "acceptance"
+    },
+    "macos-err-05-audio-qos-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-audio-priority/acceptance/macos-err-05.json",
+      "sha256": "20202464304f711c45a0dc1a4b741388f573e1c834e85e427ce8dbc8d58e5ed4",
+      "kind": "acceptance"
+    },
+    "android-err-06-audio-qos-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-audio-priority/acceptance/android-err-06.json",
+      "sha256": "70b293bfec19d3fc166879dcec05eee0aebf5c10a57794361d4eb63290a55540",
+      "kind": "acceptance"
+    },
+    "ios-err-06-audio-qos-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-audio-priority/acceptance/ios-err-06.json",
+      "sha256": "9c9e0d6308b1dc0380e3bef726306ca43de2f78dce424d5c3d1ba92ce96e90f8",
+      "kind": "acceptance"
+    },
+    "macos-err-06-audio-qos-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-audio-priority/acceptance/macos-err-06.json",
+      "sha256": "7af4a712b778b2d626155c769f192b6136895624fa6dd306dbf0427fc4eb6798",
+      "kind": "acceptance"
+    },
+    "ios-err-08-audio-qos-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-audio-priority/acceptance/ios-err-08.json",
+      "sha256": "366655b027bf043aa1e335ea165dc71ba51cd7105f6f74585fb8013170312877",
+      "kind": "acceptance"
+    },
+    "macos-err-08-audio-qos-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-audio-priority/acceptance/macos-err-08.json",
+      "sha256": "126e73832c2b6b7a376d93fa14e7d2ccf41a06636a039837246c6f1cf0388e2c",
+      "kind": "acceptance"
+    },
+    "android-err-09-audio-qos-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-audio-priority/acceptance/android-err-09.json",
+      "sha256": "784d4c3781bb995aa6880882f7d779ae87c1b43020b367619af77b4a5f1c2ee3",
+      "kind": "acceptance"
+    },
+    "ios-err-09-audio-qos-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-audio-priority/acceptance/ios-err-09.json",
+      "sha256": "e5dc0c6cc3f4b54cd97ec874633a369e5a35da3f7d09d77ae10e9bb42d963929",
+      "kind": "acceptance"
+    },
+    "macos-err-09-audio-qos-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-audio-priority/acceptance/macos-err-09.json",
+      "sha256": "39b882622c31d92681a9921b160e92862ca000a9d2918bbef5e199eb40726b11",
+      "kind": "acceptance"
+    },
+    "android-err-10-audio-qos-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-audio-priority/acceptance/android-err-10.json",
+      "sha256": "0ec014fb02c68769c672f53f22b0da4833b43cafef337efe17b0fa1e6522d12f",
+      "kind": "acceptance"
+    },
+    "ios-err-10-audio-qos-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-audio-priority/acceptance/ios-err-10.json",
+      "sha256": "2d664e9ac8e9dfa1aebf9c64fd667dffac81aa45ab47836ae4313c60cdecaccb",
+      "kind": "acceptance"
+    },
+    "macos-err-10-audio-qos-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-audio-priority/acceptance/macos-err-10.json",
+      "sha256": "3181e331882764745ead50dffd804097a0bd8676af479d322af4d7f5ae11ab37",
+      "kind": "acceptance"
+    },
+    "android-err-11-audio-qos-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-audio-priority/acceptance/android-err-11.json",
+      "sha256": "51e49abd3beaf63169067b7e712d3b92a225361fc03067c7ebf4e094944cc07b",
+      "kind": "acceptance"
+    },
+    "ios-err-11-audio-qos-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-audio-priority/acceptance/ios-err-11.json",
+      "sha256": "7cc0b115aea7efcc4aa41df391fba4fe31ccf57aa82d610a51b6b91b71b10ec7",
+      "kind": "acceptance"
+    },
+    "macos-err-11-audio-qos-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-audio-priority/acceptance/macos-err-11.json",
+      "sha256": "af5473b024b45388ce18605e758ba56fde3cb84f4756fcf9793ddaf54fbd3d32",
+      "kind": "acceptance"
+    },
+    "android-err-12-audio-qos-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-audio-priority/acceptance/android-err-12.json",
+      "sha256": "95fbad6d8fe1138637c665cc69c0d6c6ee8080d4e4cc9aca40708df0d96f86d4",
+      "kind": "acceptance"
+    },
+    "ios-err-12-audio-qos-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-audio-priority/acceptance/ios-err-12.json",
+      "sha256": "abe94f6e189b50ba4f0329c567e8f97869ef7662dfdc61f5262366d189af533d",
+      "kind": "acceptance"
+    },
+    "macos-err-12-audio-qos-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-audio-priority/acceptance/macos-err-12.json",
+      "sha256": "ea2b15d19a45f3aebd5f0ef038ee5551ad318131f7e97309630f8034d894c720",
+      "kind": "acceptance"
+    },
+    "android-reg-api-audio-qos-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-audio-priority/acceptance/android-reg-api.json",
+      "sha256": "c76d5a8e44bde24aa4fc3ee160525d436289e14df44504c4066b145e13d18dbd",
+      "kind": "acceptance"
+    },
+    "ios-reg-api-audio-qos-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-audio-priority/acceptance/ios-reg-api.json",
+      "sha256": "ef1fa944cd4d1790b060fdfd326d5e6baef5aaa7b41f89e1bc9243634000258b",
+      "kind": "acceptance"
+    },
+    "macos-reg-api-audio-qos-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-audio-priority/acceptance/macos-reg-api.json",
+      "sha256": "35898b64f5747b3f34f35667db09bceeb1048e4af522d3521c2937bfa1331acf",
+      "kind": "acceptance"
+    },
+    "ios-reg-buf-audio-qos-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-audio-priority/acceptance/ios-reg-buf.json",
+      "sha256": "d80ec56fe1ecfec30d42c42de4a8dd94262eb460490250a30d109aa76359634e",
+      "kind": "acceptance"
+    },
+    "macos-reg-buf-audio-qos-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-audio-priority/acceptance/macos-reg-buf.json",
+      "sha256": "f2e839f3e79d22553d226d9d426826e1a944b555e6351e7e4e5bd86e8d7a1959",
+      "kind": "acceptance"
+    },
+    "ios-reg-dec-audio-qos-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-audio-priority/acceptance/ios-reg-dec.json",
+      "sha256": "e2bba9a31642cd1cd2446eb7333f59ced181d2f6f75000dc4eff4310008bb0c5",
+      "kind": "acceptance"
+    },
+    "macos-reg-dec-audio-qos-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-audio-priority/acceptance/macos-reg-dec.json",
+      "sha256": "953122d655c56becf9dc1ed9f16f30dd09458e4d8738a199c838f41acf7292a7",
+      "kind": "acceptance"
+    },
+    "android-reg-life-audio-qos-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-audio-priority/acceptance/android-reg-life.json",
+      "sha256": "b19a9e6088d8547217385f9f8bb5f4a8a5f73cae51c544115fd9dc395ff0b806",
+      "kind": "acceptance"
+    },
+    "ios-reg-life-audio-qos-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-audio-priority/acceptance/ios-reg-life.json",
+      "sha256": "ea254c0c48ba78f671c6ac9f864c5292d9ee63f09909dfee386952302f34acf4",
+      "kind": "acceptance"
+    },
+    "macos-reg-life-audio-qos-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-audio-priority/acceptance/macos-reg-life.json",
+      "sha256": "394abb82e72cc2c6750464765a6a86969b77cd11d67c22843307a7c862c4b374",
+      "kind": "acceptance"
+    },
+    "android-reg-net-audio-qos-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-audio-priority/acceptance/android-reg-net.json",
+      "sha256": "4269dea7f1c64317ece62bed79164af2f43fd15bbae31925b14586c66742d99a",
+      "kind": "acceptance"
+    },
+    "ios-reg-net-audio-qos-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-audio-priority/acceptance/ios-reg-net.json",
+      "sha256": "35a3a7a2b9cfa112b92cd705b12c71a0e2917ae3183d74851a35255779374ff2",
+      "kind": "acceptance"
+    },
+    "macos-reg-net-audio-qos-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-audio-priority/acceptance/macos-reg-net.json",
+      "sha256": "75f4354b23ae68b8923b6a4c7bb165c679010a6ce133f85fe3fd2303312c295b",
+      "kind": "acceptance"
     }
   },
   "rows": [
@@ -4679,7 +4949,8 @@
         "iphone16-physical-1220",
         "iphone16-native-1220",
         "iphone16-release-1220",
-        "iphone16-formats-1220"
+        "iphone16-formats-1220",
+        "ios-audio-qos-1221-review"
       ],
       "acceptance": null,
       "nextAction": "qualify-remaining-ios-devices-minimum-os-and-output-boundaries"
@@ -4890,7 +5161,10 @@
         "iphone16-release-1220",
         "iphone16-joint-1220",
         "iphone16-live-review-1220",
-        "iphone16-live-xctest-1220"
+        "iphone16-live-xctest-1220",
+        "ios-audio-qos-1221-review",
+        "ios-audio-qos-1221-joint",
+        "ios-audio-qos-1221-recheck"
       ],
       "acceptance": null,
       "nextAction": "finish-cross-period-output-and-device-matrix"
@@ -4963,9 +5237,9 @@
         "iphone16-live-prepare-1220",
         "iphone16-live-clock-1220",
         "iphone16-live-probe-1220",
-        "ios-cap-rtmp-hls-cycle-1221"
+        "ios-cap-rtmp-audio-qos-1221"
       ],
-      "acceptance": "ios-cap-rtmp-hls-cycle-1221",
+      "acceptance": "ios-cap-rtmp-audio-qos-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -5068,9 +5342,9 @@
         "tvs-16k-distribution",
         "android-tvs-subscription-1220",
         "android-tvs-subscription-1220-receipt",
-        "android-err-01-hls-cycle-1221"
+        "android-err-01-audio-qos-1221"
       ],
-      "acceptance": "android-err-01-hls-cycle-1221",
+      "acceptance": "android-err-01-audio-qos-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -5087,9 +5361,9 @@
         "apple-live-errors-and-release-consumers-20261201",
         "apple-1202-consumer-err01",
         "apple-1202-ios-err-01-acceptance",
-        "ios-err-01-hls-cycle-1221"
+        "ios-err-01-audio-qos-1221"
       ],
-      "acceptance": "ios-err-01-hls-cycle-1221",
+      "acceptance": "ios-err-01-audio-qos-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -5106,9 +5380,9 @@
         "apple-live-errors-and-release-consumers-20261201",
         "apple-1202-consumer-err01",
         "apple-1202-macos-err-01-acceptance",
-        "macos-err-01-hls-cycle-1221"
+        "macos-err-01-audio-qos-1221"
       ],
-      "acceptance": "macos-err-01-hls-cycle-1221",
+      "acceptance": "macos-err-01-audio-qos-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -5131,9 +5405,9 @@
         "android-mitv-dash-fix-network-control-20261202",
         "apple-1202-android-err-02-acceptance",
         "release-revalidation-1220",
-        "android-err-02-hls-cycle-1221"
+        "android-err-02-audio-qos-1221"
       ],
-      "acceptance": "android-err-02-hls-cycle-1221",
+      "acceptance": "android-err-02-audio-qos-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -5150,9 +5424,9 @@
         "apple-dash-network-20261130",
         "apple-live-errors-and-release-consumers-20261201",
         "apple-1202-ios-err-02-acceptance",
-        "ios-err-02-hls-cycle-1221"
+        "ios-err-02-audio-qos-1221"
       ],
-      "acceptance": "ios-err-02-hls-cycle-1221",
+      "acceptance": "ios-err-02-audio-qos-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -5170,9 +5444,9 @@
         "apple-live-errors-and-release-consumers-20261201",
         "macos-local-name-dash-timeout-20261202",
         "apple-1202-macos-err-02-acceptance",
-        "macos-err-02-hls-cycle-1221"
+        "macos-err-02-audio-qos-1221"
       ],
-      "acceptance": "macos-err-02-hls-cycle-1221",
+      "acceptance": "macos-err-02-audio-qos-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -5194,9 +5468,9 @@
         "android-mitv-release-consumer-403-20261202",
         "apple-1202-android-err-03-acceptance",
         "release-revalidation-1220",
-        "android-err-03-hls-cycle-1221"
+        "android-err-03-audio-qos-1221"
       ],
-      "acceptance": "android-err-03-hls-cycle-1221",
+      "acceptance": "android-err-03-audio-qos-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -5217,9 +5491,9 @@
         "apple-live-errors-and-release-consumers-20261201",
         "apple-1202-consumer-err03",
         "apple-1202-ios-err-03-acceptance",
-        "ios-err-03-hls-cycle-1221"
+        "ios-err-03-audio-qos-1221"
       ],
-      "acceptance": "ios-err-03-hls-cycle-1221",
+      "acceptance": "ios-err-03-audio-qos-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -5240,9 +5514,9 @@
         "apple-live-errors-and-release-consumers-20261201",
         "apple-1202-consumer-err03",
         "apple-1202-macos-err-03-acceptance",
-        "macos-err-03-hls-cycle-1221"
+        "macos-err-03-audio-qos-1221"
       ],
-      "acceptance": "macos-err-03-hls-cycle-1221",
+      "acceptance": "macos-err-03-audio-qos-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -5259,9 +5533,9 @@
         "android-mitv-remaining-acceptance-20261122",
         "android-mitv-errors-20261202",
         "apple-1202-android-err-04-acceptance",
-        "android-err-04-hls-cycle-1221"
+        "android-err-04-audio-qos-1221"
       ],
-      "acceptance": "android-err-04-hls-cycle-1221",
+      "acceptance": "android-err-04-audio-qos-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -5278,9 +5552,9 @@
         "apple-live-errors-and-release-consumers-20261201",
         "apple-1202-consumer-resolver-and-fallback",
         "apple-1202-ios-err-04-acceptance",
-        "ios-err-04-hls-cycle-1221"
+        "ios-err-04-audio-qos-1221"
       ],
-      "acceptance": "ios-err-04-hls-cycle-1221",
+      "acceptance": "ios-err-04-audio-qos-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -5297,9 +5571,9 @@
         "apple-live-errors-and-release-consumers-20261201",
         "apple-1202-consumer-resolver-and-fallback",
         "apple-1202-macos-err-04-acceptance",
-        "macos-err-04-hls-cycle-1221"
+        "macos-err-04-audio-qos-1221"
       ],
-      "acceptance": "macos-err-04-hls-cycle-1221",
+      "acceptance": "macos-err-04-audio-qos-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -5316,9 +5590,9 @@
         "android-mitv-remaining-acceptance-20261122",
         "android-mitv-errors-20261202",
         "apple-1202-android-err-05-acceptance",
-        "android-err-05-hls-cycle-1221"
+        "android-err-05-audio-qos-1221"
       ],
-      "acceptance": "android-err-05-hls-cycle-1221",
+      "acceptance": "android-err-05-audio-qos-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -5335,9 +5609,9 @@
         "apple-live-errors-and-release-consumers-20261201",
         "apple-1202-consumer-resolver-and-fallback",
         "apple-1202-ios-err-05-acceptance",
-        "ios-err-05-hls-cycle-1221"
+        "ios-err-05-audio-qos-1221"
       ],
-      "acceptance": "ios-err-05-hls-cycle-1221",
+      "acceptance": "ios-err-05-audio-qos-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -5354,9 +5628,9 @@
         "apple-live-errors-and-release-consumers-20261201",
         "apple-1202-consumer-resolver-and-fallback",
         "apple-1202-macos-err-05-acceptance",
-        "macos-err-05-hls-cycle-1221"
+        "macos-err-05-audio-qos-1221"
       ],
-      "acceptance": "macos-err-05-hls-cycle-1221",
+      "acceptance": "macos-err-05-audio-qos-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -5377,9 +5651,9 @@
         "android-mitv-distribution-rtmp-20261202",
         "apple-1202-android-err-06-acceptance",
         "release-revalidation-1220",
-        "android-err-06-hls-cycle-1221"
+        "android-err-06-audio-qos-1221"
       ],
-      "acceptance": "android-err-06-hls-cycle-1221",
+      "acceptance": "android-err-06-audio-qos-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -5396,9 +5670,9 @@
         "apple-live-errors-and-release-consumers-20261201",
         "apple-rtmp-faults-20261202",
         "apple-1202-ios-err-06-acceptance",
-        "ios-err-06-hls-cycle-1221"
+        "ios-err-06-audio-qos-1221"
       ],
-      "acceptance": "ios-err-06-hls-cycle-1221",
+      "acceptance": "ios-err-06-audio-qos-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -5415,9 +5689,9 @@
         "apple-live-errors-and-release-consumers-20261201",
         "apple-rtmp-faults-20261202",
         "apple-1202-macos-err-06-acceptance",
-        "macos-err-06-hls-cycle-1221"
+        "macos-err-06-audio-qos-1221"
       ],
-      "acceptance": "macos-err-06-hls-cycle-1221",
+      "acceptance": "macos-err-06-audio-qos-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -5501,9 +5775,9 @@
         "apple-decoder-errors-20261201",
         "iphone-dvd-err08-qualification",
         "apple-1202-ios-err-08-acceptance",
-        "ios-err-08-hls-cycle-1221"
+        "ios-err-08-audio-qos-1221"
       ],
-      "acceptance": "ios-err-08-hls-cycle-1221",
+      "acceptance": "ios-err-08-audio-qos-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -5520,9 +5794,9 @@
         "apple-decoder-errors-20261201",
         "macos-av1-err08-qualification",
         "apple-1202-macos-err-08-acceptance",
-        "macos-err-08-hls-cycle-1221"
+        "macos-err-08-audio-qos-1221"
       ],
-      "acceptance": "macos-err-08-hls-cycle-1221",
+      "acceptance": "macos-err-08-audio-qos-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -5539,9 +5813,9 @@
         "android-cph2065-dolby-release-20261203",
         "dolby-rejection-1220",
         "dolby-rejection-checks-1220",
-        "android-err-09-hls-cycle-1221"
+        "android-err-09-audio-qos-1221"
       ],
-      "acceptance": "android-err-09-hls-cycle-1221",
+      "acceptance": "android-err-09-audio-qos-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -5556,9 +5830,9 @@
         "remaining-local-acceptance-20261028",
         "dolby-rejection-1220",
         "dolby-rejection-checks-1220",
-        "ios-err-09-hls-cycle-1221"
+        "ios-err-09-audio-qos-1221"
       ],
-      "acceptance": "ios-err-09-hls-cycle-1221",
+      "acceptance": "ios-err-09-audio-qos-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -5573,9 +5847,9 @@
         "remaining-local-acceptance-20261028",
         "dolby-rejection-1220",
         "dolby-rejection-checks-1220",
-        "macos-err-09-hls-cycle-1221"
+        "macos-err-09-audio-qos-1221"
       ],
-      "acceptance": "macos-err-09-hls-cycle-1221",
+      "acceptance": "macos-err-09-audio-qos-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -5596,9 +5870,9 @@
         "android-mitv-final-manual-subtitles-20261202",
         "apple-1202-android-err-10-acceptance",
         "release-revalidation-1220",
-        "android-err-10-hls-cycle-1221"
+        "android-err-10-audio-qos-1221"
       ],
-      "acceptance": "android-err-10-hls-cycle-1221",
+      "acceptance": "android-err-10-audio-qos-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -5613,9 +5887,9 @@
         "remaining-local-acceptance-20261028",
         "apple-subtitle-isolation-20261201",
         "apple-1202-ios-err-10-acceptance",
-        "ios-err-10-hls-cycle-1221"
+        "ios-err-10-audio-qos-1221"
       ],
-      "acceptance": "ios-err-10-hls-cycle-1221",
+      "acceptance": "ios-err-10-audio-qos-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -5630,9 +5904,9 @@
         "remaining-local-acceptance-20261028",
         "apple-subtitle-isolation-20261201",
         "apple-1202-macos-err-10-acceptance",
-        "macos-err-10-hls-cycle-1221"
+        "macos-err-10-audio-qos-1221"
       ],
-      "acceptance": "macos-err-10-hls-cycle-1221",
+      "acceptance": "macos-err-10-audio-qos-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -5651,9 +5925,9 @@
         "android-mitv-distribution-err11-err01-20261202",
         "apple-1202-android-err-11-acceptance",
         "release-revalidation-1220",
-        "android-err-11-hls-cycle-1221"
+        "android-err-11-audio-qos-1221"
       ],
-      "acceptance": "android-err-11-hls-cycle-1221",
+      "acceptance": "android-err-11-audio-qos-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -5669,9 +5943,9 @@
         "apple-live-errors-and-release-consumers-20261201",
         "apple-1202-consumer-resolver-and-fallback",
         "apple-1202-ios-err-11-acceptance",
-        "ios-err-11-hls-cycle-1221"
+        "ios-err-11-audio-qos-1221"
       ],
-      "acceptance": "ios-err-11-hls-cycle-1221",
+      "acceptance": "ios-err-11-audio-qos-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -5687,9 +5961,9 @@
         "apple-live-errors-and-release-consumers-20261201",
         "apple-1202-consumer-resolver-and-fallback",
         "apple-1202-macos-err-11-acceptance",
-        "macos-err-11-hls-cycle-1221"
+        "macos-err-11-audio-qos-1221"
       ],
-      "acceptance": "macos-err-11-hls-cycle-1221",
+      "acceptance": "macos-err-11-audio-qos-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -5716,9 +5990,9 @@
         "android-mitv-err12-final-20261202",
         "apple-1202-android-err-12-acceptance",
         "release-revalidation-1220",
-        "android-err-12-hls-cycle-1221"
+        "android-err-12-audio-qos-1221"
       ],
-      "acceptance": "android-err-12-hls-cycle-1221",
+      "acceptance": "android-err-12-audio-qos-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -5735,9 +6009,9 @@
         "remaining-local-acceptance-20261028",
         "apple-live-errors-and-release-consumers-20261201",
         "apple-1202-ios-err-12-acceptance",
-        "ios-err-12-hls-cycle-1221"
+        "ios-err-12-audio-qos-1221"
       ],
-      "acceptance": "ios-err-12-hls-cycle-1221",
+      "acceptance": "ios-err-12-audio-qos-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -5754,9 +6028,9 @@
         "remaining-local-acceptance-20261028",
         "apple-live-errors-and-release-consumers-20261201",
         "apple-1202-macos-err-12-acceptance",
-        "macos-err-12-hls-cycle-1221"
+        "macos-err-12-audio-qos-1221"
       ],
-      "acceptance": "macos-err-12-hls-cycle-1221",
+      "acceptance": "macos-err-12-audio-qos-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -5771,7 +6045,7 @@
         "remaining-acceptance-20261026",
         "remaining-local-acceptance-20261028",
         "local-publication-20261130",
-        "android-reg-api-hls-cycle-1221",
+        "android-reg-api-audio-qos-1221",
         "android-completion-seek-20261218",
         "android-completed-controls-20261219",
         "android-session-failure-20261219",
@@ -5786,7 +6060,7 @@
         "android-foreground-load-failure-20261219",
         "android-track-during-prepare-20261220"
       ],
-      "acceptance": "android-reg-api-hls-cycle-1221",
+      "acceptance": "android-reg-api-audio-qos-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -5803,9 +6077,9 @@
         "remaining-local-acceptance-20261028",
         "local-publication-20261130",
         "apple-1202-ios-reg-api-acceptance",
-        "ios-reg-api-hls-cycle-1221"
+        "ios-reg-api-audio-qos-1221"
       ],
-      "acceptance": "ios-reg-api-hls-cycle-1221",
+      "acceptance": "ios-reg-api-audio-qos-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -5822,9 +6096,9 @@
         "remaining-local-acceptance-20261028",
         "local-publication-20261130",
         "apple-1202-macos-reg-api-acceptance",
-        "macos-reg-api-hls-cycle-1221"
+        "macos-reg-api-audio-qos-1221"
       ],
-      "acceptance": "macos-reg-api-hls-cycle-1221",
+      "acceptance": "macos-reg-api-audio-qos-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -5870,7 +6144,12 @@
         "iphone16-physical-1220",
         "iphone16-release-1220",
         "iphone16-live-review-1220",
-        "iphone16-live-xctest-1220"
+        "iphone16-live-xctest-1220",
+        "ios-audio-qos-1221-review",
+        "ios-audio-qos-1221-physical",
+        "ios-audio-qos-1221-focused",
+        "ios-audio-qos-1221-trace",
+        "ios-audio-qos-1221-repeat"
       ],
       "acceptance": null,
       "nextAction": "verify-real-route-interruption-background-and-peers"
@@ -5943,9 +6222,9 @@
         "apple-bounded-buffer-20261201",
         "ios-reg-buf-20261201",
         "apple-1202-ios-reg-buf-acceptance",
-        "ios-reg-buf-hls-cycle-1221"
+        "ios-reg-buf-audio-qos-1221"
       ],
-      "acceptance": "ios-reg-buf-hls-cycle-1221",
+      "acceptance": "ios-reg-buf-audio-qos-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -5966,9 +6245,9 @@
         "apple-bounded-buffer-20261201",
         "macos-reg-buf-20261201",
         "apple-1202-macos-reg-buf-acceptance",
-        "macos-reg-buf-hls-cycle-1221"
+        "macos-reg-buf-audio-qos-1221"
       ],
-      "acceptance": "macos-reg-buf-hls-cycle-1221",
+      "acceptance": "macos-reg-buf-audio-qos-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -6011,9 +6290,9 @@
         "ios-simulator-2db906be",
         "decoder-regression-20261202",
         "apple-1202-ios-reg-dec-acceptance",
-        "ios-reg-dec-hls-cycle-1221"
+        "ios-reg-dec-audio-qos-1221"
       ],
-      "acceptance": "ios-reg-dec-hls-cycle-1221",
+      "acceptance": "ios-reg-dec-audio-qos-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -6030,9 +6309,9 @@
         "macos-native-and-disc-fca3d1ca",
         "decoder-regression-20261202",
         "apple-1202-macos-reg-dec-acceptance",
-        "macos-reg-dec-hls-cycle-1221"
+        "macos-reg-dec-audio-qos-1221"
       ],
-      "acceptance": "macos-reg-dec-hls-cycle-1221",
+      "acceptance": "macos-reg-dec-audio-qos-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -6130,7 +6409,7 @@
         "android-mitv-request-budgets-consumer-20261122",
         "current-candidate-20261125",
         "android-jvm-and-emulators-fca3d1ca",
-        "android-reg-life-hls-cycle-1221",
+        "android-reg-life-audio-qos-1221",
         "android-cph2065-stability-20261215",
         "android-cph2065-stability-receipt-20261215",
         "android-rtmp-bluetooth-20261217",
@@ -6138,7 +6417,7 @@
         "android-release-stop-20261218",
         "android-session-handoff-20261218"
       ],
-      "acceptance": "android-reg-life-hls-cycle-1221",
+      "acceptance": "android-reg-life-audio-qos-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -6157,9 +6436,9 @@
         "audio-disposal-20261030",
         "ios-simulator-2db906be",
         "apple-1202-ios-reg-life-acceptance",
-        "ios-reg-life-hls-cycle-1221"
+        "ios-reg-life-audio-qos-1221"
       ],
-      "acceptance": "ios-reg-life-hls-cycle-1221",
+      "acceptance": "ios-reg-life-audio-qos-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -6177,9 +6456,9 @@
         "audio-disposal-20261030",
         "apple-1202-macos-reg-life-acceptance",
         "controller-disposal-20261218",
-        "macos-reg-life-hls-cycle-1221"
+        "macos-reg-life-audio-qos-1221"
       ],
-      "acceptance": "macos-reg-life-hls-cycle-1221",
+      "acceptance": "macos-reg-life-audio-qos-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -6203,13 +6482,13 @@
         "android-mitv-request-budgets-consumer-20261122",
         "android-mitv-cold-speed-hls-20261122",
         "android-jvm-and-emulators-fca3d1ca",
-        "android-reg-net-hls-cycle-1221",
+        "android-reg-net-audio-qos-1221",
         "android-cph2065-stability-20261215",
         "android-cph2065-stability-receipt-20261215",
         "android-network-cancellation-20261218",
         "release-revalidation-1220"
       ],
-      "acceptance": "android-reg-net-hls-cycle-1221",
+      "acceptance": "android-reg-net-audio-qos-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -6229,9 +6508,9 @@
         "ios-dash-rebuffer-20261104",
         "ios-simulator-2db906be",
         "apple-1202-ios-reg-net-acceptance",
-        "ios-reg-net-hls-cycle-1221"
+        "ios-reg-net-audio-qos-1221"
       ],
-      "acceptance": "ios-reg-net-hls-cycle-1221",
+      "acceptance": "ios-reg-net-audio-qos-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -6248,9 +6527,9 @@
         "remaining-local-acceptance-20261028",
         "ios-public-policy-20261028",
         "apple-1202-macos-reg-net-acceptance",
-        "macos-reg-net-hls-cycle-1221"
+        "macos-reg-net-audio-qos-1221"
       ],
-      "acceptance": "macos-reg-net-hls-cycle-1221",
+      "acceptance": "macos-reg-net-audio-qos-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {

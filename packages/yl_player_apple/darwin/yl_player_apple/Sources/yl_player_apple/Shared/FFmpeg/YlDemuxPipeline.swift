@@ -115,6 +115,14 @@ final class YlDemuxPipeline {
   func performSync<T>(_ operation: () throws -> T) rethrows -> T { try worker.sync(execute: operation) }
   func performAsync(_ operation: @escaping () -> Void) { worker.async(execute: operation) }
   func schedulePump(after delay: TimeInterval, operation: @escaping () -> Void) {
+    #if os(iOS)
+    // Network reads wait for the managed HTTP producer. Don't inherit a
+    // higher priority from the control or display callback that requested data.
+    if case .network = sourceRecipe {
+      worker.asyncAfter(deadline: .now() + delay, qos: .default, flags: .enforceQoS, execute: operation)
+      return
+    }
+    #endif
     worker.asyncAfter(deadline: .now() + delay, execute: operation)
   }
   func joinForControl(_ operation: () -> Void) { control.join(worker, operation: operation) }

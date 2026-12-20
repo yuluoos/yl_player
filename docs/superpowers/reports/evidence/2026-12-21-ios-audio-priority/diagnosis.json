@@ -1,0 +1,281 @@
+{
+  "physicalHistory": {
+    "summary": {
+      "totalTestCount": 34,
+      "passedTests": 34,
+      "failedTests": 0,
+      "skippedTests": 0
+    },
+    "runtimeWarnings": {
+      "Thread running at User-initiated quality-of-service class waiting on a lower QoS thread running at Default quality-of-service class. Investigate ways to avoid priority inversions": 10,
+      "Thread running at User-interactive quality-of-service class waiting on a lower QoS thread running at Default quality-of-service class. Investigate ways to avoid priority inversions": 18
+    },
+    "warningCases": [
+      "YlAppleHostTests/testFailedReplacementThenReactivationPreservesAcceptedSessionControls()",
+      "YlContainerOutputTests/testAC3SurroundActualPixelsSixChannelPCMAndSeek()",
+      "YlContainerOutputTests/testCodecTrackSwitchPreservesTargetSamplesAndTail()",
+      "YlContainerOutputTests/testDTSActualPixelsPCMAndSeek()",
+      "YlContainerOutputTests/testEAC3ActualPixelsPCMAndSeek()",
+      "YlContainerOutputTests/testFLACActualPixelsPCMAndSeek()",
+      "YlDashSampleSourceNativeTests/testProgramAudioIdentitySurvivesCatalogAddition()",
+      "YlDashSampleSourceNativeTests/testProgramAudioLeadingAndInternalGapsDoNotCompressVideoTime()",
+      "YlDashSampleSourceNativeTests/testProgramBackendIndependentPTOAndNaturalPeriods()",
+      "YlDashSampleSourceNativeTests/testProgramBackendPlaysAndClipsActualHalfSecond()",
+      "YlDashSampleSourceNativeTests/testProgramCompletedPlayHonorsCommandCancellationDuringReload()",
+      "YlDashSampleSourceNativeTests/testProgramCrossCodecResolutionAndBackwardSeekPublishRealHEVCPixels()",
+      "YlDashSampleSourceNativeTests/testProgramMissingExplicitAudioRejectsCandidateWithoutReplacingAcceptedTrack()",
+      "YlDashSampleSourceNativeTests/testProgramNativeJointBaseline()",
+      "YlDashSampleSourceNativeTests/testProgramSameCodecResolutionChangeAndCapsRemainAuthoritative()",
+      "YlFallbackBackendTests/testNetworkFlvReconnectsWholePipelineFromByteZeroAfterEOF()",
+      "YlHeaderedProgressivePlaybackTests/testHeaderedMovLoadsRendersAndSeeksWithExplicitAndAutomaticFormat()",
+      "YlHeaderedProgressivePlaybackTests/testHeaderedMp4LoadsRendersAndSeeksWithExplicitAndAutomaticFormat()",
+      "YlManagedFallbackCharacterizationTests/testBoundedFLVRealManagedFixtureMustProgressAndReleasePayload()",
+      "YlManagedFallbackCharacterizationTests/testBoundedSixteenMiBRealManagedFixtureProgressMetricsAndEOF()"
+    ]
+  },
+  "isolatedProbes": {
+    "probe": {
+      "summary": {
+        "totalTestCount": 1,
+        "passedTests": 1,
+        "failedTests": 0,
+        "skippedTests": 0
+      },
+      "runtimeWarnings": {
+        "Thread running at User-initiated quality-of-service class waiting on a lower QoS thread running at Default quality-of-service class. Investigate ways to avoid priority inversions": 1,
+        "Thread running at User-interactive quality-of-service class waiting on a lower QoS thread running at Default quality-of-service class. Investigate ways to avoid priority inversions": 1
+      },
+      "warningCases": [
+        "YlAppleHostTests/testFailedReplacementThenReactivationPreservesAcceptedSessionControls()"
+      ],
+      "cases": {
+        "YlAppleHostTests/testFailedReplacementThenReactivationPreservesAcceptedSessionControls()": "Passed"
+      }
+    },
+    "order": {
+      "summary": {
+        "totalTestCount": 1,
+        "passedTests": 1,
+        "failedTests": 0,
+        "skippedTests": 0
+      },
+      "runtimeWarnings": {
+        "Thread running at User-initiated quality-of-service class waiting on a lower QoS thread running at Default quality-of-service class. Investigate ways to avoid priority inversions": 1,
+        "Thread running at User-interactive quality-of-service class waiting on a lower QoS thread running at Default quality-of-service class. Investigate ways to avoid priority inversions": 1
+      },
+      "warningCases": [
+        "YlAppleHostTests/testFailedReplacementThenReactivationPreservesAcceptedSessionControls()"
+      ],
+      "cases": {
+        "YlAppleHostTests/testFailedReplacementThenReactivationPreservesAcceptedSessionControls()": "Passed"
+      }
+    },
+    "async2": {
+      "summary": {
+        "totalTestCount": 1,
+        "passedTests": 1,
+        "failedTests": 0,
+        "skippedTests": 0
+      },
+      "runtimeWarnings": {},
+      "warningCases": [],
+      "cases": {
+        "YlAppleHostTests/testFailedReplacementThenReactivationPreservesAcceptedSessionControls()": "Passed"
+      }
+    }
+  },
+  "selectedFrames": [
+    {
+      "run": "probe",
+      "priority": "userInitiated",
+      "frames": [
+        "19 AVFAudio 0x69943",
+        "20 AVFAudio 0xf60a3",
+        "21 AVFAudio 0x3a987",
+        "22 AVFAudio 0xf4757",
+        "23 yl-player-apple YlSystemAudioOutput.reset() (in yl-player-apple) (YlAudioRenderer.swift:1829)",
+        "25 yl-player-apple YlAudioRenderer.flush() (in yl-player-apple) (YlAudioRenderer.swift:955)",
+        "26 yl-player-apple YlAudioRenderer.reset(generation:) (in yl-player-apple) (YlAudioRenderer.swift:965)",
+        "27 yl-player-apple YlAudioPipeline.Reset.perform() (in yl-player-apple) (YlAudioPipeline.swift:58)",
+        "28 yl-player-apple closure #1 in closure #12 in YlManagedPlaybackSession.seek(toUs:selectingAudio:cancellationToken:) (in yl-player-apple) (YlManagedPlaybackSession.swift:1233)",
+        "43 yl-player-apple closure #12 in YlManagedPlaybackSession.seek(toUs:selectingAudio:cancellationToken:) (in yl-player-apple) (YlManagedPlaybackSession.swift:1221)",
+        "45 yl-player-apple YlFallbackLifecycleTransaction.seek(toUs:) (in yl-player-apple) (YlFallbackRecoveryPolicy.swift:21)",
+        "46 yl-player-apple YlManagedPlaybackSession.seek(toUs:selectingAudio:cancellationToken:) (in yl-player-apple) (YlManagedPlaybackSession.swift:1285)",
+        "47 yl-player-apple YlManagedPlaybackSession.seek(toMs:cancellationToken:) (in yl-player-apple) (YlManagedPlaybackSession.swift:1099)",
+        "48 yl-player-apple YlFallbackBackend.seek(toMs:cancellationToken:) (in yl-player-apple) (YlFallbackBackend.swift:68)",
+        "50 yl-player-apple YlApplePlaybackCommand.apply(to:cancellationToken:) (in yl-player-apple) (YlAppleSessionModels.swift:156)",
+        "51 yl-player-apple YlQueuedPlaybackCommand.run(_:) (in yl-player-apple) (YlPlaybackBackend.swift:211)",
+        "52 yl-player-apple implicit closure #3 in implicit closure #2 in YlAppleSessionCoordinator.beginCommand(_:completion:) (in yl-player-apple) (YlAppleSessionCoordinator.swift:0)",
+        "54 yl-player-apple closure #2 in YlAsyncCommandCoordinator.begin(operation:completion:) (in yl-player-apple) (YlOpenCoordinator.swift:217)"
+      ]
+    },
+    {
+      "run": "probe",
+      "priority": "userInteractive",
+      "frames": [
+        "19 AVFAudio 0x69943",
+        "20 AVFAudio 0xf60a3",
+        "21 AVFAudio 0x3a987",
+        "22 AVFAudio 0xf4757",
+        "23 yl-player-apple YlSystemAudioOutput.dispose() (in yl-player-apple) (YlAudioRenderer.swift:1836)",
+        "25 yl-player-apple YlAudioRenderer.dispose() (in yl-player-apple) (YlAudioRenderer.swift:1001)",
+        "26 yl-player-apple YlAudioPipeline.discardRenderer() (in yl-player-apple) (YlAudioPipeline.swift:172)",
+        "27 yl-player-apple closure #1 in closure #2 in YlManagedPlaybackSession.dispose() (in yl-player-apple) (YlManagedPlaybackSession.swift:701)",
+        "42 yl-player-apple closure #2 in YlManagedPlaybackSession.dispose() (in yl-player-apple) (YlManagedPlaybackSession.swift:697)",
+        "43 yl-player-apple YlFallbackTeardownTransaction.run() (in yl-player-apple) (YlFallbackRecoveryPolicy.swift:34)",
+        "44 yl-player-apple YlManagedPlaybackSession.dispose() (in yl-player-apple) (YlManagedPlaybackSession.swift:705)",
+        "45 yl-player-apple YlFallbackBackend.dispose() (in yl-player-apple) (YlFallbackBackend.swift:48)",
+        "47 yl-player-apple YlBackendSlot.dispose() (in yl-player-apple) (YlPlaybackBackend.swift:124)",
+        "48 yl-player-apple YlAppleSessionCoordinator.dispose() (in yl-player-apple) (YlAppleSessionCoordinator.swift:1337)",
+        "49 yl-player-apple YlApplePlayerHost.close() (in yl-player-apple) (YlApplePlayerHost.swift:416)"
+      ]
+    },
+    {
+      "run": "order",
+      "priority": "userInitiated",
+      "frames": [
+        "19 AVFAudio 0x69943",
+        "20 AVFAudio 0xf60a3",
+        "21 AVFAudio 0x3a987",
+        "22 AVFAudio 0xf4757",
+        "23 yl-player-apple YlSystemAudioOutput.reset() (in yl-player-apple) (YlAudioRenderer.swift:1830)",
+        "25 yl-player-apple YlAudioRenderer.flush() (in yl-player-apple) (YlAudioRenderer.swift:955)",
+        "26 yl-player-apple YlAudioRenderer.reset(generation:) (in yl-player-apple) (YlAudioRenderer.swift:965)",
+        "27 yl-player-apple 0x13c55f",
+        "28 yl-player-apple 0x37e797",
+        "29 yl-player-apple 0x38c0f3",
+        "42 yl-player-apple 0x26de0b",
+        "43 yl-player-apple 0x37e493",
+        "44 yl-player-apple 0x38b0c3",
+        "45 yl-player-apple 0x35976f",
+        "46 yl-player-apple 0x37ae13",
+        "47 yl-player-apple 0x37a133",
+        "48 yl-player-apple 0x9d157",
+        "49 yl-player-apple 0x9d9a7",
+        "50 yl-player-apple 0x33f2db",
+        "51 yl-player-apple 0x39f34f",
+        "52 yl-player-apple 0x3305af",
+        "53 yl-player-apple 0x33b3f3",
+        "54 yl-player-apple 0x390d13",
+        "55 yl-player-apple 0x6e577"
+      ]
+    },
+    {
+      "run": "order",
+      "priority": "userInteractive",
+      "frames": [
+        "19 AVFAudio 0x69943",
+        "20 AVFAudio 0xf60a3",
+        "21 AVFAudio 0x3a987",
+        "22 AVFAudio 0xf4757",
+        "23 yl-player-apple YlSystemAudioOutput.dispose() (in yl-player-apple) (YlAudioRenderer.swift:1838)",
+        "25 yl-player-apple YlAudioRenderer.dispose() (in yl-player-apple) (YlAudioRenderer.swift:1001)",
+        "26 yl-player-apple YlAudioPipeline.discardRenderer() (in yl-player-apple) (YlAudioPipeline.swift:172)",
+        "27 yl-player-apple 0x3704fb",
+        "28 yl-player-apple 0x38c467",
+        "41 yl-player-apple 0x26de0b",
+        "42 yl-player-apple 0x3703db",
+        "43 yl-player-apple 0x359b0b",
+        "44 yl-player-apple 0x370173",
+        "45 yl-player-apple 0x9c937",
+        "46 yl-player-apple 0x9dbcb",
+        "47 yl-player-apple 0x39b5ab",
+        "48 yl-player-apple 0x334807",
+        "49 yl-player-apple 0x2e2bff"
+      ]
+    }
+  ],
+  "intermediatePhysical": {
+    "summary": {
+      "totalTestCount": 34,
+      "passedTests": 34,
+      "failedTests": 0,
+      "skippedTests": 0
+    },
+    "runtimeWarnings": {
+      "Thread running at User-initiated quality-of-service class waiting on a lower QoS thread running at Default quality-of-service class. Investigate ways to avoid priority inversions": 1
+    },
+    "warningCases": [
+      "YlManagedFallbackCharacterizationTests/testBoundedFLVRealManagedFixtureMustProgressAndReleasePayload()"
+    ]
+  },
+  "flvProbe": {
+    "run": {
+      "summary": {
+        "totalTestCount": 1,
+        "passedTests": 1,
+        "failedTests": 0,
+        "skippedTests": 0
+      },
+      "runtimeWarnings": {
+        "Thread running at User-initiated quality-of-service class waiting on a lower QoS thread running at Default quality-of-service class. Investigate ways to avoid priority inversions": 1
+      },
+      "warningCases": [
+        "YlManagedFallbackCharacterizationTests/testBoundedFLVRealManagedFixtureMustProgressAndReleasePayload()"
+      ],
+      "cases": {
+        "YlManagedFallbackCharacterizationTests/testBoundedFLVRealManagedFixtureMustProgressAndReleasePayload()": "Passed"
+      }
+    },
+    "iterations": 5,
+    "frames": [
+      "YlByteRingBuffer.read(into:)",
+      "YlNetworkByteSource.read(into:)",
+      "ylByteSourceRead(_:_:_:)",
+      "ylf_avio_read",
+      "fill_buffer",
+      "YlDemuxPipeline.readPacket(_:)",
+      "YlDemuxPipeline.pumpOne(generation:)",
+      "YlManagedPlaybackSession.pumpOne()",
+      "closure #1 in YlManagedPlaybackSession.requestPump(after:)"
+    ]
+  },
+  "intermediateOfflinePCM": {
+    "sampleRate": 48000,
+    "blockFrames": 1024,
+    "old": 0.25,
+    "replacement": -0.25,
+    "columns": [
+      "blockAfterReset",
+      "channel0First",
+      "channel0Frame900"
+    ],
+    "samples": [
+      [
+        1,
+        0.25,
+        0.25
+      ],
+      [
+        2,
+        0.25,
+        0.25
+      ],
+      [
+        3,
+        0.25,
+        0.25
+      ],
+      [
+        4,
+        -0.25,
+        -0.25
+      ],
+      [
+        5,
+        -0.25,
+        -0.25
+      ],
+      [
+        6,
+        -0.25,
+        -0.25
+      ],
+      [
+        7,
+        -0.25,
+        -0.25
+      ]
+    ]
+  }
+}

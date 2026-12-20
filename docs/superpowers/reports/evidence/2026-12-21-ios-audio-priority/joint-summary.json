@@ -1,0 +1,229 @@
+{
+  "limits": {
+    "fixtures": [
+      "manifest",
+      "independent-pto",
+      "clip-end",
+      "cross-codec",
+      "resolution"
+    ],
+    "runs": 3,
+    "maxAbsoluteDeltaUs": 30000,
+    "maxOutputGapExcessMs": 700
+  },
+  "passed": false,
+  "failure": "manifest: outside frozen native AV pair envelope",
+  "outliers": [
+    {
+      "fixture": "manifest",
+      "run": 0,
+      "epoch": 1,
+      "videoPtsUs": 3000000,
+      "deltaUs": -43765
+    }
+  ],
+  "measurements": {
+    "pairs": 1548,
+    "missing": 0,
+    "maxDeltaUs": 43765,
+    "maxGapMs": 148.278,
+    "maxPeakBytes": 20959532,
+    "maxReleasedBytes": 0
+  },
+  "summary": {
+    "manifest": {
+      "runs": 3,
+      "rows": 576,
+      "missingAudioPairs": 0,
+      "deltaUs": {
+        "minimum": -43765,
+        "maximum": 0,
+        "absoluteMaximum": 43765,
+        "absoluteP95": 19001
+      },
+      "rawDeltaUs": null,
+      "periodWaitMs": {
+        "minimum": 49,
+        "maximum": 53,
+        "p95": 53
+      },
+      "transitionOutputGapExcessMs": {
+        "minimum": 123.38300000000001,
+        "maximum": 148.278,
+        "p95": 148.278
+      },
+      "readyMs": {
+        "minimum": 57.036500016693026,
+        "maximum": 65.93450001673773,
+        "p95": 65.93450001673773
+      },
+      "elapsedMs": {
+        "minimum": 8406.304541684221,
+        "maximum": 8425.95633334713,
+        "p95": 8425.95633334713
+      },
+      "peakBytes": {
+        "minimum": 19916799,
+        "maximum": 19916928,
+        "p95": 19916928
+      },
+      "releasedBytes": {
+        "minimum": 0,
+        "maximum": 0,
+        "p95": 0
+      }
+    },
+    "independent-pto": {
+      "runs": 3,
+      "rows": 288,
+      "missingAudioPairs": 0,
+      "deltaUs": {
+        "minimum": -25871,
+        "maximum": 0,
+        "absoluteMaximum": 25871,
+        "absoluteP95": 18046
+      },
+      "rawDeltaUs": null,
+      "periodWaitMs": null,
+      "transitionOutputGapExcessMs": null,
+      "readyMs": {
+        "minimum": 58.26141667785123,
+        "maximum": 64.33575000846758,
+        "p95": 64.33575000846758
+      },
+      "elapsedMs": {
+        "minimum": 4220.936833356973,
+        "maximum": 4226.989541668445,
+        "p95": 4226.989541668445
+      },
+      "peakBytes": {
+        "minimum": 19916854,
+        "maximum": 19916928,
+        "p95": 19916928
+      },
+      "releasedBytes": {
+        "minimum": 0,
+        "maximum": 0,
+        "p95": 0
+      }
+    },
+    "clip-end": {
+      "runs": 3,
+      "rows": 252,
+      "missingAudioPairs": 0,
+      "deltaUs": {
+        "minimum": -26058,
+        "maximum": 0,
+        "absoluteMaximum": 26058,
+        "absoluteP95": 18346
+      },
+      "rawDeltaUs": null,
+      "periodWaitMs": null,
+      "transitionOutputGapExcessMs": null,
+      "readyMs": {
+        "minimum": 56.836375035345554,
+        "maximum": 61.6277499939315,
+        "p95": 61.6277499939315
+      },
+      "elapsedMs": {
+        "minimum": 3720.66179162357,
+        "maximum": 3727.299500023946,
+        "p95": 3727.299500023946
+      },
+      "peakBytes": {
+        "minimum": 19823910,
+        "maximum": 19916854,
+        "p95": 19916854
+      },
+      "releasedBytes": {
+        "minimum": 0,
+        "maximum": 0,
+        "p95": 0
+      }
+    },
+    "cross-codec": {
+      "runs": 3,
+      "rows": 216,
+      "missingAudioPairs": 0,
+      "deltaUs": {
+        "minimum": -23675,
+        "maximum": 0,
+        "absoluteMaximum": 23675,
+        "absoluteP95": 19142
+      },
+      "rawDeltaUs": null,
+      "periodWaitMs": {
+        "minimum": 36,
+        "maximum": 53,
+        "p95": 53
+      },
+      "transitionOutputGapExcessMs": {
+        "minimum": 101.22,
+        "maximum": 147.846,
+        "p95": 147.846
+      },
+      "readyMs": {
+        "minimum": 62.280750018544495,
+        "maximum": 64.65666665462777,
+        "p95": 64.65666665462777
+      },
+      "elapsedMs": {
+        "minimum": 3379.1319583542645,
+        "maximum": 3424.254250014201,
+        "p95": 3424.254250014201
+      },
+      "peakBytes": {
+        "minimum": 20573740,
+        "maximum": 20920844,
+        "p95": 20920844
+      },
+      "releasedBytes": {
+        "minimum": 0,
+        "maximum": 0,
+        "p95": 0
+      }
+    },
+    "resolution": {
+      "runs": 3,
+      "rows": 216,
+      "missingAudioPairs": 0,
+      "deltaUs": {
+        "minimum": -24646,
+        "maximum": 0,
+        "absoluteMaximum": 24646,
+        "absoluteP95": 18446
+      },
+      "rawDeltaUs": null,
+      "periodWaitMs": {
+        "minimum": 35,
+        "maximum": 37,
+        "p95": 37
+      },
+      "transitionOutputGapExcessMs": {
+        "minimum": 100.37800000000001,
+        "maximum": 131.034,
+        "p95": 131.034
+      },
+      "readyMs": {
+        "minimum": 58.47099999664351,
+        "maximum": 63.68104164721444,
+        "p95": 63.68104164721444
+      },
+      "elapsedMs": {
+        "minimum": 3381.923499982804,
+        "maximum": 3404.4080000021495,
+        "p95": 3404.4080000021495
+      },
+      "peakBytes": {
+        "minimum": 20597036,
+        "maximum": 20959532,
+        "p95": 20959532
+      },
+      "releasedBytes": {
+        "minimum": 0,
+        "maximum": 0,
+        "p95": 0
+      }
+    }
+  }
+}

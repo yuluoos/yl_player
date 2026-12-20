@@ -1612,6 +1612,28 @@ final class YlSystemAudioOutput: YlAudioOutputDriving {
   private unowned let outputNode: AVAudioOutputNode
   private let player = AVAudioPlayerNode()
   private let timePitch = AVAudioUnitTimePitch()
+  #if os(iOS)
+  // AVAudioPlayerNode.stop waits for default-QoS completion work. Pause on the
+  // control path, then drain on a serial queue at the same QoS as those callbacks.
+  private let retirement = DispatchQueue(label: "dev.ylplayer.audio.retirement", qos: .default)
+  private var resetting = false
+  #endif
+  private var resetPending: Bool {
+    #if os(iOS)
+    invalidationLock.withLock { resetting }
+    #else
+    false
+    #endif
+  }
+
+  // Renderer operations serialize writers. Only reuse needs a barrier. Clock
+  // readers and native completions must never wait for stop to return.
+  private func finishResetBeforeReuse() {
+    #if os(iOS)
+    if resetPending { retirement.sync {} }
+    #endif
+  }
+
   private var configured = false
   private var disposed = false
   #if os(macOS)
@@ -1664,7 +1686,7 @@ final class YlSystemAudioOutput: YlAudioOutputDriving {
   }
 
   var renderedAudioTime: YlRenderedAudioTime? {
-    guard configured, !disposed,
+    guard configured, !disposed, !resetPending,
           let nodeTime = player.lastRenderTime,
           let playerTime = player.playerTime(forNodeTime: nodeTime),
           playerTime.sampleRate > 0 else {
@@ -1681,7 +1703,7 @@ final class YlSystemAudioOutput: YlAudioOutputDriving {
   /// Convert the actual output-node host timestamp into the player timeline;
   /// passing only host time avoids mixing the output's sample-rate/domain.
   var presentationAudioTime: YlRenderedAudioTime? {
-    guard configured, !disposed, let outputTime = outputNode.lastRenderTime,
+    guard configured, !disposed, !resetPending, let outputTime = outputNode.lastRenderTime,
           outputTime.isHostTimeValid else { return nil }
     var presentationHost = outputTime.hostTime
     #if os(macOS)
@@ -1739,6 +1761,7 @@ final class YlSystemAudioOutput: YlAudioOutputDriving {
 
   func configure(format: AVAudioFormat, aligningClockDomains: Bool) throws {
     guard !disposed else { throw YlAudioImplementationError.invalidConfiguration }
+    finishResetBeforeReuse()
     engine.stop()
     player.stop()
     engine.disconnectNodeOutput(player)
@@ -1781,6 +1804,7 @@ final class YlSystemAudioOutput: YlAudioOutputDriving {
       completion()
       return
     }
+    finishResetBeforeReuse()
     player.scheduleBuffer(pcm, completionCallbackType: .dataPlayedBack) { _ in
       completion()
     }
@@ -1804,6 +1828,7 @@ final class YlSystemAudioOutput: YlAudioOutputDriving {
       callbackType = .dataPlayedBack
       completion = callbacks.playedBack
     }
+    finishResetBeforeReuse()
     // Forward on the native callback thread. The caller owns serialization;
     // this adapter must not synchronously wait for renderer/control locks.
     player.scheduleBuffer(pcm, completionCallbackType: callbackType) { _ in
@@ -1815,6 +1840,7 @@ final class YlSystemAudioOutput: YlAudioOutputDriving {
     guard configured, !disposed else {
       throw YlAudioImplementationError.notConfigured
     }
+    finishResetBeforeReuse()
     if !engine.isRunning {
       try engine.start()
     }
@@ -1822,23 +1848,48 @@ final class YlSystemAudioOutput: YlAudioOutputDriving {
   }
 
   func pause() {
-    player.pause()
+    if !resetPending { player.pause() }
   }
 
   func reset() {
+    #if os(iOS)
+    guard !disposed, !resetPending else { return }
+    player.pause()
+    invalidationLock.withLock { resetting = true }
+    retirement.async(qos: .default, flags: .enforceQoS) { [self] in
+      player.stop()
+      player.reset()
+      timePitch.reset()
+      invalidationLock.withLock { resetting = false }
+    }
+    #else
     player.stop()
     player.reset()
+    #endif
   }
 
   func dispose() {
     guard !disposed else { return }
     disposed = true
+    #if os(iOS)
+    // Output must be silent before returning. Retain only the retired graph
+    // until any pending reset finishes, including when called from deinit.
+    engine.stop()
+    retirement.async(qos: .default, flags: .enforceQoS) { [engine, player, timePitch] in
+      player.stop()
+      engine.disconnectNodeOutput(player)
+      engine.disconnectNodeOutput(timePitch)
+      engine.detach(player)
+      engine.detach(timePitch)
+    }
+    #else
     player.stop()
     engine.stop()
     engine.disconnectNodeOutput(player)
     engine.disconnectNodeOutput(timePitch)
     engine.detach(player)
     engine.detach(timePitch)
+    #endif
   }
 
   deinit {
