@@ -1,6 +1,7 @@
 // Standalone, muted Release probe using only packaged media and a loopback MPD.
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -71,9 +72,10 @@ Future<void> _run(YlPlayerController player, DashServer server) async {
           state.subtitles.selectedTrackId == id &&
           player.isCurrentFramePresented &&
           listEquals(texts, [?expected]);
-      debugPrintSynchronously(
+      stdout.writeln(
         'YL_DASH_CUE ${jsonEncode({'positionMs': at, 'expected': expected, 'labels': texts, 'frame': player.isCurrentFramePresented, 'matches': ok, 'errors': failures.map((e) => e.code).toList()})}',
       );
+      await stdout.flush();
       if (!ok) throw StateError('Unexpected subtitle state');
     }
 
@@ -101,6 +103,9 @@ Future<void> _run(YlPlayerController player, DashServer server) async {
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // devicectl --console captures the app's streams in an iOS Release build.
+  stdout.writeln('YL_DASH_START');
+  await stdout.flush();
   try {
     final original = await rootBundle.loadString(
       'assets/test_media/dash_timeline/gap.mpd',
@@ -146,8 +151,10 @@ Future<void> main() async {
     } finally {
       await server.close();
     }
-    debugPrintSynchronously('YL_DASH_COMPLETE');
+    stdout.writeln('YL_DASH_COMPLETE');
   } on Object catch (error) {
-    debugPrintSynchronously('YL_DASH_ERROR ${error.runtimeType}');
+    stdout.writeln('YL_DASH_ERROR ${error.runtimeType}');
+  } finally {
+    await stdout.flush();
   }
 }

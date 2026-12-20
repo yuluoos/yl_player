@@ -1,0 +1,352 @@
+{
+  "baseline": "6c1995b8e78ad80ea29bb6ef97ff44897edec244",
+  "sourceHash": "84ab7a0c4c030454f135fec5998a5dd5bf6d672265eb9e6527af50826820450a",
+  "device": "iPhone 16",
+  "os": "iOS 27.3",
+  "xcode": "27.3 (27C47)",
+  "flutter": "3.50.0",
+  "temporaryInputChanges": {
+    "packages/yl_player/analysis_options.yaml": "15b14732aca510bc8c0f59f3feefd5e509ebd1fbd1196026c4faeb44c8c29638",
+    "packages/yl_player_android/analysis_options.yaml": "6b30dae6430da2016e17683f9ce5b1ccdaff0e2d1a0f8e834826905f53ee9a4d",
+    "packages/yl_player_apple/analysis_options.yaml": "88a05fea8acb9db6d976dc273cd08a80275f43044479b561a7c1374c653d96a4",
+    "packages/yl_player_platform_interface/analysis_options.yaml": "15b14732aca510bc8c0f59f3feefd5e509ebd1fbd1196026c4faeb44c8c29638",
+    "pubspec.lock": "90695577e1fb1efe7fc59299bdbdde6d061c8198cd6ba2fca7d05e99c3cc3310"
+  },
+  "target": {
+    "target": "physical",
+    "platform": "ios"
+  },
+  "suiteSha256": "fadf4258251f894490c53db4122bb2e8a9b9db524b18476ed78b1318bbd5b7a3",
+  "tests": [
+    "YlAppleHostTests/testFailedReplacementThenReactivationPreservesAcceptedSessionControls()",
+    "YlContainerOutputTests/testAC3SurroundActualPixelsSixChannelPCMAndSeek()",
+    "YlContainerOutputTests/testCodecTrackSwitchPreservesTargetSamplesAndTail()",
+    "YlContainerOutputTests/testDTSActualPixelsPCMAndSeek()",
+    "YlContainerOutputTests/testEAC3ActualPixelsPCMAndSeek()",
+    "YlContainerOutputTests/testFLACActualPixelsPCMAndSeek()",
+    "YlContainerOutputTests/testNonzeroVorbisDelayActualPixelsPCMAndBidirectionalSeek()",
+    "YlContainerOutputTests/testProgramStreamActualPixelsPCMAndBidirectionalSeek()",
+    "YlContainerOutputTests/testStrictOpusVorbisManagedBoundedHardwareActualOutputs()",
+    "YlContainerOutputTests/testStrictProgressiveManagedBoundedHardwareActualOutputs()",
+    "YlContainerOutputTests/testStrictVP9ManagedBoundedHardwareActualOutputs()",
+    "YlDashSampleSourceNativeTests/testProgramAbsoluteFragmentOffsetsSurviveManagedSegmentBaseAndListRanges()",
+    "YlDashSampleSourceNativeTests/testProgramAcceptedVideoFamilySurvivesDeactivationAndEndSeek()",
+    "YlDashSampleSourceNativeTests/testProgramAudioIdentitySurvivesCatalogAddition()",
+    "YlDashSampleSourceNativeTests/testProgramAudioLeadingAndInternalGapsDoNotCompressVideoTime()",
+    "YlDashSampleSourceNativeTests/testProgramBackendClipsThreePointFiveAndSeeksOriginalClock()",
+    "YlDashSampleSourceNativeTests/testProgramBackendIndependentPTOAndNaturalPeriods()",
+    "YlDashSampleSourceNativeTests/testProgramBackendPlaysAndClipsActualHalfSecond()",
+    "YlDashSampleSourceNativeTests/testProgramCancelledCandidateCannotChangeCatalogOrAcceptedOutput()",
+    "YlDashSampleSourceNativeTests/testProgramCompletedPlayHonorsCommandCancellationDuringReload()",
+    "YlDashSampleSourceNativeTests/testProgramCrossCodecResolutionAndBackwardSeekPublishRealHEVCPixels()",
+    "YlDashSampleSourceNativeTests/testProgramFailedCandidatePreservesVideoFamilyForRestoration()",
+    "YlDashSampleSourceNativeTests/testProgramMissingExplicitAudioRejectsCandidateWithoutReplacingAcceptedTrack()",
+    "YlDashSampleSourceNativeTests/testProgramNativeJointBaseline()",
+    "YlDashSampleSourceNativeTests/testProgramSameCodecResolutionChangeAndCapsRemainAuthoritative()",
+    "YlDashSampleSourceNativeTests/testProgramSeekIntoDeclaredEmptyTailCompletesWithoutInventingSamples()",
+    "YlDashSampleSourceNativeTests/testProgramVideoOnlyWaitsForActualCoverageAndResumesAfterDelayedFragment()",
+    "YlDashSampleSourceNativeTests/testPublicProgramLoadCommandsAndManagedPolicy()",
+    "YlFallbackBackendTests/testNetworkFlvReconnectsWholePipelineFromByteZeroAfterEOF()",
+    "YlFallbackBackendTests/testRejectedQualityConstraintKeepsActiveFallbackUsable()",
+    "YlHeaderedProgressivePlaybackTests/testHeaderedMovLoadsRendersAndSeeksWithExplicitAndAutomaticFormat()",
+    "YlHeaderedProgressivePlaybackTests/testHeaderedMp4LoadsRendersAndSeeksWithExplicitAndAutomaticFormat()",
+    "YlManagedFallbackCharacterizationTests/testBoundedFLVRealManagedFixtureMustProgressAndReleasePayload()",
+    "YlManagedFallbackCharacterizationTests/testBoundedSixteenMiBRealManagedFixtureProgressMetricsAndEOF()"
+  ],
+  "summary": {
+    "totalTestCount": 34,
+    "passedTests": 34,
+    "skippedTests": 0,
+    "failedTests": 0
+  },
+  "runtimeWarnings": {
+    "Thread running at User-initiated quality-of-service class waiting on a lower QoS thread running at Default quality-of-service class. Investigate ways to avoid priority inversions": 10,
+    "Thread running at User-interactive quality-of-service class waiting on a lower QoS thread running at Default quality-of-service class. Investigate ways to avoid priority inversions": 18
+  },
+  "joint": {
+    "rawSha256": "d358b6aa5a4fe7501e8791e73aab8c78762d6052724b8000f62e65d152c4706d",
+    "limits": {
+      "fixtures": [
+        "manifest",
+        "independent-pto",
+        "clip-end",
+        "cross-codec",
+        "resolution"
+      ],
+      "runs": 3,
+      "maxAbsoluteDeltaUs": 30000,
+      "maxOutputGapExcessMs": 700
+    },
+    "passed": true,
+    "summary": {
+      "manifest": {
+        "runs": 3,
+        "rows": 576,
+        "missingAudioPairs": 0,
+        "deltaUs": {
+          "minimum": -22738,
+          "maximum": 0,
+          "absoluteMaximum": 22738,
+          "absoluteP95": 18269
+        },
+        "rawDeltaUs": null,
+        "periodWaitMs": {
+          "minimum": 195,
+          "maximum": 214,
+          "p95": 214
+        },
+        "transitionOutputGapExcessMs": {
+          "minimum": 278.501,
+          "maximum": 301.502,
+          "p95": 301.502
+        },
+        "readyMs": {
+          "minimum": 24.83920834492892,
+          "maximum": 40.914666664320976,
+          "p95": 40.914666664320976
+        },
+        "elapsedMs": {
+          "minimum": 8520.063416683115,
+          "maximum": 8543.088166625239,
+          "p95": 8543.088166625239
+        },
+        "peakBytes": {
+          "minimum": 19916666,
+          "maximum": 19916928,
+          "p95": 19916928
+        },
+        "releasedBytes": {
+          "minimum": 0,
+          "maximum": 0,
+          "p95": 0
+        }
+      },
+      "independent-pto": {
+        "runs": 3,
+        "rows": 288,
+        "missingAudioPairs": 0,
+        "deltaUs": {
+          "minimum": -25990,
+          "maximum": 0,
+          "absoluteMaximum": 25990,
+          "absoluteP95": 17988
+        },
+        "rawDeltaUs": null,
+        "periodWaitMs": null,
+        "transitionOutputGapExcessMs": null,
+        "readyMs": {
+          "minimum": 41.54645832022652,
+          "maximum": 42.1293749823235,
+          "p95": 42.1293749823235
+        },
+        "elapsedMs": {
+          "minimum": 4190.442375023849,
+          "maximum": 4210.408583283424,
+          "p95": 4210.408583283424
+        },
+        "peakBytes": {
+          "minimum": 19916799,
+          "maximum": 19916928,
+          "p95": 19916928
+        },
+        "releasedBytes": {
+          "minimum": 0,
+          "maximum": 0,
+          "p95": 0
+        }
+      },
+      "clip-end": {
+        "runs": 3,
+        "rows": 252,
+        "missingAudioPairs": 0,
+        "deltaUs": {
+          "minimum": -22250,
+          "maximum": 0,
+          "absoluteMaximum": 22250,
+          "absoluteP95": 17719
+        },
+        "rawDeltaUs": null,
+        "periodWaitMs": null,
+        "transitionOutputGapExcessMs": null,
+        "readyMs": {
+          "minimum": 36.58141667256132,
+          "maximum": 44.38345832750201,
+          "p95": 44.38345832750201
+        },
+        "elapsedMs": {
+          "minimum": 3690.971041622106,
+          "maximum": 3695.317249977961,
+          "p95": 3695.317249977961
+        },
+        "peakBytes": {
+          "minimum": 19908474,
+          "maximum": 19916854,
+          "p95": 19916854
+        },
+        "releasedBytes": {
+          "minimum": 0,
+          "maximum": 0,
+          "p95": 0
+        }
+      },
+      "cross-codec": {
+        "runs": 3,
+        "rows": 216,
+        "missingAudioPairs": 0,
+        "deltaUs": {
+          "minimum": -23253,
+          "maximum": 0,
+          "absoluteMaximum": 23253,
+          "absoluteP95": 18385
+        },
+        "rawDeltaUs": null,
+        "periodWaitMs": {
+          "minimum": 110,
+          "maximum": 121,
+          "p95": 121
+        },
+        "transitionOutputGapExcessMs": {
+          "minimum": 186.304,
+          "maximum": 202.868,
+          "p95": 202.868
+        },
+        "readyMs": {
+          "minimum": 37.5292917015031,
+          "maximum": 43.23579167248681,
+          "p95": 43.23579167248681
+        },
+        "elapsedMs": {
+          "minimum": 3433.9381250320002,
+          "maximum": 3465.917666675523,
+          "p95": 3465.917666675523
+        },
+        "peakBytes": {
+          "minimum": 20565478,
+          "maximum": 20920844,
+          "p95": 20920844
+        },
+        "releasedBytes": {
+          "minimum": 0,
+          "maximum": 0,
+          "p95": 0
+        }
+      },
+      "resolution": {
+        "runs": 3,
+        "rows": 216,
+        "missingAudioPairs": 0,
+        "deltaUs": {
+          "minimum": -21842,
+          "maximum": 0,
+          "absoluteMaximum": 21842,
+          "absoluteP95": 18079
+        },
+        "rawDeltaUs": null,
+        "periodWaitMs": {
+          "minimum": 110,
+          "maximum": 113,
+          "p95": 113
+        },
+        "transitionOutputGapExcessMs": {
+          "minimum": 187.017,
+          "maximum": 201.35,
+          "p95": 201.35
+        },
+        "readyMs": {
+          "minimum": 34.83916661934927,
+          "maximum": 41.863916674628854,
+          "p95": 41.863916674628854
+        },
+        "elapsedMs": {
+          "minimum": 3437.0255833491683,
+          "maximum": 3444.689041643869,
+          "p95": 3444.689041643869
+        },
+        "peakBytes": {
+          "minimum": 20597036,
+          "maximum": 20959532,
+          "p95": 20959532
+        },
+        "releasedBytes": {
+          "minimum": 0,
+          "maximum": 0,
+          "p95": 0
+        }
+      }
+    }
+  },
+  "subtitleRelease": {
+    "entry": "packages/yl_player/example/tool/dash_subtitle_recovery.dart",
+    "entrySha256": "3ca09ec8d1aa1d834d6b56a82d5630498278db8c7be019aeac9cd251baf352a6",
+    "appFrameworkSha256": "ccf6436f2d03b6b788103d8ff10b3296269edb17db94402b97bb40b9d9a00d1a",
+    "cues": [
+      {
+        "positionMs": 614,
+        "expected": "P0 A",
+        "labels": [
+          "P0 A"
+        ],
+        "frame": true,
+        "matches": true,
+        "errors": []
+      },
+      {
+        "positionMs": 2545,
+        "expected": "P0 B",
+        "labels": [
+          "P0 B"
+        ],
+        "frame": true,
+        "matches": true,
+        "errors": []
+      },
+      {
+        "positionMs": 3560,
+        "expected": "P0 B",
+        "labels": [
+          "P0 B"
+        ],
+        "frame": true,
+        "matches": true,
+        "errors": [
+          "subtitle.malformed"
+        ]
+      },
+      {
+        "positionMs": 4583,
+        "expected": null,
+        "labels": [],
+        "frame": true,
+        "matches": true,
+        "errors": [
+          "subtitle.malformed",
+          "subtitle.malformed"
+        ]
+      },
+      {
+        "positionMs": 5567,
+        "expected": null,
+        "labels": [],
+        "frame": true,
+        "matches": true,
+        "errors": [
+          "subtitle.malformed",
+          "subtitle.malformed"
+        ]
+      },
+      {
+        "positionMs": 7536,
+        "expected": "P1 B",
+        "labels": [
+          "P1 B"
+        ],
+        "frame": true,
+        "matches": true,
+        "errors": [
+          "subtitle.malformed",
+          "subtitle.malformed"
+        ]
+      }
+    ]
+  }
+}

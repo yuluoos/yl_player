@@ -3588,6 +3588,31 @@
       "path": "docs/superpowers/reports/evidence/2026-12-20-pub-runtime-files/checks.json",
       "sha256": "f7f0791d920a11d45a37eda395842f2d403b3148cd13a6e248c2d5135af9de6f",
       "kind": "report"
+    },
+    "iphone16-physical-1220": {
+      "path": "docs/superpowers/reports/2026-12-20-iphone16-playback.md",
+      "sha256": "a37928ed791d057af52d6c9554546a6ff3128fdab5e38a1ecb814bcc9cb48830",
+      "kind": "report"
+    },
+    "iphone16-native-1220": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-iphone16-playback/native.json",
+      "sha256": "0d412203ee78a3b8e791e491a35eca2bfb98fa0ad8fdf7f925de31964fe391ce",
+      "kind": "report"
+    },
+    "iphone16-release-1220": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-iphone16-playback/release.json",
+      "sha256": "5304befc82604e502ae2bba89716d36dd0a94908371c7f180b132cc6d4002d10",
+      "kind": "report"
+    },
+    "iphone16-joint-1220": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-iphone16-playback/joint.jsonl",
+      "sha256": "d358b6aa5a4fe7501e8791e73aab8c78762d6052724b8000f62e65d152c4706d",
+      "kind": "report"
+    },
+    "iphone16-formats-1220": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-iphone16-playback/formats.jsonl",
+      "sha256": "3132807f207249f70972dcee7673c8a7d93d8514933e68c1a792d4445ae5de54",
+      "kind": "report"
     }
   },
   "rows": [
@@ -3627,7 +3652,6 @@
       "verification": "not_run",
       "evidence": [
         "remaining-main-merge-20261027",
-        "remaining-local-acceptance-20261028",
         "abr-recovery-20261027",
         "abr-penalty-recovery-20261027",
         "abr-auto-recovery-20261027",
@@ -3645,7 +3669,8 @@
         "ios-public-transport-20261028",
         "abr-main-merge-20261029",
         "network-root-followup-20261030",
-        "ios-dash-rebuffer-20261104"
+        "ios-dash-rebuffer-20261104",
+        "iphone16-physical-1220"
       ],
       "acceptance": null,
       "nextAction": "qualify-minimum-os-repeat-long-run-and-physical-output-after-controlled-25s-rebuffer-and-policy-pass"
@@ -3717,7 +3742,6 @@
       "verification": "not_run",
       "evidence": [
         "p01",
-        "remaining-local-acceptance-20261028",
         "abr-frame-retention-20261027",
         "ios-device-recovery-causes-20261027",
         "ios-device-stall-followup-20261027",
@@ -3735,7 +3759,8 @@
         "ios-postcommit-failure-20261028",
         "dart-credential-race-20261028",
         "ios-dash-rebuffer-20261104",
-        "dash-subtitle-recovery-1220"
+        "dash-subtitle-recovery-1220",
+        "iphone16-physical-1220"
       ],
       "acceptance": null,
       "nextAction": "complete-full-device-period-and-output-acceptance-preserving-controlled-25s-rebuffer-pass"
@@ -3798,7 +3823,10 @@
         "remaining-local-acceptance-20261028",
         "apple-disc-playback-20261127",
         "iphone16-dvd-mpeg2-20261130",
-        "physical-ios-native-5ab4ccb2"
+        "physical-ios-native-5ab4ccb2",
+        "iphone16-physical-1220",
+        "iphone16-native-1220",
+        "iphone16-formats-1220"
       ],
       "acceptance": null,
       "nextAction": "qualify-exact-software-device-and-thermal-budget"
@@ -4042,7 +4070,11 @@
         "main-ci-device-check-20261126",
         "apple-disc-playback-20261127",
         "iphone16-dvd-mpeg2-20261130",
-        "physical-ios-native-5ab4ccb2"
+        "physical-ios-native-5ab4ccb2",
+        "iphone16-physical-1220",
+        "iphone16-native-1220",
+        "iphone16-release-1220",
+        "iphone16-formats-1220"
       ],
       "acceptance": null,
       "nextAction": "qualify-remaining-ios-devices-minimum-os-and-output-boundaries"
@@ -4168,7 +4200,10 @@
         "p05",
         "remaining-acceptance-20261026",
         "remaining-main-merge-20261027",
-        "remaining-local-acceptance-20261028"
+        "remaining-local-acceptance-20261028",
+        "iphone16-physical-1220",
+        "iphone16-native-1220",
+        "iphone16-release-1220"
       ],
       "acceptance": null,
       "nextAction": "measure-three-protocols-and-freeze-mode-targets"
@@ -4232,7 +4267,11 @@
         "remaining-local-acceptance-20261028",
         "ios-format-physical-followup-20261029",
         "dash-subtitle-recovery-1220",
-        "dash-subtitle-recovery-checks-1220"
+        "dash-subtitle-recovery-checks-1220",
+        "iphone16-physical-1220",
+        "iphone16-native-1220",
+        "iphone16-release-1220",
+        "iphone16-joint-1220"
       ],
       "acceptance": null,
       "nextAction": "finish-cross-period-output-and-device-matrix"
@@ -4357,7 +4396,10 @@
         "remaining-local-acceptance-20261028",
         "current-candidate-20261125",
         "dash-subtitle-recovery-1220",
-        "dash-subtitle-recovery-checks-1220"
+        "dash-subtitle-recovery-checks-1220",
+        "iphone16-physical-1220",
+        "iphone16-native-1220",
+        "iphone16-release-1220"
       ],
       "acceptance": null,
       "nextAction": "complete-physical-protected-hdr-subtitle-and-sync-acceptance"
@@ -5196,7 +5238,9 @@
         "p08",
         "remaining-acceptance-20261026",
         "remaining-main-merge-20261027",
-        "remaining-local-acceptance-20261028"
+        "remaining-local-acceptance-20261028",
+        "iphone16-physical-1220",
+        "iphone16-release-1220"
       ],
       "acceptance": null,
       "nextAction": "verify-real-route-interruption-background-and-peers"

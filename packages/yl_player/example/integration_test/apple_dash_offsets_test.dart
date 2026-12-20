@@ -116,19 +116,21 @@ void main() {
         );
         expect(low.videoSelection.isAutomatic, isTrue);
         expect(low.sessionId, session.id);
-        final invalid = await DashServer.start(
+        // A segment can start before the presentation offset. The programme
+        // route clips it and attempts to fetch the missing initialization.
+        final missing = await DashServer.start(
           manifestOverride: '''
 <MPD type="static" mediaPresentationDuration="PT4S"><Period duration="PT4S">
 <AdaptationSet contentType="video" mimeType="video/mp4"><Representation id="v" codecs="avc1.42c01e" bandwidth="350000" width="320" height="180">
 <SegmentTemplate timescale="10" presentationTimeOffset="100" initialization="init.m4s" media="\$Time\$.m4s"><SegmentTimeline><S t="99" d="40"/></SegmentTimeline></SegmentTemplate>
 </Representation></AdaptationSet></Period></MPD>''',
         );
-        addTearDown(invalid.close);
+        addTearDown(missing.close);
         await expectLater(
-          player.load(YlNetworkSource(invalid.automaticUri)),
-          failureCode(YlFailureCodes.containerUnsupported),
+          player.load(YlNetworkSource(missing.automaticUri)),
+          failureCode('network.http_status.404'),
         );
-        expect(invalid.childRequests, isEmpty);
+        expect(missing.childRequests.map((r) => r.path), contains('/init.m4s'));
         expect(player.state.sessionId, session.id);
         final before = player.state.timeline.position;
         await stateWhere(

@@ -88,7 +88,7 @@ void main() {
   );
 
   testWidgets(
-    'seven unsupported timeline dimensions fail before media and preserve active session',
+    'zero-duration DASH segments fail before media and preserve active session',
     (tester) async {
       final server = await DashServer.start(timelineMarkers: true);
       addTearDown(server.close);
@@ -108,9 +108,13 @@ void main() {
         final mpd = await rootBundle.loadString(
           'assets/test_media/dash_timeline/${row['mpd']}',
         );
+        // The original seven timelines are valid on the programme route.
+        // dash_program_periods_test exercises their unmodified playback.
+        final invalid = mpd.replaceFirst(RegExp(r' d="[0-9]+"'), ' d="0"');
+        expect(invalid, isNot(mpd), reason: row['id'] as String);
         final candidate = await DashServer.start(
           timelineMarkers: true,
-          manifestOverride: mpd,
+          manifestOverride: invalid,
         );
         try {
           await expectLater(

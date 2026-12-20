@@ -127,7 +127,7 @@ void main() {
         addTearDown(invalid.close);
         await expectLater(
           player.load(YlNetworkSource(invalid.automaticUri)),
-          failureCode(YlFailureCodes.containerUnsupported),
+          failureCode(YlFailureCodes.dashManifestInvalid),
         );
         expect(invalid.childRequests, isEmpty);
         expect(player.state.sessionId, session.id);

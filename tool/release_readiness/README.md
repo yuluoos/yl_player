@@ -44,6 +44,9 @@ REG-DIAG 仍缺授权 DRM 等真实错误场景，本轮未新增整组通过。
 [发布包运行时文件和 CI 复核](../../docs/superpowers/reports/2026-12-20-pub-runtime-files.md)
 记录了九个包的正常打包与缺文件对照、包间依赖检查和主包清单变更时的原生任务选择。
 正式分发和托管 CI 仍需复验。
+[iPhone 16 真机播放复核](../../docs/superpowers/reports/2026-12-20-iphone16-playback.md)
+记录了 34 项 XCTest、30 项 Release 集成测试、DASH 首轮及定向补验、73 项格式检查和 15 轮音画联合观测。
+已校正 DASH 的旧断言，最低系统、长播及物理输出等整组条件仍未满足。
 下方按日期保留的设备记录只描述当时的验收范围。
 
 判断当前结果时，先看 `releaseReady`、`currentPasses` 和 `blockerCounts`。
