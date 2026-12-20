@@ -69,8 +69,8 @@ class PlayerV2GateTest(unittest.TestCase):
         self.assertNotIn("PLAYER_V2_STEP android-jvm-unit", result.stdout)
         self.assertNotIn("PLAYER_V2_STEP apple-ios-native-unit", result.stdout)
 
-    def test_root_dependency_files_select_both_native_unit_shards(self) -> None:
-        for path in ("pubspec.lock", "pubspec.yaml"):
+    def test_shared_dependencies_select_both_native_unit_shards(self) -> None:
+        for path in ("pubspec.lock", "pubspec.yaml", "packages/yl_player/pubspec.yaml"):
             for stage, marker in (("android-unit", "android-jvm-unit"),
                                   ("apple-unit", "apple-ios-native-unit")):
                 with self.subTest(path=path, stage=stage):
@@ -86,6 +86,7 @@ class PlayerV2GateTest(unittest.TestCase):
         selection = workflow.split("      - id: select\n", 1)[1].split("\n  foundation:", 1)[0]
         shell = textwrap.dedent(selection.split("        run: |\n", 1)[1])
         cases = (("pubspec.lock", "add", "true"), ("pubspec.yaml", "add", "true"),
+                 ("packages/yl_player/pubspec.yaml", "add", "true"),
                  ("docs/release-notes.md", "add", "false"),
                  ("packages/yl_player_platform_interface/播放.dart", "add", "true"),
                  ('packages/yl_player_platform_interface/a"b.dart', "add", "true"),

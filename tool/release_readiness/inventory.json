@@ -3578,6 +3578,16 @@
       "path": "docs/superpowers/reports/evidence/2026-12-20-dash-subtitle-recovery/acceptance/macos-reg-net.json",
       "sha256": "98ef959f2264c0ef6a0f69ee27b2a515869207332ade13afe539f7350ed1f9d2",
       "kind": "acceptance"
+    },
+    "pub-runtime-files-1220": {
+      "path": "docs/superpowers/reports/2026-12-20-pub-runtime-files.md",
+      "sha256": "3a5e7fd94953642c67f524fa40b94ffe559672370ff068b4418a17789d4c7b32",
+      "kind": "report"
+    },
+    "pub-runtime-checks-1220": {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-pub-runtime-files/checks.json",
+      "sha256": "f7f0791d920a11d45a37eda395842f2d403b3148cd13a6e248c2d5135af9de6f",
+      "kind": "report"
     }
   },
   "rows": [
@@ -5724,8 +5734,8 @@
         "ios-release-consumers-20261218",
         "android-release-bundle-20261218",
         "android-split-playback-20261218",
-        "resolver-release-inputs-20261218",
-        "macos-resolver-release-20261218"
+        "macos-resolver-release-20261218",
+        "pub-runtime-files-1220"
       ],
       "acceptance": null,
       "nextAction": "adopt-reviewed-tvs-node-build-and-qualify-signed-distributions-and-remaining-consumer-scenarios"
@@ -5753,9 +5763,9 @@
         "apple-1202-artifact",
         "local-release-20261217",
         "local-release-checks-20261217",
-        "pub-archives-20261217",
-        "pub-archive-checks-20261217",
-        "release-ci-215-20261218"
+        "release-ci-215-20261218",
+        "pub-runtime-files-1220",
+        "pub-runtime-checks-1220"
       ],
       "acceptance": null,
       "nextAction": "run-hosted-ci-and-release-gate-on-reviewed-source"

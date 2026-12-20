@@ -1,0 +1,196 @@
+{
+  "baseline": "8f0411b186fa48ae2596847da1a8d293d4a37ac4",
+  "sourceHash": "84ab7a0c4c030454f135fec5998a5dd5bf6d672265eb9e6527af50826820450a",
+  "host": "macOS 27.2 arm64",
+  "flutter": "3.50.0",
+  "dart": "3.14.0",
+  "workspaceLockSha256": "6eb931531ba406893ba260af8588618c98eb2630f768c1ea52b4c742bb8b284d",
+  "temporaryLockSha256": "90695577e1fb1efe7fc59299bdbdde6d061c8198cd6ba2fca7d05e99c3cc3310",
+  "checkedInputs": {
+    ".github/workflows/ci.yml": "2d57b0391be02d58a052a35426b2c7f9f372b56b8435ef3fa2a5cbed3f7f214a",
+    "tool/check_player_v2.sh": "735e587e1d31e09f20911dbe4bf8b703d06598e841efe792ea213b310e2bfaae",
+    "tool/check_publication.sh": "75ac1495b4da94bfe8548d8c7c1549b6489afb2e06192ed48a0ffedb848ce23d",
+    "tool/test_player_v2_gate.py": "1554a9827b9e7e178cb2bc43388b0a51eb99d1b85d6a8d3579727c8ce1f64902",
+    "tool/test_pub_archive.py": "371129bbe4a9413591c8892d46cf5c1130b8636f97f80c8bf81a2e7c0bee93a4",
+    "tool/verify_pub_archive.py": "f99ed7d8e582da0749fa8d606ed553c1b6c0700c7dedf53978474589cbe4f022"
+  },
+  "tests": {
+    "beforeFailures": {
+      "archivePaths": 43,
+      "mainPackageSelection": 3,
+      "runtimeConstraints": 6
+    },
+    "afterPassed": {
+      "toolsAndReadiness": 48,
+      "consumerChecks": 36,
+      "appleLinkInspection": 6
+    }
+  },
+  "packages": {
+    "yl_player": {
+      "files": 67,
+      "required": 65,
+      "contentSha256": "ef1b3732d3faf61852b72609e3f121890def2f41bfa32060a48a8f276f5b657e",
+      "omitted": "lib/src/subtitles/text_subtitle_runtime.dart",
+      "pubWarningsWithOmission": 0,
+      "previouslyRejected": false,
+      "nowRejected": true
+    },
+    "yl_player_android": {
+      "files": 292,
+      "required": 128,
+      "contentSha256": "3b295835d1f1dff63a53b601ee30f06aa89ac7f391e92b1594a4eba1dc9e26fc",
+      "omitted": "android/src/main/java/androidx/media3/exoplayer/dash/manifest/YlSegmentClockAccess.java",
+      "pubWarningsWithOmission": 0,
+      "previouslyRejected": false,
+      "nowRejected": true
+    },
+    "yl_player_apple": {
+      "files": 181,
+      "required": 155,
+      "contentSha256": "c51759050898fccddd2d28a349d2da484b76d913d4eb17d5fdaa47f15f4f4c48",
+      "omitted": "darwin/yl_player_apple/Package.swift",
+      "pubWarningsWithOmission": 0,
+      "previouslyRejected": false,
+      "nowRejected": true
+    },
+    "yl_player_cast": {
+      "files": 116,
+      "required": 18,
+      "contentSha256": "32d57737c2498657c302ed2b5da07a13d2731406f9ae994d87b704b71af8ee2f",
+      "omitted": "android/src/main/kotlin/dev/ylplayer/cast/YlPlayerCastPlugin.kt",
+      "pubWarningsWithOmission": 0,
+      "previouslyRejected": false,
+      "nowRejected": true
+    },
+    "yl_player_cast_player_adapter": {
+      "files": 6,
+      "required": 5,
+      "contentSha256": "603f0a2edfe4350ae2a54f4167be1a9f6ff786da01c6bb8fca1d151ebd391fbb",
+      "omitted": "lib/yl_player_cast_player_adapter.dart",
+      "pubWarningsWithOmission": 0,
+      "previouslyRejected": false,
+      "nowRejected": true
+    },
+    "yl_player_media_core": {
+      "files": 112,
+      "required": 51,
+      "contentSha256": "6febc5935b5fb1b32127b34fdbde0e28b4db101370b1b696792823a4163823e0",
+      "omitted": "darwin/yl_player_media_core/Sources/yl_player_media_core/RTMP/YlRtmpProtocol.swift",
+      "pubWarningsWithOmission": 0,
+      "previouslyRejected": false,
+      "nowRejected": true
+    },
+    "yl_player_media_delivery": {
+      "files": 18,
+      "required": 17,
+      "contentSha256": "30e2fd77a50c637861e4c7af733996c2ada30401dad83da044a91c87858b1f6f",
+      "omitted": "darwin/yl_player_media_delivery/Sources/yl_player_media_delivery/YlMediaDeliveryEngine.swift",
+      "pubWarningsWithOmission": 0,
+      "previouslyRejected": false,
+      "nowRejected": true
+    },
+    "yl_player_platform_interface": {
+      "files": 54,
+      "required": 40,
+      "contentSha256": "c3c57381f94bd393b7165e29cc448b1132a6437100df10115657b67f6a51faf7",
+      "omitted": "lib/src/model/failure.dart",
+      "pubWarningsWithOmission": 0,
+      "previouslyRejected": false,
+      "nowRejected": true
+    },
+    "yl_player_source_resolver": {
+      "files": 146,
+      "required": 33,
+      "contentSha256": "cc27c23a2d0ac30ab4003ccc4b5518d3515297dde2106e8ff47f2d2947a688da",
+      "omitted": "lib/src/native_runtime.dart",
+      "pubWarningsWithOmission": 0,
+      "previouslyRejected": true,
+      "nowRejected": true
+    }
+  },
+  "retainedEvidence": {
+    "resolver-release-inputs-20261218": {
+      "path": "docs/superpowers/reports/2026-12-18-resolver-release-inputs.md",
+      "sha256": "ad454290547fa0d6f1b31be6b18f0e9a29f4a3b1f736bfadef123ec5fec8540c",
+      "kind": "report"
+    },
+    "pub-archives-20261217": {
+      "path": "docs/superpowers/reports/2026-12-17-pub-archives.md",
+      "sha256": "ccf075308941b8086801bd64c014db53dbd83eae452aea2c0f7d2c7cdd8a63d4",
+      "kind": "report"
+    },
+    "pub-archive-checks-20261217": {
+      "path": "docs/superpowers/reports/evidence/2026-12-17-pub-archives/checks.json",
+      "sha256": "c24e7f8de64a70672dc00d4b65f3ae4b9861d41cc992fd48131002706f7eb05b",
+      "kind": "report"
+    }
+  },
+  "androidConsumer": {
+    "case": "android",
+    "manager": "flutter-gradle",
+    "compileSdk": 36,
+    "minSdk": 24,
+    "java": 17,
+    "release": {
+      "sha256": "00615accab60ae88ac65635c05ff6874020e747c8a90bc3e509851f7db14e01e",
+      "jniSha256": {
+        "lib/arm64-v8a/libyl_player_ffmpeg.so": "5452fe25d232a95e633471e9507d9f6cc92590d2e4b142a9526e5c4fbf300c3c",
+        "lib/armeabi-v7a/libyl_player_ffmpeg.so": "8d5ff18e27ddfde6e4e793f8665348aa8d67e024a3303e4e4ddf5014506187b9",
+        "lib/x86_64/libyl_player_ffmpeg.so": "aac0aa5baa0b54a5c8294f0e03888c9630aa211439dbd9611b4bfc15e1bdf86d"
+      },
+      "resolverSha256": {
+        "lib/arm64-v8a/libyl_script_runtime.so": "11cdb65c972ea6bca5cab6add9c5459b5a700457aa0e89dd4cfc23e3711d73e4",
+        "lib/armeabi-v7a/libyl_script_runtime.so": "a4b5cfc264204c97efe1b704d1bceba35bb17df2bc2f434bc1c906635fc99af0",
+        "lib/x86_64/libyl_script_runtime.so": "925e50b299533cbd8b59d2815fc62d4a8249ff89b6899255eccb969f3f67948f"
+      },
+      "bridgeDescriptorPresent": true,
+      "nativeMethodCount": 25,
+      "jniCallbacksVerified": true,
+      "zipalign16KiB": true,
+      "elf16KiBCount": 12,
+      "mappingSha256": "3dcc911ba345c1f95edca925a221499b82a1de22c329e08a507b20c18cdea154"
+    },
+    "bundle": {
+      "sha256": "bc8dea61a95907d4ace9a2b0feb85ba5d4d148b3974e8632768c9fb7811088cf",
+      "bundletool": "1.18.3",
+      "variants": {
+        "24": {
+          "master": "splits/base-master.apk",
+          "arm64-v8a": "splits/base-arm64_v8a.apk",
+          "armeabi-v7a": "splits/base-armeabi_v7a.apk",
+          "x86_64": "splits/base-x86_64.apk"
+        },
+        "29": {
+          "master": "splits/base-master_2.apk",
+          "arm64-v8a": "splits/base-arm64_v8a_2.apk",
+          "armeabi-v7a": "splits/base-armeabi_v7a_2.apk",
+          "x86_64": "splits/base-x86_64_2.apk"
+        },
+        "32": {
+          "master": "splits/base-master_3.apk",
+          "arm64-v8a": "splits/base-arm64_v8a_3.apk",
+          "armeabi-v7a": "splits/base-armeabi_v7a_3.apk",
+          "x86_64": "splits/base-x86_64_3.apk"
+        }
+      },
+      "apkCount": 12,
+      "jniCallbacksVerified": true,
+      "zipalign16KiB": true,
+      "splitsSha256": "998e9e29ccccf631cc42a94c7b9dce0b6675f1c40c764de378f5c4669eb3ba75"
+    },
+    "debugSha256": "d2634c930fd1d8c4b69b2601010681c9fc603224c8b875de58783195c9d1ae36",
+    "linkedPackages": [
+      "yl_player_android",
+      "yl_player_platform_interface",
+      "yl_player_source_resolver"
+    ],
+    "scope": "Independent build from listed files. Unsigned release APK. No install or device run."
+  },
+  "allPackages": {
+    "target": "android-arm64 debug Flutter kernel, no native Apple link or execution",
+    "entry": "import 'package:flutter/foundation.dart';\nimport 'package:yl_player/yl_player.dart' as p0;\nimport 'package:yl_player_android/yl_player_android.dart' as p1;\nimport 'package:yl_player_apple/yl_player_apple.dart' as p2;\nimport 'package:yl_player_cast/yl_player_cast.dart' as p3;\nimport 'package:yl_player_cast_player_adapter/yl_player_cast_player_adapter.dart' as p4;\nimport 'package:yl_player_media_delivery/yl_player_media_delivery.dart' as p5;\nimport 'package:yl_player_platform_interface/yl_player_platform_interface.dart' as p6;\nimport 'package:yl_player_source_resolver/yl_player_source_resolver.dart' as p7;\nexport 'package:yl_player_media_core/yl_player_media_core.dart';\nvoid main() {\n  debugPrint(<Type>[\n    p0.YlPlayerController,\n    p1.YlPlayerAndroid,\n    p2.YlPlayerApple,\n    p3.YlCastController,\n    p4.YlPlayerCastAdapter,\n    p5.YlMediaDelivery,\n    p6.YlFailure,\n    p7.YlScriptResolver,\n  ].join(', '));\n}\n",
+    "pubspec": "name: yl_pub_inputs\npublish_to: none\nenvironment:\n  sdk: ^3.12.0\ndependencies:\n  flutter:\n    sdk: flutter\n  yl_player: ^0.3.0-dev.8\n  yl_player_android: ^0.3.0-dev.8\n  yl_player_apple: ^0.3.0-dev.8\n  yl_player_cast: ^0.3.0-dev.8\n  yl_player_cast_player_adapter: ^0.3.0-dev.8\n  yl_player_media_core: ^0.3.0-dev.8\n  yl_player_media_delivery: ^0.3.0-dev.8\n  yl_player_platform_interface: ^0.3.0-dev.8\n  yl_player_source_resolver: ^0.3.0-dev.8\ndependency_overrides:\n  yl_player:\n    path: ../packed/packages/yl_player\n  yl_player_android:\n    path: ../packed/packages/yl_player_android\n  yl_player_apple:\n    path: ../packed/packages/yl_player_apple\n  yl_player_cast:\n    path: ../packed/packages/yl_player_cast\n  yl_player_cast_player_adapter:\n    path: ../packed/packages/yl_player_cast_player_adapter\n  yl_player_media_core:\n    path: ../packed/packages/yl_player_media_core\n  yl_player_media_delivery:\n    path: ../packed/packages/yl_player_media_delivery\n  yl_player_platform_interface:\n    path: ../packed/packages/yl_player_platform_interface\n  yl_player_source_resolver:\n    path: ../packed/packages/yl_player_source_resolver\n",
+    "kernelSha256": "6dfbe148bad93589b4f648f1f627ee29f2e16c8528f5c0bc8e9f25c967d545d5"
+  }
+}

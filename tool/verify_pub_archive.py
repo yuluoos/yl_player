@@ -3,6 +3,7 @@
 import json
 from pathlib import Path
 import re
+import subprocess
 import sys
 
 
@@ -11,6 +12,15 @@ JNI = "android/src/main/jniLibs"
 FRAMEWORK = "darwin/yl_player_media_core/Frameworks/YlFFmpegBridge.xcframework"
 MAC_BRIDGE = f"{FRAMEWORK}/macos-arm64_x86_64/YlFFmpegBridge.framework"
 EXAMPLE = {"example/lib/main.dart", "example/README.md"}
+ANDROID_PLUGINS = {
+    "yl_player_android": "dev/ylplayer/yl_player_android/YlPlayerAndroidPlugin.kt",
+    "yl_player_cast": "dev/ylplayer/cast/YlPlayerCastPlugin.kt",
+}
+APPLE_PLUGINS = {
+    "yl_player_apple": "YlPlayerApplePlugin.swift",
+    "yl_player_media_core": "YlPlayerMediaCorePlugin.swift",
+    "yl_player_media_delivery": "YlPlayerMediaDeliveryPlugin.swift",
+}
 
 
 def archive_files(package, output):
@@ -38,9 +48,30 @@ def archive_files(package, output):
 
 
 def required_files(package):
-    required = {"LICENSE", "pubspec.yaml"}
+    required = {"LICENSE", "pubspec.yaml", "README.md", "CHANGELOG.md", f"lib/{package}.dart"}
+    # Pub filters the checkout through ignore rules. Compare its listing to
+    # tracked runtime inputs, independently of those rules and local builds.
+    roots = ["lib/", "LICENSES/", "THIRD_PARTY_NOTICES.md"]
+    if package in ANDROID_PLUGINS:
+        roots.append("android/src/main/")
+        required.update({
+            "android/build.gradle.kts", "android/src/main/AndroidManifest.xml",
+            f"android/src/main/kotlin/{ANDROID_PLUGINS[package]}",
+        })
+    if package in APPLE_PLUGINS:
+        sources = f"darwin/{package}/Sources/{package}"
+        roots.append(f"{sources}/")
+        required.update({
+            f"darwin/{package}.podspec", f"darwin/{package}/Package.swift",
+            f"{sources}/{APPLE_PLUGINS[package]}",
+        })
+    tracked = subprocess.run(
+        ["git", "ls-files", "-z", "--", *roots],
+        cwd=ROOT / "packages" / package, capture_output=True, check=True,
+    ).stdout.decode("utf-8")
+    required.update(path for path in tracked.split("\0") if path)
     if package == "yl_player":
-        required.update(EXAMPLE | {"lib/yl_player.dart"})
+        required.update(EXAMPLE)
     elif package == "yl_player_source_resolver":
         # The consumer compiles this runtime from the published source files.
         required.update({
@@ -102,5 +133,5 @@ if __name__ == "__main__":
     name, log = sys.argv[1:]
     try:
         verify(name, archive_files(name, Path(log).read_text(encoding="utf-8")))
-    except (OSError, ValueError, KeyError) as error:
+    except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as error:
         sys.exit(f"{name} archive validation failed: {error}")

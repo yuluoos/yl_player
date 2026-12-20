@@ -96,12 +96,12 @@ collect_changes() {
 
 affects_android() {
   [ "$changed_paths" = '*' ] || printf '%s\n' "$changed_paths" | grep -Eq \
-    '^(packages/yl_player_android/|packages/yl_player_platform_interface/|packages/yl_player/(lib|example)/|pubspec\.(yaml|lock)$|tool/|\.github/workflows/)'
+    '^(packages/yl_player_android/|packages/yl_player_platform_interface/|packages/yl_player/((lib|example)/|pubspec\.yaml$)|pubspec\.(yaml|lock)$|tool/|\.github/workflows/)'
 }
 
 affects_apple() {
   [ "$changed_paths" = '*' ] || printf '%s\n' "$changed_paths" | grep -Eq \
-    '^(packages/yl_player_apple/|packages/yl_player_media_core/|packages/yl_player_media_delivery/|packages/yl_player_platform_interface/|packages/yl_player/(lib|example)/|pubspec\.(yaml|lock)$|tool/|\.github/workflows/)'
+    '^(packages/yl_player_apple/|packages/yl_player_media_core/|packages/yl_player_media_delivery/|packages/yl_player_platform_interface/|packages/yl_player/((lib|example)/|pubspec\.yaml$)|pubspec\.(yaml|lock)$|tool/|\.github/workflows/)'
 }
 
 android_unit() {

@@ -59,8 +59,8 @@ jobs:
               # the package. Strip Git's opening quote for escaped filenames.
               paths=$(git -c core.quotePath=false diff --no-renames --name-only "$base" HEAD)
               paths=$(printf '%s\n' "$paths" | sed 's/^"//')
-              if printf '%s\n' "$paths" | grep -Eq '^(packages/yl_player_android/|packages/yl_player_platform_interface/|packages/yl_player/(lib|example)/|pubspec\.(yaml|lock)$|tool/|\.github/workflows/)'; then android=true; fi
-              if printf '%s\n' "$paths" | grep -Eq '^(packages/yl_player_apple/|packages/yl_player_media_core/|packages/yl_player_media_delivery/|packages/yl_player_platform_interface/|packages/yl_player/(lib|example)/|pubspec\.(yaml|lock)$|tool/|\.github/workflows/)'; then apple=true; fi
+              if printf '%s\n' "$paths" | grep -Eq '^(packages/yl_player_android/|packages/yl_player_platform_interface/|packages/yl_player/((lib|example)/|pubspec\.yaml$)|pubspec\.(yaml|lock)$|tool/|\.github/workflows/)'; then android=true; fi
+              if printf '%s\n' "$paths" | grep -Eq '^(packages/yl_player_apple/|packages/yl_player_media_core/|packages/yl_player_media_delivery/|packages/yl_player_platform_interface/|packages/yl_player/((lib|example)/|pubspec\.yaml$)|pubspec\.(yaml|lock)$|tool/|\.github/workflows/)'; then apple=true; fi
               if printf '%s\n' "$paths" | grep -Eq '^(packages/|pubspec\.(yaml|lock)$|tool/check_(apple_)?consumer|tool/consumer_fixtures/|\.github/workflows/)'; then consumers=true; fi
               if printf '%s\n' "$paths" | grep -Eq '^(packages/yl_player_media_core/(darwin/yl_player_media_core/Frameworks/|darwin/native/|tool/apple_ffmpeg/)|\.github/workflows/ci\.yml$)'; then artifact=true; fi
             fi

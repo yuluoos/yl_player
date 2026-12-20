@@ -63,25 +63,34 @@ if grep -nE '^[[:space:]]+path:' \
   exit 1
 fi
 
-for dependency in yl_player_platform_interface yl_player_android yl_player_apple; do
-  if ! grep -Eq "^[[:space:]]+$dependency: \^$core_release_version$" \
-    packages/yl_player/pubspec.yaml; then
-    echo "yl_player must constrain $dependency to ^$core_release_version" >&2
-    exit 1
-  fi
-done
-for package in \
-  packages/yl_player_android \
-  packages/yl_player_apple \
-  packages/yl_player_source_resolver \
-  packages/yl_player_cast \
-  packages/yl_player_cast_player_adapter; do
-  if ! grep -Eq "^[[:space:]]+yl_player_platform_interface: \^$core_release_version$" \
-    "$package/pubspec.yaml"; then
-    echo "$package must constrain yl_player_platform_interface to ^$core_release_version" >&2
-    exit 1
-  fi
-done
+# Workspace resolution can mask missing runtime constraints. Check the
+# direct dependencies section, excluding dev_dependencies and overrides.
+require_runtime_dependencies() {
+  owner=$1
+  shift
+  for dependency in "$@"; do
+    case "$dependency" in
+      yl_player_apple) version=$apple_release_version ;;
+      *) version=$core_release_version ;;
+    esac
+    if ! awk -v key="$dependency:" -v constraint="^$version" '
+      /^[^[:space:]#]/ { runtime = ($1 == "dependencies:") }
+      runtime && $1 == key && $2 == constraint { found = 1 }
+      END { exit !found }
+    ' "packages/$owner/pubspec.yaml"; then
+      echo "$owner must constrain $dependency to ^$version in dependencies" >&2
+      exit 1
+    fi
+  done
+}
+
+require_runtime_dependencies yl_player yl_player_platform_interface yl_player_android yl_player_apple
+require_runtime_dependencies yl_player_android yl_player_platform_interface
+require_runtime_dependencies yl_player_apple yl_player_platform_interface yl_player_media_core
+require_runtime_dependencies yl_player_media_delivery yl_player_platform_interface yl_player_media_core
+require_runtime_dependencies yl_player_source_resolver yl_player_platform_interface
+require_runtime_dependencies yl_player_cast yl_player_platform_interface
+require_runtime_dependencies yl_player_cast_player_adapter yl_player_platform_interface yl_player yl_player_cast
 
 for example in \
   packages/yl_player/example \

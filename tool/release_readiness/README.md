@@ -41,6 +41,9 @@ REG-DIAG 仍缺授权 DRM 等真实错误场景，本轮未新增整组通过。
 [DASH 字幕切换与跨段恢复](../../docs/superpowers/reports/2026-12-20-dash-subtitle-recovery.md)
 记录了选轨期间定位或再次切换、后续分段延迟和损坏的修复。macOS Release 对照播放通过，
 三端 CAP-DASH、CAP-PERIOD、CAP-SUB 仍需完成各自的整组验收。
+[发布包运行时文件和 CI 复核](../../docs/superpowers/reports/2026-12-20-pub-runtime-files.md)
+记录了九个包的正常打包与缺文件对照、包间依赖检查和主包清单变更时的原生任务选择。
+正式分发和托管 CI 仍需复验。
 下方按日期保留的设备记录只描述当时的验收范围。
 
 判断当前结果时，先看 `releaseReady`、`currentPasses` 和 `blockerCounts`。
