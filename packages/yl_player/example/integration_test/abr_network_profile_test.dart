@@ -237,14 +237,25 @@ void main() {
                 .every((s) => s['automatic'] == true),
             isTrue,
           );
-          bool observed(int start, int end, String status, [int? width]) =>
-              samples.any((s) {
-                final time = (s['elapsedUs'] as int) + offset;
-                return time >= start * 1000000 &&
-                    time < end * 1000000 &&
-                    s['status'] == status &&
-                    (width == null || s['width'] == width);
-              });
+          bool observed(int start, int end, String status, [int? width]) {
+            final matches = samples.where((s) {
+              final time = (s['elapsedUs'] as int) + offset;
+              return time >= start * 1000000 &&
+                  time < end * 1000000 &&
+                  s['status'] == status &&
+                  (width == null || s['width'] == width);
+            });
+            if (Platform.isAndroid && width != null) {
+              // Both variants are eligible. Only the rendered one is current.
+              expect(
+                matches.map((s) => s['selectedWidth']),
+                everyElement(width),
+                reason: 'rendered and selected DASH rendition at $start s',
+              );
+            }
+            return matches.isNotEmpty;
+          }
+
           expect(
             observed(0, 8, 'playing', 640),
             isTrue,

@@ -1,16 +1,65 @@
 package dev.ylplayer.yl_player_android
 
 import android.os.SystemClock
+import androidx.media3.common.C
+import androidx.media3.common.Format
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
 import androidx.media3.common.Timeline
+import androidx.media3.common.TrackGroup
+import androidx.media3.common.Tracks
 import androidx.media3.exoplayer.DecoderCounters
 import androidx.media3.exoplayer.analytics.AnalyticsListener
+import dev.ylplayer.yl_player_android.pigeon.AndroidMediaFormat
 import org.mockito.Mockito.*
 import kotlin.test.*
 
 class YlCoreFrameHealthTest {
+    @Test fun `DASH prewarming does not turn normal handoff drops into sustained frame pressure`() =
+        withCore(coreSource = source().copy(format = AndroidMediaFormat.DASH)) { core, player, _ ->
+            val event = ready(core, player)
+            var current = DecoderCounters()
+            core.onVideoEnabled(event, current)
+            tick(core, 0)
+            repeat(2) { window ->
+                repeat(8) {
+                    current.renderedOutputBufferCount = 4
+                    current.droppedBufferCount = 1
+                    val next = DecoderCounters()
+                    core.onVideoEnabled(event, next)
+                    // The playing renderer continues until the Period boundary.
+                    current.renderedOutputBufferCount = 89
+                    core.onVideoDisabled(event, current)
+                    current = next
+                }
+                tick(core, (window + 1) * 30_000L)
+            }
+            assertEquals(0, core.value("adaptiveDowngradeCount"))
+            assertEquals(YlVideoFrameCounts(1424, 16, true), core.value("healthWindowFrames"))
+        }
+
+    @Test fun `memory pressure cannot downgrade a low DASH output just because high is first in the set`() =
+        withCore(coreSource = source().copy(format = AndroidMediaFormat.DASH)) { core, player, _ ->
+            val event = ready(core, player)
+            val high = Format.Builder().setId("high").setSampleMimeType("video/avc")
+                .setWidth(640).setHeight(360).setAverageBitrate(700000).build()
+            val low = high.buildUpon().setId("low").setWidth(320).setHeight(180).setAverageBitrate(350000).build()
+            val tracks = Tracks(listOf(Tracks.Group(TrackGroup("video", high, low), true,
+                intArrayOf(C.FORMAT_HANDLED, C.FORMAT_HANDLED), booleanArrayOf(true, true))))
+            core.onTracksChanged(event, tracks)
+            core.outputFrame(low)
+            core.handleRunningLowMemory()
+            assertNull(core.value("adaptiveBitrateCeiling"))
+            assertEquals(0, core.value("adaptiveDowngradeCount"))
+
+            // A real high output must still respond to pressure.
+            core.outputFrame(high)
+            core.handleRunningLowMemory()
+            assertEquals(350000, core.value("adaptiveBitrateCeiling"))
+            assertEquals(1, core.value("adaptiveDowngradeCount"))
+        }
+
     @Test fun `actual frames at high speed prevent false adaptive downgrade from a wall clock estimate`() {
         checkWindows(renderedPerWindow = 1350, droppedPerWindow = 50, expectedDowngrades = 0)
     }

@@ -1,0 +1,105 @@
+{
+  "schemaVersion": 1,
+  "requirement": "CAP-DASH",
+  "platform": "android",
+  "sourceHash": "8cab4d79b250a63323a836fee0796f302753bf4dc7b229b83d0dd67822b05064",
+  "requirementsHash": "5bb5963e63a8330f80c72a7351aee478ecd912b2f85cd4162f5526b4ed99c1d3",
+  "coverage": "full",
+  "outcome": "passed",
+  "checks": [
+    {
+      "id": "static-clear-manifest-and-malformed-input",
+      "outcome": "passed"
+    },
+    {
+      "id": "template-timeline-list-and-relative-or-absolute-base",
+      "outcome": "passed"
+    },
+    {
+      "id": "segmentbase-v0-v1-indexed-range-random-seeks",
+      "outcome": "passed"
+    },
+    {
+      "id": "independent-audio-video-pto-and-period-timeline",
+      "outcome": "passed"
+    },
+    {
+      "id": "candidate-and-redirect-budgets-cancel-and-replace",
+      "outcome": "passed"
+    },
+    {
+      "id": "missing-segment-status-and-transient-error-recovery",
+      "outcome": "passed"
+    },
+    {
+      "id": "validated-truncated-body-resume-and-representation-mismatch",
+      "outcome": "passed"
+    },
+    {
+      "id": "same-session-stall-and-disconnect-recovery",
+      "outcome": "passed"
+    },
+    {
+      "id": "admitted-fmp4-device-scope-and-subtitle-selection",
+      "outcome": "passed"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-android-dash-abr/source-review.json",
+      "sha256": "3621ff77635b7b8eaa56c3c343bf100ad0f56426b593581cf55b51e45a3f9787"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-21-android-dash-abr.md",
+      "sha256": "352510266cb33f3e5aafa2175314936830843560ccccac192e611909a7ef77e8"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-android-dash-abr/results.json",
+      "sha256": "a9478135008b23b954fac6eb35cb15c319ebac56f4d130fa5b0fa4233c7600dc"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-android-dash-abr/observations.jsonl.gz",
+      "sha256": "4a9556b84ffc6d430e5b2eb5d8e39edcf55a6b60c959f11aa5dc3ff9fe4e8406"
+    },
+    {
+      "path": "docs/platform-support.md",
+      "sha256": "a9c2538f22c43370ab1ac52fab8a4402c97d38f7a3b756472ce2eb55acae762a"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-09-26-remaining-01-dash.md",
+      "sha256": "62d6c4b496ae52703b5b9f71fe9defaed7d0c2a90d436b3fb8378da8180a1538"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-21-android-dash-replay.md",
+      "sha256": "d37ee6a22e53c98cb98580ff028c317f4d2f7e332d243074d437ff106d0942af"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-11-21-android-oppo-dash-network-and-resolver.md",
+      "sha256": "1b2d1dc091acc5d8ce87ff179e0244cc3bb4711c92e087bc6683e13a94e5e9c8"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-03-android-cph2065/dash-audio-diagnostics.json",
+      "sha256": "fee2e62bc958fa7b17670ab4715e6d9e164b16b46d5b772886299bf62bd8e13b"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-remaining-sweep/vod-dash.json",
+      "sha256": "078a304e8b91440507e77ea6d5695a0efc6c01be70442f5a795b07ece826c56c"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-android-dash-replay/acceptance/android-cap-period.json",
+      "sha256": "c96cd05cd3d9ce1588838bb8ce00f1c5ef8a0023f27d5651bdd1bf4f8cec7ff0"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-android-dash-replay/results.json",
+      "sha256": "169110ea5a268529c1aae68293d01ddebb7a8e0607329d4cb324ed366285c521"
+    },
+    {
+      "path": "packages/yl_player/example/integration_test/android_dash_recovery_test.dart",
+      "sha256": "e739c0fcc6288e3bdbe9459fa7940143202845d82bf250f51e1d11c4f38694fb"
+    },
+    {
+      "path": "tool/playback_network/profiles.json",
+      "sha256": "b565cbeae26c82f71c0e9e1852101f454f6d788e701dbb8bb5119cd30be9dfab"
+    }
+  ]
+}

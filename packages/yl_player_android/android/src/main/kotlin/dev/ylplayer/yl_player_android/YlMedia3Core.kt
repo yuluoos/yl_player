@@ -186,6 +186,9 @@ internal class YlMedia3Core(
     internal val outputObserver = YlVideoOutputObserver({ work -> handler.post { work() } }, ::onVideoOutput)
     private var audioTracks: List<AndroidTrackMessage> = emptyList()
     private var videoTracks: List<AndroidTrackMessage> = emptyList()
+    private var adaptiveTracks: List<AndroidTrackMessage>? = null
+    private var renderedPeriod: Any? = null
+    private var renderedVideo: YlRenderedVideo? = null
     private val positionTicker = object : Runnable {
         override fun run() {
             if (!disposed && active && !stopped) {
@@ -458,6 +461,7 @@ internal class YlMedia3Core(
         if (!active) return
         outputObserver.invalidate()
         pendingVideoOutput.clear()
+        clearRenderedTrack()
         stallWatchdog.cancel()
         savedPositionMs = max(0L, exoPlayer.currentPosition)
         if (normalizedLiveOffset()?.let { it <= 2_000L } == true) {
@@ -528,6 +532,7 @@ internal class YlMedia3Core(
         audioTracks = emptyList()
         dashContentTracks = null
         videoTracks = emptyList()
+        clearRenderedTrack()
         videoSelection = YlFixedVideoState()
         trackSelector.fixedIntent = null
         videoGeometry = null
@@ -601,6 +606,7 @@ internal class YlMedia3Core(
         audioTracks = emptyList()
         dashContentTracks = null
         videoTracks = emptyList()
+        clearRenderedTrack()
         videoSelection = YlFixedVideoState()
         trackSelector.fixedIntent = null
         videoGeometry = null
@@ -823,10 +829,38 @@ internal class YlMedia3Core(
         refreshStallWatchdog()
     }
 
-    private fun applyVideoOutput(frame: YlRenderedVideo?) {
+    private fun clearRenderedTrack() {
+        renderedPeriod = null
+        renderedVideo = null
+        adaptiveTracks = null
+    }
+
+    // Media3 selects the entire adaptive set. Input formats may belong to a
+    // future segment, so only a rendered frame can disambiguate its members.
+    private fun updateAdaptiveTrack() {
+        val candidates = adaptiveTracks ?: return
+        val frame = renderedVideo
+        val current = candidates.singleOrNull { track ->
+            track.isSelected && frame != null && track.bitrate == frame.bitrate.toLong() &&
+                (frame.trackId == null || frame.trackId == track.id)
+        }
+        // Keep the eligible set during preparation. An empty selection would
+        // incorrectly signal that no renderer can decode this video.
+        videoTracks = if (current == null) candidates else candidates.map {
+            if (it.isSelected && it !== current) it.copy(isSelected = false) else it
+        }
+        selectedVideoBitrate = current?.bitrate?.toInt()
+    }
+
+    private fun applyVideoOutput(frame: YlRenderedVideo?, period: Any? = null) {
         videoGeometry = frame?.geometry
         videoCoverage = frame?.coverage
         if (prewarmDash) decoderName = frame?.decoder
+        if (dashAudio) {
+            renderedPeriod = period
+            renderedVideo = frame
+            updateAdaptiveTrack()
+        }
     }
 
     private fun onVideoOutput(periodUid: Any?, frame: YlRenderedVideo?) {
@@ -846,7 +880,7 @@ internal class YlMedia3Core(
             }
         }
         pendingVideoOutput.remove(periodUid)
-        applyVideoOutput(frame)
+        applyVideoOutput(frame, periodUid)
         emitState()
     }
 
@@ -896,7 +930,8 @@ internal class YlMedia3Core(
         trackSelector.parameters = YlVideoSelectionPolicy.parameters(trackSelector.parameters, tracks, nextSelection)
         val currentUid = if (!currentTimeline.isEmpty) currentTimeline.getUidOfPeriod(exoPlayer.currentPeriodIndex)
             else eventPeriod?.periodUid
-        pendingVideoOutput.remove(currentUid)?.let(::applyVideoOutput)
+        if (currentUid != null && currentUid != renderedPeriod) renderedVideo = null
+        pendingVideoOutput.remove(currentUid)?.let { applyVideoOutput(it, currentUid) }
         if (!currentTimeline.isEmpty) {
             pendingVideoOutput.keys.removeAll { currentTimeline.getIndexOfPeriod(it) <= exoPlayer.currentPeriodIndex }
         }
@@ -933,7 +968,9 @@ internal class YlMedia3Core(
             .distinct()
             .sortedDescending()
             .toList()
-        selectedVideoBitrate = video.firstOrNull { it.isSelected }?.bitrate?.toInt()
+        adaptiveTracks = video.takeIf { dashAudio && it.count { track -> track.isSelected } > 1 }
+        if (adaptiveTracks != null) updateAdaptiveTrack()
+        else selectedVideoBitrate = video.firstOrNull { it.isSelected }?.bitrate?.toInt()
         emitState()
     }
 
@@ -1079,7 +1116,10 @@ internal class YlMedia3Core(
 
     private fun tryDecoderRecovery(error: PlaybackException): Boolean {
         if (videoSelection.quality != null || !active || managedNetwork || rtmp || error.errorCode != PlaybackException.ERROR_CODE_DECODER_INIT_FAILED) return false
-        val selected = selectedVideoBitrate ?: return false
+        val failedFormat = (error as? androidx.media3.exoplayer.ExoPlaybackException)?.rendererFormat
+        val selected = if (adaptiveTracks != null && failedFormat != null) {
+            failedFormat.bitrate.takeIf { it in availableVideoBitrates } ?: return false
+        } else selectedVideoBitrate ?: return false
         val lowerBitrate = availableVideoBitrates.firstOrNull { it < selected } ?: return false
         if (
             decoderRecovery(

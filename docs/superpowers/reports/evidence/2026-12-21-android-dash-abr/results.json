@@ -1,0 +1,2245 @@
+{
+  "source": "8cab4d79b250a63323a836fee0796f302753bf4dc7b229b83d0dd67822b05064",
+  "baseline": "588d775b8b5dac40738fbf1602245197b90fdb8d",
+  "device": {
+    "model": "STF-AL00",
+    "api": 28,
+    "android": "9",
+    "abi": "arm64-v8a",
+    "build": "isolated Flutter Debug, app volume zero, loopback and USB reverse"
+  },
+  "offlineDifferences": [
+    "packages/yl_player/analysis_options.yaml",
+    "packages/yl_player_android/analysis_options.yaml",
+    "packages/yl_player_apple/analysis_options.yaml",
+    "packages/yl_player_platform_interface/analysis_options.yaml",
+    "pubspec.lock"
+  ],
+  "inputs": [
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlVideoFrameCounter.kt",
+      "sha256": "9e73d5e39a5b8f68e619a5b67a1d92e9e7e853fdfeec82b45990b427eb9ed4c3"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlVideoFrameCounterTest.kt",
+      "sha256": "9d5679fa16426b512f333937302af16eff34cf7f58646754dc2bf17b490aba46"
+    },
+    {
+      "path": "packages/yl_player/example/integration_test/support/dash_server.dart",
+      "sha256": "b96bb4e012797fbc75a352caa3f92caba252315b52d893aa0a680c2439e2e0f4"
+    },
+    {
+      "path": "packages/yl_player/example/integration_test/android_dash_recovery_test.dart",
+      "sha256": "e739c0fcc6288e3bdbe9459fa7940143202845d82bf250f51e1d11c4f38694fb"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlOutputRenderersFactory.kt",
+      "sha256": "f4f5ceac0d9399c26325271850f124acea75c6ad1665babe32895e6a34aa6252"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3Core.kt",
+      "sha256": "382f633485225bfe2c0ec9b95728947f2399d58ce91e21c355939a48a128f457"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlMedia3FixedVideoTest.kt",
+      "sha256": "33f01ff9dda603b8b35c5394d9141e0e86bbd1bfffe43be82b7985c6bfea58e7"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlCoreFrameHealthTest.kt",
+      "sha256": "c20b81bde65fd1eb5c9ce5f48fc80fa8222eee75bdbf474e0add7b6144480009"
+    },
+    {
+      "path": "packages/yl_player/example/integration_test/support/abr_network_series.dart",
+      "sha256": "c1e4823dbdc2a396065bed4428af8a786f0ecef4e2c312107614778bbe630935"
+    },
+    {
+      "path": "packages/yl_player/example/integration_test/abr_network_profile_test.dart",
+      "sha256": "a52df69b721240c0ffa835035392a00c41cf226ddd8f426bd5270285aa192391"
+    },
+    {
+      "path": "packages/yl_player/example/integration_test/abr_fixed_period_test.dart",
+      "sha256": "38048a5a7e9cc11088a6348d03a2d0957d12d27cadf494e9759e8fefc89b300a"
+    },
+    {
+      "path": "tool/playback_network/capture-protocol.md",
+      "sha256": "baea6c0dc157f5e4b91e84734f3abba5b7c6602e3af4951c6ea5fdab01fbb372"
+    },
+    {
+      "path": "tool/playback_network/profiles.json",
+      "sha256": "b565cbeae26c82f71c0e9e1852101f454f6d788e701dbb8bb5119cd30be9dfab"
+    },
+    {
+      "path": "tool/playback_network/prepare_fixture.py",
+      "sha256": "fd2c6c19a43d10cc65f122901a382b2e737f7146d43a7a5153d34f717ad0f1d9"
+    },
+    {
+      "path": "tool/playback_network/network_profile.py",
+      "sha256": "3705700d22ab7484d180f6bcd22f30e7429ff9de6ec5e8fc9394d946d49fe639"
+    },
+    {
+      "path": "tool/playback_network/summarize_capture.py",
+      "sha256": "ea4cf799d8eebe26cff0e2b055d656e7fc0d0e3e8f155817048516e304c53e83"
+    }
+  ],
+  "runs": {
+    "short": {
+      "config": {
+        "RUN": "stf-short-1221",
+        "MODE": "auto",
+        "PROFILE": "short-buffer-recovery-v1",
+        "PROFILE_SHA256": "436505d36ac901f6bf302cdd312f3d07858fd47c3ef0c578f08cbe1d2d4d0079",
+        "MEDIA_SHA256": "1be00f4b713ecdcaf00a5744ba344b6973d67db764e3f4aa65bdf613da46ceb6",
+        "PROGRAMME_SECONDS": 120,
+        "LOW_LATENCY_BUFFER": "true",
+        "exitCode": 1,
+        "apkSha256": "225495ebd15ddf665604d190d3570cb5e25d19c535bfa9ac44fa6d39d420a61d",
+        "serverExit": 0,
+        "absentAfter": true,
+        "mappingRemoved": true
+      },
+      "result": {
+        "schemaVersion": 1,
+        "runId": "stf-short-1221",
+        "mode": "auto",
+        "profileId": "short-buffer-recovery-v1",
+        "profileHash": "436505d36ac901f6bf302cdd312f3d07858fd47c3ef0c578f08cbe1d2d4d0079",
+        "mediaHash": "1be00f4b713ecdcaf00a5744ba344b6973d67db764e3f4aa65bdf613da46ceb6",
+        "platform": "android",
+        "buildMode": "debug",
+        "outcome": "completed",
+        "networkPolicy": "platformDefault",
+        "bufferStrategy": "lowLatency",
+        "transitionTimes": {
+          "playingUs": 2395575,
+          "rebufferUs": 7364275,
+          "failureUs": null
+        },
+        "managedReadTimeoutMs": null,
+        "failureCode": null,
+        "stage": "observe",
+        "cleaned": true,
+        "sampleCount": 509,
+        "policyAckUs": 2351993,
+        "firstFrameUs": 2366678,
+        "endToEndLatencyUs": null,
+        "physicalOutputVerified": false,
+        "baselineComparable": false,
+        "sampleIntervalMs": 250,
+        "programmeDurationSeconds": 120,
+        "clockRelation": "profile-head-bracket",
+        "clockAlignment": {
+          "beforeUs": 2397297,
+          "afterUs": 2443971,
+          "serverUs": 1979728
+        }
+      },
+      "measurements": {
+        "requested": [
+          [
+            1.17,
+            640,
+            10
+          ],
+          [
+            6.999,
+            320,
+            116
+          ]
+        ],
+        "rendered": [
+          [
+            2.004,
+            640,
+            19,
+            19
+          ],
+          [
+            7.385,
+            320,
+            439,
+            0
+          ]
+        ],
+        "unmatched": 19,
+        "visible": 458,
+        "rebufferCount": 3,
+        "rebufferUs": 8245000,
+        "lastPositionMs": 120000,
+        "disconnects": 4,
+        "requests": 348,
+        "outages": [
+          [
+            55,
+            60.329,
+            64.134
+          ],
+          [
+            78,
+            83.374,
+            87.175
+          ]
+        ],
+        "phaseBytes": [
+          775148,
+          992701,
+          667328,
+          0,
+          658757,
+          0,
+          585227,
+          0,
+          911350
+        ],
+        "code": "baseline"
+      }
+    },
+    "auto": {
+      "config": {
+        "RUN": "stf-auto-1221",
+        "MODE": "auto",
+        "PROFILE": "down-and-recover-v1",
+        "PROFILE_SHA256": "4e4f256c59465f4a573d6ab1c48f7a7571294638025088d0cddba9325f5032ea",
+        "MEDIA_SHA256": "ee00dce275ab3361397bc369a9e3af759efbf6226b5b350d258d0cb34501debb",
+        "PROGRAMME_SECONDS": 40,
+        "LOW_LATENCY_BUFFER": "false",
+        "exitCode": 0,
+        "apkSha256": "d5c951ef8e53fbf6196ff433017a7f5d687623b5d6d87db07642f9b13d8f1128",
+        "serverExit": 0,
+        "absentAfter": true,
+        "mappingRemoved": true
+      },
+      "result": {
+        "schemaVersion": 1,
+        "runId": "stf-auto-1221",
+        "mode": "auto",
+        "profileId": "down-and-recover-v1",
+        "profileHash": "4e4f256c59465f4a573d6ab1c48f7a7571294638025088d0cddba9325f5032ea",
+        "mediaHash": "ee00dce275ab3361397bc369a9e3af759efbf6226b5b350d258d0cb34501debb",
+        "platform": "android",
+        "buildMode": "debug",
+        "outcome": "completed",
+        "networkPolicy": "platformDefault",
+        "bufferStrategy": "automatic",
+        "transitionTimes": {
+          "playingUs": 2203091,
+          "rebufferUs": null,
+          "failureUs": null
+        },
+        "managedReadTimeoutMs": null,
+        "failureCode": null,
+        "stage": "observe",
+        "cleaned": true,
+        "sampleCount": 160,
+        "policyAckUs": 2115768,
+        "firstFrameUs": 2139891,
+        "endToEndLatencyUs": null,
+        "physicalOutputVerified": false,
+        "baselineComparable": false,
+        "sampleIntervalMs": 250,
+        "programmeDurationSeconds": 40,
+        "clockRelation": "profile-head-bracket",
+        "clockAlignment": {
+          "beforeUs": 2210332,
+          "afterUs": 2300063,
+          "serverUs": 1825662
+        }
+      },
+      "measurements": {
+        "requested": [
+          [
+            1.031,
+            640,
+            31
+          ],
+          [
+            15.079,
+            320,
+            9
+          ]
+        ],
+        "rendered": [
+          [
+            1.873,
+            640,
+            119,
+            119
+          ],
+          [
+            33.092,
+            320,
+            33,
+            33
+          ]
+        ],
+        "unmatched": 152,
+        "visible": 152,
+        "rebufferCount": 0,
+        "rebufferUs": 0,
+        "lastPositionMs": 40000,
+        "disconnects": 0,
+        "requests": 114,
+        "code": "baseline"
+      },
+      "summary": {
+        "schemaVersion": 1,
+        "runId": "stf-auto-1221",
+        "mode": "auto",
+        "captureComplete": true,
+        "programmeDurationSeconds": 40,
+        "lastVideoRequestEndMs": 25015.484584,
+        "videoRequestTailAfterRecoveryMs": 15.484584000001632,
+        "downshiftLatencyUs": {
+          "min": 23047541,
+          "max": 23137272
+        },
+        "upshiftLatencyUs": null,
+        "weakLowRequestLatencyUs": 5078582,
+        "recoveryHighRequestLatencyUs": null,
+        "adaptationObserved": false,
+        "mediaRequestPhases": [
+          "initial",
+          "weak"
+        ],
+        "outcome": "completed",
+        "processExitCode": 0,
+        "cleaned": true,
+        "violations": [],
+        "observedGeometrySwitches": 1,
+        "fixedHighObserved": null,
+        "rebufferCountDelta": 0,
+        "rebufferDurationUsDelta": 0,
+        "requestBodyBytesWritten": 2147455,
+        "requestFailures": 0,
+        "requestCount": 114,
+        "mediaRequestReachedRecovery": true,
+        "maximumSampleGapUs": 261494,
+        "networkPhaseBytes": [
+          1650229,
+          473369,
+          5062
+        ],
+        "networkPhasesCovered": true,
+        "adaptationLatencyUs": null,
+        "endToEndLatencyUs": null,
+        "capabilityAccepted": false,
+        "physicalOutputVerified": false,
+        "baselineComparable": false
+      }
+    },
+    "caps": {
+      "config": {
+        "RUN": "stf-caps-1221",
+        "MODE": "caps",
+        "PROFILE": "down-and-recover-v1",
+        "PROFILE_SHA256": "4e4f256c59465f4a573d6ab1c48f7a7571294638025088d0cddba9325f5032ea",
+        "MEDIA_SHA256": "ee00dce275ab3361397bc369a9e3af759efbf6226b5b350d258d0cb34501debb",
+        "PROGRAMME_SECONDS": 40,
+        "LOW_LATENCY_BUFFER": "false",
+        "exitCode": 0,
+        "apkSha256": "8e1476ba3207fdf28b2982507658a43b115382942d7d6a05b7e6b915a28a3fb2",
+        "serverExit": 0,
+        "absentAfter": true,
+        "mappingRemoved": true
+      },
+      "result": {
+        "schemaVersion": 1,
+        "runId": "stf-caps-1221",
+        "mode": "caps",
+        "profileId": "down-and-recover-v1",
+        "profileHash": "4e4f256c59465f4a573d6ab1c48f7a7571294638025088d0cddba9325f5032ea",
+        "mediaHash": "ee00dce275ab3361397bc369a9e3af759efbf6226b5b350d258d0cb34501debb",
+        "platform": "android",
+        "buildMode": "debug",
+        "outcome": "completed",
+        "networkPolicy": "platformDefault",
+        "bufferStrategy": "automatic",
+        "transitionTimes": {
+          "playingUs": 2242700,
+          "rebufferUs": null,
+          "failureUs": null
+        },
+        "managedReadTimeoutMs": null,
+        "failureCode": null,
+        "stage": "observe",
+        "cleaned": true,
+        "sampleCount": 160,
+        "policyAckUs": 2163632,
+        "firstFrameUs": 2125737,
+        "endToEndLatencyUs": null,
+        "physicalOutputVerified": false,
+        "baselineComparable": false,
+        "sampleIntervalMs": 250,
+        "programmeDurationSeconds": 40,
+        "clockRelation": "profile-head-bracket",
+        "clockAlignment": {
+          "beforeUs": 2248623,
+          "afterUs": 2332767,
+          "serverUs": 1859807
+        }
+      },
+      "measurements": {
+        "requested": [
+          [
+            0.973,
+            320,
+            40
+          ]
+        ],
+        "rendered": [
+          [
+            1.903,
+            320,
+            151,
+            0
+          ]
+        ],
+        "unmatched": 0,
+        "visible": 151,
+        "rebufferCount": 0,
+        "rebufferUs": 0,
+        "lastPositionMs": 40000,
+        "disconnects": 0,
+        "requests": 113,
+        "code": "baseline"
+      },
+      "summary": {
+        "schemaVersion": 1,
+        "runId": "stf-caps-1221",
+        "mode": "caps",
+        "captureComplete": true,
+        "programmeDurationSeconds": 40,
+        "lastVideoRequestEndMs": 23015.892958,
+        "videoRequestTailAfterRecoveryMs": 0,
+        "downshiftLatencyUs": null,
+        "upshiftLatencyUs": null,
+        "weakLowRequestLatencyUs": 436546,
+        "recoveryHighRequestLatencyUs": null,
+        "adaptationObserved": false,
+        "mediaRequestPhases": [
+          "initial",
+          "weak"
+        ],
+        "outcome": "completed",
+        "processExitCode": 0,
+        "cleaned": true,
+        "violations": [],
+        "observedGeometrySwitches": 0,
+        "fixedHighObserved": null,
+        "rebufferCountDelta": null,
+        "rebufferDurationUsDelta": null,
+        "requestBodyBytesWritten": 1400980,
+        "requestFailures": 0,
+        "requestCount": 113,
+        "mediaRequestReachedRecovery": false,
+        "maximumSampleGapUs": 261050,
+        "networkPhaseBytes": [
+          967547,
+          414638,
+          0
+        ],
+        "networkPhasesCovered": false,
+        "adaptationLatencyUs": null,
+        "endToEndLatencyUs": null,
+        "capabilityAccepted": false,
+        "physicalOutputVerified": false,
+        "baselineComparable": false
+      }
+    },
+    "fixed": {
+      "config": {
+        "RUN": "stf-fixed-1221",
+        "MODE": "fixed",
+        "PROFILE": "down-and-recover-v1",
+        "PROFILE_SHA256": "4e4f256c59465f4a573d6ab1c48f7a7571294638025088d0cddba9325f5032ea",
+        "MEDIA_SHA256": "ee00dce275ab3361397bc369a9e3af759efbf6226b5b350d258d0cb34501debb",
+        "PROGRAMME_SECONDS": 40,
+        "LOW_LATENCY_BUFFER": "false",
+        "exitCode": 0,
+        "apkSha256": "ae182aead166645b96118bfa57fbe7ca807094375596eb8e56cbe3822fb4fc03",
+        "serverExit": 0,
+        "absentAfter": true,
+        "mappingRemoved": true
+      },
+      "result": {
+        "schemaVersion": 1,
+        "runId": "stf-fixed-1221",
+        "mode": "fixed",
+        "profileId": "down-and-recover-v1",
+        "profileHash": "4e4f256c59465f4a573d6ab1c48f7a7571294638025088d0cddba9325f5032ea",
+        "mediaHash": "ee00dce275ab3361397bc369a9e3af759efbf6226b5b350d258d0cb34501debb",
+        "platform": "android",
+        "buildMode": "debug",
+        "outcome": "completed",
+        "networkPolicy": "platformDefault",
+        "bufferStrategy": "automatic",
+        "transitionTimes": {
+          "playingUs": 2390589,
+          "rebufferUs": null,
+          "failureUs": null
+        },
+        "managedReadTimeoutMs": null,
+        "failureCode": null,
+        "stage": "observe",
+        "cleaned": true,
+        "sampleCount": 161,
+        "policyAckUs": 2127105,
+        "firstFrameUs": 2096019,
+        "endToEndLatencyUs": null,
+        "physicalOutputVerified": false,
+        "baselineComparable": false,
+        "sampleIntervalMs": 250,
+        "programmeDurationSeconds": 40,
+        "clockRelation": "profile-head-bracket",
+        "clockAlignment": {
+          "beforeUs": 2181919,
+          "afterUs": 2239011,
+          "serverUs": 1784767
+        }
+      },
+      "measurements": {
+        "requested": [
+          [
+            0.949,
+            640,
+            43
+          ]
+        ],
+        "rendered": [
+          [
+            2.069,
+            640,
+            152,
+            0
+          ]
+        ],
+        "unmatched": 0,
+        "visible": 152,
+        "rebufferCount": 1,
+        "rebufferUs": 210000,
+        "lastPositionMs": 40000,
+        "disconnects": 0,
+        "requests": 117,
+        "code": "baseline"
+      },
+      "summary": {
+        "schemaVersion": 1,
+        "runId": "stf-fixed-1221",
+        "mode": "fixed",
+        "captureComplete": true,
+        "programmeDurationSeconds": 40,
+        "lastVideoRequestEndMs": 25828.111333,
+        "videoRequestTailAfterRecoveryMs": 828.1113330000007,
+        "downshiftLatencyUs": null,
+        "upshiftLatencyUs": null,
+        "weakLowRequestLatencyUs": null,
+        "recoveryHighRequestLatencyUs": 76027,
+        "adaptationObserved": false,
+        "mediaRequestPhases": [
+          "initial",
+          "recovery",
+          "weak"
+        ],
+        "outcome": "completed",
+        "processExitCode": 0,
+        "cleaned": true,
+        "violations": [],
+        "observedGeometrySwitches": 0,
+        "fixedHighObserved": true,
+        "rebufferCountDelta": 1,
+        "rebufferDurationUsDelta": 210000,
+        "requestBodyBytesWritten": 2508755,
+        "requestFailures": 0,
+        "requestCount": 117,
+        "mediaRequestReachedRecovery": true,
+        "maximumSampleGapUs": 261401,
+        "networkPhaseBytes": [
+          1782744,
+          500107,
+          207109
+        ],
+        "networkPhasesCovered": true,
+        "adaptationLatencyUs": null,
+        "endToEndLatencyUs": null,
+        "capabilityAccepted": false,
+        "physicalOutputVerified": false,
+        "baselineComparable": false
+      }
+    },
+    "missing": {
+      "config": {
+        "RUN": "stf-missing-1221",
+        "MODE": "fixed",
+        "PROFILE": "down-and-recover-v1",
+        "PROFILE_SHA256": "4e4f256c59465f4a573d6ab1c48f7a7571294638025088d0cddba9325f5032ea",
+        "MEDIA_SHA256": "36a7eb35dd512e19141c6dbda51dcc85bf66a908d1728b880aef588aa55ebc50",
+        "PROGRAMME_SECONDS": 40,
+        "LOW_LATENCY_BUFFER": "false",
+        "exitCode": 0,
+        "apkSha256": "44dec26d32ce787fe7ed7e7ad3a7967218ebe0782849c30436c497838a39fc63",
+        "serverExit": 0,
+        "absentAfter": true,
+        "mappingRemoved": true
+      },
+      "result": {
+        "schemaVersion": 1,
+        "runId": "stf-missing-1221",
+        "mediaHash": "36a7eb35dd512e19141c6dbda51dcc85bf66a908d1728b880aef588aa55ebc50",
+        "profileHash": "4e4f256c59465f4a573d6ab1c48f7a7571294638025088d0cddba9325f5032ea",
+        "failureCode": null,
+        "failureType": null,
+        "beforeRollbackAutomatic": false,
+        "afterRollbackAutomatic": false,
+        "outcome": "completed",
+        "stage": "caps-seek",
+        "cleaned": true,
+        "sampleCount": 110,
+        "physicalOutputVerified": false,
+        "capabilityAccepted": false
+      },
+      "measurements": {
+        "requested": [
+          [
+            0.972,
+            640,
+            11
+          ],
+          [
+            3.967,
+            320,
+            23
+          ]
+        ],
+        "rendered": [
+          [
+            3.452,
+            640,
+            75,
+            0
+          ],
+          [
+            11.632,
+            320,
+            7,
+            0
+          ]
+        ],
+        "unmatched": 0,
+        "visible": 82,
+        "rebufferCount": 2,
+        "rebufferUs": 2494000,
+        "lastPositionMs": 1518,
+        "disconnects": 0,
+        "requests": 93,
+        "code": "baseline"
+      }
+    },
+    "repro": {
+      "config": {
+        "RUN": "stf-repro-1221",
+        "MODE": "auto",
+        "PROFILE": "short-buffer-recovery-v1",
+        "PROFILE_SHA256": "436505d36ac901f6bf302cdd312f3d07858fd47c3ef0c578f08cbe1d2d4d0079",
+        "MEDIA_SHA256": "1be00f4b713ecdcaf00a5744ba344b6973d67db764e3f4aa65bdf613da46ceb6",
+        "PROGRAMME_SECONDS": 120,
+        "LOW_LATENCY_BUFFER": "true",
+        "exitCode": 0,
+        "apkSha256": "736ff60ce0ab2fa7c60457c794c4ab645f78c0e75670f3a91669260f8ea08e83",
+        "serverExit": 0,
+        "absentAfter": true,
+        "mappingRemoved": true
+      },
+      "result": {
+        "schemaVersion": 1,
+        "runId": "stf-repro-1221",
+        "mode": "auto",
+        "profileId": "short-buffer-recovery-v1",
+        "profileHash": "436505d36ac901f6bf302cdd312f3d07858fd47c3ef0c578f08cbe1d2d4d0079",
+        "mediaHash": "1be00f4b713ecdcaf00a5744ba344b6973d67db764e3f4aa65bdf613da46ceb6",
+        "platform": "android",
+        "buildMode": "debug",
+        "outcome": "completed",
+        "networkPolicy": "platformDefault",
+        "bufferStrategy": "lowLatency",
+        "transitionTimes": {
+          "playingUs": 2480461,
+          "rebufferUs": 60380890,
+          "failureUs": null
+        },
+        "managedReadTimeoutMs": null,
+        "failureCode": null,
+        "stage": "observe",
+        "cleaned": true,
+        "sampleCount": 509,
+        "policyAckUs": 2406157,
+        "firstFrameUs": 2366785,
+        "endToEndLatencyUs": null,
+        "physicalOutputVerified": false,
+        "baselineComparable": false,
+        "sampleIntervalMs": 250,
+        "programmeDurationSeconds": 120,
+        "clockRelation": "profile-head-bracket",
+        "clockAlignment": {
+          "beforeUs": 2484730,
+          "afterUs": 2539344,
+          "serverUs": 2084783
+        }
+      },
+      "measurements": {
+        "requested": [
+          [
+            1.268,
+            640,
+            14
+          ],
+          [
+            13.046,
+            320,
+            29
+          ],
+          [
+            40.306,
+            640,
+            77
+          ]
+        ],
+        "rendered": [
+          [
+            2.113,
+            640,
+            54,
+            54
+          ],
+          [
+            16.337,
+            320,
+            108,
+            108
+          ],
+          [
+            45.249,
+            640,
+            293,
+            293
+          ]
+        ],
+        "unmatched": 455,
+        "visible": 455,
+        "rebufferCount": 2,
+        "rebufferUs": 8145000,
+        "lastPositionMs": 120000,
+        "disconnects": 4,
+        "requests": 339,
+        "outages": [
+          [
+            55,
+            60.193,
+            64.246
+          ],
+          [
+            78,
+            83.259,
+            87.318
+          ]
+        ],
+        "phaseBytes": [
+          686292,
+          1007153,
+          1041944,
+          0,
+          1124856,
+          0,
+          996862,
+          0,
+          1560693
+        ],
+        "code": "baseline",
+        "baselineNativeAndPublic": [
+          {
+            "positionMs": 2402,
+            "width": 640.0,
+            "selectedWidth": null,
+            "nativeMs": 2126,
+            "nativeEstimate": 8554588,
+            "nativeSelectedBitrate": 350000
+          },
+          {
+            "positionMs": 21024,
+            "width": 320.0,
+            "selectedWidth": null,
+            "nativeMs": 21283,
+            "nativeEstimate": 323521,
+            "nativeSelectedBitrate": 700000
+          },
+          {
+            "positionMs": 42990,
+            "width": 640.0,
+            "selectedWidth": null,
+            "nativeMs": 43080,
+            "nativeEstimate": 8047529,
+            "nativeSelectedBitrate": 350000
+          },
+          {
+            "positionMs": 49096,
+            "width": 640.0,
+            "selectedWidth": null,
+            "nativeMs": 49075,
+            "nativeEstimate": 8361263,
+            "nativeSelectedBitrate": 350000
+          }
+        ]
+      }
+    },
+    "single": {
+      "config": {
+        "RUN": "stf-single-1221",
+        "MODE": "auto",
+        "PROFILE": "short-buffer-recovery-v1",
+        "PROFILE_SHA256": "436505d36ac901f6bf302cdd312f3d07858fd47c3ef0c578f08cbe1d2d4d0079",
+        "MEDIA_SHA256": "bf721f5697f545e1841aad6127558d3cfb43f955b0fe660eae68278aa17bc40b",
+        "PROGRAMME_SECONDS": 120,
+        "LOW_LATENCY_BUFFER": "true",
+        "exitCode": 0,
+        "apkSha256": "57ad0b0678a1c0decb04453cba395bf1b89e90ef8d987fe7b8d4469d39efe2f5",
+        "serverExit": 0,
+        "absentAfter": true,
+        "mappingRemoved": true
+      },
+      "result": {
+        "schemaVersion": 1,
+        "runId": "stf-single-1221",
+        "mode": "auto",
+        "profileId": "short-buffer-recovery-v1",
+        "profileHash": "436505d36ac901f6bf302cdd312f3d07858fd47c3ef0c578f08cbe1d2d4d0079",
+        "mediaHash": "bf721f5697f545e1841aad6127558d3cfb43f955b0fe660eae68278aa17bc40b",
+        "platform": "android",
+        "buildMode": "debug",
+        "outcome": "completed",
+        "networkPolicy": "platformDefault",
+        "bufferStrategy": "lowLatency",
+        "transitionTimes": {
+          "playingUs": 1869058,
+          "rebufferUs": 16079804,
+          "failureUs": null
+        },
+        "managedReadTimeoutMs": null,
+        "failureCode": null,
+        "stage": "observe",
+        "cleaned": true,
+        "sampleCount": 519,
+        "policyAckUs": 1807457,
+        "firstFrameUs": 1854194,
+        "endToEndLatencyUs": null,
+        "physicalOutputVerified": false,
+        "baselineComparable": false,
+        "sampleIntervalMs": 250,
+        "programmeDurationSeconds": 120,
+        "clockRelation": "profile-head-bracket",
+        "clockAlignment": {
+          "beforeUs": 1871783,
+          "afterUs": 1915977,
+          "serverUs": 1479145
+        }
+      },
+      "measurements": {
+        "requested": [
+          [
+            0.823,
+            640,
+            15
+          ],
+          [
+            17.465,
+            320,
+            22
+          ],
+          [
+            36.535,
+            640,
+            83
+          ]
+        ],
+        "rendered": [
+          [
+            1.502,
+            640,
+            60,
+            60
+          ],
+          [
+            19.011,
+            320,
+            86,
+            86
+          ],
+          [
+            41.616,
+            640,
+            328,
+            328
+          ]
+        ],
+        "unmatched": 474,
+        "visible": 474,
+        "rebufferCount": 4,
+        "rebufferUs": 10832000,
+        "lastPositionMs": 120000,
+        "disconnects": 4,
+        "requests": 250,
+        "outages": [
+          [
+            55,
+            60.422,
+            64.233
+          ],
+          [
+            78,
+            83.262,
+            87.332
+          ]
+        ],
+        "phaseBytes": [
+          1397452,
+          1040052,
+          2370852,
+          0,
+          2175213,
+          0,
+          1981730,
+          0,
+          3216667
+        ],
+        "code": "baseline"
+      }
+    },
+    "post": {
+      "config": {
+        "RUN": "stf-post-1221",
+        "MODE": "auto",
+        "PROFILE": "short-buffer-recovery-v1",
+        "PROFILE_SHA256": "436505d36ac901f6bf302cdd312f3d07858fd47c3ef0c578f08cbe1d2d4d0079",
+        "MEDIA_SHA256": "1be00f4b713ecdcaf00a5744ba344b6973d67db764e3f4aa65bdf613da46ceb6",
+        "PROGRAMME_SECONDS": 120,
+        "LOW_LATENCY_BUFFER": "true",
+        "exitCode": 0,
+        "apkSha256": "56090c703ca2dacbe487069e31505799d7b4a7f5cdbf4514e6710909b5c7fa52",
+        "serverExit": 0,
+        "absentAfter": true,
+        "mappingRemoved": true
+      },
+      "result": {
+        "schemaVersion": 1,
+        "runId": "stf-post-1221",
+        "mode": "auto",
+        "profileId": "short-buffer-recovery-v1",
+        "profileHash": "436505d36ac901f6bf302cdd312f3d07858fd47c3ef0c578f08cbe1d2d4d0079",
+        "mediaHash": "1be00f4b713ecdcaf00a5744ba344b6973d67db764e3f4aa65bdf613da46ceb6",
+        "platform": "android",
+        "buildMode": "debug",
+        "outcome": "completed",
+        "networkPolicy": "platformDefault",
+        "bufferStrategy": "lowLatency",
+        "transitionTimes": {
+          "playingUs": 2154908,
+          "rebufferUs": 61056860,
+          "failureUs": null
+        },
+        "managedReadTimeoutMs": null,
+        "failureCode": null,
+        "stage": "observe",
+        "cleaned": true,
+        "sampleCount": 506,
+        "policyAckUs": 2106077,
+        "firstFrameUs": 2078468,
+        "endToEndLatencyUs": null,
+        "physicalOutputVerified": false,
+        "baselineComparable": false,
+        "sampleIntervalMs": 250,
+        "programmeDurationSeconds": 120,
+        "clockRelation": "profile-head-bracket",
+        "clockAlignment": {
+          "beforeUs": 2157626,
+          "afterUs": 2190719,
+          "serverUs": 1736537
+        }
+      },
+      "measurements": {
+        "requested": [
+          [
+            1.235,
+            640,
+            15
+          ],
+          [
+            13.507,
+            320,
+            28
+          ],
+          [
+            39.922,
+            640,
+            77
+          ]
+        ],
+        "rendered": [
+          [
+            1.754,
+            640,
+            57,
+            0
+          ],
+          [
+            16.84,
+            320,
+            106,
+            0
+          ],
+          [
+            45.029,
+            640,
+            293,
+            0
+          ]
+        ],
+        "unmatched": 0,
+        "visible": 456,
+        "rebufferCount": 2,
+        "rebufferUs": 7521000,
+        "lastPositionMs": 120000,
+        "disconnects": 4,
+        "requests": 339,
+        "outages": [
+          [
+            55,
+            60.724,
+            64.273
+          ],
+          [
+            78,
+            83.266,
+            87.318
+          ]
+        ],
+        "phaseBytes": [
+          762983,
+          978715,
+          1092500,
+          0,
+          1109559,
+          0,
+          1012155,
+          0,
+          1491516
+        ],
+        "code": "rendition-fix"
+      }
+    },
+    "singlepost": {
+      "config": {
+        "RUN": "stf-singlepost-1221",
+        "MODE": "auto",
+        "PROFILE": "short-buffer-recovery-v1",
+        "PROFILE_SHA256": "436505d36ac901f6bf302cdd312f3d07858fd47c3ef0c578f08cbe1d2d4d0079",
+        "MEDIA_SHA256": "bf721f5697f545e1841aad6127558d3cfb43f955b0fe660eae68278aa17bc40b",
+        "PROGRAMME_SECONDS": 120,
+        "LOW_LATENCY_BUFFER": "true",
+        "exitCode": 0,
+        "apkSha256": "fda986b2958011f65afceb894ed56ba77330400a219bc77f0f83285f43525cca",
+        "serverExit": 0,
+        "absentAfter": true,
+        "mappingRemoved": true
+      },
+      "result": {
+        "schemaVersion": 1,
+        "runId": "stf-singlepost-1221",
+        "mode": "auto",
+        "profileId": "short-buffer-recovery-v1",
+        "profileHash": "436505d36ac901f6bf302cdd312f3d07858fd47c3ef0c578f08cbe1d2d4d0079",
+        "mediaHash": "bf721f5697f545e1841aad6127558d3cfb43f955b0fe660eae68278aa17bc40b",
+        "platform": "android",
+        "buildMode": "debug",
+        "outcome": "completed",
+        "networkPolicy": "platformDefault",
+        "bufferStrategy": "lowLatency",
+        "transitionTimes": {
+          "playingUs": 1827933,
+          "rebufferUs": 16068338,
+          "failureUs": null
+        },
+        "managedReadTimeoutMs": null,
+        "failureCode": null,
+        "stage": "observe",
+        "cleaned": true,
+        "sampleCount": 519,
+        "policyAckUs": 1737926,
+        "firstFrameUs": 1760336,
+        "endToEndLatencyUs": null,
+        "physicalOutputVerified": false,
+        "baselineComparable": false,
+        "sampleIntervalMs": 250,
+        "programmeDurationSeconds": 120,
+        "clockRelation": "profile-head-bracket",
+        "clockAlignment": {
+          "beforeUs": 1832581,
+          "afterUs": 1877589,
+          "serverUs": 1424310
+        }
+      },
+      "measurements": {
+        "requested": [
+          [
+            0.819,
+            640,
+            15
+          ],
+          [
+            17.302,
+            320,
+            22
+          ],
+          [
+            36.499,
+            640,
+            83
+          ]
+        ],
+        "rendered": [
+          [
+            1.448,
+            640,
+            59,
+            0
+          ],
+          [
+            18.711,
+            320,
+            87,
+            0
+          ],
+          [
+            41.312,
+            640,
+            328,
+            0
+          ]
+        ],
+        "unmatched": 0,
+        "visible": 474,
+        "rebufferCount": 4,
+        "rebufferUs": 10930000,
+        "lastPositionMs": 120000,
+        "disconnects": 4,
+        "requests": 250,
+        "outages": [
+          [
+            55,
+            60.127,
+            64.454
+          ],
+          [
+            78,
+            83.487,
+            87.295
+          ]
+        ],
+        "phaseBytes": [
+          1397452,
+          1041076,
+          2369828,
+          0,
+          2175213,
+          0,
+          1981730,
+          0,
+          3216667
+        ],
+        "code": "rendition-fix"
+      }
+    },
+    "fixpost": {
+      "config": {
+        "RUN": "stf-fixpost-1221",
+        "MODE": "fixed",
+        "PROFILE": "down-and-recover-v1",
+        "PROFILE_SHA256": "4e4f256c59465f4a573d6ab1c48f7a7571294638025088d0cddba9325f5032ea",
+        "MEDIA_SHA256": "ee00dce275ab3361397bc369a9e3af759efbf6226b5b350d258d0cb34501debb",
+        "PROGRAMME_SECONDS": 40,
+        "LOW_LATENCY_BUFFER": "false",
+        "exitCode": 0,
+        "apkSha256": "30f73dae208b239df4dc6b1fe9c97fdc1c24193bcb24016b466c1175a5ba16b4",
+        "serverExit": 0,
+        "absentAfter": true,
+        "mappingRemoved": true
+      },
+      "result": {
+        "schemaVersion": 1,
+        "runId": "stf-fixpost-1221",
+        "mode": "fixed",
+        "profileId": "down-and-recover-v1",
+        "profileHash": "4e4f256c59465f4a573d6ab1c48f7a7571294638025088d0cddba9325f5032ea",
+        "mediaHash": "ee00dce275ab3361397bc369a9e3af759efbf6226b5b350d258d0cb34501debb",
+        "platform": "android",
+        "buildMode": "debug",
+        "outcome": "completed",
+        "networkPolicy": "platformDefault",
+        "bufferStrategy": "automatic",
+        "transitionTimes": {
+          "playingUs": 2146017,
+          "rebufferUs": 2158420,
+          "failureUs": null
+        },
+        "managedReadTimeoutMs": null,
+        "failureCode": null,
+        "stage": "observe",
+        "cleaned": true,
+        "sampleCount": 160,
+        "policyAckUs": 2022755,
+        "firstFrameUs": 1967085,
+        "endToEndLatencyUs": null,
+        "physicalOutputVerified": false,
+        "baselineComparable": false,
+        "sampleIntervalMs": 250,
+        "programmeDurationSeconds": 40,
+        "clockRelation": "profile-head-bracket",
+        "clockAlignment": {
+          "beforeUs": 2128254,
+          "afterUs": 2207703,
+          "serverUs": 1748429
+        }
+      },
+      "measurements": {
+        "requested": [
+          [
+            0.994,
+            640,
+            43
+          ]
+        ],
+        "rendered": [
+          [
+            2.048,
+            640,
+            150,
+            0
+          ]
+        ],
+        "unmatched": 0,
+        "visible": 150,
+        "rebufferCount": 1,
+        "rebufferUs": 201000,
+        "lastPositionMs": 40000,
+        "disconnects": 0,
+        "requests": 117,
+        "code": "rendition-fix"
+      },
+      "summary": {
+        "schemaVersion": 1,
+        "runId": "stf-fixpost-1221",
+        "mode": "fixed",
+        "captureComplete": true,
+        "programmeDurationSeconds": 40,
+        "lastVideoRequestEndMs": 25830.727833,
+        "videoRequestTailAfterRecoveryMs": 830.7278330000008,
+        "downshiftLatencyUs": null,
+        "upshiftLatencyUs": null,
+        "weakLowRequestLatencyUs": null,
+        "recoveryHighRequestLatencyUs": 104875,
+        "adaptationObserved": false,
+        "mediaRequestPhases": [
+          "initial",
+          "recovery",
+          "weak"
+        ],
+        "outcome": "completed",
+        "processExitCode": 0,
+        "cleaned": true,
+        "violations": [],
+        "observedGeometrySwitches": 0,
+        "fixedHighObserved": true,
+        "rebufferCountDelta": 1,
+        "rebufferDurationUsDelta": 201000,
+        "requestBodyBytesWritten": 2508755,
+        "requestFailures": 0,
+        "requestCount": 117,
+        "mediaRequestReachedRecovery": true,
+        "maximumSampleGapUs": 288818,
+        "networkPhaseBytes": [
+          1782744,
+          490489,
+          216727
+        ],
+        "networkPhasesCovered": true,
+        "adaptationLatencyUs": null,
+        "endToEndLatencyUs": null,
+        "capabilityAccepted": false,
+        "physicalOutputVerified": false,
+        "baselineComparable": false
+      }
+    },
+    "cappost": {
+      "config": {
+        "RUN": "stf-cappost-1221",
+        "MODE": "caps",
+        "PROFILE": "down-and-recover-v1",
+        "PROFILE_SHA256": "4e4f256c59465f4a573d6ab1c48f7a7571294638025088d0cddba9325f5032ea",
+        "MEDIA_SHA256": "ee00dce275ab3361397bc369a9e3af759efbf6226b5b350d258d0cb34501debb",
+        "PROGRAMME_SECONDS": 40,
+        "LOW_LATENCY_BUFFER": "false",
+        "exitCode": 0,
+        "apkSha256": "44253757d9667192b6fa77c4224510ee3857df3837ae9621ff4e730a01e31e9b",
+        "serverExit": 0,
+        "absentAfter": true,
+        "mappingRemoved": true
+      },
+      "result": {
+        "schemaVersion": 1,
+        "runId": "stf-cappost-1221",
+        "mode": "caps",
+        "profileId": "down-and-recover-v1",
+        "profileHash": "4e4f256c59465f4a573d6ab1c48f7a7571294638025088d0cddba9325f5032ea",
+        "mediaHash": "ee00dce275ab3361397bc369a9e3af759efbf6226b5b350d258d0cb34501debb",
+        "platform": "android",
+        "buildMode": "debug",
+        "outcome": "completed",
+        "networkPolicy": "platformDefault",
+        "bufferStrategy": "automatic",
+        "transitionTimes": {
+          "playingUs": 2157887,
+          "rebufferUs": null,
+          "failureUs": null
+        },
+        "managedReadTimeoutMs": null,
+        "failureCode": null,
+        "stage": "observe",
+        "cleaned": true,
+        "sampleCount": 160,
+        "policyAckUs": 2104151,
+        "firstFrameUs": 2121936,
+        "endToEndLatencyUs": null,
+        "physicalOutputVerified": false,
+        "baselineComparable": false,
+        "sampleIntervalMs": 250,
+        "programmeDurationSeconds": 40,
+        "clockRelation": "profile-head-bracket",
+        "clockAlignment": {
+          "beforeUs": 2160967,
+          "afterUs": 2237304,
+          "serverUs": 1806378
+        }
+      },
+      "measurements": {
+        "requested": [
+          [
+            0.979,
+            320,
+            40
+          ]
+        ],
+        "rendered": [
+          [
+            1.846,
+            320,
+            151,
+            0
+          ]
+        ],
+        "unmatched": 0,
+        "visible": 151,
+        "rebufferCount": 0,
+        "rebufferUs": 0,
+        "lastPositionMs": 40000,
+        "disconnects": 0,
+        "requests": 113,
+        "code": "rendition-fix"
+      },
+      "summary": {
+        "schemaVersion": 1,
+        "runId": "stf-cappost-1221",
+        "mode": "caps",
+        "captureComplete": true,
+        "programmeDurationSeconds": 40,
+        "lastVideoRequestEndMs": 22868.861458,
+        "videoRequestTailAfterRecoveryMs": 0,
+        "downshiftLatencyUs": null,
+        "upshiftLatencyUs": null,
+        "weakLowRequestLatencyUs": 333800,
+        "recoveryHighRequestLatencyUs": null,
+        "adaptationObserved": false,
+        "mediaRequestPhases": [
+          "initial",
+          "weak"
+        ],
+        "outcome": "completed",
+        "processExitCode": 0,
+        "cleaned": true,
+        "violations": [],
+        "observedGeometrySwitches": 0,
+        "fixedHighObserved": null,
+        "rebufferCountDelta": 0,
+        "rebufferDurationUsDelta": 0,
+        "requestBodyBytesWritten": 1400980,
+        "requestFailures": 0,
+        "requestCount": 113,
+        "mediaRequestReachedRecovery": false,
+        "maximumSampleGapUs": 262836,
+        "networkPhaseBytes": [
+          967547,
+          414638,
+          0
+        ],
+        "networkPhasesCovered": false,
+        "adaptationLatencyUs": null,
+        "endToEndLatencyUs": null,
+        "capabilityAccepted": false,
+        "physicalOutputVerified": false,
+        "baselineComparable": false
+      }
+    },
+    "misspost": {
+      "config": {
+        "RUN": "stf-misspost-1221",
+        "MODE": "fixed",
+        "PROFILE": "down-and-recover-v1",
+        "PROFILE_SHA256": "4e4f256c59465f4a573d6ab1c48f7a7571294638025088d0cddba9325f5032ea",
+        "MEDIA_SHA256": "36a7eb35dd512e19141c6dbda51dcc85bf66a908d1728b880aef588aa55ebc50",
+        "PROGRAMME_SECONDS": 40,
+        "LOW_LATENCY_BUFFER": "false",
+        "exitCode": 0,
+        "apkSha256": "543b556593ba3e77850ded0b4253a15a71fe41275088724f8765d028f7f19479",
+        "serverExit": 0,
+        "absentAfter": true,
+        "mappingRemoved": true
+      },
+      "result": {
+        "schemaVersion": 1,
+        "runId": "stf-misspost-1221",
+        "mediaHash": "36a7eb35dd512e19141c6dbda51dcc85bf66a908d1728b880aef588aa55ebc50",
+        "profileHash": "4e4f256c59465f4a573d6ab1c48f7a7571294638025088d0cddba9325f5032ea",
+        "failureCode": null,
+        "failureType": null,
+        "beforeRollbackAutomatic": false,
+        "afterRollbackAutomatic": false,
+        "outcome": "completed",
+        "stage": "caps-seek",
+        "cleaned": true,
+        "sampleCount": 111,
+        "physicalOutputVerified": false,
+        "capabilityAccepted": false
+      },
+      "measurements": {
+        "requested": [
+          [
+            0.947,
+            640,
+            11
+          ],
+          [
+            4.135,
+            320,
+            23
+          ]
+        ],
+        "rendered": [
+          [
+            3.726,
+            640,
+            76,
+            0
+          ],
+          [
+            11.879,
+            320,
+            9,
+            0
+          ]
+        ],
+        "unmatched": 0,
+        "visible": 85,
+        "rebufferCount": 2,
+        "rebufferUs": 2427000,
+        "lastPositionMs": 1658,
+        "disconnects": 0,
+        "requests": 92,
+        "code": "rendition-fix"
+      }
+    },
+    "defaultpost": {
+      "config": {
+        "RUN": "stf-defaultpost-1221",
+        "MODE": "auto",
+        "PROFILE": "down-and-recover-v1",
+        "PROFILE_SHA256": "4e4f256c59465f4a573d6ab1c48f7a7571294638025088d0cddba9325f5032ea",
+        "MEDIA_SHA256": "1be00f4b713ecdcaf00a5744ba344b6973d67db764e3f4aa65bdf613da46ceb6",
+        "PROGRAMME_SECONDS": 120,
+        "LOW_LATENCY_BUFFER": "false",
+        "exitCode": 0,
+        "apkSha256": "293d7916f59afc5d1b29df202b920ad9a3ef13b7de575a37e0b2b97502a5e778",
+        "serverExit": 0,
+        "absentAfter": true,
+        "mappingRemoved": true
+      },
+      "result": {
+        "schemaVersion": 1,
+        "runId": "stf-defaultpost-1221",
+        "mode": "auto",
+        "profileId": "down-and-recover-v1",
+        "profileHash": "4e4f256c59465f4a573d6ab1c48f7a7571294638025088d0cddba9325f5032ea",
+        "mediaHash": "1be00f4b713ecdcaf00a5744ba344b6973d67db764e3f4aa65bdf613da46ceb6",
+        "platform": "android",
+        "buildMode": "debug",
+        "outcome": "completed",
+        "networkPolicy": "platformDefault",
+        "bufferStrategy": "automatic",
+        "transitionTimes": {
+          "playingUs": 2538240,
+          "rebufferUs": 64279925,
+          "failureUs": null
+        },
+        "managedReadTimeoutMs": null,
+        "failureCode": null,
+        "stage": "observe",
+        "cleaned": true,
+        "sampleCount": 478,
+        "policyAckUs": 2493337,
+        "firstFrameUs": 2507924,
+        "endToEndLatencyUs": null,
+        "physicalOutputVerified": false,
+        "baselineComparable": false,
+        "sampleIntervalMs": 250,
+        "programmeDurationSeconds": 120,
+        "clockRelation": "profile-head-bracket",
+        "clockAlignment": {
+          "beforeUs": 2540669,
+          "afterUs": 2600885,
+          "serverUs": 2144954
+        }
+      },
+      "measurements": {
+        "requested": [
+          [
+            1.409,
+            640,
+            31
+          ],
+          [
+            15.634,
+            320,
+            13
+          ],
+          [
+            26.481,
+            640,
+            38
+          ],
+          [
+            63.881,
+            320,
+            59
+          ]
+        ],
+        "rendered": [
+          [
+            2.176,
+            640,
+            117,
+            0
+          ],
+          [
+            33.373,
+            320,
+            48,
+            0
+          ],
+          [
+            46.536,
+            640,
+            66,
+            0
+          ],
+          [
+            64.514,
+            320,
+            222,
+            0
+          ]
+        ],
+        "unmatched": 0,
+        "visible": 453,
+        "rebufferCount": 1,
+        "rebufferUs": 520000,
+        "lastPositionMs": 120000,
+        "disconnects": 0,
+        "requests": 389,
+        "code": "rendition-fix"
+      },
+      "summary": {
+        "schemaVersion": 1,
+        "runId": "stf-defaultpost-1221",
+        "mode": "auto",
+        "captureComplete": true,
+        "programmeDurationSeconds": 120,
+        "lastVideoRequestEndMs": 101874.815458,
+        "videoRequestTailAfterRecoveryMs": 76874.815458,
+        "downshiftLatencyUs": {
+          "min": 23343243,
+          "max": 23403459
+        },
+        "upshiftLatencyUs": {
+          "min": 21506239,
+          "max": 21566455
+        },
+        "weakLowRequestLatencyUs": 5633806,
+        "recoveryHighRequestLatencyUs": 1481138,
+        "adaptationObserved": true,
+        "mediaRequestPhases": [
+          "initial",
+          "recovery",
+          "weak"
+        ],
+        "outcome": "completed",
+        "processExitCode": 0,
+        "cleaned": true,
+        "violations": [],
+        "observedGeometrySwitches": 1,
+        "fixedHighObserved": null,
+        "rebufferCountDelta": 1,
+        "rebufferDurationUsDelta": 520000,
+        "requestBodyBytesWritten": 6559745,
+        "requestFailures": 0,
+        "requestCount": 389,
+        "mediaRequestReachedRecovery": true,
+        "maximumSampleGapUs": 258520,
+        "networkPhaseBytes": [
+          1650229,
+          449817,
+          4403578
+        ],
+        "networkPhasesCovered": true,
+        "adaptationLatencyUs": null,
+        "endToEndLatencyUs": null,
+        "capabilityAccepted": false,
+        "physicalOutputVerified": false,
+        "baselineComparable": false
+      }
+    },
+    "probe": {
+      "config": {
+        "RUN": "stf-probe-1221",
+        "MODE": "auto",
+        "PROFILE": "down-and-recover-v1",
+        "PROFILE_SHA256": "4e4f256c59465f4a573d6ab1c48f7a7571294638025088d0cddba9325f5032ea",
+        "MEDIA_SHA256": "1be00f4b713ecdcaf00a5744ba344b6973d67db764e3f4aa65bdf613da46ceb6",
+        "PROGRAMME_SECONDS": 120,
+        "LOW_LATENCY_BUFFER": "false",
+        "exitCode": 0,
+        "apkSha256": "3475502b36d7d2c262f9f5c13bf068d2f342fa971cbc90011eb4113caa13dc25",
+        "serverExit": 0,
+        "absentAfter": true,
+        "mappingRemoved": true
+      },
+      "result": {
+        "schemaVersion": 1,
+        "runId": "stf-probe-1221",
+        "mode": "auto",
+        "profileId": "down-and-recover-v1",
+        "profileHash": "4e4f256c59465f4a573d6ab1c48f7a7571294638025088d0cddba9325f5032ea",
+        "mediaHash": "1be00f4b713ecdcaf00a5744ba344b6973d67db764e3f4aa65bdf613da46ceb6",
+        "platform": "android",
+        "buildMode": "debug",
+        "outcome": "completed",
+        "networkPolicy": "platformDefault",
+        "bufferStrategy": "automatic",
+        "transitionTimes": {
+          "playingUs": 2647533,
+          "rebufferUs": null,
+          "failureUs": null
+        },
+        "managedReadTimeoutMs": null,
+        "failureCode": null,
+        "stage": "observe",
+        "cleaned": true,
+        "sampleCount": 476,
+        "policyAckUs": 2544711,
+        "firstFrameUs": 2567656,
+        "endToEndLatencyUs": null,
+        "physicalOutputVerified": false,
+        "baselineComparable": false,
+        "sampleIntervalMs": 250,
+        "programmeDurationSeconds": 120,
+        "clockRelation": "profile-head-bracket",
+        "clockAlignment": {
+          "beforeUs": 2652988,
+          "afterUs": 2717841,
+          "serverUs": 2222111
+        }
+      },
+      "measurements": {
+        "requested": [
+          [
+            1.461,
+            640,
+            31
+          ],
+          [
+            15.749,
+            320,
+            13
+          ],
+          [
+            26.479,
+            640,
+            76
+          ]
+        ],
+        "rendered": [
+          [
+            2.256,
+            640,
+            119,
+            0
+          ],
+          [
+            33.51,
+            320,
+            48,
+            0
+          ],
+          [
+            46.42,
+            640,
+            288,
+            0
+          ]
+        ],
+        "unmatched": 0,
+        "visible": 455,
+        "rebufferCount": 0,
+        "rebufferUs": 0,
+        "lastPositionMs": 120000,
+        "disconnects": 0,
+        "requests": 335,
+        "code": "rendition-fix",
+        "healthProbe": [
+          "pos=30662 action=None pressure=false elapsed=30789 selected=700000 rendered=36 dropped=6 buffer=20334",
+          "pos=61156 action=None pressure=false elapsed=30500 selected=700000 rendered=35 dropped=1 buffer=20344",
+          "pos=91559 action=None pressure=false elapsed=30402 selected=700000 rendered=23 dropped=2 buffer=20430"
+        ]
+      },
+      "summary": {
+        "schemaVersion": 1,
+        "runId": "stf-probe-1221",
+        "mode": "auto",
+        "captureComplete": true,
+        "programmeDurationSeconds": 120,
+        "lastVideoRequestEndMs": 101535.469583,
+        "videoRequestTailAfterRecoveryMs": 76535.469583,
+        "downshiftLatencyUs": {
+          "min": 23477231,
+          "max": 23542084
+        },
+        "upshiftLatencyUs": {
+          "min": 21387212,
+          "max": 21452065
+        },
+        "weakLowRequestLatencyUs": 5748720,
+        "recoveryHighRequestLatencyUs": 1478591,
+        "adaptationObserved": true,
+        "mediaRequestPhases": [
+          "initial",
+          "recovery",
+          "weak"
+        ],
+        "outcome": "completed",
+        "processExitCode": 0,
+        "cleaned": true,
+        "violations": [],
+        "observedGeometrySwitches": 2,
+        "fixedHighObserved": null,
+        "rebufferCountDelta": 0,
+        "rebufferDurationUsDelta": 0,
+        "requestBodyBytesWritten": 6802973,
+        "requestFailures": 0,
+        "requestCount": 335,
+        "mediaRequestReachedRecovery": true,
+        "maximumSampleGapUs": 272305,
+        "networkPhaseBytes": [
+          1650229,
+          447769,
+          4648854
+        ],
+        "networkPhasesCovered": true,
+        "adaptationLatencyUs": null,
+        "endToEndLatencyUs": null,
+        "capabilityAccepted": false,
+        "physicalOutputVerified": false,
+        "baselineComparable": false
+      }
+    },
+    "probe2": {
+      "config": {
+        "RUN": "stf-probe2-1221",
+        "MODE": "auto",
+        "PROFILE": "down-and-recover-v1",
+        "PROFILE_SHA256": "4e4f256c59465f4a573d6ab1c48f7a7571294638025088d0cddba9325f5032ea",
+        "MEDIA_SHA256": "1be00f4b713ecdcaf00a5744ba344b6973d67db764e3f4aa65bdf613da46ceb6",
+        "PROGRAMME_SECONDS": 120,
+        "LOW_LATENCY_BUFFER": "false",
+        "exitCode": 0,
+        "apkSha256": "405680be8a0331dd7edf253a21506dd18054c2c87e70fd1ce5686c9686299b05",
+        "serverExit": 0,
+        "absentAfter": true,
+        "mappingRemoved": true
+      },
+      "result": {
+        "schemaVersion": 1,
+        "runId": "stf-probe2-1221",
+        "mode": "auto",
+        "profileId": "down-and-recover-v1",
+        "profileHash": "4e4f256c59465f4a573d6ab1c48f7a7571294638025088d0cddba9325f5032ea",
+        "mediaHash": "1be00f4b713ecdcaf00a5744ba344b6973d67db764e3f4aa65bdf613da46ceb6",
+        "platform": "android",
+        "buildMode": "debug",
+        "outcome": "completed",
+        "networkPolicy": "platformDefault",
+        "bufferStrategy": "automatic",
+        "transitionTimes": {
+          "playingUs": 2445632,
+          "rebufferUs": null,
+          "failureUs": null
+        },
+        "managedReadTimeoutMs": null,
+        "failureCode": null,
+        "stage": "observe",
+        "cleaned": true,
+        "sampleCount": 476,
+        "policyAckUs": 2349643,
+        "firstFrameUs": 2376376,
+        "endToEndLatencyUs": null,
+        "physicalOutputVerified": false,
+        "baselineComparable": false,
+        "sampleIntervalMs": 250,
+        "programmeDurationSeconds": 120,
+        "clockRelation": "profile-head-bracket",
+        "clockAlignment": {
+          "beforeUs": 2425032,
+          "afterUs": 2495168,
+          "serverUs": 2024720
+        }
+      },
+      "measurements": {
+        "requested": [
+          [
+            1.339,
+            640,
+            31
+          ],
+          [
+            15.621,
+            320,
+            12
+          ],
+          [
+            25.887,
+            640,
+            77
+          ]
+        ],
+        "rendered": [
+          [
+            2.061,
+            640,
+            117,
+            0
+          ],
+          [
+            33.338,
+            320,
+            44,
+            0
+          ],
+          [
+            45.235,
+            640,
+            293,
+            0
+          ]
+        ],
+        "unmatched": 0,
+        "visible": 454,
+        "rebufferCount": 0,
+        "rebufferUs": 0,
+        "lastPositionMs": 120000,
+        "disconnects": 0,
+        "requests": 335,
+        "code": "rendition-and-counter-fix",
+        "healthProbe": [
+          "pos=30554 action=None pressure=false elapsed=30688 selected=700000 rendered=725 dropped=8 buffer=20443",
+          "pos=61088 action=None pressure=false elapsed=30540 selected=700000 rendered=729 dropped=4 buffer=19912",
+          "pos=91467 action=None pressure=false elapsed=30378 selected=700000 rendered=729 dropped=0 buffer=20522"
+        ]
+      },
+      "summary": {
+        "schemaVersion": 1,
+        "runId": "stf-probe2-1221",
+        "mode": "auto",
+        "captureComplete": true,
+        "programmeDurationSeconds": 120,
+        "lastVideoRequestEndMs": 101351.157083,
+        "videoRequestTailAfterRecoveryMs": 76351.157083,
+        "downshiftLatencyUs": {
+          "min": 23302436,
+          "max": 23372572
+        },
+        "upshiftLatencyUs": {
+          "min": 20199855,
+          "max": 20269991
+        },
+        "weakLowRequestLatencyUs": 5620720,
+        "recoveryHighRequestLatencyUs": 887067,
+        "adaptationObserved": true,
+        "mediaRequestPhases": [
+          "initial",
+          "recovery",
+          "weak"
+        ],
+        "outcome": "completed",
+        "processExitCode": 0,
+        "cleaned": true,
+        "violations": [],
+        "observedGeometrySwitches": 2,
+        "fixedHighObserved": null,
+        "rebufferCountDelta": 0,
+        "rebufferDurationUsDelta": 0,
+        "requestBodyBytesWritten": 6837532,
+        "requestFailures": 0,
+        "requestCount": 335,
+        "mediaRequestReachedRecovery": true,
+        "maximumSampleGapUs": 290917,
+        "networkPhaseBytes": [
+          1649840,
+          450206,
+          4681365
+        ],
+        "networkPhasesCovered": true,
+        "adaptationLatencyUs": null,
+        "endToEndLatencyUs": null,
+        "capabilityAccepted": false,
+        "physicalOutputVerified": false,
+        "baselineComparable": false
+      }
+    },
+    "final": {
+      "config": {
+        "RUN": "stf-final-1221",
+        "MODE": "auto",
+        "PROFILE": "short-buffer-recovery-v1",
+        "PROFILE_SHA256": "436505d36ac901f6bf302cdd312f3d07858fd47c3ef0c578f08cbe1d2d4d0079",
+        "MEDIA_SHA256": "1be00f4b713ecdcaf00a5744ba344b6973d67db764e3f4aa65bdf613da46ceb6",
+        "PROGRAMME_SECONDS": 120,
+        "LOW_LATENCY_BUFFER": "true",
+        "exitCode": 0,
+        "apkSha256": "22858bfc608b613335e4bb02691481473cbefab85a237bbb5c5d3ad5d588c1a5",
+        "serverExit": 0,
+        "absentAfter": true,
+        "mappingRemoved": true
+      },
+      "result": {
+        "schemaVersion": 1,
+        "runId": "stf-final-1221",
+        "mode": "auto",
+        "profileId": "short-buffer-recovery-v1",
+        "profileHash": "436505d36ac901f6bf302cdd312f3d07858fd47c3ef0c578f08cbe1d2d4d0079",
+        "mediaHash": "1be00f4b713ecdcaf00a5744ba344b6973d67db764e3f4aa65bdf613da46ceb6",
+        "platform": "android",
+        "buildMode": "debug",
+        "outcome": "completed",
+        "networkPolicy": "platformDefault",
+        "bufferStrategy": "lowLatency",
+        "transitionTimes": {
+          "playingUs": 2133298,
+          "rebufferUs": 61035361,
+          "failureUs": null
+        },
+        "managedReadTimeoutMs": null,
+        "failureCode": null,
+        "stage": "observe",
+        "cleaned": true,
+        "sampleCount": 506,
+        "policyAckUs": 2094735,
+        "firstFrameUs": 2110480,
+        "endToEndLatencyUs": null,
+        "physicalOutputVerified": false,
+        "baselineComparable": false,
+        "sampleIntervalMs": 250,
+        "programmeDurationSeconds": 120,
+        "clockRelation": "profile-head-bracket",
+        "clockAlignment": {
+          "beforeUs": 2135222,
+          "afterUs": 2171066,
+          "serverUs": 1733946
+        }
+      },
+      "measurements": {
+        "requested": [
+          [
+            1.202,
+            640,
+            15
+          ],
+          [
+            13.485,
+            320,
+            29
+          ],
+          [
+            41.042,
+            640,
+            76
+          ]
+        ],
+        "rendered": [
+          [
+            1.753,
+            640,
+            57,
+            0
+          ],
+          [
+            16.837,
+            320,
+            109,
+            0
+          ],
+          [
+            46.044,
+            640,
+            289,
+            0
+          ]
+        ],
+        "unmatched": 0,
+        "visible": 455,
+        "rebufferCount": 2,
+        "rebufferUs": 7491000,
+        "lastPositionMs": 120000,
+        "disconnects": 4,
+        "requests": 339,
+        "outages": [
+          [
+            55,
+            60.728,
+            64.275
+          ],
+          [
+            78,
+            83.27,
+            87.322
+          ]
+        ],
+        "phaseBytes": [
+          762983,
+          993300,
+          1043356,
+          0,
+          1109559,
+          0,
+          1012155,
+          0,
+          1491516
+        ],
+        "code": "rendition-and-counter-fix"
+      }
+    }
+  },
+  "repoToOfflineLock": {
+    "clock": [
+      "1.1.2",
+      "1.1.3"
+    ],
+    "listen": [
+      null,
+      "1.0.1"
+    ],
+    "matcher": [
+      "0.12.19",
+      "0.12.20"
+    ],
+    "meta": [
+      "1.18.0",
+      "1.19.0"
+    ],
+    "stack_trace": [
+      "1.12.1",
+      "1.12.2"
+    ],
+    "test_api": [
+      "0.7.11",
+      "0.7.14"
+    ],
+    "vector_math": [
+      "2.2.0",
+      "2.4.4"
+    ]
+  },
+  "jvm": {
+    "tests": 433,
+    "failures": 0,
+    "skipped": 0,
+    "errors": 0,
+    "suites": {
+      "YlAdaptiveLoadControlTest": 11,
+      "YlAndroidMemoryPolicyTest": 5,
+      "YlCoreFrameHealthTest": 8,
+      "YlDashCandidateHttpTest": 7,
+      "YlDashCandidateRegistryTest": 2,
+      "YlDashCodecHandoffTest": 4,
+      "YlDashManifestParserTest": 20,
+      "YlDashPcmWindowTest": 7,
+      "YlDashPrewarmedCodecsTest": 4,
+      "YlDashProtectedRouteTest": 2,
+      "YlDashStartupFrameGateTest": 3,
+      "YlDashVideoCoverageTest": 1,
+      "YlDecoderLeaseCoordinatorTest": 16,
+      "YlHardwareCodecSelectorTest": 19,
+      "YlHeapBufferBudgetTest": 5,
+      "YlManagedAndroidEngineTest": 11,
+      "YlManagedRedirectInterceptorTest": 23,
+      "YlManagedRetryPolicyTest": 5,
+      "YlMedia3AcknowledgementTest": 3,
+      "YlMedia3AudioIdentityTest": 8,
+      "YlMedia3ConfigurationTest": 3,
+      "YlMedia3DrmSessionTest": 12,
+      "YlMedia3FixedVideoTest": 15,
+      "YlMedia3SelectedVideoTest": 3,
+      "YlMedia3StatePolicyTest": 3,
+      "YlMetricsCollectorTest": 11,
+      "YlNetworkByteCounterTest": 3,
+      "YlPlaybackHealthMonitorTest": 11,
+      "YlPlaybackPolicyTest": 11,
+      "YlPlaybackSpeedDiagnosticsTest": 11,
+      "YlPlaybackStallWatchdogTest": 6,
+      "YlSessionAudioHandoffTest": 22,
+      "YlSessionAudioTest": 27,
+      "YlSessionCoordinatorTest": 61,
+      "YlSessionFailureTest": 5,
+      "YlSessionPauseTest": 14,
+      "YlSessionRestoreFailureTest": 22,
+      "YlSpeedLoadControlTest": 7,
+      "YlUnavailableDecoderGateTest": 5,
+      "YlVideoFrameCounterTest": 4,
+      "YlVideoSelectionPolicyTest": 13
+    },
+    "red": [
+      {
+        "name": "DASH adaptive selection follows rendered bitrate even when both renditions share geometry()",
+        "failure": "org.opentest4j.AssertionFailedError: expected: <high> but was: <null>"
+      },
+      {
+        "name": "memory pressure cannot downgrade a low DASH output just because high is first in the set()",
+        "failure": "org.opentest4j.AssertionFailedError: actual value is not null ==> expected: <null> but was: <350000>"
+      },
+      {
+        "name": "DASH prewarming does not turn normal handoff drops into sustained frame pressure()",
+        "failure": "org.opentest4j.AssertionFailedError: expected: <0> but was: <1>"
+      }
+    ],
+    "green": [
+      "YlDashCandidateHttpTest > managed DASH starts at declared first candidate regardless of Media3 choice() PASSED",
+      "YlDashCandidateHttpTest > body resume stays on validated candidate and shares its retry budget() PASSED",
+      "YlDashCandidateHttpTest > foreign fallback and return origin do not restore custom credentials() PASSED",
+      "YlDashCandidateHttpTest > candidate switching shares one retry budget rather than retries per URL() PASSED",
+      "YlDashCandidateHttpTest > cancel during scheduled candidate retry prevents the next request() PASSED",
+      "YlDashCandidateHttpTest > candidate changes cannot refund redirect budget() PASSED",
+      "YlDashCandidateHttpTest > caller entity validator pins original candidate rather than restarting at first() PASSED",
+      "YlDashManifestParserTest > finite segment endpoints infer omitted static programme duration() PASSED",
+      "YlDashManifestParserTest > parser publishes initialization and media alternatives only after graph admission() PASSED",
+      "YlDashManifestParserTest > unknown duration rejects disagreement infinite timelines and text-only evidence() PASSED",
+      "YlDashManifestParserTest > template child requests inherit same origin and unknown paths stay stripped() PASSED",
+      "YlDashManifestParserTest > multiple relative base URLs register their own children() PASSED",
+      "YlDashManifestParserTest > timeline list and single file index register actual request URLs() PASSED",
+      "YlDashManifestParserTest > unused sibling BaseURL fanout is bounded before downstream copies() PASSED",
+      "YlDashManifestParserTest > long BaseURL and finite segment expansion obey retained URI budget() PASSED",
+      "YlDashManifestParserTest > manifest byte and representation admission bounds reject before exposure() PASSED",
+      "YlDashManifestParserTest > finite preceding Period resolves omitted following start() PASSED",
+      "YlDashManifestParserTest > template expansion and numeric padding are bounded before Media3 formatting() PASSED",
+      "YlDashManifestParserTest > individual expanded BaseURL rejects before retained children() PASSED",
+      "YlDashManifestParserTest > programme retains gaps and clips overlap independently from Media3 period durations() PASSED",
+      "YlDashManifestParserTest > rational programme boundaries avoid fractional accumulation and signed rounding errors() PASSED",
+      "YlDashManifestParserTest > cross origin BaseURL followed by absolute return origin never restores credentials() PASSED",
+      "YlDashManifestParserTest > redirected manifest root taints all returned child requests() PASSED",
+      "YlDashManifestParserTest > malformed numeric attributes are sanitized as container errors() PASSED",
+      "YlDashManifestParserTest > video coverage retains raw rational PTO and does not fill explicit segment holes() PASSED",
+      "YlDashManifestParserTest > single decoder sizing follows only the next compatible SD representation() PASSED",
+      "YlDashManifestParserTest > dynamic protected and excessive timeline manifests fail before child requests() PASSED",
+      "YlVideoFrameCounterTest > decoder replacement preserves final frames and ignores late disable from old decoder() PASSED",
+      "YlVideoFrameCounterTest > overlapping counters advance independently and disable only retires its owner() PASSED",
+      "YlVideoFrameCounterTest > unknown is distinct from measured zero and snapshots do not invent progress() PASSED",
+      "YlVideoFrameCounterTest > duplicate enable and counter reset do not double count historical frames() PASSED",
+      "YlMedia3FixedVideoTest > finite DASH public clock cannot run beyond programme while AudioTrack drains() PASSED",
+      "YlMedia3FixedVideoTest > restore carries semantic fixed intent and rebinds recreated tracks before publication() PASSED",
+      "YlMedia3FixedVideoTest > fixed cap conflict leaves policy and restore point unchanged and health cannot downgrade() PASSED",
+      "YlMedia3FixedVideoTest > seeking out of EOF cannot republish completion during synchronous Period track changes() PASSED",
+      "YlMedia3FixedVideoTest > queued earlier output must not borrow the latest input coded format() PASSED",
+      "YlMedia3FixedVideoTest > output coded metadata changes even when cropped VideoSize is unchanged() PASSED",
+      "YlMedia3FixedVideoTest > same Period explicit quality change publishes output size without waiting for new tracks() PASSED",
+      "YlMedia3FixedVideoTest > prewarmed streams publish their own geometry only after surface transfer() PASSED",
+      "YlMedia3FixedVideoTest > DASH output coverage follows actual format and half open period clock() PASSED",
+      "YlMedia3FixedVideoTest > actual renderer reset hides old picture before a new output can publish() PASSED",
+      "YlMedia3FixedVideoTest > output generations fence queued frames and deduplicate without losing reset recovery() PASSED",
+      "YlMedia3FixedVideoTest > lookahead and delayed prior Period callbacks cannot release fixed mode and stop fences old callbacks() PASSED",
+      "YlMedia3FixedVideoTest > DASH adaptive selection follows rendered bitrate even when both renditions share geometry() PASSED",
+      "YlMedia3FixedVideoTest > read ahead input and scheduled future size stay pending until current Period mode changes() PASSED",
+      "YlMedia3FixedVideoTest > core preserves fixed and catalog across transient emptiness then publishes PD01 and sticky reason() PASSED",
+      "YlCoreFrameHealthTest > paused time and old frames are discarded before the next health window() PASSED",
+      "YlCoreFrameHealthTest > repeated stalls do not pin auto quality after sustained recovery() PASSED",
+      "YlCoreFrameHealthTest > low actual output cannot be hidden by fictional rendered frames during a stall() PASSED",
+      "YlCoreFrameHealthTest > memory pressure cannot downgrade a low DASH output just because high is first in the set() PASSED",
+      "YlCoreFrameHealthTest > DASH prewarming does not turn normal handoff drops into sustained frame pressure() PASSED",
+      "YlCoreFrameHealthTest > ongoing rebuffer duration is not counted again in subsequent windows() PASSED",
+      "YlCoreFrameHealthTest > actual frames at high speed prevent false adaptive downgrade from a wall clock estimate() PASSED",
+      "YlCoreFrameHealthTest > foreground preparation does not count as a stall for adaptive quality() PASSED"
+    ]
+  },
+  "fullJvm": {
+    "tests": 810,
+    "failures": 0,
+    "skipped": 3,
+    "errors": 0,
+    "suites": 97,
+    "optionalPeerSkipped": [
+      "independent MediaMTX peer feeds AVC AAC samples to pinned extractor()",
+      "independent video-only peer formats every declared track()",
+      "independent peer transfers more than three negotiated ACK windows()"
+    ],
+    "fixture": {
+      "path": "tool/consumer_fixtures/apple_flutter/Resources/h264_aac.flv",
+      "sha256": "cfe009b1b03b6cacf4ae9f037eed4441a32b99508d4fabccb429bea439cf570b"
+    },
+    "firstRun": "The isolated copy initially lacked the FLV fixture. Copied the repository fixture and reran the full suite."
+  },
+  "flutterUnits": "00:00 +14: All tests passed!",
+  "networkHarness": [
+    "Ran 60 tests in 1.654s",
+    "",
+    "OK"
+  ],
+  "dash": [
+    "00:00 +0: Android DASH second Period segment 503",
+    "00:12 +1: Android DASH second Period segment truncated",
+    "00:21 +2: Android DASH second Period segment changed-etag",
+    "00:28 +3: Android DASH second Period segment 404",
+    "00:34 +4: Android DASH invalid MPD followed by seeks across indexed segments",
+    "00:39 +5: (tearDownAll)",
+    "00:40 +5: All tests passed!"
+  ],
+  "initialSeekTest": "First test setup requested a position beyond the four-second fixture and timed out. Checked the duration and tested four in-range segments with the same tolerance.",
+  "cleanup": {
+    "temporaryApplicationAbsent": true,
+    "reversePortsRemoved": true
+  },
+  "observations": {
+    "path": "docs/superpowers/reports/evidence/2026-12-21-android-dash-abr/observations.jsonl.gz",
+    "sha256": "4a9556b84ffc6d430e5b2eb5d8e39edcf55a6b60c959f11aa5dc3ff9fe4e8406",
+    "uncompressedSha256": "c06634c26fab802b20f8116fc83d5e217b06c5ad372d0bd03ad3d2c4ec301e8f",
+    "lines": 9203
+  }
+}

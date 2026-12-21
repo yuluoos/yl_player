@@ -16,8 +16,11 @@ python3 -B -m unittest discover -s tool/playback_benchmark -p test_release_readi
 
 ## 2026-12-21 发布复核
 
-产品源码清单 `0cad0549` 对应 102 行。当前 48 行通过，54 行仍阻止发布。
-其中 26 行待完成整组验证，28 行缺少外部条件。
+产品源码清单 `8cab4d79` 对应 102 行。当前 49 行通过，53 行仍阻止发布。
+其中 25 行待完成整组验证，28 行缺少外部条件。
+[荣耀 DASH 分段恢复与弱网选档](../../docs/superpowers/reports/2026-12-21-android-dash-abr.md)
+补齐分段错误、续传和断网恢复，新增通过 Android CAP-DASH。修正自动选档时的当前码率识别及跨段预热漏计帧数，
+Android CAP-ABR 仍待复核异常降档和真实网络切换。
 [荣耀 DASH 片尾回拖复测](../../docs/superpowers/reports/2026-12-21-android-dash-replay.md)
 修复了多 Period 回拖后进度卡住的问题。42 项公开播放测试和 15 轮音画测量通过，新增通过 Android CAP-PERIOD。
 [首轮复核](../../docs/superpowers/reports/2026-12-20-release-revalidation.md)通过 32 行，
@@ -48,7 +51,7 @@ python3 -B -m unittest discover -s tool/playback_benchmark -p test_release_readi
 REG-DIAG 仍缺授权 DRM 等真实错误场景，本轮未新增整组通过。
 [DASH 字幕切换与跨段恢复](../../docs/superpowers/reports/2026-12-20-dash-subtitle-recovery.md)
 记录了选轨期间定位或再次切换、后续分段延迟和损坏的修复。macOS Release 对照播放通过，
-三端 CAP-DASH、CAP-PERIOD、CAP-SUB 仍需完成各自的整组验收。
+Android 的 CAP-DASH 和 CAP-PERIOD 已在 12 月 21 日完成。Apple 两端这两项及三端 CAP-SUB 仍待整组验收。
 [发布包运行时文件和 CI 复核](../../docs/superpowers/reports/2026-12-20-pub-runtime-files.md)
 记录了九个包的正常打包与缺文件对照、包间依赖检查和主包清单变更时的原生任务选择。
 正式分发和托管 CI 仍需复验。

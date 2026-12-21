@@ -34,6 +34,8 @@ internal data class YlRenderedVideo(
     val geometry: AndroidVideoGeometryMessage,
     val coverage: YlDashVideoCoverage?,
     val decoder: String?,
+    val trackId: String?,
+    val bitrate: Int,
 )
 
 /** Pinned to Media3 1.11's output-format queue and output-stream clock, never its input Format.
@@ -77,6 +79,8 @@ internal class YlVideoOutputObserver private constructor(
     private var pendingTransfer: Int? = null
     private val streams = linkedMapOf<Stream, Entry>()
     private var geometry: AndroidVideoGeometryMessage? = null
+    private var trackId: String? = null
+    private var bitrate = Format.NO_VALUE
     private var coverage: YlDashVideoCoverage? = null
     private var last: Pair<Entry, YlRenderedVideo>? = null
 
@@ -103,6 +107,8 @@ internal class YlVideoOutputObserver private constructor(
     }
 
     fun outputFormat(format: Format, mediaFormat: MediaFormat?) {
+        trackId = format.id
+        bitrate = format.bitrate
         coverage = format.metadata?.let { metadata ->
             (0 until metadata.length()).mapNotNull { metadata[it] as? YlDashVideoCoverage }.distinct().also {
                 check(it.size <= 1) { "Conflicting DASH video coverage" }
@@ -143,9 +149,10 @@ internal class YlVideoOutputObserver private constructor(
         if (output.owner !== this || stream.generation != output.generation.get()) return
         // Do not allocate or post per frame. A decoder rebuild can retain the same geometry.
         last?.let { (previous, frame) ->
-            if (previous == stream && frame.geometry == value && frame.coverage == coverage && frame.decoder == decoder) return
+            if (previous == stream && frame.geometry == value && frame.coverage == coverage &&
+                frame.decoder == decoder && frame.trackId == trackId && frame.bitrate == bitrate) return
         }
-        val frame = YlRenderedVideo(value, coverage, decoder)
+        val frame = YlRenderedVideo(value, coverage, decoder, trackId, bitrate)
         last = stream to frame
         val epoch = output.publication.get()
         post {

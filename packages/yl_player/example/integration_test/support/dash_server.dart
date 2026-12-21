@@ -40,6 +40,7 @@ final class DashServer {
     required this.rootStatusCode,
     required this.missingMedia,
     required this.responseStatusByPrefix,
+    required this.handleSegment,
   });
 
   static const _assetRoot = 'assets/test_media/dash';
@@ -86,6 +87,7 @@ final class DashServer {
     bool missingMedia = false,
     Map<String, List<int>> subtitleFiles = const {},
     Map<String, int> responseStatusByPrefix = const {},
+    Future<bool> Function(HttpRequest, Uint8List)? handleSegment,
   }) async {
     if (offsetSegmentList && !presentationOffsets) {
       throw ArgumentError('Offset SegmentList requires presentationOffsets');
@@ -184,6 +186,7 @@ final class DashServer {
       rootStatusCode: rootStatusCode,
       missingMedia: missingMedia,
       responseStatusByPrefix: Map.of(responseStatusByPrefix),
+      handleSegment: handleSegment,
     );
     primary.listen((request) => result._accept('primary', request));
     secondary.listen((request) => result._accept('secondary', request));
@@ -212,6 +215,8 @@ final class DashServer {
   final HttpServer _primary;
   final HttpServer _secondary;
   final Map<String, int> responseStatusByPrefix;
+  // Return true when the test has sent its own response (e.g. a partial body).
+  final Future<bool> Function(HttpRequest, Uint8List)? handleSegment;
   final Map<String, Uint8List> _files;
   final String _manifest;
   final Completer<void> _mediaGate = Completer<void>();
@@ -347,6 +352,7 @@ final class DashServer {
       if (!_mediaEntered.isCompleted) _mediaEntered.complete();
       await _mediaGate.future;
     }
+    if (await handleSegment?.call(request, bytes) == true) return;
     await _serve(request, bytes, ContentType('video', 'iso.segment'));
   }
 

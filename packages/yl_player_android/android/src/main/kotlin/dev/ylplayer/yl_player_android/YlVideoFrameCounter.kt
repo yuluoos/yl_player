@@ -4,47 +4,49 @@ import androidx.media3.exoplayer.DecoderCounters
 
 internal data class YlVideoFrameCounts(val rendered: Long = 0, val dropped: Long = 0, val observed: Boolean = false)
 
-/** One decoder reference and cumulative totals, read only on the application thread. */
+/** Application thread only. Media3 can enable the next renderer before retiring the playing one. */
 internal class YlVideoFrameCounter {
-    private var counters: DecoderCounters? = null
-    private var rendered = 0
-    private var dropped = 0
+    private class Cursor(val decoder: DecoderCounters, var rendered: Int = 0, var dropped: Int = 0)
+
+    private val active = ArrayList<Cursor>(2)
     private var total = YlVideoFrameCounts()
 
     fun enabled(value: DecoderCounters) {
-        if (counters === value) return
+        if (active.any { it.decoder === value }) return
         snapshot()
-        counters = value
-        rendered = 0
-        dropped = 0
+        // Bound stale references even if a disable was lost during a source change.
+        if (active.size == 2) active.removeAt(0)
+        active.add(Cursor(value))
     }
 
     fun disabled(value: DecoderCounters) {
-        if (counters !== value) return
+        val index = active.indexOfFirst { it.decoder === value }
+        if (index < 0) return
         snapshot()
-        counters = null
+        active.removeAt(index)
     }
 
     fun snapshot(): YlVideoFrameCounts {
-        val current = counters ?: return total
-        current.ensureUpdated()
-        val nextRendered = current.renderedOutputBufferCount.coerceAtLeast(0)
-        val nextDropped = current.droppedBufferCount.coerceAtLeast(0)
-        // A renderer replacement or counter reset must never create negative deltas.
-        total = YlVideoFrameCounts(
-            total.rendered + if (nextRendered >= rendered) nextRendered - rendered else nextRendered,
-            total.dropped + if (nextDropped >= dropped) nextDropped - dropped else nextDropped,
-            true,
-        )
-        rendered = nextRendered
-        dropped = nextDropped
+        if (active.isEmpty()) return total
+        var rendered = total.rendered
+        var dropped = total.dropped
+        for (cursor in active) {
+            val current = cursor.decoder
+            current.ensureUpdated()
+            val nextRendered = current.renderedOutputBufferCount.coerceAtLeast(0)
+            val nextDropped = current.droppedBufferCount.coerceAtLeast(0)
+            // A counter reset starts a new interval only for that renderer.
+            rendered += if (nextRendered >= cursor.rendered) nextRendered - cursor.rendered else nextRendered
+            dropped += if (nextDropped >= cursor.dropped) nextDropped - cursor.dropped else nextDropped
+            cursor.rendered = nextRendered
+            cursor.dropped = nextDropped
+        }
+        total = YlVideoFrameCounts(rendered, dropped, true)
         return total
     }
 
     fun reset() {
-        counters = null
-        rendered = 0
-        dropped = 0
+        active.clear()
         total = YlVideoFrameCounts()
     }
 }

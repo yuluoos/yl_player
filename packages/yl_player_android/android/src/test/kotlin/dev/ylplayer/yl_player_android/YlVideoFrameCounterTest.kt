@@ -4,6 +4,27 @@ import androidx.media3.exoplayer.DecoderCounters
 import kotlin.test.*
 
 class YlVideoFrameCounterTest {
+    @Test fun `overlapping counters advance independently and disable only retires its owner`() {
+        val counter = YlVideoFrameCounter()
+        val playing = DecoderCounters().apply { renderedOutputBufferCount = 5 }
+        val prewarm = DecoderCounters()
+        counter.enabled(playing)
+        counter.enabled(prewarm)
+        playing.renderedOutputBufferCount = 80
+        prewarm.renderedOutputBufferCount = 2
+        assertEquals(YlVideoFrameCounts(82, 0, true), counter.snapshot())
+        playing.renderedOutputBufferCount = 85
+        playing.droppedBufferCount = 1
+        counter.disabled(playing)
+        playing.renderedOutputBufferCount = 999
+        prewarm.renderedOutputBufferCount = 10
+        counter.disabled(playing)
+        assertEquals(YlVideoFrameCounts(95, 1, true), counter.snapshot())
+        counter.reset()
+        counter.disabled(prewarm)
+        assertEquals(YlVideoFrameCounts(), counter.snapshot())
+    }
+
     @Test fun `unknown is distinct from measured zero and snapshots do not invent progress`() {
         val counter = YlVideoFrameCounter()
         assertFalse(counter.snapshot().observed)

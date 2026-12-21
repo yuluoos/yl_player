@@ -104,6 +104,53 @@ class YlMedia3FixedVideoTest {
         assertEquals(AndroidSizeMessage(1280.0, 720.0), geometry.displaySize)
     }
 
+    @Test fun `DASH adaptive selection follows rendered bitrate even when both renditions share geometry`() =
+        withCore(coreSource = source().copy(format = AndroidMediaFormat.DASH)) { core, player, events ->
+            val item = MediaItem.Builder().setMediaId("test").build()
+            `when`(player.currentMediaItem).thenReturn(item)
+            val low = tracks("low", 350000).groups.single().getTrackFormat(0)
+            val high = low.buildUpon().setId("high").setAverageBitrate(700000).build()
+            fun adaptive(first: Format, second: Format) = Tracks(listOf(Tracks.Group(
+                TrackGroup("video", first, second), true, intArrayOf(C.FORMAT_HANDLED, C.FORMAT_HANDLED),
+                booleanArrayOf(true, true))))
+            fun checkOutput(format: Format) {
+                val current = events.lastSnapshot().videoTracks
+                assertEquals(2, current.size)
+                assertEquals(format.id, current.singleOrNull { it.isSelected }?.id)
+                assertEquals(format.bitrate, core.javaClass.getDeclaredField("selectedVideoBitrate")
+                    .apply { isAccessible = true }.get(core))
+            }
+            val timeline = mock(Timeline::class.java)
+            `when`(timeline.isEmpty).thenReturn(false)
+            for (index in 0..1) {
+                `when`(timeline.getUidOfPeriod(index)).thenReturn("p$index")
+                `when`(timeline.getIndexOfPeriod("p$index")).thenReturn(index)
+            }
+            `when`(player.currentTimeline).thenReturn(timeline)
+            core.onTracksChanged(event(), adaptive(low, high))
+            assertEquals(2, events.lastSnapshot().videoTracks.count { it.isSelected })
+            core.outputFrame(high)
+            checkOutput(high)
+            // The input can already refer to the next segment before its first frame.
+            `when`(player.videoFormat).thenReturn(low)
+            core.onTracksChanged(event(), adaptive(high, low))
+            checkOutput(high)
+            core.outputFrame(low)
+            checkOutput(low)
+            core.outputFrame(high)
+            checkOutput(high)
+            core.outputFrame(low, period = "p1")
+            checkOutput(high)
+            `when`(player.currentPeriodIndex).thenReturn(1)
+            core.onTracksChanged(event(), adaptive(high, low))
+            checkOutput(low)
+            core.outputFrame(high, period = "p0")
+            checkOutput(low)
+            core.outputObserver.reset()
+            assertEquals(2, events.lastSnapshot().videoTracks.count { it.isSelected })
+            assertNull(core.snapshotRestorePoint().videoSelection.quality)
+        }
+
     @Test fun `seeking out of EOF cannot republish completion during synchronous Period track changes`() =
         withCore(coreSource = source().copy(format = AndroidMediaFormat.DASH)) { core, player, events ->
             core.javaClass.getDeclaredField("active").apply { isAccessible = true }.setBoolean(core, true)
