@@ -1,0 +1,991 @@
+{
+  "device": {
+    "model": "STF-AL00",
+    "api": 28,
+    "android": "9",
+    "abi": "arm64-v8a",
+    "decoderMode": "UNKNOWN"
+  },
+  "source": "2af44703035fa29ef3aca5bb42ad8fe2a803db7dc6d42ddecd8cde26ce08c69e",
+  "baseline": "448813543ba9b5e3f352cbe3d3ee1f90dc555f50",
+  "build": ":yl_player_android:assembleDebugAndroidTest",
+  "offlineFlutterDifferences": [
+    "packages/yl_player/analysis_options.yaml",
+    "packages/yl_player_android/analysis_options.yaml",
+    "packages/yl_player_apple/analysis_options.yaml",
+    "packages/yl_player_platform_interface/analysis_options.yaml",
+    "pubspec.lock"
+  ],
+  "limits": {
+    "path": "tool/dash_timeline/joint_acceptance.json",
+    "sha256": "8def28b2d6e54475e02fcbfba7e001d3b2ae58af0e95d59f9e43810d7048ef74"
+  },
+  "observations": {
+    "before": {
+      "rows": 1464,
+      "maxAbsoluteDeltaUs": 299151,
+      "maxOutputGapExcessMs": 331.674166,
+      "passed": false,
+      "capture": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-dash-recovery/before.txt",
+        "sha256": "ca883e7662c8d1fbc109ed3a6e5ecbe6deeef2278cb23634d88a8edd2f824afb"
+      }
+    },
+    "retirement": {
+      "rows": 1513,
+      "maxAbsoluteDeltaUs": 104677,
+      "maxOutputGapExcessMs": 60.220915000000005,
+      "passed": false,
+      "summary": {
+        "manifest": {
+          "runs": 3,
+          "rows": 572,
+          "missingAudioPairs": 0,
+          "deltaUs": {
+            "minimum": -31234,
+            "maximum": 40598,
+            "absoluteMaximum": 40598,
+            "absoluteP95": 37594
+          },
+          "rawDeltaUs": {
+            "minimum": -117650,
+            "maximum": 77637,
+            "absoluteMaximum": 117650,
+            "absoluteP95": 68381
+          },
+          "periodWaitMs": null,
+          "transitionOutputGapExcessMs": {
+            "minimum": 42.70844099999999,
+            "maximum": 60.220915000000005,
+            "p95": 60.220915000000005
+          },
+          "readyMs": null,
+          "elapsedMs": {
+            "minimum": 8639,
+            "maximum": 8707,
+            "p95": 8707
+          },
+          "peakBytes": null,
+          "releasedBytes": null
+        },
+        "independent-pto": {
+          "runs": 3,
+          "rows": 286,
+          "missingAudioPairs": 0,
+          "deltaUs": {
+            "minimum": -32675,
+            "maximum": 37672,
+            "absoluteMaximum": 37672,
+            "absoluteP95": 31547
+          },
+          "rawDeltaUs": {
+            "minimum": -84168,
+            "maximum": 73414,
+            "absoluteMaximum": 84168,
+            "absoluteP95": 67371
+          },
+          "periodWaitMs": null,
+          "transitionOutputGapExcessMs": null,
+          "readyMs": null,
+          "elapsedMs": {
+            "minimum": 4498,
+            "maximum": 4529,
+            "p95": 4529
+          },
+          "peakBytes": null,
+          "releasedBytes": null
+        },
+        "clip-end": {
+          "runs": 3,
+          "rows": 251,
+          "missingAudioPairs": 0,
+          "deltaUs": {
+            "minimum": -28057,
+            "maximum": 39240,
+            "absoluteMaximum": 39240,
+            "absoluteP95": 37741
+          },
+          "rawDeltaUs": {
+            "minimum": -77780,
+            "maximum": 80111,
+            "absoluteMaximum": 80111,
+            "absoluteP95": 75600
+          },
+          "periodWaitMs": null,
+          "transitionOutputGapExcessMs": null,
+          "readyMs": null,
+          "elapsedMs": {
+            "minimum": 4039,
+            "maximum": 4143,
+            "p95": 4143
+          },
+          "peakBytes": null,
+          "releasedBytes": null
+        },
+        "cross-codec": {
+          "runs": 3,
+          "rows": 202,
+          "missingAudioPairs": 0,
+          "deltaUs": {
+            "minimum": -56241,
+            "maximum": 33212,
+            "absoluteMaximum": 56241,
+            "absoluteP95": 30920
+          },
+          "rawDeltaUs": {
+            "minimum": -100841,
+            "maximum": 74102,
+            "absoluteMaximum": 100841,
+            "absoluteP95": 69582
+          },
+          "periodWaitMs": null,
+          "transitionOutputGapExcessMs": {
+            "minimum": 54.055841,
+            "maximum": 58.858508,
+            "p95": 58.858508
+          },
+          "readyMs": null,
+          "elapsedMs": {
+            "minimum": 3547,
+            "maximum": 3667,
+            "p95": 3667
+          },
+          "peakBytes": null,
+          "releasedBytes": null
+        },
+        "resolution": {
+          "runs": 3,
+          "rows": 202,
+          "missingAudioPairs": 0,
+          "deltaUs": {
+            "minimum": -104677,
+            "maximum": 33276,
+            "absoluteMaximum": 104677,
+            "absoluteP95": 33190
+          },
+          "rawDeltaUs": {
+            "minimum": -126321,
+            "maximum": 74635,
+            "absoluteMaximum": 126321,
+            "absoluteP95": 68405
+          },
+          "periodWaitMs": null,
+          "transitionOutputGapExcessMs": {
+            "minimum": 51.637497999999994,
+            "maximum": 52.72541199999999,
+            "p95": 52.72541199999999
+          },
+          "readyMs": null,
+          "elapsedMs": {
+            "minimum": 3593,
+            "maximum": 3645,
+            "p95": 3645
+          },
+          "peakBytes": null,
+          "releasedBytes": null
+        }
+      },
+      "overLimit": [
+        {
+          "imageTimestampNs": 102399453382811,
+          "observedHostNs": 102399479128645,
+          "videoPtsUs": 0,
+          "representation": "p0-video",
+          "identitySource": "decoderMetadata",
+          "audioUs": 115252,
+          "audioProjectedAtReleaseUs": 89507,
+          "audioPeriodStartUs": 0,
+          "audioStreamOffsetUs": 1000000000000,
+          "metadataHostNs": 102399453502082,
+          "audioAtMetadataUs": 92205,
+          "gpuStartNs": 102399455573957,
+          "gpuEndNs": 102399464541665,
+          "rgb": [
+            255,
+            0,
+            0
+          ],
+          "rawDeltaUs": -115252,
+          "deltaUs": -89507,
+          "fixture": "resolution",
+          "run": 0
+        },
+        {
+          "imageTimestampNs": 102407624913539,
+          "observedHostNs": 102407646558331,
+          "videoPtsUs": 0,
+          "representation": "p0-video",
+          "identitySource": "decoderMetadata",
+          "audioUs": 126321,
+          "audioProjectedAtReleaseUs": 104677,
+          "audioPeriodStartUs": 0,
+          "audioStreamOffsetUs": 1000000000000,
+          "metadataHostNs": 102407624997914,
+          "audioAtMetadataUs": 106934,
+          "gpuStartNs": 102407626649477,
+          "gpuEndNs": 102407640675518,
+          "rgb": [
+            255,
+            0,
+            0
+          ],
+          "rawDeltaUs": -126321,
+          "deltaUs": -104677,
+          "fixture": "resolution",
+          "run": 2
+        }
+      ]
+    },
+    "deferred": {
+      "rows": 1515,
+      "maxAbsoluteDeltaUs": 94106,
+      "maxOutputGapExcessMs": 75.906735,
+      "passed": false,
+      "summary": {
+        "manifest": {
+          "runs": 3,
+          "rows": 572,
+          "missingAudioPairs": 0,
+          "deltaUs": {
+            "minimum": -94106,
+            "maximum": 37768,
+            "absoluteMaximum": 94106,
+            "absoluteP95": 32883
+          },
+          "rawDeltaUs": {
+            "minimum": -153901,
+            "maximum": 74997,
+            "absoluteMaximum": 153901,
+            "absoluteP95": 68124
+          },
+          "periodWaitMs": null,
+          "transitionOutputGapExcessMs": {
+            "minimum": 41.018018,
+            "maximum": 60.882311,
+            "p95": 60.882311
+          },
+          "readyMs": null,
+          "elapsedMs": {
+            "minimum": 8599,
+            "maximum": 8769,
+            "p95": 8769
+          },
+          "peakBytes": null,
+          "releasedBytes": null
+        },
+        "independent-pto": {
+          "runs": 3,
+          "rows": 286,
+          "missingAudioPairs": 0,
+          "deltaUs": {
+            "minimum": -34728,
+            "maximum": 37712,
+            "absoluteMaximum": 37712,
+            "absoluteP95": 35916
+          },
+          "rawDeltaUs": {
+            "minimum": -89848,
+            "maximum": 78427,
+            "absoluteMaximum": 89848,
+            "absoluteP95": 73250
+          },
+          "periodWaitMs": null,
+          "transitionOutputGapExcessMs": null,
+          "readyMs": null,
+          "elapsedMs": {
+            "minimum": 4546,
+            "maximum": 4598,
+            "p95": 4598
+          },
+          "peakBytes": null,
+          "releasedBytes": null
+        },
+        "clip-end": {
+          "runs": 3,
+          "rows": 250,
+          "missingAudioPairs": 0,
+          "deltaUs": {
+            "minimum": -12988,
+            "maximum": 36930,
+            "absoluteMaximum": 36930,
+            "absoluteP95": 34145
+          },
+          "rawDeltaUs": {
+            "minimum": -80913,
+            "maximum": 76891,
+            "absoluteMaximum": 80913,
+            "absoluteP95": 69969
+          },
+          "periodWaitMs": null,
+          "transitionOutputGapExcessMs": null,
+          "readyMs": null,
+          "elapsedMs": {
+            "minimum": 4034,
+            "maximum": 4132,
+            "p95": 4132
+          },
+          "peakBytes": null,
+          "releasedBytes": null
+        },
+        "cross-codec": {
+          "runs": 3,
+          "rows": 203,
+          "missingAudioPairs": 0,
+          "deltaUs": {
+            "minimum": -49448,
+            "maximum": 41819,
+            "absoluteMaximum": 49448,
+            "absoluteP95": 40034
+          },
+          "rawDeltaUs": {
+            "minimum": -137619,
+            "maximum": 82377,
+            "absoluteMaximum": 137619,
+            "absoluteP95": 76524
+          },
+          "periodWaitMs": null,
+          "transitionOutputGapExcessMs": {
+            "minimum": 40.008419,
+            "maximum": 75.906735,
+            "p95": 75.906735
+          },
+          "readyMs": null,
+          "elapsedMs": {
+            "minimum": 3549,
+            "maximum": 3598,
+            "p95": 3598
+          },
+          "peakBytes": null,
+          "releasedBytes": null
+        },
+        "resolution": {
+          "runs": 3,
+          "rows": 204,
+          "missingAudioPairs": 0,
+          "deltaUs": {
+            "minimum": -72027,
+            "maximum": 34027,
+            "absoluteMaximum": 72027,
+            "absoluteP95": 24999
+          },
+          "rawDeltaUs": {
+            "minimum": -175256,
+            "maximum": 72579,
+            "absoluteMaximum": 175256,
+            "absoluteP95": 63125
+          },
+          "periodWaitMs": null,
+          "transitionOutputGapExcessMs": {
+            "minimum": 41.825664,
+            "maximum": 55.109088,
+            "p95": 55.109088
+          },
+          "readyMs": null,
+          "elapsedMs": {
+            "minimum": 3466,
+            "maximum": 3647,
+            "p95": 3647
+          },
+          "peakBytes": null,
+          "releasedBytes": null
+        }
+      },
+      "overLimit": [
+        {
+          "imageTimestampNs": 102477736974987,
+          "observedHostNs": 102477796770820,
+          "videoPtsUs": 625000,
+          "representation": "p0-video",
+          "identitySource": "decoderMetadata",
+          "audioUs": 778901,
+          "audioProjectedAtReleaseUs": 719106,
+          "audioPeriodStartUs": 0,
+          "audioStreamOffsetUs": 1000000000000,
+          "metadataHostNs": 102477737069258,
+          "audioAtMetadataUs": null,
+          "gpuStartNs": 102477739138008,
+          "gpuEndNs": 102477746266653,
+          "rgb": [
+            255,
+            0,
+            0
+          ],
+          "rawDeltaUs": -153901,
+          "deltaUs": -94106,
+          "fixture": "manifest",
+          "run": 0
+        },
+        {
+          "imageTimestampNs": 102545330941643,
+          "observedHostNs": 102545429322372,
+          "videoPtsUs": 41666,
+          "representation": "p0-video",
+          "identitySource": "decoderMetadata",
+          "audioUs": 212073,
+          "audioProjectedAtReleaseUs": 113693,
+          "audioPeriodStartUs": 0,
+          "audioStreamOffsetUs": 1000000000000,
+          "metadataHostNs": 102545331024976,
+          "audioAtMetadataUs": 123622,
+          "gpuStartNs": 102545333808310,
+          "gpuEndNs": 102545341188518,
+          "rgb": [
+            255,
+            0,
+            0
+          ],
+          "rawDeltaUs": -170407,
+          "deltaUs": -72027,
+          "fixture": "resolution",
+          "run": 0
+        }
+      ]
+    },
+    "after": {
+      "rows": 1519,
+      "maxAbsoluteDeltaUs": 44911,
+      "maxOutputGapExcessMs": 73.948364,
+      "passed": true,
+      "capture": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-dash-recovery/after.txt",
+        "sha256": "2c318302e00ba607fe341cbe1ac9840a0c1560f98f4a6336e2ad2c6da9ab979f"
+      }
+    },
+    "repeat": {
+      "rows": 1522,
+      "maxAbsoluteDeltaUs": 41862,
+      "maxOutputGapExcessMs": 73.613601,
+      "passed": true,
+      "capture": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-dash-recovery/repeat.txt",
+        "sha256": "6b1c2fe6b49c1c5a428d330072770b712a9efabfefbf6859a7de2301bad977b9"
+      }
+    }
+  },
+  "instrumentation": {
+    "base": {
+      "installedApkSha256": "5f9b00e09e97ea9fac19578501dd892dd1cf21809734d884018e6201a11e8c48",
+      "status": "OK (11 tests)",
+      "output": [
+        "dev.ylplayer.yl_player_android.YlDashLifecycleInstrumentedTest:.",
+        "dev.ylplayer.yl_player_android.YlDecoderReacquireInstrumentedTest:handoff video 1 playing",
+        "handoff video 1 yielded at 369 play=true",
+        "handoff video 2 playing",
+        "handoff video 2 yielded at 335 play=true",
+        "handoff video 1 restoring at 369 play=true",
+        "handoff video 1 state=BUFFERING",
+        "handoff video 1 state=PLAYING",
+        "handoff video 1 restored",
+        "handoff selected A=true restores A=1 B=0",
+        "handoff selected A frames=8 position=272 to 600",
+        "handoff video 1 state=PAUSED",
+        "handoff video 1 yielded at 644 play=true",
+        "handoff video 2 restoring at 335 play=true",
+        "handoff video 2 state=BUFFERING",
+        "handoff video 2 state=PLAYING",
+        "handoff video 2 restored",
+        "handoff switch B frames=7 position=297 to 567",
+        ".handoff video 1 playing",
+        "handoff video 1 yielded at 338 play=true",
+        "handoff video 2 playing",
+        "handoff video 2 yielded at 304 play=true",
+        "handoff A paused before B acknowledged",
+        "handoff video 2 restoring at 304 play=true",
+        "handoff video 2 state=BUFFERING",
+        "handoff video 2 state=PLAYING",
+        "handoff video 2 restored",
+        "handoff peer retained=true A restores=0 B restores=1",
+        "handoff B frames=8 position=272 to 589",
+        "handoff video 2 state=PAUSED",
+        "handoff video 2 yielded at 611 play=true",
+        "handoff video 1 restoring at 338 play=true",
+        "handoff video 1 state=BUFFERING",
+        "handoff video 1 state=PLAYING",
+        "handoff video 1 restored",
+        "handoff retry A frames=8 position=266 to 586",
+        ".handoff video 1 playing",
+        "handoff video 1 yielded at 4035 play=false",
+        "handoff video 2 playing",
+        "handoff finished peer=true end=4034 restores=0 sameOwner=true B=PLAYING",
+        "handoff B uninterrupted frames=13 position=273 to 753",
+        "handoff video 2 yielded at 835 play=true",
+        "handoff video 1 restoring at 1000 play=true",
+        "handoff video 1 state=BUFFERING",
+        "handoff video 1 state=PLAYING",
+        "handoff video 1 restored",
+        "handoff finished replay frames=9 position=1291",
+        ".handoff video 1 playing",
+        "handoff video 1 yielded at 309 play=true",
+        "handoff video 1 restoring at 309 play=true",
+        "handoff video 1 yielded at 309 play=true",
+        "handoff video 1 restoring at 309 play=true",
+        "handoff video 1 state=BUFFERING",
+        "handoff video 1 state=PLAYING",
+        "handoff video 1 restored",
+        "handoff FAILED_PEER restored=true attempts=2 state=PLAYING",
+        "handoff FAILED_PEER frames=7 position=275 to 532",
+        ".handoff video 1 playing",
+        "handoff video 1 yielded at 334 play=true",
+        "handoff video 1 restoring at 334 play=true",
+        "handoff video 1 yielded at 334 play=true",
+        "handoff video 1 state=LOADING",
+        "handoff video 1 restoring at 334 play=true",
+        "handoff video 1 state=BUFFERING",
+        "handoff video 1 state=PLAYING",
+        "handoff video 1 restored",
+        "handoff FAILED_REPLACEMENT restored=true attempts=2 state=PLAYING",
+        "handoff FAILED_REPLACEMENT frames=8 position=323 to 604",
+        ".handoff video 1 playing",
+        "handoff video 1 yielded at 500 play=true",
+        "handoff video 1 restoring at 500 play=true",
+        "handoff video 1 state=BUFFERING",
+        "handoff video 1 state=PLAYING",
+        "handoff video 1 restored",
+        "handoff SPEED_BACKGROUND elapsed=751 advanced=1397 frames=34 restoredSpeed=2.0",
+        ".handoff video 1 playing",
+        "handoff video 1 yielded at 376 play=false",
+        "handoff video 1 restoring at 376 play=false",
+        "handoff video 1 state=BUFFERING",
+        "handoff video 1 state=PAUSED",
+        "handoff video 1 restored",
+        "handoff foreground status=PAUSED error=null",
+        "handoff video 1 state=PLAYING",
+        "handoff foreground replay frames=8 position=376 to 678",
+        ".handoff video 1 playing",
+        "handoff video 1 yielded at 4036 play=false",
+        "handoff finished peer=false end=4036 restores=0 sameOwner=true B=IDLE",
+        "handoff video 1 restoring at 1000 play=false",
+        "handoff video 1 state=BUFFERING",
+        "handoff video 1 state=PAUSED",
+        "handoff video 1 restored",
+        "handoff preview status=PAUSED position=1000",
+        "handoff video 1 state=PLAYING",
+        "handoff finished replay frames=9 position=1306",
+        ".handoff video 1 playing",
+        "handoff SPEED_PREPARE elapsed=750 advanced=826 frames=24 restoredSpeed=null",
+        "handoff speed command acknowledged after 8 ms",
+        "handoff SPEED_PREPARE elapsed=750 advanced=1630 frames=36 restoredSpeed=null",
+        ".handoff video 1 playing",
+        "handoff audio before handoff acknowledged=true selected=true",
+        "handoff video 1 yielded at 377 play=false",
+        "handoff video 1 restoring at 377 play=false",
+        "handoff video 1 state=BUFFERING",
+        "handoff video 1 state=PAUSED",
+        "handoff video 1 restored",
+        "handoff video 1 state=PLAYING",
+        "handoff audio after rollback selected=true frames=7",
+        ".",
+        "",
+        "Time: 46.408",
+        "",
+        "OK (11 tests)"
+      ]
+    },
+    "joint": {
+      "installedApkSha256": "5f9b00e09e97ea9fac19578501dd892dd1cf21809734d884018e6201a11e8c48",
+      "status": "OK (1 test)",
+      "output": [
+        "dev.ylplayer.yl_player_android.YlDashJointInstrumentedTest:.",
+        "",
+        "Time: 81.273",
+        "",
+        "OK (1 test)"
+      ]
+    },
+    "probe": {
+      "installedApkSha256": "699facda69e08e3441930ffbe4a48a3b57e804175e3f7c1aeec219ed9107f7da",
+      "status": "failed",
+      "output": [
+        "dev.ylplayer.yl_player_android.YlDashLifecycleInstrumentedTest:initial ms=449 width=320.0 rgb=[255, 0, 0] decoder=OMX.hisi.video.decoder.hevc mode=UNKNOWN",
+        "",
+        "Error in foregroundRebuildPreservesProgrammeAudioAndCrossPeriodProgress(dev.ylplayer.yl_player_android.YlDashLifecycleInstrumentedTest):",
+        "java.lang.AssertionError: initial ms=449 width=320.0 rgb=[255, 0, 0] decoder=OMX.hisi.video.decoder.hevc mode=UNKNOWN",
+        "\tat org.junit.Assert.fail(Assert.java:89)",
+        "\tat org.junit.Assert.assertTrue(Assert.java:42)",
+        "\tat dev.ylplayer.yl_player_android.YlDashLifecycleInstrumentedTest.foregroundRebuildPreservesProgrammeAudioAndCrossPeriodProgress$verifyPeriod(YlDashLifecycleInstrumentedTest.kt:97)",
+        "\tat dev.ylplayer.yl_player_android.YlDashLifecycleInstrumentedTest.foregroundRebuildPreservesProgrammeAudioAndCrossPeriodProgress(YlDashLifecycleInstrumentedTest.kt:103)",
+        "",
+        "",
+        "Time: 2.164",
+        "There was 1 failure:",
+        "1) foregroundRebuildPreservesProgrammeAudioAndCrossPeriodProgress(dev.ylplayer.yl_player_android.YlDashLifecycleInstrumentedTest)",
+        "java.lang.AssertionError: initial ms=449 width=320.0 rgb=[255, 0, 0] decoder=OMX.hisi.video.decoder.hevc mode=UNKNOWN",
+        "\tat org.junit.Assert.fail(Assert.java:89)",
+        "\tat org.junit.Assert.assertTrue(Assert.java:42)",
+        "\tat dev.ylplayer.yl_player_android.YlDashLifecycleInstrumentedTest.foregroundRebuildPreservesProgrammeAudioAndCrossPeriodProgress$verifyPeriod(YlDashLifecycleInstrumentedTest.kt:97)",
+        "\tat dev.ylplayer.yl_player_android.YlDashLifecycleInstrumentedTest.foregroundRebuildPreservesProgrammeAudioAndCrossPeriodProgress(YlDashLifecycleInstrumentedTest.kt:103)",
+        "",
+        "FAILURES!!!",
+        "Tests run: 1,  Failures: 1"
+      ]
+    },
+    "serial": {
+      "installedApkSha256": "b0159a1818c08bca3311faf2167608f0893f5f4da0e8e675bdc629aba4a96013",
+      "status": "OK (2 tests)",
+      "output": [
+        "dev.ylplayer.yl_player_android.YlDashLifecycleInstrumentedTest:initial ms=480 width=320.0 rgb=[255, 0, 0] decoder=OMX.hisi.video.decoder.avc mode=UNKNOWN",
+        "cross ms=1932 width=640.0 rgb=[255, 255, 0] decoder=OMX.hisi.video.decoder.hevc mode=UNKNOWN",
+        "restored ms=1830 width=640.0 rgb=[255, 255, 0] decoder=OMX.hisi.video.decoder.hevc mode=UNKNOWN",
+        "backward ms=448 width=320.0 rgb=[255, 0, 0] decoder=OMX.hisi.video.decoder.avc mode=UNKNOWN",
+        "recross ms=1914 width=640.0 rgb=[255, 255, 0] decoder=OMX.hisi.video.decoder.hevc mode=UNKNOWN",
+        ".",
+        "dev.ylplayer.yl_player_android.YlDashQueuedPauseInstrumentedTest:.",
+        "",
+        "Time: 22.229",
+        "",
+        "OK (2 tests)"
+      ]
+    },
+    "candidate": {
+      "installedApkSha256": "434baf9470a4f01fd079cf2e9dee50b532120a6a257da2c4e6d2f12df22e752d",
+      "status": "OK (2 tests)",
+      "output": [
+        "dev.ylplayer.yl_player_android.YlDashLifecycleInstrumentedTest:initial ms=469 width=320.0 rgb=[255, 0, 0] decoder=OMX.hisi.video.decoder.avc mode=UNKNOWN",
+        "cross ms=1801 width=640.0 rgb=[255, 255, 0] decoder=OMX.hisi.video.decoder.hevc mode=UNKNOWN",
+        "restored ms=1800 width=640.0 rgb=[255, 255, 0] decoder=OMX.hisi.video.decoder.hevc mode=UNKNOWN",
+        "backward ms=408 width=320.0 rgb=[255, 0, 0] decoder=OMX.hisi.video.decoder.avc mode=UNKNOWN",
+        "recross ms=1826 width=640.0 rgb=[255, 255, 0] decoder=OMX.hisi.video.decoder.hevc mode=UNKNOWN",
+        ".",
+        "dev.ylplayer.yl_player_android.YlDashJointInstrumentedTest:.",
+        "",
+        "Time: 90.218",
+        "",
+        "OK (2 tests)"
+      ]
+    },
+    "defer": {
+      "installedApkSha256": "f6a243b44e06bd9839778b89d73dc4846d7d59a62d8dc773ae49f79ebe798a2c",
+      "status": "OK (2 tests)",
+      "output": [
+        "dev.ylplayer.yl_player_android.YlDashLifecycleInstrumentedTest:initial ms=471 width=320.0 rgb=[255, 0, 0] decoder=OMX.hisi.video.decoder.avc mode=UNKNOWN",
+        "cross ms=1828 width=640.0 rgb=[255, 255, 0] decoder=OMX.hisi.video.decoder.hevc mode=UNKNOWN",
+        "restored ms=1822 width=640.0 rgb=[255, 255, 0] decoder=OMX.hisi.video.decoder.hevc mode=UNKNOWN",
+        "backward ms=497 width=320.0 rgb=[255, 0, 0] decoder=OMX.hisi.video.decoder.avc mode=UNKNOWN",
+        "recross ms=1839 width=640.0 rgb=[255, 255, 0] decoder=OMX.hisi.video.decoder.hevc mode=UNKNOWN",
+        ".",
+        "dev.ylplayer.yl_player_android.YlDashJointInstrumentedTest:.",
+        "",
+        "Time: 89.671",
+        "",
+        "OK (2 tests)"
+      ]
+    },
+    "async": {
+      "installedApkSha256": "5142d2260e94d81fd9d6197d1f584365fb210bfc3775b502b2fadab45618d8d2",
+      "status": "OK (2 tests)",
+      "output": [
+        "dev.ylplayer.yl_player_android.YlDashLifecycleInstrumentedTest:initial ms=469 width=320.0 rgb=[255, 0, 0] decoder=OMX.hisi.video.decoder.avc mode=UNKNOWN",
+        "cross ms=1855 width=640.0 rgb=[255, 255, 0] decoder=OMX.hisi.video.decoder.hevc mode=UNKNOWN",
+        "restored ms=1822 width=640.0 rgb=[255, 255, 0] decoder=OMX.hisi.video.decoder.hevc mode=UNKNOWN",
+        "backward ms=406 width=320.0 rgb=[255, 0, 0] decoder=OMX.hisi.video.decoder.avc mode=UNKNOWN",
+        "recross ms=1830 width=640.0 rgb=[255, 255, 0] decoder=OMX.hisi.video.decoder.hevc mode=UNKNOWN",
+        ".",
+        "dev.ylplayer.yl_player_android.YlDashJointInstrumentedTest:.",
+        "",
+        "Time: 89.235",
+        "",
+        "OK (2 tests)"
+      ]
+    },
+    "repeat": {
+      "installedApkSha256": "5142d2260e94d81fd9d6197d1f584365fb210bfc3775b502b2fadab45618d8d2",
+      "status": "OK (2 tests)",
+      "output": [
+        "dev.ylplayer.yl_player_android.YlDashLifecycleInstrumentedTest:initial ms=412 width=320.0 rgb=[255, 0, 0] decoder=OMX.hisi.video.decoder.avc mode=UNKNOWN",
+        "cross ms=1831 width=640.0 rgb=[255, 255, 0] decoder=OMX.hisi.video.decoder.hevc mode=UNKNOWN",
+        "restored ms=1806 width=640.0 rgb=[255, 255, 0] decoder=OMX.hisi.video.decoder.hevc mode=UNKNOWN",
+        "backward ms=422 width=320.0 rgb=[255, 0, 0] decoder=OMX.hisi.video.decoder.avc mode=UNKNOWN",
+        "recross ms=1840 width=640.0 rgb=[255, 255, 0] decoder=OMX.hisi.video.decoder.hevc mode=UNKNOWN",
+        ".",
+        "dev.ylplayer.yl_player_android.YlDashJointInstrumentedTest:.",
+        "",
+        "Time: 89.8",
+        "",
+        "OK (2 tests)"
+      ]
+    },
+    "recover": {
+      "installedApkSha256": "5142d2260e94d81fd9d6197d1f584365fb210bfc3775b502b2fadab45618d8d2",
+      "status": "OK (13 tests)",
+      "output": [
+        "dev.ylplayer.yl_player_android.YlDashLifecycleInstrumentedTest:initial ms=419 width=320.0 rgb=[255, 0, 0] decoder=OMX.hisi.video.decoder.avc mode=UNKNOWN",
+        "cross ms=1837 width=640.0 rgb=[255, 255, 0] decoder=OMX.hisi.video.decoder.hevc mode=UNKNOWN",
+        "restored ms=1857 width=640.0 rgb=[255, 255, 0] decoder=OMX.hisi.video.decoder.hevc mode=UNKNOWN",
+        "backward ms=526 width=320.0 rgb=[255, 0, 0] decoder=OMX.hisi.video.decoder.avc mode=UNKNOWN",
+        "recross ms=1855 width=640.0 rgb=[255, 255, 0] decoder=OMX.hisi.video.decoder.hevc mode=UNKNOWN",
+        ".",
+        "dev.ylplayer.yl_player_android.YlDashPausedPreviewInstrumentedTest:.",
+        "dev.ylplayer.yl_player_android.YlDashQueuedPauseInstrumentedTest:.",
+        "dev.ylplayer.yl_player_android.YlDecoderReacquireInstrumentedTest:handoff video 1 playing",
+        "handoff video 1 yielded at 407 play=true",
+        "handoff video 2 playing",
+        "handoff video 2 yielded at 359 play=true",
+        "handoff video 1 restoring at 407 play=true",
+        "handoff video 1 state=BUFFERING",
+        "handoff video 1 state=PLAYING",
+        "handoff video 1 restored",
+        "handoff selected A=true restores A=1 B=0",
+        "handoff selected A frames=7 position=313 to 622",
+        "handoff video 1 state=PAUSED",
+        "handoff video 1 yielded at 642 play=true",
+        "handoff video 2 restoring at 359 play=true",
+        "handoff video 2 state=BUFFERING",
+        "handoff video 2 state=PLAYING",
+        "handoff video 2 restored",
+        "handoff switch B frames=9 position=325 to 648",
+        ".handoff video 1 playing",
+        "handoff video 1 yielded at 357 play=true",
+        "handoff video 2 playing",
+        "handoff video 2 yielded at 296 play=true",
+        "handoff A paused before B acknowledged",
+        "handoff video 2 restoring at 296 play=true",
+        "handoff video 2 state=BUFFERING",
+        "handoff video 2 state=PLAYING",
+        "handoff video 2 restored",
+        "handoff peer retained=true A restores=0 B restores=1",
+        "handoff B frames=8 position=265 to 582",
+        "handoff video 2 state=PAUSED",
+        "handoff video 2 yielded at 611 play=true",
+        "handoff video 1 restoring at 357 play=true",
+        "handoff video 1 state=BUFFERING",
+        "handoff video 1 state=PLAYING",
+        "handoff video 1 restored",
+        "handoff retry A frames=7 position=291 to 596",
+        ".handoff video 1 playing",
+        "handoff video 1 yielded at 4035 play=false",
+        "handoff video 2 playing",
+        "handoff finished peer=true end=4035 restores=0 sameOwner=true B=PLAYING",
+        "handoff B uninterrupted frames=14 position=331 to 851",
+        "handoff video 2 yielded at 927 play=true",
+        "handoff video 1 restoring at 1000 play=true",
+        "handoff video 1 state=BUFFERING",
+        "handoff video 1 state=PLAYING",
+        "handoff video 1 restored",
+        "handoff finished replay frames=10 position=1297",
+        ".handoff video 1 playing",
+        "handoff video 1 yielded at 332 play=true",
+        "handoff video 1 restoring at 332 play=true",
+        "handoff video 1 yielded at 332 play=true",
+        "handoff video 1 restoring at 332 play=true",
+        "handoff video 1 state=BUFFERING",
+        "handoff video 1 state=PLAYING",
+        "handoff video 1 restored",
+        "handoff FAILED_PEER restored=true attempts=2 state=PLAYING",
+        "handoff FAILED_PEER frames=9 position=302 to 640",
+        ".handoff video 1 playing",
+        "handoff video 1 yielded at 327 play=true",
+        "handoff video 1 restoring at 327 play=true",
+        "handoff video 1 yielded at 327 play=true",
+        "handoff video 1 state=LOADING",
+        "handoff video 1 restoring at 327 play=true",
+        "handoff video 1 state=BUFFERING",
+        "handoff video 1 state=PLAYING",
+        "handoff video 1 restored",
+        "handoff FAILED_REPLACEMENT restored=true attempts=2 state=PLAYING",
+        "handoff FAILED_REPLACEMENT frames=10 position=306 to 648",
+        ".handoff video 1 playing",
+        "handoff video 1 yielded at 500 play=true",
+        "handoff video 1 restoring at 500 play=true",
+        "handoff video 1 state=BUFFERING",
+        "handoff video 1 state=PLAYING",
+        "handoff video 1 restored",
+        "handoff SPEED_BACKGROUND elapsed=751 advanced=1430 frames=34 restoredSpeed=2.0",
+        ".handoff video 1 playing",
+        "handoff video 1 yielded at 321 play=false",
+        "handoff video 1 restoring at 321 play=false",
+        "handoff video 1 state=BUFFERING",
+        "handoff video 1 state=PAUSED",
+        "handoff video 1 restored",
+        "handoff foreground status=PAUSED error=null",
+        "handoff video 1 state=PLAYING",
+        "handoff foreground replay frames=7 position=321 to 601",
+        ".handoff video 1 playing",
+        "handoff video 1 yielded at 4041 play=false",
+        "handoff finished peer=false end=4040 restores=0 sameOwner=true B=IDLE",
+        "handoff video 1 restoring at 1000 play=false",
+        "handoff video 1 state=BUFFERING",
+        "handoff video 1 state=PAUSED",
+        "handoff video 1 restored",
+        "handoff preview status=PAUSED position=1000",
+        "handoff video 1 state=PLAYING",
+        "handoff finished replay frames=8 position=1272",
+        ".handoff video 1 playing",
+        "handoff SPEED_PREPARE elapsed=751 advanced=999 frames=25 restoredSpeed=null",
+        "handoff speed command acknowledged after 8 ms",
+        "handoff SPEED_PREPARE elapsed=751 advanced=1434 frames=36 restoredSpeed=null",
+        ".handoff video 1 playing",
+        "handoff audio before handoff acknowledged=true selected=true",
+        "handoff video 1 yielded at 333 play=false",
+        "handoff video 1 restoring at 333 play=false",
+        "handoff video 1 state=BUFFERING",
+        "handoff video 1 state=PAUSED",
+        "handoff video 1 restored",
+        "handoff video 1 state=PLAYING",
+        "handoff audio after rollback selected=true frames=7",
+        ".",
+        "",
+        "Time: 62.262",
+        "",
+        "OK (13 tests)"
+      ]
+    }
+  },
+  "jvm": {
+    "tests": 803,
+    "failures": 0,
+    "skipped": 3,
+    "errors": 0,
+    "skippedTests": [
+      "independent MediaMTX peer feeds AVC AAC samples to pinned extractor()",
+      "independent video-only peer formats every declared track()",
+      "independent peer transfers more than three negotiated ACK windows()"
+    ],
+    "localPeer": [
+      "YlRtmpExtractorTest > independent MediaMTX peer feeds AVC AAC samples to pinned extractor() PASSED",
+      "YlRtmpExtractorTest > independent video-only peer formats every declared track() PASSED",
+      "YlRtmpExtractorTest > real AVC AAC fixture passes owned FLV adapter into pinned Media3 extractor() PASSED",
+      "    independent sustained FLV bytes=8389982, RTMP received=8391135, window=2500000, ACK bytes=7500000, elapsedMs=13402",
+      "YlRtmpExtractorTest > independent peer transfers more than three negotiated ACK windows() PASSED"
+    ]
+  },
+  "cleanup": {
+    "initiallyAbsent": true,
+    "uninstalled": true,
+    "confirmedAbsent": true
+  },
+  "diagnosticBuilds": {
+    "serial": {
+      "summary": {
+        "cross-codec": {
+          "runs": 3,
+          "rows": 163,
+          "missingAudioPairs": 0,
+          "deltaUs": {
+            "minimum": -483268,
+            "maximum": 70081,
+            "absoluteMaximum": 483268,
+            "absoluteP95": 37940
+          },
+          "rawDeltaUs": {
+            "minimum": -557977,
+            "maximum": 69825,
+            "absoluteMaximum": 557977,
+            "absoluteP95": 131863
+          },
+          "periodWaitMs": null,
+          "transitionOutputGapExcessMs": {
+            "minimum": 437.742081,
+            "maximum": 486.74578899999995,
+            "p95": 486.74578899999995
+          },
+          "readyMs": null,
+          "elapsedMs": {
+            "minimum": 3603,
+            "maximum": 3711,
+            "p95": 3711
+          },
+          "peakBytes": null,
+          "releasedBytes": null
+        }
+      },
+      "timing": []
+    },
+    "handoff2": {
+      "summary": {
+        "cross-codec": {
+          "runs": 3,
+          "rows": 200,
+          "missingAudioPairs": 0,
+          "deltaUs": {
+            "minimum": -41236,
+            "maximum": 37350,
+            "absoluteMaximum": 41236,
+            "absoluteP95": 35622
+          },
+          "rawDeltaUs": {
+            "minimum": -84473,
+            "maximum": 66808,
+            "absoluteMaximum": 84473,
+            "absoluteP95": 58277
+          },
+          "periodWaitMs": null,
+          "transitionOutputGapExcessMs": {
+            "minimum": 36.115543,
+            "maximum": 58.632109,
+            "p95": 58.632109
+          },
+          "readyMs": null,
+          "elapsedMs": {
+            "minimum": 3806,
+            "maximum": 4027,
+            "p95": 4027
+          },
+          "peakBytes": null,
+          "releasedBytes": null
+        }
+      },
+      "timing": [
+        {
+          "event": "detached",
+          "startNs": 102240273094294,
+          "endNs": 102240285965648
+        },
+        {
+          "event": "transfer",
+          "startNs": 102240357742731,
+          "endNs": 102240361592210
+        },
+        {
+          "event": "released",
+          "startNs": 102240273094294,
+          "endNs": 102240662190127
+        },
+        {
+          "event": "transfer",
+          "startNs": 102242456665127,
+          "endNs": 102242456711481
+        },
+        {
+          "event": "detached",
+          "startNs": 102244705738564,
+          "endNs": 102244721042731
+        },
+        {
+          "event": "transfer",
+          "startNs": 102244803585439,
+          "endNs": 102244807977106
+        },
+        {
+          "event": "released",
+          "startNs": 102244705738564,
+          "endNs": 102245106688564
+        },
+        {
+          "event": "transfer",
+          "startNs": 102246805158355,
+          "endNs": 102246805203668
+        },
+        {
+          "event": "detached",
+          "startNs": 102249125205751,
+          "endNs": 102249136631272
+        },
+        {
+          "event": "transfer",
+          "startNs": 102249215254188,
+          "endNs": 102249218971376
+        },
+        {
+          "event": "released",
+          "startNs": 102249125205751,
+          "endNs": 102249417522938
+        },
+        {
+          "event": "transfer",
+          "startNs": 102251254567209,
+          "endNs": 102251254613042
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,193 @@
+{
+  "schemaVersion": 1,
+  "requirement": "ERR-04",
+  "platform": "android",
+  "sourceHash": "2af44703035fa29ef3aca5bb42ad8fe2a803db7dc6d42ddecd8cde26ce08c69e",
+  "requirementsHash": "5bb5963e63a8330f80c72a7351aee478ecd912b2f85cd4162f5526b4ed99c1d3",
+  "coverage": "full",
+  "outcome": "passed",
+  "checks": [
+    {
+      "id": "previous-acceptance-and-artifact-review",
+      "outcome": "passed"
+    },
+    {
+      "id": "android-dash-output-and-codec-scope",
+      "outcome": "passed"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/acceptance/android-err-04.json",
+      "sha256": "34c9806461cfdab92d7ac60e5b120a11c5c82484e075c933b1a539679cd77c16"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/acceptance/android-err-04-acceptance.json",
+      "sha256": "a616b3af4d91d19808a90644fa35f0875515f7d670f723b6917e2e78c408cd03"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-release-source-review/android-err-04-acceptance.json",
+      "sha256": "6768d4d6c443a20d865e641a19857bb78437c44b99686ca4d612c06f5f6ed932"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-release-source-review/android-errors.json",
+      "sha256": "0eceaada4cf950b00651a6d19ae1a22725e55ac3e25bfb69a98cbc91a63a1346"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-release-source-review/resolver-consumer.dart.template",
+      "sha256": "9d6b054e80f3819c7d34f62b414c767593e61cfac5db1a01d10e3d609c6f0ca5"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/source-review.json",
+      "sha256": "ff7c43993dde982f17d9f93070c0dc59efc1a0e7c954365e3407af670fa6c91e"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-20-release-revalidation.md",
+      "sha256": "3595b4905156bc505fc1c5bca7c064b69b0dc7da2d9a6b6995f178b2ba17679e"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/source-review.json",
+      "sha256": "7332c20e261546555becf4b802c2632c5686a9bf5651216b11ec7e594558019f"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-release-revalidation/checks.json",
+      "sha256": "cb896401f3bf5c7ec8688f055c595798e88c1c539e9fb3f2e5c05ddcc388bcf9"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-18-resolver-release-inputs.md",
+      "sha256": "ad454290547fa0d6f1b31be6b18f0e9a29f4a3b1f736bfadef123ec5fec8540c"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-20-apple-live-handoff.md",
+      "sha256": "e42b10738560a6c21efc8a9091345792fb855d5b5e7559d884515f8c0578b34d"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-apple-live-handoff/checks.json",
+      "sha256": "bd4a4a0169e3bf5aca60b1684d6373de1388cf27e464c55f6089612d67938ac8"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-apple-live-handoff/source-review.json",
+      "sha256": "05ad15ed9d6fef8005c0246990bd494e13ed34faea1969138a4f698529e22315"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-apple-live-handoff/acceptance/android-err-04.json",
+      "sha256": "d7691641d94d2bb324d567b715ac6f9e0dccda5084d2590405526da8f9c8e8f8"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-20-dolby-rejection.md",
+      "sha256": "d3e8c8ba71178e85b86c62c8742ba609ee31d3c28c4033523ac3575cf1a85387"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-dolby-rejection/source-review.json",
+      "sha256": "2304a0a35a519bd2598dc192cfb5930f222fa29ef7bf89c48bbe153af7c75a23"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-dolby-rejection/checks.json",
+      "sha256": "e6d95ee3eccdbc48d6acb8a197ea6501770e83c3320ed245f4e380f46e3370f0"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-dolby-rejection/acceptance/android-err-04.json",
+      "sha256": "95b6e9cbc4472f530ee590f68006fc39d85f2c4fe2745b37c2aaf8813ee82a7f"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-20-retry-diagnostics.md",
+      "sha256": "ea3f25be303000830899907ceaab321f2f7830d0ab74ed7af46daff715ad3e26"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-retry-diagnostics/checks.json",
+      "sha256": "abd452aff94d19087b6b9cf30759dd2a34a66e4f4ad5983abe6ef6d60dcf5dea"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-retry-diagnostics/source-review.json",
+      "sha256": "d74b9ed7075d553d1d436b9e727057507483739aa8f1835b1b2458be39b44eb7"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-retry-diagnostics/acceptance/android-err-04.json",
+      "sha256": "a1893919fea7c4b1851f7958d91546e0cb38838eecffad4b2a470fabf05444e2"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-20-dash-subtitle-recovery.md",
+      "sha256": "45a165c06f3f344006185ec1c6de9bac7e0d0f8c9fc828e22a2da49ca018ddd0"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-dash-subtitle-recovery/checks.json",
+      "sha256": "c5c28d8719c9bfb31f347a2d7982795c9cfe8dd757edf10c7006f8568856c1e6"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-dash-subtitle-recovery/source-review.json",
+      "sha256": "d04c954cd9563cf7521a343fcb3e0690742fdb2cccb98bb8f13c7d4093719912"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-dash-subtitle-recovery/acceptance/android-err-04.json",
+      "sha256": "57f23c936ff6109b8fe45004fcaf4f19f7e2b6d1e1cf8926fc0428deae514e7a"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-hls-refill/source-review.json",
+      "sha256": "91ffd037d6ef5f0933ae5f4b5e3a14eac3fbce8fc11c472a1f5aa75878263681"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-21-ios-hls-refill.md",
+      "sha256": "a2e1145750e37b59cabcb473a9db2e2b25739d371c0f76bb58b7025185f221fc"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-hls-refill/acceptance/android-err-04.json",
+      "sha256": "96dbb644f31f78836086aef5742fa92b37c7ff0ebfd0e5500c070036eab95a08"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-hls-recovery/source-review.json",
+      "sha256": "c732ba15e68a9d691b63d5849c3e34ad4fb041e723bd9a03679d0b13baf4b481"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-21-ios-hls-recovery.md",
+      "sha256": "3fd8cf24f15b33bc75f6744b19c3a5c8179279fbac4f04f6b4423c8be742bea1"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-hls-recovery/acceptance/android-err-04.json",
+      "sha256": "43c6a909c2a5c6b874fd13d01fca75e32b045b107a8c22124b73dda23c1292ba"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-audio-priority/source-review.json",
+      "sha256": "c69fce8672d810bda3db55366b7093e3d79a82fc0209eb2189678fb8c241048c"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-21-ios-audio-priority.md",
+      "sha256": "77842d48635946df55ea85d878c6e0b50f82b97d616dee979c2749d40cc37904"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-audio-priority/acceptance/android-err-04.json",
+      "sha256": "2a549d581a7735512c3c57225a80ef905a3f88e3e2a201e3c7f8713209eac626"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-dash-sync/source-review.json",
+      "sha256": "bb78ecaca866e923467380d5ffbd4f4582fc88e94163270ea52afd46566ed587"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-21-ios-dash-sync.md",
+      "sha256": "2a000ed20fed2047f2373d22bb71222292d4464a3542b9c1d1d5990199c9cda9"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-dash-sync/acceptance/android-err-04.json",
+      "sha256": "347b76e9f0d1aaf1a1b06bb01c8a199d8a6a5e0720e006e0370a2eabd62ce025"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-android-dash-recovery/source-review.json",
+      "sha256": "65eda07253bc13e5ab91fa7f70669dd3f3dfc1d2373ae1be99ddd5c10d302f1f"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-21-android-dash-recovery.md",
+      "sha256": "ad3367a9985922864cbcd4fd20675dfa91dab25ffc1209ca990ee442285d932f"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-android-dash-recovery/results.json",
+      "sha256": "63214f148c0003115c1818ee468c7b53c89759f7b1fd0d9857c9746f1b8ad9d1"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-android-dash-recovery/after-summary.json",
+      "sha256": "a064656da17968ed1e5d90fdc8404bd1f0f6e9f23324af24862d48d943432352"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-android-dash-recovery/repeat-summary.json",
+      "sha256": "e33533d39cdb9aaa58756fa38d907ff6ad328d0f5c43755768502d3f6b72d02f"
+    }
+  ]
+}

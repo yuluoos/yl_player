@@ -114,7 +114,7 @@ class YlTvAudioSinkTest {
         YlDeviceSignals(2L * 1024 * 1024 * 1024, 128, false, 24), tier, 1920, 1080, 60.0, tv)
 
     private class TestFactory(context: Context) : YlOutputRenderersFactory(context,
-        YlVideoOutputObserver({ it() }, { _, _, _ -> })) {
+        YlVideoOutputObserver({ it() }, { _, _ -> })) {
         fun audio(context: Context): AudioSink? = buildAudioSink(context, false, false)
         fun addAudio(context: Context, renderers: ArrayList<Renderer>) = buildAudioRenderers(
             context, EXTENSION_RENDERER_MODE_OFF, MediaCodecSelector.DEFAULT, true, mock(AudioSink::class.java),

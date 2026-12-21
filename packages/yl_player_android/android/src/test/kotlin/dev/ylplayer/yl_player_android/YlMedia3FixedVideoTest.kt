@@ -154,7 +154,7 @@ class YlMedia3FixedVideoTest {
     @Test fun `output generations fence queued frames and deduplicate without losing reset recovery`() {
         val queued = mutableListOf<() -> Unit>()
         val received = mutableListOf<Pair<Any?, AndroidVideoGeometryMessage?>>()
-        val observer = YlVideoOutputObserver(queued::add) { uid, geometry, _ -> received.add(uid to geometry) }
+        val observer = YlVideoOutputObserver(queued::add) { uid, frame -> received.add(uid to frame?.geometry) }
         val format = Format.Builder().setWidth(1280).setHeight(720).build()
         // Nonzero renderer clock and submillisecond difference: exact integer stream keys,
         // not division of presentation timestamps or matching track IDs/format dimensions.
@@ -184,31 +184,35 @@ class YlMedia3FixedVideoTest {
 
     @Test fun `prewarmed streams publish their own geometry only after surface transfer`() {
         val queued = mutableListOf<() -> Unit>()
-        val received = mutableListOf<Pair<Any?, AndroidVideoGeometryMessage?>>()
-        val primary = YlVideoOutputObserver(queued::add) { uid, geometry, _ -> received.add(uid to geometry) }
+        val received = mutableListOf<Pair<Any?, YlRenderedVideo?>>()
+        val primary = YlVideoOutputObserver(queued::add) { uid, frame -> received.add(uid to frame) }
         val next = primary.forPrewarming()
         fun drain() { queued.forEach { it() }; queued.clear() }
         val firstFormat = Format.Builder().setWidth(320).setHeight(180).build()
         primary.stream(0, 0, "p0")
         primary.outputFormat(firstFormat, null)
-        primary.rendered(0, 0)
+        primary.rendered(0, 0, "avc")
         next.reset(1, 1, "p1")
         next.outputFormat(firstFormat.buildUpon().setWidth(640).setHeight(360).build(), null)
-        next.rendered(1, 1)
+        next.rendered(1, 1, "hevc")
         drain()
         assertEquals(listOf("p0"), received.map { it.first })
         primary.reset(0, 0, "p0")
         next.takeOutput()
         primary.reset()
-        next.rendered(1, 1)
+        next.rendered(1, 1, "hevc")
         drain()
         assertEquals(listOf("p0", "p1"), received.map { it.first })
-        assertEquals(640.0, received.last().second!!.encodedSize.width)
+        assertEquals(640.0, received.last().second!!.geometry.encodedSize.width)
+        assertEquals(listOf("avc", "hevc"), received.map { it.second?.decoder })
+        next.rendered(1, 1, "replacement")
+        drain()
+        assertEquals("replacement", received.last().second?.decoder)
         next.reset(1, 1, "p1")
-        next.rendered(1, 1)
+        next.rendered(1, 1, "hevc")
         primary.invalidate()
         drain()
-        assertEquals(2, received.size)
+        assertEquals(3, received.size)
     }
 
     @Test fun `core preserves fixed and catalog across transient emptiness then publishes PD01 and sticky reason`() = withCore { core, player, events ->

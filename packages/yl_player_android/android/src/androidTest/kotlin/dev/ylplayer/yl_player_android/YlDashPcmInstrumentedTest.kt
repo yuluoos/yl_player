@@ -85,7 +85,7 @@ class YlDashPcmInstrumentedTest {
         val item = MediaItem.fromUri(server.url("/$name.mpd").toString())
         try {
             instrumentation.runOnMainSync {
-                val renderers = object : YlOutputRenderersFactory(context, YlVideoOutputObserver({ it() }) { _, _, _ -> }) {
+                val renderers = object : YlOutputRenderersFactory(context, YlVideoOutputObserver({ it() }) { _, _ -> }) {
                     override fun buildAudioSink(context: Context, enableFloatOutput: Boolean, enableAudioOutputPlaybackParams: Boolean): AudioSink {
                         val recording = object : ForwardingAudioSink(super.buildAudioSink(context, enableFloatOutput, enableAudioOutputPlaybackParams)!!) {
                             var pcm = Format.Builder().build()

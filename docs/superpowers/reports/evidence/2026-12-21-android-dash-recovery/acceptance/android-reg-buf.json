@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "requirement": "REG-BUF",
+  "platform": "android",
+  "sourceHash": "2af44703035fa29ef3aca5bb42ad8fe2a803db7dc6d42ddecd8cde26ce08c69e",
+  "requirementsHash": "5bb5963e63a8330f80c72a7351aee478ecd912b2f85cd4162f5526b4ed99c1d3",
+  "coverage": "full",
+  "outcome": "passed",
+  "checks": [
+    {
+      "id": "previous-acceptance-and-artifact-review",
+      "outcome": "passed"
+    },
+    {
+      "id": "android-dash-output-and-codec-scope",
+      "outcome": "passed"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "docs/superpowers/reports/2026-12-21-android-buffer.md",
+      "sha256": "170fd7df92fb47cb22eb682fb37d5d779509748958ad4ebca197de05afcc9af8"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-android-buffer/results.json",
+      "sha256": "68838bf766442be74efd976def82df1b1b54b8545d0ee0d539af47b6d954f832"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/acceptance/android-reg-buf-acceptance.json",
+      "sha256": "3cba6b43c49f6bfd54aa1f82e1fd4e47a9c48b6f1570937bc886ad8b685daee3"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-android-buffer/acceptance.json",
+      "sha256": "bb8fecf43e964ad9ebd0aad58aa92365d211131f70b04a9a16603d966aaf1772"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-android-dash-recovery/source-review.json",
+      "sha256": "65eda07253bc13e5ab91fa7f70669dd3f3dfc1d2373ae1be99ddd5c10d302f1f"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-21-android-dash-recovery.md",
+      "sha256": "ad3367a9985922864cbcd4fd20675dfa91dab25ffc1209ca990ee442285d932f"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-android-dash-recovery/results.json",
+      "sha256": "63214f148c0003115c1818ee468c7b53c89759f7b1fd0d9857c9746f1b8ad9d1"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-android-dash-recovery/after-summary.json",
+      "sha256": "a064656da17968ed1e5d90fdc8404bd1f0f6e9f23324af24862d48d943432352"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-android-dash-recovery/repeat-summary.json",
+      "sha256": "e33533d39cdb9aaa58756fa38d907ff6ad328d0f5c43755768502d3f6b72d02f"
+    }
+  ]
+}

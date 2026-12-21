@@ -27,15 +27,21 @@ import androidx.media3.exoplayer.video.VideoRendererEventListener
 import dev.ylplayer.yl_player_android.pigeon.AndroidVideoGeometryMessage
 import java.util.concurrent.atomic.AtomicLong
 
+internal data class YlRenderedVideo(
+    val geometry: AndroidVideoGeometryMessage,
+    val coverage: YlDashVideoCoverage?,
+    val decoder: String?,
+)
+
 /** Pinned to Media3 1.11's output-format queue and output-stream clock, never its input Format.
  * All mutable observations live on the playback thread. Only changed immutable values are posted
  * to the application handler; the atomic generation also fences already queued lifecycle work. */
 internal class YlVideoOutputObserver private constructor(
     private val post: (() -> Unit) -> Unit,
-    private val receive: (Any?, AndroidVideoGeometryMessage?, YlDashVideoCoverage?) -> Unit,
+    private val receive: (Any?, YlRenderedVideo?) -> Unit,
     private val output: Output,
 ) {
-    constructor(post: (() -> Unit) -> Unit, receive: (Any?, AndroidVideoGeometryMessage?, YlDashVideoCoverage?) -> Unit)
+    constructor(post: (() -> Unit) -> Unit, receive: (Any?, YlRenderedVideo?) -> Unit)
         : this(post, receive, Output()) { output.owner = this }
 
     // Both renderers may decode at once. Only the renderer holding Media3's
@@ -50,6 +56,9 @@ internal class YlVideoOutputObserver private constructor(
     var dashVideoFamily: YlDashVideoFamilyPolicy?
         get() = output.family
         set(value) { output.family = value }
+
+    val ownsOutput get() = output.owner === this
+    val waitingForOwnerFrame get() = !ownsOutput && output.owner.last == null
 
     fun forPrewarming() = YlVideoOutputObserver(post, receive, output)
 
@@ -66,7 +75,7 @@ internal class YlVideoOutputObserver private constructor(
     private val streams = linkedMapOf<Stream, Entry>()
     private var geometry: AndroidVideoGeometryMessage? = null
     private var coverage: YlDashVideoCoverage? = null
-    private var last: Triple<Entry, AndroidVideoGeometryMessage, YlDashVideoCoverage?>? = null
+    private var last: Pair<Entry, YlRenderedVideo>? = null
 
     // Application thread: do not touch playback-thread collections here.
     fun invalidate() {
@@ -86,7 +95,7 @@ internal class YlVideoOutputObserver private constructor(
         last = null
         if (output.owner === this) {
             val epoch = output.publication.incrementAndGet()
-            post { if (output.publication.get() == epoch) receive(null, null, null) }
+            post { if (output.publication.get() == epoch) receive(null, null) }
         }
     }
 
@@ -125,17 +134,20 @@ internal class YlVideoOutputObserver private constructor(
         pendingFormat = null
     }
 
-    fun rendered(startUs: Long, offsetUs: Long) {
+    fun rendered(startUs: Long, offsetUs: Long, decoder: String? = null) {
         val stream = streams[Stream(startUs, offsetUs)] ?: return
         val value = geometry ?: return
         if (output.owner !== this || stream.generation != output.generation.get()) return
-        if (last?.first == stream && last?.second == value && last?.third == coverage) return // No per-frame Handler work, Format/MediaFormat never cross threads.
-        val window = coverage
-        last = Triple(stream, value, window)
+        // Do not allocate or post per frame. A decoder rebuild can retain the same geometry.
+        last?.let { (previous, frame) ->
+            if (previous == stream && frame.geometry == value && frame.coverage == coverage && frame.decoder == decoder) return
+        }
+        val frame = YlRenderedVideo(value, coverage, decoder)
+        last = stream to frame
         val epoch = output.publication.get()
         post {
             if (stream.generation == output.generation.get() && output.publication.get() == epoch)
-                receive(stream.uid, value, window)
+                receive(stream.uid, frame)
         }
     }
 }
@@ -147,6 +159,10 @@ internal fun needsSynchronousOpus(api: Int, codec: String, encrypted: Boolean): 
  * DASH may allocate a second video renderer for Media3 to prepare a following Period. */
 internal open class YlOutputRenderersFactory(context: Context, private val observer: YlVideoOutputObserver) : DefaultRenderersFactory(context) {
     var allowDashPrewarming = true
+    private val prewarmedCodecs by lazy {
+        if (allowDashPrewarming && YlDashPrewarmedCodecs.supported(Build.VERSION.SDK_INT, Build.MODEL))
+            YlDashPrewarmedCodecs(context) else null
+    }
     var dashPlayWhenReady: () -> Boolean = { false }
     private var dashStartupAudioPosition: (() -> Long?)? = null
     var dashDecoderSizing: YlDashDecoderSizing? = null
@@ -238,7 +254,7 @@ internal open class YlOutputRenderersFactory(context: Context, private val obser
             }
         }
         out.add(renderer)
-        if (dashDecoderSizing != null) dashStartupAudioPosition = {
+        if (dashDecoderSizing != null || prewarmedCodecs != null) dashStartupAudioPosition = {
             if (renderer.state == Renderer.STATE_DISABLED || renderer.isEnded) null
             else audioSink.getCurrentPositionUs(false)
         }
@@ -266,16 +282,26 @@ internal open class YlOutputRenderersFactory(context: Context, private val obser
         eventHandler: Handler, eventListener: VideoRendererEventListener, allowedVideoJoiningTimeMs: Long, rendererObserver: YlVideoOutputObserver): YlOutputVideoRenderer {
         val sizing = dashDecoderSizing
         val handoff = if (sizing != null || useMiTvPlatformRate) YlDashCodecHandoff(codecAdapterFactory) else null
+        val pool = prewarmedCodecs
+        val prewarm = pool?.let { YlDashCodecHandoff(codecAdapterFactory) }
+        val adapters = if (pool != null && prewarm != null) pool.factory(prewarm, rendererObserver)
+            else handoff ?: codecAdapterFactory
         val builder = MediaCodecVideoRenderer.Builder(context)
-            .setCodecAdapterFactory(handoff ?: codecAdapterFactory)
+            .setCodecAdapterFactory(adapters)
             .setMediaCodecSelector(mediaCodecSelector)
             .setAllowedJoiningTimeMs(allowedVideoJoiningTimeMs)
             .setEnableDecoderFallback(enableDecoderFallback)
             .setEventHandler(eventHandler).setEventListener(eventListener)
             .setMaxDroppedFramesToNotify(MAX_DROPPED_VIDEO_FRAME_COUNT_TO_NOTIFY)
-        val audioPosition = { if (dashPlayWhenReady()) dashStartupAudioPosition?.invoke() else null }
+        // A prewarmed renderer joins an advancing clock. Waiting for another
+        // startup would stall its first frame until after the Period boundary.
+        val audioPosition = {
+            if (rendererObserver === observer && dashPlayWhenReady()) dashStartupAudioPosition?.invoke() else null
+        }
         val waiting = { dashAudioWaiting?.invoke() == true }
-        return if (sizing != null && handoff != null) {
+        return if (pool != null && prewarm != null) {
+            YlDashPrewarmRenderer(context, builder, rendererObserver, audioPosition, waiting, pool, prewarm)
+        } else if (sizing != null && handoff != null) {
             YlDashTransitionRenderer(context, builder, rendererObserver, sizing, audioPosition, waiting, dashPlayWhenReady, handoff)
         } else if (handoff != null && isMiTv3xRequested != null) {
             YlMiTvSpeedVideoRenderer(context, builder, rendererObserver, checkNotNull(isMiTv3xRequested), handoff)
@@ -285,7 +311,8 @@ internal open class YlOutputRenderersFactory(context: Context, private val obser
 
 internal open class YlOutputVideoRenderer(private val playbackContext: Context, builder: Builder, private val observer: YlVideoOutputObserver,
     private val isMiTv3xRequested: (() -> Boolean)?, private val dashDecoderSizing: YlDashDecoderSizing?,
-    private val startupAudioPosition: () -> Long?, private val waitingForAudio: () -> Boolean) : MediaCodecVideoRenderer(builder) {
+    private val startupAudioPosition: () -> Long?, private val waitingForAudio: () -> Boolean,
+) : MediaCodecVideoRenderer(builder) {
     // Poll on ordinary renderer iterations. A missing/late audio stream must never
     // prevent a preview, a seek or a video-only Period from producing a frame.
     private companion object { const val MAX_FIRST_FRAME_AUDIO_WAIT_MS = 250L }
@@ -351,7 +378,7 @@ internal open class YlOutputVideoRenderer(private val playbackContext: Context, 
             needsLegacyTunneledAvcSurfaceRestart(codecName, state != Renderer.STATE_DISABLED && configuration.tunneling)
     override fun onProcessedTunneledBuffer(presentationTimeUs: Long) {
         super.onProcessedTunneledBuffer(presentationTimeUs)
-        observer.rendered(outputStreamStartPositionUs, outputStreamOffsetUs)
+        observer.rendered(outputStreamStartPositionUs, outputStreamOffsetUs, codecInfo?.name)
     }
     override fun getDecoderInfos(selector: MediaCodecSelector, format: Format, requiresSecureDecoder: Boolean): List<MediaCodecInfo> {
         val candidates = super.getDecoderInfos(selector, format, requiresSecureDecoder)
@@ -394,13 +421,13 @@ internal open class YlOutputVideoRenderer(private val playbackContext: Context, 
         startupGate.rendered()
         observer.verifyFormatBeforeRelease()
         super.renderOutputBuffer(codec, index, presentationTimeUs)
-        observer.rendered(outputStreamStartPositionUs, outputStreamOffsetUs)
+        observer.rendered(outputStreamStartPositionUs, outputStreamOffsetUs, codecInfo?.name)
     }
     override fun renderOutputBufferV21(codec: MediaCodecAdapter, index: Int, presentationTimeUs: Long, releaseTimeNs: Long) {
         firstOutputPending = false
         startupGate.rendered()
         observer.verifyFormatBeforeRelease()
         super.renderOutputBufferV21(codec, index, presentationTimeUs, releaseTimeNs)
-        observer.rendered(outputStreamStartPositionUs, outputStreamOffsetUs)
+        observer.rendered(outputStreamStartPositionUs, outputStreamOffsetUs, codecInfo?.name)
     }
 }

@@ -1,0 +1,319 @@
+{
+  "baselineCommit": "448813543ba9b5e3f352cbe3d3ee1f90dc555f50",
+  "previousSource": "173b9269fa5a8ee06b42725086c52b6a78d323edd9f1fc078e01c19dea351b31",
+  "source": "2af44703035fa29ef3aca5bb42ad8fe2a803db7dc6d42ddecd8cde26ce08c69e",
+  "changedProductFiles": [
+    "packages/yl_player_android/android/src/androidTest/kotlin/dev/ylplayer/yl_player_android/YlDashJointInstrumentedTest.kt",
+    "packages/yl_player_android/android/src/androidTest/kotlin/dev/ylplayer/yl_player_android/YlDashLifecycleInstrumentedTest.kt",
+    "packages/yl_player_android/android/src/androidTest/kotlin/dev/ylplayer/yl_player_android/YlDashPcmInstrumentedTest.kt",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlDashPrewarmedCodecs.kt",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3Core.kt",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlOutputRenderersFactory.kt"
+  ],
+  "scope": [
+    "Android only. Three instrumentation files changed. Apple sources, shared Dart, public interfaces, dependencies, error mapping, network policy and DRM selection are unchanged.",
+    "The Android output observer now publishes the rendering codec with the geometry of the displayed Period. All initialized decoders still undergo policy checks. Non-prewarmed sessions keep their existing decoder evidence path.",
+    "The asynchronous adapter path is restricted to prewarmed clear DASH on STF-AL00 API 28. A retiring AVC codec must detach first. Another allocation waits for retirement, and the final release joins outstanding work. The decoder count and load-control budgets are unchanged.",
+    "Checked Android regressions for cancellation, seek, foreground recovery, rollback, buffer admission and playback errors. Previous full pass declarations and artifact digests were checked before reuse. Other devices and Apple test suites were not rerun. No new full group passes."
+  ],
+  "reviewed": [
+    {
+      "platform": "ios",
+      "requirement": "CAP-RTMP",
+      "previousAcceptance": "ios-cap-rtmp-dash-sync-1221",
+      "artifacts": 26
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-01",
+      "previousAcceptance": "android-err-01-dash-sync-1221",
+      "artifacts": 31
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-01",
+      "previousAcceptance": "ios-err-01-dash-sync-1221",
+      "artifacts": 36
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-01",
+      "previousAcceptance": "macos-err-01-dash-sync-1221",
+      "artifacts": 36
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-02",
+      "previousAcceptance": "android-err-02-dash-sync-1221",
+      "artifacts": 53
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-02",
+      "previousAcceptance": "ios-err-02-dash-sync-1221",
+      "artifacts": 44
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-02",
+      "previousAcceptance": "macos-err-02-dash-sync-1221",
+      "artifacts": 38
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-03",
+      "previousAcceptance": "android-err-03-dash-sync-1221",
+      "artifacts": 46
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-03",
+      "previousAcceptance": "ios-err-03-dash-sync-1221",
+      "artifacts": 43
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-03",
+      "previousAcceptance": "macos-err-03-dash-sync-1221",
+      "artifacts": 37
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-04",
+      "previousAcceptance": "android-err-04-dash-sync-1221",
+      "artifacts": 37
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-04",
+      "previousAcceptance": "ios-err-04-dash-sync-1221",
+      "artifacts": 37
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-04",
+      "previousAcceptance": "macos-err-04-dash-sync-1221",
+      "artifacts": 38
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-05",
+      "previousAcceptance": "android-err-05-dash-sync-1221",
+      "artifacts": 37
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-05",
+      "previousAcceptance": "ios-err-05-dash-sync-1221",
+      "artifacts": 37
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-05",
+      "previousAcceptance": "macos-err-05-dash-sync-1221",
+      "artifacts": 38
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-06",
+      "previousAcceptance": "android-err-06-dash-sync-1221",
+      "artifacts": 46
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-06",
+      "previousAcceptance": "ios-err-06-dash-sync-1221",
+      "artifacts": 38
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-06",
+      "previousAcceptance": "macos-err-06-dash-sync-1221",
+      "artifacts": 38
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-08",
+      "previousAcceptance": "ios-err-08-dash-sync-1221",
+      "artifacts": 42
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-08",
+      "previousAcceptance": "macos-err-08-dash-sync-1221",
+      "artifacts": 39
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-09",
+      "previousAcceptance": "android-err-09-dash-sync-1221",
+      "artifacts": 26
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-09",
+      "previousAcceptance": "ios-err-09-dash-sync-1221",
+      "artifacts": 27
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-09",
+      "previousAcceptance": "macos-err-09-dash-sync-1221",
+      "artifacts": 27
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-10",
+      "previousAcceptance": "android-err-10-dash-sync-1221",
+      "artifacts": 46
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-10",
+      "previousAcceptance": "ios-err-10-dash-sync-1221",
+      "artifacts": 36
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-10",
+      "previousAcceptance": "macos-err-10-dash-sync-1221",
+      "artifacts": 36
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-11",
+      "previousAcceptance": "android-err-11-dash-sync-1221",
+      "artifacts": 46
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-11",
+      "previousAcceptance": "ios-err-11-dash-sync-1221",
+      "artifacts": 36
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-11",
+      "previousAcceptance": "macos-err-11-dash-sync-1221",
+      "artifacts": 36
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-12",
+      "previousAcceptance": "android-err-12-dash-sync-1221",
+      "artifacts": 54
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-12",
+      "previousAcceptance": "ios-err-12-dash-sync-1221",
+      "artifacts": 48
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-12",
+      "previousAcceptance": "macos-err-12-dash-sync-1221",
+      "artifacts": 39
+    },
+    {
+      "platform": "android",
+      "requirement": "REG-API",
+      "previousAcceptance": "android-reg-api-dash-sync-1221",
+      "artifacts": 44
+    },
+    {
+      "platform": "ios",
+      "requirement": "REG-API",
+      "previousAcceptance": "ios-reg-api-dash-sync-1221",
+      "artifacts": 51
+    },
+    {
+      "platform": "macos",
+      "requirement": "REG-API",
+      "previousAcceptance": "macos-reg-api-dash-sync-1221",
+      "artifacts": 38
+    },
+    {
+      "platform": "android",
+      "requirement": "REG-BUF",
+      "previousAcceptance": "android-reg-buf-1221",
+      "artifacts": 3
+    },
+    {
+      "platform": "ios",
+      "requirement": "REG-BUF",
+      "previousAcceptance": "ios-reg-buf-dash-sync-1221",
+      "artifacts": 50
+    },
+    {
+      "platform": "macos",
+      "requirement": "REG-BUF",
+      "previousAcceptance": "macos-reg-buf-dash-sync-1221",
+      "artifacts": 37
+    },
+    {
+      "platform": "ios",
+      "requirement": "REG-DEC",
+      "previousAcceptance": "ios-reg-dec-dash-sync-1221",
+      "artifacts": 45
+    },
+    {
+      "platform": "macos",
+      "requirement": "REG-DEC",
+      "previousAcceptance": "macos-reg-dec-dash-sync-1221",
+      "artifacts": 38
+    },
+    {
+      "platform": "android",
+      "requirement": "REG-LIFE",
+      "previousAcceptance": "android-reg-life-dash-sync-1221",
+      "artifacts": 46
+    },
+    {
+      "platform": "ios",
+      "requirement": "REG-LIFE",
+      "previousAcceptance": "ios-reg-life-dash-sync-1221",
+      "artifacts": 54
+    },
+    {
+      "platform": "macos",
+      "requirement": "REG-LIFE",
+      "previousAcceptance": "macos-reg-life-dash-sync-1221",
+      "artifacts": 42
+    },
+    {
+      "platform": "android",
+      "requirement": "REG-NET",
+      "previousAcceptance": "android-reg-net-dash-sync-1221",
+      "artifacts": 45
+    },
+    {
+      "platform": "ios",
+      "requirement": "REG-NET",
+      "previousAcceptance": "ios-reg-net-dash-sync-1221",
+      "artifacts": 47
+    },
+    {
+      "platform": "macos",
+      "requirement": "REG-NET",
+      "previousAcceptance": "macos-reg-net-dash-sync-1221",
+      "artifacts": 39
+    }
+  ],
+  "previousGroupEvidence": {
+    "CAP-DASH": {
+      "dash-subtitle-recovery-1220": {
+        "path": "docs/superpowers/reports/2026-12-20-dash-subtitle-recovery.md",
+        "sha256": "45a165c06f3f344006185ec1c6de9bac7e0d0f8c9fc828e22a2da49ca018ddd0",
+        "kind": "report"
+      }
+    },
+    "CAP-PERIOD": {
+      "dash-subtitle-recovery-1220": {
+        "path": "docs/superpowers/reports/2026-12-20-dash-subtitle-recovery.md",
+        "sha256": "45a165c06f3f344006185ec1c6de9bac7e0d0f8c9fc828e22a2da49ca018ddd0",
+        "kind": "report"
+      }
+    }
+  }
+}

@@ -1,5 +1,7 @@
 package dev.ylplayer.yl_player_android
 
+import android.media.MediaCodecList
+import android.os.Bundle
 import android.os.Handler
 import android.os.HandlerThread
 import androidx.test.platform.app.InstrumentationRegistry
@@ -10,6 +12,7 @@ import org.junit.Assert.*
 import org.junit.Test
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicReference
 
 /** Real core resource release/rebuild through the same callbacks used by app lifecycle. */
 class YlDashLifecycleInstrumentedTest {
@@ -33,6 +36,10 @@ class YlDashLifecycleInstrumentedTest {
             handler.post { try { result.complete(action()) } catch (error: Throwable) { result.completeExceptionally(error) } }
             return result.get(10, TimeUnit.SECONDS)
         }
+        val probe = YlDashSurfaceProbe(handler)
+        val frameError = AtomicReference<Throwable?>()
+        var frames = 0
+        var pixel = emptyList<Int>()
         val events = mutableListOf<YlEngineEvent>()
         var latest = YlEngineSnapshot()
         var core: YlMedia3Core? = null
@@ -52,23 +59,48 @@ class YlDashLifecycleInstrumentedTest {
                             else -> Unit
                         }
                     })
-                core!!.initialize(); core!!.prepare(); core!!.initializeDecoder()
+                probe.observe({ _, rgb, _, _ -> frames++; pixel = rgb }, frameError::set)
+                core!!.initialize()
+                core!!.setVolume(0.0)
+                core!!.switchOutput(probe.surface, YlOutputIdentity(1L, true))
+                core!!.prepare()
+                core!!.initializeDecoder()
             }
             fun awaitState(predicate: (YlEngineSnapshot) -> Boolean): YlEngineSnapshot {
                 val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(15)
                 while (System.nanoTime() < deadline) {
                     val value = owned {
                         assertTrue(events.filterIsInstance<YlEngineEvent.Failed>().toString(), events.none { it is YlEngineEvent.Failed })
-                        latest
+                        frameError.get()?.let { throw AssertionError("Surface readback failed", it) }
+                        latest.takeIf(predicate)
                     }
-                    if (value != null && predicate(value)) return value
+                    if (value != null) return value
                     Thread.sleep(20)
                 }
                 throw AssertionError("Programme lifecycle state timed out: ${owned { latest }}; last events=${owned { events.takeLast(5) }}")
             }
+            val codecs = MediaCodecList(MediaCodecList.ALL_CODECS).codecInfos
+            fun verifyPeriod(phase: String, second: Boolean, minMs: Long) {
+                val mime = if (second) "video/hevc" else "video/avc"
+                val width = if (second) 640.0 else 320.0
+                val expected = if (second) listOf(255, 255, 0) else listOf(255, 0, 0)
+                val start = owned { frames }
+                var observed = emptyList<Int>()
+                val state = awaitState {
+                    observed = pixel
+                    frames >= start + 3 && it.timeline.positionMs >= minMs &&
+                        it.geometry?.encodedSize?.width == width && it.decoderIdentity != null
+                }
+                val summary = "$phase ms=${state.timeline.positionMs} width=$width rgb=$observed " +
+                    "decoder=${state.decoderIdentity} mode=${state.decoderMode}"
+                instrumentation.sendStatus(2, Bundle().apply { putString("stream", "$summary\n") })
+                assertTrue(summary, codecs.any { it.name == state.decoderIdentity && mime in it.supportedTypes })
+                assertTrue(summary, expected.indices.all { kotlin.math.abs(expected[it] - observed[it]) < 32 })
+            }
             val ready = awaitState { it.audioTracks.isNotEmpty() }
             val audio = ready.audioTracks.single().id
-            owned { core!!.selectAudioTrack(audio); core!!.seekTo(700); core!!.play() }
+            owned { core!!.selectAudioTrack(audio); core!!.seekTo(300); core!!.play() }
+            verifyPeriod("initial", false, 400)
             awaitState { it.timeline.positionMs >= 800 }
             val held = owned { core!!.releaseForLifecycle(); core!!.snapshotRestorePoint() }
             Thread.sleep(150)
@@ -76,9 +108,22 @@ class YlDashLifecycleInstrumentedTest {
             assertEquals(held.positionMs, paused.positionMs)
             assertEquals(audio, paused.selectedAudioTrack)
             owned { core!!.restoreAfterForeground() }
+            verifyPeriod("cross", true, 1800)
             val resumed = awaitState { it.timeline.positionMs >= 1800 && it.geometry?.encodedSize?.width == 640.0 }
             assertEquals(audio, owned { core!!.snapshotRestorePoint().selectedAudioTrack })
             assertTrue(resumed.audioTracks.any { it.id == audio && it.isSelected })
+            owned {
+                core!!.releaseForLifecycle()
+                assertNull(latest.decoderIdentity)
+                core!!.seekTo(1650)
+            }
+            probe.drain()
+            owned { core!!.restoreAfterForeground() }
+            verifyPeriod("restored", true, 1800)
+            owned { core!!.seekTo(300) }
+            verifyPeriod("backward", false, 400)
+            verifyPeriod("recross", true, 1800)
+            assertEquals(audio, owned { core!!.snapshotRestorePoint().selectedAudioTrack })
             owned { core!!.stop(); core!!.releaseForLifecycle(); core!!.restoreAfterForeground() }
             val stopped = owned { core!!.snapshotRestorePoint() }
             assertFalse(stopped.playbackIntended)
@@ -86,6 +131,7 @@ class YlDashLifecycleInstrumentedTest {
             android.util.Log.i("P01_LIFECYCLE", "heldMs=${held.positionMs} resumedMs=${resumed.timeline.positionMs} audioPreserved=true disposedTwice=true")
         } finally {
             owned { core?.dispose() }
+            probe.close()
             thread.quitSafely(); thread.join(2000); server.shutdown()
         }
     }

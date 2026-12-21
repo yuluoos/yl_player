@@ -104,7 +104,7 @@ private object DashJointMeasurement {
         val item = MediaItem.fromUri(server.url("/$name.mpd").toString())
         try {
             instrumentation.runOnMainSync {
-                val renderers = object : YlOutputRenderersFactory(context, YlVideoOutputObserver({ it() }) { _, _, _ -> }) {
+                val renderers = object : YlOutputRenderersFactory(context, YlVideoOutputObserver({ it() }) { _, _ -> }) {
                     override fun buildAudioSink(context: Context, enableFloatOutput: Boolean, enableAudioOutputPlaybackParams: Boolean): AudioSink {
                         val actual = object : ForwardingAudioSink(super.buildAudioSink(context, enableFloatOutput, enableAudioOutputPlaybackParams)!!) {
                             private var firstWrite = true
@@ -158,6 +158,7 @@ private object DashJointMeasurement {
                 val wantsPlayback = java.util.concurrent.atomic.AtomicBoolean()
                 renderers.dashPlayWhenReady = wantsPlayback::get
                 player = ExoPlayer.Builder(context, renderers).build().also { exo ->
+                    exo.volume = 0f
                     exo.addAnalyticsListener(trace)
                     exo.addListener(object : Player.Listener {
                         override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {

@@ -146,7 +146,7 @@ internal class YlMedia3Core(
     private var audioUnderruns = 0
     private var decoderName: String? = null
     private var decoderAttemptStartedAtMs = Long.MAX_VALUE
-    private var isHardwareDecoding = false
+    private val prewarmDash = dashVideoFamily != null && deviceProfile.tier != YlDeviceTier.CONSTRAINED
     private var hostQualityConstraint = AndroidQualityConstraint()
     private var adaptiveBitrateCeiling: Int? = null
     private var rebufferBitrateCeiling: Int? = null
@@ -182,7 +182,7 @@ internal class YlMedia3Core(
     private var dashContentTracks: Tracks? = null
     private var videoCoverage: YlDashVideoCoverage? = null
     private var publishedVideoGeometry: AndroidVideoGeometryMessage? = null
-    private val pendingVideoGeometry = mutableMapOf<Any, Pair<AndroidVideoGeometryMessage?, YlDashVideoCoverage?>>()
+    private val pendingVideoOutput = mutableMapOf<Any, YlRenderedVideo>()
     internal val outputObserver = YlVideoOutputObserver({ work -> handler.post { work() } }, ::onVideoOutput)
     private var audioTracks: List<AndroidTrackMessage> = emptyList()
     private var videoTracks: List<AndroidTrackMessage> = emptyList()
@@ -222,7 +222,7 @@ internal class YlMedia3Core(
             .also {
                 it.dashPlayWhenReady = { wantsDashPlayback }
                 it.guardRtmpAudioClock = rtmp
-                it.allowDashPrewarming = dashVideoFamily != null && deviceProfile.tier != YlDeviceTier.CONSTRAINED
+                it.allowDashPrewarming = prewarmDash
                 it.dashDecoderSizing = dashDecoderSizing.takeIf { dashVideoFamily != null }
                 it.allowEac3SoftwareAudio = protectedDrm == null && dashVideoFamily == null &&
                     deviceProfile.isTelevision && deviceProfile.signals.apiLevel in 24..28
@@ -449,7 +449,7 @@ internal class YlMedia3Core(
         cancelFocusGrace()
         if (!active) return
         outputObserver.invalidate()
-        pendingVideoGeometry.clear()
+        pendingVideoOutput.clear()
         stallWatchdog.cancel()
         savedPositionMs = max(0L, exoPlayer.currentPosition)
         if (normalizedLiveOffset()?.let { it <= 2_000L } == true) {
@@ -462,7 +462,6 @@ internal class YlMedia3Core(
         sourceFactory.cancelAll()
         decoderAttemptStartedAtMs = Long.MAX_VALUE
         decoderName = null
-        isHardwareDecoding = false
         handler.removeCallbacks(positionTicker)
         exoPlayer.pause()
         exoPlayer.stop()
@@ -505,7 +504,6 @@ internal class YlMedia3Core(
         droppedVideoFrames = 0
         audioUnderruns = 0
         decoderName = null
-        isHardwareDecoding = false
         decoderRetryCount = 0
         adaptiveDowngradeCount = 0
         adaptiveBitrateCeiling = null
@@ -527,7 +525,7 @@ internal class YlMedia3Core(
         videoGeometry = null
         videoCoverage = null; publishedVideoGeometry = null
         outputObserver.invalidate()
-        pendingVideoGeometry.clear()
+        pendingVideoOutput.clear()
         healthWindowDroppedFrames = 0
         healthWindowRebufferCount = 0
         healthWindowRebufferDurationMs = 0L
@@ -579,7 +577,6 @@ internal class YlMedia3Core(
         droppedVideoFrames = 0
         audioUnderruns = 0
         decoderName = null
-        isHardwareDecoding = false
         decoderRetryCount = 0
         adaptiveDowngradeCount = 0
         adaptiveBitrateCeiling = null
@@ -601,7 +598,7 @@ internal class YlMedia3Core(
         videoGeometry = null
         videoCoverage = null; publishedVideoGeometry = null
         outputObserver.invalidate()
-        pendingVideoGeometry.clear()
+        pendingVideoOutput.clear()
         hostQualityConstraint = AndroidQualityConstraint(loadOptions.videoConstraints.maxWidth?.toInt(),
             loadOptions.videoConstraints.maxHeight?.toInt(), loadOptions.videoConstraints.maxBitrate?.toInt())
         applyTrackConstraints()
@@ -629,7 +626,6 @@ internal class YlMedia3Core(
     private fun prepareDecoder() {
         decoderAttemptStartedAtMs = SystemClock.elapsedRealtime()
         decoderName = null
-        isHardwareDecoding = false
         if (decoderPolicy == AndroidDecoderPolicy.HARDWARE_REQUIRED && !inspectingDecoder) {
             inspectingDecoder = true
             videoOutput.beginInspection(YlCandidateVideoOutput(context, protectedDrm != null), ::attachSurface)
@@ -819,25 +815,30 @@ internal class YlMedia3Core(
         refreshStallWatchdog()
     }
 
-    private fun onVideoOutput(periodUid: Any?, geometry: AndroidVideoGeometryMessage?, coverage: YlDashVideoCoverage?) {
+    private fun applyVideoOutput(frame: YlRenderedVideo?) {
+        videoGeometry = frame?.geometry
+        videoCoverage = frame?.coverage
+        if (prewarmDash) decoderName = frame?.decoder
+    }
+
+    private fun onVideoOutput(periodUid: Any?, frame: YlRenderedVideo?) {
         if (disposed || stopped || resetting) return
         // Null marks a real renderer reset/disable. A no-op seek never sends this marker.
-        if (periodUid == null) {
-            pendingVideoGeometry.clear()
-            if (dashVideoFamily != null) { videoGeometry = null; videoCoverage = null; emitState() }
+        if (periodUid == null || frame == null) {
+            pendingVideoOutput.clear()
+            if (dashVideoFamily != null) { applyVideoOutput(null); emitState() }
             return
         }
         val timeline = exoPlayer.currentTimeline
         if (!timeline.isEmpty) {
             val index = timeline.getIndexOfPeriod(periodUid)
             if (index != exoPlayer.currentPeriodIndex) {
-                if (index > exoPlayer.currentPeriodIndex) pendingVideoGeometry[periodUid] = geometry to coverage
+                if (index > exoPlayer.currentPeriodIndex) pendingVideoOutput[periodUid] = frame
                 return
             }
         }
-        pendingVideoGeometry.remove(periodUid)
-        videoGeometry = geometry
-        videoCoverage = coverage
+        pendingVideoOutput.remove(periodUid)
+        applyVideoOutput(frame)
         emitState()
     }
 
@@ -887,11 +888,9 @@ internal class YlMedia3Core(
         trackSelector.parameters = YlVideoSelectionPolicy.parameters(trackSelector.parameters, tracks, nextSelection)
         val currentUid = if (!currentTimeline.isEmpty) currentTimeline.getUidOfPeriod(exoPlayer.currentPeriodIndex)
             else eventPeriod?.periodUid
-        pendingVideoGeometry.remove(currentUid)?.let { (geometry, coverage) ->
-            videoGeometry = geometry; videoCoverage = coverage
-        }
+        pendingVideoOutput.remove(currentUid)?.let(::applyVideoOutput)
         if (!currentTimeline.isEmpty) {
-            pendingVideoGeometry.keys.removeAll { currentTimeline.getIndexOfPeriod(it) <= exoPlayer.currentPeriodIndex }
+            pendingVideoOutput.keys.removeAll { currentTimeline.getIndexOfPeriod(it) <= exoPlayer.currentPeriodIndex }
         }
         val audio = audioCatalog.map { candidate ->
             val group = tracks.groups.single { it.mediaTrackGroup === candidate.group }
@@ -1048,12 +1047,12 @@ internal class YlMedia3Core(
         httpFlvResume.clear()
         rtmpLiveMode.refreshed()
         outputObserver.invalidate()
-        pendingVideoGeometry.clear()
+        pendingVideoOutput.clear()
         cancelRtmpWork()
         sourceFactory.cancelAll()
         sourceGeneration++
         decoderAttemptStartedAtMs = Long.MAX_VALUE
-        decoderName = null; isHardwareDecoding = false
+        decoderName = null
         firstFrameRendered = false; hasBeenReady = false
         currentError = null; lastFailure = null; lastFailureCause = null; status = "opening"
         audioTracks = emptyList()
@@ -1246,8 +1245,9 @@ internal class YlMedia3Core(
             status = "error"; lastFailure = YlFailureKind.DRM_PROTECTION_INSUFFICIENT; currentError = lastFailure
             exoPlayer.pause(); emit(YlEngineEvent.Failed(YlFailureKind.DRM_PROTECTION_INSUFFICIENT)); return
         }
-        this.decoderName = decoderName
-        isHardwareDecoding = decoderEvidence.mode(decoderName) == AndroidDecoderMode.HARDWARE
+        // Both DASH renderers initialize codecs. Validate each one, but publish
+        // only the decoder that supplied the current Period's surface output.
+        if (!prewarmDash) this.decoderName = decoderName
         run {
             if (!decoderEvidence.allowsPlayback(decoderPolicy, decoderName)) {
                 status = "error"; lastFailure = YlFailureKind.DECODER_UNAVAILABLE; currentError = lastFailure
