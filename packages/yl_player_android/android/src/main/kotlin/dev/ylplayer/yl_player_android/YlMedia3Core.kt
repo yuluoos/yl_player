@@ -59,6 +59,7 @@ internal class YlMedia3Core(
     private var rtmpBackoffDueMs = 0L
     private var rtmpBackoffRemainingMs = 0L
     private var rtmpPendingFailure: YlRtmpException? = null
+    private val rtmpRecoveryPending get() = rtmpPendingFailure != null || rtmpBackoff != null
     private val managedNetwork = source.networkPolicy?.kind == AndroidNetworkPolicyKind.MANAGED
     private var inspectingDecoder = false
     private val dashDecoderSizing = YlDashDecoderSizing.forDevice(deviceProfile)
@@ -112,7 +113,9 @@ internal class YlMedia3Core(
         val previous = livePlaybackState(timeline().isLive) ?: throw YlBoundaryException(YlFailureKind.POLICY_UNSUPPORTED)
         if (!active || stopped || disposed || status == "error") throw YlBoundaryException(YlFailureKind.SESSION_STALE)
         val target = profileForLiveMode(mode)
-        val flushRtmp = rtmp && mode == AndroidLivePlaybackMode.LOW_LATENCY && previous.mode != mode
+        // A pending retry already opens a fresh stream. Preserve its delay and budget.
+        val flushRtmp = rtmp && !rtmpRecoveryPending &&
+            mode == AndroidLivePlaybackMode.LOW_LATENCY && previous.mode != mode
         // A paused mode change commits policy only. Its backlog is flushed on
         // next demand, never by secretly resuming output during this command.
         if (flushRtmp && !rtmpPaused()) {
@@ -753,9 +756,13 @@ internal class YlMedia3Core(
     private fun updatePlaybackState(playbackState: Int, realtimeMs: Long) {
         val pausedAfterPlayback = hasPlayed && !exoPlayer.playWhenReady
         status = YlMedia3StatePolicy.status(status, playbackState, exoPlayer.isPlaying, hasBeenReady, pausedAfterPlayback)
+        updateBufferTiming(playbackState, realtimeMs, pausedAfterPlayback)
+    }
+
+    private fun updateBufferTiming(playbackState: Int, realtimeMs: Long, paused: Boolean) {
         when {
             playbackState == Player.STATE_READY -> metricsCollector.ready(realtimeMs)
-            playbackState == Player.STATE_BUFFERING && !pausedAfterPlayback -> metricsCollector.buffering(realtimeMs)
+            playbackState == Player.STATE_BUFFERING && !paused -> metricsCollector.buffering(realtimeMs)
             else -> metricsCollector.endBuffering(realtimeMs)
         }
         if (metricsCollector.isRebuffering && bufferingStartedAtMs == null) {
@@ -1018,6 +1025,16 @@ internal class YlMedia3Core(
         if (!rtmp) return
         val paused = rtmpPaused()
         sourceFactory.setPlaybackPaused(paused)
+        // The failed media epoch no longer sends usable Media3 callbacks.
+        // During backoff, demand alone determines whether we are waiting for media.
+        if (rtmpRecoveryPending && active && !disposed && !stopped) {
+            val next = if (paused) "paused" else "buffering"
+            val changed = status != next
+            status = next
+            updateBufferTiming(Player.STATE_BUFFERING, SystemClock.elapsedRealtime(), paused)
+            // A newly reserved retry publishes its own snapshot via recordRetry.
+            if (changed && (paused || rtmpPendingFailure == null)) emitState()
+        }
         if (paused) {
             if (rtmpRecovery.committed && hasBeenReady) rtmpLiveMode.paused()
             if (rtmpBackoffTicket != null) {
@@ -1042,7 +1059,7 @@ internal class YlMedia3Core(
         if (!rtmpRecovery.canRecover(typed.kind, typed.transient)) return false
         cancelRtmpWork()
         sourceFactory.cancelAll()
-        status = "buffering"; currentError = null; lastFailure = null; lastFailureCause = null
+        currentError = null; lastFailure = null; lastFailureCause = null
         rtmpPendingFailure = typed
         syncRtmpDemand()
         return true
@@ -1079,8 +1096,7 @@ internal class YlMedia3Core(
         handler.postDelayed(ticket, rtmpBackoffRemainingMs)
     }
     private fun refreshRtmpLiveHeadIfNeeded() {
-        if (!rtmp || !active || disposed || stopped || status == "error" ||
-            rtmpPendingFailure != null || rtmpBackoff != null) return
+        if (!rtmp || !active || disposed || stopped || status == "error" || rtmpRecoveryPending) return
         val stalled = rtmpLiveMode.stalled(SystemClock.elapsedRealtime(), exoPlayer.currentPosition,
             rtmpRecovery.committed && hasBeenReady && !rtmpPaused() && exoPlayer.playWhenReady &&
                 exoPlayer.playbackState == Player.STATE_READY &&

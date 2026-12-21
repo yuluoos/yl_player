@@ -111,6 +111,18 @@ Missing-stream candidate survival proves **public session preservation**; it
 does not directly observe lease transfer or prove post-lease rollback. Native
 canonical AVIO/coordinator tests supply separately labeled restoration evidence.
 
+## Android RTMP recovery during backoff
+
+Use the isolated Android debug example and the USB setup below, with
+`integration_test/android_rtmp_recovery_test.dart` as the target and no clock
+duration flag. Keep the app foregrounded. This test mutes the controller and
+uses only the owned stream. It holds delivery until the transport times out,
+then verifies fresh video frames and AudioTrack progress. The second failure
+is a dropped connection. Pausing for two seconds during its one-second retry
+delay must keep the peer disconnected and the session paused. Resuming must
+use that reservation. During the last delay, switching to low latency must
+keep the retry count at three. Stop must prevent a late connection.
+
 ## Android RTMP clock regression
 
 From `packages/yl_player/example`, use the disposable debug example on a
@@ -136,6 +148,13 @@ The default and minimum duration is 360 seconds. The 660-second run covers
 two previously observed interruptions on CPH2065. For 30 minutes pass both
 `--dart-define=YL_RTMP_CLOCK_SECONDS=1800` and
 `--dart-define=YL_RTMP_EXTENDED_SOAK=true` so the host allows 40 minutes.
+
+The clock test mutes its controller. To verify an existing output route as
+well, add `--dart-define=YL_RTMP_CLOCK_ROUTE=speaker` or use `a2dp` with a
+connected Bluetooth headset. The observer checks the active route, advancing
+audio head, zero underruns and zero dropped frames at each checkpoint. It
+does not change the system route. The speaker check expects no connected
+A2DP device.
 
 The first video frame can arrive before Bluetooth audio starts. The observer
 checks every 50 ms for at least 100 ms of media progress and a new frame

@@ -7,6 +7,54 @@ import kotlin.test.*
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class YlRtmpLifecycleTest {
+    @Test fun `a paused retry reports paused and uses only running time for rebuffering`() {
+        val events = mutableListOf<YlEngineEvent>()
+        recoveryCore(events) { core, ledger, queue ->
+            val metrics = core.javaClass.getDeclaredField("metricsCollector").apply { isAccessible = true }
+                .get(core) as YlMetricsCollector
+            metrics.start(0, false)
+            metrics.ready(50)
+            core.field("hasBeenReady", true)
+            core.play()
+            fun at(ms: Long) {
+                org.mockito.Mockito.`when`(android.os.SystemClock.elapsedRealtime()).thenReturn(ms)
+            }
+            at(100)
+            assertTrue(core.recover(YlFailureKind.RTMP_DISCONNECTED, true))
+            at(200)
+            core.pause()
+            assertTrue(queue.isEmpty())
+            at(2_200)
+            core.play()
+            assertEquals(400L, queue.single().second)
+            assertEquals(1, ledger.attempts)
+            at(2_400)
+            core.emitState()
+        }
+        val snapshots = events.filterIsInstance<YlEngineEvent.Snapshot>().map { it.value }
+        assertEquals(listOf(AndroidPlaybackStatus.BUFFERING, AndroidPlaybackStatus.PAUSED,
+            AndroidPlaybackStatus.BUFFERING), snapshots.take(3).map { it.status })
+        assertEquals(100L, snapshots[1].metrics.rebufferDurationMs)
+        assertEquals(100L, snapshots[2].metrics.rebufferDurationMs)
+        assertEquals(300L, snapshots.last().metrics.rebufferDurationMs)
+        assertEquals(1, events.filterIsInstance<YlEngineEvent.Retry>().size)
+    }
+
+    @Test fun `a low latency switch shares the last reserved retry instead of exhausting it`() =
+        recoveryCore { core, ledger, queue ->
+            core.field("sourceIsLive", true)
+            core.play()
+            repeat(2) { ledger.next(YlFailureKind.RTMP_DISCONNECTED, true) }
+            assertTrue(core.recover(YlFailureKind.RTMP_DISCONNECTED, true))
+            val pending = queue.single()
+            val mode = core.setLivePlaybackMode(AndroidLivePlaybackMode.LOW_LATENCY, 9L)
+            assertEquals(AndroidLivePlaybackMode.LOW_LATENCY, mode.mode)
+            assertEquals(3, ledger.attempts)
+            assertEquals(pending, queue.single())
+            core.stop()
+            assertTrue(queue.isEmpty())
+        }
+
     @Test fun frozenReadyClockRestartsOnceAndUsesTheSharedBudget() = recoveryCore { core, ledger, _ ->
         val player = core.javaClass.getDeclaredField("exoPlayer").apply { isAccessible = true }
             .get(core) as androidx.media3.exoplayer.ExoPlayer

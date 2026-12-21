@@ -1,0 +1,914 @@
+{
+  "baselineCommit": "d8821caae60ff691b7aad89d078f2b6d316c9230",
+  "sourceHash": "a96947574ecdb75f67cc74ddff9570198b42694d658bc64f928fbd7777636cc9",
+  "device": {
+    "model": "STF-AL00",
+    "apiLevel": 28,
+    "os": "Android 9",
+    "mode": "isolated Flutter Debug, volume zero, USB loopback"
+  },
+  "offlineDifferences": [
+    "packages/yl_player/analysis_options.yaml",
+    "packages/yl_player_android/analysis_options.yaml",
+    "packages/yl_player_apple/analysis_options.yaml",
+    "packages/yl_player_platform_interface/analysis_options.yaml",
+    "pubspec.lock"
+  ],
+  "runs": {
+    "baseline": {
+      "build": "baseline",
+      "apkSha256": "3656674b3ec96c9184c64fd53ec7651bb48c81d644cedc9e6aa1739e4af6b262",
+      "exitCode": 0,
+      "proxy": {
+        "accepted": 16,
+        "closed": 16,
+        "active": 0,
+        "heldBytes": 0,
+        "errors": [],
+        "history": [
+          {
+            "event": "connect",
+            "id": 1,
+            "time": 58.8059415
+          },
+          {
+            "event": "connect",
+            "id": 2,
+            "time": 60.039810916
+          },
+          {
+            "event": "connect",
+            "id": 3,
+            "time": 66.109566
+          },
+          {
+            "event": "connect",
+            "id": 4,
+            "time": 72.103629875
+          },
+          {
+            "event": "connect",
+            "id": 5,
+            "time": 78.363581083
+          },
+          {
+            "event": "connect",
+            "id": 6,
+            "time": 80.752449791
+          },
+          {
+            "event": "connect",
+            "id": 7,
+            "time": 80.925266375
+          },
+          {
+            "event": "connect",
+            "id": 8,
+            "time": 86.145332333
+          },
+          {
+            "event": "connect",
+            "id": 9,
+            "time": 87.068829208
+          },
+          {
+            "event": "connect",
+            "id": 10,
+            "time": 87.416479625
+          },
+          {
+            "event": "connect",
+            "id": 11,
+            "time": 93.914590416
+          },
+          {
+            "event": "connect",
+            "id": 12,
+            "time": 124.626265458
+          },
+          {
+            "event": "connect",
+            "id": 13,
+            "time": 128.467572791
+          },
+          {
+            "event": "connect",
+            "id": 14,
+            "time": 134.958024333
+          },
+          {
+            "event": "connect",
+            "id": 15,
+            "time": 143.086366791
+          },
+          {
+            "event": "connect",
+            "id": 16,
+            "time": 151.880311541
+          }
+        ],
+        "peakHeldBytes": 919180,
+        "tlsStarts": 0,
+        "outcome": {
+          "kind": "success",
+          "commandExitCode": 0
+        },
+        "cleanup": {
+          "complete": true,
+          "processGroups": [
+            {
+              "termSent": false,
+              "killSent": false,
+              "complete": true,
+              "groupRemaining": false,
+              "leaderReturnCode": 0
+            },
+            {
+              "termSent": true,
+              "killSent": false,
+              "complete": true,
+              "groupRemaining": false,
+              "leaderReturnCode": 255
+            },
+            {
+              "termSent": true,
+              "killSent": false,
+              "complete": true,
+              "groupRemaining": false,
+              "leaderReturnCode": 255
+            },
+            {
+              "termSent": true,
+              "killSent": false,
+              "complete": true,
+              "groupRemaining": false,
+              "leaderReturnCode": -15
+            }
+          ],
+          "proxy": {
+            "complete": true,
+            "pendingTasks": 0,
+            "activeReaders": 0,
+            "activeControls": 0
+          },
+          "listenersClosed": true
+        },
+        "observedCommandReturnCode": 0
+      },
+      "passed": 7,
+      "signals": [
+        "RTMP advance 143 -> 3162; wall=3055ms mediaClock=0:00:03.162000",
+        "RTMP advance 30 -> 3078; wall=3059ms mediaClock=0:00:03.078000",
+        "RTMP advance 186 -> 3187; wall=3028ms mediaClock=0:00:03.187000",
+        "RTMP advance 72 -> 3076; wall=3003ms mediaClock=0:00:03.076000",
+        "RTMP advance 484 -> 3495; wall=3012ms mediaClock=0:00:03.505000",
+        "RTMP advance 190 -> 3223; wall=3033ms mediaClock=0:00:03.223000",
+        "RTMP pre-pause status=YlPlaybackStatus.buffering position=4244 buffered=4457",
+        "RTMP advance 4244 -> 7489; wall=3393ms mediaClock=0:00:07.489000",
+        "RTMP pause20s same connection heldBytes=916944 reconnect=null",
+        "RTMP Android recovered public frames 0->1",
+        "RTMP advance 9 -> 3155; wall=3136ms mediaClock=0:00:03.155000",
+        "RTMP Android recovered public frames 1->2",
+        "RTMP advance 3 -> 3180; wall=3181ms mediaClock=0:00:03.180000",
+        "RTMP Android recovered public frames 2->3",
+        "RTMP advance 3 -> 3083; wall=3157ms mediaClock=0:00:03.083000",
+        "RTMP terminal code=network.rtmp_disconnected message=The RTMP connection was lost during playback. Check the connection and try again. diagnosticPresent=true",
+        "RTMP retries: 1:500ms,2:1000ms,3:2000ms"
+      ]
+    },
+    "red": {
+      "build": "baseline",
+      "apkSha256": "ff98e0c5fc9fe46b58831d3208cf1c1066e80f12724ba981fd6575fabd118f11",
+      "exitCode": 1,
+      "proxy": {
+        "accepted": 2,
+        "closed": 2,
+        "active": 0,
+        "heldBytes": 0,
+        "errors": [],
+        "history": [
+          {
+            "event": "connect",
+            "id": 1,
+            "time": 124.273145458
+          },
+          {
+            "event": "connect",
+            "id": 2,
+            "time": 146.001947708
+          }
+        ],
+        "peakHeldBytes": 636260,
+        "tlsStarts": 0,
+        "outcome": {
+          "kind": "nonzero_exit",
+          "commandExitCode": 1
+        },
+        "cleanup": {
+          "complete": true,
+          "processGroups": [
+            {
+              "termSent": false,
+              "killSent": false,
+              "complete": true,
+              "groupRemaining": false,
+              "leaderReturnCode": 1
+            },
+            {
+              "termSent": true,
+              "killSent": false,
+              "complete": true,
+              "groupRemaining": false,
+              "leaderReturnCode": 255
+            },
+            {
+              "termSent": true,
+              "killSent": false,
+              "complete": true,
+              "groupRemaining": false,
+              "leaderReturnCode": 255
+            },
+            {
+              "termSent": true,
+              "killSent": false,
+              "complete": true,
+              "groupRemaining": false,
+              "leaderReturnCode": -15
+            }
+          ],
+          "proxy": {
+            "complete": true,
+            "pendingTasks": 0,
+            "activeReaders": 0,
+            "activeControls": 0
+          },
+          "listenersClosed": true
+        },
+        "observedCommandReturnCode": 1
+      },
+      "checkpoints": [
+        {
+          "stage": "playing",
+          "elapsedMs": 3739,
+          "status": "playing",
+          "retries": 0,
+          "accepted": 1,
+          "active": 1,
+          "rebufferMs": 0
+        },
+        {
+          "stage": "playing",
+          "elapsedMs": 24446,
+          "status": "playing",
+          "retries": 1,
+          "accepted": 2,
+          "active": 1,
+          "rebufferMs": 15881
+        },
+        {
+          "stage": "paused-backoff",
+          "elapsedMs": 27523,
+          "status": "buffering",
+          "retries": 2,
+          "accepted": 2,
+          "active": 0,
+          "rebufferMs": 15881
+        }
+      ],
+      "outputs": [
+        {
+          "attempt": 0,
+          "frames": 49,
+          "audioFrames": 96960
+        },
+        {
+          "attempt": 1,
+          "frames": 48,
+          "audioFrames": 98880
+        }
+      ]
+    },
+    "green": {
+      "build": "fixed",
+      "apkSha256": "79d5d66ec9e915b607726f170b73d4558eb98e0a4fcef814ed19968afe029b06",
+      "exitCode": 0,
+      "proxy": {
+        "accepted": 3,
+        "closed": 3,
+        "active": 0,
+        "heldBytes": 0,
+        "errors": [],
+        "history": [
+          {
+            "event": "connect",
+            "id": 1,
+            "time": 42.117814166
+          },
+          {
+            "event": "connect",
+            "id": 2,
+            "time": 63.817311666
+          },
+          {
+            "event": "connect",
+            "id": 3,
+            "time": 72.8536145
+          }
+        ],
+        "peakHeldBytes": 635387,
+        "tlsStarts": 0,
+        "outcome": {
+          "kind": "success",
+          "commandExitCode": 0
+        },
+        "cleanup": {
+          "complete": true,
+          "processGroups": [
+            {
+              "termSent": false,
+              "killSent": false,
+              "complete": true,
+              "groupRemaining": false,
+              "leaderReturnCode": 0
+            },
+            {
+              "termSent": true,
+              "killSent": false,
+              "complete": true,
+              "groupRemaining": false,
+              "leaderReturnCode": 255
+            },
+            {
+              "termSent": true,
+              "killSent": false,
+              "complete": true,
+              "groupRemaining": false,
+              "leaderReturnCode": 255
+            },
+            {
+              "termSent": true,
+              "killSent": false,
+              "complete": true,
+              "groupRemaining": false,
+              "leaderReturnCode": -15
+            }
+          ],
+          "proxy": {
+            "complete": true,
+            "pendingTasks": 0,
+            "activeReaders": 0,
+            "activeControls": 0
+          },
+          "listenersClosed": true
+        },
+        "observedCommandReturnCode": 0
+      },
+      "checkpoints": [
+        {
+          "stage": "playing",
+          "elapsedMs": 3764,
+          "status": "playing",
+          "retries": 0,
+          "accepted": 1,
+          "active": 1,
+          "rebufferMs": 0
+        },
+        {
+          "stage": "playing",
+          "elapsedMs": 24269,
+          "status": "playing",
+          "retries": 1,
+          "accepted": 2,
+          "active": 1,
+          "rebufferMs": 15935
+        },
+        {
+          "stage": "paused-backoff",
+          "elapsedMs": 27392,
+          "status": "paused",
+          "retries": 2,
+          "accepted": 2,
+          "active": 0,
+          "rebufferMs": 15970
+        },
+        {
+          "stage": "resumed-backoff",
+          "elapsedMs": 27480,
+          "status": "buffering",
+          "retries": 2,
+          "accepted": 2,
+          "active": 0,
+          "rebufferMs": 16006
+        },
+        {
+          "stage": "playing",
+          "elapsedMs": 33666,
+          "status": "playing",
+          "retries": 2,
+          "accepted": 3,
+          "active": 1,
+          "rebufferMs": 18684
+        },
+        {
+          "stage": "last-retry-low",
+          "elapsedMs": 34822,
+          "status": "buffering",
+          "retries": 3,
+          "accepted": 3,
+          "active": 0,
+          "rebufferMs": 18812
+        }
+      ],
+      "outputs": [
+        {
+          "attempt": 0,
+          "frames": 48,
+          "audioFrames": 96000
+        },
+        {
+          "attempt": 1,
+          "frames": 48,
+          "audioFrames": 96960
+        },
+        {
+          "attempt": 2,
+          "frames": 48,
+          "audioFrames": 96960
+        }
+      ]
+    },
+    "soak": {
+      "build": "fixed",
+      "apkSha256": "b1a2007aaa4f7d8625e43678c70128db1f74b7902326e705085faf9ebce708a6",
+      "exitCode": 1,
+      "proxy": {
+        "accepted": 1,
+        "closed": 1,
+        "active": 0,
+        "heldBytes": 0,
+        "errors": [],
+        "history": [
+          {
+            "event": "connect",
+            "id": 1,
+            "time": 30.593138416
+          }
+        ],
+        "peakHeldBytes": 5564,
+        "tlsStarts": 0,
+        "outcome": {
+          "kind": "nonzero_exit",
+          "commandExitCode": 1
+        },
+        "cleanup": {
+          "complete": true,
+          "processGroups": [
+            {
+              "termSent": false,
+              "killSent": false,
+              "complete": true,
+              "groupRemaining": false,
+              "leaderReturnCode": 1
+            },
+            {
+              "termSent": true,
+              "killSent": false,
+              "complete": true,
+              "groupRemaining": false,
+              "leaderReturnCode": 255
+            },
+            {
+              "termSent": true,
+              "killSent": false,
+              "complete": true,
+              "groupRemaining": false,
+              "leaderReturnCode": 255
+            },
+            {
+              "termSent": true,
+              "killSent": false,
+              "complete": true,
+              "groupRemaining": false,
+              "leaderReturnCode": -15
+            }
+          ],
+          "proxy": {
+            "complete": true,
+            "pendingTasks": 0,
+            "activeReaders": 0,
+            "activeControls": 0
+          },
+          "listenersClosed": true
+        },
+        "observedCommandReturnCode": 1
+      },
+      "requestedSeconds": 660,
+      "start": {
+        "startupMs": 169,
+        "advancedMs": 143,
+        "rendered": 4
+      },
+      "clockCheckpoints": 17,
+      "audioObservations": 18,
+      "lastLoggedClock": {
+        "requested": false,
+        "clockMs": 262703149,
+        "positionMs": 81907,
+        "bufferedMs": 1353,
+        "enabled": false,
+        "rendered": 1943,
+        "dropped": 0,
+        "elapsedMs": 81809,
+        "samples": 310,
+        "maxStepErrorMs": 28,
+        "maxDriftMs": 56,
+        "minBufferMs": 1301,
+        "maxBufferMs": 1394,
+        "rebuffers": 0
+      },
+      "failedAtNextCheckpoint": {
+        "dropped": 2,
+        "clockCheckpointAvailable": false
+      },
+      "extraObservation": "One host memory query during playback. Cause of drops not established."
+    },
+    "soak2": {
+      "build": "fixed",
+      "apkSha256": "229577b4985705e31e8469c3980ad5d7f78093956b7789aabd096b7342cdcdd3",
+      "exitCode": 0,
+      "proxy": {
+        "accepted": 1,
+        "closed": 1,
+        "active": 0,
+        "heldBytes": 0,
+        "errors": [],
+        "history": [
+          {
+            "event": "connect",
+            "id": 1,
+            "time": 26.715052791
+          }
+        ],
+        "peakHeldBytes": 8271,
+        "tlsStarts": 0,
+        "outcome": {
+          "kind": "success",
+          "commandExitCode": 0
+        },
+        "cleanup": {
+          "complete": true,
+          "processGroups": [
+            {
+              "termSent": false,
+              "killSent": false,
+              "complete": true,
+              "groupRemaining": false,
+              "leaderReturnCode": 0
+            },
+            {
+              "termSent": true,
+              "killSent": false,
+              "complete": true,
+              "groupRemaining": false,
+              "leaderReturnCode": 255
+            },
+            {
+              "termSent": true,
+              "killSent": false,
+              "complete": true,
+              "groupRemaining": false,
+              "leaderReturnCode": 255
+            },
+            {
+              "termSent": true,
+              "killSent": false,
+              "complete": true,
+              "groupRemaining": false,
+              "leaderReturnCode": -15
+            }
+          ],
+          "proxy": {
+            "complete": true,
+            "pendingTasks": 0,
+            "activeReaders": 0,
+            "activeControls": 0
+          },
+          "listenersClosed": true
+        },
+        "observedCommandReturnCode": 0
+      },
+      "requestedSeconds": 660,
+      "start": {
+        "startupMs": 177,
+        "advancedMs": 144,
+        "rendered": 4
+      },
+      "clockCheckpoints": 129,
+      "audioObservations": 129,
+      "lastLoggedClock": {
+        "requested": false,
+        "clockMs": 263440474,
+        "positionMs": 660132,
+        "bufferedMs": 1604,
+        "enabled": false,
+        "rendered": 15642,
+        "dropped": 0,
+        "elapsedMs": 660240,
+        "samples": 2535,
+        "maxStepErrorMs": 193,
+        "maxDriftMs": 264,
+        "minBufferMs": 1323,
+        "maxBufferMs": 1633,
+        "rebuffers": 0
+      }
+    },
+    "final": {
+      "build": "fixed",
+      "apkSha256": "3a24305f0a04ed9610d94103c8958765386e4952b8e96864a60a23284680a8d4",
+      "exitCode": 0,
+      "proxy": {
+        "accepted": 16,
+        "closed": 16,
+        "active": 0,
+        "heldBytes": 0,
+        "errors": [],
+        "history": [
+          {
+            "event": "connect",
+            "id": 1,
+            "time": 29.578615333
+          },
+          {
+            "event": "connect",
+            "id": 2,
+            "time": 30.731029208
+          },
+          {
+            "event": "connect",
+            "id": 3,
+            "time": 36.598558166
+          },
+          {
+            "event": "connect",
+            "id": 4,
+            "time": 42.453096458
+          },
+          {
+            "event": "connect",
+            "id": 5,
+            "time": 48.233439333
+          },
+          {
+            "event": "connect",
+            "id": 6,
+            "time": 50.346498916
+          },
+          {
+            "event": "connect",
+            "id": 7,
+            "time": 50.510880333
+          },
+          {
+            "event": "connect",
+            "id": 8,
+            "time": 56.039384291
+          },
+          {
+            "event": "connect",
+            "id": 9,
+            "time": 56.944831125
+          },
+          {
+            "event": "connect",
+            "id": 10,
+            "time": 57.114374916
+          },
+          {
+            "event": "connect",
+            "id": 11,
+            "time": 63.422642833
+          },
+          {
+            "event": "connect",
+            "id": 12,
+            "time": 94.21136825
+          },
+          {
+            "event": "connect",
+            "id": 13,
+            "time": 98.080350416
+          },
+          {
+            "event": "connect",
+            "id": 14,
+            "time": 104.5596395
+          },
+          {
+            "event": "connect",
+            "id": 15,
+            "time": 112.662383083
+          },
+          {
+            "event": "connect",
+            "id": 16,
+            "time": 121.72312475
+          }
+        ],
+        "peakHeldBytes": 919345,
+        "tlsStarts": 0,
+        "outcome": {
+          "kind": "success",
+          "commandExitCode": 0
+        },
+        "cleanup": {
+          "complete": true,
+          "processGroups": [
+            {
+              "termSent": false,
+              "killSent": false,
+              "complete": true,
+              "groupRemaining": false,
+              "leaderReturnCode": 0
+            },
+            {
+              "termSent": true,
+              "killSent": false,
+              "complete": true,
+              "groupRemaining": false,
+              "leaderReturnCode": 255
+            },
+            {
+              "termSent": true,
+              "killSent": false,
+              "complete": true,
+              "groupRemaining": false,
+              "leaderReturnCode": 255
+            },
+            {
+              "termSent": true,
+              "killSent": false,
+              "complete": true,
+              "groupRemaining": false,
+              "leaderReturnCode": -15
+            }
+          ],
+          "proxy": {
+            "complete": true,
+            "pendingTasks": 0,
+            "activeReaders": 0,
+            "activeControls": 0
+          },
+          "listenersClosed": true
+        },
+        "observedCommandReturnCode": 0
+      },
+      "passed": 7,
+      "signals": [
+        "RTMP advance 25 -> 3026; wall=3086ms mediaClock=0:00:03.026000",
+        "RTMP advance 185 -> 3230; wall=3048ms mediaClock=0:00:03.230000",
+        "RTMP advance 107 -> 3343; wall=3251ms mediaClock=0:00:03.343000",
+        "RTMP advance 70 -> 3283; wall=3191ms mediaClock=0:00:03.283000",
+        "RTMP advance 364 -> 3377; wall=3004ms mediaClock=0:00:03.377000",
+        "RTMP advance 182 -> 3220; wall=3034ms mediaClock=0:00:03.220000",
+        "RTMP pre-pause status=YlPlaybackStatus.buffering position=4269 buffered=4417",
+        "RTMP advance 4269 -> 7475; wall=3348ms mediaClock=0:00:07.475000",
+        "RTMP pause20s same connection heldBytes=917442 reconnect=null",
+        "RTMP Android recovered public frames 0->1",
+        "RTMP advance 3 -> 3137; wall=3129ms mediaClock=0:00:03.137000",
+        "RTMP Android recovered public frames 1->2",
+        "RTMP advance 56 -> 3083; wall=3033ms mediaClock=0:00:03.083000",
+        "RTMP Android recovered public frames 2->3",
+        "RTMP advance 53 -> 3276; wall=3282ms mediaClock=0:00:03.276000",
+        "RTMP terminal code=network.rtmp_disconnected message=The RTMP connection was lost during playback. Check the connection and try again. diagnosticPresent=true",
+        "RTMP retries: 1:500ms,2:1000ms,3:2000ms"
+      ]
+    }
+  },
+  "jvm": {
+    "jred": {
+      "tests": 14,
+      "failures": 2,
+      "skipped": 0,
+      "errors": 0,
+      "suites": {
+        "YlRtmpLifecycleTest": 14
+      },
+      "failedCases": [
+        "a low latency switch shares the last reserved retry instead of exhausting it()",
+        "a paused retry reports paused and uses only running time for rebuffering()"
+      ]
+    },
+    "jgreen": {
+      "tests": 216,
+      "failures": 1,
+      "skipped": 3,
+      "errors": 0,
+      "suites": {
+        "YlCoreFrameHealthTest": 11,
+        "YlLiveModePolicyTest": 5,
+        "YlLivePlaybackModeTest": 3,
+        "YlMedia3StatePolicyTest": 3,
+        "YlMetricsCollectorTest": 11,
+        "YlRtmpAdmissionTest": 6,
+        "YlRtmpControlTest": 10,
+        "YlRtmpExtractorTest": 4,
+        "YlRtmpFlowControlTest": 3,
+        "YlRtmpLifecycleTest": 14,
+        "YlRtmpPcmClockTest": 7,
+        "YlRtmpPcmOutputTest": 6,
+        "YlRtmpProtocolTest": 13,
+        "YlRtmpReadinessTest": 4,
+        "YlRtmpTransportTest": 7,
+        "YlSessionAudioTest": 27,
+        "YlSessionCoordinatorTest": 61,
+        "YlSessionPauseTest": 14,
+        "YlStateReducerTest": 7
+      },
+      "failedCases": [
+        "real AVC AAC fixture passes owned FLV adapter into pinned Media3 extractor()"
+      ],
+      "setup": "Fixture absent in isolated copy and optional peer not configured. Restored both for jfinal."
+    },
+    "jfinal": {
+      "tests": 216,
+      "failures": 0,
+      "skipped": 0,
+      "errors": 0,
+      "suites": {
+        "YlCoreFrameHealthTest": 11,
+        "YlLiveModePolicyTest": 5,
+        "YlLivePlaybackModeTest": 3,
+        "YlMedia3StatePolicyTest": 3,
+        "YlMetricsCollectorTest": 11,
+        "YlRtmpAdmissionTest": 6,
+        "YlRtmpControlTest": 10,
+        "YlRtmpExtractorTest": 4,
+        "YlRtmpFlowControlTest": 3,
+        "YlRtmpLifecycleTest": 14,
+        "YlRtmpPcmClockTest": 7,
+        "YlRtmpPcmOutputTest": 6,
+        "YlRtmpProtocolTest": 13,
+        "YlRtmpReadinessTest": 4,
+        "YlRtmpTransportTest": 7,
+        "YlSessionAudioTest": 27,
+        "YlSessionCoordinatorTest": 61,
+        "YlSessionPauseTest": 14,
+        "YlStateReducerTest": 7
+      },
+      "failedCases": [],
+      "extractor": "independent sustained FLV bytes=8404875, RTMP received=8405444, window=2500000, ACK bytes=7500000, elapsedMs=19872"
+    }
+  },
+  "inputs": [
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3Core.kt",
+      "sha256": "96a80d1e9e24d381cceacb817e550c868230fa1494dad1b16c3aa59031f62548"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlRtmpLifecycleTest.kt",
+      "sha256": "ce0e5143f6c7e576b15e73d537f6a5c2761ff57d28a82ebd619c5579bfec943e"
+    },
+    {
+      "path": "packages/yl_player/example/integration_test/android_rtmp_recovery_test.dart",
+      "sha256": "1cb502061efbb97f9f7be4c71331d491df8d607e0f85af08361ae83d74e13bbe"
+    },
+    {
+      "path": "packages/yl_player/example/integration_test/android_rtmp_clock_test.dart",
+      "sha256": "669a5d71dc23a7067fff6b774e3eba22e342cd2aa47577cfb0ab88c3a081cd57"
+    },
+    {
+      "path": "packages/yl_player/example/integration_test/support/android_rtmp_clock.dart",
+      "sha256": "0777ffd9055cc69bbfaca142570a04dc55717b836fa656fe96cf14e831b14ea4"
+    },
+    {
+      "path": "tool/consumer_fixtures/apple_flutter/Resources/h264_aac.flv",
+      "sha256": "cfe009b1b03b6cacf4ae9f037eed4441a32b99508d4fabccb429bea439cf570b"
+    },
+    {
+      "path": "packages/yl_player/example/integration_test/rtmp_playback_test.dart",
+      "sha256": "2758b9825e784d3551fc4247cc65315e0af21e60183c1ffc842e9d11f49b8cc5"
+    },
+    {
+      "path": "tool/rtmp_acceptance/run.py",
+      "sha256": "9066181cf9148ae779b98b7533ec3c5bb86bb0618b98e82cbd80a58f2b51add3"
+    }
+  ],
+  "peerArchiveSha256": "25e20ed41611f1f3103b8359585210b29b11b69fa0d9e11bd11b92f7bbcb42ef",
+  "mutedPlaybackTestSha256": "cf852106f08a24d7e34edc1d37902ac1883a7dd1f5af2ca580bbe4395b7c427a",
+  "oldAndroidRecoveryTestSha256": "2a07fbb5b8016fca3854b4e15cc75ab7fe8b78cf046313a9a424ff0ba8293bdb",
+  "proxyReaderTests": [
+    "Ran 3 tests in 0.062s",
+    "",
+    "OK"
+  ],
+  "cleanup": {
+    "testPackageAbsent": true,
+    "reversePortsRemoved": true
+  },
+  "observations": {
+    "path": "docs/superpowers/reports/evidence/2026-12-21-android-rtmp-recovery/observations.jsonl.gz",
+    "sha256": "a9768099733944140e36e43a7d099132cc057e8c9d817cb681e80c412825b5d1",
+    "uncompressedSha256": "6e2cd6cac9791a4a2305aa40d91b30e5d646885819baffb7b6680dab09acc69f",
+    "lines": 293
+  }
+}

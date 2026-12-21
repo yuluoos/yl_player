@@ -14,16 +14,24 @@ void main() {
     'YL_RTMP_CLOCK_SECONDS',
     defaultValue: 360,
   );
+  const route = String.fromEnvironment('YL_RTMP_CLOCK_ROUTE');
   testWidgets(
     'Android RTMP keeps one live connection and a continuous media clock',
     (tester) async {
       expect(seconds, greaterThanOrEqualTo(360));
+      expect(route, isIn(['', 'speaker', 'a2dp']));
       final player = await appleController(tester);
+      await player.setVolume(0);
       await rtmp.control('normal');
       final before = await rtmp.peerWhere((s) => s['active'] == 0);
       final session = await rtmp.render(player);
       try {
-        await observeRtmpClock(player, session, seconds: seconds);
+        await observeRtmpClock(
+          player,
+          session,
+          seconds: seconds,
+          expectedRoute: route.isEmpty ? null : route,
+        );
       } finally {
         await player.stop();
       }
