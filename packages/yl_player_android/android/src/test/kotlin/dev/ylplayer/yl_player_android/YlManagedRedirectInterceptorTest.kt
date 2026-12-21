@@ -234,6 +234,26 @@ class YlManagedRedirectInterceptorTest {
             assertTrue(elapsed >= 500); assertTrue(elapsed < 2500); assertEquals(2, server.requestCount)
         }
     }
+    @Test fun `partial body timeout without strong validator retains its cause without reopening`() {
+        for (validator in listOf(null, "W/\"v1\"")) MockWebServer().use { server ->
+            val body = MockResponse().setBody("abcdefgh").throttleBody(4, 1, TimeUnit.SECONDS)
+            if (validator != null) body.setHeader("ETag", validator)
+            server.enqueue(body)
+            val retries = mutableListOf<YlHttpRetry>()
+            val transport = client(server, config = network(2), retries = retries::add)
+            try {
+                transport.newCall(Request.Builder().url(server.address("/")).build()).execute().use { response ->
+                    val source = response.body!!.source()
+                    assertEquals("abcd", source.readUtf8(4))
+                    val error = assertFailsWith<IOException> { source.readByte() }
+                    assertEquals(YlFailureKind.NETWORK_READ_TIMEOUT, YlFailureDescriptions.describe(error).kind)
+                    assertTrue(retries.isEmpty())
+                    assertEquals(1, server.requestCount)
+                }
+            } finally { transport.close() }
+        }
+    }
+
     @Test fun `partial body resumes exactly with same budget and strong validator`() {
         MockWebServer().use { server ->
             server.enqueue(MockResponse().setBody("abcdefgh").setHeader("ETag", "\"v1\"").throttleBody(4, 1, TimeUnit.SECONDS))

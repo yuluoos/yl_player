@@ -1,0 +1,568 @@
+{
+  "source": "7fd1326242211c9934c821bfaf017714da3684c5376a90b59dbe3bc8e51778cc",
+  "previousSource": "8cab4d79b250a63323a836fee0796f302753bf4dc7b229b83d0dd67822b05064",
+  "baselineCommit": "9fc39eb500b645a966ffae6034e549dd0620d1e2",
+  "changedProductFiles": [
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlManagedHttpClient.kt"
+  ],
+  "scope": [
+    "Only Android HTTP response bodies with bytes delivered and no safe continuation change. The same ProtocolException now chains the original transport exception. It still terminates before scheduling any body retry. No new public fields, redirects, retry allowance, decoder selection or buffer changes.",
+    "Reviewed Android REG-NET, REG-BUF, REG-LIFE, REG-API, CAP-DASH and CAP-PERIOD. Verified bounded managed retries and cancellation, missing and weak validators, body timeout, correct strong If-Range, changed ETag, HTTP 404/503, malformed MPD, segment seeks and explicit replay. Reviewed prior evidence for unaffected playback and lifecycle cases.",
+    "Reviewed Android ERR-01 through ERR-06 and ERR-09 through ERR-12. Confirmed error classification remains type-based and raw exception text is not forwarded. No changed scope, budgets, JS, DRM or RTMP handling. Apple product and host code unchanged, prior checks retained without rerunning those platforms."
+  ],
+  "reviewed": [
+    {
+      "platform": "android",
+      "requirement": "CAP-DASH",
+      "previousAcceptance": "android-cap-dash-abr-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-dash-abr/acceptance/android-cap-dash.json",
+        "sha256": "9a2b2dc1372278e61211c796266294959d249eb2ea5b581a25c98d33e1814d32",
+        "kind": "acceptance"
+      },
+      "artifacts": 14
+    },
+    {
+      "platform": "android",
+      "requirement": "CAP-PERIOD",
+      "previousAcceptance": "android-cap-period-dash-abr-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-dash-abr/acceptance/android-cap-period.json",
+        "sha256": "35e047a48ab139cf307cede9b41189819cecfaacdb2477e5e0bf3e5856f83e95",
+        "kind": "acceptance"
+      },
+      "artifacts": 17
+    },
+    {
+      "platform": "ios",
+      "requirement": "CAP-RTMP",
+      "previousAcceptance": "ios-cap-rtmp-dash-abr-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-dash-abr/acceptance/ios-cap-rtmp.json",
+        "sha256": "fcc2eab596eac10d91697df899a21dab842764275f1fce448559b5ade538df6b",
+        "kind": "acceptance"
+      },
+      "artifacts": 42
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-01",
+      "previousAcceptance": "android-err-01-dash-abr-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-dash-abr/acceptance/android-err-01.json",
+        "sha256": "99dcb8b9d4a28acbc21a0b4c65b65ba9f8e96d5df0884711218b1b68dba7c3bc",
+        "kind": "acceptance"
+      },
+      "artifacts": 52
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-01",
+      "previousAcceptance": "ios-err-01-dash-abr-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-dash-abr/acceptance/ios-err-01.json",
+        "sha256": "8a9c22f99c35e59582792d576f51ea59786a7f8e3580cfd80749e039c1766cf4",
+        "kind": "acceptance"
+      },
+      "artifacts": 52
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-01",
+      "previousAcceptance": "macos-err-01-dash-abr-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-dash-abr/acceptance/macos-err-01.json",
+        "sha256": "91f472579dacf34a5259f6e9300df6af06c3ea8b5445860b65105ff36e8e8a84",
+        "kind": "acceptance"
+      },
+      "artifacts": 52
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-02",
+      "previousAcceptance": "android-err-02-dash-abr-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-dash-abr/acceptance/android-err-02.json",
+        "sha256": "9a3d9a7015b24b5d368f56954d3fe8c57810e3765789cd9f20fde19c2631fe9f",
+        "kind": "acceptance"
+      },
+      "artifacts": 74
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-02",
+      "previousAcceptance": "ios-err-02-dash-abr-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-dash-abr/acceptance/ios-err-02.json",
+        "sha256": "da65a9eb7ee842d2b8e7a93964f0655d64d67be98144242e0d0ced1edf01e6c3",
+        "kind": "acceptance"
+      },
+      "artifacts": 60
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-02",
+      "previousAcceptance": "macos-err-02-dash-abr-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-dash-abr/acceptance/macos-err-02.json",
+        "sha256": "7553a3699594ab8ecb977411cb75005a76311945cc06b19996f040921d5440ba",
+        "kind": "acceptance"
+      },
+      "artifacts": 54
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-03",
+      "previousAcceptance": "android-err-03-dash-abr-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-dash-abr/acceptance/android-err-03.json",
+        "sha256": "780b83e18cb327faf9d90fe052f580cb28151d3f0eca51258fde978cc3732b52",
+        "kind": "acceptance"
+      },
+      "artifacts": 67
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-03",
+      "previousAcceptance": "ios-err-03-dash-abr-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-dash-abr/acceptance/ios-err-03.json",
+        "sha256": "02af45cded6b5dfd1fadb7a487eadb6315f57f08377503b2648d3e76048c51a9",
+        "kind": "acceptance"
+      },
+      "artifacts": 59
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-03",
+      "previousAcceptance": "macos-err-03-dash-abr-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-dash-abr/acceptance/macos-err-03.json",
+        "sha256": "63bf4819395fd31a9fa19ba22bf21cce17ebddd1a94e8f68bdfa574fe49fbea0",
+        "kind": "acceptance"
+      },
+      "artifacts": 53
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-04",
+      "previousAcceptance": "android-err-04-dash-abr-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-dash-abr/acceptance/android-err-04.json",
+        "sha256": "9b973a84a717798d8f0ad0bfe440495db5eaeed1679c7ffebb8e73a99d71cb02",
+        "kind": "acceptance"
+      },
+      "artifacts": 58
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-04",
+      "previousAcceptance": "ios-err-04-dash-abr-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-dash-abr/acceptance/ios-err-04.json",
+        "sha256": "95e823b8c97db70b17e1df5945862e56342522aef1bae810aa1de8df077beeb0",
+        "kind": "acceptance"
+      },
+      "artifacts": 53
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-04",
+      "previousAcceptance": "macos-err-04-dash-abr-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-dash-abr/acceptance/macos-err-04.json",
+        "sha256": "c932138ccb92df9983270457b7f6004d8bacbf8950d0d10b2fb831b06c2ee203",
+        "kind": "acceptance"
+      },
+      "artifacts": 54
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-05",
+      "previousAcceptance": "android-err-05-dash-abr-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-dash-abr/acceptance/android-err-05.json",
+        "sha256": "8caf77b7754656506c2b591bda70eb8502141438d15814bb0a47168eb8b27eef",
+        "kind": "acceptance"
+      },
+      "artifacts": 58
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-05",
+      "previousAcceptance": "ios-err-05-dash-abr-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-dash-abr/acceptance/ios-err-05.json",
+        "sha256": "0f95a839b07d1382d41e992ad63cc701efeb59ba82fa82bc94e2b91e391f49c9",
+        "kind": "acceptance"
+      },
+      "artifacts": 53
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-05",
+      "previousAcceptance": "macos-err-05-dash-abr-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-dash-abr/acceptance/macos-err-05.json",
+        "sha256": "29af5c84ed7cda7301d2bab252169d326374f5f37f5c8f8e49849024161c4810",
+        "kind": "acceptance"
+      },
+      "artifacts": 54
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-06",
+      "previousAcceptance": "android-err-06-dash-abr-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-dash-abr/acceptance/android-err-06.json",
+        "sha256": "c583f6d28bcc5703036855b311521c10c51167e317190c3d0da80e4e3d96e494",
+        "kind": "acceptance"
+      },
+      "artifacts": 67
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-06",
+      "previousAcceptance": "ios-err-06-dash-abr-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-dash-abr/acceptance/ios-err-06.json",
+        "sha256": "76544e8a10f943aeacc14debef16b02a263ac125496658985d02c6dc88f6bfcf",
+        "kind": "acceptance"
+      },
+      "artifacts": 54
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-06",
+      "previousAcceptance": "macos-err-06-dash-abr-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-dash-abr/acceptance/macos-err-06.json",
+        "sha256": "fd8302650a16cd5a78435c33d811306b2dddd24f6ceb4311aeeaea461ffe284b",
+        "kind": "acceptance"
+      },
+      "artifacts": 54
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-08",
+      "previousAcceptance": "ios-err-08-dash-abr-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-dash-abr/acceptance/ios-err-08.json",
+        "sha256": "5ba4b4b34d1fca1cf0fe19363d01f7f9283660cef598bad453f577332b9ac302",
+        "kind": "acceptance"
+      },
+      "artifacts": 58
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-08",
+      "previousAcceptance": "macos-err-08-dash-abr-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-dash-abr/acceptance/macos-err-08.json",
+        "sha256": "1c2d0ab96ab1a79946a4762cdd131f4e27068bd2ca29071122060eb46bf0443a",
+        "kind": "acceptance"
+      },
+      "artifacts": 55
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-09",
+      "previousAcceptance": "android-err-09-dash-abr-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-dash-abr/acceptance/android-err-09.json",
+        "sha256": "812e3696f5c412d6c3f82cf5cd2dbe6f9b6ba64aa2d35d65912086816c8d8b18",
+        "kind": "acceptance"
+      },
+      "artifacts": 47
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-09",
+      "previousAcceptance": "ios-err-09-dash-abr-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-dash-abr/acceptance/ios-err-09.json",
+        "sha256": "facdfa7215ae2d0d112316ae362159a1f2df3cd43f91ec153239f2fa636fd48b",
+        "kind": "acceptance"
+      },
+      "artifacts": 43
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-09",
+      "previousAcceptance": "macos-err-09-dash-abr-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-dash-abr/acceptance/macos-err-09.json",
+        "sha256": "aafaf0306197297c90df3ece4b235f64d9b47f7c8f4988c579018da2c6c9e3d5",
+        "kind": "acceptance"
+      },
+      "artifacts": 43
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-10",
+      "previousAcceptance": "android-err-10-dash-abr-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-dash-abr/acceptance/android-err-10.json",
+        "sha256": "a2052a8c427aa718207e6be2f1fe08e4a9f3c32eb5c5e92d72f633215557512e",
+        "kind": "acceptance"
+      },
+      "artifacts": 67
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-10",
+      "previousAcceptance": "ios-err-10-dash-abr-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-dash-abr/acceptance/ios-err-10.json",
+        "sha256": "f15b54cd2c4d6fe5730a45f6ad94c820dbb94c1780a494fb00233a877a60a28a",
+        "kind": "acceptance"
+      },
+      "artifacts": 52
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-10",
+      "previousAcceptance": "macos-err-10-dash-abr-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-dash-abr/acceptance/macos-err-10.json",
+        "sha256": "a2bec99b57254c94992b0c9da0937bc8fd0f9899b73f8ff9eb917f89f51e6a65",
+        "kind": "acceptance"
+      },
+      "artifacts": 52
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-11",
+      "previousAcceptance": "android-err-11-dash-abr-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-dash-abr/acceptance/android-err-11.json",
+        "sha256": "bd4c9bd903d719e2f585554cb87498c9807064d2468217068ccc7aef226f68bd",
+        "kind": "acceptance"
+      },
+      "artifacts": 67
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-11",
+      "previousAcceptance": "ios-err-11-dash-abr-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-dash-abr/acceptance/ios-err-11.json",
+        "sha256": "a7b63f53dbddb006eff55440648e54860780d27c005b3a49cbed8de65e02b4bd",
+        "kind": "acceptance"
+      },
+      "artifacts": 52
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-11",
+      "previousAcceptance": "macos-err-11-dash-abr-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-dash-abr/acceptance/macos-err-11.json",
+        "sha256": "7eac3bfc188bac4bc8abe62ec91311840544fcd755e3de122bf36d35b54ea468",
+        "kind": "acceptance"
+      },
+      "artifacts": 52
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-12",
+      "previousAcceptance": "android-err-12-dash-abr-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-dash-abr/acceptance/android-err-12.json",
+        "sha256": "3f2f3d96546c86023e105b73c78f5d32b334e69967e5fd863453f03b16f9a6ea",
+        "kind": "acceptance"
+      },
+      "artifacts": 75
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-12",
+      "previousAcceptance": "ios-err-12-dash-abr-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-dash-abr/acceptance/ios-err-12.json",
+        "sha256": "a8b2683691be04c68a702e315f6baaf12285a44ee51e1a1b00220c90320cc302",
+        "kind": "acceptance"
+      },
+      "artifacts": 64
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-12",
+      "previousAcceptance": "macos-err-12-dash-abr-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-dash-abr/acceptance/macos-err-12.json",
+        "sha256": "1ff6a18072db1de1aeec07267d279cb4c34c8079259842e0c86de7e12e8cc2cf",
+        "kind": "acceptance"
+      },
+      "artifacts": 55
+    },
+    {
+      "platform": "android",
+      "requirement": "REG-API",
+      "previousAcceptance": "android-reg-api-dash-abr-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-dash-abr/acceptance/android-reg-api.json",
+        "sha256": "a6fdef516ee3483504ffb7a8a5038a20dd06e16ed8fd35709ed0fa38c137ad4c",
+        "kind": "acceptance"
+      },
+      "artifacts": 65
+    },
+    {
+      "platform": "ios",
+      "requirement": "REG-API",
+      "previousAcceptance": "ios-reg-api-dash-abr-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-dash-abr/acceptance/ios-reg-api.json",
+        "sha256": "4c059f01c265eb8c48c33afc22f52ecee5822d1f92e87737f37967be90f6e1fd",
+        "kind": "acceptance"
+      },
+      "artifacts": 67
+    },
+    {
+      "platform": "macos",
+      "requirement": "REG-API",
+      "previousAcceptance": "macos-reg-api-dash-abr-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-dash-abr/acceptance/macos-reg-api.json",
+        "sha256": "a702fab4ea02d305124f12610f7acb1dd15416aba11b07d73ec982098de5fe79",
+        "kind": "acceptance"
+      },
+      "artifacts": 54
+    },
+    {
+      "platform": "android",
+      "requirement": "REG-BUF",
+      "previousAcceptance": "android-reg-buf-dash-abr-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-dash-abr/acceptance/android-reg-buf.json",
+        "sha256": "279c13cb34a6efb3fb0163ac01b59a9d01b39961894231df3805f5aefe19ad8a",
+        "kind": "acceptance"
+      },
+      "artifacts": 24
+    },
+    {
+      "platform": "ios",
+      "requirement": "REG-BUF",
+      "previousAcceptance": "ios-reg-buf-dash-abr-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-dash-abr/acceptance/ios-reg-buf.json",
+        "sha256": "ee893ce8a933780b0006ad3651c257f7badb7e829d81c2f05b3a772f29a1a828",
+        "kind": "acceptance"
+      },
+      "artifacts": 66
+    },
+    {
+      "platform": "macos",
+      "requirement": "REG-BUF",
+      "previousAcceptance": "macos-reg-buf-dash-abr-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-dash-abr/acceptance/macos-reg-buf.json",
+        "sha256": "2b9e8bc2c3df9845cedc83c67f3c40b280d68675b1329a3ae5ad3e16d38b940a",
+        "kind": "acceptance"
+      },
+      "artifacts": 53
+    },
+    {
+      "platform": "ios",
+      "requirement": "REG-DEC",
+      "previousAcceptance": "ios-reg-dec-dash-abr-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-dash-abr/acceptance/ios-reg-dec.json",
+        "sha256": "45fb4fc284f249e7488a33b591c2946b410a7c02adc9e376a3d3841958382f6d",
+        "kind": "acceptance"
+      },
+      "artifacts": 61
+    },
+    {
+      "platform": "macos",
+      "requirement": "REG-DEC",
+      "previousAcceptance": "macos-reg-dec-dash-abr-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-dash-abr/acceptance/macos-reg-dec.json",
+        "sha256": "8b279f9d0a122e17871432328556623b9b62f65eadfbb3eb18e46d43d58075ec",
+        "kind": "acceptance"
+      },
+      "artifacts": 54
+    },
+    {
+      "platform": "android",
+      "requirement": "REG-LIFE",
+      "previousAcceptance": "android-reg-life-dash-abr-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-dash-abr/acceptance/android-reg-life.json",
+        "sha256": "db408741e168e51d25b7b913e6fe620102cc0c7afb31983efac3c2978298186e",
+        "kind": "acceptance"
+      },
+      "artifacts": 67
+    },
+    {
+      "platform": "ios",
+      "requirement": "REG-LIFE",
+      "previousAcceptance": "ios-reg-life-dash-abr-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-dash-abr/acceptance/ios-reg-life.json",
+        "sha256": "7e6f0631d7d2db89e543aa18eace90731c3bdd4e07aabc74539144c2035d6b04",
+        "kind": "acceptance"
+      },
+      "artifacts": 70
+    },
+    {
+      "platform": "macos",
+      "requirement": "REG-LIFE",
+      "previousAcceptance": "macos-reg-life-dash-abr-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-dash-abr/acceptance/macos-reg-life.json",
+        "sha256": "a1630d47c148e2482d924809f9f510fa187d76c1f2981fdc7315b8532be7c5e7",
+        "kind": "acceptance"
+      },
+      "artifacts": 58
+    },
+    {
+      "platform": "android",
+      "requirement": "REG-NET",
+      "previousAcceptance": "android-reg-net-dash-abr-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-dash-abr/acceptance/android-reg-net.json",
+        "sha256": "9499b16522d57d73faff5e668b482929f708f54b36287a9286f8f411c124032e",
+        "kind": "acceptance"
+      },
+      "artifacts": 66
+    },
+    {
+      "platform": "ios",
+      "requirement": "REG-NET",
+      "previousAcceptance": "ios-reg-net-dash-abr-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-dash-abr/acceptance/ios-reg-net.json",
+        "sha256": "5b6a5598f61ba5a189a78dfc29b27a4ea2564adf53f8a5afeed9a5aa66839f89",
+        "kind": "acceptance"
+      },
+      "artifacts": 63
+    },
+    {
+      "platform": "macos",
+      "requirement": "REG-NET",
+      "previousAcceptance": "macos-reg-net-dash-abr-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-dash-abr/acceptance/macos-reg-net.json",
+        "sha256": "ab73c55ef1d8ee3babd332ba6821a6eec7fd5da091ba711a6abd5c6623c8f487",
+        "kind": "acceptance"
+      },
+      "artifacts": 55
+    }
+  ],
+  "previousRowLinks": {
+    "CAP-ABR": "remaining-acceptance-20261026",
+    "REG-DIAG": "p06"
+  },
+  "retestedDashIntegration": {
+    "previous": {
+      "path": "packages/yl_player/example/integration_test/android_dash_recovery_test.dart",
+      "sha256": "e739c0fcc6288e3bdbe9459fa7940143202845d82bf250f51e1d11c4f38694fb"
+    },
+    "current": {
+      "path": "packages/yl_player/example/integration_test/android_dash_recovery_test.dart",
+      "sha256": "3d1688518c485be747de61755e1aa98341171a3b639a3a8e7b95d6b41c55b067"
+    }
+  }
+}

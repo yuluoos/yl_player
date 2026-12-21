@@ -1,0 +1,282 @@
+{
+  "baselineCommit": "9fc39eb500b645a966ffae6034e549dd0620d1e2",
+  "sourceHash": "7fd1326242211c9934c821bfaf017714da3684c5376a90b59dbe3bc8e51778cc",
+  "device": {
+    "model": "STF-AL00",
+    "apiLevel": 28,
+    "os": "Android 9",
+    "mode": "isolated Flutter Debug, volume zero, USB loopback"
+  },
+  "offlineDifferences": [
+    "packages/yl_player/analysis_options.yaml",
+    "packages/yl_player_android/analysis_options.yaml",
+    "packages/yl_player_apple/analysis_options.yaml",
+    "packages/yl_player_platform_interface/analysis_options.yaml",
+    "pubspec.lock"
+  ],
+  "runs": {
+    "limit": {
+      "config": {
+        "RUN": "stf-limit-1221",
+        "MODE": "auto",
+        "PROFILE": "finite-read-rebuffer-v1",
+        "PROFILE_SHA256": "3c3443c7a853c82e58aa93b0c5bcd40acbb3169baeaa47ae54a26e8beab64c62",
+        "MEDIA_SHA256": "1be00f4b713ecdcaf00a5744ba344b6973d67db764e3f4aa65bdf613da46ceb6",
+        "PROGRAMME_SECONDS": 120,
+        "LOW_LATENCY_BUFFER": "false",
+        "MANAGED_READ_TIMEOUT_MS": 4000,
+        "EXPECT_SUSTAINED_STALL": "true",
+        "exitCode": 0,
+        "apkSha256": "bb51a5cfcd9078b392266313cf8944150c2ac3e7562309d80c327946aa1cb59e",
+        "serverExit": 0,
+        "absentAfter": false,
+        "mappingRemoved": true
+      },
+      "result": {
+        "schemaVersion": 1,
+        "runId": "stf-limit-1221",
+        "mode": "auto",
+        "profileId": "finite-read-rebuffer-v1",
+        "profileHash": "3c3443c7a853c82e58aa93b0c5bcd40acbb3169baeaa47ae54a26e8beab64c62",
+        "mediaHash": "1be00f4b713ecdcaf00a5744ba344b6973d67db764e3f4aa65bdf613da46ceb6",
+        "platform": "android",
+        "buildMode": "debug",
+        "outcome": "failed",
+        "networkPolicy": "managed",
+        "bufferStrategy": "automatic",
+        "transitionTimes": {
+          "playingUs": 2339798,
+          "rebufferUs": 70250751,
+          "failureUs": 72851367
+        },
+        "managedReadTimeoutMs": 4000,
+        "failureCode": "network.read_timeout",
+        "stage": "observe",
+        "cleaned": true,
+        "sampleCount": 280,
+        "policyAckUs": 2265055,
+        "firstFrameUs": 2291300,
+        "endToEndLatencyUs": null,
+        "physicalOutputVerified": false,
+        "baselineComparable": false,
+        "sampleIntervalMs": 250,
+        "programmeDurationSeconds": 120,
+        "clockRelation": "profile-head-bracket",
+        "clockAlignment": {
+          "beforeUs": 2344955,
+          "afterUs": 2419165,
+          "serverUs": 1965596
+        }
+      },
+      "phaseBodyBytes": [
+        1706350,
+        0,
+        2358648,
+        0,
+        778
+      ],
+      "requests": 195,
+      "outageRequestsMs": [
+        50039.741042,
+        55236.131917,
+        60933.951333,
+        67633.566
+      ],
+      "rebufferUs": 2549000,
+      "lastPositionUs": 67772000,
+      "firstResumedSampleUs": null
+    },
+    "recovery": {
+      "config": {
+        "RUN": "stf-recovery-1221",
+        "MODE": "auto",
+        "PROFILE": "finite-read-rebuffer-v1",
+        "PROFILE_SHA256": "3c3443c7a853c82e58aa93b0c5bcd40acbb3169baeaa47ae54a26e8beab64c62",
+        "MEDIA_SHA256": "1be00f4b713ecdcaf00a5744ba344b6973d67db764e3f4aa65bdf613da46ceb6",
+        "PROGRAMME_SECONDS": 120,
+        "LOW_LATENCY_BUFFER": "false",
+        "exitCode": 0,
+        "apkSha256": "ffb801524d2c132fdd943c0940e822cae0a0a090dc1cadd30ff5aa5206c3b9c2",
+        "serverExit": 0,
+        "absentAfter": true,
+        "mappingRemoved": true
+      },
+      "result": {
+        "schemaVersion": 1,
+        "runId": "stf-recovery-1221",
+        "mode": "auto",
+        "profileId": "finite-read-rebuffer-v1",
+        "profileHash": "3c3443c7a853c82e58aa93b0c5bcd40acbb3169baeaa47ae54a26e8beab64c62",
+        "mediaHash": "1be00f4b713ecdcaf00a5744ba344b6973d67db764e3f4aa65bdf613da46ceb6",
+        "platform": "android",
+        "buildMode": "debug",
+        "outcome": "completed",
+        "networkPolicy": "platformDefault",
+        "bufferStrategy": "automatic",
+        "transitionTimes": {
+          "playingUs": 2856624,
+          "rebufferUs": 70755388,
+          "failureUs": null
+        },
+        "managedReadTimeoutMs": null,
+        "failureCode": null,
+        "stage": "observe",
+        "cleaned": true,
+        "sampleCount": 496,
+        "policyAckUs": 2750611,
+        "firstFrameUs": 2774790,
+        "endToEndLatencyUs": null,
+        "physicalOutputVerified": false,
+        "baselineComparable": false,
+        "sampleIntervalMs": 250,
+        "programmeDurationSeconds": 120,
+        "clockRelation": "profile-head-bracket",
+        "clockAlignment": {
+          "beforeUs": 2862562,
+          "afterUs": 2920662,
+          "serverUs": 2473079
+        }
+      },
+      "phaseBodyBytes": [
+        1706350,
+        0,
+        2357056,
+        0,
+        3065439
+      ],
+      "requests": 335,
+      "outageRequestsMs": [
+        50541.393667,
+        61263.229959,
+        72972.68975
+      ],
+      "rebufferUs": 5001000,
+      "lastPositionUs": 120000000,
+      "firstResumedSampleUs": 75899421
+    }
+  },
+  "jvm": {
+    "before": {
+      "tests": 24,
+      "skipped": 0,
+      "failures": 1,
+      "errors": 0,
+      "suites": {
+        "YlManagedRedirectInterceptorTest": 24
+      },
+      "regression": [
+        "YlManagedRedirectInterceptorTest > partial body timeout without strong validator retains its cause without reopening() FAILED",
+        "org.opentest4j.AssertionFailedError: expected: <NETWORK_READ_TIMEOUT> but was: <NETWORK_FAILED>"
+      ]
+    },
+    "after": {
+      "tests": 68,
+      "skipped": 0,
+      "failures": 0,
+      "errors": 0,
+      "suites": {
+        "YlDashCandidateHttpTest": 7,
+        "YlFailureMapperTest": 12,
+        "YlManagedAndroidEngineTest": 11,
+        "YlManagedRedirectInterceptorTest": 24,
+        "YlManagedRetryPolicyTest": 5,
+        "YlMedia3StatePolicyTest": 3,
+        "YlPlaybackStallWatchdogTest": 6
+      },
+      "regression": []
+    }
+  },
+  "deviceTests": {
+    "reddevice": [
+      "00:00 +0: Android DASH second Period segment timeout-no-etag",
+      "Expected: 'network.read_timeout'",
+      "Actual: 'network.failed'",
+      "00:09 +0 -1: Android DASH second Period segment timeout-no-etag [E]",
+      "00:09 +0 -1: (tearDownAll)",
+      "00:10 +0 -1: Some tests failed."
+    ],
+    "greendevice": [
+      "00:00 +0: Android DASH second Period segment 503",
+      "00:12 +1: Android DASH second Period segment truncated",
+      "00:21 +2: Android DASH second Period segment changed-etag",
+      "00:28 +3: Android DASH second Period segment 404",
+      "00:34 +4: Android DASH second Period segment timeout-no-etag",
+      "00:40 +5: Android DASH invalid MPD followed by seeks across indexed segments",
+      "00:45 +6: (tearDownAll)",
+      "00:46 +6: All tests passed!"
+    ],
+    "diag": [
+      "00:00 +0: Android DASH second Period segment 503",
+      "00:12 +1: Android DASH second Period segment truncated",
+      "00:21 +2: Android DASH second Period segment changed-etag",
+      "00:28 +3: Android DASH second Period segment 404",
+      "00:34 +4: Android DASH second Period segment timeout-no-etag",
+      "Bad state: No element",
+      "00:41 +4 -1: Android DASH second Period segment timeout-no-etag [E]",
+      "00:41 +4 -1: Android DASH invalid MPD followed by seeks across indexed segments",
+      "00:46 +5 -1: (tearDownAll)",
+      "00:47 +5 -1: Some tests failed."
+    ],
+    "event": [
+      "00:00 +0: Android DASH second Period segment timeout-no-etag",
+      "00:18 +1: (tearDownAll)",
+      "00:19 +1: All tests passed!"
+    ],
+    "final": [
+      "00:00 +0: Android DASH second Period segment 503",
+      "00:11 +1: Android DASH second Period segment truncated",
+      "00:21 +2: Android DASH second Period segment changed-etag",
+      "00:28 +3: Android DASH second Period segment 404",
+      "00:34 +4: Android DASH second Period segment timeout-no-etag",
+      "00:49 +5: Android DASH invalid MPD followed by seeks across indexed segments",
+      "00:54 +6: (tearDownAll)",
+      "00:55 +6: All tests passed!"
+    ]
+  },
+  "inputs": [
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlManagedHttpClient.kt",
+      "sha256": "40dbad0ee37e2851ee9661c48741819b50f665b44df585657b552195f0fe074d"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlManagedRedirectInterceptorTest.kt",
+      "sha256": "0c4c5337fff66a15ecf0e2b994bcc76148f64998df407edc60b900585b709c9e"
+    },
+    {
+      "path": "packages/yl_player/example/integration_test/android_dash_recovery_test.dart",
+      "sha256": "3d1688518c485be747de61755e1aa98341171a3b639a3a8e7b95d6b41c55b067"
+    },
+    {
+      "path": "packages/yl_player/example/integration_test/support/dash_server.dart",
+      "sha256": "b96bb4e012797fbc75a352caa3f92caba252315b52d893aa0a680c2439e2e0f4"
+    },
+    {
+      "path": "packages/yl_player/example/integration_test/abr_network_profile_test.dart",
+      "sha256": "a52df69b721240c0ffa835035392a00c41cf226ddd8f426bd5270285aa192391"
+    },
+    {
+      "path": "tool/playback_network/profiles.json",
+      "sha256": "b565cbeae26c82f71c0e9e1852101f454f6d788e701dbb8bb5119cd30be9dfab"
+    },
+    {
+      "path": "tool/playback_network/network_profile.py",
+      "sha256": "3705700d22ab7484d180f6bcd22f30e7429ff9de6ec5e8fc9394d946d49fe639"
+    },
+    {
+      "path": "tool/playback_network/prepare_fixture.py",
+      "sha256": "fd2c6c19a43d10cc65f122901a382b2e737f7146d43a7a5153d34f717ad0f1d9"
+    }
+  ],
+  "cleanup": {
+    "firstRunExplicitUninstall": true,
+    "subsequentAutomaticUninstall": true,
+    "finalPackageAbsent": true,
+    "reversePortsRemoved": true
+  },
+  "observations": {
+    "path": "docs/superpowers/reports/evidence/2026-12-21-android-dash-timeout/observations.jsonl.gz",
+    "sha256": "9c17be24abe56c42e9f2936c58c9ef1c910b244a59a9180068d8f01bea923687",
+    "uncompressedSha256": "01ca1bcd7b23ea2eeb1f78e554f9be80663ad49706227490951333b65e597818",
+    "lines": 1306
+  }
+}

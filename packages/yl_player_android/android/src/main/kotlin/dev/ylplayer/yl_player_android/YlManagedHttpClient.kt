@@ -296,7 +296,12 @@ internal class YlManagedHttpClient(
                             diagnostics.record(error, response.code)
                             // A strong entity validator and exact range response are required once
                             // bytes have escaped this body. Never buffer the whole representation.
-                            if (delivered > 0 && (etag == null || total == null || initial.header("Content-Encoding") !in listOf(null, "identity"))) throw ProtocolException("Unsafe byte resume")
+                            if (delivered > 0 && (etag == null || total == null ||
+                                    initial.header("Content-Encoding") !in listOf(null, "identity"))) {
+                                // Stop before scheduling another request, but preserve the transport
+                                // cause so a partial read timeout remains visible to the caller.
+                                throw ProtocolException("Unsafe byte resume").apply { initCause(error) }
+                            }
                             if (network == null || !initial.isSuccessful) throw error
                             // OkHttp reports premature fixed-length EOF as ProtocolException.
                             // Only this body/framing context is transient; source/range validation

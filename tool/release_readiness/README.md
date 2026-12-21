@@ -16,8 +16,11 @@ python3 -B -m unittest discover -s tool/playback_benchmark -p test_release_readi
 
 ## 2026-12-21 发布复核
 
-产品源码清单 `8cab4d79` 对应 102 行。当前 49 行通过，53 行仍阻止发布。
+产品源码清单 `7fd13262` 对应 102 行。当前 49 行通过，53 行仍阻止发布。
 其中 25 行待完成整组验证，28 行缺少外部条件。
+[荣耀 DASH 断流恢复与读取超时](../../docs/superpowers/reports/2026-12-21-android-dash-timeout.md)
+修复分片传输一半后读取超时原因丢失，核对错误事件和状态，验证手动重新加载及 25 秒停供恢复。
+Android CAP-ABR 和 REG-DIAG 仍有未验证场景。
 [荣耀 DASH 分段恢复与弱网选档](../../docs/superpowers/reports/2026-12-21-android-dash-abr.md)
 补齐分段错误、续传和断网恢复，新增通过 Android CAP-DASH。修正自动选档时的当前码率识别及跨段预热漏计帧数，
 Android CAP-ABR 仍待复核异常降档和真实网络切换。
