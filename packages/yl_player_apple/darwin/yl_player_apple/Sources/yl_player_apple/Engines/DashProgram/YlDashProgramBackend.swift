@@ -358,7 +358,15 @@ final class YlDashProgramBackend: YlPlaybackBackend {
           }
         }
       }
+      #if os(iOS)
+      // A second native audio read can block the display callback. The
+      // isolated reader already sampled this Period's output off the main thread.
+      if let observe, let sample = current.clock.runningAudioSample(generation: expected, atHostTimeUs: now) {
+        observe(.audio(sample))
+      }
+      #else
       if let audio = current.audio, case .running(let sample) = audio.clockObservation(expectedGeneration: expected) { observe?(.audio(sample)) }
+      #endif
     }
     do { try startOutput() } catch { fail(Self.native(error), epoch: expected); return }
     if now - lastStateAt >= 100_000 { lastStateAt = now; emitState() }

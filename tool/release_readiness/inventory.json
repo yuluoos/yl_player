@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "baselineCommit": "7e4f2453b51809645450028d1146f3cec9bc2255",
+  "baselineCommit": "7c019668167186ecbb822c7ac587fcf1dffb3d4d",
   "requirements": {
     "path": "docs/superpowers/specs/2026-09-20-playback-expansion-requirements.md",
     "sha256": "5bb5963e63a8330f80c72a7351aee478ecd912b2f85cd4162f5526b4ed99c1d3"
@@ -255,7 +255,7 @@
       "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Engines/AvPlayer/YlAvPlayerRecoveryPolicy.swift": "b206ecc951c295fecc1a82b25ebd8fe4c3e0e366182229b6e0c98811fcde0e36",
       "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Engines/AvPlayer/YlDashAutoRecoveryController.swift": "5412426a496ba6c0d5cea534fd5dfe9e9ac8bba86fa3bd71e0fab76632993e6f",
       "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Engines/AvPlayer/YlDashAutoRecoveryPolicy.swift": "03c2d013ccd473903ad472448c63fe2ac2dc5eb2ca5e721f184d26a2d418dd9b",
-      "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Engines/DashProgram/YlDashProgramBackend.swift": "7f4437aee1d88e80876f6debc4fc6ca1327b3ca34f277878151ef68d3558ff32",
+      "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Engines/DashProgram/YlDashProgramBackend.swift": "ec7bb994016874e615bd63bdaf52e960a15bf85f5b006d3387fc358bf045c3a0",
       "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Engines/ManagedFallback/YlFallbackBackend.swift": "a6ed7c4b1af601812abcf0768f316731ae892ebca8ddfa0ddcafaef59e7b228f",
       "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Engines/ManagedFallback/YlFallbackQualityPolicy.swift": "68f86b96ef24ed020da3c0eb8f9a79104496d87b6be4c9ff5b366706d7fe9a6e",
       "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Generated/YlPlayerApple.g.swift": "0c913e49389f8a916838921328accc75fb47bcda72e9fcaaa5017ba3c4d3ec39",
@@ -278,8 +278,8 @@
       "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/Audio/YlVorbisAudioConverter.swift": "6c0dc2e1bf16811cf35c893cfe09a326621f9f76b5bac1b3f97c496ca9714a2c",
       "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/Clock/YlAudioClockObservation.swift": "410aff6e8bb833e5670de164e0486b52f12ae4d5bd4cb035c3fc725a29c1d509",
       "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/Clock/YlFrameScheduler.swift": "ffaf17fc130f80789308338b58f87397e0736c045fd7211100d3b781bbd165f0",
-      "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/Clock/YlIsolatedAudioClock.swift": "499d1fe43116ea76c2497b54c1bd2e304ec6790115989f6b24ea6f50a8ebbcf7",
-      "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/Clock/YlMediaClock.swift": "9bb71a76e10daf3f75755f2c92a5c9c96df9a1e448c19210099c78616b674793",
+      "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/Clock/YlIsolatedAudioClock.swift": "b13799eaaf314571825ba950215b7f57779a431075290017894c7b510ee9130d",
+      "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/Clock/YlMediaClock.swift": "64dbe4eed28c6f4a5964888182263c9c2b9ab48d0fbdc3345088ed2ac88907ee",
       "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/Clock/YlPresentationCoordinator.swift": "e0f77c4f8b22fda5d4e0f0a29829c885db3abd802f0d3e51c70dfc8862356683",
       "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/Clock/YlTimedVideoPump.swift": "b5a5ba49bda97079fa18fd2a82efe15a6f35f53f3be3011cee6e55ff6367a2c3",
       "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/Clock/YlTimedVideoReadinessTrace.swift": "8fd44afe6418b88716bcf69ee204dc2e87d2600ba7905eced7feb322cf827c2b",
@@ -651,7 +651,7 @@
       "pubspec.lock": "6eb931531ba406893ba260af8588618c98eb2630f768c1ea52b4c742bb8b284d",
       "pubspec.yaml": "652590faa81a0cb1e952c7f877ed3c87b02be9982fd3f803cf4d865a96366df1"
     },
-    "sha256": "fa676c8108ee2ed9e7e750dc0c0b98880c8e7428049cb2fd9a1cb0eec6d50bf5"
+    "sha256": "173b9269fa5a8ee06b42725086c52b6a78d323edd9f1fc078e01c19dea351b31"
   },
   "evidence": {
     "p01": {
@@ -4488,6 +4488,271 @@
       "path": "docs/superpowers/reports/evidence/2026-12-21-ios-audio-priority/acceptance/macos-reg-net.json",
       "sha256": "75f4354b23ae68b8923b6a4c7bb165c679010a6ce133f85fe3fd2303312c295b",
       "kind": "acceptance"
+    },
+    "ios-dash-sync-1221-review": {
+      "path": "docs/superpowers/reports/2026-12-21-ios-dash-sync.md",
+      "sha256": "2a000ed20fed2047f2373d22bb71222292d4464a3542b9c1d1d5990199c9cda9",
+      "kind": "report"
+    },
+    "ios-dash-sync-1221-source": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-dash-sync/source-review.json",
+      "sha256": "bb78ecaca866e923467380d5ffbd4f4582fc88e94163270ea52afd46566ed587",
+      "kind": "report"
+    },
+    "ios-dash-sync-1221-physical": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-dash-sync/physical-cases.json",
+      "sha256": "a52d805a812fa1c0fb796ace22eb953816162d2632699649f41c8de80a34fc55",
+      "kind": "report"
+    },
+    "ios-dash-sync-1221-focused": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-dash-sync/after-cases.json",
+      "sha256": "ba5859f6daaa350659915db24c1e92545493fceb0e37d5980cf460e0bdf6381a",
+      "kind": "report"
+    },
+    "ios-dash-sync-1221-first": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-dash-sync/after-summary.json",
+      "sha256": "01df933dc797e85172bc04ac3d1d466220d783944414fa65e25a22c4a205ae9f",
+      "kind": "report"
+    },
+    "ios-dash-sync-1221-second": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-dash-sync/physical-summary.json",
+      "sha256": "d6c1d331f6085ce3c85e8132f07ca4bbd10dd26d708082bd3bdb617e5ac105dd",
+      "kind": "report"
+    },
+    "ios-dash-sync-1221-trace": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-dash-sync/diagnosis.json",
+      "sha256": "a9bcb7e59ff3ac5d5d016a245a277468d05a1c4acfd59c81294ea34cd01e8350",
+      "kind": "report"
+    },
+    "ios-cap-rtmp-dash-sync-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-dash-sync/acceptance/ios-cap-rtmp.json",
+      "sha256": "5ae762d660355e0bfc6e5c5864402499bf68ba5e08b85b068a290d85bba8204f",
+      "kind": "acceptance"
+    },
+    "android-err-01-dash-sync-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-dash-sync/acceptance/android-err-01.json",
+      "sha256": "d8dd60a4c0c6f4b09eae9b3a5ea886e67cfa5ac87984c968d2b613e70a0dab5e",
+      "kind": "acceptance"
+    },
+    "ios-err-01-dash-sync-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-dash-sync/acceptance/ios-err-01.json",
+      "sha256": "f60ce60c19dd769be9353ba8277b227fbafaf06fd8c5dd37802bb174a3533175",
+      "kind": "acceptance"
+    },
+    "macos-err-01-dash-sync-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-dash-sync/acceptance/macos-err-01.json",
+      "sha256": "ad869c124c30971793761bda579714293336e5e26e75331c5b1217e697661ce7",
+      "kind": "acceptance"
+    },
+    "android-err-02-dash-sync-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-dash-sync/acceptance/android-err-02.json",
+      "sha256": "16c9f0b17b6b455e3a57cff07965138ecb7d4a7ff14d34ce7a4535153ee8d54a",
+      "kind": "acceptance"
+    },
+    "ios-err-02-dash-sync-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-dash-sync/acceptance/ios-err-02.json",
+      "sha256": "665241f75e4b1422e39fe4b77993a9404e5d0510d2eda481757c139017a14ef2",
+      "kind": "acceptance"
+    },
+    "macos-err-02-dash-sync-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-dash-sync/acceptance/macos-err-02.json",
+      "sha256": "21cfd3a94b7de4383b6484e79f22fa40e8f1883282970a31c1df89d645e99334",
+      "kind": "acceptance"
+    },
+    "android-err-03-dash-sync-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-dash-sync/acceptance/android-err-03.json",
+      "sha256": "74927b76009e893106b5f7f0de9f64757c5bd7878ffc2de3cb12b800ed52c5f3",
+      "kind": "acceptance"
+    },
+    "ios-err-03-dash-sync-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-dash-sync/acceptance/ios-err-03.json",
+      "sha256": "32f8ee5fe320a4d742e9972d9480fc3d3a8930b5d45dd8c58e4c887b9fe7e17c",
+      "kind": "acceptance"
+    },
+    "macos-err-03-dash-sync-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-dash-sync/acceptance/macos-err-03.json",
+      "sha256": "5fde880f8681c657a3f13d2abd16b60e0ff4a794f876f51a1281774cd60df7c3",
+      "kind": "acceptance"
+    },
+    "android-err-04-dash-sync-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-dash-sync/acceptance/android-err-04.json",
+      "sha256": "347b76e9f0d1aaf1a1b06bb01c8a199d8a6a5e0720e006e0370a2eabd62ce025",
+      "kind": "acceptance"
+    },
+    "ios-err-04-dash-sync-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-dash-sync/acceptance/ios-err-04.json",
+      "sha256": "bf84ea1662f1ef9078ee21d51cc6e7757efadea8d7d95fa35b51d4a2948f9141",
+      "kind": "acceptance"
+    },
+    "macos-err-04-dash-sync-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-dash-sync/acceptance/macos-err-04.json",
+      "sha256": "5db0985597dacad8479b200e0806fb1244fea1c2772c06badc6df9204700c708",
+      "kind": "acceptance"
+    },
+    "android-err-05-dash-sync-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-dash-sync/acceptance/android-err-05.json",
+      "sha256": "1f0fa16a64adb5d4dcc521d4174bf792ba8ab3719cc8d4f6f1bbd5f21fe14983",
+      "kind": "acceptance"
+    },
+    "ios-err-05-dash-sync-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-dash-sync/acceptance/ios-err-05.json",
+      "sha256": "d81cb518ef384eee3333972e30c4e2d4c0a29df883fe30f9dff829469e19b2d5",
+      "kind": "acceptance"
+    },
+    "macos-err-05-dash-sync-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-dash-sync/acceptance/macos-err-05.json",
+      "sha256": "339bd8f540a492b99be999f818ba46073f8ec7515b0bff11774fbc5ed5238bde",
+      "kind": "acceptance"
+    },
+    "android-err-06-dash-sync-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-dash-sync/acceptance/android-err-06.json",
+      "sha256": "b4bb8ea92c758ea2089ea3859547f199200cdaae670af72886fb9781cbb5a08c",
+      "kind": "acceptance"
+    },
+    "ios-err-06-dash-sync-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-dash-sync/acceptance/ios-err-06.json",
+      "sha256": "a29ce1bd2ffb54621336e9109df497c8604c15f360ab2e6381cc890bc8c35dd6",
+      "kind": "acceptance"
+    },
+    "macos-err-06-dash-sync-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-dash-sync/acceptance/macos-err-06.json",
+      "sha256": "8f647819839860f05a0c14b2f45048ee58743fb3409987bf5a785237bca7f2cc",
+      "kind": "acceptance"
+    },
+    "ios-err-08-dash-sync-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-dash-sync/acceptance/ios-err-08.json",
+      "sha256": "99bc29272610514e5cde96b7349521d22794130fa1dc02ec24c09f567885826e",
+      "kind": "acceptance"
+    },
+    "macos-err-08-dash-sync-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-dash-sync/acceptance/macos-err-08.json",
+      "sha256": "071a429e846176304fc9063b141666d1b6a371f524b7fd9389294329818f5e42",
+      "kind": "acceptance"
+    },
+    "android-err-09-dash-sync-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-dash-sync/acceptance/android-err-09.json",
+      "sha256": "7aea1527ba654d98f70e2ff77474c76a796eb49ec58da23f03afcd60a99e000a",
+      "kind": "acceptance"
+    },
+    "ios-err-09-dash-sync-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-dash-sync/acceptance/ios-err-09.json",
+      "sha256": "84d2a7deb15c75c59508c3b94b8c7d0d01f94de6dec0d6adeef6d2a08c174afd",
+      "kind": "acceptance"
+    },
+    "macos-err-09-dash-sync-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-dash-sync/acceptance/macos-err-09.json",
+      "sha256": "8e0119cd4b56cbad990f62ae88c4e9aa14867ed38b01932498ff4a3c5611c151",
+      "kind": "acceptance"
+    },
+    "android-err-10-dash-sync-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-dash-sync/acceptance/android-err-10.json",
+      "sha256": "43750e72cef268209619efb9c57776f9138d1b8c2f3b4914b1226d0b77532ea7",
+      "kind": "acceptance"
+    },
+    "ios-err-10-dash-sync-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-dash-sync/acceptance/ios-err-10.json",
+      "sha256": "a964320f1b3bd01441c6536bb651a862c2ffe463b25cbf4048a00b80f4d4a931",
+      "kind": "acceptance"
+    },
+    "macos-err-10-dash-sync-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-dash-sync/acceptance/macos-err-10.json",
+      "sha256": "caa43d03cc36109e6e6cbe40e09e707baaa8e57e3c6dce313a18a18a6fc212d7",
+      "kind": "acceptance"
+    },
+    "android-err-11-dash-sync-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-dash-sync/acceptance/android-err-11.json",
+      "sha256": "1c1b0d2c8ac258c4cdd45e4df684b9b27e2e9d4b47f6f236037565728eb4e4eb",
+      "kind": "acceptance"
+    },
+    "ios-err-11-dash-sync-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-dash-sync/acceptance/ios-err-11.json",
+      "sha256": "0d38058cedf1f01c11be4217e528fef0af1a2d155424097d66fcff30bf391a64",
+      "kind": "acceptance"
+    },
+    "macos-err-11-dash-sync-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-dash-sync/acceptance/macos-err-11.json",
+      "sha256": "750fcc3f155333ac3113a0f902d6111e1a89aaa896fde5e11495191fc08697ff",
+      "kind": "acceptance"
+    },
+    "android-err-12-dash-sync-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-dash-sync/acceptance/android-err-12.json",
+      "sha256": "0080c913a0bc16704247de5aad74f534c53eeeb5f3d37d2b996bc9433a10f175",
+      "kind": "acceptance"
+    },
+    "ios-err-12-dash-sync-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-dash-sync/acceptance/ios-err-12.json",
+      "sha256": "35d1b669d3cf88d5f55c7e5f29e8403c746ac6f750493687302aa084e3e64d44",
+      "kind": "acceptance"
+    },
+    "macos-err-12-dash-sync-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-dash-sync/acceptance/macos-err-12.json",
+      "sha256": "addd1a7ea0f24f1fce2895e0ee60391e306803c58aef552594bb6d8eb842cb0b",
+      "kind": "acceptance"
+    },
+    "android-reg-api-dash-sync-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-dash-sync/acceptance/android-reg-api.json",
+      "sha256": "6ce29e4f3d2e9e17939349d81e31257e3f6e14d05ff05cb0d34ec3396c6facb1",
+      "kind": "acceptance"
+    },
+    "ios-reg-api-dash-sync-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-dash-sync/acceptance/ios-reg-api.json",
+      "sha256": "5bdaa12681ea946f48f1c5e236ea2689443d84681bb18cbc0fb2f4df542f7cd9",
+      "kind": "acceptance"
+    },
+    "macos-reg-api-dash-sync-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-dash-sync/acceptance/macos-reg-api.json",
+      "sha256": "4c270c1e8a4ee930fcd7e00cff3cf670513d475a40920fca038bff57623aace9",
+      "kind": "acceptance"
+    },
+    "ios-reg-buf-dash-sync-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-dash-sync/acceptance/ios-reg-buf.json",
+      "sha256": "3c486cd61b7e03a67727e7845c9d40ccf6027759926ece2ea7018efa33c5a352",
+      "kind": "acceptance"
+    },
+    "macos-reg-buf-dash-sync-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-dash-sync/acceptance/macos-reg-buf.json",
+      "sha256": "38d5043601fd0e3eeada891bc063af800085b7048434859e563c866a7013d6cb",
+      "kind": "acceptance"
+    },
+    "ios-reg-dec-dash-sync-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-dash-sync/acceptance/ios-reg-dec.json",
+      "sha256": "c025fa2bbf9f34d817e981e12fb095718be1168931c8c991bd6ace60b468d0ce",
+      "kind": "acceptance"
+    },
+    "macos-reg-dec-dash-sync-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-dash-sync/acceptance/macos-reg-dec.json",
+      "sha256": "3360ecf9815df03c9eefbca68412d1998930eed6eef179da2a4f7b7c5adb6791",
+      "kind": "acceptance"
+    },
+    "android-reg-life-dash-sync-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-dash-sync/acceptance/android-reg-life.json",
+      "sha256": "b36e8a7d8908d21905627ac73a25f56dd085cb9004640f75b27a6ae8e0b75fa0",
+      "kind": "acceptance"
+    },
+    "ios-reg-life-dash-sync-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-dash-sync/acceptance/ios-reg-life.json",
+      "sha256": "ee1eebaa6e1beefc64f4fb93797e98c47941b4af3e9d18b53b2a1a664980ac6c",
+      "kind": "acceptance"
+    },
+    "macos-reg-life-dash-sync-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-dash-sync/acceptance/macos-reg-life.json",
+      "sha256": "536fb66f5caa9303c774690221e8b4cb966544f644592b9359c7c0bf48e68fab",
+      "kind": "acceptance"
+    },
+    "android-reg-net-dash-sync-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-dash-sync/acceptance/android-reg-net.json",
+      "sha256": "eb75e5331b62533dda87e1d61e60d788179b6b5afc249e29ab7c1964fb8295b2",
+      "kind": "acceptance"
+    },
+    "ios-reg-net-dash-sync-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-dash-sync/acceptance/ios-reg-net.json",
+      "sha256": "8b61e9eafe896c8478561d2de140ac2d4831a2de3214cf41fe5a2ccd4978bbc2",
+      "kind": "acceptance"
+    },
+    "macos-reg-net-dash-sync-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-dash-sync/acceptance/macos-reg-net.json",
+      "sha256": "2f17bd19942490d61eeca8b1896c856c5ed56170f66b6ae78caf8d63f56a41de",
+      "kind": "acceptance"
     }
   },
   "rows": [
@@ -5164,7 +5429,10 @@
         "iphone16-live-xctest-1220",
         "ios-audio-qos-1221-review",
         "ios-audio-qos-1221-joint",
-        "ios-audio-qos-1221-recheck"
+        "ios-audio-qos-1221-recheck",
+        "ios-dash-sync-1221-review",
+        "ios-dash-sync-1221-first",
+        "ios-dash-sync-1221-second"
       ],
       "acceptance": null,
       "nextAction": "finish-cross-period-output-and-device-matrix"
@@ -5237,9 +5505,9 @@
         "iphone16-live-prepare-1220",
         "iphone16-live-clock-1220",
         "iphone16-live-probe-1220",
-        "ios-cap-rtmp-audio-qos-1221"
+        "ios-cap-rtmp-dash-sync-1221"
       ],
-      "acceptance": "ios-cap-rtmp-audio-qos-1221",
+      "acceptance": "ios-cap-rtmp-dash-sync-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -5342,9 +5610,9 @@
         "tvs-16k-distribution",
         "android-tvs-subscription-1220",
         "android-tvs-subscription-1220-receipt",
-        "android-err-01-audio-qos-1221"
+        "android-err-01-dash-sync-1221"
       ],
-      "acceptance": "android-err-01-audio-qos-1221",
+      "acceptance": "android-err-01-dash-sync-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -5361,9 +5629,9 @@
         "apple-live-errors-and-release-consumers-20261201",
         "apple-1202-consumer-err01",
         "apple-1202-ios-err-01-acceptance",
-        "ios-err-01-audio-qos-1221"
+        "ios-err-01-dash-sync-1221"
       ],
-      "acceptance": "ios-err-01-audio-qos-1221",
+      "acceptance": "ios-err-01-dash-sync-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -5380,9 +5648,9 @@
         "apple-live-errors-and-release-consumers-20261201",
         "apple-1202-consumer-err01",
         "apple-1202-macos-err-01-acceptance",
-        "macos-err-01-audio-qos-1221"
+        "macos-err-01-dash-sync-1221"
       ],
-      "acceptance": "macos-err-01-audio-qos-1221",
+      "acceptance": "macos-err-01-dash-sync-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -5405,9 +5673,9 @@
         "android-mitv-dash-fix-network-control-20261202",
         "apple-1202-android-err-02-acceptance",
         "release-revalidation-1220",
-        "android-err-02-audio-qos-1221"
+        "android-err-02-dash-sync-1221"
       ],
-      "acceptance": "android-err-02-audio-qos-1221",
+      "acceptance": "android-err-02-dash-sync-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -5424,9 +5692,9 @@
         "apple-dash-network-20261130",
         "apple-live-errors-and-release-consumers-20261201",
         "apple-1202-ios-err-02-acceptance",
-        "ios-err-02-audio-qos-1221"
+        "ios-err-02-dash-sync-1221"
       ],
-      "acceptance": "ios-err-02-audio-qos-1221",
+      "acceptance": "ios-err-02-dash-sync-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -5444,9 +5712,9 @@
         "apple-live-errors-and-release-consumers-20261201",
         "macos-local-name-dash-timeout-20261202",
         "apple-1202-macos-err-02-acceptance",
-        "macos-err-02-audio-qos-1221"
+        "macos-err-02-dash-sync-1221"
       ],
-      "acceptance": "macos-err-02-audio-qos-1221",
+      "acceptance": "macos-err-02-dash-sync-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -5468,9 +5736,9 @@
         "android-mitv-release-consumer-403-20261202",
         "apple-1202-android-err-03-acceptance",
         "release-revalidation-1220",
-        "android-err-03-audio-qos-1221"
+        "android-err-03-dash-sync-1221"
       ],
-      "acceptance": "android-err-03-audio-qos-1221",
+      "acceptance": "android-err-03-dash-sync-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -5491,9 +5759,9 @@
         "apple-live-errors-and-release-consumers-20261201",
         "apple-1202-consumer-err03",
         "apple-1202-ios-err-03-acceptance",
-        "ios-err-03-audio-qos-1221"
+        "ios-err-03-dash-sync-1221"
       ],
-      "acceptance": "ios-err-03-audio-qos-1221",
+      "acceptance": "ios-err-03-dash-sync-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -5514,9 +5782,9 @@
         "apple-live-errors-and-release-consumers-20261201",
         "apple-1202-consumer-err03",
         "apple-1202-macos-err-03-acceptance",
-        "macos-err-03-audio-qos-1221"
+        "macos-err-03-dash-sync-1221"
       ],
-      "acceptance": "macos-err-03-audio-qos-1221",
+      "acceptance": "macos-err-03-dash-sync-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -5533,9 +5801,9 @@
         "android-mitv-remaining-acceptance-20261122",
         "android-mitv-errors-20261202",
         "apple-1202-android-err-04-acceptance",
-        "android-err-04-audio-qos-1221"
+        "android-err-04-dash-sync-1221"
       ],
-      "acceptance": "android-err-04-audio-qos-1221",
+      "acceptance": "android-err-04-dash-sync-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -5552,9 +5820,9 @@
         "apple-live-errors-and-release-consumers-20261201",
         "apple-1202-consumer-resolver-and-fallback",
         "apple-1202-ios-err-04-acceptance",
-        "ios-err-04-audio-qos-1221"
+        "ios-err-04-dash-sync-1221"
       ],
-      "acceptance": "ios-err-04-audio-qos-1221",
+      "acceptance": "ios-err-04-dash-sync-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -5571,9 +5839,9 @@
         "apple-live-errors-and-release-consumers-20261201",
         "apple-1202-consumer-resolver-and-fallback",
         "apple-1202-macos-err-04-acceptance",
-        "macos-err-04-audio-qos-1221"
+        "macos-err-04-dash-sync-1221"
       ],
-      "acceptance": "macos-err-04-audio-qos-1221",
+      "acceptance": "macos-err-04-dash-sync-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -5590,9 +5858,9 @@
         "android-mitv-remaining-acceptance-20261122",
         "android-mitv-errors-20261202",
         "apple-1202-android-err-05-acceptance",
-        "android-err-05-audio-qos-1221"
+        "android-err-05-dash-sync-1221"
       ],
-      "acceptance": "android-err-05-audio-qos-1221",
+      "acceptance": "android-err-05-dash-sync-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -5609,9 +5877,9 @@
         "apple-live-errors-and-release-consumers-20261201",
         "apple-1202-consumer-resolver-and-fallback",
         "apple-1202-ios-err-05-acceptance",
-        "ios-err-05-audio-qos-1221"
+        "ios-err-05-dash-sync-1221"
       ],
-      "acceptance": "ios-err-05-audio-qos-1221",
+      "acceptance": "ios-err-05-dash-sync-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -5628,9 +5896,9 @@
         "apple-live-errors-and-release-consumers-20261201",
         "apple-1202-consumer-resolver-and-fallback",
         "apple-1202-macos-err-05-acceptance",
-        "macos-err-05-audio-qos-1221"
+        "macos-err-05-dash-sync-1221"
       ],
-      "acceptance": "macos-err-05-audio-qos-1221",
+      "acceptance": "macos-err-05-dash-sync-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -5651,9 +5919,9 @@
         "android-mitv-distribution-rtmp-20261202",
         "apple-1202-android-err-06-acceptance",
         "release-revalidation-1220",
-        "android-err-06-audio-qos-1221"
+        "android-err-06-dash-sync-1221"
       ],
-      "acceptance": "android-err-06-audio-qos-1221",
+      "acceptance": "android-err-06-dash-sync-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -5670,9 +5938,9 @@
         "apple-live-errors-and-release-consumers-20261201",
         "apple-rtmp-faults-20261202",
         "apple-1202-ios-err-06-acceptance",
-        "ios-err-06-audio-qos-1221"
+        "ios-err-06-dash-sync-1221"
       ],
-      "acceptance": "ios-err-06-audio-qos-1221",
+      "acceptance": "ios-err-06-dash-sync-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -5689,9 +5957,9 @@
         "apple-live-errors-and-release-consumers-20261201",
         "apple-rtmp-faults-20261202",
         "apple-1202-macos-err-06-acceptance",
-        "macos-err-06-audio-qos-1221"
+        "macos-err-06-dash-sync-1221"
       ],
-      "acceptance": "macos-err-06-audio-qos-1221",
+      "acceptance": "macos-err-06-dash-sync-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -5775,9 +6043,9 @@
         "apple-decoder-errors-20261201",
         "iphone-dvd-err08-qualification",
         "apple-1202-ios-err-08-acceptance",
-        "ios-err-08-audio-qos-1221"
+        "ios-err-08-dash-sync-1221"
       ],
-      "acceptance": "ios-err-08-audio-qos-1221",
+      "acceptance": "ios-err-08-dash-sync-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -5794,9 +6062,9 @@
         "apple-decoder-errors-20261201",
         "macos-av1-err08-qualification",
         "apple-1202-macos-err-08-acceptance",
-        "macos-err-08-audio-qos-1221"
+        "macos-err-08-dash-sync-1221"
       ],
-      "acceptance": "macos-err-08-audio-qos-1221",
+      "acceptance": "macos-err-08-dash-sync-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -5813,9 +6081,9 @@
         "android-cph2065-dolby-release-20261203",
         "dolby-rejection-1220",
         "dolby-rejection-checks-1220",
-        "android-err-09-audio-qos-1221"
+        "android-err-09-dash-sync-1221"
       ],
-      "acceptance": "android-err-09-audio-qos-1221",
+      "acceptance": "android-err-09-dash-sync-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -5830,9 +6098,9 @@
         "remaining-local-acceptance-20261028",
         "dolby-rejection-1220",
         "dolby-rejection-checks-1220",
-        "ios-err-09-audio-qos-1221"
+        "ios-err-09-dash-sync-1221"
       ],
-      "acceptance": "ios-err-09-audio-qos-1221",
+      "acceptance": "ios-err-09-dash-sync-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -5847,9 +6115,9 @@
         "remaining-local-acceptance-20261028",
         "dolby-rejection-1220",
         "dolby-rejection-checks-1220",
-        "macos-err-09-audio-qos-1221"
+        "macos-err-09-dash-sync-1221"
       ],
-      "acceptance": "macos-err-09-audio-qos-1221",
+      "acceptance": "macos-err-09-dash-sync-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -5870,9 +6138,9 @@
         "android-mitv-final-manual-subtitles-20261202",
         "apple-1202-android-err-10-acceptance",
         "release-revalidation-1220",
-        "android-err-10-audio-qos-1221"
+        "android-err-10-dash-sync-1221"
       ],
-      "acceptance": "android-err-10-audio-qos-1221",
+      "acceptance": "android-err-10-dash-sync-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -5887,9 +6155,9 @@
         "remaining-local-acceptance-20261028",
         "apple-subtitle-isolation-20261201",
         "apple-1202-ios-err-10-acceptance",
-        "ios-err-10-audio-qos-1221"
+        "ios-err-10-dash-sync-1221"
       ],
-      "acceptance": "ios-err-10-audio-qos-1221",
+      "acceptance": "ios-err-10-dash-sync-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -5904,9 +6172,9 @@
         "remaining-local-acceptance-20261028",
         "apple-subtitle-isolation-20261201",
         "apple-1202-macos-err-10-acceptance",
-        "macos-err-10-audio-qos-1221"
+        "macos-err-10-dash-sync-1221"
       ],
-      "acceptance": "macos-err-10-audio-qos-1221",
+      "acceptance": "macos-err-10-dash-sync-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -5925,9 +6193,9 @@
         "android-mitv-distribution-err11-err01-20261202",
         "apple-1202-android-err-11-acceptance",
         "release-revalidation-1220",
-        "android-err-11-audio-qos-1221"
+        "android-err-11-dash-sync-1221"
       ],
-      "acceptance": "android-err-11-audio-qos-1221",
+      "acceptance": "android-err-11-dash-sync-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -5943,9 +6211,9 @@
         "apple-live-errors-and-release-consumers-20261201",
         "apple-1202-consumer-resolver-and-fallback",
         "apple-1202-ios-err-11-acceptance",
-        "ios-err-11-audio-qos-1221"
+        "ios-err-11-dash-sync-1221"
       ],
-      "acceptance": "ios-err-11-audio-qos-1221",
+      "acceptance": "ios-err-11-dash-sync-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -5961,9 +6229,9 @@
         "apple-live-errors-and-release-consumers-20261201",
         "apple-1202-consumer-resolver-and-fallback",
         "apple-1202-macos-err-11-acceptance",
-        "macos-err-11-audio-qos-1221"
+        "macos-err-11-dash-sync-1221"
       ],
-      "acceptance": "macos-err-11-audio-qos-1221",
+      "acceptance": "macos-err-11-dash-sync-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -5990,9 +6258,9 @@
         "android-mitv-err12-final-20261202",
         "apple-1202-android-err-12-acceptance",
         "release-revalidation-1220",
-        "android-err-12-audio-qos-1221"
+        "android-err-12-dash-sync-1221"
       ],
-      "acceptance": "android-err-12-audio-qos-1221",
+      "acceptance": "android-err-12-dash-sync-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -6009,9 +6277,9 @@
         "remaining-local-acceptance-20261028",
         "apple-live-errors-and-release-consumers-20261201",
         "apple-1202-ios-err-12-acceptance",
-        "ios-err-12-audio-qos-1221"
+        "ios-err-12-dash-sync-1221"
       ],
-      "acceptance": "ios-err-12-audio-qos-1221",
+      "acceptance": "ios-err-12-dash-sync-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -6028,9 +6296,9 @@
         "remaining-local-acceptance-20261028",
         "apple-live-errors-and-release-consumers-20261201",
         "apple-1202-macos-err-12-acceptance",
-        "macos-err-12-audio-qos-1221"
+        "macos-err-12-dash-sync-1221"
       ],
-      "acceptance": "macos-err-12-audio-qos-1221",
+      "acceptance": "macos-err-12-dash-sync-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -6045,7 +6313,7 @@
         "remaining-acceptance-20261026",
         "remaining-local-acceptance-20261028",
         "local-publication-20261130",
-        "android-reg-api-audio-qos-1221",
+        "android-reg-api-dash-sync-1221",
         "android-completion-seek-20261218",
         "android-completed-controls-20261219",
         "android-session-failure-20261219",
@@ -6060,7 +6328,7 @@
         "android-foreground-load-failure-20261219",
         "android-track-during-prepare-20261220"
       ],
-      "acceptance": "android-reg-api-audio-qos-1221",
+      "acceptance": "android-reg-api-dash-sync-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -6077,9 +6345,9 @@
         "remaining-local-acceptance-20261028",
         "local-publication-20261130",
         "apple-1202-ios-reg-api-acceptance",
-        "ios-reg-api-audio-qos-1221"
+        "ios-reg-api-dash-sync-1221"
       ],
-      "acceptance": "ios-reg-api-audio-qos-1221",
+      "acceptance": "ios-reg-api-dash-sync-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -6096,9 +6364,9 @@
         "remaining-local-acceptance-20261028",
         "local-publication-20261130",
         "apple-1202-macos-reg-api-acceptance",
-        "macos-reg-api-audio-qos-1221"
+        "macos-reg-api-dash-sync-1221"
       ],
-      "acceptance": "macos-reg-api-audio-qos-1221",
+      "acceptance": "macos-reg-api-dash-sync-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -6149,7 +6417,11 @@
         "ios-audio-qos-1221-physical",
         "ios-audio-qos-1221-focused",
         "ios-audio-qos-1221-trace",
-        "ios-audio-qos-1221-repeat"
+        "ios-audio-qos-1221-repeat",
+        "ios-dash-sync-1221-review",
+        "ios-dash-sync-1221-focused",
+        "ios-dash-sync-1221-physical",
+        "ios-dash-sync-1221-trace"
       ],
       "acceptance": null,
       "nextAction": "verify-real-route-interruption-background-and-peers"
@@ -6222,9 +6494,9 @@
         "apple-bounded-buffer-20261201",
         "ios-reg-buf-20261201",
         "apple-1202-ios-reg-buf-acceptance",
-        "ios-reg-buf-audio-qos-1221"
+        "ios-reg-buf-dash-sync-1221"
       ],
-      "acceptance": "ios-reg-buf-audio-qos-1221",
+      "acceptance": "ios-reg-buf-dash-sync-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -6245,9 +6517,9 @@
         "apple-bounded-buffer-20261201",
         "macos-reg-buf-20261201",
         "apple-1202-macos-reg-buf-acceptance",
-        "macos-reg-buf-audio-qos-1221"
+        "macos-reg-buf-dash-sync-1221"
       ],
-      "acceptance": "macos-reg-buf-audio-qos-1221",
+      "acceptance": "macos-reg-buf-dash-sync-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -6290,9 +6562,9 @@
         "ios-simulator-2db906be",
         "decoder-regression-20261202",
         "apple-1202-ios-reg-dec-acceptance",
-        "ios-reg-dec-audio-qos-1221"
+        "ios-reg-dec-dash-sync-1221"
       ],
-      "acceptance": "ios-reg-dec-audio-qos-1221",
+      "acceptance": "ios-reg-dec-dash-sync-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -6309,9 +6581,9 @@
         "macos-native-and-disc-fca3d1ca",
         "decoder-regression-20261202",
         "apple-1202-macos-reg-dec-acceptance",
-        "macos-reg-dec-audio-qos-1221"
+        "macos-reg-dec-dash-sync-1221"
       ],
-      "acceptance": "macos-reg-dec-audio-qos-1221",
+      "acceptance": "macos-reg-dec-dash-sync-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -6409,7 +6681,7 @@
         "android-mitv-request-budgets-consumer-20261122",
         "current-candidate-20261125",
         "android-jvm-and-emulators-fca3d1ca",
-        "android-reg-life-audio-qos-1221",
+        "android-reg-life-dash-sync-1221",
         "android-cph2065-stability-20261215",
         "android-cph2065-stability-receipt-20261215",
         "android-rtmp-bluetooth-20261217",
@@ -6417,7 +6689,7 @@
         "android-release-stop-20261218",
         "android-session-handoff-20261218"
       ],
-      "acceptance": "android-reg-life-audio-qos-1221",
+      "acceptance": "android-reg-life-dash-sync-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -6436,9 +6708,9 @@
         "audio-disposal-20261030",
         "ios-simulator-2db906be",
         "apple-1202-ios-reg-life-acceptance",
-        "ios-reg-life-audio-qos-1221"
+        "ios-reg-life-dash-sync-1221"
       ],
-      "acceptance": "ios-reg-life-audio-qos-1221",
+      "acceptance": "ios-reg-life-dash-sync-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -6456,9 +6728,9 @@
         "audio-disposal-20261030",
         "apple-1202-macos-reg-life-acceptance",
         "controller-disposal-20261218",
-        "macos-reg-life-audio-qos-1221"
+        "macos-reg-life-dash-sync-1221"
       ],
-      "acceptance": "macos-reg-life-audio-qos-1221",
+      "acceptance": "macos-reg-life-dash-sync-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -6482,13 +6754,13 @@
         "android-mitv-request-budgets-consumer-20261122",
         "android-mitv-cold-speed-hls-20261122",
         "android-jvm-and-emulators-fca3d1ca",
-        "android-reg-net-audio-qos-1221",
+        "android-reg-net-dash-sync-1221",
         "android-cph2065-stability-20261215",
         "android-cph2065-stability-receipt-20261215",
         "android-network-cancellation-20261218",
         "release-revalidation-1220"
       ],
-      "acceptance": "android-reg-net-audio-qos-1221",
+      "acceptance": "android-reg-net-dash-sync-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -6508,9 +6780,9 @@
         "ios-dash-rebuffer-20261104",
         "ios-simulator-2db906be",
         "apple-1202-ios-reg-net-acceptance",
-        "ios-reg-net-audio-qos-1221"
+        "ios-reg-net-dash-sync-1221"
       ],
-      "acceptance": "ios-reg-net-audio-qos-1221",
+      "acceptance": "ios-reg-net-dash-sync-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -6527,9 +6799,9 @@
         "remaining-local-acceptance-20261028",
         "ios-public-policy-20261028",
         "apple-1202-macos-reg-net-acceptance",
-        "macos-reg-net-audio-qos-1221"
+        "macos-reg-net-dash-sync-1221"
       ],
-      "acceptance": "macos-reg-net-audio-qos-1221",
+      "acceptance": "macos-reg-net-dash-sync-1221",
       "nextAction": "retain-source-bound-acceptance"
     },
     {

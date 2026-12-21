@@ -28,7 +28,16 @@ final class YlIsolatedAudioClock {
   private var rate: Double = 1
   private var frozenPosition: Int64 = 0
   private var waitingSince: Int64 = 0
-  private var slot: (sample: YlAudioClockSample, received: Int64)?
+  private struct Slot {
+    let sample: YlAudioClockSample
+    let received: Int64
+
+    func age(at now: Int64) -> Double {
+      max(abs(Double(now) - Double(sample.hostTimeUs)), max(0, Double(now) - Double(received)))
+    }
+  }
+  private static let maximumAgeUs: Double = 100_000
+  private var slot: Slot?
   private var ended: (position: Int64, host: Int64)?
   private var stale = false
   private var observed = YlIsolatedAudioClockStatistics()
@@ -85,7 +94,7 @@ final class YlIsolatedAudioClock {
               sample.position(atHostTimeUs: now) != nil else {
           observed.rejectedObservations += 1; return
         }
-        slot = (sample, now); ended = nil; observed.samples += 1
+        slot = Slot(sample: sample, received: now); ended = nil; observed.samples += 1
       case let .ended(position, host):
         guard position >= 0, host >= 0 else { observed.rejectedObservations += 1; return }
         // Repeated EOF observations must not re-anchor and freeze the video tail.
@@ -99,6 +108,17 @@ final class YlIsolatedAudioClock {
     }
   }
 
+  /// Return the accepted native pair, never the projected video scheduling
+  /// position. An invalid, waiting or silent read cannot stand in for playback.
+  func runningSample(generation expected: UInt64, atHostTimeUs now: Int64) -> YlAudioClockSample? {
+    lock.withLock {
+      guard !stopped, permitted, playing, generation == expected,
+            let slot, slot.age(at: now) <= Self.maximumAgeUs,
+            observed.lastObservation == .running(slot.sample) else { return nil }
+      return slot.sample
+    }
+  }
+
   func snapshot(atHostTimeUs now: Int64) -> YlPresentationClockSnapshot {
     lock.withLock {
       var valid = false
@@ -109,13 +129,13 @@ final class YlIsolatedAudioClock {
             frozenPosition = Int64(position); valid = true
           }
         } else if let slot {
-          let age = max(abs(Double(now) - Double(slot.sample.hostTimeUs)), max(0, Double(now) - Double(slot.received)))
+          let age = slot.age(at: now)
           observed.maximumAgeSeconds = max(observed.maximumAgeSeconds, age / 1_000_000)
-          if age <= 100_000, let position = slot.sample.position(atHostTimeUs: now) {
+          if age <= Self.maximumAgeUs, let position = slot.sample.position(atHostTimeUs: now) {
             frozenPosition = position; valid = true
           }
         }
-        let expired = slot != nil || Double(now) - Double(waitingSince) > 100_000
+        let expired = slot != nil || Double(now) - Double(waitingSince) > Self.maximumAgeUs
         if !valid, expired, !stale { observed.staleEvents += 1; stale = true }
         if valid { stale = false }
       }

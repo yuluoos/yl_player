@@ -1,0 +1,336 @@
+{
+  "baselineCommit": "7c019668167186ecbb822c7ac587fcf1dffb3d4d",
+  "previousSource": "fa676c8108ee2ed9e7e750dc0c0b98880c8e7428049cb2fd9a1cb0eec6d50bf5",
+  "source": "173b9269fa5a8ee06b42725086c52b6a78d323edd9f1fc078e01c19dea351b31",
+  "changedProductFiles": [
+    "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Engines/DashProgram/YlDashProgramBackend.swift",
+    "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/Clock/YlIsolatedAudioClock.swift",
+    "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/Clock/YlMediaClock.swift"
+  ],
+  "scope": [
+    "The iOS DASH display callback no longer performs a second synchronous native audio clock read. Diagnostics reuse the raw renderer sample accepted on the isolated queue, gated by playback state, Period generation, observation type and timestamp freshness.",
+    "The shared clock stores the same sample and receipt timestamp. Its age calculation, 100 ms expiry, scheduler projection, end-of-stream handling and control invalidation are unchanged. The new accessor does not advance playback or acquire a native audio resource.",
+    "No changes to public commands, decoder selection, authorization, network policy, source routing, subtitle handling, errors, DRM, buffer ownership or Android. The macOS DASH callback retains its original read path.",
+    "Existing passing declarations and artifacts were verified against their previous source. Native regression checks cover iOS playback, Period switches, seeks, PCM output, clock behavior and resource release. Physical output, the complete device matrix and long playback remain open."
+  ],
+  "reviewed": [
+    {
+      "platform": "ios",
+      "requirement": "CAP-RTMP",
+      "previousAcceptance": "ios-cap-rtmp-audio-qos-1221",
+      "verifiedArtifacts": 23
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-01",
+      "previousAcceptance": "android-err-01-audio-qos-1221",
+      "verifiedArtifacts": 28
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-01",
+      "previousAcceptance": "ios-err-01-audio-qos-1221",
+      "verifiedArtifacts": 33
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-01",
+      "previousAcceptance": "macos-err-01-audio-qos-1221",
+      "verifiedArtifacts": 33
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-02",
+      "previousAcceptance": "android-err-02-audio-qos-1221",
+      "verifiedArtifacts": 50
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-02",
+      "previousAcceptance": "ios-err-02-audio-qos-1221",
+      "verifiedArtifacts": 41
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-02",
+      "previousAcceptance": "macos-err-02-audio-qos-1221",
+      "verifiedArtifacts": 35
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-03",
+      "previousAcceptance": "android-err-03-audio-qos-1221",
+      "verifiedArtifacts": 43
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-03",
+      "previousAcceptance": "ios-err-03-audio-qos-1221",
+      "verifiedArtifacts": 40
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-03",
+      "previousAcceptance": "macos-err-03-audio-qos-1221",
+      "verifiedArtifacts": 34
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-04",
+      "previousAcceptance": "android-err-04-audio-qos-1221",
+      "verifiedArtifacts": 34
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-04",
+      "previousAcceptance": "ios-err-04-audio-qos-1221",
+      "verifiedArtifacts": 34
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-04",
+      "previousAcceptance": "macos-err-04-audio-qos-1221",
+      "verifiedArtifacts": 35
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-05",
+      "previousAcceptance": "android-err-05-audio-qos-1221",
+      "verifiedArtifacts": 34
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-05",
+      "previousAcceptance": "ios-err-05-audio-qos-1221",
+      "verifiedArtifacts": 34
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-05",
+      "previousAcceptance": "macos-err-05-audio-qos-1221",
+      "verifiedArtifacts": 35
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-06",
+      "previousAcceptance": "android-err-06-audio-qos-1221",
+      "verifiedArtifacts": 43
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-06",
+      "previousAcceptance": "ios-err-06-audio-qos-1221",
+      "verifiedArtifacts": 35
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-06",
+      "previousAcceptance": "macos-err-06-audio-qos-1221",
+      "verifiedArtifacts": 35
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-08",
+      "previousAcceptance": "ios-err-08-audio-qos-1221",
+      "verifiedArtifacts": 39
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-08",
+      "previousAcceptance": "macos-err-08-audio-qos-1221",
+      "verifiedArtifacts": 36
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-09",
+      "previousAcceptance": "android-err-09-audio-qos-1221",
+      "verifiedArtifacts": 23
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-09",
+      "previousAcceptance": "ios-err-09-audio-qos-1221",
+      "verifiedArtifacts": 24
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-09",
+      "previousAcceptance": "macos-err-09-audio-qos-1221",
+      "verifiedArtifacts": 24
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-10",
+      "previousAcceptance": "android-err-10-audio-qos-1221",
+      "verifiedArtifacts": 43
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-10",
+      "previousAcceptance": "ios-err-10-audio-qos-1221",
+      "verifiedArtifacts": 33
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-10",
+      "previousAcceptance": "macos-err-10-audio-qos-1221",
+      "verifiedArtifacts": 33
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-11",
+      "previousAcceptance": "android-err-11-audio-qos-1221",
+      "verifiedArtifacts": 43
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-11",
+      "previousAcceptance": "ios-err-11-audio-qos-1221",
+      "verifiedArtifacts": 33
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-11",
+      "previousAcceptance": "macos-err-11-audio-qos-1221",
+      "verifiedArtifacts": 33
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-12",
+      "previousAcceptance": "android-err-12-audio-qos-1221",
+      "verifiedArtifacts": 51
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-12",
+      "previousAcceptance": "ios-err-12-audio-qos-1221",
+      "verifiedArtifacts": 45
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-12",
+      "previousAcceptance": "macos-err-12-audio-qos-1221",
+      "verifiedArtifacts": 36
+    },
+    {
+      "platform": "android",
+      "requirement": "REG-API",
+      "previousAcceptance": "android-reg-api-audio-qos-1221",
+      "verifiedArtifacts": 41
+    },
+    {
+      "platform": "ios",
+      "requirement": "REG-API",
+      "previousAcceptance": "ios-reg-api-audio-qos-1221",
+      "verifiedArtifacts": 44
+    },
+    {
+      "platform": "macos",
+      "requirement": "REG-API",
+      "previousAcceptance": "macos-reg-api-audio-qos-1221",
+      "verifiedArtifacts": 35
+    },
+    {
+      "platform": "ios",
+      "requirement": "REG-BUF",
+      "previousAcceptance": "ios-reg-buf-audio-qos-1221",
+      "verifiedArtifacts": 43
+    },
+    {
+      "platform": "macos",
+      "requirement": "REG-BUF",
+      "previousAcceptance": "macos-reg-buf-audio-qos-1221",
+      "verifiedArtifacts": 34
+    },
+    {
+      "platform": "ios",
+      "requirement": "REG-DEC",
+      "previousAcceptance": "ios-reg-dec-audio-qos-1221",
+      "verifiedArtifacts": 38
+    },
+    {
+      "platform": "macos",
+      "requirement": "REG-DEC",
+      "previousAcceptance": "macos-reg-dec-audio-qos-1221",
+      "verifiedArtifacts": 35
+    },
+    {
+      "platform": "android",
+      "requirement": "REG-LIFE",
+      "previousAcceptance": "android-reg-life-audio-qos-1221",
+      "verifiedArtifacts": 43
+    },
+    {
+      "platform": "ios",
+      "requirement": "REG-LIFE",
+      "previousAcceptance": "ios-reg-life-audio-qos-1221",
+      "verifiedArtifacts": 47
+    },
+    {
+      "platform": "macos",
+      "requirement": "REG-LIFE",
+      "previousAcceptance": "macos-reg-life-audio-qos-1221",
+      "verifiedArtifacts": 39
+    },
+    {
+      "platform": "android",
+      "requirement": "REG-NET",
+      "previousAcceptance": "android-reg-net-audio-qos-1221",
+      "verifiedArtifacts": 42
+    },
+    {
+      "platform": "ios",
+      "requirement": "REG-NET",
+      "previousAcceptance": "ios-reg-net-audio-qos-1221",
+      "verifiedArtifacts": 44
+    },
+    {
+      "platform": "macos",
+      "requirement": "REG-NET",
+      "previousAcceptance": "macos-reg-net-audio-qos-1221",
+      "verifiedArtifacts": 36
+    }
+  ],
+  "newEvidence": [
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-dash-sync/after-cases.json",
+      "sha256": "ba5859f6daaa350659915db24c1e92545493fceb0e37d5980cf460e0bdf6381a"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-dash-sync/after-summary.json",
+      "sha256": "01df933dc797e85172bc04ac3d1d466220d783944414fa65e25a22c4a205ae9f"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-dash-sync/after.jsonl",
+      "sha256": "6ce32b01765f5b8130d5ccf9f5c18d60313738e14a54ebed171490d34e98b069"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-dash-sync/before-summary.json",
+      "sha256": "a2b196c659e33ef9bc98d0ebab51551c772143dd93ff9205e7fe7d7bf77978ec"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-dash-sync/before.jsonl",
+      "sha256": "d5718f3ad878006f580d153fa5992f21468fcfe8e517b13092170423750c50f2"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-dash-sync/comparison.json",
+      "sha256": "f2f5748833b001ad49fff5ca0b9de1026582491647543925dc1811a7b52b4cbd"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-dash-sync/diagnosis.json",
+      "sha256": "a9bcb7e59ff3ac5d5d016a245a277468d05a1c4acfd59c81294ea34cd01e8350"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-dash-sync/physical-cases.json",
+      "sha256": "a52d805a812fa1c0fb796ace22eb953816162d2632699649f41c8de80a34fc55"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-dash-sync/physical-summary.json",
+      "sha256": "d6c1d331f6085ce3c85e8132f07ca4bbd10dd26d708082bd3bdb617e5ac105dd"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-dash-sync/physical.jsonl",
+      "sha256": "9816557c355b02a4cfe7d794d8c2bf4f700422027ec3da03460a5a0b456c7885"
+    }
+  ]
+}

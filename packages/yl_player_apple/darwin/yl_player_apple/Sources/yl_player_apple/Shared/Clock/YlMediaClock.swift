@@ -55,6 +55,10 @@ final class YlMediaClock {
   }
   private var isolatedClock: YlIsolatedAudioClock? { lock.withLock { isolated } }
 
+  func runningAudioSample(generation: UInt64, atHostTimeUs now: Int64) -> YlAudioClockSample? {
+    isolatedClock?.runningSample(generation: generation, atHostTimeUs: now)
+  }
+
   func anchorAudio(ptsUs: Int64, sampleTime: Int64) {
     anchorAudio(ptsUs: ptsUs, sampleTime: sampleTime, preservingPause: false)
   }

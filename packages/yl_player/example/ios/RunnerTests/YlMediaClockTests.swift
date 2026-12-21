@@ -3,6 +3,32 @@
 import XCTest
 
 final class YlMediaClockTests: XCTestCase {
+  func testRunningAudioEvidenceUsesOnlyFreshAcceptedSamplesWithoutRereadingOutput() {
+    let queue = DispatchQueue(label: "test.dash.audio-observation")
+    let sample = YlAudioClockSample(generation: 1, positionUs: 500_000, hostTimeUs: 1_020_000,
+      lowerBoundUs: 0, upperBoundUs: 900_000, rate: 1)
+    let reader = DispatchSpecificKey<Bool>()
+    queue.setSpecific(key: reader, value: true)
+    let clock = YlIsolatedAudioClock(read: { generation in
+      XCTAssertEqual(DispatchQueue.getSpecific(key: reader), true)
+      if generation == 1 { return .running(sample) }
+      return .silence(.init(generation: generation, positionUs: 500_000, hostTimeUs: 1_000_000,
+        lowerBoundUs: 500_000, upperBoundUs: 500_000, rate: 1))
+    }, hostTimeUs: { 1_000_000 }, queue: queue)
+    defer { clock.stop() }
+    clock.configure(generation: 1, positionUs: 0, rate: 1, playing: true)
+    queue.sync {}
+    XCTAssertEqual(clock.runningSample(generation: 1, atHostTimeUs: 1_000_000), sample)
+    XCTAssertNil(clock.runningSample(generation: 2, atHostTimeUs: 1_000_000))
+    XCTAssertNil(clock.runningSample(generation: 1, atHostTimeUs: 1_100_001))
+    XCTAssertNil(clock.runningSample(generation: 1, atHostTimeUs: 919_999))
+    clock.invalidate()
+    XCTAssertNil(clock.runningSample(generation: 1, atHostTimeUs: 1_000_000))
+    clock.configure(generation: 2, positionUs: 0, rate: 1, playing: true)
+    queue.sync {}
+    XCTAssertNil(clock.runningSample(generation: 2, atHostTimeUs: 1_000_000))
+  }
+
   func testVideoOnlyClockTracksRatePauseAndSeek() {
     let clock = YlMediaClock()
     clock.seek(to: 2_000_000)

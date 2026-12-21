@@ -1,0 +1,42 @@
+{
+  "sameFixtureRunEpochAndPts": true,
+  "reference": "2026-12-21-ios-audio-priority/joint.jsonl",
+  "measurements": {
+    "historical": {
+      "pairs": 1548,
+      "maxAbsoluteDeltaUs": 43765,
+      "maxTimestampDistanceUs": 44289,
+      "manifestFirstRunDeltasUs": {
+        "3000000": -43765,
+        "5916667": -14376
+      }
+    },
+    "before": {
+      "pairs": 1548,
+      "maxAbsoluteDeltaUs": 30958,
+      "maxTimestampDistanceUs": 44172,
+      "manifestFirstRunDeltasUs": {
+        "3000000": -12782,
+        "5916667": -30958
+      }
+    },
+    "after": {
+      "pairs": 1548,
+      "maxAbsoluteDeltaUs": 15435,
+      "maxTimestampDistanceUs": 43941,
+      "manifestFirstRunDeltasUs": {
+        "3000000": -12694,
+        "5916667": -9067
+      }
+    },
+    "physical": {
+      "pairs": 1548,
+      "maxAbsoluteDeltaUs": 15062,
+      "maxTimestampDistanceUs": 43275,
+      "manifestFirstRunDeltasUs": {
+        "3000000": -6933,
+        "5916667": -11881
+      }
+    }
+  }
+}
