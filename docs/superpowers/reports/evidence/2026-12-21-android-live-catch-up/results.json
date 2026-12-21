@@ -1,0 +1,845 @@
+{
+  "baselineCommit": "85fd9277929ea43cab13577f5acfd766d107c9c1",
+  "sourceHash": "2d24cf4cbc19f87c2dba9dab2816146e122f876bb9b75e48827653b3e5ece0ac",
+  "device": {
+    "model": "STF-AL00",
+    "apiLevel": 28,
+    "os": "Android 9",
+    "mode": "isolated Flutter Debug, volume zero, USB loopback"
+  },
+  "offlineDifferences": [
+    "packages/yl_player/analysis_options.yaml",
+    "packages/yl_player_android/analysis_options.yaml",
+    "packages/yl_player_apple/analysis_options.yaml",
+    "packages/yl_player_platform_interface/analysis_options.yaml",
+    "pubspec.lock"
+  ],
+  "runs": {
+    "edgered": {
+      "config": {
+        "RUN": "stf-edgered-1221",
+        "PROTOCOL": "hls",
+        "OWNED": "true",
+        "MEDIA_SHA256": "cfe009b1b03b6cacf4ae9f037eed4441a32b99508d4fabccb429bea439cf570b",
+        "PROFILE": "owned-unshaped-v1",
+        "PROFILE_SHA256": "34dc6fcf1c14c72f679715e4e1c97784fdf7317958a26616ba41f236c78dc364",
+        "exitCode": 1,
+        "cleaned": true,
+        "hostExit": 0,
+        "apkSha256": "ca1a9b7b5ac70b72e9b514f4907b48e4b510976d650f22b7b274789aa079c331"
+      },
+      "server": {
+        "schemaVersion": 1,
+        "runId": "stf-edgered-1221",
+        "protocol": "hls",
+        "sourceSha256": "cfe009b1b03b6cacf4ae9f037eed4441a32b99508d4fabccb429bea439cf570b",
+        "profileId": "owned-unshaped-v1",
+        "profileSha256": "34dc6fcf1c14c72f679715e4e1c97784fdf7317958a26616ba41f236c78dc364",
+        "connections": 46,
+        "cleaned": true,
+        "endToEndLatencyUs": null,
+        "physicalOutputVerified": false,
+        "hlsWindowSegments": 36,
+        "programDateTime": true
+      },
+      "requests": 45,
+      "lastSlowSample": {
+        "stage": "hold",
+        "elapsedMs": 13398,
+        "status": "playing",
+        "liveOffsetMs": 11055,
+        "positionMs": 26064
+      },
+      "firstRecoveredSample": null,
+      "lastSample": {
+        "stage": "normal",
+        "elapsedMs": 21595,
+        "status": "playing",
+        "liveOffsetMs": 11290,
+        "positionMs": 25847
+      },
+      "sampleCount": 84
+    },
+    "edgegreen": {
+      "config": {
+        "RUN": "stf-edgegreen-1221",
+        "PROTOCOL": "hls",
+        "OWNED": "true",
+        "MEDIA_SHA256": "cfe009b1b03b6cacf4ae9f037eed4441a32b99508d4fabccb429bea439cf570b",
+        "PROFILE": "owned-unshaped-v1",
+        "PROFILE_SHA256": "34dc6fcf1c14c72f679715e4e1c97784fdf7317958a26616ba41f236c78dc364",
+        "exitCode": 0,
+        "cleaned": true,
+        "hostExit": 0,
+        "apkSha256": "7acee3c627d1e6ecd16e4f0fbd5e4b27a1e0b67d7fb5d2b58ce3cca742dc81dc"
+      },
+      "server": {
+        "schemaVersion": 1,
+        "runId": "stf-edgegreen-1221",
+        "protocol": "hls",
+        "sourceSha256": "cfe009b1b03b6cacf4ae9f037eed4441a32b99508d4fabccb429bea439cf570b",
+        "profileId": "owned-unshaped-v1",
+        "profileSha256": "34dc6fcf1c14c72f679715e4e1c97784fdf7317958a26616ba41f236c78dc364",
+        "connections": 35,
+        "cleaned": true,
+        "endToEndLatencyUs": null,
+        "physicalOutputVerified": false,
+        "hlsWindowSegments": 36,
+        "programDateTime": true
+      },
+      "requests": 35,
+      "lastSlowSample": {
+        "stage": "hold",
+        "elapsedMs": 13909,
+        "status": "playing",
+        "liveOffsetMs": 11081,
+        "positionMs": 26350
+      },
+      "firstRecoveredSample": {
+        "stage": "normal",
+        "elapsedMs": 14691,
+        "status": "playing",
+        "liveOffsetMs": 4817,
+        "positionMs": 33416
+      },
+      "lastSample": {
+        "stage": "normal",
+        "elapsedMs": 14691,
+        "status": "playing",
+        "liveOffsetMs": 4817,
+        "positionMs": 33416
+      },
+      "sampleCount": 57
+    },
+    "hls2": {
+      "config": {
+        "RUN": "stf-hls2-1221",
+        "PROTOCOL": "hls",
+        "OWNED": "true",
+        "MEDIA_SHA256": "cfe009b1b03b6cacf4ae9f037eed4441a32b99508d4fabccb429bea439cf570b",
+        "PROFILE": "stall-and-recover-v1",
+        "PROFILE_SHA256": "ba08dcca1a8807a2abb71e2f71f9ffc643f1a8df87fc6c07ae21143264e2300b",
+        "exitCode": 1,
+        "cleaned": true,
+        "hostExit": 0,
+        "apkSha256": "9584a03fd73294d46a5bf07cb4586f2d2aa923a204eacf9201d11b42c7debf0c"
+      },
+      "server": {
+        "schemaVersion": 1,
+        "runId": "stf-hls2-1221",
+        "protocol": "hls",
+        "sourceSha256": "cfe009b1b03b6cacf4ae9f037eed4441a32b99508d4fabccb429bea439cf570b",
+        "profileId": "stall-and-recover-v1",
+        "profileSha256": "ba08dcca1a8807a2abb71e2f71f9ffc643f1a8df87fc6c07ae21143264e2300b",
+        "connections": 26,
+        "cleaned": true,
+        "endToEndLatencyUs": null,
+        "physicalOutputVerified": false
+      },
+      "requests": 26,
+      "result": {
+        "schemaVersion": 2,
+        "sessionId": "a1-s1",
+        "sampleCount": 48,
+        "profileId": "stall-and-recover-v1",
+        "profileHash": "ba08dcca1a8807a2abb71e2f71f9ffc643f1a8df87fc6c07ae21143264e2300b",
+        "rapidSwitchVerified": false,
+        "staleStopVerified": false,
+        "endToEndLatencyUs": null,
+        "runId": "stf-hls2-1221",
+        "protocol": "hls",
+        "declaredMediaHash": "cfe009b1b03b6cacf4ae9f037eed4441a32b99508d4fabccb429bea439cf570b",
+        "platform": "android",
+        "buildMode": "debug",
+        "outcome": "failed",
+        "stage": "paused-low",
+        "appLifecycle": [
+          {
+            "elapsedUs": 0,
+            "state": "resumed"
+          }
+        ],
+        "failureKind": "TestFailure",
+        "failureCode": null,
+        "cleaned": true,
+        "commits": [
+          {
+            "mode": "lowLatency",
+            "startedUs": 14728673,
+            "elapsedUs": 14809743,
+            "revision": 54
+          }
+        ],
+        "endToEndLatency": "unavailable",
+        "evidence": "public-state-only"
+      },
+      "sampleCount": 48
+    },
+    "observe": {
+      "config": {
+        "RUN": "stf-observe-1221",
+        "PROTOCOL": "hls",
+        "OWNED": "true",
+        "MEDIA_SHA256": "cfe009b1b03b6cacf4ae9f037eed4441a32b99508d4fabccb429bea439cf570b",
+        "PROFILE": "stall-and-recover-v1",
+        "PROFILE_SHA256": "ba08dcca1a8807a2abb71e2f71f9ffc643f1a8df87fc6c07ae21143264e2300b",
+        "exitCode": 1,
+        "cleaned": true,
+        "hostExit": 0,
+        "apkSha256": "060569b9d574f7a98c71497821c3d432a6ed218ff8c82f0267a087b74b7bfe6d"
+      },
+      "server": {
+        "schemaVersion": 1,
+        "runId": "stf-observe-1221",
+        "protocol": "hls",
+        "sourceSha256": "cfe009b1b03b6cacf4ae9f037eed4441a32b99508d4fabccb429bea439cf570b",
+        "profileId": "stall-and-recover-v1",
+        "profileSha256": "ba08dcca1a8807a2abb71e2f71f9ffc643f1a8df87fc6c07ae21143264e2300b",
+        "connections": 24,
+        "cleaned": true,
+        "endToEndLatencyUs": null,
+        "physicalOutputVerified": false
+      },
+      "requests": 24,
+      "pauseTrace": [
+        "YL_PAUSE before buffering 53",
+        "YL_PAUSE ack buffering 53",
+        "YL_PAUSE mode buffering 55"
+      ],
+      "result": {
+        "schemaVersion": 2,
+        "sessionId": "a1-s1",
+        "sampleCount": 48,
+        "profileId": "stall-and-recover-v1",
+        "profileHash": "ba08dcca1a8807a2abb71e2f71f9ffc643f1a8df87fc6c07ae21143264e2300b",
+        "rapidSwitchVerified": false,
+        "staleStopVerified": false,
+        "endToEndLatencyUs": null,
+        "runId": "stf-observe-1221",
+        "protocol": "hls",
+        "declaredMediaHash": "cfe009b1b03b6cacf4ae9f037eed4441a32b99508d4fabccb429bea439cf570b",
+        "platform": "android",
+        "buildMode": "debug",
+        "outcome": "failed",
+        "stage": "paused-low",
+        "appLifecycle": [
+          {
+            "elapsedUs": 0,
+            "state": "resumed"
+          }
+        ],
+        "failureKind": "TestFailure",
+        "failureCode": null,
+        "cleaned": true,
+        "commits": [
+          {
+            "mode": "lowLatency",
+            "startedUs": 14895089,
+            "elapsedUs": 14946720,
+            "revision": 55
+          }
+        ],
+        "endToEndLatency": "unavailable",
+        "evidence": "public-state-only"
+      },
+      "sampleCount": 48
+    },
+    "flv": {
+      "config": {
+        "RUN": "stf-flv-1221",
+        "PROTOCOL": "flv",
+        "OWNED": "true",
+        "MEDIA_SHA256": "cfe009b1b03b6cacf4ae9f037eed4441a32b99508d4fabccb429bea439cf570b",
+        "PROFILE": "stall-and-recover-v1",
+        "PROFILE_SHA256": "ba08dcca1a8807a2abb71e2f71f9ffc643f1a8df87fc6c07ae21143264e2300b",
+        "exitCode": 0,
+        "cleaned": true,
+        "hostExit": 0,
+        "apkSha256": "e7e5c7e0b6a1c01f49fc1193ab6fcfb852b82d28357e3fbd9b4c1ca082df85ec"
+      },
+      "server": {
+        "schemaVersion": 1,
+        "runId": "stf-flv-1221",
+        "protocol": "flv",
+        "sourceSha256": "cfe009b1b03b6cacf4ae9f037eed4441a32b99508d4fabccb429bea439cf570b",
+        "profileId": "stall-and-recover-v1",
+        "profileSha256": "ba08dcca1a8807a2abb71e2f71f9ffc643f1a8df87fc6c07ae21143264e2300b",
+        "connections": 3,
+        "cleaned": true,
+        "endToEndLatencyUs": null,
+        "physicalOutputVerified": false
+      },
+      "requests": 3,
+      "result": {
+        "schemaVersion": 2,
+        "sessionId": "a1-s1",
+        "sampleCount": 203,
+        "profileId": "stall-and-recover-v1",
+        "profileHash": "ba08dcca1a8807a2abb71e2f71f9ffc643f1a8df87fc6c07ae21143264e2300b",
+        "rapidSwitchVerified": true,
+        "staleStopVerified": true,
+        "endToEndLatencyUs": null,
+        "runId": "stf-flv-1221",
+        "protocol": "flv",
+        "declaredMediaHash": "cfe009b1b03b6cacf4ae9f037eed4441a32b99508d4fabccb429bea439cf570b",
+        "platform": "android",
+        "buildMode": "debug",
+        "outcome": "completed",
+        "stage": "stop",
+        "appLifecycle": [
+          {
+            "elapsedUs": 0,
+            "state": "resumed"
+          }
+        ],
+        "failureKind": null,
+        "failureCode": null,
+        "cleaned": true,
+        "commits": [
+          {
+            "mode": "lowLatency",
+            "startedUs": 17284901,
+            "elapsedUs": 17384636,
+            "revision": 68
+          },
+          {
+            "mode": "smoothPlayback",
+            "startedUs": 44930921,
+            "elapsedUs": 44969098,
+            "revision": 187
+          }
+        ],
+        "endToEndLatency": "unavailable",
+        "evidence": "public-state-only"
+      },
+      "paused": {
+        "runId": "stf-flv-1221",
+        "sessionId": "a1-s1",
+        "stage": "paused-low",
+        "elapsedUs": 17385063,
+        "revision": 68,
+        "status": "paused",
+        "mode": "lowLatency",
+        "positionUs": 10879000,
+        "mediaClockUs": 10879000,
+        "liveOffsetUs": null,
+        "managedBufferedUs": 2299000,
+        "rebufferCount": 1,
+        "rebufferUs": 3827000,
+        "reconnectCount": null,
+        "failed": false,
+        "endToEndLatencyUs": null
+      },
+      "afterResume": {
+        "runId": "stf-flv-1221",
+        "sessionId": "a1-s1",
+        "stage": "low",
+        "elapsedUs": 17430164,
+        "revision": 69,
+        "status": "playing",
+        "mode": "lowLatency",
+        "positionUs": 10879000,
+        "mediaClockUs": 10879000,
+        "liveOffsetUs": null,
+        "managedBufferedUs": 2299000,
+        "rebufferCount": 1,
+        "rebufferUs": 3827000,
+        "reconnectCount": null,
+        "failed": false,
+        "endToEndLatencyUs": null
+      },
+      "firstPlaying": {
+        "runId": "stf-flv-1221",
+        "sessionId": "a1-s1",
+        "stage": "low",
+        "elapsedUs": 17430164,
+        "revision": 69,
+        "status": "playing",
+        "mode": "lowLatency",
+        "positionUs": 10879000,
+        "mediaClockUs": 10879000,
+        "liveOffsetUs": null,
+        "managedBufferedUs": 2299000,
+        "rebufferCount": 1,
+        "rebufferUs": 3827000,
+        "reconnectCount": null,
+        "failed": false,
+        "endToEndLatencyUs": null
+      },
+      "sampleCount": 203
+    },
+    "hlsfinal": {
+      "config": {
+        "RUN": "stf-hlsfinal-1221",
+        "PROTOCOL": "hls",
+        "OWNED": "true",
+        "MEDIA_SHA256": "cfe009b1b03b6cacf4ae9f037eed4441a32b99508d4fabccb429bea439cf570b",
+        "PROFILE": "stall-and-recover-v1",
+        "PROFILE_SHA256": "ba08dcca1a8807a2abb71e2f71f9ffc643f1a8df87fc6c07ae21143264e2300b",
+        "exitCode": 0,
+        "cleaned": true,
+        "hostExit": 0,
+        "apkSha256": "1ada3559642f9b582541763781fba81f6a7c7ad7bc81232e999e058258c59909"
+      },
+      "server": {
+        "schemaVersion": 1,
+        "runId": "stf-hlsfinal-1221",
+        "protocol": "hls",
+        "sourceSha256": "cfe009b1b03b6cacf4ae9f037eed4441a32b99508d4fabccb429bea439cf570b",
+        "profileId": "stall-and-recover-v1",
+        "profileSha256": "ba08dcca1a8807a2abb71e2f71f9ffc643f1a8df87fc6c07ae21143264e2300b",
+        "connections": 113,
+        "cleaned": true,
+        "endToEndLatencyUs": null,
+        "physicalOutputVerified": false
+      },
+      "requests": 113,
+      "result": {
+        "schemaVersion": 2,
+        "sessionId": "a1-s1",
+        "sampleCount": 193,
+        "profileId": "stall-and-recover-v1",
+        "profileHash": "ba08dcca1a8807a2abb71e2f71f9ffc643f1a8df87fc6c07ae21143264e2300b",
+        "rapidSwitchVerified": true,
+        "staleStopVerified": true,
+        "endToEndLatencyUs": null,
+        "runId": "stf-hlsfinal-1221",
+        "protocol": "hls",
+        "declaredMediaHash": "cfe009b1b03b6cacf4ae9f037eed4441a32b99508d4fabccb429bea439cf570b",
+        "platform": "android",
+        "buildMode": "debug",
+        "outcome": "completed",
+        "stage": "stop",
+        "appLifecycle": [
+          {
+            "elapsedUs": 0,
+            "state": "resumed"
+          }
+        ],
+        "failureKind": null,
+        "failureCode": null,
+        "cleaned": true,
+        "commits": [
+          {
+            "mode": "lowLatency",
+            "startedUs": 14533097,
+            "elapsedUs": 14648239,
+            "revision": 56
+          },
+          {
+            "mode": "smoothPlayback",
+            "startedUs": 42125765,
+            "elapsedUs": 42167972,
+            "revision": 170
+          }
+        ],
+        "endToEndLatency": "unavailable",
+        "evidence": "public-state-only"
+      },
+      "paused": {
+        "runId": "stf-hlsfinal-1221",
+        "sessionId": "a1-s1",
+        "stage": "paused-low",
+        "elapsedUs": 14648599,
+        "revision": 56,
+        "status": "paused",
+        "mode": "lowLatency",
+        "positionUs": 5817000,
+        "mediaClockUs": 14947000,
+        "liveOffsetUs": null,
+        "managedBufferedUs": 276000,
+        "rebufferCount": 1,
+        "rebufferUs": 262000,
+        "reconnectCount": null,
+        "failed": false,
+        "endToEndLatencyUs": null
+      },
+      "afterResume": {
+        "runId": "stf-hlsfinal-1221",
+        "sessionId": "a1-s1",
+        "stage": "low",
+        "elapsedUs": 14684581,
+        "revision": 57,
+        "status": "buffering",
+        "mode": "lowLatency",
+        "positionUs": 5817000,
+        "mediaClockUs": 14947000,
+        "liveOffsetUs": null,
+        "managedBufferedUs": 276000,
+        "rebufferCount": 2,
+        "rebufferUs": 267000,
+        "reconnectCount": null,
+        "failed": false,
+        "endToEndLatencyUs": null
+      },
+      "firstPlaying": {
+        "runId": "stf-hlsfinal-1221",
+        "sessionId": "a1-s1",
+        "stage": "low",
+        "elapsedUs": 16971446,
+        "revision": 67,
+        "status": "playing",
+        "mode": "lowLatency",
+        "positionUs": 0,
+        "mediaClockUs": 15097000,
+        "liveOffsetUs": null,
+        "managedBufferedUs": 1041000,
+        "rebufferCount": 2,
+        "rebufferUs": 2303000,
+        "reconnectCount": null,
+        "failed": false,
+        "endToEndLatencyUs": null
+      },
+      "sampleCount": 193
+    },
+    "flvfinal": {
+      "config": {
+        "RUN": "stf-flvfinal-1221",
+        "PROTOCOL": "flv",
+        "OWNED": "true",
+        "MEDIA_SHA256": "cfe009b1b03b6cacf4ae9f037eed4441a32b99508d4fabccb429bea439cf570b",
+        "PROFILE": "stall-and-recover-v1",
+        "PROFILE_SHA256": "ba08dcca1a8807a2abb71e2f71f9ffc643f1a8df87fc6c07ae21143264e2300b",
+        "exitCode": 0,
+        "cleaned": true,
+        "hostExit": 0,
+        "apkSha256": "6eab5ba6f1757865e6427d9a3d71843f3b7832282905d87086b6da4e4378b43e"
+      },
+      "server": {
+        "schemaVersion": 1,
+        "runId": "stf-flvfinal-1221",
+        "protocol": "flv",
+        "sourceSha256": "cfe009b1b03b6cacf4ae9f037eed4441a32b99508d4fabccb429bea439cf570b",
+        "profileId": "stall-and-recover-v1",
+        "profileSha256": "ba08dcca1a8807a2abb71e2f71f9ffc643f1a8df87fc6c07ae21143264e2300b",
+        "connections": 3,
+        "cleaned": true,
+        "endToEndLatencyUs": null,
+        "physicalOutputVerified": false
+      },
+      "requests": 3,
+      "result": {
+        "schemaVersion": 2,
+        "sessionId": "a1-s1",
+        "sampleCount": 204,
+        "profileId": "stall-and-recover-v1",
+        "profileHash": "ba08dcca1a8807a2abb71e2f71f9ffc643f1a8df87fc6c07ae21143264e2300b",
+        "rapidSwitchVerified": true,
+        "staleStopVerified": true,
+        "endToEndLatencyUs": null,
+        "runId": "stf-flvfinal-1221",
+        "protocol": "flv",
+        "declaredMediaHash": "cfe009b1b03b6cacf4ae9f037eed4441a32b99508d4fabccb429bea439cf570b",
+        "platform": "android",
+        "buildMode": "debug",
+        "outcome": "completed",
+        "stage": "stop",
+        "appLifecycle": [
+          {
+            "elapsedUs": 0,
+            "state": "resumed"
+          }
+        ],
+        "failureKind": null,
+        "failureCode": null,
+        "cleaned": true,
+        "commits": [
+          {
+            "mode": "lowLatency",
+            "startedUs": 17306723,
+            "elapsedUs": 17426176,
+            "revision": 68
+          },
+          {
+            "mode": "smoothPlayback",
+            "startedUs": 45031359,
+            "elapsedUs": 45062624,
+            "revision": 185
+          }
+        ],
+        "endToEndLatency": "unavailable",
+        "evidence": "public-state-only"
+      },
+      "paused": {
+        "runId": "stf-flvfinal-1221",
+        "sessionId": "a1-s1",
+        "stage": "paused-low",
+        "elapsedUs": 17426713,
+        "revision": 68,
+        "status": "paused",
+        "mode": "lowLatency",
+        "positionUs": 10863000,
+        "mediaClockUs": 10863000,
+        "liveOffsetUs": null,
+        "managedBufferedUs": 2251000,
+        "rebufferCount": 1,
+        "rebufferUs": 4115000,
+        "reconnectCount": null,
+        "failed": false,
+        "endToEndLatencyUs": null
+      },
+      "afterResume": {
+        "runId": "stf-flvfinal-1221",
+        "sessionId": "a1-s1",
+        "stage": "low",
+        "elapsedUs": 17485945,
+        "revision": 69,
+        "status": "playing",
+        "mode": "lowLatency",
+        "positionUs": 10863000,
+        "mediaClockUs": 10863000,
+        "liveOffsetUs": null,
+        "managedBufferedUs": 2251000,
+        "rebufferCount": 1,
+        "rebufferUs": 4115000,
+        "reconnectCount": null,
+        "failed": false,
+        "endToEndLatencyUs": null
+      },
+      "firstPlaying": {
+        "runId": "stf-flvfinal-1221",
+        "sessionId": "a1-s1",
+        "stage": "low",
+        "elapsedUs": 17485945,
+        "revision": 69,
+        "status": "playing",
+        "mode": "lowLatency",
+        "positionUs": 10863000,
+        "mediaClockUs": 10863000,
+        "liveOffsetUs": null,
+        "managedBufferedUs": 2251000,
+        "rebufferCount": 1,
+        "rebufferUs": 4115000,
+        "reconnectCount": null,
+        "failed": false,
+        "endToEndLatencyUs": null
+      },
+      "sampleCount": 204
+    },
+    "edgefinal": {
+      "config": {
+        "RUN": "stf-edgefinal-1221",
+        "PROTOCOL": "hls",
+        "OWNED": "true",
+        "MEDIA_SHA256": "cfe009b1b03b6cacf4ae9f037eed4441a32b99508d4fabccb429bea439cf570b",
+        "PROFILE": "owned-unshaped-v1",
+        "PROFILE_SHA256": "34dc6fcf1c14c72f679715e4e1c97784fdf7317958a26616ba41f236c78dc364",
+        "exitCode": 0,
+        "cleaned": true,
+        "hostExit": 0,
+        "apkSha256": "45eb9e9223f37099c480a00ce829084dcc0eeda713e0d7f2b11e1d80464045bc"
+      },
+      "server": {
+        "schemaVersion": 1,
+        "runId": "stf-edgefinal-1221",
+        "protocol": "hls",
+        "sourceSha256": "cfe009b1b03b6cacf4ae9f037eed4441a32b99508d4fabccb429bea439cf570b",
+        "profileId": "owned-unshaped-v1",
+        "profileSha256": "34dc6fcf1c14c72f679715e4e1c97784fdf7317958a26616ba41f236c78dc364",
+        "connections": 32,
+        "cleaned": true,
+        "endToEndLatencyUs": null,
+        "physicalOutputVerified": false,
+        "hlsWindowSegments": 36,
+        "programDateTime": true
+      },
+      "requests": 31,
+      "lastSlowSample": {
+        "stage": "hold",
+        "elapsedMs": 13162,
+        "status": "playing",
+        "liveOffsetMs": 11094,
+        "positionMs": 26026
+      },
+      "firstRecoveredSample": {
+        "stage": "normal",
+        "elapsedMs": 13687,
+        "status": "playing",
+        "liveOffsetMs": 5245,
+        "positionMs": 32416
+      },
+      "lastSample": {
+        "stage": "normal",
+        "elapsedMs": 13687,
+        "status": "playing",
+        "liveOffsetMs": 5245,
+        "positionMs": 32416
+      },
+      "sampleCount": 53
+    }
+  },
+  "jvm": {
+    "jred": {
+      "tests": 10,
+      "skipped": 0,
+      "failures": 2,
+      "errors": 0,
+      "suites": {
+        "YlCoreFrameHealthTest": 10
+      },
+      "regressions": [
+        "slow HLS playback does not consume the next allowed live edge seek()",
+        "HTTP FLV backlog cannot exhaust recovery while user speed prevents reconnect()"
+      ]
+    },
+    "jgreen": {
+      "tests": 86,
+      "skipped": 0,
+      "failures": 0,
+      "errors": 0,
+      "suites": {
+        "YlAdaptiveLoadControlTest": 11,
+        "YlCoreFrameHealthTest": 10,
+        "YlLiveModePolicyTest": 5,
+        "YlLivePlaybackModeTest": 3,
+        "YlMedia3StatePolicyTest": 3,
+        "YlPlaybackHealthMonitorTest": 12,
+        "YlPlaybackPolicyTest": 11,
+        "YlPlaybackSpeedDiagnosticsTest": 11,
+        "YlPlaybackStallWatchdogTest": 6,
+        "YlSessionPauseTest": 14
+      },
+      "regressions": [
+        "ineligible live catch-up still evaluates frame pressure()",
+        "slow HLS playback does not consume the next allowed live edge seek()",
+        "HTTP FLV backlog cannot exhaust recovery while user speed prevents reconnect()"
+      ]
+    },
+    "pausered": {
+      "tests": 11,
+      "skipped": 0,
+      "failures": 1,
+      "errors": 0,
+      "suites": {
+        "YlCoreFrameHealthTest": 11
+      },
+      "regressions": [
+        "pause during live buffering freezes stall time until play is requested again()"
+      ]
+    },
+    "pausegreen": {
+      "tests": 208,
+      "skipped": 0,
+      "failures": 0,
+      "errors": 0,
+      "suites": {
+        "YlAdaptiveLoadControlTest": 11,
+        "YlCoreFrameHealthTest": 11,
+        "YlLiveModePolicyTest": 5,
+        "YlLivePlaybackModeTest": 3,
+        "YlMedia3FixedVideoTest": 15,
+        "YlMedia3StatePolicyTest": 3,
+        "YlMetricsCollectorTest": 11,
+        "YlPlaybackHealthMonitorTest": 12,
+        "YlPlaybackPolicyTest": 11,
+        "YlPlaybackSpeedDiagnosticsTest": 11,
+        "YlPlaybackStallWatchdogTest": 6,
+        "YlSessionAudioTest": 27,
+        "YlSessionCoordinatorTest": 61,
+        "YlSessionPauseTest": 14,
+        "YlStateReducerTest": 7
+      },
+      "regressions": [
+        "ineligible live catch-up still evaluates frame pressure()",
+        "slow HLS playback does not consume the next allowed live edge seek()",
+        "pause during live buffering freezes stall time until play is requested again()",
+        "HTTP FLV backlog cannot exhaust recovery while user speed prevents reconnect()"
+      ]
+    },
+    "related": {
+      "tests": 91,
+      "skipped": 0,
+      "failures": 0,
+      "errors": 0,
+      "suites": {
+        "YlAudioFocusCoordinatorTest": 6,
+        "YlCoreSpeedDiagnosticsTest": 1,
+        "YlDashCodecHandoffTest": 4,
+        "YlLifecyclePolicyTest": 8,
+        "YlMedia3AcknowledgementTest": 3,
+        "YlMedia3SelectedVideoTest": 3,
+        "YlRtmpLifecycleTest": 12,
+        "YlSessionAudioHandoffTest": 22,
+        "YlSessionFailureTest": 5,
+        "YlSessionRestoreFailureTest": 22,
+        "YlUnavailableDecoderGateTest": 5
+      },
+      "regressions": []
+    }
+  },
+  "inputs": [
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3StatePolicy.kt",
+      "sha256": "133b111adb362f2acd60746c31f8814bb5e4aac395c78f4e9a44b37516bf1655"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlMedia3StatePolicyTest.kt",
+      "sha256": "1cc93ec95b8d26b6ee8a6a9faaf550027b401a1eb640313e8965d67645d882b7"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3Core.kt",
+      "sha256": "84f69ee3371290c3b59f7edb7da298e199a74669fed66877962e93ea009881c1"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlPlaybackHealthMonitor.kt",
+      "sha256": "45f4e96f6409f7579329b3450806fa33aace4c8d880ba1a7dfe8764ffd5112ac"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlCoreFrameHealthTest.kt",
+      "sha256": "98e60d8e0000add664248f1b256f5ae6a69a6f58f794322cd5022d8fe7d4789e"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlPlaybackHealthMonitorTest.kt",
+      "sha256": "06fba1fbf56c2992607689ce81dac6ba80ac5da222f040b85bb12fe25ba0be24"
+    },
+    {
+      "path": "packages/yl_player/example/integration_test/android_hls_catch_up_test.dart",
+      "sha256": "39ad62665d546a4155e49473c6481bcaa672254414926019993b133d5627896a"
+    },
+    {
+      "path": "packages/yl_player/example/integration_test/live_mode_switch_test.dart",
+      "sha256": "7456ee8b132d7b67bd4be4796459ba1cce07aedb6ed249e59d3c26cbcc61aaea"
+    },
+    {
+      "path": "tool/consumer_fixtures/apple_flutter/Resources/h264_aac.flv",
+      "sha256": "cfe009b1b03b6cacf4ae9f037eed4441a32b99508d4fabccb429bea439cf570b"
+    },
+    {
+      "path": "tool/playback_network/live_fixture.py",
+      "sha256": "4fb6c832ca8e6cdc843deb17ce3879b0afe4309a9a15d67e48870daac562b52b"
+    },
+    {
+      "path": "tool/playback_network/test_live_fixture.py",
+      "sha256": "8a72e7cd2b1cfe3896c0274b73531b83f8e096bc2558da3437a11c689d96dd27"
+    },
+    {
+      "path": "tool/playback_network/profiles.json",
+      "sha256": "b565cbeae26c82f71c0e9e1852101f454f6d788e701dbb8bb5119cd30be9dfab"
+    }
+  ],
+  "fixtureTests": [
+    "Ran 24 tests in 3.125s",
+    "",
+    "OK"
+  ],
+  "discardedLaunch": {
+    "runId": "stf-hls-1221",
+    "requests": 0,
+    "reason": "Flutter runner exceeded 300 s before test entry; no playback. Temporary package explicitly uninstalled."
+  },
+  "discardedProbe": {
+    "runId": "stf-pause-1221",
+    "requests": 0,
+    "reason": "Temporary logging probe failed to compile; no playback."
+  },
+  "cleanup": {
+    "finalPackageAbsent": true,
+    "reversePortsRemoved": true
+  },
+  "observations": {
+    "path": "docs/superpowers/reports/evidence/2026-12-21-android-live-catch-up/observations.jsonl.gz",
+    "sha256": "4e0d8c2e1f263185e1ba6647c2aab5f1515013b5a1054dec4197dcaebeb7ad1a",
+    "uncompressedSha256": "c1891e176e11d201b41e841d8a632afbcec2b4b1401c324fc9e9fe7aee0d7ee4",
+    "lines": 1170
+  }
+}

@@ -134,6 +134,16 @@ class YlPlaybackHealthMonitorTest {
     }
 
     @Test
+    fun `ineligible live catch-up still evaluates frame pressure`() {
+        val monitor = YlPlaybackHealthMonitor()
+        fun window(now: Long) = flvSample(3).copy(
+            nowMs = now, elapsedMs = 30_000, canCatchUp = false, droppedFrames = 61,
+        )
+        assertEquals(YlRecoveryAction.None, monitor.record(window(30_000)))
+        assertEquals(YlRecoveryAction.DowngradeOneStep, monitor.record(window(60_000)))
+    }
+
+    @Test
     fun `HTTP FLV severe backlog reconnects and then exhausts`() {
         val monitor = YlPlaybackHealthMonitor()
         assertEquals(
@@ -167,6 +177,7 @@ class YlPlaybackHealthMonitorTest {
         rebufferDurationMs = rebufferMs,
         memoryPressure = memoryPressure,
         canDowngrade = canDowngrade,
+        canCatchUp = true,
         sourceClass = YlSourceClass.NETWORK_VOD,
         liveOffsetMs = null,
         bufferedDurationMs = 0,

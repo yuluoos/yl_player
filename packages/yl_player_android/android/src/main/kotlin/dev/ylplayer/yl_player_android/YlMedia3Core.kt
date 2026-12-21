@@ -741,26 +741,30 @@ internal class YlMedia3Core(
         if (playbackState == Player.STATE_ENDED && exoPlayer.playbackState == Player.STATE_ENDED) {
             pausePlayback()
         }
-        when (playbackState) {
-            Player.STATE_READY -> metricsCollector.ready(eventTime.realtimeMs)
-            Player.STATE_BUFFERING -> metricsCollector.buffering(eventTime.realtimeMs)
-            else -> metricsCollector.endBuffering(eventTime.realtimeMs)
-        }
-        status = YlMedia3StatePolicy.status(status, playbackState, exoPlayer.isPlaying, hasBeenReady,
-            pausedAfterPlayback = hasPlayed && !exoPlayer.playWhenReady)
+        updatePlaybackState(playbackState, eventTime.realtimeMs)
         if (playbackState == Player.STATE_READY && videoTracks.isEmpty() && audioTracks.isNotEmpty()) finishDecoderInspection()
         if (playbackState == Player.STATE_READY && !hasBeenReady) {
             hasBeenReady = true
         }
+        emitState()
+        refreshStallWatchdog()
+    }
+
+    private fun updatePlaybackState(playbackState: Int, realtimeMs: Long) {
+        val pausedAfterPlayback = hasPlayed && !exoPlayer.playWhenReady
+        status = YlMedia3StatePolicy.status(status, playbackState, exoPlayer.isPlaying, hasBeenReady, pausedAfterPlayback)
+        when {
+            playbackState == Player.STATE_READY -> metricsCollector.ready(realtimeMs)
+            playbackState == Player.STATE_BUFFERING && !pausedAfterPlayback -> metricsCollector.buffering(realtimeMs)
+            else -> metricsCollector.endBuffering(realtimeMs)
+        }
         if (metricsCollector.isRebuffering && bufferingStartedAtMs == null) {
             rebufferCount += 1
             bufferingStartedAtMs = SystemClock.elapsedRealtime()
-        } else if (playbackState != Player.STATE_BUFFERING) {
+        } else if (!metricsCollector.isRebuffering) {
             bufferingStartedAtMs?.let { rebufferDurationMs += SystemClock.elapsedRealtime() - it }
             bufferingStartedAtMs = null
         }
-        emitState()
-        refreshStallWatchdog()
     }
 
     override fun onIsPlayingChanged(eventTime: AnalyticsListener.EventTime, isPlaying: Boolean) {
@@ -798,6 +802,12 @@ internal class YlMedia3Core(
     override fun onPlayWhenReadyChanged(eventTime: AnalyticsListener.EventTime, playWhenReady: Boolean, reason: Int) {
         wantsDashPlayback = playWhenReady
         if (!isCurrentEvent(eventTime)) return
+        // During a stall isPlaying stays false across both pause and resume.
+        // Only playWhenReady changes, so account for the stall at that boundary.
+        val bufferingIntentChanged = active && hasBeenReady && hasPlayed &&
+            playWhenReady == exoPlayer.playWhenReady && exoPlayer.playbackState == Player.STATE_BUFFERING &&
+            (status == "buffering" || status == "paused")
+        if (bufferingIntentChanged) updatePlaybackState(Player.STATE_BUFFERING, eventTime.realtimeMs)
         resetHealthWindow(SystemClock.elapsedRealtime())
         if (!playWhenReady) healthMonitor.discardObservation()
         speedDiagnostics.discontinuity()
@@ -826,6 +836,7 @@ internal class YlMedia3Core(
             }
         }
         syncRtmpDemand()
+        if (bufferingIntentChanged) emitState()
         refreshStallWatchdog()
     }
 
@@ -1173,6 +1184,10 @@ internal class YlMedia3Core(
                 memoryPressure = memoryPressure,
                 canDowngrade = canDowngrade,
                 hasRebufferLimit = rebufferBitrateCeiling != null,
+                canCatchUp = liveCatchUp.canCatchUp(
+                    liveMode == AndroidLivePlaybackMode.LOW_LATENCY,
+                    exoPlayer.playWhenReady, active, requestedPlaybackSpeed,
+                ),
                 sourceClass = sourceClass,
                 liveOffsetMs = normalizedLiveOffset(),
                 bufferedDurationMs = bufferedDuration,
@@ -1182,9 +1197,7 @@ internal class YlMedia3Core(
                 maxRetries = configuration.network.maxRetries,
             ),
         )
-        val movesTimeline = action is YlRecoveryAction.SetCatchUpSpeed || action == YlRecoveryAction.SeekLiveEdge || action == YlRecoveryAction.ReconnectLiveHead
-        if (!movesTimeline || liveCatchUp.canCatchUp(liveMode == AndroidLivePlaybackMode.LOW_LATENCY,
-            exoPlayer.playWhenReady, active, requestedPlaybackSpeed)) applyRecoveryAction(action)
+        applyRecoveryAction(action)
         if (elapsedMs >= 30_000L) resetHealthWindow(nowMs)
     }
 

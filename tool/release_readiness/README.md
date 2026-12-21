@@ -16,8 +16,10 @@ python3 -B -m unittest discover -s tool/playback_benchmark -p test_release_readi
 
 ## 2026-12-21 发布复核
 
-产品源码清单 `7fd13262` 对应 102 行。当前 49 行通过，53 行仍阻止发布。
+产品源码清单 `2d24cf4c` 对应 102 行。当前 49 行通过，53 行仍阻止发布。
 其中 25 行待完成整组验证，28 行缺少外部条件。
+[荣耀直播追帧与缓冲中暂停](../../docs/superpowers/reports/2026-12-21-android-live-catch-up.md)
+修复 HLS 恢复原速后延迟追帧、HTTP-FLV 重连耗尽误报和缓冲中暂停状态。两种协议均复测停供后恢复，Android CAP-LIVE 仍缺端到端测量和冻结目标。
 [荣耀 DASH 断流恢复与读取超时](../../docs/superpowers/reports/2026-12-21-android-dash-timeout.md)
 修复分片传输一半后读取超时原因丢失，核对错误事件和状态，验证手动重新加载及 25 秒停供恢复。
 Android CAP-ABR 和 REG-DIAG 仍有未验证场景。

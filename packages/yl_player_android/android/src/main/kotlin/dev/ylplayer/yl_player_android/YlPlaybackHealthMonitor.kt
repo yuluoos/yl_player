@@ -9,6 +9,7 @@ internal data class YlHealthSample(
     val rebufferDurationMs: Long,
     val memoryPressure: Boolean,
     val canDowngrade: Boolean,
+    val canCatchUp: Boolean,
     val sourceClass: YlSourceClass,
     val liveOffsetMs: Long?,
     val bufferedDurationMs: Long,
@@ -56,8 +57,10 @@ internal class YlPlaybackHealthMonitor {
             return if (sample.canDowngrade) downgradeIfAvailable(sample) else YlRecoveryAction.None
         }
 
+        // Only an eligible recovery may consume the HLS seek cooldown or
+        // fail an FLV session for exhausted reconnects. Still assess frame health.
         if (
-            sample.sourceClass == YlSourceClass.HTTP_FLV_LIVE &&
+            sample.canCatchUp && sample.sourceClass == YlSourceClass.HTTP_FLV_LIVE &&
             sample.bufferedDurationMs > sample.maxBufferMs + LIVE_RECOVERY_MARGIN_MS
         ) {
             return if (sample.reconnectCount >= sample.maxRetries) {
@@ -70,7 +73,7 @@ internal class YlPlaybackHealthMonitor {
         val healthAction = evaluateHealthWindow(sample)
         if (healthAction != YlRecoveryAction.None) return healthAction
 
-        if (sample.sourceClass == YlSourceClass.HLS_LIVE && sample.liveOffsetMs != null) {
+        if (sample.canCatchUp && sample.sourceClass == YlSourceClass.HLS_LIVE && sample.liveOffsetMs != null) {
             val forceThreshold = sample.maxBufferMs + LIVE_RECOVERY_MARGIN_MS
             if (sample.liveOffsetMs > forceThreshold && canSeekLiveEdge(sample.nowMs)) {
                 lastLiveEdgeSeekMs = sample.nowMs

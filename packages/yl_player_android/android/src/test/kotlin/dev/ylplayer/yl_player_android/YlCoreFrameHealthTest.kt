@@ -11,11 +11,74 @@ import androidx.media3.common.TrackGroup
 import androidx.media3.common.Tracks
 import androidx.media3.exoplayer.DecoderCounters
 import androidx.media3.exoplayer.analytics.AnalyticsListener
+import dev.ylplayer.yl_player_android.pigeon.AndroidLivePlaybackMode
 import dev.ylplayer.yl_player_android.pigeon.AndroidMediaFormat
+import dev.ylplayer.yl_player_android.pigeon.AndroidPlaybackStatus
+import dev.ylplayer.yl_player_android.pigeon.AndroidStreamIntent
 import org.mockito.Mockito.*
 import kotlin.test.*
 
 class YlCoreFrameHealthTest {
+    @Test fun `pause during live buffering freezes stall time until play is requested again`() =
+        withCore(coreSource = source().copy(format = AndroidMediaFormat.HLS, intent = AndroidStreamIntent.LIVE)) { core, player, events ->
+            ready(core, player)
+            core.field("hasPlayed", true)
+            val collector = core.value("metricsCollector") as YlMetricsCollector
+            collector.start(0, false)
+            collector.ready(100)
+            fun event(now: Long): AnalyticsListener.EventTime {
+                `when`(SystemClock.elapsedRealtime()).thenReturn(now)
+                return AnalyticsListener.EventTime(now, Timeline.EMPTY, 0, null, 0, Timeline.EMPTY, 0, null, 0, 0)
+            }
+            `when`(player.playbackState).thenReturn(Player.STATE_BUFFERING)
+            core.onPlaybackStateChanged(event(500), Player.STATE_BUFFERING)
+            assertEquals(AndroidPlaybackStatus.BUFFERING, events.lastSnapshot().status)
+            `when`(player.playWhenReady).thenReturn(false)
+            core.onPlayWhenReadyChanged(event(700), false, Player.PLAY_WHEN_READY_CHANGE_REASON_USER_REQUEST)
+            assertEquals(AndroidPlaybackStatus.PAUSED, events.lastSnapshot().status)
+            assertFalse(events.lastSnapshot().decoderReadyWhilePaused)
+            core.onPlaybackStateChanged(event(3_000), Player.STATE_BUFFERING)
+            assertEquals(AndroidPlaybackStatus.PAUSED, events.lastSnapshot().status)
+            assertEquals(200L, events.lastSnapshot().metrics.rebufferDurationMs)
+
+            `when`(player.playWhenReady).thenReturn(true)
+            core.onPlayWhenReadyChanged(event(4_000), true, Player.PLAY_WHEN_READY_CHANGE_REASON_USER_REQUEST)
+            assertEquals(AndroidPlaybackStatus.BUFFERING, events.lastSnapshot().status)
+            `when`(player.playbackState).thenReturn(Player.STATE_READY)
+            core.onPlaybackStateChanged(event(4_500), Player.STATE_READY)
+            assertEquals(700L, events.lastSnapshot().metrics.rebufferDurationMs)
+            assertEquals(700L, core.value("rebufferDurationMs"))
+        }
+
+    @Test fun `slow HLS playback does not consume the next allowed live edge seek`() =
+        withCore(coreSource = source().copy(format = AndroidMediaFormat.HLS, intent = AndroidStreamIntent.LIVE)) { core, player, _ ->
+            ready(core, player)
+            core.field("liveMode", AndroidLivePlaybackMode.LOW_LATENCY)
+            `when`(player.currentLiveOffset).thenReturn(60_000L)
+            core.setPlaybackSpeed(0.5)
+            tick(core, 1_000)
+            verify(player, never()).seekToDefaultPosition()
+            core.setPlaybackSpeed(1.0)
+            tick(core, 2_000)
+            verify(player).seekToDefaultPosition()
+            tick(core, 3_000)
+            verify(player, times(1)).seekToDefaultPosition()
+        }
+
+    @Test fun `HTTP FLV backlog cannot exhaust recovery while user speed prevents reconnect`() =
+        withCore(coreSource = source().copy(format = AndroidMediaFormat.FLV, intent = AndroidStreamIntent.LIVE)) { core, player, events ->
+            ready(core, player)
+            core.field("liveMode", AndroidLivePlaybackMode.LOW_LATENCY)
+            core.field("reconnectCount", 3)
+            `when`(player.bufferedPosition).thenReturn(60_000L)
+            core.setPlaybackSpeed(0.5)
+            tick(core, 1_000)
+            assertTrue(events.none { it is YlEngineEvent.Failed })
+            core.setPlaybackSpeed(1.0)
+            tick(core, 2_000)
+            assertEquals(1, events.filterIsInstance<YlEngineEvent.Failed>().size)
+        }
+
     @Test fun `DASH prewarming does not turn normal handoff drops into sustained frame pressure`() =
         withCore(coreSource = source().copy(format = AndroidMediaFormat.DASH)) { core, player, _ ->
             val event = ready(core, player)

@@ -25,11 +25,15 @@ SOURCE = ROOT / 'tool/consumer_fixtures/apple_flutter/Resources/h264_aac.flv'
 
 
 class LiveFixture:
-    def __init__(self, protocol, source, output, run_id, ffmpeg, *, profile=None, port=0):
+    def __init__(self, protocol, source, output, run_id, ffmpeg, *, profile=None, port=0,
+                 hls_catch_up=False):
         if protocol not in {'hls', 'flv'} or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._-]{0,79}', run_id):
             raise ValueError('invalid capture identity')
         if hashlib.sha256(Path(source).read_bytes()).hexdigest() != SOURCE_SHA256:
             raise ValueError('owned media hash mismatch')
+        if hls_catch_up and protocol != 'hls':
+            raise ValueError('catch-up fixture requires HLS')
+        self.hls_catch_up = hls_catch_up
         self.protocol, self.source, self.output = protocol, Path(source).resolve(), Path(output)
         self.run_id, self.ffmpeg = run_id, ffmpeg
         self.output.mkdir(parents=True, exist_ok=False)
@@ -171,8 +175,13 @@ class LiveFixture:
     def __enter__(self):
         try:
             if self.protocol == 'hls':
-                child = self.spawn(['-f', 'hls', '-hls_time', '1', '-hls_list_size', '6',
-                    '-hls_delete_threshold', '10', '-hls_flags', 'delete_segments+temp_file',
+                # Keep slow playback inside the DVR window. Media3 needs a
+                # programme clock to distinguish live offset from buffered time.
+                flags = 'delete_segments+temp_file'
+                if self.hls_catch_up:
+                    flags += '+program_date_time'
+                child = self.spawn(['-f', 'hls', '-hls_time', '1', '-hls_list_size', '36' if self.hls_catch_up else '6',
+                    '-hls_delete_threshold', '10', '-hls_flags', flags,
                     '-hls_segment_filename', str(self.output / 'segment%d.ts'), str(self.output / 'live.m3u8')])
                 deadline = time.monotonic() + 15
                 while not (self.output / 'live.m3u8').exists():
@@ -211,12 +220,16 @@ class LiveFixture:
             requests=self.records, connections=self.total_connections,
             cleaned=not self.thread.is_alive() and not self.connections and all(p.poll() is not None for p in self.children),
             endToEndLatencyUs=None, physicalOutputVerified=False)
+        if self.hls_catch_up:
+            self.receipt.update(hlsWindowSegments=36, programDateTime=True)
         (self.output / 'receipt.json').write_text(json.dumps(self.receipt, indent=2) + '\n')
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--protocol', choices=['hls', 'flv'], required=True)
+    parser.add_argument('--hls-catch-up', action='store_true',
+                        help='use a 36-segment HLS window with programme timestamps')
     parser.add_argument('--run-id', required=True)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--ffmpeg', default=shutil.which('ffmpeg'))
@@ -229,7 +242,10 @@ def main():
     stopped = threading.Event()
     for sig in (signal.SIGINT, signal.SIGTERM):
         signal.signal(sig, lambda *_: stopped.set())
-    with LiveFixture(args.protocol, SOURCE, args.output, args.run_id, args.ffmpeg, profile=profile, port=args.port) as fixture:
+    if args.hls_catch_up and args.protocol != 'hls':
+        parser.error('--hls-catch-up requires --protocol hls')
+    with LiveFixture(args.protocol, SOURCE, args.output, args.run_id, args.ffmpeg, profile=profile,
+                     port=args.port, hls_catch_up=args.hls_catch_up) as fixture:
         print(json.dumps(dict(runId=args.run_id, protocol=args.protocol, sourceSha256=SOURCE_SHA256,
             profileId=fixture.profile.id, profileSha256=fixture.profile.sha256,
             url=f'http://127.0.0.1:{fixture.port}/live.' + ('flv' if args.protocol == 'flv' else 'm3u8'))), flush=True)

@@ -15,6 +15,24 @@ SOURCE = ROOT / 'tool/consumer_fixtures/apple_flutter/Resources/h264_aac.flv'
 
 
 class LiveFixtureTests(unittest.TestCase):
+    def test_catch_up_rejects_non_hls_source(self):
+        with tempfile.TemporaryDirectory() as temp:
+            with self.assertRaisesRegex(ValueError, 'requires HLS'):
+                LiveFixture('flv', SOURCE, Path(temp) / 'run', 'invalid', 'ffmpeg', hls_catch_up=True)
+
+    @unittest.skipUnless(shutil.which('ffmpeg'), 'FFmpeg required for owned stream test')
+    def test_programme_clock_is_opt_in(self):
+        for enabled in (False, True):
+            with self.subTest(enabled=enabled), tempfile.TemporaryDirectory() as temp:
+                output = Path(temp) / 'run'
+                fixture = LiveFixture('hls', SOURCE, output, 'edge', shutil.which('ffmpeg'),
+                                      hls_catch_up=enabled)
+                with fixture:
+                    playlist = (output / 'live.m3u8').read_text()
+                    self.assertEqual('#EXT-X-PROGRAM-DATE-TIME:' in playlist, enabled)
+                self.assertTrue(fixture.receipt['cleaned'])
+                self.assertEqual(fixture.receipt.get('hlsWindowSegments'), 36 if enabled else None)
+
     def test_source_identity_is_checked_before_starting_children(self):
         with tempfile.TemporaryDirectory() as temp:
             source = Path(temp) / 'wrong.flv'

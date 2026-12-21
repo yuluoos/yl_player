@@ -7,7 +7,11 @@ internal object YlMedia3StatePolicy {
                pausedAfterPlayback: Boolean = false): String {
         if (currentStatus == "error") return currentStatus
         return when (playbackState) {
-            Player.STATE_BUFFERING -> if (reachedReady) "buffering" else "opening"
+            Player.STATE_BUFFERING -> when {
+                !reachedReady -> "opening"
+                pausedAfterPlayback -> "paused"
+                else -> "buffering"
+            }
             Player.STATE_READY -> when {
                 isPlaying -> "playing"
                 pausedAfterPlayback -> "paused"
