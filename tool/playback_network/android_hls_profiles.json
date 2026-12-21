@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "profiles": [
+    {
+      "id": "hls-short-buffer-v1",
+      "steps": [
+        {"atMs": 0, "bytesPerSecond": 500000, "latencyMs": 40},
+        {"atMs": 10000, "bytesPerSecond": 46000, "latencyMs": 200},
+        {"atMs": 25000, "bytesPerSecond": 500000, "latencyMs": 40}
+      ]
+    }
+  ]
+}

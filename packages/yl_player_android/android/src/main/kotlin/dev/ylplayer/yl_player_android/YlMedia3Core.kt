@@ -19,10 +19,27 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.analytics.AnalyticsListener
 import androidx.media3.exoplayer.hls.HlsMediaSource
+import androidx.media3.exoplayer.upstream.DefaultBandwidthMeter
 import dev.ylplayer.yl_player_android.pigeon.*
 import android.view.Surface
 import kotlin.math.max
 import kotlin.math.roundToInt
+
+@OptIn(UnstableApi::class)
+internal fun lowLatencyHlsMeter(
+    context: Context,
+    sourceClass: YlSourceClass,
+    intent: AndroidStreamIntent,
+    bufferMode: String,
+): DefaultBandwidthMeter? {
+    // HLS_LIVE also classifies HLS VOD. Keep the shared meter for live and other modes.
+    if (sourceClass != YlSourceClass.HLS_LIVE || intent != AndroidStreamIntent.ON_DEMAND ||
+        bufferMode != "lowLatency") return null
+    // Media3 weights a transfer by sqrt(bytes). With a short buffer,
+    // let a slow 64 KiB sample reach the median before several more segments
+    // are requested. A small playlist or audio sample alone cannot do that.
+    return DefaultBandwidthMeter.Builder(context).setSlidingWindowMaxWeight(512).build()
+}
 
 @OptIn(UnstableApi::class)
 internal class YlMedia3Core(
@@ -72,6 +89,7 @@ internal class YlMedia3Core(
         source.intent != AndroidStreamIntent.LIVE && source.format != AndroidMediaFormat.HLS &&
         !source.locator.substringBefore('?').substringBefore('#').endsWith(".m3u8", ignoreCase = true) &&
         (sourceClass == YlSourceClass.LOCAL || sourceClass == YlSourceClass.NETWORK_VOD)
+    private val hlsMeter = lowLatencyHlsMeter(context, sourceClass, source.intent, configuration.bufferMode)
     private val loadControl = YlAdaptiveLoadControl(
         YlPlaybackPolicy.effectiveBufferProfile(
             deviceProfile.tier,
@@ -80,6 +98,7 @@ internal class YlMedia3Core(
             memoryClassMb = deviceProfile.signals.memoryClassMb,
         ),
         backBufferDurationUs = if (useMiTvPlatformRate) 2_000_000L else 0L,
+        lowLatencyHlsVod = hlsMeter != null,
     )
     private val trackSelector = YlFixedVideoTrackSelector(context, loadControl)
     private val sourceFactory = YlMediaSourceFactory(source, configuration.network, protectedDrm, networkBytes, dashDecoderSizing) { retry ->
@@ -242,6 +261,7 @@ internal class YlMedia3Core(
             .setMediaCodecSelector(protectedSelector ?: YlPolicyCodecSelector(decoderPolicy, evidence = decoderEvidence))
         exoPlayer = ExoPlayer.Builder(context, renderersFactory)
             .setLooper(handler.looper)
+            .apply { hlsMeter?.let { setBandwidthMeter(it) } }
             // Queued codec work can outlast Media3's 500 ms default on the playback
             // thread. Allow the same time as surface detach for both handoff and
             // final release. A timeout still permanently quarantines the output.

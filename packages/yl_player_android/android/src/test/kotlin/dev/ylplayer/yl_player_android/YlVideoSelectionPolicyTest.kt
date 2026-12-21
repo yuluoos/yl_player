@@ -1,6 +1,9 @@
 package dev.ylplayer.yl_player_android
 
 import androidx.media3.common.*
+import androidx.media3.datasource.DataSource
+import androidx.media3.datasource.DataSpec
+import dev.ylplayer.yl_player_android.pigeon.AndroidStreamIntent
 import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
 import org.mockito.Mockito.*
 import androidx.media3.exoplayer.trackselection.ExoTrackSelection
@@ -60,6 +63,52 @@ class YlVideoSelectionPolicyTest {
         }
         verifyRecovery(20_000, 10_000)
         verifyRecovery(5_000, 4_000)
+    }
+
+    @Test fun `low latency HLS notices a slow video segment but ignores a small slow transfer`() = android {
+        val context = mock(android.content.Context::class.java)
+        val meter = assertNotNull(lowLatencyHlsMeter(context, YlSourceClass.HLS_LIVE,
+            AndroidStreamIntent.ON_DEMAND, "lowLatency"))
+        val data = mock(DataSource::class.java)
+        val spec = mock(DataSpec::class.java)
+        var now = 0L
+        fun transfer(bytes: Int, durationMs: Long) {
+            `when`(android.os.SystemClock.elapsedRealtime()).thenReturn(now)
+            meter.onTransferStart(data, spec, true)
+            meter.onBytesTransferred(data, spec, true, bytes)
+            now += durationMs
+            `when`(android.os.SystemClock.elapsedRealtime()).thenReturn(now)
+            meter.onTransferEnd(data, spec, true)
+        }
+        val group = TrackGroup("video", format("low", 414_000), format("high", 764_000))
+        val selection = ylAdaptiveFactory(5_000).createTrackSelections(
+            arrayOf(ExoTrackSelection.Definition(group, 0, 1)), meter,
+            androidx.media3.exoplayer.source.MediaSource.MediaPeriodId("period"), Timeline.EMPTY,
+        ).single()!!
+        fun selected(bufferMs: Long): String? {
+            selection.updateSelectedTrack(0, bufferMs * 1000, 30_000_000, emptyList(), emptyArray())
+            return selection.selectedFormat.id
+        }
+        repeat(12) { transfer(65_536, 170) }
+        assertEquals("high", selected(5_000))
+        transfer(4_096, 250)
+        assertEquals("high", selected(4_750))
+        transfer(65_536, 2_100)
+        assertEquals("low", selected(3_650))
+        repeat(4) { transfer(32_768, 90) }
+        assertEquals("low", selected(1_000))
+        assertEquals("high", selected(4_000))
+    }
+
+    @Test fun `live HLS and other buffering modes retain their shared bandwidth meter`() {
+        val context = mock(android.content.Context::class.java)
+        for (intent in listOf(AndroidStreamIntent.LIVE, AndroidStreamIntent.AUTOMATIC)) {
+            assertNull(lowLatencyHlsMeter(context, YlSourceClass.HLS_LIVE, intent, "lowLatency"))
+        }
+        for (mode in listOf("stable", "automatic")) {
+            assertNull(lowLatencyHlsMeter(context, YlSourceClass.HLS_LIVE, AndroidStreamIntent.ON_DEMAND, mode))
+        }
+        assertNull(lowLatencyHlsMeter(context, YlSourceClass.NETWORK_VOD, AndroidStreamIntent.ON_DEMAND, "lowLatency"))
     }
 
     @Test fun `fixed override contains exactly requested track and survives changed IDs and order`() = android {

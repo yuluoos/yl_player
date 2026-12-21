@@ -16,8 +16,10 @@ python3 -B -m unittest discover -s tool/playback_benchmark -p test_release_readi
 
 ## 2026-12-21 发布复核
 
-产品源码清单 `8e7ea035` 对应 102 行。当前 49 行通过，53 行仍阻止发布。
+产品源码清单 `19128587` 对应 102 行。当前 49 行通过，53 行仍阻止发布。
 其中 25 行待完成整组验证，28 行缺少外部条件。
+[荣耀低延迟 HLS 点播弱网复测](../../docs/superpowers/reports/2026-12-21-android-hls-low-latency.md)
+修正了带宽估计响应滞后，在静态自适应点播切档时预留 2 秒下载余量。直播与固定单档不增加预读。Android CAP-ABR 仍待真实网络交接、设备档位和异常降档复核。
 [荣耀 HLS 自动选档与解码器回退](../../docs/superpowers/reports/2026-12-21-android-hls-abr.md)
 修复 HLS 清单含音频码率时当前画质双选及内存压力误降档。真机验证自动降升档、固定高档和画质上限。Android CAP-ABR 仍待真实网络切换、其他设备档位和异常降档复核。
 [荣耀 RTMP 异常恢复与长播](../../docs/superpowers/reports/2026-12-21-android-rtmp-recovery.md)

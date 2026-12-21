@@ -267,8 +267,27 @@ forward the server port with `adb reverse`. Run the example's
 `--declare-hls-frame-rate` alongside `--direct-hls-control` when generating
 the fixture. This declares the source's 24 fps in the master so devices
 with a frame rate limit can validate the requested track. Start a fresh
-server for each mode. Player samples use elapsed time since load, independent
-of the server's first GET.
+server for each mode.
+
+For the 40-second low-latency Android regression, run `auto` once with
+`down-and-recover-v1` and once with
+`--profiles tool/playback_network/android_hls_profiles.json --profile hls-short-buffer-v1`.
+The second profile lowers only the middle phase from 50 to 46 kB/s. Pass
+a unique `--run-id` to the server. Supply these additional Flutter
+`--dart-define` values to enable the zero-rebuffer check and clock alignment.
+
+| Define | Value |
+| --- | --- |
+| `YL_ABR_RUN` | Server run ID |
+| `YL_ABR_PROFILE` | Selected profile ID |
+| `YL_ABR_PROFILE_SHA256` | Server startup JSON field `profileSha256` |
+| `YL_ABR_MEDIA_SHA256` | SHA-256 of the generated `direct-master.m3u8` |
+
+The test checks the server and master identities before loading. Use
+`YL_HLS_CLOCK` to add `(serverUs - (beforeUs + afterUs) / 2) / 1000`
+to each `YL_HLS_ABR.elapsedMs` for comparison with server request times.
+Sampled forward buffer is `bufferedMs - positionMs`. The test checks cumulative
+rebuffer metrics at completion so a short stall between samples still fails.
 
 For an explicitly labeled timing intervention, `--startup-delay-ms 1000` waits
 after managed preparation. Direct mode first GETs the owned MPD to arm the same
