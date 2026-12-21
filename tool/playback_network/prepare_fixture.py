@@ -56,11 +56,14 @@ def direct_playlists(root):
     return result
 
 
-def create(output, missing_high_after=None, *, duration_seconds=40, direct_hls_control=False):
+def create(output, missing_high_after=None, *, duration_seconds=40, direct_hls_control=False,
+           declare_hls_frame_rate=False):
     if type(duration_seconds) is not int or duration_seconds not in (40, 120):
         raise ValueError('only frozen 40-second or diagnostic 120-second programmes are supported')
     if type(direct_hls_control) is not bool or (direct_hls_control and missing_high_after is not None):
         raise ValueError('direct control requires the complete rendition set')
+    if type(declare_hls_frame_rate) is not bool or (declare_hls_frame_rate and not direct_hls_control):
+        raise ValueError('frame rate requires direct HLS control')
     if missing_high_after is not None and (type(missing_high_after) is not int or
                                           not 2 <= missing_high_after <= 9):
         raise ValueError("missing boundary must follow two compatible Periods")
@@ -108,6 +111,15 @@ def create(output, missing_high_after=None, *, duration_seconds=40, direct_hls_c
     generated['manifest.mpd'] = ET.tostring(root, encoding='utf-8', xml_declaration=True)
     if direct_hls_control:
         generated.update(direct_playlists(root))
+        if declare_hls_frame_rate:
+            # Keep the original control byte-identical unless the test needs a
+            # known frame rate for fixed-track admission on a capped device.
+            rates = {group.get('frameRate') for group in root.iter(f'{{{NS}}}AdaptationSet')
+                     if group.get('contentType') == 'video'}
+            if rates != {'24/1'}:
+                raise ValueError('unexpected frame rate for owned HLS control')
+            master = generated['direct-master.m3u8']
+            generated['direct-master.m3u8'] = master.replace(b',RESOLUTION=', b',FRAME-RATE=24.000,RESOLUTION=')
     output.mkdir(parents=True, exist_ok=False)
     for name, body in generated.items():
         destination = output / name
@@ -132,7 +144,10 @@ if __name__ == '__main__':
                         help='120 is a separate diagnostic, never a replacement for the frozen baseline')
     parser.add_argument('--direct-hls-control', action='store_true',
                         help='add a separate direct-HTTP HLS control; never replaces DASH acceptance')
+    parser.add_argument('--declare-hls-frame-rate', action='store_true',
+                        help='include the owned 24 fps rate in the direct HLS master')
     args = parser.parse_args()
     print(json.dumps(create(args.output, args.missing_high_after,
                             duration_seconds=args.duration_seconds,
-                            direct_hls_control=args.direct_hls_control), sort_keys=True))
+                            direct_hls_control=args.direct_hls_control,
+                            declare_hls_frame_rate=args.declare_hls_frame_rate), sort_keys=True))

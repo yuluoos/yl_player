@@ -258,6 +258,18 @@ inventory identity. The managed probe keeps its preparation-before-AVPlayer
 initialization order. A previously built host must confirm transport and duration
 in every native row, or the collector rejects the attempt.
 
+For Android HLS, serve the generated `direct-master.m3u8` through
+`network_profile.py --profile down-and-recover-v1 --start-on-first-get` and
+forward the server port with `adb reverse`. Run the example's
+`integration_test/android_hls_abr_test.dart` with
+`--dart-define=YL_ABR_URL=http://127.0.0.1:<port>/direct-master.m3u8` and
+`--dart-define=YL_ABR_MODE=auto`, `caps`, or `fixed`. For `fixed`, pass
+`--declare-hls-frame-rate` alongside `--direct-hls-control` when generating
+the fixture. This declares the source's 24 fps in the master so devices
+with a frame rate limit can validate the requested track. Start a fresh
+server for each mode. Player samples use elapsed time since load, independent
+of the server's first GET.
+
 For an explicitly labeled timing intervention, `--startup-delay-ms 1000` waits
 after managed preparation. Direct mode first GETs the owned MPD to arm the same
 server clock, then waits before starting AVPlayer. Only 0..2000 ms is accepted;

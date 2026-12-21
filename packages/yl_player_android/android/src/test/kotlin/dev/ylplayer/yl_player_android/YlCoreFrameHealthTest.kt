@@ -5,11 +5,13 @@ import androidx.media3.common.C
 import androidx.media3.common.Format
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackParameters
+import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.Timeline
 import androidx.media3.common.TrackGroup
 import androidx.media3.common.Tracks
 import androidx.media3.exoplayer.DecoderCounters
+import androidx.media3.exoplayer.ExoPlaybackException
 import androidx.media3.exoplayer.analytics.AnalyticsListener
 import dev.ylplayer.yl_player_android.pigeon.AndroidLivePlaybackMode
 import dev.ylplayer.yl_player_android.pigeon.AndroidMediaFormat
@@ -103,7 +105,13 @@ class YlCoreFrameHealthTest {
         }
 
     @Test fun `memory pressure cannot downgrade a low DASH output just because high is first in the set`() =
-        withCore(coreSource = source().copy(format = AndroidMediaFormat.DASH)) { core, player, _ ->
+        checkAdaptivePressure(AndroidMediaFormat.DASH)
+
+    @Test fun `memory pressure cannot downgrade a low HLS output just because high is first in the set`() =
+        checkAdaptivePressure(AndroidMediaFormat.HLS)
+
+    private fun checkAdaptivePressure(mediaFormat: AndroidMediaFormat) =
+        withCore(coreSource = source().copy(format = mediaFormat)) { core, player, _ ->
             val event = ready(core, player)
             val high = Format.Builder().setId("high").setSampleMimeType("video/avc")
                 .setWidth(640).setHeight(360).setAverageBitrate(700000).build()
@@ -121,6 +129,27 @@ class YlCoreFrameHealthTest {
             core.handleRunningLowMemory()
             assertEquals(350000, core.value("adaptiveBitrateCeiling"))
             assertEquals(1, core.value("adaptiveDowngradeCount"))
+        }
+
+    @Test fun `HLS decoder recovery maps failing video to aggregate bandwidth and retries only once`() =
+        withCore(coreSource = source().copy(format = AndroidMediaFormat.HLS)) { core, player, _ ->
+            val event = ready(core, player)
+            val low = Format.Builder().setSampleMimeType("video/avc")
+                .setWidth(320).setHeight(180).setAverageBitrate(414000).build()
+            val high = low.buildUpon().setWidth(640).setHeight(360).setAverageBitrate(764000).build()
+            core.onTracksChanged(event, Tracks(listOf(Tracks.Group(TrackGroup("video", low, high), true,
+                intArrayOf(C.FORMAT_HANDLED, C.FORMAT_HANDLED), booleanArrayOf(true, true)))))
+            core.outputFrame(low.buildUpon().setAverageBitrate(350000).build())
+            assertEquals(414000, core.value("selectedVideoBitrate"))
+            val failure = ExoPlaybackException.createForRenderer(IllegalStateException(), "video", 0,
+                high.buildUpon().setAverageBitrate(700000).build(), C.FORMAT_HANDLED, false,
+                PlaybackException.ERROR_CODE_DECODER_INIT_FAILED)
+            core.onPlayerError(event, failure)
+            assertEquals(414000, core.value("adaptiveBitrateCeiling"))
+            assertEquals("opening", core.value("status"))
+            core.onPlayerError(event, failure)
+            assertEquals("error", core.value("status"))
+            verify(player, times(1)).prepare()
         }
 
     @Test fun `actual frames at high speed prevent false adaptive downgrade from a wall clock estimate`() {

@@ -105,7 +105,35 @@ class YlMedia3FixedVideoTest {
     }
 
     @Test fun `DASH adaptive selection follows rendered bitrate even when both renditions share geometry`() =
-        withCore(coreSource = source().copy(format = AndroidMediaFormat.DASH)) { core, player, events ->
+        checkRenderedRendition(AndroidMediaFormat.DASH)
+
+    @Test fun `HLS adaptive selection follows rendered bitrate even when both renditions share geometry`() =
+        checkRenderedRendition(AndroidMediaFormat.HLS)
+
+    @Test fun `HLS video-only output matches a unique variant including audio bandwidth`() =
+        withCore(coreSource = source().copy(format = AndroidMediaFormat.HLS)) { core, player, events ->
+            val item = MediaItem.Builder().setMediaId("test").build()
+            `when`(player.currentMediaItem).thenReturn(item)
+            val low = Format.Builder().setSampleMimeType("video/avc")
+                .setWidth(320).setHeight(180).setAverageBitrate(414000).build()
+            val high = low.buildUpon().setWidth(640).setHeight(360).setAverageBitrate(764000).build()
+            fun publish(other: Format) = core.onTracksChanged(event(), Tracks(listOf(Tracks.Group(
+                TrackGroup("video", low, other), true, intArrayOf(C.FORMAT_HANDLED, C.FORMAT_HANDLED),
+                booleanArrayOf(true, true)))))
+            fun selected() = events.lastSnapshot().videoTracks.filter { it.isSelected }.map { it.bitrate }
+            core.outputFrame(high.buildUpon().setAverageBitrate(700000).build())
+            publish(high)
+            assertEquals(listOf(764000L), selected())
+            core.outputFrame(low.buildUpon().setAverageBitrate(350000).build())
+            assertEquals(listOf(414000L), selected())
+            // Resolution alone cannot identify two renditions of the same size.
+            publish(low.buildUpon().setAverageBitrate(764000).build())
+            assertEquals(listOf(414000L, 764000L), selected())
+            assertNull(core.javaClass.getDeclaredField("selectedVideoBitrate").apply { isAccessible = true }.get(core))
+        }
+
+    private fun checkRenderedRendition(mediaFormat: AndroidMediaFormat) =
+        withCore(coreSource = source().copy(format = mediaFormat)) { core, player, events ->
             val item = MediaItem.Builder().setMediaId("test").build()
             `when`(player.currentMediaItem).thenReturn(item)
             val low = tracks("low", 350000).groups.single().getTrackFormat(0)

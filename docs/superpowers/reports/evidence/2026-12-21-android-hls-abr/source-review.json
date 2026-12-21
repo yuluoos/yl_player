@@ -1,0 +1,559 @@
+{
+  "source": "8e7ea035dc3729d5e657186f49f11c0d407df04b53fdfe3509475ca61072c525",
+  "previousSource": "a96947574ecdb75f67cc74ddff9570198b42694d658bc64f928fbd7777636cc9",
+  "baselineCommit": "02560c1e8402b1b5337d6b374a171f2b66e8dc7a",
+  "changedProductFiles": [
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3Core.kt"
+  ],
+  "scope": [
+    "Compared the product source snapshot with 02560c1e. Only Android YlMedia3Core.kt changed. HLS now reports a uniquely identified rendered variant and maps video-only output and failed decoder formats to manifest rates. Selection for an unknown or ambiguous output retains the eligible set and cannot drive a guessed adaptive ceiling.",
+    "Reviewed Android CAP-DASH, CAP-PERIOD, REG-BUF, REG-NET, REG-LIFE, REG-API and ERR paths. Existing DASH ID and bitrate matching is unchanged. Renderer reset clears stale observations. A failed decoder can still downgrade only once. The network HLS live recovery guard still requires a network source and HlsMediaSource. Tested shared player, decoder, buffer, session and DASH paths on JVM. Tested HLS output selection under shaping on STF-AL00. Rebuffer observations are retained and no transport, buffer target, device envelope or public API has been changed.",
+    "Reviewed the other Android groups, Apple and consumer declarations by source and artifact comparison. Existing pass declarations retained by impact review, not all rerun. The controlled HLS cases do not qualify CAP-ABR as complete. Prior OPPO stability data remains linked from the new report."
+  ],
+  "reviewed": [
+    {
+      "platform": "android",
+      "requirement": "CAP-DASH",
+      "previousAcceptance": "android-cap-dash-rtmp-recovery-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-rtmp-recovery/acceptance/android-cap-dash.json",
+        "sha256": "1cb9683c48994ee0350dfca56a108ce9b0253d30f4c1b6febcacf7a10708adf9",
+        "kind": "acceptance"
+      },
+      "artifacts": 29
+    },
+    {
+      "platform": "android",
+      "requirement": "CAP-PERIOD",
+      "previousAcceptance": "android-cap-period-rtmp-recovery-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-rtmp-recovery/acceptance/android-cap-period.json",
+        "sha256": "c613527474801085443657cc222901f1a9cd5b07b4a59f95c5752270053fc8b4",
+        "kind": "acceptance"
+      },
+      "artifacts": 32
+    },
+    {
+      "platform": "ios",
+      "requirement": "CAP-RTMP",
+      "previousAcceptance": "ios-cap-rtmp-rtmp-recovery-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-rtmp-recovery/acceptance/ios-cap-rtmp.json",
+        "sha256": "ebdf9de3cabe87854be8f5435961c4858a92b890348b4d55913f4ec5ef092561",
+        "kind": "acceptance"
+      },
+      "artifacts": 54
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-01",
+      "previousAcceptance": "android-err-01-rtmp-recovery-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-rtmp-recovery/acceptance/android-err-01.json",
+        "sha256": "905c75a94dbb960f6e8564f73bb3e4094b14d994a28f0caf1f5a9fe88584f615",
+        "kind": "acceptance"
+      },
+      "artifacts": 67
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-01",
+      "previousAcceptance": "ios-err-01-rtmp-recovery-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-rtmp-recovery/acceptance/ios-err-01.json",
+        "sha256": "fab27fa667061312aaab928c3882db5546372a5657935341f02752afe4ed5cea",
+        "kind": "acceptance"
+      },
+      "artifacts": 64
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-01",
+      "previousAcceptance": "macos-err-01-rtmp-recovery-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-rtmp-recovery/acceptance/macos-err-01.json",
+        "sha256": "48071e1ff9c878c1c5757534ee73b4ef258bba40ede89e86e2f949825b79bfb9",
+        "kind": "acceptance"
+      },
+      "artifacts": 64
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-02",
+      "previousAcceptance": "android-err-02-rtmp-recovery-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-rtmp-recovery/acceptance/android-err-02.json",
+        "sha256": "805d616936b89f2d7c05bacf42f0a854f0527b8eb37a675aad5414bd50bc1e71",
+        "kind": "acceptance"
+      },
+      "artifacts": 89
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-02",
+      "previousAcceptance": "ios-err-02-rtmp-recovery-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-rtmp-recovery/acceptance/ios-err-02.json",
+        "sha256": "772b69de25505c00333663fa36b8d3b8a4590ff8ff60c7f580f93c104b0f52da",
+        "kind": "acceptance"
+      },
+      "artifacts": 72
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-02",
+      "previousAcceptance": "macos-err-02-rtmp-recovery-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-rtmp-recovery/acceptance/macos-err-02.json",
+        "sha256": "32ae60418de1ecee0131a58edacaff2a9969222e69b13ad25757287368e6098c",
+        "kind": "acceptance"
+      },
+      "artifacts": 66
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-03",
+      "previousAcceptance": "android-err-03-rtmp-recovery-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-rtmp-recovery/acceptance/android-err-03.json",
+        "sha256": "e9920547c88cd2bbf8d7328e1a65a86ed18941b345d74b23ca777856c57fe4e0",
+        "kind": "acceptance"
+      },
+      "artifacts": 82
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-03",
+      "previousAcceptance": "ios-err-03-rtmp-recovery-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-rtmp-recovery/acceptance/ios-err-03.json",
+        "sha256": "812b9bf71ec731e1aaaf0028c0b4a81c58721637245947d9444e25133a06dca0",
+        "kind": "acceptance"
+      },
+      "artifacts": 71
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-03",
+      "previousAcceptance": "macos-err-03-rtmp-recovery-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-rtmp-recovery/acceptance/macos-err-03.json",
+        "sha256": "3d274b56cf1e78dc7b145499f402d2439566f386597f62a72e2fa498e65edb64",
+        "kind": "acceptance"
+      },
+      "artifacts": 65
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-04",
+      "previousAcceptance": "android-err-04-rtmp-recovery-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-rtmp-recovery/acceptance/android-err-04.json",
+        "sha256": "ee55c52bb7386acf5956c94a0224b4cf661c8ea4b9dccec0f462fd0f8c2fabae",
+        "kind": "acceptance"
+      },
+      "artifacts": 73
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-04",
+      "previousAcceptance": "ios-err-04-rtmp-recovery-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-rtmp-recovery/acceptance/ios-err-04.json",
+        "sha256": "9a050b717fe762ad5f2e7014e3605487281719502535a6e668777dc566d6c9dc",
+        "kind": "acceptance"
+      },
+      "artifacts": 65
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-04",
+      "previousAcceptance": "macos-err-04-rtmp-recovery-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-rtmp-recovery/acceptance/macos-err-04.json",
+        "sha256": "7b6d6c665c2d3a653d398938381ca07c98a6464eeb1d68a29afc86abee869266",
+        "kind": "acceptance"
+      },
+      "artifacts": 66
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-05",
+      "previousAcceptance": "android-err-05-rtmp-recovery-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-rtmp-recovery/acceptance/android-err-05.json",
+        "sha256": "7b1db0620ea48aeabd45016446e27cbb9c996377cb1e145a4a26b156f92372b7",
+        "kind": "acceptance"
+      },
+      "artifacts": 73
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-05",
+      "previousAcceptance": "ios-err-05-rtmp-recovery-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-rtmp-recovery/acceptance/ios-err-05.json",
+        "sha256": "9a9b9d56d1e148d86f190f521398da23aa1c7f78b3f4c630c9479b2836b51de4",
+        "kind": "acceptance"
+      },
+      "artifacts": 65
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-05",
+      "previousAcceptance": "macos-err-05-rtmp-recovery-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-rtmp-recovery/acceptance/macos-err-05.json",
+        "sha256": "93c6648db4ef525a9eb16fe6af59269239576dd540746ae90326175ab847e85a",
+        "kind": "acceptance"
+      },
+      "artifacts": 66
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-06",
+      "previousAcceptance": "android-err-06-rtmp-recovery-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-rtmp-recovery/acceptance/android-err-06.json",
+        "sha256": "7e7e2ce6523fc2a35d90fa19e2ba4621ee64345dc5b8f6bae494b55f6fd66ad0",
+        "kind": "acceptance"
+      },
+      "artifacts": 82
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-06",
+      "previousAcceptance": "ios-err-06-rtmp-recovery-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-rtmp-recovery/acceptance/ios-err-06.json",
+        "sha256": "020703dcdfaffd4e2a0d734aeeeaff62f8f3926ef062e01a8a9b3d033f4e2e69",
+        "kind": "acceptance"
+      },
+      "artifacts": 66
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-06",
+      "previousAcceptance": "macos-err-06-rtmp-recovery-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-rtmp-recovery/acceptance/macos-err-06.json",
+        "sha256": "943d82817ec353c189accb5c709d63e8c3ce904bb52de771ffccb1460a49b0ef",
+        "kind": "acceptance"
+      },
+      "artifacts": 66
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-08",
+      "previousAcceptance": "ios-err-08-rtmp-recovery-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-rtmp-recovery/acceptance/ios-err-08.json",
+        "sha256": "f945a8070a66a2ffd35370599986af6c84d8772640dc3ee7d82e4de53d4c2a62",
+        "kind": "acceptance"
+      },
+      "artifacts": 70
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-08",
+      "previousAcceptance": "macos-err-08-rtmp-recovery-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-rtmp-recovery/acceptance/macos-err-08.json",
+        "sha256": "fc014d8aa89b9c3432dc9010adffc90f244e69a4d567365a37ff20a89f519d00",
+        "kind": "acceptance"
+      },
+      "artifacts": 67
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-09",
+      "previousAcceptance": "android-err-09-rtmp-recovery-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-rtmp-recovery/acceptance/android-err-09.json",
+        "sha256": "a400e401381a3dd8bd0ddf3cbedf5257073b6349d08cbe09f4418772e08607ab",
+        "kind": "acceptance"
+      },
+      "artifacts": 62
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-09",
+      "previousAcceptance": "ios-err-09-rtmp-recovery-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-rtmp-recovery/acceptance/ios-err-09.json",
+        "sha256": "1dd0cf1eddfd4b8d131bfca773250a54fb63ac8aa5cb4398c19ccc65e9e0e980",
+        "kind": "acceptance"
+      },
+      "artifacts": 55
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-09",
+      "previousAcceptance": "macos-err-09-rtmp-recovery-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-rtmp-recovery/acceptance/macos-err-09.json",
+        "sha256": "7c1690628accb85cc36a102cd440ef96732c8cf77218cc0158b48baa65aab866",
+        "kind": "acceptance"
+      },
+      "artifacts": 55
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-10",
+      "previousAcceptance": "android-err-10-rtmp-recovery-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-rtmp-recovery/acceptance/android-err-10.json",
+        "sha256": "cb7473a7876b364f3ae8f9a1febbb2ec1599e4d9e98f420d1bd6fc425e837ddc",
+        "kind": "acceptance"
+      },
+      "artifacts": 82
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-10",
+      "previousAcceptance": "ios-err-10-rtmp-recovery-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-rtmp-recovery/acceptance/ios-err-10.json",
+        "sha256": "e50120acfd3f119e75cd99251281026f9a5bca1bed5133270123780056117a6e",
+        "kind": "acceptance"
+      },
+      "artifacts": 64
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-10",
+      "previousAcceptance": "macos-err-10-rtmp-recovery-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-rtmp-recovery/acceptance/macos-err-10.json",
+        "sha256": "52f43f39b860300cf314560c12485facd3fd9263c8cd0dfcdbe355e6584dc671",
+        "kind": "acceptance"
+      },
+      "artifacts": 64
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-11",
+      "previousAcceptance": "android-err-11-rtmp-recovery-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-rtmp-recovery/acceptance/android-err-11.json",
+        "sha256": "b4d7849191ef7cb0f1a372984df93270ffe5537a4e9ca9ddb9b6889aee47a1fc",
+        "kind": "acceptance"
+      },
+      "artifacts": 82
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-11",
+      "previousAcceptance": "ios-err-11-rtmp-recovery-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-rtmp-recovery/acceptance/ios-err-11.json",
+        "sha256": "79af4a3ecc019807a5cd9a62df16366e1c0269d589e35e9cb661f46c217e4559",
+        "kind": "acceptance"
+      },
+      "artifacts": 64
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-11",
+      "previousAcceptance": "macos-err-11-rtmp-recovery-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-rtmp-recovery/acceptance/macos-err-11.json",
+        "sha256": "014f7bc0a8ad418532d32db192644f1036e8b839c3f61a7cbea06b8da4739990",
+        "kind": "acceptance"
+      },
+      "artifacts": 64
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-12",
+      "previousAcceptance": "android-err-12-rtmp-recovery-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-rtmp-recovery/acceptance/android-err-12.json",
+        "sha256": "0dd7cc53f644855b3f5add69bc6933d2b926d986782152beb96ed8adeb596027",
+        "kind": "acceptance"
+      },
+      "artifacts": 90
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-12",
+      "previousAcceptance": "ios-err-12-rtmp-recovery-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-rtmp-recovery/acceptance/ios-err-12.json",
+        "sha256": "deefd83d54cbd1b2529bc8e4e204db1756742082eddfde2734fe74bae89c7e80",
+        "kind": "acceptance"
+      },
+      "artifacts": 76
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-12",
+      "previousAcceptance": "macos-err-12-rtmp-recovery-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-rtmp-recovery/acceptance/macos-err-12.json",
+        "sha256": "34f75d6f8d28ff9e93c1055eac2d8a6afdb031c7c0a2a3246af9a4bd32d241be",
+        "kind": "acceptance"
+      },
+      "artifacts": 67
+    },
+    {
+      "platform": "android",
+      "requirement": "REG-API",
+      "previousAcceptance": "android-reg-api-rtmp-recovery-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-rtmp-recovery/acceptance/android-reg-api.json",
+        "sha256": "5a113431b89e7c1bcef27d170e7c8e7b1d8d8195e20c069e061ceda02733a965",
+        "kind": "acceptance"
+      },
+      "artifacts": 80
+    },
+    {
+      "platform": "ios",
+      "requirement": "REG-API",
+      "previousAcceptance": "ios-reg-api-rtmp-recovery-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-rtmp-recovery/acceptance/ios-reg-api.json",
+        "sha256": "6ffae7eeb0fbc959de37b7b8fe14b7ee4190d5805797f3fb03b54051b4b947b1",
+        "kind": "acceptance"
+      },
+      "artifacts": 79
+    },
+    {
+      "platform": "macos",
+      "requirement": "REG-API",
+      "previousAcceptance": "macos-reg-api-rtmp-recovery-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-rtmp-recovery/acceptance/macos-reg-api.json",
+        "sha256": "e36d358ae66b4318c2bb655867589e3e67c99f9a69cf09bb85483cd83fbc48b6",
+        "kind": "acceptance"
+      },
+      "artifacts": 66
+    },
+    {
+      "platform": "android",
+      "requirement": "REG-BUF",
+      "previousAcceptance": "android-reg-buf-rtmp-recovery-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-rtmp-recovery/acceptance/android-reg-buf.json",
+        "sha256": "4af47f76643bee471b52591ede1a79a222629b245825d5a25d0ef946807d5c9a",
+        "kind": "acceptance"
+      },
+      "artifacts": 39
+    },
+    {
+      "platform": "ios",
+      "requirement": "REG-BUF",
+      "previousAcceptance": "ios-reg-buf-rtmp-recovery-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-rtmp-recovery/acceptance/ios-reg-buf.json",
+        "sha256": "f3d7276ed6a2764b083a780725bed4c432df6b9830628a8b48bed7c90d121f0c",
+        "kind": "acceptance"
+      },
+      "artifacts": 78
+    },
+    {
+      "platform": "macos",
+      "requirement": "REG-BUF",
+      "previousAcceptance": "macos-reg-buf-rtmp-recovery-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-rtmp-recovery/acceptance/macos-reg-buf.json",
+        "sha256": "b01d36bff0711748c7505bfa7ffdda2ece4434a31a8a47b635613204e7ce5f21",
+        "kind": "acceptance"
+      },
+      "artifacts": 65
+    },
+    {
+      "platform": "ios",
+      "requirement": "REG-DEC",
+      "previousAcceptance": "ios-reg-dec-rtmp-recovery-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-rtmp-recovery/acceptance/ios-reg-dec.json",
+        "sha256": "d5bd52e167c90cc163dce6a85306c79c1fcfb5ec9953f14d2eeece73c3438ba1",
+        "kind": "acceptance"
+      },
+      "artifacts": 73
+    },
+    {
+      "platform": "macos",
+      "requirement": "REG-DEC",
+      "previousAcceptance": "macos-reg-dec-rtmp-recovery-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-rtmp-recovery/acceptance/macos-reg-dec.json",
+        "sha256": "216152576b628d1a530277043aa12abd3dd9d688cd25937eaa006c417de47d3d",
+        "kind": "acceptance"
+      },
+      "artifacts": 66
+    },
+    {
+      "platform": "android",
+      "requirement": "REG-LIFE",
+      "previousAcceptance": "android-reg-life-rtmp-recovery-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-rtmp-recovery/acceptance/android-reg-life.json",
+        "sha256": "692e18591be3051bffbb37b5587da8d3a6f01c406c58caba06922e7f5cbf4da4",
+        "kind": "acceptance"
+      },
+      "artifacts": 82
+    },
+    {
+      "platform": "ios",
+      "requirement": "REG-LIFE",
+      "previousAcceptance": "ios-reg-life-rtmp-recovery-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-rtmp-recovery/acceptance/ios-reg-life.json",
+        "sha256": "3fa283fcf34391bd0b687de2af120d48a31585a80e72433b221490f5e23c9be9",
+        "kind": "acceptance"
+      },
+      "artifacts": 82
+    },
+    {
+      "platform": "macos",
+      "requirement": "REG-LIFE",
+      "previousAcceptance": "macos-reg-life-rtmp-recovery-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-rtmp-recovery/acceptance/macos-reg-life.json",
+        "sha256": "27f0cbd26cbd91cb73847981c30435ad89952dc276a3fbc84b91b511d25f1b2d",
+        "kind": "acceptance"
+      },
+      "artifacts": 70
+    },
+    {
+      "platform": "android",
+      "requirement": "REG-NET",
+      "previousAcceptance": "android-reg-net-rtmp-recovery-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-rtmp-recovery/acceptance/android-reg-net.json",
+        "sha256": "ba62057d7437f4f3cc84686be60160cd0fc688d51c25f9b293043e61de0e4a7d",
+        "kind": "acceptance"
+      },
+      "artifacts": 81
+    },
+    {
+      "platform": "ios",
+      "requirement": "REG-NET",
+      "previousAcceptance": "ios-reg-net-rtmp-recovery-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-rtmp-recovery/acceptance/ios-reg-net.json",
+        "sha256": "7cb9566cfab9b511affb8f6dba25fd3e80c030e630eeaf9a315bb514cafea3a2",
+        "kind": "acceptance"
+      },
+      "artifacts": 75
+    },
+    {
+      "platform": "macos",
+      "requirement": "REG-NET",
+      "previousAcceptance": "macos-reg-net-rtmp-recovery-1221",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-21-android-rtmp-recovery/acceptance/macos-reg-net.json",
+        "sha256": "5de01c748294037a1c13dbdb061b33863bdd131838855e403c404c8b5d91b004",
+        "kind": "acceptance"
+      },
+      "artifacts": 67
+    }
+  ],
+  "previousStabilityReceipt": {
+    "path": "docs/superpowers/reports/evidence/2026-12-15-android-cph2065/stability.json",
+    "sha256": "c87a3092cb3cafd4c36d9c432d538610433928c54eae02d880b9c8b79cd7a996",
+    "kind": "report"
+  }
+}

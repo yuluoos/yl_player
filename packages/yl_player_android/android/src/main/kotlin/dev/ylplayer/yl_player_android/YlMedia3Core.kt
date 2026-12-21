@@ -131,7 +131,8 @@ internal class YlMedia3Core(
         liveModeRequestId = requestId
         return previous.copy(mode = mode, committedRequestId = requestId)
     }
-    private var isNetworkHls = false
+    private var isHls = source.format == AndroidMediaFormat.HLS
+    private val isNetworkHls get() = isHls && source.kind == AndroidSourceKind.NETWORK
     private var sourceIsLive = false
     private var stopped = false
     private var resetting = false
@@ -576,7 +577,7 @@ internal class YlMedia3Core(
         handler.removeCallbacks(positionTicker)
         handler.post(positionTicker)
         firstFrameRendered = false
-        isNetworkHls = source.kind == AndroidSourceKind.NETWORK && mediaSource is HlsMediaSource
+        isHls = mediaSource is HlsMediaSource
         sourceIsLive = rtmp || source.intent == AndroidStreamIntent.LIVE
 
         active = true
@@ -853,14 +854,33 @@ internal class YlMedia3Core(
         adaptiveTracks = null
     }
 
+    private fun hlsVariant(id: String?, bitrate: Int, width: Long, height: Long): AndroidTrackMessage? {
+        // BANDWIDTH can include a separate audio rendition. A video-only fMP4
+        // output may have neither this total nor a manifest ID. Never guess
+        // between multiple variants of the same size.
+        val matches = adaptiveTracks?.filter {
+            it.isSelected && (id.isNullOrBlank() || id == it.id) &&
+                (it.width == null || width <= 0 || it.width == width) &&
+                (it.height == null || height <= 0 || it.height == height)
+        } ?: return null
+        return matches.singleOrNull { it.bitrate == bitrate.toLong() }
+            ?: matches.singleOrNull()?.takeIf { width > 0 && height > 0 && it.width == width && it.height == height }
+    }
+
     // Media3 selects the entire adaptive set. Input formats may belong to a
     // future segment, so only a rendered frame can disambiguate its members.
     private fun updateAdaptiveTrack() {
         val candidates = adaptiveTracks ?: return
         val frame = renderedVideo
-        val current = candidates.singleOrNull { track ->
-            track.isSelected && frame != null && track.bitrate == frame.bitrate.toLong() &&
-                (frame.trackId == null || frame.trackId == track.id)
+        val current = when {
+            frame == null -> null
+            isHls -> with(frame.geometry.encodedSize) {
+                hlsVariant(frame.trackId, frame.bitrate, width.toLong(), height.toLong())
+            }
+            else -> candidates.singleOrNull { track ->
+                track.isSelected && track.bitrate == frame.bitrate.toLong() &&
+                    (frame.trackId == null || frame.trackId == track.id)
+            }
         }
         // Keep the eligible set during preparation. An empty selection would
         // incorrectly signal that no renderer can decode this video.
@@ -874,7 +894,7 @@ internal class YlMedia3Core(
         videoGeometry = frame?.geometry
         videoCoverage = frame?.coverage
         if (prewarmDash) decoderName = frame?.decoder
-        if (dashAudio) {
+        if (dashAudio || isHls) {
             renderedPeriod = period
             renderedVideo = frame
             updateAdaptiveTrack()
@@ -886,7 +906,12 @@ internal class YlMedia3Core(
         // Null marks a real renderer reset/disable. A no-op seek never sends this marker.
         if (periodUid == null || frame == null) {
             pendingVideoOutput.clear()
-            if (dashVideoFamily != null) { applyVideoOutput(null); emitState() }
+            if (dashVideoFamily != null || adaptiveTracks != null) {
+                applyVideoOutput(null)
+                emitState()
+            } else {
+                clearRenderedTrack()
+            }
             return
         }
         val timeline = exoPlayer.currentTimeline
@@ -986,7 +1011,7 @@ internal class YlMedia3Core(
             .distinct()
             .sortedDescending()
             .toList()
-        adaptiveTracks = video.takeIf { dashAudio && it.count { track -> track.isSelected } > 1 }
+        adaptiveTracks = video.takeIf { (dashAudio || isHls) && it.count { track -> track.isSelected } > 1 }
         if (adaptiveTracks != null) updateAdaptiveTrack()
         else selectedVideoBitrate = video.firstOrNull { it.isSelected }?.bitrate?.toInt()
         emitState()
@@ -1145,7 +1170,10 @@ internal class YlMedia3Core(
         if (videoSelection.quality != null || !active || managedNetwork || rtmp || error.errorCode != PlaybackException.ERROR_CODE_DECODER_INIT_FAILED) return false
         val failedFormat = (error as? androidx.media3.exoplayer.ExoPlaybackException)?.rendererFormat
         val selected = if (adaptiveTracks != null && failedFormat != null) {
-            failedFormat.bitrate.takeIf { it in availableVideoBitrates } ?: return false
+            val failedBitrate = if (isHls) with(failedFormat) {
+                hlsVariant(id, bitrate, width.toLong(), height.toLong())?.bitrate?.toInt()
+            } else failedFormat.bitrate
+            failedBitrate?.takeIf { it in availableVideoBitrates } ?: return false
         } else selectedVideoBitrate ?: return false
         val lowerBitrate = availableVideoBitrates.firstOrNull { it < selected } ?: return false
         if (

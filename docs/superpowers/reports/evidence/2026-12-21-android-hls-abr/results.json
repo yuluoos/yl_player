@@ -1,0 +1,567 @@
+{
+  "baselineCommit": "02560c1e8402b1b5337d6b374a171f2b66e8dc7a",
+  "sourceHash": "8e7ea035dc3729d5e657186f49f11c0d407df04b53fdfe3509475ca61072c525",
+  "device": {
+    "model": "STF-AL00",
+    "apiLevel": 28,
+    "os": "Android 9",
+    "mode": "isolated Flutter Debug, volume zero, USB loopback"
+  },
+  "offlineDifferences": [
+    "packages/yl_player/analysis_options.yaml",
+    "packages/yl_player_android/analysis_options.yaml",
+    "packages/yl_player_apple/analysis_options.yaml",
+    "packages/yl_player_platform_interface/analysis_options.yaml",
+    "pubspec.lock"
+  ],
+  "runs": {
+    "red": {
+      "RUN": "stf-red-1221",
+      "MODE": "auto",
+      "PROFILE": "down-and-recover-v1",
+      "PROFILE_SHA256": "4e4f256c59465f4a573d6ab1c48f7a7571294638025088d0cddba9325f5032ea",
+      "MEDIA_SHA256": "8b02e1cffc027b97a68701f83ccaca129b7bb0e43fdfa3a3d77cf444d7bc20f6",
+      "PROGRAMME_SECONDS": 40,
+      "exitCode": 1,
+      "apkSha256": "551a96ae7a0a21d9acb6122a7066e33d91c6c8c96a3ea64e73fb822655e92f52",
+      "serverExit": 0,
+      "absentAfter": true,
+      "mappingRemoved": true,
+      "shapingTimedRequestsBy25s": 72,
+      "sumSleepOverrunMsBy25s": 2328,
+      "code": "baseline",
+      "masterFrameRateDeclared": false,
+      "samples": 159,
+      "requests": 118,
+      "visible": 158,
+      "mismatches": 158,
+      "renderedWidthAtLoadMs": [
+        [
+          640,
+          1901
+        ],
+        [
+          320,
+          18116
+        ],
+        [
+          640,
+          31452
+        ]
+      ],
+      "requestedWidthAtFirstGetMs": [
+        [
+          640,
+          763
+        ],
+        [
+          320,
+          16436
+        ],
+        [
+          640,
+          26628
+        ]
+      ],
+      "lastPositionMs": 40084,
+      "rebuffers": 0,
+      "lastStatus": "completed"
+    },
+    "green": {
+      "RUN": "stf-green-1221",
+      "MODE": "auto",
+      "PROFILE": "down-and-recover-v1",
+      "PROFILE_SHA256": "4e4f256c59465f4a573d6ab1c48f7a7571294638025088d0cddba9325f5032ea",
+      "MEDIA_SHA256": "8b02e1cffc027b97a68701f83ccaca129b7bb0e43fdfa3a3d77cf444d7bc20f6",
+      "PROGRAMME_SECONDS": 40,
+      "exitCode": 1,
+      "apkSha256": "4a9c42002f3fd3df61d86b17531fe14988a6e0d0e3bcc460fb188b60f94dd080",
+      "serverExit": 0,
+      "absentAfter": true,
+      "mappingRemoved": true,
+      "shapingTimedRequestsBy25s": 72,
+      "sumSleepOverrunMsBy25s": 2434,
+      "code": "interim",
+      "masterFrameRateDeclared": false,
+      "samples": 159,
+      "requests": 118,
+      "visible": 158,
+      "mismatches": 158,
+      "renderedWidthAtLoadMs": [
+        [
+          640,
+          2012
+        ],
+        [
+          320,
+          18254
+        ],
+        [
+          640,
+          31575
+        ]
+      ],
+      "requestedWidthAtFirstGetMs": [
+        [
+          640,
+          787
+        ],
+        [
+          320,
+          16547
+        ],
+        [
+          640,
+          26803
+        ]
+      ],
+      "lastPositionMs": 40104,
+      "rebuffers": 0,
+      "lastStatus": "completed"
+    },
+    "probe": {
+      "RUN": "stf-probe-1221",
+      "MODE": "auto",
+      "PROFILE": "down-and-recover-v1",
+      "PROFILE_SHA256": "4e4f256c59465f4a573d6ab1c48f7a7571294638025088d0cddba9325f5032ea",
+      "MEDIA_SHA256": "8b02e1cffc027b97a68701f83ccaca129b7bb0e43fdfa3a3d77cf444d7bc20f6",
+      "PROGRAMME_SECONDS": 40,
+      "exitCode": 1,
+      "apkSha256": "7efc5d0360dab7bf1d32323021618499afaecdb643243762d4ff7c48aa4bb215",
+      "serverExit": 0,
+      "absentAfter": true,
+      "mappingRemoved": true,
+      "shapingTimedRequestsBy25s": 74,
+      "sumSleepOverrunMsBy25s": 1940,
+      "code": "interim",
+      "masterFrameRateDeclared": false,
+      "samples": 159,
+      "requests": 118,
+      "visible": 158,
+      "mismatches": 158,
+      "renderedWidthAtLoadMs": [
+        [
+          640,
+          1775
+        ],
+        [
+          320,
+          17997
+        ],
+        [
+          640,
+          31333
+        ]
+      ],
+      "requestedWidthAtFirstGetMs": [
+        [
+          640,
+          729
+        ],
+        [
+          320,
+          16247
+        ],
+        [
+          640,
+          26579
+        ]
+      ],
+      "lastPositionMs": 40078,
+      "rebuffers": 0,
+      "lastStatus": "completed"
+    },
+    "fixed": {
+      "RUN": "stf-fixed-1221",
+      "MODE": "fixed",
+      "PROFILE": "down-and-recover-v1",
+      "PROFILE_SHA256": "4e4f256c59465f4a573d6ab1c48f7a7571294638025088d0cddba9325f5032ea",
+      "MEDIA_SHA256": "8b02e1cffc027b97a68701f83ccaca129b7bb0e43fdfa3a3d77cf444d7bc20f6",
+      "PROGRAMME_SECONDS": 40,
+      "exitCode": 1,
+      "apkSha256": "9d453597f88aefa8b41a553451fbb437a9182fd4851d21298834e9cc34d1debf",
+      "serverExit": 0,
+      "absentAfter": true,
+      "mappingRemoved": true,
+      "shapingTimedRequestsBy25s": 17,
+      "sumSleepOverrunMsBy25s": 125,
+      "code": "interim",
+      "masterFrameRateDeclared": false,
+      "samples": 0,
+      "requests": 17,
+      "visible": 0,
+      "mismatches": 0,
+      "renderedWidthAtLoadMs": [],
+      "requestedWidthAtFirstGetMs": [
+        [
+          640,
+          724
+        ]
+      ],
+      "error": "policy.unsupported"
+    },
+    "caps": {
+      "RUN": "stf-caps-1221",
+      "MODE": "caps",
+      "PROFILE": "down-and-recover-v1",
+      "PROFILE_SHA256": "4e4f256c59465f4a573d6ab1c48f7a7571294638025088d0cddba9325f5032ea",
+      "MEDIA_SHA256": "8b02e1cffc027b97a68701f83ccaca129b7bb0e43fdfa3a3d77cf444d7bc20f6",
+      "PROGRAMME_SECONDS": 40,
+      "exitCode": 0,
+      "apkSha256": "800be945fde6b9ac650044efef246a8ca6cbde0f8d7ebcb33470411ac8be9468",
+      "serverExit": 0,
+      "absentAfter": true,
+      "mappingRemoved": true,
+      "shapingTimedRequestsBy25s": 78,
+      "sumSleepOverrunMsBy25s": 1885,
+      "code": "interim",
+      "masterFrameRateDeclared": false,
+      "samples": 159,
+      "requests": 113,
+      "visible": 158,
+      "mismatches": 0,
+      "renderedWidthAtLoadMs": [
+        [
+          320,
+          1954
+        ]
+      ],
+      "requestedWidthAtFirstGetMs": [
+        [
+          320,
+          720
+        ]
+      ],
+      "lastPositionMs": 40098,
+      "rebuffers": 0,
+      "lastStatus": "completed"
+    },
+    "auto2": {
+      "RUN": "stf-auto2-1221",
+      "MODE": "auto",
+      "PROFILE": "down-and-recover-v1",
+      "PROFILE_SHA256": "4e4f256c59465f4a573d6ab1c48f7a7571294638025088d0cddba9325f5032ea",
+      "MEDIA_SHA256": "8b02e1cffc027b97a68701f83ccaca129b7bb0e43fdfa3a3d77cf444d7bc20f6",
+      "PROGRAMME_SECONDS": 40,
+      "exitCode": 0,
+      "apkSha256": "32e5c19caef3ca2b482594a60efdeecc6c53716c3eece4bfd852c482410be70d",
+      "serverExit": 0,
+      "absentAfter": true,
+      "mappingRemoved": true,
+      "shapingTimedRequestsBy25s": 70,
+      "sumSleepOverrunMsBy25s": 3420,
+      "code": "final",
+      "masterFrameRateDeclared": false,
+      "samples": 164,
+      "requests": 118,
+      "visible": 158,
+      "mismatches": 0,
+      "renderedWidthAtLoadMs": [
+        [
+          640,
+          2067
+        ],
+        [
+          320,
+          19574
+        ],
+        [
+          640,
+          30589
+        ]
+      ],
+      "requestedWidthAtFirstGetMs": [
+        [
+          640,
+          817
+        ],
+        [
+          320,
+          17084
+        ],
+        [
+          640,
+          26217
+        ]
+      ],
+      "lastPositionMs": 40075,
+      "rebuffers": 3,
+      "lastStatus": "completed"
+    },
+    "fixed2": {
+      "RUN": "stf-fixed2-1221",
+      "MODE": "fixed",
+      "PROFILE": "down-and-recover-v1",
+      "PROFILE_SHA256": "4e4f256c59465f4a573d6ab1c48f7a7571294638025088d0cddba9325f5032ea",
+      "MEDIA_SHA256": "a5c76109c0275bbea3ff8845f03ace5b90d2cd8ab4e475d873d204842ae2b055",
+      "PROGRAMME_SECONDS": 40,
+      "exitCode": 0,
+      "apkSha256": "e9e4e8a8024f2f0f8f2394518ae485ef96cc46eba760049857ae64b3cd11f447",
+      "serverExit": 0,
+      "absentAfter": true,
+      "mappingRemoved": true,
+      "shapingTimedRequestsBy25s": 71,
+      "sumSleepOverrunMsBy25s": 4099,
+      "code": "final",
+      "masterFrameRateDeclared": true,
+      "samples": 175,
+      "requests": 123,
+      "visible": 158,
+      "mismatches": 0,
+      "renderedWidthAtLoadMs": [
+        [
+          640,
+          2042
+        ]
+      ],
+      "requestedWidthAtFirstGetMs": [
+        [
+          640,
+          841
+        ]
+      ],
+      "lastPositionMs": 40082,
+      "rebuffers": 3,
+      "lastStatus": "completed"
+    },
+    "caps2": {
+      "RUN": "stf-caps2-1221",
+      "MODE": "caps",
+      "PROFILE": "down-and-recover-v1",
+      "PROFILE_SHA256": "4e4f256c59465f4a573d6ab1c48f7a7571294638025088d0cddba9325f5032ea",
+      "MEDIA_SHA256": "8b02e1cffc027b97a68701f83ccaca129b7bb0e43fdfa3a3d77cf444d7bc20f6",
+      "PROGRAMME_SECONDS": 40,
+      "exitCode": 0,
+      "apkSha256": "7dd6cd8c6abd7d287b6e0c21a395b23aaa864e09ca024413ebb54bbd18e94d40",
+      "serverExit": 0,
+      "absentAfter": true,
+      "mappingRemoved": true,
+      "shapingTimedRequestsBy25s": 76,
+      "sumSleepOverrunMsBy25s": 3037,
+      "code": "final",
+      "masterFrameRateDeclared": false,
+      "samples": 159,
+      "requests": 113,
+      "visible": 158,
+      "mismatches": 0,
+      "renderedWidthAtLoadMs": [
+        [
+          320,
+          1830
+        ]
+      ],
+      "requestedWidthAtFirstGetMs": [
+        [
+          320,
+          614
+        ]
+      ],
+      "lastPositionMs": 40105,
+      "rebuffers": 0,
+      "lastStatus": "completed"
+    },
+    "repeat": {
+      "RUN": "stf-repeat-1221",
+      "MODE": "auto",
+      "PROFILE": "down-and-recover-v1",
+      "PROFILE_SHA256": "4e4f256c59465f4a573d6ab1c48f7a7571294638025088d0cddba9325f5032ea",
+      "MEDIA_SHA256": "8b02e1cffc027b97a68701f83ccaca129b7bb0e43fdfa3a3d77cf444d7bc20f6",
+      "PROGRAMME_SECONDS": 40,
+      "exitCode": 0,
+      "apkSha256": "804e109573f62700c57e6acf6ed829a8ea980943b7af1f1df07de1ee62d936be",
+      "serverExit": 0,
+      "absentAfter": true,
+      "mappingRemoved": true,
+      "shapingTimedRequestsBy25s": 69,
+      "sumSleepOverrunMsBy25s": 3480,
+      "code": "final",
+      "masterFrameRateDeclared": false,
+      "samples": 165,
+      "requests": 118,
+      "visible": 157,
+      "mismatches": 0,
+      "renderedWidthAtLoadMs": [
+        [
+          640,
+          2095
+        ],
+        [
+          320,
+          19616
+        ],
+        [
+          640,
+          30899
+        ]
+      ],
+      "requestedWidthAtFirstGetMs": [
+        [
+          640,
+          811
+        ],
+        [
+          320,
+          17277
+        ],
+        [
+          640,
+          26403
+        ]
+      ],
+      "lastPositionMs": 40103,
+      "rebuffers": 3,
+      "lastStatus": "completed"
+    },
+    "red2": {
+      "RUN": "stf-red2-1221",
+      "MODE": "auto",
+      "PROFILE": "down-and-recover-v1",
+      "PROFILE_SHA256": "4e4f256c59465f4a573d6ab1c48f7a7571294638025088d0cddba9325f5032ea",
+      "MEDIA_SHA256": "8b02e1cffc027b97a68701f83ccaca129b7bb0e43fdfa3a3d77cf444d7bc20f6",
+      "PROGRAMME_SECONDS": 40,
+      "exitCode": 1,
+      "apkSha256": "72ff072d71bef51540b9f6d0d3f842297eb0ab7e125ae45d4710d809453d9f92",
+      "serverExit": 0,
+      "absentAfter": true,
+      "mappingRemoved": true,
+      "shapingTimedRequestsBy25s": 71,
+      "sumSleepOverrunMsBy25s": 3525,
+      "code": "baseline",
+      "masterFrameRateDeclared": false,
+      "samples": 164,
+      "requests": 118,
+      "visible": 157,
+      "mismatches": 157,
+      "renderedWidthAtLoadMs": [
+        [
+          640,
+          1846
+        ],
+        [
+          320,
+          19094
+        ],
+        [
+          640,
+          30376
+        ]
+      ],
+      "requestedWidthAtFirstGetMs": [
+        [
+          640,
+          645
+        ],
+        [
+          320,
+          16839
+        ],
+        [
+          640,
+          26085
+        ]
+      ],
+      "lastPositionMs": 40099,
+      "rebuffers": 2,
+      "lastStatus": "completed"
+    }
+  },
+  "jvm": {
+    "jred": {
+      "stage": "baseline",
+      "classes": 2,
+      "tests": 28,
+      "skipped": 0,
+      "failures": 2,
+      "errors": 0,
+      "failed": [
+        "memory pressure cannot downgrade a low HLS output just because high is first in the set()",
+        "HLS adaptive selection follows rendered bitrate even when both renditions share geometry()"
+      ]
+    },
+    "jgreen": {
+      "stage": "interim",
+      "classes": 33,
+      "tests": 357,
+      "skipped": 0,
+      "failures": 0,
+      "errors": 0,
+      "failed": []
+    },
+    "jvideo": {
+      "stage": "interim with video-only regression",
+      "classes": 2,
+      "tests": 29,
+      "skipped": 0,
+      "failures": 1,
+      "errors": 0,
+      "failed": [
+        "HLS video-only output matches a unique variant including audio bandwidth()"
+      ]
+    },
+    "jretry": {
+      "stage": "final",
+      "classes": 33,
+      "tests": 359,
+      "skipped": 0,
+      "failures": 0,
+      "errors": 0,
+      "failed": []
+    }
+  },
+  "inputs": [
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3Core.kt",
+      "sha256": "0e3b5d62d6cb4148ffea1ca698c999fe501d07682ab9febfb61b5f4989a0c1d8"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlOutputRenderersFactory.kt",
+      "sha256": "f4f5ceac0d9399c26325271850f124acea75c6ad1665babe32895e6a34aa6252"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlCoreFrameHealthTest.kt",
+      "sha256": "cf0ec15c6870e4683ba8a1235c68a0ec3504fccae3600f884cca96c1e1cfbdbb"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlMedia3FixedVideoTest.kt",
+      "sha256": "95f87a5d455aaba94b53d52b7ba980d949c48deb720973523a4b38fa66284e87"
+    },
+    {
+      "path": "packages/yl_player/example/integration_test/android_hls_abr_test.dart",
+      "sha256": "4e37c6089047adcbab912bbdd990288cabaded0085ae8dd6a9857b0548aac436"
+    },
+    {
+      "path": "tool/playback_network/prepare_fixture.py",
+      "sha256": "fdb83c3b9876017620810b60d8251f72fe7bd1000fc2dd745695b368703263e8"
+    },
+    {
+      "path": "tool/playback_network/test_prepare_fixture.py",
+      "sha256": "3b0910f99de15d5cb5bb57b16c2a0a187107757cd80a8a19401942b24e118f50"
+    },
+    {
+      "path": "tool/playback_network/network_profile.py",
+      "sha256": "3705700d22ab7484d180f6bcd22f30e7429ff9de6ec5e8fc9394d946d49fe639"
+    },
+    {
+      "path": "tool/playback_network/profiles.json",
+      "sha256": "b565cbeae26c82f71c0e9e1852101f454f6d788e701dbb8bb5119cd30be9dfab"
+    }
+  ],
+  "fixtureAndProfileTests": 56,
+  "probe": [
+    "active=[[video-0-0, 414000, 320], [video-0-1, 764000, 640]] frame=[null, null, null]",
+    "output=[null, 700000, 640, 700000, 700000]",
+    "active=[[video-0-0, 414000, 320], [video-0-1, 764000, 640]] frame=[null, 700000, 640.0]",
+    "output=[null, 700000, 640, 700000, 700000]",
+    "output=[null, 350000, 320, 350000, 350000]",
+    "active=[[video-0-0, 414000, 320], [video-0-1, 764000, 640]] frame=[null, 350000, 320.0]",
+    "output=[null, 700000, 640, 700000, 700000]",
+    "active=[[video-0-0, 414000, 320], [video-0-1, 764000, 640]] frame=[null, 700000, 640.0]"
+  ],
+  "interimCoreSha256": "51e633bb645b1f92628843c3ebe86ee0a0c5eaf52df3f399dbc543cddc03a785",
+  "observations": {
+    "path": "docs/superpowers/reports/evidence/2026-12-21-android-hls-abr/observations.jsonl.gz",
+    "sha256": "66cbbe381bf1c6608e3c95a764dd2cd8b66a7209b2b5635bb6438dc0ede580c3",
+    "uncompressedSha256": "e35d5cbeb1308ecf9847c5c1cfa655082f5a173c7d27c38185a06fb60f2a57e6",
+    "lines": 2537
+  }
+}

@@ -11,6 +11,20 @@ except ModuleNotFoundError:
 
 
 class FixtureTests(unittest.TestCase):
+    def test_frame_rate_control_changes_only_the_master(self):
+        with tempfile.TemporaryDirectory() as work:
+            base, rated = Path(work) / 'base', Path(work) / 'rated'
+            with self.assertRaisesRegex(ValueError, 'direct HLS'):
+                prepare.create(rated, declare_hls_frame_rate=True)
+            prepare.create(base, direct_hls_control=True)
+            prepare.create(rated, direct_hls_control=True, declare_hls_frame_rate=True)
+            expected, actual = prepare.load_assets(base), prepare.load_assets(rated)
+            master = 'direct-master.m3u8'
+            self.assertNotIn(b'FRAME-RATE', expected[master])
+            self.assertEqual(actual[master].count(b',FRAME-RATE=24.000'), 2)
+            actual[master] = actual[master].replace(b',FRAME-RATE=24.000', b'')
+            self.assertEqual(actual, expected)
+
     def test_direct_hls_control_preserves_media_and_declared_renditions(self):
         with tempfile.TemporaryDirectory() as work:
             output = Path(work) / 'control'
