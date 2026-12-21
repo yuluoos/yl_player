@@ -104,6 +104,33 @@ class YlMedia3FixedVideoTest {
         assertEquals(AndroidSizeMessage(1280.0, 720.0), geometry.displaySize)
     }
 
+    @Test fun `seeking out of EOF cannot republish completion during synchronous Period track changes`() =
+        withCore(coreSource = source().copy(format = AndroidMediaFormat.DASH)) { core, player, events ->
+            core.javaClass.getDeclaredField("active").apply { isAccessible = true }.setBoolean(core, true)
+            val item = MediaItem.Builder().setMediaId("test").build()
+            `when`(player.currentMediaItem).thenReturn(item)
+            `when`(player.duration).thenReturn(9000L)
+            `when`(player.currentPosition).thenReturn(9000L)
+            `when`(player.playbackState).thenReturn(Player.STATE_ENDED)
+            core.onPlaybackStateChanged(event(), Player.STATE_ENDED)
+            core.seekTo(9000L)
+            verify(player, never()).seekTo(9000L)
+            core.emitState()
+            assertEquals(AndroidPlaybackStatus.COMPLETED, events.lastSnapshot().status)
+
+            doAnswer {
+                `when`(player.currentPosition).thenReturn(500L)
+                `when`(player.playbackState).thenReturn(Player.STATE_BUFFERING)
+                core.onTracksChanged(event(), Tracks.EMPTY)
+                null
+            }.`when`(player).seekTo(500L)
+            events.clear()
+            core.seekTo(500L)
+            assertEquals(500L, events.lastSnapshot().timeline.positionMs)
+            assertEquals(AndroidPlaybackStatus.BUFFERING, events.lastSnapshot().status)
+            verify(player, never()).play()
+        }
+
     @Test fun `finite DASH public clock cannot run beyond programme while AudioTrack drains`() = withCore(coreSource = source().copy(format = AndroidMediaFormat.DASH)) { core, player, events ->
         core.javaClass.getDeclaredField("active").apply { isAccessible = true }.setBoolean(core, true)
         `when`(player.duration).thenReturn(3500)

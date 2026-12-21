@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:yl_player/yl_player.dart';
@@ -207,6 +208,71 @@ void main() {
       isTrue,
     );
   });
+
+  testWidgets(
+    'DASH rewinds silently from HEVC EOF and replays AVC across a gap',
+    (tester) async {
+      final manifest = await rootBundle.loadString(
+        'assets/test_media/dash_timeline/cross-codec.mpd',
+      );
+      final server = await DashServer.start(
+        timelineMarkers: true,
+        manifestOverride: manifest
+            .replaceFirst(
+              'mediaPresentationDuration="PT3S"',
+              'mediaPresentationDuration="PT3.5S"',
+            )
+            .replaceFirst('start="PT1.5S"', 'start="PT2S"'),
+      );
+      addTearDown(server.close);
+      final player = await _createPlayer(tester);
+      addTearDown(player.dispose);
+      await player.setVolume(0);
+      final session = await player.load(YlNetworkSource(server.automaticUri));
+      await session.play();
+      await waitForState(player, (s) => s.status == YlPlaybackStatus.completed);
+      expect(
+        player.state.timeline.duration,
+        const Duration(milliseconds: 3500),
+      );
+
+      final rewind = <YlPlayerState>[];
+      final subscription = player.states.listen(rewind.add);
+      addTearDown(subscription.cancel);
+      await session.seekTo(const Duration(milliseconds: 500));
+      await waitForState(
+        player,
+        (s) =>
+            s.status == YlPlaybackStatus.paused &&
+            s.videoGeometry?.encodedSize.width == 320 &&
+            s.timeline.position.inMilliseconds < 1000,
+      );
+      for (final state in rewind) {
+        if (state.timeline.position.inMilliseconds >= 1500) continue;
+        expect(state.status, isNot(YlPlaybackStatus.completed));
+        expect(state.status, isNot(YlPlaybackStatus.playing));
+      }
+      await session.play();
+      await waitForState(
+        player,
+        (s) =>
+            s.status == YlPlaybackStatus.playing &&
+            s.timeline.position.inMilliseconds >= 1500 &&
+            s.timeline.position.inMilliseconds < 2000 &&
+            s.videoGeometry == null,
+      );
+      await waitForState(
+        player,
+        (s) =>
+            s.status == YlPlaybackStatus.playing &&
+            s.timeline.position.inMilliseconds >= 2000 &&
+            s.videoGeometry?.encodedSize.width == 640,
+      );
+      await waitForState(player, (s) => s.status == YlPlaybackStatus.completed);
+      expect(player.state.sessionId, session.id);
+      expect(player.state.failure, isNull);
+    },
+  );
 
   testWidgets('stopping delayed DASH suppresses old-session events', (
     tester,

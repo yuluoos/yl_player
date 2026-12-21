@@ -303,7 +303,15 @@ internal class YlMedia3Core(
         resetHealthWindow(SystemClock.elapsedRealtime())
         liveCatchUp.absoluteSeek(requestedPlaybackSpeed, exoPlayer::setPlaybackSpeed)
         resumeAtLiveEdge = false
-        if (active) exoPlayer.seekTo(positionMs) else { savedPositionMs = positionMs; emitState() }
+        if (active) {
+            // A cross-Period seek can deliver track callbacks before STATE_BUFFERING.
+            // Publishing EOF at the new position would latch completion again.
+            if (status == "completed") status = "buffering"
+            exoPlayer.seekTo(positionMs)
+        } else {
+            savedPositionMs = positionMs
+            emitState()
+        }
     }
     fun seekToLiveEdge() {
         liveCatchUp.automaticEdgeAllowed = true

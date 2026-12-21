@@ -1,0 +1,579 @@
+{
+  "device": {
+    "model": "STF-AL00",
+    "api": 28,
+    "android": "9",
+    "abi": "arm64-v8a",
+    "decoderClassification": "UNKNOWN",
+    "build": "isolated debug / local media / application muted"
+  },
+  "source": "0cad054980d764e9b2aa99be24d965a9e6d5d44a6785233a18112911d4bafaf2",
+  "baseline": "7b811674bf3a18f758d7ce24f6478d06a8a3a25b",
+  "isolatedBuildDifferences": [
+    "packages/yl_player/analysis_options.yaml",
+    "packages/yl_player_android/analysis_options.yaml",
+    "packages/yl_player_android/android/src/androidTest/kotlin/dev/ylplayer/yl_player_android/YlDashPcmInstrumentedTest.kt",
+    "packages/yl_player_apple/analysis_options.yaml",
+    "packages/yl_player_platform_interface/analysis_options.yaml",
+    "pubspec.lock"
+  ],
+  "workspaceToOfflineVersions": {
+    "clock": [
+      "1.1.2",
+      "1.1.3"
+    ],
+    "listen": [
+      null,
+      "1.0.1"
+    ],
+    "matcher": [
+      "0.12.19",
+      "0.12.20"
+    ],
+    "meta": [
+      "1.18.0",
+      "1.19.0"
+    ],
+    "stack_trace": [
+      "1.12.1",
+      "1.12.2"
+    ],
+    "test_api": [
+      "0.7.11",
+      "0.7.14"
+    ],
+    "vector_math": [
+      "2.2.0",
+      "2.4.4"
+    ]
+  },
+  "inputs": [
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3Core.kt",
+      "sha256": "7a3df1d174cf9f7f0df04a064f03441ce8dee309caa503a8b8262065c12eb971"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlSessionCoordinator.kt",
+      "sha256": "dd96f223a07fe5b8c59a67ed09e46e9edb791736ae8c4a3c921a449c5c8d0485"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlMedia3FixedVideoTest.kt",
+      "sha256": "9eb0f538920f628825c3c02bfc16a13e3630e6d24eedd636bc8883561419be20"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/androidTest/kotlin/dev/ylplayer/yl_player_android/YlDashLifecycleInstrumentedTest.kt",
+      "sha256": "4a5257a2d0c71bbd80f408ca9df152024fa6e18cefc55c2062b5d3b199ed240f"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/androidTest/kotlin/dev/ylplayer/yl_player_android/YlDashJointInstrumentedTest.kt",
+      "sha256": "1f6ad94310df37d57fbbae12ec045b95da831e4bcaf46332a635efa2fb6cf9e6"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/androidTest/kotlin/dev/ylplayer/yl_player_android/YlDashPcmInstrumentedTest.kt",
+      "sha256": "e91e7b6389274419ce0cec60cdc50702ae7d17903c3ed9d4ad933e008a72e75e"
+    },
+    {
+      "path": "packages/yl_player/example/assets/test_media/dash_timeline/cross-codec.mpd",
+      "sha256": "61eff7acbc9f5e486d60e18e18ba29abb5d02638de169ace2ab5614402c6e9dc"
+    },
+    {
+      "path": "packages/yl_player/example/integration_test/dash_program_periods_test.dart",
+      "sha256": "072912099270acac753777c07dc0c202981a22a22db2afa0e1d86b5bf4930647"
+    },
+    {
+      "path": "packages/yl_player/example/integration_test/dash_program_cancellation_test.dart",
+      "sha256": "3e797d9a606ba98eddbdc0a7b365146bfdeaa068c7f6278e7393c5d750d29798"
+    },
+    {
+      "path": "packages/yl_player/example/integration_test/dash_candidate_playback_test.dart",
+      "sha256": "60cfd17754498d1c12c5b67bf8d62d2a25095b80998e54e3138e892783f7dedf"
+    },
+    {
+      "path": "packages/yl_player/example/integration_test/android_dash_segment_base_test.dart",
+      "sha256": "5b8659ec17375e36ae28a8ec3b8880f9ac982b6dd92780c356e39d45c6a1cf87"
+    },
+    {
+      "path": "packages/yl_player/example/integration_test/android_dash_playback_test.dart",
+      "sha256": "469cb25546d523cc89d7c752a79ef4753b042e12d7b567e800e45f9b9da57131"
+    },
+    {
+      "path": "packages/yl_player/example/integration_test/android_audio_tracks_test.dart",
+      "sha256": "86dc2c86ff2061fdde93160151adbac174c631dbe5506ae278d24df809ddd498"
+    },
+    {
+      "path": "packages/yl_player/example/integration_test/dash_subtitle_composition_test.dart",
+      "sha256": "38e72b44ee5ba0855b8617c14df9a0ca449bbca940bf755221a5058699dc9ee3"
+    },
+    {
+      "path": "packages/yl_player/example/integration_test/dash_subtitle_playback_test.dart",
+      "sha256": "72680392ee661a5a7e940d6a479035501d1b53f2f018d08c52f665f7832a005e"
+    },
+    {
+      "path": "packages/yl_player/example/integration_test/dash_video_gap_subtitle_test.dart",
+      "sha256": "c2c1c777abbcff067b0caaf3c6ac846d801cdecfee8c6ee10c34b129004b8e9e"
+    }
+  ],
+  "native": {
+    "installedApkSha256": "eb0086d9659ca1a9781824c5e75084a7aaae21e1ce21c300dbc3e4e154f39697",
+    "native": [
+      "dev.ylplayer.yl_player_android.YlDashLifecycleInstrumentedTest:initial ms=431 width=320.0 rgb=[255, 0, 0] decoder=OMX.hisi.video.decoder.avc mode=UNKNOWN",
+      "cross ms=1821 width=640.0 rgb=[255, 255, 0] decoder=OMX.hisi.video.decoder.hevc mode=UNKNOWN",
+      "restored ms=1847 width=640.0 rgb=[255, 255, 0] decoder=OMX.hisi.video.decoder.hevc mode=UNKNOWN",
+      "backward ms=481 width=320.0 rgb=[255, 0, 0] decoder=OMX.hisi.video.decoder.avc mode=UNKNOWN",
+      "recross ms=1820 width=640.0 rgb=[255, 255, 0] decoder=OMX.hisi.video.decoder.hevc mode=UNKNOWN",
+      ".",
+      "dev.ylplayer.yl_player_android.YlDashPcmInstrumentedTest:........",
+      "",
+      "Time: 48.059",
+      "",
+      "OK (9 tests)"
+    ],
+    "dash": [
+      "dev.ylplayer.yl_player_android.YlDashJointInstrumentedTest:.",
+      "",
+      "Time: 81.664",
+      "",
+      "OK (1 test)"
+    ],
+    "measurements": [
+      "I/P01_LIFECYCLE: heldMs=864 resumedMs=1821 audioPreserved=true disposedTwice=true",
+      "I/P01_PCM : case=independent-pto buffers=171 frames=192000 endedPositionMs=4008 durationMs=4000 elapsedMs=4595 first=(0, 4800, 48000) last=(3998666, 64, 48000)",
+      "I/P01_PCM : case=clip-end buffers=165 frames=168000 endedPositionMs=3505 durationMs=3500 elapsedMs=3973 first=(0, 1024, 48000) last=(3498666, 64, 48000)",
+      "I/P01_PCM : case=cross-codec buffers=142 frames=144000 endedPositionMs=3000 durationMs=3000 elapsedMs=3559 first=(0, 1024, 48000) last=(2993333, 320, 48000)",
+      "I/P01_PCM_TONE: case=cross-codec startFrame=12000 endFrame=36000 frames=24000 expectedHz=440 observedHz=440.0",
+      "I/P01_PCM_TONE: case=cross-codec startFrame=52800 endFrame=67200 frames=14400 expectedHz=880 observedHz=876.6666666666666",
+      "I/P01_PCM_TONE: case=cross-codec startFrame=84000 endFrame=108000 frames=24000 expectedHz=440 observedHz=440.0",
+      "I/P01_PCM_TONE: case=cross-codec startFrame=124800 endFrame=139200 frames=14400 expectedHz=880 observedHz=876.6666666666666",
+      "I/P01_PCM : case=independent-pto buffers=152 frames=192000 endedPositionMs=4001 durationMs=4000 elapsedMs=5330 first=(0, 1024, 48000) last=(3989333, 512, 48000)",
+      "I/P01_PCM : case=overlap buffers=329 frames=336000 endedPositionMs=7005 durationMs=7000 elapsedMs=7537 first=(0, 1024, 48000) last=(6989333, 512, 48000)",
+      "I/P01_PCM : case=independent-pto buffers=165 frames=168000 endedPositionMs=4003 durationMs=4000 elapsedMs=3942 first=(500000, 576, 48000) last=(3989333, 512, 48000)",
+      "I/P01_PCM : case=independent-pto buffers=188 frames=192000 endedPositionMs=4007 durationMs=4000 elapsedMs=4498 first=(0, 1024, 48000) last=(3989333, 512, 48000)",
+      "I/P01_PCM_TONE: case=independent-pto startFrame=12000 endFrame=36000 frames=24000 expectedHz=440 observedHz=440.0",
+      "I/P01_PCM_TONE: case=independent-pto startFrame=60000 endFrame=84000 frames=24000 expectedHz=880 observedHz=878.0",
+      "I/P01_PCM_TONE: case=independent-pto startFrame=108000 endFrame=132000 frames=24000 expectedHz=1320 observedHz=1320.0",
+      "I/P01_PCM_TONE: case=independent-pto startFrame=156000 endFrame=180000 frames=24000 expectedHz=1760 observedHz=1758.0",
+      "I/P01_PCM : case=independent-pto buffers=114 frames=192000 endedPositionMs=4001 durationMs=4000 elapsedMs=4493 first=(0, 1024, 48000) last=(3984000, 768, 48000)"
+    ]
+  },
+  "flutter": {
+    "green": [
+      "00:00 +0: managed DASH fixed AVC disappears and HEVC can be fixed",
+      "00:08 +1: managed DASH programme independent-pto",
+      "00:14 +2: managed DASH programme clip-end",
+      "00:19 +3: managed DASH programme gap",
+      "00:31 +4: managed DASH programme overlap",
+      "00:41 +5: managed DASH programme unknown-middle",
+      "00:51 +6: managed DASH programme multiple-base",
+      "00:57 +7: managed DASH programme fractional-microsecond",
+      "00:59 +8: managed DASH programme cross-codec",
+      "01:04 +9: managed DASH programme resolution",
+      "01:10 +10: managed DASH programme audio-added",
+      "01:15 +11: managed DASH programme absolute-base",
+      "01:21 +12: managed DASH programme absolute-list",
+      "01:26 +13: managed DASH programme audio-gap-leading",
+      "01:32 +14: managed DASH programme audio-gap-internal",
+      "01:38 +15: managed DASH programme audio-gap-trailing",
+      "01:43 +16: managed DASH programme video-gap-leading",
+      "01:49 +17: managed DASH programme video-gap-internal",
+      "01:55 +18: managed DASH programme video-gap-trailing",
+      "02:01 +19: DASH delayed reconfiguration stop rejects late output",
+      "02:03 +20: DASH delayed reconfiguration replacement rejects late output",
+      "02:05 +21: managed DASH candidates retries=1 allFail=false",
+      "02:10 +22: managed DASH candidates retries=1 allFail=true",
+      "02:11 +23: managed DASH candidates retries=0 allFail=false",
+      "02:11 +24: Android SegmentBase v0 plays the same owned AVC/AAC fixture",
+      "02:15 +25: Android SegmentBase v1 plays the same owned AVC/AAC fixture",
+      "02:18 +26: (tearDownAll)",
+      "02:19 +26: All tests passed!"
+    ],
+    "tracks": [
+      "00:00 +0: explicit extensionless and automatic MPD render and preserve the eight-second Period timeline",
+      "00:08 +1: DASH sameOrigin keeps ordinary headers and applies inherited credential policy",
+      "00:09 +2: DASH crossOrigin keeps ordinary headers and applies inherited credential policy",
+      "00:10 +3: DASH returnToPrimary keeps ordinary headers and applies inherited credential policy",
+      "00:11 +4: DASH segment HTTP failure becomes a public sanitized failure",
+      "00:12 +5: DASH rewinds silently from HEVC EOF and replays AVC across a gap",
+      "00:21 +6: stopping delayed DASH suppresses old-session events",
+      "00:24 +7: Android same-language audio remains selected across reordered Periods, seeks and caps",
+      "00:29 +8: Android reports selected audio missing in prepared next Period",
+      "00:31 +9: managed DASH vtt actual pixels cue across Period gap, seek and off",
+      "YL_DASH_CUE_PIXEL format=vtt requestedMs=500 clockMs=500 rgb=[255, 0, 0] glyphPixels=39 off=false captureMs=107",
+      "YL_DASH_CUE_PIXEL format=vtt requestedMs=2500 clockMs=2500 rgb=[0, 0, 255] glyphPixels=36 off=false captureMs=90",
+      "YL_DASH_CUE_PIXEL format=vtt requestedMs=4500 clockMs=4500 rgb=[0, 0, 0] glyphPixels=0 off=false captureMs=73",
+      "YL_DASH_CUE_PIXEL format=vtt requestedMs=5500 clockMs=5500 rgb=[255, 255, 0] glyphPixels=40 off=false captureMs=157",
+      "YL_DASH_CUE_PIXEL format=vtt requestedMs=7500 clockMs=7500 rgb=[255, 0, 254] glyphPixels=37 off=false captureMs=60",
+      "YL_DASH_CUE_PIXEL format=vtt requestedMs=7500 clockMs=7500 rgb=[255, 0, 254] glyphPixels=0 off=true captureMs=81",
+      "00:34 +10: managed DASH ttml actual pixels cue across Period gap, seek and off",
+      "YL_DASH_CUE_PIXEL format=ttml requestedMs=500 clockMs=500 rgb=[255, 0, 0] glyphPixels=66 off=false captureMs=171",
+      "YL_DASH_CUE_PIXEL format=ttml requestedMs=2500 clockMs=2500 rgb=[0, 0, 255] glyphPixels=69 off=false captureMs=75",
+      "YL_DASH_CUE_PIXEL format=ttml requestedMs=4500 clockMs=4500 rgb=[0, 0, 0] glyphPixels=0 off=false captureMs=75",
+      "YL_DASH_CUE_PIXEL format=ttml requestedMs=5500 clockMs=5500 rgb=[255, 255, 0] glyphPixels=58 off=false captureMs=431",
+      "YL_DASH_CUE_PIXEL format=ttml requestedMs=7500 clockMs=7500 rgb=[255, 0, 254] glyphPixels=61 off=false captureMs=75",
+      "YL_DASH_CUE_PIXEL format=ttml requestedMs=7500 clockMs=7500 rgb=[255, 0, 254] glyphPixels=0 off=true captureMs=75",
+      "00:36 +11: managed DASH wvtt actual pixels cue across Period gap, seek and off",
+      "YL_DASH_CUE_PIXEL format=wvtt requestedMs=500 clockMs=500 rgb=[255, 0, 0] glyphPixels=39 off=false captureMs=163",
+      "YL_DASH_CUE_PIXEL format=wvtt requestedMs=2500 clockMs=2500 rgb=[0, 0, 255] glyphPixels=36 off=false captureMs=63",
+      "YL_DASH_CUE_PIXEL format=wvtt requestedMs=4500 clockMs=4500 rgb=[0, 0, 0] glyphPixels=0 off=false captureMs=74",
+      "YL_DASH_CUE_PIXEL format=wvtt requestedMs=5500 clockMs=5500 rgb=[255, 255, 0] glyphPixels=40 off=false captureMs=329",
+      "YL_DASH_CUE_PIXEL format=wvtt requestedMs=7500 clockMs=7500 rgb=[255, 0, 254] glyphPixels=37 off=false captureMs=97",
+      "YL_DASH_CUE_PIXEL format=wvtt requestedMs=7500 clockMs=7500 rgb=[255, 0, 254] glyphPixels=0 off=true captureMs=79",
+      "00:39 +12: managed DASH stpp actual pixels cue across Period gap, seek and off",
+      "YL_DASH_CUE_PIXEL format=stpp requestedMs=500 clockMs=500 rgb=[255, 0, 0] glyphPixels=66 off=false captureMs=142",
+      "YL_DASH_CUE_PIXEL format=stpp requestedMs=2500 clockMs=2500 rgb=[0, 0, 255] glyphPixels=69 off=false captureMs=70",
+      "YL_DASH_CUE_PIXEL format=stpp requestedMs=4500 clockMs=4500 rgb=[0, 0, 0] glyphPixels=0 off=false captureMs=81",
+      "YL_DASH_CUE_PIXEL format=stpp requestedMs=5500 clockMs=5500 rgb=[255, 255, 0] glyphPixels=58 off=false captureMs=470",
+      "YL_DASH_CUE_PIXEL format=stpp requestedMs=7500 clockMs=7500 rgb=[255, 0, 254] glyphPixels=61 off=false captureMs=74",
+      "YL_DASH_CUE_PIXEL format=stpp requestedMs=7500 clockMs=7500 rgb=[255, 0, 254] glyphPixels=0 off=true captureMs=75",
+      "00:41 +13: DASH leading video gap keeps subtitle over actual black output",
+      "YL_DASH_VIDEO_GAP kind=leading target=250 clock=250 rgb=[0, 0, 0] glyphPixels=1145 geometry=null",
+      "00:42 +14: DASH internal video gap keeps subtitle over actual black output",
+      "YL_DASH_VIDEO_GAP kind=internal target=1500 clock=1500 rgb=[0, 0, 0] glyphPixels=1145 geometry=null",
+      "00:43 +15: DASH trailing video gap keeps subtitle over actual black output",
+      "YL_DASH_VIDEO_GAP kind=trailing target=2500 clock=2500 rgb=[0, 0, 0] glyphPixels=1145 geometry=null",
+      "00:45 +16: (tearDownAll)",
+      "00:46 +16: All tests passed!"
+    ]
+  },
+  "reproduction": {
+    "failures": [
+      "00:45 +3 -1: managed DASH programme gap [E]",
+      "01:09 +3 -2: managed DASH programme overlap [E]",
+      "01:34 +3 -3: managed DASH programme unknown-middle [E]",
+      "02:00 +5 -4: managed DASH programme cross-codec [E]",
+      "02:20 +5 -5: managed DASH programme resolution [E]",
+      "02:40 +5 -6: managed DASH programme audio-added [E]"
+    ],
+    "location": "dash_program_periods_test.dart:218:9",
+    "timeoutSeconds": 15,
+    "rerun": [
+      "00:28 +0 -1: managed DASH programme gap [E]",
+      "00:47 +0 -2: managed DASH programme cross-codec [E]",
+      "01:07 +0 -3: managed DASH programme resolution [E]"
+    ],
+    "trace": [
+      "I/YL_DASH_TRACE: play requested ended=null",
+      "I/YL_DASH_TRACE: coordinator status=COMPLETED pos=9000 end=9000",
+      "I/YL_DASH_TRACE: reset completion",
+      "I/YL_DASH_TRACE: core seek-500 state=completed exo=4 playing=false wanted=false period=2 pos=9007 buffer=9000 dec=OMX.hisi.video.decoder.avc",
+      "I/YL_DASH_TRACE: play requested ended=null",
+      "I/YL_DASH_TRACE: core emit state=completed exo=2 playing=false wanted=false period=0 pos=500 buffer=500 dec=OMX.hisi.video.decoder.avc",
+      "I/YL_DASH_TRACE: core emit state=buffering exo=2 playing=false wanted=false period=0 pos=500 buffer=500 dec=OMX.hisi.video.decoder.avc",
+      "I/YL_DASH_TRACE: coordinator status=COMPLETED pos=500 end=500",
+      "I/YL_DASH_TRACE: core tick state=buffering exo=2 playing=false wanted=false period=0 pos=500 buffer=500 dec=OMX.hisi.video.decoder.avc",
+      "I/YL_DASH_TRACE: core emit state=buffering exo=2 playing=false wanted=false period=0 pos=500 buffer=500 dec=null",
+      "I/YL_DASH_TRACE: coordinator status=BUFFERING pos=500 end=500"
+    ],
+    "flutter": [
+      "REPLAY YlPlaybackStatus.completed ms=500 geo=320.0 dec=OMX.hisi.video.decoder.avc error=null"
+    ],
+    "unit": [
+      "YlMedia3FixedVideoTest > seeking out of EOF cannot republish completion during synchronous Period track changes() FAILED",
+      "    org.opentest4j.AssertionFailedError at YlMedia3FixedVideoTest.kt:130"
+    ]
+  },
+  "jvm": {
+    "tests": 806,
+    "failures": 0,
+    "skipped": 0,
+    "errors": 0,
+    "suites": {
+      "YlAdaptiveLoadControlTest": 11,
+      "YlAndroidAudioFocusDriverTest": 4,
+      "YlAndroidDecodeProfilesTest": 2,
+      "YlAndroidMemoryPolicyTest": 5,
+      "YlAnnexBTest": 4,
+      "YlAudioFocusCoordinatorTest": 6,
+      "YlAudioSelectionPolicyTest": 10,
+      "YlCallbackDispatcherTest": 6,
+      "YlCandidateVideoOutputTest": 10,
+      "YlCommandAcceptanceOrderTest": 15,
+      "YlConsumedAudioClockTest": 1,
+      "YlCoreFrameHealthTest": 6,
+      "YlCoreSpeedDiagnosticsTest": 1,
+      "YlDashCandidateHttpTest": 7,
+      "YlDashCandidateRegistryTest": 2,
+      "YlDashCodecHandoffTest": 4,
+      "YlDashManifestParserTest": 20,
+      "YlDashPcmWindowTest": 7,
+      "YlDashPrewarmedCodecsTest": 4,
+      "YlDashProtectedRouteTest": 2,
+      "YlDashStartupFrameGateTest": 3,
+      "YlDashVideoCoverageTest": 1,
+      "YlDecoderLeaseCoordinatorTest": 16,
+      "YlDefaultLoadErrorPolicyTest": 1,
+      "YlDrmBridgeTest": 6,
+      "YlDrmKeySessionTest": 14,
+      "YlEac3AudioRendererTest": 1,
+      "YlFailureMapperTest": 12,
+      "YlFallbackLiveWindowTest": 5,
+      "YlFallbackOwnershipTest": 12,
+      "YlFallbackRoutingPolicyTest": 3,
+      "YlFinalBoundaryTest": 14,
+      "YlFirstFrameGateTest": 2,
+      "YlHardwareCodecSelectorTest": 19,
+      "YlHeapBufferBudgetTest": 5,
+      "YlHlsPlaylistParserTest": 4,
+      "YlLifecyclePolicyTest": 8,
+      "YlLiveModePolicyTest": 5,
+      "YlLivePlaybackModeTest": 3,
+      "YlManagedAndroidEngineTest": 11,
+      "YlManagedRedirectInterceptorTest": 23,
+      "YlManagedRetryPolicyTest": 5,
+      "YlMedia3AcknowledgementTest": 3,
+      "YlMedia3AudioIdentityTest": 8,
+      "YlMedia3ConfigurationTest": 3,
+      "YlMedia3DrmSessionTest": 12,
+      "YlMedia3FixedVideoTest": 14,
+      "YlMedia3SelectedVideoTest": 3,
+      "YlMedia3StatePolicyTest": 3,
+      "YlMetricsCollectorTest": 11,
+      "YlMiTvPcmOutputTest": 12,
+      "YlNativeByteSourceCancellationTest": 5,
+      "YlNativeCodecProbeTest": 8,
+      "YlNativePcmPrerollTest": 2,
+      "YlNativePlaybackPlannerTest": 18,
+      "YlNativeViewBindingTest": 2,
+      "YlNetworkByteCounterTest": 3,
+      "YlPlaybackHealthMonitorTest": 11,
+      "YlPlaybackPolicyTest": 11,
+      "YlPlaybackSpeedDiagnosticsTest": 11,
+      "YlPlaybackStallWatchdogTest": 6,
+      "YlPlayerErrorPolicyTest": 5,
+      "YlPlayerRegistryTest": 23,
+      "YlProgressiveExtractorsTest": 5,
+      "YlProtectedCodecSelectorTest": 3,
+      "YlProtectedOutputTest": 13,
+      "YlProtectedViewTest": 2,
+      "YlRedirectCredentialPolicyTest": 9,
+      "YlRtmpAdmissionTest": 6,
+      "YlRtmpControlTest": 10,
+      "YlRtmpExtractorTest": 4,
+      "YlRtmpFlowControlTest": 3,
+      "YlRtmpLifecycleTest": 12,
+      "YlRtmpPcmClockTest": 7,
+      "YlRtmpPcmOutputTest": 6,
+      "YlRtmpProtocolTest": 13,
+      "YlRtmpReadinessTest": 4,
+      "YlRtmpTransportTest": 7,
+      "YlSessionAudioHandoffTest": 22,
+      "YlSessionAudioTest": 27,
+      "YlSessionCoordinatorTest": 61,
+      "YlSessionFailureTest": 5,
+      "YlSessionPauseTest": 14,
+      "YlSessionRestoreFailureTest": 22,
+      "YlSmallAvcSupportTest": 2,
+      "YlSoftwareDecodeBudgetTest": 12,
+      "YlSourceAssessmentTest": 5,
+      "YlSpeedLoadControlTest": 7,
+      "YlStateReducerTest": 7,
+      "YlStopPolicyTest": 1,
+      "YlStopReleaseTest": 3,
+      "YlTvAudioBufferSizeProviderTest": 7,
+      "YlTvAudioSinkTest": 6,
+      "YlUnavailableDecoderGateTest": 5,
+      "YlVideoFrameCounterTest": 3,
+      "YlVideoSelectionPolicyTest": 13,
+      "YlWidevineDriverTest": 6
+    },
+    "selectedChecks": [
+      "YlDashManifestParserTest > finite preceding Period resolves omitted following start() PASSED",
+      "YlDashManifestParserTest > programme retains gaps and clips overlap independently from Media3 period durations() PASSED",
+      "YlMedia3FixedVideoTest > restore carries semantic fixed intent and rebinds recreated tracks before publication() PASSED",
+      "YlMedia3FixedVideoTest > fixed cap conflict leaves policy and restore point unchanged and health cannot downgrade() PASSED",
+      "YlMedia3FixedVideoTest > seeking out of EOF cannot republish completion during synchronous Period track changes() PASSED",
+      "YlMedia3FixedVideoTest > same Period explicit quality change publishes output size without waiting for new tracks() PASSED",
+      "YlMedia3FixedVideoTest > DASH output coverage follows actual format and half open period clock() PASSED",
+      "YlMedia3FixedVideoTest > lookahead and delayed prior Period callbacks cannot release fixed mode and stop fences old callbacks() PASSED",
+      "YlMedia3FixedVideoTest > read ahead input and scheduled future size stay pending until current Period mode changes() PASSED",
+      "YlMedia3FixedVideoTest > core preserves fixed and catalog across transient emptiness then publishes PD01 and sticky reason() PASSED",
+      "YlRtmpExtractorTest > independent MediaMTX peer feeds AVC AAC samples to pinned extractor() PASSED",
+      "YlRtmpExtractorTest > independent video-only peer formats every declared track() PASSED",
+      "YlRtmpExtractorTest > independent peer transfers more than three negotiated ACK windows() PASSED",
+      "YlSessionAudioTest > a background seek from EOF does not cancel another player loading video() PASSED",
+      "YlSessionAudioTest > completed seek keeps focus released until explicit replay() PASSED",
+      "YlSessionAudioTest > restoring a finished session keeps its final position and does not replay() PASSED",
+      "YlSessionAudioTest > focus gain awaiting volume cannot replay into a pending background quiesce() PASSED",
+      "YlSessionAudioTest > immediate replay waits for the accepted interior seek even without a new snapshot() PASSED",
+      "YlSessionAudioTest > completion during activation cancels pending autoplay() PASSED",
+      "YlSessionCoordinatorTest > pending retry events replay once after initial or replacement commit before live retries() PASSED",
+      "YlSessionCoordinatorTest > caller cancellation retains completed quiesce snapshot for rollback() PASSED",
+      "YlSessionCoordinatorTest > two nonexclusive sessions suspend on background and retain independent intent() PASSED",
+      "YlSessionCoordinatorTest > background release stays independent of unacknowledged candidate cleanup() PASSED",
+      "YlSessionCoordinatorTest > fixed commands require worker acknowledgement and reject held restoration() PASSED",
+      "YlSessionCoordinatorTest > fixed semantic restore point survives replacement rollback and old session cannot affect replacement or stop() PASSED",
+      "YlVideoSelectionPolicyTest > DASH automatic selection stays in accepted SDR family across Period and restore() PASSED",
+      "YlVideoSelectionPolicyTest > absence returns auto and clears override while transient empty groups retain fixed intent() PASSED",
+      "YlVideoSelectionPolicyTest > selection boundary fixes recreated group before next Period prebuffer without changing public intent() PASSED",
+      "YlVideoSelectionPolicyTest > missing AVC fixed quality can fall back to supported SDR HEVC while preserving independent caps() PASSED",
+      "YlVideoSelectionPolicyTest > SDR HEVC fixed quality preserves identity across recreated Period groups() PASSED",
+      "YlVideoSelectionPolicyTest > fixed override contains exactly requested track and survives changed IDs and order() PASSED",
+      "YlVideoSelectionPolicyTest > short buffer allows bandwidth recovery before EOF and normal buffer keeps Media3 hysteresis() PASSED"
+    ]
+  },
+  "cleanup": {
+    "standaloneAbsentBefore": true,
+    "flutterAbsentBefore": true,
+    "flutterAbsentAfter": true,
+    "verifiedUninstall": true
+  },
+  "dash": {
+    "capture": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-android-dash-replay/dash.txt",
+      "sha256": "8e3099901f3a4f1a7fba1252678d8b879a99baf488f3bc0aa1e059ceae850ac8"
+    },
+    "limits": {
+      "path": "tool/dash_timeline/joint_acceptance.json",
+      "sha256": "8def28b2d6e54475e02fcbfba7e001d3b2ae58af0e95d59f9e43810d7048ef74"
+    },
+    "passed": true,
+    "summary": {
+      "manifest": {
+        "runs": 3,
+        "rows": 571,
+        "missingAudioPairs": 0,
+        "deltaUs": {
+          "minimum": -37780,
+          "maximum": 39104,
+          "absoluteMaximum": 39104,
+          "absoluteP95": 37949
+        },
+        "rawDeltaUs": {
+          "minimum": -72247,
+          "maximum": 77331,
+          "absoluteMaximum": 77331,
+          "absoluteP95": 66516
+        },
+        "periodWaitMs": null,
+        "transitionOutputGapExcessMs": {
+          "minimum": 46.114476999999994,
+          "maximum": 69.871281,
+          "p95": 69.871281
+        },
+        "readyMs": null,
+        "elapsedMs": {
+          "minimum": 8570,
+          "maximum": 9338,
+          "p95": 9338
+        },
+        "peakBytes": null,
+        "releasedBytes": null
+      },
+      "independent-pto": {
+        "runs": 3,
+        "rows": 285,
+        "missingAudioPairs": 0,
+        "deltaUs": {
+          "minimum": -41565,
+          "maximum": 40290,
+          "absoluteMaximum": 41565,
+          "absoluteP95": 35003
+        },
+        "rawDeltaUs": {
+          "minimum": -90832,
+          "maximum": 80121,
+          "absoluteMaximum": 90832,
+          "absoluteP95": 72268
+        },
+        "periodWaitMs": null,
+        "transitionOutputGapExcessMs": null,
+        "readyMs": null,
+        "elapsedMs": {
+          "minimum": 4626,
+          "maximum": 4676,
+          "p95": 4676
+        },
+        "peakBytes": null,
+        "releasedBytes": null
+      },
+      "clip-end": {
+        "runs": 3,
+        "rows": 251,
+        "missingAudioPairs": 0,
+        "deltaUs": {
+          "minimum": -9140,
+          "maximum": 30565,
+          "absoluteMaximum": 30565,
+          "absoluteP95": 25279
+        },
+        "rawDeltaUs": {
+          "minimum": -49928,
+          "maximum": 66871,
+          "absoluteMaximum": 66871,
+          "absoluteP95": 62717
+        },
+        "periodWaitMs": null,
+        "transitionOutputGapExcessMs": null,
+        "readyMs": null,
+        "elapsedMs": {
+          "minimum": 4050,
+          "maximum": 4075,
+          "p95": 4075
+        },
+        "peakBytes": null,
+        "releasedBytes": null
+      },
+      "cross-codec": {
+        "runs": 3,
+        "rows": 203,
+        "missingAudioPairs": 0,
+        "deltaUs": {
+          "minimum": -42448,
+          "maximum": 42976,
+          "absoluteMaximum": 42976,
+          "absoluteP95": 32958
+        },
+        "rawDeltaUs": {
+          "minimum": -70461,
+          "maximum": 74394,
+          "absoluteMaximum": 74394,
+          "absoluteP95": 67873
+        },
+        "periodWaitMs": null,
+        "transitionOutputGapExcessMs": {
+          "minimum": 39.016631000000004,
+          "maximum": 65.301771,
+          "p95": 65.301771
+        },
+        "readyMs": null,
+        "elapsedMs": {
+          "minimum": 3558,
+          "maximum": 3701,
+          "p95": 3701
+        },
+        "peakBytes": null,
+        "releasedBytes": null
+      },
+      "resolution": {
+        "runs": 3,
+        "rows": 206,
+        "missingAudioPairs": 0,
+        "deltaUs": {
+          "minimum": -33187,
+          "maximum": 36280,
+          "absoluteMaximum": 36280,
+          "absoluteP95": 32213
+        },
+        "rawDeltaUs": {
+          "minimum": -59472,
+          "maximum": 70779,
+          "absoluteMaximum": 70779,
+          "absoluteP95": 64049
+        },
+        "periodWaitMs": null,
+        "transitionOutputGapExcessMs": {
+          "minimum": 51.145848,
+          "maximum": 55.150755000000004,
+          "p95": 55.150755000000004
+        },
+        "readyMs": null,
+        "elapsedMs": {
+          "minimum": 3567,
+          "maximum": 3682,
+          "p95": 3682
+        },
+        "peakBytes": null,
+        "releasedBytes": null
+      }
+    }
+  }
+}

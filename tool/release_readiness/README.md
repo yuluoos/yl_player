@@ -16,8 +16,10 @@ python3 -B -m unittest discover -s tool/playback_benchmark -p test_release_readi
 
 ## 2026-12-21 发布复核
 
-产品源码清单 `7e38c12b` 对应 102 行。当前 47 行通过，55 行仍阻止发布。
-其中 27 行待完成整组验证，28 行缺少外部条件。
+产品源码清单 `0cad0549` 对应 102 行。当前 48 行通过，54 行仍阻止发布。
+其中 26 行待完成整组验证，28 行缺少外部条件。
+[荣耀 DASH 片尾回拖复测](../../docs/superpowers/reports/2026-12-21-android-dash-replay.md)
+修复了多 Period 回拖后进度卡住的问题。42 项公开播放测试和 15 轮音画测量通过，新增通过 Android CAP-PERIOD。
 [首轮复核](../../docs/superpowers/reports/2026-12-20-release-revalidation.md)通过 32 行，
 [Android 网络、错误处理和会话复测](../../docs/superpowers/reports/2026-12-20-android-network-release.md)
 新增通过 9 行。[荣耀 STF-AL00 缓冲复测](../../docs/superpowers/reports/2026-12-21-android-buffer.md)
