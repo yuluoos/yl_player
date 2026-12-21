@@ -16,11 +16,13 @@ python3 -B -m unittest discover -s tool/playback_benchmark -p test_release_readi
 
 ## 2026-12-21 发布复核
 
-产品源码清单 `173b9269` 对应 102 行。当前 46 行通过，56 行仍阻止发布。
-其中 28 行待完成整组验证，28 行缺少外部条件。
+产品源码清单 `173b9269` 对应 102 行。当前 47 行通过，55 行仍阻止发布。
+其中 27 行待完成整组验证，28 行缺少外部条件。
 [首轮复核](../../docs/superpowers/reports/2026-12-20-release-revalidation.md)通过 32 行，
 [Android 网络、错误处理和会话复测](../../docs/superpowers/reports/2026-12-20-android-network-release.md)
-新增通过 9 行。原先需要重测的 12 行中，ERR-08、REG-DEC、REG-BUF 仍需合格设备上的测量。
+新增通过 9 行。[荣耀 STF-AL00 缓冲复测](../../docs/superpowers/reports/2026-12-21-android-buffer.md)
+通过 Android REG-BUF。原先需要重测的 12 行中，ERR-08 和 REG-DEC 仍需合格设备上的测量。
+该机型拒绝 160×90 AVC，已单独记录。两份 320×180 B 帧样片通过相同的缓冲和定位断言。
 [Apple 直播交接与弱网复核](../../docs/superpowers/reports/2026-12-20-apple-live-handoff.md)
 记录了暂停交接死锁、HLS 滑窗过期、清晰度统计的修复，以及 TVS 分架构构建结果。
 原 41 行已按差异复核。[TVS 16 KiB 分包与订阅恢复](../../docs/superpowers/reports/2026-12-20-android-tvs-16k.md)

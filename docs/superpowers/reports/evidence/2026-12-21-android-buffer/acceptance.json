@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "requirement": "REG-BUF",
+  "platform": "android",
+  "sourceHash": "173b9269fa5a8ee06b42725086c52b6a78d323edd9f1fc078e01c19dea351b31",
+  "requirementsHash": "5bb5963e63a8330f80c72a7351aee478ecd912b2f85cd4162f5526b4ed99c1d3",
+  "coverage": "full",
+  "outcome": "passed",
+  "checks": [
+    {
+      "id": "bounded-policy-rejected-before-candidate-io",
+      "outcome": "passed"
+    },
+    {
+      "id": "assessment-and-load-agree",
+      "outcome": "passed"
+    },
+    {
+      "id": "overlapping-current-and-candidate-allocators",
+      "outcome": "passed"
+    },
+    {
+      "id": "range-recovery-and-seek",
+      "outcome": "passed"
+    },
+    {
+      "id": "reordered-avc-preserves-active-session-and-metric-boundary",
+      "outcome": "passed"
+    },
+    {
+      "id": "separate-script-and-subtitle-budget-boundaries",
+      "outcome": "passed"
+    },
+    {
+      "id": "overlapping-session-stop-and-reopen",
+      "outcome": "passed"
+    },
+    {
+      "id": "android-jvm-buffer-and-admission",
+      "outcome": "passed"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "docs/superpowers/reports/2026-12-21-android-buffer.md",
+      "sha256": "170fd7df92fb47cb22eb682fb37d5d779509748958ad4ebca197de05afcc9af8"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-android-buffer/results.json",
+      "sha256": "68838bf766442be74efd976def82df1b1b54b8545d0ee0d539af47b6d954f832"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-apple-release-followup/acceptance/android-reg-buf-acceptance.json",
+      "sha256": "3cba6b43c49f6bfd54aa1f82e1fd4e47a9c48b6f1570937bc886ad8b685daee3"
+    }
+  ]
+}

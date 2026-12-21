@@ -4753,6 +4753,11 @@
       "path": "docs/superpowers/reports/evidence/2026-12-21-ios-dash-sync/acceptance/macos-reg-net.json",
       "sha256": "2f17bd19942490d61eeca8b1896c856c5ed56170f66b6ae78caf8d63f56a41de",
       "kind": "acceptance"
+    },
+    "android-reg-buf-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-android-buffer/acceptance.json",
+      "sha256": "bb8fecf43e964ad9ebd0aad58aa92365d211131f70b04a9a16603d966aaf1772",
+      "kind": "acceptance"
     }
   },
   "rows": [
@@ -5189,7 +5194,7 @@
         "android-decoder-profiles-receipt-20261215"
       ],
       "acceptance": null,
-      "nextAction": "qualify-other-av1-device-profiles-and-physical-output"
+      "nextAction": "qualify-small-avc-on-stf-al00-other-av1-device-profiles-and-physical-output"
     },
     {
       "requirement": "CAP-FORMAT",
@@ -6449,7 +6454,7 @@
       "requirement": "REG-BUF",
       "platform": "android",
       "implementation": "implemented",
-      "verification": "not_run",
+      "verification": "passed",
       "evidence": [
         "p03",
         "p04",
@@ -6463,7 +6468,7 @@
         "android-mitv-request-budgets-consumer-20261122",
         "android-bounded-buffer-20261201",
         "android-reg-buf-20261201",
-        "apple-1202-android-reg-buf-acceptance",
+        "android-reg-buf-1221",
         "android-cph2065-stability-20261215",
         "android-cph2065-stability-receipt-20261215",
         "android-rtmp-clock-20261216",
@@ -6472,8 +6477,8 @@
         "android-rtmp-a2dp-receipt-20261217",
         "android-rtmp-route-switch-20261217"
       ],
-      "acceptance": null,
-      "nextAction": "measure-android-overlap-reconnect-seek-and-reordering-on-current-device-build"
+      "acceptance": "android-reg-buf-1221",
+      "nextAction": "retain-source-bound-acceptance"
     },
     {
       "requirement": "REG-BUF",
