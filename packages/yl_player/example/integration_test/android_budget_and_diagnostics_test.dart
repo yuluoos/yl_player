@@ -110,6 +110,13 @@ void main() {
     ),
   );
 
+  if (_legacyAndroid) {
+    testWidgets(
+      'legacy AVC plays from file without claiming strict hardware support',
+      verifyLegacyAvcFile,
+    );
+  }
+
   // Some AVC decoders reject the 160x90 fixture before the buffer check.
   // Exercise the same contract separately on a larger stream with B frames.
   testWidgets(
@@ -286,6 +293,75 @@ void main() {
   );
 }
 
+const _androidApi = int.fromEnvironment('YL_ANDROID_API');
+const _legacyAndroid = _androidApi >= 24 && _androidApi < 29;
+
+Future<void> verifyLegacyAvcFile(WidgetTester tester) async {
+  final directory = await Directory.systemTemp.createTemp('yl_small_avc_');
+  addTearDown(() => directory.delete(recursive: true));
+  final data = await rootBundle.load(
+    'assets/test_media/long_60fps_h264_aac.mkv',
+  );
+  final file = await File('${directory.path}/local.mkv').writeAsBytes(
+    data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
+  );
+  final source = YlFileSource(file.path);
+  final player = await appleController(tester);
+  final session = await player.load(
+    source,
+    options: const YlLoadOptions(
+      decoderPolicyOverride: YlDecoderPolicy.hardwarePreferred,
+    ),
+  );
+  await readyAndPlay(player, session);
+  await _verifyStrictRejection(player, source, file.path);
+  await session.seekTo(const Duration(seconds: 8));
+  final state = await stateWhere(
+    player,
+    (s) =>
+        s.sessionId == session.id &&
+        s.status == YlPlaybackStatus.playing &&
+        s.timeline.position > const Duration(milliseconds: 8500),
+  );
+  expect(state.failure, isNull);
+  expect(state.decoderMode, YlDecoderMode.unknown);
+  expect(state.videoGeometry?.encodedSize.width, 160);
+  expect(state.videoGeometry?.encodedSize.height, 90);
+  debugPrint(
+    'YL_AVC_FILE decoder=${state.decoderIdentity} '
+    'mode=${state.decoderMode.name} afterSeekMs=${state.timeline.position.inMilliseconds}',
+  );
+  await player.stop();
+}
+
+Future<void> _verifyStrictRejection(
+  YlPlayerController player,
+  YlMediaSource source,
+  String locator,
+) async {
+  final current = player.state.sessionId;
+  expect(player.state.decoderMode, YlDecoderMode.unknown);
+  try {
+    await player.load(
+      source,
+      options: const YlLoadOptions(
+        decoderPolicyOverride: YlDecoderPolicy.hardwareRequired,
+      ),
+    );
+    fail('Strict playback accepted a decoder without hardware evidence');
+  } on YlPlayerException catch (error) {
+    final failure = error.failure;
+    expect(failure.category, YlFailureCategory.decoder);
+    expect(failure.code, YlFailureCodes.decoderUnavailable);
+    expect(failure.scope, YlFailureScope.command);
+    expect(failure.retryable, isFalse);
+    expect(failure.diagnosticId, isNotEmpty);
+    expect(failure.message, isNot(contains(locator)));
+    expect(failure.diagnosticId, isNot(contains(locator)));
+  }
+  expect(player.state.sessionId, current);
+}
+
 Future<void> verifyReorderedBufferRejection(
   WidgetTester tester,
   String reordered,
@@ -308,6 +384,19 @@ Future<void> verifyReorderedBufferRejection(
   );
   expect(candidate.requests, isEmpty);
   expect(player.state.sessionId, session.id);
+  // A working vendor decoder on API 24–28 has no positive hardware
+  // classification. Retrying this exact source under strict policy must fail.
+  if (_legacyAndroid) {
+    await _verifyStrictRejection(
+      player,
+      media(active.mediaUri),
+      active.mediaUri.toString(),
+    );
+  }
+  final observer = AndroidFrameObservation();
+  await observer.installActive(session.id.value);
+  addTearDown(observer.remove);
+  final before = await observer.playbackOutput();
   await session.seekTo(const Duration(seconds: 8));
   final state = await stateWhere(
     player,
@@ -316,6 +405,14 @@ Future<void> verifyReorderedBufferRejection(
         s.status == YlPlaybackStatus.playing &&
         s.timeline.position > const Duration(milliseconds: 8500),
   );
+  final after = await observer.playbackOutput();
+  final rendered = (after['rendered'] as int) - (before['rendered'] as int);
+  expect(rendered, greaterThan(0));
+  final size = state.videoGeometry!.encodedSize;
+  if (reordered == 'assets/test_media/long_60fps_h264_aac.mkv') {
+    expect(size.width, 160);
+    expect(size.height, 90);
+  }
   expect(state.engine, YlPlaybackEngine.media3);
   expect(state.failure, isNull);
   expect(state.metrics.managedBufferedBytes, isNull);
@@ -325,7 +422,9 @@ Future<void> verifyReorderedBufferRejection(
   );
   debugPrint(
     'YL_REORDER asset=$reordered candidateRequests=${candidate.requests.length} '
-    'afterSeekMs=${state.timeline.position.inMilliseconds}',
+    'afterSeekMs=${state.timeline.position.inMilliseconds} '
+    'size=${size.width}x${size.height} rendered=$rendered '
+    'decoder=${state.decoderIdentity} mode=${state.decoderMode.name}',
   );
   await player.stop();
 }

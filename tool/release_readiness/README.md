@@ -16,13 +16,15 @@ python3 -B -m unittest discover -s tool/playback_benchmark -p test_release_readi
 
 ## 2026-12-21 发布复核
 
-产品源码清单 `2af44703` 对应 102 行。当前 47 行通过，55 行仍阻止发布。
+产品源码清单 `7e38c12b` 对应 102 行。当前 47 行通过，55 行仍阻止发布。
 其中 27 行待完成整组验证，28 行缺少外部条件。
 [首轮复核](../../docs/superpowers/reports/2026-12-20-release-revalidation.md)通过 32 行，
 [Android 网络、错误处理和会话复测](../../docs/superpowers/reports/2026-12-20-android-network-release.md)
 新增通过 9 行。[荣耀 STF-AL00 缓冲复测](../../docs/superpowers/reports/2026-12-21-android-buffer.md)
 通过 Android REG-BUF。原先需要重测的 12 行中，ERR-08 和 REG-DEC 仍需合格设备上的测量。
-该机型拒绝 160×90 AVC，已单独记录。两份 320×180 B 帧样片通过相同的缓冲和定位断言。
+缓冲复测时使用两份 320×180 B 帧样片通过缓冲和定位断言。
+[荣耀小尺寸 AVC 与音频焦点复测](../../docs/superpowers/reports/2026-12-21-android-avc-focus.md)
+修复了 160×90 原片拒播，本地文件、回环 HTTP 和六项真实系统焦点测试通过。前台耳机重连仍需实测。
 [荣耀 DASH 跨段与解码器恢复复测](../../docs/superpowers/reports/2026-12-21-android-dash-recovery.md)
 修复了预热解码器身份提前切换和跨段停顿。两批 30 轮均达标，API 28 的硬解分类仍为未知。
 [Apple 直播交接与弱网复核](../../docs/superpowers/reports/2026-12-20-apple-live-handoff.md)

@@ -12,11 +12,14 @@ import androidx.media3.exoplayer.audio.AudioTrackAudioOutputProvider
 import androidx.media3.exoplayer.audio.DefaultAudioSink
 import androidx.media3.exoplayer.audio.ForwardingAudioSink
 import java.nio.ByteBuffer
+import androidx.media3.common.C
 import androidx.media3.common.Format
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.VideoSize
+import androidx.media3.container.NalUnitUtil
 import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.Renderer
+import androidx.media3.exoplayer.RendererCapabilities
 import androidx.media3.exoplayer.mediacodec.DefaultMediaCodecAdapterFactory
 import androidx.media3.exoplayer.mediacodec.MediaCodecAdapter
 import androidx.media3.exoplayer.mediacodec.MediaCodecInfo
@@ -150,6 +153,28 @@ internal class YlVideoOutputObserver private constructor(
                 receive(stream.uid, frame)
         }
     }
+}
+
+/** Limit the size exception to the measured clear, progressive, 8-bit High@1.2 stream class. */
+internal fun isSmallHonorAvc(api: Int, model: String, format: Format): Boolean {
+    if (api != 28 || model != "STF-AL00" || format.containerMimeType != MimeTypes.VIDEO_MATROSKA ||
+        format.sampleMimeType != MimeTypes.VIDEO_H264 || format.width != 160 || format.height != 90 ||
+        !format.codecs.equals("avc1.64000C", ignoreCase = true) || format.drmInitData != null ||
+        format.cryptoType != C.CRYPTO_TYPE_NONE || format.rotationDegrees != 0 ||
+        (format.frameRate != Format.NO_VALUE.toFloat() && !(format.frameRate > 0f && format.frameRate <= 60f))) return false
+    val data = format.initializationData
+    if (data.size != 2) return false
+    fun nal(bytes: ByteArray, type: Int) = bytes.size > 5 &&
+        bytes[0].toInt() == 0 && bytes[1].toInt() == 0 && bytes[2].toInt() == 0 &&
+        bytes[3].toInt() == 1 && (bytes[4].toInt() and 31) == type
+    if (!nal(data[0], 7) || !nal(data[1], 8)) return false
+    val sps = try {
+        NalUnitUtil.parseSpsNalUnit(data[0], 4, data[0].size)
+    } catch (_: RuntimeException) {
+        return false
+    }
+    return sps.width == 160 && sps.height == 90 && sps.profileIdc == 100 && sps.levelIdc == 12 &&
+        sps.frameMbsOnlyFlag && sps.bitDepthLumaMinus8 == 0 && sps.bitDepthChromaMinus8 == 0
 }
 
 internal fun needsSynchronousOpus(api: Int, codec: String, encrypted: Boolean): Boolean =
@@ -380,6 +405,22 @@ internal open class YlOutputVideoRenderer(private val playbackContext: Context, 
         super.onProcessedTunneledBuffer(presentationTimeUs)
         observer.rendered(outputStreamStartPositionUs, outputStreamOffsetUs, codecInfo?.name)
     }
+    override fun supportsFormat(selector: MediaCodecSelector, format: Format): Int {
+        val support = super.supportsFormat(selector, format)
+        if (RendererCapabilities.getFormatSupport(support) != C.FORMAT_EXCEEDS_CAPABILITIES ||
+            !isSmallHonorAvc(Build.VERSION.SDK_INT, Build.MODEL, format)) return support
+
+        // The STF-AL00 advertises a 128-line minimum, but decodes 160x90 AVC
+        // with a 96-line slice height and a 90-line crop. Check the other constraints
+        // at the advertised minimum. Never change the stream or codec setup.
+        val decoder = selector.getDecoderInfos(MimeTypes.VIDEO_H264, false, false).singleOrNull()
+            ?: return support
+        if (decoder.name != "OMX.hisi.video.decoder.avc" || decoder.softwareOnly) return support
+        val probe = format.buildUpon().setHeight(128).build()
+        if (!decoder.isFormatSupported(playbackContext, probe)) return support
+        return RendererCapabilities.create(C.FORMAT_HANDLED)
+    }
+
     override fun getDecoderInfos(selector: MediaCodecSelector, format: Format, requiresSecureDecoder: Boolean): List<MediaCodecInfo> {
         val candidates = super.getDecoderInfos(selector, format, requiresSecureDecoder)
         if (format.sampleMimeType != MimeTypes.VIDEO_DOLBY_VISION) return candidates
