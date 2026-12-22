@@ -63,7 +63,7 @@ Future<void> main() async {
   var passed = false;
   try {
     final profile = RegExp(
-      r'^(?:(public|http)-)?(control|software|720|720p30|1080|tail|silent)(pause|speed|rewind)?(-soak)?$',
+      r'^(?:(public|http)-)?(control|software|720|720p30|1080|tail|silent|delay)(pause|speed|rewind)?(-soak)?$',
     ).firstMatch(label ?? '');
     if (profile == null) throw ArgumentError('unknown profile');
     final public = profile[1] != null;
@@ -71,10 +71,11 @@ Future<void> main() async {
     final control = profile[3];
     final soak = profile[4] != null;
     final silent = mode == 'silent';
-    final checkTimeline = mode == 'tail' || silent;
+    final delayed = mode == 'delay';
+    final checkTimeline = mode == 'tail' || silent || delayed;
     if (checkTimeline && soak) throw ArgumentError('expected short case');
     if (control != null && (!checkTimeline || profile[1] == 'http')) {
-      throw ArgumentError('expected local tail or silent case');
+      throw ArgumentError('expected local timeline case');
     }
     final variant = checkTimeline
         ? '1280x720-$mode'
@@ -123,6 +124,11 @@ Future<void> main() async {
     var completed = false;
     int? controlMs;
     int? controlTime;
+    final controlAt = delayed && control != 'rewind' ? 5000 : 7000;
+    var anchorMs = 0;
+    var anchorPosition = 0;
+    var rate = 1;
+    var maxLeadMs = 0;
     var tailAdvanced = false;
     var lastSample = -1;
     while (timer.elapsed.inSeconds <
@@ -130,6 +136,11 @@ Future<void> main() async {
       final state = player.state;
       final pos = state.timeline.position.inMilliseconds;
       if (state.failure != null) throw StateError(state.failure!.code);
+      if (delayed) {
+        final expected =
+            anchorPosition + (timer.elapsedMilliseconds - anchorMs) * rate;
+        if (pos - expected > maxLeadMs) maxLeadMs = pos - expected;
+      }
       if (checkTimeline && timer.elapsedMilliseconds - lastSample >= 200) {
         lastSample = timer.elapsedMilliseconds;
         _record({'elapsedMs': lastSample, 'timelineMs': pos});
@@ -180,7 +191,7 @@ Future<void> main() async {
         }
         marker++;
       }
-      if (control != null && controlMs == null && pos >= 7000) {
+      if (control != null && controlMs == null && pos >= controlAt) {
         controlMs = pos;
         controlTime = timer.elapsedMilliseconds;
         if (control == 'pause') {
@@ -190,11 +201,15 @@ Future<void> main() async {
           await Future<void>.delayed(const Duration(milliseconds: 800));
           final end = player.state.timeline.position.inMilliseconds;
           _record({'pausedMs': start, 'heldMs': end});
-          if ((start - end).abs() > 50 || start < 6900) {
+          if ((start - end).abs() > 50 || start < controlAt - 100) {
             throw StateError('tail pause drift');
           }
           await session.play();
+          anchorMs = timer.elapsedMilliseconds;
+          anchorPosition = end;
         } else if (control == 'rewind') {
+          anchorMs = timer.elapsedMilliseconds;
+          anchorPosition = 2000;
           await session.seekTo(const Duration(seconds: 2));
           await session.play();
           final resumed = await player.states
@@ -214,6 +229,9 @@ Future<void> main() async {
           seeks++;
         } else {
           await session.setPlaybackSpeed(2);
+          anchorMs = timer.elapsedMilliseconds;
+          anchorPosition = pos;
+          rate = 2;
           _record({
             'rateChangeMs': pos,
             'elapsedAtChange': timer.elapsedMilliseconds,
@@ -222,6 +240,8 @@ Future<void> main() async {
       }
       if (source is YlNetworkSource && marker == 4 && seeks == 0) {
         await _checkHardwareRequired(player, source);
+        anchorMs = timer.elapsedMilliseconds;
+        anchorPosition = 8000;
         await session.seekTo(const Duration(seconds: 8));
         await session.play();
         final resumed = await player.states
@@ -258,7 +278,9 @@ Future<void> main() async {
         'tailAdvanced': tailAdvanced,
         'audioTracks': player.state.audioTracks.length,
         'naturalEnd': completed,
+        if (delayed) 'maxLeadMs': maxLeadMs,
       });
+      if (delayed && maxLeadMs > 500) throw StateError('audio clock jumped');
       if (!tailAdvanced ||
           (end - 12000).abs() > 200 ||
           (control != null && controlMs == null)) {

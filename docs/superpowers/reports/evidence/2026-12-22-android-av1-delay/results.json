@@ -1,0 +1,558 @@
+{
+  "date": "2026-12-22",
+  "baselineCommit": "cf732b9f227ed2d4f6b6168caaaaafddee66bd4b",
+  "sourceHash": "82d4282d91410067898c6e5228690b0b6535bde2385a6351e0b53042d75051c7",
+  "productFiles": [
+    "YlNativeCodecs.kt",
+    "YlNativeFallbackEngine.kt"
+  ],
+  "device": {
+    "model": "OPPO CPH2065",
+    "api": 31,
+    "firmware": "Q.202206292303",
+    "swcodec": 372042380,
+    "decoder": "c2.android.av1-dav1d.decoder",
+    "clockTicksPerSecond": 100
+  },
+  "host": {
+    "package": "dev.ylplayer.acceptance.decoderprofiles",
+    "build": "Flutter Release arm64",
+    "volume": 0,
+    "focus": "appManaged",
+    "pluginObserverFiles": [
+      "YlBudgetProbe.kt",
+      "YlPlayerAndroidPlugin.kt"
+    ]
+  },
+  "inputs": [
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlNativeCodecs.kt",
+      "sha256": "6aeda6ccdcc24aed5b2868d229914df85adf6316d122aa0a1db020472aea6557"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlNativeFallbackEngine.kt",
+      "sha256": "ab1b3e37b9b8cf21fecfea4cc39a977249c13471bdc1d0a95263e8ac67362aea"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlConsumedAudioClockTest.kt",
+      "sha256": "e7d7a75eb68f754d3e036882ed05cea20e4d672044b34d61a6c3efe4e62e7cf9"
+    },
+    {
+      "path": "tool/decoder_probe/android_budget/ProfileProbe.kt.template",
+      "sha256": "e2700fa0ca4e062e2a2152eba33d373daeb082a9a4cb530b034eca267bf08efd"
+    },
+    {
+      "path": "tool/decoder_probe/android_budget/README.md",
+      "sha256": "c211114f49065f2ae0672104cd726bf6a3a5da6a7ea548f3e380f1ac95269238"
+    },
+    {
+      "path": "tool/decoder_probe/android_budget/generate_av1.sh",
+      "sha256": "ae9fff4530a53afb3f9543c4b3255520760397cad70362bb4a1a9a667e83c124"
+    },
+    {
+      "path": "tool/decoder_probe/android_budget/profiles.dart.template",
+      "sha256": "758e756ea5c3295b46b15d550ed6c80d729ef44fdbfd837fb55a23a62e9f1c06"
+    },
+    {
+      "path": "packages/yl_player/example/integration_test/support/range_media_server.dart",
+      "sha256": "fc0feece467501ba39fe1c2a34e902469e56e6a476f0298104c32d5af6959be7"
+    },
+    {
+      "path": "tool/decoder_probe/android_budget/ProfileActivity.kt.template",
+      "sha256": "bd0dea72b6e07051ceb58216011edb1106db366a60449c05fefae98e0f5405b6"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlPlayerAndroidPlugin.kt",
+      "sha256": "3ea73a50ed6925860ca87f00a1b85c81541052e010f519cfae91ded1e60207c6"
+    }
+  ],
+  "fixtures": {
+    "av1-1280x720-delay.mkv": {
+      "sha256": "579da9f84522da535a71c3376d0d261607a2053ee11c68c46c458234a03c564c",
+      "streams": [
+        {
+          "codec_name": "av1",
+          "profile": "Main",
+          "width": 1280,
+          "height": 720,
+          "pix_fmt": "yuv420p",
+          "level": 5,
+          "color_range": "tv",
+          "color_space": "bt709",
+          "color_transfer": "bt709",
+          "r_frame_rate": "30/1",
+          "tags": {
+            "DURATION": "00:00:12.000000000"
+          }
+        },
+        {
+          "codec_name": "opus",
+          "sample_rate": "48000",
+          "r_frame_rate": "0/0",
+          "tags": {
+            "DURATION": "00:00:12.021000000"
+          }
+        }
+      ],
+      "centerRgb": [
+        "ff1800",
+        "00d700",
+        "000fff",
+        "ffffff"
+      ],
+      "firstAudioPacketUs": 5993000,
+      "audioPackets": 301
+    },
+    "av1-1280x720-30.mkv": {
+      "sha256": "a35bf1b2e52d4b508fa0faa263c9f3b59cc70d74e61b46b9beba39a36f235d4b",
+      "streams": [
+        {
+          "codec_name": "av1",
+          "profile": "Main",
+          "width": 1280,
+          "height": 720,
+          "pix_fmt": "yuv420p",
+          "level": 5,
+          "color_range": "tv",
+          "color_space": "bt709",
+          "color_transfer": "bt709",
+          "r_frame_rate": "30/1",
+          "tags": {
+            "DURATION": "00:00:12.000000000"
+          }
+        },
+        {
+          "codec_name": "opus",
+          "sample_rate": "48000",
+          "r_frame_rate": "0/0",
+          "tags": {
+            "DURATION": "00:00:12.008000000"
+          }
+        }
+      ],
+      "centerRgb": [
+        "ff1800",
+        "00d700",
+        "000fff",
+        "ffffff"
+      ]
+    },
+    "av1-1280x720-tail.mkv": {
+      "sha256": "528d3f27523a6b06d9262785b9924f9439edf45a607a780d8f6c392a7ae60af1",
+      "streams": [
+        {
+          "codec_name": "av1",
+          "profile": "Main",
+          "width": 1280,
+          "height": 720,
+          "pix_fmt": "yuv420p",
+          "level": 5,
+          "color_range": "tv",
+          "color_space": "bt709",
+          "color_transfer": "bt709",
+          "r_frame_rate": "30/1",
+          "tags": {
+            "DURATION": "00:00:12.000000000"
+          }
+        },
+        {
+          "codec_name": "opus",
+          "sample_rate": "48000",
+          "r_frame_rate": "0/0",
+          "tags": {
+            "DURATION": "00:00:05.021000000"
+          }
+        }
+      ],
+      "centerRgb": [
+        "ff1800",
+        "00d700",
+        "000fff",
+        "ffffff"
+      ]
+    },
+    "av1-1280x720-silent.mkv": {
+      "sha256": "c497e45403ebddd6f565ca9db99c256dd7eb005d6824be265279b4e3c65d0b4b",
+      "streams": [
+        {
+          "codec_name": "av1",
+          "profile": "Main",
+          "width": 1280,
+          "height": 720,
+          "pix_fmt": "yuv420p",
+          "level": 5,
+          "color_range": "tv",
+          "color_space": "bt709",
+          "color_transfer": "bt709",
+          "r_frame_rate": "30/1",
+          "tags": {
+            "DURATION": "00:00:12.000000000"
+          }
+        }
+      ],
+      "centerRgb": [
+        "ff1800",
+        "00d700",
+        "000fff",
+        "ffffff"
+      ]
+    },
+    "av1-1920x1080.mkv": {
+      "sha256": "5c603e9d1b78c8c59acec4aeaa2ba6e47afc43d1327d0c0de7ac311355260d48",
+      "streams": [
+        {
+          "codec_name": "av1",
+          "profile": "Main",
+          "width": 1920,
+          "height": 1080,
+          "pix_fmt": "yuv420p",
+          "level": 8,
+          "color_range": "tv",
+          "color_space": "bt709",
+          "color_transfer": "bt709",
+          "r_frame_rate": "24/1",
+          "tags": {
+            "DURATION": "00:00:12.000000000"
+          }
+        },
+        {
+          "codec_name": "opus",
+          "sample_rate": "48000",
+          "r_frame_rate": "0/0",
+          "tags": {
+            "DURATION": "00:00:12.008000000"
+          }
+        }
+      ],
+      "centerRgb": [
+        "ff1800",
+        "00d700",
+        "000fff",
+        "ffffff"
+      ]
+    }
+  },
+  "stages": {
+    "before": {
+      "apkSha256": "22e42841e9106cce909867da09282f1c0c27dc8d4079fafaaebe03d96580645c",
+      "absentBefore": true,
+      "absentAfter": true,
+      "cases": {
+        "delay": {
+          "passed": false,
+          "finalPositionMs": 12006,
+          "tailAdvanced": true,
+          "audioTracks": 1,
+          "naturalEnd": true,
+          "maxLeadMs": 1222,
+          "timelineSamples": 53,
+          "lastSecondSamples": 5,
+          "timing": {
+            "frames": 360,
+            "firstPcm": {
+              "t": 2341804523,
+              "pts": 5993000
+            },
+            "pcmAtMs": 4814,
+            "firstHeadAtMs": 4815,
+            "firstHead": 5993000,
+            "videoAtFirstHead": 4833000,
+            "frameIndex": 145,
+            "within70ms": 178,
+            "gapsBelow8ms": 35,
+            "spanMs": 10692
+          }
+        },
+        "public-delay": {
+          "passed": false,
+          "finalPositionMs": 12006,
+          "tailAdvanced": true,
+          "audioTracks": 1,
+          "naturalEnd": true,
+          "maxLeadMs": 1213,
+          "timelineSamples": 53,
+          "lastSecondSamples": 5
+        },
+        "public-delayrewind": {
+          "passed": false,
+          "fromTailMs": 7230,
+          "rewoundMs": 2509,
+          "finalPositionMs": 12013,
+          "tailAdvanced": true,
+          "audioTracks": 1,
+          "naturalEnd": true,
+          "maxLeadMs": 1212,
+          "timelineSamples": 72,
+          "lastSecondSamples": 6
+        }
+      }
+    },
+    "verified": {
+      "apkSha256": "7c7dfff9410705df5716d86aaaca3a38a10646e0c6b5010207b64417e0cc44a3",
+      "absentBefore": true,
+      "absentAfter": true,
+      "cases": {
+        "delay": {
+          "passed": true,
+          "finalPositionMs": 12006,
+          "tailAdvanced": true,
+          "audioTracks": 1,
+          "naturalEnd": true,
+          "maxLeadMs": 151,
+          "endMs": 11893,
+          "seeks": 0,
+          "completed": true,
+          "timelineSamples": 58,
+          "lastSecondSamples": 5,
+          "timing": {
+            "frames": 360,
+            "firstPcm": {
+              "t": 2341918948,
+              "pts": 5993000
+            },
+            "pcmAtMs": 4785,
+            "firstHeadAtMs": 5995,
+            "firstHead": 6035666,
+            "videoAtFirstHead": 6033000,
+            "frameIndex": 181,
+            "within70ms": 179,
+            "gapsBelow8ms": 2,
+            "spanMs": 11792
+          }
+        },
+        "public-delay": {
+          "passed": true,
+          "finalPositionMs": 12006,
+          "tailAdvanced": true,
+          "audioTracks": 1,
+          "naturalEnd": true,
+          "maxLeadMs": 118,
+          "endMs": 11888,
+          "seeks": 0,
+          "completed": true,
+          "timelineSamples": 58,
+          "lastSecondSamples": 5
+        },
+        "public-delayrewind": {
+          "passed": true,
+          "fromTailMs": 7145,
+          "rewoundMs": 2512,
+          "finalPositionMs": 12013,
+          "tailAdvanced": true,
+          "audioTracks": 1,
+          "naturalEnd": true,
+          "maxLeadMs": 48,
+          "endMs": 17187,
+          "seeks": 1,
+          "completed": true,
+          "timelineSamples": 82,
+          "lastSecondSamples": 5
+        },
+        "public-delaypause": {
+          "passed": true,
+          "pausedMs": 5144,
+          "heldMs": 5144,
+          "finalPositionMs": 12006,
+          "tailAdvanced": true,
+          "audioTracks": 1,
+          "naturalEnd": true,
+          "maxLeadMs": 59,
+          "expectedRemainingMs": 7894,
+          "actualRemainingMs": 7891,
+          "endMs": 12995,
+          "seeks": 0,
+          "completed": true,
+          "timelineSamples": 59,
+          "lastSecondSamples": 5
+        },
+        "public-delayspeed": {
+          "passed": true,
+          "rateChangeMs": 5077,
+          "elapsedAtChange": 5105,
+          "finalPositionMs": 12006,
+          "tailAdvanced": true,
+          "audioTracks": 1,
+          "naturalEnd": true,
+          "maxLeadMs": 162,
+          "expectedRemainingMs": 3461,
+          "actualRemainingMs": 3436,
+          "endMs": 8539,
+          "seeks": 0,
+          "completed": true,
+          "timelineSamples": 42,
+          "lastSecondSamples": 3
+        },
+        "http-delay": {
+          "passed": true,
+          "strictRejection": "decoder.unavailable",
+          "session": "a1-s1",
+          "afterSeekMs": 8526,
+          "http": [
+            200,
+            206,
+            206,
+            200,
+            200,
+            206,
+            206,
+            200,
+            206,
+            206,
+            206
+          ],
+          "finalPositionMs": 12007,
+          "tailAdvanced": true,
+          "audioTracks": 1,
+          "naturalEnd": true,
+          "maxLeadMs": 48,
+          "endMs": 7892,
+          "seeks": 1,
+          "completed": true,
+          "timelineSamples": 35,
+          "lastSecondSamples": 6
+        },
+        "silent": {
+          "passed": true,
+          "finalPositionMs": 11962,
+          "tailAdvanced": true,
+          "audioTracks": 0,
+          "naturalEnd": true,
+          "endMs": 11988,
+          "seeks": 0,
+          "completed": true,
+          "timelineSamples": 59,
+          "lastSecondSamples": 5,
+          "timing": {
+            "frames": 360,
+            "under8ms": 1,
+            "over60ms": 0,
+            "last6gaps": [
+              36,
+              35,
+              28,
+              37,
+              34,
+              35
+            ],
+            "medianMs": 34,
+            "maxMs": 40,
+            "spanMs": 11928,
+            "lastPts": 11967000
+          },
+          "decodedPcmFrames": 0
+        },
+        "tail": {
+          "passed": true,
+          "finalPositionMs": 11967,
+          "tailAdvanced": true,
+          "audioTracks": 1,
+          "naturalEnd": true,
+          "endMs": 12086,
+          "seeks": 0,
+          "completed": true,
+          "timelineSamples": 59,
+          "lastSecondSamples": 5,
+          "lastVideoPtsUs": 11967000,
+          "lastHeadUs": 5006500
+        },
+        "720p30": {
+          "passed": true,
+          "endMs": 11881,
+          "seeks": 0,
+          "completed": true,
+          "timing": {
+            "count": 360,
+            "pairs": 360,
+            "videoMinusHeadUs": {
+              "min": -9666,
+              "p05": 3000,
+              "median": 22500.5,
+              "p95": 42334,
+              "max": 45000
+            },
+            "inputMinusOutputUs": null,
+            "estimateMinusHeadUs": null,
+            "submissionGapMs": {
+              "min": 9,
+              "p05": 25,
+              "median": 35,
+              "p95": 39,
+              "max": 64
+            },
+            "within70ms": 360
+          }
+        },
+        "1080": {
+          "passed": true,
+          "endMs": 11880,
+          "seeks": 0,
+          "completed": true,
+          "timing": {
+            "count": 288,
+            "pairs": 288,
+            "videoMinusHeadUs": {
+              "min": -43333,
+              "p05": 3334,
+              "median": 23833.5,
+              "p95": 43667,
+              "max": 51334
+            },
+            "inputMinusOutputUs": null,
+            "estimateMinusHeadUs": null,
+            "submissionGapMs": {
+              "min": 0,
+              "p05": 33,
+              "median": 43,
+              "p95": 48,
+              "max": 86
+            },
+            "within70ms": 288
+          }
+        }
+      }
+    }
+  },
+  "jvm": {
+    "tests": 236,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "suites": {
+      "YlAndroidDecodeProfilesTest": 2,
+      "YlConsumedAudioClockTest": 3,
+      "YlCoreFrameHealthTest": 17,
+      "YlDashCodecHandoffTest": 4,
+      "YlDashPrewarmedCodecsTest": 4,
+      "YlDecoderLeaseCoordinatorTest": 16,
+      "YlFallbackLiveWindowTest": 5,
+      "YlFallbackOwnershipTest": 12,
+      "YlFallbackRoutingPolicyTest": 3,
+      "YlHardwareCodecSelectorTest": 19,
+      "YlMedia3FixedVideoTest": 17,
+      "YlNativeByteSourceCancellationTest": 5,
+      "YlNativeCodecProbeTest": 11,
+      "YlNativePcmPrerollTest": 2,
+      "YlNativePlaybackPlannerTest": 22,
+      "YlNativeViewBindingTest": 2,
+      "YlPlaybackPolicyTest": 11,
+      "YlProtectedCodecSelectorTest": 3,
+      "YlSessionCoordinatorTest": 61,
+      "YlSoftwareDecodeBudgetTest": 12,
+      "YlUnavailableDecoderGateTest": 5
+    }
+  },
+  "offlineTests": 44,
+  "dartAnalysis": "clean",
+  "units": {
+    "t": "elapsed ms",
+    "pts": "video PTS us",
+    "head": "AudioTrack consumption us",
+    "cpuTicks": "user plus system, shared process",
+    "uptime": "seconds",
+    "timelineMs": "public position after first frame"
+  },
+  "observations": {
+    "path": "docs/superpowers/reports/evidence/2026-12-22-android-av1-delay/observations.jsonl.gz",
+    "sha256": "7e69add09643390533f3beb1eadbb02fc182047b2cff544c366f19142c49f5ae"
+  }
+}

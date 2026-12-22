@@ -274,6 +274,7 @@ internal class YlNativeFallbackEngine(
                         // A video-only stream already has a speed-adjusted monotonic
                         // clock. Only AudioTrack consumption needs interpolation.
                         val masterUs = currentPositionUs(includeTail = false)
+                        audio?.startIfDue(masterUs)
                         val clock = if (audio == null) masterUs else {
                             val drained = (av1InputEnded || before >= MAX_PENDING_CODEC_PACKETS) &&
                                 !audio.hasPendingData && !audio.hasQueuedPlayback
@@ -293,7 +294,7 @@ internal class YlNativeFallbackEngine(
                         if (rendered || !blocked || pendingCodecVideo.size < before) {
                             lastProgressMs = SystemClock.elapsedRealtime()
                         }
-                        if (blocked && !codec.drained && audio?.hasPendingData != true) {
+                        if (blocked && (!codec.drained || audio?.awaitingStart == true) && audio?.hasPendingData != true) {
                             if (SystemClock.elapsedRealtime() - lastProgressMs >= 5_000L) {
                                 throw YlBoundaryException(YlFailureKind.DECODER_UNAVAILABLE)
                             }
@@ -333,7 +334,7 @@ internal class YlNativeFallbackEngine(
                     }
                     try { when (packet.streamIndex) {
                         selectedAudioIndex -> {
-                            audioOutput?.consume(packet)
+                            audioOutput?.consume(packet, if (paceAv1Output) currentPositionUs() else null)
                             drainDueVideo(pendingCodecVideo)
                             softwareVideoFrames?.let { markFirstFrame(it.renderDue(currentPositionUs())) }
                         }

@@ -17,7 +17,7 @@ cd build/profile-retest/host
 flutter pub get --offline
 flutter build apk --release --no-pub --target-platform android-arm64 --target lib/profiles.dart
 shasum -a 256 build/app/outputs/flutter-apk/app-release.apk
-shasum -a 256 assets/test_media/format_matrix/{ps-avc-mp3.mpg,av1-1280x720.mkv,av1-1280x720-30.mkv,av1-1280x720-tail.mkv,av1-1280x720-silent.mkv,av1-1920x1080.mkv}
+shasum -a 256 assets/test_media/format_matrix/{ps-avc-mp3.mpg,av1-1280x720.mkv,av1-1280x720-30.mkv,av1-1280x720-tail.mkv,av1-1280x720-silent.mkv,av1-1280x720-delay.mkv,av1-1920x1080.mkv}
 adb install build/app/outputs/flutter-apk/app-release.apk
 ```
 
@@ -47,8 +47,18 @@ installed for the run with `adb uninstall "$pkg"`.
 | `http-tail` | Seek from the audio portion to 8 s, beyond the final audio packet, after rejecting a hardware-only load |
 | `silent`, `public-silent`, `http-silent` | 720p30 video with the audio stream removed, including an HTTP seek to 8 s |
 | `public-silentpause`, `public-silentspeed`, `public-silentrewind` | Repeat the pause, 2× and backward seek checks without an audio clock |
+| `delay`, `public-delay`, `http-delay` | Keep the first six seconds free of audio packets. In the HTTP case seek into the audio portion. |
+| `public-delaypause`, `public-delayspeed`, `public-delayrewind` | Pause or switch to 2× at 5 s, or seek from 7 s back to 2 s. |
 
-The tail and silent cases are short runs only. Require a public timeline sample between
+For delayed audio, compare the first decoded PCM timestamp with the first
+non-null head in the native frame log. Decode may happen early. The player
+must keep advancing on video time until the audio is due. The test checks
+the largest observed lead over elapsed time since first frame, adjusting
+for pauses, rate and seeks. A lead over 500 ms fails this regression check.
+Use packet PTS to verify the delay, as the container may report a zero
+stream start time even with a delayed first packet.
+
+The tail, silent and delay cases are short runs only. Require a public timeline sample between
 8.5 and 11.5 s and completion within 200 ms of the video duration. Check that
 the pause holds to within 50 ms, the pause and rate tests finish within 750 ms
 of the expected remaining time, and the rewind reaches a playing position

@@ -36,6 +36,9 @@ private class Probe {
     private var positive = false
     private var crossings = 0L
     fun pcm(chunk: YlNativePcmChunk) {
+        if (audio == 0L) {
+            Log.i("YlBudgetProbe", "firstPcm t=${android.os.SystemClock.elapsedRealtime()} pts=${chunk.presentationTimeUs}")
+        }
         val data = chunk.data
         val step = chunk.channelCount * 2
         var i = 0

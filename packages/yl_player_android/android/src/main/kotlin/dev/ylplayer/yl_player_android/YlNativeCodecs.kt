@@ -340,6 +340,8 @@ internal class YlPcmAudioOutput(
     private var speed = 1f
     private var playing = false
     private var playbackRateParametersApplied = false
+    var awaitingStart = false
+        private set
 
     init {
         if (!session.configureSoftwareAudio(stream.index)) throw YlBoundaryException(YlFailureKind.DECODER_UNSUPPORTED)
@@ -350,10 +352,16 @@ internal class YlPcmAudioOutput(
         (it.playbackHeadPosition.toLong() and 0xffffffffL) < writtenFrames
     } ?: false
 
-    fun consume(packet: YlNativePacket) {
+    fun consume(packet: YlNativePacket, programmeUs: Long? = null) {
         check(!pendingWrite.hasData)
         val pcm = session.decodeSoftwareAudio(packet)?.let { trimNativePcm(it,presentationFloorUs) } ?: return
-        if (firstPresentationUs == Long.MIN_VALUE) firstPresentationUs = pcm.presentationTimeUs.coerceAtLeast(0)
+        if (firstPresentationUs == Long.MIN_VALUE) {
+            firstPresentationUs = pcm.presentationTimeUs.coerceAtLeast(0)
+            // Prefill the existing AudioTrack buffer without making a future
+            // audio timestamp the playback clock. A seek may reuse a playing track.
+            awaitingStart = programmeUs != null && firstPresentationUs > programmeUs
+            if (awaitingStart) output?.pause()
+        }
         outputChannelCount = pcm.channelCount.coerceAtLeast(1)
         output ?: create(pcm).also { output = it }
         observePcm?.invoke(pcm)
@@ -383,7 +391,7 @@ internal class YlPcmAudioOutput(
             .setBufferSizeInBytes(max(minimum, pcm.sampleRate * pcm.channelCount * 2 / 2))
             .build().also {
                 applyParameters(it)
-                if (playing) {
+                if (playing && !awaitingStart) {
                     it.play()
                     resetClockAnchor(it)
                 }
@@ -392,13 +400,21 @@ internal class YlPcmAudioOutput(
 
     fun play() {
         playing = true
+        if (awaitingStart) return
         output?.let {
             it.play()
             resetClockAnchor(it)
         }
     }
+    fun startIfDue(programmeUs: Long) {
+        if (!playing || !awaitingStart || programmeUs < firstPresentationUs) return
+        awaitingStart = false
+        play()
+    }
+
     fun pause() { playing = false; output?.pause() }
     fun flush(targetUs: Long = 0) {
+        awaitingStart = false
         presentationFloorUs=targetUs
         output?.let { audio ->
             audio.pause()
@@ -432,14 +448,14 @@ internal class YlPcmAudioOutput(
      */
     fun consumedPositionUs(): Long? {
         val audio = output ?: return null
-        if (firstPresentationUs == Long.MIN_VALUE || stream.sampleRate <= 0) return null
+        if (awaitingStart || firstPresentationUs == Long.MIN_VALUE || stream.sampleRate <= 0) return null
         val frames = audio.playbackHeadPosition.toLong() and 0xffffffffL
         return firstPresentationUs + frames * 1_000_000L / stream.sampleRate
     }
 
     fun positionUs(): Long? {
         val audio = output ?: return null
-        if (firstPresentationUs == Long.MIN_VALUE || stream.sampleRate <= 0) return null
+        if (awaitingStart || firstPresentationUs == Long.MIN_VALUE || stream.sampleRate <= 0) return null
         if (!playing) {
             val coarseFramePosition = audio.playbackHeadPosition.toLong() and 0xffffffffL
             return firstPresentationUs + coarseFramePosition * 1_000_000L / stream.sampleRate

@@ -23,3 +23,7 @@ ffmpeg -v error -nostdin -n -i "$source" -t 5 -i "$source" \
 # A file without an audio stream has no AudioTrack clock at any point.
 ffmpeg -v error -nostdin -n -i "$source" -map 0:v:0 -c copy -fflags +bitexact \
   "$out/av1-1280x720-silent.mkv"
+
+# No padding packets. The first audio timestamp is six seconds into the video.
+ffmpeg -v error -nostdin -n -i "$source" -itsoffset 6 -i "$source" -t 12 \
+  -map 0:v:0 -map 1:a:0 -c copy -fflags +bitexact "$out/av1-1280x720-delay.mkv"
