@@ -456,7 +456,16 @@ internal class YlPcmAudioOutput(
         clockTimestampNs = 0
     }
     fun setVolume(value: Double) { volume = value.toFloat(); output?.setVolume(volume) }
-    fun setSpeed(value: Double) { speed = value.toFloat(); output?.let(::applyParameters) }
+    fun setSpeed(value: Double) {
+        val previous = speed
+        speed = value.toFloat()
+        output?.let { audio ->
+            applyParameters(audio)
+            // Elapsed time before this change belongs to the previous rate.
+            // Anchor at consumed PCM, never at the end of the queued data.
+            if (speed != previous && playing && !awaitingStart) resetClockAnchor(audio)
+        }
+    }
     private fun applyParameters(audio: AudioTrack) {
         audio.setVolume(volume)
         if (!YlAudioPlaybackRatePolicy.shouldApply(speed, playbackRateParametersApplied)) return

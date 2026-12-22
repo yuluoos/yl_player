@@ -10,6 +10,34 @@ import org.mockito.Mockito.*
 
 /** A stalled output must not acquire consumption evidence from elapsed time. */
 class YlConsumedAudioClockTest {
+    @Test fun `speed changes do not rescale audio that already played`() {
+        val session = mock(YlFfmpegSession::class.java)
+        `when`(session.configureSoftwareAudio(1)).thenReturn(true)
+        val stream = YlNativeStreamInfo(1, YlNativeStreamKind.AUDIO, YlNativeCodec.MP3,
+            sampleRate = 48_000, channelCount = 2)
+        val track = mock(AudioTrack::class.java)
+        YlPcmAudioOutput(session, stream).use { output ->
+            fun set(name: String, value: Any) {
+                YlPcmAudioOutput::class.java.getDeclaredField(name).apply { isAccessible = true }.set(output, value)
+            }
+            set("output", track)
+            set("playing", true)
+            set("firstPresentationUs", 8_000_000L)
+            set("writtenFrames", 96_000L)
+            `when`(track.playbackHeadPosition).thenReturn(72_000)
+            // One second has elapsed since the old 0.5 s anchor. PCM is
+            // queued through 2 s, but the mixer has consumed only 1.5 s.
+            for (speed in listOf(0.5, 2.0, 1.0)) {
+                set("clockFramePosition", 24_000L)
+                set("clockTimestampNs", System.nanoTime() - 1_000_000_000L)
+                output.setSpeed(speed)
+                val position = checkNotNull(output.positionUs())
+                assertTrue(position in 9_500_000L..9_600_000L, "speed=$speed position=$position")
+                assertEquals(9_500_000L, output.consumedPositionUs())
+            }
+        }
+    }
+
     @Test fun `a drained gap keeps the new chunk and uses its own clock after prefill`() {
         val session = mock(YlFfmpegSession::class.java)
         `when`(session.configureSoftwareAudio(1)).thenReturn(true)

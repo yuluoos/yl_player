@@ -1,0 +1,381 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/foundation.dart' show debugPrintSynchronously;
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:yl_player/yl_player.dart';
+
+import 'range_media_server.dart';
+
+const _channel = MethodChannel('yl/decoder-profiles');
+
+Future<Map<String, dynamic>?> _stats() =>
+    _channel.invokeMapMethod<String, dynamic>('thermal');
+
+void _record(Map<String, Object?> values) {
+  debugPrintSynchronously('YL_PROFILE=${jsonEncode(values)}');
+}
+
+Future<void> _checkHardwareRequired(
+  YlPlayerController player,
+  YlNetworkSource source,
+) async {
+  final original = player.state.sessionId;
+  try {
+    await player
+        .load(
+          source,
+          options: const YlLoadOptions(
+            decoderPolicyOverride: YlDecoderPolicy.hardwareRequired,
+          ),
+        )
+        .timeout(const Duration(seconds: 10));
+    throw StateError('strict policy accepted software AV1');
+  } on YlPlayerException catch (error) {
+    final failure = error.failure;
+    if (failure.code != YlFailureCodes.decoderUnavailable ||
+        failure.scope != YlFailureScope.command ||
+        failure.retryable ||
+        failure.diagnosticId.isEmpty ||
+        player.state.sessionId != original) {
+      rethrow;
+    }
+    _record({'strictRejection': failure.code, 'session': original?.value});
+  }
+}
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final label = await _channel.invokeMethod<String>('case');
+  final player = await YlPlayerController.create(
+    options: const YlPlayerOptions(audioPolicy: YlAudioPolicy.appManaged),
+  );
+  runApp(
+    Directionality(
+      textDirection: TextDirection.ltr,
+      child: YlPlayerView(controller: player),
+    ),
+  );
+  final dir = await Directory.systemTemp.createTemp();
+  RangeMediaServer? server;
+  var passed = false;
+  try {
+    final profile = RegExp(
+      r'^(?:(public|http)-)?(control|software|720|720p30|1080|1080p30|tail|silent|delay|gap|shortgap)(pause|speed|rewind)?(-soak)?$',
+    ).firstMatch(label ?? '');
+    if (profile == null) throw ArgumentError('unknown profile');
+    final public = profile[1] != null;
+    final mode = profile[2]!;
+    final control = profile[3];
+    final soak = profile[4] != null;
+    final silent = mode == 'silent';
+    final delayed = mode == 'delay';
+    final gap = mode == 'gap' || mode == 'shortgap';
+    final checkTimeline = mode == 'tail' || silent || delayed || gap;
+    if (checkTimeline && soak) throw ArgumentError('expected short case');
+    if (control != null && (!checkTimeline || profile[1] == 'http')) {
+      throw ArgumentError('expected local timeline case');
+    }
+    final variant = checkTimeline
+        ? '1280x720-$mode'
+        : const {
+            '720': '1280x720',
+            '720p30': '1280x720-30',
+            '1080': '1920x1080',
+            '1080p30': '1920x1080-30',
+          }[mode];
+    final av1 = variant != null;
+    if (public && mode == 'software') throw ArgumentError('forced route');
+    final asset = av1 ? 'av1-$variant.mkv' : 'ps-avc-mp3.mpg';
+    final name = av1 ? asset : '$mode.mpg';
+    final path = 'assets/test_media/format_matrix/$asset';
+    final YlMediaSource source;
+    if (profile[1] == 'http') {
+      if (!av1 || soak) throw ArgumentError('expected short AV1 case');
+      server = await RangeMediaServer.start(asset: path);
+      source = YlNetworkSource(
+        server.mediaUri.replace(path: '/public-$name'),
+        format: YlMediaFormat.matroska,
+      );
+    } else {
+      final data = await rootBundle.load(path);
+      final file = await File(
+        '${dir.path}/${public ? 'public-' : ''}$name',
+      ).writeAsBytes(Uint8List.sublistView(data));
+      source = YlFileSource(
+        file.path,
+        format: av1 ? YlMediaFormat.automatic : YlMediaFormat.mpegPs,
+      );
+    }
+    await player.setVolume(0);
+    _record({'case': label, 'idle': await _stats()});
+    await Future<void>.delayed(const Duration(seconds: 3));
+    _record({'baseline': await _stats()});
+    final session = await player.load(source);
+    await session.ready.timeout(const Duration(seconds: 10));
+    await session.play();
+    await session.firstFrame.timeout(const Duration(seconds: 10));
+    final timer = Stopwatch()..start();
+    var seeks = 0;
+    var next = 0;
+    var marker = 0;
+    var priorSeeks = -1;
+    var priorPosition = -1;
+    var priorTime = 0;
+    var measuredMs = 0;
+    var advancedMs = 0;
+    var slowWindows = 0;
+    var completed = false;
+    int? controlMs;
+    int? controlTime;
+    final controlAt = (delayed || gap) && control != 'rewind' ? 5000 : 7000;
+    var anchorMs = 0;
+    var anchorPosition = 0;
+    var rate = 1;
+    var maxLeadMs = 0;
+    var maxLagMs = 0;
+    var maxRegressionMs = 0;
+    var furthest = 0;
+    var sampleSeek = 0;
+    var tailAdvanced = false;
+    var lastSample = -1;
+    while (timer.elapsed.inSeconds <
+        (soak ? 600 : (control == 'rewind' ? 25 : 20))) {
+      final state = player.state;
+      final pos = state.timeline.position.inMilliseconds;
+      if (state.failure != null) throw StateError(state.failure!.code);
+      if (delayed || gap) {
+        final expected =
+            anchorPosition + (timer.elapsedMilliseconds - anchorMs) * rate;
+        if (pos - expected > maxLeadMs) maxLeadMs = pos - expected;
+        if (expected - pos > maxLagMs) maxLagMs = expected - pos;
+        if (sampleSeek != seeks) {
+          sampleSeek = seeks;
+          furthest = 0;
+        }
+        if (furthest - pos > maxRegressionMs) maxRegressionMs = furthest - pos;
+        if (pos > furthest) furthest = pos;
+      }
+      if (checkTimeline && timer.elapsedMilliseconds - lastSample >= 200) {
+        lastSample = timer.elapsedMilliseconds;
+        _record({'elapsedMs': lastSample, 'timelineMs': pos});
+        if (pos >= 8500 && pos < 11500) tailAdvanced = true;
+      }
+      if (state.sessionId != session.id ||
+          state.decoderMode.name !=
+              (mode == 'control' ? 'hardware' : 'software') ||
+          (av1 && state.decoderIdentity != 'c2.android.av1-dav1d.decoder') ||
+          (mode == 'software' && state.decoderIdentity != 'ffmpeg-h264') ||
+          (silent
+              ? state.audioTracks.isNotEmpty
+              : !state.audioTracks.any((t) => t.isSelected))) {
+        throw StateError('unexpected session, audio selection or decoder');
+      }
+      if (timer.elapsed.inSeconds >= next) {
+        final now = timer.elapsedMilliseconds;
+        if (priorSeeks == seeks && pos <= priorPosition) {
+          throw StateError('playback clock stopped');
+        }
+        // A progressing clock can still be far below real time. Exclude
+        // startup and every interval containing a seek from rate checks.
+        if (soak && av1 && priorSeeks == seeks && priorTime >= 5000) {
+          final elapsed = now - priorTime;
+          final advanced = pos - priorPosition;
+          measuredMs += elapsed;
+          advancedMs += advanced;
+          slowWindows = advanced < 0.9 * elapsed ? slowWindows + 1 : 0;
+          if (slowWindows >= 3) {
+            _record({
+              'slowWindows': slowWindows,
+              'advancedMs': advancedMs,
+              'measuredMs': measuredMs,
+              'elapsedMs': elapsed,
+              'progressMs': advanced,
+            });
+            throw StateError('sustained slow playback');
+          }
+        }
+        priorTime = now;
+        priorSeeks = seeks;
+        priorPosition = pos;
+        next = timer.elapsed.inSeconds + 5;
+        final stats = await _stats();
+        _record({
+          'ms': now,
+          'positionMs': pos,
+          'seeks': seeks,
+          'session': state.sessionId?.value,
+          'decoder': state.decoderIdentity,
+          ...?stats,
+        });
+        if (stats?['thermal'] != 0) throw StateError('thermal');
+      }
+      if (marker < 4 && pos >= marker * 1000 + 350) {
+        final rgb = await _channel.invokeMethod<int>('pixel');
+        _record({'atMs': pos, 'rgb': rgb, 'seeks': seeks});
+        // Reference RGB after the fixture's YUV matrix conversion.
+        final expected = av1
+            ? [0xff1800, 0x00d700, 0x000fff, 0xffffff][marker]
+            : [0xff0000, 0x00ff00, 0x0000ff, 0xffffff][marker];
+        if (rgb == null ||
+            [0, 8, 16].any(
+              (shift) =>
+                  (((rgb >> shift) & 255) - ((expected >> shift) & 255)).abs() >
+                  24,
+            )) {
+          throw StateError('unexpected color at marker $marker');
+        }
+        marker++;
+      }
+      if (control != null && controlMs == null && pos >= controlAt) {
+        controlMs = pos;
+        controlTime = timer.elapsedMilliseconds;
+        if (control == 'pause') {
+          await session.pause();
+          await Future<void>.delayed(const Duration(milliseconds: 200));
+          final start = player.state.timeline.position.inMilliseconds;
+          await Future<void>.delayed(const Duration(milliseconds: 800));
+          final end = player.state.timeline.position.inMilliseconds;
+          _record({'pausedMs': start, 'heldMs': end});
+          if ((start - end).abs() > 50 || start < controlAt - 100) {
+            throw StateError('tail pause drift');
+          }
+          await session.play();
+          anchorMs = timer.elapsedMilliseconds;
+          anchorPosition = end;
+        } else if (control == 'rewind') {
+          anchorMs = timer.elapsedMilliseconds;
+          anchorPosition = 2000;
+          await session.seekTo(const Duration(seconds: 2));
+          await session.play();
+          final resumed = await player.states
+              .firstWhere((s) {
+                final ms = s.timeline.position.inMilliseconds;
+                return s.sessionId == session.id &&
+                    s.status == YlPlaybackStatus.playing &&
+                    ms >= 2350 &&
+                    ms < 4000;
+              })
+              .timeout(const Duration(seconds: 4));
+          _record({
+            'fromTailMs': pos,
+            'rewoundMs': resumed.timeline.position.inMilliseconds,
+          });
+          tailAdvanced = false;
+          seeks++;
+        } else {
+          await session.setPlaybackSpeed(2);
+          anchorMs = timer.elapsedMilliseconds;
+          anchorPosition = pos;
+          rate = 2;
+          _record({
+            'rateChangeMs': pos,
+            'elapsedAtChange': timer.elapsedMilliseconds,
+          });
+        }
+      }
+      if (source is YlNetworkSource && marker == 4 && seeks == 0) {
+        await _checkHardwareRequired(player, source);
+        anchorMs = timer.elapsedMilliseconds;
+        anchorPosition = mode == 'gap' ? 5000 : 8000;
+        await session.seekTo(Duration(milliseconds: anchorPosition));
+        await session.play();
+        final resumed = await player.states
+            .firstWhere(
+              (s) =>
+                  s.sessionId == session.id &&
+                  s.status == YlPlaybackStatus.playing &&
+                  s.timeline.position.inMilliseconds >= anchorPosition + 350,
+            )
+            .timeout(const Duration(seconds: 3));
+        _record({'afterSeekMs': resumed.timeline.position.inMilliseconds});
+        seeks++;
+      }
+      completed = state.status == YlPlaybackStatus.completed;
+      if (!soak && completed) break;
+      if (soak && (completed || pos >= (av1 ? 11000 : 3000))) {
+        if (av1) {
+          if (marker != 4) throw StateError('incomplete AV1 color sequence');
+          // A moving audio clock can mask frozen video. Recheck green, blue
+          // and white on each pass, allowing time to preroll after the seek.
+          marker = 1;
+        }
+        await session.seekTo(const Duration(milliseconds: 200));
+        await session.play();
+        seeks++;
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    }
+    if (server != null) {
+      final responses = server.requests.map((r) => r.statusCode).toList();
+      _record({'http': responses});
+      if (seeks != 1 || !responses.contains(HttpStatus.partialContent)) {
+        throw StateError('missing seek or range response');
+      }
+    }
+    if (checkTimeline) {
+      final end = player.state.timeline.position.inMilliseconds;
+      _record({
+        'finalPositionMs': end,
+        'tailAdvanced': tailAdvanced,
+        'audioTracks': player.state.audioTracks.length,
+        'naturalEnd': completed,
+        if (delayed || gap) 'maxLeadMs': maxLeadMs,
+        if (gap) 'maxLagMs': maxLagMs,
+        if (gap) 'maxRegressionMs': maxRegressionMs,
+      });
+      if ((delayed || gap) && maxLeadMs > 500) {
+        throw StateError('audio clock jumped');
+      }
+      if (gap &&
+          (maxRegressionMs > 100 ||
+              (control == null && server == null && maxLagMs > 750))) {
+        throw StateError('clock lost during audio gap');
+      }
+      if (!tailAdvanced ||
+          (end - 12000).abs() > 200 ||
+          (control != null && controlMs == null)) {
+        throw StateError('video tail clock');
+      }
+      if (control == 'speed' || control == 'pause') {
+        final expected = control == 'speed'
+            ? (12000 - controlMs!) ~/ 2
+            : 12000 - controlMs! + 1000;
+        final actual = timer.elapsedMilliseconds - controlTime!;
+        _record({'expectedRemainingMs': expected, 'actualRemainingMs': actual});
+        if ((expected - actual).abs() > 750) throw StateError('tail pacing');
+      }
+    }
+    if (soak && av1) {
+      _record({'advancedMs': advancedMs, 'measuredMs': measuredMs});
+      if (measuredMs < 60000 ||
+          (advancedMs - measuredMs).abs() > measuredMs * 0.05) {
+        throw StateError('unexpected sustained playback rate');
+      }
+    }
+    _record({
+      'endMs': timer.elapsedMilliseconds,
+      'seeks': seeks,
+      'completed': completed,
+    });
+    passed =
+        player.state.failure == null &&
+        // The timer may expire partway through the final color sequence.
+        (soak && av1 || marker >= (soak ? 3 : 4)) &&
+        (soak ? seeks > 0 && timer.elapsed.inSeconds >= 600 : completed);
+  } on YlPlayerException catch (error) {
+    _record({'code': error.failure.code});
+  } on Object catch (error) {
+    _record({
+      'error': error.runtimeType.toString(),
+      'code': player.state.failure?.code,
+    });
+  } finally {
+    await player.dispose();
+    await server?.close();
+    await dir.delete(recursive: true);
+    _record({'passed': passed});
+  }
+}

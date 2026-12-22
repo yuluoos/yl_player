@@ -63,7 +63,7 @@ Future<void> main() async {
   var passed = false;
   try {
     final profile = RegExp(
-      r'^(?:(public|http)-)?(control|software|720|720p30|1080|1080p30|tail|silent|delay|gap|shortgap)(pause|speed|rewind)?(-soak)?$',
+      r'^(?:(public|http)-)?(control|software|720|720p30|1080|1080p30|tail|silent|delay|gap|shortgap)(pause|speed|slow|rewind)?(-soak)?$',
     ).firstMatch(label ?? '');
     if (profile == null) throw ArgumentError('unknown profile');
     final public = profile[1] != null;
@@ -74,8 +74,16 @@ Future<void> main() async {
     final delayed = mode == 'delay';
     final gap = mode == 'gap' || mode == 'shortgap';
     final checkTimeline = mode == 'tail' || silent || delayed || gap;
-    if (checkTimeline && soak) throw ArgumentError('expected short case');
-    if (control != null && (!checkTimeline || profile[1] == 'http')) {
+    final avcControl =
+        (mode == 'control' || mode == 'software') &&
+        control != null &&
+        control != 'rewind';
+    if ((checkTimeline || avcControl) && soak) {
+      throw ArgumentError('expected short case');
+    }
+    if (control != null &&
+        !avcControl &&
+        (!checkTimeline || profile[1] == 'http' || control == 'slow')) {
       throw ArgumentError('expected local timeline case');
     }
     final variant = checkTimeline
@@ -89,7 +97,11 @@ Future<void> main() async {
     final av1 = variant != null;
     if (public && mode == 'software') throw ArgumentError('forced route');
     final asset = av1 ? 'av1-$variant.mkv' : 'ps-avc-mp3.mpg';
-    final name = av1 ? asset : '$mode.mpg';
+    final name = av1
+        ? asset
+        : avcControl && mode == 'control'
+        ? 'control-clock.mpg'
+        : '$mode.mpg';
     final path = 'assets/test_media/format_matrix/$asset';
     final YlMediaSource source;
     if (profile[1] == 'http') {
@@ -130,10 +142,14 @@ Future<void> main() async {
     var completed = false;
     int? controlMs;
     int? controlTime;
-    final controlAt = (delayed || gap) && control != 'rewind' ? 5000 : 7000;
+    final controlAt = avcControl
+        ? 1500
+        : (delayed || gap) && control != 'rewind'
+        ? 5000
+        : 7000;
     var anchorMs = 0;
     var anchorPosition = 0;
-    var rate = 1;
+    var rate = 1.0;
     var maxLeadMs = 0;
     var maxLagMs = 0;
     var maxRegressionMs = 0;
@@ -146,11 +162,17 @@ Future<void> main() async {
       final state = player.state;
       final pos = state.timeline.position.inMilliseconds;
       if (state.failure != null) throw StateError(state.failure!.code);
+      if (avcControl) {
+        _record({'elapsedMs': timer.elapsedMilliseconds, 'timelineMs': pos});
+      }
       if (delayed || gap) {
         final expected =
-            anchorPosition + (timer.elapsedMilliseconds - anchorMs) * rate;
+            anchorPosition +
+            ((timer.elapsedMilliseconds - anchorMs) * rate).round();
         if (pos - expected > maxLeadMs) maxLeadMs = pos - expected;
         if (expected - pos > maxLagMs) maxLagMs = expected - pos;
+      }
+      if (avcControl || delayed || gap) {
         if (sampleSeek != seeks) {
           sampleSeek = seeks;
           furthest = 0;
@@ -266,11 +288,12 @@ Future<void> main() async {
           tailAdvanced = false;
           seeks++;
         } else {
-          await session.setPlaybackSpeed(2);
+          rate = control == 'slow' ? 0.5 : 2.0;
+          await session.setPlaybackSpeed(rate);
           anchorMs = timer.elapsedMilliseconds;
           anchorPosition = pos;
-          rate = 2;
           _record({
+            'rate': rate,
             'rateChangeMs': pos,
             'elapsedAtChange': timer.elapsedMilliseconds,
           });
@@ -313,6 +336,22 @@ Future<void> main() async {
       _record({'http': responses});
       if (seeks != 1 || !responses.contains(HttpStatus.partialContent)) {
         throw StateError('missing seek or range response');
+      }
+    }
+    if (avcControl) {
+      if (controlMs == null) throw StateError('missing AVC control');
+      final remaining = 4000 - controlMs;
+      final expected = control == 'pause'
+          ? remaining + 1000
+          : (remaining / rate).round();
+      final actual = timer.elapsedMilliseconds - controlTime!;
+      _record({
+        'maxRegressionMs': maxRegressionMs,
+        'expectedRemainingMs': expected,
+        'actualRemainingMs': actual,
+      });
+      if (maxRegressionMs > 100 || (actual - expected).abs() > 750) {
+        throw StateError('AVC clock discontinuity');
       }
     }
     if (checkTimeline) {

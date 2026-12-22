@@ -11,7 +11,7 @@ internal fun budgetProbeFactory(
 ) = YlMedia3SessionFactory(context, protectedViews = protectedViews, nativeViews = nativeViews,
     createEngine = { identity, source, load, options ->
         val name = File(source.locator).name
-        val observer = Probe()
+        val observer = Probe(checkAvcClock = name == "control-clock.mpg")
         Log.i("YlBudgetProbe", "sha=" + YlSoftwareDecodeIdentity.current(context)?.decoderBuild)
         if (name.startsWith("public-")) {
             YlMedia3Engine(context, identity, source, load, options)
@@ -29,7 +29,7 @@ internal fun budgetProbeFactory(
         }
     })
 
-private class Probe {
+private class Probe(private val checkAvcClock: Boolean) {
     var head = -1L
     private var frames = 0
     private var audio = 0L
@@ -64,6 +64,13 @@ private class Probe {
         if (frames <= 360) {
             val consumed = head.takeIf { it >= 0 }
             Log.i("YlBudgetProbe", "sync t=${android.os.SystemClock.elapsedRealtime()} pts=$pts head=$consumed")
+            // An on-time completion can hide a burst of early frames at 2x.
+            // Only the local AVC control fixture has this assertion.
+            if (checkAvcClock) {
+                check(consumed != null && pts - consumed in -150_000L..150_000L) {
+                    "AVC frame out of sync with AudioTrack"
+                }
+            }
         }
         if (frames == 1 || frames % 24 == 0)
             Log.i("YlBudgetProbe", "frames=$frames pts=$pts head=$head audio=$audio up=$crossings")

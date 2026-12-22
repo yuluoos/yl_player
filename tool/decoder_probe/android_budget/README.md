@@ -39,6 +39,9 @@ installed for the run with `adb uninstall "$pkg"`.
 | --- | --- |
 | `control` | MPEG-PS H.264 with hardware available |
 | `software` | Same asset with hardware discovery returning no decoder |
+| `controlslow`, `controlspeed`, `controlpause` | Direct AVC hardware path at 0.5×, 2× or with a one-second pause |
+| `public-controlslow`, `public-controlspeed`, `public-controlpause` | Same operations through the regular playback entry |
+| `softwareslow`, `softwarespeed`, `softwarepause` | Same operations with hardware discovery disabled for this AVC fixture |
 | `720`, `720p30`, `1080`, `1080p30` | AV1 with native frame, decoded PCM and AudioTrack head observers |
 | `public-control`, `public-720`, `public-720p30`, `public-1080`, `public-1080p30` | Standard Media3 session routing and public fallback, without decoder overrides |
 | `http-720`, `http-720p30`, `http-1080`, `http-1080p30` | Loopback HTTP, range response, hardware-required rejection and a seek to 8 seconds on the original AV1 session |
@@ -52,6 +55,16 @@ installed for the run with `adb uninstall "$pkg"`.
 | `gap`, `shortgap`, `public-gap` | AV1 with 3 s or 400 ms of Opus packets missing after 4 s. Video timestamps remain continuous. |
 | `public-gappause`, `public-gapspeed`, `public-gaprewind` | Pause or change speed inside the gap, or seek back across it. |
 | `http-gap` | Seek to 5 s inside the audio gap after a hardware-only load fails. |
+
+The AVC control cases use the four-second MPEG-PS clip. Trigger the
+operation at the first position sample at or beyond 1.5 seconds. Check
+the same session, decoder and color sequence through natural completion.
+Reject a position regression over 100 ms, paused drift over 50 ms or a
+remaining duration error over 750 ms. For direct hardware control cases,
+also reject a missing audio head or a video timestamp more than 150 ms
+away from the consumed PCM position. Check the `sync` records for 96
+increasing frame timestamps. These local regression checks measure
+software timing. See the [Bluetooth device results](../../../docs/superpowers/reports/2026-12-22-android-avc-clock.md).
 
 On the qualified CPH2065 firmware and swcodec module, use `1080p30` for
 frame and PCM observations, `http-1080p30` for hardware-required rejection
