@@ -181,8 +181,8 @@ Avoid archiving raw device dumps, which can contain personal identifiers.
 
 ## Android RTMP audio route changes
 
-Use a phone with active Bluetooth A2DP and permission to play the test
-clip through its speaker for 40 seconds. Keep the headset connected. Use
+Use a phone with active Bluetooth A2DP. The test mutes the player before
+loading the live source. Keep the headset connected. Use
 the USB procedure above with this command inside the port cleanup traps.
 
 ```sh
@@ -197,6 +197,24 @@ starts when the playing AudioTrack reports the expected routed device.
 Allow 8 seconds on A2DP, 40 on speaker to exercise drift compensation,
 and 15 back on A2DP. Inspect `YL_ROUTE` lines for the observed rate and
 route. The track probe depends on the debug app's Media3 1.11.0 fields.
+
+For a short repeat, append `--dart-define=YL_RTMP_REPEAT_ROUTE=true`.
+After the first return to A2DP, wait 15 s and repeat the speaker and
+return phases. This takes about two minutes.
+
+Append `--dart-define=YL_RTMP_EXTENDED_SOAK=true` to the Flutter command
+to exercise two round trips in the same session. Allow 310 s on A2DP,
+40 s on speaker, 275 s on A2DP, 40 s on speaker and 15 s back on A2DP.
+The two speaker windows cover the historical stalls near 320 and 646 s.
+Check the actual phase times in the log since audio routing is asynchronous.
+Every five seconds the test checks the mounted video, rendered frame
+progress and more than four seconds of position advance. After startup
+the test rejects consecutive polls with no new rendered frame spanning
+500 ms or more. Cumulative position
+drift from the first advancing sample on A2DP must stay below one second
+in absolute value, including transitions. The test does not reset that
+reference when changing output. A successful run also requires the peer
+to observe a single connection and its closure.
 
 The test checks one session and one peer connection, audio and video
 progress, mounted video, no new dropped frames, no underruns or rebuffers,

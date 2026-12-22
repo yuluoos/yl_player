@@ -17,7 +17,7 @@ cd build/profile-retest/host
 flutter pub get --offline
 flutter build apk --release --no-pub --target-platform android-arm64 --target lib/profiles.dart
 shasum -a 256 build/app/outputs/flutter-apk/app-release.apk
-shasum -a 256 assets/test_media/format_matrix/{ps-avc-mp3.mpg,av1-1280x720*.mkv,av1-1920x1080.mkv}
+shasum -a 256 assets/test_media/format_matrix/{ps-avc-mp3.mpg,av1-1280x720*.mkv,av1-1920x1080*.mkv}
 adb install build/app/outputs/flutter-apk/app-release.apk
 ```
 
@@ -39,9 +39,9 @@ installed for the run with `adb uninstall "$pkg"`.
 | --- | --- |
 | `control` | MPEG-PS H.264 with hardware available |
 | `software` | Same asset with hardware discovery returning no decoder |
-| `720`, `720p30`, `1080` | AV1 with native frame, decoded PCM and AudioTrack head observers |
-| `public-control`, `public-720`, `public-720p30`, `public-1080` | Standard Media3 session routing and public fallback, without decoder overrides |
-| `http-720`, `http-720p30`, `http-1080` | Loopback HTTP, range response, hardware-required rejection and a seek to 8 seconds on the original AV1 session |
+| `720`, `720p30`, `1080`, `1080p30` | AV1 with native frame, decoded PCM and AudioTrack head observers |
+| `public-control`, `public-720`, `public-720p30`, `public-1080`, `public-1080p30` | Standard Media3 session routing and public fallback, without decoder overrides |
+| `http-720`, `http-720p30`, `http-1080`, `http-1080p30` | Loopback HTTP, range response, hardware-required rejection and a seek to 8 seconds on the original AV1 session |
 | `tail`, `public-tail` | 12 s of AV1 video with only the first 5 s of Opus, observed through native and regular playback respectively |
 | `public-tailpause`, `public-tailspeed`, `public-tailrewind` | At 7 s pause for 1 s, switch to 2×, or seek to 2 s and play through the tail again |
 | `http-tail` | Seek from the audio portion to 8 s, beyond the final audio packet, after rejecting a hardware-only load |
@@ -52,6 +52,13 @@ installed for the run with `adb uninstall "$pkg"`.
 | `gap`, `shortgap`, `public-gap` | AV1 with 3 s or 400 ms of Opus packets missing after 4 s. Video timestamps remain continuous. |
 | `public-gappause`, `public-gapspeed`, `public-gaprewind` | Pause or change speed inside the gap, or seek back across it. |
 | `http-gap` | Seek to 5 s inside the audio gap after a hardware-only load fails. |
+
+Use `1080p30` and `public-1080p30` as negative controls on the qualified
+CPH2065 firmware. The shipping profile table excludes 1080p30. Expect
+`decoder.unavailable` and `passed: false` from the playback probe. Record
+the error code to distinguish this result from a crash or timeout.
+The [device report](../../../docs/superpowers/reports/2026-12-22-android-route-soak.md)
+describes the isolated experimental build used to measure that profile.
 
 For the native `gap` and `shortgap` cases, check that `pcmGap` reports
 3,994,000 µs followed by 7,014,000 or 4,414,000 µs respectively. Require
@@ -78,7 +85,13 @@ video PTS and the playback position continue to the last video frame. Exclude
 the silent interval from audio sync comparisons.
 
 The app sets its own volume to zero. Append `-soak` to other local cases for
-600 seconds of repeated seeks. The H.264 loop normally
+600 seconds of repeated seeks. For AV1, compare position deltas with
+elapsed time between the five-second checks. Skip startup and any pair
+spanning a seek. Three successive eligible intervals below 90% speed
+fail the test. Require at least 60 seconds of eligible samples with
+overall progress within 5% of wall time. These are local regression
+checks for sustained slowdown, independent of CPU and thermal limits.
+The H.264 loop normally
 seeks at 3 seconds before the last white marker. The AV1 loop seeks at 11
 seconds. Short runs require natural completion. Each run checks session
 continuity, decoder, audio selection, composited center pixels and thermal

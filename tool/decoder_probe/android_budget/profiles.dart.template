@@ -63,7 +63,7 @@ Future<void> main() async {
   var passed = false;
   try {
     final profile = RegExp(
-      r'^(?:(public|http)-)?(control|software|720|720p30|1080|tail|silent|delay|gap|shortgap)(pause|speed|rewind)?(-soak)?$',
+      r'^(?:(public|http)-)?(control|software|720|720p30|1080|1080p30|tail|silent|delay|gap|shortgap)(pause|speed|rewind)?(-soak)?$',
     ).firstMatch(label ?? '');
     if (profile == null) throw ArgumentError('unknown profile');
     final public = profile[1] != null;
@@ -84,6 +84,7 @@ Future<void> main() async {
             '720': '1280x720',
             '720p30': '1280x720-30',
             '1080': '1920x1080',
+            '1080p30': '1920x1080-30',
           }[mode];
     final av1 = variant != null;
     if (public && mode == 'software') throw ArgumentError('forced route');
@@ -122,6 +123,10 @@ Future<void> main() async {
     var marker = 0;
     var priorSeeks = -1;
     var priorPosition = -1;
+    var priorTime = 0;
+    var measuredMs = 0;
+    var advancedMs = 0;
+    var slowWindows = 0;
     var completed = false;
     int? controlMs;
     int? controlTime;
@@ -169,15 +174,36 @@ Future<void> main() async {
         throw StateError('unexpected session, audio selection or decoder');
       }
       if (timer.elapsed.inSeconds >= next) {
+        final now = timer.elapsedMilliseconds;
         if (priorSeeks == seeks && pos <= priorPosition) {
           throw StateError('playback clock stopped');
         }
+        // A progressing clock can still be far below real time. Exclude
+        // startup and every interval containing a seek from rate checks.
+        if (soak && av1 && priorSeeks == seeks && priorTime >= 5000) {
+          final elapsed = now - priorTime;
+          final advanced = pos - priorPosition;
+          measuredMs += elapsed;
+          advancedMs += advanced;
+          slowWindows = advanced < 0.9 * elapsed ? slowWindows + 1 : 0;
+          if (slowWindows >= 3) {
+            _record({
+              'slowWindows': slowWindows,
+              'advancedMs': advancedMs,
+              'measuredMs': measuredMs,
+              'elapsedMs': elapsed,
+              'progressMs': advanced,
+            });
+            throw StateError('sustained slow playback');
+          }
+        }
+        priorTime = now;
         priorSeeks = seeks;
         priorPosition = pos;
         next = timer.elapsed.inSeconds + 5;
         final stats = await _stats();
         _record({
-          'ms': timer.elapsedMilliseconds,
+          'ms': now,
           'positionMs': pos,
           'seeks': seeks,
           'session': state.sessionId?.value,
@@ -314,6 +340,13 @@ Future<void> main() async {
         final actual = timer.elapsedMilliseconds - controlTime!;
         _record({'expectedRemainingMs': expected, 'actualRemainingMs': actual});
         if ((expected - actual).abs() > 750) throw StateError('tail pacing');
+      }
+    }
+    if (soak && av1) {
+      _record({'advancedMs': advancedMs, 'measuredMs': measuredMs});
+      if (measuredMs < 60000 ||
+          (advancedMs - measuredMs).abs() > measuredMs * 0.05) {
+        throw StateError('unexpected sustained playback rate');
       }
     }
     _record({

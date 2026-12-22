@@ -1,0 +1,1610 @@
+{
+  "baselineCommit": "abee8b67af6d2155a3c789d6d4a40d453621916b",
+  "sourceHash": "5b2342f59cfc7d159cab37b4b9d03fb54d5c138ea9eee5ed9120cb43ff9e2fb9",
+  "device": {
+    "model": "OPPO CPH2065",
+    "api": 31,
+    "firmware": "Q.202206292303",
+    "swcodec": 372042380
+  },
+  "inputs": [
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlRtmpPcmClock.kt",
+      "sha256": "3210e5e6b89a24ed614dc707e2e408392bd77edefb5bf9dccf944754ccb1e7ed"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlSoftwareDecodeAdmission.kt",
+      "sha256": "0ab351f2366fdc076031ea6b60096645dbc170f51d5b1d27f8a6f6ee6ae7ac34"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlNativePlaybackPlannerTest.kt",
+      "sha256": "0654b1661b6875d5f5aa87aa6dab1d9f6ad0f99e74b4e89f8db6dd23252aec57"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlRtmpPcmOutputTest.kt",
+      "sha256": "54db19d214ffd209871c3a0e45e015eda315499e0eefd90c807bb569c1e94be9"
+    },
+    {
+      "path": "packages/yl_player/example/integration_test/android_rtmp_audio_route_test.dart",
+      "sha256": "035f1e5a76e155b8c517d1968b3ee1bad7bd3ce41cbe009a32a4e4a8e74d60b9"
+    },
+    {
+      "path": "tool/rtmp_acceptance/run.py",
+      "sha256": "9066181cf9148ae779b98b7533ec3c5bb86bb0618b98e82cbd80a58f2b51add3"
+    },
+    {
+      "path": "tool/consumer_fixtures/apple_flutter/Resources/h264_aac.flv",
+      "sha256": "cfe009b1b03b6cacf4ae9f037eed4441a32b99508d4fabccb429bea439cf570b"
+    },
+    {
+      "path": "tool/decoder_probe/android_budget/generate_av1.sh",
+      "sha256": "5b9c741cbb74cf53be0439ab8dc9fbcf51016c03717f2c1d09998c24aa89048c"
+    },
+    {
+      "path": "tool/decoder_probe/android_budget/profiles.dart.template",
+      "sha256": "b0fbdd5e3ab5ee072017fa365c895efdcb99d5214bc73769eee444824b25b483"
+    },
+    {
+      "path": "tool/decoder_probe/android_budget/ProfileProbe.kt.template",
+      "sha256": "bc3a68bd487ff481f882b4852be64821d7cf2c0b7dbded160895028be02cc3b6"
+    },
+    {
+      "path": "tool/decoder_probe/android_budget/prepare.py",
+      "sha256": "c0d98f370c48f6ec392039cd9a6b792cd3d8185d6d1c411c2d140c6782e94f14"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlNativeFallbackEngine.kt",
+      "sha256": "f9258a3528c57e0a4116b546ae67f42ae59e03536cec01fcc6d0c70f8c57bfc5"
+    }
+  ],
+  "observations": {
+    "path": "docs/superpowers/reports/evidence/2026-12-22-android-route-soak/observations.jsonl.gz",
+    "sha256": "1a60234d55cef8e1c65174ff2525497078c31b47a9ef189dafb534509707bfa1"
+  },
+  "jvm": {
+    "red": {
+      "suites": 1,
+      "tests": 22,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0
+    },
+    "jdk17": {
+      "suites": 31,
+      "tests": 315,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "route-red": {
+      "suites": 1,
+      "tests": 10,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0
+    },
+    "route-check": {
+      "suites": 5,
+      "tests": 48,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "clock-check": {
+      "suites": 5,
+      "tests": 48,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "combo-tests": {
+      "suites": 32,
+      "tests": 323,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "return-red": {
+      "suites": 1,
+      "tests": 11,
+      "failures": 2,
+      "errors": 0,
+      "skipped": 0
+    },
+    "release-tests": {
+      "suites": 32,
+      "tests": 323,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "bounded-tests": {
+      "suites": 17,
+      "tests": 210,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "current-tests": {
+      "suites": 32,
+      "tests": 323,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "shipping-tests": {
+      "suites": 32,
+      "tests": 323,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "rtmp": {
+    "package": "dev.ylplayer.yl_player_example.routesoak",
+    "host": "Flutter Debug, muted, USB reverse, loopback MediaMTX 1.21.1",
+    "lockSha256": "90695577e1fb1efe7fc59299bdbdde6d061c8198cd6ba2fca7d05e99c3cc3310",
+    "runs": {
+      "long": {
+        "passed": false,
+        "phases": [
+          {
+            "output": "a2dp",
+            "begin": 271,
+            "end": 310502,
+            "durationMs": 310231,
+            "frames": 7344,
+            "rateMin": 1.0,
+            "rateEnd": 1.0,
+            "headAdvance": 14887497
+          },
+          {
+            "output": "speaker",
+            "begin": 310766,
+            "end": 350813,
+            "durationMs": 40047,
+            "frames": 967,
+            "rateMin": 0.9850000143051147,
+            "rateEnd": 0.9850000143051147,
+            "headAdvance": 1942834
+          },
+          {
+            "output": "a2dp",
+            "begin": 351077,
+            "end": 626326,
+            "durationMs": 275249,
+            "frames": 6517,
+            "rateMin": 1.0,
+            "rateEnd": 1.0,
+            "headAdvance": 13195946
+          },
+          {
+            "output": "speaker",
+            "begin": 626593,
+            "end": 651064,
+            "durationMs": 24471,
+            "frames": 592,
+            "rateMin": 1.0,
+            "rateEnd": 1.0,
+            "headAdvance": 1191936
+          }
+        ],
+        "final": {
+          "maxForwardJumpMs": 50,
+          "maxDriftMs": 919,
+          "samples": 2492,
+          "ms": 651064,
+          "want": "speaker",
+          "route": "speaker",
+          "a2dpAvailable": true,
+          "head": 31312156,
+          "underruns": 0,
+          "rate": 1.0,
+          "position": 651639,
+          "buffer": 562,
+          "rendered": 15439,
+          "dropped": 0,
+          "rebuffers": 0,
+          "reconnects": null
+        },
+        "systemSamples": 114,
+        "observedTypes": {
+          "AUDIO_DEVICE_OUT_BLUETOOTH_A2DP": 102,
+          "AUDIO_DEVICE_OUT_SPEAKER": 11,
+          "": 1
+        },
+        "peer": {
+          "accepted": 1,
+          "closed": 1,
+          "active": 0,
+          "errors": [],
+          "heldBytes": 0,
+          "outcome": {
+            "kind": "nonzero_exit",
+            "commandExitCode": 1
+          },
+          "cleanup": true
+        },
+        "loggedRows": 645,
+        "bufferMs": [
+          562,
+          1729
+        ],
+        "maxLoggedUnderruns": 0,
+        "apkSha256": "7257c4cf39007d1b7d80657129c487719799a5e657304fa804ba59f95ab80ac7",
+        "firstA2dpTargetSeconds": 310,
+        "speakerTargetSeconds": 40,
+        "secondA2dpTargetSeconds": 275,
+        "changes": "baseline",
+        "failure": "AudioTrack underrun count 1"
+      },
+      "diag": {
+        "passed": false,
+        "phases": [
+          {
+            "output": "a2dp",
+            "begin": 269,
+            "end": 8364,
+            "durationMs": 8095,
+            "frames": 186,
+            "rateMin": 1.0,
+            "rateEnd": 1.0,
+            "headAdvance": 386194
+          },
+          {
+            "output": "speaker",
+            "begin": 8627,
+            "end": 48702,
+            "durationMs": 40075,
+            "frames": 972,
+            "rateMin": 0.9829999804496765,
+            "rateEnd": 0.9860000014305115,
+            "headAdvance": 1942795
+          },
+          {
+            "output": "a2dp",
+            "begin": 48971,
+            "end": 64180,
+            "durationMs": 15209,
+            "frames": 357,
+            "rateMin": 1.0,
+            "rateEnd": 1.0,
+            "headAdvance": 712899
+          },
+          {
+            "output": "speaker",
+            "begin": 64450,
+            "end": 91050,
+            "durationMs": 26600,
+            "frames": 638,
+            "rateMin": 0.9900000095367432,
+            "rateEnd": 0.9900000095367432,
+            "headAdvance": 1284566
+          }
+        ],
+        "final": {
+          "maxForwardJumpMs": 54,
+          "maxDriftMs": 959,
+          "samples": 348,
+          "ms": 91050,
+          "want": "speaker",
+          "route": "speaker",
+          "a2dpAvailable": true,
+          "head": 4413529,
+          "underruns": 2,
+          "rate": 0.9900000095367432,
+          "position": 91640,
+          "buffer": 534,
+          "rendered": 2172,
+          "dropped": 1,
+          "rebuffers": 0,
+          "reconnects": null
+        },
+        "systemSamples": 0,
+        "observedTypes": {},
+        "peer": {
+          "accepted": 1,
+          "closed": 1,
+          "active": 0,
+          "errors": [],
+          "heldBytes": 0,
+          "outcome": {
+            "kind": "nonzero_exit",
+            "commandExitCode": 1
+          },
+          "cleanup": true
+        },
+        "loggedRows": 109,
+        "bufferMs": [
+          371,
+          1649
+        ],
+        "maxLoggedUnderruns": 2,
+        "apkSha256": null,
+        "firstA2dpTargetSeconds": 8,
+        "speakerTargetSeconds": 40,
+        "secondA2dpTargetSeconds": 15,
+        "changes": "baseline with diagnostic counters",
+        "failure": "AudioTrack underrun count 2"
+      },
+      "paired": {
+        "passed": false,
+        "phases": [
+          {
+            "output": "a2dp",
+            "begin": 268,
+            "end": 8376,
+            "durationMs": 8108,
+            "frames": 184,
+            "rateMin": 1.0,
+            "rateEnd": 1.0,
+            "headAdvance": 380831
+          },
+          {
+            "output": "speaker",
+            "begin": 8641,
+            "end": 48810,
+            "durationMs": 40169,
+            "frames": 966,
+            "rateMin": 0.9850000143051147,
+            "rateEnd": 0.9850000143051147,
+            "headAdvance": 1948459
+          },
+          {
+            "output": "a2dp",
+            "begin": 49079,
+            "end": 64087,
+            "durationMs": 15008,
+            "frames": 345,
+            "rateMin": 1.0,
+            "rateEnd": 1.0,
+            "headAdvance": 702171
+          },
+          {
+            "output": "speaker",
+            "begin": 64354,
+            "end": 64617,
+            "durationMs": 263,
+            "frames": 0,
+            "rateMin": 1.0,
+            "rateEnd": 1.0,
+            "headAdvance": 14336
+          }
+        ],
+        "final": {
+          "maxForwardJumpMs": 50,
+          "maxDriftMs": 1080,
+          "samples": 247,
+          "ms": 64617,
+          "want": "speaker",
+          "route": "speaker",
+          "a2dpAvailable": true,
+          "head": 3137204,
+          "underruns": 0,
+          "rate": 1.0,
+          "position": 63223,
+          "buffer": 2547,
+          "rendered": 1500,
+          "dropped": 0,
+          "rebuffers": 0,
+          "reconnects": null
+        },
+        "systemSamples": 0,
+        "observedTypes": {},
+        "peer": {
+          "accepted": 1,
+          "closed": 1,
+          "active": 0,
+          "errors": [],
+          "heldBytes": 0,
+          "outcome": {
+            "kind": "nonzero_exit",
+            "commandExitCode": 1
+          },
+          "cleanup": true
+        },
+        "loggedRows": 80,
+        "bufferMs": [
+          1387,
+          2547
+        ],
+        "maxLoggedUnderruns": 0,
+        "apkSha256": "86ba4f8bd9af22ddff8dd35621bd16917395c3d117b4bb821b861fec8ba082be",
+        "firstA2dpTargetSeconds": 8,
+        "speakerTargetSeconds": 40,
+        "secondA2dpTargetSeconds": 15,
+        "changes": "full queue replay without interpolation",
+        "failure": "absolute clock drift 1080 ms"
+      },
+      "bridge": {
+        "passed": true,
+        "phases": [
+          {
+            "output": "a2dp",
+            "begin": 272,
+            "end": 8368,
+            "durationMs": 8096,
+            "frames": 180,
+            "rateMin": 1.0,
+            "rateEnd": 1.0,
+            "headAdvance": 370591
+          },
+          {
+            "output": "speaker",
+            "begin": 8635,
+            "end": 48645,
+            "durationMs": 40010,
+            "frames": 958,
+            "rateMin": 0.9860000014305115,
+            "rateEnd": 0.9860000014305115,
+            "headAdvance": 1938897
+          },
+          {
+            "output": "a2dp",
+            "begin": 48910,
+            "end": 64143,
+            "durationMs": 15233,
+            "frames": 351,
+            "rateMin": 1.0,
+            "rateEnd": 1.0,
+            "headAdvance": 718262
+          },
+          {
+            "output": "speaker",
+            "begin": 64411,
+            "end": 104587,
+            "durationMs": 40176,
+            "frames": 960,
+            "rateMin": 0.984000027179718,
+            "rateEnd": 0.984000027179718,
+            "headAdvance": 1947048
+          },
+          {
+            "output": "a2dp",
+            "begin": 104853,
+            "end": 120032,
+            "durationMs": 15179,
+            "frames": 350,
+            "rateMin": 1.0,
+            "rateEnd": 1.0,
+            "headAdvance": 716800
+          }
+        ],
+        "final": {
+          "maxForwardJumpMs": 55,
+          "maxDriftMs": 904,
+          "samples": 457,
+          "ms": 120032,
+          "want": "a2dp",
+          "route": "a2dp",
+          "a2dpAvailable": true,
+          "head": 5811069,
+          "underruns": 0,
+          "rate": 1.0,
+          "position": 118876,
+          "buffer": 2321,
+          "rendered": 2819,
+          "dropped": 0,
+          "rebuffers": 0,
+          "reconnects": null
+        },
+        "systemSamples": 0,
+        "observedTypes": {},
+        "peer": {
+          "accepted": 1,
+          "closed": 1,
+          "active": 0,
+          "errors": [],
+          "heldBytes": 0,
+          "outcome": {
+            "kind": "success",
+            "commandExitCode": 0
+          },
+          "cleanup": true
+        },
+        "loggedRows": 142,
+        "bufferMs": [
+          1399,
+          2341
+        ],
+        "maxLoggedUnderruns": 0,
+        "apkSha256": "3c6bb2332cea3bfaa169289f27e52cfe045551459e218fc3911cea9a0d846183",
+        "firstA2dpTargetSeconds": 8,
+        "speakerTargetSeconds": 40,
+        "secondA2dpTargetSeconds": 15,
+        "changes": "replay with bounded clock transition",
+        "failure": null
+      },
+      "final": {
+        "passed": false,
+        "phases": [
+          {
+            "output": "a2dp",
+            "begin": 270,
+            "end": 310343,
+            "durationMs": 310073,
+            "frames": 7335,
+            "rateMin": 1.0,
+            "rateEnd": 1.0,
+            "headAdvance": 14868968
+          },
+          {
+            "output": "speaker",
+            "begin": 310607,
+            "end": 350758,
+            "durationMs": 40151,
+            "frames": 961,
+            "rateMin": 0.9860000014305115,
+            "rateEnd": 0.9860000014305115,
+            "headAdvance": 1948599
+          },
+          {
+            "output": "a2dp",
+            "begin": 351040,
+            "end": 608573,
+            "durationMs": 257533,
+            "frames": 6080,
+            "rateMin": 1.0,
+            "rateEnd": 1.0,
+            "headAdvance": 12338712
+          }
+        ],
+        "final": {
+          "maxForwardJumpMs": 53,
+          "maxDriftMs": 1004,
+          "maxStalledMs": 260,
+          "samples": 2326,
+          "ms": 608573,
+          "want": "a2dp",
+          "route": "a2dp",
+          "a2dpAvailable": true,
+          "head": 29217541,
+          "underruns": 0,
+          "rate": 1.0,
+          "position": 607303,
+          "buffer": 2418,
+          "rendered": 14390,
+          "dropped": 0,
+          "rebuffers": 0,
+          "reconnects": null
+        },
+        "systemSamples": 114,
+        "observedTypes": {
+          "AUDIO_DEVICE_OUT_BLUETOOTH_A2DP": 106,
+          "AUDIO_DEVICE_OUT_SPEAKER": 8
+        },
+        "peer": {
+          "accepted": 1,
+          "closed": 1,
+          "active": 0,
+          "errors": [],
+          "heldBytes": 0,
+          "outcome": {
+            "kind": "nonzero_exit",
+            "commandExitCode": 1
+          },
+          "cleanup": true
+        },
+        "loggedRows": 599,
+        "bufferMs": [
+          1386,
+          2437
+        ],
+        "maxLoggedUnderruns": 0,
+        "apkSha256": "3d05a85d38103e398ef41dd5a4f0a7cf21ea46421dca1b3a8b3ead4297386b44",
+        "firstA2dpTargetSeconds": 310,
+        "speakerTargetSeconds": 40,
+        "secondA2dpTargetSeconds": 275,
+        "changes": "bounded transition without previous A2DP requirement",
+        "failure": "absolute clock drift 1004 ms"
+      },
+      "verified": {
+        "passed": true,
+        "phases": [
+          {
+            "output": "a2dp",
+            "begin": 270,
+            "end": 310338,
+            "durationMs": 310068,
+            "frames": 7341,
+            "rateMin": 1.0,
+            "rateEnd": 1.0,
+            "headAdvance": 14880183
+          },
+          {
+            "output": "speaker",
+            "begin": 310602,
+            "end": 350698,
+            "durationMs": 40096,
+            "frames": 959,
+            "rateMin": 0.984000027179718,
+            "rateEnd": 0.984000027179718,
+            "headAdvance": 1943808
+          },
+          {
+            "output": "a2dp",
+            "begin": 350960,
+            "end": 626138,
+            "durationMs": 275178,
+            "frames": 6516,
+            "rateMin": 1.0,
+            "rateEnd": 1.0,
+            "headAdvance": 13193508
+          },
+          {
+            "output": "speaker",
+            "begin": 626401,
+            "end": 666649,
+            "durationMs": 40248,
+            "frames": 961,
+            "rateMin": 0.984000027179718,
+            "rateEnd": 0.984000027179718,
+            "headAdvance": 1953033
+          },
+          {
+            "output": "a2dp",
+            "begin": 666926,
+            "end": 681984,
+            "durationMs": 15058,
+            "frames": 362,
+            "rateMin": 1.0,
+            "rateEnd": 1.0,
+            "headAdvance": 714849
+          }
+        ],
+        "final": {
+          "maxForwardJumpMs": 51,
+          "maxDriftMs": 306,
+          "maxStalledMs": 0,
+          "samples": 2609,
+          "ms": 681984,
+          "want": "a2dp",
+          "route": "a2dp",
+          "a2dpAvailable": true,
+          "head": 32800300,
+          "underruns": 0,
+          "rate": 1.0,
+          "position": 681957,
+          "buffer": 1209,
+          "rendered": 16157,
+          "dropped": 0,
+          "rebuffers": 0,
+          "reconnects": null
+        },
+        "systemSamples": 128,
+        "observedTypes": {
+          "AUDIO_DEVICE_OUT_BLUETOOTH_A2DP": 113,
+          "AUDIO_DEVICE_OUT_SPEAKER": 15
+        },
+        "peer": {
+          "accepted": 1,
+          "closed": 1,
+          "active": 0,
+          "errors": [],
+          "heldBytes": 0,
+          "outcome": {
+            "kind": "success",
+            "commandExitCode": 0
+          },
+          "cleanup": true
+        },
+        "loggedRows": 680,
+        "bufferMs": [
+          1166,
+          1690
+        ],
+        "maxLoggedUnderruns": 0,
+        "apkSha256": "ab7fff94e63aea5bac46ce586c3c8c164198057fb4ba8b8bb4cf036715997767",
+        "firstA2dpTargetSeconds": 310,
+        "speakerTargetSeconds": 40,
+        "secondA2dpTargetSeconds": 275,
+        "changes": "bounded transition with observed A2DP to speaker direction",
+        "failure": null
+      }
+    }
+  },
+  "diagnosticBuilds": {
+    "admission": "d56ef676fa3e6f18c36304b3527250198b844c5ea95d9047ac2fb784610abe4a",
+    "waitLogEngine": "50d59f50efa6b5f6d65ebaa9a54dc8adcb464dda6dbe8baa9403edf4b81ba189",
+    "eightMsEngine": "0dbfe02054dbec7b9b30e8aa76e9dea7434fa206e737e9c007cf4f5e35151e9a",
+    "queueOnly": "56d6f474c08c8658c033c2a934d065df0816f2a21cb503483099025517c8ee67",
+    "bothDirections": "5df15aed00377f0017633bb71a9fd59ce845521edf9d5162e628b8d0f196afb4"
+  },
+  "av1": {
+    "package": "dev.ylplayer.acceptance.decoderprofiles",
+    "host": "Flutter Release arm64 muted, own files and HTTP loopback",
+    "lockSha256": "14fb0c415138f6eea1784e2917312a1dd0f209d2f7b1a5451231121486bda02f",
+    "clockTicksPerSecond": 100,
+    "fixtures": {
+      "av1-1920x1080-30.mkv": "db9c8dabf6192ddd628b6e8923cfdbc14e71e11eefe7cba42d16ad473b12d903",
+      "av1-1920x1080.mkv": "5c603e9d1b78c8c59acec4aeaa2ba6e47afc43d1327d0c0de7ac311355260d48",
+      "av1-1280x720-30.mkv": "a35bf1b2e52d4b508fa0faa263c9f3b59cc70d74e61b46b9beba39a36f235d4b"
+    },
+    "runs": {
+      "old": {
+        "apkSha256": "7223b5f4ad38d1007f47d317415d5809f2bae1cdcc7c0d467cdd65a2f39640fc",
+        "absentBefore": true,
+        "absentAfter": true,
+        "cases": {
+          "public-1080p30": {
+            "code": "decoder.unavailable",
+            "passed": false,
+            "colors": []
+          },
+          "1080p30": {
+            "code": "decoder.unavailable",
+            "passed": false,
+            "colors": []
+          }
+        },
+        "configuration": "original admission"
+      },
+      "trial": {
+        "apkSha256": "9ec2a52426c0100bb8e1b8d586f654471bdd63955f0406688a2d3edbd533309c",
+        "absentBefore": true,
+        "absentAfter": true,
+        "cases": {
+          "1080p30": {
+            "seeks": 0,
+            "endMs": 12496,
+            "completed": true,
+            "passed": true,
+            "colors": [
+              16717824,
+              55040,
+              4095,
+              16777215
+            ],
+            "frames": 360,
+            "increasingPts": true,
+            "skewMs": [
+              -7.625,
+              9.23,
+              41.584
+            ],
+            "within70": 360,
+            "medianIntervalMs": 34,
+            "under8ms": 0,
+            "maxIntervalMs": 488,
+            "toneHz": 997.13,
+            "app": {
+              "seconds": 10.062,
+              "avgPercent": 32.96,
+              "peakPssKiB": 121817,
+              "samples": 3
+            },
+            "thermalMax": 0,
+            "singleSession": true,
+            "decoder": "c2.android.av1-dav1d.decoder",
+            "service": {
+              "seconds": 9.01,
+              "avgPercent": 59.49,
+              "peakPssKiB": 92823,
+              "samples": 4
+            },
+            "experimental": true
+          },
+          "public-1080p30": {
+            "seeks": 0,
+            "endMs": 12209,
+            "completed": true,
+            "passed": true,
+            "colors": [
+              16717824,
+              55040,
+              4095,
+              16777215
+            ],
+            "app": {
+              "seconds": 10.078,
+              "avgPercent": 31.47,
+              "peakPssKiB": 127610,
+              "samples": 3
+            },
+            "thermalMax": 0,
+            "singleSession": true,
+            "decoder": "c2.android.av1-dav1d.decoder",
+            "service": {
+              "seconds": 8.75,
+              "avgPercent": 52.8,
+              "peakPssKiB": 93219,
+              "samples": 4
+            },
+            "experimental": true
+          },
+          "http-1080p30": {
+            "seeks": 1,
+            "strictRejection": "decoder.unavailable",
+            "afterSeekMs": 8491,
+            "http": [
+              200,
+              206,
+              206,
+              200,
+              200,
+              206,
+              206,
+              200,
+              206,
+              206,
+              206
+            ],
+            "endMs": 8118,
+            "completed": true,
+            "passed": true,
+            "colors": [
+              16717824,
+              55040,
+              4095,
+              16777215
+            ],
+            "app": {
+              "seconds": 5.075,
+              "avgPercent": 41.04,
+              "peakPssKiB": 148220,
+              "samples": 2
+            },
+            "thermalMax": 0,
+            "singleSession": true,
+            "decoder": "c2.android.av1-dav1d.decoder",
+            "service": {
+              "seconds": 6.18,
+              "avgPercent": 64.89,
+              "peakPssKiB": 89199,
+              "samples": 3
+            },
+            "experimental": true
+          },
+          "1080": {
+            "seeks": 0,
+            "endMs": 12177,
+            "completed": true,
+            "passed": true,
+            "colors": [
+              16717824,
+              55040,
+              4095,
+              16777215
+            ],
+            "frames": 288,
+            "increasingPts": true,
+            "skewMs": [
+              -7.937,
+              9.4695,
+              25.0
+            ],
+            "within70": 288,
+            "medianIntervalMs": 43,
+            "under8ms": 0,
+            "maxIntervalMs": 150,
+            "toneHz": 997.13,
+            "app": {
+              "seconds": 10.048,
+              "avgPercent": 29.17,
+              "peakPssKiB": 121017,
+              "samples": 3
+            },
+            "thermalMax": 0,
+            "singleSession": true,
+            "decoder": "c2.android.av1-dav1d.decoder",
+            "service": {
+              "seconds": 8.67,
+              "avgPercent": 49.25,
+              "peakPssKiB": 91183,
+              "samples": 4
+            },
+            "experimental": true
+          },
+          "720p30": {
+            "seeks": 0,
+            "endMs": 12287,
+            "completed": true,
+            "passed": true,
+            "colors": [
+              16717824,
+              55040,
+              4095,
+              16777215
+            ],
+            "frames": 360,
+            "increasingPts": true,
+            "skewMs": [
+              -7.937,
+              9.875,
+              33.98
+            ],
+            "within70": 360,
+            "medianIntervalMs": 35,
+            "under8ms": 0,
+            "maxIntervalMs": 209,
+            "toneHz": 997.13,
+            "app": {
+              "seconds": 10.054,
+              "avgPercent": 34.08,
+              "peakPssKiB": 119569,
+              "samples": 3
+            },
+            "thermalMax": 0,
+            "singleSession": true,
+            "decoder": "c2.android.av1-dav1d.decoder",
+            "service": {
+              "seconds": 12.14,
+              "avgPercent": 77.68,
+              "peakPssKiB": 52619,
+              "samples": 5
+            },
+            "experimental": true
+          }
+        },
+        "configuration": "experimental AV1 1080p30"
+      },
+      "soak": {
+        "apkSha256": "4cc5d2938220bba3ebf2e5e1be90573d60882b7db2230bb77450e17a8872a93c",
+        "absentBefore": true,
+        "absentAfter": true,
+        "cases": {
+          "public-1080p30-soak": {
+            "seeks": 43,
+            "endMs": 600040,
+            "completed": false,
+            "passed": true,
+            "colors": [
+              16717824,
+              55040,
+              4095,
+              16777215
+            ],
+            "unchangedSeekSamples": 75,
+            "below90": 71,
+            "speedFromLog": 0.81461,
+            "minimumSpeed": 0.73087,
+            "medianSpeed": 0.80569,
+            "app": {
+              "seconds": 595.069,
+              "avgPercent": 41.78,
+              "peakPssKiB": 127043,
+              "samples": 120
+            },
+            "thermalMax": 0,
+            "singleSession": true,
+            "decoder": "c2.android.av1-dav1d.decoder",
+            "service": {
+              "seconds": 589.89,
+              "avgPercent": 83.71,
+              "peakPssKiB": 107439,
+              "samples": 60
+            },
+            "rateAccepted": false,
+            "comment": "Earlier harness checked advancement only. Sustained rate failed on review.",
+            "experimental": true
+          },
+          "1080p30": {
+            "seeks": 0,
+            "endMs": 12180,
+            "completed": true,
+            "passed": true,
+            "colors": [
+              16717824,
+              55040,
+              4095,
+              16777215
+            ],
+            "frames": 360,
+            "increasingPts": true,
+            "skewMs": [
+              -7.916,
+              9.542,
+              39.084
+            ],
+            "within70": 360,
+            "medianIntervalMs": 34,
+            "under8ms": 0,
+            "maxIntervalMs": 162,
+            "toneHz": 997.13,
+            "app": {
+              "seconds": 10.048,
+              "avgPercent": 34.03,
+              "peakPssKiB": 121911,
+              "samples": 3
+            },
+            "thermalMax": 0,
+            "singleSession": true,
+            "decoder": "c2.android.av1-dav1d.decoder",
+            "service": {
+              "seconds": 9.07,
+              "avgPercent": 60.53,
+              "peakPssKiB": 92815,
+              "samples": 4
+            },
+            "experimental": true
+          },
+          "http-1080p30": {
+            "seeks": 1,
+            "strictRejection": "decoder.unavailable",
+            "afterSeekMs": 8450,
+            "http": [
+              200,
+              206,
+              206,
+              200,
+              200,
+              206,
+              206,
+              200,
+              206,
+              206,
+              206
+            ],
+            "endMs": 8048,
+            "completed": true,
+            "passed": true,
+            "colors": [
+              16717824,
+              55040,
+              4095,
+              16777215
+            ],
+            "app": {
+              "seconds": 5.007,
+              "avgPercent": 38.11,
+              "peakPssKiB": 151848,
+              "samples": 2
+            },
+            "thermalMax": 0,
+            "singleSession": true,
+            "decoder": "c2.android.av1-dav1d.decoder",
+            "service": {
+              "seconds": 6.45,
+              "avgPercent": 49.15,
+              "peakPssKiB": 89158,
+              "samples": 3
+            },
+            "experimental": true
+          }
+        },
+        "configuration": "experimental 1080p30, initial duration check"
+      },
+      "slow": {
+        "apkSha256": "f98c8d8a002338ba4c95542e68fa1d0b30e63e3d8c41ea87d1672a2727e158e1",
+        "absentBefore": true,
+        "absentAfter": true,
+        "cases": {
+          "public-1080p30-soak": {
+            "seeks": 4,
+            "error": "StateError",
+            "code": null,
+            "passed": false,
+            "colors": [
+              16717824,
+              55040,
+              4095,
+              16777215
+            ],
+            "unchangedSeekSamples": 5,
+            "below90": 2,
+            "speedFromLog": 0.91245,
+            "minimumSpeed": 0.73777,
+            "medianSpeed": 0.96719,
+            "slowWindows": 3,
+            "advancedMs": 26169,
+            "measuredMs": 29843,
+            "elapsedMs": 4990,
+            "progressMs": 3492,
+            "app": {
+              "seconds": 50.024,
+              "avgPercent": 36.69,
+              "peakPssKiB": 128079,
+              "samples": 11
+            },
+            "thermalMax": 0,
+            "singleSession": true,
+            "decoder": "c2.android.av1-dav1d.decoder",
+            "service": {
+              "seconds": 39.74,
+              "avgPercent": 69.7,
+              "peakPssKiB": 100724,
+              "samples": 5
+            },
+            "experimental": true
+          }
+        },
+        "configuration": "experimental 1080p30 plus wait diagnostics and elapsed rate check"
+      },
+      "paced": {
+        "apkSha256": "1811d92b652f51da313072c2f00615954a1d0a065bdcd663ccf5d9bf27c37ee6",
+        "absentBefore": true,
+        "absentAfter": true,
+        "cases": {
+          "public-1080p30-soak": {
+            "seeks": 3,
+            "error": "StateError",
+            "code": "resource.exhausted",
+            "passed": false,
+            "colors": [
+              16717824,
+              55040,
+              4095,
+              16777215
+            ],
+            "unchangedSeekSamples": 3,
+            "below90": 0,
+            "speedFromLog": 1.01581,
+            "minimumSpeed": 0.9996,
+            "medianSpeed": 1.02296,
+            "app": {
+              "seconds": 35.053,
+              "avgPercent": 34.7,
+              "peakPssKiB": 129183,
+              "samples": 8
+            },
+            "thermalMax": 0,
+            "singleSession": true,
+            "decoder": "c2.android.av1-dav1d.decoder",
+            "service": {
+              "seconds": 19.81,
+              "avgPercent": 63.45,
+              "peakPssKiB": 96322,
+              "samples": 3
+            },
+            "experimental": true
+          },
+          "1080p30": {
+            "seeks": 0,
+            "endMs": 12183,
+            "completed": true,
+            "passed": true,
+            "colors": [
+              16717824,
+              55040,
+              4095,
+              16777215
+            ],
+            "frames": 360,
+            "increasingPts": true,
+            "skewMs": [
+              -7.291,
+              9.542,
+              41.584
+            ],
+            "within70": 360,
+            "medianIntervalMs": 34,
+            "under8ms": 0,
+            "maxIntervalMs": 149,
+            "toneHz": 997.13,
+            "app": {
+              "seconds": 10.047,
+              "avgPercent": 34.19,
+              "peakPssKiB": 118137,
+              "samples": 3
+            },
+            "thermalMax": 0,
+            "singleSession": true,
+            "decoder": "c2.android.av1-dav1d.decoder",
+            "service": {
+              "seconds": 9.1,
+              "avgPercent": 61.32,
+              "peakPssKiB": 92895,
+              "samples": 4
+            },
+            "experimental": true
+          },
+          "http-1080p30": {
+            "seeks": 1,
+            "strictRejection": "decoder.unavailable",
+            "afterSeekMs": 8450,
+            "http": [
+              200,
+              206,
+              206,
+              200,
+              200,
+              206,
+              206,
+              200,
+              206,
+              206,
+              206
+            ],
+            "endMs": 8030,
+            "completed": true,
+            "passed": true,
+            "colors": [
+              16717824,
+              55040,
+              4095,
+              16777215
+            ],
+            "app": {
+              "seconds": 5.087,
+              "avgPercent": 36.54,
+              "peakPssKiB": 158005,
+              "samples": 2
+            },
+            "thermalMax": 0,
+            "singleSession": true,
+            "decoder": "c2.android.av1-dav1d.decoder",
+            "service": {
+              "seconds": 5.92,
+              "avgPercent": 48.65,
+              "peakPssKiB": 89158,
+              "samples": 3
+            },
+            "experimental": true
+          },
+          "1080": {
+            "seeks": 0,
+            "endMs": 12181,
+            "completed": true,
+            "passed": true,
+            "colors": [
+              16717824,
+              55040,
+              4095,
+              16777215
+            ],
+            "frames": 288,
+            "increasingPts": true,
+            "skewMs": [
+              -5.854,
+              9.812999999999999,
+              28.875
+            ],
+            "within70": 288,
+            "medianIntervalMs": 43,
+            "under8ms": 0,
+            "maxIntervalMs": 164,
+            "toneHz": 997.13,
+            "app": {
+              "seconds": 10.046,
+              "avgPercent": 29.8,
+              "peakPssKiB": 121649,
+              "samples": 3
+            },
+            "thermalMax": 0,
+            "singleSession": true,
+            "decoder": "c2.android.av1-dav1d.decoder",
+            "service": {
+              "seconds": 9.11,
+              "avgPercent": 51.15,
+              "peakPssKiB": 91111,
+              "samples": 4
+            },
+            "experimental": true
+          },
+          "720p30": {
+            "seeks": 0,
+            "endMs": 12184,
+            "completed": true,
+            "passed": true,
+            "colors": [
+              16717824,
+              55040,
+              4095,
+              16777215
+            ],
+            "frames": 360,
+            "increasingPts": true,
+            "skewMs": [
+              -7.937,
+              9.8445,
+              41.584
+            ],
+            "within70": 360,
+            "medianIntervalMs": 34,
+            "under8ms": 0,
+            "maxIntervalMs": 191,
+            "toneHz": 997.13,
+            "app": {
+              "seconds": 10.048,
+              "avgPercent": 33.6,
+              "peakPssKiB": 118201,
+              "samples": 3
+            },
+            "thermalMax": 0,
+            "singleSession": true,
+            "decoder": "c2.android.av1-dav1d.decoder",
+            "service": {
+              "seconds": 9.13,
+              "avgPercent": 73.17,
+              "peakPssKiB": 52623,
+              "samples": 4
+            },
+            "experimental": true
+          }
+        },
+        "configuration": "experimental 1080p30 with a single 8 ms delay"
+      },
+      "actual": {
+        "apkSha256": "d1230f5a627e48cab654a64a55c6c340eb9b8d3409b5be0f78e5c692b3a66e2f",
+        "absentBefore": true,
+        "absentAfter": true,
+        "cases": {
+          "public-720p30-soak": {
+            "seeks": 4,
+            "error": "StateError",
+            "code": null,
+            "passed": false,
+            "colors": [
+              16717824,
+              55040,
+              4095,
+              16777215
+            ],
+            "unchangedSeekSamples": 5,
+            "below90": 2,
+            "speedFromLog": 0.9256,
+            "minimumSpeed": 0.8265,
+            "medianSpeed": 0.96998,
+            "slowWindows": 3,
+            "advancedMs": 26959,
+            "measuredMs": 29882,
+            "elapsedMs": 4991,
+            "progressMs": 3920,
+            "app": {
+              "seconds": 50.08,
+              "avgPercent": 36.91,
+              "peakPssKiB": 126178,
+              "samples": 11
+            },
+            "thermalMax": 0,
+            "singleSession": true,
+            "decoder": "c2.android.av1-dav1d.decoder",
+            "service": {
+              "seconds": 39.86,
+              "avgPercent": 82.34,
+              "peakPssKiB": 59323,
+              "samples": 5
+            }
+          },
+          "720p30": {
+            "seeks": 0,
+            "endMs": 12285,
+            "completed": true,
+            "passed": true,
+            "colors": [
+              16717824,
+              55040,
+              4095,
+              16777215
+            ],
+            "frames": 360,
+            "increasingPts": true,
+            "skewMs": [
+              -7.291,
+              9.875,
+              41.584
+            ],
+            "within70": 360,
+            "medianIntervalMs": 34,
+            "under8ms": 0,
+            "maxIntervalMs": 228,
+            "toneHz": 997.13,
+            "app": {
+              "seconds": 10.047,
+              "avgPercent": 34.64,
+              "peakPssKiB": 120045,
+              "samples": 3
+            },
+            "thermalMax": 0,
+            "singleSession": true,
+            "decoder": "c2.android.av1-dav1d.decoder",
+            "service": {
+              "seconds": 9.09,
+              "avgPercent": 77.56,
+              "peakPssKiB": 52643,
+              "samples": 4
+            }
+          },
+          "1080": {
+            "seeks": 0,
+            "endMs": 12189,
+            "completed": true,
+            "passed": true,
+            "colors": [
+              16717824,
+              55040,
+              4095,
+              16777215
+            ],
+            "frames": 288,
+            "increasingPts": true,
+            "skewMs": [
+              -7.937,
+              10.0835,
+              28.875
+            ],
+            "within70": 288,
+            "medianIntervalMs": 43,
+            "under8ms": 0,
+            "maxIntervalMs": 139,
+            "toneHz": 997.13,
+            "app": {
+              "seconds": 10.052,
+              "avgPercent": 30.33,
+              "peakPssKiB": 119124,
+              "samples": 3
+            },
+            "thermalMax": 0,
+            "singleSession": true,
+            "decoder": "c2.android.av1-dav1d.decoder",
+            "service": {
+              "seconds": 9.11,
+              "avgPercent": 50.93,
+              "peakPssKiB": 94827,
+              "samples": 4
+            }
+          },
+          "public-1080p30": {
+            "code": "decoder.unavailable",
+            "passed": false,
+            "colors": [],
+            "expected": "decoder.unavailable"
+          }
+        },
+        "configuration": "existing 720p30 profile before scheduler change"
+      },
+      "singlewait": {
+        "apkSha256": "2bf922d7f6da78d1d81f3c5b67b6e50985652a4db96aa6462f020e26b99f0a84",
+        "absentBefore": true,
+        "absentAfter": true,
+        "cases": {
+          "public-720p30-soak": {
+            "seeks": 52,
+            "endMs": 600098,
+            "completed": false,
+            "passed": true,
+            "colors": [
+              16717824,
+              55040,
+              4095,
+              16777215
+            ],
+            "unchangedSeekSamples": 67,
+            "below90": 0,
+            "speedFromLog": 0.99787,
+            "minimumSpeed": 0.93148,
+            "medianSpeed": 0.99685,
+            "advancedMs": 334298,
+            "measuredMs": 335011,
+            "app": {
+              "seconds": 595.098,
+              "avgPercent": 49.4,
+              "peakPssKiB": 124252,
+              "samples": 120
+            },
+            "thermalMax": 0,
+            "singleSession": true,
+            "decoder": "c2.android.av1-dav1d.decoder",
+            "service": {
+              "seconds": 589.81,
+              "avgPercent": 93.29,
+              "peakPssKiB": 63114,
+              "samples": 60
+            }
+          },
+          "720p30": {
+            "seeks": 0,
+            "endMs": 12184,
+            "completed": true,
+            "passed": true,
+            "colors": [
+              16717824,
+              55040,
+              4095,
+              16777215
+            ],
+            "frames": 360,
+            "increasingPts": true,
+            "skewMs": [
+              -7.604,
+              9.521,
+              41.584
+            ],
+            "within70": 360,
+            "medianIntervalMs": 35,
+            "under8ms": 0,
+            "maxIntervalMs": 194,
+            "toneHz": 997.13,
+            "app": {
+              "seconds": 10.046,
+              "avgPercent": 34.22,
+              "peakPssKiB": 120302,
+              "samples": 3
+            },
+            "thermalMax": 0,
+            "singleSession": true,
+            "decoder": "c2.android.av1-dav1d.decoder",
+            "service": {
+              "seconds": 9.09,
+              "avgPercent": 77.67,
+              "peakPssKiB": 55328,
+              "samples": 4
+            }
+          },
+          "http-720p30": {
+            "seeks": 1,
+            "strictRejection": "decoder.unavailable",
+            "afterSeekMs": 8501,
+            "http": [
+              200,
+              206,
+              206,
+              200,
+              200,
+              206,
+              206,
+              200,
+              206,
+              206,
+              206
+            ],
+            "endMs": 8034,
+            "completed": true,
+            "passed": true,
+            "colors": [
+              16717824,
+              55040,
+              4095,
+              16777215
+            ],
+            "app": {
+              "seconds": 5.091,
+              "avgPercent": 36.61,
+              "peakPssKiB": 142515,
+              "samples": 2
+            },
+            "thermalMax": 0,
+            "singleSession": true,
+            "decoder": "c2.android.av1-dav1d.decoder",
+            "service": {
+              "seconds": 6.38,
+              "avgPercent": 65.52,
+              "peakPssKiB": 50200,
+              "samples": 3
+            }
+          },
+          "1080": {
+            "seeks": 0,
+            "endMs": 12191,
+            "completed": true,
+            "passed": true,
+            "colors": [
+              16717824,
+              55040,
+              4095,
+              16777215
+            ],
+            "frames": 288,
+            "increasingPts": true,
+            "skewMs": [
+              -7.937,
+              9.115,
+              36.896
+            ],
+            "within70": 288,
+            "medianIntervalMs": 43,
+            "under8ms": 0,
+            "maxIntervalMs": 156,
+            "toneHz": 997.13,
+            "app": {
+              "seconds": 10.052,
+              "avgPercent": 30.26,
+              "peakPssKiB": 119346,
+              "samples": 3
+            },
+            "thermalMax": 0,
+            "singleSession": true,
+            "decoder": "c2.android.av1-dav1d.decoder",
+            "service": {
+              "seconds": 9.1,
+              "avgPercent": 51.1,
+              "peakPssKiB": 91252,
+              "samples": 4
+            }
+          }
+        },
+        "configuration": "existing admission and budgets, one AV1 pressure wait per packet"
+      }
+    }
+  }
+}

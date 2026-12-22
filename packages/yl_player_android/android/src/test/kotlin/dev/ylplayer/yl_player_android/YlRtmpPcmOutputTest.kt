@@ -1,5 +1,6 @@
 package dev.ylplayer.yl_player_android
 
+import android.media.AudioDeviceInfo
 import android.media.AudioTimestamp
 import android.media.AudioTrack
 import androidx.media3.common.PlaybackParameters
@@ -44,6 +45,81 @@ class YlRtmpPcmOutputTest {
             }
             block(output, position)
         }
+    }
+
+    @Test fun `a speaker switch discarding a playing queue replays the exact tail before new PCM`() {
+        val device = mock(AudioDeviceInfo::class.java)
+        doReturn(AudioDeviceInfo.TYPE_BLUETOOTH_A2DP).`when`(device).type
+        doReturn(device).`when`(track).routedDevice
+        doReturn(48_000).`when`(track).sampleRate
+        val queue = YlRtmpPauseQueue(24_000, 2)
+        val data = ByteArray(410_681 * 2) { (it % 251).toByte() }
+        val replayed = java.io.ByteArrayOutputStream()
+        doAnswer {
+            val input = it.getArgument<ByteBuffer>(0)
+            replayed.write(ByteArray(input.remaining()).also { input.get(it) })
+            true
+        }.`when`(delegate).write(any(), anyInt(), anyLong())
+        queue.remember(ByteBuffer.wrap(data).apply { position(limit()) }, 0)
+        doReturn(386_681).`when`(track).playbackHeadPosition
+        queue.observe(track, 0L)
+        assertEquals(7_800_000L, queue.positionUs(7_800_000, 48_000, 0))
+        doReturn(AudioDeviceInfo.TYPE_BUILTIN_SPEAKER).`when`(device).type
+        doReturn(410_681).`when`(track).playbackHeadPosition
+        queue.observe(track, 48_662_000L)
+        queue.observe(track, 50_000_000L)
+        assertEquals(24_000L, queue.discardedFrames)
+        assertTrue(queue.drain(delegate))
+        assertContentEquals(data.copyOfRange(386_681 * 2, data.size), replayed.toByteArray())
+        // Media3 initially still reports its pre-switch clock. A full
+        // subtraction here froze the surface for the next two polls.
+        assertEquals(8_000_000L, queue.positionUs(8_020_000, 48_000, 200_000))
+        assertEquals(386_681L * 1_000_000 / 48_000, queue.positionUs(8_200_000, 48_000, 400_000))
+        doReturn(434_681).`when`(track).playbackHeadPosition
+        queue.observe(track, 550_000_000L)
+        assertEquals(8_400_000L, queue.positionUs(8_900_000, 48_000, 550_000))
+        assertEquals(8_400_000L, queue.positionUs(8_900_000, 48_000, 600_000))
+        // The mixer can still report speaker when switching back to A2DP.
+        queue.remember(ByteBuffer.allocate(48_000).apply { position(limit()) }, 0)
+        doReturn(458_681).`when`(track).playbackHeadPosition
+        queue.observe(track, 630_000_000L)
+        assertEquals(24_000L, queue.discardedFrames)
+        queue.clear()
+        assertEquals(0L, queue.positionUs(0, 48_000, 620_000))
+    }
+
+    @Test fun `normal playout and ambiguous changes cannot replay a playing queue`() {
+        val device = mock(AudioDeviceInfo::class.java)
+        doReturn(device).`when`(track).routedDevice
+        fun checkHead(
+            start: Int = 24_000, end: Int = 48_000, elapsedNs: Long = 81_103_000,
+            rate: Int = 48_000, route: Int = AudioDeviceInfo.TYPE_BUILTIN_SPEAKER,
+            initialRoute: Int = AudioDeviceInfo.TYPE_BLUETOOTH_A2DP,
+            reset: Boolean = false, allowPlaying: Boolean = true,
+        ) {
+            doReturn(initialRoute).`when`(device).type
+            doReturn(rate).`when`(track).sampleRate
+            val queue = YlRtmpPauseQueue(24_000, 2)
+            doReturn(start).`when`(track).playbackHeadPosition
+            queue.observe(track, 0)
+            queue.observe(track, elapsedNs - 1)
+            doReturn(route).`when`(device).type
+            if (reset) queue.clear()
+            queue.remember(ByteBuffer.allocate(96_000).apply { position(limit()) }, 0)
+            doReturn(end).`when`(track).playbackHeadPosition
+            queue.observe(track, elapsedNs, allowPlaying)
+            assertEquals(0L, queue.discardedFrames)
+            assertTrue(queue.drain(delegate))
+        }
+        checkHead(elapsedNs = 500_000_000)
+        checkHead(start = 25_586)
+        checkHead(start = 23_999, end = 47_999)
+        checkHead(rate = 44_100)
+        checkHead(route = AudioDeviceInfo.TYPE_BLUETOOTH_A2DP)
+        checkHead(initialRoute = AudioDeviceInfo.TYPE_BUILTIN_SPEAKER)
+        checkHead(reset = true)
+        checkHead(allowPlaying = false)
+        verify(delegate, never()).write(any(), anyInt(), anyLong())
     }
 
     @Test fun `a paused route discarding the PCM queue must not charge unplayed samples`() {

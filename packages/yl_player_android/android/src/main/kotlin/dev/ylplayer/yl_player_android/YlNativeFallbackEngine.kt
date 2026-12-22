@@ -361,6 +361,10 @@ internal class YlNativeFallbackEngine(
                                 drainDueVideo(pendingCodecVideo)
                                 delay(16)
                                 monitor.observe()
+                                // AV1 can feed PCM and release decoded frames only from
+                                // the outer loop. Waiting eight times here would stall
+                                // both outputs for up to 128 ms on a single packet.
+                                if (paceAv1Output) break
                             }
                             if (generation != playbackGeneration || closed) continue
                             if (softwareVideoFrames != null) {

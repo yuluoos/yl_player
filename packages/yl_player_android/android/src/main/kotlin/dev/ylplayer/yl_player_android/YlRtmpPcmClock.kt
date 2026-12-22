@@ -1,5 +1,6 @@
 package dev.ylplayer.yl_player_android
 
+import android.media.AudioDeviceInfo
 import android.media.AudioTimestamp
 import android.media.AudioTrack
 import androidx.media3.common.C
@@ -100,17 +101,25 @@ internal class YlRtmpAudioOutputProvider(delegate: AudioOutputProvider) : Forwar
 }
 
 // On CPH2065 the mixer can discard a full queue on each route change and
-// advance the paused playback head to the end of the submitted PCM. Retain
+// advance the playback head to the end of the submitted PCM. Retain
 // one queue so the missing samples can be submitted before any new media.
 internal class YlRtmpPauseQueue(private val frames: Int, private val stride: Int) {
     private val history = ByteBuffer.allocateDirect(frames * stride)
     private var mediaBytes = 0L
     private var pausedHead: Long? = null
+    private var playingHead = -1L
+    private var headChangedNs = 0L
+    private var routeSampleNs = 0L
+    private var wasBluetooth = false
+    private var bridging = false
+    private var lastReadUs = C.TIME_UNSET
+    private var lastPositionUs = 0L
     private var replayBytes = 0
     var discardedFrames = 0L
         private set
 
     fun clear() {
+        resetPosition()
         pausedHead = null
         mediaBytes = 0
         replayBytes = 0
@@ -118,15 +127,39 @@ internal class YlRtmpPauseQueue(private val frames: Int, private val stride: Int
     }
 
     fun pause(head: Long) {
+        resetPosition()
         if (pausedHead == null) pausedHead = head
     }
 
-    fun observe(track: AudioTrack) {
-        val previous = pausedHead ?: return
-        if (track.playState != AudioTrack.PLAYSTATE_PAUSED) return
+    fun observe(track: AudioTrack, nowNs: Long = System.nanoTime(), allowPlaying: Boolean = true) {
+        val paused = pausedHead
+        if (paused == null) {
+            if (!allowPlaying || frames != 24_000 || track.playState != AudioTrack.PLAYSTATE_PLAYING) {
+                resetPosition()
+                return
+            }
+        } else if (track.playState != AudioTrack.PLAYSTATE_PAUSED) return
+        val previous = paused ?: playingHead
         val head = track.playbackHeadPosition.toLong() and 0xffffffffL
         if (head == previous) return
-        pausedHead = head
+        if (paused != null) {
+            pausedHead = head
+        } else {
+            // On return to the speaker a 500 ms queue vanished in 49–82 ms.
+            // Measure from the last advance, not repeated reads of a stalled head.
+            val elapsed = nowNs - headChangedNs
+            playingHead = head
+            headChangedNs = nowNs
+            // During the return to Bluetooth the device may still report
+            // speaker. Require a preceding A2DP observation for each replay.
+            val jumped = previous >= 0 && elapsed in 0..100_000_000L && head - previous == frames.toLong()
+            if (previous >= 0 && !jumped && nowNs - routeSampleNs < 1_000_000_000L) return
+            val route = track.routedDevice?.type
+            val toSpeaker = wasBluetooth && route == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER
+            wasBluetooth = route == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP
+            routeSampleNs = nowNs
+            if (!jumped || !toSpeaker || replayBytes != 0 || track.sampleRate != 48_000) return
+        }
         val advanced = head - previous
         // Include prior replays only as the delegate accepts the bytes. A
         // partial advance, a reset or an unrelated head must not replay PCM.
@@ -134,6 +167,35 @@ internal class YlRtmpPauseQueue(private val frames: Int, private val stride: Int
         if (advanced != frames.toLong() || head * stride != submittedBytes) return
         discardedFrames += advanced
         replayBytes = history.capacity()
+        bridging = paused == null && lastReadUs != C.TIME_UNSET
+    }
+
+    fun resetPosition() {
+        playingHead = -1L
+        wasBluetooth = false
+        bridging = false
+        lastReadUs = C.TIME_UNSET
+    }
+
+    // Media3 smooths the raw position over several seconds after a route
+    // change. Subtracting the entire discard immediately would freeze video.
+    // Bridge only the stale estimate, never advancing past consumed media.
+    fun positionUs(rawUs: Long, rate: Int, nowUs: Long): Long {
+        val adjusted = if (discardedFrames == 0L) rawUs else
+            (rawUs - Util.sampleCountToDurationUs(discardedFrames, rate)).coerceAtLeast(0)
+        val elapsed = nowUs - lastReadUs
+        lastReadUs = nowUs
+        if (bridging && elapsed in 0..500_000 && playingHead >= discardedFrames) {
+            val headUs = Util.sampleCountToDurationUs(playingHead - discardedFrames, rate)
+            val estimate = minOf(lastPositionUs + elapsed, headUs, adjusted + 500_000)
+            if (estimate > adjusted) {
+                lastPositionUs = estimate
+                return estimate
+            }
+        }
+        bridging = false
+        lastPositionUs = adjusted
+        return adjusted
     }
 
     fun resume() { pausedHead = null }
@@ -193,13 +255,12 @@ internal class YlRtmpPcmOutput(
     }
 
     override fun getPositionUs(): Long {
-        queue?.observe(track)
+        queue?.observe(track, allowPlaying = platformDefault && rateSupported)
         val discarded = queue?.discardedFrames ?: 0L
         val rawUs = super.getPositionUs()
-        val nativeUs = if (discarded == 0L) rawUs else
-            (rawUs - Util.sampleCountToDurationUs(discarded, rate)).coerceAtLeast(0)
-        if (!platformDefault || !rateSupported) return nativeUs
         val nowUs = clock.nanoTime() / 1000
+        val nativeUs = queue?.positionUs(rawUs, rate, nowUs) ?: rawUs
+        if (!platformDefault || !rateSupported) return nativeUs
         if (nowUs < nextPollUs) return position(nowUs, nativeUs)
         if (track.playState != AudioTrack.PLAYSTATE_PLAYING) {
             pcm.reset()
@@ -255,6 +316,7 @@ internal class YlRtmpPcmOutput(
     }
 
     private fun resetClock() {
+        queue?.resetPosition()
         lastCorrectionUs = C.TIME_UNSET
         pcm.reset()
         applyRate()
@@ -262,7 +324,7 @@ internal class YlRtmpPcmOutput(
     }
 
     override fun write(buffer: ByteBuffer, encodedAccessUnitCount: Int, presentationTimeUs: Long): Boolean {
-        queue?.observe(track)
+        queue?.observe(track, allowPlaying = platformDefault && rateSupported)
         if (queue?.drain(output) == false) return false
         val start = buffer.position()
         val consumed = super.write(buffer, encodedAccessUnitCount, presentationTimeUs)
@@ -271,7 +333,7 @@ internal class YlRtmpPcmOutput(
     }
 
     override fun play() {
-        queue?.observe(track)
+        queue?.observe(track, allowPlaying = platformDefault && rateSupported)
         queue?.resume()
         super.play()
     }

@@ -16,7 +16,14 @@ python3 -B -m unittest discover -s tool/playback_benchmark -p test_release_readi
 
 ## 2026-12-22 发布复核
 
-产品源码清单 `3bcabbe6` 对应 102 行。当前 52 行通过，50 行仍阻止发布。
+产品源码清单 `5b2342f5` 对应 102 行。当前 52 行通过，50 行仍阻止发布。
+其中 22 行待完成整组验证，28 行缺少外部条件。
+[OPPO RTMP 长播切换输出和 AV1 持续速度](../../docs/superpowers/reports/2026-12-22-android-route-soak.md)
+修复播放中切到扬声器时整段 PCM 丢失造成的欠载，以及 AV1 触发 CPU 预警后持续慢播的问题。
+RTMP 长播两次切换往返通过。720p30 长测有效区间平均约 0.998 倍速，1080p30 继续限制。
+Android 仍有 14 行待完成，RTMP 还需外网 RTMPS 和电视长播。
+
+产品源码清单 `3bcabbe6` 对应 102 行。当时 52 行通过，50 行仍阻止发布。
 其中 22 行待完成整组验证，28 行缺少外部条件。
 [OPPO HLS、DASH 连续断网恢复及 RTMP 长播](../../docs/superpowers/reports/2026-12-22-android-network-recovery.md)
 修复托管 HTTP 分片等待响应头时断开后漏重试的问题，补足低延迟 DASH 自适应点播的预读余量。
