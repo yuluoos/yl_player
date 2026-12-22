@@ -38,7 +38,7 @@ internal object YlAndroidDecodeProfiles {
     fun av1Level(width: Int, height: Int, fps: Int): Int? = when {
         width == 320 && height == 180 && fps == 24 -> 0
         width == 1280 && height == 720 && (fps == 24 || fps == 30) -> 5
-        width == 1920 && height == 1080 && fps == 24 -> 8
+        width == 1920 && height == 1080 && (fps == 24 || fps == 30) -> 8
         else -> null
     }
 

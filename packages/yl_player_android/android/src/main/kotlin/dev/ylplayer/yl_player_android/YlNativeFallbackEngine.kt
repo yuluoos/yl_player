@@ -31,7 +31,9 @@ internal class YlNativeFallbackEngine(
 ) : YlPlaybackEngineAdapter {
     private val softwareServices by lazy { softwareServicesOverride ?: YlSoftwareDecodeServices.production(context) }
     private val events = CoroutineScope(SupervisorJob() + dispatcher)
-    private val worker = Executors.newSingleThreadExecutor { task ->
+    // Schedule retries on the same serial worker. A plain executor makes
+    // each delay wake a second thread before dispatching back here.
+    private val worker = Executors.newSingleThreadScheduledExecutor { task ->
         Thread(task, "yl-ffmpeg-${identity.sessionId}").apply { isDaemon = true }
     }.asCoroutineDispatcher()
     private val scope = CoroutineScope(SupervisorJob() + worker)
@@ -315,7 +317,12 @@ internal class YlNativeFallbackEngine(
                         drainDueVideo(pendingCodecVideo)
                         softwareVideoFrames?.let { markFirstFrame(it.renderDue(currentPositionUs())) }
                         positionUs = currentPositionUs()
-                        if (written == 0) delay(AUDIO_DRAIN_RETRY_MS) else yield()
+                        if (written == 0) {
+                            // At 1x the qualified AV1 streams are at most 30 fps.
+                            // Half a frame still gives the worker two chances to
+                            // present a picture while the PCM queue is full.
+                            delay(if (paceAv1Output && speed == 1.0) 16L else AUDIO_DRAIN_RETRY_MS)
+                        } else yield()
                         continue
                     }
                     val packet = if (av1InputEnded) null else requireSession().readPacket()

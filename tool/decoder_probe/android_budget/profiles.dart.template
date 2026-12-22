@@ -214,7 +214,7 @@ Future<void> main() async {
       }
       if (marker < 4 && pos >= marker * 1000 + 350) {
         final rgb = await _channel.invokeMethod<int>('pixel');
-        _record({'atMs': pos, 'rgb': rgb});
+        _record({'atMs': pos, 'rgb': rgb, 'seeks': seeks});
         // Reference RGB after the fixture's YUV matrix conversion.
         final expected = av1
             ? [0xff1800, 0x00d700, 0x000fff, 0xffffff][marker]
@@ -296,6 +296,12 @@ Future<void> main() async {
       completed = state.status == YlPlaybackStatus.completed;
       if (!soak && completed) break;
       if (soak && (completed || pos >= (av1 ? 11000 : 3000))) {
+        if (av1) {
+          if (marker != 4) throw StateError('incomplete AV1 color sequence');
+          // A moving audio clock can mask frozen video. Recheck green, blue
+          // and white on each pass, allowing time to preroll after the seek.
+          marker = 1;
+        }
         await session.seekTo(const Duration(milliseconds: 200));
         await session.play();
         seeks++;
@@ -356,7 +362,8 @@ Future<void> main() async {
     });
     passed =
         player.state.failure == null &&
-        marker >= (soak && !av1 ? 3 : 4) &&
+        // The timer may expire partway through the final color sequence.
+        (soak && av1 || marker >= (soak ? 3 : 4)) &&
         (soak ? seeks > 0 && timer.elapsed.inSeconds >= 600 : completed);
   } on YlPlayerException catch (error) {
     _record({'code': error.failure.code});

@@ -163,7 +163,9 @@ internal object YlAudioClockEstimator {
         speed: Double,
         writtenFrames: Long,
     ): Long {
-        if (sampleRate <= 0) return firstPresentationUs
+        // Enqueuing PCM is not evidence of consumption. Bluetooth startup
+        // latency must not become a permanent lead on the video clock.
+        if (sampleRate <= 0 || hardwareFramePosition == 0L) return firstPresentationUs
         val hardwarePositionUs = firstPresentationUs +
             hardwareFramePosition * 1_000_000L / sampleRate
         val elapsedUs = ((nowNs - hardwareTimestampNs).coerceAtLeast(0) / 1000 * speed).toLong()

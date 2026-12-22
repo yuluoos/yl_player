@@ -53,12 +53,11 @@ installed for the run with `adb uninstall "$pkg"`.
 | `public-gappause`, `public-gapspeed`, `public-gaprewind` | Pause or change speed inside the gap, or seek back across it. |
 | `http-gap` | Seek to 5 s inside the audio gap after a hardware-only load fails. |
 
-Use `1080p30` and `public-1080p30` as negative controls on the qualified
-CPH2065 firmware. The shipping profile table excludes 1080p30. Expect
-`decoder.unavailable` and `passed: false` from the playback probe. Record
-the error code to distinguish this result from a crash or timeout.
-The [device report](../../../docs/superpowers/reports/2026-12-22-android-route-soak.md)
-describes the isolated experimental build used to measure that profile.
+On the qualified CPH2065 firmware and swcodec module, use `1080p30` for
+frame and PCM observations, `http-1080p30` for hardware-required rejection
+and seeking, and `public-1080p30-soak` for sustained playback.
+The [device report](../../../docs/superpowers/reports/2026-12-22-android-av1-rate.md)
+records the original CPU limit failure and both ten-minute runs.
 
 For the native `gap` and `shortgap` cases, check that `pcmGap` reports
 3,994,000 µs followed by 7,014,000 or 4,414,000 µs respectively. Require
@@ -91,9 +90,10 @@ spanning a seek. Three successive eligible intervals below 90% speed
 fail the test. Require at least 60 seconds of eligible samples with
 overall progress within 5% of wall time. These are local regression
 checks for sustained slowdown, independent of CPU and thermal limits.
-The H.264 loop normally
-seeks at 3 seconds before the last white marker. The AV1 loop seeks at 11
-seconds. Short runs require natural completion. Each run checks session
+The H.264 loop normally seeks at 3 seconds before the last white marker.
+The AV1 loop seeks at 11 seconds. Check all four markers on the first pass
+and green, blue and white after each seek to 200 ms. The final pass may be
+cut short by the timer. Short runs require natural completion. Each run checks session
 continuity, decoder, audio selection, composited center pixels and thermal
 status. Silent cases require an empty audio track list. PixelCopy reads the Flutter surface. The per-channel tolerance is 24.
 For the generated AV1 fixture, check reference RGB using the BT.709 matrix.

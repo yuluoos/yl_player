@@ -31,7 +31,11 @@ class YlNativePlaybackPlannerTest {
     }
 
     @Test fun av1HdRequiresMeasuredDimensionsRateLevelAndSdrMetadata() {
-        for ((width, height, fps) in listOf(Triple(1280, 720, 30), Triple(1280, 720, 24), Triple(1920, 1080, 24))) {
+        val profiles = listOf(
+            Triple(1280, 720, 24), Triple(1280, 720, 30),
+            Triple(1920, 1080, 24), Triple(1920, 1080, 30),
+        )
+        for ((width, height, fps) in profiles) {
             val level = if (height == 720) 5 else 8
             val stream = YlNativeStreamInfo(0, YlNativeStreamKind.VIDEO, YlNativeCodec.AV1,
                 width, height, fps.toDouble(), fpsNumerator = fps, fpsDenominator = 1, colorTransfer = 1,
@@ -47,8 +51,7 @@ class YlNativePlaybackPlannerTest {
             assertFalse(accepts(stream.copy(colorRange = 0)))
             assertFalse(accepts(stream.copy(colorRange = 2)))
             assertFalse(accepts(stream.copy(colorSpace = 9)))
-            for (rate in listOf(25, 30, 60)) {
-                if (height == 720 && rate == 30) continue
+            for (rate in listOf(25, 29, 31, 60)) {
                 assertFalse(accepts(stream.copy(frameRate = rate.toDouble(), fpsNumerator = rate)))
             }
             assertFalse(accepts(stream.copy(frameRate = 30000.0 / 1001, fpsNumerator = 30000, fpsDenominator = 1001)))
@@ -237,6 +240,18 @@ class YlNativePlaybackPlannerTest {
         pending.clear()
 
         assertFalse(pending.hasData)
+    }
+
+    @Test
+    fun `queued PCM cannot advance the clock before AudioTrack starts consuming it`() {
+        // The A2DP mixer can keep a full half-second queue at head zero.
+        for (origin in listOf(0L, 8_000_000L)) {
+            assertEquals(origin, YlAudioClockEstimator.positionUs(
+                firstPresentationUs = origin, sampleRate = 48_000,
+                hardwareFramePosition = 0L, hardwareTimestampNs = 1_000_000_000L,
+                nowNs = 1_420_000_000L, speed = 1.0, writtenFrames = 24_000L,
+            ))
+        }
     }
 
     @Test

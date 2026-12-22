@@ -484,7 +484,9 @@ internal class YlPcmAudioOutput(
             val coarseFramePosition = audio.playbackHeadPosition.toLong() and 0xffffffffL
             return firstPresentationUs + coarseFramePosition * 1_000_000L / stream.sampleRate
         }
-        if (clockTimestampNs == 0L) resetClockAnchor(audio)
+        // Keep sampling through startup and flush. Interpolate from the
+        // first advancing head, not the earlier call to AudioTrack.play().
+        if (clockTimestampNs == 0L || clockFramePosition == 0L) resetClockAnchor(audio)
         val nowNs = System.nanoTime()
         val estimated = YlAudioClockEstimator.positionUs(
             firstPresentationUs = firstPresentationUs,
