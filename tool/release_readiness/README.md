@@ -16,7 +16,13 @@ python3 -B -m unittest discover -s tool/playback_benchmark -p test_release_readi
 
 ## 2026-12-22 发布复核
 
-产品源码清单 `0174998e` 对应 102 行。当前 52 行通过，50 行仍阻止发布。
+产品源码清单 `0a338286` 对应 102 行。当前 52 行通过，50 行仍阻止发布。
+其中 22 行待完成整组验证，28 行缺少外部条件。
+[OPPO AV1 无声片尾进度复测](../../docs/superpowers/reports/2026-12-22-android-av1-tail.md)
+修复音轨先结束时进度冻结，覆盖暂停、变速、双向定位和自然结束。
+Android 仍有 14 行待完成，CAP-DECODE 和 CAP-FORMAT 仍需更多设备和物理输出证据。
+
+产品源码清单 `0174998e` 对应 102 行。当时 52 行通过，50 行仍阻止发布。
 其中 22 行待完成整组验证，28 行缺少外部条件。
 [OPPO AV1 720p30 解码和输出节奏复测](../../docs/superpowers/reports/2026-12-22-android-av1-720p30.md)
 覆盖本地与回环 HTTP、强制硬解拒绝、定位、片尾及十分钟长测。

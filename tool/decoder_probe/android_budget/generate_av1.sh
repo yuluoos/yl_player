@@ -14,3 +14,8 @@ for variant in 1280x720 1920x1080 1280x720-30; do
     -c:v libsvtav1 -svtav1-params color-primaries=1:transfer-characteristics=1:matrix-coefficients=1 -preset 10 -crf 36 -g 24 -pix_fmt yuv420p -colorspace bt709 -color_trc bt709 -color_primaries bt709 \
     -c:a libopus -b:a 64k -fflags +bitexact -flags:v +bitexact -flags:a +bitexact "$out/av1-$variant.mkv"
 done
+
+# Keep all twelve seconds of video, but stop reading audio after five.
+source="$out/av1-1280x720-30.mkv"
+ffmpeg -v error -nostdin -n -i "$source" -t 5 -i "$source" \
+  -map 0:v:0 -map 1:a:0 -c copy -fflags +bitexact "$out/av1-1280x720-tail.mkv"

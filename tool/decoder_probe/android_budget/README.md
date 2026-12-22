@@ -17,7 +17,7 @@ cd build/profile-retest/host
 flutter pub get --offline
 flutter build apk --release --no-pub --target-platform android-arm64 --target lib/profiles.dart
 shasum -a 256 build/app/outputs/flutter-apk/app-release.apk
-shasum -a 256 assets/test_media/format_matrix/{ps-avc-mp3.mpg,av1-1280x720.mkv,av1-1280x720-30.mkv,av1-1920x1080.mkv}
+shasum -a 256 assets/test_media/format_matrix/{ps-avc-mp3.mpg,av1-1280x720.mkv,av1-1280x720-30.mkv,av1-1280x720-tail.mkv,av1-1920x1080.mkv}
 adb install build/app/outputs/flutter-apk/app-release.apk
 ```
 
@@ -42,6 +42,17 @@ installed for the run with `adb uninstall "$pkg"`.
 | `720`, `720p30`, `1080` | AV1 with native frame, decoded PCM and AudioTrack head observers |
 | `public-control`, `public-720`, `public-720p30`, `public-1080` | Standard Media3 session routing and public fallback, without decoder overrides |
 | `http-720`, `http-720p30`, `http-1080` | Loopback HTTP, range response, hardware-required rejection and a seek to 8 seconds on the original AV1 session |
+| `tail`, `public-tail` | 12 s of AV1 video with only the first 5 s of Opus, observed through native and regular playback respectively |
+| `public-tailpause`, `public-tailspeed`, `public-tailrewind` | At 7 s pause for 1 s, switch to 2×, or seek to 2 s and play through the tail again |
+| `http-tail` | Seek from the audio portion to 8 s, beyond the final audio packet, after rejecting a hardware-only load |
+
+The tail cases are short runs only. Require a public timeline sample between
+8.5 and 11.5 s and completion within 200 ms of the video duration. Check that
+the pause holds to within 50 ms, the pause and rate tests finish within 750 ms
+of the expected remaining time, and the rewind reaches the original audio
+portion within 4 s. For `tail`, the raw audio head should stop near 5 s while
+video PTS and the playback position continue to the last video frame. Exclude
+the silent interval from audio sync comparisons.
 
 The app sets its own volume to zero. Append `-soak` to local cases for
 600 seconds of repeated seeks. The H.264 loop normally

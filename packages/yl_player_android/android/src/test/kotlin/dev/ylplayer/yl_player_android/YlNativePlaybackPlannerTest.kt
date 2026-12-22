@@ -293,4 +293,37 @@ class YlNativePlaybackPlannerTest {
         clock.reset()
         assertEquals(100_000L, clock.dueUs(100_000, 2_000_000_000, 1.0, false))
     }
+
+    @Test fun `AV1 public tail follows submitted frames and preserves the last frame across pause and rate changes`() {
+        val clock = YlAv1PresentationClock(33_333)
+        val head = 5_006_500L
+        clock.dueUs(head, 0, 1.0, false)
+        clock.presented(5_033_000)
+        assertEquals(head, clock.positionUs(head))
+        clock.dueUs(head, 50_000_000, 1.0, true)
+        clock.dueUs(head, 2_050_000_000, 1.0, true)
+        assertEquals(head, clock.positionUs(head))
+        clock.presented(7_000_000)
+        assertEquals(7_000_000L, clock.positionUs(head))
+        clock.reanchor()
+        assertEquals(7_000_000L, clock.positionUs(head))
+        assertEquals(7_000_000L, clock.dueUs(head, 12_000_000_000, 1.0, true))
+        assertEquals(7_100_000L, clock.dueUs(head, 12_100_000_000, 1.0, true))
+        clock.presented(7_100_000)
+        clock.reanchor()
+        assertEquals(7_100_000L, clock.dueUs(head, 12_100_000_000, 2.0, true))
+        assertEquals(7_300_000L, clock.dueUs(head, 12_200_000_000, 2.0, true))
+        clock.reset()
+        assertEquals(100_000L, clock.positionUs(100_000))
+    }
+
+    @Test fun `AV1 return to queued audio ends the video tail clock`() {
+        val clock = YlAv1PresentationClock(33_333)
+        clock.dueUs(500_000, 0, 1.0, true)
+        clock.presented(550_000)
+        assertEquals(550_000L, clock.positionUs(500_000))
+        assertEquals(580_000L, clock.dueUs(580_000, 80_000_000, 1.0, false))
+        clock.presented(590_000)
+        assertEquals(580_000L, clock.positionUs(580_000))
+    }
 }
