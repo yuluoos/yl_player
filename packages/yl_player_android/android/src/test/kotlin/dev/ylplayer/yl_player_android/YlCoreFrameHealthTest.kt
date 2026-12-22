@@ -13,10 +13,12 @@ import androidx.media3.common.Tracks
 import androidx.media3.exoplayer.DecoderCounters
 import androidx.media3.exoplayer.ExoPlaybackException
 import androidx.media3.exoplayer.analytics.AnalyticsListener
+import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
 import dev.ylplayer.yl_player_android.pigeon.AndroidLivePlaybackMode
 import dev.ylplayer.yl_player_android.pigeon.AndroidMediaFormat
 import dev.ylplayer.yl_player_android.pigeon.AndroidPlaybackStatus
 import dev.ylplayer.yl_player_android.pigeon.AndroidStreamIntent
+import dev.ylplayer.yl_player_android.pigeon.AndroidVideoConstraintsMessage
 import org.mockito.Mockito.*
 import kotlin.test.*
 
@@ -121,13 +123,51 @@ class YlCoreFrameHealthTest {
             core.onTracksChanged(event, tracks)
             core.outputFrame(low)
             core.handleRunningLowMemory()
+            assertNull(core.value("memoryBitrateCeiling"))
             assertNull(core.value("adaptiveBitrateCeiling"))
             assertEquals(0, core.value("adaptiveDowngradeCount"))
 
             // A real high output must still respond to pressure.
             core.outputFrame(high)
             core.handleRunningLowMemory()
-            assertEquals(350000, core.value("adaptiveBitrateCeiling"))
+            assertEquals(350000, core.value("memoryBitrateCeiling"))
+            assertNull(core.value("adaptiveBitrateCeiling"))
+            assertEquals(1, core.value("adaptiveDowngradeCount"))
+        }
+
+    @Test fun `foreground restores ABR eligibility with the memory budget and keeps host limits`() =
+        checkMemoryRestore(AndroidMediaFormat.HLS, host = 2_500_000)
+
+    @Test fun `foreground keeps the decoder ceiling that preceded a DASH memory downgrade`() =
+        checkMemoryRestore(AndroidMediaFormat.DASH, decoder = 2_000_000)
+
+    @Test fun `foreground keeps an independent rebuffer limit after a memory downgrade`() =
+        checkMemoryRestore(AndroidMediaFormat.HLS, rebuffer = 2_000_000)
+
+    private fun checkMemoryRestore(format: AndroidMediaFormat, host: Int? = null,
+        decoder: Int? = null, rebuffer: Int? = null) =
+        withCore(coreSource = source().copy(format = format)) { core, player, _ ->
+            ready(core, player)
+            val control = core.value("loadControl") as YlAdaptiveLoadControl
+            val budget = control.targetBufferBytes
+            val selector = core.value("trackSelector") as YlFixedVideoTrackSelector
+            val builder = mock(DefaultTrackSelector.Parameters.Builder::class.java, RETURNS_SELF)
+            doReturn(mock(DefaultTrackSelector.Parameters::class.java)).`when`(builder).build()
+            doReturn(builder).`when`(selector).buildUponParameters()
+            core.field("adaptiveBitrateCeiling", decoder)
+            core.field("rebufferBitrateCeiling", rebuffer)
+            core.setVideoConstraints(AndroidVideoConstraintsMessage(maxBitrate = host?.toLong()))
+            clearInvocations(builder)
+            core.handleRunningLowMemory()
+            verify(builder).setMaxVideoBitrate(1_000_000)
+            assertTrue(control.targetBufferBytes < budget)
+            core.releaseForLifecycle()
+            clearInvocations(builder)
+            core.restoreAfterForeground()
+            assertEquals(budget, control.targetBufferBytes)
+            verify(builder).setMaxVideoBitrate(host ?: decoder ?: rebuffer ?: Int.MAX_VALUE)
+            assertEquals(decoder, core.value("adaptiveBitrateCeiling"))
+            assertEquals(rebuffer, core.value("rebufferBitrateCeiling"))
             assertEquals(1, core.value("adaptiveDowngradeCount"))
         }
 

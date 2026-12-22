@@ -1,0 +1,234 @@
+{
+  "baselineCommit": "336e2824bf21f62f3839c2bcee9964f735d83020",
+  "sourceHash": "ddad533a71449ab05c945a6935ada58a59495f74dda5ff4062f83d815803e1a4",
+  "device": {
+    "model": "OPPO CPH2065",
+    "sdk": 31,
+    "abi": "arm64-v8a",
+    "firmwareMatchesProfile": true,
+    "swcodecVersion": 372042380,
+    "clockTicksPerSecond": 100
+  },
+  "inputs": [
+    {
+      "path": "packages/yl_player_android/android/src/androidTest/kotlin/dev/ylplayer/yl_player_android/YlDashLifecycleInstrumentedTest.kt",
+      "sha256": "cbc32eb7c4cdbdd51e81e5163b7e63c2bad6f5159a0adb9bb2c6c19d52cb49ad"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/androidTest/kotlin/dev/ylplayer/yl_player_android/YlFallbackHandoffInstrumentedTest.kt",
+      "sha256": "a6b1b32c08dbb8f137d9576b9b25f27ed986ec253fb239c6b917f75c8fb2de7e"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3Core.kt",
+      "sha256": "57d65377ca2b159d2e2cf79ce2f5b84a131b747c41ac8bc8a32f184fcf63b0e6"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlPlaybackHealthMonitor.kt",
+      "sha256": "8e079873626ee9f342010d9d9ea3fcf4b20e2f37a80f979b873bd9eebeb93adb"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlCoreFrameHealthTest.kt",
+      "sha256": "51b81316ba7183eb39ee90ad935be26872d851bf83f6171819abc8b87b3b0186"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlPlaybackHealthMonitorTest.kt",
+      "sha256": "b152b8cc303b110ad6ca13be5d175f06e399fcc49b025fc0f69fa01d3a9ed644"
+    },
+    {
+      "path": "packages/yl_player/example/integration_test/decoder_budget_test.dart",
+      "sha256": "caa014a0a115e002ea92771ffb84998a2bf00ef4a62d95583b025fd8bd64d3e4"
+    },
+    {
+      "path": "packages/yl_player/example/tool/android_decoder_budget.dart",
+      "sha256": "95cc73369df36ce9b898342a19b6bdaf9aec37b0bc20cb463a43357ec14629f8"
+    }
+  ],
+  "isolatedBuild": {
+    "snapshotDifferences": [
+      "packages/yl_player/analysis_options.yaml",
+      "packages/yl_player_android/analysis_options.yaml",
+      "packages/yl_player_android/android/build.gradle.kts",
+      "packages/yl_player_apple/analysis_options.yaml",
+      "packages/yl_player_platform_interface/analysis_options.yaml",
+      "pubspec.lock"
+    ],
+    "androidBuildChange": "testApplicationId only",
+    "exampleChanges": "Temporary package names. Mute all three integration cases. Omit dev dependency integration_test for standalone Release.",
+    "publicMutedSha256": "91be115fc198751b7c5f8d4ca77263e13e977483a45fb60b9515e257610d8bae",
+    "lockSha256": "90695577e1fb1efe7fc59299bdbdde6d061c8198cd6ba2fca7d05e99c3cc3310"
+  },
+  "jvmBefore": {
+    "tests": 28,
+    "failures": 3,
+    "errors": 0,
+    "skipped": 0,
+    "failedCases": [
+      "foreground restores ABR eligibility with the memory budget and keeps host limits()",
+      "foreground keeps the decoder ceiling that preceded a DASH memory downgrade()",
+      "foreground keeps an independent rebuffer limit after a memory downgrade()"
+    ],
+    "suites": {
+      "YlCoreFrameHealthTest": 16,
+      "YlPlaybackHealthMonitorTest": 12
+    }
+  },
+  "jvmAfter": {
+    "tests": 478,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "failedCases": [],
+    "suites": {
+      "YlAdaptiveLoadControlTest": 11,
+      "YlAndroidMemoryPolicyTest": 5,
+      "YlCoreFrameHealthTest": 16,
+      "YlDashCandidateHttpTest": 7,
+      "YlDashCandidateRegistryTest": 2,
+      "YlDashCodecHandoffTest": 4,
+      "YlDashManifestParserTest": 20,
+      "YlDashPcmWindowTest": 7,
+      "YlDashPrewarmedCodecsTest": 4,
+      "YlDashProtectedRouteTest": 2,
+      "YlDashStartupFrameGateTest": 3,
+      "YlDashVideoCoverageTest": 1,
+      "YlDecoderLeaseCoordinatorTest": 16,
+      "YlFailureMapperTest": 12,
+      "YlHardwareCodecSelectorTest": 19,
+      "YlLiveModePolicyTest": 5,
+      "YlLivePlaybackModeTest": 3,
+      "YlManagedAndroidEngineTest": 11,
+      "YlMedia3AcknowledgementTest": 3,
+      "YlMedia3AudioIdentityTest": 8,
+      "YlMedia3ConfigurationTest": 3,
+      "YlMedia3DrmSessionTest": 12,
+      "YlMedia3FixedVideoTest": 17,
+      "YlMedia3SelectedVideoTest": 3,
+      "YlMedia3StatePolicyTest": 3,
+      "YlMetricsCollectorTest": 11,
+      "YlNativeCodecProbeTest": 8,
+      "YlNativePlaybackPlannerTest": 18,
+      "YlPlaybackHealthMonitorTest": 12,
+      "YlPlaybackPolicyTest": 11,
+      "YlRtmpLifecycleTest": 14,
+      "YlSessionAudioHandoffTest": 22,
+      "YlSessionAudioTest": 27,
+      "YlSessionCoordinatorTest": 61,
+      "YlSessionFailureTest": 5,
+      "YlSessionPauseTest": 14,
+      "YlSessionRestoreFailureTest": 22,
+      "YlSoftwareDecodeBudgetTest": 12,
+      "YlSourceAssessmentTest": 5,
+      "YlSpeedLoadControlTest": 8,
+      "YlStateReducerTest": 7,
+      "YlUnavailableDecoderGateTest": 5,
+      "YlVideoFrameCounterTest": 4,
+      "YlVideoSelectionPolicyTest": 15
+    }
+  },
+  "nativeBefore": {
+    "apkSha256": "b1e1fc50d769e333651824dfe66cf2a5c6faad0309cfb2080150dc17a78d5296",
+    "absentBeforeAndAfter": true,
+    "tests": [
+      "foregroundRestoresAdaptiveQualityAfterMemoryPressure",
+      "strictHardwareEvidenceFollowsOutputAcrossCodecSwitchAndRebuild",
+      "nativePreparationNeverClaimsAnUninitializedDecoder"
+    ],
+    "samples": [
+      "initial ms=10 width=640 decoder=c2.mtk.avc.decoder mode=HARDWARE",
+      "pressure ms=185 width=320 decoder=c2.mtk.avc.decoder mode=HARDWARE",
+      "initial ms=460 width=320.0 rgb=[255, 0, 0] decoder=c2.mtk.avc.decoder mode=HARDWARE",
+      "cross ms=1810 width=640.0 rgb=[255, 255, 0] decoder=c2.mtk.hevc.decoder mode=HARDWARE",
+      "restored ms=1820 width=640.0 rgb=[255, 255, 0] decoder=c2.mtk.hevc.decoder mode=HARDWARE",
+      "backward ms=414 width=320.0 rgb=[255, 0, 0] decoder=c2.mtk.avc.decoder mode=HARDWARE",
+      "recross ms=1898 width=640.0 rgb=[255, 255, 0] decoder=c2.mtk.hevc.decoder mode=HARDWARE"
+    ],
+    "failure": "foregroundRestoresAdaptiveQualityAfterMemoryPressure",
+    "timeoutLastObservation": {
+      "positionMs": 8000,
+      "status": "COMPLETED",
+      "width": 320,
+      "selectedBitrate": 350000
+    }
+  },
+  "nativeAfter": {
+    "apkSha256": "adf8d3c08e493c7f231cafea128aba494c967c992037df7991093345e8ae376c",
+    "absentBeforeAndAfter": true,
+    "tests": [
+      "foregroundRebuildPreservesProgrammeAudioAndCrossPeriodProgress",
+      "foregroundRestoresAdaptiveQualityAfterMemoryPressure",
+      "strictHardwareEvidenceFollowsOutputAcrossCodecSwitchAndRebuild",
+      "nativePreparationNeverClaimsAnUninitializedDecoder",
+      "strictFallbackProvesEachDecoderAfterSurfaceHandoff"
+    ],
+    "samples": [
+      "initial ms=487 width=320.0 rgb=[255, 0, 0] decoder=c2.mtk.avc.decoder mode=HARDWARE",
+      "cross ms=1888 width=640.0 rgb=[255, 255, 0] decoder=c2.mtk.hevc.decoder mode=HARDWARE",
+      "restored ms=1883 width=640.0 rgb=[255, 255, 0] decoder=c2.mtk.hevc.decoder mode=HARDWARE",
+      "backward ms=484 width=320.0 rgb=[255, 0, 0] decoder=c2.mtk.avc.decoder mode=HARDWARE",
+      "recross ms=1865 width=640.0 rgb=[255, 255, 0] decoder=c2.mtk.hevc.decoder mode=HARDWARE",
+      "initial ms=22 width=640 decoder=c2.mtk.avc.decoder mode=HARDWARE",
+      "pressure ms=131 width=320 decoder=c2.mtk.avc.decoder mode=HARDWARE",
+      "foreground ms=195 width=640 decoder=c2.mtk.avc.decoder mode=HARDWARE",
+      "initial ms=458 width=320.0 rgb=[255, 0, 0] decoder=c2.mtk.avc.decoder mode=HARDWARE",
+      "cross ms=1885 width=640.0 rgb=[255, 255, 0] decoder=c2.mtk.hevc.decoder mode=HARDWARE",
+      "restored ms=1847 width=640.0 rgb=[255, 255, 0] decoder=c2.mtk.hevc.decoder mode=HARDWARE",
+      "backward ms=401 width=320.0 rgb=[255, 0, 0] decoder=c2.mtk.avc.decoder mode=HARDWARE",
+      "recross ms=1844 width=640.0 rgb=[255, 255, 0] decoder=c2.mtk.hevc.decoder mode=HARDWARE",
+      "fallback initial decoder=c2.mtk.avc.decoder mode=HARDWARE",
+      "fallback candidate decoder=c2.mtk.avc.decoder mode=HARDWARE",
+      "fallback restored decoder=c2.mtk.avc.decoder mode=HARDWARE"
+    ]
+  },
+  "flutterDebug": {
+    "apkSha256": "028b9658afe9718a07c15a9fa73a9cb465ea6448a80a33f06a249bf789b058c7",
+    "absentBeforeAndAfter": true,
+    "results": [
+      "YL_DECODER_ERROR_ROW=actual-unavailable-nonretryable",
+      "YL_AVC_HIGH444=decoder.unavailable-retained-avc",
+      "YL_AV1_PROFESSIONAL=decoder.unavailable-retained-avc"
+    ]
+  },
+  "flutterRelease": {
+    "appCpuLimitMs": 3000,
+    "windowMs": 5000,
+    "syntheticWorkerMs": 3250,
+    "runs": [
+      {
+        "apkSha256": "1b580418ca5e6defb1905d40f6d34b63c50a01140a7e61ba76f44889a0908c75",
+        "absentBeforeAndAfter": true,
+        "thermalBefore": 0,
+        "thermalAfter": 0,
+        "decoder": "c2.android.av1-dav1d.decoder",
+        "mode": "software",
+        "firstFrameMs": 412,
+        "elapsedMs": 2139,
+        "cpuTicks": 345,
+        "code": "resource.exhausted",
+        "scope": "session",
+        "retryable": false,
+        "recoveredMs": 1580,
+        "recoveredDecoder": "c2.mtk.avc.decoder",
+        "errors": 1,
+        "passed": true
+      },
+      {
+        "apkSha256": "1b580418ca5e6defb1905d40f6d34b63c50a01140a7e61ba76f44889a0908c75",
+        "absentBeforeAndAfter": true,
+        "thermalBefore": 0,
+        "thermalAfter": 0,
+        "decoder": "c2.android.av1-dav1d.decoder",
+        "mode": "software",
+        "firstFrameMs": 337,
+        "elapsedMs": 2073,
+        "cpuTicks": 345,
+        "code": "resource.exhausted",
+        "scope": "session",
+        "retryable": false,
+        "recoveredMs": 1559,
+        "recoveredDecoder": "c2.mtk.avc.decoder",
+        "errors": 1,
+        "passed": true
+      }
+    ]
+  }
+}

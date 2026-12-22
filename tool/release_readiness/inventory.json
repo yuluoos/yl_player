@@ -94,14 +94,14 @@
       "packages/yl_player_android/android/src/androidTest/kotlin/dev/ylplayer/yl_player_android/YlBoundMedia3AudioInstrumentedTest.kt": "24d0a80f1b321f396de8e5db35956884630e8ac183e32a7d3aa33addbb84b1b1",
       "packages/yl_player_android/android/src/androidTest/kotlin/dev/ylplayer/yl_player_android/YlDashDnsInstrumentedTest.kt": "654b230b3619121ce268f2b8da37c8076132d08621144acc9a2f9af594d9ab5d",
       "packages/yl_player_android/android/src/androidTest/kotlin/dev/ylplayer/yl_player_android/YlDashJointInstrumentedTest.kt": "1f6ad94310df37d57fbbae12ec045b95da831e4bcaf46332a635efa2fb6cf9e6",
-      "packages/yl_player_android/android/src/androidTest/kotlin/dev/ylplayer/yl_player_android/YlDashLifecycleInstrumentedTest.kt": "4a5257a2d0c71bbd80f408ca9df152024fa6e18cefc55c2062b5d3b199ed240f",
+      "packages/yl_player_android/android/src/androidTest/kotlin/dev/ylplayer/yl_player_android/YlDashLifecycleInstrumentedTest.kt": "cbc32eb7c4cdbdd51e81e5163b7e63c2bad6f5159a0adb9bb2c6c19d52cb49ad",
       "packages/yl_player_android/android/src/androidTest/kotlin/dev/ylplayer/yl_player_android/YlDashPcmInstrumentedTest.kt": "e91e7b6389274419ce0cec60cdc50702ae7d17903c3ed9d4ad933e008a72e75e",
       "packages/yl_player_android/android/src/androidTest/kotlin/dev/ylplayer/yl_player_android/YlDashSurfaceProbe.kt": "1062cb46cb487ba92f968e5a1fe5f9ba0d3ee71e592c7bdec79c883ca99b2f69",
       "packages/yl_player_android/android/src/androidTest/kotlin/dev/ylplayer/yl_player_android/YlDashTimingTrace.kt": "c5aaa10a2a5372c00a53c1085c5039b8672202b1aa430cc7e5063a84717edf5f",
       "packages/yl_player_android/android/src/androidTest/kotlin/dev/ylplayer/yl_player_android/YlDecoderReacquireInstrumentedTest.kt": "134395a453a2389e749b66bde38abdb705fa25aaf702be38d4f5f1e3f34e9a8d",
       "packages/yl_player_android/android/src/androidTest/kotlin/dev/ylplayer/yl_player_android/YlEac3AudioInstrumentedTest.kt": "7e40735b7cc87de692dfd89eb8768bcf25dc0f70fb95d6173de55d570b60c59f",
       "packages/yl_player_android/android/src/androidTest/kotlin/dev/ylplayer/yl_player_android/YlFallbackCancellationInstrumentedTest.kt": "bf447b3e796139bf641086f3cc31441be1e13291f0abc4bd8347f586744af7d1",
-      "packages/yl_player_android/android/src/androidTest/kotlin/dev/ylplayer/yl_player_android/YlFallbackHandoffInstrumentedTest.kt": "871a90855f1a56139dd22951edfefc00d330982548d35862a9253c11075188db",
+      "packages/yl_player_android/android/src/androidTest/kotlin/dev/ylplayer/yl_player_android/YlFallbackHandoffInstrumentedTest.kt": "a6b1b32c08dbb8f137d9576b9b25f27ed986ec253fb239c6b917f75c8fb2de7e",
       "packages/yl_player_android/android/src/androidTest/kotlin/dev/ylplayer/yl_player_android/YlFallbackOwnershipInstrumentedTest.kt": "9d2fe69f073b44f71fa6cf5c6545f8db2deb031b29f57c6146848bad2d234cb3",
       "packages/yl_player_android/android/src/androidTest/kotlin/dev/ylplayer/yl_player_android/YlFormatDecodeInstrumentedTest.kt": "5dcac0ddd40d3143b0190ddcea29a84d9abedf2537bad09b0375989101428611",
       "packages/yl_player_android/android/src/androidTest/kotlin/dev/ylplayer/yl_player_android/YlLegacyHevcSurfaceInstrumentedTest.kt": "313661869ed4904c9fd9e27826864c3b333f7e2845a41d768a196e8fb9090a23",
@@ -165,7 +165,7 @@
       "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlManagedRetryPolicy.kt": "c2c1029b33ed7449937a3ce3042569027d48d9666f644168868466140c9a1b59",
       "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3Acknowledgement.kt": "20ed21ceb26ba8d05ad5f17abdedf567efde4a9fc6498824796214eceb7580b3",
       "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3Configuration.kt": "6afe6ca89467ed1db0c77ecad8e3dbd787d5dae832175ee66c67d800ccef63db",
-      "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3Core.kt": "9a176359279aaac3912ddb367a78364d5598c597c7df3a9a2a6f86b43f2a4338",
+      "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3Core.kt": "57d65377ca2b159d2e2cf79ce2f5b84a131b747c41ac8bc8a32f184fcf63b0e6",
       "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3DrmSessionManager.kt": "fce63143c5ec1417b2ca8510f3aa8570210fdfbd081d773e3d2daed2471b5879",
       "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3Engine.kt": "fa5144fcb5a418a5f62d2868bcec0989a61d0bfb77a9e5ce3951fad5a6e2e9b1",
       "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3StatePolicy.kt": "133b111adb362f2acd60746c31f8814bb5e4aac395c78f4e9a44b37516bf1655",
@@ -185,7 +185,7 @@
       "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlOutputRenderersFactory.kt": "f4f5ceac0d9399c26325271850f124acea75c6ad1665babe32895e6a34aa6252",
       "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlPigeonPlayerHost.kt": "436fd35e7260aedc10a03cb846de17ca1b77ef78ef99f00b5e63117dc01f4b31",
       "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlPlatformAv1.kt": "4a680656b2963bc229f14db5022ab67410b73f82501b659b64037c88444abb56",
-      "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlPlaybackHealthMonitor.kt": "45f4e96f6409f7579329b3450806fa33aace4c8d880ba1a7dfe8764ffd5112ac",
+      "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlPlaybackHealthMonitor.kt": "8e079873626ee9f342010d9d9ea3fcf4b20e2f37a80f979b873bd9eebeb93adb",
       "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlPlaybackPolicy.kt": "41829164299a4d41d34a14e60b07fa4719121e8f13f189281e9dc27b3a67ee4b",
       "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlPlaybackSpeedDiagnostics.kt": "38446763d5eaf684ef61c3d372bc07aa534ed98e0ece6adc1a518d53e3dd9b2a",
       "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlPlaybackStallWatchdog.kt": "c4d5a7c938f8c5b75063996e73bb239aea7ad21bfb7989245a0a7a9c3f2babaf",
@@ -652,7 +652,7 @@
       "pubspec.lock": "6eb931531ba406893ba260af8588618c98eb2630f768c1ea52b4c742bb8b284d",
       "pubspec.yaml": "652590faa81a0cb1e952c7f877ed3c87b02be9982fd3f803cf4d865a96366df1"
     },
-    "sha256": "19128587d08f336bc2998471ea7cac956afa8031e0125c699763f9dbca4993aa"
+    "sha256": "ddad533a71449ab05c945a6935ada58a59495f74dda5ff4062f83d815803e1a4"
   },
   "evidence": {
     "p01": {
@@ -5275,249 +5275,264 @@
       "sha256": "47e1664db55f892295789d01fe6f0f38e4c2bf6adecf3ebdbdf51ec1741daf9b",
       "kind": "report"
     },
-    "android-cap-dash-hls-low-latency-1221": {
-      "path": "docs/superpowers/reports/evidence/2026-12-21-android-hls-low-latency/acceptance/android-cap-dash.json",
-      "sha256": "b81ea1ecde9051e30984baccd9ad9acac47adfb01b5e71d8e9c212c0e810605d",
+    "android-memory-decoder-1222": {
+      "path": "docs/superpowers/reports/2026-12-22-android-memory-decoder.md",
+      "sha256": "c1acef01d345d0d49aaf370e3299779a7d055f911c3669d64131b38395dc609c",
+      "kind": "report"
+    },
+    "android-cap-dash-memory-1222": {
+      "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/android-cap-dash.json",
+      "sha256": "95373b130045d4570b737dd6bdc0a799f4b540cfc291ad03e160a4e79e7e17ac",
       "kind": "acceptance"
     },
-    "android-cap-period-hls-low-latency-1221": {
-      "path": "docs/superpowers/reports/evidence/2026-12-21-android-hls-low-latency/acceptance/android-cap-period.json",
-      "sha256": "7e674823141dd7a554fa83633e92e5222df8fee0c9088810432955dc136067e7",
+    "android-cap-period-memory-1222": {
+      "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/android-cap-period.json",
+      "sha256": "43e3c2b77d20339c113ff018a8c42ccc57d8af483ca2e6e00c1b15b0db5653c5",
       "kind": "acceptance"
     },
-    "ios-cap-rtmp-hls-low-latency-1221": {
-      "path": "docs/superpowers/reports/evidence/2026-12-21-android-hls-low-latency/acceptance/ios-cap-rtmp.json",
-      "sha256": "6e8f1a067063c4622eacd54163f7f82b56e180b43760a966c84a029e40183e94",
+    "ios-cap-rtmp-memory-1222": {
+      "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/ios-cap-rtmp.json",
+      "sha256": "83b29d87cb03eceb9ea4cefbe2e9bf694a4c07e66c893caca769f4b94a3bf421",
       "kind": "acceptance"
     },
-    "android-err-01-hls-low-latency-1221": {
-      "path": "docs/superpowers/reports/evidence/2026-12-21-android-hls-low-latency/acceptance/android-err-01.json",
-      "sha256": "03a2d6c6238283e6cb8a019f693323ac3183dfdd8a054c3b29cd69f31e05a7d5",
+    "android-err-01-memory-1222": {
+      "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/android-err-01.json",
+      "sha256": "de65882ef1f16ffd69d15e774ca4327166d346dbf4e57f28c5a4882d5d878ca9",
       "kind": "acceptance"
     },
-    "ios-err-01-hls-low-latency-1221": {
-      "path": "docs/superpowers/reports/evidence/2026-12-21-android-hls-low-latency/acceptance/ios-err-01.json",
-      "sha256": "6d9cdee363b24ee175b47c8f05c20ece80e1383a659fc973a8866853e51dbaed",
+    "ios-err-01-memory-1222": {
+      "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/ios-err-01.json",
+      "sha256": "419c70804881a2cef8c8c69d7ce258548a041b824a68d05591fe8d9d7ec1256f",
       "kind": "acceptance"
     },
-    "macos-err-01-hls-low-latency-1221": {
-      "path": "docs/superpowers/reports/evidence/2026-12-21-android-hls-low-latency/acceptance/macos-err-01.json",
-      "sha256": "533de95ad4db22fe85565aa1ec916668c4cc3923c0564a14211fb4d4177a569e",
+    "macos-err-01-memory-1222": {
+      "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/macos-err-01.json",
+      "sha256": "ba3ca4e4ca8e04e4aba609f97f9a9af96cca1eef3b6361dc91cd8a28cda4699f",
       "kind": "acceptance"
     },
-    "android-err-02-hls-low-latency-1221": {
-      "path": "docs/superpowers/reports/evidence/2026-12-21-android-hls-low-latency/acceptance/android-err-02.json",
-      "sha256": "c2426f15dee14ae74be732d1f33db46a7e57104d1acce34fb5485a4bc65ce376",
+    "android-err-02-memory-1222": {
+      "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/android-err-02.json",
+      "sha256": "7e7de485650bed64a3635461244bd4332cfa384adaa98e8a5b4b98a756b90341",
       "kind": "acceptance"
     },
-    "ios-err-02-hls-low-latency-1221": {
-      "path": "docs/superpowers/reports/evidence/2026-12-21-android-hls-low-latency/acceptance/ios-err-02.json",
-      "sha256": "edee3268712c282a52296f8146ac538042cd506fa24b9a5b69e8ce3e546f51be",
+    "ios-err-02-memory-1222": {
+      "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/ios-err-02.json",
+      "sha256": "615d611d4c4298b04a78e8d3741bed4b1f549f653afb88df6745a3e8178273ff",
       "kind": "acceptance"
     },
-    "macos-err-02-hls-low-latency-1221": {
-      "path": "docs/superpowers/reports/evidence/2026-12-21-android-hls-low-latency/acceptance/macos-err-02.json",
-      "sha256": "2496fa577055a66ba9f5e868fb6ab35bafe9ac6a784f348bc15749303409e3e5",
+    "macos-err-02-memory-1222": {
+      "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/macos-err-02.json",
+      "sha256": "005fafb51ddec400e84ebe38f95d73abe1c32ac9d7c1a34ed739c4439091d576",
       "kind": "acceptance"
     },
-    "android-err-03-hls-low-latency-1221": {
-      "path": "docs/superpowers/reports/evidence/2026-12-21-android-hls-low-latency/acceptance/android-err-03.json",
-      "sha256": "a633c14bea7502c5e10e7006db9f59af8b1062d0afdb192526f51c9680a909c8",
+    "android-err-03-memory-1222": {
+      "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/android-err-03.json",
+      "sha256": "1820a7c6e1832b42de8bc5f33496b43be4e1b7728f6d56aa56ed50ec6d34449b",
       "kind": "acceptance"
     },
-    "ios-err-03-hls-low-latency-1221": {
-      "path": "docs/superpowers/reports/evidence/2026-12-21-android-hls-low-latency/acceptance/ios-err-03.json",
-      "sha256": "5435eb8cbfa061f71b6e1b00bd5ce909653660d12fd0b83807efca85666c5264",
+    "ios-err-03-memory-1222": {
+      "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/ios-err-03.json",
+      "sha256": "f512a9241b9805861906017df374cf33dd03c689e58e77c2467361e96e934e6e",
       "kind": "acceptance"
     },
-    "macos-err-03-hls-low-latency-1221": {
-      "path": "docs/superpowers/reports/evidence/2026-12-21-android-hls-low-latency/acceptance/macos-err-03.json",
-      "sha256": "8a859812eb8ec7544ad5c243ad974053070e6093ab458e2f0d1aa78cc14fecdd",
+    "macos-err-03-memory-1222": {
+      "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/macos-err-03.json",
+      "sha256": "68bd9acb5e3207faff5b383056423575c03c1e76bc79ac7d22e31bab657ff0d7",
       "kind": "acceptance"
     },
-    "android-err-04-hls-low-latency-1221": {
-      "path": "docs/superpowers/reports/evidence/2026-12-21-android-hls-low-latency/acceptance/android-err-04.json",
-      "sha256": "879b741fe7fdae80e402fbe38aba0901dd79db0473eddbce501ed50b9f66c596",
+    "android-err-04-memory-1222": {
+      "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/android-err-04.json",
+      "sha256": "d4e325ac22ac1902c22efe7e765b91a8fa5d3f04ef89adf6597c766b134dd707",
       "kind": "acceptance"
     },
-    "ios-err-04-hls-low-latency-1221": {
-      "path": "docs/superpowers/reports/evidence/2026-12-21-android-hls-low-latency/acceptance/ios-err-04.json",
-      "sha256": "1128731afca2aa8038912bd85d8cd74c380735c1e8d4f5e2d0966654c6bd10b0",
+    "ios-err-04-memory-1222": {
+      "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/ios-err-04.json",
+      "sha256": "31cdd4c376aa042664b7495375790dd39dcea63d25738a31fae32fd3347e67bf",
       "kind": "acceptance"
     },
-    "macos-err-04-hls-low-latency-1221": {
-      "path": "docs/superpowers/reports/evidence/2026-12-21-android-hls-low-latency/acceptance/macos-err-04.json",
-      "sha256": "b62bb62d906583bc59d5eff7d9761afc4fbc66fdbab3f272b13a889583fee5cd",
+    "macos-err-04-memory-1222": {
+      "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/macos-err-04.json",
+      "sha256": "05bcf21d42140ab4644491eaa57405fa946ed2150a5d4bc006cb987fd6a8ee9a",
       "kind": "acceptance"
     },
-    "android-err-05-hls-low-latency-1221": {
-      "path": "docs/superpowers/reports/evidence/2026-12-21-android-hls-low-latency/acceptance/android-err-05.json",
-      "sha256": "d0df089307a7f1ccc19cc84009da400d1ab15d020a04bfec90f54a6e94d7400c",
+    "android-err-05-memory-1222": {
+      "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/android-err-05.json",
+      "sha256": "744e70daa0e3e7f9f362806de7238346138de897942983c454bed1566f1ca49f",
       "kind": "acceptance"
     },
-    "ios-err-05-hls-low-latency-1221": {
-      "path": "docs/superpowers/reports/evidence/2026-12-21-android-hls-low-latency/acceptance/ios-err-05.json",
-      "sha256": "1d2237963024c7190d2e9481ac2f6f342a933a499c73a28d43215eb68eaaafda",
+    "ios-err-05-memory-1222": {
+      "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/ios-err-05.json",
+      "sha256": "5ca8d4c0b551baee3708861a84d57c353f3859b1d09bc57d658c8499d02e15e9",
       "kind": "acceptance"
     },
-    "macos-err-05-hls-low-latency-1221": {
-      "path": "docs/superpowers/reports/evidence/2026-12-21-android-hls-low-latency/acceptance/macos-err-05.json",
-      "sha256": "0f386f38743def92067aa44e1c1086a960cfd18fd0a53747b9f8bb13aeb52417",
+    "macos-err-05-memory-1222": {
+      "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/macos-err-05.json",
+      "sha256": "242433902bdcfb0f0a096ee7a79501ded4237903de81e35f6257951db5caa16f",
       "kind": "acceptance"
     },
-    "android-err-06-hls-low-latency-1221": {
-      "path": "docs/superpowers/reports/evidence/2026-12-21-android-hls-low-latency/acceptance/android-err-06.json",
-      "sha256": "afe8e31ae00c90f4654de6b08f008f23060b446e32bc9e4c3225dd6bfd3b15ed",
+    "android-err-06-memory-1222": {
+      "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/android-err-06.json",
+      "sha256": "cec4ce8f3a0fa71961e52f8c319228a836e43e08913ccc17c19bfe815dabe748",
       "kind": "acceptance"
     },
-    "ios-err-06-hls-low-latency-1221": {
-      "path": "docs/superpowers/reports/evidence/2026-12-21-android-hls-low-latency/acceptance/ios-err-06.json",
-      "sha256": "4423439ecd2d60e113f9b069324eed7f008c6eb9615bb5a84859b52da1224f15",
+    "ios-err-06-memory-1222": {
+      "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/ios-err-06.json",
+      "sha256": "e22e9e2a9141f98538965e4b837312fc3de6f7ff97221b90e33ca952e26611e8",
       "kind": "acceptance"
     },
-    "macos-err-06-hls-low-latency-1221": {
-      "path": "docs/superpowers/reports/evidence/2026-12-21-android-hls-low-latency/acceptance/macos-err-06.json",
-      "sha256": "45e4a986c1ead2a00000cde187ffcd9dc6de014825b356849382f87b4d9cc714",
+    "macos-err-06-memory-1222": {
+      "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/macos-err-06.json",
+      "sha256": "043c7d900d850eddc4e6793444f7fae7dff7a06f2cd98a2d6b4ab5d6d89429c9",
       "kind": "acceptance"
     },
-    "ios-err-08-hls-low-latency-1221": {
-      "path": "docs/superpowers/reports/evidence/2026-12-21-android-hls-low-latency/acceptance/ios-err-08.json",
-      "sha256": "82415e2736b94d24f6fbd3f92278e3e76f230fbf3519139397134d0ef73431d0",
+    "android-err-08-memory-1222": {
+      "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/android-err-08.json",
+      "sha256": "3e3c4f1e687e2d45f08b013e45b11ad3dfe6c5bf636eb861f5e015552c83a588",
       "kind": "acceptance"
     },
-    "macos-err-08-hls-low-latency-1221": {
-      "path": "docs/superpowers/reports/evidence/2026-12-21-android-hls-low-latency/acceptance/macos-err-08.json",
-      "sha256": "53bd77fc31f70549ea9cce152ee769ca7513af57c69a54cbf92c2104f757b3ff",
+    "ios-err-08-memory-1222": {
+      "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/ios-err-08.json",
+      "sha256": "4334ef5d888df530cee353a659d582c317628c38ed3d4edc458d2f6196969cc7",
       "kind": "acceptance"
     },
-    "android-err-09-hls-low-latency-1221": {
-      "path": "docs/superpowers/reports/evidence/2026-12-21-android-hls-low-latency/acceptance/android-err-09.json",
-      "sha256": "8af3816619a8d8c68a250453278948507ec244799efc8a33fe04c006dfb612ba",
+    "macos-err-08-memory-1222": {
+      "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/macos-err-08.json",
+      "sha256": "e42d2c07b6c6a061ed866e2bbf5f18dbf020ac9af3eb181b2eb2e66aa21a7668",
       "kind": "acceptance"
     },
-    "ios-err-09-hls-low-latency-1221": {
-      "path": "docs/superpowers/reports/evidence/2026-12-21-android-hls-low-latency/acceptance/ios-err-09.json",
-      "sha256": "1ad8e0b93564ca5be406198689115e10f9fffdb17cc14b8a094a36786372ab9c",
+    "android-err-09-memory-1222": {
+      "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/android-err-09.json",
+      "sha256": "6f9f0876508ace625d1c9c7c1f5675b7d1bd57347b8a5c82d7d2faa6bb28e893",
       "kind": "acceptance"
     },
-    "macos-err-09-hls-low-latency-1221": {
-      "path": "docs/superpowers/reports/evidence/2026-12-21-android-hls-low-latency/acceptance/macos-err-09.json",
-      "sha256": "59f7a45c707dc0b95aa5224e770a2c74191f3b8813f2e07177d0868538dbfb5c",
+    "ios-err-09-memory-1222": {
+      "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/ios-err-09.json",
+      "sha256": "cdedf661b3c55757ef95f6c3918076385e0a7cb5f23b402a4a0f984ee8c6b41f",
       "kind": "acceptance"
     },
-    "android-err-10-hls-low-latency-1221": {
-      "path": "docs/superpowers/reports/evidence/2026-12-21-android-hls-low-latency/acceptance/android-err-10.json",
-      "sha256": "98e3d59b4736cb1609d6e1cd60ff54950dc44c3d80ee353cc97ecf6a09aedd89",
+    "macos-err-09-memory-1222": {
+      "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/macos-err-09.json",
+      "sha256": "1a5adb165e6ff826d4d3b19d89381a3fa1db65a750f3cd007d52ed9c1c8671d0",
       "kind": "acceptance"
     },
-    "ios-err-10-hls-low-latency-1221": {
-      "path": "docs/superpowers/reports/evidence/2026-12-21-android-hls-low-latency/acceptance/ios-err-10.json",
-      "sha256": "0f5770b98ceea20f61325d10ebec14bc32b0e24238443e5842ef3fd6d1cf690b",
+    "android-err-10-memory-1222": {
+      "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/android-err-10.json",
+      "sha256": "10b411e112e6e8df8b47eb74d54a3b82b76edfb18f59f5d5bd0c9964ccc843e8",
       "kind": "acceptance"
     },
-    "macos-err-10-hls-low-latency-1221": {
-      "path": "docs/superpowers/reports/evidence/2026-12-21-android-hls-low-latency/acceptance/macos-err-10.json",
-      "sha256": "af4b723ac02b33132cbb2d671d8d6814b694dbb2e284175b0593ddeaf3c843ca",
+    "ios-err-10-memory-1222": {
+      "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/ios-err-10.json",
+      "sha256": "13cb2995996fcb6fcd560269f35090b924d900a2b883613e063947dda2ce9860",
       "kind": "acceptance"
     },
-    "android-err-11-hls-low-latency-1221": {
-      "path": "docs/superpowers/reports/evidence/2026-12-21-android-hls-low-latency/acceptance/android-err-11.json",
-      "sha256": "91c658d6e42642bc38f5c9040ed2c212f0b06f70b738b9391a2e7bc5b120a30e",
+    "macos-err-10-memory-1222": {
+      "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/macos-err-10.json",
+      "sha256": "a6ce6a6867346506d1648f2160becea7bfe3a35a43647fa183c73ffe478b9f56",
       "kind": "acceptance"
     },
-    "ios-err-11-hls-low-latency-1221": {
-      "path": "docs/superpowers/reports/evidence/2026-12-21-android-hls-low-latency/acceptance/ios-err-11.json",
-      "sha256": "2e5457606ac2c6eee3053cd54e821653f8557e80b6fa5a543bccc325abb01e90",
+    "android-err-11-memory-1222": {
+      "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/android-err-11.json",
+      "sha256": "7aa30e0b0443d80ebd2dc24e8c09baeea71d61a5566fddfe742d343ef2733626",
       "kind": "acceptance"
     },
-    "macos-err-11-hls-low-latency-1221": {
-      "path": "docs/superpowers/reports/evidence/2026-12-21-android-hls-low-latency/acceptance/macos-err-11.json",
-      "sha256": "fa81e6cde0d06ce38263790ef9dd873c07b83706c54a19084dce8d167ea04afc",
+    "ios-err-11-memory-1222": {
+      "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/ios-err-11.json",
+      "sha256": "96b0bad69dd7065a4080a0388ea90c64eb5054565dc250088479d62cc0d62ce6",
       "kind": "acceptance"
     },
-    "android-err-12-hls-low-latency-1221": {
-      "path": "docs/superpowers/reports/evidence/2026-12-21-android-hls-low-latency/acceptance/android-err-12.json",
-      "sha256": "ccf466690d68a3362d46996ec1fa6ef01e2f2379a62b9f7cf0206a04efe16334",
+    "macos-err-11-memory-1222": {
+      "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/macos-err-11.json",
+      "sha256": "2d6d629e8435765a5fbef94cacae74328fd0d8f2e5520823d58e85244806cacf",
       "kind": "acceptance"
     },
-    "ios-err-12-hls-low-latency-1221": {
-      "path": "docs/superpowers/reports/evidence/2026-12-21-android-hls-low-latency/acceptance/ios-err-12.json",
-      "sha256": "3cda6caf5374eaa01d24046f75453321050b894359f93ede0e33c51198f2f071",
+    "android-err-12-memory-1222": {
+      "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/android-err-12.json",
+      "sha256": "7c8e868ec7c9d7c6cf7d34ea818a689e5a855dc11b69c7dee6d7387014b2384e",
       "kind": "acceptance"
     },
-    "macos-err-12-hls-low-latency-1221": {
-      "path": "docs/superpowers/reports/evidence/2026-12-21-android-hls-low-latency/acceptance/macos-err-12.json",
-      "sha256": "6b97f2830ba4afdd98204a9c9c41a699ae3780114df481af1474518b0ef83685",
+    "ios-err-12-memory-1222": {
+      "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/ios-err-12.json",
+      "sha256": "93efb49bbb306d930ffb72d5daf6e0544472d835263c536c37418fbf767712be",
       "kind": "acceptance"
     },
-    "android-reg-api-hls-low-latency-1221": {
-      "path": "docs/superpowers/reports/evidence/2026-12-21-android-hls-low-latency/acceptance/android-reg-api.json",
-      "sha256": "a6216175b2c52617b9a6fcc2c770118e39c391bc43e8df67b97d3510c5033a90",
+    "macos-err-12-memory-1222": {
+      "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/macos-err-12.json",
+      "sha256": "a9a6ae81dfa3c32fd6134178794b7720440fef5a20908e46986ff56e9a25e55e",
       "kind": "acceptance"
     },
-    "ios-reg-api-hls-low-latency-1221": {
-      "path": "docs/superpowers/reports/evidence/2026-12-21-android-hls-low-latency/acceptance/ios-reg-api.json",
-      "sha256": "a35aec3e9b444c1912220c81da950f830666b67aad6e4bf0b0d70eb449cc7a6c",
+    "android-reg-api-memory-1222": {
+      "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/android-reg-api.json",
+      "sha256": "3550283426d55fd1ee8cf0ae18a2d2cd0fb2aaefd1fb76cb7a88e614a306211c",
       "kind": "acceptance"
     },
-    "macos-reg-api-hls-low-latency-1221": {
-      "path": "docs/superpowers/reports/evidence/2026-12-21-android-hls-low-latency/acceptance/macos-reg-api.json",
-      "sha256": "0a316a35a2bf05cdd6da627271e1a1397fe2f6405f5895bbca313362ce776b66",
+    "ios-reg-api-memory-1222": {
+      "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/ios-reg-api.json",
+      "sha256": "8fad3ead0567f2d80ebee6485168b15cb2587d59efd3d6a77c3072ee2bb578c1",
       "kind": "acceptance"
     },
-    "android-reg-buf-hls-low-latency-1221": {
-      "path": "docs/superpowers/reports/evidence/2026-12-21-android-hls-low-latency/acceptance/android-reg-buf.json",
-      "sha256": "56efd6e4865bf64ef5aa1f3141784c76b38de51b6292a69b58b27bb250c7b59d",
+    "macos-reg-api-memory-1222": {
+      "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/macos-reg-api.json",
+      "sha256": "560283c83708785f98eceafe580476b773ac9322aacc37783eebdc0c78818984",
       "kind": "acceptance"
     },
-    "ios-reg-buf-hls-low-latency-1221": {
-      "path": "docs/superpowers/reports/evidence/2026-12-21-android-hls-low-latency/acceptance/ios-reg-buf.json",
-      "sha256": "dedcf0c75844470bcfca5eca6757355a831ef1ae8abedb3394343101433dfff7",
+    "android-reg-buf-memory-1222": {
+      "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/android-reg-buf.json",
+      "sha256": "8bfc58fdfe73eee223186fe83428343d7dda6305929c33d83e5e28c79470e5bb",
       "kind": "acceptance"
     },
-    "macos-reg-buf-hls-low-latency-1221": {
-      "path": "docs/superpowers/reports/evidence/2026-12-21-android-hls-low-latency/acceptance/macos-reg-buf.json",
-      "sha256": "680cbd2f347123712e860feec3cb37a608a68abcee8f8149e15be617df736c95",
+    "ios-reg-buf-memory-1222": {
+      "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/ios-reg-buf.json",
+      "sha256": "5cb45c27cf439b0e64ee00e017a604b37b95275fae1aed401827b8633b64d526",
       "kind": "acceptance"
     },
-    "ios-reg-dec-hls-low-latency-1221": {
-      "path": "docs/superpowers/reports/evidence/2026-12-21-android-hls-low-latency/acceptance/ios-reg-dec.json",
-      "sha256": "4a2ac48c7df4a11264fb6e717d259c349d75d172cfc944b861b1c66b4b3004c1",
+    "macos-reg-buf-memory-1222": {
+      "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/macos-reg-buf.json",
+      "sha256": "52af8b333df62e7d328a2a9793638f627c1dca4a3cfd52b4e0f49e2a28dc79d8",
       "kind": "acceptance"
     },
-    "macos-reg-dec-hls-low-latency-1221": {
-      "path": "docs/superpowers/reports/evidence/2026-12-21-android-hls-low-latency/acceptance/macos-reg-dec.json",
-      "sha256": "55ff5fe9e1de8780a7a0e6b3c8b845759f768c70e02da35cdc492573769854ff",
+    "android-reg-dec-memory-1222": {
+      "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/android-reg-dec.json",
+      "sha256": "abc860e204a2a7ba6d7917d3e47e76d069dfc4b908b1ce28436630273594c701",
       "kind": "acceptance"
     },
-    "android-reg-life-hls-low-latency-1221": {
-      "path": "docs/superpowers/reports/evidence/2026-12-21-android-hls-low-latency/acceptance/android-reg-life.json",
-      "sha256": "2b8bf8f9e686f01580cfacd53d7e420e9a5d048adbe1b7e54dbab78a84afc4f5",
+    "ios-reg-dec-memory-1222": {
+      "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/ios-reg-dec.json",
+      "sha256": "952e9a33e0785597498dcfc86b75f136495ee2fb152b09aaabffaaca0489d545",
       "kind": "acceptance"
     },
-    "ios-reg-life-hls-low-latency-1221": {
-      "path": "docs/superpowers/reports/evidence/2026-12-21-android-hls-low-latency/acceptance/ios-reg-life.json",
-      "sha256": "05bc988b3f5d22e968c715ebe09808a571dc3711199200b83ac4d2e039e354f6",
+    "macos-reg-dec-memory-1222": {
+      "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/macos-reg-dec.json",
+      "sha256": "29735e4cf73e37d5a7244125b4162b5349be13261554ccd4070be04d8f49e13e",
       "kind": "acceptance"
     },
-    "macos-reg-life-hls-low-latency-1221": {
-      "path": "docs/superpowers/reports/evidence/2026-12-21-android-hls-low-latency/acceptance/macos-reg-life.json",
-      "sha256": "6af2d95dcdbafc2d47e2714d043f6a75d3e666b6cf8a5786686d0b0d1aef28fc",
+    "android-reg-life-memory-1222": {
+      "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/android-reg-life.json",
+      "sha256": "6ccd9ac440c1e7185220d4b3389277ee2e5e0307269690a9eb8f3b7bed3947fa",
       "kind": "acceptance"
     },
-    "android-reg-net-hls-low-latency-1221": {
-      "path": "docs/superpowers/reports/evidence/2026-12-21-android-hls-low-latency/acceptance/android-reg-net.json",
-      "sha256": "37e0ff30b5b5c0b662555728da41b7d506ef1ab5da06f16f63c7aaede2b75f44",
+    "ios-reg-life-memory-1222": {
+      "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/ios-reg-life.json",
+      "sha256": "9cf910b8b4b005bd4daecdd786d03339f6c3179e8b2baf73f397f58cd2292851",
       "kind": "acceptance"
     },
-    "ios-reg-net-hls-low-latency-1221": {
-      "path": "docs/superpowers/reports/evidence/2026-12-21-android-hls-low-latency/acceptance/ios-reg-net.json",
-      "sha256": "f98258bbc0838e4e64262c0ae282ffa170455a5ba0572b46bcb88a2bcef050fe",
+    "macos-reg-life-memory-1222": {
+      "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/macos-reg-life.json",
+      "sha256": "a5e77be3bca159be0d2ba383907f55039662505bbd6f78e887b5ef54f284752d",
       "kind": "acceptance"
     },
-    "macos-reg-net-hls-low-latency-1221": {
-      "path": "docs/superpowers/reports/evidence/2026-12-21-android-hls-low-latency/acceptance/macos-reg-net.json",
-      "sha256": "5ef828b77f934b945c2577d4a978af9466de206cebe3931a217ecd7a8781bf83",
+    "android-reg-net-memory-1222": {
+      "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/android-reg-net.json",
+      "sha256": "8e3908b0571fcfde7d9491eabdca5c7bc6b01ce094456e187cbd5f9803946e6f",
+      "kind": "acceptance"
+    },
+    "ios-reg-net-memory-1222": {
+      "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/ios-reg-net.json",
+      "sha256": "3e0024689540ce30b42b0f4a3020bf72c23cff9dad5c9d7748b75165682add5f",
+      "kind": "acceptance"
+    },
+    "macos-reg-net-memory-1222": {
+      "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/macos-reg-net.json",
+      "sha256": "dbf2afd1a70a1d732e82c9450f1736c13d2d196e6eb2f6d4f131b4fcb8589db0",
       "kind": "acceptance"
     }
   },
@@ -5530,7 +5545,6 @@
       "evidence": [
         "p04",
         "p01",
-        "remaining-main-merge-20261027",
         "remaining-local-acceptance-20261028",
         "abr-recovery-20261027",
         "android-oppo-abr-20261121",
@@ -5547,7 +5561,8 @@
         "android-dash-abr-1221",
         "android-dash-timeout-1221",
         "android-hls-abr-1221",
-        "android-hls-low-latency-1221"
+        "android-hls-low-latency-1221",
+        "android-memory-decoder-1222"
       ],
       "acceptance": null,
       "nextAction": "verify-network-handoffs-device-profiles-and-unexpected-downgrades"
@@ -5637,9 +5652,9 @@
         "android-cph2065-dash-audio-diagnostics-20261203",
         "android-cph2065-stability-20261215",
         "android-cph2065-stability-receipt-20261215",
-        "android-cap-dash-hls-low-latency-1221"
+        "android-cap-dash-memory-1222"
       ],
-      "acceptance": "android-cap-dash-hls-low-latency-1221",
+      "acceptance": "android-cap-dash-memory-1222",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -6172,9 +6187,9 @@
         "android-cph2065-sweep-20261203",
         "android-cph2065-period-view-20261203",
         "android-cph2065-stability-20261215",
-        "android-cap-period-hls-low-latency-1221"
+        "android-cap-period-memory-1222"
       ],
-      "acceptance": "android-cap-period-hls-low-latency-1221",
+      "acceptance": "android-cap-period-memory-1222",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -6275,9 +6290,9 @@
         "iphone16-live-prepare-1220",
         "iphone16-live-clock-1220",
         "iphone16-live-probe-1220",
-        "ios-cap-rtmp-hls-low-latency-1221"
+        "ios-cap-rtmp-memory-1222"
       ],
-      "acceptance": "ios-cap-rtmp-hls-low-latency-1221",
+      "acceptance": "ios-cap-rtmp-memory-1222",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -6381,9 +6396,9 @@
         "tvs-16k-distribution",
         "android-tvs-subscription-1220",
         "android-tvs-subscription-1220-receipt",
-        "android-err-01-hls-low-latency-1221"
+        "android-err-01-memory-1222"
       ],
-      "acceptance": "android-err-01-hls-low-latency-1221",
+      "acceptance": "android-err-01-memory-1222",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -6400,9 +6415,9 @@
         "apple-live-errors-and-release-consumers-20261201",
         "apple-1202-consumer-err01",
         "apple-1202-ios-err-01-acceptance",
-        "ios-err-01-hls-low-latency-1221"
+        "ios-err-01-memory-1222"
       ],
-      "acceptance": "ios-err-01-hls-low-latency-1221",
+      "acceptance": "ios-err-01-memory-1222",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -6419,9 +6434,9 @@
         "apple-live-errors-and-release-consumers-20261201",
         "apple-1202-consumer-err01",
         "apple-1202-macos-err-01-acceptance",
-        "macos-err-01-hls-low-latency-1221"
+        "macos-err-01-memory-1222"
       ],
-      "acceptance": "macos-err-01-hls-low-latency-1221",
+      "acceptance": "macos-err-01-memory-1222",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -6444,9 +6459,9 @@
         "android-mitv-dash-fix-network-control-20261202",
         "apple-1202-android-err-02-acceptance",
         "release-revalidation-1220",
-        "android-err-02-hls-low-latency-1221"
+        "android-err-02-memory-1222"
       ],
-      "acceptance": "android-err-02-hls-low-latency-1221",
+      "acceptance": "android-err-02-memory-1222",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -6463,9 +6478,9 @@
         "apple-dash-network-20261130",
         "apple-live-errors-and-release-consumers-20261201",
         "apple-1202-ios-err-02-acceptance",
-        "ios-err-02-hls-low-latency-1221"
+        "ios-err-02-memory-1222"
       ],
-      "acceptance": "ios-err-02-hls-low-latency-1221",
+      "acceptance": "ios-err-02-memory-1222",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -6483,9 +6498,9 @@
         "apple-live-errors-and-release-consumers-20261201",
         "macos-local-name-dash-timeout-20261202",
         "apple-1202-macos-err-02-acceptance",
-        "macos-err-02-hls-low-latency-1221"
+        "macos-err-02-memory-1222"
       ],
-      "acceptance": "macos-err-02-hls-low-latency-1221",
+      "acceptance": "macos-err-02-memory-1222",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -6507,9 +6522,9 @@
         "android-mitv-release-consumer-403-20261202",
         "apple-1202-android-err-03-acceptance",
         "release-revalidation-1220",
-        "android-err-03-hls-low-latency-1221"
+        "android-err-03-memory-1222"
       ],
-      "acceptance": "android-err-03-hls-low-latency-1221",
+      "acceptance": "android-err-03-memory-1222",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -6530,9 +6545,9 @@
         "apple-live-errors-and-release-consumers-20261201",
         "apple-1202-consumer-err03",
         "apple-1202-ios-err-03-acceptance",
-        "ios-err-03-hls-low-latency-1221"
+        "ios-err-03-memory-1222"
       ],
-      "acceptance": "ios-err-03-hls-low-latency-1221",
+      "acceptance": "ios-err-03-memory-1222",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -6553,9 +6568,9 @@
         "apple-live-errors-and-release-consumers-20261201",
         "apple-1202-consumer-err03",
         "apple-1202-macos-err-03-acceptance",
-        "macos-err-03-hls-low-latency-1221"
+        "macos-err-03-memory-1222"
       ],
-      "acceptance": "macos-err-03-hls-low-latency-1221",
+      "acceptance": "macos-err-03-memory-1222",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -6572,9 +6587,9 @@
         "android-mitv-remaining-acceptance-20261122",
         "android-mitv-errors-20261202",
         "apple-1202-android-err-04-acceptance",
-        "android-err-04-hls-low-latency-1221"
+        "android-err-04-memory-1222"
       ],
-      "acceptance": "android-err-04-hls-low-latency-1221",
+      "acceptance": "android-err-04-memory-1222",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -6591,9 +6606,9 @@
         "apple-live-errors-and-release-consumers-20261201",
         "apple-1202-consumer-resolver-and-fallback",
         "apple-1202-ios-err-04-acceptance",
-        "ios-err-04-hls-low-latency-1221"
+        "ios-err-04-memory-1222"
       ],
-      "acceptance": "ios-err-04-hls-low-latency-1221",
+      "acceptance": "ios-err-04-memory-1222",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -6610,9 +6625,9 @@
         "apple-live-errors-and-release-consumers-20261201",
         "apple-1202-consumer-resolver-and-fallback",
         "apple-1202-macos-err-04-acceptance",
-        "macos-err-04-hls-low-latency-1221"
+        "macos-err-04-memory-1222"
       ],
-      "acceptance": "macos-err-04-hls-low-latency-1221",
+      "acceptance": "macos-err-04-memory-1222",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -6629,9 +6644,9 @@
         "android-mitv-remaining-acceptance-20261122",
         "android-mitv-errors-20261202",
         "apple-1202-android-err-05-acceptance",
-        "android-err-05-hls-low-latency-1221"
+        "android-err-05-memory-1222"
       ],
-      "acceptance": "android-err-05-hls-low-latency-1221",
+      "acceptance": "android-err-05-memory-1222",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -6648,9 +6663,9 @@
         "apple-live-errors-and-release-consumers-20261201",
         "apple-1202-consumer-resolver-and-fallback",
         "apple-1202-ios-err-05-acceptance",
-        "ios-err-05-hls-low-latency-1221"
+        "ios-err-05-memory-1222"
       ],
-      "acceptance": "ios-err-05-hls-low-latency-1221",
+      "acceptance": "ios-err-05-memory-1222",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -6667,9 +6682,9 @@
         "apple-live-errors-and-release-consumers-20261201",
         "apple-1202-consumer-resolver-and-fallback",
         "apple-1202-macos-err-05-acceptance",
-        "macos-err-05-hls-low-latency-1221"
+        "macos-err-05-memory-1222"
       ],
-      "acceptance": "macos-err-05-hls-low-latency-1221",
+      "acceptance": "macos-err-05-memory-1222",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -6690,9 +6705,9 @@
         "android-mitv-distribution-rtmp-20261202",
         "apple-1202-android-err-06-acceptance",
         "release-revalidation-1220",
-        "android-err-06-hls-low-latency-1221"
+        "android-err-06-memory-1222"
       ],
-      "acceptance": "android-err-06-hls-low-latency-1221",
+      "acceptance": "android-err-06-memory-1222",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -6709,9 +6724,9 @@
         "apple-live-errors-and-release-consumers-20261201",
         "apple-rtmp-faults-20261202",
         "apple-1202-ios-err-06-acceptance",
-        "ios-err-06-hls-low-latency-1221"
+        "ios-err-06-memory-1222"
       ],
-      "acceptance": "ios-err-06-hls-low-latency-1221",
+      "acceptance": "ios-err-06-memory-1222",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -6728,9 +6743,9 @@
         "apple-live-errors-and-release-consumers-20261201",
         "apple-rtmp-faults-20261202",
         "apple-1202-macos-err-06-acceptance",
-        "macos-err-06-hls-low-latency-1221"
+        "macos-err-06-memory-1222"
       ],
-      "acceptance": "macos-err-06-hls-low-latency-1221",
+      "acceptance": "macos-err-06-memory-1222",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -6781,7 +6796,7 @@
       "requirement": "ERR-08",
       "platform": "android",
       "implementation": "implemented",
-      "verification": "not_run",
+      "verification": "passed",
       "evidence": [
         "p03",
         "remaining-acceptance-20261026",
@@ -6796,10 +6811,12 @@
         "android-cph2065-err-08",
         "android-cph2065-err-08-acceptance",
         "release-revalidation-1220",
-        "android-avc-focus-1221"
+        "android-avc-focus-1221",
+        "android-memory-decoder-1222",
+        "android-err-08-memory-1222"
       ],
-      "acceptance": null,
-      "nextAction": "verify-cpu-exhaustion-and-recovery-on-admitted-build-after-stf-strict-rejection"
+      "acceptance": "android-err-08-memory-1222",
+      "nextAction": "retain-source-bound-acceptance"
     },
     {
       "requirement": "ERR-08",
@@ -6815,9 +6832,9 @@
         "apple-decoder-errors-20261201",
         "iphone-dvd-err08-qualification",
         "apple-1202-ios-err-08-acceptance",
-        "ios-err-08-hls-low-latency-1221"
+        "ios-err-08-memory-1222"
       ],
-      "acceptance": "ios-err-08-hls-low-latency-1221",
+      "acceptance": "ios-err-08-memory-1222",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -6834,9 +6851,9 @@
         "apple-decoder-errors-20261201",
         "macos-av1-err08-qualification",
         "apple-1202-macos-err-08-acceptance",
-        "macos-err-08-hls-low-latency-1221"
+        "macos-err-08-memory-1222"
       ],
-      "acceptance": "macos-err-08-hls-low-latency-1221",
+      "acceptance": "macos-err-08-memory-1222",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -6853,9 +6870,9 @@
         "android-cph2065-dolby-release-20261203",
         "dolby-rejection-1220",
         "dolby-rejection-checks-1220",
-        "android-err-09-hls-low-latency-1221"
+        "android-err-09-memory-1222"
       ],
-      "acceptance": "android-err-09-hls-low-latency-1221",
+      "acceptance": "android-err-09-memory-1222",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -6870,9 +6887,9 @@
         "remaining-local-acceptance-20261028",
         "dolby-rejection-1220",
         "dolby-rejection-checks-1220",
-        "ios-err-09-hls-low-latency-1221"
+        "ios-err-09-memory-1222"
       ],
-      "acceptance": "ios-err-09-hls-low-latency-1221",
+      "acceptance": "ios-err-09-memory-1222",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -6887,9 +6904,9 @@
         "remaining-local-acceptance-20261028",
         "dolby-rejection-1220",
         "dolby-rejection-checks-1220",
-        "macos-err-09-hls-low-latency-1221"
+        "macos-err-09-memory-1222"
       ],
-      "acceptance": "macos-err-09-hls-low-latency-1221",
+      "acceptance": "macos-err-09-memory-1222",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -6910,9 +6927,9 @@
         "android-mitv-final-manual-subtitles-20261202",
         "apple-1202-android-err-10-acceptance",
         "release-revalidation-1220",
-        "android-err-10-hls-low-latency-1221"
+        "android-err-10-memory-1222"
       ],
-      "acceptance": "android-err-10-hls-low-latency-1221",
+      "acceptance": "android-err-10-memory-1222",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -6927,9 +6944,9 @@
         "remaining-local-acceptance-20261028",
         "apple-subtitle-isolation-20261201",
         "apple-1202-ios-err-10-acceptance",
-        "ios-err-10-hls-low-latency-1221"
+        "ios-err-10-memory-1222"
       ],
-      "acceptance": "ios-err-10-hls-low-latency-1221",
+      "acceptance": "ios-err-10-memory-1222",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -6944,9 +6961,9 @@
         "remaining-local-acceptance-20261028",
         "apple-subtitle-isolation-20261201",
         "apple-1202-macos-err-10-acceptance",
-        "macos-err-10-hls-low-latency-1221"
+        "macos-err-10-memory-1222"
       ],
-      "acceptance": "macos-err-10-hls-low-latency-1221",
+      "acceptance": "macos-err-10-memory-1222",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -6965,9 +6982,9 @@
         "android-mitv-distribution-err11-err01-20261202",
         "apple-1202-android-err-11-acceptance",
         "release-revalidation-1220",
-        "android-err-11-hls-low-latency-1221"
+        "android-err-11-memory-1222"
       ],
-      "acceptance": "android-err-11-hls-low-latency-1221",
+      "acceptance": "android-err-11-memory-1222",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -6983,9 +7000,9 @@
         "apple-live-errors-and-release-consumers-20261201",
         "apple-1202-consumer-resolver-and-fallback",
         "apple-1202-ios-err-11-acceptance",
-        "ios-err-11-hls-low-latency-1221"
+        "ios-err-11-memory-1222"
       ],
-      "acceptance": "ios-err-11-hls-low-latency-1221",
+      "acceptance": "ios-err-11-memory-1222",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -7001,9 +7018,9 @@
         "apple-live-errors-and-release-consumers-20261201",
         "apple-1202-consumer-resolver-and-fallback",
         "apple-1202-macos-err-11-acceptance",
-        "macos-err-11-hls-low-latency-1221"
+        "macos-err-11-memory-1222"
       ],
-      "acceptance": "macos-err-11-hls-low-latency-1221",
+      "acceptance": "macos-err-11-memory-1222",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -7030,9 +7047,9 @@
         "android-mitv-err12-final-20261202",
         "apple-1202-android-err-12-acceptance",
         "release-revalidation-1220",
-        "android-err-12-hls-low-latency-1221"
+        "android-err-12-memory-1222"
       ],
-      "acceptance": "android-err-12-hls-low-latency-1221",
+      "acceptance": "android-err-12-memory-1222",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -7049,9 +7066,9 @@
         "remaining-local-acceptance-20261028",
         "apple-live-errors-and-release-consumers-20261201",
         "apple-1202-ios-err-12-acceptance",
-        "ios-err-12-hls-low-latency-1221"
+        "ios-err-12-memory-1222"
       ],
-      "acceptance": "ios-err-12-hls-low-latency-1221",
+      "acceptance": "ios-err-12-memory-1222",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -7068,9 +7085,9 @@
         "remaining-local-acceptance-20261028",
         "apple-live-errors-and-release-consumers-20261201",
         "apple-1202-macos-err-12-acceptance",
-        "macos-err-12-hls-low-latency-1221"
+        "macos-err-12-memory-1222"
       ],
-      "acceptance": "macos-err-12-hls-low-latency-1221",
+      "acceptance": "macos-err-12-memory-1222",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -7085,7 +7102,7 @@
         "remaining-acceptance-20261026",
         "remaining-local-acceptance-20261028",
         "local-publication-20261130",
-        "android-reg-api-hls-low-latency-1221",
+        "android-reg-api-memory-1222",
         "android-completion-seek-20261218",
         "android-completed-controls-20261219",
         "android-session-failure-20261219",
@@ -7100,7 +7117,7 @@
         "android-foreground-load-failure-20261219",
         "android-track-during-prepare-20261220"
       ],
-      "acceptance": "android-reg-api-hls-low-latency-1221",
+      "acceptance": "android-reg-api-memory-1222",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -7117,9 +7134,9 @@
         "remaining-local-acceptance-20261028",
         "local-publication-20261130",
         "apple-1202-ios-reg-api-acceptance",
-        "ios-reg-api-hls-low-latency-1221"
+        "ios-reg-api-memory-1222"
       ],
-      "acceptance": "ios-reg-api-hls-low-latency-1221",
+      "acceptance": "ios-reg-api-memory-1222",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -7136,9 +7153,9 @@
         "remaining-local-acceptance-20261028",
         "local-publication-20261130",
         "apple-1202-macos-reg-api-acceptance",
-        "macos-reg-api-hls-low-latency-1221"
+        "macos-reg-api-memory-1222"
       ],
-      "acceptance": "macos-reg-api-hls-low-latency-1221",
+      "acceptance": "macos-reg-api-memory-1222",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -7235,7 +7252,7 @@
         "android-mitv-request-budgets-consumer-20261122",
         "android-bounded-buffer-20261201",
         "android-reg-buf-20261201",
-        "android-reg-buf-hls-low-latency-1221",
+        "android-reg-buf-memory-1222",
         "android-cph2065-stability-20261215",
         "android-cph2065-stability-receipt-20261215",
         "android-rtmp-clock-20261216",
@@ -7244,7 +7261,7 @@
         "android-rtmp-a2dp-receipt-20261217",
         "android-rtmp-route-switch-20261217"
       ],
-      "acceptance": "android-reg-buf-hls-low-latency-1221",
+      "acceptance": "android-reg-buf-memory-1222",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -7266,9 +7283,9 @@
         "apple-bounded-buffer-20261201",
         "ios-reg-buf-20261201",
         "apple-1202-ios-reg-buf-acceptance",
-        "ios-reg-buf-hls-low-latency-1221"
+        "ios-reg-buf-memory-1222"
       ],
-      "acceptance": "ios-reg-buf-hls-low-latency-1221",
+      "acceptance": "ios-reg-buf-memory-1222",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -7289,16 +7306,16 @@
         "apple-bounded-buffer-20261201",
         "macos-reg-buf-20261201",
         "apple-1202-macos-reg-buf-acceptance",
-        "macos-reg-buf-hls-low-latency-1221"
+        "macos-reg-buf-memory-1222"
       ],
-      "acceptance": "macos-reg-buf-hls-low-latency-1221",
+      "acceptance": "macos-reg-buf-memory-1222",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
       "requirement": "REG-DEC",
       "platform": "android",
       "implementation": "implemented",
-      "verification": "not_run",
+      "verification": "passed",
       "evidence": [
         "p03",
         "remaining-acceptance-20261026",
@@ -7316,10 +7333,12 @@
         "android-fallback-audio-20261220",
         "release-revalidation-1220",
         "android-dash-recovery-1221",
-        "android-avc-focus-1221"
+        "android-avc-focus-1221",
+        "android-memory-decoder-1222",
+        "android-reg-dec-memory-1222"
       ],
-      "acceptance": null,
-      "nextAction": "verify-api29-plus-hardware-evidence-after-period-switch-recreation-and-fallback"
+      "acceptance": "android-reg-dec-memory-1222",
+      "nextAction": "retain-source-bound-acceptance"
     },
     {
       "requirement": "REG-DEC",
@@ -7336,9 +7355,9 @@
         "ios-simulator-2db906be",
         "decoder-regression-20261202",
         "apple-1202-ios-reg-dec-acceptance",
-        "ios-reg-dec-hls-low-latency-1221"
+        "ios-reg-dec-memory-1222"
       ],
-      "acceptance": "ios-reg-dec-hls-low-latency-1221",
+      "acceptance": "ios-reg-dec-memory-1222",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -7355,9 +7374,9 @@
         "macos-native-and-disc-fca3d1ca",
         "decoder-regression-20261202",
         "apple-1202-macos-reg-dec-acceptance",
-        "macos-reg-dec-hls-low-latency-1221"
+        "macos-reg-dec-memory-1222"
       ],
-      "acceptance": "macos-reg-dec-hls-low-latency-1221",
+      "acceptance": "macos-reg-dec-memory-1222",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -7369,7 +7388,6 @@
         "p01",
         "p05",
         "remaining-acceptance-20261026",
-        "remaining-main-merge-20261027",
         "remaining-local-acceptance-20261028",
         "android-mitv-request-budgets-consumer-20261122",
         "android-mitv-distribution-err11-err01-20261202",
@@ -7385,10 +7403,11 @@
         "android-cph2065-dolby-release-20261203",
         "dolby-rejection-1220",
         "android-avc-focus-1221",
-        "android-dash-timeout-1221"
+        "android-dash-timeout-1221",
+        "android-memory-decoder-1222"
       ],
       "acceptance": null,
-      "nextAction": "correlate-authorized-drm-and-device-decoder-budget-errors-after-retry-and-redaction-matrix"
+      "nextAction": "correlate-authorized-drm-errors-after-decoder-and-resource-budget-verification"
     },
     {
       "requirement": "REG-DIAG",
@@ -7455,7 +7474,7 @@
         "android-mitv-request-budgets-consumer-20261122",
         "current-candidate-20261125",
         "android-jvm-and-emulators-fca3d1ca",
-        "android-reg-life-hls-low-latency-1221",
+        "android-reg-life-memory-1222",
         "android-cph2065-stability-20261215",
         "android-cph2065-stability-receipt-20261215",
         "android-rtmp-bluetooth-20261217",
@@ -7463,7 +7482,7 @@
         "android-release-stop-20261218",
         "android-session-handoff-20261218"
       ],
-      "acceptance": "android-reg-life-hls-low-latency-1221",
+      "acceptance": "android-reg-life-memory-1222",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -7482,9 +7501,9 @@
         "audio-disposal-20261030",
         "ios-simulator-2db906be",
         "apple-1202-ios-reg-life-acceptance",
-        "ios-reg-life-hls-low-latency-1221"
+        "ios-reg-life-memory-1222"
       ],
-      "acceptance": "ios-reg-life-hls-low-latency-1221",
+      "acceptance": "ios-reg-life-memory-1222",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -7502,9 +7521,9 @@
         "audio-disposal-20261030",
         "apple-1202-macos-reg-life-acceptance",
         "controller-disposal-20261218",
-        "macos-reg-life-hls-low-latency-1221"
+        "macos-reg-life-memory-1222"
       ],
-      "acceptance": "macos-reg-life-hls-low-latency-1221",
+      "acceptance": "macos-reg-life-memory-1222",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -7528,13 +7547,13 @@
         "android-mitv-request-budgets-consumer-20261122",
         "android-mitv-cold-speed-hls-20261122",
         "android-jvm-and-emulators-fca3d1ca",
-        "android-reg-net-hls-low-latency-1221",
+        "android-reg-net-memory-1222",
         "android-cph2065-stability-20261215",
         "android-cph2065-stability-receipt-20261215",
         "android-network-cancellation-20261218",
         "release-revalidation-1220"
       ],
-      "acceptance": "android-reg-net-hls-low-latency-1221",
+      "acceptance": "android-reg-net-memory-1222",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -7554,9 +7573,9 @@
         "ios-dash-rebuffer-20261104",
         "ios-simulator-2db906be",
         "apple-1202-ios-reg-net-acceptance",
-        "ios-reg-net-hls-low-latency-1221"
+        "ios-reg-net-memory-1222"
       ],
-      "acceptance": "ios-reg-net-hls-low-latency-1221",
+      "acceptance": "ios-reg-net-memory-1222",
       "nextAction": "retain-source-bound-acceptance"
     },
     {
@@ -7573,9 +7592,9 @@
         "remaining-local-acceptance-20261028",
         "ios-public-policy-20261028",
         "apple-1202-macos-reg-net-acceptance",
-        "macos-reg-net-hls-low-latency-1221"
+        "macos-reg-net-memory-1222"
       ],
-      "acceptance": "macos-reg-net-hls-low-latency-1221",
+      "acceptance": "macos-reg-net-memory-1222",
       "nextAction": "retain-source-bound-acceptance"
     },
     {

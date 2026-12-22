@@ -1,6 +1,7 @@
 package dev.ylplayer.yl_player_android
 
 import android.os.Handler
+import androidx.test.filters.SdkSuppress
 import androidx.test.platform.app.InstrumentationRegistry
 import dev.ylplayer.yl_player_android.pigeon.*
 import io.flutter.view.TextureRegistry
@@ -24,6 +25,10 @@ import org.junit.Test
 
 class YlFallbackHandoffInstrumentedTest {
     @Test fun quiesceFreesTheSurfaceAndRollbackPresentsNewFrames() = checkRollback()
+
+    @Test @SdkSuppress(minSdkVersion = 29)
+    fun strictFallbackProvesEachDecoderAfterSurfaceHandoff() =
+        checkRollback(policy = AndroidDecoderPolicy.HARDWARE_REQUIRED)
 
     @Test fun fallbackAtZeroOverridesTheOriginalStartOffset() = checkRollback(resumeAtMs = 0)
 
@@ -79,6 +84,7 @@ class YlFallbackHandoffInstrumentedTest {
         source: AndroidSourceMessage? = null,
         live: Boolean = false,
         resumeAtMs: Long? = null,
+        policy: AndroidDecoderPolicy = AndroidDecoderPolicy.HARDWARE_PREFERRED,
         beforeRollback: () -> Unit = {},
     ) = runBlocking<Unit> {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
@@ -98,6 +104,19 @@ class YlFallbackHandoffInstrumentedTest {
         probe.observe({ _, _, _, _ -> pixels.incrementAndGet() }, failure::set)
         val seeks = mutableListOf<Long>()
         val firstReadyMs = AtomicLong(-1)
+        val snapshots = java.util.concurrent.ConcurrentHashMap<String, YlEngineSnapshot>()
+        fun verifyHardware(id: String, stage: String) {
+            if (policy != AndroidDecoderPolicy.HARDWARE_REQUIRED) return
+            check(android.os.Build.VERSION.SDK_INT >= 29)
+            val state = checkNotNull(snapshots[id])
+            val info = android.media.MediaCodecList(android.media.MediaCodecList.ALL_CODECS).codecInfos
+                .first { it.name == state.decoderIdentity && "video/avc" in it.supportedTypes }
+            assertTrue(info.isHardwareAccelerated && !info.isSoftwareOnly)
+            assertEquals(AndroidDecoderMode.HARDWARE, state.decoderMode)
+            instrumentation.sendStatus(2, android.os.Bundle().apply {
+                putString("stream", "fallback $stage decoder=${state.decoderIdentity} mode=${state.decoderMode}\n")
+            })
+        }
         fun engine(id: String, pts: AtomicLong, stream: AndroidSourceMessage? = null) = YlNativeFallbackEngine(
             context, YlSessionIdentity(id, "load-$id"),
             stream ?: AndroidSourceMessage(AndroidSourceKind.FILE, file.absolutePath, AndroidStreamIntent.ON_DEMAND,
@@ -105,7 +124,7 @@ class YlFallbackHandoffInstrumentedTest {
             AndroidLoadOptionsMessage(false, startPositionMs = if (resumeAtMs == 0L && id == "original") 1500 else null,
                 bufferStrategy = AndroidBufferStrategyMessage(AndroidBufferKind.AUTOMATIC),
                 videoConstraints = AndroidVideoConstraintsMessage()),
-            AndroidPlayerOptionsMessage(AndroidDecoderPolicy.HARDWARE_PREFERRED, AndroidAudioPolicy.APP_MANAGED, 100),
+            AndroidPlayerOptionsMessage(policy, AndroidAudioPolicy.APP_MANAGED, 100),
             dispatcher = Dispatchers.Unconfined, observeVideo = pts::set,
             seekNative = { native, target ->
                 seeks.add(target)
@@ -113,6 +132,7 @@ class YlFallbackHandoffInstrumentedTest {
             },
         ).also { engine ->
             engine.registerCallback { _, event ->
+                if (event is YlEngineEvent.Snapshot) snapshots[id] = event.value
                 if (id == "original" && event is YlEngineEvent.Snapshot && event.value.status == AndroidPlaybackStatus.READY)
                     firstReadyMs.compareAndSet(-1, event.value.timeline.positionMs)
                 if (event is YlEngineEvent.Failed) failure.set(AssertionError(event.kind.toString(), event.cause))
@@ -138,6 +158,7 @@ class YlFallbackHandoffInstrumentedTest {
             original.setVolume(0.0)
             original.play()
             expectFrames(originalPts, 200_000, 0)
+            verifyHardware("original", "initial")
             val point = original.quiesce()
             assertEquals(live, point.liveEdge)
             assertTrue(point.playbackIntended)
@@ -151,13 +172,16 @@ class YlFallbackHandoffInstrumentedTest {
             candidate.setVolume(0.0)
             candidate.play()
             expectFrames(candidatePts, 200_000, beforeCandidate)
+            verifyHardware("candidate", "candidate")
             candidate.quiesce()
             probe.drain()
             val beforeRestore = pixels.get()
             originalPts.set(-1)
+            snapshots.remove("original")
             beforeRollback()
             original.restore(point, output)
             expectFrames(originalPts, point.positionMs * 1000 + 100_000, beforeRestore)
+            verifyHardware("original", "restored")
             val expectedSeeks = when {
                 source == null -> listOf(point.positionMs * 1000)
                 source.format == AndroidMediaFormat.HLS -> listOf(Long.MAX_VALUE)

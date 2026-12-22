@@ -23,6 +23,7 @@ internal data class YlHealthSample(
 internal sealed interface YlRecoveryAction {
     data object None : YlRecoveryAction
     data object DowngradeOneStep : YlRecoveryAction
+    data object LimitForMemory : YlRecoveryAction
     data object LimitForRebuffer : YlRecoveryAction
     data object ClearRebufferLimit : YlRecoveryAction
     data object SeekLiveEdge : YlRecoveryAction
@@ -54,7 +55,7 @@ internal class YlPlaybackHealthMonitor {
     fun record(sample: YlHealthSample): YlRecoveryAction {
         if (sample.memoryPressure) {
             discardObservation()
-            return if (sample.canDowngrade) downgradeIfAvailable(sample) else YlRecoveryAction.None
+            return downgradeIfAvailable(sample, YlRecoveryAction.LimitForMemory)
         }
 
         // Only an eligible recovery may consume the HLS seek cooldown or
@@ -113,15 +114,12 @@ internal class YlPlaybackHealthMonitor {
         if (consecutiveUnhealthyWindows < 2 || !downgradeCooldownElapsed(sample.nowMs)) {
             return YlRecoveryAction.None
         }
-        val temporary = !sawFramePressure
+        val action = if (sawFramePressure) YlRecoveryAction.DowngradeOneStep else YlRecoveryAction.LimitForRebuffer
         discardObservation()
-        val action = downgradeIfAvailable(sample)
-        return if (temporary && action == YlRecoveryAction.DowngradeOneStep) {
-            YlRecoveryAction.LimitForRebuffer
-        } else action
+        return downgradeIfAvailable(sample, action)
     }
 
-    private fun downgradeIfAvailable(sample: YlHealthSample): YlRecoveryAction {
+    private fun downgradeIfAvailable(sample: YlHealthSample, action: YlRecoveryAction): YlRecoveryAction {
         if (!sample.canDowngrade) {
             // Dropping frames or rebuffering does not prove decoder incompatibility.
             // Fixed renditions (including high-speed VOD) have no lower track to select.
@@ -129,7 +127,7 @@ internal class YlPlaybackHealthMonitor {
         }
         if (!downgradeCooldownElapsed(sample.nowMs)) return YlRecoveryAction.None
         lastDowngradeMs = sample.nowMs
-        return YlRecoveryAction.DowngradeOneStep
+        return action
     }
 
     private fun downgradeCooldownElapsed(nowMs: Long): Boolean =

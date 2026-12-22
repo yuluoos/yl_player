@@ -14,9 +14,17 @@ python3 -B tool/release_readiness/check.py --require-ready
 python3 -B -m unittest discover -s tool/playback_benchmark -p test_release_readiness.py
 ```
 
+## 2026-12-22 发布复核
+
+产品源码清单 `ddad533a` 对应 102 行。当前 51 行通过，51 行仍阻止发布。
+其中 23 行待完成整组验证，28 行缺少外部条件。
+[OPPO 内存降档恢复和解码器验收](../../docs/superpowers/reports/2026-12-22-android-memory-decoder.md)
+修复恢复内存预算后仍排除高档的问题。Android REG-DEC 和 ERR-08 通过，Android 剩余 15 行。
+CAP-ABR 仍需真实网络交接和更多设备档位验证，REG-DIAG 仍需授权 DRM 诊断验证。
+
 ## 2026-12-21 发布复核
 
-产品源码清单 `19128587` 对应 102 行。当前 49 行通过，53 行仍阻止发布。
+产品源码清单 `19128587` 对应 102 行。当时 49 行通过，53 行仍阻止发布。
 其中 25 行待完成整组验证，28 行缺少外部条件。
 [荣耀低延迟 HLS 点播弱网复测](../../docs/superpowers/reports/2026-12-21-android-hls-low-latency.md)
 修正了带宽估计响应滞后，在静态自适应点播切档时预留 2 秒下载余量。直播与固定单档不增加预读。Android CAP-ABR 仍待真实网络交接、设备档位和异常降档复核。

@@ -4,6 +4,7 @@ import android.media.MediaCodecList
 import android.os.Bundle
 import android.os.Handler
 import android.os.HandlerThread
+import androidx.test.filters.SdkSuppress
 import androidx.test.platform.app.InstrumentationRegistry
 import dev.ylplayer.yl_player_android.pigeon.*
 import okhttp3.mockwebserver.*
@@ -16,7 +17,18 @@ import java.util.concurrent.atomic.AtomicReference
 
 /** Real core resource release/rebuild through the same callbacks used by app lifecycle. */
 class YlDashLifecycleInstrumentedTest {
-    @Test fun foregroundRebuildPreservesProgrammeAudioAndCrossPeriodProgress() {
+    @Test fun foregroundRebuildPreservesProgrammeAudioAndCrossPeriodProgress() =
+        runLifecycle(AndroidDecoderPolicy.SYSTEM_DEFAULT)
+
+    @Test @SdkSuppress(minSdkVersion = 29)
+    fun strictHardwareEvidenceFollowsOutputAcrossCodecSwitchAndRebuild() =
+        runLifecycle(AndroidDecoderPolicy.HARDWARE_REQUIRED)
+
+    @Test @SdkSuppress(minSdkVersion = 29)
+    fun foregroundRestoresAdaptiveQualityAfterMemoryPressure() =
+        runLifecycle(AndroidDecoderPolicy.HARDWARE_REQUIRED, pressure = true)
+
+    private fun runLifecycle(policy: AndroidDecoderPolicy, pressure: Boolean = false) {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val context = instrumentation.targetContext
         val assets = instrumentation.context.assets
@@ -45,10 +57,11 @@ class YlDashLifecycleInstrumentedTest {
         var core: YlMedia3Core? = null
         try {
             owned {
-                val source = AndroidSourceMessage(AndroidSourceKind.NETWORK, server.url("/cross-codec.mpd").toString(), AndroidStreamIntent.ON_DEMAND, AndroidMediaFormat.DASH,
+                val manifest = if (pressure) "/dash_variants/manifest.mpd" else "/cross-codec.mpd"
+                val source = AndroidSourceMessage(AndroidSourceKind.NETWORK, server.url(manifest).toString(), AndroidStreamIntent.ON_DEMAND, AndroidMediaFormat.DASH,
                     networkPolicy = AndroidNetworkPolicyMessage(AndroidNetworkPolicyKind.MANAGED, 3000, 3000, 1, 100, 100, 2))
                 val options = AndroidLoadOptionsMessage(false, bufferStrategy = AndroidBufferStrategyMessage(AndroidBufferKind.AUTOMATIC), videoConstraints = AndroidVideoConstraintsMessage())
-                val playerOptions = AndroidPlayerOptionsMessage(AndroidDecoderPolicy.SYSTEM_DEFAULT, AndroidAudioPolicy.APP_MANAGED, 100)
+                val playerOptions = AndroidPlayerOptionsMessage(policy, AndroidAudioPolicy.APP_MANAGED, 100)
                 core = YlMedia3Core(context, YlSessionIdentity("p01-lifecycle", "load"), source, options,
                     createMedia3Configuration(source, options, playerOptions), handler,
                     YlEngineVideoOutput(YlCandidateVideoOutput(context)), { event ->
@@ -80,6 +93,42 @@ class YlDashLifecycleInstrumentedTest {
                 throw AssertionError("Programme lifecycle state timed out: ${owned { latest }}; last events=${owned { events.takeLast(5) }}")
             }
             val codecs = MediaCodecList(MediaCodecList.ALL_CODECS).codecInfos
+            fun verifyDecoder(state: YlEngineSnapshot, mime: String, summary: String) {
+                instrumentation.sendStatus(2, Bundle().apply { putString("stream", "$summary\n") })
+                val codec = codecs.firstOrNull { it.name == state.decoderIdentity && mime in it.supportedTypes }
+                assertNotNull(summary, codec)
+                if (policy == AndroidDecoderPolicy.HARDWARE_REQUIRED) {
+                    check(android.os.Build.VERSION.SDK_INT >= 29)
+                    assertTrue(summary, codec!!.isHardwareAccelerated && !codec.isSoftwareOnly)
+                    assertEquals(summary, AndroidDecoderMode.HARDWARE, state.decoderMode)
+                }
+            }
+            if (pressure) {
+                fun verifyQuality(phase: String, width: Int) {
+                    val start = owned { frames }
+                    val state = awaitState {
+                        frames >= start + 3 && it.geometry?.encodedSize?.width == width.toDouble() &&
+                            it.videoTracks.singleOrNull { track -> track.isSelected }?.width == width.toLong() &&
+                            it.decoderIdentity != null
+                    }
+                    verifyDecoder(state, "video/avc", "$phase ms=${state.timeline.positionMs} width=$width " +
+                        "decoder=${state.decoderIdentity} mode=${state.decoderMode}")
+                }
+                awaitState { it.videoTracks.size == 2 }
+                owned { core!!.play() }
+                verifyQuality("initial", 640)
+                owned { core!!.handleRunningLowMemory() }
+                verifyQuality("pressure", 320)
+                owned {
+                    core!!.releaseForLifecycle()
+                    assertNull(latest.decoderIdentity)
+                    assertEquals(AndroidDecoderMode.UNKNOWN, latest.decoderMode)
+                }
+                probe.drain()
+                owned { core!!.restoreAfterForeground() }
+                verifyQuality("foreground", 640)
+                return
+            }
             fun verifyPeriod(phase: String, second: Boolean, minMs: Long) {
                 val mime = if (second) "video/hevc" else "video/avc"
                 val width = if (second) 640.0 else 320.0
@@ -93,8 +142,7 @@ class YlDashLifecycleInstrumentedTest {
                 }
                 val summary = "$phase ms=${state.timeline.positionMs} width=$width rgb=$observed " +
                     "decoder=${state.decoderIdentity} mode=${state.decoderMode}"
-                instrumentation.sendStatus(2, Bundle().apply { putString("stream", "$summary\n") })
-                assertTrue(summary, codecs.any { it.name == state.decoderIdentity && mime in it.supportedTypes })
+                verifyDecoder(state, mime, summary)
                 assertTrue(summary, expected.indices.all { kotlin.math.abs(expected[it] - observed[it]) < 32 })
             }
             val ready = awaitState { it.audioTracks.isNotEmpty() }

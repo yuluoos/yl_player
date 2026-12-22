@@ -172,6 +172,7 @@ internal class YlMedia3Core(
     private val prewarmDash = dashVideoFamily != null && deviceProfile.tier != YlDeviceTier.CONSTRAINED
     private var hostQualityConstraint = AndroidQualityConstraint()
     private var adaptiveBitrateCeiling: Int? = null
+    private var memoryBitrateCeiling: Int? = null
     private var rebufferBitrateCeiling: Int? = null
     private var decoderRetryCount = 0
     private var adaptiveDowngradeCount = 0
@@ -434,7 +435,7 @@ internal class YlMedia3Core(
         if (disposed || active || stopped) return
         active = true
         exoPlayer.setForegroundMode(true)
-        loadControl.restoreProfile()
+        restoreMemoryBudget()
         videoOutput.attach(sourceGeneration, sourceGeneration, ::attachSurface)
         if (exoPlayer.currentMediaItem != null && exoPlayer.playbackState == Player.STATE_IDLE) {
             status = "opening"
@@ -468,8 +469,17 @@ internal class YlMedia3Core(
     fun restoreAfterForeground() {
         if (disposed) return
         lifecycle.reduce(YlLifecycleEvent.FOREGROUND)
+        if (active) restoreMemoryBudget() else activate()
+    }
+
+    private fun restoreMemoryBudget() {
         loadControl.restoreProfile()
-        activate()
+        // A trim may have lowered an existing decoder or rebuffer ceiling.
+        // Release only the trim constraint when its allocator budget returns.
+        if (memoryBitrateCeiling != null) {
+            memoryBitrateCeiling = null
+            applyTrackConstraints()
+        }
     }
 
     fun canRebuildOutput() = !disposed && active && !stopped
@@ -543,6 +553,7 @@ internal class YlMedia3Core(
         decoderRetryCount = 0
         adaptiveDowngradeCount = 0
         adaptiveBitrateCeiling = null
+        memoryBitrateCeiling = null
         rebufferBitrateCeiling = null
         selectedVideoBitrate = null
         availableVideoBitrates = emptyList()
@@ -617,6 +628,7 @@ internal class YlMedia3Core(
         decoderRetryCount = 0
         adaptiveDowngradeCount = 0
         adaptiveBitrateCeiling = null
+        memoryBitrateCeiling = null
         rebufferBitrateCeiling = null
         selectedVideoBitrate = null
         availableVideoBitrates = emptyList()
@@ -698,6 +710,7 @@ internal class YlMedia3Core(
         // A prior health ceiling is not a host constraint. Explicit fixed quality supersedes it.
         if (selected.quality != null) {
             adaptiveBitrateCeiling = null
+            memoryBitrateCeiling = null
             rebufferBitrateCeiling = null
         }
         trackSelector.parameters = parameters
@@ -735,6 +748,7 @@ internal class YlMedia3Core(
         val bitrate = listOfNotNull(
             hostQualityConstraint.maxBitrate,
             adaptiveBitrateCeiling,
+            memoryBitrateCeiling,
             rebufferBitrateCeiling,
         ).minOrNull() ?: Int.MAX_VALUE
         trackSelector.parameters = trackSelector.buildUponParameters()
@@ -1276,7 +1290,7 @@ internal class YlMedia3Core(
 
     private fun nextLowerBitrate(): Int? {
         if (videoSelection.quality != null) return null
-        val selected = listOfNotNull(selectedVideoBitrate, adaptiveBitrateCeiling, rebufferBitrateCeiling)
+        val selected = listOfNotNull(selectedVideoBitrate, adaptiveBitrateCeiling, memoryBitrateCeiling, rebufferBitrateCeiling)
             .minOrNull() ?: return null
         return availableVideoBitrates.firstOrNull { it < selected }
     }
@@ -1289,11 +1303,14 @@ internal class YlMedia3Core(
                 rebufferBitrateCeiling = null
                 applyTrackConstraints()
             }
-            YlRecoveryAction.LimitForRebuffer, YlRecoveryAction.DowngradeOneStep -> {
+            YlRecoveryAction.LimitForMemory, YlRecoveryAction.LimitForRebuffer, YlRecoveryAction.DowngradeOneStep -> {
                 val lowerBitrate = nextLowerBitrate()
                 if (lowerBitrate != null) {
-                    if (action == YlRecoveryAction.LimitForRebuffer) rebufferBitrateCeiling = lowerBitrate
-                    else adaptiveBitrateCeiling = lowerBitrate
+                    when (action) {
+                        YlRecoveryAction.LimitForMemory -> memoryBitrateCeiling = lowerBitrate
+                        YlRecoveryAction.LimitForRebuffer -> rebufferBitrateCeiling = lowerBitrate
+                        else -> adaptiveBitrateCeiling = lowerBitrate
+                    }
                     adaptiveDowngradeCount += 1
                     applyTrackConstraints()
                 }

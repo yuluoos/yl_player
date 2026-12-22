@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "requirement": "ERR-08",
+  "platform": "android",
+  "sourceHash": "ddad533a71449ab05c945a6935ada58a59495f74dda5ff4062f83d815803e1a4",
+  "requirementsHash": "5bb5963e63a8330f80c72a7351aee478ecd912b2f85cd4162f5526b4ed99c1d3",
+  "coverage": "full",
+  "outcome": "passed",
+  "checks": [
+    {
+      "id": "strict-av1-hardware-unavailable",
+      "outcome": "passed"
+    },
+    {
+      "id": "strict-avc444-and-av1-professional-no-silent-substitution",
+      "outcome": "passed"
+    },
+    {
+      "id": "fixed-quality-and-constraint-preservation",
+      "outcome": "passed"
+    },
+    {
+      "id": "admitted-av1-software-identity-and-first-frame",
+      "outcome": "passed"
+    },
+    {
+      "id": "release-process-cpu-limit-measured-twice",
+      "outcome": "passed"
+    },
+    {
+      "id": "one-nonretryable-session-failure-with-correlated-diagnostic",
+      "outcome": "passed"
+    },
+    {
+      "id": "same-controller-hardware-reload-seek-and-stop",
+      "outcome": "passed"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "docs/superpowers/reports/2026-12-21-android-avc-focus.md",
+      "sha256": "e1952ba21522f2785e78efb61d0f245f90f58702ca1cfc91464a02ff0b7e30c5"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-cph2065/process-budget.json",
+      "sha256": "c84f4ce1f5c97d065b592da04c6b22fb5ccb2fd02d95d8e249a1eb514e63aee1"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/androidTest/kotlin/dev/ylplayer/yl_player_android/YlDashLifecycleInstrumentedTest.kt",
+      "sha256": "cbc32eb7c4cdbdd51e81e5163b7e63c2bad6f5159a0adb9bb2c6c19d52cb49ad"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/androidTest/kotlin/dev/ylplayer/yl_player_android/YlFallbackHandoffInstrumentedTest.kt",
+      "sha256": "a6b1b32c08dbb8f137d9576b9b25f27ed986ec253fb239c6b917f75c8fb2de7e"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3Core.kt",
+      "sha256": "57d65377ca2b159d2e2cf79ce2f5b84a131b747c41ac8bc8a32f184fcf63b0e6"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlPlaybackHealthMonitor.kt",
+      "sha256": "8e079873626ee9f342010d9d9ea3fcf4b20e2f37a80f979b873bd9eebeb93adb"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlCoreFrameHealthTest.kt",
+      "sha256": "51b81316ba7183eb39ee90ad935be26872d851bf83f6171819abc8b87b3b0186"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlPlaybackHealthMonitorTest.kt",
+      "sha256": "b152b8cc303b110ad6ca13be5d175f06e399fcc49b025fc0f69fa01d3a9ed644"
+    },
+    {
+      "path": "packages/yl_player/example/integration_test/decoder_budget_test.dart",
+      "sha256": "caa014a0a115e002ea92771ffb84998a2bf00ef4a62d95583b025fd8bd64d3e4"
+    },
+    {
+      "path": "packages/yl_player/example/tool/android_decoder_budget.dart",
+      "sha256": "95cc73369df36ce9b898342a19b6bdaf9aec37b0bc20cb463a43357ec14629f8"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/source-review.json",
+      "sha256": "6428c644c4ba8787539bebe2689be274d724d8c55058ac539c11f02019a612c6"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-22-android-memory-decoder.md",
+      "sha256": "c1acef01d345d0d49aaf370e3299779a7d055f911c3669d64131b38395dc609c"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/results.json",
+      "sha256": "8d5421e25b8bd4723081854c16c0260fca4985ab5ec8efc4a7e925df74833d76"
+    }
+  ]
+}

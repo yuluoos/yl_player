@@ -92,7 +92,7 @@ class YlPlaybackHealthMonitorTest {
     fun `running low memory downgrades adaptive streams but keeps fixed streams alive`() {
         val adaptive = YlPlaybackHealthMonitor()
         assertEquals(
-            YlRecoveryAction.DowngradeOneStep,
+            YlRecoveryAction.LimitForMemory,
             adaptive.record(sample(1_000, memoryPressure = true)),
         )
 
