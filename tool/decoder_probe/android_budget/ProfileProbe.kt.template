@@ -35,10 +35,15 @@ private class Probe {
     private var audio = 0L
     private var positive = false
     private var crossings = 0L
+    private var previousPcmUs = -1L
     fun pcm(chunk: YlNativePcmChunk) {
         if (audio == 0L) {
             Log.i("YlBudgetProbe", "firstPcm t=${android.os.SystemClock.elapsedRealtime()} pts=${chunk.presentationTimeUs}")
         }
+        if (previousPcmUs >= 0 && chunk.presentationTimeUs - previousPcmUs > 100_000) {
+            Log.i("YlBudgetProbe", "pcmGap t=${android.os.SystemClock.elapsedRealtime()} previous=$previousPcmUs pts=${chunk.presentationTimeUs}")
+        }
+        previousPcmUs = chunk.presentationTimeUs
         val data = chunk.data
         val step = chunk.channelCount * 2
         var i = 0

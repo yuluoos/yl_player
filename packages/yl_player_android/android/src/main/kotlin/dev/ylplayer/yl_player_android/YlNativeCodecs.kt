@@ -331,6 +331,7 @@ internal class YlPcmAudioOutput(
     private var output: AudioTrack? = null
     private val pendingWrite = YlPendingPcmWrite()
     private var firstPresentationUs = Long.MIN_VALUE
+    private var afterGapUs: Long? = null
     private var presentationFloorUs = 0L
     private var writtenFrames = 0L
     private var outputChannelCount = 0
@@ -351,6 +352,7 @@ internal class YlPcmAudioOutput(
     val hasQueuedPlayback: Boolean get() = output?.let {
         (it.playbackHeadPosition.toLong() and 0xffffffffL) < writtenFrames
     } ?: false
+    val drainedBeforeGap: Boolean get() = afterGapUs != null && !hasQueuedPlayback
 
     fun consume(packet: YlNativePacket, programmeUs: Long? = null) {
         check(!pendingWrite.hasData)
@@ -361,6 +363,11 @@ internal class YlPcmAudioOutput(
             // audio timestamp the playback clock. A seek may reuse a playing track.
             awaitingStart = programmeUs != null && firstPresentationUs > programmeUs
             if (awaitingStart) output?.pause()
+        } else if (programmeUs != null && stream.sampleRate > 0) {
+            // Do not splice future PCM onto the old clock. Allow small timestamp
+            // rounding and codec priming differences (one 20 ms Opus packet).
+            val endUs = firstPresentationUs + writtenFrames * 1_000_000L / stream.sampleRate
+            if (pcm.presentationTimeUs - endUs > 20_000L) afterGapUs = pcm.presentationTimeUs
         }
         outputChannelCount = pcm.channelCount.coerceAtLeast(1)
         output ?: create(pcm).also { output = it }
@@ -368,7 +375,23 @@ internal class YlPcmAudioOutput(
         pendingWrite.enqueue(pcm.data)
     }
 
+    /** Keep the one pending PCM chunk. Only the old, fully consumed track is reset. */
+    fun prepareAfterGap() {
+        val startUs = checkNotNull(afterGapUs)
+        check(!hasQueuedPlayback)
+        val track = checkNotNull(output)
+        track.pause()
+        track.flush()
+        writtenFrames = 0
+        clockFramePosition = 0
+        clockTimestampNs = 0
+        firstPresentationUs = startUs
+        awaitingStart = true
+        afterGapUs = null
+    }
+
     fun drainPending(): Int {
+        if (!pendingWrite.hasData || afterGapUs != null) return 0
         val audio = output ?: return 0
         val written = pendingWrite.writeAvailable { data, offset, length ->
             audio.write(data, offset, length, AudioTrack.WRITE_NON_BLOCKING).also {
@@ -414,6 +437,7 @@ internal class YlPcmAudioOutput(
 
     fun pause() { playing = false; output?.pause() }
     fun flush(targetUs: Long = 0) {
+        afterGapUs = null
         awaitingStart = false
         presentationFloorUs=targetUs
         output?.let { audio ->
@@ -486,6 +510,7 @@ internal class YlPcmAudioOutput(
 
     override fun close() {
         pendingWrite.clear()
+        afterGapUs = null
         output?.let { runCatching { it.stop() }; it.release() }
         output = null
         playbackRateParametersApplied = false

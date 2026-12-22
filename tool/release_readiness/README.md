@@ -16,7 +16,13 @@ python3 -B -m unittest discover -s tool/playback_benchmark -p test_release_readi
 
 ## 2026-12-22 发布复核
 
-产品源码清单 `82d4282d` 对应 102 行。当前 52 行通过，50 行仍阻止发布。
+产品源码清单 `4ab97a92` 对应 102 行。当前 52 行通过，50 行仍阻止发布。
+其中 22 行待完成整组验证，28 行缺少外部条件。
+[OPPO AV1 音轨中断恢复复测](../../docs/superpowers/reports/2026-12-22-android-av1-gap.md)
+修复音频中途缺失后进度倒退和短缺口导致的音频计时偏差，覆盖暂停、倍速和双向定位。
+Android 仍有 14 行待完成，CAP-DECODE 和 CAP-FORMAT 尚需跨设备、固件及物理输出验证。
+
+产品源码清单 `82d4282d` 对应 102 行。当时 52 行通过，50 行仍阻止发布。
 其中 22 行待完成整组验证，28 行缺少外部条件。
 [OPPO AV1 音轨延迟起播复测](../../docs/superpowers/reports/2026-12-22-android-av1-delay.md)
 修复首段音频被预读时进度前跳的问题，覆盖暂停、变速、双向定位和原有音轨对照。

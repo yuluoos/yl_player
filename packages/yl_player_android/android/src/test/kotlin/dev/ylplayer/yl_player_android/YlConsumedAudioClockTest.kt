@@ -10,6 +10,82 @@ import org.mockito.Mockito.*
 
 /** A stalled output must not acquire consumption evidence from elapsed time. */
 class YlConsumedAudioClockTest {
+    @Test fun `a drained gap keeps the new chunk and uses its own clock after prefill`() {
+        val session = mock(YlFfmpegSession::class.java)
+        `when`(session.configureSoftwareAudio(1)).thenReturn(true)
+        val stream = YlNativeStreamInfo(1, YlNativeStreamKind.AUDIO, YlNativeCodec.FLAC,
+            sampleRate = 48000, channelCount = 2)
+        val track = mock(AudioTrack::class.java)
+        val packet = YlNativePacket(1, byteArrayOf(1), 0, 0, 20_000, true)
+        val first = YlNativePcmChunk(ByteArray(3840), 48000, 2, 0)
+        val next = first.copy(presentationTimeUs = 27_500)
+        val later = first.copy(data = ByteArray(3840) { 1 }, presentationTimeUs = 3_040_000)
+        `when`(session.decodeSoftwareAudio(packet)).thenReturn(first, next, later)
+        `when`(track.write(first.data, 0, 3840, AudioTrack.WRITE_NON_BLOCKING)).thenReturn(3840)
+        `when`(track.write(later.data, 0, 3840, AudioTrack.WRITE_NON_BLOCKING)).thenReturn(1920)
+        `when`(track.write(later.data, 1920, 1920, AudioTrack.WRITE_NON_BLOCKING)).thenReturn(1920)
+        YlPcmAudioOutput(session, stream).use { output ->
+            output.play()
+            YlPcmAudioOutput::class.java.getDeclaredField("output").apply { isAccessible = true }.set(output, track)
+            repeat(2) {
+                output.consume(packet, 0)
+                assertEquals(3840, output.drainPending())
+            }
+            verify(track, never()).flush()
+            output.consume(packet, 10_000)
+            assertFalse(output.drainedBeforeGap)
+            `when`(track.playbackHeadPosition).thenReturn(1920)
+            assertTrue(output.drainedBeforeGap)
+            assertEquals(40_000L, output.consumedPositionUs())
+            output.prepareAfterGap()
+            verify(track).flush()
+            `when`(track.playbackHeadPosition).thenReturn(0)
+            assertFalse(output.drainedBeforeGap)
+            assertTrue(output.awaitingStart)
+            assertNull(output.consumedPositionUs())
+            assertEquals(1920, output.drainPending())
+            assertEquals(1920, output.drainPending())
+            assertFalse(output.hasPendingData)
+            output.startIfDue(3_039_999)
+            verify(track, never()).play()
+            output.startIfDue(3_040_000)
+            verify(track).play()
+            `when`(track.playbackHeadPosition).thenReturn(480)
+            assertEquals(3_050_000L, output.consumedPositionUs())
+        }
+    }
+
+    @Test fun `audio after a gap cannot overwrite the remaining queue and seek drops the pending chunk`() {
+        val session = mock(YlFfmpegSession::class.java)
+        `when`(session.configureSoftwareAudio(1)).thenReturn(true)
+        val stream = YlNativeStreamInfo(1, YlNativeStreamKind.AUDIO, YlNativeCodec.FLAC,
+            sampleRate = 48000, channelCount = 2)
+        val track = mock(AudioTrack::class.java)
+        val packet = YlNativePacket(1, byteArrayOf(1), 0, 0, 20_000, true)
+        val first = YlNativePcmChunk(ByteArray(3840), 48000, 2, 0)
+        val later = first.copy(data = ByteArray(3840) { 1 }, presentationTimeUs = 420_000)
+        `when`(session.decodeSoftwareAudio(packet)).thenReturn(first, later)
+        `when`(track.write(first.data, 0, 3840, AudioTrack.WRITE_NON_BLOCKING)).thenReturn(3840)
+        `when`(track.write(later.data, 0, 3840, AudioTrack.WRITE_NON_BLOCKING)).thenReturn(3840)
+        YlPcmAudioOutput(session, stream).use { output ->
+            output.play()
+            YlPcmAudioOutput::class.java.getDeclaredField("output").apply { isAccessible = true }.set(output, track)
+            output.consume(packet, 0)
+            assertEquals(3840, output.drainPending())
+            `when`(track.playbackHeadPosition).thenReturn(480)
+            output.consume(packet, 10_000)
+            assertEquals(0, output.drainPending())
+            assertEquals(10_000L, output.consumedPositionUs())
+            assertTrue(output.hasPendingData)
+            verify(track, never()).flush()
+            output.flush(800_000)
+            assertFalse(output.hasPendingData)
+            assertNull(output.consumedPositionUs())
+            assertEquals(0, output.drainPending())
+            verify(track, never()).write(later.data, 0, 3840, AudioTrack.WRITE_NON_BLOCKING)
+        }
+    }
+
     @Test fun `preread audio cannot advance playback before the first retained PCM timestamp`() {
         val session = mock(YlFfmpegSession::class.java)
         `when`(session.configureSoftwareAudio(1)).thenReturn(true)

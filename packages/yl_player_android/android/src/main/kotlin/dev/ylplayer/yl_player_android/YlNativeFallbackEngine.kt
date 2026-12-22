@@ -271,6 +271,14 @@ internal class YlNativeFallbackEngine(
                         val codec = checkNotNull(platformVideo)
                         val before = pendingCodecVideo.size
                         val audio = audioOutput
+                        if (audio?.drainedBeforeGap == true) {
+                            // Video may already have advanced beyond the old audio
+                            // head. Continue there until the next PCM is due.
+                            positionAnchorUs = currentPositionUs()
+                            monotonicAnchorNs = System.nanoTime()
+                            audio.prepareAfterGap()
+                            presentation?.reset()
+                        }
                         // A video-only stream already has a speed-adjusted monotonic
                         // clock. Only AudioTrack consumption needs interpolation.
                         val masterUs = currentPositionUs(includeTail = false)

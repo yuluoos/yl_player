@@ -27,3 +27,13 @@ ffmpeg -v error -nostdin -n -i "$source" -map 0:v:0 -c copy -fflags +bitexact \
 # No padding packets. The first audio timestamp is six seconds into the video.
 ffmpeg -v error -nostdin -n -i "$source" -itsoffset 6 -i "$source" -t 12 \
   -map 0:v:0 -map 1:a:0 -c copy -fflags +bitexact "$out/av1-1280x720-delay.mkv"
+
+# Drop Opus packets only. Preserve video and the timestamps on both sides
+# of the gap, including a shorter gap within one AudioTrack queue.
+for variant in gap shortgap; do
+  end=7
+  if [ "$variant" = shortgap ]; then end=4.4; fi
+  ffmpeg -v error -nostdin -n -i "$source" -c copy \
+    -bsf:a "noise=drop='between(pts*tb,4,$end)'" -fflags +bitexact \
+    "$out/av1-1280x720-$variant.mkv"
+done
