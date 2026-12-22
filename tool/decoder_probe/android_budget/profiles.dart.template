@@ -63,19 +63,21 @@ Future<void> main() async {
   var passed = false;
   try {
     final profile = RegExp(
-      r'^(?:(public|http)-)?(control|software|720|720p30|1080|tail|tailpause|tailspeed|tailrewind)(-soak)?$',
+      r'^(?:(public|http)-)?(control|software|720|720p30|1080|tail|silent)(pause|speed|rewind)?(-soak)?$',
     ).firstMatch(label ?? '');
     if (profile == null) throw ArgumentError('unknown profile');
     final public = profile[1] != null;
     final mode = profile[2]!;
-    final soak = profile[3] != null;
-    final tail = mode.startsWith('tail');
-    if (tail && soak) throw ArgumentError('expected short case');
-    if (tail && mode != 'tail' && profile[1] == 'http') {
-      throw ArgumentError('use local playback for tail controls');
+    final control = profile[3];
+    final soak = profile[4] != null;
+    final silent = mode == 'silent';
+    final checkTimeline = mode == 'tail' || silent;
+    if (checkTimeline && soak) throw ArgumentError('expected short case');
+    if (control != null && (!checkTimeline || profile[1] == 'http')) {
+      throw ArgumentError('expected local tail or silent case');
     }
-    final variant = tail
-        ? '1280x720-tail'
+    final variant = checkTimeline
+        ? '1280x720-$mode'
         : const {
             '720': '1280x720',
             '720p30': '1280x720-30',
@@ -124,11 +126,11 @@ Future<void> main() async {
     var tailAdvanced = false;
     var lastSample = -1;
     while (timer.elapsed.inSeconds <
-        (soak ? 600 : (mode == 'tailrewind' ? 25 : 20))) {
+        (soak ? 600 : (control == 'rewind' ? 25 : 20))) {
       final state = player.state;
       final pos = state.timeline.position.inMilliseconds;
       if (state.failure != null) throw StateError(state.failure!.code);
-      if (tail && timer.elapsedMilliseconds - lastSample >= 200) {
+      if (checkTimeline && timer.elapsedMilliseconds - lastSample >= 200) {
         lastSample = timer.elapsedMilliseconds;
         _record({'elapsedMs': lastSample, 'timelineMs': pos});
         if (pos >= 8500 && pos < 11500) tailAdvanced = true;
@@ -138,7 +140,9 @@ Future<void> main() async {
               (mode == 'control' ? 'hardware' : 'software') ||
           (av1 && state.decoderIdentity != 'c2.android.av1-dav1d.decoder') ||
           (mode == 'software' && state.decoderIdentity != 'ffmpeg-h264') ||
-          !state.audioTracks.any((t) => t.isSelected)) {
+          (silent
+              ? state.audioTracks.isNotEmpty
+              : !state.audioTracks.any((t) => t.isSelected))) {
         throw StateError('unexpected session, audio selection or decoder');
       }
       if (timer.elapsed.inSeconds >= next) {
@@ -176,10 +180,10 @@ Future<void> main() async {
         }
         marker++;
       }
-      if (tail && mode != 'tail' && controlMs == null && pos >= 7000) {
+      if (control != null && controlMs == null && pos >= 7000) {
         controlMs = pos;
         controlTime = timer.elapsedMilliseconds;
-        if (mode == 'tailpause') {
+        if (control == 'pause') {
           await session.pause();
           await Future<void>.delayed(const Duration(milliseconds: 200));
           final start = player.state.timeline.position.inMilliseconds;
@@ -190,7 +194,7 @@ Future<void> main() async {
             throw StateError('tail pause drift');
           }
           await session.play();
-        } else if (mode == 'tailrewind') {
+        } else if (control == 'rewind') {
           await session.seekTo(const Duration(seconds: 2));
           await session.play();
           final resumed = await player.states
@@ -247,16 +251,21 @@ Future<void> main() async {
         throw StateError('missing seek or range response');
       }
     }
-    if (tail) {
+    if (checkTimeline) {
       final end = player.state.timeline.position.inMilliseconds;
-      _record({'finalPositionMs': end, 'tailAdvanced': tailAdvanced});
+      _record({
+        'finalPositionMs': end,
+        'tailAdvanced': tailAdvanced,
+        'audioTracks': player.state.audioTracks.length,
+        'naturalEnd': completed,
+      });
       if (!tailAdvanced ||
           (end - 12000).abs() > 200 ||
-          (mode != 'tail' && controlMs == null)) {
+          (control != null && controlMs == null)) {
         throw StateError('video tail clock');
       }
-      if (mode == 'tailspeed' || mode == 'tailpause') {
-        final expected = mode == 'tailspeed'
+      if (control == 'speed' || control == 'pause') {
+        final expected = control == 'speed'
             ? (12000 - controlMs!) ~/ 2
             : 12000 - controlMs! + 1000;
         final actual = timer.elapsedMilliseconds - controlTime!;

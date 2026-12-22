@@ -17,7 +17,7 @@ cd build/profile-retest/host
 flutter pub get --offline
 flutter build apk --release --no-pub --target-platform android-arm64 --target lib/profiles.dart
 shasum -a 256 build/app/outputs/flutter-apk/app-release.apk
-shasum -a 256 assets/test_media/format_matrix/{ps-avc-mp3.mpg,av1-1280x720.mkv,av1-1280x720-30.mkv,av1-1280x720-tail.mkv,av1-1920x1080.mkv}
+shasum -a 256 assets/test_media/format_matrix/{ps-avc-mp3.mpg,av1-1280x720.mkv,av1-1280x720-30.mkv,av1-1280x720-tail.mkv,av1-1280x720-silent.mkv,av1-1920x1080.mkv}
 adb install build/app/outputs/flutter-apk/app-release.apk
 ```
 
@@ -45,21 +45,23 @@ installed for the run with `adb uninstall "$pkg"`.
 | `tail`, `public-tail` | 12 s of AV1 video with only the first 5 s of Opus, observed through native and regular playback respectively |
 | `public-tailpause`, `public-tailspeed`, `public-tailrewind` | At 7 s pause for 1 s, switch to 2×, or seek to 2 s and play through the tail again |
 | `http-tail` | Seek from the audio portion to 8 s, beyond the final audio packet, after rejecting a hardware-only load |
+| `silent`, `public-silent`, `http-silent` | 720p30 video with the audio stream removed, including an HTTP seek to 8 s |
+| `public-silentpause`, `public-silentspeed`, `public-silentrewind` | Repeat the pause, 2× and backward seek checks without an audio clock |
 
-The tail cases are short runs only. Require a public timeline sample between
+The tail and silent cases are short runs only. Require a public timeline sample between
 8.5 and 11.5 s and completion within 200 ms of the video duration. Check that
 the pause holds to within 50 ms, the pause and rate tests finish within 750 ms
-of the expected remaining time, and the rewind reaches the original audio
-portion within 4 s. For `tail`, the raw audio head should stop near 5 s while
+of the expected remaining time, and the rewind reaches a playing position
+in [2.35, 4) s within 4 s. For `tail`, the raw audio head should stop near 5 s while
 video PTS and the playback position continue to the last video frame. Exclude
 the silent interval from audio sync comparisons.
 
-The app sets its own volume to zero. Append `-soak` to local cases for
+The app sets its own volume to zero. Append `-soak` to other local cases for
 600 seconds of repeated seeks. The H.264 loop normally
 seeks at 3 seconds before the last white marker. The AV1 loop seeks at 11
 seconds. Short runs require natural completion. Each run checks session
 continuity, decoder, audio selection, composited center pixels and thermal
-status. PixelCopy reads the Flutter surface. The per-channel tolerance is 24.
+status. Silent cases require an empty audio track list. PixelCopy reads the Flutter surface. The per-channel tolerance is 24.
 For the generated AV1 fixture, check reference RGB using the BT.709 matrix.
 
 ```sh
@@ -69,15 +71,18 @@ ffmpeg -v error -i assets/test_media/format_matrix/av1-1280x720.mkv \
 ```
 
 Separately inspect `YlBudgetProbe` for the native AV1 cases. A complete
-12-second fixture yields 288 frames at 24 fps or 360 at 30 fps, increasing AudioTrack head times in
-microseconds and a 997 Hz tone. Estimate frequency from `48000 * up / audio`
+12-second fixture yields 288 frames at 24 fps or 360 at 30 fps. When audio
+is present, look for increasing AudioTrack head times in microseconds and
+a 997 Hz tone. Estimate frequency from `48000 * up / audio`
 where `up` counts positive crossings on channel one and `audio` counts PCM
 sample frames. Check sustained CPU from differences in `cpuMs` over `ms`
 between samples. PSS is in KiB. None of these signals measure speaker
 output or CPU and memory inside Android's media service.
 
-Native AV1 runs log `sync` for up to 360 frames with an available audio
-head. For an uninterrupted short run, compare `pts - head` in microseconds
+Native AV1 runs log `sync` for up to 360 frames. For `silent`, verify 360
+increasing video timestamps, zero decoded PCM frames and `head=null`.
+Compare successive `t` values, including the final frames, to check pacing.
+For an uninterrupted run with audio, compare `pts - head` in microseconds
 and successive `t` values in elapsed milliseconds. The head comes from the
 scheduling pass before interpolation. The callback records submission to
 the surface. Neither timestamp identifies when a viewer sees or hears a

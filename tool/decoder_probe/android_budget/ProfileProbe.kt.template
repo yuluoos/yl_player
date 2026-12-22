@@ -53,8 +53,9 @@ private class Probe {
         frames++
         // Keep long runs bounded. The clock sample is the AudioTrack head
         // from this worker's scheduling pass, before interpolation.
-        if (frames <= 360 && head >= 0) {
-            Log.i("YlBudgetProbe", "sync t=${android.os.SystemClock.elapsedRealtime()} pts=$pts head=$head")
+        if (frames <= 360) {
+            val consumed = head.takeIf { it >= 0 }
+            Log.i("YlBudgetProbe", "sync t=${android.os.SystemClock.elapsedRealtime()} pts=$pts head=$consumed")
         }
         if (frames == 1 || frames % 24 == 0)
             Log.i("YlBudgetProbe", "frames=$frames pts=$pts head=$head audio=$audio up=$crossings")

@@ -19,3 +19,7 @@ done
 source="$out/av1-1280x720-30.mkv"
 ffmpeg -v error -nostdin -n -i "$source" -t 5 -i "$source" \
   -map 0:v:0 -map 1:a:0 -c copy -fflags +bitexact "$out/av1-1280x720-tail.mkv"
+
+# A file without an audio stream has no AudioTrack clock at any point.
+ffmpeg -v error -nostdin -n -i "$source" -map 0:v:0 -c copy -fflags +bitexact \
+  "$out/av1-1280x720-silent.mkv"
