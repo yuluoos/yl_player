@@ -135,6 +135,31 @@ class YlCoreFrameHealthTest {
             assertEquals(1, core.value("adaptiveDowngradeCount"))
         }
 
+    @Test fun `moderate trim keeps recovered DASH adaptive until running low pressure arrives`() =
+        withCore(coreSource = source().copy(format = AndroidMediaFormat.DASH)) { core, player, _ ->
+            ready(core, player)
+            val control = core.value("loadControl") as YlAdaptiveLoadControl
+            val budget = control.targetBufferBytes
+            val selector = core.value("trackSelector") as YlFixedVideoTrackSelector
+            clearInvocations(selector)
+            fun trim(level: Int) = handleAndroidTrimMemory(level, core::handleRunningLowMemory, core::releaseForLifecycle)
+
+            trim(5)
+            trim(9)
+            assertEquals(budget / 4 * 3, control.targetBufferBytes)
+            assertNull(core.value("memoryBitrateCeiling"))
+            assertEquals(0, core.value("adaptiveDowngradeCount"))
+            verify(selector, never()).buildUponParameters()
+
+            // A moderate warning must not consume the cooldown for a subsequent low warning.
+            trim(10)
+            assertEquals(1_000_000, core.value("memoryBitrateCeiling"))
+            assertEquals(1, core.value("adaptiveDowngradeCount"))
+            trim(5)
+            assertEquals(1_000_000, core.value("memoryBitrateCeiling"))
+            assertEquals(budget / 4 * 3, control.targetBufferBytes)
+        }
+
     @Test fun `foreground restores ABR eligibility with the memory budget and keeps host limits`() =
         checkMemoryRestore(AndroidMediaFormat.HLS, host = 2_500_000)
 

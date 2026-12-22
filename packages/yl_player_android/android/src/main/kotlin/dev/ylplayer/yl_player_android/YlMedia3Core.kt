@@ -1368,10 +1368,10 @@ internal class YlMedia3Core(
         }
     }
 
-    fun handleRunningLowMemory() {
+    fun handleRunningLowMemory(limitVideo: Boolean = true) {
         if (disposed || !active || stopped) return
         loadControl.shrinkForMemoryPressure()
-        maybeEvaluateHealth(memoryPressure = true)
+        if (limitVideo) maybeEvaluateHealth(memoryPressure = true)
         emitState()
     }
 

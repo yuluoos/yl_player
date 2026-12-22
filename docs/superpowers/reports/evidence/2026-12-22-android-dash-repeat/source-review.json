@@ -1,0 +1,890 @@
+{
+  "source": "ad30d63714a1c6f70e7e58d4dad6340b76f83727c2b982b693ab6427f5110e20",
+  "previousSource": "9b0e4d645872d1a3e255bd6392167e73e2a4eddd2a39a5903a6554a794fc6feb",
+  "baselineCommit": "ddf623d898478833f4e9648cbd7a587504743923",
+  "changedProductFiles": [
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlAndroidMemoryPolicy.kt",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3Core.kt",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3Engine.kt"
+  ],
+  "scope": [
+    "Android memory dispatch, Media3 engine forwarding and core handling changed. No Apple, shared API, schema, binary, dependency, buffer profile or networking changes. Apple declarations retain their reviewed inputs.",
+    "Android REG-BUF, REG-DEC and ERR-08: all running pressure levels still shrink the allocator once. A moderate notification does not request a persistent cap or consume its cooldown. Low and critical pressure still engage the existing health monitor. No change to sustained frame or rebuffer protection, codec retries or decoder budgets. Checked the live source and test inputs against the baseline commit before rebinding the two affected declarations.",
+    "Android CAP-DASH and CAP-PERIOD: reviewed period transitions and real-device muted multi-period DASH under a controlled callback and a clean replay. Manifest parsing, segment errors, track identity, host limits and fixed intent remain unchanged. Adaptive handoff across real networks remains outside this run.",
+    "Android REG-API, REG-AUDIO, REG-LIFE, REG-NET and ERR-01 to ERR-06 / ERR-09 to ERR-12 retain command contracts, failure mapping, focus, lifecycle, worker ownership and network policies. Only severity propagation on the existing engine worker changed. Background release and foreground restore paths unchanged.",
+    "All 52 preceding declarations and their bound artifacts reviewed. This is a scoped revalidation, not a full device rerun. Duplicate reports at the per-declaration artifact limit remain directly hash checked by the inventory."
+  ],
+  "updatedInputs": {
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3Core.kt": {
+      "previous": "57d65377ca2b159d2e2cf79ce2f5b84a131b747c41ac8bc8a32f184fcf63b0e6",
+      "current": "82dc93b7a83f32764eb306a4af99fddf39c67ded069a507ac97105c6f89d64d6"
+    },
+    "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlCoreFrameHealthTest.kt": {
+      "previous": "51b81316ba7183eb39ee90ad935be26872d851bf83f6171819abc8b87b3b0186",
+      "current": "bf7c0b219bdd710e50b51f795f182a7a9648f992fc9cb715aedb42a80993e5a7"
+    }
+  },
+  "reviewed": [
+    {
+      "platform": "android",
+      "requirement": "CAP-DASH",
+      "previousAcceptance": "android-cap-dash-route-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-route-abr/acceptance/android-cap-dash.json",
+        "sha256": "910c8af9e417539502b7a25e4c7d86e7b46d469904881dec50b0328bf1889ac2",
+        "kind": "acceptance"
+      },
+      "artifacts": 47
+    },
+    {
+      "platform": "android",
+      "requirement": "CAP-PERIOD",
+      "previousAcceptance": "android-cap-period-route-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-route-abr/acceptance/android-cap-period.json",
+        "sha256": "1f6328c967c489ceb2278ad855ea60474829d0e7c2df6eeede77f290180acb99",
+        "kind": "acceptance"
+      },
+      "artifacts": 50
+    },
+    {
+      "platform": "ios",
+      "requirement": "CAP-RTMP",
+      "previousAcceptance": "ios-cap-rtmp-route-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-route-abr/acceptance/ios-cap-rtmp.json",
+        "sha256": "9575c1d16deff8083475b006b95cf5ac48808bf7b516f6eadbe736f35dae5f2c",
+        "kind": "acceptance"
+      },
+      "artifacts": 70
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-01",
+      "previousAcceptance": "android-err-01-route-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-route-abr/acceptance/android-err-01.json",
+        "sha256": "7607378fb846f63d287ff56967af7749978c0ea3000459a334dd4a0860605f47",
+        "kind": "acceptance"
+      },
+      "artifacts": 85
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-01",
+      "previousAcceptance": "ios-err-01-route-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-route-abr/acceptance/ios-err-01.json",
+        "sha256": "5f86892e4ba9b130de2390101cd0f81ace68497752810ed670816beb3cf8c460",
+        "kind": "acceptance"
+      },
+      "artifacts": 80
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-01",
+      "previousAcceptance": "macos-err-01-route-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-route-abr/acceptance/macos-err-01.json",
+        "sha256": "63cdec122384dad4aa0da971ab3f97652bf8a028f5c52df0322accf0f23ca3e3",
+        "kind": "acceptance"
+      },
+      "artifacts": 80
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-02",
+      "previousAcceptance": "android-err-02-route-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-route-abr/acceptance/android-err-02.json",
+        "sha256": "11abb539260a449131e3d0581e343c767486d692b5996c2b24ea29253a13dc98",
+        "kind": "acceptance"
+      },
+      "artifacts": 78
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-02",
+      "previousAcceptance": "ios-err-02-route-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-route-abr/acceptance/ios-err-02.json",
+        "sha256": "f7d178d25b251dec643d6e63e5ad5020822fa2f552ff4546af6540279d9b1c1c",
+        "kind": "acceptance"
+      },
+      "artifacts": 88
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-02",
+      "previousAcceptance": "macos-err-02-route-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-route-abr/acceptance/macos-err-02.json",
+        "sha256": "1f7729709258241af4a03af44825e15ca1cd63f0c1ffcf93822eb29066849093",
+        "kind": "acceptance"
+      },
+      "artifacts": 82
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-03",
+      "previousAcceptance": "android-err-03-route-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-route-abr/acceptance/android-err-03.json",
+        "sha256": "28bcb6a23dbb719e117b428f47b0924e2d96d61628c8309642f5920c6e8f55dd",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-03",
+      "previousAcceptance": "ios-err-03-route-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-route-abr/acceptance/ios-err-03.json",
+        "sha256": "a68c65313b3bd6efe17b5f11d39227e2cbd71dd8d0bc125c885cc07d6deec7ca",
+        "kind": "acceptance"
+      },
+      "artifacts": 87
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-03",
+      "previousAcceptance": "macos-err-03-route-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-route-abr/acceptance/macos-err-03.json",
+        "sha256": "2334733cb46a76764e6b41c17c98d04959be48cb480dee7c7f7c4ceb45c81e8b",
+        "kind": "acceptance"
+      },
+      "artifacts": 81
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-04",
+      "previousAcceptance": "android-err-04-route-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-route-abr/acceptance/android-err-04.json",
+        "sha256": "e1f10fbdb3492a12a13098e1bb91340ce7d9ab2c03c0900e04a229ee625149d7",
+        "kind": "acceptance"
+      },
+      "artifacts": 91
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-04",
+      "previousAcceptance": "ios-err-04-route-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-route-abr/acceptance/ios-err-04.json",
+        "sha256": "0cb971ee05b3655566c6f18c1072ec559a0dce9f9fd515587b208d7232aad071",
+        "kind": "acceptance"
+      },
+      "artifacts": 81
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-04",
+      "previousAcceptance": "macos-err-04-route-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-route-abr/acceptance/macos-err-04.json",
+        "sha256": "d3a95a8fb894fbae600bf3a65cadccd1ba233b0f6c820cf02689274dfaca8ce9",
+        "kind": "acceptance"
+      },
+      "artifacts": 82
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-05",
+      "previousAcceptance": "android-err-05-route-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-route-abr/acceptance/android-err-05.json",
+        "sha256": "cd8bbd156c12fd52db200ed9e7f0e5ecbd3157a34cb61b7f6042e4ea6ab8b7e2",
+        "kind": "acceptance"
+      },
+      "artifacts": 91
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-05",
+      "previousAcceptance": "ios-err-05-route-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-route-abr/acceptance/ios-err-05.json",
+        "sha256": "0fff705dee724d9d9671da89b295780fa5f6bdcca18c31f9ae0f0dad0f29d258",
+        "kind": "acceptance"
+      },
+      "artifacts": 81
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-05",
+      "previousAcceptance": "macos-err-05-route-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-route-abr/acceptance/macos-err-05.json",
+        "sha256": "dc416b57058c959466b73fcf8ceb39a2e8d147700f5a589b26cbe0583e514ed6",
+        "kind": "acceptance"
+      },
+      "artifacts": 82
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-06",
+      "previousAcceptance": "android-err-06-route-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-route-abr/acceptance/android-err-06.json",
+        "sha256": "27fc5237479d6fb2a97303d97226e33e7146d48271ce90eb7b3ad037a971a602",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-06",
+      "previousAcceptance": "ios-err-06-route-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-route-abr/acceptance/ios-err-06.json",
+        "sha256": "6c57338a1a3f8e2422abf2717a04185f31ad37341653597c05ac6ea10811b5aa",
+        "kind": "acceptance"
+      },
+      "artifacts": 82
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-06",
+      "previousAcceptance": "macos-err-06-route-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-route-abr/acceptance/macos-err-06.json",
+        "sha256": "ebd127f6510b8d656bfba7975a315be98fed337562082d0e5432c00d5623596e",
+        "kind": "acceptance"
+      },
+      "artifacts": 82
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-08",
+      "previousAcceptance": "android-err-08-route-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-route-abr/acceptance/android-err-08.json",
+        "sha256": "f66427e335c55caf954b6c2b9588eeba1d0c844c4640a8f7d5a0a2394b765835",
+        "kind": "acceptance"
+      },
+      "artifacts": 17
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-08",
+      "previousAcceptance": "ios-err-08-route-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-route-abr/acceptance/ios-err-08.json",
+        "sha256": "744e7d5eaf71e97640969236f819dab2468133c1c1422a5165cba8a53c96c17d",
+        "kind": "acceptance"
+      },
+      "artifacts": 86
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-08",
+      "previousAcceptance": "macos-err-08-route-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-route-abr/acceptance/macos-err-08.json",
+        "sha256": "eb795553d28ea8e61f98e8408142a40eeb390617f4778425039b714d1be8caf0",
+        "kind": "acceptance"
+      },
+      "artifacts": 83
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-09",
+      "previousAcceptance": "android-err-09-route-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-route-abr/acceptance/android-err-09.json",
+        "sha256": "307ed962354918e8c364307bd3271e0ddc8508360b01e6d64c0f40ae6a13a4e3",
+        "kind": "acceptance"
+      },
+      "artifacts": 80
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-09",
+      "previousAcceptance": "ios-err-09-route-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-route-abr/acceptance/ios-err-09.json",
+        "sha256": "1d1fad9175180c09103379da9aec14ac3f4dcf9b390ea11bd2a1ff555e7f4256",
+        "kind": "acceptance"
+      },
+      "artifacts": 71
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-09",
+      "previousAcceptance": "macos-err-09-route-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-route-abr/acceptance/macos-err-09.json",
+        "sha256": "6fa836355304ac999c25f445f3ee04e0c715d55e96a798d25540614b923c55cd",
+        "kind": "acceptance"
+      },
+      "artifacts": 71
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-10",
+      "previousAcceptance": "android-err-10-route-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-route-abr/acceptance/android-err-10.json",
+        "sha256": "28b4358062e35504d68786e87374aba2d4917e4ed03960ad4a1c836b03fc7d2b",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-10",
+      "previousAcceptance": "ios-err-10-route-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-route-abr/acceptance/ios-err-10.json",
+        "sha256": "65ef667e8d70bf517f45aa198db0178f64c6d2ec6a96cba490fa22cf65cbc217",
+        "kind": "acceptance"
+      },
+      "artifacts": 80
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-10",
+      "previousAcceptance": "macos-err-10-route-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-route-abr/acceptance/macos-err-10.json",
+        "sha256": "cf7fb92f60ba4c15ea329a071e8be0d9367a5ab8b169fafb637b438516b34ae5",
+        "kind": "acceptance"
+      },
+      "artifacts": 80
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-11",
+      "previousAcceptance": "android-err-11-route-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-route-abr/acceptance/android-err-11.json",
+        "sha256": "74d07de1d630a0effc19cf62cdba1aee1130363fb3514758d4677c7aa7efd30a",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-11",
+      "previousAcceptance": "ios-err-11-route-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-route-abr/acceptance/ios-err-11.json",
+        "sha256": "34bf2c11f1d2c79537fb7a690a0a3479cfb0bdcd0103e75eaf2bcc87e078ba3e",
+        "kind": "acceptance"
+      },
+      "artifacts": 80
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-11",
+      "previousAcceptance": "macos-err-11-route-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-route-abr/acceptance/macos-err-11.json",
+        "sha256": "ed8da9be0d6b8f3a166bec53ebb05d1799ee690fcc720271023fc07644e23f73",
+        "kind": "acceptance"
+      },
+      "artifacts": 80
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-12",
+      "previousAcceptance": "android-err-12-route-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-route-abr/acceptance/android-err-12.json",
+        "sha256": "46d57702792b65ace19b193c9f76a5b7cf5c52646785115d85ef0edfb7af1a24",
+        "kind": "acceptance"
+      },
+      "artifacts": 78
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-12",
+      "previousAcceptance": "ios-err-12-route-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-route-abr/acceptance/ios-err-12.json",
+        "sha256": "b7aacd3ec27941290f68221cf4fde41e58b84b03194a1debf6f8210c51fc395a",
+        "kind": "acceptance"
+      },
+      "artifacts": 92
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-12",
+      "previousAcceptance": "macos-err-12-route-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-route-abr/acceptance/macos-err-12.json",
+        "sha256": "a7b5ff5ad92ef21f5f397d58dc3e444622ec40217b3ddabb87d27b0da88bd0d0",
+        "kind": "acceptance"
+      },
+      "artifacts": 83
+    },
+    {
+      "platform": "android",
+      "requirement": "REG-API",
+      "previousAcceptance": "android-reg-api-route-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-route-abr/acceptance/android-reg-api.json",
+        "sha256": "d05e98951caee93336717fa43ac38eb85d7b9479cb44d73f816f4c6196e226a2",
+        "kind": "acceptance"
+      },
+      "artifacts": 98
+    },
+    {
+      "platform": "ios",
+      "requirement": "REG-API",
+      "previousAcceptance": "ios-reg-api-route-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-route-abr/acceptance/ios-reg-api.json",
+        "sha256": "155d95fc3cdad67b816a1e56e904d76cc43ebd034846ba6c5ae813dcf93f8e03",
+        "kind": "acceptance"
+      },
+      "artifacts": 95
+    },
+    {
+      "platform": "macos",
+      "requirement": "REG-API",
+      "previousAcceptance": "macos-reg-api-route-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-route-abr/acceptance/macos-reg-api.json",
+        "sha256": "ab64d651b0994c7f77e0d42a87ce9b3da0ecbbc3cab0404575c5ae6ad6708297",
+        "kind": "acceptance"
+      },
+      "artifacts": 82
+    },
+    {
+      "platform": "android",
+      "requirement": "REG-AUDIO",
+      "previousAcceptance": "android-reg-audio-route-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-route-abr/acceptance/android-reg-audio.json",
+        "sha256": "3a773d002e2651c0789f3277188aea1741e98b20cbad2d31ca708dee56ed05dd",
+        "kind": "acceptance"
+      },
+      "artifacts": 27
+    },
+    {
+      "platform": "android",
+      "requirement": "REG-BUF",
+      "previousAcceptance": "android-reg-buf-route-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-route-abr/acceptance/android-reg-buf.json",
+        "sha256": "1f08db74f28f91973c3d0429fb13e377939cea337643ed3a391d4e46767de492",
+        "kind": "acceptance"
+      },
+      "artifacts": 57
+    },
+    {
+      "platform": "ios",
+      "requirement": "REG-BUF",
+      "previousAcceptance": "ios-reg-buf-route-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-route-abr/acceptance/ios-reg-buf.json",
+        "sha256": "64c79822d1f089904035707ff28ccd7987e0dfab97091344f423027fffd4be3b",
+        "kind": "acceptance"
+      },
+      "artifacts": 94
+    },
+    {
+      "platform": "macos",
+      "requirement": "REG-BUF",
+      "previousAcceptance": "macos-reg-buf-route-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-route-abr/acceptance/macos-reg-buf.json",
+        "sha256": "262c8909ad96231fea3c3f46fd33dc1c45858e6fecc87a39d9c03254942fd3b2",
+        "kind": "acceptance"
+      },
+      "artifacts": 81
+    },
+    {
+      "platform": "android",
+      "requirement": "REG-DEC",
+      "previousAcceptance": "android-reg-dec-route-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-route-abr/acceptance/android-reg-dec.json",
+        "sha256": "ecdb8c02c019abc235439518497c6f7d36fbcf24c51aa9d1988972bbed81ce4e",
+        "kind": "acceptance"
+      },
+      "artifacts": 17
+    },
+    {
+      "platform": "ios",
+      "requirement": "REG-DEC",
+      "previousAcceptance": "ios-reg-dec-route-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-route-abr/acceptance/ios-reg-dec.json",
+        "sha256": "13838efe4e55cf22a0cd767d4d04050c41f633d11ccfe9c10a81283331cef309",
+        "kind": "acceptance"
+      },
+      "artifacts": 89
+    },
+    {
+      "platform": "macos",
+      "requirement": "REG-DEC",
+      "previousAcceptance": "macos-reg-dec-route-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-route-abr/acceptance/macos-reg-dec.json",
+        "sha256": "193aeb470ec0d5c9b92803c41dd2eec3ddf017066eb9375ee7d92681937b19f5",
+        "kind": "acceptance"
+      },
+      "artifacts": 82
+    },
+    {
+      "platform": "android",
+      "requirement": "REG-LIFE",
+      "previousAcceptance": "android-reg-life-route-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-route-abr/acceptance/android-reg-life.json",
+        "sha256": "7fab64cd909b4f8518876951396b9f26d57fc8dfcfb332d902c0c311131bef70",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "ios",
+      "requirement": "REG-LIFE",
+      "previousAcceptance": "ios-reg-life-route-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-route-abr/acceptance/ios-reg-life.json",
+        "sha256": "c4af3b850f4309650d0fd7c601060d032fe21382faa3cdc368a1ba2599389e8e",
+        "kind": "acceptance"
+      },
+      "artifacts": 98
+    },
+    {
+      "platform": "macos",
+      "requirement": "REG-LIFE",
+      "previousAcceptance": "macos-reg-life-route-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-route-abr/acceptance/macos-reg-life.json",
+        "sha256": "e4e24cdebd714be8757c7001fec934cea42fb5152b787bb3146d195d7a338ea0",
+        "kind": "acceptance"
+      },
+      "artifacts": 86
+    },
+    {
+      "platform": "android",
+      "requirement": "REG-NET",
+      "previousAcceptance": "android-reg-net-route-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-route-abr/acceptance/android-reg-net.json",
+        "sha256": "415160271bbb6de764a69cf97a5a387095d204d3fa0e20eadeef8aef845e74c4",
+        "kind": "acceptance"
+      },
+      "artifacts": 99
+    },
+    {
+      "platform": "ios",
+      "requirement": "REG-NET",
+      "previousAcceptance": "ios-reg-net-route-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-route-abr/acceptance/ios-reg-net.json",
+        "sha256": "7988fb484dbcfdbf826952ae008c02b1e32cec3170de9f02e9b9fd37d7c07ce4",
+        "kind": "acceptance"
+      },
+      "artifacts": 91
+    },
+    {
+      "platform": "macos",
+      "requirement": "REG-NET",
+      "previousAcceptance": "macos-reg-net-route-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-route-abr/acceptance/macos-reg-net.json",
+        "sha256": "e4535b7a1c2d0359097ee9f5ffaf25121f1f1b714fab9f4c290fc5be568ab7b2",
+        "kind": "acceptance"
+      },
+      "artifacts": 83
+    }
+  ],
+  "alsoIndexedReports": {
+    "android-cap-abr": [
+      "p01"
+    ],
+    "android-err-03": [
+      "android-mitv-release-consumer-403-20261202",
+      "android-mitv-http-403-20261202",
+      "apple-1202-source-review",
+      "source-review-1220",
+      "release-tests-1220",
+      "release-revalidation-1220",
+      "resolver-release-inputs-20261218",
+      "apple-live-handoff-1220",
+      "dolby-rejection-1220",
+      "dolby-rejection-checks-1220",
+      "retry-diagnostics-1220",
+      "retry-diagnostics-checks-1220",
+      "dash-subtitle-recovery-1220",
+      "dash-subtitle-recovery-checks-1220",
+      "ios-hls-review-1221",
+      "ios-hls-refill-1221",
+      "ios-cycle-source-1221",
+      "ios-cycle-1221",
+      "ios-audio-qos-1221-source",
+      "ios-audio-qos-1221-review",
+      "ios-dash-sync-1221-source",
+      "ios-dash-sync-1221-review",
+      "android-dash-recovery-1221",
+      "android-avc-focus-1221",
+      "android-dash-replay-1221",
+      "android-dash-abr-1221",
+      "android-dash-timeout-1221",
+      "android-live-catch-up-1221",
+      "android-rtmp-recovery-1221",
+      "android-hls-abr-1221",
+      "android-hls-low-latency-1221",
+      "android-memory-decoder-1222",
+      "android-route-abr-1222"
+    ],
+    "android-err-06": [
+      "android-mitv-distribution-rtmp-20261202",
+      "apple-1202-source-review",
+      "source-review-1220",
+      "release-tests-1220",
+      "release-revalidation-1220",
+      "apple-live-handoff-1220",
+      "dolby-rejection-1220",
+      "dolby-rejection-checks-1220",
+      "retry-diagnostics-1220",
+      "retry-diagnostics-checks-1220",
+      "dash-subtitle-recovery-1220",
+      "dash-subtitle-recovery-checks-1220",
+      "ios-hls-review-1221",
+      "ios-hls-refill-1221",
+      "ios-cycle-source-1221",
+      "ios-cycle-1221",
+      "ios-audio-qos-1221-source",
+      "ios-audio-qos-1221-review",
+      "ios-dash-sync-1221-source",
+      "ios-dash-sync-1221-review",
+      "android-dash-recovery-1221",
+      "android-avc-focus-1221",
+      "android-dash-replay-1221",
+      "android-dash-abr-1221",
+      "android-dash-timeout-1221",
+      "android-live-catch-up-1221",
+      "android-rtmp-recovery-1221",
+      "android-hls-abr-1221",
+      "android-hls-low-latency-1221",
+      "android-memory-decoder-1222",
+      "android-route-abr-1222"
+    ],
+    "android-err-10": [
+      "android-mitv-signed-subtitle-boundaries-20261202",
+      "android-mitv-signed-subtitle-window-fix-20261202",
+      "android-mitv-final-manual-subtitles-20261202",
+      "apple-1202-source-review",
+      "source-review-1220",
+      "release-tests-1220",
+      "release-revalidation-1220",
+      "apple-live-handoff-1220",
+      "dolby-rejection-1220",
+      "dolby-rejection-checks-1220",
+      "retry-diagnostics-1220",
+      "retry-diagnostics-checks-1220",
+      "dash-subtitle-recovery-1220",
+      "dash-subtitle-recovery-checks-1220",
+      "ios-hls-review-1221",
+      "ios-hls-refill-1221",
+      "ios-cycle-source-1221",
+      "ios-cycle-1221",
+      "ios-audio-qos-1221-source",
+      "ios-audio-qos-1221-review",
+      "ios-dash-sync-1221-source",
+      "ios-dash-sync-1221-review",
+      "android-dash-recovery-1221",
+      "android-avc-focus-1221",
+      "android-dash-replay-1221",
+      "android-dash-abr-1221",
+      "android-dash-timeout-1221",
+      "android-live-catch-up-1221",
+      "android-rtmp-recovery-1221",
+      "android-hls-abr-1221",
+      "android-hls-low-latency-1221",
+      "android-memory-decoder-1222",
+      "android-route-abr-1222"
+    ],
+    "android-err-11": [
+      "android-mitv-distribution-err11-err01-20261202",
+      "android-mitv-release-live-errors-20261202",
+      "apple-1202-source-review",
+      "source-review-1220",
+      "release-tests-1220",
+      "release-revalidation-1220",
+      "apple-live-handoff-1220",
+      "dolby-rejection-1220",
+      "dolby-rejection-checks-1220",
+      "retry-diagnostics-1220",
+      "retry-diagnostics-checks-1220",
+      "dash-subtitle-recovery-1220",
+      "dash-subtitle-recovery-checks-1220",
+      "ios-hls-review-1221",
+      "ios-hls-refill-1221",
+      "ios-cycle-source-1221",
+      "ios-cycle-1221",
+      "ios-audio-qos-1221-source",
+      "ios-audio-qos-1221-review",
+      "ios-dash-sync-1221-source",
+      "ios-dash-sync-1221-review",
+      "android-dash-recovery-1221",
+      "android-avc-focus-1221",
+      "android-dash-replay-1221",
+      "android-dash-abr-1221",
+      "android-dash-timeout-1221",
+      "android-live-catch-up-1221",
+      "android-rtmp-recovery-1221",
+      "android-hls-abr-1221",
+      "android-hls-low-latency-1221",
+      "android-memory-decoder-1222",
+      "android-route-abr-1222"
+    ],
+    "android-reg-api": [
+      "apple-1202-source-review",
+      "source-review-1220",
+      "release-tests-1220",
+      "release-revalidation-1220",
+      "controller-disposal-20261218",
+      "apple-live-handoff-1220",
+      "dolby-rejection-1220",
+      "dolby-rejection-checks-1220",
+      "retry-diagnostics-1220",
+      "retry-diagnostics-checks-1220",
+      "dash-subtitle-recovery-1220",
+      "dash-subtitle-recovery-checks-1220",
+      "ios-hls-review-1221",
+      "ios-hls-refill-1221",
+      "ios-cycle-source-1221",
+      "ios-cycle-1221",
+      "ios-audio-qos-1221-source",
+      "ios-audio-qos-1221-review",
+      "ios-dash-sync-1221-source",
+      "ios-dash-sync-1221-review",
+      "android-dash-recovery-1221",
+      "android-avc-focus-1221",
+      "android-dash-replay-1221",
+      "android-dash-abr-1221",
+      "android-dash-timeout-1221",
+      "android-live-catch-up-1221",
+      "android-rtmp-recovery-1221",
+      "android-hls-abr-1221",
+      "android-hls-low-latency-1221",
+      "android-memory-decoder-1222",
+      "android-route-abr-1222"
+    ],
+    "android-reg-life": [
+      "apple-1202-source-review",
+      "source-review-1220",
+      "release-tests-1220",
+      "release-revalidation-1220",
+      "controller-disposal-20261218",
+      "apple-live-handoff-1220",
+      "dolby-rejection-1220",
+      "dolby-rejection-checks-1220",
+      "retry-diagnostics-1220",
+      "retry-diagnostics-checks-1220",
+      "dash-subtitle-recovery-1220",
+      "dash-subtitle-recovery-checks-1220",
+      "ios-hls-review-1221",
+      "ios-hls-refill-1221",
+      "ios-cycle-source-1221",
+      "ios-cycle-1221",
+      "ios-audio-qos-1221-source",
+      "ios-audio-qos-1221-review",
+      "ios-dash-sync-1221-source",
+      "ios-dash-sync-1221-review",
+      "android-dash-recovery-1221",
+      "android-avc-focus-1221",
+      "android-dash-replay-1221",
+      "android-dash-abr-1221",
+      "android-dash-timeout-1221",
+      "android-live-catch-up-1221",
+      "android-rtmp-recovery-1221",
+      "android-hls-abr-1221",
+      "android-hls-low-latency-1221",
+      "android-memory-decoder-1222",
+      "android-route-abr-1222"
+    ],
+    "ios-reg-life": [
+      "apple-1202-source-review",
+      "release-revalidation-1220",
+      "source-review-1220",
+      "release-tests-1220",
+      "ios-release-consumers-20261218",
+      "controller-disposal-20261218",
+      "resolver-release-inputs-20261218",
+      "apple-live-handoff-1220",
+      "dolby-rejection-1220",
+      "dolby-rejection-checks-1220",
+      "retry-diagnostics-1220",
+      "retry-diagnostics-checks-1220",
+      "dash-subtitle-recovery-1220",
+      "dash-subtitle-recovery-checks-1220",
+      "ios-hls-review-1221",
+      "ios-hls-refill-1221",
+      "ios-hls-native-1221",
+      "ios-hls-checks-1221",
+      "ios-hls-summary-1221",
+      "ios-cycle-source-1221",
+      "ios-cycle-1221",
+      "ios-cycle-native-1221",
+      "ios-cycle-low-1221",
+      "ios-cycle-smooth-1221",
+      "ios-audio-qos-1221-source",
+      "ios-audio-qos-1221-review",
+      "ios-audio-qos-1221-physical",
+      "ios-audio-qos-1221-focused",
+      "ios-audio-qos-1221-repeat",
+      "ios-dash-sync-1221-source",
+      "ios-dash-sync-1221-review",
+      "ios-dash-sync-1221-physical",
+      "ios-dash-sync-1221-focused",
+      "ios-dash-sync-1221-second",
+      "ios-dash-sync-1221-first",
+      "android-dash-recovery-1221",
+      "android-avc-focus-1221",
+      "android-dash-replay-1221",
+      "android-dash-abr-1221",
+      "android-dash-timeout-1221",
+      "android-live-catch-up-1221",
+      "android-rtmp-recovery-1221",
+      "android-hls-abr-1221",
+      "android-hls-low-latency-1221",
+      "android-memory-decoder-1222",
+      "android-route-abr-1222"
+    ],
+    "android-reg-net": [
+      "apple-1202-source-review",
+      "source-review-1220",
+      "release-tests-1220",
+      "release-revalidation-1220",
+      "resolver-release-inputs-20261218",
+      "apple-live-handoff-1220",
+      "dolby-rejection-1220",
+      "dolby-rejection-checks-1220",
+      "retry-diagnostics-1220",
+      "retry-diagnostics-checks-1220",
+      "dash-subtitle-recovery-1220",
+      "dash-subtitle-recovery-checks-1220",
+      "ios-hls-review-1221",
+      "ios-hls-refill-1221",
+      "ios-cycle-source-1221",
+      "ios-cycle-1221",
+      "ios-audio-qos-1221-source",
+      "ios-audio-qos-1221-review",
+      "ios-dash-sync-1221-source",
+      "ios-dash-sync-1221-review",
+      "android-dash-recovery-1221",
+      "android-avc-focus-1221",
+      "android-dash-replay-1221",
+      "android-dash-abr-1221",
+      "android-dash-timeout-1221",
+      "android-live-catch-up-1221",
+      "android-rtmp-recovery-1221",
+      "android-hls-abr-1221",
+      "android-hls-low-latency-1221",
+      "android-memory-decoder-1222",
+      "android-route-abr-1222"
+    ]
+  }
+}

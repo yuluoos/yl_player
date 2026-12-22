@@ -16,7 +16,13 @@ python3 -B -m unittest discover -s tool/playback_benchmark -p test_release_readi
 
 ## 2026-12-22 发布复核
 
-产品源码清单 `9b0e4d64` 对应 102 行。当前 52 行通过，50 行仍阻止发布。
+产品源码清单 `ad30d637` 对应 102 行。当前 52 行通过，50 行仍阻止发布。
+其中 22 行待完成整组验证，28 行缺少外部条件。
+[OPPO DASH 弱网恢复与前台内存通知复测](../../docs/superpowers/reports/2026-12-22-android-dash-repeat.md)
+修复轻度内存通知在弱网恢复后造成的持续降档。Android 仍有 14 行待完成，
+其中 CAP-ABR 还需验证真实网络交接和更多设备档位。
+
+产品源码清单 `9b0e4d64` 对应 102 行。当时 52 行通过，50 行仍阻止发布。
 其中 22 行待完成整组验证，28 行缺少外部条件。
 [OPPO 前台蓝牙重连和自适应画质复测](../../docs/superpowers/reports/2026-12-22-android-route-abr.md)
 修复蓝牙断开和重连后手动恢复直播时的位置前跳。Android REG-AUDIO 通过，Android 剩余 14 行。

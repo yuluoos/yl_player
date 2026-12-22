@@ -186,7 +186,7 @@ internal class YlMedia3Engine(
     override suspend fun onBackground() { protectedOutput?.suspendPresentation(); onWorker { requireCore().releaseForLifecycle() } }
     override suspend fun onTrimMemory(level: Int) = onWorker {
         handleAndroidTrimMemory(level,
-            shrink = { core?.handleRunningLowMemory() },
+            shrink = { limitVideo -> core?.handleRunningLowMemory(limitVideo) },
             release = { core?.releaseForLifecycle() })
         Unit
     }
