@@ -38,11 +38,14 @@ Future<Map<String, dynamic>> _waitForPlayout(
         (current[key] as int) - (base[key] as int);
     final elapsed = delta('clockMs', first);
     final advance = delta('positionMs', first);
+    final jump = delta('positionMs', previous) - delta('clockMs', previous);
+    if (jump > 250) {
+      debugPrint(
+        'YL_RTMP_START_JUMP=${jsonEncode({'previous': previous, 'current': current, 'jumpMs': jump})}',
+      );
+    }
     expect(elapsed, lessThanOrEqualTo(1500), reason: 'RTMP playout startup');
-    expect(
-      delta('positionMs', previous) - delta('clockMs', previous),
-      lessThanOrEqualTo(250),
-    );
+    expect(jump, lessThanOrEqualTo(250));
     expect((advance - elapsed).abs(), lessThan(1000));
     if (advance >= 100 && delta('rendered', first) > 0) return current;
     previous = current;

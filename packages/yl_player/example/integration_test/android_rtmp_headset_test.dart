@@ -13,12 +13,14 @@ void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   binding.framePolicy = LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
   testWidgets(
+    // The route assertions use AudioTrack state even when the controller is muted.
     'foreground RTMP stays paused when the headset goes away',
     (tester) async {
       final player = await appleController(
         tester,
         audioPolicy: YlAudioPolicy.pluginManagedMediaPlayback,
       );
+      await player.setVolume(0);
       final before = await rtmp.control('normal');
       expect(before['active'], 0);
       final session = await rtmp.render(player);

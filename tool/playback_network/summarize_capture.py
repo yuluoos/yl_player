@@ -66,9 +66,12 @@ def summarize(result, samples, requests, *, exit_code, server_summary=None):
             require(sample.get(key) is None or number(sample[key]))
         geometry = ((sample['width'], sample['height'])
                     if sample['width'] is not None and sample['height'] is not None else None)
-        if geometry is not None and last_geometry is not None and geometry != last_geometry:
-            geometry_switches += 1
-        last_geometry = geometry
+        # Period handoffs may leave dimensions unknown for several polls.
+        # Compare only complete observations without counting the gap itself.
+        if geometry is not None:
+            if last_geometry is not None and geometry != last_geometry:
+                geometry_switches += 1
+            last_geometry = geometry
         if result['mode'] == 'caps':
             if not sample['automatic']:
                 violations.add('caps_selected_fixed_mode')

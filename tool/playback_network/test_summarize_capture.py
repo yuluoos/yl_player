@@ -55,6 +55,19 @@ class SummaryTests(unittest.TestCase):
             with self.subTest(invalid=invalid), self.assertRaises(ValueError):
                 summarize(result, samples, requests, exit_code=0)
 
+    def test_period_gaps_do_not_hide_or_create_observed_geometry_switches(self):
+        result, samples, requests = data()
+        # A Period handoff can clear the dimensions for one or more polls.
+        # The last low rendition reproduces a second drop after recovery.
+        sizes = [(None, None), (640, 360), (None, None), (640, 360),
+                 (320, 180), (None, 180), (640, None), (640, 360),
+                 (None, None), (320, 180)]
+        result.update(mode='auto', sampleCount=len(sizes) + 1)
+        trace = [dict(samples[0], elapsedUs=i * 250000 + 100, width=w, height=h)
+                 for i, (w, h) in enumerate(sizes)]
+        report = summarize(result, trace + samples[1:], requests, exit_code=0)
+        self.assertEqual(report['observedGeometrySwitches'], 3)
+
     def test_recovery_window_counts_video_chunks_not_audio_or_init(self):
         result, samples, requests = data()
         requests[-1].update(startMs=24000, endMs=25500)

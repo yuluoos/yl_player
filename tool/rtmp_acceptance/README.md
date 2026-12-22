@@ -231,8 +231,9 @@ route. The 8, 40 and 15 second clock checks exclude time in settings.
 Use `android_rtmp_headset_test.dart` with the same publisher and USB port
 mappings. Keep the phone unlocked and the test activity visible throughout.
 Start with a connected headset that can reconnect without opening settings.
-This case uses plugin-managed media audio. Allow for possible speaker output
-if the device fails to signal that the headset disconnected.
+This case uses plugin-managed media audio and sets the controller volume to
+zero before loading. Do not change the device volume. Check active output
+routes independently, since silence alone cannot establish a pause.
 
 1. At `YL_HEADSET=disconnect`, disconnect from the headset itself. For
    earbuds, put both in the charging case and close it.

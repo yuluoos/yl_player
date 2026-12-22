@@ -5,6 +5,7 @@ import android.media.AudioTrack
 import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.util.Clock
 import androidx.media3.exoplayer.audio.AudioTrackAudioOutput
+import java.nio.ByteBuffer
 import org.mockito.Mockito.*
 import kotlin.test.*
 
@@ -42,6 +43,93 @@ class YlRtmpPcmOutputTest {
                 position = output.positionUs
             }
             block(output, position)
+        }
+    }
+
+    @Test fun `a paused route discarding the PCM queue must not charge unplayed samples`() {
+        mockConstruction(AudioTimestamp::class.java).use {
+            val output = YlRtmpPcmOutput(delegate, clock, YlRtmpPauseQueue(24_000, 2))
+            // End partway through the ring to exercise both sides of a wrap.
+            val data = ByteArray(144_200) { (it % 251).toByte() }
+            val played = java.io.ByteArrayOutputStream()
+            var allowance = Int.MAX_VALUE
+            doAnswer {
+                val input = it.getArgument<ByteBuffer>(0)
+                val bytes = ByteArray(minOf(allowance, input.remaining()))
+                input.get(bytes)
+                played.write(bytes)
+                !input.hasRemaining()
+            }.`when`(delegate).write(any(), anyInt(), anyLong())
+            assertTrue(output.write(ByteBuffer.wrap(data), 1, 0))
+            doReturn(AudioTrack.PLAYSTATE_PAUSED).`when`(track).playState
+            doReturn(48_100).`when`(track).playbackHeadPosition
+            nowUs = 1_000_000
+            output.pause()
+            val tail = data.copyOfRange(data.size - 48_000, data.size)
+            for (head in listOf(72_100, 96_100)) {
+                assertEquals(1_000_000L, output.positionUs)
+                doReturn(head).`when`(track).playbackHeadPosition
+                nowUs += 500_000
+                assertEquals(1_000_000L, output.positionUs)
+                played.reset()
+                allowance = 4000
+                val next = ByteBuffer.wrap(byteArrayOf(1, 2))
+                assertFalse(output.write(next, 1, 0))
+                assertEquals(0, next.position())
+                allowance = Int.MAX_VALUE
+                assertTrue(output.write(ByteBuffer.allocate(0), 1, 0))
+                assertContentEquals(tail, played.toByteArray())
+            }
+            output.play()
+            nowUs += 50_000
+            assertEquals(1_050_000L, output.positionUs)
+            output.flush()
+            assertEquals(nowUs, output.positionUs)
+        }
+    }
+
+    @Test fun `only a full paused queue ending at the submitted frame can replay`() {
+        for ((start, end) in listOf(2 to 4, 0 to 4, 6 to 2, 2 to 6)) {
+            val queue = YlRtmpPauseQueue(4, 2)
+            val source = ByteBuffer.allocate(12)
+            source.position(12)
+            queue.remember(source, 0)
+            queue.pause(start.toLong())
+            doReturn(end).`when`(track).playbackHeadPosition
+            doReturn(if (end == 6) AudioTrack.PLAYSTATE_PLAYING else AudioTrack.PLAYSTATE_PAUSED)
+                .`when`(track).playState
+            queue.observe(track)
+            assertEquals(0L, queue.discardedFrames)
+            assertTrue(queue.drain(delegate))
+        }
+        verify(delegate, never()).write(any(), anyInt(), anyLong())
+    }
+
+    @Test fun `resume observes a discard between polls and flush cancels an unfinished replay`() {
+        mockConstruction(AudioTimestamp::class.java).use {
+            val output = YlRtmpPcmOutput(delegate, clock, YlRtmpPauseQueue(3, 2))
+            val writes = mutableListOf<List<Byte>>()
+            doAnswer {
+                val input = it.getArgument<ByteBuffer>(0)
+                // Accept a single frame at a time, including on the retry.
+                writes.add(listOf(input.get(), input.get()))
+                !input.hasRemaining()
+            }.`when`(delegate).write(any(), anyInt(), anyLong())
+            val input = ByteBuffer.wrap(byteArrayOf(1, 2, 3, 4, 5, 6, 7, 8))
+            repeat(4) { output.write(input, 1, 0) }
+            doReturn(AudioTrack.PLAYSTATE_PAUSED).`when`(track).playState
+            doReturn(1).`when`(track).playbackHeadPosition
+            output.pause()
+            doReturn(4).`when`(track).playbackHeadPosition
+            output.play()
+            val next = ByteBuffer.wrap(byteArrayOf(9, 10))
+            assertFalse(output.write(next, 1, 0))
+            assertEquals(0, next.position())
+            assertEquals(writes[1], writes.last())
+            output.flush()
+            assertTrue(output.write(next, 1, 0))
+            assertEquals(listOf<Byte>(9, 10), writes.last())
+            assertEquals(6, writes.size)
         }
     }
 

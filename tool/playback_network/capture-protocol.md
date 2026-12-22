@@ -186,7 +186,10 @@ both output changes in a complete, violation-free automatic capture. It does not
 prove causality or a quantitative SLO. `mediaRequestPhases` lists successful media
 GET start phases. Unknown/rejected evidence never becomes a zero latency.
 The legacy `adaptationLatencyUs` remains null because native decision time is unknown. Public geometry
-switch counts are sampled observations and can include Period transitions;
+switch counts compare successive complete width/height pairs. A sample missing
+either dimension does not reset the previous pair. A different pair after a gap
+counts as one observed change, with no assumption about what happened inside
+the gap. These sampled observations can include Period transitions;
 they are not automatically ABR oscillations. State polling can miss short
 buffering/quality events; maximum sample gap is retained. Native rebuffer deltas
 are reported only when present and monotonic across all observed rows.

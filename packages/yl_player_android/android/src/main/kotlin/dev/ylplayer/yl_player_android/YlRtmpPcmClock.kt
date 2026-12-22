@@ -11,9 +11,11 @@ import androidx.media3.exoplayer.audio.AudioOutputProvider
 import androidx.media3.exoplayer.audio.AudioTrackAudioOutput
 import androidx.media3.exoplayer.audio.ForwardingAudioOutput
 import androidx.media3.exoplayer.audio.ForwardingAudioOutputProvider
+import java.nio.ByteBuffer
 import kotlin.math.abs
 
 private const val MIN_FUTURE_US = 250_000L
+private const val MAX_PAUSE_QUEUE_BYTES = 512 * 1024L
 
 /**
  * On some devices the PCM timestamp moves further into the future on each
@@ -86,12 +88,91 @@ internal class YlRtmpAudioOutputProvider(delegate: AudioOutputProvider) : Forwar
         val output = super.getAudioOutput(config)
         if (output !is AudioTrackAudioOutput || config.isTunneling || config.isOffload ||
             !Util.isEncodingLinearPcm(config.encoding)) return output
-        return YlRtmpPcmOutput(output)
+        val queue = if (android.os.Build.FINGERPRINT == YlAndroidDecodeProfiles.FIRMWARE) {
+            val stride = Util.getPcmFrameSize(config.encoding, Integer.bitCount(config.channelMask))
+            val frames = output.bufferSizeInFrames
+            if (stride > 0 && frames in 1..(MAX_PAUSE_QUEUE_BYTES / stride)) {
+                YlRtmpPauseQueue(frames.toInt(), stride)
+            } else null
+        } else null
+        return YlRtmpPcmOutput(output, queue = queue)
     }
 }
 
-internal class YlRtmpPcmOutput(output: AudioTrackAudioOutput, private val clock: Clock = Clock.DEFAULT) :
-    ForwardingAudioOutput(output) {
+// On CPH2065 the mixer can discard a full queue on each route change and
+// advance the paused playback head to the end of the submitted PCM. Retain
+// one queue so the missing samples can be submitted before any new media.
+internal class YlRtmpPauseQueue(private val frames: Int, private val stride: Int) {
+    private val history = ByteBuffer.allocateDirect(frames * stride)
+    private var mediaBytes = 0L
+    private var pausedHead: Long? = null
+    private var replayBytes = 0
+    var discardedFrames = 0L
+        private set
+
+    fun clear() {
+        pausedHead = null
+        mediaBytes = 0
+        replayBytes = 0
+        discardedFrames = 0
+    }
+
+    fun pause(head: Long) {
+        if (pausedHead == null) pausedHead = head
+    }
+
+    fun observe(track: AudioTrack) {
+        val previous = pausedHead ?: return
+        if (track.playState != AudioTrack.PLAYSTATE_PAUSED) return
+        val head = track.playbackHeadPosition.toLong() and 0xffffffffL
+        if (head == previous) return
+        pausedHead = head
+        val advanced = head - previous
+        // Include prior replays only as the delegate accepts the bytes. A
+        // partial advance, a reset or an unrelated head must not replay PCM.
+        val submittedBytes = mediaBytes + discardedFrames * stride - replayBytes
+        if (advanced != frames.toLong() || head * stride != submittedBytes) return
+        discardedFrames += advanced
+        replayBytes = history.capacity()
+    }
+
+    fun resume() { pausedHead = null }
+
+    fun remember(buffer: ByteBuffer, start: Int) {
+        val size = buffer.position() - start
+        if (size == 0) return
+        mediaBytes += size
+        val source = buffer.duplicate()
+        val end = buffer.position()
+        source.position(maxOf(start, end - history.capacity()))
+        while (source.position() < end) {
+            val offset = ((mediaBytes - (end - source.position())) % history.capacity()).toInt()
+            history.clear()
+            history.position(offset)
+            source.limit(source.position() + minOf(end - source.position(), history.remaining()))
+            history.put(source)
+        }
+    }
+
+    fun drain(output: AudioOutput): Boolean {
+        while (replayBytes > 0) {
+            val offset = ((mediaBytes - replayBytes) % history.capacity()).toInt()
+            val chunk = history.duplicate()
+            chunk.clear()
+            chunk.position(offset)
+            chunk.limit(minOf(chunk.capacity(), offset + replayBytes))
+            val consumed = output.write(chunk, 1, C.TIME_UNSET)
+            replayBytes -= chunk.position() - offset
+            if (!consumed || chunk.hasRemaining()) return false
+        }
+        return true
+    }
+}
+
+internal class YlRtmpPcmOutput(
+    private val output: AudioTrackAudioOutput, private val clock: Clock = Clock.DEFAULT,
+    private val queue: YlRtmpPauseQueue? = null,
+) : ForwardingAudioOutput(output) {
     private val track = output.audioTrack
     private val rate = output.sampleRate
     private val stamp = AudioTimestamp()
@@ -112,7 +193,11 @@ internal class YlRtmpPcmOutput(output: AudioTrackAudioOutput, private val clock:
     }
 
     override fun getPositionUs(): Long {
-        val nativeUs = super.getPositionUs()
+        queue?.observe(track)
+        val discarded = queue?.discardedFrames ?: 0L
+        val rawUs = super.getPositionUs()
+        val nativeUs = if (discarded == 0L) rawUs else
+            (rawUs - Util.sampleCountToDurationUs(discarded, rate)).coerceAtLeast(0)
         if (!platformDefault || !rateSupported) return nativeUs
         val nowUs = clock.nanoTime() / 1000
         if (nowUs < nextPollUs) return position(nowUs, nativeUs)
@@ -125,8 +210,8 @@ internal class YlRtmpPcmOutput(output: AudioTrackAudioOutput, private val clock:
             val frame = stamp.framePosition
             // The playback head includes the mixer queue. Reject impossible
             // frame counts and a wrapped head instead of extrapolating.
-            if (leadUs >= MIN_FUTURE_US && frame in 1..(track.playbackHeadPosition.toLong() and 0xffffffffL)) {
-                pcm.position(nowUs, nativeUs, Util.sampleCountToDurationUs(frame, rate), leadUs)
+            if (leadUs >= MIN_FUTURE_US && frame > discarded && frame <= (track.playbackHeadPosition.toLong() and 0xffffffffL)) {
+                pcm.position(nowUs, nativeUs, Util.sampleCountToDurationUs(frame - discarded, rate), leadUs)
             } else pcm.reset()
         }
         applyRate()
@@ -176,7 +261,27 @@ internal class YlRtmpPcmOutput(output: AudioTrackAudioOutput, private val clock:
         nextPollUs = 0
     }
 
-    override fun flush() { resetClock(); super.flush() }
-    override fun pause() { resetClock(); super.pause() }
-    override fun stop() { resetClock(); super.stop() }
+    override fun write(buffer: ByteBuffer, encodedAccessUnitCount: Int, presentationTimeUs: Long): Boolean {
+        queue?.observe(track)
+        if (queue?.drain(output) == false) return false
+        val start = buffer.position()
+        val consumed = super.write(buffer, encodedAccessUnitCount, presentationTimeUs)
+        queue?.remember(buffer, start)
+        return consumed
+    }
+
+    override fun play() {
+        queue?.observe(track)
+        queue?.resume()
+        super.play()
+    }
+
+    override fun pause() {
+        resetClock()
+        super.pause()
+        queue?.pause(track.playbackHeadPosition.toLong() and 0xffffffffL)
+    }
+
+    override fun flush() { queue?.clear(); resetClock(); super.flush() }
+    override fun stop() { queue?.resume(); resetClock(); super.stop() }
 }

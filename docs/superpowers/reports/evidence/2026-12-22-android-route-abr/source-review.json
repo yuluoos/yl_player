@@ -1,0 +1,590 @@
+{
+  "source": "9b0e4d645872d1a3e255bd6392167e73e2a4eddd2a39a5903a6554a794fc6feb",
+  "previousSource": "ddad533a71449ab05c945a6935ada58a59495f74dda5ff4062f83d815803e1a4",
+  "baselineCommit": "db7b2428fa6b76fbeaa461c2cf42e3d173ecd90d",
+  "changedProductFiles": [
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlRtmpPcmClock.kt"
+  ],
+  "scope": [
+    "Only Android YlRtmpPcmClock.kt changed in the product snapshot. The route helper is not part of the product. No changes to Apple, shared player API, schemas, shipped dependencies or native libraries. Apple groups retain their previously reviewed evidence.",
+    "The queue is only constructed for the measured CPH2065 build on the RTMP PCM output path. Tunneling, offload, encoded passthrough and unrelated firmware retain upstream behavior. At most one output buffer up to 512 KiB is retained per affected output. A paused full-queue discard is replayed with backpressure. Offset correction also applies to presented-frame timestamps. Flush clears this history.",
+    "Android CAP-DASH, CAP-PERIOD, REG-DEC, ERR-08 and REG-BUF keep their allocator, parser, track selection, Media3 video and software decode budget paths. No change to load-control limits. The independent network summarizer now counts geometry transitions across missing dimensions. Eight archived summaries rechecked. Only defaultpost raw geometry count changed.",
+    "Android REG-API, REG-LIFE, REG-NET, ERR-01 to ERR-06 and ERR-09 to ERR-12 retain command contracts, failure mapping, release ownership, network policy and retry limits. Reviewed lifecycle, Media3, RTMP and audio focus tests and real foreground recovery. The API 31 run retained one connection. No new universal RTMP stability claim.",
+    "Reviewed all previous declarations and verified directly bound artifacts. This is a scoped review, not a full device rerun. Duplicate reports retained in the evidence index are still hash checked. Historic row membership is recorded below."
+  ],
+  "reviewed": [
+    {
+      "platform": "android",
+      "requirement": "CAP-DASH",
+      "previousAcceptance": "android-cap-dash-memory-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/android-cap-dash.json",
+        "sha256": "95373b130045d4570b737dd6bdc0a799f4b540cfc291ad03e160a4e79e7e17ac",
+        "kind": "acceptance"
+      },
+      "artifacts": 43
+    },
+    {
+      "platform": "android",
+      "requirement": "CAP-PERIOD",
+      "previousAcceptance": "android-cap-period-memory-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/android-cap-period.json",
+        "sha256": "43e3c2b77d20339c113ff018a8c42ccc57d8af483ca2e6e00c1b15b0db5653c5",
+        "kind": "acceptance"
+      },
+      "artifacts": 46
+    },
+    {
+      "platform": "ios",
+      "requirement": "CAP-RTMP",
+      "previousAcceptance": "ios-cap-rtmp-memory-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/ios-cap-rtmp.json",
+        "sha256": "83b29d87cb03eceb9ea4cefbe2e9bf694a4c07e66c893caca769f4b94a3bf421",
+        "kind": "acceptance"
+      },
+      "artifacts": 66
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-01",
+      "previousAcceptance": "android-err-01-memory-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/android-err-01.json",
+        "sha256": "de65882ef1f16ffd69d15e774ca4327166d346dbf4e57f28c5a4882d5d878ca9",
+        "kind": "acceptance"
+      },
+      "artifacts": 81
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-01",
+      "previousAcceptance": "ios-err-01-memory-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/ios-err-01.json",
+        "sha256": "419c70804881a2cef8c8c69d7ce258548a041b824a68d05591fe8d9d7ec1256f",
+        "kind": "acceptance"
+      },
+      "artifacts": 76
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-01",
+      "previousAcceptance": "macos-err-01-memory-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/macos-err-01.json",
+        "sha256": "ba3ca4e4ca8e04e4aba609f97f9a9af96cca1eef3b6361dc91cd8a28cda4699f",
+        "kind": "acceptance"
+      },
+      "artifacts": 76
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-02",
+      "previousAcceptance": "android-err-02-memory-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/android-err-02.json",
+        "sha256": "7e7de485650bed64a3635461244bd4332cfa384adaa98e8a5b4b98a756b90341",
+        "kind": "acceptance"
+      },
+      "artifacts": 74
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-02",
+      "previousAcceptance": "ios-err-02-memory-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/ios-err-02.json",
+        "sha256": "615d611d4c4298b04a78e8d3741bed4b1f549f653afb88df6745a3e8178273ff",
+        "kind": "acceptance"
+      },
+      "artifacts": 84
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-02",
+      "previousAcceptance": "macos-err-02-memory-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/macos-err-02.json",
+        "sha256": "005fafb51ddec400e84ebe38f95d73abe1c32ac9d7c1a34ed739c4439091d576",
+        "kind": "acceptance"
+      },
+      "artifacts": 78
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-03",
+      "previousAcceptance": "android-err-03-memory-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/android-err-03.json",
+        "sha256": "1820a7c6e1832b42de8bc5f33496b43be4e1b7728f6d56aa56ed50ec6d34449b",
+        "kind": "acceptance"
+      },
+      "artifacts": 96
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-03",
+      "previousAcceptance": "ios-err-03-memory-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/ios-err-03.json",
+        "sha256": "f512a9241b9805861906017df374cf33dd03c689e58e77c2467361e96e934e6e",
+        "kind": "acceptance"
+      },
+      "artifacts": 83
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-03",
+      "previousAcceptance": "macos-err-03-memory-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/macos-err-03.json",
+        "sha256": "68bd9acb5e3207faff5b383056423575c03c1e76bc79ac7d22e31bab657ff0d7",
+        "kind": "acceptance"
+      },
+      "artifacts": 77
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-04",
+      "previousAcceptance": "android-err-04-memory-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/android-err-04.json",
+        "sha256": "d4e325ac22ac1902c22efe7e765b91a8fa5d3f04ef89adf6597c766b134dd707",
+        "kind": "acceptance"
+      },
+      "artifacts": 87
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-04",
+      "previousAcceptance": "ios-err-04-memory-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/ios-err-04.json",
+        "sha256": "31cdd4c376aa042664b7495375790dd39dcea63d25738a31fae32fd3347e67bf",
+        "kind": "acceptance"
+      },
+      "artifacts": 77
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-04",
+      "previousAcceptance": "macos-err-04-memory-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/macos-err-04.json",
+        "sha256": "05bcf21d42140ab4644491eaa57405fa946ed2150a5d4bc006cb987fd6a8ee9a",
+        "kind": "acceptance"
+      },
+      "artifacts": 78
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-05",
+      "previousAcceptance": "android-err-05-memory-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/android-err-05.json",
+        "sha256": "744e70daa0e3e7f9f362806de7238346138de897942983c454bed1566f1ca49f",
+        "kind": "acceptance"
+      },
+      "artifacts": 87
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-05",
+      "previousAcceptance": "ios-err-05-memory-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/ios-err-05.json",
+        "sha256": "5ca8d4c0b551baee3708861a84d57c353f3859b1d09bc57d658c8499d02e15e9",
+        "kind": "acceptance"
+      },
+      "artifacts": 77
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-05",
+      "previousAcceptance": "macos-err-05-memory-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/macos-err-05.json",
+        "sha256": "242433902bdcfb0f0a096ee7a79501ded4237903de81e35f6257951db5caa16f",
+        "kind": "acceptance"
+      },
+      "artifacts": 78
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-06",
+      "previousAcceptance": "android-err-06-memory-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/android-err-06.json",
+        "sha256": "cec4ce8f3a0fa71961e52f8c319228a836e43e08913ccc17c19bfe815dabe748",
+        "kind": "acceptance"
+      },
+      "artifacts": 96
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-06",
+      "previousAcceptance": "ios-err-06-memory-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/ios-err-06.json",
+        "sha256": "e22e9e2a9141f98538965e4b837312fc3de6f7ff97221b90e33ca952e26611e8",
+        "kind": "acceptance"
+      },
+      "artifacts": 78
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-06",
+      "previousAcceptance": "macos-err-06-memory-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/macos-err-06.json",
+        "sha256": "043c7d900d850eddc4e6793444f7fae7dff7a06f2cd98a2d6b4ab5d6d89429c9",
+        "kind": "acceptance"
+      },
+      "artifacts": 78
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-08",
+      "previousAcceptance": "android-err-08-memory-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/android-err-08.json",
+        "sha256": "3e3c4f1e687e2d45f08b013e45b11ad3dfe6c5bf636eb861f5e015552c83a588",
+        "kind": "acceptance"
+      },
+      "artifacts": 13
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-08",
+      "previousAcceptance": "ios-err-08-memory-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/ios-err-08.json",
+        "sha256": "4334ef5d888df530cee353a659d582c317628c38ed3d4edc458d2f6196969cc7",
+        "kind": "acceptance"
+      },
+      "artifacts": 82
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-08",
+      "previousAcceptance": "macos-err-08-memory-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/macos-err-08.json",
+        "sha256": "e42d2c07b6c6a061ed866e2bbf5f18dbf020ac9af3eb181b2eb2e66aa21a7668",
+        "kind": "acceptance"
+      },
+      "artifacts": 79
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-09",
+      "previousAcceptance": "android-err-09-memory-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/android-err-09.json",
+        "sha256": "6f9f0876508ace625d1c9c7c1f5675b7d1bd57347b8a5c82d7d2faa6bb28e893",
+        "kind": "acceptance"
+      },
+      "artifacts": 76
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-09",
+      "previousAcceptance": "ios-err-09-memory-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/ios-err-09.json",
+        "sha256": "cdedf661b3c55757ef95f6c3918076385e0a7cb5f23b402a4a0f984ee8c6b41f",
+        "kind": "acceptance"
+      },
+      "artifacts": 67
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-09",
+      "previousAcceptance": "macos-err-09-memory-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/macos-err-09.json",
+        "sha256": "1a5adb165e6ff826d4d3b19d89381a3fa1db65a750f3cd007d52ed9c1c8671d0",
+        "kind": "acceptance"
+      },
+      "artifacts": 67
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-10",
+      "previousAcceptance": "android-err-10-memory-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/android-err-10.json",
+        "sha256": "10b411e112e6e8df8b47eb74d54a3b82b76edfb18f59f5d5bd0c9964ccc843e8",
+        "kind": "acceptance"
+      },
+      "artifacts": 96
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-10",
+      "previousAcceptance": "ios-err-10-memory-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/ios-err-10.json",
+        "sha256": "13cb2995996fcb6fcd560269f35090b924d900a2b883613e063947dda2ce9860",
+        "kind": "acceptance"
+      },
+      "artifacts": 76
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-10",
+      "previousAcceptance": "macos-err-10-memory-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/macos-err-10.json",
+        "sha256": "a6ce6a6867346506d1648f2160becea7bfe3a35a43647fa183c73ffe478b9f56",
+        "kind": "acceptance"
+      },
+      "artifacts": 76
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-11",
+      "previousAcceptance": "android-err-11-memory-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/android-err-11.json",
+        "sha256": "7aa30e0b0443d80ebd2dc24e8c09baeea71d61a5566fddfe742d343ef2733626",
+        "kind": "acceptance"
+      },
+      "artifacts": 96
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-11",
+      "previousAcceptance": "ios-err-11-memory-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/ios-err-11.json",
+        "sha256": "96b0bad69dd7065a4080a0388ea90c64eb5054565dc250088479d62cc0d62ce6",
+        "kind": "acceptance"
+      },
+      "artifacts": 76
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-11",
+      "previousAcceptance": "macos-err-11-memory-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/macos-err-11.json",
+        "sha256": "2d6d629e8435765a5fbef94cacae74328fd0d8f2e5520823d58e85244806cacf",
+        "kind": "acceptance"
+      },
+      "artifacts": 76
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-12",
+      "previousAcceptance": "android-err-12-memory-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/android-err-12.json",
+        "sha256": "7c8e868ec7c9d7c6cf7d34ea818a689e5a855dc11b69c7dee6d7387014b2384e",
+        "kind": "acceptance"
+      },
+      "artifacts": 74
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-12",
+      "previousAcceptance": "ios-err-12-memory-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/ios-err-12.json",
+        "sha256": "93efb49bbb306d930ffb72d5daf6e0544472d835263c536c37418fbf767712be",
+        "kind": "acceptance"
+      },
+      "artifacts": 88
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-12",
+      "previousAcceptance": "macos-err-12-memory-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/macos-err-12.json",
+        "sha256": "a9a6ae81dfa3c32fd6134178794b7720440fef5a20908e46986ff56e9a25e55e",
+        "kind": "acceptance"
+      },
+      "artifacts": 79
+    },
+    {
+      "platform": "android",
+      "requirement": "REG-API",
+      "previousAcceptance": "android-reg-api-memory-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/android-reg-api.json",
+        "sha256": "3550283426d55fd1ee8cf0ae18a2d2cd0fb2aaefd1fb76cb7a88e614a306211c",
+        "kind": "acceptance"
+      },
+      "artifacts": 94
+    },
+    {
+      "platform": "ios",
+      "requirement": "REG-API",
+      "previousAcceptance": "ios-reg-api-memory-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/ios-reg-api.json",
+        "sha256": "8fad3ead0567f2d80ebee6485168b15cb2587d59efd3d6a77c3072ee2bb578c1",
+        "kind": "acceptance"
+      },
+      "artifacts": 91
+    },
+    {
+      "platform": "macos",
+      "requirement": "REG-API",
+      "previousAcceptance": "macos-reg-api-memory-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/macos-reg-api.json",
+        "sha256": "560283c83708785f98eceafe580476b773ac9322aacc37783eebdc0c78818984",
+        "kind": "acceptance"
+      },
+      "artifacts": 78
+    },
+    {
+      "platform": "android",
+      "requirement": "REG-BUF",
+      "previousAcceptance": "android-reg-buf-memory-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/android-reg-buf.json",
+        "sha256": "8bfc58fdfe73eee223186fe83428343d7dda6305929c33d83e5e28c79470e5bb",
+        "kind": "acceptance"
+      },
+      "artifacts": 53
+    },
+    {
+      "platform": "ios",
+      "requirement": "REG-BUF",
+      "previousAcceptance": "ios-reg-buf-memory-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/ios-reg-buf.json",
+        "sha256": "5cb45c27cf439b0e64ee00e017a604b37b95275fae1aed401827b8633b64d526",
+        "kind": "acceptance"
+      },
+      "artifacts": 90
+    },
+    {
+      "platform": "macos",
+      "requirement": "REG-BUF",
+      "previousAcceptance": "macos-reg-buf-memory-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/macos-reg-buf.json",
+        "sha256": "52af8b333df62e7d328a2a9793638f627c1dca4a3cfd52b4e0f49e2a28dc79d8",
+        "kind": "acceptance"
+      },
+      "artifacts": 77
+    },
+    {
+      "platform": "android",
+      "requirement": "REG-DEC",
+      "previousAcceptance": "android-reg-dec-memory-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/android-reg-dec.json",
+        "sha256": "abc860e204a2a7ba6d7917d3e47e76d069dfc4b908b1ce28436630273594c701",
+        "kind": "acceptance"
+      },
+      "artifacts": 13
+    },
+    {
+      "platform": "ios",
+      "requirement": "REG-DEC",
+      "previousAcceptance": "ios-reg-dec-memory-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/ios-reg-dec.json",
+        "sha256": "952e9a33e0785597498dcfc86b75f136495ee2fb152b09aaabffaaca0489d545",
+        "kind": "acceptance"
+      },
+      "artifacts": 85
+    },
+    {
+      "platform": "macos",
+      "requirement": "REG-DEC",
+      "previousAcceptance": "macos-reg-dec-memory-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/macos-reg-dec.json",
+        "sha256": "29735e4cf73e37d5a7244125b4162b5349be13261554ccd4070be04d8f49e13e",
+        "kind": "acceptance"
+      },
+      "artifacts": 78
+    },
+    {
+      "platform": "android",
+      "requirement": "REG-LIFE",
+      "previousAcceptance": "android-reg-life-memory-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/android-reg-life.json",
+        "sha256": "6ccd9ac440c1e7185220d4b3389277ee2e5e0307269690a9eb8f3b7bed3947fa",
+        "kind": "acceptance"
+      },
+      "artifacts": 96
+    },
+    {
+      "platform": "ios",
+      "requirement": "REG-LIFE",
+      "previousAcceptance": "ios-reg-life-memory-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/ios-reg-life.json",
+        "sha256": "9cf910b8b4b005bd4daecdd786d03339f6c3179e8b2baf73f397f58cd2292851",
+        "kind": "acceptance"
+      },
+      "artifacts": 94
+    },
+    {
+      "platform": "macos",
+      "requirement": "REG-LIFE",
+      "previousAcceptance": "macos-reg-life-memory-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/macos-reg-life.json",
+        "sha256": "a5e77be3bca159be0d2ba383907f55039662505bbd6f78e887b5ef54f284752d",
+        "kind": "acceptance"
+      },
+      "artifacts": 82
+    },
+    {
+      "platform": "android",
+      "requirement": "REG-NET",
+      "previousAcceptance": "android-reg-net-memory-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/android-reg-net.json",
+        "sha256": "8e3908b0571fcfde7d9491eabdca5c7bc6b01ce094456e187cbd5f9803946e6f",
+        "kind": "acceptance"
+      },
+      "artifacts": 95
+    },
+    {
+      "platform": "ios",
+      "requirement": "REG-NET",
+      "previousAcceptance": "ios-reg-net-memory-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/ios-reg-net.json",
+        "sha256": "3e0024689540ce30b42b0f4a3020bf72c23cff9dad5c9d7748b75165682add5f",
+        "kind": "acceptance"
+      },
+      "artifacts": 87
+    },
+    {
+      "platform": "macos",
+      "requirement": "REG-NET",
+      "previousAcceptance": "macos-reg-net-memory-1222",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-22-android-memory-decoder/acceptance/macos-reg-net.json",
+        "sha256": "dbf2afd1a70a1d732e82c9450f1736c13d2d196e6eb2f6d4f131b4fcb8589db0",
+        "kind": "acceptance"
+      },
+      "artifacts": 79
+    }
+  ],
+  "alsoIndexedReports": {
+    "android-cap-abr": [
+      "remaining-local-acceptance-20261028"
+    ],
+    "android-cap-rtmp": [
+      "android-jvm-and-emulators-fca3d1ca"
+    ],
+    "android-reg-audio": [
+      "remaining-acceptance-20261026",
+      "remaining-local-acceptance-20261028"
+    ]
+  }
+}

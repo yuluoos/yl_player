@@ -1,0 +1,1396 @@
+{
+  "sourceHash": "9b0e4d645872d1a3e255bd6392167e73e2a4eddd2a39a5903a6554a794fc6feb",
+  "baselineCommit": "db7b2428fa6b76fbeaa461c2cf42e3d173ecd90d",
+  "device": {
+    "model": "OPPO CPH2065",
+    "api": 31,
+    "abi": "arm64-v8a",
+    "os": "Android 12",
+    "build": "Isolated Flutter Debug, muted in app, USB and owned loopback traffic only",
+    "sameHeadset": true
+  },
+  "inputs": [
+    {
+      "path": "packages/yl_player/example/integration_test/android_rtmp_headset_test.dart",
+      "sha256": "1fab23d7d050890b176395638e8a1c5fff9b80a5be337fc0b93960d2394b1fdd"
+    },
+    {
+      "path": "packages/yl_player/example/integration_test/support/android_rtmp_clock.dart",
+      "sha256": "1844e7ffdb9ed5d3c5d07293a012e487afc1c4563328bf8e003f6b6819e1fe95"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlRtmpPcmClock.kt",
+      "sha256": "788aebeb75f428ae384231543d6f73844ffb2db45f1cc4844be687b9bf67aeca"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlRtmpPcmOutputTest.kt",
+      "sha256": "4db805e4f1f61913de28e68f7acd9e6cdd804eaaaf0f2062d2aa01e86ed15088"
+    },
+    {
+      "path": "tool/playback_network/capture-protocol.md",
+      "sha256": "2fb2d59c1ddbb026b2624d17a0e05636ef7a1ed5f1b7851086bba411305f5f71"
+    },
+    {
+      "path": "tool/playback_network/summarize_capture.py",
+      "sha256": "9f7d6642306b4c8191b872c9691884ee284e29b52ba71a7b4a431a119c382c25"
+    },
+    {
+      "path": "tool/playback_network/test_summarize_capture.py",
+      "sha256": "440761bc00415266c09020e020006ccdccd8e4cfaa7c7c2fa88220fe0a54b325"
+    },
+    {
+      "path": "tool/rtmp_acceptance/README.md",
+      "sha256": "0ccc3679791a7b8470a68f20356a4164dd5898d1d6a9257b075ae851f357ac67"
+    },
+    {
+      "path": "packages/yl_player/example/integration_test/android_hls_abr_test.dart",
+      "sha256": "7a267754e4a15ff5a64b99b72f5438c5e149e5e1f338f6f4face2e6300e647ec"
+    },
+    {
+      "path": "packages/yl_player/example/integration_test/abr_network_profile_test.dart",
+      "sha256": "a52df69b721240c0ffa835035392a00c41cf226ddd8f426bd5270285aa192391"
+    },
+    {
+      "path": "tool/playback_network/profiles.json",
+      "sha256": "b565cbeae26c82f71c0e9e1852101f454f6d788e701dbb8bb5119cd30be9dfab"
+    },
+    {
+      "path": "tool/playback_network/android_hls_profiles.json",
+      "sha256": "77b257e319d04f46f03ddd8397290289d7fc827b744b8fdc331af8e0fe991c19"
+    },
+    {
+      "path": "tool/rtmp_acceptance/run.py",
+      "sha256": "9066181cf9148ae779b98b7533ec3c5bb86bb0618b98e82cbd80a58f2b51add3"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-android-dash-abr/observations.jsonl.gz",
+      "sha256": "4a9556b84ffc6d430e5b2eb5d8e39edcf55a6b60c959f11aa5dc3ff9fe4e8406"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-android-dash-abr/results.json",
+      "sha256": "a9478135008b23b954fac6eb35cb15c319ebac56f4d130fa5b0fa4233c7600dc"
+    }
+  ],
+  "offlineDifferences": [
+    "packages/yl_player/analysis_options.yaml",
+    "packages/yl_player_android/analysis_options.yaml",
+    "packages/yl_player_apple/analysis_options.yaml",
+    "packages/yl_player_platform_interface/analysis_options.yaml",
+    "pubspec.lock"
+  ],
+  "offlineLockSHA256": "90695577e1fb1efe7fc59299bdbdde6d061c8198cd6ba2fca7d05e99c3cc3310",
+  "observations": {
+    "path": "docs/superpowers/reports/evidence/2026-12-22-android-route-abr/observations.jsonl.gz",
+    "sha256": "109802817900df6f835f236edccf0e2e9c63a8ce3e7030665c7469d6ac43030f"
+  },
+  "bluetoothHelper": {
+    "apkSha256": "3428cedd302cb4634c1f0aad0878a46fe0a362c495d2d8e4d64fba42bdd4c5c3",
+    "requestedPermissions": [
+      "android.permission.BLUETOOTH_CONNECT"
+    ],
+    "temporary": true,
+    "absentBeforeAndAfter": true,
+    "adapterOnAfter": true
+  },
+  "focusPeerTests": 3,
+  "audio": {
+    "route1": {
+      "apkSha256": "47029f9ed9bd30dca598e13027de41612d0394408038a1a5285fc05f9d451417",
+      "absentBeforeAndAfter": true,
+      "peer": {
+        "accepted": 1,
+        "closed": 1,
+        "active": 0,
+        "cleanup": true,
+        "exit": 1
+      },
+      "observed": {
+        "foreground": 11,
+        "a2dpPlaying": 11,
+        "speakerPlaying": 0
+      },
+      "transitions": [
+        "disconnect"
+      ],
+      "startup": [
+        {
+          "startupMs": 392,
+          "advancedMs": 111,
+          "rendered": 3
+        }
+      ],
+      "clocks": [
+        {
+          "requested": false,
+          "clockMs": 2329840680,
+          "positionMs": 347,
+          "bufferedMs": 1467,
+          "enabled": false,
+          "rendered": 11,
+          "dropped": 0,
+          "elapsedMs": 262,
+          "samples": 1,
+          "maxStepErrorMs": 26,
+          "maxDriftMs": 26,
+          "minBufferMs": 1447,
+          "maxBufferMs": 1467,
+          "rebuffers": 0
+        },
+        {
+          "requested": false,
+          "clockMs": 2329845542,
+          "positionMs": 5048,
+          "bufferedMs": 1608,
+          "enabled": false,
+          "rendered": 121,
+          "dropped": 0,
+          "elapsedMs": 5124,
+          "samples": 20,
+          "maxStepErrorMs": 34,
+          "maxDriftMs": 190,
+          "minBufferMs": 1447,
+          "maxBufferMs": 1628,
+          "rebuffers": 0
+        },
+        {
+          "requested": false,
+          "clockMs": 2329846596,
+          "positionMs": 6102,
+          "bufferedMs": 1620,
+          "enabled": false,
+          "rendered": 147,
+          "dropped": 0,
+          "elapsedMs": 6178,
+          "samples": 24,
+          "maxStepErrorMs": 34,
+          "maxDriftMs": 190,
+          "minBufferMs": 1447,
+          "maxBufferMs": 1628,
+          "rebuffers": 0
+        }
+      ],
+      "audio": [
+        {
+          "route": "a2dp",
+          "a2dpAvailable": true,
+          "head": 18041,
+          "underruns": 0,
+          "rate": 1.0
+        },
+        {
+          "route": "a2dp",
+          "a2dpAvailable": true,
+          "head": 251123,
+          "underruns": 0,
+          "rate": 1.0
+        },
+        {
+          "route": "a2dp",
+          "a2dpAvailable": true,
+          "head": 302323,
+          "underruns": 0,
+          "rate": 1.0
+        }
+      ],
+      "result": "incomplete",
+      "reason": "svc bluetooth exited 137 before disconnect; Bluetooth stayed on and A2DP connected"
+    },
+    "route2": {
+      "apkSha256": "47029f9ed9bd30dca598e13027de41612d0394408038a1a5285fc05f9d451417",
+      "absentBeforeAndAfter": true,
+      "peer": {
+        "accepted": 1,
+        "closed": 1,
+        "active": 0,
+        "cleanup": true,
+        "exit": 1
+      },
+      "observed": {
+        "foreground": 31,
+        "a2dpPlaying": 11,
+        "speakerPlaying": 0
+      },
+      "transitions": [
+        "disconnect",
+        "reconnect",
+        "paused heldMs=11092 positionMs=7065"
+      ],
+      "startup": [
+        {
+          "startupMs": 398,
+          "advancedMs": 105,
+          "rendered": 3
+        }
+      ],
+      "clocks": [
+        {
+          "requested": false,
+          "clockMs": 2330301202,
+          "positionMs": 342,
+          "bufferedMs": 1513,
+          "enabled": false,
+          "rendered": 11,
+          "dropped": 0,
+          "elapsedMs": 265,
+          "samples": 1,
+          "maxStepErrorMs": 28,
+          "maxDriftMs": 28,
+          "minBufferMs": 1473,
+          "maxBufferMs": 1513,
+          "rebuffers": 0
+        },
+        {
+          "requested": false,
+          "clockMs": 2330306062,
+          "positionMs": 5077,
+          "bufferedMs": 1619,
+          "enabled": false,
+          "rendered": 123,
+          "dropped": 0,
+          "elapsedMs": 5125,
+          "samples": 20,
+          "maxStepErrorMs": 30,
+          "maxDriftMs": 163,
+          "minBufferMs": 1473,
+          "maxBufferMs": 1639,
+          "rebuffers": 0
+        },
+        {
+          "requested": false,
+          "clockMs": 2330307109,
+          "positionMs": 6119,
+          "bufferedMs": 1622,
+          "enabled": false,
+          "rendered": 147,
+          "dropped": 0,
+          "elapsedMs": 6172,
+          "samples": 24,
+          "maxStepErrorMs": 30,
+          "maxDriftMs": 163,
+          "minBufferMs": 1473,
+          "maxBufferMs": 1639,
+          "rebuffers": 0
+        }
+      ],
+      "audio": [
+        {
+          "route": "a2dp",
+          "a2dpAvailable": true,
+          "head": 19504,
+          "underruns": 0,
+          "rate": 1.0
+        },
+        {
+          "route": "a2dp",
+          "a2dpAvailable": true,
+          "head": 253074,
+          "underruns": 0,
+          "rate": 1.0
+        },
+        {
+          "route": "a2dp",
+          "a2dpAvailable": true,
+          "head": 303299,
+          "underruns": 0,
+          "rate": 1.0
+        }
+      ],
+      "sameHeadsetAfter": true,
+      "result": "failed",
+      "jumpMs": 965,
+      "jumpSamples": []
+    },
+    "route3": {
+      "apkSha256": "3e10dbe19b4d6b550849c316bf966e25ff7db590e1bbf0ea88dbffdc71ae181e",
+      "absentBeforeAndAfter": true,
+      "peer": {
+        "accepted": 1,
+        "closed": 1,
+        "active": 0,
+        "cleanup": true,
+        "exit": 1
+      },
+      "observed": {
+        "foreground": 27,
+        "a2dpPlaying": 12,
+        "speakerPlaying": 0
+      },
+      "transitions": [
+        "disconnect",
+        "reconnect",
+        "paused heldMs=10516 positionMs=7287"
+      ],
+      "startup": [
+        {
+          "startupMs": 399,
+          "advancedMs": 116,
+          "rendered": 3
+        }
+      ],
+      "clocks": [
+        {
+          "requested": false,
+          "clockMs": 2330391096,
+          "positionMs": 355,
+          "bufferedMs": 1500,
+          "enabled": false,
+          "rendered": 11,
+          "dropped": 0,
+          "elapsedMs": 264,
+          "samples": 1,
+          "maxStepErrorMs": 25,
+          "maxDriftMs": 25,
+          "minBufferMs": 1462,
+          "maxBufferMs": 1500,
+          "rebuffers": 0
+        },
+        {
+          "requested": false,
+          "clockMs": 2330395960,
+          "positionMs": 4932,
+          "bufferedMs": 1764,
+          "enabled": false,
+          "rendered": 120,
+          "dropped": 0,
+          "elapsedMs": 5128,
+          "samples": 20,
+          "maxStepErrorMs": 33,
+          "maxDriftMs": 314,
+          "minBufferMs": 1462,
+          "maxBufferMs": 1797,
+          "rebuffers": 0
+        },
+        {
+          "requested": false,
+          "clockMs": 2330397014,
+          "positionMs": 5988,
+          "bufferedMs": 1796,
+          "enabled": false,
+          "rendered": 144,
+          "dropped": 0,
+          "elapsedMs": 6182,
+          "samples": 24,
+          "maxStepErrorMs": 33,
+          "maxDriftMs": 314,
+          "minBufferMs": 1462,
+          "maxBufferMs": 1797,
+          "rebuffers": 0
+        }
+      ],
+      "audio": [
+        {
+          "route": "a2dp",
+          "a2dpAvailable": true,
+          "head": 12190,
+          "underruns": 0,
+          "rate": 1.0
+        },
+        {
+          "route": "a2dp",
+          "a2dpAvailable": true,
+          "head": 246247,
+          "underruns": 0,
+          "rate": 1.0
+        },
+        {
+          "route": "a2dp",
+          "a2dpAvailable": true,
+          "head": 297447,
+          "underruns": 0,
+          "rate": 1.0
+        }
+      ],
+      "sameHeadsetAfter": true,
+      "result": "failed",
+      "jumpMs": 873,
+      "jumpSamples": [
+        {
+          "previous": {
+            "requested": false,
+            "clockMs": 2330408882,
+            "positionMs": 7287,
+            "bufferedMs": 12013,
+            "enabled": false,
+            "rendered": 175,
+            "dropped": 0
+          },
+          "current": {
+            "requested": false,
+            "clockMs": 2330408937,
+            "positionMs": 8215,
+            "bufferedMs": 11469,
+            "enabled": false,
+            "rendered": 175,
+            "dropped": 7
+          },
+          "jumpMs": 873
+        }
+      ]
+    },
+    "route4": {
+      "apkSha256": "b83e7ed727765d76faff96eaca448682db8b43d8ed209dadb63324532ec9b9e1",
+      "absentBeforeAndAfter": true,
+      "peer": {
+        "accepted": 1,
+        "closed": 1,
+        "active": 0,
+        "cleanup": true,
+        "exit": 0
+      },
+      "observed": {
+        "foreground": 40,
+        "a2dpPlaying": 26,
+        "speakerPlaying": 0
+      },
+      "transitions": [
+        "disconnect",
+        "reconnect",
+        "paused heldMs=9740 positionMs=6895",
+        "resumed"
+      ],
+      "startup": [
+        {
+          "startupMs": 399,
+          "advancedMs": 124,
+          "rendered": 3
+        },
+        {
+          "startupMs": 161,
+          "advancedMs": 102,
+          "rendered": 3
+        }
+      ],
+      "clocks": [
+        {
+          "requested": false,
+          "clockMs": 2330569725,
+          "positionMs": 369,
+          "bufferedMs": 1445,
+          "enabled": false,
+          "rendered": 11,
+          "dropped": 0,
+          "elapsedMs": 265,
+          "samples": 1,
+          "maxStepErrorMs": 23,
+          "maxDriftMs": 23,
+          "minBufferMs": 1431,
+          "maxBufferMs": 1445,
+          "rebuffers": 0
+        },
+        {
+          "requested": false,
+          "clockMs": 2330574608,
+          "positionMs": 4899,
+          "bufferedMs": 1799,
+          "enabled": false,
+          "rendered": 119,
+          "dropped": 0,
+          "elapsedMs": 5148,
+          "samples": 20,
+          "maxStepErrorMs": 34,
+          "maxDriftMs": 382,
+          "minBufferMs": 1431,
+          "maxBufferMs": 1799,
+          "rebuffers": 0
+        },
+        {
+          "requested": false,
+          "clockMs": 2330575664,
+          "positionMs": 5954,
+          "bufferedMs": 1810,
+          "enabled": false,
+          "rendered": 143,
+          "dropped": 0,
+          "elapsedMs": 6204,
+          "samples": 24,
+          "maxStepErrorMs": 34,
+          "maxDriftMs": 391,
+          "minBufferMs": 1431,
+          "maxBufferMs": 1813,
+          "rebuffers": 0
+        },
+        {
+          "requested": false,
+          "clockMs": 2330586820,
+          "positionMs": 7229,
+          "bufferedMs": 11668,
+          "enabled": false,
+          "rendered": 173,
+          "dropped": 0,
+          "elapsedMs": 254,
+          "samples": 1,
+          "maxStepErrorMs": 22,
+          "maxDriftMs": 22,
+          "minBufferMs": 11644,
+          "maxBufferMs": 11668,
+          "rebuffers": 0
+        },
+        {
+          "requested": false,
+          "clockMs": 2330591662,
+          "positionMs": 11980,
+          "bufferedMs": 11779,
+          "enabled": false,
+          "rendered": 286,
+          "dropped": 0,
+          "elapsedMs": 5096,
+          "samples": 20,
+          "maxStepErrorMs": 29,
+          "maxDriftMs": 113,
+          "minBufferMs": 11644,
+          "maxBufferMs": 11779,
+          "rebuffers": 0
+        },
+        {
+          "requested": false,
+          "clockMs": 2330596754,
+          "positionMs": 17074,
+          "bufferedMs": 11782,
+          "enabled": false,
+          "rendered": 407,
+          "dropped": 0,
+          "elapsedMs": 10188,
+          "samples": 40,
+          "maxStepErrorMs": 29,
+          "maxDriftMs": 113,
+          "minBufferMs": 11644,
+          "maxBufferMs": 11794,
+          "rebuffers": 0
+        }
+      ],
+      "audio": [
+        {
+          "route": "a2dp",
+          "a2dpAvailable": true,
+          "head": 7801,
+          "underruns": 0,
+          "rate": 1.0
+        },
+        {
+          "route": "a2dp",
+          "a2dpAvailable": true,
+          "head": 241859,
+          "underruns": 0,
+          "rate": 1.0
+        },
+        {
+          "route": "a2dp",
+          "a2dpAvailable": true,
+          "head": 293059,
+          "underruns": 0,
+          "rate": 1.0
+        },
+        {
+          "route": "a2dp",
+          "a2dpAvailable": true,
+          "head": 400060,
+          "underruns": 0,
+          "rate": 1.0
+        },
+        {
+          "route": "a2dp",
+          "a2dpAvailable": true,
+          "head": 632167,
+          "underruns": 0,
+          "rate": 1.0
+        },
+        {
+          "route": "a2dp",
+          "a2dpAvailable": true,
+          "head": 876952,
+          "underruns": 0,
+          "rate": 1.0
+        }
+      ],
+      "sameHeadsetAfter": true,
+      "result": "passed"
+    },
+    "verified": {
+      "apkSha256": "a3e86760d867c094f12e4fb49f8b304d243fa14fa7bf7087d527df03f339cdf6",
+      "absentBeforeAndAfter": true,
+      "peer": {
+        "accepted": 1,
+        "closed": 1,
+        "active": 0,
+        "cleanup": true,
+        "exit": 0
+      },
+      "observed": {
+        "foreground": 46,
+        "a2dpPlaying": 29,
+        "speakerPlaying": 0
+      },
+      "transitions": [
+        "disconnect",
+        "reconnect",
+        "paused heldMs=9987 positionMs=6942",
+        "resumed"
+      ],
+      "startup": [
+        {
+          "startupMs": 394,
+          "advancedMs": 111,
+          "rendered": 3
+        },
+        {
+          "startupMs": 217,
+          "advancedMs": 143,
+          "rendered": 3
+        }
+      ],
+      "clocks": [
+        {
+          "requested": false,
+          "clockMs": 2330652456,
+          "positionMs": 343,
+          "bufferedMs": 1471,
+          "enabled": false,
+          "rendered": 10,
+          "dropped": 0,
+          "elapsedMs": 264,
+          "samples": 1,
+          "maxStepErrorMs": 32,
+          "maxDriftMs": 32,
+          "minBufferMs": 1447,
+          "maxBufferMs": 1471,
+          "rebuffers": 0
+        },
+        {
+          "requested": false,
+          "clockMs": 2330657310,
+          "positionMs": 5001,
+          "bufferedMs": 1655,
+          "enabled": false,
+          "rendered": 121,
+          "dropped": 0,
+          "elapsedMs": 5118,
+          "samples": 20,
+          "maxStepErrorMs": 32,
+          "maxDriftMs": 230,
+          "minBufferMs": 1447,
+          "maxBufferMs": 1680,
+          "rebuffers": 0
+        },
+        {
+          "requested": false,
+          "clockMs": 2330658355,
+          "positionMs": 6053,
+          "bufferedMs": 1669,
+          "enabled": false,
+          "rendered": 146,
+          "dropped": 0,
+          "elapsedMs": 6163,
+          "samples": 24,
+          "maxStepErrorMs": 32,
+          "maxDriftMs": 230,
+          "minBufferMs": 1447,
+          "maxBufferMs": 1680,
+          "rebuffers": 0
+        },
+        {
+          "requested": false,
+          "clockMs": 2330669766,
+          "positionMs": 7306,
+          "bufferedMs": 11783,
+          "enabled": false,
+          "rendered": 175,
+          "dropped": 0,
+          "elapsedMs": 255,
+          "samples": 1,
+          "maxStepErrorMs": 34,
+          "maxDriftMs": 34,
+          "minBufferMs": 11769,
+          "maxBufferMs": 11783,
+          "rebuffers": 0
+        },
+        {
+          "requested": false,
+          "clockMs": 2330674605,
+          "positionMs": 12071,
+          "bufferedMs": 11901,
+          "enabled": false,
+          "rendered": 288,
+          "dropped": 0,
+          "elapsedMs": 5094,
+          "samples": 20,
+          "maxStepErrorMs": 34,
+          "maxDriftMs": 119,
+          "minBufferMs": 11769,
+          "maxBufferMs": 11918,
+          "rebuffers": 0
+        },
+        {
+          "requested": false,
+          "clockMs": 2330679694,
+          "positionMs": 17162,
+          "bufferedMs": 11908,
+          "enabled": false,
+          "rendered": 408,
+          "dropped": 0,
+          "elapsedMs": 10183,
+          "samples": 40,
+          "maxStepErrorMs": 34,
+          "maxDriftMs": 119,
+          "minBufferMs": 11769,
+          "maxBufferMs": 11918,
+          "rebuffers": 0
+        }
+      ],
+      "audio": [
+        {
+          "route": "a2dp",
+          "a2dpAvailable": true,
+          "head": 16579,
+          "underruns": 0,
+          "rate": 1.0
+        },
+        {
+          "route": "a2dp",
+          "a2dpAvailable": true,
+          "head": 249173,
+          "underruns": 0,
+          "rate": 1.0
+        },
+        {
+          "route": "a2dp",
+          "a2dpAvailable": true,
+          "head": 299885,
+          "underruns": 0,
+          "rate": 1.0
+        },
+        {
+          "route": "a2dp",
+          "a2dpAvailable": true,
+          "head": 403961,
+          "underruns": 0,
+          "rate": 1.0
+        },
+        {
+          "route": "a2dp",
+          "a2dpAvailable": true,
+          "head": 636067,
+          "underruns": 0,
+          "rate": 1.0
+        },
+        {
+          "route": "a2dp",
+          "a2dpAvailable": true,
+          "head": 880364,
+          "underruns": 0,
+          "rate": 1.0
+        }
+      ],
+      "sameHeadsetAfter": true,
+      "result": "passed"
+    }
+  },
+  "stages": {
+    "route1": "adb interruption before radio change",
+    "route2": "baseline",
+    "route3": "baseline with clock observations",
+    "route4": "queue recovery with clock observations",
+    "verified": "final source without diagnostic logging"
+  },
+  "liveLogReadings": {
+    "source": "Selected values read during polling; device log buffer rotated. No persistent raw log or device identifiers.",
+    "rate": 48000,
+    "before": {
+      "pausedHeads": [
+        353036,
+        377036,
+        401036
+      ],
+      "pausedOutputUs": [
+        7204916,
+        7704916,
+        8204916
+      ]
+    },
+    "after": {
+      "pausedHeads": [
+        337432,
+        361432,
+        385432
+      ],
+      "capacityFrames": 24000,
+      "initialSubmittedFrames": 361432,
+      "pausedOutputUs": [
+        6879833,
+        6879833,
+        6879833
+      ]
+    }
+  },
+  "jvmBefore": {
+    "tests": 14,
+    "errors": 0,
+    "failures": 1,
+    "skipped": 0,
+    "suites": {
+      "YlRtmpPcmClockTest": 7,
+      "YlRtmpPcmOutputTest": 7
+    }
+  },
+  "jvmAfter": {
+    "tests": 346,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "suites": {
+      "YlAndroidAudioFocusDriverTest": 4,
+      "YlAudioFocusCoordinatorTest": 6,
+      "YlCoreFrameHealthTest": 16,
+      "YlLifecyclePolicyTest": 8,
+      "YlManagedAndroidEngineTest": 11,
+      "YlMedia3AcknowledgementTest": 3,
+      "YlMedia3AudioIdentityTest": 8,
+      "YlMedia3ConfigurationTest": 3,
+      "YlMedia3DrmSessionTest": 12,
+      "YlMedia3FixedVideoTest": 17,
+      "YlMedia3SelectedVideoTest": 3,
+      "YlMedia3StatePolicyTest": 3,
+      "YlPlaybackHealthMonitorTest": 12,
+      "YlPlayerRegistryTest": 23,
+      "YlRtmpAdmissionTest": 6,
+      "YlRtmpControlTest": 10,
+      "YlRtmpFlowControlTest": 3,
+      "YlRtmpLifecycleTest": 14,
+      "YlRtmpPcmClockTest": 7,
+      "YlRtmpPcmOutputTest": 9,
+      "YlRtmpReadinessTest": 4,
+      "YlSessionAudioHandoffTest": 22,
+      "YlSessionAudioTest": 27,
+      "YlSessionCoordinatorTest": 61,
+      "YlSessionFailureTest": 5,
+      "YlSessionPauseTest": 14,
+      "YlSessionRestoreFailureTest": 22,
+      "YlTvAudioBufferSizeProviderTest": 7,
+      "YlTvAudioSinkTest": 6
+    }
+  },
+  "dartAnalyze": "passed",
+  "networkTests": {
+    "before": "1 != 3",
+    "afterPassed": 73
+  },
+  "traces": {
+    "short46": {
+      "config": {
+        "RUN": "hls-short46-1222",
+        "MODE": "auto",
+        "PROFILE": "hls-short-buffer-v1",
+        "PROFILE_SHA256": "90e6813862be5313a6cf779d481a60976e401f18416c3cf3c774522af83abc68",
+        "MEDIA_SHA256": "8b02e1cffc027b97a68701f83ccaca129b7bb0e43fdfa3a3d77cf444d7bc20f6",
+        "PROGRAMME_SECONDS": 40,
+        "exitCode": 0,
+        "apkSha256": "8ed4f3ab109dcc2f040ae72ceb312c526cafce0dc70a6bb443271a0de766085e",
+        "serverExit": 0,
+        "absentAfter": true,
+        "mappingRemoved": true
+      },
+      "alignment": {
+        "beforeUs": 935016,
+        "afterUs": 1002450,
+        "serverUs": 739502
+      },
+      "server": {
+        "acceptedConnections": 120,
+        "rejectedConnections": 0,
+        "recordedRequests": 120
+      },
+      "result": null,
+      "metrics": {
+        "visibleSamples": 163,
+        "mismatches": 0,
+        "quality": [
+          {
+            "width": 640,
+            "firstObservedMs": [
+              746.1,
+              813.5
+            ],
+            "samples": 66
+          },
+          {
+            "width": 320,
+            "firstObservedMs": [
+              17368.1,
+              17435.5
+            ],
+            "samples": 53
+          },
+          {
+            "width": 640,
+            "firstObservedMs": [
+              30734.1,
+              30801.5
+            ],
+            "samples": 44
+          }
+        ],
+        "requests": [
+          {
+            "width": 640,
+            "firstRequestMs": 357.4
+          },
+          {
+            "width": 320,
+            "firstRequestMs": 11911.9
+          },
+          {
+            "width": 640,
+            "firstRequestMs": 25412.4
+          }
+        ],
+        "rebufferCount": 0,
+        "rebufferMs": 0,
+        "finalPositionMs": 40082,
+        "requestOutcomes": {
+          "complete": 120
+        }
+      }
+    },
+    "dash120": {
+      "config": {
+        "RUN": "oppo-dash120-1222",
+        "MODE": "auto",
+        "PROFILE": "short-buffer-recovery-v1",
+        "PROFILE_SHA256": "436505d36ac901f6bf302cdd312f3d07858fd47c3ef0c578f08cbe1d2d4d0079",
+        "MEDIA_SHA256": "1be00f4b713ecdcaf00a5744ba344b6973d67db764e3f4aa65bdf613da46ceb6",
+        "PROGRAMME_SECONDS": 120,
+        "LOW_LATENCY_BUFFER": "true",
+        "exitCode": 0,
+        "apkSha256": "bd12f7770dfcc1e6b3bb53fb2a8d44b182c828d60f1eb28325c3420397860430",
+        "serverExit": 0,
+        "absentAfter": true,
+        "mappingRemoved": true
+      },
+      "alignment": {
+        "beforeUs": 1626190,
+        "afterUs": 1667654,
+        "serverUs": 1410581
+      },
+      "server": {
+        "acceptedConnections": 359,
+        "rejectedConnections": 0,
+        "recordedRequests": 359
+      },
+      "result": {
+        "schemaVersion": 1,
+        "runId": "oppo-dash120-1222",
+        "mode": "auto",
+        "profileId": "short-buffer-recovery-v1",
+        "profileHash": "436505d36ac901f6bf302cdd312f3d07858fd47c3ef0c578f08cbe1d2d4d0079",
+        "mediaHash": "1be00f4b713ecdcaf00a5744ba344b6973d67db764e3f4aa65bdf613da46ceb6",
+        "platform": "android",
+        "buildMode": "debug",
+        "outcome": "completed",
+        "networkPolicy": "platformDefault",
+        "bufferStrategy": "lowLatency",
+        "transitionTimes": {
+          "playingUs": 1623385,
+          "rebufferUs": 60852440,
+          "failureUs": null
+        },
+        "managedReadTimeoutMs": null,
+        "failureCode": null,
+        "stage": "observe",
+        "cleaned": true,
+        "sampleCount": 513,
+        "policyAckUs": 1597205,
+        "firstFrameUs": 1607088,
+        "endToEndLatencyUs": null,
+        "physicalOutputVerified": false,
+        "baselineComparable": false,
+        "sampleIntervalMs": 250,
+        "programmeDurationSeconds": 120,
+        "clockRelation": "profile-head-bracket",
+        "clockAlignment": {
+          "beforeUs": 1626190,
+          "afterUs": 1667654,
+          "serverUs": 1410581
+        }
+      },
+      "metrics": {
+        "visibleSamples": 467,
+        "mismatches": 0,
+        "quality": [
+          {
+            "width": 640,
+            "firstObservedMs": [
+              1411.7,
+              1453.2
+            ],
+            "samples": 58
+          },
+          {
+            "width": 320,
+            "firstObservedMs": [
+              16742.5,
+              16784.0
+            ],
+            "samples": 103
+          },
+          {
+            "width": 640,
+            "firstObservedMs": [
+              42870.7,
+              42912.1
+            ],
+            "samples": 71
+          },
+          {
+            "width": 320,
+            "firstObservedMs": [
+              65748.4,
+              65789.8
+            ],
+            "samples": 235
+          }
+        ],
+        "requests": [
+          {
+            "width": 640,
+            "firstRequestMs": 1143.4
+          },
+          {
+            "width": 320,
+            "firstRequestMs": 13692.6
+          },
+          {
+            "width": 640,
+            "firstRequestMs": 37817.9
+          },
+          {
+            "width": 320,
+            "firstRequestMs": 65297.3
+          }
+        ],
+        "rebufferCount": 3,
+        "rebufferMs": 7498.0,
+        "finalPositionMs": 120000.0,
+        "requestOutcomes": {
+          "complete": 355,
+          "disconnected": 4
+        }
+      }
+    },
+    "dashdiag": {
+      "config": {
+        "RUN": "oppo-dashdiag-1222",
+        "PROFILE": "short-buffer-recovery-v1",
+        "PROFILE_SHA256": "436505d36ac901f6bf302cdd312f3d07858fd47c3ef0c578f08cbe1d2d4d0079",
+        "serverExit": null,
+        "diagnosticOnly": true,
+        "issue": "server wait timed out after playback, no final server summary or captured APK digest",
+        "absentAfter": true,
+        "mappingRemoved": true
+      },
+      "alignment": {
+        "beforeUs": 1578151,
+        "afterUs": 1621825,
+        "serverUs": 1365491
+      },
+      "server": null,
+      "result": {
+        "schemaVersion": 1,
+        "runId": "oppo-dashdiag-1222",
+        "mode": "auto",
+        "profileId": "short-buffer-recovery-v1",
+        "profileHash": "436505d36ac901f6bf302cdd312f3d07858fd47c3ef0c578f08cbe1d2d4d0079",
+        "mediaHash": "1be00f4b713ecdcaf00a5744ba344b6973d67db764e3f4aa65bdf613da46ceb6",
+        "platform": "android",
+        "buildMode": "debug",
+        "outcome": "completed",
+        "networkPolicy": "platformDefault",
+        "bufferStrategy": "lowLatency",
+        "transitionTimes": {
+          "playingUs": 1575748,
+          "rebufferUs": 60920767,
+          "failureUs": null
+        },
+        "managedReadTimeoutMs": null,
+        "failureCode": null,
+        "stage": "observe",
+        "cleaned": true,
+        "sampleCount": 509,
+        "policyAckUs": 1548042,
+        "firstFrameUs": 1529933,
+        "endToEndLatencyUs": null,
+        "physicalOutputVerified": false,
+        "baselineComparable": false,
+        "sampleIntervalMs": 250,
+        "programmeDurationSeconds": 120,
+        "clockRelation": "profile-head-bracket",
+        "clockAlignment": {
+          "beforeUs": 1578151,
+          "afterUs": 1621825,
+          "serverUs": 1365491
+        }
+      },
+      "metrics": {
+        "visibleSamples": 465,
+        "mismatches": 0,
+        "quality": [
+          {
+            "width": 640,
+            "firstObservedMs": [
+              1366.2,
+              1409.9
+            ],
+            "samples": 60
+          },
+          {
+            "width": 320,
+            "firstObservedMs": [
+              16960.9,
+              17004.6
+            ],
+            "samples": 109
+          },
+          {
+            "width": 640,
+            "firstObservedMs": [
+              44889.9,
+              44933.6
+            ],
+            "samples": 296
+          }
+        ],
+        "requests": [
+          {
+            "width": 640,
+            "firstRequestMs": 1081.1
+          },
+          {
+            "width": 320,
+            "firstRequestMs": 13342.1
+          },
+          {
+            "width": 640,
+            "firstRequestMs": 39956.7
+          }
+        ],
+        "rebufferCount": 2,
+        "rebufferMs": 7169.0,
+        "finalPositionMs": 120000.0,
+        "requestOutcomes": {
+          "complete": 335,
+          "disconnected": 4
+        }
+      }
+    },
+    "confirm": {
+      "config": {
+        "RUN": "oppo-confirm-1222",
+        "MODE": "auto",
+        "PROFILE": "short-buffer-recovery-v1",
+        "PROFILE_SHA256": "436505d36ac901f6bf302cdd312f3d07858fd47c3ef0c578f08cbe1d2d4d0079",
+        "MEDIA_SHA256": "1be00f4b713ecdcaf00a5744ba344b6973d67db764e3f4aa65bdf613da46ceb6",
+        "PROGRAMME_SECONDS": 120,
+        "LOW_LATENCY_BUFFER": "true",
+        "exitCode": 0,
+        "apkSha256": "8433a17600fde1cd697ee0183fe953762fc8d0babbe7d95cbf5f8fec7faf945c",
+        "serverExit": 0,
+        "absentAfter": true,
+        "mappingRemoved": true
+      },
+      "alignment": {
+        "beforeUs": 1628553,
+        "afterUs": 1668217,
+        "serverUs": 1417327
+      },
+      "server": {
+        "acceptedConnections": 339,
+        "rejectedConnections": 0,
+        "recordedRequests": 339
+      },
+      "result": {
+        "schemaVersion": 1,
+        "runId": "oppo-confirm-1222",
+        "mode": "auto",
+        "profileId": "short-buffer-recovery-v1",
+        "profileHash": "436505d36ac901f6bf302cdd312f3d07858fd47c3ef0c578f08cbe1d2d4d0079",
+        "mediaHash": "1be00f4b713ecdcaf00a5744ba344b6973d67db764e3f4aa65bdf613da46ceb6",
+        "platform": "android",
+        "buildMode": "debug",
+        "outcome": "completed",
+        "networkPolicy": "platformDefault",
+        "bufferStrategy": "lowLatency",
+        "transitionTimes": {
+          "playingUs": 1625531,
+          "rebufferUs": 60308243,
+          "failureUs": null
+        },
+        "managedReadTimeoutMs": null,
+        "failureCode": null,
+        "stage": "observe",
+        "cleaned": true,
+        "sampleCount": 513,
+        "policyAckUs": 1597414,
+        "firstFrameUs": 1606968,
+        "endToEndLatencyUs": null,
+        "physicalOutputVerified": false,
+        "baselineComparable": false,
+        "sampleIntervalMs": 250,
+        "programmeDurationSeconds": 120,
+        "clockRelation": "profile-head-bracket",
+        "clockAlignment": {
+          "beforeUs": 1628553,
+          "afterUs": 1668217,
+          "serverUs": 1417327
+        }
+      },
+      "metrics": {
+        "visibleSamples": 465,
+        "mismatches": 0,
+        "quality": [
+          {
+            "width": 640,
+            "firstObservedMs": [
+              1418.4,
+              1458.1
+            ],
+            "samples": 59
+          },
+          {
+            "width": 320,
+            "firstObservedMs": [
+              16262.6,
+              16302.2
+            ],
+            "samples": 113
+          },
+          {
+            "width": 640,
+            "firstObservedMs": [
+              46242.3,
+              46281.9
+            ],
+            "samples": 293
+          }
+        ],
+        "requests": [
+          {
+            "width": 640,
+            "firstRequestMs": 1101.0
+          },
+          {
+            "width": 320,
+            "firstRequestMs": 12753.9
+          },
+          {
+            "width": 640,
+            "firstRequestMs": 41272.2
+          }
+        ],
+        "rebufferCount": 2,
+        "rebufferMs": 7766.0,
+        "finalPositionMs": 120000.0,
+        "requestOutcomes": {
+          "complete": 335,
+          "disconnected": 4
+        }
+      }
+    }
+  },
+  "dashboardReplay": [
+    {
+      "tag": "auto",
+      "samples": 160,
+      "before": 1,
+      "after": 1,
+      "playingWidths": [
+        640,
+        320
+      ]
+    },
+    {
+      "tag": "caps",
+      "samples": 160,
+      "before": 0,
+      "after": 0,
+      "playingWidths": [
+        320
+      ]
+    },
+    {
+      "tag": "fixed",
+      "samples": 161,
+      "before": 0,
+      "after": 0,
+      "playingWidths": [
+        640
+      ]
+    },
+    {
+      "tag": "fixpost",
+      "samples": 160,
+      "before": 0,
+      "after": 0,
+      "playingWidths": [
+        640
+      ]
+    },
+    {
+      "tag": "cappost",
+      "samples": 160,
+      "before": 0,
+      "after": 0,
+      "playingWidths": [
+        320
+      ]
+    },
+    {
+      "tag": "defaultpost",
+      "samples": 478,
+      "before": 1,
+      "after": 3,
+      "playingWidths": [
+        640,
+        320,
+        640,
+        320
+      ]
+    },
+    {
+      "tag": "probe",
+      "samples": 476,
+      "before": 2,
+      "after": 2,
+      "playingWidths": [
+        640,
+        320,
+        640
+      ]
+    },
+    {
+      "tag": "probe2",
+      "samples": 476,
+      "before": 2,
+      "after": 2,
+      "playingWidths": [
+        640,
+        320,
+        640
+      ]
+    }
+  ],
+  "diagnosticCoreSha256": "49f5eece7629c70cdeacc5aed7889f77b5aeff2d9d1b96708155ac2f5d1b2111",
+  "dashWindows": {
+    "dashdiag": [
+      "window now=2330767468 ms=30382 pos=29802 pressure=false dropped=4 rendered=711 n=0 rebMs=0 buffered=4781 selected=350000 next=null action=None",
+      "window now=2330797900 ms=30432 pos=58746 pressure=false dropped=6 rendered=689 n=1 rebMs=1477 buffered=45 selected=700000 next=350000 action=None",
+      "window now=2330828336 ms=30436 pos=83135 pressure=false dropped=4 rendered=581 n=1 rebMs=5691 buffered=4865 selected=700000 next=350000 action=None",
+      "window now=2330858724 ms=30388 pos=113534 pressure=false dropped=6 rendered=724 n=0 rebMs=0 buffered=5452 selected=700000 next=350000 action=None"
+    ],
+    "confirm": [
+      "caps now=2330952312 frame=null mem=null reb=null retry=0",
+      "caps now=2330952326 frame=null mem=null reb=null retry=0",
+      "window now=2330984048 ms=30316 pos=29564 pressure=false dropped=6 rendered=704 n=0 rebMs=0 buffered=4686 selected=350000 next=null action=None",
+      "window now=2331014462 ms=30414 pos=57911 pressure=false dropped=6 rendered=674 n=1 rebMs=2055 buffered=72 selected=700000 next=350000 action=None",
+      "window now=2331044892 ms=30430 pos=82123 pressure=false dropped=4 rendered=577 n=1 rebMs=5704 buffered=5866 selected=700000 next=350000 action=None",
+      "window now=2331075225 ms=30333 pos=112465 pressure=false dropped=8 rendered=720 n=0 rebMs=0 buffered=5527 selected=700000 next=350000 action=None"
+    ]
+  }
+}

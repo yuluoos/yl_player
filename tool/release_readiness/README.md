@@ -16,7 +16,13 @@ python3 -B -m unittest discover -s tool/playback_benchmark -p test_release_readi
 
 ## 2026-12-22 发布复核
 
-产品源码清单 `ddad533a` 对应 102 行。当前 51 行通过，51 行仍阻止发布。
+产品源码清单 `9b0e4d64` 对应 102 行。当前 52 行通过，50 行仍阻止发布。
+其中 22 行待完成整组验证，28 行缺少外部条件。
+[OPPO 前台蓝牙重连和自适应画质复测](../../docs/superpowers/reports/2026-12-22-android-route-abr.md)
+修复蓝牙断开和重连后手动恢复直播时的位置前跳。Android REG-AUDIO 通过，Android 剩余 14 行。
+多段 DASH 的二次降档仍需复核，真实网络交接未测。
+
+产品源码清单 `ddad533a` 对应 102 行。当时 51 行通过，51 行仍阻止发布。
 其中 23 行待完成整组验证，28 行缺少外部条件。
 [OPPO 内存降档恢复和解码器验收](../../docs/superpowers/reports/2026-12-22-android-memory-decoder.md)
 修复恢复内存预算后仍排除高档的问题。Android REG-DEC 和 ERR-08 通过，Android 剩余 15 行。
