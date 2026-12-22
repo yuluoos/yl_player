@@ -289,6 +289,25 @@ to each `YL_HLS_ABR.elapsedMs` for comparison with server request times.
 Sampled forward buffer is `bufferedMs - positionMs`. The test checks cumulative
 rebuffer metrics at completion so a short stall between samples still fails.
 
+For repeated Android disconnects, generate one 40-second fixture with
+`--direct-hls-control`. Start a fresh server for each HLS and DASH run with
+`--profiles tool/playback_network/android_recovery_profiles.json`,
+`--profile weak-repeat-disconnect-v1 --strong-etag --start-on-first-get`
+and a unique `--run-id`. Use the HLS entry above or
+`integration_test/abr_network_profile_test.dart` for DASH. For DASH, supply
+the URL and SHA-256 of `manifest.mpd` and set `YL_ABR_LOW_LATENCY_BUFFER=true`.
+Set `YL_ABR_MANAGED_READ_TIMEOUT_MS=15000` for managed retries and omit it
+for the platform-default control. Both cases use automatic selection.
+
+The server limits aggregate throughput to 46 kB/s from 7 to 24 seconds
+and disconnects active and incoming requests at 11 and 19 seconds for
+1.2 seconds each. Confirm that each outage actually interrupted requests.
+Check for successful retrieval of the affected segments, continuing progress
+in the same session, and completion near 40 seconds. Count stalls separately.
+A managed retry after partial delivery must resume the same representation
+at the requested offset. The server log measures bytes written and can
+include data the player never received.
+
 For an explicitly labeled timing intervention, `--startup-delay-ms 1000` waits
 after managed preparation. Direct mode first GETs the owned MPD to arm the same
 server clock, then waits before starting AVPlayer. Only 0..2000 ms is accepted;

@@ -98,7 +98,9 @@ internal class YlMedia3Core(
             memoryClassMb = deviceProfile.signals.memoryClassMb,
         ),
         backBufferDurationUs = if (useMiTvPlatformRate) 2_000_000L else 0L,
-        lowLatencyHlsVod = hlsMeter != null,
+        lowLatencyAdaptiveVod = hlsMeter != null ||
+            (dashAudio && protectedDrm == null && sourceClass == YlSourceClass.NETWORK_VOD &&
+                configuration.bufferMode == "lowLatency" && configuration.maxBufferMs == null),
     )
     private val trackSelector = YlFixedVideoTrackSelector(context, loadControl)
     private val sourceFactory = YlMediaSourceFactory(source, configuration.network, protectedDrm, networkBytes, dashDecoderSizing) { retry ->

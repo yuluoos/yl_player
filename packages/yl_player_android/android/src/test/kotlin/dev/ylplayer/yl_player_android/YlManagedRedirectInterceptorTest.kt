@@ -142,6 +142,68 @@ class YlManagedRedirectInterceptorTest {
             } finally { released.countDown(); transport.close(); executor.shutdownNow() }
         }
     }
+    @Test fun `disconnect before response headers retries the segment within the original budget`() {
+        MockWebServer().use { server ->
+            server.enqueue(MockResponse().setSocketPolicy(SocketPolicy.DISCONNECT_AFTER_REQUEST))
+            server.enqueue(MockResponse().setBody("segment"))
+            val retries = mutableListOf<YlHttpRetry>()
+            val transport = client(server, config = network(1), retries = retries::add)
+            try {
+                val request = Request.Builder().url(server.address("/media.m4s")).build()
+                transport.newCall(request).execute().use { assertEquals("segment", it.body!!.string()) }
+                assertEquals(listOf(1), retries.map { it.index })
+                assertEquals(YlFailureKind.NETWORK_CONNECTION_LOST, retries.single().failure.kind)
+                assertEquals(2, server.requestCount)
+            } finally { transport.close() }
+        }
+    }
+    @Test fun `an EOF under a terminal header error does not start a new request`() {
+        for (error in listOf(
+            java.net.ProtocolException().apply { initCause(EOFException()) },
+            javax.net.ssl.SSLHandshakeException("handshake").apply { initCause(EOFException()) },
+            IOException(EOFException().apply { initCause(YlRequestCancelledException()) }),
+        )) {
+            val request = Request.Builder().url("http://127.0.0.1/").build()
+            val retries = mutableListOf<YlHttpRetry>()
+            val upstream = OkHttpClient.Builder().addInterceptor { throw error }.build()
+            val transport = YlManagedHttpClient(YlOriginCredentialPolicy(request.url, emptyMap(), emptyMap()),
+                network(1), transport = upstream, onRetry = retries::add)
+            try {
+                assertFailsWith<IOException> { transport.newCall(request).execute() }
+                assertTrue(retries.isEmpty())
+            } finally { transport.close() }
+        }
+    }
+    @Test fun `header disconnect while resuming a partial segment keeps its range and retry budget`() {
+        for (budget in 1..2) MockWebServer().use { server ->
+            server.enqueue(MockResponse().setBody("abcdefgh").setHeader("ETag", "\"v1\"")
+                .setSocketPolicy(SocketPolicy.DISCONNECT_DURING_RESPONSE_BODY))
+            server.enqueue(MockResponse().setSocketPolicy(SocketPolicy.DISCONNECT_AFTER_REQUEST))
+            server.enqueue(MockResponse().setResponseCode(206).setHeader("ETag", "\"v1\"")
+                .setHeader("Content-Range", "bytes 4-7/8").setBody("efgh"))
+            val retries = mutableListOf<YlHttpRetry>()
+            val transport = client(server, config = network(budget), retries = retries::add)
+            try {
+                val request = Request.Builder().url(server.address("/media.m4s")).build()
+                transport.newCall(request).execute().use { response ->
+                    if (budget == 1) {
+                        val error = assertFailsWith<IOException> { response.body!!.bytes() }
+                        assertEquals(YlFailureKind.NETWORK_CONNECTION_LOST, YlFailureDescriptions.describe(error).kind)
+                    } else {
+                        assertEquals("abcdefgh", response.body!!.string())
+                    }
+                }
+                assertEquals((1..budget).toList(), retries.map { it.index })
+                assertEquals(1 + budget, server.requestCount)
+                assertNull(server.takeRequest().getHeader("Range"))
+                repeat(budget) {
+                    val retry = server.takeRequest()
+                    assertEquals("bytes=4-", retry.getHeader("Range"))
+                    assertEquals("\"v1\"", retry.getHeader("If-Range"))
+                }
+            } finally { transport.close() }
+        }
+    }
     @Test fun `premature fixed length disconnect resumes with same strong representation`() {
         MockWebServer().use { server ->
             server.enqueue(MockResponse().setBody("abcdefgh").setHeader("ETag", "\"v1\"").setSocketPolicy(SocketPolicy.DISCONNECT_DURING_RESPONSE_BODY))

@@ -179,7 +179,13 @@ internal class YlManagedHttpClient(
                 lastRequest = request
                 val response = try { hop(request) } catch (error: IOException) {
                     if (!cancelled) diagnostics.record(error)
-                    scheduleRetry(request.method, error = error) ?: throw error
+                    // OkHttp wraps EOF while reading the HTTP/1 status line or
+                    // headers. Only unwrap that plain transport failure here,
+                    // never a protocol/TLS exception or a partial response body.
+                    val cause = error.cause
+                    val transportError = if (error.javaClass == IOException::class.java &&
+                        cause is EOFException && cause.cause == null) cause else error
+                    scheduleRetry(request.method, transportError) ?: throw error
                     request = advanceCandidate(initial, request, allowCandidateSwitch)
                     continue
                 }

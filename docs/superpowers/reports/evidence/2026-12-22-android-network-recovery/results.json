@@ -1,0 +1,1393 @@
+{
+  "date": "2026-12-22",
+  "baselineCommit": "b576bbb6ea164bb5eb2947845ee6834d1e1ef939",
+  "sourceHash": "3bcabbe6e638d47fed24ff7f317555d4d15ee6d227847695af2d54c77df37a89",
+  "productFiles": [
+    "YlManagedHttpClient.kt",
+    "YlMedia3Core.kt",
+    "YlAdaptiveLoadControl.kt"
+  ],
+  "baselineClient": "40dbad0ee37e2851ee9661c48741819b50f665b44df585657b552195f0fe074d",
+  "device": {
+    "model": "OPPO CPH2065",
+    "api": 31,
+    "route": "speaker"
+  },
+  "host": {
+    "package": "dev.ylplayer.yl_player_example.netcheck",
+    "mode": "Flutter Debug",
+    "muted": true,
+    "entryChanges": "Added managed retry event logging and muted DASH in the disposable copy. Seven offline dependency differences.",
+    "lockSha256": "90695577e1fb1efe7fc59299bdbdde6d061c8198cd6ba2fca7d05e99c3cc3310"
+  },
+  "inputs": [
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlManagedHttpClient.kt",
+      "sha256": "50de1a30b71540fbca7a7668c0e1083c74a53054ea2a565f8edc66497360aa43"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlManagedRedirectInterceptorTest.kt",
+      "sha256": "5eb51e8bbb7b57ffdf3d74ff4dd03cc8eb243023290a802c65c7b6c1173e5b68"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3Core.kt",
+      "sha256": "cb51766d9b7663107bdf47ad5e8464035088398201c0f35b2ee53951b8839c49"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlAdaptiveLoadControl.kt",
+      "sha256": "5f6aaacc70a0e56354dfb5919c52f10476936e2f85b415b93f461daace5ec34c"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlSpeedLoadControlTest.kt",
+      "sha256": "157380daf822ac549f9b82f3de6ee7d1a364fa543601a4c20016c6989e645b00"
+    },
+    {
+      "path": "tool/playback_network/android_recovery_profiles.json",
+      "sha256": "d19ae248f8f28143fd37fb71b2ce6ca94d9459f25a761a84c4ce6dc2d40f9b60"
+    },
+    {
+      "path": "packages/yl_player/example/integration_test/android_hls_abr_test.dart",
+      "sha256": "8dde4d2e1af8252ffbb5c2a9d2bfffaf0867f5affbc0f55a038540da13eb6ba6"
+    },
+    {
+      "path": "packages/yl_player/example/integration_test/abr_network_profile_test.dart",
+      "sha256": "a52df69b721240c0ffa835035392a00c41cf226ddd8f426bd5270285aa192391"
+    },
+    {
+      "path": "packages/yl_player/example/integration_test/android_rtmp_clock_test.dart",
+      "sha256": "669a5d71dc23a7067fff6b774e3eba22e342cd2aa47577cfb0ab88c3a081cd57"
+    },
+    {
+      "path": "packages/yl_player/example/integration_test/support/android_rtmp_clock.dart",
+      "sha256": "1844e7ffdb9ed5d3c5d07293a012e487afc1c4563328bf8e003f6b6819e1fe95"
+    },
+    {
+      "path": "packages/yl_player/example/integration_test/android_rtmp_recovery_test.dart",
+      "sha256": "1cb502061efbb97f9f7be4c71331d491df8d607e0f85af08361ae83d74e13bbe"
+    },
+    {
+      "path": "tool/playback_network/network_profile.py",
+      "sha256": "3705700d22ab7484d180f6bcd22f30e7429ff9de6ec5e8fc9394d946d49fe639"
+    },
+    {
+      "path": "tool/playback_network/prepare_fixture.py",
+      "sha256": "fdb83c3b9876017620810b60d8251f72fe7bd1000fc2dd745695b368703263e8"
+    },
+    {
+      "path": "tool/rtmp_acceptance/run.py",
+      "sha256": "9066181cf9148ae779b98b7533ec3c5bb86bb0618b98e82cbd80a58f2b51add3"
+    },
+    {
+      "path": "tool/consumer_fixtures/apple_flutter/Resources/h264_aac.flv",
+      "sha256": "cfe009b1b03b6cacf4ae9f037eed4441a32b99508d4fabccb429bea439cf570b"
+    }
+  ],
+  "observations": {
+    "path": "docs/superpowers/reports/evidence/2026-12-22-android-network-recovery/observations.jsonl.gz",
+    "sha256": "6ae53f4e59115be4d0896ad41d873c53745cc27b67d582198d5a4007a25b48f6"
+  },
+  "profile": {
+    "schemaVersion": 1,
+    "profiles": [
+      {
+        "id": "weak-repeat-disconnect-v1",
+        "steps": [
+          {
+            "atMs": 0,
+            "bytesPerSecond": 500000,
+            "latencyMs": 40
+          },
+          {
+            "atMs": 7000,
+            "bytesPerSecond": 46000,
+            "latencyMs": 120
+          },
+          {
+            "atMs": 11000,
+            "bytesPerSecond": 0,
+            "latencyMs": 0,
+            "disconnect": true
+          },
+          {
+            "atMs": 12200,
+            "bytesPerSecond": 46000,
+            "latencyMs": 120
+          },
+          {
+            "atMs": 19000,
+            "bytesPerSecond": 0,
+            "latencyMs": 0,
+            "disconnect": true
+          },
+          {
+            "atMs": 20200,
+            "bytesPerSecond": 46000,
+            "latencyMs": 120
+          },
+          {
+            "atMs": 24000,
+            "bytesPerSecond": 500000,
+            "latencyMs": 40
+          }
+        ]
+      }
+    ]
+  },
+  "fixtureManifest": "3e06763f40869172d9eb2f62715f468fd82d04ba5cabafb11b4b1750287df178",
+  "http": {
+    "before-hls": {
+      "bufferBeforeBoundaryMs": {
+        "7000": 6937,
+        "11000": 4940
+      },
+      "receipt": {
+        "RUN": "oppo-before-hls-1222",
+        "MODE": "auto",
+        "PROFILE": "weak-repeat-disconnect-v1",
+        "PROFILE_SHA256": "38fdd6131e1199eeee1016ef3c0b132559b0d10f35852418092ff3e5d74245ff",
+        "MEDIA_SHA256": "8b02e1cffc027b97a68701f83ccaca129b7bb0e43fdfa3a3d77cf444d7bc20f6",
+        "PROGRAMME_SECONDS": 40,
+        "LOW_LATENCY_BUFFER": "true",
+        "MANAGED_READ_TIMEOUT_MS": 15000,
+        "exitCode": 1,
+        "apkSha256": "36d0c7dea49c9a0f38336f7a990e18c897816a545fffdef2a0f4547ba00b4299",
+        "clientSha256": "40dbad0ee37e2851ee9661c48741819b50f665b44df585657b552195f0fe074d",
+        "entrySha256": "dccfd93ba678d7278486646a9931ae08053f542e333faa274c74b383f366be64",
+        "serverExit": 0,
+        "absentBefore": true,
+        "absentAfter": true,
+        "mappingRemoved": true
+      },
+      "completed": false,
+      "code": "network.connection_lost",
+      "steps": [
+        {
+          "start": 11000,
+          "cuts": 2,
+          "header": 2,
+          "partial": 0,
+          "assets": [
+            "network-period-3/chunk-0-00004.m4s",
+            "network-period-3/chunk-2-00005.m4s"
+          ],
+          "recovered": [],
+          "firstSuccessAfterRestoreMs": null
+        },
+        {
+          "start": 19000,
+          "cuts": 0,
+          "header": 0,
+          "partial": 0,
+          "assets": [],
+          "recovered": [],
+          "firstSuccessAfterRestoreMs": null
+        }
+      ],
+      "totalRequests": 52,
+      "resumes": 0,
+      "retries": [],
+      "samples": 60,
+      "lastPositionMs": 14841,
+      "widths": [
+        640,
+        320
+      ],
+      "maxRegressionMs": 0,
+      "withGeometry": 60,
+      "matches": 60,
+      "rebuffers": 0,
+      "rebufferMs": 0,
+      "alignment": [
+        {
+          "beforeUs": 918320,
+          "afterUs": 975072,
+          "serverUs": 717739
+        }
+      ],
+      "buildStage": "baseline"
+    },
+    "before-dash": {
+      "bufferBeforeBoundaryMs": {
+        "7000": 5409,
+        "11000": 3395
+      },
+      "receipt": {
+        "RUN": "oppo-before-dash-1222",
+        "MODE": "auto",
+        "PROFILE": "weak-repeat-disconnect-v1",
+        "PROFILE_SHA256": "38fdd6131e1199eeee1016ef3c0b132559b0d10f35852418092ff3e5d74245ff",
+        "MEDIA_SHA256": "ee00dce275ab3361397bc369a9e3af759efbf6226b5b350d258d0cb34501debb",
+        "PROGRAMME_SECONDS": 40,
+        "LOW_LATENCY_BUFFER": "true",
+        "MANAGED_READ_TIMEOUT_MS": 15000,
+        "exitCode": 1,
+        "apkSha256": "0948780f8eee3b5f2862546bf79381d232148dd4d938bbb9979056c95d6c1fc5",
+        "clientSha256": "40dbad0ee37e2851ee9661c48741819b50f665b44df585657b552195f0fe074d",
+        "entrySha256": "d4cfa79a13558fa6cabe81d2199f50cc9f9c4e5b08aa23f72047b4821b66b9e6",
+        "serverExit": 0,
+        "absentBefore": true,
+        "absentAfter": true,
+        "mappingRemoved": true
+      },
+      "completed": false,
+      "code": "network.connection_lost",
+      "steps": [
+        {
+          "start": 11000,
+          "cuts": 4,
+          "header": 2,
+          "partial": 2,
+          "assets": [
+            "network-period-3/chunk-1-00002.m4s",
+            "network-period-3/chunk-2-00003.m4s"
+          ],
+          "recovered": [],
+          "firstSuccessAfterRestoreMs": null
+        },
+        {
+          "start": 19000,
+          "cuts": 0,
+          "header": 0,
+          "partial": 0,
+          "assets": [],
+          "recovered": [],
+          "firstSuccessAfterRestoreMs": null
+        }
+      ],
+      "totalRequests": 45,
+      "resumes": 0,
+      "retries": [
+        {
+          "index": 1,
+          "delay": 500,
+          "code": "network.connection_lost",
+          "ms": 11269
+        },
+        {
+          "index": 1,
+          "delay": 500,
+          "code": "network.connection_lost",
+          "ms": 11288
+        }
+      ],
+      "samples": 54,
+      "lastPositionMs": 12941,
+      "widths": [
+        640
+      ],
+      "maxRegressionMs": 0,
+      "withGeometry": 51,
+      "matches": 51,
+      "rebuffers": 0,
+      "rebufferMs": 0,
+      "alignment": [
+        {
+          "beforeUs": 1164066,
+          "afterUs": 1220927,
+          "serverUs": 966212
+        }
+      ],
+      "buildStage": "baseline"
+    },
+    "fixed-hls": {
+      "bufferBeforeBoundaryMs": {
+        "7000": 7050,
+        "11000": 5037,
+        "19000": 2381,
+        "24000": 1110
+      },
+      "receipt": {
+        "RUN": "oppo-fixed-hls-1222",
+        "MODE": "auto",
+        "PROFILE": "weak-repeat-disconnect-v1",
+        "PROFILE_SHA256": "38fdd6131e1199eeee1016ef3c0b132559b0d10f35852418092ff3e5d74245ff",
+        "MEDIA_SHA256": "8b02e1cffc027b97a68701f83ccaca129b7bb0e43fdfa3a3d77cf444d7bc20f6",
+        "PROGRAMME_SECONDS": 40,
+        "LOW_LATENCY_BUFFER": "true",
+        "MANAGED_READ_TIMEOUT_MS": 15000,
+        "exitCode": 0,
+        "apkSha256": "e2ef1e175e324064c97ca3ad261eceac2a0c4e13fdc22667760346924bcb61f3",
+        "clientSha256": "50de1a30b71540fbca7a7668c0e1083c74a53054ea2a565f8edc66497360aa43",
+        "entrySha256": "dccfd93ba678d7278486646a9931ae08053f542e333faa274c74b383f366be64",
+        "serverExit": 0,
+        "absentBefore": true,
+        "absentAfter": true,
+        "mappingRemoved": true
+      },
+      "completed": true,
+      "code": null,
+      "steps": [
+        {
+          "start": 11000,
+          "cuts": 2,
+          "header": 1,
+          "partial": 1,
+          "assets": [
+            "network-period-3/chunk-0-00003.m4s"
+          ],
+          "recovered": [
+            "network-period-3/chunk-0-00003.m4s"
+          ],
+          "firstSuccessAfterRestoreMs": 550
+        },
+        {
+          "start": 19000,
+          "cuts": 4,
+          "header": 3,
+          "partial": 1,
+          "assets": [
+            "network-period-5/chunk-0-00002.m4s",
+            "network-period-5/chunk-2-00002.m4s"
+          ],
+          "recovered": [
+            "network-period-5/chunk-0-00002.m4s",
+            "network-period-5/chunk-2-00002.m4s"
+          ],
+          "firstSuccessAfterRestoreMs": 510
+        }
+      ],
+      "totalRequests": 126,
+      "resumes": 2,
+      "retries": [
+        {
+          "index": 1,
+          "delay": 500,
+          "code": "network.connection_lost",
+          "ms": 11272
+        },
+        {
+          "index": 2,
+          "delay": 1000,
+          "code": "network.connection_lost",
+          "ms": 11778
+        },
+        {
+          "index": 1,
+          "delay": 500,
+          "code": "network.connection_lost",
+          "ms": 19261
+        },
+        {
+          "index": 1,
+          "delay": 500,
+          "code": "network.connection_lost",
+          "ms": 19273
+        },
+        {
+          "index": 2,
+          "delay": 1000,
+          "code": "network.connection_lost",
+          "ms": 19776
+        },
+        {
+          "index": 2,
+          "delay": 1000,
+          "code": "network.connection_lost",
+          "ms": 19787
+        }
+      ],
+      "samples": 161,
+      "lastPositionMs": 40083,
+      "widths": [
+        640,
+        320,
+        640
+      ],
+      "maxRegressionMs": 0,
+      "withGeometry": 160,
+      "matches": 160,
+      "rebuffers": 0,
+      "rebufferMs": 0,
+      "alignment": [
+        {
+          "beforeUs": 1013763,
+          "afterUs": 1076402,
+          "serverUs": 820224
+        }
+      ],
+      "buildStage": "retryOnly"
+    },
+    "fixed-dash": {
+      "bufferBeforeBoundaryMs": {
+        "7000": 5212,
+        "11000": 3437,
+        "19000": 467,
+        "24000": 699
+      },
+      "receipt": {
+        "RUN": "oppo-fixed-dash-1222",
+        "MODE": "auto",
+        "PROFILE": "weak-repeat-disconnect-v1",
+        "PROFILE_SHA256": "38fdd6131e1199eeee1016ef3c0b132559b0d10f35852418092ff3e5d74245ff",
+        "MEDIA_SHA256": "ee00dce275ab3361397bc369a9e3af759efbf6226b5b350d258d0cb34501debb",
+        "PROGRAMME_SECONDS": 40,
+        "LOW_LATENCY_BUFFER": "true",
+        "MANAGED_READ_TIMEOUT_MS": 15000,
+        "exitCode": 0,
+        "apkSha256": "577ed45d0cb76cfb6b0850688ab66c5d6e5e6408b726d04e1e43556570d4f4ec",
+        "clientSha256": "50de1a30b71540fbca7a7668c0e1083c74a53054ea2a565f8edc66497360aa43",
+        "entrySha256": "d4cfa79a13558fa6cabe81d2199f50cc9f9c4e5b08aa23f72047b4821b66b9e6",
+        "serverExit": 0,
+        "absentBefore": true,
+        "absentAfter": true,
+        "mappingRemoved": true
+      },
+      "completed": true,
+      "code": null,
+      "steps": [
+        {
+          "start": 11000,
+          "cuts": 4,
+          "header": 2,
+          "partial": 2,
+          "assets": [
+            "network-period-3/chunk-1-00002.m4s",
+            "network-period-3/chunk-2-00003.m4s"
+          ],
+          "recovered": [
+            "network-period-3/chunk-1-00002.m4s",
+            "network-period-3/chunk-2-00003.m4s"
+          ],
+          "firstSuccessAfterRestoreMs": 568
+        },
+        {
+          "start": 19000,
+          "cuts": 2,
+          "header": 1,
+          "partial": 1,
+          "assets": [
+            "network-period-4/chunk-0-00003.m4s"
+          ],
+          "recovered": [
+            "network-period-4/chunk-0-00003.m4s"
+          ],
+          "firstSuccessAfterRestoreMs": 648
+        }
+      ],
+      "totalRequests": 121,
+      "resumes": 3,
+      "retries": [
+        {
+          "index": 1,
+          "delay": 500,
+          "code": "network.connection_lost",
+          "ms": 11264
+        },
+        {
+          "index": 1,
+          "delay": 500,
+          "code": "network.connection_lost",
+          "ms": 11284
+        },
+        {
+          "index": 2,
+          "delay": 1000,
+          "code": "network.connection_lost",
+          "ms": 11776
+        },
+        {
+          "index": 2,
+          "delay": 1000,
+          "code": "network.connection_lost",
+          "ms": 11790
+        },
+        {
+          "index": 1,
+          "delay": 500,
+          "code": "network.connection_lost",
+          "ms": 19254
+        },
+        {
+          "index": 2,
+          "delay": 1000,
+          "code": "network.connection_lost",
+          "ms": 19766
+        }
+      ],
+      "samples": 168,
+      "lastPositionMs": 40000,
+      "widths": [
+        640,
+        320,
+        640
+      ],
+      "maxRegressionMs": 0,
+      "withGeometry": 152,
+      "matches": 152,
+      "rebuffers": 1,
+      "rebufferMs": 2046,
+      "alignment": [
+        {
+          "beforeUs": 1182872,
+          "afterUs": 1238831,
+          "serverUs": 993473
+        }
+      ],
+      "buildStage": "retryOnly"
+    },
+    "control-hls": {
+      "bufferBeforeBoundaryMs": {
+        "7000": 7006,
+        "11000": 5002,
+        "19000": 1333,
+        "24000": 580
+      },
+      "receipt": {
+        "RUN": "oppo-control-hls-1222",
+        "MODE": "auto",
+        "PROFILE": "weak-repeat-disconnect-v1",
+        "PROFILE_SHA256": "38fdd6131e1199eeee1016ef3c0b132559b0d10f35852418092ff3e5d74245ff",
+        "MEDIA_SHA256": "8b02e1cffc027b97a68701f83ccaca129b7bb0e43fdfa3a3d77cf444d7bc20f6",
+        "PROGRAMME_SECONDS": 40,
+        "LOW_LATENCY_BUFFER": "true",
+        "MANAGED_READ_TIMEOUT_MS": 0,
+        "exitCode": 0,
+        "apkSha256": "7ac3a23539ca7fb1b29aaedcc9a62c190f9d23bf25c0722b84722bd8270c5b65",
+        "clientSha256": "50de1a30b71540fbca7a7668c0e1083c74a53054ea2a565f8edc66497360aa43",
+        "entrySha256": "dccfd93ba678d7278486646a9931ae08053f542e333faa274c74b383f366be64",
+        "serverExit": 0,
+        "absentBefore": true,
+        "absentAfter": true,
+        "mappingRemoved": true
+      },
+      "completed": true,
+      "code": null,
+      "steps": [
+        {
+          "start": 11000,
+          "cuts": 6,
+          "header": 6,
+          "partial": 0,
+          "assets": [
+            "network-period-3/chunk-0-00004.m4s",
+            "network-period-3/chunk-2-00005.m4s"
+          ],
+          "recovered": [
+            "network-period-3/chunk-0-00004.m4s",
+            "network-period-3/chunk-2-00005.m4s"
+          ],
+          "firstSuccessAfterRestoreMs": 2054
+        },
+        {
+          "start": 19000,
+          "cuts": 3,
+          "header": 2,
+          "partial": 1,
+          "assets": [
+            "network-period-4/chunk-0-00004.m4s"
+          ],
+          "recovered": [
+            "network-period-4/chunk-0-00004.m4s"
+          ],
+          "firstSuccessAfterRestoreMs": 2189
+        }
+      ],
+      "totalRequests": 129,
+      "resumes": 1,
+      "retries": [],
+      "samples": 170,
+      "lastPositionMs": 40076,
+      "widths": [
+        640,
+        320,
+        640
+      ],
+      "maxRegressionMs": 0,
+      "withGeometry": 158,
+      "matches": 158,
+      "rebuffers": 1,
+      "rebufferMs": 2796,
+      "alignment": [
+        {
+          "beforeUs": 955995,
+          "afterUs": 1010312,
+          "serverUs": 772620
+        }
+      ],
+      "buildStage": "retryOnly"
+    },
+    "control-dash": {
+      "bufferBeforeBoundaryMs": {
+        "7000": 5225,
+        "11000": 3209,
+        "19000": 971,
+        "24000": 1019
+      },
+      "receipt": {
+        "RUN": "oppo-control-dash-1222",
+        "MODE": "auto",
+        "PROFILE": "weak-repeat-disconnect-v1",
+        "PROFILE_SHA256": "38fdd6131e1199eeee1016ef3c0b132559b0d10f35852418092ff3e5d74245ff",
+        "MEDIA_SHA256": "ee00dce275ab3361397bc369a9e3af759efbf6226b5b350d258d0cb34501debb",
+        "PROGRAMME_SECONDS": 40,
+        "LOW_LATENCY_BUFFER": "true",
+        "MANAGED_READ_TIMEOUT_MS": 0,
+        "exitCode": 0,
+        "apkSha256": "30b0de607fcf820092905f6419deb3a7a0a6949f45c8691c53221f1e94ab1ff9",
+        "clientSha256": "50de1a30b71540fbca7a7668c0e1083c74a53054ea2a565f8edc66497360aa43",
+        "entrySha256": "d4cfa79a13558fa6cabe81d2199f50cc9f9c4e5b08aa23f72047b4821b66b9e6",
+        "serverExit": 0,
+        "absentBefore": true,
+        "absentAfter": true,
+        "mappingRemoved": true
+      },
+      "completed": true,
+      "code": null,
+      "steps": [
+        {
+          "start": 11000,
+          "cuts": 6,
+          "header": 4,
+          "partial": 2,
+          "assets": [
+            "network-period-3/chunk-1-00002.m4s",
+            "network-period-3/chunk-2-00003.m4s"
+          ],
+          "recovered": [
+            "network-period-3/chunk-1-00002.m4s",
+            "network-period-3/chunk-2-00003.m4s"
+          ],
+          "firstSuccessAfterRestoreMs": 2104
+        },
+        {
+          "start": 19000,
+          "cuts": 6,
+          "header": 4,
+          "partial": 2,
+          "assets": [
+            "network-period-4/chunk-0-00002.m4s",
+            "network-period-4/chunk-2-00003.m4s"
+          ],
+          "recovered": [
+            "network-period-4/chunk-0-00002.m4s",
+            "network-period-4/chunk-2-00003.m4s"
+          ],
+          "firstSuccessAfterRestoreMs": 2326
+        }
+      ],
+      "totalRequests": 127,
+      "resumes": 4,
+      "retries": [],
+      "samples": 181,
+      "lastPositionMs": 40000,
+      "widths": [
+        640,
+        320,
+        640
+      ],
+      "maxRegressionMs": 0,
+      "withGeometry": 152,
+      "matches": 152,
+      "rebuffers": 3,
+      "rebufferMs": 5549,
+      "alignment": [
+        {
+          "beforeUs": 1177221,
+          "afterUs": 1234138,
+          "serverUs": 983667
+        }
+      ],
+      "buildStage": "retryOnly"
+    },
+    "verify-hls": {
+      "bufferBeforeBoundaryMs": {
+        "7000": 7029,
+        "11000": 5028,
+        "19000": 2759,
+        "24000": 1211
+      },
+      "receipt": {
+        "RUN": "oppo-verify-hls-1222",
+        "MODE": "auto",
+        "PROFILE": "weak-repeat-disconnect-v1",
+        "PROFILE_SHA256": "38fdd6131e1199eeee1016ef3c0b132559b0d10f35852418092ff3e5d74245ff",
+        "MEDIA_SHA256": "8b02e1cffc027b97a68701f83ccaca129b7bb0e43fdfa3a3d77cf444d7bc20f6",
+        "PROGRAMME_SECONDS": 40,
+        "LOW_LATENCY_BUFFER": "true",
+        "MANAGED_READ_TIMEOUT_MS": 15000,
+        "exitCode": 0,
+        "apkSha256": "00cdc6b32e04f1a6d7f99471d45695191d26e39696c299bb43d1450003f94025",
+        "clientSha256": "50de1a30b71540fbca7a7668c0e1083c74a53054ea2a565f8edc66497360aa43",
+        "entrySha256": "dccfd93ba678d7278486646a9931ae08053f542e333faa274c74b383f366be64",
+        "serverExit": 0,
+        "absentBefore": true,
+        "absentAfter": true,
+        "mappingRemoved": true
+      },
+      "completed": true,
+      "code": null,
+      "steps": [
+        {
+          "start": 11000,
+          "cuts": 2,
+          "header": 1,
+          "partial": 1,
+          "assets": [
+            "network-period-3/chunk-0-00003.m4s"
+          ],
+          "recovered": [
+            "network-period-3/chunk-0-00003.m4s"
+          ],
+          "firstSuccessAfterRestoreMs": 519
+        },
+        {
+          "start": 19000,
+          "cuts": 4,
+          "header": 3,
+          "partial": 1,
+          "assets": [
+            "network-period-5/chunk-0-00002.m4s",
+            "network-period-5/chunk-2-00003.m4s"
+          ],
+          "recovered": [
+            "network-period-5/chunk-0-00002.m4s",
+            "network-period-5/chunk-2-00003.m4s"
+          ],
+          "firstSuccessAfterRestoreMs": 896
+        }
+      ],
+      "totalRequests": 126,
+      "resumes": 2,
+      "retries": [
+        {
+          "index": 1,
+          "delay": 500,
+          "code": "network.connection_lost",
+          "ms": 11260
+        },
+        {
+          "index": 2,
+          "delay": 1000,
+          "code": "network.connection_lost",
+          "ms": 11765
+        },
+        {
+          "index": 1,
+          "delay": 500,
+          "code": "network.connection_lost",
+          "ms": 19249
+        },
+        {
+          "index": 1,
+          "delay": 500,
+          "code": "network.connection_lost",
+          "ms": 19261
+        },
+        {
+          "index": 2,
+          "delay": 1000,
+          "code": "network.connection_lost",
+          "ms": 19763
+        },
+        {
+          "index": 2,
+          "delay": 1000,
+          "code": "network.connection_lost",
+          "ms": 19774
+        }
+      ],
+      "samples": 161,
+      "lastPositionMs": 40102,
+      "widths": [
+        640,
+        320,
+        640
+      ],
+      "maxRegressionMs": 0,
+      "withGeometry": 160,
+      "matches": 160,
+      "rebuffers": 0,
+      "rebufferMs": 0,
+      "alignment": [
+        {
+          "beforeUs": 982764,
+          "afterUs": 1041284,
+          "serverUs": 798508
+        }
+      ],
+      "buildStage": "withReserve"
+    },
+    "verify-dash": {
+      "bufferBeforeBoundaryMs": {
+        "7000": 7159,
+        "11000": 5147,
+        "19000": 2505,
+        "24000": 901
+      },
+      "receipt": {
+        "RUN": "oppo-verify-dash-1222",
+        "MODE": "auto",
+        "PROFILE": "weak-repeat-disconnect-v1",
+        "PROFILE_SHA256": "38fdd6131e1199eeee1016ef3c0b132559b0d10f35852418092ff3e5d74245ff",
+        "MEDIA_SHA256": "ee00dce275ab3361397bc369a9e3af759efbf6226b5b350d258d0cb34501debb",
+        "PROGRAMME_SECONDS": 40,
+        "LOW_LATENCY_BUFFER": "true",
+        "MANAGED_READ_TIMEOUT_MS": 15000,
+        "exitCode": 0,
+        "apkSha256": "8e3e342b3c574ed371bfe5a4a37a06d5c5b1ca8ddb592a8f19987d39bacda200",
+        "clientSha256": "50de1a30b71540fbca7a7668c0e1083c74a53054ea2a565f8edc66497360aa43",
+        "entrySha256": "d4cfa79a13558fa6cabe81d2199f50cc9f9c4e5b08aa23f72047b4821b66b9e6",
+        "serverExit": 0,
+        "absentBefore": true,
+        "absentAfter": true,
+        "mappingRemoved": true
+      },
+      "completed": true,
+      "code": null,
+      "steps": [
+        {
+          "start": 11000,
+          "cuts": 2,
+          "header": 1,
+          "partial": 1,
+          "assets": [
+            "network-period-3/chunk-1-00004.m4s"
+          ],
+          "recovered": [
+            "network-period-3/chunk-1-00004.m4s"
+          ],
+          "firstSuccessAfterRestoreMs": 1848
+        },
+        {
+          "start": 19000,
+          "cuts": 4,
+          "header": 3,
+          "partial": 1,
+          "assets": [
+            "network-period-5/chunk-0-00001.m4s",
+            "network-period-5/chunk-2-00002.m4s"
+          ],
+          "recovered": [
+            "network-period-5/chunk-0-00001.m4s",
+            "network-period-5/chunk-2-00002.m4s"
+          ],
+          "firstSuccessAfterRestoreMs": 575
+        }
+      ],
+      "totalRequests": 119,
+      "resumes": 2,
+      "retries": [
+        {
+          "index": 1,
+          "delay": 500,
+          "code": "network.connection_lost",
+          "ms": 11282
+        },
+        {
+          "index": 2,
+          "delay": 1000,
+          "code": "network.connection_lost",
+          "ms": 11789
+        },
+        {
+          "index": 1,
+          "delay": 500,
+          "code": "network.connection_lost",
+          "ms": 19262
+        },
+        {
+          "index": 1,
+          "delay": 500,
+          "code": "network.connection_lost",
+          "ms": 19274
+        },
+        {
+          "index": 2,
+          "delay": 1000,
+          "code": "network.connection_lost",
+          "ms": 19776
+        },
+        {
+          "index": 2,
+          "delay": 1000,
+          "code": "network.connection_lost",
+          "ms": 19789
+        }
+      ],
+      "samples": 161,
+      "lastPositionMs": 40000,
+      "widths": [
+        640,
+        320,
+        640
+      ],
+      "maxRegressionMs": 0,
+      "withGeometry": 153,
+      "matches": 153,
+      "rebuffers": 0,
+      "rebufferMs": 0,
+      "alignment": [
+        {
+          "beforeUs": 1184219,
+          "afterUs": 1246163,
+          "serverUs": 993643
+        }
+      ],
+      "buildStage": "withReserve"
+    },
+    "repeat-dash": {
+      "bufferBeforeBoundaryMs": {
+        "7000": 7202,
+        "11000": 5430,
+        "19000": 2359,
+        "24000": 700
+      },
+      "receipt": {
+        "RUN": "oppo-repeat-dash-1222",
+        "MODE": "auto",
+        "PROFILE": "weak-repeat-disconnect-v1",
+        "PROFILE_SHA256": "38fdd6131e1199eeee1016ef3c0b132559b0d10f35852418092ff3e5d74245ff",
+        "MEDIA_SHA256": "ee00dce275ab3361397bc369a9e3af759efbf6226b5b350d258d0cb34501debb",
+        "PROGRAMME_SECONDS": 40,
+        "LOW_LATENCY_BUFFER": "true",
+        "MANAGED_READ_TIMEOUT_MS": 15000,
+        "exitCode": 0,
+        "apkSha256": "1e3a83f9292fe7ac1d43e70ce75246ad548fdd92e4b7049263966fa187a4b0dc",
+        "clientSha256": "50de1a30b71540fbca7a7668c0e1083c74a53054ea2a565f8edc66497360aa43",
+        "entrySha256": "d4cfa79a13558fa6cabe81d2199f50cc9f9c4e5b08aa23f72047b4821b66b9e6",
+        "serverExit": 0,
+        "absentBefore": true,
+        "absentAfter": true,
+        "mappingRemoved": true
+      },
+      "completed": true,
+      "code": null,
+      "steps": [
+        {
+          "start": 11000,
+          "cuts": 2,
+          "header": 1,
+          "partial": 1,
+          "assets": [
+            "network-period-3/chunk-1-00004.m4s"
+          ],
+          "recovered": [
+            "network-period-3/chunk-1-00004.m4s"
+          ],
+          "firstSuccessAfterRestoreMs": 1890
+        },
+        {
+          "start": 19000,
+          "cuts": 4,
+          "header": 2,
+          "partial": 2,
+          "assets": [
+            "network-period-5/chunk-0-00001.m4s",
+            "network-period-5/chunk-2-00001.m4s"
+          ],
+          "recovered": [
+            "network-period-5/chunk-0-00001.m4s",
+            "network-period-5/chunk-2-00001.m4s"
+          ],
+          "firstSuccessAfterRestoreMs": 521
+        }
+      ],
+      "totalRequests": 119,
+      "resumes": 3,
+      "retries": [
+        {
+          "index": 1,
+          "delay": 500,
+          "code": "network.connection_lost",
+          "ms": 11260
+        },
+        {
+          "index": 2,
+          "delay": 1000,
+          "code": "network.connection_lost",
+          "ms": 11766
+        },
+        {
+          "index": 1,
+          "delay": 500,
+          "code": "network.connection_lost",
+          "ms": 19252
+        },
+        {
+          "index": 1,
+          "delay": 500,
+          "code": "network.connection_lost",
+          "ms": 19264
+        },
+        {
+          "index": 2,
+          "delay": 1000,
+          "code": "network.connection_lost",
+          "ms": 19768
+        },
+        {
+          "index": 2,
+          "delay": 1000,
+          "code": "network.connection_lost",
+          "ms": 19780
+        }
+      ],
+      "samples": 162,
+      "lastPositionMs": 40000,
+      "widths": [
+        640,
+        320,
+        640
+      ],
+      "maxRegressionMs": 0,
+      "withGeometry": 155,
+      "matches": 155,
+      "rebuffers": 0,
+      "rebufferMs": 0,
+      "alignment": [
+        {
+          "beforeUs": 1176414,
+          "afterUs": 1233471,
+          "serverUs": 987211
+        }
+      ],
+      "buildStage": "withReserve"
+    },
+    "default-dash": {
+      "bufferBeforeBoundaryMs": {
+        "7000": 7169,
+        "11000": 5411,
+        "19000": 1098,
+        "24000": 562
+      },
+      "receipt": {
+        "RUN": "oppo-default-dash-1222",
+        "MODE": "auto",
+        "PROFILE": "weak-repeat-disconnect-v1",
+        "PROFILE_SHA256": "38fdd6131e1199eeee1016ef3c0b132559b0d10f35852418092ff3e5d74245ff",
+        "MEDIA_SHA256": "ee00dce275ab3361397bc369a9e3af759efbf6226b5b350d258d0cb34501debb",
+        "PROGRAMME_SECONDS": 40,
+        "LOW_LATENCY_BUFFER": "true",
+        "MANAGED_READ_TIMEOUT_MS": 0,
+        "exitCode": 0,
+        "apkSha256": "03573bf5a73a2e77d9bf41bf7113679981480e60d6eecf83a6f8930c68971601",
+        "clientSha256": "50de1a30b71540fbca7a7668c0e1083c74a53054ea2a565f8edc66497360aa43",
+        "entrySha256": "d4cfa79a13558fa6cabe81d2199f50cc9f9c4e5b08aa23f72047b4821b66b9e6",
+        "serverExit": 0,
+        "absentBefore": true,
+        "absentAfter": true,
+        "mappingRemoved": true
+      },
+      "completed": true,
+      "code": null,
+      "steps": [
+        {
+          "start": 11000,
+          "cuts": 3,
+          "header": 2,
+          "partial": 1,
+          "assets": [
+            "network-period-3/chunk-1-00004.m4s"
+          ],
+          "recovered": [
+            "network-period-3/chunk-1-00004.m4s"
+          ],
+          "firstSuccessAfterRestoreMs": 3403
+        },
+        {
+          "start": 19000,
+          "cuts": 3,
+          "header": 2,
+          "partial": 1,
+          "assets": [
+            "network-period-4/chunk-0-00004.m4s"
+          ],
+          "recovered": [
+            "network-period-4/chunk-0-00004.m4s"
+          ],
+          "firstSuccessAfterRestoreMs": 2776
+        }
+      ],
+      "totalRequests": 120,
+      "resumes": 2,
+      "retries": [],
+      "samples": 172,
+      "lastPositionMs": 40000,
+      "widths": [
+        640,
+        320,
+        640
+      ],
+      "maxRegressionMs": 0,
+      "withGeometry": 153,
+      "matches": 153,
+      "rebuffers": 1,
+      "rebufferMs": 3115,
+      "alignment": [
+        {
+          "beforeUs": 1180360,
+          "afterUs": 1235379,
+          "serverUs": 986791
+        }
+      ],
+      "buildStage": "withReserve"
+    }
+  },
+  "rtmp": {
+    "start": [
+      {
+        "startupMs": 222,
+        "advancedMs": 122,
+        "rendered": 3
+      }
+    ],
+    "checkpoints": 130,
+    "audioSamples": 130,
+    "last": {
+      "requested": false,
+      "clockMs": 2345481602,
+      "positionMs": 660491,
+      "bufferedMs": 1031,
+      "enabled": false,
+      "rendered": 15625,
+      "dropped": 0,
+      "elapsedMs": 660150,
+      "samples": 2562,
+      "maxStepErrorMs": 146,
+      "maxDriftMs": 487,
+      "minBufferMs": 692,
+      "maxBufferMs": 1266,
+      "rebuffers": 0
+    },
+    "maxUnderruns": 0,
+    "minStepFrames": 13,
+    "minStepHead": 25010,
+    "minRate": 0.9819999933242798,
+    "apkSha256": "4d85dd83948090d44063085d019c34478c8bc01b0abce29a2323c24cca90ff8c",
+    "proxy": {
+      "accepted": 1,
+      "closed": 1,
+      "active": 0,
+      "heldBytes": 0,
+      "errors": [],
+      "peakHeldBytes": 5564,
+      "outcome": {
+        "kind": "success",
+        "commandExitCode": 0
+      }
+    },
+    "cleanupComplete": true,
+    "baseline": true
+  },
+  "reconnect": {
+    "apkSha256": "d2f855061217de041fa9adb221b4c485c9463cacbdf3e193e586522797761120",
+    "proxy": {
+      "accepted": 3,
+      "closed": 3,
+      "active": 0,
+      "heldBytes": 0,
+      "errors": [],
+      "peakHeldBytes": 640407,
+      "outcome": {
+        "kind": "success",
+        "commandExitCode": 0
+      }
+    },
+    "cleanupComplete": true,
+    "buildStage": "withReserve",
+    "stages": [
+      {
+        "stage": "playing",
+        "elapsedMs": 3382,
+        "status": "playing",
+        "retries": 0,
+        "accepted": 1,
+        "active": 1,
+        "rebufferMs": 0
+      },
+      {
+        "stage": "playing",
+        "elapsedMs": 23438,
+        "status": "playing",
+        "retries": 1,
+        "accepted": 2,
+        "active": 1,
+        "rebufferMs": 15793
+      },
+      {
+        "stage": "paused-backoff",
+        "elapsedMs": 26400,
+        "status": "paused",
+        "retries": 2,
+        "accepted": 2,
+        "active": 0,
+        "rebufferMs": 15801
+      },
+      {
+        "stage": "resumed-backoff",
+        "elapsedMs": 26423,
+        "status": "buffering",
+        "retries": 2,
+        "accepted": 2,
+        "active": 0,
+        "rebufferMs": 15801
+      },
+      {
+        "stage": "playing",
+        "elapsedMs": 32493,
+        "status": "playing",
+        "retries": 2,
+        "accepted": 3,
+        "active": 1,
+        "rebufferMs": 18691
+      },
+      {
+        "stage": "last-retry-low",
+        "elapsedMs": 33547,
+        "status": "buffering",
+        "retries": 3,
+        "accepted": 3,
+        "active": 0,
+        "rebufferMs": 18700
+      }
+    ],
+    "output": [
+      {
+        "attempt": 0,
+        "frames": 48,
+        "audioFrames": 98304
+      },
+      {
+        "attempt": 1,
+        "frames": 47,
+        "audioFrames": 98304
+      },
+      {
+        "attempt": 2,
+        "frames": 47,
+        "audioFrames": 98304
+      }
+    ]
+  },
+  "jvm": {
+    "baseline": {
+      "tests": 31,
+      "failures": 2,
+      "errors": 0,
+      "skipped": 0,
+      "failed": [
+        "header disconnect while resuming a partial segment keeps its range and retry budget()",
+        "disconnect before response headers retries the segment within the original budget()"
+      ],
+      "coverage": {
+        "YlManagedRedirectInterceptorTest": 26,
+        "YlManagedRetryPolicyTest": 5
+      }
+    },
+    "unpaced": {
+      "tests": 193,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0,
+      "failed": [
+        "independent peer transfers more than three negotiated ACK windows()"
+      ],
+      "coverage": {
+        "YlAdaptiveLoadControlTest": 11,
+        "YlDashCandidateHttpTest": 7,
+        "YlDashCandidateRegistryTest": 2,
+        "YlDefaultLoadErrorPolicyTest": 1,
+        "YlFailureMapperTest": 12,
+        "YlHlsPlaylistParserTest": 4,
+        "YlManagedRedirectInterceptorTest": 27,
+        "YlManagedRetryPolicyTest": 5,
+        "YlNetworkByteCounterTest": 3,
+        "YlRedirectCredentialPolicyTest": 9,
+        "YlRtmpAdmissionTest": 6,
+        "YlRtmpControlTest": 10,
+        "YlRtmpExtractorTest": 4,
+        "YlRtmpFlowControlTest": 3,
+        "YlRtmpLifecycleTest": 14,
+        "YlRtmpPcmClockTest": 7,
+        "YlRtmpPcmOutputTest": 9,
+        "YlRtmpProtocolTest": 13,
+        "YlRtmpReadinessTest": 4,
+        "YlRtmpTransportTest": 7,
+        "YlSessionFailureTest": 5,
+        "YlSessionRestoreFailureTest": 22,
+        "YlSpeedLoadControlTest": 8
+      }
+    },
+    "paced": {
+      "tests": 193,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed": [],
+      "coverage": {
+        "YlAdaptiveLoadControlTest": 11,
+        "YlDashCandidateHttpTest": 7,
+        "YlDashCandidateRegistryTest": 2,
+        "YlDefaultLoadErrorPolicyTest": 1,
+        "YlFailureMapperTest": 12,
+        "YlHlsPlaylistParserTest": 4,
+        "YlManagedRedirectInterceptorTest": 27,
+        "YlManagedRetryPolicyTest": 5,
+        "YlNetworkByteCounterTest": 3,
+        "YlRedirectCredentialPolicyTest": 9,
+        "YlRtmpAdmissionTest": 6,
+        "YlRtmpControlTest": 10,
+        "YlRtmpExtractorTest": 4,
+        "YlRtmpFlowControlTest": 3,
+        "YlRtmpLifecycleTest": 14,
+        "YlRtmpPcmClockTest": 7,
+        "YlRtmpPcmOutputTest": 9,
+        "YlRtmpProtocolTest": 13,
+        "YlRtmpReadinessTest": 4,
+        "YlRtmpTransportTest": 7,
+        "YlSessionFailureTest": 5,
+        "YlSessionRestoreFailureTest": 22,
+        "YlSpeedLoadControlTest": 8
+      }
+    },
+    "final": {
+      "tests": 269,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "failed": [],
+      "coverage": {
+        "YlAdaptiveLoadControlTest": 11,
+        "YlAndroidMemoryPolicyTest": 5,
+        "YlCoreFrameHealthTest": 17,
+        "YlDashCandidateHttpTest": 7,
+        "YlDashCandidateRegistryTest": 2,
+        "YlDashCodecHandoffTest": 4,
+        "YlDashManifestParserTest": 20,
+        "YlDashPcmWindowTest": 7,
+        "YlDashPrewarmedCodecsTest": 4,
+        "YlDashProtectedRouteTest": 2,
+        "YlDashStartupFrameGateTest": 3,
+        "YlDashVideoCoverageTest": 1,
+        "YlDefaultLoadErrorPolicyTest": 1,
+        "YlFailureMapperTest": 12,
+        "YlHeapBufferBudgetTest": 5,
+        "YlHlsPlaylistParserTest": 4,
+        "YlLiveModePolicyTest": 5,
+        "YlManagedRedirectInterceptorTest": 27,
+        "YlManagedRetryPolicyTest": 5,
+        "YlMedia3FixedVideoTest": 17,
+        "YlNetworkByteCounterTest": 3,
+        "YlPlaybackPolicyTest": 11,
+        "YlRedirectCredentialPolicyTest": 9,
+        "YlRtmpLifecycleTest": 14,
+        "YlRtmpPcmClockTest": 7,
+        "YlRtmpPcmOutputTest": 9,
+        "YlSessionFailureTest": 5,
+        "YlSessionRestoreFailureTest": 22,
+        "YlSpeedLoadControlTest": 8,
+        "YlTvAudioBufferSizeProviderTest": 7,
+        "YlVideoSelectionPolicyTest": 15
+      }
+    }
+  },
+  "burst": {
+    "first": "unpaced input, server disconnected due to reordered frames (14)",
+    "repeat": "paced synthetic H.264/AAC",
+    "flvBytes": 8399656,
+    "receivedBytes": 8400028,
+    "ackBytes": 7500000,
+    "windowBytes": 2500000
+  },
+  "toolTests": 79
+}

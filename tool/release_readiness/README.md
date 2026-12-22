@@ -16,7 +16,14 @@ python3 -B -m unittest discover -s tool/playback_benchmark -p test_release_readi
 
 ## 2026-12-22 发布复核
 
-产品源码清单 `4ab97a92` 对应 102 行。当前 52 行通过，50 行仍阻止发布。
+产品源码清单 `3bcabbe6` 对应 102 行。当前 52 行通过，50 行仍阻止发布。
+其中 22 行待完成整组验证，28 行缺少外部条件。
+[OPPO HLS、DASH 连续断网恢复及 RTMP 长播](../../docs/superpowers/reports/2026-12-22-android-network-recovery.md)
+修复托管 HTTP 分片等待响应头时断开后漏重试的问题，补足低延迟 DASH 自适应点播的预读余量。
+RTMP 连续播放 660 秒及中断恢复通过。Android 仍有 14 行待完成，需补充真实网络交接、
+其他设备、外网 RTMPS 和长播中的音频输出切换等证据。
+
+产品源码清单 `4ab97a92` 对应 102 行。当时 52 行通过，50 行仍阻止发布。
 其中 22 行待完成整组验证，28 行缺少外部条件。
 [OPPO AV1 音轨中断恢复复测](../../docs/superpowers/reports/2026-12-22-android-av1-gap.md)
 修复音频中途缺失后进度倒退和短缺口导致的音频计时偏差，覆盖暂停、倍速和双向定位。

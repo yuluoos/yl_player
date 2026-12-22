@@ -16,9 +16,9 @@ import kotlin.test.*
 class YlSpeedLoadControlTest {
     private val profile = YlBufferProfile(4_000, 15_000, 24 * 1024 * 1024)
 
-    @Test fun `short HLS reserve covers adaptive VOD only and cannot override the byte budget`() {
+    @Test fun `short HLS and DASH reserve covers adaptive VOD only and cannot override the byte budget`() {
         val short = YlBufferProfile(1_000, 5_000, C.DEFAULT_BUFFER_SEGMENT_SIZE)
-        val control = YlAdaptiveLoadControl(short, lowLatencyHlsVod = true)
+        val control = YlAdaptiveLoadControl(short, lowLatencyAdaptiveVod = true)
         val video = mock(ExoTrackSelection::class.java)
         val group = mockStatic(android.text.TextUtils::class.java).use {
             val low = Format.Builder().setSampleMimeType("video/avc").setAverageBitrate(414000).build()
@@ -30,6 +30,7 @@ class YlSpeedLoadControlTest {
             control.onTracksSelected(parameters(0, 1f), TrackGroupArray.EMPTY, arrayOf(video))
         }
         select(2)
+        assertTrue(control.shouldContinueLoading(parameters(5_200, 1f)))
         assertTrue(control.shouldContinueLoading(parameters(6_999, 1f)))
         assertFalse(control.shouldContinueLoading(parameters(7_000, 1f)))
         assertFalse(control.shouldContinueLoading(parameters(10_000, 2f)))

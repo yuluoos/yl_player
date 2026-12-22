@@ -16,16 +16,16 @@ internal fun shouldContinueLoading(
     allocatedBytes: Int,
     profile: YlBufferProfile,
     playbackSpeed: Float = 1f,
-    reserveForHlsSwitch: Boolean = false,
+    reserveForSwitch: Boolean = false,
 ): Boolean {
     if (allocatedBytes >= profile.targetBufferBytes) return false
     // Duration is a playout goal; the independent byte target still wins.
     // Cap extra read-ahead at 2x even when the user requests a higher speed.
     val speed = if (playbackSpeed.isFinite()) playbackSpeed.coerceIn(1f, 2f) else 1f
-    // Changing HLS renditions can reload overlapping media and its init segment.
-    // Keep two seconds for the handoff without stacking this on speed read-ahead.
+    // Cover a rendition switch or the first two retries (500 + 1000 ms)
+    // plus transfer time, without stacking this on speed read-ahead.
     val targetMs = profile.maxBufferMs.toDouble()
-    val reserveMs = if (reserveForHlsSwitch) 2_000 else 0
+    val reserveMs = if (reserveForSwitch) 2_000 else 0
     return bufferedMs < max(targetMs * speed, targetMs + reserveMs)
 }
 
@@ -50,13 +50,13 @@ internal fun shouldStartPlayback(
 internal class YlAdaptiveLoadControl(
     initialProfile: YlBufferProfile,
     private val backBufferDurationUs: Long = 0L,
-    private val lowLatencyHlsVod: Boolean = false,
+    private val lowLatencyAdaptiveVod: Boolean = false,
 ) : LoadControl {
     private val allocator = DefaultAllocator(true, C.DEFAULT_BUFFER_SEGMENT_SIZE)
     // LoadControl callbacks own these scratch objects on the playback thread.
     private val period = Timeline.Period()
     private val window = Timeline.Window()
-    private var adaptiveHlsVideo = false
+    private var adaptiveVideo = false
     private var normalProfile = initialProfile
     private var pressureReduced = false
 
@@ -113,7 +113,7 @@ internal class YlAdaptiveLoadControl(
         trackGroups: androidx.media3.exoplayer.source.TrackGroupArray,
         trackSelections: Array<out androidx.media3.exoplayer.trackselection.ExoTrackSelection?>,
     ) {
-        adaptiveHlsVideo = lowLatencyHlsVod && trackSelections.any {
+        adaptiveVideo = lowLatencyAdaptiveVod && trackSelections.any {
             it != null && it.length() > 1 && it.trackGroup.type == C.TRACK_TYPE_VIDEO
         }
     }
@@ -124,7 +124,7 @@ internal class YlAdaptiveLoadControl(
         val bufferedMs = parameters.bufferedDurationUs / 1_000
         val vod = isOnDemandPeriod(parameters)
         return shouldContinueLoading(bufferedMs, allocator.totalBytesAllocated, currentProfile,
-            if (vod) parameters.playbackSpeed else 1f, reserveForHlsSwitch = vod && adaptiveHlsVideo)
+            if (vod) parameters.playbackSpeed else 1f, reserveForSwitch = vod && adaptiveVideo)
     }
 
     private fun isOnDemandPeriod(parameters: LoadControl.Parameters): Boolean {
@@ -151,7 +151,7 @@ internal class YlAdaptiveLoadControl(
     override fun retainBackBufferFromKeyframe(playerId: PlayerId): Boolean = false
 
     override fun onStopped(playerId: PlayerId) {
-        adaptiveHlsVideo = false
+        adaptiveVideo = false
         allocator.reset()
     }
 

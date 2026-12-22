@@ -34,12 +34,19 @@ void main() {
     if (profile.isNotEmpty) await preflightAbr(config);
     final player = await appleController(tester);
     await player.setVolume(0);
+    const readTimeoutMs = int.fromEnvironment('YL_ABR_MANAGED_READ_TIMEOUT_MS');
+    final networkPolicy = readTimeoutMs == 0
+        ? const YlNetworkPolicy.platformDefault()
+        : YlNetworkPolicy.managed(
+            readTimeout: Duration(milliseconds: readTimeoutMs),
+          );
     final clock = Stopwatch()..start();
     final session = await player.load(
       YlNetworkSource(
         uri,
         format: YlMediaFormat.hls,
         intent: YlStreamIntent.onDemand,
+        networkPolicy: networkPolicy,
       ),
       options: YlLoadOptions(
         bufferStrategy: const YlBufferStrategy.lowLatency(),
@@ -66,7 +73,7 @@ void main() {
     while (clock.elapsed < Duration(seconds: seconds + 55)) {
       final state = player.state;
       expect(state.sessionId, session.id);
-      expect(state.failure, isNull);
+      expect(state.failure?.code, isNull, reason: 'HLS playback failure');
       final width = state.videoGeometry?.encodedSize.width.toInt();
       final selected = state.videoTracks.where((t) => t.isSelected).toList();
       if (state.status == YlPlaybackStatus.playing && width != null) {
