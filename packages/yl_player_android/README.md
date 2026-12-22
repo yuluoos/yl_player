@@ -28,11 +28,12 @@ explicitly.
 Two narrow software fallbacks are qualified for the OPPO CPH2065 Android 12
 firmware in `YlAndroidDecodeProfiles`. Both respect hardware-required policy.
 
-- AV1 Main 8-bit 4:2:0 at 24 fps uses the system dav1d MediaCodec with a
-  specific module version. The measured size and level pairs are 320×180
-  (2.0), 1280×720 (3.1) and 1920×1080 (4.0). The HD paths require BT.709
-  matrix and transfer metadata. The app monitors packet ownership, process
-  CPU and thermal state. Android manages the codec service separately.
+- AV1 Main 8-bit 4:2:0 uses the system dav1d MediaCodec in swcodec module
+  372042380. At 24 fps the measured size and level pairs are 320×180 (2.0),
+  1280×720 (3.1) and 1920×1080 (4.0). At 30 fps only 1280×720 (3.1) is
+  qualified. The HD paths require limited range and BT.709 matrix and
+  transfer metadata. The app monitors packet ownership, process CPU and
+  thermal state. Android manages the codec service separately.
 - If hardware is unavailable, constrained baseline H.264 at 320×180 and
   24 fps can use the two-thread FFmpeg path for limited-range 8-bit 4:2:0
   BT.601 output. Admission checks the SHA-256 of the loaded arm64 decoder
@@ -144,7 +145,7 @@ do not establish MT8176/MT9652 smoothness or firmware compatibility.
 
 The implementation exposes Media3 state, tracks, geometry, decoder mode,
 metrics, correlated events, and safe `YlFailure` values through the v0.2 SPI.
-Production VP9/AV1 software admission, downloads, persistent media cache and
+VP9 software fallback, downloads, persistent media cache and
 background audio remain unavailable. Subtitle routes have their own documented
 format and protection constraints. See the [support matrix](../../docs/platform-support.md) for route
 limits and the outstanding physical Android endurance evidence.

@@ -30,13 +30,15 @@ class YlNativePlaybackPlannerTest {
         }
     }
 
-    @Test fun av1HdRequiresMeasuredDimensionsLevelAndSdrMetadata() {
-        for ((width, height, level) in listOf(Triple(1280, 720, 5), Triple(1920, 1080, 8))) {
+    @Test fun av1HdRequiresMeasuredDimensionsRateLevelAndSdrMetadata() {
+        for ((width, height, fps) in listOf(Triple(1280, 720, 30), Triple(1280, 720, 24), Triple(1920, 1080, 24))) {
+            val level = if (height == 720) 5 else 8
             val stream = YlNativeStreamInfo(0, YlNativeStreamKind.VIDEO, YlNativeCodec.AV1,
-                width, height, 24.0, fpsNumerator = 24, fpsDenominator = 1, colorTransfer = 1,
+                width, height, fps.toDouble(), fpsNumerator = fps, fpsDenominator = 1, colorTransfer = 1,
                 colorSpace = 1, colorRange = 1, codecConfig = byteArrayOf(0x81.toByte(), level.toByte(), 12, 0))
             fun accepts(s: YlNativeStreamInfo) = YlPlatformAv1.accepts(s, AndroidDecoderPolicy.SYSTEM_DEFAULT)
             assertTrue(accepts(stream))
+            assertTrue(YlPlatformAv1.accepts(stream, AndroidDecoderPolicy.HARDWARE_PREFERRED))
             assertFalse(accepts(stream.copy(codecConfig = byteArrayOf(0x81.toByte(), 0, 12, 0))))
             assertFalse(accepts(stream.copy(width = width - 1)))
             assertFalse(accepts(stream.copy(kind = YlNativeStreamKind.AUDIO)))
@@ -45,7 +47,12 @@ class YlNativePlaybackPlannerTest {
             assertFalse(accepts(stream.copy(colorRange = 0)))
             assertFalse(accepts(stream.copy(colorRange = 2)))
             assertFalse(accepts(stream.copy(colorSpace = 9)))
-            assertFalse(accepts(stream.copy(fpsNumerator = 30)))
+            for (rate in listOf(25, 30, 60)) {
+                if (height == 720 && rate == 30) continue
+                assertFalse(accepts(stream.copy(frameRate = rate.toDouble(), fpsNumerator = rate)))
+            }
+            assertFalse(accepts(stream.copy(frameRate = 30000.0 / 1001, fpsNumerator = 30000, fpsDenominator = 1001)))
+            assertFalse(accepts(stream.copy(frameRate = 60.0)))
             assertFalse(accepts(stream.copy(bitDepth = 10)))
             assertFalse(YlPlatformAv1.accepts(stream, AndroidDecoderPolicy.HARDWARE_REQUIRED))
         }
@@ -262,5 +269,28 @@ class YlNativePlaybackPlannerTest {
                 writtenFrames = 24_000,
             ),
         )
+    }
+
+    @Test fun `AV1 interpolation starts on real consumption and stops after one frame`() {
+        val clock = YlAv1PresentationClock(33_333)
+        assertEquals(0L, clock.dueUs(0, 0, 1.0, false))
+        assertEquals(0L, clock.dueUs(0, 500_000_000, 1.0, false))
+        assertEquals(42_000L, clock.dueUs(42_000, 542_000_000, 1.0, false))
+        assertEquals(62_000L, clock.dueUs(42_000, 562_000_000, 1.0, false))
+        assertEquals(75_333L, clock.dueUs(42_000, 942_000_000, 1.0, false))
+        assertEquals(85_000L, clock.dueUs(85_000, 985_000_000, 1.0, false))
+        assertEquals(105_000L, clock.dueUs(85_000, 995_000_000, 2.0, false))
+        clock.reset()
+        assertEquals(10_000L, clock.dueUs(10_000, 2_000_000_000, 1.0, false))
+        assertEquals(10_000L, clock.dueUs(10_000, 2_050_000_000, 1.0, false))
+    }
+
+    @Test fun `AV1 video tail advances only from the time audio drained and resets on seek`() {
+        val clock = YlAv1PresentationClock(41_666)
+        clock.dueUs(950_000, 0, 1.0, false)
+        assertEquals(950_000L, clock.dueUs(950_000, 1_000_000_000, 1.0, true))
+        assertEquals(1_250_000L, clock.dueUs(950_000, 1_300_000_000, 1.0, true))
+        clock.reset()
+        assertEquals(100_000L, clock.dueUs(100_000, 2_000_000_000, 1.0, false))
     }
 }

@@ -129,6 +129,95 @@ class YlNativeCodecProbeTest {
         }
     }
 
+    // Reuse the initialized JVM codec fixture to exercise buffer ownership.
+    // The device probe covers actual AV1 admission and decoder identity.
+    @Test fun `AV1 backpressure preserves the original packet and queues end of stream only once`() {
+        withInitializedCodec("OMX.vendor.hevc.decoder") { codec ->
+            YlPlatformVideoDecoder(stream, mock(Surface::class.java), "candidate", byteArrayOf(),
+                decoderPolicy = AndroidDecoderPolicy.HARDWARE_PREFERRED).use { decoder ->
+                val data = byteArrayOf(0x12, 0, 0x32, 1, 7)
+                val packet = YlNativePacket(0, data, 33_333L, 0, 33_333L, false)
+                val pending = ArrayDeque(listOf(packet))
+                val input = ByteBuffer.allocate(16)
+                `when`(codec.dequeueOutputBuffer(any(), eq(0L))).thenReturn(MediaCodec.INFO_TRY_AGAIN_LATER)
+                `when`(codec.dequeueInputBuffer(0)).thenReturn(MediaCodec.INFO_TRY_AGAIN_LATER, 2, 3)
+                `when`(codec.getInputBuffer(2)).thenReturn(input)
+                `when`(codec.getInputBuffer(3)).thenReturn(ByteBuffer.allocate(16))
+                assertFalse(decoder.pumpAv1(pending, 0, true))
+                assertTrue(pending.single() === packet)
+                assertFalse(decoder.pumpAv1(pending, 0, true))
+                assertTrue(pending.isEmpty())
+                assertTrue(input.array().copyOf(input.position()).contentEquals(data))
+                verify(codec).queueInputBuffer(2, 0, data.size, 33_333L, 0)
+                repeat(3) { assertFalse(decoder.pumpAv1(pending, 0, true)) }
+                verify(codec).queueInputBuffer(3, 0, 0, 0, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
+                verify(codec, times(3)).dequeueInputBuffer(0)
+                assertFalse(decoder.drained)
+            }
+        }
+    }
+
+    @Test fun `output pacing queues input early but holds one decoded frame until audio catches up`() {
+        withInitializedCodec("OMX.vendor.hevc.decoder") { codec ->
+            val shown = mutableListOf<Long>()
+            YlPlatformVideoDecoder(stream, mock(Surface::class.java), "candidate", byteArrayOf(),
+                observePresented = { shown += it }, decoderPolicy = AndroidDecoderPolicy.HARDWARE_PREFERRED).use { decoder ->
+                val pending = ArrayDeque<YlNativePacket>()
+                pending.add(YlNativePacket(0, byteArrayOf(9), 100_000L, 0, 33_333L, true))
+                `when`(codec.dequeueInputBuffer(0)).thenReturn(3)
+                `when`(codec.getInputBuffer(3)).thenReturn(ByteBuffer.allocate(16))
+                var polls = 0
+                doAnswer {
+                    val info = it.arguments[0] as MediaCodec.BufferInfo
+                    when (++polls) {
+                        2 -> { info.presentationTimeUs = 100_000L; 4 }
+                        4 -> { info.flags = MediaCodec.BUFFER_FLAG_END_OF_STREAM; info.size = 0; 5 }
+                        else -> MediaCodec.INFO_TRY_AGAIN_LATER
+                    }
+                }.`when`(codec).dequeueOutputBuffer(any(), eq(0L))
+                assertFalse(decoder.pumpAv1(pending, 0, false))
+                assertTrue(pending.isEmpty())
+                verify(codec).queueInputBuffer(3, 0, 1, 100_000L, MediaCodec.BUFFER_FLAG_KEY_FRAME)
+                assertFalse(decoder.pumpAv1(pending, 30_000, true))
+                assertFalse(decoder.pumpAv1(pending, 60_000, true))
+                assertEquals(2, polls)
+                verify(codec, never()).releaseOutputBuffer(anyInt(), anyBoolean())
+                assertTrue(decoder.pumpAv1(pending, 98_000, true))
+                verify(codec).releaseOutputBuffer(4, true)
+                assertFalse(decoder.drained)
+                assertFalse(decoder.pumpAv1(pending, 120_000, true))
+                assertTrue(decoder.drained)
+                verify(codec).queueInputBuffer(3, 0, 0, 0, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
+                verify(codec).releaseOutputBuffer(5, false)
+                assertEquals(listOf(100_000L), shown)
+            }
+        }
+    }
+
+    @Test fun `seek invalidates an early output slot including a final picture carrying EOS`() {
+        withInitializedCodec("OMX.vendor.hevc.decoder") { codec ->
+            YlPlatformVideoDecoder(stream, mock(Surface::class.java), "candidate", byteArrayOf(),
+                decoderPolicy = AndroidDecoderPolicy.HARDWARE_PREFERRED).use { decoder ->
+                var first = true
+                doAnswer {
+                    val info = it.arguments[0] as MediaCodec.BufferInfo
+                    info.flags = MediaCodec.BUFFER_FLAG_END_OF_STREAM
+                    info.size = 1
+                    info.presentationTimeUs = if (first) 100_000L else 950_000L
+                    if (first) { first = false; 1 } else 2
+                }.`when`(codec).dequeueOutputBuffer(any(), eq(0L))
+                val pending = ArrayDeque<YlNativePacket>()
+                assertFalse(decoder.pumpAv1(pending, 0, false))
+                assertFalse(decoder.drained)
+                decoder.flush(900_000)
+                assertTrue(decoder.pumpAv1(pending, 950_000, false))
+                verify(codec, never()).releaseOutputBuffer(eq(1), anyBoolean())
+                verify(codec).releaseOutputBuffer(2, true)
+                assertTrue(decoder.drained)
+            }
+        }
+    }
+
     private fun withInitializedCodec(name: String, block: (MediaCodec) -> Unit) {
         val codec = mock(MediaCodec::class.java)
         val info = mock(MediaCodecInfo::class.java)

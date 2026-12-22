@@ -34,11 +34,11 @@ internal class YlSoftwareDecodeAdmission(private val entries: Map<YlSoftwareDeco
 internal object YlAndroidDecodeProfiles {
     const val FIRMWARE = "OPPO/CPH2065T2/OP4BDCL1:12/SP1A.210812.016/Q.202206292303:user/release-keys"
 
-    // Main 8-bit 4:2:0 at 24 fps. Values are AV1 seq_level_idx_0, not level numbers.
-    fun av1Level(width: Int, height: Int): Int? = when {
-        width == 320 && height == 180 -> 0
-        width == 1280 && height == 720 -> 5
-        width == 1920 && height == 1080 -> 8
+    // Main 8-bit 4:2:0. Values are AV1 seq_level_idx_0, not level numbers.
+    fun av1Level(width: Int, height: Int, fps: Int): Int? = when {
+        width == 320 && height == 180 && fps == 24 -> 0
+        width == 1280 && height == 720 && (fps == 24 || fps == 30) -> 5
+        width == 1920 && height == 1080 && fps == 24 -> 8
         else -> null
     }
 

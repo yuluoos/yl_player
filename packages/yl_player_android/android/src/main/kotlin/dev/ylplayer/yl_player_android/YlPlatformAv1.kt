@@ -7,6 +7,37 @@ import android.media.MediaFormat
 import android.os.Build
 import dev.ylplayer.yl_player_android.pigeon.AndroidDecoderPolicy
 
+/** AudioTrack may report the same position for longer than a video frame.
+ * Only interpolate after observed progress. A stopped head cannot carry the
+ * video clock forward indefinitely. The public clock still reports consumption. */
+internal class YlAv1PresentationClock(private val frameUs: Long) {
+    private var head: Long? = null
+    private var anchorNs = 0L
+    private var progressing = false
+    private var tail = false
+
+    fun reset() {
+        head = null
+        progressing = false
+        tail = false
+    }
+
+    fun dueUs(positionUs: Long, nowNs: Long, speed: Double, audioDrained: Boolean): Long {
+        if (positionUs != head || tail != audioDrained) {
+            progressing = head?.let { positionUs > it } == true
+            head = positionUs
+            anchorNs = nowNs
+            tail = audioDrained
+        }
+        val elapsedUs = ((nowNs - anchorNs).coerceAtLeast(0) / 1000 * speed).toLong()
+        return positionUs + when {
+            tail -> elapsedUs
+            progressing -> minOf(frameUs, elapsedUs)
+            else -> 0L
+        }
+    }
+}
+
 /**
  * A platform software codec runs in the media service. Bound the app's packet queue,
  * process CPU and submission time, and sample device thermal state. Service-owned
@@ -35,9 +66,9 @@ internal class YlPlatformAv1 private constructor(observe: (Long) -> YlSoftwareDe
 
         fun accepts(stream: YlNativeStreamInfo, policy: AndroidDecoderPolicy): Boolean {
             if (policy == AndroidDecoderPolicy.HARDWARE_REQUIRED || stream.codec != YlNativeCodec.AV1 ||
-                stream.kind != YlNativeStreamKind.VIDEO || stream.fpsNumerator != 24 ||
-                stream.fpsDenominator != 1 || stream.colorTransfer !in listOf(1, 2, 6)) return false
-            val level = YlAndroidDecodeProfiles.av1Level(stream.width, stream.height) ?: return false
+                stream.kind != YlNativeStreamKind.VIDEO || stream.fpsDenominator != 1 ||
+                stream.frameRate != stream.fpsNumerator.toDouble() || stream.colorTransfer !in listOf(1, 2, 6)) return false
+            val level = YlAndroidDecodeProfiles.av1Level(stream.width, stream.height, stream.fpsNumerator) ?: return false
             if (stream.height >= 720 && (stream.colorSpace != 1 || stream.colorTransfer != 1 ||
                     stream.colorRange != 1)) return false
             // av1C marker/version, Main profile, 8-bit non-monochrome 4:2:0.
@@ -56,7 +87,7 @@ internal class YlPlatformAv1 private constructor(observe: (Long) -> YlSoftwareDe
                 val module = context.packageManager.getPackageInfo("com.google.android.media.swcodec", PackageManager.MATCH_APEX)
                 if (module.longVersionCode != 372042380L) return false
                 val format = MediaFormat.createVideoFormat("video/av01", stream.width, stream.height)
-                format.setInteger(MediaFormat.KEY_FRAME_RATE, 24)
+                format.setInteger(MediaFormat.KEY_FRAME_RATE, stream.fpsNumerator)
                 MediaCodecList(MediaCodecList.REGULAR_CODECS).codecInfos.any {
                     it.name == NAME && !it.isEncoder && it.isSoftwareOnly && !it.isHardwareAccelerated &&
                         it.getCapabilitiesForType("video/av01").isFormatSupported(format)

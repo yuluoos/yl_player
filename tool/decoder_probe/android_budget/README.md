@@ -8,11 +8,16 @@ and libopus. Run from the repository root.
 
 ```sh
 python3 -B tool/decoder_probe/android_budget/prepare.py --profiles build/profile-retest
+# Reuse the example's local Gradle wrapper when working offline.
+if test -f packages/yl_player/example/android/gradle/wrapper/gradle-wrapper.jar; then
+  cp packages/yl_player/example/android/gradle/wrapper/gradle-wrapper.jar build/profile-retest/host/android/gradle/wrapper/
+  cp packages/yl_player/example/android/gradlew build/profile-retest/host/android/
+fi
 cd build/profile-retest/host
 flutter pub get --offline
 flutter build apk --release --no-pub --target-platform android-arm64 --target lib/profiles.dart
 shasum -a 256 build/app/outputs/flutter-apk/app-release.apk
-shasum -a 256 assets/test_media/format_matrix/{ps-avc-mp3.mpg,av1-1280x720.mkv,av1-1920x1080.mkv}
+shasum -a 256 assets/test_media/format_matrix/{ps-avc-mp3.mpg,av1-1280x720.mkv,av1-1280x720-30.mkv,av1-1920x1080.mkv}
 adb install build/app/outputs/flutter-apk/app-release.apk
 ```
 
@@ -22,7 +27,7 @@ fresh process and collect its own PID's logs without clearing the device log.
 
 ```sh
 pkg=dev.ylplayer.acceptance.decoderprofiles
-adb shell am start -S -W -n "$pkg/.MainActivity" --es profile public-720
+adb shell am start -S -W -n "$pkg/.MainActivity" --es profile public-720p30
 adb logcat --pid="$(adb shell pidof "$pkg" | tr -d '\r')" -v raw -s flutter:I YlBudgetProbe:I YlPlayer:E
 ```
 
@@ -34,10 +39,12 @@ installed for the run with `adb uninstall "$pkg"`.
 | --- | --- |
 | `control` | MPEG-PS H.264 with hardware available |
 | `software` | Same asset with hardware discovery returning no decoder |
-| `720`, `1080` | AV1 with native frame, decoded PCM and AudioTrack head observers |
-| `public-control`, `public-720`, `public-1080` | Standard Media3 session routing and public fallback, without decoder overrides |
+| `720`, `720p30`, `1080` | AV1 with native frame, decoded PCM and AudioTrack head observers |
+| `public-control`, `public-720`, `public-720p30`, `public-1080` | Standard Media3 session routing and public fallback, without decoder overrides |
+| `http-720`, `http-720p30`, `http-1080` | Loopback HTTP, range response, hardware-required rejection and a seek to 8 seconds on the original AV1 session |
 
-Append `-soak` for 600 seconds of repeated seeks. The H.264 loop normally
+The app sets its own volume to zero. Append `-soak` to local cases for
+600 seconds of repeated seeks. The H.264 loop normally
 seeks at 3 seconds before the last white marker. The AV1 loop seeks at 11
 seconds. Short runs require natural completion. Each run checks session
 continuity, decoder, audio selection, composited center pixels and thermal
@@ -51,9 +58,31 @@ ffmpeg -v error -i assets/test_media/format_matrix/av1-1280x720.mkv \
 ```
 
 Separately inspect `YlBudgetProbe` for the native AV1 cases. A complete
-12-second fixture yields 288 frames, increasing AudioTrack head times in
+12-second fixture yields 288 frames at 24 fps or 360 at 30 fps, increasing AudioTrack head times in
 microseconds and a 997 Hz tone. Estimate frequency from `48000 * up / audio`
 where `up` counts positive crossings on channel one and `audio` counts PCM
 sample frames. Check sustained CPU from differences in `cpuMs` over `ms`
 between samples. PSS is in KiB. None of these signals measure speaker
 output or CPU and memory inside Android's media service.
+
+Native AV1 runs log `sync` for up to 360 frames with an available audio
+head. For an uninterrupted short run, compare `pts - head` in microseconds
+and successive `t` values in elapsed milliseconds. The head comes from the
+scheduling pass before interpolation. The callback records submission to
+the surface. Neither timestamp identifies when a viewer sees or hears a
+frame. Keep seeks and different routes separate. The `public-` and `http-`
+cases use the regular session factory path without native frame observers.
+
+On a device where ADB permits it, sample the shared service separately.
+Record the PID, boot clock, user and system CPU ticks, and TOTAL PSS
+before launch, every ten seconds and after stopping the host.
+
+```sh
+adb shell 'getconf CLK_TCK'
+adb shell 'p=$(pidof media.swcodec) && echo "$p" && cut -d" " -f1 /proc/uptime && cut -d" " -f14-15 /proc/$p/stat && dumpsys meminfo "$p" | grep "TOTAL PSS"'
+```
+
+Use samples with a single unchanged PID. Divide the change in summed ticks
+by ticks per second and elapsed uptime to get core equivalents. Other
+clients can also use the service. Keep these measurements separate from
+the app's CPU budget.

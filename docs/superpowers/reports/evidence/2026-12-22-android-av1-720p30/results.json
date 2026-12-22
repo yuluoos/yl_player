@@ -1,0 +1,903 @@
+{
+  "date": "2026-12-22",
+  "baselineCommit": "090b18c9f457d8c93fd625da8f817cca04bba943",
+  "sourceHash": "0174998e49a0c4217546e5d2dfb0a2d3a0d608b0f8f2c208b6ed62ce1d35d27b",
+  "productFiles": [
+    "README.md",
+    "YlNativeCodecs.kt",
+    "YlNativeFallbackEngine.kt",
+    "YlPlatformAv1.kt",
+    "YlSoftwareDecodeAdmission.kt"
+  ],
+  "device": {
+    "model": "OPPO CPH2065",
+    "api": 31,
+    "firmware": "Q.202206292303",
+    "swcodec": 372042380,
+    "decoder": "c2.android.av1-dav1d.decoder",
+    "clockTicksPerSecond": 100
+  },
+  "host": {
+    "package": "dev.ylplayer.acceptance.decoderprofiles",
+    "build": "Flutter Release arm64",
+    "volume": 0,
+    "focus": "appManaged",
+    "pluginObserverFiles": [
+      "YlBudgetProbe.kt",
+      "YlPlayerAndroidPlugin.kt"
+    ]
+  },
+  "inputs": [
+    {
+      "path": "packages/yl_player_android/README.md",
+      "sha256": "bc2541873eb65bde56b756667863933986440d95c61992c74523245050e76035"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlNativeCodecs.kt",
+      "sha256": "9c33fd54f70648b980eb6c374d89609f5aa16590c7c531fbd9a68a46535af8e2"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlNativeFallbackEngine.kt",
+      "sha256": "426053ced93618b317360bd5cb7ca62e183c7a77b091159dd475f5efecb1eeb9"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlPlatformAv1.kt",
+      "sha256": "adf4a65f2847273fbfa063e5a525d1d38414fc7975baaae6fa7797dfd676899d"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlSoftwareDecodeAdmission.kt",
+      "sha256": "0ab351f2366fdc076031ea6b60096645dbc170f51d5b1d27f8a6f6ee6ae7ac34"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlNativeCodecProbeTest.kt",
+      "sha256": "d135e25fdba763a29d14153732577496fe284a4e00bd98d428cf514fa98d5ff0"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlNativePlaybackPlannerTest.kt",
+      "sha256": "c9cd6f50c920a63b1a8e8dedc59db559600a573b6897d17cac2d4f338f7d7113"
+    },
+    {
+      "path": "tool/decoder_probe/android_budget/ProfileProbe.kt.template",
+      "sha256": "a59833e8e9920530a32a0a3742c2da0a28ed873b5c84a4fbc7ad5b9e9ee6cac9"
+    },
+    {
+      "path": "tool/decoder_probe/android_budget/README.md",
+      "sha256": "1bc28379ee0a11cfdc0d99b058fe74df2b121212354d5a5ca6a6263f68ed35bd"
+    },
+    {
+      "path": "tool/decoder_probe/android_budget/generate_av1.sh",
+      "sha256": "22cab123076b9e8efed78ebd8cf49408320b42bc34f41664ed3683e12e5287a7"
+    },
+    {
+      "path": "tool/decoder_probe/android_budget/prepare.py",
+      "sha256": "c0d98f370c48f6ec392039cd9a6b792cd3d8185d6d1c411c2d140c6782e94f14"
+    },
+    {
+      "path": "tool/decoder_probe/android_budget/profiles.dart.template",
+      "sha256": "04225ef66fb0ee9ddbddce64ab113799f3bde8e653b22ad57cea0499aa61bd9e"
+    },
+    {
+      "path": "packages/yl_player/example/integration_test/support/range_media_server.dart",
+      "sha256": "fc0feece467501ba39fe1c2a34e902469e56e6a476f0298104c32d5af6959be7"
+    },
+    {
+      "path": "tool/decoder_probe/android_budget/ProfileActivity.kt.template",
+      "sha256": "bd0dea72b6e07051ceb58216011edb1106db366a60449c05fefae98e0f5405b6"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlPlayerAndroidPlugin.kt",
+      "sha256": "3ea73a50ed6925860ca87f00a1b85c81541052e010f519cfae91ded1e60207c6"
+    }
+  ],
+  "fixtures": {
+    "av1-1280x720-30.mkv": {
+      "sha256": "a35bf1b2e52d4b508fa0faa263c9f3b59cc70d74e61b46b9beba39a36f235d4b",
+      "streams": [
+        {
+          "codec_name": "av1",
+          "profile": "Main",
+          "width": 1280,
+          "height": 720,
+          "pix_fmt": "yuv420p",
+          "level": 5,
+          "color_range": "tv",
+          "color_space": "bt709",
+          "color_transfer": "bt709",
+          "r_frame_rate": "30/1"
+        },
+        {
+          "codec_name": "opus",
+          "sample_rate": "48000",
+          "r_frame_rate": "0/0"
+        }
+      ],
+      "centerRgb": [
+        "ff1800",
+        "00d700",
+        "000fff",
+        "ffffff"
+      ]
+    },
+    "av1-1280x720.mkv": {
+      "sha256": "86177496fdcc4bd305d5b3a567253a97cfbad54f5cf6f3c83223644b4e360ef8",
+      "streams": [
+        {
+          "codec_name": "av1",
+          "profile": "Main",
+          "width": 1280,
+          "height": 720,
+          "pix_fmt": "yuv420p",
+          "level": 5,
+          "color_range": "tv",
+          "color_space": "bt709",
+          "color_transfer": "bt709",
+          "r_frame_rate": "24/1"
+        },
+        {
+          "codec_name": "opus",
+          "sample_rate": "48000",
+          "r_frame_rate": "0/0"
+        }
+      ],
+      "centerRgb": [
+        "ff1800",
+        "00d700",
+        "000fff",
+        "ffffff"
+      ]
+    },
+    "av1-1920x1080.mkv": {
+      "sha256": "5c603e9d1b78c8c59acec4aeaa2ba6e47afc43d1327d0c0de7ac311355260d48",
+      "streams": [
+        {
+          "codec_name": "av1",
+          "profile": "Main",
+          "width": 1920,
+          "height": 1080,
+          "pix_fmt": "yuv420p",
+          "level": 8,
+          "color_range": "tv",
+          "color_space": "bt709",
+          "color_transfer": "bt709",
+          "r_frame_rate": "24/1"
+        },
+        {
+          "codec_name": "opus",
+          "sample_rate": "48000",
+          "r_frame_rate": "0/0"
+        }
+      ],
+      "centerRgb": [
+        "ff1800",
+        "00d700",
+        "000fff",
+        "ffffff"
+      ]
+    }
+  },
+  "stages": {
+    "original": {
+      "build": "Baseline with the new fixture",
+      "apkSha256": "cd217635a20640bf35d2648b1026bad7823b27d083034da2fdeb918bd194e393",
+      "absentBefore": true,
+      "absentAfter": true,
+      "cases": {
+        "public-720p30": {
+          "passed": false,
+          "final": {
+            "code": "decoder.unavailable"
+          }
+        },
+        "720p30": {
+          "passed": false,
+          "final": {
+            "code": "decoder.unavailable"
+          }
+        },
+        "public-720": {
+          "passed": true,
+          "final": {
+            "endMs": 12205,
+            "seeks": 0,
+            "completed": true
+          }
+        }
+      }
+    },
+    "qualify": {
+      "build": "Rate qualification only",
+      "apkSha256": "3b5d782523c37d65f8a68628032e0fbc29661e4fefbaa8f5b71a09e541b45e82",
+      "absentBefore": true,
+      "absentAfter": true,
+      "cases": {
+        "720p30": {
+          "passed": true,
+          "final": {
+            "endMs": 12500,
+            "seeks": 0,
+            "completed": true
+          },
+          "estimatedHz": 997.13,
+          "nativeFinal": {
+            "frames": 360,
+            "pts": 11967000,
+            "head": 11509833,
+            "audio": 576312,
+            "up": 11972
+          }
+        },
+        "public-720p30": {
+          "passed": true,
+          "final": {
+            "endMs": 12182,
+            "seeks": 0,
+            "completed": true
+          }
+        },
+        "public-720p30-soak": {
+          "passed": true,
+          "final": {
+            "endMs": 600073,
+            "seeks": 50,
+            "completed": false
+          },
+          "appUsage": {
+            "samples": 120,
+            "seconds": 595.112,
+            "cpuPercentOfOneCore": 41.43,
+            "peakSampleCpuPercent": 43.95,
+            "peakPssKiB": 125785
+          },
+          "serviceUsage": {
+            "samples": 60,
+            "seconds": 589.81,
+            "cpuPercentOfOneCore": 107.47,
+            "peakSampleCpuPercent": 115.61,
+            "peakPssKiB": 63313
+          }
+        }
+      }
+    },
+    "compare": {
+      "build": "Diagnostic observer at output release. The head variant changes the input clock only",
+      "apkSha256": "bde4252d104ff042145591341f38eddae69a09e08fac9939884c5cf21fdcf28e",
+      "absentBefore": true,
+      "absentAfter": true,
+      "cases": {
+        "720p30": {
+          "passed": true,
+          "final": {
+            "endMs": 11997,
+            "seeks": 0,
+            "completed": true
+          },
+          "estimatedHz": 997.13,
+          "nativeFinal": {
+            "frames": 360,
+            "pts": 11967000,
+            "head": 12006500,
+            "audio": 576312,
+            "up": 11972
+          },
+          "timing": {
+            "count": 360,
+            "pairs": 360,
+            "videoMinusHeadUs": {
+              "min": -382333,
+              "p05": -354666,
+              "median": -257833.0,
+              "p95": -160333,
+              "max": -39500
+            },
+            "inputMinusOutputUs": {
+              "min": 0,
+              "p05": 100000,
+              "median": 134000.0,
+              "p95": 167000,
+              "max": 167000
+            },
+            "estimateMinusHeadUs": {
+              "min": -219316,
+              "p05": -202147,
+              "median": -115581.5,
+              "p95": -37640,
+              "max": 21238
+            },
+            "submissionGapMs": {
+              "min": 0,
+              "p05": 0,
+              "median": 30,
+              "p95": 98,
+              "max": 132
+            },
+            "within70ms": 2,
+            "gapsBelow8ms": 135
+          }
+        },
+        "720p30-head": {
+          "passed": true,
+          "final": {
+            "endMs": 11778,
+            "seeks": 0,
+            "completed": true
+          },
+          "estimatedHz": 997.13,
+          "nativeFinal": {
+            "frames": 360,
+            "pts": 11967000,
+            "head": 11989333,
+            "audio": 576312,
+            "up": 11972
+          },
+          "timing": {
+            "count": 360,
+            "pairs": 360,
+            "videoMinusHeadUs": {
+              "min": -207000,
+              "p05": -195666,
+              "median": -162499.5,
+              "p95": -117000,
+              "max": -22333
+            },
+            "inputMinusOutputUs": {
+              "min": 0,
+              "p05": 100000,
+              "median": 166000.0,
+              "p95": 167000,
+              "max": 200000
+            },
+            "estimateMinusHeadUs": {
+              "min": -229640,
+              "p05": -219641,
+              "median": -138588.5,
+              "p95": -63967,
+              "max": -13136
+            },
+            "submissionGapMs": {
+              "min": 0,
+              "p05": 0,
+              "median": 37,
+              "p95": 87,
+              "max": 126
+            },
+            "within70ms": 2,
+            "gapsBelow8ms": 161
+          }
+        },
+        "http-720p30": {
+          "passed": true,
+          "final": {
+            "endMs": 7905,
+            "seeks": 1,
+            "completed": true
+          },
+          "strictRejection": "decoder.unavailable",
+          "afterSeekMs": 8509,
+          "http": [
+            200,
+            206,
+            206,
+            200,
+            200,
+            206,
+            206,
+            200,
+            206,
+            206,
+            206
+          ]
+        }
+      }
+    },
+    "pacing": {
+      "build": "Output scheduling with per-poll monitoring",
+      "apkSha256": "e23d96b7c2fa320b2a070d108c81eb7163a82f04feda173c1d59b416a2bc4d76",
+      "absentBefore": true,
+      "absentAfter": true,
+      "cases": {
+        "720p30": {
+          "passed": false,
+          "final": {
+            "error": "StateError",
+            "code": "resource.exhausted"
+          },
+          "timing": {
+            "count": 61,
+            "pairs": 61,
+            "videoMinusHeadUs": {
+              "min": -30333,
+              "p05": -28000,
+              "median": -9333,
+              "p95": 9000,
+              "max": 11667
+            },
+            "inputMinusOutputUs": null,
+            "estimateMinusHeadUs": null,
+            "submissionGapMs": {
+              "min": 0,
+              "p05": 1,
+              "median": 38.0,
+              "p95": 49,
+              "max": 56
+            },
+            "within70ms": 61,
+            "gapsBelow8ms": 8
+          }
+        }
+      }
+    },
+    "traced": {
+      "build": "Same as pacing with a temporary history diagnostic",
+      "apkSha256": "c0f5c5fd382256683e70c2e1e9efab18ab56b94edc0cd71d4108f7a905531b86",
+      "absentBefore": true,
+      "absentAfter": true,
+      "cases": {
+        "720p30": {
+          "passed": false,
+          "final": {
+            "error": "StateError",
+            "code": "resource.exhausted"
+          },
+          "diagnostic": "history full cpuNs=939000000 intervalNs=1996643770 thermal=true",
+          "timing": {
+            "count": 60,
+            "pairs": 60,
+            "videoMinusHeadUs": {
+              "min": -30333,
+              "p05": -29000,
+              "median": -9499.5,
+              "p95": 10334,
+              "max": 11667
+            },
+            "inputMinusOutputUs": null,
+            "estimateMinusHeadUs": null,
+            "submissionGapMs": {
+              "min": 0,
+              "p05": 0,
+              "median": 38,
+              "p95": 48,
+              "max": 51
+            },
+            "within70ms": 60,
+            "gapsBelow8ms": 10
+          }
+        }
+      }
+    },
+    "corrected": {
+      "build": "Per-input and periodic monitoring, raw head",
+      "apkSha256": "ee6eb9276321e64528b15a7c721cae4b6885d313e4ea478af15c9c00a45b575e",
+      "absentBefore": true,
+      "absentAfter": true,
+      "cases": {
+        "720p30": {
+          "passed": true,
+          "final": {
+            "endMs": 11892,
+            "seeks": 0,
+            "completed": true
+          },
+          "estimatedHz": 997.13,
+          "nativeFinal": {
+            "frames": 360,
+            "pts": 11967000,
+            "head": 11989333,
+            "audio": 576312,
+            "up": 11972
+          },
+          "timing": {
+            "count": 360,
+            "pairs": 360,
+            "videoMinusHeadUs": {
+              "min": -30333,
+              "p05": -28333,
+              "median": -9333.0,
+              "p95": 10334,
+              "max": 12000
+            },
+            "inputMinusOutputUs": null,
+            "estimateMinusHeadUs": null,
+            "submissionGapMs": {
+              "min": 0,
+              "p05": 0,
+              "median": 41,
+              "p95": 45,
+              "max": 77
+            },
+            "within70ms": 360,
+            "gapsBelow8ms": 68
+          }
+        },
+        "http-720p30": {
+          "passed": true,
+          "final": {
+            "endMs": 7539,
+            "seeks": 1,
+            "completed": true
+          },
+          "strictRejection": "decoder.unavailable",
+          "afterSeekMs": 8483,
+          "http": [
+            200,
+            206,
+            206,
+            200,
+            200,
+            206,
+            206,
+            200,
+            206,
+            206,
+            206
+          ]
+        },
+        "720": {
+          "passed": true,
+          "final": {
+            "endMs": 11880,
+            "seeks": 0,
+            "completed": true
+          },
+          "estimatedHz": 997.13,
+          "nativeFinal": {
+            "frames": 288,
+            "pts": 11958000,
+            "head": 11946666,
+            "audio": 576312,
+            "up": 11972
+          },
+          "timing": {
+            "count": 288,
+            "pairs": 288,
+            "videoMinusHeadUs": {
+              "min": -32333,
+              "p05": -28666,
+              "median": -10166.5,
+              "p95": 9667,
+              "max": 12000
+            },
+            "inputMinusOutputUs": null,
+            "estimateMinusHeadUs": null,
+            "submissionGapMs": {
+              "min": 1,
+              "p05": 35,
+              "median": 43,
+              "p95": 47,
+              "max": 78
+            },
+            "within70ms": 288,
+            "gapsBelow8ms": 8
+          }
+        },
+        "1080": {
+          "passed": true,
+          "final": {
+            "endMs": 11780,
+            "seeks": 0,
+            "completed": true
+          },
+          "estimatedHz": 997.13,
+          "nativeFinal": {
+            "frames": 288,
+            "pts": 11958000,
+            "head": 11946666,
+            "audio": 576312,
+            "up": 11972
+          },
+          "timing": {
+            "count": 288,
+            "pairs": 288,
+            "videoMinusHeadUs": {
+              "min": -43333,
+              "p05": -28666,
+              "median": -10166.5,
+              "p95": 9667,
+              "max": 12000
+            },
+            "inputMinusOutputUs": null,
+            "estimateMinusHeadUs": null,
+            "submissionGapMs": {
+              "min": 0,
+              "p05": 35,
+              "median": 43,
+              "p95": 47,
+              "max": 79
+            },
+            "within70ms": 288,
+            "gapsBelow8ms": 10
+          }
+        }
+      }
+    },
+    "timed": {
+      "build": "Final output scheduling with bounded interpolation",
+      "apkSha256": "2fc43c076eb8618bda734a768b0db10f8e75a8d5b86d20d2ffe7b94f63e7c2ac",
+      "absentBefore": true,
+      "absentAfter": true,
+      "cases": {
+        "720p30": {
+          "passed": true,
+          "final": {
+            "endMs": 11894,
+            "seeks": 0,
+            "completed": true
+          },
+          "estimatedHz": 997.13,
+          "nativeFinal": {
+            "frames": 360,
+            "pts": 11967000,
+            "head": 11946666,
+            "audio": 576312,
+            "up": 11972
+          },
+          "timing": {
+            "count": 360,
+            "pairs": 360,
+            "videoMinusHeadUs": {
+              "min": -24333,
+              "p05": 2334,
+              "median": 21334.0,
+              "p95": 41334,
+              "max": 44334
+            },
+            "inputMinusOutputUs": null,
+            "estimateMinusHeadUs": null,
+            "submissionGapMs": {
+              "min": 1,
+              "p05": 25,
+              "median": 35,
+              "p95": 40,
+              "max": 63
+            },
+            "within70ms": 360,
+            "gapsBelow8ms": 1
+          }
+        },
+        "http-720p30": {
+          "passed": true,
+          "final": {
+            "endMs": 7919,
+            "seeks": 1,
+            "completed": true
+          },
+          "strictRejection": "decoder.unavailable",
+          "afterSeekMs": 8483,
+          "http": [
+            200,
+            206,
+            206,
+            200,
+            200,
+            206,
+            206,
+            200,
+            206,
+            206,
+            206
+          ]
+        },
+        "720": {
+          "passed": true,
+          "final": {
+            "endMs": 11883,
+            "seeks": 0,
+            "completed": true
+          },
+          "estimatedHz": 997.13,
+          "nativeFinal": {
+            "frames": 288,
+            "pts": 11958000,
+            "head": 11946666,
+            "audio": 576312,
+            "up": 11972
+          },
+          "timing": {
+            "count": 288,
+            "pairs": 288,
+            "videoMinusHeadUs": {
+              "min": -5333,
+              "p05": 4334,
+              "median": 24334.0,
+              "p95": 44000,
+              "max": 53000
+            },
+            "inputMinusOutputUs": null,
+            "estimateMinusHeadUs": null,
+            "submissionGapMs": {
+              "min": 19,
+              "p05": 34,
+              "median": 43,
+              "p95": 46,
+              "max": 53
+            },
+            "within70ms": 288,
+            "gapsBelow8ms": 0
+          }
+        },
+        "1080": {
+          "passed": true,
+          "final": {
+            "endMs": 11882,
+            "seeks": 0,
+            "completed": true
+          },
+          "estimatedHz": 997.13,
+          "nativeFinal": {
+            "frames": 288,
+            "pts": 11958000,
+            "head": 11946666,
+            "audio": 576312,
+            "up": 11972
+          },
+          "timing": {
+            "count": 288,
+            "pairs": 288,
+            "videoMinusHeadUs": {
+              "min": -5333,
+              "p05": 5000,
+              "median": 24500.5,
+              "p95": 44334,
+              "max": 53000
+            },
+            "inputMinusOutputUs": null,
+            "estimateMinusHeadUs": null,
+            "submissionGapMs": {
+              "min": 0,
+              "p05": 33,
+              "median": 43,
+              "p95": 48,
+              "max": 53
+            },
+            "within70ms": 288,
+            "gapsBelow8ms": 1
+          }
+        },
+        "public-720p30": {
+          "passed": true,
+          "final": {
+            "endMs": 11881,
+            "seeks": 0,
+            "completed": true
+          }
+        },
+        "public-720p30-soak": {
+          "passed": true,
+          "final": {
+            "endMs": 600033,
+            "seeks": 49,
+            "completed": false
+          },
+          "appUsage": {
+            "samples": 120,
+            "seconds": 595.03,
+            "cpuPercentOfOneCore": 41.65,
+            "peakSampleCpuPercent": 44.0,
+            "peakPssKiB": 123338
+          },
+          "serviceUsage": {
+            "samples": 60,
+            "seconds": 589.9,
+            "cpuPercentOfOneCore": 94.24,
+            "peakSampleCpuPercent": 105.15,
+            "peakPssKiB": 63934
+          }
+        }
+      }
+    }
+  },
+  "jvm": {
+    "red": {
+      "tests": 18,
+      "errors": 0,
+      "failures": 1,
+      "skipped": 0,
+      "suites": {
+        "YlNativePlaybackPlannerTest": 18
+      }
+    },
+    "green": {
+      "tests": 226,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suites": {
+        "YlAndroidDecodeProfilesTest": 2,
+        "YlCoreFrameHealthTest": 17,
+        "YlDashCodecHandoffTest": 4,
+        "YlDashPrewarmedCodecsTest": 4,
+        "YlDecoderLeaseCoordinatorTest": 16,
+        "YlFallbackLiveWindowTest": 5,
+        "YlFallbackOwnershipTest": 12,
+        "YlFallbackRoutingPolicyTest": 3,
+        "YlHardwareCodecSelectorTest": 19,
+        "YlMedia3FixedVideoTest": 17,
+        "YlNativeByteSourceCancellationTest": 5,
+        "YlNativeCodecProbeTest": 8,
+        "YlNativePcmPrerollTest": 2,
+        "YlNativePlaybackPlannerTest": 18,
+        "YlNativeViewBindingTest": 2,
+        "YlPlaybackPolicyTest": 11,
+        "YlProtectedCodecSelectorTest": 3,
+        "YlSessionCoordinatorTest": 61,
+        "YlSoftwareDecodeBudgetTest": 12,
+        "YlUnavailableDecoderGateTest": 5
+      }
+    },
+    "syncj": {
+      "tests": 229,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suites": {
+        "YlAndroidDecodeProfilesTest": 2,
+        "YlConsumedAudioClockTest": 1,
+        "YlCoreFrameHealthTest": 17,
+        "YlDashCodecHandoffTest": 4,
+        "YlDashPrewarmedCodecsTest": 4,
+        "YlDecoderLeaseCoordinatorTest": 16,
+        "YlFallbackLiveWindowTest": 5,
+        "YlFallbackOwnershipTest": 12,
+        "YlFallbackRoutingPolicyTest": 3,
+        "YlHardwareCodecSelectorTest": 19,
+        "YlMedia3FixedVideoTest": 17,
+        "YlNativeByteSourceCancellationTest": 5,
+        "YlNativeCodecProbeTest": 10,
+        "YlNativePcmPrerollTest": 2,
+        "YlNativePlaybackPlannerTest": 18,
+        "YlNativeViewBindingTest": 2,
+        "YlPlaybackPolicyTest": 11,
+        "YlProtectedCodecSelectorTest": 3,
+        "YlSessionCoordinatorTest": 61,
+        "YlSoftwareDecodeBudgetTest": 12,
+        "YlUnavailableDecoderGateTest": 5
+      }
+    },
+    "av1j": {
+      "tests": 232,
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "suites": {
+        "YlAndroidDecodeProfilesTest": 2,
+        "YlConsumedAudioClockTest": 1,
+        "YlCoreFrameHealthTest": 17,
+        "YlDashCodecHandoffTest": 4,
+        "YlDashPrewarmedCodecsTest": 4,
+        "YlDecoderLeaseCoordinatorTest": 16,
+        "YlFallbackLiveWindowTest": 5,
+        "YlFallbackOwnershipTest": 12,
+        "YlFallbackRoutingPolicyTest": 3,
+        "YlHardwareCodecSelectorTest": 19,
+        "YlMedia3FixedVideoTest": 17,
+        "YlNativeByteSourceCancellationTest": 5,
+        "YlNativeCodecProbeTest": 11,
+        "YlNativePcmPrerollTest": 2,
+        "YlNativePlaybackPlannerTest": 20,
+        "YlNativeViewBindingTest": 2,
+        "YlPlaybackPolicyTest": 11,
+        "YlProtectedCodecSelectorTest": 3,
+        "YlSessionCoordinatorTest": 61,
+        "YlSoftwareDecodeBudgetTest": 12,
+        "YlUnavailableDecoderGateTest": 5
+      }
+    }
+  },
+  "offlineTests": 44,
+  "dartAnalysis": "clean",
+  "units": {
+    "t": "elapsed ms",
+    "pts": "video PTS us",
+    "head": "AudioTrack consumption us",
+    "est": "estimated audio us",
+    "in": "current input PTS us",
+    "cpuTicks": "user plus system, shared process",
+    "uptime": "seconds",
+    "cpuPercentOfOneCore": "100 percent per logical core",
+    "serviceWindow": "first 10-second sample through last sample before force-stop",
+    "appWindow": "first through last playback sample"
+  },
+  "observations": {
+    "path": "docs/superpowers/reports/evidence/2026-12-22-android-av1-720p30/observations.jsonl.gz",
+    "sha256": "75e9a57ed7af0892dcaafaefc050650f1dee50ef934fc5805df9e8f2c4aeefbc"
+  }
+}

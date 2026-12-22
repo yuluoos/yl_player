@@ -45,6 +45,7 @@ def prepare(destination, profiles=False):
         main = host / 'android/app/src/main/kotlin/dev/ylplayer/yl_player_example/MainActivity.kt'
         shutil.copy2(HERE / 'ProfileActivity.kt.template', main)
         shutil.copy2(HERE / 'profiles.dart.template', host / 'lib/profiles.dart')
+        shutil.copy2(host / 'integration_test/support/range_media_server.dart', host / 'lib/range_media_server.dart')
         subprocess.run(['sh', HERE / 'generate_av1.sh', host / 'assets/test_media/format_matrix'], check=True)
     files = [host / 'android/app/build.gradle.kts', *(host / 'android/app/src').rglob('*.kt')]
     package = 'dev.ylplayer.acceptance.decoderprofiles' if profiles else PACKAGE

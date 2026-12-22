@@ -129,6 +129,8 @@ internal class YlPlatformVideoDecoder(
     private var observedOutput = false
     private var presentationFloorUs = 0L
     private var reachedEos = false
+    private var queuedEos = false
+    private var heldOutput = -1
     private var waitingForKeyFrame = false
     private var started = false
     /** Identity of the initialized codec, rather than its discovery candidate. */
@@ -180,11 +182,44 @@ internal class YlPlatformVideoDecoder(
             if (System.nanoTime() >= deadline) throw YlBoundaryException(YlFailureKind.DECODER_UNAVAILABLE)
             val index=codec.dequeueInputBuffer(5_000)
             if (index < 0) { rendered=drainOutput() || rendered; continue }
-            val input=checkNotNull(codec.getInputBuffer(index)); input.clear()
-            if (bytes.size>input.remaining()) throw YlBoundaryException(YlFailureKind.DECODER_UNSUPPORTED)
-            input.put(bytes);codec.queueInputBuffer(index,0,bytes.size,pts,flags)
+            submit(index, bytes, pts, flags)
             return drainOutput() || rendered
         }
+    }
+
+    private fun submit(index: Int, bytes: ByteArray, pts: Long, flags: Int) {
+        val input = checkNotNull(codec.getInputBuffer(index))
+        input.clear()
+        if (bytes.size > input.remaining()) throw YlBoundaryException(YlFailureKind.DECODER_UNSUPPORTED)
+        input.put(bytes)
+        codec.queueInputBuffer(index, 0, bytes.size, pts, flags)
+    }
+
+    val drained get() = reachedEos
+
+    // dav1d needs several inputs before the first picture. Pace decoded
+    // output instead of compressed packets. The same worker must keep feeding PCM.
+    fun pumpAv1(pending: ArrayDeque<YlNativePacket>, clockUs: Long, endOfInput: Boolean): Boolean {
+        val rendered = drainOutput(clockUs)
+        if (heldOutput >= 0 || reachedEos || queuedEos || (pending.isEmpty() && !endOfInput)) return rendered
+        val index = codec.dequeueInputBuffer(0)
+        if (index < 0) return rendered
+        when {
+            resendConfiguration -> {
+                submit(index, configuration, 0, MediaCodec.BUFFER_FLAG_CODEC_CONFIG)
+                resendConfiguration = false
+            }
+            pending.isNotEmpty() -> {
+                val packet = pending.removeFirst()
+                submit(index, packet.data, packet.presentationTimeUs.coerceAtLeast(0),
+                    if (packet.keyFrame) MediaCodec.BUFFER_FLAG_KEY_FRAME else 0)
+            }
+            else -> {
+                submit(index, byteArrayOf(), 0, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
+                queuedEos = true
+            }
+        }
+        return rendered
     }
     fun consume(packet: YlNativePacket): Boolean {
         if (waitingForKeyFrame) {
@@ -215,10 +250,11 @@ internal class YlPlatformVideoDecoder(
         return rendered
     }
 
-    private fun drainOutput(): Boolean {
+    private fun drainOutput(clockUs: Long? = null): Boolean {
         var rendered = false
-        while (true) {
-            when (val outputIndex = codec.dequeueOutputBuffer(info, 0)) {
+        while (!reachedEos) {
+            // Keep one codec-owned slot and its BufferInfo until the frame is due.
+            when (val outputIndex = if (heldOutput >= 0) heldOutput else codec.dequeueOutputBuffer(info, 0)) {
                 MediaCodec.INFO_TRY_AGAIN_LATER -> return rendered
                 MediaCodec.INFO_OUTPUT_FORMAT_CHANGED -> {
                     if (av1 != null) {
@@ -232,22 +268,32 @@ internal class YlPlatformVideoDecoder(
                 }
                 else -> if (outputIndex >= 0) {
                     observedOutput=true
-                    reachedEos = reachedEos || info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0
+                    val eos = info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0
                     val render = info.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG == 0 &&
-                        !(info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0 && info.size == 0) &&
+                        !(eos && info.size == 0) &&
                         info.presentationTimeUs >= presentationFloorUs
+                    if (render && clockUs != null &&
+                        YlVideoPacingPolicy.action(info.presentationTimeUs, clockUs) == YlVideoPacingAction.WAIT) {
+                        heldOutput = outputIndex
+                        return rendered
+                    }
+                    heldOutput = -1
+                    reachedEos = eos
                     codec.releaseOutputBuffer(outputIndex, render)
                     if (render) observePresented?.invoke(info.presentationTimeUs)
                     rendered = rendered || render
                 }
             }
         }
+        return rendered
     }
 
     fun flush(targetUs: Long = 0) {
         // Android MediaCodec documents CSD loss on flush before first output.
         resendConfiguration = !observedOutput && configuration.isNotEmpty()
         codec.flush(); reachedEos=false; presentationFloorUs=targetUs
+        heldOutput = -1
+        queuedEos = false
     }
     /** Returns true when decoded reference frames were lost and demux can replay from a sync point. */
     fun replaceSurface(

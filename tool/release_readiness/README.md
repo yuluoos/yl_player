@@ -16,7 +16,14 @@ python3 -B -m unittest discover -s tool/playback_benchmark -p test_release_readi
 
 ## 2026-12-22 发布复核
 
-产品源码清单 `ad30d637` 对应 102 行。当前 52 行通过，50 行仍阻止发布。
+产品源码清单 `0174998e` 对应 102 行。当前 52 行通过，50 行仍阻止发布。
+其中 22 行待完成整组验证，28 行缺少外部条件。
+[OPPO AV1 720p30 解码和输出节奏复测](../../docs/superpowers/reports/2026-12-22-android-av1-720p30.md)
+覆盖本地与回环 HTTP、强制硬解拒绝、定位、片尾及十分钟长测。
+Android 仍有 14 行待完成，其中 CAP-DECODE 和 CAP-FORMAT 还需其他设备、
+固件及物理输出证据。
+
+产品源码清单 `ad30d637` 对应 102 行。当时 52 行通过，50 行仍阻止发布。
 其中 22 行待完成整组验证，28 行缺少外部条件。
 [OPPO DASH 弱网恢复与前台内存通知复测](../../docs/superpowers/reports/2026-12-22-android-dash-repeat.md)
 修复轻度内存通知在弱网恢复后造成的持续降档。Android 仍有 14 行待完成，
