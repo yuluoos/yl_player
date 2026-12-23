@@ -57,8 +57,15 @@ internal fun shouldContinueLoading(
     // Duration is a playout goal; the independent byte target still wins.
     // Cap extra read-ahead at 2x even when the user requests a higher speed.
     val speed = if (playbackSpeed.isFinite()) playbackSpeed.coerceIn(1f, 2f) else 1f
-    // The same buffered media covers both fast playback and retry delays.
     val targetMs = profile.maxBufferMs.toDouble()
+    // Platform backoff runs in wall time. After a retry the link may only
+    // deliver 1x for another window, so also cover the excess consumption
+    // during that window. Never prefetch more than twice the 1x target.
+    if (reserve == YlAdaptiveVodReserve.PLATFORM_RETRY) {
+        val windowMs = targetMs + reserve.ms
+        val deficitMs = windowMs * (speed - 1)
+        return bufferedMs < min(windowMs * 2, windowMs * speed + deficitMs)
+    }
     return bufferedMs < max(targetMs * speed, targetMs + reserve.ms)
 }
 

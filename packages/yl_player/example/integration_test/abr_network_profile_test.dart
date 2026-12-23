@@ -124,6 +124,9 @@ void main() {
         }
         policyAckUs = clock.elapsedMicroseconds;
         stage = 'play';
+        if (const bool.fromEnvironment('YL_ABR_FAST_PLAYBACK')) {
+          await session.setPlaybackSpeed(1.25);
+        }
         await session.play().timeout(const Duration(seconds: 10));
         await session.firstFrame.timeout(const Duration(seconds: 20));
         clockAlignment = await alignAbrClock(

@@ -306,6 +306,14 @@ with matching selected tracks. Keep the managed run as a separate control.
 Use a fresh run ID and server for every repeat. A successful client assertion
 alone cannot show whether both outages interrupted active requests.
 
+For the [Android 1.25x playback regression](../../docs/superpowers/reports/2026-12-23-android-abr-speed.md),
+add `--dart-define=YL_ABR_FAST_PLAYBACK=true` to the platform-default runs
+above. Use `--dart-define=YL_ABR_AUTO_DETECT=true` for HLS. Both tests set
+the speed after readiness and before play. Keep the server schedule in wall
+time. Check the progress of the media clock against elapsed time before
+the first disconnect. Divide the buffered media duration by 1.25 to estimate
+how long it can sustain playback. Omit the speed flag for the 1x baseline.
+
 For the [Android automatic HLS regression](../../docs/superpowers/reports/2026-12-23-android-auto-hls.md), add
 `--dart-define=YL_ABR_AUTO_DETECT=true` to `android_hls_abr_test.dart`
 to omit both the format and the stream intent. Repeat with default and managed

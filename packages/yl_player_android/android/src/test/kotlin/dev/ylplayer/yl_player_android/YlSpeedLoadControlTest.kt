@@ -91,13 +91,22 @@ class YlSpeedLoadControlTest {
         assertEquals(YlAdaptiveVodReserve.SWITCH, reserve(intent = AndroidStreamIntent.ON_DEMAND, drm = true))
     }
 
-    @Test fun `platform retries have transfer headroom without stacking on speed read ahead`() {
+    @Test fun `platform retries retain playout headroom at fast speeds within the byte budget`() {
         val short = YlBufferProfile(1_000, 5_000, C.DEFAULT_BUFFER_SEGMENT_SIZE)
         val control = YlAdaptiveLoadControl(short, adaptiveVodReserve = YlAdaptiveVodReserve.PLATFORM_RETRY)
         control.onTracksSelected(parameters(0, 1f), TrackGroupArray.EMPTY, arrayOf(videoSelection()))
         assertTrue(control.shouldContinueLoading(parameters(9_999, 1f)))
         assertFalse(control.shouldContinueLoading(parameters(10_000, 1f)))
-        assertFalse(control.shouldContinueLoading(parameters(10_000, 2f)))
+        assertTrue(control.shouldContinueLoading(parameters(14_999, 1.25f)))
+        assertFalse(control.shouldContinueLoading(parameters(15_000, 1.25f)))
+        assertTrue(control.shouldContinueLoading(parameters(19_999, 1.5f)))
+        assertFalse(control.shouldContinueLoading(parameters(20_000, 1.5f)))
+        assertTrue(control.shouldContinueLoading(parameters(19_999, 2f)))
+        assertFalse(control.shouldContinueLoading(parameters(20_000, 4f)))
+        assertFalse(control.shouldContinueLoading(parameters(10_000, 0.5f)))
+        assertFalse(control.shouldContinueLoading(parameters(10_000, 1f)))
+        assertFalse(control.shouldContinueLoading(parameters(5_000, 1.25f, live = true)))
+        assertFalse(control.shouldContinueLoading(parameters(5_000, 1.25f, ad = true)))
         assertFalse(control.shouldContinueLoading(parameters(5_000, 1f, live = true)))
         assertFalse(control.shouldContinueLoading(parameters(5_000, 1f, dynamic = true)))
         assertTrue(control.shouldStartPlayback(parameters(1_000, 1f)))
@@ -105,6 +114,7 @@ class YlSpeedLoadControlTest {
         val allocation = allocator.allocate()
         try {
             assertFalse(control.shouldContinueLoading(parameters(7_000, 1f)))
+            assertFalse(control.shouldContinueLoading(parameters(7_000, 1.25f)))
         } finally {
             allocator.release(allocation)
         }

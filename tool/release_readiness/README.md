@@ -16,7 +16,12 @@ python3 -B -m unittest discover -s tool/playback_benchmark -p test_release_readi
 
 ## 2026-12-23 发布复核
 
-产品源码清单 `b6b75e53` 对应 102 行。当前 52 行通过，50 行仍阻止发布。
+产品源码清单 `b98c7996` 对应 102 行。当前 52 行通过，50 行仍阻止发布。
+其中 22 行待完成整组验证，28 行缺少外部条件。Android 仍有 14 组待完成。
+[Android 1.25 倍速连续断网](../../docs/superpowers/reports/2026-12-23-android-abr-speed.md)复现了 HLS 和 DASH 点播约 3.5 秒的停顿。
+修复后 OPPO 各两轮无再缓冲。CAP-ABR 仍待实际网络切换和其他设备档位验证。
+
+产品源码清单 `b6b75e53` 对应 102 行。当时 52 行通过，50 行仍阻止发布。
 其中 22 行待完成整组验证，28 行缺少外部条件。Android 仍有 14 组待完成。
 [Android 托管 HLS 长暂停后恢复播放](../../docs/superpowers/reports/2026-12-23-android-hls-expiry.md)记录了 HTTP/1.0 短连接复用和直播窗口过期两处故障。
 修复后 OPPO 三轮六个场景均通过。CAP-LIVE 仍需光学测量源到屏幕的延迟。
