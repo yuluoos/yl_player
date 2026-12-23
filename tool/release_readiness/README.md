@@ -16,7 +16,12 @@ python3 -B -m unittest discover -s tool/playback_benchmark -p test_release_readi
 
 ## 2026-12-23 发布复核
 
-产品源码清单 `f8a6fa18` 对应 102 行。当前 52 行通过，50 行仍阻止发布。
+产品源码清单 `5c3a48b1` 对应 102 行。当前 52 行通过，50 行仍阻止发布。
+其中 22 行待完成整组验证，28 行缺少外部条件。Android 仍有 14 组待完成。
+[OPPO AV1 720p 分数帧率复测](../../docs/superpowers/reports/2026-12-23-android-av1-720-fractional.md)记录了 24000/1001 和 30000/1001 两档的准入修复。
+两档均通过逐帧、公开入口、回环 HTTP 定位和各 10 分钟长播。1080p 30000/1001 仍受限。
+
+产品源码清单 `f8a6fa18` 对应 102 行。当时 52 行通过，50 行仍阻止发布。
 其中 22 行待完成整组验证，28 行缺少外部条件。Android 仍有 14 组待完成。
 [Android 托管网络倍速点播](../../docs/superpowers/reports/2026-12-23-android-managed-speed.md)复现了 1.25 倍速下 HLS 和 DASH 连续断网时的再缓冲。
 修复后 OPPO 各两轮无再缓冲。CAP-ABR 仍待实际网络切换和其他设备档位验证。

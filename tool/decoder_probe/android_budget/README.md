@@ -62,9 +62,9 @@ installed for the run with `adb uninstall "$pkg"`.
 | `controlslow`, `controlspeed`, `controlpause` | Direct AVC hardware path at 0.5×, 2× or with a one-second pause |
 | `public-controlslow`, `public-controlspeed`, `public-controlpause` | Same operations through the regular playback entry |
 | `softwareslow`, `softwarespeed`, `softwarepause` | Same operations with hardware discovery disabled for this AVC fixture |
-| `720`, `720p25`, `720p30`, `1080`, `1080p25`, `1080p30`, `1080p23976` | AV1 with native frame, decoded PCM and AudioTrack head observers |
-| `public-control`, `public-720`, `public-720p25`, `public-720p30`, `public-1080`, `public-1080p25`, `public-1080p30`, `public-1080p23976` | Standard Media3 session routing and public fallback, without decoder overrides |
-| `http-720`, `http-720p25`, `http-720p30`, `http-1080`, `http-1080p25`, `http-1080p30`, `http-1080p23976` | Loopback HTTP, range response, hardware-required rejection and a seek to 8 seconds on the original AV1 session |
+| `720`, `720p25`, `720p30`, `720p23976`, `720p2997`, `1080`, `1080p25`, `1080p30`, `1080p23976` | AV1 with native frame, decoded PCM and AudioTrack head observers |
+| `public-control`, `public-720`, `public-720p25`, `public-720p30`, `public-720p23976`, `public-720p2997`, `public-1080`, `public-1080p25`, `public-1080p30`, `public-1080p23976` | Standard Media3 session routing and public fallback, without decoder overrides |
+| `http-720`, `http-720p25`, `http-720p30`, `http-720p23976`, `http-720p2997`, `http-1080`, `http-1080p25`, `http-1080p30`, `http-1080p23976` | Loopback HTTP, range response, hardware-required rejection and a seek to 8 seconds on the original AV1 session |
 | `controltail`, `public-controltail`, `softwaretail` | MPEG-PS with 12 s of AVC and one 4.032 s MP3 pass, using direct hardware, normal routing or forced software |
 | `public-controltailpause`, `public-controltailspeed`, `public-controltailrewind` | At 7 s pause for 1 s, switch to 2× or rewind to 2 s. Use `softwaretail` with the same suffixes for FFmpeg. |
 | `controldelay`, `controllate` | MPEG-PS with first MP3 at 6 s or 11.688 s |
@@ -139,6 +139,25 @@ and last video timestamps should be about 11.970 s apart, compared with
 below and repeat the integer frame rate controls. Preserve the exact ratio
 when regenerating the fixture. The exact decimal 23.976 equals 2997/125.
 
+For [720p fractional-rate AV1](../../../docs/superpowers/reports/2026-12-23-android-av1-720-fractional.md),
+run `720p23976` and `720p2997` on the same CPH2065 firmware and module.
+Require 1280×720 with `24000/1001` and `30000/1001` respectively. Check
+288 and 360 increasing timestamps spanning 11.970 s and 11.979 s, each
+within ±70 ms of the audio head. Check the final head within 100 ms of
+12 s and the decoded tone below. Repeat with `public-` and `http-`, then
+run `public-720p23976-soak` and `public-720p2997-soak` for ten minutes each.
+
+For each uninterrupted native case, compare the full `sync` PTS sequence
+against the decoded frame timestamps, in microseconds relative to the first
+frame on each side. From the host directory, run the following command.
+
+```sh
+for rate in 23976 2997; do
+  ffprobe -v error -select_streams v:0 -show_entries frame=pts_time \
+    -of csv=p=0 "assets/test_media/format_matrix/av1-1280x720-$rate.mkv"
+done
+```
+
 Use `1080p2997`, `public-1080p2997` and `http-1080p2997` as negative
 controls on the same CPH2065. This 30000/1001 profile exceeded the CPU
 budget in sustained tests. Expect `decoder.unavailable` and `passed: false`
@@ -192,8 +211,8 @@ ffmpeg -v error -i assets/test_media/format_matrix/av1-1280x720.mkv \
 
 Separately inspect `YlBudgetProbe` for the native AV1 cases. A complete
 12-second fixture yields 288 frames at 24 or 24000/1001 fps, 300 at 25 fps
-and 360 at 30 fps. When audio
-is present, look for increasing AudioTrack head times in microseconds and
+and 360 at 30 or 30000/1001 fps. When audio is present, look for
+increasing AudioTrack head times in microseconds and
 a 997 Hz tone. Estimate frequency from `48000 * up / audio`
 where `up` counts positive crossings on channel one and `audio` counts PCM
 sample frames. Check sustained CPU from differences in `cpuMs` over `ms`

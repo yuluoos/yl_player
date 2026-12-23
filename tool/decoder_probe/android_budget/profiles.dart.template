@@ -63,7 +63,7 @@ Future<void> main() async {
   var passed = false;
   try {
     final profile = RegExp(
-      r'^(?:(public|http)-)?((?:control|software)(tail|delay|late|gap|shortgap)?|720|720p25|720p30|1080|1080p25|1080p30|1080p2997|1080p23976|tail|silent|delay|gap|shortgap)(pause|speed|slow|rewind)?(-soak)?$',
+      r'^(?:(public|http)-)?((?:control|software)(tail|delay|late|gap|shortgap)?|720|720p25|720p30|720p23976|720p2997|1080|1080p25|1080p30|1080p2997|1080p23976|tail|silent|delay|gap|shortgap)(pause|speed|slow|rewind)?(-soak)?$',
     ).firstMatch(label ?? '');
     if (profile == null) throw ArgumentError('unknown profile');
     final public = profile[1] != null;
@@ -98,6 +98,8 @@ Future<void> main() async {
             '720': '1280x720',
             '720p25': '1280x720-25',
             '720p30': '1280x720-30',
+            '720p23976': '1280x720-23976',
+            '720p2997': '1280x720-2997',
             '1080': '1920x1080',
             '1080p25': '1920x1080-25',
             '1080p30': '1920x1080-30',
