@@ -16,7 +16,13 @@ python3 -B -m unittest discover -s tool/playback_benchmark -p test_release_readi
 
 ## 2026-12-23 发布复核
 
-产品源码清单 `5abbb43f` 对应 102 行。当前 52 行通过，50 行仍阻止发布。
+产品源码清单 `05c9ecb0` 对应 102 行。当前 52 行通过，50 行仍阻止发布。
+其中 22 行待完成整组验证，28 行缺少外部条件。
+[Android 低延迟自适应点播连续断网复测](../../docs/superpowers/reports/2026-12-23-android-vod-retry.md)
+默认策略下，旧版 DASH 和 HLS 再缓冲分别为 3117 和 2958 毫秒。修复后各跑三次，均无再缓冲。
+真实网络交接和其他设备仍需验收。Android 还有 14 行待完成。
+
+产品源码清单 `5abbb43f` 对应 102 行。当时 52 行通过，50 行仍阻止发布。
 其中 22 行待完成整组验证，28 行缺少外部条件。
 [OPPO AV1 720p25 和 1080p25 复测](../../docs/superpowers/reports/2026-12-23-android-av1-25.md)
 两个 25/1 规格均通过逐帧、公开入口、回环 HTTP 定位及各 10 分钟反复定位。

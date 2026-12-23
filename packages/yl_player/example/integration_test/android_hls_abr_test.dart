@@ -113,7 +113,8 @@ void main() {
       expect(changes, containsAllInOrder([640, 320, 640]));
       if (seconds == 40 &&
           (profile == 'down-and-recover-v1' ||
-              profile == 'hls-short-buffer-v1')) {
+              profile == 'hls-short-buffer-v1' ||
+              (profile == 'weak-repeat-disconnect-v1' && readTimeoutMs == 0))) {
         expect(player.state.metrics.rebufferCount, 0);
         expect(player.state.metrics.rebufferDuration, Duration.zero);
       }

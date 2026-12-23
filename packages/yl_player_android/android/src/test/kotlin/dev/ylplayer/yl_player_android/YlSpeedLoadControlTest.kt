@@ -16,15 +16,40 @@ import kotlin.test.*
 class YlSpeedLoadControlTest {
     private val profile = YlBufferProfile(4_000, 15_000, 24 * 1024 * 1024)
 
-    @Test fun `short HLS and DASH reserve covers adaptive VOD only and cannot override the byte budget`() {
-        val short = YlBufferProfile(1_000, 5_000, C.DEFAULT_BUFFER_SEGMENT_SIZE)
-        val control = YlAdaptiveLoadControl(short, lowLatencyAdaptiveVod = true)
+    private fun videoSelection(): ExoTrackSelection {
         val video = mock(ExoTrackSelection::class.java)
         val group = mockStatic(android.text.TextUtils::class.java).use {
             val low = Format.Builder().setSampleMimeType("video/avc").setAverageBitrate(414000).build()
             TrackGroup("video", low, low.buildUpon().setAverageBitrate(764000).build())
         }
         `when`(video.trackGroup).thenReturn(group)
+        `when`(video.length()).thenReturn(2)
+        return video
+    }
+
+    @Test fun `platform retries have transfer headroom without stacking on speed read ahead`() {
+        val short = YlBufferProfile(1_000, 5_000, C.DEFAULT_BUFFER_SEGMENT_SIZE)
+        val control = YlAdaptiveLoadControl(short, adaptiveVodReserve = YlAdaptiveVodReserve.PLATFORM_RETRY)
+        control.onTracksSelected(parameters(0, 1f), TrackGroupArray.EMPTY, arrayOf(videoSelection()))
+        assertTrue(control.shouldContinueLoading(parameters(9_999, 1f)))
+        assertFalse(control.shouldContinueLoading(parameters(10_000, 1f)))
+        assertFalse(control.shouldContinueLoading(parameters(10_000, 2f)))
+        assertFalse(control.shouldContinueLoading(parameters(5_000, 1f, live = true)))
+        assertFalse(control.shouldContinueLoading(parameters(5_000, 1f, dynamic = true)))
+        assertTrue(control.shouldStartPlayback(parameters(1_000, 1f)))
+        val allocator = control.getAllocator(PlayerId.UNSET)
+        val allocation = allocator.allocate()
+        try {
+            assertFalse(control.shouldContinueLoading(parameters(7_000, 1f)))
+        } finally {
+            allocator.release(allocation)
+        }
+    }
+
+    @Test fun `short HLS and DASH reserve covers adaptive VOD only and cannot override the byte budget`() {
+        val short = YlBufferProfile(1_000, 5_000, C.DEFAULT_BUFFER_SEGMENT_SIZE)
+        val control = YlAdaptiveLoadControl(short, adaptiveVodReserve = YlAdaptiveVodReserve.SWITCH)
+        val video = videoSelection()
         fun select(count: Int) {
             `when`(video.length()).thenReturn(count)
             control.onTracksSelected(parameters(0, 1f), TrackGroupArray.EMPTY, arrayOf(video))

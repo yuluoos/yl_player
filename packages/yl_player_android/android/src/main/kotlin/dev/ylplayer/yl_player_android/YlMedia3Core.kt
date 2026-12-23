@@ -90,6 +90,9 @@ internal class YlMedia3Core(
         !source.locator.substringBefore('?').substringBefore('#').endsWith(".m3u8", ignoreCase = true) &&
         (sourceClass == YlSourceClass.LOCAL || sourceClass == YlSourceClass.NETWORK_VOD)
     private val hlsMeter = lowLatencyHlsMeter(context, sourceClass, source.intent, configuration.bufferMode)
+    private val lowLatencyDashVod = dashAudio && protectedDrm == null &&
+        sourceClass == YlSourceClass.NETWORK_VOD && configuration.bufferMode == "lowLatency" &&
+        configuration.maxBufferMs == null
     private val loadControl = YlAdaptiveLoadControl(
         YlPlaybackPolicy.effectiveBufferProfile(
             deviceProfile.tier,
@@ -98,9 +101,11 @@ internal class YlMedia3Core(
             memoryClassMb = deviceProfile.signals.memoryClassMb,
         ),
         backBufferDurationUs = if (useMiTvPlatformRate) 2_000_000L else 0L,
-        lowLatencyAdaptiveVod = hlsMeter != null ||
-            (dashAudio && protectedDrm == null && sourceClass == YlSourceClass.NETWORK_VOD &&
-                configuration.bufferMode == "lowLatency" && configuration.maxBufferMs == null),
+        adaptiveVodReserve = when {
+            hlsMeter == null && !lowLatencyDashVod -> YlAdaptiveVodReserve.NONE
+            managedNetwork || protectedDrm != null || configuration.maxBufferMs != null -> YlAdaptiveVodReserve.SWITCH
+            else -> YlAdaptiveVodReserve.PLATFORM_RETRY
+        },
     )
     private val trackSelector = YlFixedVideoTrackSelector(context, loadControl)
     private val sourceFactory = YlMediaSourceFactory(source, configuration.network, protectedDrm, networkBytes, dashDecoderSizing) { retry ->

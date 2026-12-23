@@ -225,6 +225,25 @@ void main() {
         expect(samples.last['failed'], isTrue);
       } else {
         expect(outcome, 'completed', reason: 'See YL_ABR_RESULT');
+        if (Platform.isAndroid &&
+            shortBuffer &&
+            programmeSeconds == 40 &&
+            config['mode'] == 'auto' &&
+            config['profileId'] == 'weak-repeat-disconnect-v1' &&
+            readTimeoutMs == 0) {
+          final samples = series!.samples;
+          final visible = samples.where((s) => s['width'] != null);
+          expect(
+            visible.map((s) => s['width']),
+            containsAllInOrder([640, 320, 640]),
+          );
+          for (final sample in visible) {
+            expect(sample['automatic'], isTrue);
+            expect(sample['selectedWidth'], sample['width']);
+          }
+          expect(samples.last['rebufferCount'], 0);
+          expect(samples.last['rebufferUs'], 0);
+        }
         if (config['profileId'] == 'short-buffer-recovery-v1') {
           final alignment = clockAlignment!;
           final offset =

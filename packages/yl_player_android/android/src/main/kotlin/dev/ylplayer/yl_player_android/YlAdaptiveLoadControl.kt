@@ -11,22 +11,29 @@ import androidx.media3.exoplayer.upstream.DefaultAllocator
 import kotlin.math.max
 import kotlin.math.min
 
+internal enum class YlAdaptiveVodReserve(val ms: Int) {
+    NONE(0),
+    // A rendition switch or the first two managed retries plus transfer time.
+    SWITCH(2_000),
+    // Media3 can retry immediately, then wait 1 s and 2 s. Allow another
+    // 2 s for the resumed audio/video transfers on a constrained connection.
+    PLATFORM_RETRY(5_000),
+}
+
 internal fun shouldContinueLoading(
     bufferedMs: Long,
     allocatedBytes: Int,
     profile: YlBufferProfile,
     playbackSpeed: Float = 1f,
-    reserveForSwitch: Boolean = false,
+    reserve: YlAdaptiveVodReserve = YlAdaptiveVodReserve.NONE,
 ): Boolean {
     if (allocatedBytes >= profile.targetBufferBytes) return false
     // Duration is a playout goal; the independent byte target still wins.
     // Cap extra read-ahead at 2x even when the user requests a higher speed.
     val speed = if (playbackSpeed.isFinite()) playbackSpeed.coerceIn(1f, 2f) else 1f
-    // Cover a rendition switch or the first two retries (500 + 1000 ms)
-    // plus transfer time, without stacking this on speed read-ahead.
+    // The same buffered media covers both fast playback and retry delays.
     val targetMs = profile.maxBufferMs.toDouble()
-    val reserveMs = if (reserveForSwitch) 2_000 else 0
-    return bufferedMs < max(targetMs * speed, targetMs + reserveMs)
+    return bufferedMs < max(targetMs * speed, targetMs + reserve.ms)
 }
 
 internal fun shouldStartPlayback(
@@ -50,7 +57,7 @@ internal fun shouldStartPlayback(
 internal class YlAdaptiveLoadControl(
     initialProfile: YlBufferProfile,
     private val backBufferDurationUs: Long = 0L,
-    private val lowLatencyAdaptiveVod: Boolean = false,
+    private val adaptiveVodReserve: YlAdaptiveVodReserve = YlAdaptiveVodReserve.NONE,
 ) : LoadControl {
     private val allocator = DefaultAllocator(true, C.DEFAULT_BUFFER_SEGMENT_SIZE)
     // LoadControl callbacks own these scratch objects on the playback thread.
@@ -113,7 +120,7 @@ internal class YlAdaptiveLoadControl(
         trackGroups: androidx.media3.exoplayer.source.TrackGroupArray,
         trackSelections: Array<out androidx.media3.exoplayer.trackselection.ExoTrackSelection?>,
     ) {
-        adaptiveVideo = lowLatencyAdaptiveVod && trackSelections.any {
+        adaptiveVideo = adaptiveVodReserve != YlAdaptiveVodReserve.NONE && trackSelections.any {
             it != null && it.length() > 1 && it.trackGroup.type == C.TRACK_TYPE_VIDEO
         }
     }
@@ -124,7 +131,9 @@ internal class YlAdaptiveLoadControl(
         val bufferedMs = parameters.bufferedDurationUs / 1_000
         val vod = isOnDemandPeriod(parameters)
         return shouldContinueLoading(bufferedMs, allocator.totalBytesAllocated, currentProfile,
-            if (vod) parameters.playbackSpeed else 1f, reserveForSwitch = vod && adaptiveVideo)
+            if (vod) parameters.playbackSpeed else 1f,
+            if (vod && adaptiveVideo) adaptiveVodReserve else YlAdaptiveVodReserve.NONE,
+        )
     }
 
     private fun isOnDemandPeriod(parameters: LoadControl.Parameters): Boolean {

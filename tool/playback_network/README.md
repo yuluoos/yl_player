@@ -299,6 +299,13 @@ the URL and SHA-256 of `manifest.mpd` and set `YL_ABR_LOW_LATENCY_BUFFER=true`.
 Set `YL_ABR_MANAGED_READ_TIMEOUT_MS=15000` for managed retries and omit it
 for the platform-default control. Both cases use automatic selection.
 
+For the [Android platform-default regression](../../docs/superpowers/reports/2026-12-23-android-vod-retry.md),
+set `YL_ABR_MODE=auto` and `YL_ABR_PROGRAMME_SECONDS=40`. Both entries
+require zero rebuffers and a 640 → 320 → 640 sequence of rendered widths
+with matching selected tracks. Keep the managed run as a separate control.
+Use a fresh run ID and server for every repeat. A successful client assertion
+alone cannot show whether both outages interrupted active requests.
+
 The server limits aggregate throughput to 46 kB/s from 7 to 24 seconds
 and disconnects active and incoming requests at 11 and 19 seconds for
 1.2 seconds each. Confirm that each outage actually interrupted requests.
