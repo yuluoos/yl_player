@@ -32,6 +32,7 @@ void main() {
         'YL_ABR_EXPECT_SUSTAINED_STALL',
       );
       const shortBuffer = bool.fromEnvironment('YL_ABR_LOW_LATENCY_BUFFER');
+      const fastPlayback = bool.fromEnvironment('YL_ABR_FAST_PLAYBACK');
       const bufferStrategy = shortBuffer
           ? YlBufferStrategy.lowLatency()
           : YlBufferStrategy.automatic();
@@ -124,7 +125,7 @@ void main() {
         }
         policyAckUs = clock.elapsedMicroseconds;
         stage = 'play';
-        if (const bool.fromEnvironment('YL_ABR_FAST_PLAYBACK')) {
+        if (fastPlayback) {
           await session.setPlaybackSpeed(1.25);
         }
         await session.play().timeout(const Duration(seconds: 10));
@@ -233,7 +234,7 @@ void main() {
             programmeSeconds == 40 &&
             config['mode'] == 'auto' &&
             config['profileId'] == 'weak-repeat-disconnect-v1' &&
-            readTimeoutMs == 0) {
+            (readTimeoutMs == 0 || (fastPlayback && readTimeoutMs == 15000))) {
           final samples = series!.samples;
           final visible = samples.where((s) => s['width'] != null);
           expect(

@@ -314,6 +314,15 @@ time. Check the progress of the media clock against elapsed time before
 the first disconnect. Divide the buffered media duration by 1.25 to estimate
 how long it can sustain playback. Omit the speed flag for the 1x baseline.
 
+For the [managed 1.25x regression](../../docs/superpowers/reports/2026-12-23-android-managed-speed.md),
+repeat the same HLS and DASH runs with
+`--dart-define=YL_ABR_MANAGED_READ_TIMEOUT_MS=15000`. Keep the default
+managed retry schedule and the two 1.2-second server disconnects. Both
+entries check for zero rebuffers and the rendered 640 → 320 → 640 sequence.
+Confirm that each outage interrupted active GETs and that the server later
+completed every affected resource. A successful retry alone does not show
+that playback continued throughout the interruption.
+
 For the [Android automatic HLS regression](../../docs/superpowers/reports/2026-12-23-android-auto-hls.md), add
 `--dart-define=YL_ABR_AUTO_DETECT=true` to `android_hls_abr_test.dart`
 to omit both the format and the stream intent. Repeat with default and managed

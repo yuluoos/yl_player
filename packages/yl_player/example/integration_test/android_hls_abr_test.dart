@@ -63,7 +63,8 @@ void main() {
       final high = player.state.videoTracks.singleWhere((t) => t.width == 640);
       await session.selectVideoTrack(high.id);
     }
-    if (const bool.fromEnvironment('YL_ABR_FAST_PLAYBACK')) {
+    const fastPlayback = bool.fromEnvironment('YL_ABR_FAST_PLAYBACK');
+    if (fastPlayback) {
       await session.setPlaybackSpeed(1.25);
     }
     await readyAndPlay(player, session);
@@ -120,7 +121,9 @@ void main() {
       if (seconds == 40 &&
           (profile == 'down-and-recover-v1' ||
               profile == 'hls-short-buffer-v1' ||
-              (profile == 'weak-repeat-disconnect-v1' && readTimeoutMs == 0))) {
+              (profile == 'weak-repeat-disconnect-v1' &&
+                  (readTimeoutMs == 0 ||
+                      (fastPlayback && readTimeoutMs == 15000))))) {
         expect(player.state.metrics.rebufferCount, 0);
         expect(player.state.metrics.rebufferDuration, Duration.zero);
       }

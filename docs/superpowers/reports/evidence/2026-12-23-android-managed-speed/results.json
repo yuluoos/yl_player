@@ -1,0 +1,743 @@
+{
+  "baselineCommit": "42fbcaa2cc4919e4a9d9e75fda3b4dc8b2822d5b",
+  "sourceHash": "f8a6fa18a8adfcec4c3e2df8efdd3773fef553a307f9430fc2f9582d3a426927",
+  "device": {
+    "model": "OPPO CPH2065",
+    "api": 31
+  },
+  "host": "Flutter debug, muted, adb reverse, owned media, HTTP loopback only",
+  "package": "dev.ylplayer.yl_player_example.managedabr",
+  "inputs": [
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlAdaptiveLoadControl.kt",
+      "sha256": "e8ca6830f5ca8253ea2f51a30e2a3636a8ef8a493aaedc2153695cfd19f97b81"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3Core.kt",
+      "sha256": "f778f3f1ab2b128a2326b9cb160dbff98b81d64ebf35145dc8f6341719e4c3fe"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMediaSourceFactory.kt",
+      "sha256": "aa4944c581d64f4db07209e95b2ef6b757070a4222619442088270cc851963cf"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlSpeedLoadControlTest.kt",
+      "sha256": "6685d12e89ed13accafdae175889c8121c7cdecf7568c03c9cf6260bebeb531b"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlPlaybackPolicy.kt",
+      "sha256": "41829164299a4d41d34a14e60b07fa4719121e8f13f189281e9dc27b3a67ee4b"
+    },
+    {
+      "path": "tool/playback_network/network_profile.py",
+      "sha256": "3705700d22ab7484d180f6bcd22f30e7429ff9de6ec5e8fc9394d946d49fe639"
+    },
+    {
+      "path": "tool/playback_network/prepare_fixture.py",
+      "sha256": "fdb83c3b9876017620810b60d8251f72fe7bd1000fc2dd745695b368703263e8"
+    },
+    {
+      "path": "tool/playback_network/android_recovery_profiles.json",
+      "sha256": "d19ae248f8f28143fd37fb71b2ce6ca94d9459f25a761a84c4ce6dc2d40f9b60"
+    },
+    {
+      "path": "packages/yl_player/example/integration_test/abr_network_profile_test.dart",
+      "sha256": "019dc3b203854fd802a3dadf5259e91eb17da9ebcbda7ae64ac2bebcdd4454ba"
+    },
+    {
+      "path": "packages/yl_player/example/integration_test/android_hls_abr_test.dart",
+      "sha256": "bc31925cf36c086028da17649851aad6abb174e9e96ba4a0843d1d8846d2c6ff"
+    }
+  ],
+  "observations": {
+    "path": "docs/superpowers/reports/evidence/2026-12-23-android-managed-speed/observations.jsonl.gz",
+    "sha256": "bb3934fb1626a95528fbd2dea068c443d5a32db48f65b77751c4815369e1c5d6"
+  },
+  "jvm": {
+    "beforeSpeedFix": {
+      "suites": 1,
+      "tests": 13,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0
+    },
+    "beforeRecoveryMargin": {
+      "suites": 1,
+      "tests": 13,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0
+    },
+    "focused": {
+      "suites": 7,
+      "tests": 104,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "full": {
+      "suites": 97,
+      "tests": 874,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "networkTests": {
+    "python": "3.12",
+    "tests": 300,
+    "errors": 0,
+    "failures": 0
+  },
+  "lockSha256": "90695577e1fb1efe7fc59299bdbdde6d061c8198cd6ba2fca7d05e99c3cc3310",
+  "assetsSha256": "3e06763f40869172d9eb2f62715f468fd82d04ba5cabafb11b4b1750287df178",
+  "runs": {
+    "old-hls": {
+      "config": {
+        "RUN": "oppo-managedabr-old-hls-1223",
+        "FAST_PLAYBACK": "true",
+        "MODE": "auto",
+        "AUTO_DETECT": "true",
+        "PROFILE": "weak-repeat-disconnect-v1",
+        "PROFILE_SHA256": "38fdd6131e1199eeee1016ef3c0b132559b0d10f35852418092ff3e5d74245ff",
+        "MEDIA_SHA256": "8b02e1cffc027b97a68701f83ccaca129b7bb0e43fdfa3a3d77cf444d7bc20f6",
+        "PROGRAMME_SECONDS": 40,
+        "LOW_LATENCY_BUFFER": "true",
+        "MANAGED_READ_TIMEOUT_MS": 15000,
+        "coreSha256": "f778f3f1ab2b128a2326b9cb160dbff98b81d64ebf35145dc8f6341719e4c3fe",
+        "factorySha256": "aa4944c581d64f4db07209e95b2ef6b757070a4222619442088270cc851963cf",
+        "exitCode": 1,
+        "apkSha256": "24025b53ce53962ff245c3a01d401a529429a8e835d408d013cbe6294d5b4a61",
+        "clientSha256": "03a846296b744e05fe5bfed21ef7041c24ea1adf6727431d9d21b049eb68ff19",
+        "entrySha256": "c2ab8e1c4877857e1554799812af437ed56be4f5a8c81a0eee4fdb09d9b5ef26",
+        "serverExit": 0,
+        "absentBefore": true,
+        "absentAfter": true,
+        "mappingRemoved": true
+      },
+      "metrics": {
+        "status": "completed",
+        "positionMs": 40116,
+        "sampleCount": 142,
+        "visibleCount": 142,
+        "selectionMismatch": 0,
+        "widths": [
+          640,
+          320,
+          640
+        ],
+        "bufferBeforeMs": [
+          7651,
+          3637,
+          528
+        ],
+        "stalls": 2,
+        "stallMs": 3359,
+        "retries": 6,
+        "interruptions": [
+          {
+            "dropped": 4,
+            "atMs": [
+              1,
+              1,
+              520,
+              520
+            ],
+            "missing": [],
+            "firstCompletedAfterReconnectMs": 812
+          },
+          {
+            "dropped": 2,
+            "atMs": [
+              0,
+              516
+            ],
+            "missing": [],
+            "firstCompletedAfterReconnectMs": 973
+          }
+        ],
+        "rangeResumes": 3,
+        "lowRequestMs": 9623,
+        "highAgainMs": 24938,
+        "minBufferWeakMs": 47,
+        "bufferBeforeLimitMs": 7651,
+        "firstPlayingMs": 1058,
+        "initialRate": 1.25,
+        "retryDelaysMs": [
+          500,
+          500,
+          1000,
+          1000,
+          500,
+          1000
+        ]
+      },
+      "expectedFailure": "Playback completed but failed the zero rebuffer assertion."
+    },
+    "old-dash": {
+      "config": {
+        "RUN": "oppo-managedabr-old-dash-1223",
+        "FAST_PLAYBACK": "true",
+        "MODE": "auto",
+        "AUTO_DETECT": "false",
+        "PROFILE": "weak-repeat-disconnect-v1",
+        "PROFILE_SHA256": "38fdd6131e1199eeee1016ef3c0b132559b0d10f35852418092ff3e5d74245ff",
+        "MEDIA_SHA256": "ee00dce275ab3361397bc369a9e3af759efbf6226b5b350d258d0cb34501debb",
+        "PROGRAMME_SECONDS": 40,
+        "LOW_LATENCY_BUFFER": "true",
+        "MANAGED_READ_TIMEOUT_MS": 15000,
+        "coreSha256": "f778f3f1ab2b128a2326b9cb160dbff98b81d64ebf35145dc8f6341719e4c3fe",
+        "factorySha256": "aa4944c581d64f4db07209e95b2ef6b757070a4222619442088270cc851963cf",
+        "exitCode": 1,
+        "apkSha256": "415b7c1d61bcc142d13b54ab490af6a12094fc0026a6b4b6a29b1e1d4a554deb",
+        "clientSha256": "03a846296b744e05fe5bfed21ef7041c24ea1adf6727431d9d21b049eb68ff19",
+        "entrySha256": "3c7820323defed4753bd552b03e12ff2662acf6d61bc25ba366a698a67cd7904",
+        "serverExit": 0,
+        "absentBefore": true,
+        "absentAfter": true,
+        "mappingRemoved": true
+      },
+      "metrics": {
+        "status": "completed",
+        "positionMs": 40000,
+        "sampleCount": 150,
+        "visibleCount": 143,
+        "selectionMismatch": 0,
+        "widths": [
+          640,
+          320,
+          640
+        ],
+        "bufferBeforeMs": [
+          7067,
+          3968,
+          471
+        ],
+        "stalls": 3,
+        "stallMs": 5161,
+        "retries": 8,
+        "interruptions": [
+          {
+            "dropped": 4,
+            "atMs": [
+              1,
+              5,
+              523,
+              524
+            ],
+            "missing": [],
+            "firstCompletedAfterReconnectMs": 483
+          },
+          {
+            "dropped": 4,
+            "atMs": [
+              4,
+              5,
+              531,
+              548
+            ],
+            "missing": [],
+            "firstCompletedAfterReconnectMs": 803
+          }
+        ],
+        "rangeResumes": 1,
+        "firstFrameMs": 1286,
+        "droppedFrames": 9,
+        "initialRate": 1.262,
+        "retryDelaysMs": [
+          500,
+          500,
+          1000,
+          1000,
+          500,
+          500,
+          1000,
+          1000
+        ]
+      },
+      "expectedFailure": "Playback completed but failed the zero rebuffer assertion."
+    },
+    "fixed-hls": {
+      "config": {
+        "RUN": "oppo-managedabr-fixed-hls-1223",
+        "FAST_PLAYBACK": "true",
+        "MODE": "auto",
+        "AUTO_DETECT": "true",
+        "PROFILE": "weak-repeat-disconnect-v1",
+        "PROFILE_SHA256": "38fdd6131e1199eeee1016ef3c0b132559b0d10f35852418092ff3e5d74245ff",
+        "MEDIA_SHA256": "8b02e1cffc027b97a68701f83ccaca129b7bb0e43fdfa3a3d77cf444d7bc20f6",
+        "PROGRAMME_SECONDS": 40,
+        "LOW_LATENCY_BUFFER": "true",
+        "MANAGED_READ_TIMEOUT_MS": 15000,
+        "coreSha256": "f778f3f1ab2b128a2326b9cb160dbff98b81d64ebf35145dc8f6341719e4c3fe",
+        "factorySha256": "aa4944c581d64f4db07209e95b2ef6b757070a4222619442088270cc851963cf",
+        "exitCode": 0,
+        "apkSha256": "dbf4ec2d1e340801b2874f5c4bd238dc01b8b95d36667c0c5e35e8c967750413",
+        "clientSha256": "567aab222d5e4181e2450e105a920c83ccaf91f9c07cf1c4637fc7467dc99c2e",
+        "entrySha256": "c2ab8e1c4877857e1554799812af437ed56be4f5a8c81a0eee4fdb09d9b5ef26",
+        "serverExit": 0,
+        "absentBefore": true,
+        "absentAfter": true,
+        "mappingRemoved": true
+      },
+      "metrics": {
+        "status": "completed",
+        "positionMs": 40098,
+        "sampleCount": 130,
+        "visibleCount": 130,
+        "selectionMismatch": 0,
+        "widths": [
+          640,
+          320,
+          640
+        ],
+        "bufferBeforeMs": [
+          10660,
+          7641,
+          3594
+        ],
+        "stalls": 0,
+        "stallMs": 0,
+        "retries": 8,
+        "interruptions": [
+          {
+            "dropped": 4,
+            "atMs": [
+              3,
+              5,
+              522,
+              523
+            ],
+            "missing": [],
+            "firstCompletedAfterReconnectMs": 996
+          },
+          {
+            "dropped": 4,
+            "atMs": [
+              4,
+              4,
+              521,
+              521
+            ],
+            "missing": [],
+            "firstCompletedAfterReconnectMs": 705
+          }
+        ],
+        "rangeResumes": 2,
+        "lowRequestMs": 8710,
+        "highAgainMs": 25107,
+        "minBufferWeakMs": 515,
+        "bufferBeforeLimitMs": 10660,
+        "firstPlayingMs": 1037,
+        "initialRate": 1.245,
+        "retryDelaysMs": [
+          500,
+          500,
+          1000,
+          1000,
+          500,
+          500,
+          1000,
+          1000
+        ]
+      }
+    },
+    "fixed-dash": {
+      "config": {
+        "RUN": "oppo-managedabr-fixed-dash-1223",
+        "FAST_PLAYBACK": "true",
+        "MODE": "auto",
+        "AUTO_DETECT": "false",
+        "PROFILE": "weak-repeat-disconnect-v1",
+        "PROFILE_SHA256": "38fdd6131e1199eeee1016ef3c0b132559b0d10f35852418092ff3e5d74245ff",
+        "MEDIA_SHA256": "ee00dce275ab3361397bc369a9e3af759efbf6226b5b350d258d0cb34501debb",
+        "PROGRAMME_SECONDS": 40,
+        "LOW_LATENCY_BUFFER": "true",
+        "MANAGED_READ_TIMEOUT_MS": 15000,
+        "coreSha256": "f778f3f1ab2b128a2326b9cb160dbff98b81d64ebf35145dc8f6341719e4c3fe",
+        "factorySha256": "aa4944c581d64f4db07209e95b2ef6b757070a4222619442088270cc851963cf",
+        "exitCode": 1,
+        "apkSha256": "9103e3906916664e3d4a05289f1c9489f856d12413d055d9b0552e9592d3f068",
+        "clientSha256": "567aab222d5e4181e2450e105a920c83ccaf91f9c07cf1c4637fc7467dc99c2e",
+        "entrySha256": "3c7820323defed4753bd552b03e12ff2662acf6d61bc25ba366a698a67cd7904",
+        "serverExit": 0,
+        "absentBefore": true,
+        "absentAfter": true,
+        "mappingRemoved": true
+      },
+      "metrics": {
+        "status": "completed",
+        "positionMs": 40000,
+        "sampleCount": 134,
+        "visibleCount": 127,
+        "selectionMismatch": 0,
+        "widths": [
+          640,
+          320,
+          640
+        ],
+        "bufferBeforeMs": [
+          10853,
+          7587,
+          2939
+        ],
+        "stalls": 1,
+        "stallMs": 1442,
+        "retries": 6,
+        "interruptions": [
+          {
+            "dropped": 2,
+            "atMs": [
+              2,
+              517
+            ],
+            "missing": [],
+            "firstCompletedAfterReconnectMs": 551
+          },
+          {
+            "dropped": 4,
+            "atMs": [
+              0,
+              0,
+              522,
+              523
+            ],
+            "missing": [],
+            "firstCompletedAfterReconnectMs": 756
+          }
+        ],
+        "rangeResumes": 3,
+        "firstFrameMs": 1120,
+        "droppedFrames": 13,
+        "initialRate": 1.253,
+        "retryDelaysMs": [
+          500,
+          1000,
+          500,
+          500,
+          1000,
+          1000
+        ]
+      },
+      "expectedFailure": "Playback completed but failed the zero rebuffer assertion."
+    },
+    "repeat-hls": {
+      "config": {
+        "RUN": "oppo-managedabr-repeat-hls-1223",
+        "FAST_PLAYBACK": "true",
+        "MODE": "auto",
+        "AUTO_DETECT": "true",
+        "PROFILE": "weak-repeat-disconnect-v1",
+        "PROFILE_SHA256": "38fdd6131e1199eeee1016ef3c0b132559b0d10f35852418092ff3e5d74245ff",
+        "MEDIA_SHA256": "8b02e1cffc027b97a68701f83ccaca129b7bb0e43fdfa3a3d77cf444d7bc20f6",
+        "PROGRAMME_SECONDS": 40,
+        "LOW_LATENCY_BUFFER": "true",
+        "MANAGED_READ_TIMEOUT_MS": 15000,
+        "coreSha256": "f778f3f1ab2b128a2326b9cb160dbff98b81d64ebf35145dc8f6341719e4c3fe",
+        "factorySha256": "aa4944c581d64f4db07209e95b2ef6b757070a4222619442088270cc851963cf",
+        "exitCode": 0,
+        "apkSha256": "019b0a9bc77a6ae1297da6ed6fe5fe148c86f19b05dd3be3b5b22c702e589d3e",
+        "clientSha256": "e8ca6830f5ca8253ea2f51a30e2a3636a8ef8a493aaedc2153695cfd19f97b81",
+        "entrySha256": "c2ab8e1c4877857e1554799812af437ed56be4f5a8c81a0eee4fdb09d9b5ef26",
+        "serverExit": 0,
+        "absentBefore": true,
+        "absentAfter": true,
+        "mappingRemoved": true
+      },
+      "metrics": {
+        "status": "completed",
+        "positionMs": 40074,
+        "sampleCount": 130,
+        "visibleCount": 130,
+        "selectionMismatch": 0,
+        "widths": [
+          640,
+          320,
+          640
+        ],
+        "bufferBeforeMs": [
+          12558,
+          9707,
+          6315
+        ],
+        "stalls": 0,
+        "stallMs": 0,
+        "retries": 6,
+        "interruptions": [
+          {
+            "dropped": 2,
+            "atMs": [
+              3,
+              522
+            ],
+            "missing": [],
+            "firstCompletedAfterReconnectMs": 751
+          },
+          {
+            "dropped": 4,
+            "atMs": [
+              3,
+              3,
+              517,
+              518
+            ],
+            "missing": [],
+            "firstCompletedAfterReconnectMs": 668
+          }
+        ],
+        "rangeResumes": 2,
+        "lowRequestMs": 8690,
+        "highAgainMs": 24329,
+        "minBufferWeakMs": 3143,
+        "bufferBeforeLimitMs": 12558,
+        "firstPlayingMs": 980,
+        "initialRate": 1.246,
+        "retryDelaysMs": [
+          500,
+          1000,
+          500,
+          500,
+          1000,
+          1000
+        ]
+      }
+    },
+    "repeat-dash": {
+      "config": {
+        "RUN": "oppo-managedabr-repeat-dash-1223",
+        "FAST_PLAYBACK": "true",
+        "MODE": "auto",
+        "AUTO_DETECT": "false",
+        "PROFILE": "weak-repeat-disconnect-v1",
+        "PROFILE_SHA256": "38fdd6131e1199eeee1016ef3c0b132559b0d10f35852418092ff3e5d74245ff",
+        "MEDIA_SHA256": "ee00dce275ab3361397bc369a9e3af759efbf6226b5b350d258d0cb34501debb",
+        "PROGRAMME_SECONDS": 40,
+        "LOW_LATENCY_BUFFER": "true",
+        "MANAGED_READ_TIMEOUT_MS": 15000,
+        "coreSha256": "f778f3f1ab2b128a2326b9cb160dbff98b81d64ebf35145dc8f6341719e4c3fe",
+        "factorySha256": "aa4944c581d64f4db07209e95b2ef6b757070a4222619442088270cc851963cf",
+        "exitCode": 0,
+        "apkSha256": "cdee38e08682ea5f41fdcbf0ee2a4177a01f890237811a6faf925c298d682994",
+        "clientSha256": "e8ca6830f5ca8253ea2f51a30e2a3636a8ef8a493aaedc2153695cfd19f97b81",
+        "entrySha256": "3c7820323defed4753bd552b03e12ff2662acf6d61bc25ba366a698a67cd7904",
+        "serverExit": 0,
+        "absentBefore": true,
+        "absentAfter": true,
+        "mappingRemoved": true
+      },
+      "metrics": {
+        "status": "completed",
+        "positionMs": 40000,
+        "sampleCount": 131,
+        "visibleCount": 124,
+        "selectionMismatch": 0,
+        "widths": [
+          640,
+          320,
+          640
+        ],
+        "bufferBeforeMs": [
+          11897,
+          9949,
+          5060
+        ],
+        "stalls": 0,
+        "stallMs": 0,
+        "retries": 6,
+        "interruptions": [
+          {
+            "dropped": 4,
+            "atMs": [
+              2,
+              2,
+              519,
+              519
+            ],
+            "missing": [],
+            "firstCompletedAfterReconnectMs": 589
+          },
+          {
+            "dropped": 2,
+            "atMs": [
+              0,
+              514
+            ],
+            "missing": [],
+            "firstCompletedAfterReconnectMs": 761
+          }
+        ],
+        "rangeResumes": 3,
+        "firstFrameMs": 1142,
+        "droppedFrames": 5,
+        "initialRate": 1.261,
+        "retryDelaysMs": [
+          500,
+          500,
+          1000,
+          1000,
+          500,
+          1000
+        ]
+      }
+    },
+    "confirm-hls": {
+      "config": {
+        "RUN": "oppo-managedabr-confirm-hls-1223",
+        "FAST_PLAYBACK": "true",
+        "MODE": "auto",
+        "AUTO_DETECT": "true",
+        "PROFILE": "weak-repeat-disconnect-v1",
+        "PROFILE_SHA256": "38fdd6131e1199eeee1016ef3c0b132559b0d10f35852418092ff3e5d74245ff",
+        "MEDIA_SHA256": "8b02e1cffc027b97a68701f83ccaca129b7bb0e43fdfa3a3d77cf444d7bc20f6",
+        "PROGRAMME_SECONDS": 40,
+        "LOW_LATENCY_BUFFER": "true",
+        "MANAGED_READ_TIMEOUT_MS": 15000,
+        "coreSha256": "f778f3f1ab2b128a2326b9cb160dbff98b81d64ebf35145dc8f6341719e4c3fe",
+        "factorySha256": "aa4944c581d64f4db07209e95b2ef6b757070a4222619442088270cc851963cf",
+        "exitCode": 0,
+        "apkSha256": "08439afc50c4cdd154d384766d9f62a752461bc432f447e62dda9076f541622f",
+        "clientSha256": "e8ca6830f5ca8253ea2f51a30e2a3636a8ef8a493aaedc2153695cfd19f97b81",
+        "entrySha256": "c2ab8e1c4877857e1554799812af437ed56be4f5a8c81a0eee4fdb09d9b5ef26",
+        "serverExit": 0,
+        "absentBefore": true,
+        "absentAfter": true,
+        "mappingRemoved": true
+      },
+      "metrics": {
+        "status": "completed",
+        "positionMs": 40098,
+        "sampleCount": 130,
+        "visibleCount": 130,
+        "selectionMismatch": 0,
+        "widths": [
+          640,
+          320,
+          640
+        ],
+        "bufferBeforeMs": [
+          12368,
+          9669,
+          5931
+        ],
+        "stalls": 0,
+        "stallMs": 0,
+        "retries": 6,
+        "interruptions": [
+          {
+            "dropped": 2,
+            "atMs": [
+              5,
+              524
+            ],
+            "missing": [],
+            "firstCompletedAfterReconnectMs": 862
+          },
+          {
+            "dropped": 4,
+            "atMs": [
+              3,
+              5,
+              521,
+              524
+            ],
+            "missing": [],
+            "firstCompletedAfterReconnectMs": 564
+          }
+        ],
+        "rangeResumes": 2,
+        "lowRequestMs": 8761,
+        "highAgainMs": 24402,
+        "minBufferWeakMs": 3067,
+        "bufferBeforeLimitMs": 12368,
+        "firstPlayingMs": 1080,
+        "initialRate": 1.245,
+        "retryDelaysMs": [
+          500,
+          1000,
+          500,
+          500,
+          1000,
+          1000
+        ]
+      }
+    },
+    "confirm-dash": {
+      "config": {
+        "RUN": "oppo-managedabr-confirm-dash-1223",
+        "FAST_PLAYBACK": "true",
+        "MODE": "auto",
+        "AUTO_DETECT": "false",
+        "PROFILE": "weak-repeat-disconnect-v1",
+        "PROFILE_SHA256": "38fdd6131e1199eeee1016ef3c0b132559b0d10f35852418092ff3e5d74245ff",
+        "MEDIA_SHA256": "ee00dce275ab3361397bc369a9e3af759efbf6226b5b350d258d0cb34501debb",
+        "PROGRAMME_SECONDS": 40,
+        "LOW_LATENCY_BUFFER": "true",
+        "MANAGED_READ_TIMEOUT_MS": 15000,
+        "coreSha256": "f778f3f1ab2b128a2326b9cb160dbff98b81d64ebf35145dc8f6341719e4c3fe",
+        "factorySha256": "aa4944c581d64f4db07209e95b2ef6b757070a4222619442088270cc851963cf",
+        "exitCode": 0,
+        "apkSha256": "1eb4fd40358b56bb16284e02cb421cbbc9bb0d66a1f0e9ef9989e683ae3d846e",
+        "clientSha256": "e8ca6830f5ca8253ea2f51a30e2a3636a8ef8a493aaedc2153695cfd19f97b81",
+        "entrySha256": "3c7820323defed4753bd552b03e12ff2662acf6d61bc25ba366a698a67cd7904",
+        "serverExit": 0,
+        "absentBefore": true,
+        "absentAfter": true,
+        "mappingRemoved": true
+      },
+      "metrics": {
+        "status": "completed",
+        "positionMs": 40000,
+        "sampleCount": 130,
+        "visibleCount": 122,
+        "selectionMismatch": 0,
+        "widths": [
+          640,
+          320,
+          640
+        ],
+        "bufferBeforeMs": [
+          11937,
+          9947,
+          5177
+        ],
+        "stalls": 0,
+        "stallMs": 0,
+        "retries": 6,
+        "interruptions": [
+          {
+            "dropped": 4,
+            "atMs": [
+              1,
+              2,
+              517,
+              519
+            ],
+            "missing": [],
+            "firstCompletedAfterReconnectMs": 591
+          },
+          {
+            "dropped": 2,
+            "atMs": [
+              5,
+              518
+            ],
+            "missing": [],
+            "firstCompletedAfterReconnectMs": 770
+          }
+        ],
+        "rangeResumes": 3,
+        "firstFrameMs": 1188,
+        "droppedFrames": 7,
+        "initialRate": 1.254,
+        "retryDelaysMs": [
+          500,
+          500,
+          1000,
+          1000,
+          500,
+          1000
+        ]
+      }
+    }
+  }
+}

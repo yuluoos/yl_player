@@ -14,8 +14,10 @@ import kotlin.math.min
 
 internal enum class YlAdaptiveVodReserve(val ms: Int) {
     NONE(0),
-    // A rendition switch or the first two managed retries plus transfer time.
+    // Fixed switch allowance for HLS with DRM or an explicit duration limit.
     SWITCH(2_000),
+    // The first two managed retries plus transfer time.
+    MANAGED_RETRY(2_000),
     // Media3 can retry immediately, then wait 1 s and 2 s. Allow another
     // 2 s for the resumed audio/video transfers on a constrained connection.
     PLATFORM_RETRY(5_000),
@@ -39,7 +41,7 @@ internal fun adaptiveVodReserve(
         return if (hls && intent == AndroidStreamIntent.ON_DEMAND) YlAdaptiveVodReserve.SWITCH
             else YlAdaptiveVodReserve.NONE
     }
-    return if (managed) YlAdaptiveVodReserve.SWITCH else YlAdaptiveVodReserve.PLATFORM_RETRY
+    return if (managed) YlAdaptiveVodReserve.MANAGED_RETRY else YlAdaptiveVodReserve.PLATFORM_RETRY
 }
 
 @OptIn(UnstableApi::class)
@@ -58,13 +60,14 @@ internal fun shouldContinueLoading(
     // Cap extra read-ahead at 2x even when the user requests a higher speed.
     val speed = if (playbackSpeed.isFinite()) playbackSpeed.coerceIn(1f, 2f) else 1f
     val targetMs = profile.maxBufferMs.toDouble()
-    // Platform backoff runs in wall time. After a retry the link may only
-    // deliver 1x for another window, so also cover the excess consumption
-    // during that window. Never prefetch more than twice the 1x target.
-    if (reserve == YlAdaptiveVodReserve.PLATFORM_RETRY) {
-        val windowMs = targetMs + reserve.ms
-        val deficitMs = windowMs * (speed - 1)
-        return bufferedMs < min(windowMs * 2, windowMs * speed + deficitMs)
+    // Managed retries shorten the 1x reserve, not the time spent on a weak
+    // link fetching subsequent segments. Budget the extra consumption at
+    // higher speeds over the same interruption and recovery windows for both.
+    if (reserve == YlAdaptiveVodReserve.PLATFORM_RETRY || reserve == YlAdaptiveVodReserve.MANAGED_RETRY) {
+        val normalMs = targetMs + reserve.ms
+        val windowMs = targetMs + YlAdaptiveVodReserve.PLATFORM_RETRY.ms
+        val extraMs = 2 * windowMs * (speed - 1)
+        return bufferedMs < normalMs + min(normalMs, extraMs)
     }
     return bufferedMs < max(targetMs * speed, targetMs + reserve.ms)
 }

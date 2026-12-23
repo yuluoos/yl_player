@@ -78,7 +78,12 @@ class YlSpeedLoadControlTest {
                     managed: Boolean = false, drm: Boolean = false) =
             adaptiveVodReserve(source, intent, dash, buffer, managed, drm)
         assertEquals(YlAdaptiveVodReserve.PLATFORM_RETRY, reserve())
-        assertEquals(YlAdaptiveVodReserve.SWITCH, reserve(managed = true))
+        assertEquals(YlAdaptiveVodReserve.MANAGED_RETRY, reserve(managed = true))
+        assertEquals(YlAdaptiveVodReserve.MANAGED_RETRY, reserve(intent = AndroidStreamIntent.ON_DEMAND, managed = true))
+        assertEquals(YlAdaptiveVodReserve.SWITCH, reserve(intent = AndroidStreamIntent.ON_DEMAND,
+            buffer = low.copy(maxBufferMs = 3_000), managed = true))
+        assertEquals(YlAdaptiveVodReserve.SWITCH, reserve(intent = AndroidStreamIntent.ON_DEMAND, managed = true, drm = true))
+        assertEquals(YlAdaptiveVodReserve.NONE, reserve(intent = AndroidStreamIntent.LIVE, managed = true))
         assertEquals(YlAdaptiveVodReserve.NONE, reserve(intent = AndroidStreamIntent.LIVE))
         assertEquals(YlAdaptiveVodReserve.NONE, reserve(drm = true))
         assertEquals(YlAdaptiveVodReserve.NONE, reserve(buffer = low.copy(maxBufferMs = 3_000)))
@@ -89,6 +94,37 @@ class YlSpeedLoadControlTest {
         assertEquals(YlAdaptiveVodReserve.PLATFORM_RETRY, reserve(YlSourceClass.NETWORK_VOD, dash = true))
         assertEquals(YlAdaptiveVodReserve.NONE, reserve(YlSourceClass.NETWORK_VOD, dash = true, drm = true))
         assertEquals(YlAdaptiveVodReserve.SWITCH, reserve(intent = AndroidStreamIntent.ON_DEMAND, drm = true))
+    }
+
+    @Test fun `managed adaptive VOD covers fast playback during retries without increasing the byte budget`() {
+        val low = YlBufferRequest.automatic().copy(mode = "lowLatency")
+        val profile = YlBufferProfile(1_000, 5_000, C.DEFAULT_BUFFER_SEGMENT_SIZE)
+        for (dash in listOf(false, true)) {
+            val source = if (dash) YlSourceClass.NETWORK_VOD else YlSourceClass.HLS_LIVE
+            val reserve = adaptiveVodReserve(source, AndroidStreamIntent.AUTOMATIC, dash, low, true, false)
+            val control = YlAdaptiveLoadControl(profile, adaptiveVodReserve = reserve)
+            val video = videoSelection()
+            control.onTracksSelected(parameters(0, 1f), TrackGroupArray.EMPTY, arrayOf(video))
+            fun loading(ms: Long, speed: Float) = control.shouldContinueLoading(parameters(ms, speed))
+            assertTrue(loading(6_999, 1f))
+            assertFalse(loading(7_000, 1f))
+            assertTrue(loading(11_999, 1.25f))
+            assertFalse(loading(12_000, 1.25f))
+            assertTrue(loading(13_999, 1.5f))
+            assertFalse(loading(14_000, 4f))
+            assertFalse(loading(7_000, 1f))
+            assertFalse(control.shouldContinueLoading(parameters(5_000, 1.25f, live = true)))
+            assertFalse(control.shouldContinueLoading(parameters(5_000, 1.25f, dynamic = true)))
+            assertFalse(control.shouldContinueLoading(parameters(5_000, 1.25f, ad = true)))
+            val allocator = control.getAllocator(PlayerId.UNSET)
+            val allocation = allocator.allocate()
+            try {
+                assertFalse(loading(7_000, 1.25f))
+            } finally { allocator.release(allocation) }
+            `when`(video.length()).thenReturn(1)
+            control.onTracksSelected(parameters(0, 1f), TrackGroupArray.EMPTY, arrayOf(video))
+            assertFalse(loading(6_250, 1.25f))
+        }
     }
 
     @Test fun `platform retries retain playout headroom at fast speeds within the byte budget`() {
