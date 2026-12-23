@@ -3,7 +3,7 @@
 set -eu
 out=${1:?Specify a fixture directory}
 mkdir -p "$out"
-for variant in 1280x720 1920x1080 1280x720-30 1920x1080-30 1920x1080-2997 1920x1080-23976; do
+for variant in 1280x720 1920x1080 1920x1080-25 1280x720-25 1280x720-30 1920x1080-30 1920x1080-2997 1920x1080-23976; do
   size=${variant%-*}
   rate=24
   if [ "$variant" != "$size" ]; then rate=${variant##*-}; fi

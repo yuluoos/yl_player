@@ -32,8 +32,8 @@ class YlNativePlaybackPlannerTest {
 
     @Test fun av1HdRequiresMeasuredDimensionsRateLevelAndSdrMetadata() {
         val profiles = listOf(
-            Triple(1280, 720, 24), Triple(1280, 720, 30),
-            Triple(1920, 1080, 24), Triple(1920, 1080, 30),
+            Triple(1280, 720, 24), Triple(1280, 720, 25), Triple(1280, 720, 30),
+            Triple(1920, 1080, 24), Triple(1920, 1080, 25), Triple(1920, 1080, 30),
         )
         for ((width, height, fps) in profiles) {
             val level = if (height == 720) 5 else 8
@@ -51,10 +51,11 @@ class YlNativePlaybackPlannerTest {
             assertFalse(accepts(stream.copy(colorRange = 0)))
             assertFalse(accepts(stream.copy(colorRange = 2)))
             assertFalse(accepts(stream.copy(colorSpace = 9)))
-            for (rate in listOf(25, 29, 31, 60)) {
+            for (rate in listOf(26, 29, 31, 60)) {
                 assertFalse(accepts(stream.copy(frameRate = rate.toDouble(), fpsNumerator = rate)))
             }
             assertFalse(accepts(stream.copy(frameRate = 30000.0 / 1001, fpsNumerator = 30000, fpsDenominator = 1001)))
+            assertFalse(accepts(stream.copy(fpsNumerator = fps * 2, fpsDenominator = 2)))
             assertFalse(accepts(stream.copy(frameRate = 60.0)))
             assertFalse(accepts(stream.copy(bitDepth = 10)))
             assertFalse(YlPlatformAv1.accepts(stream, AndroidDecoderPolicy.HARDWARE_REQUIRED))
@@ -87,7 +88,7 @@ class YlNativePlaybackPlannerTest {
         clock.dueUs(0, 0, 1.0, false)
         clock.dueUs(40_000, 40_000_000, 1.0, false)
         assertEquals(81_708L, clock.dueUs(40_000, 90_000_000, 1.0, false))
-        for (rate in listOf(24, 30)) {
+        for (rate in listOf(24, 25, 30)) {
             val integer = stream.copy(frameRate = rate.toDouble(), fpsNumerator = rate, fpsDenominator = 1)
             assertEquals(1_000_000L / rate, YlPlatformAv1.frameDurationUs(integer))
         }

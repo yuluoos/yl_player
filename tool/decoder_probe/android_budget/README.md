@@ -62,9 +62,9 @@ installed for the run with `adb uninstall "$pkg"`.
 | `controlslow`, `controlspeed`, `controlpause` | Direct AVC hardware path at 0.5×, 2× or with a one-second pause |
 | `public-controlslow`, `public-controlspeed`, `public-controlpause` | Same operations through the regular playback entry |
 | `softwareslow`, `softwarespeed`, `softwarepause` | Same operations with hardware discovery disabled for this AVC fixture |
-| `720`, `720p30`, `1080`, `1080p30`, `1080p23976` | AV1 with native frame, decoded PCM and AudioTrack head observers |
-| `public-control`, `public-720`, `public-720p30`, `public-1080`, `public-1080p30`, `public-1080p23976` | Standard Media3 session routing and public fallback, without decoder overrides |
-| `http-720`, `http-720p30`, `http-1080`, `http-1080p30`, `http-1080p23976` | Loopback HTTP, range response, hardware-required rejection and a seek to 8 seconds on the original AV1 session |
+| `720`, `720p25`, `720p30`, `1080`, `1080p25`, `1080p30`, `1080p23976` | AV1 with native frame, decoded PCM and AudioTrack head observers |
+| `public-control`, `public-720`, `public-720p25`, `public-720p30`, `public-1080`, `public-1080p25`, `public-1080p30`, `public-1080p23976` | Standard Media3 session routing and public fallback, without decoder overrides |
+| `http-720`, `http-720p25`, `http-720p30`, `http-1080`, `http-1080p25`, `http-1080p30`, `http-1080p23976` | Loopback HTTP, range response, hardware-required rejection and a seek to 8 seconds on the original AV1 session |
 | `controltail`, `public-controltail`, `softwaretail` | MPEG-PS with 12 s of AVC and one 4.032 s MP3 pass, using direct hardware, normal routing or forced software |
 | `public-controltailpause`, `public-controltailspeed`, `public-controltailrewind` | At 7 s pause for 1 s, switch to 2× or rewind to 2 s. Use `softwaretail` with the same suffixes for FFmpeg. |
 | `controldelay`, `controllate` | MPEG-PS with first MP3 at 6 s or 11.688 s |
@@ -121,6 +121,14 @@ frame and PCM observations, `http-1080p30` for hardware-required rejection
 and seeking, and `public-1080p30-soak` for sustained playback.
 The [device report](../../../docs/superpowers/reports/2026-12-22-android-av1-rate.md)
 records the original CPU limit failure and both ten-minute runs.
+
+For [AV1 at 25 fps](../../../docs/superpowers/reports/2026-12-23-android-av1-25.md),
+use `720p25` and `1080p25` on the same firmware and module. Check for
+`fps=25/1`, 300 increasing video timestamps spanning 11.960 s and
+a consumed audio head within 100 ms of 12 s. Compare each frame against
+the head within ±70 ms and check the tone below. Repeat each case with
+the `public-` and `http-` prefixes, then use `public-720p25-soak` and
+`public-1080p25-soak` for separate ten-minute runs.
 
 For [fractional-rate AV1](../../../docs/superpowers/reports/2026-12-23-android-av1-fps.md),
 run `1080p23976`, `public-1080p23976`, `http-1080p23976` and
@@ -183,7 +191,8 @@ ffmpeg -v error -i assets/test_media/format_matrix/av1-1280x720.mkv \
 ```
 
 Separately inspect `YlBudgetProbe` for the native AV1 cases. A complete
-12-second fixture yields 288 frames at 24 or 24000/1001 fps and 360 at 30 fps. When audio
+12-second fixture yields 288 frames at 24 or 24000/1001 fps, 300 at 25 fps
+and 360 at 30 fps. When audio
 is present, look for increasing AudioTrack head times in microseconds and
 a 997 Hz tone. Estimate frequency from `48000 * up / audio`
 where `up` counts positive crossings on channel one and `audio` counts PCM
