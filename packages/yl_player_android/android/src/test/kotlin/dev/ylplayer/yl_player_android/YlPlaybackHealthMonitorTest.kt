@@ -117,6 +117,18 @@ class YlPlaybackHealthMonitorTest {
     }
 
     @Test
+    fun `untimed HLS uses the published window for jumps but never for speed changes`() {
+        val monitor = YlPlaybackHealthMonitor()
+        val atLimit = hlsSample(1_000, 15_000).copy(liveOffsetMs = null)
+        assertEquals(YlRecoveryAction.None, monitor.record(atLimit))
+        val behind = atLimit.copy(nowMs = 2_000, hlsSeekBacklogMs = 15_001)
+        assertEquals(YlRecoveryAction.None, monitor.record(behind.copy(canCatchUp = false)))
+        assertEquals(YlRecoveryAction.SeekLiveEdge, monitor.record(behind))
+        assertEquals(YlRecoveryAction.None, monitor.record(behind.copy(nowMs = 31_999)))
+        assertEquals(YlRecoveryAction.SeekLiveEdge, monitor.record(behind.copy(nowMs = 32_000)))
+    }
+
+    @Test
     fun `HLS forced live edge recovery is rate limited`() {
         val monitor = YlPlaybackHealthMonitor()
         assertEquals(
@@ -180,6 +192,7 @@ class YlPlaybackHealthMonitorTest {
         canCatchUp = true,
         sourceClass = YlSourceClass.NETWORK_VOD,
         liveOffsetMs = null,
+        hlsSeekBacklogMs = null,
         bufferedDurationMs = 0,
         targetLiveOffsetMs = 8_000,
         maxBufferMs = 15_000,
@@ -191,6 +204,7 @@ class YlPlaybackHealthMonitorTest {
         elapsedMs = 1_000,
         sourceClass = YlSourceClass.HLS_LIVE,
         liveOffsetMs = liveOffsetMs,
+        hlsSeekBacklogMs = liveOffsetMs,
         targetLiveOffsetMs = 8_000,
         maxBufferMs = 12_000,
     )

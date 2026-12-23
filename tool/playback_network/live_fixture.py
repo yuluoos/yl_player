@@ -36,17 +36,20 @@ def shift_program_dates(playlist, seconds):
 
 class LiveFixture:
     def __init__(self, protocol, source, output, run_id, ffmpeg, *, profile=None, port=0,
-                 hls_catch_up=False, program_shift_seconds=0):
+                 hls_catch_up=False, program_shift_seconds=0, hls_window_only=False):
         if protocol not in {'hls', 'flv'} or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._-]{0,79}', run_id):
             raise ValueError('invalid capture identity')
         if hashlib.sha256(Path(source).read_bytes()).hexdigest() != SOURCE_SHA256:
             raise ValueError('owned media hash mismatch')
-        if hls_catch_up and protocol != 'hls':
+        if (hls_catch_up or hls_window_only) and protocol != 'hls':
             raise ValueError('catch-up fixture requires HLS')
+        if hls_catch_up and hls_window_only:
+            raise ValueError('choose one HLS clock mode')
         if program_shift_seconds and (not hls_catch_up or abs(program_shift_seconds) > 3600):
             raise ValueError('programme clock shift requires HLS catch-up and at most one hour')
         self.program_shift_seconds = program_shift_seconds
         self.hls_catch_up = hls_catch_up
+        self.hls_window_segments = 36 if hls_catch_up or hls_window_only else 6
         self.protocol, self.source, self.output = protocol, Path(source).resolve(), Path(output)
         self.run_id, self.ffmpeg = run_id, ffmpeg
         self.output.mkdir(parents=True, exist_ok=False)
@@ -190,12 +193,12 @@ class LiveFixture:
     def __enter__(self):
         try:
             if self.protocol == 'hls':
-                # Keep slow playback inside the DVR window. Media3 needs a
-                # programme clock to distinguish live offset from buffered time.
+                # Keep slow playback inside the same DVR window with or without
+                # a programme clock.
                 flags = 'delete_segments+temp_file'
                 if self.hls_catch_up:
                     flags += '+program_date_time'
-                child = self.spawn(['-f', 'hls', '-hls_time', '1', '-hls_list_size', '36' if self.hls_catch_up else '6',
+                child = self.spawn(['-f', 'hls', '-hls_time', '1', '-hls_list_size', str(self.hls_window_segments),
                     '-hls_delete_threshold', '10', '-hls_flags', flags,
                     '-hls_segment_filename', str(self.output / 'segment%d.ts'), str(self.output / 'live.m3u8')])
                 deadline = time.monotonic() + 15
@@ -235,8 +238,8 @@ class LiveFixture:
             requests=self.records, connections=self.total_connections,
             cleaned=not self.thread.is_alive() and not self.connections and all(p.poll() is not None for p in self.children),
             endToEndLatencyUs=None, physicalOutputVerified=False)
-        if self.hls_catch_up:
-            self.receipt.update(hlsWindowSegments=36, programDateTime=True)
+        if self.hls_window_segments == 36:
+            self.receipt.update(hlsWindowSegments=self.hls_window_segments, programDateTime=self.hls_catch_up)
             if self.program_shift_seconds:
                 self.receipt['programShiftSeconds'] = self.program_shift_seconds
         (self.output / 'receipt.json').write_text(json.dumps(self.receipt, indent=2) + '\n')
@@ -245,8 +248,11 @@ class LiveFixture:
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--protocol', choices=['hls', 'flv'], required=True)
-    parser.add_argument('--hls-catch-up', action='store_true',
-                        help='use a 36-segment HLS window with programme timestamps')
+    clock = parser.add_mutually_exclusive_group()
+    clock.add_argument('--hls-catch-up', action='store_true',
+                       help='use a 36-segment HLS window with programme timestamps')
+    clock.add_argument('--hls-window-only', action='store_true',
+                       help='use the same 36-segment HLS window without programme timestamps')
     parser.add_argument('--program-shift-seconds', type=int, default=0,
                         help='shift HLS catch-up programme timestamps only (±3600 seconds)')
     parser.add_argument('--run-id', required=True)
@@ -261,13 +267,13 @@ def main():
     stopped = threading.Event()
     for sig in (signal.SIGINT, signal.SIGTERM):
         signal.signal(sig, lambda *_: stopped.set())
-    if args.hls_catch_up and args.protocol != 'hls':
-        parser.error('--hls-catch-up requires --protocol hls')
+    if (args.hls_catch_up or args.hls_window_only) and args.protocol != 'hls':
+        parser.error('HLS window options require --protocol hls')
     if args.program_shift_seconds and (not args.hls_catch_up or abs(args.program_shift_seconds) > 3600):
         parser.error('--program-shift-seconds requires --hls-catch-up and at most one hour')
     with LiveFixture(args.protocol, SOURCE, args.output, args.run_id, args.ffmpeg, profile=profile,
                      port=args.port, hls_catch_up=args.hls_catch_up,
-                     program_shift_seconds=args.program_shift_seconds) as fixture:
+                     program_shift_seconds=args.program_shift_seconds, hls_window_only=args.hls_window_only) as fixture:
         print(json.dumps(dict(runId=args.run_id, protocol=args.protocol, sourceSha256=SOURCE_SHA256,
             profileId=fixture.profile.id, profileSha256=fixture.profile.sha256,
             url=f'http://127.0.0.1:{fixture.port}/live.' + ('flv' if args.protocol == 'flv' else 'm3u8'))), flush=True)

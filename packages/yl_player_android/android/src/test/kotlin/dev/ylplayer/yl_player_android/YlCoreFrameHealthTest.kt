@@ -25,6 +25,59 @@ import org.mockito.Mockito.*
 import kotlin.test.*
 
 class YlCoreFrameHealthTest {
+    @Test fun `untimed HLS jumps only from an eligible moving window and keeps public offsets unknown`() =
+        withCore(coreSource = source().copy(format = AndroidMediaFormat.HLS, intent = AndroidStreamIntent.AUTOMATIC)) { core, player, events ->
+            ready(core, player)
+            val timeline = mock(Timeline::class.java)
+            val window = Timeline.Window().apply {
+                liveConfiguration = MediaItem.LiveConfiguration.Builder().build()
+                isDynamic = true
+                isSeekable = true
+                durationUs = 36_000_000L
+                defaultPositionUs = 32_000_000L
+            }
+            `when`(timeline.windowCount).thenReturn(1)
+            `when`(timeline.getPeriod(eq(0), any(Timeline.Period::class.java))).thenReturn(Timeline.Period())
+            `when`(timeline.getWindow(eq(0), any(Timeline.Window::class.java), eq(0L))).thenReturn(window)
+            `when`(player.currentTimeline).thenReturn(timeline)
+            `when`(player.isCurrentMediaItemLive).thenReturn(true)
+            `when`(player.isCurrentMediaItemDynamic).thenReturn(true)
+            `when`(player.duration).thenReturn(36_000L)
+            `when`(player.currentPosition).thenReturn(21_000L)
+            `when`(player.currentLiveOffset).thenReturn(C.TIME_UNSET)
+            core.setLivePlaybackMode(AndroidLivePlaybackMode.SMOOTH_PLAYBACK, 1L)
+            tick(core, 1_000)
+            core.setLivePlaybackMode(AndroidLivePlaybackMode.LOW_LATENCY, 2L)
+            window.isPlaceholder = true
+            tick(core, 2_000)
+            window.isPlaceholder = false
+            window.isDynamic = false
+            tick(core, 3_000)
+            window.isDynamic = true
+            window.isSeekable = false
+            tick(core, 4_000)
+            window.isSeekable = true
+            window.durationUs = C.TIME_UNSET
+            tick(core, 5_000)
+            window.durationUs = 36_000_000L
+            window.defaultPositionUs = 20_000_000L
+            tick(core, 6_000)
+            window.defaultPositionUs = 32_000_000L
+            core.setPlaybackSpeed(0.5)
+            tick(core, 7_000)
+            verify(player, never()).seekToDefaultPosition()
+            core.setPlaybackSpeed(1.0)
+            tick(core, 8_000)
+            verify(player).seekToDefaultPosition()
+            tick(core, 9_000)
+            verify(player, times(1)).seekToDefaultPosition()
+            core.emitState()
+            assertNull(events.lastSnapshot().timeline.liveOffsetMs)
+            assertNull(events.lastSnapshot().metrics.liveOffsetMs)
+            assertNull(events.lastSnapshot().timeline.isAtLiveEdge)
+            assertFalse(core.snapshotRestorePoint().liveEdge)
+        }
+
     @Test fun `HLS must not jump backward to the playlist default or consume the next forward seek`() =
         withCore(coreSource = source().copy(format = AndroidMediaFormat.HLS, intent = AndroidStreamIntent.LIVE)) { core, player, _ ->
             ready(core, player)

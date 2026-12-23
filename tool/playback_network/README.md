@@ -333,6 +333,20 @@ reported offset, position and window duration. Compare the reported offset
 with duration minus position on the same sample. For this one-second target
 duration, the two should differ by at most one second plus sampling jitter.
 
+For [HLS without programme timestamps](../../docs/superpowers/reports/2026-12-23-android-hls-window.md),
+replace `--hls-catch-up` with `--hls-window-only` and omit the clock shift.
+This keeps the same 36-segment window. Pass
+`--dart-define=YL_HLS_WINDOW_ONLY=true` to the Android catch-up test.
+It checks that the timeline and metrics keep an unknown live offset and
+uses window duration minus position to observe recovery. Repeat with
+and without `--dart-define=YL_ABR_AUTO_DETECT=true`.
+
+To check the DVR guard, let the publisher run for at least 18 seconds
+before playback and add `--dart-define=YL_HLS_TEST_DVR=true`. The test
+seeks to 14 seconds behind the published edge, checks 16 samples during
+replay and explicitly returns to live before testing half speed. Run this
+control with a timestamped playlist too, omitting `YL_HLS_WINDOW_ONLY`.
+
 The server limits aggregate throughput to 46 kB/s from 7 to 24 seconds
 and disconnects active and incoming requests at 11 and 19 seconds for
 1.2 seconds each. Confirm that each outage actually interrupted requests.

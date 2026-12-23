@@ -1,0 +1,376 @@
+{
+  "baselineCommit": "8cc6f45aea39ccbe6dc1b7da32807a51755a1084",
+  "sourceHash": "3c2f1e5fa885e2f69c4031a59cf013f65fb843608039104d5ae3df24e0ea65ec",
+  "device": {
+    "model": "OPPO CPH2065",
+    "api": 31
+  },
+  "host": "Flutter debug, muted, adb reverse, owned media, HTTP loopback only",
+  "package": "dev.ylplayer.yl_player_example.windowcheck",
+  "inputs": [
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3Core.kt",
+      "sha256": "33884c0d001d5be14bda033967c488d91a99ebda0903e0d29fe548615b71a2b5"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlPlaybackHealthMonitor.kt",
+      "sha256": "0345040364902dd1a41e18d1486d00f4b2ae97fe78c00d6ac7f86825c0d1ec5b"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlCoreFrameHealthTest.kt",
+      "sha256": "ead09d97e8f052d21bbf0144caea723885b33cc16b7594b0c5e18600290e6270"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlPlaybackHealthMonitorTest.kt",
+      "sha256": "a63d827cb233211892e27624bbc544f821acc78d81a29dd8f9d97d91827c73c0"
+    },
+    {
+      "path": "packages/yl_player/example/integration_test/android_hls_catch_up_test.dart",
+      "sha256": "f38e91dd7e791bf36ab3971c4b91fc5bbb6544c1447a31f87ab3756c8cfc4bb6"
+    },
+    {
+      "path": "tool/playback_network/live_fixture.py",
+      "sha256": "e147d5792efcd07ece02eb8dd313929c0c1043994206889b5354941a678bc06c"
+    },
+    {
+      "path": "tool/playback_network/test_live_fixture.py",
+      "sha256": "87e8824587a8ec5147942f32244b4455c0d81e226ed3a4792a38f438bd4e6a51"
+    }
+  ],
+  "observations": {
+    "path": "docs/superpowers/reports/evidence/2026-12-23-android-hls-window/observations.jsonl.gz",
+    "sha256": "2400df1b1922eb8820e0bbfb725a65f2b4721d0905b6e83dedcf1ac79dc1f463"
+  },
+  "jvm": {
+    "before": {
+      "suites": 1,
+      "tests": 22,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0
+    },
+    "focused": {
+      "suites": 4,
+      "tests": 54,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "full": {
+      "suites": 97,
+      "tests": 869,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "networkTests": {
+    "python": "3.12.16",
+    "tests": 300,
+    "errors": 0,
+    "failures": 0
+  },
+  "lockSha256": "90695577e1fb1efe7fc59299bdbdde6d061c8198cd6ba2fca7d05e99c3cc3310",
+  "runs": {
+    "before": {
+      "config": {
+        "windowOnly": true,
+        "testDvr": false,
+        "run": "oppo-window-before-1223",
+        "programShiftSeconds": 0,
+        "serverHash": "e147d5792efcd07ece02eb8dd313929c0c1043994206889b5354941a678bc06c",
+        "autoDetect": true,
+        "exitCode": 1,
+        "entrySha256": "f38e91dd7e791bf36ab3971c4b91fc5bbb6544c1447a31f87ab3756c8cfc4bb6",
+        "apkSha256": "58b9d314aa62e94128840700d48c7326e6688e81f9a453058053ca5d7f8b5662",
+        "products": {
+          "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3Core.kt": "36cdf5ee4d598cf3f88b294596dbec12256d8d689209806c96b2889622d3ca3b",
+          "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlPlaybackHealthMonitor.kt": "77da146c35743533a6b17f5a88d29e60d04d28ccc1d64f1c434fbbfa7b670268"
+        },
+        "hostAheadBefore": {
+          "deltaSeconds": 61,
+          "precisionSeconds": 1
+        },
+        "hostAheadAfter": {
+          "deltaSeconds": 61,
+          "precisionSeconds": 1
+        },
+        "serverExit": 0,
+        "absentBefore": true,
+        "absentAfter": true,
+        "mappingRemoved": true
+      },
+      "fixture": {
+        "schemaVersion": 1,
+        "runId": "oppo-window-before-1223",
+        "protocol": "hls",
+        "sourceSha256": "cfe009b1b03b6cacf4ae9f037eed4441a32b99508d4fabccb429bea439cf570b",
+        "profileId": "owned-unshaped-v1",
+        "profileSha256": "34dc6fcf1c14c72f679715e4e1c97784fdf7317958a26616ba41f236c78dc364",
+        "connections": 50,
+        "cleaned": true,
+        "endToEndLatencyUs": null,
+        "physicalOutputVerified": false,
+        "hlsWindowSegments": 36,
+        "programDateTime": false
+      },
+      "metrics": {
+        "samples": 99,
+        "publishedHeldMs": [
+          10218,
+          11619
+        ],
+        "lastHeldMs": 11619,
+        "observedNormalMs": 8072,
+        "finalOffsetMs": null,
+        "finalPublishedMs": 12258,
+        "bufferingSamples": 0
+      }
+    },
+    "auto": {
+      "config": {
+        "windowOnly": true,
+        "testDvr": false,
+        "run": "oppo-window-auto-1223",
+        "programShiftSeconds": 0,
+        "serverHash": "e147d5792efcd07ece02eb8dd313929c0c1043994206889b5354941a678bc06c",
+        "autoDetect": true,
+        "exitCode": 0,
+        "entrySha256": "f38e91dd7e791bf36ab3971c4b91fc5bbb6544c1447a31f87ab3756c8cfc4bb6",
+        "apkSha256": "518858525b6fdd86fcce266c9c2167096f0137ebe549d4ef849048ca4f8d2418",
+        "products": {
+          "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3Core.kt": "33884c0d001d5be14bda033967c488d91a99ebda0903e0d29fe548615b71a2b5",
+          "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlPlaybackHealthMonitor.kt": "0345040364902dd1a41e18d1486d00f4b2ae97fe78c00d6ac7f86825c0d1ec5b"
+        },
+        "hostAheadBefore": {
+          "deltaSeconds": 60,
+          "precisionSeconds": 1
+        },
+        "hostAheadAfter": {
+          "deltaSeconds": 60,
+          "precisionSeconds": 1
+        },
+        "serverExit": 0,
+        "absentBefore": true,
+        "absentAfter": true,
+        "mappingRemoved": true
+      },
+      "fixture": {
+        "schemaVersion": 1,
+        "runId": "oppo-window-auto-1223",
+        "protocol": "hls",
+        "sourceSha256": "cfe009b1b03b6cacf4ae9f037eed4441a32b99508d4fabccb429bea439cf570b",
+        "profileId": "owned-unshaped-v1",
+        "profileSha256": "34dc6fcf1c14c72f679715e4e1c97784fdf7317958a26616ba41f236c78dc364",
+        "connections": 36,
+        "cleaned": true,
+        "endToEndLatencyUs": null,
+        "physicalOutputVerified": false,
+        "hlsWindowSegments": 36,
+        "programDateTime": false
+      },
+      "metrics": {
+        "samples": 65,
+        "publishedHeldMs": [
+          9751,
+          11152
+        ],
+        "lastHeldMs": 11152,
+        "observedNormalMs": 509,
+        "finalOffsetMs": null,
+        "finalPublishedMs": 3052,
+        "bufferingSamples": 0
+      }
+    },
+    "declared": {
+      "config": {
+        "windowOnly": true,
+        "testDvr": true,
+        "run": "oppo-window-declared-1223",
+        "programShiftSeconds": 0,
+        "serverHash": "e147d5792efcd07ece02eb8dd313929c0c1043994206889b5354941a678bc06c",
+        "autoDetect": false,
+        "exitCode": 0,
+        "entrySha256": "f38e91dd7e791bf36ab3971c4b91fc5bbb6544c1447a31f87ab3756c8cfc4bb6",
+        "apkSha256": "3384d96ced1301a725479e4dac3537a0e7772143dd915090becce8e708447ab6",
+        "products": {
+          "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3Core.kt": "33884c0d001d5be14bda033967c488d91a99ebda0903e0d29fe548615b71a2b5",
+          "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlPlaybackHealthMonitor.kt": "0345040364902dd1a41e18d1486d00f4b2ae97fe78c00d6ac7f86825c0d1ec5b"
+        },
+        "hostAheadBefore": {
+          "deltaSeconds": 61,
+          "precisionSeconds": 1
+        },
+        "hostAheadAfter": {
+          "deltaSeconds": 61,
+          "precisionSeconds": 1
+        },
+        "serverExit": 0,
+        "absentBefore": true,
+        "absentAfter": true,
+        "mappingRemoved": true
+      },
+      "fixture": {
+        "schemaVersion": 1,
+        "runId": "oppo-window-declared-1223",
+        "protocol": "hls",
+        "sourceSha256": "cfe009b1b03b6cacf4ae9f037eed4441a32b99508d4fabccb429bea439cf570b",
+        "profileId": "owned-unshaped-v1",
+        "profileSha256": "34dc6fcf1c14c72f679715e4e1c97784fdf7317958a26616ba41f236c78dc364",
+        "connections": 56,
+        "cleaned": true,
+        "endToEndLatencyUs": null,
+        "physicalOutputVerified": false,
+        "hlsWindowSegments": 36,
+        "programDateTime": false
+      },
+      "metrics": {
+        "samples": 89,
+        "publishedHeldMs": [
+          9976,
+          11372
+        ],
+        "lastHeldMs": 11372,
+        "observedNormalMs": 1012,
+        "finalOffsetMs": null,
+        "finalPublishedMs": 3007,
+        "bufferingSamples": 0,
+        "replayRangeMs": [
+          13677,
+          14468
+        ],
+        "replaySamples": 16,
+        "replayPlaying": 16,
+        "manualReturnMs": 272,
+        "manualPublishedMs": 3007
+      }
+    },
+    "replay": {
+      "config": {
+        "windowOnly": true,
+        "testDvr": true,
+        "run": "oppo-window-replay-1223",
+        "programShiftSeconds": 0,
+        "serverHash": "e147d5792efcd07ece02eb8dd313929c0c1043994206889b5354941a678bc06c",
+        "autoDetect": true,
+        "exitCode": 0,
+        "entrySha256": "f38e91dd7e791bf36ab3971c4b91fc5bbb6544c1447a31f87ab3756c8cfc4bb6",
+        "apkSha256": "8afbaaa6be6741a6198efcfe422b7f7695b8d8fbb0d347595a8397ed61a6f1f7",
+        "products": {
+          "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3Core.kt": "33884c0d001d5be14bda033967c488d91a99ebda0903e0d29fe548615b71a2b5",
+          "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlPlaybackHealthMonitor.kt": "0345040364902dd1a41e18d1486d00f4b2ae97fe78c00d6ac7f86825c0d1ec5b"
+        },
+        "hostAheadBefore": {
+          "deltaSeconds": 60,
+          "precisionSeconds": 1
+        },
+        "hostAheadAfter": {
+          "deltaSeconds": 61,
+          "precisionSeconds": 1
+        },
+        "serverExit": 0,
+        "absentBefore": true,
+        "absentAfter": true,
+        "mappingRemoved": true
+      },
+      "fixture": {
+        "schemaVersion": 1,
+        "runId": "oppo-window-replay-1223",
+        "protocol": "hls",
+        "sourceSha256": "cfe009b1b03b6cacf4ae9f037eed4441a32b99508d4fabccb429bea439cf570b",
+        "profileId": "owned-unshaped-v1",
+        "profileSha256": "34dc6fcf1c14c72f679715e4e1c97784fdf7317958a26616ba41f236c78dc364",
+        "connections": 52,
+        "cleaned": true,
+        "endToEndLatencyUs": null,
+        "physicalOutputVerified": false,
+        "hlsWindowSegments": 36,
+        "programDateTime": false
+      },
+      "metrics": {
+        "samples": 81,
+        "publishedHeldMs": [
+          9946,
+          11343
+        ],
+        "lastHeldMs": 11343,
+        "observedNormalMs": 1013,
+        "finalOffsetMs": null,
+        "finalPublishedMs": 3052,
+        "bufferingSamples": 0,
+        "replayRangeMs": [
+          13990,
+          14923
+        ],
+        "replaySamples": 16,
+        "replayPlaying": 16,
+        "manualReturnMs": 270,
+        "manualPublishedMs": 3007
+      }
+    },
+    "clock": {
+      "config": {
+        "windowOnly": false,
+        "testDvr": true,
+        "run": "oppo-window-clock-1223",
+        "programShiftSeconds": -120,
+        "serverHash": "e147d5792efcd07ece02eb8dd313929c0c1043994206889b5354941a678bc06c",
+        "autoDetect": true,
+        "exitCode": 0,
+        "entrySha256": "f38e91dd7e791bf36ab3971c4b91fc5bbb6544c1447a31f87ab3756c8cfc4bb6",
+        "apkSha256": "e3a773a43081b885ae24f8fca1a4a33f03fdbc34f1b39e120ed5851f4b30097a",
+        "products": {
+          "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3Core.kt": "33884c0d001d5be14bda033967c488d91a99ebda0903e0d29fe548615b71a2b5",
+          "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlPlaybackHealthMonitor.kt": "0345040364902dd1a41e18d1486d00f4b2ae97fe78c00d6ac7f86825c0d1ec5b"
+        },
+        "hostAheadBefore": {
+          "deltaSeconds": 60,
+          "precisionSeconds": 1
+        },
+        "hostAheadAfter": {
+          "deltaSeconds": 61,
+          "precisionSeconds": 1
+        },
+        "serverExit": 0,
+        "absentBefore": true,
+        "absentAfter": true,
+        "mappingRemoved": true
+      },
+      "fixture": {
+        "schemaVersion": 1,
+        "runId": "oppo-window-clock-1223",
+        "protocol": "hls",
+        "sourceSha256": "cfe009b1b03b6cacf4ae9f037eed4441a32b99508d4fabccb429bea439cf570b",
+        "profileId": "owned-unshaped-v1",
+        "profileSha256": "34dc6fcf1c14c72f679715e4e1c97784fdf7317958a26616ba41f236c78dc364",
+        "connections": 48,
+        "cleaned": true,
+        "endToEndLatencyUs": null,
+        "physicalOutputVerified": false,
+        "hlsWindowSegments": 36,
+        "programDateTime": true,
+        "programShiftSeconds": -120
+      },
+      "metrics": {
+        "samples": 67,
+        "publishedHeldMs": [
+          8832,
+          10231
+        ],
+        "lastHeldMs": 10231,
+        "observedNormalMs": 1264,
+        "finalOffsetMs": 5773,
+        "finalPublishedMs": 4773,
+        "bufferingSamples": 0,
+        "replayRangeMs": [
+          13990,
+          14962
+        ],
+        "replaySamples": 16,
+        "replayPlaying": 16,
+        "manualReturnMs": 270,
+        "manualPublishedMs": 4052
+      }
+    }
+  }
+}

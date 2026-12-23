@@ -36,6 +36,14 @@ class LiveFixtureTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'requires HLS'):
                 LiveFixture('flv', SOURCE, Path(temp) / 'run', 'invalid', 'ffmpeg', hls_catch_up=True)
 
+    def test_window_only_rejects_programme_clock_and_flv(self):
+        with tempfile.TemporaryDirectory() as temp:
+            for protocol, options in [('flv', {}), ('hls', {'hls_catch_up': True}),
+                                      ('hls', {'program_shift_seconds': 1})]:
+                with self.assertRaises(ValueError):
+                    LiveFixture(protocol, SOURCE, Path(temp) / 'run', 'window', 'ffmpeg',
+                                hls_window_only=True, **options)
+
     @unittest.skipUnless(shutil.which('ffmpeg'), 'FFmpeg required for owned stream test')
     def test_shift_is_served_without_rewriting_the_publisher_clock(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -59,16 +67,18 @@ class LiveFixtureTests(unittest.TestCase):
 
     @unittest.skipUnless(shutil.which('ffmpeg'), 'FFmpeg required for owned stream test')
     def test_programme_clock_is_opt_in(self):
-        for enabled in (False, True):
-            with self.subTest(enabled=enabled), tempfile.TemporaryDirectory() as temp:
+        for enabled, window_only in ((False, False), (True, False), (False, True)):
+            with self.subTest(enabled=enabled, window_only=window_only), tempfile.TemporaryDirectory() as temp:
                 output = Path(temp) / 'run'
                 fixture = LiveFixture('hls', SOURCE, output, 'edge', shutil.which('ffmpeg'),
-                                      hls_catch_up=enabled)
+                                      hls_catch_up=enabled, hls_window_only=window_only)
                 with fixture:
                     playlist = (output / 'live.m3u8').read_text()
                     self.assertEqual('#EXT-X-PROGRAM-DATE-TIME:' in playlist, enabled)
                 self.assertTrue(fixture.receipt['cleaned'])
-                self.assertEqual(fixture.receipt.get('hlsWindowSegments'), 36 if enabled else None)
+                self.assertEqual(fixture.receipt.get('hlsWindowSegments'), 36 if enabled or window_only else None)
+                if enabled or window_only:
+                    self.assertEqual(fixture.receipt['programDateTime'], enabled)
 
     def test_source_identity_is_checked_before_starting_children(self):
         with tempfile.TemporaryDirectory() as temp:

@@ -1282,6 +1282,7 @@ internal class YlMedia3Core(
         val canDowngrade = nextLowerBitrate() != null
         val profile = loadControl.currentProfile
         val frames = videoFrameCounter.snapshot()
+        val liveOffsetMs = normalizedLiveOffset()
         val action = healthMonitor.record(
             YlHealthSample(
                 nowMs = nowMs,
@@ -1300,8 +1301,8 @@ internal class YlMedia3Core(
                     exoPlayer.playWhenReady, active, requestedPlaybackSpeed,
                 ),
                 sourceClass = sourceClass,
-                liveOffsetMs = normalizedLiveOffset(),
-                canAdvanceToLiveEdge = canAdvanceToLiveEdge(),
+                liveOffsetMs = liveOffsetMs,
+                hlsSeekBacklogMs = hlsSeekBacklogMs(liveOffsetMs),
                 bufferedDurationMs = bufferedDuration,
                 targetLiveOffsetMs = (profile.minBufferMs + profile.maxBufferMs) / 2L,
                 maxBufferMs = profile.maxBufferMs,
@@ -1480,14 +1481,21 @@ internal class YlMedia3Core(
 
     // Long segments can put the default start more than one buffer behind
     // the edge. An automatic jump must not rewind or spend the seek cooldown.
-    private fun canAdvanceToLiveEdge(): Boolean {
-        if (!isNetworkHls) return true
+    private fun hlsSeekBacklogMs(measured: Long?): Long? {
+        if (!isNetworkHls) return measured
         val timeline = exoPlayer.currentTimeline
         val index = exoPlayer.currentMediaItemIndex
-        if (index !in 0 until timeline.windowCount) return true
+        if (index !in 0 until timeline.windowCount) return measured
         val window = timeline.getWindow(index, Timeline.Window(), 0L)
-        return window.isLive && window.isDynamic && !window.isPlaceholder &&
-            window.defaultPositionMs > exoPlayer.currentPosition
+        val position = exoPlayer.currentPosition
+        val target = window.defaultPositionMs
+        if (!window.isLive || !window.isDynamic || window.isPlaceholder || target <= position) return null
+        if (measured != null) return measured
+        // Without PROGRAM-DATE-TIME only the distance to published media is
+        // known. Use it for a forward jump, never for metrics or rate control.
+        val duration = window.durationMs
+        if (!window.isSeekable || position < 0 || target > duration) return null
+        return duration - position
     }
 
     private fun normalizedLiveOffset(): Long? {
