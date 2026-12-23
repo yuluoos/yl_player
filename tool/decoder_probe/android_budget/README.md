@@ -62,9 +62,9 @@ installed for the run with `adb uninstall "$pkg"`.
 | `controlslow`, `controlspeed`, `controlpause` | Direct AVC hardware path at 0.5×, 2× or with a one-second pause |
 | `public-controlslow`, `public-controlspeed`, `public-controlpause` | Same operations through the regular playback entry |
 | `softwareslow`, `softwarespeed`, `softwarepause` | Same operations with hardware discovery disabled for this AVC fixture |
-| `720`, `720p30`, `1080`, `1080p30` | AV1 with native frame, decoded PCM and AudioTrack head observers |
-| `public-control`, `public-720`, `public-720p30`, `public-1080`, `public-1080p30` | Standard Media3 session routing and public fallback, without decoder overrides |
-| `http-720`, `http-720p30`, `http-1080`, `http-1080p30` | Loopback HTTP, range response, hardware-required rejection and a seek to 8 seconds on the original AV1 session |
+| `720`, `720p30`, `1080`, `1080p30`, `1080p23976` | AV1 with native frame, decoded PCM and AudioTrack head observers |
+| `public-control`, `public-720`, `public-720p30`, `public-1080`, `public-1080p30`, `public-1080p23976` | Standard Media3 session routing and public fallback, without decoder overrides |
+| `http-720`, `http-720p30`, `http-1080`, `http-1080p30`, `http-1080p23976` | Loopback HTTP, range response, hardware-required rejection and a seek to 8 seconds on the original AV1 session |
 | `controltail`, `public-controltail`, `softwaretail` | MPEG-PS with 12 s of AVC and one 4.032 s MP3 pass, using direct hardware, normal routing or forced software |
 | `public-controltailpause`, `public-controltailspeed`, `public-controltailrewind` | At 7 s pause for 1 s, switch to 2× or rewind to 2 s. Use `softwaretail` with the same suffixes for FFmpeg. |
 | `controldelay`, `controllate` | MPEG-PS with first MP3 at 6 s or 11.688 s |
@@ -122,6 +122,21 @@ and seeking, and `public-1080p30-soak` for sustained playback.
 The [device report](../../../docs/superpowers/reports/2026-12-22-android-av1-rate.md)
 records the original CPU limit failure and both ten-minute runs.
 
+For [fractional-rate AV1](../../../docs/superpowers/reports/2026-12-23-android-av1-fps.md),
+run `1080p23976`, `public-1080p23976`, `http-1080p23976` and
+`public-1080p23976-soak`. Check that the direct probe reports
+`video=1920x1080 fps=24000/1001` and 288 increasing timestamps. The first
+and last video timestamps should be about 11.970 s apart, compared with
+11.958 s for the 24/1 control. Check the decoded audio and A/V offsets
+below and repeat the integer frame rate controls. Preserve the exact ratio
+when regenerating the fixture. The exact decimal 23.976 equals 2997/125.
+
+Use `1080p2997`, `public-1080p2997` and `http-1080p2997` as negative
+controls on the same CPH2065. This 30000/1001 profile exceeded the CPU
+budget in sustained tests. Expect `decoder.unavailable` and `passed: false`
+from the positive playback probe. Verify the error explicitly; a timeout,
+a missing asset or an unrelated failure does not count as rejection.
+
 For the native `gap` and `shortgap` cases, check that `pcmGap` reports
 3,994,000 µs followed by 7,014,000 or 4,414,000 µs respectively. Require
 360 video submissions and a final audio head within 100 ms of 12 s even
@@ -168,7 +183,7 @@ ffmpeg -v error -i assets/test_media/format_matrix/av1-1280x720.mkv \
 ```
 
 Separately inspect `YlBudgetProbe` for the native AV1 cases. A complete
-12-second fixture yields 288 frames at 24 fps or 360 at 30 fps. When audio
+12-second fixture yields 288 frames at 24 or 24000/1001 fps and 360 at 30 fps. When audio
 is present, look for increasing AudioTrack head times in microseconds and
 a 997 Hz tone. Estimate frequency from `48000 * up / audio`
 where `up` counts positive crossings on channel one and `audio` counts PCM

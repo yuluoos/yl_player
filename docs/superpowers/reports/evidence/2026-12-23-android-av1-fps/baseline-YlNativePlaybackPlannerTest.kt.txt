@@ -1,0 +1,366 @@
+package dev.ylplayer.yl_player_android
+
+import dev.ylplayer.yl_player_android.pigeon.AndroidDecoderPolicy
+import kotlin.test.assertTrue
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
+
+class YlNativePlaybackPlannerTest {
+    @Test fun av1FallbackRequiresTheQualifiedSdrConfigurationAndPermissivePolicy() {
+        val av1 = YlNativeStreamInfo(0, YlNativeStreamKind.VIDEO, YlNativeCodec.AV1,
+            320, 180, 24.0, profile = -99, fpsNumerator = 24, fpsDenominator = 1,
+            codecConfig = byteArrayOf(0x81.toByte(), 0, 12, 0))
+        assertTrue(YlPlatformAv1.accepts(av1, AndroidDecoderPolicy.SYSTEM_DEFAULT))
+        assertTrue(YlPlatformAv1.accepts(av1, AndroidDecoderPolicy.HARDWARE_PREFERRED))
+        assertFalse(YlPlatformAv1.accepts(av1, AndroidDecoderPolicy.HARDWARE_REQUIRED))
+        val planner = YlNativePlaybackPlanner(admittedPlatformAv1 = {
+            YlPlatformAv1.accepts(it, AndroidDecoderPolicy.SYSTEM_DEFAULT)
+        }) { false }
+        assertEquals(YlNativeVideoPath.PLATFORM_AV1, planner.chooseVideoPath(av1))
+        assertEquals(YlNativeVideoPath.UNSUPPORTED, YlNativePlaybackPlanner { true }.chooseVideoPath(av1))
+        assertEquals(YlNativeVideoPath.UNSUPPORTED, planner.chooseVideoPath(av1.copy(bitDepth = 10)))
+        for (invalid in listOf(av1.copy(width = 640), av1.copy(height = 360),
+            av1.copy(fpsNumerator = 60), av1.copy(fpsDenominator = 0), av1.copy(profile = 2),
+            av1.copy(codec = YlNativeCodec.DOLBY_VISION), av1.copy(colorTransfer = 16),
+            av1.copy(bitDepth = 10), av1.copy(chroma = 444), av1.copy(codecConfig = byteArrayOf()),
+            av1.copy(codecConfig = byteArrayOf(0x81.toByte(), 0, 0x4c, 0)))) {
+            assertFalse(YlPlatformAv1.accepts(invalid, AndroidDecoderPolicy.SYSTEM_DEFAULT))
+        }
+    }
+
+    @Test fun av1HdRequiresMeasuredDimensionsRateLevelAndSdrMetadata() {
+        val profiles = listOf(
+            Triple(1280, 720, 24), Triple(1280, 720, 30),
+            Triple(1920, 1080, 24), Triple(1920, 1080, 30),
+        )
+        for ((width, height, fps) in profiles) {
+            val level = if (height == 720) 5 else 8
+            val stream = YlNativeStreamInfo(0, YlNativeStreamKind.VIDEO, YlNativeCodec.AV1,
+                width, height, fps.toDouble(), fpsNumerator = fps, fpsDenominator = 1, colorTransfer = 1,
+                colorSpace = 1, colorRange = 1, codecConfig = byteArrayOf(0x81.toByte(), level.toByte(), 12, 0))
+            fun accepts(s: YlNativeStreamInfo) = YlPlatformAv1.accepts(s, AndroidDecoderPolicy.SYSTEM_DEFAULT)
+            assertTrue(accepts(stream))
+            assertTrue(YlPlatformAv1.accepts(stream, AndroidDecoderPolicy.HARDWARE_PREFERRED))
+            assertFalse(accepts(stream.copy(codecConfig = byteArrayOf(0x81.toByte(), 0, 12, 0))))
+            assertFalse(accepts(stream.copy(width = width - 1)))
+            assertFalse(accepts(stream.copy(kind = YlNativeStreamKind.AUDIO)))
+            assertFalse(accepts(stream.copy(colorTransfer = 2)))
+            assertFalse(accepts(stream.copy(colorTransfer = 18)))
+            assertFalse(accepts(stream.copy(colorRange = 0)))
+            assertFalse(accepts(stream.copy(colorRange = 2)))
+            assertFalse(accepts(stream.copy(colorSpace = 9)))
+            for (rate in listOf(25, 29, 31, 60)) {
+                assertFalse(accepts(stream.copy(frameRate = rate.toDouble(), fpsNumerator = rate)))
+            }
+            assertFalse(accepts(stream.copy(frameRate = 30000.0 / 1001, fpsNumerator = 30000, fpsDenominator = 1001)))
+            assertFalse(accepts(stream.copy(frameRate = 60.0)))
+            assertFalse(accepts(stream.copy(bitDepth = 10)))
+            assertFalse(YlPlatformAv1.accepts(stream, AndroidDecoderPolicy.HARDWARE_REQUIRED))
+        }
+    }
+
+    private val h264 = YlNativeStreamInfo(0, YlNativeStreamKind.VIDEO, YlNativeCodec.H264, 1280, 720, 30.0)
+    private val hevcMain10 = YlNativeStreamInfo(0, YlNativeStreamKind.VIDEO, YlNativeCodec.HEVC, 1280, 720, 30.0, profile = 2)
+
+    @Test
+    fun `Dolby stream cannot enter the FFmpeg base layer path`() {
+        val planner = YlNativePlaybackPlanner(admittedSoftware = { true }) { true }
+        val failure = assertFailsWith<YlBoundaryException> {
+            planner.chooseVideoPath(hevcMain10.copy(codec = YlNativeCodec.DOLBY_VISION))
+        }
+        assertEquals(YlFailureKind.DOLBY_VISION_UNSUPPORTED, failure.kind)
+        assertFalse(YlFallbackRoutingPolicy.shouldFallback(failure.kind, false))
+    }
+
+    @Test
+    fun `unmeasured software is not admitted by the historical resolution envelope`() {
+        assertEquals(YlNativeVideoPath.UNSUPPORTED, YlNativePlaybackPlanner { false }.chooseVideoPath(h264))
+    }
+
+    @Test
+    fun `unknown fps never enters software decoding`() {
+        assertEquals(YlNativeVideoPath.UNSUPPORTED,
+            YlNativePlaybackPlanner { false }.chooseVideoPath(h264.copy(frameRate = 0.0)))
+    }
+
+    @Test
+    fun `uses hardware after FFmpeg demux when codec configuration is supported`() {
+        val planner = YlNativePlaybackPlanner { true }
+
+        assertEquals(YlNativeVideoPath.HARDWARE, planner.chooseVideoPath(h264))
+    }
+
+    @Test
+    fun `uses software for unsupported h264 or hevc configuration within bounded envelope`() {
+        val planner = YlNativePlaybackPlanner(admittedSoftware = { true }) { false }
+
+        assertEquals(YlNativeVideoPath.SOFTWARE, planner.chooseVideoPath(hevcMain10))
+    }
+
+    @Test
+    fun `uses software for 1080p HEVC when device decoders reject its profile level`() {
+        val planner = YlNativePlaybackPlanner(admittedSoftware = { true }) { false }
+
+        assertEquals(
+            YlNativeVideoPath.SOFTWARE,
+            planner.chooseVideoPath(
+                hevcMain10.copy(width = 1920, height = 1080, profile = 1, level = 186),
+            ),
+        )
+    }
+
+    @Test
+    fun `rejects software video above 1080p or 30fps`() {
+        val planner = YlNativePlaybackPlanner(admittedSoftware = { true }) { false }
+
+        assertEquals(
+            YlNativeVideoPath.UNSUPPORTED,
+            planner.chooseVideoPath(hevcMain10.copy(width = 2560, height = 1440)),
+        )
+        assertEquals(
+            YlNativeVideoPath.UNSUPPORTED,
+            planner.chooseVideoPath(hevcMain10.copy(frameRate = 60.0)),
+        )
+    }
+
+    @Test
+    fun `rejects software codecs outside approved h264 and hevc scope`() {
+        val planner = YlNativePlaybackPlanner(admittedSoftware = { true }) { false }
+
+        assertEquals(
+            YlNativeVideoPath.UNSUPPORTED,
+            planner.chooseVideoPath(h264.copy(codec = YlNativeCodec.VP9)),
+        )
+    }
+
+    @Test
+    fun `main10 level 62 remains software when hardware configuration probe rejects its level`() {
+        val planner = YlNativePlaybackPlanner(admittedSoftware = { true }) { stream -> stream.level < 186 }
+
+        assertEquals(
+            YlNativeVideoPath.SOFTWARE,
+            planner.chooseVideoPath(hevcMain10.copy(level = 186)),
+        )
+    }
+
+    @Test
+    fun `full video queue waits for presentation time instead of rendering a burst`() {
+        assertEquals(
+            YlVideoPacingAction.WAIT,
+            YlVideoPacingPolicy.action(
+                presentationTimeUs = 1_500_000,
+                clockUs = 1_000_000,
+            ),
+        )
+        assertEquals(
+            YlVideoPacingAction.PRESENT,
+            YlVideoPacingPolicy.action(
+                presentationTimeUs = 1_010_000,
+                clockUs = 1_000_000,
+            ),
+        )
+    }
+
+    @Test
+    fun `software video pacing uses decoded frame time instead of reordered packet time`() {
+        val rendered = mutableListOf<Long>()
+        val frames = YlSoftwareVideoFrames(
+            decodeFrameTimestamps = { longArrayOf(56_000) },
+            renderNextFrame = {
+                rendered += it
+                true
+            },
+        )
+
+        frames.decode(
+            YlNativePacket(
+                streamIndex = 0,
+                data = byteArrayOf(1),
+                presentationTimeUs = 156_000,
+                decodeTimeUs = 56_000,
+                durationUs = 33_000,
+                keyFrame = false,
+            ),
+        )
+        frames.renderDue(clockUs = 100_000)
+
+        assertEquals(listOf(56_000L), rendered)
+    }
+
+    @Test
+    fun `normal speed does not install muting playback parameters`() {
+        assertEquals(
+            false,
+            YlAudioPlaybackRatePolicy.shouldApply(speed = 1f, parametersWereApplied = false),
+        )
+        assertEquals(
+            true,
+            YlAudioPlaybackRatePolicy.shouldApply(speed = 1.25f, parametersWereApplied = false),
+        )
+        assertEquals(
+            true,
+            YlAudioPlaybackRatePolicy.shouldApply(speed = 1f, parametersWereApplied = true),
+        )
+    }
+
+    @Test
+    fun `non blocking pcm write retains partial data for a later scheduler turn`() {
+        val calls = mutableListOf<Pair<Int, Int>>()
+        val pending = YlPendingPcmWrite()
+        pending.enqueue(byteArrayOf(1, 2, 3, 4))
+
+        val blockedBytes = pending.writeAvailable { _, offset, length ->
+            calls += offset to length
+            0
+        }
+        val partialBytes = pending.writeAvailable { _, offset, length ->
+            calls += offset to length
+            2
+        }
+        val completedBytes = pending.writeAvailable { _, offset, length ->
+            calls += offset to length
+            length
+        }
+
+        assertEquals(0, blockedBytes)
+        assertEquals(2, partialBytes)
+        assertEquals(2, completedBytes)
+        assertEquals(listOf(0 to 4, 0 to 4, 2 to 2), calls)
+        assertFalse(pending.hasData)
+    }
+
+    @Test
+    fun `pcm flush discards bytes that were not accepted by audio track`() {
+        val pending = YlPendingPcmWrite()
+        pending.enqueue(byteArrayOf(1, 2, 3))
+        pending.writeAvailable { _, _, _ -> 1 }
+
+        pending.clear()
+
+        assertFalse(pending.hasData)
+    }
+
+    @Test
+    fun `queued PCM cannot advance the clock before AudioTrack starts consuming it`() {
+        // The A2DP mixer can keep a full half-second queue at head zero.
+        for (origin in listOf(0L, 8_000_000L)) {
+            assertEquals(origin, YlAudioClockEstimator.positionUs(
+                firstPresentationUs = origin, sampleRate = 48_000,
+                hardwareFramePosition = 0L, hardwareTimestampNs = 1_000_000_000L,
+                nowNs = 1_420_000_000L, speed = 1.0, writtenFrames = 24_000L,
+            ))
+        }
+    }
+
+    @Test
+    fun `audio clock interpolates between coarse hardware timestamps`() {
+        assertEquals(
+            115_000L,
+            YlAudioClockEstimator.positionUs(
+                firstPresentationUs = 0,
+                sampleRate = 48_000,
+                hardwareFramePosition = 4_800,
+                hardwareTimestampNs = 1_000_000_000,
+                nowNs = 1_015_000_000,
+                speed = 1.0,
+                writtenFrames = 24_000,
+            ),
+        )
+    }
+
+    @Test
+    fun `audio clock interpolation never advances beyond written pcm`() {
+        assertEquals(
+            500_000L,
+            YlAudioClockEstimator.positionUs(
+                firstPresentationUs = 0,
+                sampleRate = 48_000,
+                hardwareFramePosition = 23_900,
+                hardwareTimestampNs = 1_000_000_000,
+                nowNs = 1_100_000_000,
+                speed = 1.0,
+                writtenFrames = 24_000,
+            ),
+        )
+    }
+
+    @Test fun `queued software pictures at EOF advance only on presentation after PCM drains`() {
+        val clock = YlVideoPresentationClock(0)
+        val frames = YlSoftwareVideoFrames(
+            decodeFrameTimestamps = { longArrayOf() },
+            finishDecoding = { longArrayOf(4_100_000, 4_200_000) },
+            renderNextFrame = { pts -> clock.presented(pts); true },
+        )
+        frames.finish()
+        val head = 4_032_000L
+        assertEquals(0, frames.renderDue(clock.dueUs(head, 0, 1.0, true)))
+        val due = clock.dueUs(head, 70_000_000, 1.0, true)
+        assertEquals(head, clock.positionUs(head))
+        assertEquals(1, frames.renderDue(due))
+        assertEquals(4_100_000L, clock.positionUs(head))
+        clock.reanchor()
+        assertEquals(0, frames.renderDue(clock.dueUs(head, 1_070_000_000, 2.0, true)))
+        assertEquals(1, frames.renderDue(clock.dueUs(head, 1_120_000_000, 2.0, true)))
+        assertEquals(4_200_000L, clock.positionUs(head))
+        clock.reset()
+        assertEquals(2_000_000L, clock.positionUs(2_000_000))
+    }
+
+    @Test fun `AV1 interpolation starts on real consumption and stops after one frame`() {
+        val clock = YlVideoPresentationClock(33_333)
+        assertEquals(0L, clock.dueUs(0, 0, 1.0, false))
+        assertEquals(0L, clock.dueUs(0, 500_000_000, 1.0, false))
+        assertEquals(42_000L, clock.dueUs(42_000, 542_000_000, 1.0, false))
+        assertEquals(62_000L, clock.dueUs(42_000, 562_000_000, 1.0, false))
+        assertEquals(75_333L, clock.dueUs(42_000, 942_000_000, 1.0, false))
+        assertEquals(85_000L, clock.dueUs(85_000, 985_000_000, 1.0, false))
+        assertEquals(105_000L, clock.dueUs(85_000, 995_000_000, 2.0, false))
+        clock.reset()
+        assertEquals(10_000L, clock.dueUs(10_000, 2_000_000_000, 1.0, false))
+        assertEquals(10_000L, clock.dueUs(10_000, 2_050_000_000, 1.0, false))
+    }
+
+    @Test fun `AV1 video tail advances only from the time audio drained and resets on seek`() {
+        val clock = YlVideoPresentationClock(41_666)
+        clock.dueUs(950_000, 0, 1.0, false)
+        assertEquals(950_000L, clock.dueUs(950_000, 1_000_000_000, 1.0, true))
+        assertEquals(1_250_000L, clock.dueUs(950_000, 1_300_000_000, 1.0, true))
+        clock.reset()
+        assertEquals(100_000L, clock.dueUs(100_000, 2_000_000_000, 1.0, false))
+    }
+
+    @Test fun `AV1 public tail follows submitted frames and preserves the last frame across pause and rate changes`() {
+        val clock = YlVideoPresentationClock(33_333)
+        val head = 5_006_500L
+        clock.dueUs(head, 0, 1.0, false)
+        clock.presented(5_033_000)
+        assertEquals(head, clock.positionUs(head))
+        clock.dueUs(head, 50_000_000, 1.0, true)
+        clock.dueUs(head, 2_050_000_000, 1.0, true)
+        assertEquals(head, clock.positionUs(head))
+        clock.presented(7_000_000)
+        assertEquals(7_000_000L, clock.positionUs(head))
+        clock.reanchor()
+        assertEquals(7_000_000L, clock.positionUs(head))
+        assertEquals(7_000_000L, clock.dueUs(head, 12_000_000_000, 1.0, true))
+        assertEquals(7_100_000L, clock.dueUs(head, 12_100_000_000, 1.0, true))
+        clock.presented(7_100_000)
+        clock.reanchor()
+        assertEquals(7_100_000L, clock.dueUs(head, 12_100_000_000, 2.0, true))
+        assertEquals(7_300_000L, clock.dueUs(head, 12_200_000_000, 2.0, true))
+        clock.reset()
+        assertEquals(100_000L, clock.positionUs(100_000))
+    }
+
+    @Test fun `AV1 return to queued audio ends the video tail clock`() {
+        val clock = YlVideoPresentationClock(33_333)
+        clock.dueUs(500_000, 0, 1.0, true)
+        clock.presented(550_000)
+        assertEquals(550_000L, clock.positionUs(500_000))
+        assertEquals(580_000L, clock.dueUs(580_000, 80_000_000, 1.0, false))
+        clock.presented(590_000)
+        assertEquals(580_000L, clock.positionUs(580_000))
+    }
+}

@@ -3,10 +3,12 @@
 set -eu
 out=${1:?Specify a fixture directory}
 mkdir -p "$out"
-for variant in 1280x720 1920x1080 1280x720-30 1920x1080-30; do
+for variant in 1280x720 1920x1080 1280x720-30 1920x1080-30 1920x1080-2997 1920x1080-23976; do
   size=${variant%-*}
   rate=24
   if [ "$variant" != "$size" ]; then rate=${variant##*-}; fi
+  if [ "$rate" = 2997 ]; then rate=30000/1001; fi
+  if [ "$rate" = 23976 ]; then rate=24000/1001; fi
   ffmpeg -v error -nostdin -n \
     -f lavfi -i "testsrc2=size=${size}:rate=${rate}:duration=12" \
     -f lavfi -i "sine=frequency=997:sample_rate=48000:duration=12" \

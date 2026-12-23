@@ -61,6 +61,38 @@ class YlNativePlaybackPlannerTest {
         }
     }
 
+    @Test fun av1FractionalRateRequiresExactMeasuredRatioAndFullHdSdr() {
+        val stream = YlNativeStreamInfo(0, YlNativeStreamKind.VIDEO, YlNativeCodec.AV1,
+            1920, 1080, 24000.0 / 1001, fpsNumerator = 24000, fpsDenominator = 1001,
+            colorTransfer = 1, colorSpace = 1, colorRange = 1,
+            codecConfig = byteArrayOf(0x81.toByte(), 8, 12, 0))
+        fun accepts(s: YlNativeStreamInfo) = YlPlatformAv1.accepts(s, AndroidDecoderPolicy.SYSTEM_DEFAULT)
+        assertTrue(accepts(stream))
+        assertTrue(YlPlatformAv1.accepts(stream, AndroidDecoderPolicy.HARDWARE_PREFERRED))
+        assertFalse(YlPlatformAv1.accepts(stream, AndroidDecoderPolicy.HARDWARE_REQUIRED))
+        assertFalse(accepts(stream.copy(width = 1280, height = 720, codecConfig = byteArrayOf(0x81.toByte(), 5, 12, 0))))
+        assertFalse(accepts(stream.copy(codecConfig = byteArrayOf(0x81.toByte(), 5, 12, 0))))
+        assertFalse(accepts(stream.copy(colorTransfer = 16)))
+        assertFalse(accepts(stream.copy(bitDepth = 10)))
+        assertFalse(accepts(stream.copy(frameRate = 24.0)))
+        assertFalse(accepts(stream.copy(frameRate = 23.976, fpsNumerator = 2997, fpsDenominator = 125)))
+        assertFalse(accepts(stream.copy(frameRate = 24.0, fpsDenominator = 1000)))
+        assertFalse(accepts(stream.copy(fpsDenominator = 0)))
+    }
+
+    @Test fun av1ClockInterpolatesAtMostOneFrameAtTheActualRate() {
+        val stream = YlNativeStreamInfo(0, YlNativeStreamKind.VIDEO, YlNativeCodec.AV1,
+            1920, 1080, 24000.0 / 1001, fpsNumerator = 24000, fpsDenominator = 1001)
+        val clock = YlVideoPresentationClock(YlPlatformAv1.frameDurationUs(stream))
+        clock.dueUs(0, 0, 1.0, false)
+        clock.dueUs(40_000, 40_000_000, 1.0, false)
+        assertEquals(81_708L, clock.dueUs(40_000, 90_000_000, 1.0, false))
+        for (rate in listOf(24, 30)) {
+            val integer = stream.copy(frameRate = rate.toDouble(), fpsNumerator = rate, fpsDenominator = 1)
+            assertEquals(1_000_000L / rate, YlPlatformAv1.frameDurationUs(integer))
+        }
+    }
+
     private val h264 = YlNativeStreamInfo(0, YlNativeStreamKind.VIDEO, YlNativeCodec.H264, 1280, 720, 30.0)
     private val hevcMain10 = YlNativeStreamInfo(0, YlNativeStreamKind.VIDEO, YlNativeCodec.HEVC, 1280, 720, 30.0, profile = 2)
 

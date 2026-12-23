@@ -35,9 +35,11 @@ internal class YlPlatformAv1 private constructor(observe: (Long) -> YlSoftwareDe
 
         fun accepts(stream: YlNativeStreamInfo, policy: AndroidDecoderPolicy): Boolean {
             if (policy == AndroidDecoderPolicy.HARDWARE_REQUIRED || stream.codec != YlNativeCodec.AV1 ||
-                stream.kind != YlNativeStreamKind.VIDEO || stream.fpsDenominator != 1 ||
-                stream.frameRate != stream.fpsNumerator.toDouble() || stream.colorTransfer !in listOf(1, 2, 6)) return false
-            val level = YlAndroidDecodeProfiles.av1Level(stream.width, stream.height, stream.fpsNumerator) ?: return false
+                stream.kind != YlNativeStreamKind.VIDEO || stream.colorTransfer !in listOf(1, 2, 6)) return false
+            val level = YlAndroidDecodeProfiles.av1Level(
+                stream.width, stream.height, stream.fpsNumerator, stream.fpsDenominator,
+            ) ?: return false
+            if (stream.frameRate != stream.fpsNumerator.toDouble() / stream.fpsDenominator) return false
             if (stream.height >= 720 && (stream.colorSpace != 1 || stream.colorTransfer != 1 ||
                     stream.colorRange != 1)) return false
             // av1C marker/version, Main profile, 8-bit non-monochrome 4:2:0.
@@ -48,6 +50,10 @@ internal class YlPlatformAv1 private constructor(observe: (Long) -> YlSoftwareDe
                 stream.profile in listOf(-99, 0) && stream.bitDepth in listOf(0, 8) && stream.chroma in listOf(0, 420)
         }
 
+        // Interpolation is capped at one frame of the admitted stream.
+        fun frameDurationUs(stream: YlNativeStreamInfo): Long =
+            1_000_000L * stream.fpsDenominator / stream.fpsNumerator
+
         @Suppress("DEPRECATION")
         fun available(context: Context, stream: YlNativeStreamInfo, policy: AndroidDecoderPolicy): Boolean {
             if (!accepts(stream, policy) || Build.VERSION.SDK_INT != 31 ||
@@ -56,7 +62,7 @@ internal class YlPlatformAv1 private constructor(observe: (Long) -> YlSoftwareDe
                 val module = context.packageManager.getPackageInfo("com.google.android.media.swcodec", PackageManager.MATCH_APEX)
                 if (module.longVersionCode != 372042380L) return false
                 val format = MediaFormat.createVideoFormat("video/av01", stream.width, stream.height)
-                format.setInteger(MediaFormat.KEY_FRAME_RATE, stream.fpsNumerator)
+                format.setFloat(MediaFormat.KEY_FRAME_RATE, stream.frameRate.toFloat())
                 MediaCodecList(MediaCodecList.REGULAR_CODECS).codecInfos.any {
                     it.name == NAME && !it.isEncoder && it.isSoftwareOnly && !it.isHardwareAccelerated &&
                         it.getCapabilitiesForType("video/av01").isFormatSupported(format)

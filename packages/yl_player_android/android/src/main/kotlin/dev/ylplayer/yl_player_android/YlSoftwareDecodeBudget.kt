@@ -87,7 +87,11 @@ internal class YlSoftwareDecodeBudget(
         var pressure = false
         for (live in pool.leases.values) {
             val boundary = (sample.monotonicNs - live.windowNs).coerceAtLeast(0)
-            val index = pool.history.indexOfLast { it.monotonicNs <= boundary }
+            // Eviction above already found the left edge of the longest
+            // window. Avoid scanning hundreds of samples on each AV1 packet.
+            val index = if (live.windowNs == pool.longestWindow) {
+                if (pool.history.isNotEmpty() && pool.history.first().monotonicNs <= boundary) 0 else -1
+            } else pool.history.indexOfLast { it.monotonicNs <= boundary }
             val first = pool.history.getOrNull(index.coerceAtLeast(0)) ?: continue
             val elapsedCpu = sample.cumulativeCpuNs - first.cumulativeCpuNs
             // Leave headroom for compositing, audio and a seek burst.

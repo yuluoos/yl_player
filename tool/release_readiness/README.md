@@ -16,7 +16,13 @@ python3 -B -m unittest discover -s tool/playback_benchmark -p test_release_readi
 
 ## 2026-12-23 发布复核
 
-产品源码清单 `1a93437f` 对应 102 行。当前 52 行通过，50 行仍阻止发布。
+产品源码清单 `ce6b86b8` 对应 102 行。当前 52 行通过，50 行仍阻止发布。
+其中 22 行待完成整组验证，28 行缺少外部条件。
+[OPPO AV1 1080p 分数帧率复测](../../docs/superpowers/reports/2026-12-23-android-av1-fps.md)
+新增精确的 24000/1001 规格，原生及公开入口、回环 HTTP 定位和 10 分钟反复定位通过。
+30000/1001 在长测中触发资源上限，正式版保留拒绝。Android 仍有 14 行待完成。
+
+产品源码清单 `1a93437f` 对应 102 行。当时 52 行通过，50 行仍阻止发布。
 其中 22 行待完成整组验证，28 行缺少外部条件。
 [OPPO MPEG-PS 延迟音轨与音频中断复测](../../docs/superpowers/reports/2026-12-23-android-avc-gap.md)
 修复本地 AVC 片头无音频时起播失败、音频恢复后进度倒退和短音轨片尾停滞。

@@ -35,10 +35,13 @@ internal object YlAndroidDecodeProfiles {
     const val FIRMWARE = "OPPO/CPH2065T2/OP4BDCL1:12/SP1A.210812.016/Q.202206292303:user/release-keys"
 
     // Main 8-bit 4:2:0. Values are AV1 seq_level_idx_0, not level numbers.
-    fun av1Level(width: Int, height: Int, fps: Int): Int? = when {
-        width == 320 && height == 180 && fps == 24 -> 0
-        width == 1280 && height == 720 && (fps == 24 || fps == 30) -> 5
-        width == 1920 && height == 1080 && (fps == 24 || fps == 30) -> 8
+    fun av1Level(width: Int, height: Int, numerator: Int, denominator: Int): Int? = when {
+        // Match the demuxer's exact rate, never a rounded 24 fps.
+        width == 1920 && height == 1080 && numerator == 24000 && denominator == 1001 -> 8
+        denominator != 1 -> null
+        width == 320 && height == 180 && numerator == 24 -> 0
+        width == 1280 && height == 720 && (numerator == 24 || numerator == 30) -> 5
+        width == 1920 && height == 1080 && (numerator == 24 || numerator == 30) -> 8
         else -> null
     }
 

@@ -1,0 +1,1310 @@
+{
+  "baselineCommit": "ed1992fc3e4277da20eb282479abe398de0e2e6f",
+  "sourceHash": "ce6b86b8b008ea0e782c44016f813e84850cb990447ba9ce0c06df718751bed9",
+  "device": {
+    "model": "OPPO CPH2065",
+    "api": 31,
+    "firmware": "Q.202206292303",
+    "swcodec": 372042380,
+    "route": "speaker"
+  },
+  "inputs": [
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlSoftwareDecodeAdmission.kt",
+      "sha256": "2b29b91d50c6894ac0561e431d778fe09f8e656a0ecd2e9d69a5083d1ad326ad"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlPlatformAv1.kt",
+      "sha256": "c414e5173f5307f45f634142b510d41dd1fe19ecf06c024d2b9cd077b0883e9b"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlNativeFallbackEngine.kt",
+      "sha256": "101ce8a60986b20557391da463f62ebe48473c5f7caee5f986de6b1bc35d1a2a"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlSoftwareDecodeBudget.kt",
+      "sha256": "fe087d23eeadf9f8f62d3d90ae8e228bb2739fcba4090f778e98b97f3d8db048"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlNativeModels.kt",
+      "sha256": "40af91b24a4b383d1b89070f289fef569e044a879c6cba295006e53893b56a9d"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlFfmpegBridge.kt",
+      "sha256": "b2dd362e902779eaebd7951982544a64736caeee36f4647489caae73eb21f8e4"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlNativeCodecs.kt",
+      "sha256": "fa2e2391be6e2513cde013916a04ff59ed210e2cff45d14819f7ef3a02cee64c"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlNativePlaybackPlannerTest.kt",
+      "sha256": "d43f6879215cb13a819e31e9f07418a99c6d3bdec36ccb0f23c374b577441c00"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlSoftwareDecodeBudgetTest.kt",
+      "sha256": "17bced18e0cab08f1f881db819d3046983855f46bfedc0bb0fdcabe969b0e855"
+    },
+    {
+      "path": "tool/decoder_probe/android_budget/profiles.dart.template",
+      "sha256": "c4c7cfda983c2571dc370bb8050b4af92c7e5c792d6ce2ac99475dc48f1b2bbd"
+    },
+    {
+      "path": "tool/decoder_probe/android_budget/generate_av1.sh",
+      "sha256": "2923ab7cc6b173c4459c96fbbff58cbe6d7ce8921089734b6312b1733790bfbe"
+    },
+    {
+      "path": "tool/decoder_probe/android_budget/ProfileProbe.kt.template",
+      "sha256": "ff22638f209491228b5d6ef40ee10f5ffa72487e75c077216f524b894ba7f260"
+    },
+    {
+      "path": "tool/decoder_probe/android_budget/ProfileActivity.kt.template",
+      "sha256": "bd0dea72b6e07051ceb58216011edb1106db366a60449c05fefae98e0f5405b6"
+    },
+    {
+      "path": "tool/decoder_probe/android_budget/prepare.py",
+      "sha256": "f9299f4d20583af4ca3fecac79b2142c9d4bf3d4eac15b71b9495d2536b7f580"
+    }
+  ],
+  "observations": {
+    "path": "docs/superpowers/reports/evidence/2026-12-23-android-av1-fps/observations.jsonl.gz",
+    "sha256": "dc0eec519f9bd3989fa97bf65f2327eb06aad88679b90b16beef4905d3c76b46"
+  },
+  "jvm": {
+    "baseline": {
+      "suites": 1,
+      "tests": 25,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0
+    },
+    "candidate": {
+      "suites": 97,
+      "tests": 858,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "reduced": {
+      "suites": 97,
+      "tests": 859,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "paced": {
+      "suites": 97,
+      "tests": 860,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "filmBaseline": {
+      "suites": 1,
+      "tests": 25,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0
+    },
+    "final": {
+      "suites": 97,
+      "tests": 859,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "baselineTestHash": "1d9fbb6b09bf940cd9f1a246c58836b747f149688d5b5748913a55e0e23a30c3"
+  },
+  "package": "dev.ylplayer.acceptance.decoderprofiles",
+  "host": "Flutter Release arm64, muted, local files and loopback HTTP",
+  "arm64LibrarySha256": "5b8e095c8cfa5b563885767acbdfc1af1f6059f57ed4ee5de70586b0da43fb2a",
+  "lockSha256": "7155f472fa4bf00d97d8d5c2be8cb5397556b93a85d698829ed353e949aa8e76",
+  "clockTicksPerSecond": 100,
+  "fixtures": {
+    "av1-1280x720-30.mkv": "a35bf1b2e52d4b508fa0faa263c9f3b59cc70d74e61b46b9beba39a36f235d4b",
+    "av1-1280x720-delay.mkv": "579da9f84522da535a71c3376d0d261607a2053ee11c68c46c458234a03c564c",
+    "av1-1280x720-gap.mkv": "598b8158dedcc0cd0d4a3d5225c8a93f1f88d95bea1c3fc05f2f93796ab3d7f6",
+    "av1-1280x720-tail.mkv": "528d3f27523a6b06d9262785b9924f9439edf45a607a780d8f6c392a7ae60af1",
+    "av1-1280x720.mkv": "86177496fdcc4bd305d5b3a567253a97cfbad54f5cf6f3c83223644b4e360ef8",
+    "av1-1920x1080-23976.mkv": "e78af3116e9ec4383c3de1e92399f6d2f56089c2a8e248d2817d8456426437ce",
+    "av1-1920x1080-2997.mkv": "66e9f6203f4e6aa75a722e380bc616d5086c6086308434e4e6718cce089f7419",
+    "av1-1920x1080-30.mkv": "db9c8dabf6192ddd628b6e8923cfdbc14e71e11eefe7cba42d16ad473b12d903",
+    "av1-1920x1080.mkv": "5c603e9d1b78c8c59acec4aeaa2ba6e47afc43d1327d0c0de7ac311355260d48",
+    "ps-avc-gap.mpg": "1ed40ef27b6f45a460ea44ff90758051b55b15f40e72eb49cc476afde55739ad",
+    "ps-avc-late.mpg": "ce6bf94a70b9186fba6d9a97fc937086f56aa8014445c44a1fd754e0795280a7"
+  },
+  "fixtureProbe": {
+    "30000/1001": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "av1",
+          "profile": "Main",
+          "width": 1920,
+          "height": 1080,
+          "pix_fmt": "yuv420p",
+          "level": 8,
+          "color_range": "tv",
+          "color_space": "bt709",
+          "color_transfer": "bt709",
+          "r_frame_rate": "30000/1001",
+          "avg_frame_rate": "30000/1001"
+        }
+      ]
+    },
+    "24000/1001": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "codec_name": "av1",
+          "profile": "Main",
+          "width": 1920,
+          "height": 1080,
+          "pix_fmt": "yuv420p",
+          "level": 8,
+          "color_range": "tv",
+          "color_space": "bt709",
+          "color_transfer": "bt709",
+          "r_frame_rate": "24000/1001",
+          "avg_frame_rate": "24000/1001"
+        }
+      ]
+    }
+  },
+  "intermediateHashes": {
+    "instrumented.kt": "35c2dabfbbd8cfdf709d8dfbc4234665b37215eb3b8f84e86e8b02b97022e692",
+    "instrumented-budget.kt": "5205ac86b8511e18ed537a2bbf13a33c8db3798bd8415a7867b835af9636e76e",
+    "candidate/YlNativeFallbackEngine.kt": "101ce8a60986b20557391da463f62ebe48473c5f7caee5f986de6b1bc35d1a2a",
+    "reduced-src/YlNativeFallbackEngine.kt": "1c4aaa3122c9f4af1fabb316a4cc37cfdd6c2e918b6e62d81048ce503bf49c13",
+    "pace-src/YlNativeFallbackEngine.kt": "7640c38a2f0ef3c7364de4fa81e530825ef1a608d17fcc88737bb8fb54ccd0fc",
+    "pace-src/YlNativeCodecs.kt": "c452532534d1b2c3b4fa5236e06d14dd373f524ff9977c293746db94bff194e7",
+    "candidate/YlSoftwareDecodeAdmission.kt": "56f930dec93969a87da15c25d521c170a113b7459abcd9f285134fddd1a9da72",
+    "initial.dart": "12d735b059c7bdb235556058e49bcf9d6b86419b415e17a00a3fdda56943d188",
+    "initial.sh": "a66f2b6f942451c51cb5c91e491f9b7487d8d164a0841ec699e76b6335955021",
+    "film-red-test.kt": "2223662cba0d05eb948b4c336eb2e6dbf082aff9fb14abc660de3c793036ce59"
+  },
+  "runs": {
+    "baseline": {
+      "description": "Unchanged playback plugin with new fixtures and entry points",
+      "apkSha256": "3ff8c4aac9cc2de346e1ffa8e32771ab0e90ba55f92992f25aa977bbff986429",
+      "absentBefore": true,
+      "absentAfter": true,
+      "cases": {
+        "1080p2997": {
+          "code": "decoder.unavailable",
+          "passed": false,
+          "colors": []
+        },
+        "public-1080p2997": {
+          "code": "decoder.unavailable",
+          "passed": false,
+          "colors": []
+        },
+        "http-1080p2997": {
+          "code": "decoder.unavailable",
+          "passed": false,
+          "colors": []
+        },
+        "1080p30": {
+          "seeks": 0,
+          "endMs": 11888,
+          "completed": true,
+          "passed": true,
+          "colors": [
+            16717824,
+            55040,
+            4095,
+            16777215
+          ],
+          "frames": 360,
+          "increasingPts": true,
+          "skewMs": [
+            -52.333,
+            14.500499999999999,
+            43.667
+          ],
+          "within70": 360,
+          "medianIntervalMs": 34,
+          "under8ms": 3,
+          "maxIntervalMs": 56,
+          "toneHz": 997.13,
+          "app": {
+            "seconds": 10.056,
+            "avgPercent": 30.57,
+            "peakPssKiB": 118811,
+            "samples": 3
+          },
+          "thermalMax": 0,
+          "singleSession": true,
+          "decoder": "c2.android.av1-dav1d.decoder",
+          "service": {
+            "seconds": 9.08,
+            "avgPercent": 62.0,
+            "peakPssKiB": 92174,
+            "samples": 4
+          },
+          "spanUs": 11967000,
+          "finalHeadUs": 11946666
+        }
+      }
+    },
+    "short": {
+      "description": "Direct native, public session and loopback HTTP playback",
+      "apkSha256": "01793f736f9cf15aca6d523da72268375cdd07ee4c64c63b5e2f1062f7a4b595",
+      "absentBefore": true,
+      "absentAfter": true,
+      "cases": {
+        "1080p2997": {
+          "seeks": 0,
+          "endMs": 11887,
+          "completed": true,
+          "passed": true,
+          "colors": [
+            16717824,
+            55040,
+            4095,
+            16777215
+          ],
+          "frames": 360,
+          "increasingPts": true,
+          "skewMs": [
+            -21.333,
+            16.0,
+            44.334
+          ],
+          "within70": 360,
+          "medianIntervalMs": 34,
+          "under8ms": 2,
+          "maxIntervalMs": 68,
+          "toneHz": 997.13,
+          "app": {
+            "seconds": 10.055,
+            "avgPercent": 29.84,
+            "peakPssKiB": 118643,
+            "samples": 3
+          },
+          "thermalMax": 0,
+          "singleSession": true,
+          "decoder": "c2.android.av1-dav1d.decoder",
+          "service": {
+            "seconds": 9.47,
+            "avgPercent": 61.46,
+            "peakPssKiB": 92162,
+            "samples": 4
+          },
+          "spanUs": 11979000,
+          "finalHeadUs": 11946666
+        },
+        "public-1080p2997": {
+          "seeks": 0,
+          "endMs": 11853,
+          "completed": true,
+          "passed": true,
+          "colors": [
+            16717824,
+            55040,
+            4095,
+            16777215
+          ],
+          "app": {
+            "seconds": 10.023,
+            "avgPercent": 29.96,
+            "peakPssKiB": 124832,
+            "samples": 3
+          },
+          "thermalMax": 0,
+          "singleSession": true,
+          "decoder": "c2.android.av1-dav1d.decoder",
+          "service": {
+            "seconds": 9.09,
+            "avgPercent": 59.08,
+            "peakPssKiB": 93221,
+            "samples": 4
+          }
+        },
+        "http-1080p2997": {
+          "seeks": 1,
+          "strictRejection": "decoder.unavailable",
+          "afterSeekMs": 8384,
+          "http": [
+            200,
+            206,
+            206,
+            200,
+            200,
+            206,
+            206,
+            200,
+            206,
+            206,
+            206
+          ],
+          "endMs": 7975,
+          "completed": true,
+          "passed": true,
+          "colors": [
+            16717824,
+            55040,
+            4095,
+            16777215
+          ],
+          "app": {
+            "seconds": 5.027,
+            "avgPercent": 38.07,
+            "peakPssKiB": 144528,
+            "samples": 2
+          },
+          "thermalMax": 0,
+          "singleSession": true,
+          "decoder": "c2.android.av1-dav1d.decoder",
+          "service": {
+            "seconds": 6.45,
+            "avgPercent": 68.99,
+            "peakPssKiB": 88257,
+            "samples": 3
+          }
+        }
+      }
+    },
+    "soak": {
+      "description": "Public session, repeated seeks and resource sampling",
+      "apkSha256": "01793f736f9cf15aca6d523da72268375cdd07ee4c64c63b5e2f1062f7a4b595",
+      "absentBefore": true,
+      "absentAfter": true,
+      "cases": {
+        "public-1080p2997-soak": {
+          "seeks": 3,
+          "error": "StateError",
+          "code": "resource.exhausted",
+          "passed": false,
+          "colors": [
+            16717824,
+            55040,
+            4095,
+            16777215,
+            55040,
+            4095,
+            16777215,
+            55040,
+            4095,
+            16777215,
+            55040,
+            4095,
+            16777215
+          ],
+          "unchangedSeekSamples": 4,
+          "below90": 0,
+          "speedFromLog": 1.02069,
+          "minimumSpeed": 0.99658,
+          "medianSpeed": 1.00875,
+          "app": {
+            "seconds": 40.007,
+            "avgPercent": 34.67,
+            "peakPssKiB": 124465,
+            "samples": 9
+          },
+          "thermalMax": 0,
+          "singleSession": true,
+          "decoder": "c2.android.av1-dav1d.decoder",
+          "service": {
+            "seconds": 29.72,
+            "avgPercent": 71.97,
+            "peakPssKiB": 99206,
+            "samples": 4
+          }
+        }
+      }
+    },
+    "diagnosis": {
+      "description": "Repeat with CPU and pump counters",
+      "apkSha256": "453496864e29132fff1c67d83a03d47615cd790318b602933cba3d0dafb62d74",
+      "absentBefore": true,
+      "absentAfter": true,
+      "cases": {
+        "public-1080p2997-soak": {
+          "seeks": 3,
+          "error": "StateError",
+          "code": "resource.exhausted",
+          "passed": false,
+          "colors": [
+            16717824,
+            55040,
+            4095,
+            16777215,
+            54784,
+            4095,
+            16777215,
+            54784,
+            4095,
+            16777215,
+            55040,
+            4095,
+            16777215
+          ],
+          "unchangedSeekSamples": 3,
+          "below90": 0,
+          "speedFromLog": 1.00537,
+          "minimumSpeed": 1.00503,
+          "medianSpeed": 1.00503,
+          "app": {
+            "seconds": 35.07,
+            "avgPercent": 32.2,
+            "peakPssKiB": 122964,
+            "samples": 8
+          },
+          "thermalMax": 0,
+          "singleSession": true,
+          "decoder": "c2.android.av1-dav1d.decoder",
+          "service": {
+            "seconds": 20.01,
+            "avgPercent": 64.52,
+            "peakPssKiB": 97281,
+            "samples": 3
+          }
+        }
+      }
+    },
+    "sustained": {
+      "description": "AV1 polling and budget optimization, public session",
+      "apkSha256": "32a407587a555b2d5da10e096651690f48e87be434b0dcbfcd447b388ee0c9f2",
+      "absentBefore": true,
+      "absentAfter": true,
+      "cases": {
+        "public-1080p2997-soak": {
+          "seeks": 8,
+          "error": "StateError",
+          "code": "resource.exhausted",
+          "passed": false,
+          "colors": [
+            16717824,
+            55040,
+            4095,
+            16777215,
+            54784,
+            4095,
+            16777215,
+            55040,
+            4095,
+            16777215,
+            54784,
+            4095,
+            16777215,
+            55040,
+            4095,
+            16777215,
+            55040,
+            4095,
+            16777215,
+            54784,
+            4095,
+            16777215,
+            55040,
+            4095,
+            16777215,
+            55040,
+            4095,
+            16777215
+          ],
+          "unchangedSeekSamples": 10,
+          "below90": 0,
+          "speedFromLog": 1.01044,
+          "minimumSpeed": 0.98842,
+          "medianSpeed": 0.99629,
+          "app": {
+            "seconds": 95.025,
+            "avgPercent": 47.58,
+            "peakPssKiB": 124044,
+            "samples": 20
+          },
+          "thermalMax": 0,
+          "singleSession": true,
+          "decoder": "c2.android.av1-dav1d.decoder",
+          "service": {
+            "seconds": 90.1,
+            "avgPercent": 98.53,
+            "peakPssKiB": 101414,
+            "samples": 10
+          }
+        }
+      }
+    },
+    "paced-run": {
+      "description": "Nonblocking AV1 codec polling backoff and immediate PCM retry delay",
+      "apkSha256": "bcc94eb0d2f66c8a7c1d7c4bf8720a6188a42a1c4de65704d1812dec91f3ba67",
+      "absentBefore": true,
+      "absentAfter": true,
+      "cases": {
+        "public-1080p2997-soak": {
+          "seeks": 7,
+          "error": "StateError",
+          "code": "resource.exhausted",
+          "passed": false,
+          "colors": [
+            16717824,
+            55040,
+            4095,
+            16777215,
+            54784,
+            4095,
+            16777215,
+            55040,
+            4095,
+            16777215,
+            54784,
+            4095,
+            16777215,
+            55040,
+            4095,
+            16777215,
+            55040,
+            4095,
+            16777215,
+            55040,
+            4095,
+            16777215,
+            54784,
+            4095,
+            16777215
+          ],
+          "unchangedSeekSamples": 8,
+          "below90": 0,
+          "speedFromLog": 0.99674,
+          "minimumSpeed": 0.91624,
+          "medianSpeed": 1.00032,
+          "app": {
+            "seconds": 80.099,
+            "avgPercent": 45.61,
+            "peakPssKiB": 128094,
+            "samples": 17
+          },
+          "thermalMax": 0,
+          "singleSession": true,
+          "decoder": "c2.android.av1-dav1d.decoder",
+          "service": {
+            "seconds": 70.61,
+            "avgPercent": 94.0,
+            "peakPssKiB": 100777,
+            "samples": 8
+          }
+        }
+      }
+    },
+    "film-short": {
+      "description": "Final release 24000/1001, plus 30000/1001 rejection",
+      "apkSha256": "d610f156600cb87756b3238c692b615561ca9937fa59e9c85a7a0a86df2ca537",
+      "absentBefore": true,
+      "absentAfter": true,
+      "cases": {
+        "1080p23976": {
+          "seeks": 0,
+          "endMs": 11899,
+          "completed": true,
+          "passed": true,
+          "colors": [
+            16717824,
+            55040,
+            4095,
+            16777215
+          ],
+          "frames": 288,
+          "increasingPts": true,
+          "skewMs": [
+            -29.333,
+            17.334,
+            46.0
+          ],
+          "within70": 288,
+          "medianIntervalMs": 39,
+          "under8ms": 1,
+          "maxIntervalMs": 69,
+          "toneHz": 997.13,
+          "app": {
+            "seconds": 10.064,
+            "avgPercent": 25.78,
+            "peakPssKiB": 118787,
+            "samples": 3
+          },
+          "thermalMax": 0,
+          "singleSession": true,
+          "decoder": "c2.android.av1-dav1d.decoder",
+          "service": {
+            "seconds": 9.15,
+            "avgPercent": 51.26,
+            "peakPssKiB": 89539,
+            "samples": 4
+          },
+          "spanUs": 11970000,
+          "finalHeadUs": 11946666
+        },
+        "public-1080p23976": {
+          "seeks": 0,
+          "endMs": 11885,
+          "completed": true,
+          "passed": true,
+          "colors": [
+            16717824,
+            55040,
+            4095,
+            16777215
+          ],
+          "app": {
+            "seconds": 10.051,
+            "avgPercent": 25.26,
+            "peakPssKiB": 118676,
+            "samples": 3
+          },
+          "thermalMax": 0,
+          "singleSession": true,
+          "decoder": "c2.android.av1-dav1d.decoder",
+          "service": {
+            "seconds": 9.12,
+            "avgPercent": 51.64,
+            "peakPssKiB": 90038,
+            "samples": 4
+          }
+        },
+        "http-1080p23976": {
+          "seeks": 1,
+          "strictRejection": "decoder.unavailable",
+          "afterSeekMs": 8426,
+          "http": [
+            200,
+            206,
+            206,
+            200,
+            200,
+            206,
+            206,
+            200,
+            206,
+            206,
+            206
+          ],
+          "endMs": 7847,
+          "completed": true,
+          "passed": true,
+          "colors": [
+            16717824,
+            55040,
+            4095,
+            16777215
+          ],
+          "app": {
+            "seconds": 5.007,
+            "avgPercent": 31.58,
+            "peakPssKiB": 148151,
+            "samples": 2
+          },
+          "thermalMax": 0,
+          "singleSession": true,
+          "decoder": "c2.android.av1-dav1d.decoder",
+          "service": {
+            "seconds": 6.38,
+            "avgPercent": 48.59,
+            "peakPssKiB": 87857,
+            "samples": 3
+          }
+        },
+        "1080p2997": {
+          "code": "decoder.unavailable",
+          "passed": false,
+          "colors": []
+        },
+        "public-1080p2997": {
+          "code": "decoder.unavailable",
+          "passed": false,
+          "colors": []
+        },
+        "http-1080p2997": {
+          "code": "decoder.unavailable",
+          "passed": false,
+          "colors": []
+        }
+      }
+    },
+    "film-soak": {
+      "description": "Final release 24000/1001 public session with repeated seeks",
+      "apkSha256": "d610f156600cb87756b3238c692b615561ca9937fa59e9c85a7a0a86df2ca537",
+      "absentBefore": true,
+      "absentAfter": true,
+      "cases": {
+        "public-1080p23976-soak": {
+          "seeks": 53,
+          "endMs": 600090,
+          "completed": false,
+          "passed": true,
+          "colors": [
+            16717824,
+            55040,
+            4095,
+            16777215,
+            55040,
+            4095,
+            16777215,
+            55040,
+            4095,
+            16777215,
+            55040,
+            4095,
+            16777215,
+            55040,
+            4095,
+            16777215,
+            55040,
+            4095,
+            16777215,
+            55040,
+            4095,
+            16777215,
+            55040,
+            4095,
+            16777215,
+            55040,
+            4095,
+            16777215,
+            55040,
+            4095,
+            16777215,
+            55040,
+            4095,
+            16777215,
+            55040,
+            4095,
+            16777215,
+            55040,
+            4095,
+            16777215,
+            55040,
+            4095,
+            16777215,
+            55040,
+            4095,
+            16777215,
+            55040,
+            4095,
+            16777215,
+            55040,
+            4095,
+            16777215,
+            55040,
+            4095,
+            16777215,
+            55040,
+            4095,
+            16777215,
+            55040,
+            4095,
+            16777215,
+            55040,
+            4095,
+            16777215,
+            55040,
+            4095,
+            16777215,
+            55040,
+            4095,
+            16777215,
+            55040,
+            4095,
+            16777215,
+            55040,
+            4095,
+            16777215,
+            55040,
+            4095,
+            16777215,
+            55040,
+            4095,
+            16777215,
+            55040,
+            4095,
+            16777215,
+            55040,
+            4095,
+            16777215,
+            55040,
+            4095,
+            16777215,
+            55040,
+            4095,
+            16777215,
+            55040,
+            4095,
+            16777215,
+            55040,
+            4095,
+            16777215,
+            55040,
+            4095,
+            16777215,
+            55040,
+            4095,
+            16777215,
+            55040,
+            4095,
+            16777215,
+            55040,
+            4095,
+            16777215,
+            55040,
+            4095,
+            16777215,
+            55040,
+            4095,
+            16777215,
+            55040,
+            4095,
+            16777215,
+            55040,
+            4095,
+            16777215,
+            55040,
+            4095,
+            16777215,
+            55040,
+            4095,
+            16777215,
+            55040,
+            4095,
+            16777215,
+            55040,
+            4095,
+            16777215,
+            55040,
+            4095,
+            16777215,
+            55040,
+            4095,
+            16777215,
+            55040,
+            4095,
+            16777215,
+            55040,
+            4095,
+            16777215,
+            55040,
+            4095,
+            16777215,
+            55040,
+            4095,
+            16777215,
+            55040,
+            4095,
+            16777215,
+            55040,
+            4095,
+            16777215,
+            55040,
+            4095,
+            16777215
+          ],
+          "unchangedSeekSamples": 65,
+          "below90": 0,
+          "speedFromLog": 1.00885,
+          "minimumSpeed": 0.90741,
+          "medianSpeed": 1.0012,
+          "advancedMs": 327703,
+          "measuredMs": 324829,
+          "app": {
+            "seconds": 595.073,
+            "avgPercent": 47.39,
+            "peakPssKiB": 121979,
+            "samples": 120
+          },
+          "thermalMax": 0,
+          "singleSession": true,
+          "decoder": "c2.android.av1-dav1d.decoder",
+          "service": {
+            "seconds": 589.58,
+            "avgPercent": 92.48,
+            "peakPssKiB": 102977,
+            "samples": 60
+          }
+        }
+      }
+    },
+    "controls": {
+      "description": "Fractional repeat and existing AV1 and AVC controls",
+      "apkSha256": "d610f156600cb87756b3238c692b615561ca9937fa59e9c85a7a0a86df2ca537",
+      "absentBefore": true,
+      "absentAfter": true,
+      "cases": {
+        "1080p23976": {
+          "seeks": 0,
+          "endMs": 11894,
+          "completed": true,
+          "passed": true,
+          "colors": [
+            16717824,
+            55040,
+            4095,
+            16777215
+          ],
+          "frames": 288,
+          "increasingPts": true,
+          "skewMs": [
+            -43.333,
+            16.8335,
+            46.0
+          ],
+          "within70": 288,
+          "medianIntervalMs": 39,
+          "under8ms": 3,
+          "maxIntervalMs": 87,
+          "toneHz": 997.13,
+          "app": {
+            "seconds": 10.059,
+            "avgPercent": 25.62,
+            "peakPssKiB": 116222,
+            "samples": 3
+          },
+          "thermalMax": 0,
+          "singleSession": true,
+          "decoder": "c2.android.av1-dav1d.decoder",
+          "service": {
+            "seconds": 9.18,
+            "avgPercent": 50.54,
+            "peakPssKiB": 91661,
+            "samples": 4
+          },
+          "spanUs": 11970000,
+          "finalHeadUs": 11946666
+        },
+        "1080p30": {
+          "seeks": 0,
+          "endMs": 11870,
+          "completed": true,
+          "passed": true,
+          "colors": [
+            16717824,
+            55040,
+            4095,
+            16777215
+          ],
+          "frames": 360,
+          "increasingPts": true,
+          "skewMs": [
+            -52.333,
+            14.334,
+            43.0
+          ],
+          "within70": 360,
+          "medianIntervalMs": 35,
+          "under8ms": 3,
+          "maxIntervalMs": 54,
+          "toneHz": 997.13,
+          "app": {
+            "seconds": 10.04,
+            "avgPercent": 29.73,
+            "peakPssKiB": 116884,
+            "samples": 3
+          },
+          "thermalMax": 0,
+          "singleSession": true,
+          "decoder": "c2.android.av1-dav1d.decoder",
+          "service": {
+            "seconds": 9.18,
+            "avgPercent": 62.2,
+            "peakPssKiB": 92134,
+            "samples": 4
+          },
+          "spanUs": 11967000,
+          "finalHeadUs": 11946666
+        },
+        "1080": {
+          "seeks": 0,
+          "endMs": 11881,
+          "completed": true,
+          "passed": true,
+          "colors": [
+            16717824,
+            55040,
+            4095,
+            16777215
+          ],
+          "frames": 288,
+          "increasingPts": true,
+          "skewMs": [
+            -31.666,
+            17.667,
+            46.667
+          ],
+          "within70": 288,
+          "medianIntervalMs": 38,
+          "under8ms": 2,
+          "maxIntervalMs": 83,
+          "toneHz": 997.13,
+          "app": {
+            "seconds": 10.047,
+            "avgPercent": 25.57,
+            "peakPssKiB": 116655,
+            "samples": 3
+          },
+          "thermalMax": 0,
+          "singleSession": true,
+          "decoder": "c2.android.av1-dav1d.decoder",
+          "service": {
+            "seconds": 9.19,
+            "avgPercent": 51.8,
+            "peakPssKiB": 90186,
+            "samples": 4
+          },
+          "spanUs": 11958000,
+          "finalHeadUs": 11946666
+        },
+        "720p30": {
+          "seeks": 0,
+          "endMs": 11883,
+          "completed": true,
+          "passed": true,
+          "colors": [
+            16717824,
+            55040,
+            4095,
+            16777215
+          ],
+          "frames": 360,
+          "increasingPts": true,
+          "skewMs": [
+            -28.0,
+            15.667,
+            43.0
+          ],
+          "within70": 360,
+          "medianIntervalMs": 34,
+          "under8ms": 2,
+          "maxIntervalMs": 56,
+          "toneHz": 997.13,
+          "app": {
+            "seconds": 10.049,
+            "avgPercent": 28.87,
+            "peakPssKiB": 113422,
+            "samples": 3
+          },
+          "thermalMax": 0,
+          "singleSession": true,
+          "decoder": "c2.android.av1-dav1d.decoder",
+          "service": {
+            "seconds": 9.16,
+            "avgPercent": 81.55,
+            "peakPssKiB": 51206,
+            "samples": 4
+          },
+          "spanUs": 11967000,
+          "finalHeadUs": 11946666
+        },
+        "720": {
+          "seeks": 0,
+          "endMs": 11879,
+          "completed": true,
+          "passed": true,
+          "colors": [
+            16717824,
+            55040,
+            4095,
+            16777215
+          ],
+          "frames": 288,
+          "increasingPts": true,
+          "skewMs": [
+            -13.0,
+            17.167,
+            53.0
+          ],
+          "within70": 288,
+          "medianIntervalMs": 39,
+          "under8ms": 0,
+          "maxIntervalMs": 70,
+          "toneHz": 997.13,
+          "app": {
+            "seconds": 10.047,
+            "avgPercent": 25.88,
+            "peakPssKiB": 114935,
+            "samples": 3
+          },
+          "thermalMax": 0,
+          "singleSession": true,
+          "decoder": "c2.android.av1-dav1d.decoder",
+          "service": {
+            "seconds": 9.12,
+            "avgPercent": 61.84,
+            "peakPssKiB": 50714,
+            "samples": 4
+          },
+          "spanUs": 11958000,
+          "finalHeadUs": 11946666
+        },
+        "http-1080p30": {
+          "seeks": 1,
+          "strictRejection": "decoder.unavailable",
+          "afterSeekMs": 8483,
+          "http": [
+            200,
+            206,
+            206,
+            200,
+            200,
+            206,
+            206,
+            200,
+            206,
+            206,
+            206
+          ],
+          "endMs": 7553,
+          "completed": true,
+          "passed": true,
+          "colors": [
+            16717824,
+            55040,
+            4095,
+            16777215
+          ],
+          "app": {
+            "seconds": 5.017,
+            "avgPercent": 40.14,
+            "peakPssKiB": 148739,
+            "samples": 2
+          },
+          "thermalMax": 0,
+          "singleSession": true,
+          "decoder": "c2.android.av1-dav1d.decoder",
+          "service": {
+            "seconds": 5.81,
+            "avgPercent": 61.62,
+            "peakPssKiB": 91251,
+            "samples": 3
+          }
+        },
+        "public-gapspeed": {
+          "seeks": 0,
+          "endMs": 8541,
+          "completed": true,
+          "passed": true,
+          "colors": [
+            16717824,
+            55040,
+            4095,
+            16777215
+          ],
+          "app": {
+            "seconds": 5.087,
+            "avgPercent": 30.06,
+            "peakPssKiB": 121182,
+            "samples": 2
+          },
+          "thermalMax": 0,
+          "singleSession": true,
+          "decoder": "c2.android.av1-dav1d.decoder",
+          "service": {
+            "seconds": 5.88,
+            "avgPercent": 90.82,
+            "peakPssKiB": 50861,
+            "samples": 3
+          }
+        },
+        "public-delaypause": {
+          "seeks": 0,
+          "endMs": 12893,
+          "completed": true,
+          "passed": true,
+          "colors": [
+            16717824,
+            55040,
+            4095,
+            16777215
+          ],
+          "app": {
+            "seconds": 10.048,
+            "avgPercent": 27.22,
+            "peakPssKiB": 122563,
+            "samples": 3
+          },
+          "thermalMax": 0,
+          "singleSession": true,
+          "decoder": "c2.android.av1-dav1d.decoder",
+          "service": {
+            "seconds": 11.89,
+            "avgPercent": 78.55,
+            "peakPssKiB": 52209,
+            "samples": 5
+          }
+        },
+        "controlgap": {
+          "seeks": 0,
+          "endMs": 12011,
+          "completed": true,
+          "passed": true,
+          "colors": [
+            16646144,
+            65024,
+            255,
+            16777215,
+            65024,
+            255,
+            65024,
+            255
+          ],
+          "frames": 288,
+          "increasingPts": true,
+          "medianIntervalMs": 42,
+          "under8ms": 0,
+          "maxIntervalMs": 128,
+          "app": {
+            "seconds": 10.07,
+            "avgPercent": 26.34,
+            "peakPssKiB": 116013,
+            "samples": 3
+          },
+          "thermalMax": 0,
+          "singleSession": true,
+          "decoder": "c2.mtk.avc.decoder",
+          "service": {
+            "seconds": 11.94,
+            "avgPercent": 0.0,
+            "peakPssKiB": 13251,
+            "samples": 5
+          }
+        },
+        "softwarelate": {
+          "seeks": 0,
+          "endMs": 12007,
+          "completed": true,
+          "passed": true,
+          "colors": [
+            15666446,
+            912398,
+            1052657,
+            15526892,
+            912398,
+            1052657,
+            912398,
+            1052657
+          ],
+          "frames": 7,
+          "increasingPts": true,
+          "medianIntervalMs": 28.0,
+          "under8ms": 0,
+          "maxIntervalMs": 44,
+          "app": {
+            "seconds": 10.066,
+            "avgPercent": 24.51,
+            "peakPssKiB": 158216,
+            "samples": 3
+          },
+          "thermalMax": 0,
+          "singleSession": true,
+          "decoder": "ffmpeg-h264",
+          "service": {
+            "seconds": 9.23,
+            "avgPercent": 0.0,
+            "peakPssKiB": 13253,
+            "samples": 4
+          }
+        }
+      }
+    }
+  }
+}

@@ -86,6 +86,24 @@ class YlSoftwareDecodeBudgetTest {
         assertFailsWith<YlBoundaryException> { sample(2102, 552) }
     }
 
+    @Test fun concurrentBudgetsUseTheirOwnBoundariesAfterHistoryEviction() {
+        val pool = YlSoftwareDecodePool()
+        val long = YlSoftwareDecodeBudget(limits.copy(windowNs = 5000, maxCpuNs = 2500), pool)
+        val short = YlSoftwareDecodeBudget(limits, pool)
+        fun sample(time: Long, cpu: Long) = long.observe { YlSoftwareDecodeObservation(time, cpu, 0, true) }
+        for (i in 0L..6L) sample(1000 + 1000 * i, 250 * i)
+        assertEquals(2000L, pool.history.first().monotonicNs)
+        assertFalse(long.cpuPressure)
+        // Only the short window is under pressure. At 7300 the CPU
+        // counter at its left edge (6300) interpolates to 1325.
+        sample(7200, 1700)
+        assertTrue(long.cpuPressure)
+        sample(7300, 1825)
+        assertFailsWith<YlBoundaryException> { sample(7301, 1827) }
+        long.close()
+        short.close()
+    }
+
     @Test fun pressureClearsAfterTheBurstLeavesTheWindow() {
         val budget = YlSoftwareDecodeBudget(limits, YlSoftwareDecodePool())
         fun sample(time: Long, cpu: Long) = budget.observe { YlSoftwareDecodeObservation(time, cpu, 0, true) }

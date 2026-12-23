@@ -187,7 +187,7 @@ internal class YlNativeFallbackEngine(
         val stream = video ?: return
         val native = requireSession()
         presentationClock = audioOutput?.let {
-            YlVideoPresentationClock(if (paceAv1Output) 1_000_000L / stream.fpsNumerator else 0L)
+            YlVideoPresentationClock(if (paceAv1Output) YlPlatformAv1.frameDurationUs(stream) else 0L)
         }
         if (videoPath == YlNativeVideoPath.PLATFORM_AV1) {
             val permit = YlPlatformAv1.acquire(context).also { decodeMonitor = it }
