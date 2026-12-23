@@ -1,0 +1,339 @@
+package dev.ylplayer.yl_player_android
+
+import android.os.SystemClock
+import androidx.media3.common.C
+import androidx.media3.common.Format
+import androidx.media3.common.MediaItem
+import androidx.media3.common.PlaybackParameters
+import androidx.media3.common.PlaybackException
+import androidx.media3.common.Player
+import androidx.media3.common.Timeline
+import androidx.media3.common.TrackGroup
+import androidx.media3.common.Tracks
+import androidx.media3.exoplayer.DecoderCounters
+import androidx.media3.exoplayer.ExoPlaybackException
+import androidx.media3.exoplayer.analytics.AnalyticsListener
+import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
+import dev.ylplayer.yl_player_android.pigeon.AndroidLivePlaybackMode
+import dev.ylplayer.yl_player_android.pigeon.AndroidMediaFormat
+import dev.ylplayer.yl_player_android.pigeon.AndroidPlaybackStatus
+import dev.ylplayer.yl_player_android.pigeon.AndroidStreamIntent
+import dev.ylplayer.yl_player_android.pigeon.AndroidVideoConstraintsMessage
+import org.mockito.Mockito.*
+import kotlin.test.*
+
+class YlCoreFrameHealthTest {
+    @Test fun `pause during live buffering freezes stall time until play is requested again`() =
+        withCore(coreSource = source().copy(format = AndroidMediaFormat.HLS, intent = AndroidStreamIntent.LIVE)) { core, player, events ->
+            ready(core, player)
+            core.field("hasPlayed", true)
+            val collector = core.value("metricsCollector") as YlMetricsCollector
+            collector.start(0, false)
+            collector.ready(100)
+            fun event(now: Long): AnalyticsListener.EventTime {
+                `when`(SystemClock.elapsedRealtime()).thenReturn(now)
+                return AnalyticsListener.EventTime(now, Timeline.EMPTY, 0, null, 0, Timeline.EMPTY, 0, null, 0, 0)
+            }
+            `when`(player.playbackState).thenReturn(Player.STATE_BUFFERING)
+            core.onPlaybackStateChanged(event(500), Player.STATE_BUFFERING)
+            assertEquals(AndroidPlaybackStatus.BUFFERING, events.lastSnapshot().status)
+            `when`(player.playWhenReady).thenReturn(false)
+            core.onPlayWhenReadyChanged(event(700), false, Player.PLAY_WHEN_READY_CHANGE_REASON_USER_REQUEST)
+            assertEquals(AndroidPlaybackStatus.PAUSED, events.lastSnapshot().status)
+            assertFalse(events.lastSnapshot().decoderReadyWhilePaused)
+            core.onPlaybackStateChanged(event(3_000), Player.STATE_BUFFERING)
+            assertEquals(AndroidPlaybackStatus.PAUSED, events.lastSnapshot().status)
+            assertEquals(200L, events.lastSnapshot().metrics.rebufferDurationMs)
+
+            `when`(player.playWhenReady).thenReturn(true)
+            core.onPlayWhenReadyChanged(event(4_000), true, Player.PLAY_WHEN_READY_CHANGE_REASON_USER_REQUEST)
+            assertEquals(AndroidPlaybackStatus.BUFFERING, events.lastSnapshot().status)
+            `when`(player.playbackState).thenReturn(Player.STATE_READY)
+            core.onPlaybackStateChanged(event(4_500), Player.STATE_READY)
+            assertEquals(700L, events.lastSnapshot().metrics.rebufferDurationMs)
+            assertEquals(700L, core.value("rebufferDurationMs"))
+        }
+
+    @Test fun `slow HLS playback does not consume the next allowed live edge seek`() =
+        withCore(coreSource = source().copy(format = AndroidMediaFormat.HLS, intent = AndroidStreamIntent.LIVE)) { core, player, _ ->
+            ready(core, player)
+            core.field("liveMode", AndroidLivePlaybackMode.LOW_LATENCY)
+            `when`(player.currentLiveOffset).thenReturn(60_000L)
+            core.setPlaybackSpeed(0.5)
+            tick(core, 1_000)
+            verify(player, never()).seekToDefaultPosition()
+            core.setPlaybackSpeed(1.0)
+            tick(core, 2_000)
+            verify(player).seekToDefaultPosition()
+            tick(core, 3_000)
+            verify(player, times(1)).seekToDefaultPosition()
+        }
+
+    @Test fun `HTTP FLV backlog cannot exhaust recovery while user speed prevents reconnect`() =
+        withCore(coreSource = source().copy(format = AndroidMediaFormat.FLV, intent = AndroidStreamIntent.LIVE)) { core, player, events ->
+            ready(core, player)
+            core.field("liveMode", AndroidLivePlaybackMode.LOW_LATENCY)
+            core.field("reconnectCount", 3)
+            `when`(player.bufferedPosition).thenReturn(60_000L)
+            core.setPlaybackSpeed(0.5)
+            tick(core, 1_000)
+            assertTrue(events.none { it is YlEngineEvent.Failed })
+            core.setPlaybackSpeed(1.0)
+            tick(core, 2_000)
+            assertEquals(1, events.filterIsInstance<YlEngineEvent.Failed>().size)
+        }
+
+    @Test fun `DASH prewarming does not turn normal handoff drops into sustained frame pressure`() =
+        withCore(coreSource = source().copy(format = AndroidMediaFormat.DASH)) { core, player, _ ->
+            val event = ready(core, player)
+            var current = DecoderCounters()
+            core.onVideoEnabled(event, current)
+            tick(core, 0)
+            repeat(2) { window ->
+                repeat(8) {
+                    current.renderedOutputBufferCount = 4
+                    current.droppedBufferCount = 1
+                    val next = DecoderCounters()
+                    core.onVideoEnabled(event, next)
+                    // The playing renderer continues until the Period boundary.
+                    current.renderedOutputBufferCount = 89
+                    core.onVideoDisabled(event, current)
+                    current = next
+                }
+                tick(core, (window + 1) * 30_000L)
+            }
+            assertEquals(0, core.value("adaptiveDowngradeCount"))
+            assertEquals(YlVideoFrameCounts(1424, 16, true), core.value("healthWindowFrames"))
+        }
+
+    @Test fun `memory pressure cannot downgrade a low DASH output just because high is first in the set`() =
+        checkAdaptivePressure(AndroidMediaFormat.DASH)
+
+    @Test fun `memory pressure cannot downgrade a low HLS output just because high is first in the set`() =
+        checkAdaptivePressure(AndroidMediaFormat.HLS)
+
+    private fun checkAdaptivePressure(mediaFormat: AndroidMediaFormat) =
+        withCore(coreSource = source().copy(format = mediaFormat)) { core, player, _ ->
+            val event = ready(core, player)
+            val high = Format.Builder().setId("high").setSampleMimeType("video/avc")
+                .setWidth(640).setHeight(360).setAverageBitrate(700000).build()
+            val low = high.buildUpon().setId("low").setWidth(320).setHeight(180).setAverageBitrate(350000).build()
+            val tracks = Tracks(listOf(Tracks.Group(TrackGroup("video", high, low), true,
+                intArrayOf(C.FORMAT_HANDLED, C.FORMAT_HANDLED), booleanArrayOf(true, true))))
+            core.onTracksChanged(event, tracks)
+            core.outputFrame(low)
+            core.handleRunningLowMemory()
+            assertNull(core.value("memoryBitrateCeiling"))
+            assertNull(core.value("adaptiveBitrateCeiling"))
+            assertEquals(0, core.value("adaptiveDowngradeCount"))
+
+            // A real high output must still respond to pressure.
+            core.outputFrame(high)
+            core.handleRunningLowMemory()
+            assertEquals(350000, core.value("memoryBitrateCeiling"))
+            assertNull(core.value("adaptiveBitrateCeiling"))
+            assertEquals(1, core.value("adaptiveDowngradeCount"))
+        }
+
+    @Test fun `moderate trim keeps recovered DASH adaptive until running low pressure arrives`() =
+        withCore(coreSource = source().copy(format = AndroidMediaFormat.DASH)) { core, player, _ ->
+            ready(core, player)
+            val control = core.value("loadControl") as YlAdaptiveLoadControl
+            val budget = control.targetBufferBytes
+            val selector = core.value("trackSelector") as YlFixedVideoTrackSelector
+            clearInvocations(selector)
+            fun trim(level: Int) = handleAndroidTrimMemory(level, core::handleRunningLowMemory, core::releaseForLifecycle)
+
+            trim(5)
+            trim(9)
+            assertEquals(budget / 4 * 3, control.targetBufferBytes)
+            assertNull(core.value("memoryBitrateCeiling"))
+            assertEquals(0, core.value("adaptiveDowngradeCount"))
+            verify(selector, never()).buildUponParameters()
+
+            // A moderate warning must not consume the cooldown for a subsequent low warning.
+            trim(10)
+            assertEquals(1_000_000, core.value("memoryBitrateCeiling"))
+            assertEquals(1, core.value("adaptiveDowngradeCount"))
+            trim(5)
+            assertEquals(1_000_000, core.value("memoryBitrateCeiling"))
+            assertEquals(budget / 4 * 3, control.targetBufferBytes)
+        }
+
+    @Test fun `foreground restores ABR eligibility with the memory budget and keeps host limits`() =
+        checkMemoryRestore(AndroidMediaFormat.HLS, host = 2_500_000)
+
+    @Test fun `foreground keeps the decoder ceiling that preceded a DASH memory downgrade`() =
+        checkMemoryRestore(AndroidMediaFormat.DASH, decoder = 2_000_000)
+
+    @Test fun `foreground keeps an independent rebuffer limit after a memory downgrade`() =
+        checkMemoryRestore(AndroidMediaFormat.HLS, rebuffer = 2_000_000)
+
+    private fun checkMemoryRestore(format: AndroidMediaFormat, host: Int? = null,
+        decoder: Int? = null, rebuffer: Int? = null) =
+        withCore(coreSource = source().copy(format = format)) { core, player, _ ->
+            ready(core, player)
+            val control = core.value("loadControl") as YlAdaptiveLoadControl
+            val budget = control.targetBufferBytes
+            val selector = core.value("trackSelector") as YlFixedVideoTrackSelector
+            val builder = mock(DefaultTrackSelector.Parameters.Builder::class.java, RETURNS_SELF)
+            doReturn(mock(DefaultTrackSelector.Parameters::class.java)).`when`(builder).build()
+            doReturn(builder).`when`(selector).buildUponParameters()
+            core.field("adaptiveBitrateCeiling", decoder)
+            core.field("rebufferBitrateCeiling", rebuffer)
+            core.setVideoConstraints(AndroidVideoConstraintsMessage(maxBitrate = host?.toLong()))
+            clearInvocations(builder)
+            core.handleRunningLowMemory()
+            verify(builder).setMaxVideoBitrate(1_000_000)
+            assertTrue(control.targetBufferBytes < budget)
+            core.releaseForLifecycle()
+            clearInvocations(builder)
+            core.restoreAfterForeground()
+            assertEquals(budget, control.targetBufferBytes)
+            verify(builder).setMaxVideoBitrate(host ?: decoder ?: rebuffer ?: Int.MAX_VALUE)
+            assertEquals(decoder, core.value("adaptiveBitrateCeiling"))
+            assertEquals(rebuffer, core.value("rebufferBitrateCeiling"))
+            assertEquals(1, core.value("adaptiveDowngradeCount"))
+        }
+
+    @Test fun `HLS decoder recovery maps failing video to aggregate bandwidth and retries only once`() =
+        withCore(coreSource = source().copy(format = AndroidMediaFormat.HLS)) { core, player, _ ->
+            val event = ready(core, player)
+            val low = Format.Builder().setSampleMimeType("video/avc")
+                .setWidth(320).setHeight(180).setAverageBitrate(414000).build()
+            val high = low.buildUpon().setWidth(640).setHeight(360).setAverageBitrate(764000).build()
+            core.onTracksChanged(event, Tracks(listOf(Tracks.Group(TrackGroup("video", low, high), true,
+                intArrayOf(C.FORMAT_HANDLED, C.FORMAT_HANDLED), booleanArrayOf(true, true)))))
+            core.outputFrame(low.buildUpon().setAverageBitrate(350000).build())
+            assertEquals(414000, core.value("selectedVideoBitrate"))
+            val failure = ExoPlaybackException.createForRenderer(IllegalStateException(), "video", 0,
+                high.buildUpon().setAverageBitrate(700000).build(), C.FORMAT_HANDLED, false,
+                PlaybackException.ERROR_CODE_DECODER_INIT_FAILED)
+            core.onPlayerError(event, failure)
+            assertEquals(414000, core.value("adaptiveBitrateCeiling"))
+            assertEquals("opening", core.value("status"))
+            core.onPlayerError(event, failure)
+            assertEquals("error", core.value("status"))
+            verify(player, times(1)).prepare()
+        }
+
+    @Test fun `actual frames at high speed prevent false adaptive downgrade from a wall clock estimate`() {
+        checkWindows(renderedPerWindow = 1350, droppedPerWindow = 50, expectedDowngrades = 0)
+    }
+
+    @Test fun `low actual output cannot be hidden by fictional rendered frames during a stall`() {
+        checkWindows(renderedPerWindow = 100, droppedPerWindow = 6, expectedDowngrades = 1)
+    }
+
+    @Test fun `paused time and old frames are discarded before the next health window`() = withCore { core, player, _ ->
+        val event = ready(core, player)
+        val decoder = DecoderCounters()
+        core.onVideoEnabled(event, decoder)
+        tick(core, 0)
+        decoder.renderedOutputBufferCount = 100
+        decoder.droppedBufferCount = 10
+        tick(core, 30_000) // One unhealthy window, not yet a downgrade.
+        `when`(player.playWhenReady).thenReturn(false)
+        core.onPlayWhenReadyChanged(event, false, Player.PLAY_WHEN_READY_CHANGE_REASON_USER_REQUEST)
+        tick(core, 300_000)
+        `when`(player.playWhenReady).thenReturn(true)
+        core.onPlayWhenReadyChanged(event, true, Player.PLAY_WHEN_READY_CHANGE_REASON_USER_REQUEST)
+        tick(core, 301_000)
+        assertEquals(0, core.value("adaptiveDowngradeCount"))
+        decoder.renderedOutputBufferCount = 200
+        decoder.droppedBufferCount = 20
+        tick(core, 330_000) // First fresh unhealthy window, not the second old one.
+        assertEquals(0, core.value("adaptiveDowngradeCount"))
+    }
+
+    @Test fun `ongoing rebuffer duration is not counted again in subsequent windows`() = withCore { core, player, _ ->
+        ready(core, player)
+        core.field("bufferingStartedAtMs", 0L)
+        core.field("status", "buffering")
+        tick(core, 0)
+        tick(core, 30_000)
+        assertEquals(30_000L, core.value("healthWindowRebufferDurationMs"))
+        // Buffering ends one second into the next window: only that second belongs to it.
+        core.field("rebufferDurationMs", 31_000L)
+        core.field("bufferingStartedAtMs", null)
+        core.field("status", "playing")
+        tick(core, 60_000)
+        assertEquals(0, core.value("adaptiveDowngradeCount"))
+    }
+
+    @Test fun `foreground preparation does not count as a stall for adaptive quality`() = withCore { core, player, _ ->
+        val event = ready(core, player)
+        (core.value("metricsCollector") as YlMetricsCollector).start(0, true)
+        core.onPlaybackStateChanged(event, Player.STATE_READY)
+        core.releaseForLifecycle()
+        core.restoreAfterForeground()
+        core.onPlaybackStateChanged(event, Player.STATE_BUFFERING)
+        assertNull(core.value("bufferingStartedAtMs"))
+        assertEquals(0, core.value("rebufferCount"))
+        core.onPlaybackStateChanged(event, Player.STATE_READY)
+        core.onPlaybackStateChanged(event, Player.STATE_BUFFERING)
+        assertNotNull(core.value("bufferingStartedAtMs"))
+        assertEquals(1, core.value("rebufferCount"))
+    }
+
+    @Test fun `repeated stalls do not pin auto quality after sustained recovery`() = withCore { core, player, _ ->
+        val event = ready(core, player)
+        val decoder = DecoderCounters()
+        core.onVideoEnabled(event, decoder)
+        core.field("hostQualityConstraint", AndroidQualityConstraint(maxBitrate = 2_500_000))
+        `when`(player.bufferedPosition).thenReturn(10_000L)
+        val selector = core.value("trackSelector") as YlFixedVideoTrackSelector
+        val builder = androidx.media3.exoplayer.trackselection.DefaultTrackSelector.Parameters.Builder()
+        `when`(selector.buildUponParameters()).thenReturn(builder)
+        tick(core, 0)
+        for (window in 1..2) {
+            core.field("rebufferCount", 2 * window)
+            decoder.renderedOutputBufferCount += 600
+            tick(core, 30_000L * window)
+        }
+        assertEquals(1_000_000, builder.build().maxVideoBitrate)
+        core.field("selectedVideoBitrate", 1_000_000)
+        decoder.renderedOutputBufferCount += 600
+        tick(core, 90_000)
+        assertEquals(1_000_000, builder.build().maxVideoBitrate)
+        decoder.renderedOutputBufferCount += 600
+        tick(core, 120_000)
+        assertEquals(2_500_000, builder.build().maxVideoBitrate)
+        assertEquals(1, core.value("adaptiveDowngradeCount"))
+        verify(player, never()).stop()
+    }
+
+    private fun checkWindows(renderedPerWindow: Int, droppedPerWindow: Int, expectedDowngrades: Int) = withCore { core, player, _ ->
+        val event = ready(core, player)
+        val decoder = DecoderCounters()
+        core.onVideoEnabled(event, decoder)
+        tick(core, 0)
+        for (window in 1..2) {
+            decoder.renderedOutputBufferCount = renderedPerWindow * window
+            decoder.droppedBufferCount = droppedPerWindow * window
+            tick(core, 30_000L * window)
+        }
+        assertEquals(expectedDowngrades, core.value("adaptiveDowngradeCount"))
+        verify(player, never()).setPlaybackSpeed(anyFloat())
+        verify(player, never()).stop()
+    }
+
+    private fun ready(core: YlMedia3Core, player: androidx.media3.exoplayer.ExoPlayer): AnalyticsListener.EventTime {
+        core.field("active", true)
+        core.field("hasBeenReady", true)
+        core.field("status", "playing")
+        core.field("selectedVideoBitrate", 2_000_000)
+        core.field("availableVideoBitrates", listOf(2_000_000, 1_000_000))
+        `when`(player.playWhenReady).thenReturn(true)
+        `when`(player.playbackParameters).thenReturn(PlaybackParameters(1.5f))
+        val item = MediaItem.Builder().setMediaId("test").build()
+        `when`(player.currentMediaItem).thenReturn(item)
+        return AnalyticsListener.EventTime(0, Timeline.EMPTY, 0, null, 0, Timeline.EMPTY, 0, null, 0, 0)
+    }
+
+    private fun tick(core: YlMedia3Core, now: Long) {
+        `when`(SystemClock.elapsedRealtime()).thenReturn(now)
+        (core.value("positionTicker") as Runnable).run()
+    }
+    private fun YlMedia3Core.value(name: String): Any? = javaClass.getDeclaredField(name).apply { isAccessible = true }.get(this)
+}

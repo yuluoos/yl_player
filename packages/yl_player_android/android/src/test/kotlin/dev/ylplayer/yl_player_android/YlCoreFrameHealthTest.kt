@@ -23,6 +23,57 @@ import org.mockito.Mockito.*
 import kotlin.test.*
 
 class YlCoreFrameHealthTest {
+    @Test fun `timestamped sliding HLS uses the published edge when the device clock lags`() =
+        withCore(coreSource = source().copy(format = AndroidMediaFormat.HLS, intent = AndroidStreamIntent.AUTOMATIC)) { core, player, events ->
+            ready(core, player)
+            `when`(player.isCurrentMediaItemLive).thenReturn(true)
+            `when`(player.isCurrentMediaItemDynamic).thenReturn(true)
+            `when`(player.duration).thenReturn(36_000L)
+            `when`(player.currentPosition).thenReturn(21_000L)
+            core.setLivePlaybackMode(AndroidLivePlaybackMode.LOW_LATENCY, 1L)
+            for ((raw, expected) in listOf(C.TIME_UNSET to null, -45_000L to 15_000L, 500L to 15_000L, 17_000L to 17_000L)) {
+                `when`(player.currentLiveOffset).thenReturn(raw)
+                core.emitState()
+                val snapshot = events.lastSnapshot()
+                assertEquals(expected, snapshot.timeline.liveOffsetMs)
+                assertEquals(expected, snapshot.metrics.liveOffsetMs)
+                assertEquals(expected?.let { it <= 2_000L }, snapshot.timeline.isAtLiveEdge)
+                assertFalse(core.snapshotRestorePoint().liveEdge)
+            }
+            `when`(player.currentLiveOffset).thenReturn(-45_000L)
+            core.setPlaybackSpeed(0.5)
+            tick(core, 1_000)
+            verify(player, never()).seekToDefaultPosition()
+            core.setPlaybackSpeed(1.0)
+            tick(core, 2_000)
+            verify(player).seekToDefaultPosition()
+        }
+
+    @Test fun `HLS offset floor requires a known moving live window and valid position`() =
+        withCore(coreSource = source().copy(format = AndroidMediaFormat.HLS, intent = AndroidStreamIntent.LIVE)) { core, player, events ->
+            ready(core, player)
+            `when`(player.currentLiveOffset).thenReturn(-500L)
+            `when`(player.duration).thenReturn(36_000L)
+            `when`(player.currentPosition).thenReturn(21_000L)
+            `when`(player.isCurrentMediaItemLive).thenReturn(true)
+            `when`(player.isCurrentMediaItemDynamic).thenReturn(false)
+            fun checkZero() {
+                core.emitState()
+                assertEquals(0L, events.lastSnapshot().timeline.liveOffsetMs)
+            }
+            checkZero()
+            `when`(player.isCurrentMediaItemDynamic).thenReturn(true)
+            `when`(player.isCurrentMediaItemLive).thenReturn(false)
+            checkZero()
+            `when`(player.isCurrentMediaItemLive).thenReturn(true)
+            `when`(player.currentPosition).thenReturn(C.TIME_UNSET)
+            checkZero()
+            `when`(player.currentPosition).thenReturn(37_000L)
+            checkZero()
+            `when`(player.duration).thenReturn(C.TIME_UNSET)
+            checkZero()
+        }
+
     @Test fun `pause during live buffering freezes stall time until play is requested again`() =
         withCore(coreSource = source().copy(format = AndroidMediaFormat.HLS, intent = AndroidStreamIntent.LIVE)) { core, player, events ->
             ready(core, player)

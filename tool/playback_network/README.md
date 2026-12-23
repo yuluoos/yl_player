@@ -306,6 +306,21 @@ with matching selected tracks. Keep the managed run as a separate control.
 Use a fresh run ID and server for every repeat. A successful client assertion
 alone cannot show whether both outages interrupted active requests.
 
+For the [Android automatic HLS regression](../../docs/superpowers/reports/2026-12-23-android-auto-hls.md), add
+`--dart-define=YL_ABR_AUTO_DETECT=true` to `android_hls_abr_test.dart`
+to omit both the format and the stream intent. Repeat with default and managed
+network policies. Omit this flag for the explicit HLS VOD control.
+This flag is independent of `YL_ABR_MODE`, which controls track selection.
+
+For the live control, run `live_fixture.py --protocol hls --hls-catch-up`
+with a fresh `--run-id` and `--output`. Reverse the printed port over USB.
+Run `integration_test/android_hls_catch_up_test.dart` with the server's
+loopback URL in `YL_LIVE_URL`, once with the same automatic detection flag
+and once without it. Record the difference between the publisher and device
+clocks without adjusting either clock. Check the eight half-speed hold samples
+and recovery at normal speed. The reported offset measures distance to the
+live edge and cannot establish end-to-end display latency.
+
 The server limits aggregate throughput to 46 kB/s from 7 to 24 seconds
 and disconnects active and incoming requests at 11 and 19 seconds for
 1.2 seconds each. Confirm that each outage actually interrupted requests.

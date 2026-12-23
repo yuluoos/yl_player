@@ -16,7 +16,13 @@ python3 -B -m unittest discover -s tool/playback_benchmark -p test_release_readi
 
 ## 2026-12-23 发布复核
 
-产品源码清单 `05c9ecb0` 对应 102 行。当前 52 行通过，50 行仍阻止发布。
+产品源码清单 `ab683a79` 对应 102 行。当前 52 行通过，50 行仍阻止发布。
+其中 22 行待完成整组验证，28 行缺少外部条件。Android 仍有 14 组待完成。
+[Android 自动识别 HLS 弱网与直播追帧](../../docs/superpowers/reports/2026-12-23-android-auto-hls.md)
+记录了只传地址的点播在连续断开下由两次再缓冲降到零，以及设备时钟落后时的直播追帧修复。
+真实网络切换、其他设备档位和物理出屏延迟仍需验收。
+
+产品源码清单 `05c9ecb0` 对应 102 行。当时 52 行通过，50 行仍阻止发布。
 其中 22 行待完成整组验证，28 行缺少外部条件。
 [Android 低延迟自适应点播连续断网复测](../../docs/superpowers/reports/2026-12-23-android-vod-retry.md)
 默认策略下，旧版 DASH 和 HLS 再缓冲分别为 3117 和 2958 毫秒。修复后各跑三次，均无再缓冲。

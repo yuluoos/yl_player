@@ -8,6 +8,7 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.common.util.Util
 import androidx.media3.datasource.DefaultDataSource
+import androidx.media3.datasource.TransferListener
 import androidx.media3.datasource.okhttp.OkHttpDataSource
 import androidx.media3.exoplayer.dash.DashMediaSource
 import androidx.media3.exoplayer.hls.HlsMediaSource
@@ -53,7 +54,12 @@ internal class YlMediaSourceFactory(source: AndroidSourceMessage, network: Netwo
     val mediaRetryCount get() = loaderPolicy.getMinimumLoadableRetryCount(C.DATA_TYPE_MEDIA)
     private val dashGapGroups = YlDashGapGroups()
     fun isDashGapGroup(group: androidx.media3.common.TrackGroup) = dashGapGroups.contains(group)
-    fun create(context: Context, item: MediaItem, limitProgressiveReadAhead: Boolean = false): MediaSource {
+    fun create(
+        context: Context,
+        item: MediaItem,
+        limitProgressiveReadAhead: Boolean = false,
+        hlsTransferListener: TransferListener? = null,
+    ): MediaSource {
         rtmp?.let { return ProgressiveMediaSource.Factory(it.factory(), ExtractorsFactory { arrayOf(FlvExtractor()) })
             .setLoadErrorHandlingPolicy(loaderPolicy).createMediaSource(item) }
         val dataSources = if (http == null) DefaultDataSource.Factory(context)
@@ -63,6 +69,9 @@ internal class YlMediaSourceFactory(source: AndroidSourceMessage, network: Netwo
             item.localConfiguration?.uri?.path?.lowercase()?.endsWith(".m3u8") == true
         val dash = item.localConfiguration?.mimeType == "application/dash+xml" ||
             item.localConfiguration?.uri?.path?.lowercase()?.endsWith(".mpd") == true
+        // Keep Media3's shared listener attached. The session-local estimator
+        // observes the same transfers without issuing another request.
+        if (hls && hlsTransferListener != null) dataSources.setTransferListener(hlsTransferListener)
         // Preserve the established DRM route. The programme PCM/window adapters
         // are for clear sources and must not replace its supplied DRM manager.
         return if (dash && drmManager != null) DashMediaSource.Factory(dataSources)

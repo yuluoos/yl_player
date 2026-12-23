@@ -10,6 +10,8 @@ import androidx.media3.exoplayer.analytics.PlayerId
 import androidx.media3.exoplayer.source.MediaSource.MediaPeriodId
 import androidx.media3.exoplayer.source.TrackGroupArray
 import androidx.media3.exoplayer.trackselection.ExoTrackSelection
+import androidx.media3.exoplayer.upstream.DefaultBandwidthMeter
+import dev.ylplayer.yl_player_android.pigeon.AndroidStreamIntent
 import org.mockito.Mockito.*
 import kotlin.test.*
 
@@ -25,6 +27,68 @@ class YlSpeedLoadControlTest {
         `when`(video.trackGroup).thenReturn(group)
         `when`(video.length()).thenReturn(2)
         return video
+    }
+
+    @Test fun `automatic HLS uses the local estimate only for confirmed static windows`() {
+        val shared = mock(DefaultBandwidthMeter::class.java)
+        val vod = mock(DefaultBandwidthMeter::class.java)
+        `when`(shared.bitrateEstimate).thenReturn(3_000_000L)
+        `when`(vod.bitrateEstimate).thenReturn(310_000L)
+        val meter = YlAutoHlsMeter(shared, vod)
+        assertEquals(3_000_000L, meter.bitrateEstimate)
+        for (other in listOf(
+            Timeline.EMPTY,
+            parameters(0, 1f, placeholder = true).timeline,
+            parameters(0, 1f, live = true).timeline,
+            parameters(0, 1f, dynamic = true).timeline,
+        )) {
+            meter.update(parameters(0, 1f).timeline)
+            assertEquals(310_000L, meter.bitrateEstimate)
+            assertEquals(310_000L, meter.estimate(999L))
+            meter.update(other)
+            assertEquals(3_000_000L, meter.bitrateEstimate)
+            assertEquals(999L, meter.estimate(999L))
+        }
+    }
+
+    @Test fun `auto detected HLS only reads ahead after the timeline confirms adaptive VOD`() {
+        val source = YlPlaybackPolicy.classifySource("network", false, "automatic", "https://example.invalid/v.M3U8?q=1")
+        val low = YlBufferRequest.automatic().copy(mode = "lowLatency")
+        val reserve = adaptiveVodReserve(source, AndroidStreamIntent.AUTOMATIC, false, low, false, false)
+        val control = YlAdaptiveLoadControl(YlBufferProfile(1_000, 5_000, 24 * 1024 * 1024),
+            adaptiveVodReserve = reserve)
+        val selection = videoSelection()
+        control.onTracksSelected(parameters(0, 1f), TrackGroupArray.EMPTY, arrayOf(selection))
+        assertFalse(control.shouldContinueLoading(parameters(5_000, 1f, unknown = true)))
+        assertFalse(control.shouldContinueLoading(parameters(5_000, 1f, placeholder = true)))
+        assertFalse(control.shouldContinueLoading(parameters(5_000, 1f, dynamic = true)))
+        assertTrue(control.shouldContinueLoading(parameters(9_999, 1f)))
+        assertFalse(control.shouldContinueLoading(parameters(5_000, 1f, live = true)))
+        assertFalse(control.shouldContinueLoading(parameters(5_000, 1f, ad = true)))
+        `when`(selection.length()).thenReturn(1)
+        control.onTracksSelected(parameters(0, 1f), TrackGroupArray.EMPTY, arrayOf(selection))
+        assertFalse(control.shouldContinueLoading(parameters(5_000, 1f)))
+    }
+
+    @Test fun `automatic HLS keeps explicit limits and unrelated sources unchanged`() {
+        val low = YlBufferRequest.automatic().copy(mode = "lowLatency")
+        fun reserve(source: YlSourceClass = YlSourceClass.HLS_LIVE,
+                    intent: AndroidStreamIntent = AndroidStreamIntent.AUTOMATIC,
+                    dash: Boolean = false, buffer: YlBufferRequest = low,
+                    managed: Boolean = false, drm: Boolean = false) =
+            adaptiveVodReserve(source, intent, dash, buffer, managed, drm)
+        assertEquals(YlAdaptiveVodReserve.PLATFORM_RETRY, reserve())
+        assertEquals(YlAdaptiveVodReserve.SWITCH, reserve(managed = true))
+        assertEquals(YlAdaptiveVodReserve.NONE, reserve(intent = AndroidStreamIntent.LIVE))
+        assertEquals(YlAdaptiveVodReserve.NONE, reserve(drm = true))
+        assertEquals(YlAdaptiveVodReserve.NONE, reserve(buffer = low.copy(maxBufferMs = 3_000)))
+        assertEquals(YlAdaptiveVodReserve.NONE, reserve(buffer = YlBufferRequest.automatic()))
+        assertEquals(YlAdaptiveVodReserve.NONE, reserve(YlSourceClass.LOCAL))
+        assertEquals(YlAdaptiveVodReserve.NONE, reserve(YlSourceClass.NETWORK_VOD))
+        assertEquals(YlAdaptiveVodReserve.NONE, reserve(YlSourceClass.HTTP_FLV_LIVE))
+        assertEquals(YlAdaptiveVodReserve.PLATFORM_RETRY, reserve(YlSourceClass.NETWORK_VOD, dash = true))
+        assertEquals(YlAdaptiveVodReserve.NONE, reserve(YlSourceClass.NETWORK_VOD, dash = true, drm = true))
+        assertEquals(YlAdaptiveVodReserve.SWITCH, reserve(intent = AndroidStreamIntent.ON_DEMAND, drm = true))
     }
 
     @Test fun `platform retries have transfer headroom without stacking on speed read ahead`() {
@@ -156,7 +220,7 @@ class YlSpeedLoadControlTest {
     }
 
     private fun parameters(ms: Long, speed: Float, live: Boolean = false, dynamic: Boolean = false,
-        unknown: Boolean = false, ad: Boolean = false): LoadControl.Parameters {
+        unknown: Boolean = false, ad: Boolean = false, placeholder: Boolean = false): LoadControl.Parameters {
         val timeline = if (unknown) Timeline.EMPTY else mock(Timeline::class.java).also { timeline ->
             `when`(timeline.windowCount).thenReturn(1)
             `when`(timeline.getIndexOfPeriod("period")).thenReturn(0)
@@ -166,6 +230,7 @@ class YlSpeedLoadControlTest {
             `when`(timeline.getWindow(eq(0), any(Timeline.Window::class.java), eq(0L))).thenAnswer {
                 (it.arguments[1] as Timeline.Window).apply {
                     isDynamic = dynamic
+                    isPlaceholder = placeholder
                     liveConfiguration = if (live) MediaItem.LiveConfiguration.Builder().build() else null
                 }
             }

@@ -8,6 +8,7 @@ import androidx.media3.exoplayer.LoadControl
 import androidx.media3.exoplayer.analytics.PlayerId
 import androidx.media3.exoplayer.upstream.Allocator
 import androidx.media3.exoplayer.upstream.DefaultAllocator
+import dev.ylplayer.yl_player_android.pigeon.AndroidStreamIntent
 import kotlin.math.max
 import kotlin.math.min
 
@@ -19,6 +20,31 @@ internal enum class YlAdaptiveVodReserve(val ms: Int) {
     // 2 s for the resumed audio/video transfers on a constrained connection.
     PLATFORM_RETRY(5_000),
 }
+
+// HLS_LIVE also covers auto-detected .m3u8 files. The load control checks
+// the actual window and selected video tracks before applying this reserve.
+internal fun adaptiveVodReserve(
+    sourceClass: YlSourceClass,
+    intent: AndroidStreamIntent,
+    dash: Boolean,
+    buffer: YlBufferRequest,
+    managed: Boolean,
+    protectedContent: Boolean,
+): YlAdaptiveVodReserve {
+    if (buffer.mode != "lowLatency" || intent == AndroidStreamIntent.LIVE) return YlAdaptiveVodReserve.NONE
+    val hls = sourceClass == YlSourceClass.HLS_LIVE
+    val dashVod = dash && sourceClass == YlSourceClass.NETWORK_VOD
+    if (!hls && !dashVod) return YlAdaptiveVodReserve.NONE
+    if (protectedContent || buffer.maxBufferMs != null) {
+        return if (hls && intent == AndroidStreamIntent.ON_DEMAND) YlAdaptiveVodReserve.SWITCH
+            else YlAdaptiveVodReserve.NONE
+    }
+    return if (managed) YlAdaptiveVodReserve.SWITCH else YlAdaptiveVodReserve.PLATFORM_RETRY
+}
+
+@OptIn(UnstableApi::class)
+internal val Timeline.Window.isStaticVod: Boolean
+    get() = !isPlaceholder && !isLive && !isDynamic
 
 internal fun shouldContinueLoading(
     bufferedMs: Long,
@@ -142,7 +168,7 @@ internal class YlAdaptiveLoadControl(
         if (index == C.INDEX_UNSET) return false
         parameters.timeline.getPeriod(index, period, false)
         parameters.timeline.getWindow(period.windowIndex, window, 0L)
-        return !window.isLive && !window.isDynamic
+        return window.isStaticVod
     }
 
     override fun shouldStartPlayback(parameters: LoadControl.Parameters): Boolean =

@@ -19,11 +19,30 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.analytics.AnalyticsListener
 import androidx.media3.exoplayer.hls.HlsMediaSource
+import androidx.media3.exoplayer.upstream.BandwidthMeter
 import androidx.media3.exoplayer.upstream.DefaultBandwidthMeter
 import dev.ylplayer.yl_player_android.pigeon.*
 import android.view.Surface
 import kotlin.math.max
 import kotlin.math.roundToInt
+
+@OptIn(UnstableApi::class)
+internal class YlAutoHlsMeter(
+    private val shared: BandwidthMeter,
+    val vod: DefaultBandwidthMeter,
+) : BandwidthMeter by shared {
+    // A .m3u8 URL alone cannot distinguish live from VOD. The application
+    // looper receives timelines while track selection reads on the playback thread.
+    @Volatile private var staticVod = false
+
+    fun update(timeline: Timeline) {
+        staticVod = timeline.windowCount == 1 && timeline.getWindow(0, Timeline.Window(), 0L).isStaticVod
+    }
+
+    fun estimate(sharedEstimate: Long): Long = if (staticVod) vod.bitrateEstimate else sharedEstimate
+
+    override fun getBitrateEstimate(): Long = estimate(shared.bitrateEstimate)
+}
 
 @OptIn(UnstableApi::class)
 internal fun lowLatencyHlsMeter(
@@ -35,6 +54,11 @@ internal fun lowLatencyHlsMeter(
     // HLS_LIVE also classifies HLS VOD. Keep the shared meter for live and other modes.
     if (sourceClass != YlSourceClass.HLS_LIVE || intent != AndroidStreamIntent.ON_DEMAND ||
         bufferMode != "lowLatency") return null
+    return createHlsVodMeter(context)
+}
+
+@OptIn(UnstableApi::class)
+private fun createHlsVodMeter(context: Context): DefaultBandwidthMeter {
     // Media3 weights a transfer by sqrt(bytes). With a short buffer,
     // let a slow 64 KiB sample reach the median before several more segments
     // are requested. A small playlist or audio sample alone cannot do that.
@@ -90,9 +114,13 @@ internal class YlMedia3Core(
         !source.locator.substringBefore('?').substringBefore('#').endsWith(".m3u8", ignoreCase = true) &&
         (sourceClass == YlSourceClass.LOCAL || sourceClass == YlSourceClass.NETWORK_VOD)
     private val hlsMeter = lowLatencyHlsMeter(context, sourceClass, source.intent, configuration.bufferMode)
-    private val lowLatencyDashVod = dashAudio && protectedDrm == null &&
-        sourceClass == YlSourceClass.NETWORK_VOD && configuration.bufferMode == "lowLatency" &&
-        configuration.maxBufferMs == null
+    private val reserve = adaptiveVodReserve(
+        sourceClass, source.intent, dashAudio, configuration.bufferRequest(), managedNetwork, protectedDrm != null,
+    )
+    private val autoHlsMeter = if (sourceClass == YlSourceClass.HLS_LIVE &&
+        source.intent == AndroidStreamIntent.AUTOMATIC && reserve != YlAdaptiveVodReserve.NONE) {
+        YlAutoHlsMeter(DefaultBandwidthMeter.getSingletonInstance(context), createHlsVodMeter(context))
+    } else null
     private val loadControl = YlAdaptiveLoadControl(
         YlPlaybackPolicy.effectiveBufferProfile(
             deviceProfile.tier,
@@ -101,11 +129,7 @@ internal class YlMedia3Core(
             memoryClassMb = deviceProfile.signals.memoryClassMb,
         ),
         backBufferDurationUs = if (useMiTvPlatformRate) 2_000_000L else 0L,
-        adaptiveVodReserve = when {
-            hlsMeter == null && !lowLatencyDashVod -> YlAdaptiveVodReserve.NONE
-            managedNetwork || protectedDrm != null || configuration.maxBufferMs != null -> YlAdaptiveVodReserve.SWITCH
-            else -> YlAdaptiveVodReserve.PLATFORM_RETRY
-        },
+        adaptiveVodReserve = reserve,
     )
     private val trackSelector = YlFixedVideoTrackSelector(context, loadControl)
     private val sourceFactory = YlMediaSourceFactory(source, configuration.network, protectedDrm, networkBytes, dashDecoderSizing) { retry ->
@@ -269,7 +293,7 @@ internal class YlMedia3Core(
             .setMediaCodecSelector(protectedSelector ?: YlPolicyCodecSelector(decoderPolicy, evidence = decoderEvidence))
         exoPlayer = ExoPlayer.Builder(context, renderersFactory)
             .setLooper(handler.looper)
-            .apply { hlsMeter?.let { setBandwidthMeter(it) } }
+            .apply { (hlsMeter ?: autoHlsMeter)?.let { setBandwidthMeter(it) } }
             // Queued codec work can outlast Media3's 500 ms default on the playback
             // thread. Allow the same time as surface detach for both handoff and
             // final release. A timeout still permanently quarantines the output.
@@ -606,7 +630,8 @@ internal class YlMedia3Core(
                 .setMinPlaybackSpeed(1f).setMaxPlaybackSpeed(1f).build())
             .build()
 
-        val mediaSource = sourceFactory.create(context, mediaItem, limitProgressiveReadAhead = useMiTvPlatformRate)
+        val mediaSource = sourceFactory.create(context, mediaItem, limitProgressiveReadAhead = useMiTvPlatformRate,
+            hlsTransferListener = autoHlsMeter?.vod)
         cancelFocusGrace()
         stallWatchdog.cancel()
         stopped = false
@@ -1451,8 +1476,18 @@ internal class YlMedia3Core(
         emitState()
     }
 
-    private fun normalizedLiveOffset(): Long? = if (rtmp) null else exoPlayer.currentLiveOffset
-        .takeUnless { it == C.TIME_UNSET }?.coerceAtLeast(0)
+    private fun normalizedLiveOffset(): Long? {
+        if (rtmp) return null
+        val measured = exoPlayer.currentLiveOffset.takeUnless { it == C.TIME_UNSET }?.coerceAtLeast(0L) ?: return null
+        if (!isNetworkHls || !exoPlayer.isCurrentMediaItemLive ||
+            !exoPlayer.isCurrentMediaItemDynamic) return measured
+        // A device clock behind PROGRAM-DATE-TIME can put the calculated edge
+        // before already published segments. Both positions below use the same
+        // moving window, so their difference is a clock-independent lower bound.
+        val duration = exoPlayer.duration
+        val position = exoPlayer.currentPosition
+        return if (position in 0L..duration) max(measured, duration - position) else measured
+    }
 
     private fun timeline(): AndroidTimelineMessage {
         val observedPosition = if (active) max(0L, exoPlayer.currentPosition) else savedPositionMs
@@ -1534,9 +1569,13 @@ internal class YlMedia3Core(
     override fun onAudioEnabled(eventTime: AnalyticsListener.EventTime, decoderCounters: androidx.media3.exoplayer.DecoderCounters) {
         if (isCurrentEvent(eventTime)) metricsCollector.audioEnabled()
     }
+    override fun onTimelineChanged(timeline: Timeline, reason: Int) {
+        autoHlsMeter?.update(timeline)
+    }
+
     override fun onBandwidthEstimate(eventTime: AnalyticsListener.EventTime, totalLoadTimeMs: Int, totalBytesLoaded: Long, bitrateEstimate: Long) {
         if (!isCurrentEvent(eventTime)) return
-        metricsCollector.bandwidth(bitrateEstimate)
+        metricsCollector.bandwidth(autoHlsMeter?.estimate(bitrateEstimate) ?: bitrateEstimate)
         speedDiagnostics.transfer(eventTime.realtimeMs, totalLoadTimeMs, totalBytesLoaded)
     }
 

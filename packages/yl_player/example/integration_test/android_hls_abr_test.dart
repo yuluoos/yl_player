@@ -40,14 +40,17 @@ void main() {
         : YlNetworkPolicy.managed(
             readTimeout: Duration(milliseconds: readTimeoutMs),
           );
+    const autoDetect = bool.fromEnvironment('YL_ABR_AUTO_DETECT');
     final clock = Stopwatch()..start();
     final session = await player.load(
-      YlNetworkSource(
-        uri,
-        format: YlMediaFormat.hls,
-        intent: YlStreamIntent.onDemand,
-        networkPolicy: networkPolicy,
-      ),
+      autoDetect
+          ? YlNetworkSource(uri, networkPolicy: networkPolicy)
+          : YlNetworkSource(
+              uri,
+              format: YlMediaFormat.hls,
+              intent: YlStreamIntent.onDemand,
+              networkPolicy: networkPolicy,
+            ),
       options: YlLoadOptions(
         bufferStrategy: const YlBufferStrategy.lowLatency(),
         videoConstraints: mode == 'caps'

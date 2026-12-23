@@ -16,12 +16,15 @@ void main() {
     expect(uri.path, '/live.m3u8');
     final player = await appleController(tester);
     await player.setVolume(0);
+    const autoDetect = bool.fromEnvironment('YL_ABR_AUTO_DETECT');
     final session = await player.load(
-      YlNetworkSource(
-        uri,
-        format: YlMediaFormat.hls,
-        intent: YlStreamIntent.live,
-      ),
+      autoDetect
+          ? YlNetworkSource(uri)
+          : YlNetworkSource(
+              uri,
+              format: YlMediaFormat.hls,
+              intent: YlStreamIntent.live,
+            ),
       options: const YlLoadOptions(
         bufferStrategy: YlBufferStrategy.lowLatency(),
       ),
