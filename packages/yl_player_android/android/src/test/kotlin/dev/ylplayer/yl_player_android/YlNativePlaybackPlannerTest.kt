@@ -66,10 +66,11 @@ class YlNativePlaybackPlannerTest {
         checkFractionalAv1(1280, 720, 24000, 5)
         checkFractionalAv1(1280, 720, 30000, 5)
         checkFractionalAv1(1920, 1080, 24000, 8)
+        checkFractionalAv1(1920, 1080, 30000, 8)
     }
 
     @Test fun av1UnmeasuredFractionalProfilesRemainRejected() {
-        assertNull(YlAndroidDecodeProfiles.av1Level(1920, 1080, 30000, 1001))
+        assertNull(YlAndroidDecodeProfiles.av1Level(1920, 1080, 60000, 1001))
         assertNull(YlAndroidDecodeProfiles.av1Level(320, 180, 24000, 1001))
         assertNull(YlAndroidDecodeProfiles.av1Level(1280, 720, 60000, 1001))
         assertNull(YlAndroidDecodeProfiles.av1Level(1280, 720, 30000, 1000))
@@ -96,6 +97,14 @@ class YlNativePlaybackPlannerTest {
         assertFalse(accepts(stream.copy(fpsNumerator = numerator * 2, fpsDenominator = 2002)))
         assertFalse(accepts(stream.copy(frameRate = numerator / 1000.0, fpsDenominator = 1000)))
         assertFalse(accepts(stream.copy(fpsDenominator = 0)))
+    }
+
+    @Test fun av1PressureDelayChargesWorkAndNeverAddsCatchUpDebt() {
+        assertEquals(16L, YlPlatformAv1.pressureDelayMs(33_366L, null, 0L))
+        assertEquals(33L, YlPlatformAv1.pressureDelayMs(33_366L, 0L, 0L))
+        assertEquals(24L, YlPlatformAv1.pressureDelayMs(33_366L, 1_000_000L, 10_000_000L))
+        assertEquals(0L, YlPlatformAv1.pressureDelayMs(33_333L, 0L, 33_333_000L))
+        assertEquals(0L, YlPlatformAv1.pressureDelayMs(33_366L, 0L, 200_000_000L))
     }
 
     @Test fun av1ClockInterpolatesAtMostOneFrameAtTheActualRate() {

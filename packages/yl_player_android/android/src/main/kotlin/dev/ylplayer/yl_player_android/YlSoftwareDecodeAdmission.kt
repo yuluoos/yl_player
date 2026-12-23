@@ -36,10 +36,12 @@ internal object YlAndroidDecodeProfiles {
 
     // Main 8-bit 4:2:0. Values are AV1 seq_level_idx_0, not level numbers.
     fun av1Level(width: Int, height: Int, numerator: Int, denominator: Int): Int? = when {
-        // Match the exact demuxer ratio. 30000/1001 is only qualified at 720p.
-        width == 1280 && height == 720 && denominator == 1001 &&
-            (numerator == 24000 || numerator == 30000) -> 5
-        width == 1920 && height == 1080 && numerator == 24000 && denominator == 1001 -> 8
+        // Match the exact demuxer ratio, never a rounded 24 or 30 fps.
+        denominator == 1001 && (numerator == 24000 || numerator == 30000) -> when {
+            width == 1280 && height == 720 -> 5
+            width == 1920 && height == 1080 -> 8
+            else -> null
+        }
         denominator != 1 -> null
         width == 320 && height == 180 && numerator == 24 -> 0
         width == 1280 && height == 720 && (numerator == 24 || numerator == 25 || numerator == 30) -> 5

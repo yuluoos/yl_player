@@ -132,6 +132,7 @@ internal class YlPlatformVideoDecoder(
     private var reachedEos = false
     private var queuedEos = false
     private var heldOutput = -1
+    private var lastAv1ReleaseNs: Long? = null
     private var waitingForKeyFrame = false
     private var started = false
     /** Identity of the initialized codec, rather than its discovery candidate. */
@@ -200,8 +201,20 @@ internal class YlPlatformVideoDecoder(
 
     // dav1d needs several inputs before the first picture. Pace decoded
     // output instead of compressed packets. The same worker must keep feeding PCM.
-    fun pumpAv1(pending: ArrayDeque<YlNativePacket>, clockUs: Long, endOfInput: Boolean): Boolean {
-        val rendered = drainOutput(clockUs)
+    fun pumpAv1(
+        pending: ArrayDeque<YlNativePacket>, clockUs: Long, endOfInput: Boolean,
+        normalSpeedNs: Long? = System.nanoTime(),
+    ): Boolean {
+        val now = normalSpeedNs.takeUnless { endOfInput }
+        val last = lastAv1ReleaseNs
+        // Keep feeding input during the short interval before another frame
+        // is due. Never sleep here: the same worker also feeds AudioTrack.
+        val rendered = if (now != null && last != null && now - last in 0L until 12_000_000L) {
+            false
+        } else {
+            lastAv1ReleaseNs = null
+            drainOutput(clockUs, now)
+        }
         if (heldOutput >= 0 || reachedEos || queuedEos || (pending.isEmpty() && !endOfInput)) return rendered
         val index = codec.dequeueInputBuffer(0)
         if (index < 0) return rendered
@@ -268,7 +281,7 @@ internal class YlPlatformVideoDecoder(
         return rendered
     }
 
-    private fun drainOutput(clockUs: Long? = null): Boolean {
+    private fun drainOutput(clockUs: Long? = null, normalSpeedNs: Long? = null): Boolean {
         var rendered = false
         while (!reachedEos) {
             // Keep one codec-owned slot and its BufferInfo until the frame is due.
@@ -300,6 +313,14 @@ internal class YlPlatformVideoDecoder(
                     codec.releaseOutputBuffer(outputIndex, render)
                     if (render) observePresented?.invoke(info.presentationTimeUs)
                     rendered = rendered || render
+                    // At <= 30 fps, even 8 ms late plus 12 ms of early
+                    // tolerance leaves over 13 ms until the next nominal frame.
+                    // Keep draining if behind, changing speed or finishing.
+                    if (render && normalSpeedNs != null && clockUs != null &&
+                        info.presentationTimeUs >= clockUs - 8_000L) {
+                        lastAv1ReleaseNs = normalSpeedNs
+                        return true
+                    }
                 }
             }
         }
@@ -310,6 +331,7 @@ internal class YlPlatformVideoDecoder(
         // Android MediaCodec documents CSD loss on flush before first output.
         resendConfiguration = !observedOutput && configuration.isNotEmpty()
         primedPacket = null
+        lastAv1ReleaseNs = null
         codec.flush(); reachedEos=false; presentationFloorUs=targetUs
         heldOutput = -1
         queuedEos = false

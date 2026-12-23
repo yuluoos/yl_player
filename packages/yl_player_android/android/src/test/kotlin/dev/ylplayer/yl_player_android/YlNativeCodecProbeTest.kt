@@ -164,6 +164,82 @@ class YlNativeCodecProbeTest {
 
     // Reuse the initialized JVM codec fixture to exercise buffer ownership.
     // The device probe covers actual AV1 admission and decoder identity.
+    @Test fun `AV1 releases an on-time frame without asking for a second slot before feeding input`() {
+        withInitializedCodec("OMX.vendor.hevc.decoder") { codec ->
+            YlPlatformVideoDecoder(stream, mock(Surface::class.java), "candidate", byteArrayOf(),
+                decoderPolicy = AndroidDecoderPolicy.HARDWARE_PREFERRED).use { decoder ->
+                val pending = ArrayDeque(listOf(YlNativePacket(0, byteArrayOf(7), 33_367L, 0, 33_367L, false)))
+                `when`(codec.dequeueOutputBuffer(any(), eq(0L))).thenReturn(4, MediaCodec.INFO_TRY_AGAIN_LATER)
+                `when`(codec.dequeueInputBuffer(0)).thenReturn(2)
+                `when`(codec.getInputBuffer(2)).thenReturn(ByteBuffer.allocate(8))
+                assertTrue(decoder.pumpAv1(pending, 0, false))
+                verify(codec).releaseOutputBuffer(4, true)
+                verify(codec).dequeueOutputBuffer(any(), eq(0L))
+                verify(codec).queueInputBuffer(2, 0, 1, 33_367L, 0)
+                assertTrue(pending.isEmpty())
+            }
+        }
+    }
+
+    @Test fun `AV1 defers only an on-time picture poll and still drains EOS and seek output`() {
+        withInitializedCodec("OMX.vendor.hevc.decoder") { codec ->
+            val shown = mutableListOf<Long>()
+            YlPlatformVideoDecoder(stream, mock(Surface::class.java), "candidate", byteArrayOf(),
+                observePresented = { shown += it }, decoderPolicy = AndroidDecoderPolicy.HARDWARE_PREFERRED).use { decoder ->
+                val pending = ArrayDeque<YlNativePacket>()
+                var polls = 0
+                doAnswer {
+                    val info = it.arguments[0] as MediaCodec.BufferInfo
+                    info.presentationTimeUs = when (++polls) {
+                        1 -> 0L
+                        2 -> 33_367L
+                        3 -> 1_000_000L
+                        else -> return@doAnswer MediaCodec.INFO_TRY_AGAIN_LATER
+                    }
+                    polls
+                }.`when`(codec).dequeueOutputBuffer(any(), eq(0L))
+                `when`(codec.dequeueInputBuffer(0)).thenReturn(MediaCodec.INFO_TRY_AGAIN_LATER)
+                assertTrue(decoder.pumpAv1(pending, 0L, false, 0L))
+                assertFalse(decoder.pumpAv1(pending, 10_000L, false, 11_999_999L))
+                assertEquals(1, polls)
+                assertFalse(decoder.pumpAv1(pending, 12_000L, false, 12_000_000L))
+                assertEquals(2, polls)
+                assertTrue(decoder.pumpAv1(pending, 30_000L, false, 30_000_000L))
+                decoder.flush(1_000_000L)
+                assertTrue(decoder.pumpAv1(pending, 1_000_000L, false, 31_000_000L))
+                assertFalse(decoder.pumpAv1(pending, 1_001_000L, true, 32_000_000L))
+                assertEquals(4, polls)
+                assertEquals(listOf(0L, 33_367L, 1_000_000L), shown)
+            }
+        }
+    }
+
+    @Test fun `AV1 keeps draining late pictures and speed changes without a poll delay`() {
+        withInitializedCodec("OMX.vendor.hevc.decoder") { codec ->
+            val shown = mutableListOf<Long>()
+            YlPlatformVideoDecoder(stream, mock(Surface::class.java), "candidate", byteArrayOf(),
+                observePresented = { shown += it }, decoderPolicy = AndroidDecoderPolicy.HARDWARE_PREFERRED).use { decoder ->
+                val pending = ArrayDeque<YlNativePacket>()
+                var polls = 0
+                doAnswer {
+                    val info = it.arguments[0] as MediaCodec.BufferInfo
+                    info.presentationTimeUs = when (++polls) {
+                        1 -> 0L
+                        2 -> 33_367L
+                        3 -> 66_733L
+                        else -> return@doAnswer MediaCodec.INFO_TRY_AGAIN_LATER
+                    }
+                    polls
+                }.`when`(codec).dequeueOutputBuffer(any(), eq(0L))
+                assertTrue(decoder.pumpAv1(pending, 33_367L, false, 0L))
+                assertEquals(listOf(0L, 33_367L), shown)
+                assertTrue(decoder.pumpAv1(pending, 66_733L, false, null))
+                assertEquals(4, polls)
+                assertEquals(listOf(0L, 33_367L, 66_733L), shown)
+            }
+        }
+    }
+
     @Test fun `AV1 backpressure preserves the original packet and queues end of stream only once`() {
         withInitializedCodec("OMX.vendor.hevc.decoder") { codec ->
             YlPlatformVideoDecoder(stream, mock(Surface::class.java), "candidate", byteArrayOf(),

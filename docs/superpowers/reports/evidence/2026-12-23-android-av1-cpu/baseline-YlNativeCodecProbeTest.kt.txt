@@ -1,0 +1,289 @@
+package dev.ylplayer.yl_player_android
+
+import android.media.MediaCodec
+import android.view.Surface
+import dev.ylplayer.yl_player_android.pigeon.AndroidDecoderMode
+import android.media.MediaCodecInfo
+import android.media.MediaFormat
+import dev.ylplayer.yl_player_android.pigeon.AndroidDecoderPolicy
+import java.nio.ByteBuffer
+import kotlin.test.Test
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.assertFailsWith
+import org.mockito.Mockito.*
+
+class YlNativeCodecProbeTest {
+    private val stream = YlNativeStreamInfo(0, YlNativeStreamKind.VIDEO,
+        YlNativeCodec.HEVC, 3840, 2160, 25.0, profile = 2)
+
+    @Test fun `non-strict legacy policies can decode native 4K HEVC without strict hardware proof`() {
+        assertEquals("OMX.MS.HEVC.Decoder", probe(AndroidDecoderPolicy.SYSTEM_DEFAULT))
+        assertEquals("OMX.MS.HEVC.Decoder", probe(AndroidDecoderPolicy.HARDWARE_PREFERRED))
+        assertNull(probe(AndroidDecoderPolicy.HARDWARE_REQUIRED))
+    }
+
+    @Test fun `legacy software names and unsupported Main10 profiles stay rejected`() {
+        assertNull(probe(AndroidDecoderPolicy.HARDWARE_PREFERRED, name = "OMX.google.hevc.decoder"))
+        assertNull(probe(AndroidDecoderPolicy.HARDWARE_PREFERRED, main10 = false))
+        assertNull(probe(AndroidDecoderPolicy.HARDWARE_PREFERRED, formatSupported = false))
+    }
+
+    @Test fun `initialized legacy vendor retains unknown evidence and strict mode releases rejected codec`() {
+        withInitializedCodec("OMX.MS.HEVC.Decoder") { codec ->
+            YlPlatformVideoDecoder(stream, mock(Surface::class.java), "candidate", byteArrayOf(),
+                decoderPolicy = AndroidDecoderPolicy.HARDWARE_PREFERRED).use { decoder ->
+                assertEquals(AndroidDecoderMode.UNKNOWN, decoder.decoderMode)
+                assertEquals("OMX.MS.HEVC.Decoder", decoder.decoderIdentity)
+                verify(codec).start()
+            }
+            verify(codec).release()
+        }
+        withInitializedCodec("OMX.MS.HEVC.Decoder") { codec ->
+            assertFailsWith<YlBoundaryException> {
+                YlPlatformVideoDecoder(stream, mock(Surface::class.java), "candidate", byteArrayOf(),
+                    decoderPolicy = AndroidDecoderPolicy.HARDWARE_REQUIRED)
+            }
+            verify(codec, never()).start()
+            verify(codec).release()
+        }
+    }
+
+    @Test fun `actual software codec is rejected even when discovery returned a vendor candidate`() {
+        withInitializedCodec("OMX.google.hevc.decoder") { codec ->
+            assertFailsWith<YlBoundaryException> {
+                YlPlatformVideoDecoder(stream, mock(Surface::class.java), "candidate", byteArrayOf(),
+                    decoderPolicy = AndroidDecoderPolicy.HARDWARE_PREFERRED)
+            }
+            verify(codec, never()).start()
+            verify(codec).release()
+        }
+    }
+
+    @Test fun `only the known pre-29 HEVC codec needs a surface restart`() {
+        for (api in 24..28) assertTrue(needsLegacyHevcSurfaceRestart("OMX.MS.HEVC.Decoder", api))
+        for (api in 29..36) assertFalse(needsLegacyHevcSurfaceRestart("OMX.MS.HEVC.Decoder", api))
+        assertFalse(needsLegacyHevcSurfaceRestart("OMX.MS.AVC.Decoder", 24))
+        assertFalse(needsLegacyHevcSurfaceRestart("c2.mtk.hevc.decoder", 28))
+    }
+
+    @Test fun `legacy surface change restarts with CSD and waits for a sync sample`() {
+        withInitializedCodec("OMX.MS.HEVC.Decoder") { codec ->
+            val old = mock(Surface::class.java)
+            val next = mock(Surface::class.java)
+            val csd = byteArrayOf(0, 0, 0, 1, 64, 1)
+            YlPlatformVideoDecoder(stream, old, "candidate", csd,
+                decoderPolicy = AndroidDecoderPolicy.HARDWARE_PREFERRED).use { decoder ->
+                assertTrue(decoder.replaceSurface(next, 1000) { needsLegacyHevcSurfaceRestart(it, 28) })
+                val order = inOrder(codec)
+                order.verify(codec).configure(any(MediaFormat::class.java), eq(old), isNull(), eq(0))
+                order.verify(codec).start()
+                order.verify(codec).stop()
+                val format = org.mockito.ArgumentCaptor.forClass(MediaFormat::class.java)
+                order.verify(codec).configure(format.capture(), eq(next), isNull(), eq(0))
+                verify(format.value, atLeastOnce()).setByteBuffer("csd-0", ByteBuffer.wrap(csd))
+                order.verify(codec).start()
+                verify(codec, never()).setOutputSurface(any())
+                val delta = YlNativePacket(0, byteArrayOf(1), 400, 400, 40, false)
+                assertFalse(decoder.consume(delta))
+                assertFalse(decoder.finish())
+                verify(codec, never()).dequeueInputBuffer(anyLong())
+                `when`(codec.dequeueOutputBuffer(any(), anyLong())).thenReturn(MediaCodec.INFO_TRY_AGAIN_LATER)
+                `when`(codec.getInputBuffer(0)).thenReturn(ByteBuffer.allocate(64))
+                decoder.consume(delta.copy(keyFrame = true))
+                verify(codec).queueInputBuffer(0, 0, 1, 400, MediaCodec.BUFFER_FLAG_KEY_FRAME)
+            }
+            verify(codec).release()
+        }
+    }
+
+    @Test fun `failed legacy reconfigure releases codec without a direct surface retry`() {
+        withInitializedCodec("OMX.MS.HEVC.Decoder") { codec ->
+            val next = mock(Surface::class.java)
+            doThrow(IllegalStateException("reconfigure failed")).`when`(codec)
+                .configure(any(MediaFormat::class.java), eq(next), isNull(), eq(0))
+            assertFailsWith<IllegalStateException> {
+                YlPlatformVideoDecoder(stream, mock(Surface::class.java), "candidate", byteArrayOf(),
+                    decoderPolicy = AndroidDecoderPolicy.HARDWARE_PREFERRED).use { decoder ->
+                    decoder.replaceSurface(next, 0) { needsLegacyHevcSurfaceRestart(it, 24) }
+                }
+            }
+            verify(codec, never()).setOutputSurface(any())
+            verify(codec).start()
+            verify(codec).stop()
+            verify(codec).release()
+        }
+    }
+
+    @Test fun `other vendor codec switches surfaces without interrupting decode`() {
+        withInitializedCodec("OMX.vendor.hevc.decoder") { codec ->
+            val next = mock(Surface::class.java)
+            YlPlatformVideoDecoder(stream, mock(Surface::class.java), "candidate", byteArrayOf(),
+                decoderPolicy = AndroidDecoderPolicy.HARDWARE_PREFERRED).use { decoder ->
+                assertFalse(decoder.replaceSurface(next, 0) { needsLegacyHevcSurfaceRestart(it, 28) })
+                verify(codec).setOutputSurface(next)
+                verify(codec, never()).stop()
+            }
+        }
+    }
+
+    @Test fun `hardware priming never releases an early frame and flush discards the old submission`() {
+        withInitializedCodec("OMX.vendor.hevc.decoder") { codec ->
+            val shown = mutableListOf<Long>()
+            YlPlatformVideoDecoder(stream, mock(Surface::class.java), "candidate", byteArrayOf(),
+                observePresented = { shown += it }, decoderPolicy = AndroidDecoderPolicy.HARDWARE_PREFERRED).use { decoder ->
+                val packet = YlNativePacket(0, byteArrayOf(0, 0, 0, 1, 7), 23_000L, 0, 41_666L, true)
+                `when`(codec.dequeueInputBuffer(0)).thenReturn(MediaCodec.INFO_TRY_AGAIN_LATER, 1, 2)
+                `when`(codec.getInputBuffer(1)).thenReturn(ByteBuffer.allocate(16))
+                `when`(codec.getInputBuffer(2)).thenReturn(ByteBuffer.allocate(16))
+                decoder.primeFirstPacket(packet.copy(keyFrame = false), 0)
+                decoder.primeFirstPacket(packet.copy(presentationTimeUs = 500_000L), 0)
+                verify(codec, never()).dequeueInputBuffer(anyLong())
+                repeat(3) { decoder.primeFirstPacket(packet, 0) }
+                verify(codec, times(2)).dequeueInputBuffer(0)
+                verify(codec).queueInputBuffer(1, 0, 5, 23_000L, MediaCodec.BUFFER_FLAG_KEY_FRAME)
+                verify(codec, never()).dequeueOutputBuffer(any(), anyLong())
+                decoder.flush()
+                val next = packet.copy()
+                decoder.primeFirstPacket(next, 0)
+                verify(codec).queueInputBuffer(2, 0, 5, 23_000L, MediaCodec.BUFFER_FLAG_KEY_FRAME)
+                var polls = 0
+                doAnswer {
+                    val info = it.arguments[0] as MediaCodec.BufferInfo
+                    info.presentationTimeUs = 23_000L
+                    if (++polls == 1) 4 else MediaCodec.INFO_TRY_AGAIN_LATER
+                }.`when`(codec).dequeueOutputBuffer(any(), eq(0L))
+                assertTrue(decoder.consume(next))
+                verify(codec, times(3)).dequeueInputBuffer(anyLong())
+                assertEquals(listOf(23_000L), shown)
+            }
+        }
+    }
+
+    // Reuse the initialized JVM codec fixture to exercise buffer ownership.
+    // The device probe covers actual AV1 admission and decoder identity.
+    @Test fun `AV1 backpressure preserves the original packet and queues end of stream only once`() {
+        withInitializedCodec("OMX.vendor.hevc.decoder") { codec ->
+            YlPlatformVideoDecoder(stream, mock(Surface::class.java), "candidate", byteArrayOf(),
+                decoderPolicy = AndroidDecoderPolicy.HARDWARE_PREFERRED).use { decoder ->
+                val data = byteArrayOf(0x12, 0, 0x32, 1, 7)
+                val packet = YlNativePacket(0, data, 33_333L, 0, 33_333L, false)
+                val pending = ArrayDeque(listOf(packet))
+                val input = ByteBuffer.allocate(16)
+                `when`(codec.dequeueOutputBuffer(any(), eq(0L))).thenReturn(MediaCodec.INFO_TRY_AGAIN_LATER)
+                `when`(codec.dequeueInputBuffer(0)).thenReturn(MediaCodec.INFO_TRY_AGAIN_LATER, 2, 3)
+                `when`(codec.getInputBuffer(2)).thenReturn(input)
+                `when`(codec.getInputBuffer(3)).thenReturn(ByteBuffer.allocate(16))
+                assertFalse(decoder.pumpAv1(pending, 0, true))
+                assertTrue(pending.single() === packet)
+                assertFalse(decoder.pumpAv1(pending, 0, true))
+                assertTrue(pending.isEmpty())
+                assertTrue(input.array().copyOf(input.position()).contentEquals(data))
+                verify(codec).queueInputBuffer(2, 0, data.size, 33_333L, 0)
+                repeat(3) { assertFalse(decoder.pumpAv1(pending, 0, true)) }
+                verify(codec).queueInputBuffer(3, 0, 0, 0, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
+                verify(codec, times(3)).dequeueInputBuffer(0)
+                assertFalse(decoder.drained)
+            }
+        }
+    }
+
+    @Test fun `output pacing queues input early but holds one decoded frame until audio catches up`() {
+        withInitializedCodec("OMX.vendor.hevc.decoder") { codec ->
+            val shown = mutableListOf<Long>()
+            YlPlatformVideoDecoder(stream, mock(Surface::class.java), "candidate", byteArrayOf(),
+                observePresented = { shown += it }, decoderPolicy = AndroidDecoderPolicy.HARDWARE_PREFERRED).use { decoder ->
+                val pending = ArrayDeque<YlNativePacket>()
+                pending.add(YlNativePacket(0, byteArrayOf(9), 100_000L, 0, 33_333L, true))
+                `when`(codec.dequeueInputBuffer(0)).thenReturn(3)
+                `when`(codec.getInputBuffer(3)).thenReturn(ByteBuffer.allocate(16))
+                var polls = 0
+                doAnswer {
+                    val info = it.arguments[0] as MediaCodec.BufferInfo
+                    when (++polls) {
+                        2 -> { info.presentationTimeUs = 100_000L; 4 }
+                        4 -> { info.flags = MediaCodec.BUFFER_FLAG_END_OF_STREAM; info.size = 0; 5 }
+                        else -> MediaCodec.INFO_TRY_AGAIN_LATER
+                    }
+                }.`when`(codec).dequeueOutputBuffer(any(), eq(0L))
+                assertFalse(decoder.pumpAv1(pending, 0, false))
+                assertTrue(pending.isEmpty())
+                verify(codec).queueInputBuffer(3, 0, 1, 100_000L, MediaCodec.BUFFER_FLAG_KEY_FRAME)
+                assertFalse(decoder.pumpAv1(pending, 30_000, true))
+                assertFalse(decoder.pumpAv1(pending, 60_000, true))
+                assertEquals(2, polls)
+                verify(codec, never()).releaseOutputBuffer(anyInt(), anyBoolean())
+                assertTrue(decoder.pumpAv1(pending, 98_000, true))
+                verify(codec).releaseOutputBuffer(4, true)
+                assertFalse(decoder.drained)
+                assertFalse(decoder.pumpAv1(pending, 120_000, true))
+                assertTrue(decoder.drained)
+                verify(codec).queueInputBuffer(3, 0, 0, 0, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
+                verify(codec).releaseOutputBuffer(5, false)
+                assertEquals(listOf(100_000L), shown)
+            }
+        }
+    }
+
+    @Test fun `seek invalidates an early output slot including a final picture carrying EOS`() {
+        withInitializedCodec("OMX.vendor.hevc.decoder") { codec ->
+            YlPlatformVideoDecoder(stream, mock(Surface::class.java), "candidate", byteArrayOf(),
+                decoderPolicy = AndroidDecoderPolicy.HARDWARE_PREFERRED).use { decoder ->
+                var first = true
+                doAnswer {
+                    val info = it.arguments[0] as MediaCodec.BufferInfo
+                    info.flags = MediaCodec.BUFFER_FLAG_END_OF_STREAM
+                    info.size = 1
+                    info.presentationTimeUs = if (first) 100_000L else 950_000L
+                    if (first) { first = false; 1 } else 2
+                }.`when`(codec).dequeueOutputBuffer(any(), eq(0L))
+                val pending = ArrayDeque<YlNativePacket>()
+                assertFalse(decoder.pumpAv1(pending, 0, false))
+                assertFalse(decoder.drained)
+                decoder.flush(900_000)
+                assertTrue(decoder.pumpAv1(pending, 950_000, false))
+                verify(codec, never()).releaseOutputBuffer(eq(1), anyBoolean())
+                verify(codec).releaseOutputBuffer(2, true)
+                assertTrue(decoder.drained)
+            }
+        }
+    }
+
+    private fun withInitializedCodec(name: String, block: (MediaCodec) -> Unit) {
+        val codec = mock(MediaCodec::class.java)
+        val info = mock(MediaCodecInfo::class.java)
+        `when`(codec.name).thenReturn(name)
+        `when`(info.name).thenReturn(name)
+        `when`(codec.codecInfo).thenReturn(info)
+        mockStatic(MediaCodec::class.java).use { codecs ->
+            codecs.`when`<MediaCodec> { MediaCodec.createByCodecName("candidate") }.thenReturn(codec)
+            mockStatic(MediaFormat::class.java).use { formats ->
+                formats.`when`<MediaFormat> { MediaFormat.createVideoFormat("video/hevc", 3840, 2160) }
+                    .thenReturn(mock(MediaFormat::class.java))
+                block(codec)
+            }
+        }
+    }
+
+    private fun probe(policy: AndroidDecoderPolicy, name: String = "OMX.MS.HEVC.Decoder",
+        main10: Boolean = true, formatSupported: Boolean = true): String? {
+        val format = mock(MediaFormat::class.java)
+        val codec = mock(MediaCodecInfo::class.java)
+        val capabilities = mock(MediaCodecInfo.CodecCapabilities::class.java)
+        capabilities.profileLevels = arrayOf(MediaCodecInfo.CodecProfileLevel().apply {
+            profile = if (main10) MediaCodecInfo.CodecProfileLevel.HEVCProfileMain10
+                else MediaCodecInfo.CodecProfileLevel.HEVCProfileMain
+            level = MediaCodecInfo.CodecProfileLevel.HEVCMainTierLevel51
+        })
+        `when`(codec.name).thenReturn(name)
+        `when`(codec.supportedTypes).thenReturn(arrayOf("video/hevc"))
+        `when`(codec.getCapabilitiesForType("video/hevc")).thenReturn(capabilities)
+        `when`(capabilities.isFormatSupported(format)).thenReturn(formatSupported)
+        return mockStatic(MediaFormat::class.java).use { factory ->
+            factory.`when`<MediaFormat> { MediaFormat.createVideoFormat("video/hevc", 3840, 2160) }.thenReturn(format)
+            YlHardwareCodecProbe.findVideoDecoder(stream, policy, 28) { arrayOf(codec) }
+        }
+    }
+}

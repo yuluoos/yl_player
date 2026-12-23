@@ -54,6 +54,14 @@ internal class YlPlatformAv1 private constructor(observe: (Long) -> YlSoftwareDe
         fun frameDurationUs(stream: YlNativeStreamInfo): Long =
             1_000_000L * stream.fpsDenominator / stream.fpsNumerator
 
+        // Under sustained pressure, pace full-HD VOD input at the measured
+        // frame interval. Charge time already spent decoding and feeding PCM.
+        fun pressureDelayMs(frameUs: Long, previousNs: Long?, nowNs: Long): Long {
+            if (previousNs == null) return 16L
+            val intervalNs = frameUs * 1000
+            return (intervalNs - (nowNs - previousNs)).coerceIn(0L, intervalNs) / 1_000_000L
+        }
+
         @Suppress("DEPRECATION")
         fun available(context: Context, stream: YlNativeStreamInfo, policy: AndroidDecoderPolicy): Boolean {
             if (!accepts(stream, policy) || Build.VERSION.SDK_INT != 31 ||

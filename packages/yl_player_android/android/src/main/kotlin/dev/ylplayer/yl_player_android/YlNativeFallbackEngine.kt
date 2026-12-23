@@ -249,6 +249,11 @@ internal class YlNativeFallbackEngine(
                 }
                 var generation = playbackGeneration
                 val presentation = presentationClock
+                val pressureFrameUs = video?.takeIf {
+                    paceAv1Output && !isLive &&
+                        it.height == 1080 && it.frameRate > 25.0
+                }?.let(YlPlatformAv1::frameDurationUs)
+                var previousPacketNs: Long? = null
                 var av1InputEnded = false
                 var lastProgressMs = SystemClock.elapsedRealtime()
                 while (isActive && !closed) {
@@ -261,6 +266,7 @@ internal class YlNativeFallbackEngine(
                         pendingCodecVideo.clear()
                         presentation?.reset()
                         av1InputEnded = false
+                        previousPacketNs = null
                         lastProgressMs = SystemClock.elapsedRealtime()
                         softwareVideoFrames?.clear()
                         generation = playbackGeneration
@@ -290,7 +296,8 @@ internal class YlNativeFallbackEngine(
                         }
                         val monitor = checkNotNull(decodeMonitor)
                         val start = System.nanoTime()
-                        val rendered = codec.pumpAv1(pendingCodecVideo, clock, av1InputEnded)
+                        val rendered = codec.pumpAv1(pendingCodecVideo, clock, av1InputEnded,
+                            normalSpeedNs = if (speed == 1.0) start else null)
                         val elapsed = System.nanoTime() - start
                         // Record each packet submission and any overlong call. Polls waiting
                         // for a frame use the periodic monitor, not two samples per loop.
@@ -358,6 +365,8 @@ internal class YlNativeFallbackEngine(
                             // long video run. Decode for continuity, but don't
                             // hand the clock back to already presented samples.
                             audio?.consume(packet, programmeUs, trimToProgramme = afterTail)
+                            // A nonblocking write can avoid an extra pass through the codec.
+                            if (paceAv1Output) audio?.drainPending()
                             if (afterTail && audio?.hasPendingData == true && !audio.drainedBeforeGap) {
                                 presentation.reset()
                             }
@@ -377,12 +386,16 @@ internal class YlNativeFallbackEngine(
                                 generation == playbackGeneration && !closed) {
                                 softwareVideoFrames?.let { markFirstFrame(it.renderDue(currentPositionUs())) }
                                 drainDueVideo(pendingCodecVideo)
+                                if (pressureFrameUs != null && speed == 1.0) {
+                                    delay(YlPlatformAv1.pressureDelayMs(pressureFrameUs, previousPacketNs, System.nanoTime()))
+                                    previousPacketNs = System.nanoTime()
+                                    break
+                                }
                                 delay(16)
-                                monitor.observe()
-                                // AV1 can feed PCM and release decoded frames only from
-                                // the outer loop. Waiting eight times here would stall
-                                // both outputs for up to 128 ms on a single packet.
+                                // Each AV1 submission is measured in the pump. Return to
+                                // it after one wait so pending PCM and video can advance.
                                 if (paceAv1Output) break
+                                monitor.observe()
                             }
                             if (generation != playbackGeneration || closed) continue
                             if (softwareVideoFrames != null) {
