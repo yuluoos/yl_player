@@ -321,6 +321,18 @@ clocks without adjusting either clock. Check the eight half-speed hold samples
 and recovery at normal speed. The reported offset measures distance to the
 live edge and cannot establish end-to-end display latency.
 
+To reproduce the [Android HLS clock-skew case](../../docs/superpowers/reports/2026-12-23-android-live-skew.md),
+use `--program-shift-seconds N` with `--hls-catch-up`. Only the programme
+timestamps in the served playlist change. The default is zero and the limit
+is one hour in either direction. If the publisher clock leads the phone by
+60 seconds, use `-120` to put the phone about 60 seconds ahead of the
+programme, `-60` for approximate alignment and `0` for the unmodified stream.
+Repeat the leading-clock case with both automatic and declared HLS.
+Each `YL_HLS_EDGE` line logs stage, elapsed milliseconds, playback status,
+reported offset, position and window duration. Compare the reported offset
+with duration minus position on the same sample. For this one-second target
+duration, the two should differ by at most one second plus sampling jitter.
+
 The server limits aggregate throughput to 46 kB/s from 7 to 24 seconds
 and disconnects active and incoming requests at 11 and 19 seconds for
 1.2 seconds each. Confirm that each outage actually interrupted requests.

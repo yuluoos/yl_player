@@ -7,7 +7,7 @@ import threading
 import time
 import unittest
 
-from live_fixture import LiveFixture, SOURCE_SHA256
+from live_fixture import LiveFixture, SOURCE_SHA256, shift_program_dates
 from network_profile import Profile
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -15,10 +15,47 @@ SOURCE = ROOT / 'tool/consumer_fixtures/apple_flutter/Resources/h264_aac.flv'
 
 
 class LiveFixtureTests(unittest.TestCase):
+    def test_programme_shift_changes_only_dates_including_day_boundary(self):
+        playlist = (b'#EXTM3U\r\n#EXT-X-PROGRAM-DATE-TIME:2026-01-01T00:00:01.125+0800\r\n'
+                    b'#EXTINF:1.0,\r\nsegment8.ts\r\n'
+                    b'#EXT-X-PROGRAM-DATE-TIME:2026-01-01T00:00:02.125+0800\r\n')
+        shifted = shift_program_dates(playlist, -120)
+        self.assertEqual(shifted, playlist.replace(b'2026-01-01T00:00', b'2025-12-31T23:58')
+                         .replace(b'+0800', b'+08:00'))
+        self.assertEqual(shift_program_dates(shifted, 120), playlist.replace(b'+0800', b'+08:00'))
+
+    def test_programme_shift_is_limited_to_catch_up_streams(self):
+        with tempfile.TemporaryDirectory() as temp:
+            for enabled, seconds in [(False, 1), (True, 3601), (True, -3601)]:
+                with self.assertRaisesRegex(ValueError, 'programme clock shift'):
+                    LiveFixture('hls', SOURCE, Path(temp) / 'run', 'edge', 'ffmpeg',
+                                hls_catch_up=enabled, program_shift_seconds=seconds)
+
     def test_catch_up_rejects_non_hls_source(self):
         with tempfile.TemporaryDirectory() as temp:
             with self.assertRaisesRegex(ValueError, 'requires HLS'):
                 LiveFixture('flv', SOURCE, Path(temp) / 'run', 'invalid', 'ffmpeg', hls_catch_up=True)
+
+    @unittest.skipUnless(shutil.which('ffmpeg'), 'FFmpeg required for owned stream test')
+    def test_shift_is_served_without_rewriting_the_publisher_clock(self):
+        with tempfile.TemporaryDirectory() as temp:
+            output = Path(temp) / 'run'
+            fixture = LiveFixture('hls', SOURCE, output, 'shift', shutil.which('ffmpeg'),
+                                  hls_catch_up=True, program_shift_seconds=-120)
+            with fixture:
+                path = output / 'live.m3u8'
+                first = path.read_bytes().split(b'#EXT-X-PROGRAM-DATE-TIME:')[1].splitlines()[0]
+                client = http.client.HTTPConnection('127.0.0.1', fixture.port, timeout=5)
+                try:
+                    client.request('GET', '/live.m3u8')
+                    playlist = client.getresponse().read()
+                finally:
+                    client.close()
+                self.assertIn(shift_program_dates(b'#EXT-X-PROGRAM-DATE-TIME:' + first, -120), playlist)
+                self.assertNotIn(first, playlist)
+                self.assertIn(first, path.read_bytes())
+            self.assertTrue(fixture.receipt['cleaned'])
+            self.assertEqual(fixture.receipt['programShiftSeconds'], -120)
 
     @unittest.skipUnless(shutil.which('ffmpeg'), 'FFmpeg required for owned stream test')
     def test_programme_clock_is_opt_in(self):

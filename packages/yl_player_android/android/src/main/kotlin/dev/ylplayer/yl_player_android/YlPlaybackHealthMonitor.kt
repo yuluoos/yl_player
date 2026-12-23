@@ -18,6 +18,7 @@ internal data class YlHealthSample(
     val reconnectCount: Int,
     val maxRetries: Int,
     val hasRebufferLimit: Boolean = false,
+    val canAdvanceToLiveEdge: Boolean = true,
 )
 
 internal sealed interface YlRecoveryAction {
@@ -76,7 +77,7 @@ internal class YlPlaybackHealthMonitor {
 
         if (sample.canCatchUp && sample.sourceClass == YlSourceClass.HLS_LIVE && sample.liveOffsetMs != null) {
             val forceThreshold = sample.maxBufferMs + LIVE_RECOVERY_MARGIN_MS
-            if (sample.liveOffsetMs > forceThreshold && canSeekLiveEdge(sample.nowMs)) {
+            if (sample.liveOffsetMs > forceThreshold && sample.canAdvanceToLiveEdge && canSeekLiveEdge(sample.nowMs)) {
                 lastLiveEdgeSeekMs = sample.nowMs
                 return YlRecoveryAction.SeekLiveEdge
             }

@@ -6,6 +6,7 @@ and public-state evidence, never a source-to-display clock or physical A/V proof
 RTMP uses the separately pinned tool/rtmp_acceptance runner.
 """
 import argparse
+from datetime import datetime, timedelta
 import hashlib
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
@@ -24,15 +25,27 @@ ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / 'tool/consumer_fixtures/apple_flutter/Resources/h264_aac.flv'
 
 
+def shift_program_dates(playlist, seconds):
+    """Shift only FFmpeg's programme clock, leaving the media timeline intact."""
+    def shift(match):
+        stamp = datetime.strptime(match[2].decode('ascii'), '%Y-%m-%dT%H:%M:%S.%f%z')
+        shifted = stamp + timedelta(seconds=seconds)
+        return match[1] + shifted.isoformat(timespec='milliseconds').encode('ascii')
+    return re.sub(rb'(?m)^(#EXT-X-PROGRAM-DATE-TIME:)([^\r\n]+)', shift, playlist)
+
+
 class LiveFixture:
     def __init__(self, protocol, source, output, run_id, ffmpeg, *, profile=None, port=0,
-                 hls_catch_up=False):
+                 hls_catch_up=False, program_shift_seconds=0):
         if protocol not in {'hls', 'flv'} or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._-]{0,79}', run_id):
             raise ValueError('invalid capture identity')
         if hashlib.sha256(Path(source).read_bytes()).hexdigest() != SOURCE_SHA256:
             raise ValueError('owned media hash mismatch')
         if hls_catch_up and protocol != 'hls':
             raise ValueError('catch-up fixture requires HLS')
+        if program_shift_seconds and (not hls_catch_up or abs(program_shift_seconds) > 3600):
+            raise ValueError('programme clock shift requires HLS catch-up and at most one hour')
+        self.program_shift_seconds = program_shift_seconds
         self.hls_catch_up = hls_catch_up
         self.protocol, self.source, self.output = protocol, Path(source).resolve(), Path(output)
         self.run_id, self.ffmpeg = run_id, ffmpeg
@@ -107,6 +120,8 @@ class LiveFixture:
                         path = fixture.output / self.path[1:]
                         try:
                             body = path.read_bytes()
+                            if self.path == '/live.m3u8' and fixture.program_shift_seconds:
+                                body = shift_program_dates(body, fixture.program_shift_seconds)
                         except OSError:
                             self.send_error(404)
                             return
@@ -222,6 +237,8 @@ class LiveFixture:
             endToEndLatencyUs=None, physicalOutputVerified=False)
         if self.hls_catch_up:
             self.receipt.update(hlsWindowSegments=36, programDateTime=True)
+            if self.program_shift_seconds:
+                self.receipt['programShiftSeconds'] = self.program_shift_seconds
         (self.output / 'receipt.json').write_text(json.dumps(self.receipt, indent=2) + '\n')
 
 
@@ -230,6 +247,8 @@ def main():
     parser.add_argument('--protocol', choices=['hls', 'flv'], required=True)
     parser.add_argument('--hls-catch-up', action='store_true',
                         help='use a 36-segment HLS window with programme timestamps')
+    parser.add_argument('--program-shift-seconds', type=int, default=0,
+                        help='shift HLS catch-up programme timestamps only (±3600 seconds)')
     parser.add_argument('--run-id', required=True)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--ffmpeg', default=shutil.which('ffmpeg'))
@@ -244,8 +263,11 @@ def main():
         signal.signal(sig, lambda *_: stopped.set())
     if args.hls_catch_up and args.protocol != 'hls':
         parser.error('--hls-catch-up requires --protocol hls')
+    if args.program_shift_seconds and (not args.hls_catch_up or abs(args.program_shift_seconds) > 3600):
+        parser.error('--program-shift-seconds requires --hls-catch-up and at most one hour')
     with LiveFixture(args.protocol, SOURCE, args.output, args.run_id, args.ffmpeg, profile=profile,
-                     port=args.port, hls_catch_up=args.hls_catch_up) as fixture:
+                     port=args.port, hls_catch_up=args.hls_catch_up,
+                     program_shift_seconds=args.program_shift_seconds) as fixture:
         print(json.dumps(dict(runId=args.run_id, protocol=args.protocol, sourceSha256=SOURCE_SHA256,
             profileId=fixture.profile.id, profileSha256=fixture.profile.sha256,
             url=f'http://127.0.0.1:{fixture.port}/live.' + ('flv' if args.protocol == 'flv' else 'm3u8'))), flush=True)

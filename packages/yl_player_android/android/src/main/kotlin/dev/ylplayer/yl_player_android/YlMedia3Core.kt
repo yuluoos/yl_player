@@ -18,6 +18,7 @@ import androidx.media3.common.VideoSize
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.analytics.AnalyticsListener
+import androidx.media3.exoplayer.hls.HlsManifest
 import androidx.media3.exoplayer.hls.HlsMediaSource
 import androidx.media3.exoplayer.upstream.BandwidthMeter
 import androidx.media3.exoplayer.upstream.DefaultBandwidthMeter
@@ -1300,6 +1301,7 @@ internal class YlMedia3Core(
                 ),
                 sourceClass = sourceClass,
                 liveOffsetMs = normalizedLiveOffset(),
+                canAdvanceToLiveEdge = canAdvanceToLiveEdge(),
                 bufferedDurationMs = bufferedDuration,
                 targetLiveOffsetMs = (profile.minBufferMs + profile.maxBufferMs) / 2L,
                 maxBufferMs = profile.maxBufferMs,
@@ -1476,6 +1478,18 @@ internal class YlMedia3Core(
         emitState()
     }
 
+    // Long segments can put the default start more than one buffer behind
+    // the edge. An automatic jump must not rewind or spend the seek cooldown.
+    private fun canAdvanceToLiveEdge(): Boolean {
+        if (!isNetworkHls) return true
+        val timeline = exoPlayer.currentTimeline
+        val index = exoPlayer.currentMediaItemIndex
+        if (index !in 0 until timeline.windowCount) return true
+        val window = timeline.getWindow(index, Timeline.Window(), 0L)
+        return window.isLive && window.isDynamic && !window.isPlaceholder &&
+            window.defaultPositionMs > exoPlayer.currentPosition
+    }
+
     private fun normalizedLiveOffset(): Long? {
         if (rtmp) return null
         val measured = exoPlayer.currentLiveOffset.takeUnless { it == C.TIME_UNSET }?.coerceAtLeast(0L) ?: return null
@@ -1486,7 +1500,14 @@ internal class YlMedia3Core(
         // moving window, so their difference is a clock-independent lower bound.
         val duration = exoPlayer.duration
         val position = exoPlayer.currentPosition
-        return if (position in 0L..duration) max(measured, duration - position) else measured
+        if (position !in 0L..duration) return measured
+        val published = duration - position
+        if (measured <= published) return published
+        // Between playlist updates allow one target segment beyond the last
+        // published sample. A fast device clock must not invent a backlog.
+        val playlist = (exoPlayer.currentManifest as? HlsManifest)?.mediaPlaylist ?: return measured
+        val targetMs = playlist.targetDurationUs / 1_000L
+        return if (targetMs > 0 && measured - published > targetMs) published + targetMs else measured
     }
 
     private fun timeline(): AndroidTimelineMessage {

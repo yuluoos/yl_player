@@ -13,6 +13,8 @@ import androidx.media3.common.Tracks
 import androidx.media3.exoplayer.DecoderCounters
 import androidx.media3.exoplayer.ExoPlaybackException
 import androidx.media3.exoplayer.analytics.AnalyticsListener
+import androidx.media3.exoplayer.hls.HlsManifest
+import androidx.media3.exoplayer.hls.playlist.HlsMediaPlaylist
 import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
 import dev.ylplayer.yl_player_android.pigeon.AndroidLivePlaybackMode
 import dev.ylplayer.yl_player_android.pigeon.AndroidMediaFormat
@@ -23,6 +25,72 @@ import org.mockito.Mockito.*
 import kotlin.test.*
 
 class YlCoreFrameHealthTest {
+    @Test fun `HLS must not jump backward to the playlist default or consume the next forward seek`() =
+        withCore(coreSource = source().copy(format = AndroidMediaFormat.HLS, intent = AndroidStreamIntent.LIVE)) { core, player, _ ->
+            ready(core, player)
+            val timeline = mock(Timeline::class.java)
+            `when`(timeline.windowCount).thenReturn(1)
+            `when`(timeline.getPeriod(eq(0), any(Timeline.Period::class.java))).thenReturn(Timeline.Period())
+            `when`(timeline.getWindow(eq(0), any(Timeline.Window::class.java), eq(0L))).thenAnswer {
+                (it.arguments[1] as Timeline.Window).apply {
+                    liveConfiguration = MediaItem.LiveConfiguration.Builder().build()
+                    isDynamic = true
+                    defaultPositionUs = 24_000_000L
+                }
+            }
+            `when`(player.currentTimeline).thenReturn(timeline)
+            `when`(player.isCurrentMediaItemLive).thenReturn(true)
+            `when`(player.isCurrentMediaItemDynamic).thenReturn(true)
+            `when`(player.duration).thenReturn(36_000L)
+            core.setLivePlaybackMode(AndroidLivePlaybackMode.LOW_LATENCY, 1L)
+            fun advance(now: Long, position: Long) {
+                `when`(player.currentPosition).thenReturn(position)
+                `when`(player.currentLiveOffset).thenReturn(36_000L - position)
+                tick(core, now)
+            }
+            advance(1_000, 25_000)
+            advance(2_000, 24_000)
+            verify(player, never()).seekToDefaultPosition()
+            advance(3_000, 14_000)
+            verify(player).seekToDefaultPosition()
+        }
+
+    @Test fun `ahead device clock cannot waste the only HLS jump before a real backlog`() =
+        withCore(coreSource = source().copy(format = AndroidMediaFormat.HLS, intent = AndroidStreamIntent.AUTOMATIC)) { core, player, events ->
+            ready(core, player)
+            `when`(player.isCurrentMediaItemLive).thenReturn(true)
+            `when`(player.isCurrentMediaItemDynamic).thenReturn(true)
+            `when`(player.duration).thenReturn(36_000L)
+            `when`(player.currentPosition).thenReturn(33_000L)
+            val playlist = mock(HlsMediaPlaylist::class.java)
+            val manifest = mock(HlsManifest::class.java)
+            HlsMediaPlaylist::class.java.getField("targetDurationUs").apply {
+                isAccessible = true
+                setLong(playlist, 1_000_000L)
+            }
+            HlsManifest::class.java.getField("mediaPlaylist").apply {
+                isAccessible = true
+                set(manifest, playlist)
+            }
+            `when`(player.currentManifest).thenReturn(manifest)
+            core.setLivePlaybackMode(AndroidLivePlaybackMode.LOW_LATENCY, 1L)
+            `when`(player.currentLiveOffset).thenReturn(63_000L)
+            tick(core, 1_000)
+            verify(player, never()).seekToDefaultPosition()
+            for ((raw, expected) in listOf(C.TIME_UNSET to null, -57_000L to 3_000L, 3_650L to 3_650L, 63_000L to 4_000L)) {
+                `when`(player.currentLiveOffset).thenReturn(raw)
+                core.emitState()
+                assertEquals(expected, events.lastSnapshot().timeline.liveOffsetMs)
+                assertEquals(expected, events.lastSnapshot().metrics.liveOffsetMs)
+            }
+            `when`(player.currentPosition).thenReturn(23_000L)
+            `when`(player.currentLiveOffset).thenReturn(73_000L)
+            tick(core, 2_000)
+            verify(player).seekToDefaultPosition()
+            tick(core, 3_000)
+            verify(player, times(1)).seekToDefaultPosition()
+        }
+
     @Test fun `timestamped sliding HLS uses the published edge when the device clock lags`() =
         withCore(coreSource = source().copy(format = AndroidMediaFormat.HLS, intent = AndroidStreamIntent.AUTOMATIC)) { core, player, events ->
             ready(core, player)

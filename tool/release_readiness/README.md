@@ -16,7 +16,13 @@ python3 -B -m unittest discover -s tool/playback_benchmark -p test_release_readi
 
 ## 2026-12-23 发布复核
 
-产品源码清单 `ab683a79` 对应 102 行。当前 52 行通过，50 行仍阻止发布。
+产品源码清单 `adb9b474` 对应 102 行。当前 52 行通过，50 行仍阻止发布。
+其中 22 行待完成整组验证，28 行缺少外部条件。Android 仍有 14 组待完成。
+[Android HLS 时钟超前与自动追帧](../../docs/superpowers/reports/2026-12-23-android-live-skew.md)复现了约 3 秒的窗口距离被报告成 63 秒的问题。
+修复后四轮真机对照通过。CAP-LIVE 仍需物理出屏测量。
+12 个重复索引的 Android 报告继续由通过声明校验路径和摘要，清单详见本轮源码复核。
+
+产品源码清单 `ab683a79` 对应 102 行。当时 52 行通过，50 行仍阻止发布。
 其中 22 行待完成整组验证，28 行缺少外部条件。Android 仍有 14 组待完成。
 [Android 自动识别 HLS 弱网与直播追帧](../../docs/superpowers/reports/2026-12-23-android-auto-hls.md)
 记录了只传地址的点播在连续断开下由两次再缓冲降到零，以及设备时钟落后时的直播追帧修复。

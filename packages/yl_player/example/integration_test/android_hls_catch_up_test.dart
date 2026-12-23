@@ -39,9 +39,11 @@ void main() {
       expect(state.livePlayback?.mode, YlLivePlaybackMode.lowLatency);
       final offset = state.timeline.liveOffset?.inMilliseconds;
       expect(offset, isNotNull, reason: 'Use a timestamped live playlist');
+      final position = state.timeline.position.inMilliseconds;
+      final duration = state.timeline.duration!.inMilliseconds;
       debugPrint(
         'YL_HLS_EDGE $stage ${clock.elapsedMilliseconds} '
-        '${state.status.name} $offset ${state.timeline.position.inMilliseconds}',
+        '${state.status.name} $offset $position $duration',
       );
       return offset!;
     }
