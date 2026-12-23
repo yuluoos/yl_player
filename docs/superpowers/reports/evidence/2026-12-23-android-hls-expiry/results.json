@@ -1,0 +1,974 @@
+{
+  "baselineCommit": "c410f1ed596b3f3632bf1970e721deaa4e87921c",
+  "sourceHash": "b6b75e5383229a676ac31c31bbed0a7eb901d69106e7ed6eb812044857e132e9",
+  "device": {
+    "model": "OPPO CPH2065",
+    "api": 31
+  },
+  "host": "Flutter debug, muted, adb reverse, owned media, HTTP loopback only",
+  "package": "dev.ylplayer.yl_player_example.expirycheck",
+  "inputs": [
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3Core.kt",
+      "sha256": "f778f3f1ab2b128a2326b9cb160dbff98b81d64ebf35145dc8f6341719e4c3fe"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlManagedHttpClient.kt",
+      "sha256": "19f2c417b65a707fcbd319142fe7f689dfce8744e98291026b4cbd60b4a50d19"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlLiveModePolicy.kt",
+      "sha256": "be8592d899ec3ff308d56c68a1360ba49be357f7a80e54fdf706f54122ca4cfa"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlCoreFrameHealthTest.kt",
+      "sha256": "1bda03093acf26f07832aa10fe2cf55b0127217991bce868b06b969462269689"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlManagedRedirectInterceptorTest.kt",
+      "sha256": "da3d5674cbbef6df79cfd2ed594d8b31706955cf0ebb0303c594ae36c91590cc"
+    },
+    {
+      "path": "packages/yl_player/example/integration_test/android_hls_recovery_test.dart",
+      "sha256": "711a5db02dd4882cd52466805b16fbbd18cce7edbb0761e9022f36bfc8b2c4e1"
+    },
+    {
+      "path": "tool/playback_network/live_fixture.py",
+      "sha256": "e147d5792efcd07ece02eb8dd313929c0c1043994206889b5354941a678bc06c"
+    },
+    {
+      "path": "tool/playback_network/profiles.json",
+      "sha256": "b565cbeae26c82f71c0e9e1852101f454f6d788e701dbb8bb5119cd30be9dfab"
+    }
+  ],
+  "observations": {
+    "path": "docs/superpowers/reports/evidence/2026-12-23-android-hls-expiry/observations.jsonl.gz",
+    "sha256": "ec1df4d54d9649ebee734d481e91aba35dc94547451884499a23ebe9b5a85d35"
+  },
+  "jvm": {
+    "beforeHttp": {
+      "suites": 1,
+      "tests": 28,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0
+    },
+    "beforeWindow": {
+      "suites": 1,
+      "tests": 24,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0
+    },
+    "focused": {
+      "suites": 5,
+      "tests": 74,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "full": {
+      "suites": 97,
+      "tests": 873,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "networkTests": {
+    "python": "3.12",
+    "tests": 300,
+    "errors": 0,
+    "failures": 0
+  },
+  "lockSha256": "90695577e1fb1efe7fc59299bdbdde6d061c8198cd6ba2fca7d05e99c3cc3310",
+  "runs": {
+    "trace": {
+      "config": {
+        "managed": true,
+        "extraSegments": 5,
+        "run": "oppo-expiry-trace-1223",
+        "serverHash": "e147d5792efcd07ece02eb8dd313929c0c1043994206889b5354941a678bc06c",
+        "autoDetect": false,
+        "exitCode": 1,
+        "entrySha256": "711a5db02dd4882cd52466805b16fbbd18cce7edbb0761e9022f36bfc8b2c4e1",
+        "apkSha256": "308a2c0b129af15db7c3b47757fb6039671b9195df4048e6f5a1ba6d5f0b4b78",
+        "products": {
+          "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3Core.kt": "33884c0d001d5be14bda033967c488d91a99ebda0903e0d29fe548615b71a2b5",
+          "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlLiveModePolicy.kt": "be8592d899ec3ff308d56c68a1360ba49be357f7a80e54fdf706f54122ca4cfa"
+        },
+        "serverExit": 0,
+        "absentBefore": true,
+        "absentAfter": true,
+        "mappingRemoved": true
+      },
+      "fixture": {
+        "schemaVersion": 1,
+        "runId": "oppo-expiry-trace-1223",
+        "protocol": "hls",
+        "sourceSha256": "cfe009b1b03b6cacf4ae9f037eed4441a32b99508d4fabccb429bea439cf570b",
+        "profileId": "owned-unshaped-v1",
+        "profileSha256": "34dc6fcf1c14c72f679715e4e1c97784fdf7317958a26616ba41f236c78dc364",
+        "connections": 38,
+        "cleaned": true,
+        "endToEndLatencyUs": null,
+        "physicalOutputVerified": false
+      },
+      "metrics": {
+        "nativeErrorTypes": [
+          "EOFException",
+          "ExoPlaybackException",
+          "IOException",
+          "Playback error",
+          "Source error",
+          "unexpected end of stream"
+        ],
+        "retries": [
+          {
+            "event": "RETRY",
+            "index": 1,
+            "code": "network.connection_lost",
+            "delayMs": 500
+          },
+          {
+            "event": "RETRY",
+            "index": 1,
+            "code": "network.connection_lost",
+            "delayMs": 500
+          },
+          {
+            "event": "RETRY",
+            "index": 2,
+            "code": "network.connection_lost",
+            "delayMs": 1000
+          },
+          {
+            "event": "RETRY",
+            "index": 1,
+            "code": "network.connection_lost",
+            "delayMs": 500
+          },
+          {
+            "event": "RETRY",
+            "index": 1,
+            "code": "network.connection_lost",
+            "delayMs": 500
+          },
+          {
+            "event": "RETRY",
+            "index": 2,
+            "code": "network.connection_lost",
+            "delayMs": 1000
+          },
+          {
+            "event": "RETRY",
+            "index": 3,
+            "code": "network.connection_lost",
+            "delayMs": 2000
+          },
+          {
+            "event": "RETRY",
+            "index": 1,
+            "code": "network.connection_lost",
+            "delayMs": 500
+          },
+          {
+            "event": "RETRY",
+            "index": 1,
+            "code": "network.connection_lost",
+            "delayMs": 500
+          },
+          {
+            "event": "RETRY",
+            "index": 1,
+            "code": "network.connection_lost",
+            "delayMs": 500
+          },
+          {
+            "event": "RETRY",
+            "index": 1,
+            "code": "network.connection_lost",
+            "delayMs": 500
+          },
+          {
+            "event": "RETRY",
+            "index": 1,
+            "code": "network.connection_lost",
+            "delayMs": 500
+          },
+          {
+            "event": "RETRY",
+            "index": 1,
+            "code": "network.connection_lost",
+            "delayMs": 500
+          },
+          {
+            "event": "RETRY",
+            "index": 1,
+            "code": "network.connection_lost",
+            "delayMs": 500
+          },
+          {
+            "event": "RETRY",
+            "index": 1,
+            "code": "network.connection_lost",
+            "delayMs": 500
+          },
+          {
+            "event": "RETRY",
+            "index": 1,
+            "code": "network.connection_lost",
+            "delayMs": 500
+          },
+          {
+            "event": "RETRY",
+            "index": 1,
+            "code": "network.connection_lost",
+            "delayMs": 500
+          }
+        ],
+        "modes": [
+          {
+            "expired": {
+              "event": "EXPIRED",
+              "mode": "smoothPlayback",
+              "oldWindow": [
+                29,
+                34
+              ],
+              "newWindow": [
+                40,
+                45
+              ],
+              "requestAtResume": 35,
+              "pauseMs": 11161
+            },
+            "resumed": null,
+            "lastSample": {
+              "event": "FOLLOW",
+              "mode": "smoothPlayback",
+              "elapsedMs": 1791,
+              "status": "failed",
+              "failure": "network.connection_lost",
+              "reconnects": 19,
+              "clockMs": 5767,
+              "rebufferCount": 1
+            },
+            "samples": {
+              "failed": 1
+            },
+            "segmentsAfterResume": [],
+            "newSegments": 0
+          }
+        ]
+      }
+    },
+    "explicit": {
+      "config": {
+        "managed": true,
+        "extraSegments": 5,
+        "run": "oppo-expiry-explicit-1223",
+        "serverHash": "c611842e716f49a09cd13dc63761caef5cf8b3cb3a1b2cdf2afe5403d29c8b40",
+        "autoDetect": false,
+        "exitCode": 1,
+        "entrySha256": "711a5db02dd4882cd52466805b16fbbd18cce7edbb0761e9022f36bfc8b2c4e1",
+        "apkSha256": "b9151cd5bf6aaeea2277227fdd062aa85f1139081176afd6e60fc642bf1d88dc",
+        "products": {
+          "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3Core.kt": "33884c0d001d5be14bda033967c488d91a99ebda0903e0d29fe548615b71a2b5",
+          "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlLiveModePolicy.kt": "be8592d899ec3ff308d56c68a1360ba49be357f7a80e54fdf706f54122ca4cfa"
+        },
+        "serverExit": 0,
+        "absentBefore": true,
+        "absentAfter": true,
+        "mappingRemoved": true
+      },
+      "fixture": {
+        "schemaVersion": 1,
+        "runId": "oppo-expiry-explicit-1223",
+        "protocol": "hls",
+        "sourceSha256": "cfe009b1b03b6cacf4ae9f037eed4441a32b99508d4fabccb429bea439cf570b",
+        "profileId": "owned-unshaped-v1",
+        "profileSha256": "34dc6fcf1c14c72f679715e4e1c97784fdf7317958a26616ba41f236c78dc364",
+        "connections": 124,
+        "cleaned": true,
+        "endToEndLatencyUs": null,
+        "physicalOutputVerified": false
+      },
+      "metrics": {
+        "nativeErrorTypes": [
+          "BehindLiveWindowException",
+          "ExoPlaybackException",
+          "Playback error",
+          "Source error"
+        ],
+        "retries": [],
+        "modes": [
+          {
+            "expired": {
+              "event": "EXPIRED",
+              "mode": "smoothPlayback",
+              "oldWindow": [
+                27,
+                32
+              ],
+              "newWindow": [
+                38,
+                43
+              ],
+              "requestAtResume": 51,
+              "pauseMs": 11153
+            },
+            "resumed": {
+              "event": "RESUME",
+              "mode": "smoothPlayback",
+              "oldWindow": [
+                27,
+                32
+              ],
+              "newWindow": [
+                38,
+                43
+              ],
+              "requestAtResume": 51,
+              "requestAtEnd": 86,
+              "followFrames": 24,
+              "pauseMs": 11154,
+              "resumeMs": 785,
+              "advanceUs": 529000,
+              "frames": 13,
+              "retriesAfterResume": [],
+              "status": "playing"
+            },
+            "lastSample": {
+              "event": "FOLLOW",
+              "mode": "smoothPlayback",
+              "elapsedMs": 16819,
+              "status": "playing",
+              "failure": null,
+              "reconnects": 0,
+              "clockMs": 22622,
+              "rebufferCount": 0
+            },
+            "samples": {
+              "playing": 16
+            },
+            "segmentsAfterResume": [
+              44,
+              45,
+              46,
+              47,
+              48,
+              49,
+              50,
+              51,
+              52,
+              53,
+              54,
+              55,
+              56,
+              57,
+              58,
+              59,
+              60
+            ],
+            "newSegments": 17
+          },
+          {
+            "expired": {
+              "event": "EXPIRED",
+              "mode": "lowLatency",
+              "oldWindow": [
+                59,
+                64
+              ],
+              "newWindow": [
+                70,
+                75
+              ],
+              "requestAtResume": 113,
+              "pauseMs": 11279
+            },
+            "resumed": null,
+            "lastSample": {
+              "event": "FOLLOW",
+              "mode": "lowLatency",
+              "elapsedMs": 10836,
+              "status": "failed",
+              "failure": "network.failed",
+              "reconnects": 0,
+              "clockMs": 37158,
+              "rebufferCount": 0
+            },
+            "samples": {
+              "playing": 9,
+              "failed": 1
+            },
+            "segmentsAfterResume": [],
+            "newSegments": 0
+          }
+        ]
+      }
+    },
+    "fixed": {
+      "config": {
+        "managed": true,
+        "extraSegments": 5,
+        "run": "oppo-expiry-fixed-1223",
+        "serverHash": "e147d5792efcd07ece02eb8dd313929c0c1043994206889b5354941a678bc06c",
+        "autoDetect": false,
+        "exitCode": 0,
+        "entrySha256": "711a5db02dd4882cd52466805b16fbbd18cce7edbb0761e9022f36bfc8b2c4e1",
+        "apkSha256": "f998a1dfb77912d9e4f7688f7063b9395debc017be85acbca08a92c00bd115ff",
+        "products": {
+          "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3Core.kt": "f778f3f1ab2b128a2326b9cb160dbff98b81d64ebf35145dc8f6341719e4c3fe",
+          "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlLiveModePolicy.kt": "be8592d899ec3ff308d56c68a1360ba49be357f7a80e54fdf706f54122ca4cfa",
+          "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlManagedHttpClient.kt": "19f2c417b65a707fcbd319142fe7f689dfce8744e98291026b4cbd60b4a50d19"
+        },
+        "serverExit": 0,
+        "absentBefore": true,
+        "absentAfter": true,
+        "mappingRemoved": true
+      },
+      "fixture": {
+        "schemaVersion": 1,
+        "runId": "oppo-expiry-fixed-1223",
+        "protocol": "hls",
+        "sourceSha256": "cfe009b1b03b6cacf4ae9f037eed4441a32b99508d4fabccb429bea439cf570b",
+        "profileId": "owned-unshaped-v1",
+        "profileSha256": "34dc6fcf1c14c72f679715e4e1c97784fdf7317958a26616ba41f236c78dc364",
+        "connections": 145,
+        "cleaned": true,
+        "endToEndLatencyUs": null,
+        "physicalOutputVerified": false
+      },
+      "metrics": {
+        "nativeErrorTypes": [
+          "BehindLiveWindowException",
+          "ExoPlaybackException",
+          "Playback error",
+          "Source error"
+        ],
+        "retries": [
+          {
+            "event": "RETRY",
+            "index": 1,
+            "code": "network.failed",
+            "delayMs": 0
+          }
+        ],
+        "modes": [
+          {
+            "expired": {
+              "event": "EXPIRED",
+              "mode": "smoothPlayback",
+              "oldWindow": [
+                31,
+                36
+              ],
+              "newWindow": [
+                42,
+                47
+              ],
+              "requestAtResume": 50,
+              "pauseMs": 11150
+            },
+            "resumed": {
+              "event": "RESUME",
+              "mode": "smoothPlayback",
+              "oldWindow": [
+                31,
+                36
+              ],
+              "newWindow": [
+                42,
+                47
+              ],
+              "requestAtResume": 50,
+              "requestAtEnd": 87,
+              "followFrames": 24,
+              "pauseMs": 11152,
+              "resumeMs": 783,
+              "advanceUs": 518000,
+              "frames": 12,
+              "retriesAfterResume": [],
+              "status": "playing"
+            },
+            "lastSample": {
+              "event": "FOLLOW",
+              "mode": "smoothPlayback",
+              "elapsedMs": 16818,
+              "status": "playing",
+              "failure": null,
+              "reconnects": 0,
+              "clockMs": 22657,
+              "rebufferCount": 0
+            },
+            "samples": {
+              "playing": 16
+            },
+            "segmentsAfterResume": [
+              48,
+              49,
+              50,
+              51,
+              52,
+              53,
+              54,
+              55,
+              56,
+              57,
+              58,
+              59,
+              60,
+              61,
+              62,
+              63,
+              64,
+              65
+            ],
+            "newSegments": 18
+          },
+          {
+            "expired": {
+              "event": "EXPIRED",
+              "mode": "lowLatency",
+              "oldWindow": [
+                63,
+                68
+              ],
+              "newWindow": [
+                74,
+                79
+              ],
+              "requestAtResume": 114,
+              "pauseMs": 11285
+            },
+            "resumed": {
+              "event": "RESUME",
+              "mode": "lowLatency",
+              "oldWindow": [
+                63,
+                68
+              ],
+              "newWindow": [
+                74,
+                79
+              ],
+              "requestAtResume": 114,
+              "requestAtEnd": 144,
+              "followFrames": 23,
+              "pauseMs": 11287,
+              "resumeMs": 543,
+              "advanceUs": 639000,
+              "frames": 6,
+              "retriesAfterResume": [
+                1
+              ],
+              "status": "playing"
+            },
+            "lastSample": {
+              "event": "FOLLOW",
+              "mode": "lowLatency",
+              "elapsedMs": 16586,
+              "status": "playing",
+              "failure": null,
+              "reconnects": 1,
+              "clockMs": 8234,
+              "rebufferCount": 1
+            },
+            "samples": {
+              "playing": 16
+            },
+            "segmentsAfterResume": [
+              88,
+              89,
+              90,
+              91,
+              92,
+              93,
+              94,
+              95,
+              96
+            ],
+            "newSegments": 9
+          }
+        ]
+      }
+    },
+    "auto": {
+      "config": {
+        "managed": true,
+        "extraSegments": 5,
+        "run": "oppo-expiry-auto-1223",
+        "serverHash": "e147d5792efcd07ece02eb8dd313929c0c1043994206889b5354941a678bc06c",
+        "autoDetect": true,
+        "exitCode": 0,
+        "entrySha256": "711a5db02dd4882cd52466805b16fbbd18cce7edbb0761e9022f36bfc8b2c4e1",
+        "apkSha256": "8829d38649ee38dc0abdf5cac7d4e7a1ac7296233ce0d74c3fadc2225f00d468",
+        "products": {
+          "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3Core.kt": "f778f3f1ab2b128a2326b9cb160dbff98b81d64ebf35145dc8f6341719e4c3fe",
+          "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlLiveModePolicy.kt": "be8592d899ec3ff308d56c68a1360ba49be357f7a80e54fdf706f54122ca4cfa",
+          "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlManagedHttpClient.kt": "19f2c417b65a707fcbd319142fe7f689dfce8744e98291026b4cbd60b4a50d19"
+        },
+        "serverExit": 0,
+        "absentBefore": true,
+        "absentAfter": true,
+        "mappingRemoved": true
+      },
+      "fixture": {
+        "schemaVersion": 1,
+        "runId": "oppo-expiry-auto-1223",
+        "protocol": "hls",
+        "sourceSha256": "cfe009b1b03b6cacf4ae9f037eed4441a32b99508d4fabccb429bea439cf570b",
+        "profileId": "owned-unshaped-v1",
+        "profileSha256": "34dc6fcf1c14c72f679715e4e1c97784fdf7317958a26616ba41f236c78dc364",
+        "connections": 143,
+        "cleaned": true,
+        "endToEndLatencyUs": null,
+        "physicalOutputVerified": false
+      },
+      "metrics": {
+        "nativeErrorTypes": [
+          "BehindLiveWindowException",
+          "ExoPlaybackException",
+          "Playback error",
+          "Source error"
+        ],
+        "retries": [
+          {
+            "event": "RETRY",
+            "index": 1,
+            "code": "network.failed",
+            "delayMs": 0
+          }
+        ],
+        "modes": [
+          {
+            "expired": {
+              "event": "EXPIRED",
+              "mode": "smoothPlayback",
+              "oldWindow": [
+                37,
+                42
+              ],
+              "newWindow": [
+                48,
+                53
+              ],
+              "requestAtResume": 47,
+              "pauseMs": 10145
+            },
+            "resumed": {
+              "event": "RESUME",
+              "mode": "smoothPlayback",
+              "oldWindow": [
+                37,
+                42
+              ],
+              "newWindow": [
+                48,
+                53
+              ],
+              "requestAtResume": 47,
+              "requestAtEnd": 84,
+              "followFrames": 24,
+              "pauseMs": 10146,
+              "resumeMs": 780,
+              "advanceUs": 639000,
+              "frames": 13,
+              "retriesAfterResume": [],
+              "status": "playing"
+            },
+            "lastSample": {
+              "event": "FOLLOW",
+              "mode": "smoothPlayback",
+              "elapsedMs": 16812,
+              "status": "playing",
+              "failure": null,
+              "reconnects": 0,
+              "clockMs": 22710,
+              "rebufferCount": 0
+            },
+            "samples": {
+              "playing": 16
+            },
+            "segmentsAfterResume": [
+              53,
+              54,
+              55,
+              56,
+              57,
+              58,
+              59,
+              60,
+              61,
+              62,
+              63,
+              64,
+              65,
+              66,
+              67,
+              68,
+              69,
+              70
+            ],
+            "newSegments": 17
+          },
+          {
+            "expired": {
+              "event": "EXPIRED",
+              "mode": "lowLatency",
+              "oldWindow": [
+                68,
+                73
+              ],
+              "newWindow": [
+                79,
+                84
+              ],
+              "requestAtResume": 110,
+              "pauseMs": 11308
+            },
+            "resumed": {
+              "event": "RESUME",
+              "mode": "lowLatency",
+              "oldWindow": [
+                68,
+                73
+              ],
+              "newWindow": [
+                79,
+                84
+              ],
+              "requestAtResume": 110,
+              "requestAtEnd": 142,
+              "followFrames": 24,
+              "pauseMs": 11310,
+              "resumeMs": 807,
+              "advanceUs": 511000,
+              "frames": 12,
+              "retriesAfterResume": [
+                1
+              ],
+              "status": "playing"
+            },
+            "lastSample": {
+              "event": "FOLLOW",
+              "mode": "lowLatency",
+              "elapsedMs": 16850,
+              "status": "playing",
+              "failure": null,
+              "reconnects": 1,
+              "clockMs": 9591,
+              "rebufferCount": 1
+            },
+            "samples": {
+              "playing": 16
+            },
+            "segmentsAfterResume": [
+              92,
+              93,
+              94,
+              95,
+              96,
+              97,
+              98,
+              99,
+              100,
+              101,
+              102
+            ],
+            "newSegments": 11
+          }
+        ]
+      }
+    },
+    "default": {
+      "config": {
+        "managed": false,
+        "extraSegments": 5,
+        "run": "oppo-expiry-default-1223",
+        "serverHash": "e147d5792efcd07ece02eb8dd313929c0c1043994206889b5354941a678bc06c",
+        "autoDetect": false,
+        "exitCode": 0,
+        "entrySha256": "711a5db02dd4882cd52466805b16fbbd18cce7edbb0761e9022f36bfc8b2c4e1",
+        "apkSha256": "3d57f2cfe398bc1a626148f05386a18f6e17b350f5ca7068b7e18ef8fd538b28",
+        "products": {
+          "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3Core.kt": "f778f3f1ab2b128a2326b9cb160dbff98b81d64ebf35145dc8f6341719e4c3fe",
+          "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlLiveModePolicy.kt": "be8592d899ec3ff308d56c68a1360ba49be357f7a80e54fdf706f54122ca4cfa",
+          "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlManagedHttpClient.kt": "19f2c417b65a707fcbd319142fe7f689dfce8744e98291026b4cbd60b4a50d19"
+        },
+        "serverExit": 0,
+        "absentBefore": true,
+        "absentAfter": true,
+        "mappingRemoved": true
+      },
+      "fixture": {
+        "schemaVersion": 1,
+        "runId": "oppo-expiry-default-1223",
+        "protocol": "hls",
+        "sourceSha256": "cfe009b1b03b6cacf4ae9f037eed4441a32b99508d4fabccb429bea439cf570b",
+        "profileId": "owned-unshaped-v1",
+        "profileSha256": "34dc6fcf1c14c72f679715e4e1c97784fdf7317958a26616ba41f236c78dc364",
+        "connections": 146,
+        "cleaned": true,
+        "endToEndLatencyUs": null,
+        "physicalOutputVerified": false
+      },
+      "metrics": {
+        "nativeErrorTypes": [
+          "BehindLiveWindowException",
+          "ExoPlaybackException",
+          "Playback error",
+          "Source error"
+        ],
+        "retries": [
+          {
+            "event": "RETRY",
+            "index": 1,
+            "code": "network.failed",
+            "delayMs": 0
+          }
+        ],
+        "modes": [
+          {
+            "expired": {
+              "event": "EXPIRED",
+              "mode": "smoothPlayback",
+              "oldWindow": [
+                25,
+                30
+              ],
+              "newWindow": [
+                36,
+                41
+              ],
+              "requestAtResume": 50,
+              "pauseMs": 11160
+            },
+            "resumed": {
+              "event": "RESUME",
+              "mode": "smoothPlayback",
+              "oldWindow": [
+                25,
+                30
+              ],
+              "newWindow": [
+                36,
+                41
+              ],
+              "requestAtResume": 50,
+              "requestAtEnd": 87,
+              "followFrames": 25,
+              "pauseMs": 11162,
+              "resumeMs": 786,
+              "advanceUs": 537000,
+              "frames": 13,
+              "retriesAfterResume": [],
+              "status": "playing"
+            },
+            "lastSample": {
+              "event": "FOLLOW",
+              "mode": "smoothPlayback",
+              "elapsedMs": 16820,
+              "status": "playing",
+              "failure": null,
+              "reconnects": null,
+              "clockMs": 22654,
+              "rebufferCount": 0
+            },
+            "samples": {
+              "playing": 16
+            },
+            "segmentsAfterResume": [
+              42,
+              43,
+              44,
+              45,
+              46,
+              47,
+              48,
+              49,
+              50,
+              51,
+              52,
+              53,
+              54,
+              55,
+              56,
+              57,
+              58,
+              59
+            ],
+            "newSegments": 18
+          },
+          {
+            "expired": {
+              "event": "EXPIRED",
+              "mode": "lowLatency",
+              "oldWindow": [
+                57,
+                62
+              ],
+              "newWindow": [
+                68,
+                73
+              ],
+              "requestAtResume": 113,
+              "pauseMs": 11355
+            },
+            "resumed": {
+              "event": "RESUME",
+              "mode": "lowLatency",
+              "oldWindow": [
+                57,
+                62
+              ],
+              "newWindow": [
+                68,
+                73
+              ],
+              "requestAtResume": 113,
+              "requestAtEnd": 145,
+              "followFrames": 24,
+              "pauseMs": 11356,
+              "resumeMs": 794,
+              "advanceUs": 518000,
+              "frames": 12,
+              "retriesAfterResume": [
+                1
+              ],
+              "status": "playing"
+            },
+            "lastSample": {
+              "event": "FOLLOW",
+              "mode": "lowLatency",
+              "elapsedMs": 16861,
+              "status": "playing",
+              "failure": null,
+              "reconnects": 1,
+              "clockMs": 8499,
+              "rebufferCount": 1
+            },
+            "samples": {
+              "playing": 16
+            },
+            "segmentsAfterResume": [
+              82,
+              83,
+              84,
+              85,
+              86,
+              87,
+              88,
+              89,
+              90,
+              91
+            ],
+            "newSegments": 10
+          }
+        ]
+      }
+    }
+  }
+}

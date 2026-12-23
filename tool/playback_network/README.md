@@ -333,6 +333,24 @@ reported offset, position and window duration. Compare the reported offset
 with duration minus position on the same sample. For this one-second target
 duration, the two should differ by at most one second plus sampling jitter.
 
+For [HLS recovery after a long pause](../../docs/superpowers/reports/2026-12-23-android-hls-expiry.md),
+use the default six-segment HLS fixture without catch-up flags. Pass its
+run ID and device loopback URL to the Flutter example as `YL_LIVE_RUN` and
+`P04_HLS`. Run `integration_test/android_hls_recovery_test.dart` with
+`--dart-define=YL_HLS_EXPIRE_SEGMENTS=5` to let five more segments roll
+by after the entire old playlist expires (allowed range 0–12, default 0).
+Repeat with `--dart-define=YL_HLS_MANAGED=true`, then also add
+`--dart-define=YL_ABR_AUTO_DETECT=true`. The initial 503 test always uses
+the platform default. The pause test runs smooth playback and low latency
+in the same session. Keep the fixture running until both modes complete.
+
+For each `YL_HLS_RESUME` row, inspect fixture requests with IDs strictly
+between `requestAtResume` and `requestAtEnd`. Require a nonempty TS response
+with a sequence above `newWindow[1]` and a positive final `followFrames`
+delta. Playback can advance on buffered frames for several seconds before
+Media3 discovers an expired window. Keep the fixture's HTTP/1.0 responses
+without an explicit connection header to exercise short-connection handling.
+
 For [HLS without programme timestamps](../../docs/superpowers/reports/2026-12-23-android-hls-window.md),
 replace `--hls-catch-up` with `--hls-window-only` and omit the clock shift.
 This keeps the same 36-segment window. Pass

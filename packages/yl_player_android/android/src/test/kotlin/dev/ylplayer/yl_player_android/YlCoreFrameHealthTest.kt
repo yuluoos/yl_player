@@ -15,9 +15,12 @@ import androidx.media3.exoplayer.ExoPlaybackException
 import androidx.media3.exoplayer.analytics.AnalyticsListener
 import androidx.media3.exoplayer.hls.HlsManifest
 import androidx.media3.exoplayer.hls.playlist.HlsMediaPlaylist
+import androidx.media3.exoplayer.source.BehindLiveWindowException
 import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
 import dev.ylplayer.yl_player_android.pigeon.AndroidLivePlaybackMode
 import dev.ylplayer.yl_player_android.pigeon.AndroidMediaFormat
+import dev.ylplayer.yl_player_android.pigeon.AndroidNetworkPolicyKind
+import dev.ylplayer.yl_player_android.pigeon.AndroidNetworkPolicyMessage
 import dev.ylplayer.yl_player_android.pigeon.AndroidPlaybackStatus
 import dev.ylplayer.yl_player_android.pigeon.AndroidStreamIntent
 import dev.ylplayer.yl_player_android.pigeon.AndroidVideoConstraintsMessage
@@ -25,6 +28,55 @@ import org.mockito.Mockito.*
 import kotlin.test.*
 
 class YlCoreFrameHealthTest {
+    private fun managedLive(retries: Long = 1) = source().copy(
+        format = AndroidMediaFormat.HLS, intent = AndroidStreamIntent.LIVE,
+        networkPolicy = AndroidNetworkPolicyMessage(AndroidNetworkPolicyKind.MANAGED, 1000, 15000, retries, 500, 8000, 5),
+    )
+
+    private fun expiredWindow() = ExoPlaybackException.createForSource(
+        BehindLiveWindowException(), PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW,
+    )
+
+    @Test fun `managed HLS bounds expired window recovery independently of past HTTP retries`() =
+        withCore(coreSource = managedLive()) { core, player, events ->
+            val event = ready(core, player)
+            core.play()
+            core.field("reconnectCount", 3)
+            core.onPlayerError(event, expiredWindow())
+            verify(player).seekToDefaultPosition()
+            verify(player).prepare()
+            assertEquals(4, core.value("reconnectCount"))
+            assertEquals(listOf(1L), events.filterIsInstance<YlEngineEvent.Retry>().map { it.index })
+            assertTrue(events.none { it is YlEngineEvent.Failed })
+            core.onPlayerError(event, expiredWindow())
+            verify(player, times(1)).prepare()
+            assertEquals(1, events.filterIsInstance<YlEngineEvent.Failed>().size)
+        }
+
+    @Test fun `managed HLS never replays terminal HTTP errors or overrides user intent`() {
+        for (guard in listOf("http", "disabled", "paused", "rewind", "speed", "focus", "loading")) {
+            withCore(coreSource = managedLive(if (guard == "disabled") 0 else 1)) { core, player, events ->
+                val event = ready(core, player)
+                core.play()
+                when (guard) {
+                    "paused" -> core.pause()
+                    "rewind" -> core.seekTo(500)
+                    "speed" -> core.setPlaybackSpeed(1.5)
+                    "focus" -> core.pauseForAudioFocus()
+                    "loading" -> core.field("hasBeenReady", false)
+                }
+                val error = if (guard == "http") ExoPlaybackException.createForSource(
+                    java.io.IOException(), PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS,
+                ) else expiredWindow()
+                core.onPlayerError(event, error)
+                verify(player, never()).seekToDefaultPosition()
+                verify(player, never()).prepare()
+                assertTrue(events.none { it is YlEngineEvent.Retry }, guard)
+                assertTrue(events.any { it is YlEngineEvent.Failed }, guard)
+            }
+        }
+    }
+
     @Test fun `untimed HLS jumps only from an eligible moving window and keeps public offsets unknown`() =
         withCore(coreSource = source().copy(format = AndroidMediaFormat.HLS, intent = AndroidStreamIntent.AUTOMATIC)) { core, player, events ->
             ready(core, player)

@@ -47,6 +47,7 @@ internal class YlManagedHttpClient(
     private val networkBytes: YlNetworkByteCounter? = null,
     private val diagnostics: YlSafeDiagnostics = YlSafeDiagnostics(),
 ) : Call.Factory {
+    private val nonPersistentOrigins = Collections.synchronizedSet(mutableSetOf<YlHttpOrigin>())
     private val client = transport.newBuilder().followRedirects(false).followSslRedirects(false).apply {
         if (networkBytes != null) addNetworkInterceptor { chain ->
             val response = chain.proceed(chain.request())
@@ -71,6 +72,10 @@ internal class YlManagedHttpClient(
             connectTimeout(0, TimeUnit.MILLISECONDS).readTimeout(0, TimeUnit.MILLISECONDS).callTimeout(0, TimeUnit.MILLISECONDS)
             addNetworkInterceptor { chain ->
                 val response = chain.proceed(chain.request())
+                if (response.protocol == Protocol.HTTP_1_0 && response.headers("Connection")
+                        .none { line -> line.split(',').any { it.trim().equals("keep-alive", ignoreCase = true) } }) {
+                    nonPersistentOrigins.add(YlHttpOrigin.from(chain.request().url))
+                }
                 response.body?.source()?.timeout()?.timeout(network.readTimeoutMs.toLong(), TimeUnit.MILLISECONDS)
                 // OkHttp's 503/421 follow-ups are independent of retryOnConnectionFailure.
                 // Hide only these transport-internal follow-up codes until the real hop returns.
@@ -81,6 +86,12 @@ internal class YlManagedHttpClient(
             }
         }
     }.build()
+    // OkHttp can pool a length-delimited HTTP/1.0 response before the peer's FIN.
+    // A request header alone cannot keep the next hop off that first stale socket.
+    // Isolate only the affected origins, sharing the dispatcher and managed policy.
+    private val shortConnections by lazy {
+        client.newBuilder().connectionPool(ConnectionPool(0, 1, TimeUnit.SECONDS)).build()
+    }
     private val retries = network?.let { YlManagedRetryPolicy(it, clock::wallTimeMs) }
     private val redirects = YlManagedRedirectInterceptor(network?.maxRedirects ?: 20, credentials)
     private class HopStatus { var code: Int? = null }
@@ -209,7 +220,10 @@ internal class YlManagedHttpClient(
         }
         private fun hop(request: Request): Response {
             val status = HopStatus()
-            val call = client.newCall(request.newBuilder().tag(HopStatus::class.java, status).build())
+            val fresh = network != null && YlHttpOrigin.from(request.url) in nonPersistentOrigins
+            val tagged = request.newBuilder().tag(HopStatus::class.java, status)
+            if (fresh) tagged.header("Connection", "close")
+            val call = (if (fresh) shortConnections else client).newCall(tagged.build())
             val result = CompletableFuture<Response>()
             synchronized(lock) { checkCancelled(); current = call; pending = result }
             val began = clock.monotonicMs()

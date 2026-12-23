@@ -20,6 +20,7 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.analytics.AnalyticsListener
 import androidx.media3.exoplayer.hls.HlsManifest
 import androidx.media3.exoplayer.hls.HlsMediaSource
+import androidx.media3.exoplayer.source.BehindLiveWindowException
 import androidx.media3.exoplayer.upstream.BandwidthMeter
 import androidx.media3.exoplayer.upstream.DefaultBandwidthMeter
 import dev.ylplayer.yl_player_android.pigeon.*
@@ -197,6 +198,7 @@ internal class YlMedia3Core(
     private var bufferingStartedAtMs: Long? = null
     private var rebufferDurationMs = 0L
     private var reconnectCount = 0
+    private var managedWindowRecoveries = 0
     private var droppedVideoFrames = 0
     private var audioUnderruns = 0
     private var decoderName: String? = null
@@ -579,6 +581,7 @@ internal class YlMedia3Core(
         rebufferDurationMs = 0L
         bufferingStartedAtMs = null
         reconnectCount = 0
+        managedWindowRecoveries = 0
         droppedVideoFrames = 0
         audioUnderruns = 0
         decoderName = null
@@ -655,6 +658,7 @@ internal class YlMedia3Core(
         rebufferDurationMs = 0L
         bufferingStartedAtMs = null
         reconnectCount = 0
+        managedWindowRecoveries = 0
         droppedVideoFrames = 0
         audioUnderruns = 0
         decoderName = null
@@ -1091,13 +1095,18 @@ internal class YlMedia3Core(
         if (!isCurrentEvent(eventTime)) return
         stallWatchdog.cancel()
         if (rtmp && tryRtmpRecovery(error)) return
+        // Managed HTTP retries belong to individual resources. Only a missing
+        // live sequence can start a fresh window, never an exhausted HTTP hop.
+        val windowAttempts = if (managedNetwork) managedWindowRecoveries else reconnectCount
         if (error.errorCode == PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW &&
-            isNetworkHls && !managedNetwork && protectedDrm == null &&
-            hasBeenReady && reconnectCount < configuration.network.maxRetries &&
+            (!managedNetwork || error.cause is BehindLiveWindowException) &&
+            isNetworkHls && protectedDrm == null &&
+            hasBeenReady && windowAttempts < configuration.network.maxRetries &&
             liveCatchUp.canResumeAtEdge(exoPlayer.playWhenReady && lifecycle.state.playbackIntended &&
                 !lifecycle.state.focusPaused, active, requestedPlaybackSpeed)) {
             // Buffered frames can conceal an expired playlist until well after resume.
-            recordRetry(reconnectCount + 1, 0, SystemClock.elapsedRealtime())
+            if (managedNetwork) managedWindowRecoveries++
+            recordRetry(windowAttempts + 1, 0, SystemClock.elapsedRealtime())
             exoPlayer.seekToDefaultPosition()
             prepareDecoder()
             return

@@ -30,6 +30,7 @@ Uri _fixture() => Uri.parse(
 Future<YlPlayerController> _mount(WidgetTester tester) async {
   final player = await YlPlayerController.create();
   addTearDown(player.dispose);
+  await player.setVolume(0);
   await tester.pumpWidget(
     Directionality(
       textDirection: TextDirection.ltr,
@@ -129,132 +130,159 @@ void main() {
     expect(statuses, [503, 503, 200]);
   });
 
-  testWidgets(
-    'Android HLS resumes video after the entire paused window expires',
-    (tester) async {
-      final uri = _fixture();
-      final player = await _mount(tester);
-      final client = HttpClient()
-        ..connectionTimeout = const Duration(seconds: 5);
-      addTearDown(() => client.close(force: true));
-      final session = await player.load(
-        YlNetworkSource(
-          uri,
-          format: YlMediaFormat.hls,
-          intent: YlStreamIntent.live,
-        ),
-      );
-      await readyAndPlay(player, session);
-      final retries = <int>[];
-      final subscription = player.events.listen((event) {
-        if (event is YlRetryScheduledEvent && event.sessionId == session.id) {
-          retries.add(event.retryIndex);
-        }
-      });
-      addTearDown(subscription.cancel);
-      final observer = AndroidFrameObservation();
-      await observer.installActive(session.id.value);
-      addTearDown(observer.remove);
-
-      for (final mode in [
-        YlLivePlaybackMode.smoothPlayback,
-        YlLivePlaybackMode.lowLatency,
-      ]) {
-        await session.setLivePlaybackMode(mode);
-        await stateWhere(
-          player,
-          (s) =>
-              s.livePlayback?.mode == mode &&
-              s.status == YlPlaybackStatus.playing,
-        );
-        await Future<void>.delayed(const Duration(seconds: 3));
-        await session.pause();
-        await stateWhere(player, (s) => s.status == YlPlaybackStatus.paused);
-        final pausedWindow = await _window(client, uri);
-        final pause = Stopwatch()..start();
-        var current = pausedWindow;
-        while (current.first <= pausedWindow.last &&
-            pause.elapsed < const Duration(seconds: 40)) {
-          await Future<void>.delayed(const Duration(seconds: 1));
-          expect(player.state.sessionId, session.id);
-          expect(player.state.status, YlPlaybackStatus.paused);
-          current = await _window(client, uri);
-        }
-        expect(current.first, greaterThan(pausedWindow.last));
-        final priorRetries = retries.length;
-        final resume = Stopwatch()..start();
-        await session.play().timeout(const Duration(seconds: 5));
-        int? lastClock, lastFrames;
-        var advance = 0, frames = 0;
-        while (resume.elapsed < const Duration(seconds: 10)) {
-          await Future<void>.delayed(const Duration(milliseconds: 250));
-          final count = await _rendered();
-          final state = player.state;
-          expect(state.failure, isNull);
-          expect(state.sessionId, session.id);
-          final clock =
-              (state.metrics.mediaClockPosition ?? state.timeline.position)
-                  .inMicroseconds;
-          if (count == null || state.status != YlPlaybackStatus.playing) {
-            lastClock = lastFrames = null;
-            advance = frames = 0;
-            continue;
-          }
-          if (lastClock != null &&
-              lastFrames != null &&
-              clock >= lastClock &&
-              count >= lastFrames) {
-            advance += clock - lastClock;
-            frames += count - lastFrames;
-          } else {
-            advance = frames = 0;
-          }
-          lastClock = clock;
-          lastFrames = count;
-          if (advance >= 500000 && frames > 0) break;
-        }
-        final resumeMs = resume.elapsedMilliseconds;
-        final pauseMs = pause.elapsedMilliseconds - resumeMs;
-        expect(advance, greaterThanOrEqualTo(500000));
-        expect(frames, greaterThan(0));
-        // Observe playback beyond the old six-segment buffer. Request IDs let
-        // the fixture receipt identify media fetched strictly after resuming.
-        await Future<void>.delayed(const Duration(seconds: 16));
-        expect(player.state.failure, isNull);
-        expect(player.state.status, YlPlaybackStatus.playing);
-        final followFrames = await _rendered();
-        expect(followFrames, isNotNull);
-        await Future<void>.delayed(const Duration(seconds: 1));
-        expect(player.state.failure, isNull);
-        final endFrames = await _rendered();
-        expect(endFrames, isNotNull);
-        final followDelta = endFrames! - followFrames!;
-        final end = await _window(client, uri);
+  testWidgets('Android HLS resumes video after the entire paused window expires', (
+    tester,
+  ) async {
+    final uri = _fixture();
+    final player = await _mount(tester);
+    final client = HttpClient()..connectionTimeout = const Duration(seconds: 5);
+    addTearDown(() => client.close(force: true));
+    const managed = bool.fromEnvironment('YL_HLS_MANAGED');
+    const autoDetect = bool.fromEnvironment('YL_ABR_AUTO_DETECT');
+    const extraSegments = int.fromEnvironment('YL_HLS_EXPIRE_SEGMENTS');
+    expect(extraSegments, inInclusiveRange(0, 12));
+    const policy = managed
+        ? YlNetworkPolicy.managed()
+        : YlNetworkPolicy.platformDefault();
+    final session = await player.load(
+      autoDetect
+          ? YlNetworkSource(uri, networkPolicy: policy)
+          : YlNetworkSource(
+              uri,
+              format: YlMediaFormat.hls,
+              intent: YlStreamIntent.live,
+              networkPolicy: policy,
+            ),
+    );
+    await readyAndPlay(player, session);
+    final retries = <int>[];
+    final subscription = player.events.listen((event) {
+      if (event is YlRetryScheduledEvent && event.sessionId == session.id) {
+        retries.add(event.retryIndex);
         debugPrintSynchronously(
-          'YL_HLS_RESUME=${jsonEncode({
-            'mode': mode.name,
-            'session': session.id.value,
-            'oldWindow': [pausedWindow.first, pausedWindow.last],
-            'newWindow': [current.first, current.last],
-            'requestAtResume': current.requestId,
-            'requestAtEnd': end.requestId,
-            'followFrames': followDelta,
-            'pauseMs': pauseMs,
-            'resumeMs': resumeMs,
-            'advanceUs': advance,
-            'frames': frames,
-            'retriesAfterResume': retries.skip(priorRetries).toList(),
-            'status': player.state.status.name,
-          })}',
+          'YL_HLS_RETRY=${jsonEncode({'index': event.retryIndex, 'code': event.failure.code, 'delayMs': event.delay.inMilliseconds})}',
         );
-        expect(followDelta, greaterThan(0));
-        expect(player.state.sessionId, session.id);
-        expect(player.state.status, YlPlaybackStatus.playing);
-        expect(player.state.failure, isNull);
-        expect(player.state.livePlayback?.mode, mode);
       }
-      await player.stop();
-    },
-    timeout: const Timeout(Duration(minutes: 3)),
-  );
+    });
+    addTearDown(subscription.cancel);
+    final observer = AndroidFrameObservation();
+    await observer.installActive(session.id.value);
+    addTearDown(observer.remove);
+
+    for (final mode in [
+      YlLivePlaybackMode.smoothPlayback,
+      YlLivePlaybackMode.lowLatency,
+    ]) {
+      await session.setLivePlaybackMode(mode);
+      await stateWhere(
+        player,
+        (s) =>
+            s.livePlayback?.mode == mode &&
+            s.status == YlPlaybackStatus.playing,
+      );
+      await Future<void>.delayed(const Duration(seconds: 3));
+      await session.pause();
+      await stateWhere(player, (s) => s.status == YlPlaybackStatus.paused);
+      final pausedWindow = await _window(client, uri);
+      final pause = Stopwatch()..start();
+      var current = pausedWindow;
+      while (current.first <= pausedWindow.last + extraSegments &&
+          pause.elapsed < const Duration(seconds: 40)) {
+        await Future<void>.delayed(const Duration(seconds: 1));
+        expect(player.state.sessionId, session.id);
+        expect(player.state.status, YlPlaybackStatus.paused);
+        current = await _window(client, uri);
+      }
+      expect(current.first, greaterThan(pausedWindow.last + extraSegments));
+      debugPrintSynchronously(
+        'YL_HLS_EXPIRED=${jsonEncode({
+          'mode': mode.name,
+          'oldWindow': [pausedWindow.first, pausedWindow.last],
+          'newWindow': [current.first, current.last],
+          'requestAtResume': current.requestId,
+          'pauseMs': pause.elapsedMilliseconds,
+        })}',
+      );
+      final priorRetries = retries.length;
+      final resume = Stopwatch()..start();
+      await session.play().timeout(const Duration(seconds: 5));
+      int? lastClock, lastFrames;
+      var advance = 0, frames = 0;
+      while (resume.elapsed < const Duration(seconds: 10)) {
+        await Future<void>.delayed(const Duration(milliseconds: 250));
+        final count = await _rendered();
+        final state = player.state;
+        expect(state.failure, isNull);
+        expect(state.sessionId, session.id);
+        final clock =
+            (state.metrics.mediaClockPosition ?? state.timeline.position)
+                .inMicroseconds;
+        if (count == null || state.status != YlPlaybackStatus.playing) {
+          lastClock = lastFrames = null;
+          advance = frames = 0;
+          continue;
+        }
+        if (lastClock != null &&
+            lastFrames != null &&
+            clock >= lastClock &&
+            count >= lastFrames) {
+          advance += clock - lastClock;
+          frames += count - lastFrames;
+        } else {
+          advance = frames = 0;
+        }
+        lastClock = clock;
+        lastFrames = count;
+        if (advance >= 500000 && frames > 0) break;
+      }
+      final resumeMs = resume.elapsedMilliseconds;
+      final pauseMs = pause.elapsedMilliseconds - resumeMs;
+      expect(advance, greaterThanOrEqualTo(500000));
+      expect(frames, greaterThan(0));
+      // Observe playback beyond the old six-segment buffer. Request IDs let
+      // the fixture receipt identify media fetched strictly after resuming.
+      for (var i = 0; i < 16; i++) {
+        await Future<void>.delayed(const Duration(seconds: 1));
+        final state = player.state;
+        debugPrintSynchronously(
+          'YL_HLS_FOLLOW=${jsonEncode({'mode': mode.name, 'elapsedMs': resume.elapsedMilliseconds, 'status': state.status.name, 'failure': state.failure?.code, 'reconnects': state.metrics.reconnectCount, 'clockMs': state.metrics.mediaClockPosition?.inMilliseconds, 'rebufferCount': state.metrics.rebufferCount})}',
+        );
+        expect(state.sessionId, session.id);
+        expect(state.failure, isNull);
+      }
+      expect(player.state.failure, isNull);
+      expect(player.state.status, YlPlaybackStatus.playing);
+      final followFrames = await _rendered();
+      expect(followFrames, isNotNull);
+      await Future<void>.delayed(const Duration(seconds: 1));
+      expect(player.state.failure, isNull);
+      final endFrames = await _rendered();
+      expect(endFrames, isNotNull);
+      final followDelta = endFrames! - followFrames!;
+      final end = await _window(client, uri);
+      debugPrintSynchronously(
+        'YL_HLS_RESUME=${jsonEncode({
+          'mode': mode.name,
+          'session': session.id.value,
+          'oldWindow': [pausedWindow.first, pausedWindow.last],
+          'newWindow': [current.first, current.last],
+          'requestAtResume': current.requestId,
+          'requestAtEnd': end.requestId,
+          'followFrames': followDelta,
+          'pauseMs': pauseMs,
+          'resumeMs': resumeMs,
+          'advanceUs': advance,
+          'frames': frames,
+          'retriesAfterResume': retries.skip(priorRetries).toList(),
+          'status': player.state.status.name,
+        })}',
+      );
+      expect(followDelta, greaterThan(0));
+      expect(player.state.sessionId, session.id);
+      expect(player.state.status, YlPlaybackStatus.playing);
+      expect(player.state.failure, isNull);
+      expect(player.state.livePlayback?.mode, mode);
+    }
+    await player.stop();
+  }, timeout: const Timeout(Duration(minutes: 3)));
 }

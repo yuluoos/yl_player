@@ -16,7 +16,12 @@ python3 -B -m unittest discover -s tool/playback_benchmark -p test_release_readi
 
 ## 2026-12-23 发布复核
 
-产品源码清单 `3c2f1e5f` 对应 102 行。当前 52 行通过，50 行仍阻止发布。
+产品源码清单 `b6b75e53` 对应 102 行。当前 52 行通过，50 行仍阻止发布。
+其中 22 行待完成整组验证，28 行缺少外部条件。Android 仍有 14 组待完成。
+[Android 托管 HLS 长暂停后恢复播放](../../docs/superpowers/reports/2026-12-23-android-hls-expiry.md)记录了 HTTP/1.0 短连接复用和直播窗口过期两处故障。
+修复后 OPPO 三轮六个场景均通过。CAP-LIVE 仍需光学测量源到屏幕的延迟。
+
+产品源码清单 `3c2f1e5f` 对应 102 行。当时 52 行通过，50 行仍阻止发布。
 其中 22 行待完成整组验证，28 行缺少外部条件。Android 仍有 14 组待完成。
 [Android HLS 无节目时间戳的低延迟追帧](../../docs/superpowers/reports/2026-12-23-android-hls-window.md)复现了半速恢复后仍落后约 12 秒的问题。
 修复后四轮 OPPO 真机测试通过，包含主动回看和返回直播。CAP-LIVE 的物理出屏延迟仍待验收。

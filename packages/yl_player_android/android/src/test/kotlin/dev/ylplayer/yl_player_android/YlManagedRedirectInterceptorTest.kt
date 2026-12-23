@@ -9,6 +9,53 @@ import kotlin.test.*
 import okio.buffer
 
 class YlManagedRedirectInterceptorTest {
+    @Test fun `managed requests only reuse persistent connections even before a legacy server sends FIN`() {
+        for ((status, keepAlive, expected) in listOf(
+            Triple("HTTP/1.0 200 OK", false, listOf(0, 0, 0)),
+            Triple("HTTP/1.0 200 OK", true, listOf(0, 1, 2)),
+            Triple("HTTP/1.1 200 OK", false, listOf(0, 1, 2)),
+        )) MockWebServer().use { server ->
+            // Leave the socket open so the test does not depend on FIN timing.
+            repeat(3) {
+                server.enqueue(MockResponse().setStatus(status).setBody("media").apply {
+                    if (keepAlive) addHeader("Connection", "Keep-Alive")
+                })
+            }
+            val client = client(server)
+            try {
+                val sequence = (1..3).map {
+                    client.newCall(Request.Builder().url(server.address("/$it.ts")).build()).execute().use {
+                        assertEquals("media", it.body!!.string())
+                    }
+                    server.takeRequest(1, TimeUnit.SECONDS)!!.sequenceNumber
+                }
+                assertEquals(expected, sequence, "$status keepAlive=$keepAlive")
+            } finally { client.close() }
+        }
+    }
+
+    @Test fun `legacy origin keeps managed retry limits and does not disable pooling on another port`() {
+        MockWebServer().use { legacy -> MockWebServer().use { modern ->
+            repeat(2) {
+                legacy.enqueue(MockResponse().setStatus("HTTP/1.0 503 Busy").setBody("busy"))
+                modern.enqueue(MockResponse().setBody("ok"))
+            }
+            val retries = mutableListOf<YlHttpRetry>()
+            val client = client(legacy, config = network(1), retries = retries::add)
+            fun get(server: MockWebServer) = client.newCall(Request.Builder().url(server.address("/")).build())
+                .execute().use { it.body!!.string() }
+            try {
+                assertEquals("ok", get(modern))
+                assertEquals("busy", get(legacy))
+                assertEquals("ok", get(modern))
+                assertEquals(listOf(1), retries.map { it.index })
+                assertEquals(2, legacy.requestCount)
+                assertEquals(listOf(0, 0), List(2) { legacy.takeRequest().sequenceNumber })
+                assertEquals(listOf(0, 1), List(2) { modern.takeRequest().sequenceNumber })
+            } finally { client.close() }
+        } }
+    }
+
     @Test fun `logs retain real upstream statuses across managed retries without exposing request data`() {
         MockWebServer().use { server ->
             server.enqueue(MockResponse().setResponseCode(503).setBody("secret body"))
