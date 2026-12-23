@@ -352,6 +352,7 @@ internal class YlPcmAudioOutput(
     private val pendingWrite = YlPendingPcmWrite()
     private var firstPresentationUs = Long.MIN_VALUE
     private var afterGapUs: Long? = null
+    private var originalThreshold = 0
     private var presentationFloorUs = 0L
     private var writtenFrames = 0L
     private var outputChannelCount = 0
@@ -380,9 +381,10 @@ internal class YlPcmAudioOutput(
 
     val drainedBeforeGap: Boolean get() = afterGapUs != null && !hasQueuedPlayback
 
-    fun consume(packet: YlNativePacket, programmeUs: Long? = null) {
+    fun consume(packet: YlNativePacket, programmeUs: Long? = null, trimToProgramme: Boolean = false) {
         check(!pendingWrite.hasData)
-        val pcm = session.decodeSoftwareAudio(packet)?.let { trimNativePcm(it,presentationFloorUs) } ?: return
+        val floorUs = if (trimToProgramme) maxOf(presentationFloorUs, checkNotNull(programmeUs)) else presentationFloorUs
+        val pcm = session.decodeSoftwareAudio(packet)?.let { trimNativePcm(it, floorUs) } ?: return
         if (firstPresentationUs == Long.MIN_VALUE) {
             firstPresentationUs = pcm.presentationTimeUs.coerceAtLeast(0)
             // Prefill the existing AudioTrack buffer without making a future
@@ -393,12 +395,35 @@ internal class YlPcmAudioOutput(
             // Do not splice future PCM onto the old clock. Allow small timestamp
             // rounding and codec priming differences (one 20 ms Opus packet).
             val endUs = firstPresentationUs + writtenFrames * 1_000_000L / stream.sampleRate
-            if (pcm.presentationTimeUs - endUs > 20_000L) afterGapUs = pcm.presentationTimeUs
+            if (pcm.presentationTimeUs - endUs > 20_000L) {
+                finishSegment()
+                afterGapUs = pcm.presentationTimeUs
+            }
         }
         outputChannelCount = pcm.channelCount.coerceAtLeast(1)
         output ?: create(pcm).also { output = it }
         observePcm?.invoke(pcm)
         pendingWrite.enqueue(pcm.data)
+    }
+
+    /** A short final segment may never fill the normal half-second queue.
+     * Lower the startup threshold only when no more PCM can be appended. */
+    fun finishSegment() {
+        val track = output ?: return
+        if (writtenFrames == 0L || originalThreshold != 0 || track.playbackHeadPosition != 0) return
+        val threshold = if (Build.VERSION.SDK_INT >= 31) track.startThresholdInFrames else track.bufferSizeInFrames
+        if (writtenFrames >= threshold) return
+        if (Build.VERSION.SDK_INT >= 31) {
+            track.setStartThresholdInFrames(writtenFrames.toInt())
+        } else if (track.setBufferSizeInFrames(writtenFrames.toInt()) <= 0) return
+        originalThreshold = threshold
+    }
+
+    private fun restoreThreshold(track: AudioTrack) {
+        if (originalThreshold == 0) return
+        if (Build.VERSION.SDK_INT >= 31) track.setStartThresholdInFrames(originalThreshold)
+        else track.setBufferSizeInFrames(originalThreshold)
+        originalThreshold = 0
     }
 
     /** Keep the one pending PCM chunk. Only the old, fully consumed track is reset. */
@@ -408,6 +433,7 @@ internal class YlPcmAudioOutput(
         val track = checkNotNull(output)
         track.pause()
         track.flush()
+        restoreThreshold(track)
         writtenFrames = 0
         clockFramePosition = 0
         clockTimestampNs = 0
@@ -469,6 +495,7 @@ internal class YlPcmAudioOutput(
         output?.let { audio ->
             audio.pause()
             audio.flush()
+            restoreThreshold(audio)
             if (playing) {
                 audio.play()
                 resetClockAnchor(audio)

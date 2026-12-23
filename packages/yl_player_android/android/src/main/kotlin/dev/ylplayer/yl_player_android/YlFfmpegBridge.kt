@@ -110,9 +110,9 @@ internal class YlFfmpegSession private constructor(
     }
 
     companion object {
-        fun open(source: YlNativeByteSource): YlFfmpegSession {
+        fun open(source: YlNativeByteSource, localFile: Boolean = false): YlFfmpegSession {
             if (!YlFfmpegBridge.available) throw YlBoundaryException(YlFailureKind.PLATFORM_UNAVAILABLE)
-            val handle = YlFfmpegBridge.nativeOpen(source)
+            val handle = YlFfmpegBridge.nativeOpenV2(source, localFile)
             if (handle == 0L) {
                 val failure = source.lastFailure
                 source.close()
@@ -132,7 +132,7 @@ internal object YlFfmpegBridge {
     external fun nativeDecodeEac3(handle: Long, data: ByteArray, reset: Boolean): ByteArray?
     external fun nativeCloseEac3(handle: Long)
 
-    external fun nativeOpen(source: YlNativeByteSource): Long
+    external fun nativeOpenV2(source: YlNativeByteSource, localFile: Boolean): Long
     external fun nativeStreamCount(handle: Long): Int
     external fun nativeDurationUs(handle: Long): Long
     external fun nativeIsSeekable(handle: Long): Boolean

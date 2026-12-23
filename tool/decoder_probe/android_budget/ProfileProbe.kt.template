@@ -11,11 +11,16 @@ internal fun budgetProbeFactory(
 ) = YlMedia3SessionFactory(context, protectedViews = protectedViews, nativeViews = nativeViews,
     createEngine = { identity, source, load, options ->
         val name = File(source.locator).name
-        val observer = Probe(checkAvcClock = name == "control-clock.mpg")
+        val observer = Probe(checkFromUs = when {
+            name == "control-clock.mpg" -> 0L
+            name.endsWith("-late.mpg") -> 11_875_000L
+            name.endsWith("-delay.mpg") || name.endsWith("-gap.mpg") || name.endsWith("-shortgap.mpg") -> 8_000_000L
+            else -> null
+        })
         Log.i("YlBudgetProbe", "sha=" + YlSoftwareDecodeIdentity.current(context)?.decoderBuild)
         if (name.startsWith("public-")) {
             YlMedia3Engine(context, identity, source, load, options)
-        } else if (name == "software.mpg") {
+        } else if (name == "software.mpg" || name.startsWith("software-")) {
             YlNativeFallbackEngine(context, identity, source, load, options, findHardwareDecoder = { null },
                 observePcm = observer::pcm, observeAudioClock = { observer.head = it },
                 observeVideo = observer::video)
@@ -30,7 +35,7 @@ internal fun budgetProbeFactory(
         }
     })
 
-private class Probe(private val checkAvcClock: Boolean) {
+private class Probe(private val checkFromUs: Long?) {
     var head = -1L
     private var frames = 0
     private var audio = 0L
@@ -65,9 +70,9 @@ private class Probe(private val checkAvcClock: Boolean) {
         if (frames <= 360) {
             val consumed = head.takeIf { it >= 0 }
             Log.i("YlBudgetProbe", "sync t=${android.os.SystemClock.elapsedRealtime()} pts=$pts head=$consumed")
-            // An on-time completion can hide a burst of early frames at 2x.
-            // Only the local AVC control fixture has this assertion.
-            if (checkAvcClock) {
+            // Completion can hide a collapsed gap. Compare only pictures
+            // with expected audio after it has had time to resume.
+            if (checkFromUs != null && pts >= checkFromUs) {
                 check(consumed != null && pts - consumed in -150_000L..150_000L) {
                     "AVC frame out of sync with AudioTrack"
                 }

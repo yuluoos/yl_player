@@ -14,9 +14,18 @@ python3 -B tool/release_readiness/check.py --require-ready
 python3 -B -m unittest discover -s tool/playback_benchmark -p test_release_readiness.py
 ```
 
+## 2026-12-23 发布复核
+
+产品源码清单 `1a93437f` 对应 102 行。当前 52 行通过，50 行仍阻止发布。
+其中 22 行待完成整组验证，28 行缺少外部条件。
+[OPPO MPEG-PS 延迟音轨与音频中断复测](../../docs/superpowers/reports/2026-12-23-android-avc-gap.md)
+修复本地 AVC 片头无音频时起播失败、音频恢复后进度倒退和短音轨片尾停滞。
+12 个用例均自然结束，直接路径在指定区间内最大绝对偏差 55.334 毫秒。
+新版 arm64 库通过 10 分钟软解反复定位测试。Android 仍有 14 行待完成。
+
 ## 2026-12-22 发布复核
 
-产品源码清单 `dff124d8` 对应 102 行。当前 52 行通过，50 行仍阻止发布。
+产品源码清单 `dff124d8` 对应 102 行。当时 52 行通过，50 行仍阻止发布。
 其中 22 行待完成整组验证，28 行缺少外部条件。
 [OPPO MPEG-PS 片尾与首帧同步复测](../../docs/superpowers/reports/2026-12-22-android-avc-tail.md)
 修复音轨先结束时硬解和软解停在约 4 秒的问题。12 秒样片均播放到最后一帧，

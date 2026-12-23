@@ -420,7 +420,7 @@ jbyteArray bytes(JNIEnv* env, const uint8_t* data, size_t size) {
 }  // namespace
 
 extern "C" JNIEXPORT jlong JNICALL
-Java_dev_ylplayer_yl_1player_1android_YlFfmpegBridge_nativeOpen(JNIEnv* env, jobject, jobject source) {
+Java_dev_ylplayer_yl_1player_1android_YlFfmpegBridge_nativeOpenV2(JNIEnv* env, jobject, jobject source, jboolean local_file) {
   auto* session = new Session();
   env->GetJavaVM(&session->vm);
   session->source = env->NewGlobalRef(source);
@@ -444,6 +444,12 @@ Java_dev_ylplayer_yl_1player_1android_YlFfmpegBridge_nativeOpen(JNIEnv* env, job
   session->format->interrupt_callback = {interrupt, session};
   // Metadata probing must never create unadmitted software video decoders.
   av_opt_set(session->format, "codec_whitelist", "aac,mp3,ac3,eac3,dca,flac,opus,vorbis", 0);
+  // MPEG-PS can identify the audio codec only when the first audio PES
+  // arrives. Give local files a longer timestamp window for silent intros.
+  // Keep the byte limit, decoder whitelist and network probing unchanged.
+  if (local_file && std::string(input->name) == "mpeg") {
+    session->format->max_analyze_duration = 15LL * AV_TIME_BASE;
+  }
   if (avformat_open_input(&session->format, nullptr, input, nullptr) < 0 ||
       avformat_find_stream_info(session->format, nullptr) < 0) {
     free_session(env, session); return 0;

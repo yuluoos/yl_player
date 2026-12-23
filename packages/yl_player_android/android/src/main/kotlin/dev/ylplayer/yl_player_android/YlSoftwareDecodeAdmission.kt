@@ -44,7 +44,7 @@ internal object YlAndroidDecodeProfiles {
 
     // FFmpeg represents constrained baseline as 512 + 66.
     private val avc = YlSoftwareDecodeKey(
-        "OPPO/CPH2065", FIRMWARE, "5452fe25d232a95e633471e9507d9f6cc92590d2e4b142a9526e5c4fbf300c3c",
+        "OPPO/CPH2065", FIRMWARE, "5b8e095c8cfa5b563885767acbdfc1af1f6059f57ed4ee5de70586b0da43fb2a",
         YlNativeCodec.H264.ordinal, 578, 8, 420, 320, 180, 24, 1, 2, 1,
     )
     val fallback = YlSoftwareDecodeAdmission(mapOf(avc to YlSoftwareDecodeLimits(

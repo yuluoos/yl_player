@@ -107,7 +107,7 @@ internal class YlNativeFallbackEngine(
                 pending.invokeOnCancellation { byteSource.cancel() }
                 pending.resumeWith(runCatching {
                     // Keep ownership on the worker even if cancellation wins on return.
-                    session = YlFfmpegSession.open(byteSource)
+                    session = YlFfmpegSession.open(byteSource, localFile = source.kind == AndroidSourceKind.FILE)
                 })
             }
         } finally {
@@ -309,9 +309,7 @@ internal class YlNativeFallbackEngine(
                             delay(AUDIO_DRAIN_RETRY_MS)
                             continue
                         }
-                    } else if (audio?.awaitingStart == true) {
-                        audio.startIfDue(currentPositionUs(includeTail = false))
-                    }
+                    } else startPendingAudio()
                     if (audioOutput?.hasPendingData == true) {
                         val written = audioOutput?.drainPending() ?: 0
                         drainDueVideo(pendingCodecVideo)
@@ -332,6 +330,7 @@ internal class YlNativeFallbackEngine(
                             lastProgressMs = SystemClock.elapsedRealtime()
                             continue
                         }
+                        audio?.finishSegment()
                         while (pendingCodecVideo.isNotEmpty() && playing) {
                             if (!renderWhenDue(pendingCodecVideo.first(), generation)) break
                             pendingCodecVideo.removeFirst()
@@ -342,7 +341,11 @@ internal class YlNativeFallbackEngine(
                             frames.finish()
                             while (frames.bufferedCount > 0 && playing && generation == playbackGeneration) renderSoftwareWhenDue(frames, generation)
                         }
-                        while (playing && !closed && generation == playbackGeneration && audioOutput?.hasQueuedPlayback == true) delay(AUDIO_DRAIN_RETRY_MS)
+                        while (playing && !closed && generation == playbackGeneration && audioOutput?.hasQueuedPlayback == true) {
+                            startPendingAudio()
+                            emitTickIfDue(generation)
+                            delay(AUDIO_DRAIN_RETRY_MS)
+                        }
                         if (!playing || closed || generation != playbackGeneration) continue
                         if (paceAv1Output || presentation?.tail == true) positionUs = currentPositionUs()
                         playing = false; audioOutput?.pause(); emitSnapshot(AndroidPlaybackStatus.COMPLETED, true); break
@@ -350,7 +353,11 @@ internal class YlNativeFallbackEngine(
                     try { when (packet.streamIndex) {
                         selectedAudioIndex -> {
                             val afterTail = !paceAv1Output && presentation?.tail == true
-                            audio?.consume(packet, if (paceAv1Output || afterTail) currentPositionUs() else null)
+                            val programmeUs = if (video != null) currentPositionUs() else null
+                            // A final old audio packet can be interleaved after a
+                            // long video run. Decode for continuity, but don't
+                            // hand the clock back to already presented samples.
+                            audio?.consume(packet, programmeUs, trimToProgramme = afterTail)
                             if (afterTail && audio?.hasPendingData == true && !audio.drainedBeforeGap) {
                                 presentation.reset()
                             }
@@ -408,6 +415,13 @@ internal class YlNativeFallbackEngine(
 
     private val paceAv1Output get() = videoPath == YlNativeVideoPath.PLATFORM_AV1
 
+    // A short delayed track can fit entirely in AudioTrack before EOF.
+    // Keep checking its start time even when no further packets will arrive.
+    private fun startPendingAudio() {
+        val audio = audioOutput ?: return
+        if (audio.awaitingStart) audio.startIfDue(currentPositionUs(includeTail = false))
+    }
+
     private fun emitTickIfDue(generation: Long) {
         if (ticks.due(SystemClock.elapsedRealtime(), generation)) {
             emit(YlEngineEvent.Tick(timeline(), metrics()))
@@ -438,6 +452,7 @@ internal class YlNativeFallbackEngine(
         while (!closed && generation == playbackGeneration) {
             if (!playing) { delay(10); continue }
             if (pts == Long.MIN_VALUE) return true
+            startPendingAudio()
             emitTickIfDue(generation)
             // Only a full video queue or EOF can block the demuxer here. Once
             // PCM has actually drained the head cannot advance until we render.

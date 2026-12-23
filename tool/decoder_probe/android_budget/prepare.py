@@ -55,6 +55,22 @@ def prepare(destination, profiles=False):
             '-i', source, '-i', source, '-map', '0:v:0', '-map', '1:a:0',
             '-c', 'copy', '-fflags', '+bitexact', media / 'ps-avc-tail.mpg',
         ], check=True)
+        # Keep all 288 pictures. Remove audio packets without closing their
+        # timestamp gaps or padding the missing intervals with silent samples.
+        for variant, drop in (
+            ('delay', 'lt(pts*tb,6)'),
+            # All remaining PCM fits in one paused AudioTrack buffer at EOF.
+            ('late', 'lt(pts*tb,11.688)'),
+            ('gap', 'between(pts*tb,4,7)'),
+            ('shortgap', 'between(pts*tb,4,4.4)'),
+        ):
+            subprocess.run([
+                'ffmpeg', '-nostdin', '-v', 'error', '-n',
+                '-stream_loop', '2', '-i', source, '-stream_loop', '2', '-i', source,
+                '-map', '0:v:0', '-map', '1:a:0', '-c', 'copy',
+                '-bsf:a', f"noise=drop='{drop}+gte(pts*tb,12)'",
+                '-fflags', '+bitexact', media / f'ps-avc-{variant}.mpg',
+            ], check=True)
     files = [host / 'android/app/build.gradle.kts', *(host / 'android/app/src').rglob('*.kt')]
     package = 'dev.ylplayer.acceptance.decoderprofiles' if profiles else PACKAGE
     for file in files:
@@ -69,7 +85,8 @@ def prepare(destination, profiles=False):
         out.write('\ndependency_overrides:\n')
         for package in sorted((ROOT / 'packages').glob('yl_player*')):
             if (package / 'pubspec.yaml').is_file():
-                path = plugin if package == PLUGIN else package
+                # Keep a copied host paired with its sibling plugin on pub get.
+                path = Path('..') / plugin.name if package == PLUGIN else package
                 out.write(f'  {package.name}:\n    path: {json.dumps(str(path))}\n')
     if not profiles:
         shutil.copy2(HERE.parent / 'qualified_budget.dart.template',

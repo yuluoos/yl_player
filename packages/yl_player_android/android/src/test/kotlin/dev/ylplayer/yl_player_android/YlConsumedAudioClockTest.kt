@@ -164,6 +164,87 @@ class YlConsumedAudioClockTest {
         }
     }
 
+    @Test fun `late interleaved PCM cannot pull the clock back behind video that already played`() {
+        val session = mock(YlFfmpegSession::class.java)
+        `when`(session.configureSoftwareAudio(1)).thenReturn(true)
+        val stream = YlNativeStreamInfo(1, YlNativeStreamKind.AUDIO, YlNativeCodec.MP3,
+            sampleRate = 48_000, channelCount = 2)
+        val packet = YlNativePacket(1, byteArrayOf(1), 4_056_000, 0, 24_000, true)
+        val stale = YlNativePcmChunk(ByteArray(4608), 48_000, 2, 4_056_000)
+        val overlapping = stale.copy(presentationTimeUs = 5_738_000)
+        `when`(session.decodeSoftwareAudio(packet)).thenReturn(stale, overlapping)
+        val delivered = mutableListOf<YlNativePcmChunk>()
+        YlPcmAudioOutput(session, stream) { delivered.add(it) }.use { output ->
+            val track = mock(AudioTrack::class.java)
+            YlPcmAudioOutput::class.java.getDeclaredField("output").apply { isAccessible = true }.set(output, track)
+            output.consume(packet, 5_750_000, trimToProgramme = true)
+            assertTrue(delivered.isEmpty())
+            assertFalse(output.hasPendingData)
+            output.consume(packet, 5_750_000, trimToProgramme = true)
+            assertEquals(5_750_000L, delivered.single().presentationTimeUs)
+            assertEquals(2304, delivered.single().data.size)
+            verify(session, times(2)).decodeSoftwareAudio(packet)
+        }
+    }
+
+    @Test fun `a short final queue can start without padding and flush restores its original capacity`() {
+        val session = mock(YlFfmpegSession::class.java)
+        `when`(session.configureSoftwareAudio(1)).thenReturn(true)
+        val stream = YlNativeStreamInfo(1, YlNativeStreamKind.AUDIO, YlNativeCodec.MP3,
+            sampleRate = 48_000, channelCount = 2)
+        val track = mock(AudioTrack::class.java)
+        `when`(track.bufferSizeInFrames).thenReturn(24_000)
+        `when`(track.setBufferSizeInFrames(14_976)).thenReturn(14_976)
+        YlPcmAudioOutput(session, stream).use { output ->
+            YlPcmAudioOutput::class.java.getDeclaredField("output").apply { isAccessible = true }.set(output, track)
+            output.finishSegment()
+            verify(track, never()).setBufferSizeInFrames(anyInt())
+            YlPcmAudioOutput::class.java.getDeclaredField("writtenFrames").apply { isAccessible = true }.set(output, 14_976L)
+            repeat(2) { output.finishSegment() }
+            verify(track).setBufferSizeInFrames(14_976)
+            output.flush()
+            verify(track).setBufferSizeInFrames(24_000)
+        }
+    }
+
+    @Test fun `a short MP3 gap preserves the last old samples and starts the prefetched chunk on time`() {
+        val session = mock(YlFfmpegSession::class.java)
+        `when`(session.configureSoftwareAudio(1)).thenReturn(true)
+        val stream = YlNativeStreamInfo(1, YlNativeStreamKind.AUDIO, YlNativeCodec.MP3,
+            sampleRate = 48_000, channelCount = 2)
+        val track = mock(AudioTrack::class.java)
+        val packet = YlNativePacket(1, byteArrayOf(1), 4_056_000, 0, 24_000, true)
+        val old = YlNativePcmChunk(ByteArray(4608), 48_000, 2, 4_056_000)
+        val next = old.copy(data = ByteArray(4608), presentationTimeUs = 4_488_000)
+        `when`(session.decodeSoftwareAudio(packet)).thenReturn(old, next)
+        `when`(track.write(any(ByteArray::class.java), eq(0), eq(4608), eq(AudioTrack.WRITE_NON_BLOCKING)))
+            .thenReturn(4608)
+        YlPcmAudioOutput(session, stream).use { output ->
+            output.play()
+            YlPcmAudioOutput::class.java.getDeclaredField("output").apply { isAccessible = true }.set(output, track)
+            output.consume(packet, 4_056_000)
+            assertEquals(4608, output.drainPending())
+            output.consume(packet, 4_060_000)
+            assertEquals(0, output.drainPending())
+            assertFalse(output.drainedBeforeGap)
+            `when`(track.playbackHeadPosition).thenReturn(1152)
+            assertTrue(output.drainedBeforeGap)
+            assertEquals(4_080_000L, output.consumedPositionUs())
+            output.prepareAfterGap()
+            `when`(track.playbackHeadPosition).thenReturn(0)
+            assertEquals(4608, output.drainPending())
+            assertFalse(output.hasPendingData)
+            assertTrue(output.hasQueuedPlayback)
+            output.startIfDue(4_487_999)
+            assertNull(output.positionUs())
+            verify(track, never()).play()
+            output.startIfDue(4_488_000)
+            verify(track).play()
+            `when`(track.playbackHeadPosition).thenReturn(1152)
+            assertEquals(4_512_000L, output.drainedPositionUs())
+        }
+    }
+
     @Test fun `preread audio cannot advance playback before the first retained PCM timestamp`() {
         val session = mock(YlFfmpegSession::class.java)
         `when`(session.configureSoftwareAudio(1)).thenReturn(true)

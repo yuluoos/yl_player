@@ -7,6 +7,7 @@ Use a fresh destination, a USB test device, Flutter, and FFmpeg with libsvtav1
 and libopus. Run from the repository root.
 
 ```sh
+set -e
 python3 -B tool/decoder_probe/android_budget/prepare.py --profiles build/profile-retest
 # Reuse the example's local Gradle wrapper when working offline.
 if test -f packages/yl_player/example/android/gradle/wrapper/gradle-wrapper.jar; then
@@ -15,9 +16,28 @@ if test -f packages/yl_player/example/android/gradle/wrapper/gradle-wrapper.jar;
 fi
 cd build/profile-retest/host
 flutter pub get --offline
+python3 - <<'PY'
+import json
+from pathlib import Path
+from urllib.parse import urljoin
+config = Path('.dart_tool/package_config.json').resolve()
+entry = next(p for p in json.loads(config.read_bytes())['packages'] if p['name'] == 'yl_player_android')
+assert urljoin(config.as_uri(), entry['rootUri']).rstrip('/') == Path('../plugin').resolve().as_uri()
+PY
 flutter build apk --release --no-pub --target-platform android-arm64 --target lib/profiles.dart
+python3 - <<'PY'
+import hashlib, json, zipfile
+from pathlib import Path
+libs = Path('../plugin/android/src/main/jniLibs')
+name = 'arm64-v8a/libyl_player_ffmpeg.so'
+digest = hashlib.sha256((libs / name).read_bytes()).hexdigest()
+assert digest == json.loads((libs / 'bridge-artifact.json').read_bytes())['libraries']['arm64-v8a']['sha256']
+with zipfile.ZipFile('build/app/outputs/flutter-apk/app-release.apk') as apk:
+    assert apk.read('lib/' + name) == (libs / name).read_bytes()
+print('Expected probe sha=' + digest)
+PY
 shasum -a 256 build/app/outputs/flutter-apk/app-release.apk
-shasum -a 256 assets/test_media/format_matrix/{ps-avc-mp3.mpg,ps-avc-tail.mpg,av1-1280x720*.mkv,av1-1920x1080*.mkv}
+shasum -a 256 assets/test_media/format_matrix/{ps-avc-*.mpg,av1-1280x720*.mkv,av1-1920x1080*.mkv}
 adb install build/app/outputs/flutter-apk/app-release.apk
 ```
 
@@ -47,6 +67,10 @@ installed for the run with `adb uninstall "$pkg"`.
 | `http-720`, `http-720p30`, `http-1080`, `http-1080p30` | Loopback HTTP, range response, hardware-required rejection and a seek to 8 seconds on the original AV1 session |
 | `controltail`, `public-controltail`, `softwaretail` | MPEG-PS with 12 s of AVC and one 4.032 s MP3 pass, using direct hardware, normal routing or forced software |
 | `public-controltailpause`, `public-controltailspeed`, `public-controltailrewind` | At 7 s pause for 1 s, switch to 2× or rewind to 2 s. Use `softwaretail` with the same suffixes for FFmpeg. |
+| `controldelay`, `controllate` | MPEG-PS with first MP3 at 6 s or 11.688 s |
+| `controlgap`, `controlshortgap` | MPEG-PS with the first MP3 after an interruption at 7.080 s or 4.488 s |
+| `softwaredelay`, `softwarelate`, `softwaregap`, `softwareshortgap` | Same inputs with hardware discovery disabled in the test host |
+| `public-controldelay`, `public-controllate`, `public-controlgap`, `public-controlshortgap` | Same inputs through normal selection |
 | `tail`, `public-tail` | 12 s of AV1 video with only the first 5 s of Opus, observed through native and regular playback respectively |
 | `public-tailpause`, `public-tailspeed`, `public-tailrewind` | At 7 s pause for 1 s, switch to 2×, or seek to 2 s and play through the tail again |
 | `http-tail` | Seek from the audio portion to 8 s, beyond the final audio packet, after rejecting a hardware-only load |
@@ -74,6 +98,23 @@ at or after 9.35 and 10.35 s. For uninterrupted direct runs, verify 288
 increasing output timestamps ending near 11.958 s while the consumed PCM
 position stays at 4.032 s. Apply the short tail timeline checks below.
 See the [device comparison](../../../docs/superpowers/reports/2026-12-22-android-avc-tail.md).
+
+For the four AVC delayed or interrupted audio cases, confirm the installed
+library digest in the probe log matches the arm64 entry of the candidate
+`bridge-artifact.json`. Compare a cleanly prepared test host with the APK if
+the build directory has moved. The test host must reference its own plugin.
+
+These 12 s MPEG-PS inputs use the same video as the tail case. Check all
+288 video timestamps on uninterrupted direct runs. The probe checks the
+initial RGBW sequence and two more green/blue pairs at or after 5.35, 6.35,
+9.35 and 10.35 s. The public position may regress at most 100 ms without
+seeking, lead by at most 500 ms and lag by at most 750 ms. Uninterrupted
+runs must finish within 300 ms of the expected elapsed time. In the
+direct hardware and software cases, compare video PTS with the consumed
+AudioTrack position from 8 s onwards (11.875 s for `late`). A missing head
+or an absolute difference over 150 ms fails the run. Use the `pause`,
+`speed` or `rewind` suffix for separate interactive checks. See the
+[device results](../../../docs/superpowers/reports/2026-12-23-android-avc-gap.md).
 
 On the qualified CPH2065 firmware and swcodec module, use `1080p30` for
 frame and PCM observations, `http-1080p30` for hardware-required rejection

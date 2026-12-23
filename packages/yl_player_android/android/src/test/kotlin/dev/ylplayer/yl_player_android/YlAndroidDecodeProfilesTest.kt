@@ -12,7 +12,7 @@ class YlAndroidDecodeProfilesTest {
     )
     private val identity = YlSoftwareDecodeIdentity(
         "OPPO/CPH2065", "OPPO/CPH2065T2/OP4BDCL1:12/SP1A.210812.016/Q.202206292303:user/release-keys",
-        "5452fe25d232a95e633471e9507d9f6cc92590d2e4b142a9526e5c4fbf300c3c",
+        "5b8e095c8cfa5b563885767acbdfc1af1f6059f57ed4ee5de70586b0da43fb2a",
     )
 
     private fun services(device: YlSoftwareDecodeIdentity?, threads: Int = 2) =
