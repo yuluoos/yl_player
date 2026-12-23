@@ -1,0 +1,2408 @@
+{
+  "baselineCommit": "b5195d8208fa46c43a020f1f1545a49c2a81be8a",
+  "sourceHash": "dff124d8b3e81f7909542771558298d510800f46a25223039947f7dfdde3d73b",
+  "device": {
+    "model": "OPPO CPH2065",
+    "api": 31,
+    "firmware": "Q.202206292303",
+    "output": "speaker"
+  },
+  "inputs": [
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlNativeCodecs.kt",
+      "sha256": "182edac6acd154972880efc3bbc89ab1afdb7b9427288608483a984f7776c3e8"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlNativeFallbackEngine.kt",
+      "sha256": "4227883c4d44a3ea5e870a5ff005f0e8a65a7873d29c63c6872d358c4cbd15be"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlNativeModels.kt",
+      "sha256": "40af91b24a4b383d1b89070f289fef569e044a879c6cba295006e53893b56a9d"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlPlatformAv1.kt",
+      "sha256": "a7db13d85408b0170d142ffab47c929954dc7f4373ad466ba95071685f41a04f"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlConsumedAudioClockTest.kt",
+      "sha256": "cc2f3956a20866a371760bdec50ae23051bcedc40abbd161306dad7036c13127"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlNativePlaybackPlannerTest.kt",
+      "sha256": "a760d5f9f5a947615eb38c3aa9c683f0322c0006f0115d97a0a86c38de7bb4fd"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlNativeCodecProbeTest.kt",
+      "sha256": "c938ec99163ca4a168231b105780a6e965fdf39bfb59f8b830dce3d1ca635984"
+    },
+    {
+      "path": "tool/decoder_probe/android_budget/profiles.dart.template",
+      "sha256": "5ab3b6be9c1a402eae31d892a04e1ca62624c1444847ae67eb709ad192d0f604"
+    },
+    {
+      "path": "tool/decoder_probe/android_budget/ProfileProbe.kt.template",
+      "sha256": "eaa600ab03505493ca2f8f4ce11668020d55f3f8a50e9a9a1e4fdcc5405d653a"
+    },
+    {
+      "path": "tool/decoder_probe/android_budget/ProfileActivity.kt.template",
+      "sha256": "bd0dea72b6e07051ceb58216011edb1106db366a60449c05fefae98e0f5405b6"
+    },
+    {
+      "path": "tool/decoder_probe/android_budget/prepare.py",
+      "sha256": "ec312ddc74efe4fbc82118080c292cab13d4ab49f3580c53cad8608cb4fa00fb"
+    }
+  ],
+  "observations": {
+    "path": "docs/superpowers/reports/evidence/2026-12-22-android-avc-tail/observations.jsonl.gz",
+    "sha256": "d7c030417aefd938fddf72238216b2b0468c42f3eaf3e555a14f126fbbf30314"
+  },
+  "jvm": {
+    "beforeCorrection": {
+      "suites": 1,
+      "tests": 8,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0
+    },
+    "corrected": {
+      "suites": 18,
+      "tests": 214,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "final": {
+      "suites": 18,
+      "tests": 215,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "intermediateEngineSha256": "7b26f4aae9d24e21b60a2550ff32ecaaeed1a601c4b5c4d190c1ad0632b460d2",
+  "intermediateCodecsSha256": "c669dedb07dde3bed9be634d9d98f2b30a22f14d5c61d674830fde86597d49ae",
+  "beforeWarmupSha256": [
+    "9684a8b280b1802e2b9198fb064352e0790590d9950f06ee36e30dc6d822cf99",
+    "bf280ac413f9ad21b26b4942b2586d0e3795c982c711effe06d6ff21cb845704"
+  ],
+  "package": "dev.ylplayer.acceptance.decoderprofiles",
+  "host": "Flutter Release arm64, muted, local files",
+  "lockSha256": "786522279c82384fd581d39c9d2360331909a210db97eaea01676fe4e50e77e4",
+  "fixtures": {
+    "ps-avc-mp3.mpg": "5e5ed0185f7cf102a89aaaad21f2b110342f6268c2fe067619213a9a76de5f26",
+    "ps-avc-tail.mpg": "ce10ddb33e1be9f97fa356e4c8ef38b875b2256437d45d3495fcb7128bfce069",
+    "av1-1280x720-silent.mkv": "c497e45403ebddd6f565ca9db99c256dd7eb005d6824be265279b4e3c65d0b4b",
+    "av1-1280x720-tail.mkv": "528d3f27523a6b06d9262785b9924f9439edf45a607a780d8f6c392a7ae60af1",
+    "av1-1280x720-gap.mkv": "598b8158dedcc0cd0d4a3d5225c8a93f1f88d95bea1c3fc05f2f93796ab3d7f6"
+  },
+  "runs": {
+    "baseline": {
+      "description": "Original product with new AVC tail fixtures and timeline assertions. No forced software frame observer.",
+      "apkSha256": "1336804ba3dc8fe678993c08249e8baa2cee56889e9d64b69c8df8abd6f2a47c",
+      "absentBefore": true,
+      "absentAfter": true,
+      "cases": {
+        "controltail": {
+          "seeks": 0,
+          "error": "StateError",
+          "code": null,
+          "passed": false,
+          "colors": [
+            16646144,
+            65024,
+            255,
+            16777215
+          ],
+          "app": {
+            "seconds": 5.096,
+            "avgPercent": 21.8,
+            "peakPssKiB": 113665,
+            "samples": 2
+          },
+          "thermalMax": 0,
+          "singleSession": true,
+          "decoder": "c2.mtk.avc.decoder",
+          "service": {
+            "seconds": 9.15,
+            "avgPercent": 0.0,
+            "peakPssKiB": 14455,
+            "samples": 4
+          },
+          "loggedFrames": 97,
+          "increasingPts": true,
+          "lastLoggedPtsUs": 4000000,
+          "headAtLastLogUs": 4032000,
+          "lastSample": {
+            "elapsedMs": 9975,
+            "timelineMs": 4032
+          }
+        },
+        "softwaretail": {
+          "seeks": 0,
+          "error": "StateError",
+          "code": null,
+          "passed": false,
+          "colors": [
+            15666446,
+            912398,
+            1052657,
+            15526892
+          ],
+          "app": {
+            "seconds": 5.085,
+            "avgPercent": 23.15,
+            "peakPssKiB": 124482,
+            "samples": 2
+          },
+          "thermalMax": 0,
+          "singleSession": true,
+          "decoder": "ffmpeg-h264",
+          "service": {
+            "seconds": 9.2,
+            "avgPercent": 0.0,
+            "peakPssKiB": 14457,
+            "samples": 4
+          },
+          "lastSample": {
+            "elapsedMs": 9973,
+            "timelineMs": 4004
+          }
+        },
+        "public-controltail": {
+          "seeks": 0,
+          "error": "StateError",
+          "code": null,
+          "passed": false,
+          "colors": [
+            16646144,
+            65024,
+            255,
+            16777215
+          ],
+          "app": {
+            "seconds": 5.094,
+            "avgPercent": 21.2,
+            "peakPssKiB": 119551,
+            "samples": 2
+          },
+          "thermalMax": 0,
+          "singleSession": true,
+          "decoder": "c2.mtk.avc.decoder",
+          "service": {
+            "seconds": 9.16,
+            "avgPercent": 0.0,
+            "peakPssKiB": 14460,
+            "samples": 4
+          },
+          "lastSample": {
+            "elapsedMs": 9982,
+            "timelineMs": 4002
+          }
+        }
+      }
+    },
+    "shipping": {
+      "description": "Intermediate shared presentation clock and software frame observer.",
+      "apkSha256": "d96f287090fd5ed1fc216fd2e8408fb8799bf078751a3c428d8656ac70345b2d",
+      "absentBefore": true,
+      "absentAfter": true,
+      "cases": {
+        "controltail": {
+          "seeks": 0,
+          "endMs": 12009,
+          "completed": true,
+          "passed": true,
+          "colors": [
+            16646144,
+            65024,
+            255,
+            16777215,
+            65024,
+            255
+          ],
+          "app": {
+            "seconds": 10.068,
+            "avgPercent": 24.93,
+            "peakPssKiB": 119080,
+            "samples": 3
+          },
+          "thermalMax": 0,
+          "singleSession": true,
+          "decoder": "c2.mtk.avc.decoder",
+          "service": {
+            "seconds": 9.09,
+            "avgPercent": 0.0,
+            "peakPssKiB": 14459,
+            "samples": 4
+          },
+          "finalPositionMs": 11958,
+          "tailAdvanced": true,
+          "audioTracks": 1,
+          "naturalEnd": true,
+          "loggedFrames": 288,
+          "increasingPts": true,
+          "lastLoggedPtsUs": 11958333,
+          "headAtLastLogUs": 4032000,
+          "framesFrom5s": 168,
+          "medianIntervalFrom5sMs": 42,
+          "maxIntervalFrom5sMs": 43,
+          "lastSample": {
+            "elapsedMs": 12008,
+            "timelineMs": 11958
+          }
+        },
+        "softwaretail": {
+          "seeks": 0,
+          "endMs": 12091,
+          "completed": true,
+          "passed": true,
+          "colors": [
+            15666446,
+            912398,
+            1052657,
+            15526892,
+            912398,
+            1052657
+          ],
+          "app": {
+            "seconds": 10.049,
+            "avgPercent": 26.43,
+            "peakPssKiB": 131260,
+            "samples": 3
+          },
+          "thermalMax": 0,
+          "singleSession": true,
+          "decoder": "ffmpeg-h264",
+          "service": {
+            "seconds": 9.16,
+            "avgPercent": 0.0,
+            "peakPssKiB": 14460,
+            "samples": 4
+          },
+          "finalPositionMs": 11958,
+          "tailAdvanced": true,
+          "audioTracks": 1,
+          "naturalEnd": true,
+          "loggedFrames": 288,
+          "increasingPts": true,
+          "lastLoggedPtsUs": 11958333,
+          "headAtLastLogUs": 4032000,
+          "framesFrom5s": 168,
+          "medianIntervalFrom5sMs": 42,
+          "maxIntervalFrom5sMs": 44,
+          "lastSample": {
+            "elapsedMs": 11990,
+            "timelineMs": 11708
+          }
+        },
+        "public-controltail": {
+          "seeks": 0,
+          "endMs": 12004,
+          "completed": true,
+          "passed": true,
+          "colors": [
+            16646144,
+            65024,
+            255,
+            16777215,
+            65024,
+            255
+          ],
+          "app": {
+            "seconds": 10.062,
+            "avgPercent": 24.59,
+            "peakPssKiB": 123624,
+            "samples": 3
+          },
+          "thermalMax": 0,
+          "singleSession": true,
+          "decoder": "c2.mtk.avc.decoder",
+          "service": {
+            "seconds": 9.13,
+            "avgPercent": 0.0,
+            "peakPssKiB": 14459,
+            "samples": 4
+          },
+          "finalPositionMs": 11958,
+          "tailAdvanced": true,
+          "audioTracks": 1,
+          "naturalEnd": true,
+          "lastSample": {
+            "elapsedMs": 12004,
+            "timelineMs": 11958
+          }
+        },
+        "public-controltailpause": {
+          "seeks": 0,
+          "endMs": 13142,
+          "completed": true,
+          "passed": true,
+          "colors": [
+            16646144,
+            65024,
+            255,
+            16777215,
+            65024,
+            255
+          ],
+          "app": {
+            "seconds": 10.086,
+            "avgPercent": 22.56,
+            "peakPssKiB": 125415,
+            "samples": 3
+          },
+          "thermalMax": 0,
+          "singleSession": true,
+          "decoder": "c2.mtk.avc.decoder",
+          "service": {
+            "seconds": 12.45,
+            "avgPercent": 0.0,
+            "peakPssKiB": 14459,
+            "samples": 5
+          },
+          "pausedMs": 7166,
+          "heldMs": 7166,
+          "finalPositionMs": 11958,
+          "tailAdvanced": true,
+          "audioTracks": 1,
+          "naturalEnd": true,
+          "expectedRemainingMs": 5959,
+          "actualRemainingMs": 6015,
+          "lastSample": {
+            "elapsedMs": 13142,
+            "timelineMs": 11958
+          }
+        },
+        "public-controltailspeed": {
+          "seeks": 0,
+          "endMs": 9668,
+          "completed": true,
+          "passed": true,
+          "colors": [
+            16646144,
+            65024,
+            255,
+            16777215,
+            65024,
+            255
+          ],
+          "app": {
+            "seconds": 5.088,
+            "avgPercent": 25.45,
+            "peakPssKiB": 124681,
+            "samples": 2
+          },
+          "thermalMax": 0,
+          "singleSession": true,
+          "decoder": "c2.mtk.avc.decoder",
+          "service": {
+            "seconds": 9.22,
+            "avgPercent": 0.0,
+            "peakPssKiB": 14459,
+            "samples": 4
+          },
+          "rate": 2.0,
+          "rateChangeMs": 7041,
+          "elapsedAtChange": 7030,
+          "finalPositionMs": 11958,
+          "tailAdvanced": true,
+          "audioTracks": 1,
+          "naturalEnd": true,
+          "expectedRemainingMs": 2479,
+          "actualRemainingMs": 2639,
+          "lastSample": {
+            "elapsedMs": 9567,
+            "timelineMs": 11458
+          }
+        },
+        "public-controltailrewind": {
+          "seeks": 1,
+          "endMs": 17327,
+          "completed": true,
+          "passed": true,
+          "colors": [
+            16646144,
+            65024,
+            255,
+            16777215,
+            65024,
+            255
+          ],
+          "app": {
+            "seconds": 15.083,
+            "avgPercent": 25.05,
+            "peakPssKiB": 124080,
+            "samples": 4
+          },
+          "thermalMax": 0,
+          "singleSession": true,
+          "decoder": "c2.mtk.avc.decoder",
+          "service": {
+            "seconds": 15.09,
+            "avgPercent": 0.0,
+            "peakPssKiB": 14459,
+            "samples": 6
+          },
+          "fromTailMs": 7000,
+          "rewoundMs": 2434,
+          "finalPositionMs": 11958,
+          "tailAdvanced": true,
+          "audioTracks": 1,
+          "naturalEnd": true,
+          "lastSample": {
+            "elapsedMs": 17327,
+            "timelineMs": 11958
+          }
+        },
+        "softwaretailpause": {
+          "seeks": 0,
+          "endMs": 13110,
+          "completed": true,
+          "passed": true,
+          "colors": [
+            15666446,
+            912398,
+            1052657,
+            15526892,
+            912398,
+            1052657
+          ],
+          "app": {
+            "seconds": 10.056,
+            "avgPercent": 23.62,
+            "peakPssKiB": 134490,
+            "samples": 3
+          },
+          "thermalMax": 0,
+          "singleSession": true,
+          "decoder": "ffmpeg-h264",
+          "service": {
+            "seconds": 12.4,
+            "avgPercent": 0.0,
+            "peakPssKiB": 14460,
+            "samples": 5
+          },
+          "pausedMs": 7208,
+          "heldMs": 7208,
+          "finalPositionMs": 11958,
+          "tailAdvanced": true,
+          "audioTracks": 1,
+          "naturalEnd": true,
+          "expectedRemainingMs": 5875,
+          "actualRemainingMs": 5887,
+          "loggedFrames": 288,
+          "increasingPts": true,
+          "lastLoggedPtsUs": 11958333,
+          "headAtLastLogUs": 4032000,
+          "lastSample": {
+            "elapsedMs": 13008,
+            "timelineMs": 11708
+          }
+        },
+        "softwaretailspeed": {
+          "seeks": 0,
+          "endMs": 9762,
+          "completed": true,
+          "passed": true,
+          "colors": [
+            15666446,
+            912398,
+            1052657,
+            15526892,
+            912398,
+            1052657
+          ],
+          "app": {
+            "seconds": 5.084,
+            "avgPercent": 27.34,
+            "peakPssKiB": 134636,
+            "samples": 2
+          },
+          "thermalMax": 0,
+          "singleSession": true,
+          "decoder": "ffmpeg-h264",
+          "service": {
+            "seconds": 9.2,
+            "avgPercent": 0.0,
+            "peakPssKiB": 14460,
+            "samples": 4
+          },
+          "rate": 2.0,
+          "rateChangeMs": 7083,
+          "elapsedAtChange": 7122,
+          "finalPositionMs": 11958,
+          "tailAdvanced": true,
+          "audioTracks": 1,
+          "naturalEnd": true,
+          "expectedRemainingMs": 2458,
+          "actualRemainingMs": 2641,
+          "loggedFrames": 288,
+          "increasingPts": true,
+          "lastLoggedPtsUs": 11958333,
+          "headAtLastLogUs": 4032000,
+          "lastSample": {
+            "elapsedMs": 9762,
+            "timelineMs": 11958
+          }
+        },
+        "softwaretailrewind": {
+          "seeks": 1,
+          "endMs": 17395,
+          "completed": true,
+          "passed": true,
+          "colors": [
+            15666446,
+            912398,
+            1052657,
+            15526892,
+            912398,
+            1052657
+          ],
+          "app": {
+            "seconds": 15.055,
+            "avgPercent": 25.43,
+            "peakPssKiB": 134621,
+            "samples": 4
+          },
+          "thermalMax": 0,
+          "singleSession": true,
+          "decoder": "ffmpeg-h264",
+          "service": {
+            "seconds": 14.99,
+            "avgPercent": 0.0,
+            "peakPssKiB": 14460,
+            "samples": 6
+          },
+          "fromTailMs": 7041,
+          "rewoundMs": 2433,
+          "finalPositionMs": 11958,
+          "tailAdvanced": true,
+          "audioTracks": 1,
+          "naturalEnd": true,
+          "loggedFrames": 360,
+          "increasingPts": false,
+          "lastLoggedPtsUs": 9833333,
+          "headAtLastLogUs": 4032000,
+          "lastSample": {
+            "elapsedMs": 17395,
+            "timelineMs": 11958
+          }
+        },
+        "control": {
+          "seeks": 0,
+          "endMs": 3874,
+          "completed": true,
+          "passed": true,
+          "colors": [
+            16646144,
+            65024,
+            255,
+            16777215
+          ],
+          "service": {
+            "seconds": 3.27,
+            "avgPercent": 0.0,
+            "peakPssKiB": 14459,
+            "samples": 2
+          },
+          "loggedFrames": 96,
+          "increasingPts": true,
+          "lastLoggedPtsUs": 3981356,
+          "headAtLastLogUs": 4010666
+        },
+        "controlspeed": {
+          "seeks": 0,
+          "error": "StateError",
+          "code": "platform.failure",
+          "passed": false,
+          "colors": [
+            16646144,
+            65024,
+            255
+          ],
+          "rate": 2.0,
+          "rateChangeMs": 1731,
+          "elapsedAtChange": 1645,
+          "loggedFrames": 71,
+          "increasingPts": true,
+          "lastLoggedPtsUs": 2939689,
+          "headAtLastLogUs": 3095208,
+          "firstFrameSkewMs": -104.978,
+          "maxAbsSkewMs": 155.519,
+          "lastSample": {
+            "elapsedMs": 2150,
+            "timelineMs": 2789
+          }
+        },
+        "software": {
+          "seeks": 0,
+          "endMs": 3977,
+          "completed": true,
+          "passed": true,
+          "colors": [
+            15666446,
+            912398,
+            1052657,
+            15526892
+          ],
+          "service": {
+            "seconds": 3.23,
+            "avgPercent": 0.0,
+            "peakPssKiB": 14461,
+            "samples": 2
+          },
+          "loggedFrames": 96,
+          "increasingPts": true,
+          "lastLoggedPtsUs": 3981356,
+          "headAtLastLogUs": 4032000
+        },
+        "tail": {
+          "seeks": 0,
+          "endMs": 12087,
+          "completed": true,
+          "passed": true,
+          "colors": [
+            16717824,
+            55040,
+            4095,
+            16777215
+          ],
+          "app": {
+            "seconds": 10.051,
+            "avgPercent": 29.77,
+            "peakPssKiB": 121643,
+            "samples": 3
+          },
+          "thermalMax": 0,
+          "singleSession": true,
+          "decoder": "c2.android.av1-dav1d.decoder",
+          "service": {
+            "seconds": 11.84,
+            "avgPercent": 85.47,
+            "peakPssKiB": 52968,
+            "samples": 5
+          },
+          "finalPositionMs": 11967,
+          "tailAdvanced": true,
+          "audioTracks": 1,
+          "naturalEnd": true,
+          "loggedFrames": 360,
+          "increasingPts": true,
+          "lastLoggedPtsUs": 11967000,
+          "headAtLastLogUs": 5006500,
+          "lastSample": {
+            "elapsedMs": 11986,
+            "timelineMs": 11733
+          }
+        },
+        "public-gapspeed": {
+          "seeks": 0,
+          "endMs": 8474,
+          "completed": true,
+          "passed": true,
+          "colors": [
+            16717824,
+            55040,
+            4095,
+            16777215
+          ],
+          "app": {
+            "seconds": 5.029,
+            "avgPercent": 28.85,
+            "peakPssKiB": 131347,
+            "samples": 2
+          },
+          "thermalMax": 0,
+          "singleSession": true,
+          "decoder": "c2.android.av1-dav1d.decoder",
+          "service": {
+            "seconds": 5.84,
+            "avgPercent": 90.24,
+            "peakPssKiB": 51655,
+            "samples": 3
+          },
+          "rate": 2.0,
+          "rateChangeMs": 5067,
+          "elapsedAtChange": 5040,
+          "finalPositionMs": 12014,
+          "tailAdvanced": true,
+          "audioTracks": 1,
+          "naturalEnd": true,
+          "maxLeadMs": 183,
+          "maxLagMs": 421,
+          "maxRegressionMs": 0,
+          "expectedRemainingMs": 3466,
+          "actualRemainingMs": 3435,
+          "lastSample": {
+            "elapsedMs": 8373,
+            "timelineMs": 11822
+          }
+        }
+      }
+    },
+    "confirmed": {
+      "description": "Restored AV1 start and end behavior, including video without an audio stream. Before correcting a slow PCM estimate.",
+      "apkSha256": "dba19f6a13d3f205cfe3cc34b212d69a480b69fa2db84fddb108c0bdd76f5ce2",
+      "absentBefore": true,
+      "absentAfter": true,
+      "cases": {
+        "controltail": {
+          "seeks": 0,
+          "endMs": 12013,
+          "completed": true,
+          "passed": true,
+          "colors": [
+            16646144,
+            65024,
+            255,
+            16777215,
+            65024,
+            255
+          ],
+          "app": {
+            "seconds": 10.073,
+            "avgPercent": 25.73,
+            "peakPssKiB": 117839,
+            "samples": 3
+          },
+          "thermalMax": 0,
+          "singleSession": true,
+          "decoder": "c2.mtk.avc.decoder",
+          "service": {
+            "seconds": 9.15,
+            "avgPercent": 0.0,
+            "peakPssKiB": 14482,
+            "samples": 4
+          },
+          "finalPositionMs": 11958,
+          "tailAdvanced": true,
+          "audioTracks": 1,
+          "naturalEnd": true,
+          "loggedFrames": 288,
+          "increasingPts": true,
+          "lastLoggedPtsUs": 11958333,
+          "headAtLastLogUs": 4032000,
+          "framesFrom5s": 168,
+          "medianIntervalFrom5sMs": 42,
+          "maxIntervalFrom5sMs": 43,
+          "lastSample": {
+            "elapsedMs": 12013,
+            "timelineMs": 11958
+          }
+        },
+        "softwaretail": {
+          "seeks": 0,
+          "endMs": 12093,
+          "completed": true,
+          "passed": true,
+          "colors": [
+            15666446,
+            912398,
+            1052657,
+            15526892,
+            912398,
+            1052657
+          ],
+          "app": {
+            "seconds": 10.051,
+            "avgPercent": 25.32,
+            "peakPssKiB": 132365,
+            "samples": 3
+          },
+          "thermalMax": 0,
+          "singleSession": true,
+          "decoder": "ffmpeg-h264",
+          "service": {
+            "seconds": 9.17,
+            "avgPercent": 0.0,
+            "peakPssKiB": 14484,
+            "samples": 4
+          },
+          "finalPositionMs": 11958,
+          "tailAdvanced": true,
+          "audioTracks": 1,
+          "naturalEnd": true,
+          "loggedFrames": 288,
+          "increasingPts": true,
+          "lastLoggedPtsUs": 11958333,
+          "headAtLastLogUs": 4032000,
+          "framesFrom5s": 168,
+          "medianIntervalFrom5sMs": 42,
+          "maxIntervalFrom5sMs": 43,
+          "lastSample": {
+            "elapsedMs": 11992,
+            "timelineMs": 11916
+          }
+        },
+        "public-controltail": {
+          "seeks": 0,
+          "endMs": 12003,
+          "completed": true,
+          "passed": true,
+          "colors": [
+            16646144,
+            65024,
+            255,
+            16777215,
+            65024,
+            255
+          ],
+          "app": {
+            "seconds": 10.062,
+            "avgPercent": 24.83,
+            "peakPssKiB": 124365,
+            "samples": 3
+          },
+          "thermalMax": 0,
+          "singleSession": true,
+          "decoder": "c2.mtk.avc.decoder",
+          "service": {
+            "seconds": 9.13,
+            "avgPercent": 0.0,
+            "peakPssKiB": 14483,
+            "samples": 4
+          },
+          "finalPositionMs": 11958,
+          "tailAdvanced": true,
+          "audioTracks": 1,
+          "naturalEnd": true,
+          "lastSample": {
+            "elapsedMs": 12003,
+            "timelineMs": 11958
+          }
+        },
+        "public-controltailpause": {
+          "seeks": 0,
+          "endMs": 13139,
+          "completed": true,
+          "passed": true,
+          "colors": [
+            16646144,
+            65024,
+            255,
+            16777215,
+            65024,
+            255
+          ],
+          "app": {
+            "seconds": 10.082,
+            "avgPercent": 22.72,
+            "peakPssKiB": 124455,
+            "samples": 3
+          },
+          "thermalMax": 0,
+          "singleSession": true,
+          "decoder": "c2.mtk.avc.decoder",
+          "service": {
+            "seconds": 11.9,
+            "avgPercent": 0.0,
+            "peakPssKiB": 14483,
+            "samples": 5
+          },
+          "pausedMs": 7083,
+          "heldMs": 7083,
+          "finalPositionMs": 11958,
+          "tailAdvanced": true,
+          "audioTracks": 1,
+          "naturalEnd": true,
+          "expectedRemainingMs": 6000,
+          "actualRemainingMs": 6115,
+          "lastSample": {
+            "elapsedMs": 13038,
+            "timelineMs": 11833
+          }
+        },
+        "public-controltailspeed": {
+          "seeks": 0,
+          "endMs": 9662,
+          "completed": true,
+          "passed": true,
+          "colors": [
+            16646144,
+            65024,
+            255,
+            16777215,
+            65024,
+            255
+          ],
+          "app": {
+            "seconds": 5.09,
+            "avgPercent": 25.64,
+            "peakPssKiB": 124871,
+            "samples": 2
+          },
+          "thermalMax": 0,
+          "singleSession": true,
+          "decoder": "c2.mtk.avc.decoder",
+          "service": {
+            "seconds": 9.09,
+            "avgPercent": 0.0,
+            "peakPssKiB": 14483,
+            "samples": 4
+          },
+          "rate": 2.0,
+          "rateChangeMs": 7083,
+          "elapsedAtChange": 7127,
+          "finalPositionMs": 11958,
+          "tailAdvanced": true,
+          "audioTracks": 1,
+          "naturalEnd": true,
+          "expectedRemainingMs": 2458,
+          "actualRemainingMs": 2537,
+          "lastSample": {
+            "elapsedMs": 9561,
+            "timelineMs": 11500
+          }
+        },
+        "public-controltailrewind": {
+          "seeks": 1,
+          "endMs": 17324,
+          "completed": true,
+          "passed": true,
+          "colors": [
+            16646144,
+            65024,
+            255,
+            16777215,
+            65024,
+            255
+          ],
+          "app": {
+            "seconds": 15.081,
+            "avgPercent": 24.7,
+            "peakPssKiB": 123995,
+            "samples": 4
+          },
+          "thermalMax": 0,
+          "singleSession": true,
+          "decoder": "c2.mtk.avc.decoder",
+          "service": {
+            "seconds": 15.08,
+            "avgPercent": 0.0,
+            "peakPssKiB": 14483,
+            "samples": 6
+          },
+          "fromTailMs": 7000,
+          "rewoundMs": 2433,
+          "finalPositionMs": 11958,
+          "tailAdvanced": true,
+          "audioTracks": 1,
+          "naturalEnd": true,
+          "lastSample": {
+            "elapsedMs": 17323,
+            "timelineMs": 11958
+          }
+        },
+        "softwaretailpause": {
+          "seeks": 0,
+          "endMs": 13143,
+          "completed": true,
+          "passed": true,
+          "colors": [
+            15666446,
+            912398,
+            1052657,
+            15526892,
+            912398,
+            1052657
+          ],
+          "app": {
+            "seconds": 10.087,
+            "avgPercent": 23.67,
+            "peakPssKiB": 134755,
+            "samples": 3
+          },
+          "thermalMax": 0,
+          "singleSession": true,
+          "decoder": "ffmpeg-h264",
+          "service": {
+            "seconds": 12.43,
+            "avgPercent": 0.0,
+            "peakPssKiB": 14484,
+            "samples": 5
+          },
+          "pausedMs": 7208,
+          "heldMs": 7208,
+          "finalPositionMs": 11958,
+          "tailAdvanced": true,
+          "audioTracks": 1,
+          "naturalEnd": true,
+          "expectedRemainingMs": 5917,
+          "actualRemainingMs": 5912,
+          "loggedFrames": 288,
+          "increasingPts": true,
+          "lastLoggedPtsUs": 11958333,
+          "headAtLastLogUs": 4032000,
+          "lastSample": {
+            "elapsedMs": 13042,
+            "timelineMs": 11750
+          }
+        },
+        "softwaretailspeed": {
+          "seeks": 0,
+          "endMs": 9757,
+          "completed": true,
+          "passed": true,
+          "colors": [
+            15666446,
+            912398,
+            1052657,
+            15526892,
+            912398,
+            1052657
+          ],
+          "app": {
+            "seconds": 5.081,
+            "avgPercent": 27.28,
+            "peakPssKiB": 134768,
+            "samples": 2
+          },
+          "thermalMax": 0,
+          "singleSession": true,
+          "decoder": "ffmpeg-h264",
+          "service": {
+            "seconds": 9.19,
+            "avgPercent": 0.0,
+            "peakPssKiB": 14484,
+            "samples": 4
+          },
+          "rate": 2.0,
+          "rateChangeMs": 7083,
+          "elapsedAtChange": 7119,
+          "finalPositionMs": 11958,
+          "tailAdvanced": true,
+          "audioTracks": 1,
+          "naturalEnd": true,
+          "expectedRemainingMs": 2458,
+          "actualRemainingMs": 2639,
+          "loggedFrames": 288,
+          "increasingPts": true,
+          "lastLoggedPtsUs": 11958333,
+          "headAtLastLogUs": 4032000,
+          "lastSample": {
+            "elapsedMs": 9757,
+            "timelineMs": 11958
+          }
+        },
+        "softwaretailrewind": {
+          "seeks": 1,
+          "endMs": 17414,
+          "completed": true,
+          "passed": true,
+          "colors": [
+            15666446,
+            912398,
+            1052657,
+            15526892,
+            912398,
+            1052657
+          ],
+          "app": {
+            "seconds": 15.068,
+            "avgPercent": 25.31,
+            "peakPssKiB": 134964,
+            "samples": 4
+          },
+          "thermalMax": 0,
+          "singleSession": true,
+          "decoder": "ffmpeg-h264",
+          "service": {
+            "seconds": 15.24,
+            "avgPercent": 0.0,
+            "peakPssKiB": 14484,
+            "samples": 6
+          },
+          "fromTailMs": 7041,
+          "rewoundMs": 2477,
+          "finalPositionMs": 11958,
+          "tailAdvanced": true,
+          "audioTracks": 1,
+          "naturalEnd": true,
+          "loggedFrames": 360,
+          "increasingPts": false,
+          "lastLoggedPtsUs": 9833333,
+          "headAtLastLogUs": 4032000,
+          "lastSample": {
+            "elapsedMs": 17414,
+            "timelineMs": 11958
+          }
+        },
+        "public-silent": {
+          "seeks": 0,
+          "endMs": 11986,
+          "completed": true,
+          "passed": true,
+          "colors": [
+            16717824,
+            55040,
+            4095,
+            16777215
+          ],
+          "app": {
+            "seconds": 10.051,
+            "avgPercent": 29.02,
+            "peakPssKiB": 122345,
+            "samples": 3
+          },
+          "thermalMax": 0,
+          "singleSession": true,
+          "decoder": "c2.android.av1-dav1d.decoder",
+          "service": {
+            "seconds": 11.84,
+            "avgPercent": 86.23,
+            "peakPssKiB": 52963,
+            "samples": 5
+          },
+          "finalPositionMs": 11957,
+          "tailAdvanced": true,
+          "audioTracks": 0,
+          "naturalEnd": true,
+          "lastSample": {
+            "elapsedMs": 11986,
+            "timelineMs": 11957
+          }
+        },
+        "tail": {
+          "seeks": 0,
+          "endMs": 12084,
+          "completed": true,
+          "passed": true,
+          "colors": [
+            16717824,
+            55040,
+            4095,
+            16777215
+          ],
+          "app": {
+            "seconds": 10.047,
+            "avgPercent": 28.42,
+            "peakPssKiB": 121798,
+            "samples": 3
+          },
+          "thermalMax": 0,
+          "singleSession": true,
+          "decoder": "c2.android.av1-dav1d.decoder",
+          "service": {
+            "seconds": 11.88,
+            "avgPercent": 79.8,
+            "peakPssKiB": 52899,
+            "samples": 5
+          },
+          "finalPositionMs": 11967,
+          "tailAdvanced": true,
+          "audioTracks": 1,
+          "naturalEnd": true,
+          "loggedFrames": 360,
+          "increasingPts": true,
+          "lastLoggedPtsUs": 11967000,
+          "headAtLastLogUs": 5006500,
+          "lastSample": {
+            "elapsedMs": 11983,
+            "timelineMs": 11767
+          }
+        },
+        "public-gapspeed": {
+          "seeks": 0,
+          "endMs": 8478,
+          "completed": true,
+          "passed": true,
+          "colors": [
+            16717824,
+            55040,
+            4095,
+            16777215
+          ],
+          "app": {
+            "seconds": 5.029,
+            "avgPercent": 33.66,
+            "peakPssKiB": 130714,
+            "samples": 2
+          },
+          "thermalMax": 0,
+          "singleSession": true,
+          "decoder": "c2.android.av1-dav1d.decoder",
+          "service": {
+            "seconds": 5.81,
+            "avgPercent": 43.89,
+            "peakPssKiB": 51955,
+            "samples": 3
+          },
+          "rate": 2.0,
+          "rateChangeMs": 5133,
+          "elapsedAtChange": 5145,
+          "finalPositionMs": 12014,
+          "tailAdvanced": true,
+          "audioTracks": 1,
+          "naturalEnd": true,
+          "maxLeadMs": 227,
+          "maxLagMs": 408,
+          "maxRegressionMs": 0,
+          "expectedRemainingMs": 3433,
+          "actualRemainingMs": 3334,
+          "lastSample": {
+            "elapsedMs": 8376,
+            "timelineMs": 11822
+          }
+        },
+        "controlspeed": {
+          "code": "platform.failure",
+          "passed": false,
+          "colors": [],
+          "loggedFrames": 1,
+          "increasingPts": true,
+          "lastLoggedPtsUs": 23022,
+          "headAtLastLogUs": 213333,
+          "firstFrameSkewMs": -190.311,
+          "maxAbsSkewMs": 190.311
+        },
+        "software": {
+          "seeks": 0,
+          "endMs": 3974,
+          "completed": true,
+          "passed": true,
+          "colors": [
+            15666446,
+            912398,
+            1052657,
+            15526892
+          ],
+          "service": {
+            "seconds": 3.25,
+            "avgPercent": 0.0,
+            "peakPssKiB": 14384,
+            "samples": 2
+          },
+          "loggedFrames": 96,
+          "increasingPts": true,
+          "lastLoggedPtsUs": 3981356,
+          "headAtLastLogUs": 4032000
+        }
+      }
+    },
+    "release": {
+      "description": "Playback-head catch-up. Three 2x runs, AVC tails, software and AV1.",
+      "apkSha256": "cf874eb6c10b631642928c40ea05562f64dff3b555668072127b7e5d3b56d812",
+      "absentBefore": true,
+      "absentAfter": true,
+      "cases": {
+        "controlspeed": {
+          "seeks": 0,
+          "endMs": 2577,
+          "completed": true,
+          "passed": true,
+          "colors": [
+            16646144,
+            65024,
+            255,
+            16777215
+          ],
+          "rate": 2.0,
+          "rateChangeMs": 1532,
+          "elapsedAtChange": 1350,
+          "maxRegressionMs": 0,
+          "expectedRemainingMs": 1234,
+          "actualRemainingMs": 1228,
+          "loggedFrames": 96,
+          "increasingPts": true,
+          "lastLoggedPtsUs": 3981356,
+          "headAtLastLogUs": 3869375,
+          "firstFrameSkewMs": -147.644,
+          "maxAbsSkewMs": 147.644,
+          "lastSample": {
+            "elapsedMs": 2577,
+            "timelineMs": 4032
+          }
+        },
+        "controlspeed-repeat2": {
+          "seeks": 0,
+          "endMs": 2665,
+          "completed": true,
+          "passed": true,
+          "colors": [
+            16646144,
+            65024,
+            255,
+            16777215
+          ],
+          "rate": 2.0,
+          "rateChangeMs": 1575,
+          "elapsedAtChange": 1439,
+          "maxRegressionMs": 0,
+          "expectedRemainingMs": 1213,
+          "actualRemainingMs": 1227,
+          "loggedFrames": 96,
+          "increasingPts": true,
+          "lastLoggedPtsUs": 3981356,
+          "headAtLastLogUs": 3870041,
+          "firstFrameSkewMs": -104.978,
+          "maxAbsSkewMs": 111.315,
+          "lastSample": {
+            "elapsedMs": 2665,
+            "timelineMs": 4032
+          }
+        },
+        "controlspeed-repeat3": {
+          "seeks": 0,
+          "endMs": 2663,
+          "completed": true,
+          "passed": true,
+          "colors": [
+            16646144,
+            65024,
+            255,
+            16777215
+          ],
+          "rate": 2.0,
+          "rateChangeMs": 1538,
+          "elapsedAtChange": 1442,
+          "maxRegressionMs": 0,
+          "expectedRemainingMs": 1231,
+          "actualRemainingMs": 1222,
+          "loggedFrames": 96,
+          "increasingPts": true,
+          "lastLoggedPtsUs": 3981356,
+          "headAtLastLogUs": 3870041,
+          "firstFrameSkewMs": -147.644,
+          "maxAbsSkewMs": 147.644,
+          "lastSample": {
+            "elapsedMs": 2663,
+            "timelineMs": 4032
+          }
+        },
+        "controlslow": {
+          "seeks": 0,
+          "endMs": 6223,
+          "completed": true,
+          "passed": true,
+          "colors": [
+            16646144,
+            65024,
+            255,
+            16777215
+          ],
+          "app": {
+            "seconds": 5.093,
+            "avgPercent": 21.15,
+            "peakPssKiB": 117755,
+            "samples": 2
+          },
+          "thermalMax": 0,
+          "singleSession": true,
+          "decoder": "c2.mtk.avc.decoder",
+          "service": {
+            "seconds": 5.94,
+            "avgPercent": 0.0,
+            "peakPssKiB": 14383,
+            "samples": 3
+          },
+          "rate": 0.5,
+          "rateChangeMs": 1554,
+          "elapsedAtChange": 1445,
+          "maxRegressionMs": 0,
+          "expectedRemainingMs": 4892,
+          "actualRemainingMs": 4780,
+          "loggedFrames": 96,
+          "increasingPts": true,
+          "lastLoggedPtsUs": 3981356,
+          "headAtLastLogUs": 3956000,
+          "firstFrameSkewMs": -104.978,
+          "maxAbsSkewMs": 104.978,
+          "lastSample": {
+            "elapsedMs": 6223,
+            "timelineMs": 4032
+          }
+        },
+        "controlpause": {
+          "seeks": 0,
+          "endMs": 4913,
+          "completed": true,
+          "passed": true,
+          "colors": [
+            16646144,
+            65024,
+            255,
+            16777215
+          ],
+          "service": {
+            "seconds": 3.28,
+            "avgPercent": 0.0,
+            "peakPssKiB": 14383,
+            "samples": 2
+          },
+          "pausedMs": 1664,
+          "heldMs": 1664,
+          "maxRegressionMs": 0,
+          "expectedRemainingMs": 3444,
+          "actualRemainingMs": 3473,
+          "loggedFrames": 96,
+          "increasingPts": true,
+          "lastLoggedPtsUs": 3981356,
+          "headAtLastLogUs": 3968000,
+          "firstFrameSkewMs": -104.978,
+          "maxAbsSkewMs": 104.978,
+          "lastSample": {
+            "elapsedMs": 4912,
+            "timelineMs": 4032
+          }
+        },
+        "controltail": {
+          "seeks": 0,
+          "endMs": 12022,
+          "completed": true,
+          "passed": true,
+          "colors": [
+            16646144,
+            65024,
+            255,
+            16777215,
+            65024,
+            255
+          ],
+          "app": {
+            "seconds": 10.079,
+            "avgPercent": 25.57,
+            "peakPssKiB": 121990,
+            "samples": 3
+          },
+          "thermalMax": 0,
+          "singleSession": true,
+          "decoder": "c2.mtk.avc.decoder",
+          "service": {
+            "seconds": 11.85,
+            "avgPercent": 0.0,
+            "peakPssKiB": 14384,
+            "samples": 5
+          },
+          "finalPositionMs": 11958,
+          "tailAdvanced": true,
+          "audioTracks": 1,
+          "naturalEnd": true,
+          "loggedFrames": 288,
+          "increasingPts": true,
+          "lastLoggedPtsUs": 11958333,
+          "headAtLastLogUs": 4032000,
+          "framesFrom5s": 168,
+          "medianIntervalFrom5sMs": 42,
+          "maxIntervalFrom5sMs": 43,
+          "lastSample": {
+            "elapsedMs": 12022,
+            "timelineMs": 11958
+          }
+        },
+        "softwaretail": {
+          "seeks": 0,
+          "endMs": 12098,
+          "completed": true,
+          "passed": true,
+          "colors": [
+            15666446,
+            912398,
+            1052657,
+            15526892,
+            912398,
+            1052657
+          ],
+          "app": {
+            "seconds": 10.056,
+            "avgPercent": 26.51,
+            "peakPssKiB": 136520,
+            "samples": 3
+          },
+          "thermalMax": 0,
+          "singleSession": true,
+          "decoder": "ffmpeg-h264",
+          "service": {
+            "seconds": 9.27,
+            "avgPercent": 0.0,
+            "peakPssKiB": 14385,
+            "samples": 4
+          },
+          "finalPositionMs": 11958,
+          "tailAdvanced": true,
+          "audioTracks": 1,
+          "naturalEnd": true,
+          "loggedFrames": 288,
+          "increasingPts": true,
+          "lastLoggedPtsUs": 11958333,
+          "headAtLastLogUs": 4032000,
+          "framesFrom5s": 168,
+          "medianIntervalFrom5sMs": 42,
+          "maxIntervalFrom5sMs": 44,
+          "lastSample": {
+            "elapsedMs": 11997,
+            "timelineMs": 11833
+          }
+        },
+        "public-controltail": {
+          "seeks": 0,
+          "endMs": 12000,
+          "completed": true,
+          "passed": true,
+          "colors": [
+            16646144,
+            65024,
+            255,
+            16777215,
+            65024,
+            255
+          ],
+          "app": {
+            "seconds": 10.06,
+            "avgPercent": 24.85,
+            "peakPssKiB": 125312,
+            "samples": 3
+          },
+          "thermalMax": 0,
+          "singleSession": true,
+          "decoder": "c2.mtk.avc.decoder",
+          "service": {
+            "seconds": 11.93,
+            "avgPercent": 0.0,
+            "peakPssKiB": 14384,
+            "samples": 5
+          },
+          "finalPositionMs": 11958,
+          "tailAdvanced": true,
+          "audioTracks": 1,
+          "naturalEnd": true,
+          "lastSample": {
+            "elapsedMs": 12000,
+            "timelineMs": 11958
+          }
+        },
+        "public-controltailpause": {
+          "seeks": 0,
+          "endMs": 13146,
+          "completed": true,
+          "passed": true,
+          "colors": [
+            16646144,
+            65024,
+            255,
+            16777215,
+            65024,
+            255
+          ],
+          "app": {
+            "seconds": 10.088,
+            "avgPercent": 23.09,
+            "peakPssKiB": 126699,
+            "samples": 3
+          },
+          "thermalMax": 0,
+          "singleSession": true,
+          "decoder": "c2.mtk.avc.decoder",
+          "service": {
+            "seconds": 11.99,
+            "avgPercent": 0.0,
+            "peakPssKiB": 14384,
+            "samples": 5
+          },
+          "pausedMs": 7166,
+          "heldMs": 7166,
+          "finalPositionMs": 11958,
+          "tailAdvanced": true,
+          "audioTracks": 1,
+          "naturalEnd": true,
+          "expectedRemainingMs": 5917,
+          "actualRemainingMs": 6018,
+          "lastSample": {
+            "elapsedMs": 13145,
+            "timelineMs": 11958
+          }
+        },
+        "public-controltailspeed": {
+          "seeks": 0,
+          "endMs": 9763,
+          "completed": true,
+          "passed": true,
+          "colors": [
+            16646144,
+            65024,
+            255,
+            16777215,
+            65024,
+            255
+          ],
+          "app": {
+            "seconds": 5.089,
+            "avgPercent": 26.65,
+            "peakPssKiB": 124071,
+            "samples": 2
+          },
+          "thermalMax": 0,
+          "singleSession": true,
+          "decoder": "c2.mtk.avc.decoder",
+          "service": {
+            "seconds": 9.24,
+            "avgPercent": 0.0,
+            "peakPssKiB": 14384,
+            "samples": 4
+          },
+          "rate": 2.0,
+          "rateChangeMs": 7041,
+          "elapsedAtChange": 7128,
+          "finalPositionMs": 11958,
+          "tailAdvanced": true,
+          "audioTracks": 1,
+          "naturalEnd": true,
+          "expectedRemainingMs": 2479,
+          "actualRemainingMs": 2637,
+          "lastSample": {
+            "elapsedMs": 9763,
+            "timelineMs": 11958
+          }
+        },
+        "public-controltailrewind": {
+          "seeks": 1,
+          "endMs": 17432,
+          "completed": true,
+          "passed": true,
+          "colors": [
+            16646144,
+            65024,
+            255,
+            16777215,
+            65024,
+            255
+          ],
+          "app": {
+            "seconds": 15.085,
+            "avgPercent": 24.65,
+            "peakPssKiB": 124696,
+            "samples": 4
+          },
+          "thermalMax": 0,
+          "singleSession": true,
+          "decoder": "c2.mtk.avc.decoder",
+          "service": {
+            "seconds": 15.13,
+            "avgPercent": 0.0,
+            "peakPssKiB": 14384,
+            "samples": 6
+          },
+          "fromTailMs": 7083,
+          "rewoundMs": 2506,
+          "finalPositionMs": 11958,
+          "tailAdvanced": true,
+          "audioTracks": 1,
+          "naturalEnd": true,
+          "lastSample": {
+            "elapsedMs": 17432,
+            "timelineMs": 11958
+          }
+        },
+        "softwaretailpause": {
+          "seeks": 0,
+          "endMs": 13131,
+          "completed": true,
+          "passed": true,
+          "colors": [
+            15666446,
+            912398,
+            1052657,
+            15526892,
+            912398,
+            1052657
+          ],
+          "app": {
+            "seconds": 10.076,
+            "avgPercent": 24.0,
+            "peakPssKiB": 134781,
+            "samples": 3
+          },
+          "thermalMax": 0,
+          "singleSession": true,
+          "decoder": "ffmpeg-h264",
+          "service": {
+            "seconds": 11.89,
+            "avgPercent": 0.0,
+            "peakPssKiB": 14385,
+            "samples": 5
+          },
+          "pausedMs": 7208,
+          "heldMs": 7208,
+          "finalPositionMs": 11958,
+          "tailAdvanced": true,
+          "audioTracks": 1,
+          "naturalEnd": true,
+          "expectedRemainingMs": 5875,
+          "actualRemainingMs": 5910,
+          "loggedFrames": 288,
+          "increasingPts": true,
+          "lastLoggedPtsUs": 11958333,
+          "headAtLastLogUs": 4032000,
+          "lastSample": {
+            "elapsedMs": 13030,
+            "timelineMs": 11708
+          }
+        },
+        "softwaretailspeed": {
+          "seeks": 0,
+          "endMs": 9771,
+          "completed": true,
+          "passed": true,
+          "colors": [
+            15666446,
+            912398,
+            1052657,
+            15526892,
+            912398,
+            1052657
+          ],
+          "app": {
+            "seconds": 5.09,
+            "avgPercent": 27.76,
+            "peakPssKiB": 135516,
+            "samples": 2
+          },
+          "thermalMax": 0,
+          "singleSession": true,
+          "decoder": "ffmpeg-h264",
+          "service": {
+            "seconds": 9.25,
+            "avgPercent": 0.0,
+            "peakPssKiB": 14385,
+            "samples": 4
+          },
+          "rate": 2.0,
+          "rateChangeMs": 7083,
+          "elapsedAtChange": 7131,
+          "finalPositionMs": 11958,
+          "tailAdvanced": true,
+          "audioTracks": 1,
+          "naturalEnd": true,
+          "expectedRemainingMs": 2458,
+          "actualRemainingMs": 2641,
+          "loggedFrames": 288,
+          "increasingPts": true,
+          "lastLoggedPtsUs": 11958333,
+          "headAtLastLogUs": 4032000,
+          "lastSample": {
+            "elapsedMs": 9770,
+            "timelineMs": 11958
+          }
+        },
+        "softwaretailrewind": {
+          "seeks": 1,
+          "endMs": 17515,
+          "completed": true,
+          "passed": true,
+          "colors": [
+            15666446,
+            912398,
+            1052657,
+            15526892,
+            912398,
+            1052657
+          ],
+          "app": {
+            "seconds": 15.061,
+            "avgPercent": 25.68,
+            "peakPssKiB": 135164,
+            "samples": 4
+          },
+          "thermalMax": 0,
+          "singleSession": true,
+          "decoder": "ffmpeg-h264",
+          "service": {
+            "seconds": 15.15,
+            "avgPercent": 0.0,
+            "peakPssKiB": 14385,
+            "samples": 6
+          },
+          "fromTailMs": 7125,
+          "rewoundMs": 2523,
+          "finalPositionMs": 11958,
+          "tailAdvanced": true,
+          "audioTracks": 1,
+          "naturalEnd": true,
+          "loggedFrames": 360,
+          "increasingPts": false,
+          "lastLoggedPtsUs": 9708333,
+          "headAtLastLogUs": 4032000,
+          "lastSample": {
+            "elapsedMs": 17515,
+            "timelineMs": 11958
+          }
+        },
+        "public-silent": {
+          "seeks": 0,
+          "endMs": 11985,
+          "completed": true,
+          "passed": true,
+          "colors": [
+            16717824,
+            55040,
+            4095,
+            16777215
+          ],
+          "app": {
+            "seconds": 10.051,
+            "avgPercent": 28.94,
+            "peakPssKiB": 124243,
+            "samples": 3
+          },
+          "thermalMax": 0,
+          "singleSession": true,
+          "decoder": "c2.android.av1-dav1d.decoder",
+          "service": {
+            "seconds": 11.86,
+            "avgPercent": 87.02,
+            "peakPssKiB": 53826,
+            "samples": 5
+          },
+          "finalPositionMs": 11958,
+          "tailAdvanced": true,
+          "audioTracks": 0,
+          "naturalEnd": true,
+          "lastSample": {
+            "elapsedMs": 11985,
+            "timelineMs": 11958
+          }
+        },
+        "tail": {
+          "seeks": 0,
+          "endMs": 12091,
+          "completed": true,
+          "passed": true,
+          "colors": [
+            16717824,
+            55040,
+            4095,
+            16777215
+          ],
+          "app": {
+            "seconds": 10.051,
+            "avgPercent": 29.88,
+            "peakPssKiB": 121241,
+            "samples": 3
+          },
+          "thermalMax": 0,
+          "singleSession": true,
+          "decoder": "c2.android.av1-dav1d.decoder",
+          "service": {
+            "seconds": 11.86,
+            "avgPercent": 85.75,
+            "peakPssKiB": 51956,
+            "samples": 5
+          },
+          "finalPositionMs": 11967,
+          "tailAdvanced": true,
+          "audioTracks": 1,
+          "naturalEnd": true,
+          "loggedFrames": 360,
+          "increasingPts": true,
+          "lastLoggedPtsUs": 11967000,
+          "headAtLastLogUs": 5006500,
+          "lastSample": {
+            "elapsedMs": 11990,
+            "timelineMs": 11767
+          }
+        },
+        "public-gapspeed": {
+          "seeks": 0,
+          "endMs": 8572,
+          "completed": true,
+          "passed": true,
+          "colors": [
+            16717824,
+            55040,
+            4095,
+            16777215
+          ],
+          "app": {
+            "seconds": 5.023,
+            "avgPercent": 28.47,
+            "peakPssKiB": 129688,
+            "samples": 2
+          },
+          "thermalMax": 0,
+          "singleSession": true,
+          "decoder": "c2.android.av1-dav1d.decoder",
+          "service": {
+            "seconds": 5.87,
+            "avgPercent": 85.18,
+            "peakPssKiB": 51419,
+            "samples": 3
+          },
+          "rate": 2.0,
+          "rateChangeMs": 5133,
+          "elapsedAtChange": 5138,
+          "finalPositionMs": 12014,
+          "tailAdvanced": true,
+          "audioTracks": 1,
+          "naturalEnd": true,
+          "maxLeadMs": 117,
+          "maxLagMs": 437,
+          "maxRegressionMs": 0,
+          "expectedRemainingMs": 3433,
+          "actualRemainingMs": 3435,
+          "lastSample": {
+            "elapsedMs": 8572,
+            "timelineMs": 12014
+          }
+        },
+        "software": {
+          "seeks": 0,
+          "endMs": 3972,
+          "completed": true,
+          "passed": true,
+          "colors": [
+            15666446,
+            912398,
+            1052657,
+            15526892
+          ],
+          "service": {
+            "seconds": 3.27,
+            "avgPercent": 0.0,
+            "peakPssKiB": 14417,
+            "samples": 2
+          },
+          "loggedFrames": 96,
+          "increasingPts": true,
+          "lastLoggedPtsUs": 3981356,
+          "headAtLastLogUs": 3968000
+        }
+      }
+    },
+    "hardware": {
+      "description": "Final hardware warm-up. Five 2x runs, half speed, pause, hardware AVC tails and rewind.",
+      "apkSha256": "e63368bdab6de2d7c6dd7b475c7fa4cbb2e7f801ed53c0328e4a1b693de4118a",
+      "absentBefore": true,
+      "absentAfter": true,
+      "cases": {
+        "controlspeed": {
+          "seeks": 0,
+          "endMs": 2771,
+          "completed": true,
+          "passed": true,
+          "colors": [
+            16646144,
+            65024,
+            255,
+            16777215
+          ],
+          "rate": 2.0,
+          "rateChangeMs": 1550,
+          "elapsedAtChange": 1448,
+          "maxRegressionMs": 0,
+          "expectedRemainingMs": 1225,
+          "actualRemainingMs": 1324,
+          "loggedFrames": 96,
+          "increasingPts": true,
+          "lastLoggedPtsUs": 3981356,
+          "headAtLastLogUs": 3998666,
+          "firstFrameSkewMs": -62.311,
+          "maxAbsSkewMs": 120.252,
+          "lastSample": {
+            "elapsedMs": 2771,
+            "timelineMs": 4032
+          }
+        },
+        "controlspeed-repeat2": {
+          "seeks": 0,
+          "endMs": 2666,
+          "completed": true,
+          "passed": true,
+          "colors": [
+            16646144,
+            65024,
+            255,
+            16777215
+          ],
+          "rate": 2.0,
+          "rateChangeMs": 1553,
+          "elapsedAtChange": 1443,
+          "maxRegressionMs": 0,
+          "expectedRemainingMs": 1224,
+          "actualRemainingMs": 1225,
+          "loggedFrames": 96,
+          "increasingPts": true,
+          "lastLoggedPtsUs": 3981356,
+          "headAtLastLogUs": 3869375,
+          "firstFrameSkewMs": -19.644,
+          "maxAbsSkewMs": 111.981,
+          "lastSample": {
+            "elapsedMs": 2665,
+            "timelineMs": 4032
+          }
+        },
+        "controlspeed-repeat3": {
+          "seeks": 0,
+          "endMs": 2663,
+          "completed": true,
+          "passed": true,
+          "colors": [
+            16646144,
+            65024,
+            255,
+            16777215
+          ],
+          "rate": 2.0,
+          "rateChangeMs": 1565,
+          "elapsedAtChange": 1441,
+          "maxRegressionMs": 0,
+          "expectedRemainingMs": 1218,
+          "actualRemainingMs": 1222,
+          "loggedFrames": 96,
+          "increasingPts": true,
+          "lastLoggedPtsUs": 3981356,
+          "headAtLastLogUs": 3869375,
+          "firstFrameSkewMs": -19.644,
+          "maxAbsSkewMs": 111.981,
+          "lastSample": {
+            "elapsedMs": 2662,
+            "timelineMs": 4032
+          }
+        },
+        "controlspeed-repeat4": {
+          "seeks": 0,
+          "endMs": 2664,
+          "completed": true,
+          "passed": true,
+          "colors": [
+            16646144,
+            65024,
+            255,
+            16777215
+          ],
+          "rate": 2.0,
+          "rateChangeMs": 1540,
+          "elapsedAtChange": 1441,
+          "maxRegressionMs": 0,
+          "expectedRemainingMs": 1230,
+          "actualRemainingMs": 1224,
+          "loggedFrames": 96,
+          "increasingPts": true,
+          "lastLoggedPtsUs": 3981356,
+          "headAtLastLogUs": 3869375,
+          "firstFrameSkewMs": -19.644,
+          "maxAbsSkewMs": 111.981,
+          "lastSample": {
+            "elapsedMs": 2664,
+            "timelineMs": 4032
+          }
+        },
+        "controlspeed-repeat5": {
+          "seeks": 0,
+          "endMs": 2661,
+          "completed": true,
+          "passed": true,
+          "colors": [
+            16646144,
+            65024,
+            255,
+            16777215
+          ],
+          "rate": 2.0,
+          "rateChangeMs": 1553,
+          "elapsedAtChange": 1439,
+          "maxRegressionMs": 0,
+          "expectedRemainingMs": 1224,
+          "actualRemainingMs": 1223,
+          "loggedFrames": 96,
+          "increasingPts": true,
+          "lastLoggedPtsUs": 3981356,
+          "headAtLastLogUs": 3869375,
+          "firstFrameSkewMs": -19.644,
+          "maxAbsSkewMs": 118.668,
+          "lastSample": {
+            "elapsedMs": 2661,
+            "timelineMs": 4032
+          }
+        },
+        "controlslow": {
+          "seeks": 0,
+          "endMs": 6318,
+          "completed": true,
+          "passed": true,
+          "colors": [
+            16646144,
+            65024,
+            255,
+            16777215
+          ],
+          "app": {
+            "seconds": 5.082,
+            "avgPercent": 21.11,
+            "peakPssKiB": 120698,
+            "samples": 2
+          },
+          "thermalMax": 0,
+          "singleSession": true,
+          "decoder": "c2.mtk.avc.decoder",
+          "service": {
+            "seconds": 5.95,
+            "avgPercent": 0.0,
+            "peakPssKiB": 14415,
+            "samples": 3
+          },
+          "rate": 0.5,
+          "rateChangeMs": 1554,
+          "elapsedAtChange": 1442,
+          "maxRegressionMs": 0,
+          "expectedRemainingMs": 4892,
+          "actualRemainingMs": 4877,
+          "loggedFrames": 96,
+          "increasingPts": true,
+          "lastLoggedPtsUs": 3981356,
+          "headAtLastLogUs": 3956000,
+          "firstFrameSkewMs": -19.644,
+          "maxAbsSkewMs": 35.685,
+          "lastSample": {
+            "elapsedMs": 6318,
+            "timelineMs": 4032
+          }
+        },
+        "controlpause": {
+          "seeks": 0,
+          "endMs": 5035,
+          "completed": true,
+          "passed": true,
+          "colors": [
+            16646144,
+            65024,
+            255,
+            16777215
+          ],
+          "app": {
+            "seconds": 5.017,
+            "avgPercent": 22.52,
+            "peakPssKiB": 116800,
+            "samples": 2
+          },
+          "thermalMax": 0,
+          "singleSession": true,
+          "decoder": "c2.mtk.avc.decoder",
+          "service": {
+            "seconds": 3.26,
+            "avgPercent": 0.0,
+            "peakPssKiB": 14415,
+            "samples": 2
+          },
+          "pausedMs": 1578,
+          "heldMs": 1578,
+          "maxRegressionMs": 0,
+          "expectedRemainingMs": 3459,
+          "actualRemainingMs": 3595,
+          "loggedFrames": 96,
+          "increasingPts": true,
+          "lastLoggedPtsUs": 3981356,
+          "headAtLastLogUs": 3968000,
+          "firstFrameSkewMs": -19.644,
+          "maxAbsSkewMs": 57.644,
+          "lastSample": {
+            "elapsedMs": 5017,
+            "timelineMs": 4032
+          }
+        },
+        "controltail": {
+          "seeks": 0,
+          "endMs": 12014,
+          "completed": true,
+          "passed": true,
+          "colors": [
+            16646144,
+            65024,
+            255,
+            16777215,
+            65024,
+            255
+          ],
+          "app": {
+            "seconds": 10.074,
+            "avgPercent": 25.53,
+            "peakPssKiB": 124338,
+            "samples": 3
+          },
+          "thermalMax": 0,
+          "singleSession": true,
+          "decoder": "c2.mtk.avc.decoder",
+          "service": {
+            "seconds": 11.91,
+            "avgPercent": 0.0,
+            "peakPssKiB": 14415,
+            "samples": 5
+          },
+          "finalPositionMs": 11958,
+          "tailAdvanced": true,
+          "audioTracks": 1,
+          "naturalEnd": true,
+          "loggedFrames": 288,
+          "increasingPts": true,
+          "lastLoggedPtsUs": 11958333,
+          "headAtLastLogUs": 4032000,
+          "framesFrom5s": 168,
+          "medianIntervalFrom5sMs": 42,
+          "maxIntervalFrom5sMs": 43,
+          "lastSample": {
+            "elapsedMs": 12013,
+            "timelineMs": 11958
+          }
+        },
+        "public-controltail": {
+          "seeks": 0,
+          "endMs": 11999,
+          "completed": true,
+          "passed": true,
+          "colors": [
+            16646144,
+            65024,
+            255,
+            16777215,
+            65024,
+            255
+          ],
+          "app": {
+            "seconds": 10.058,
+            "avgPercent": 25.06,
+            "peakPssKiB": 124310,
+            "samples": 3
+          },
+          "thermalMax": 0,
+          "singleSession": true,
+          "decoder": "c2.mtk.avc.decoder",
+          "service": {
+            "seconds": 11.87,
+            "avgPercent": 0.0,
+            "peakPssKiB": 14415,
+            "samples": 5
+          },
+          "finalPositionMs": 11958,
+          "tailAdvanced": true,
+          "audioTracks": 1,
+          "naturalEnd": true,
+          "lastSample": {
+            "elapsedMs": 11999,
+            "timelineMs": 11958
+          }
+        },
+        "public-controltailpause": {
+          "seeks": 0,
+          "endMs": 13169,
+          "completed": true,
+          "passed": true,
+          "colors": [
+            16646144,
+            65024,
+            255,
+            16777215,
+            65024,
+            255
+          ],
+          "app": {
+            "seconds": 10.008,
+            "avgPercent": 23.42,
+            "peakPssKiB": 125536,
+            "samples": 3
+          },
+          "thermalMax": 0,
+          "singleSession": true,
+          "decoder": "c2.mtk.avc.decoder",
+          "service": {
+            "seconds": 11.89,
+            "avgPercent": 0.0,
+            "peakPssKiB": 14415,
+            "samples": 5
+          },
+          "pausedMs": 7083,
+          "heldMs": 7083,
+          "finalPositionMs": 11958,
+          "tailAdvanced": true,
+          "audioTracks": 1,
+          "naturalEnd": true,
+          "expectedRemainingMs": 5959,
+          "actualRemainingMs": 6118,
+          "lastSample": {
+            "elapsedMs": 13068,
+            "timelineMs": 11833
+          }
+        },
+        "public-controltailspeed": {
+          "seeks": 0,
+          "endMs": 9764,
+          "completed": true,
+          "passed": true,
+          "colors": [
+            16646144,
+            65024,
+            255,
+            16777215,
+            65024,
+            255
+          ],
+          "app": {
+            "seconds": 5.091,
+            "avgPercent": 26.44,
+            "peakPssKiB": 124300,
+            "samples": 2
+          },
+          "thermalMax": 0,
+          "singleSession": true,
+          "decoder": "c2.mtk.avc.decoder",
+          "service": {
+            "seconds": 9.24,
+            "avgPercent": 0.0,
+            "peakPssKiB": 14415,
+            "samples": 4
+          },
+          "rate": 2.0,
+          "rateChangeMs": 7041,
+          "elapsedAtChange": 7128,
+          "finalPositionMs": 11958,
+          "tailAdvanced": true,
+          "audioTracks": 1,
+          "naturalEnd": true,
+          "expectedRemainingMs": 2479,
+          "actualRemainingMs": 2637,
+          "lastSample": {
+            "elapsedMs": 9764,
+            "timelineMs": 11958
+          }
+        },
+        "public-controltailrewind": {
+          "seeks": 1,
+          "endMs": 17430,
+          "completed": true,
+          "passed": true,
+          "colors": [
+            16646144,
+            65024,
+            255,
+            16777215,
+            65024,
+            255
+          ],
+          "app": {
+            "seconds": 15.083,
+            "avgPercent": 24.94,
+            "peakPssKiB": 124809,
+            "samples": 4
+          },
+          "thermalMax": 0,
+          "singleSession": true,
+          "decoder": "c2.mtk.avc.decoder",
+          "service": {
+            "seconds": 15.12,
+            "avgPercent": 0.0,
+            "peakPssKiB": 14416,
+            "samples": 6
+          },
+          "fromTailMs": 7041,
+          "rewoundMs": 2510,
+          "finalPositionMs": 11958,
+          "tailAdvanced": true,
+          "audioTracks": 1,
+          "naturalEnd": true,
+          "lastSample": {
+            "elapsedMs": 17430,
+            "timelineMs": 11958
+          }
+        }
+      }
+    }
+  }
+}

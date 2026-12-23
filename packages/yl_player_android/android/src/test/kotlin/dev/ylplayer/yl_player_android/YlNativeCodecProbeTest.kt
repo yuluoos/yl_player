@@ -129,6 +129,39 @@ class YlNativeCodecProbeTest {
         }
     }
 
+    @Test fun `hardware priming never releases an early frame and flush discards the old submission`() {
+        withInitializedCodec("OMX.vendor.hevc.decoder") { codec ->
+            val shown = mutableListOf<Long>()
+            YlPlatformVideoDecoder(stream, mock(Surface::class.java), "candidate", byteArrayOf(),
+                observePresented = { shown += it }, decoderPolicy = AndroidDecoderPolicy.HARDWARE_PREFERRED).use { decoder ->
+                val packet = YlNativePacket(0, byteArrayOf(0, 0, 0, 1, 7), 23_000L, 0, 41_666L, true)
+                `when`(codec.dequeueInputBuffer(0)).thenReturn(MediaCodec.INFO_TRY_AGAIN_LATER, 1, 2)
+                `when`(codec.getInputBuffer(1)).thenReturn(ByteBuffer.allocate(16))
+                `when`(codec.getInputBuffer(2)).thenReturn(ByteBuffer.allocate(16))
+                decoder.primeFirstPacket(packet.copy(keyFrame = false), 0)
+                decoder.primeFirstPacket(packet.copy(presentationTimeUs = 500_000L), 0)
+                verify(codec, never()).dequeueInputBuffer(anyLong())
+                repeat(3) { decoder.primeFirstPacket(packet, 0) }
+                verify(codec, times(2)).dequeueInputBuffer(0)
+                verify(codec).queueInputBuffer(1, 0, 5, 23_000L, MediaCodec.BUFFER_FLAG_KEY_FRAME)
+                verify(codec, never()).dequeueOutputBuffer(any(), anyLong())
+                decoder.flush()
+                val next = packet.copy()
+                decoder.primeFirstPacket(next, 0)
+                verify(codec).queueInputBuffer(2, 0, 5, 23_000L, MediaCodec.BUFFER_FLAG_KEY_FRAME)
+                var polls = 0
+                doAnswer {
+                    val info = it.arguments[0] as MediaCodec.BufferInfo
+                    info.presentationTimeUs = 23_000L
+                    if (++polls == 1) 4 else MediaCodec.INFO_TRY_AGAIN_LATER
+                }.`when`(codec).dequeueOutputBuffer(any(), eq(0L))
+                assertTrue(decoder.consume(next))
+                verify(codec, times(3)).dequeueInputBuffer(anyLong())
+                assertEquals(listOf(23_000L), shown)
+            }
+        }
+    }
+
     // Reuse the initialized JVM codec fixture to exercise buffer ownership.
     // The device probe covers actual AV1 admission and decoder identity.
     @Test fun `AV1 backpressure preserves the original packet and queues end of stream only once`() {

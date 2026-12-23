@@ -73,6 +73,55 @@ internal const val MAX_PENDING_CODEC_PACKETS = 30
 
 internal enum class YlNativeVideoPath { HARDWARE, SOFTWARE, PLATFORM_AV1, UNSUPPORTED }
 
+/** AudioTrack may report the same position for longer than a video frame.
+ * Only interpolate after observed progress. A stopped head cannot carry the
+ * video clock forward indefinitely. After audio drains, only submitted video
+ * frames advance the public position, even if decoding stalls. */
+internal class YlVideoPresentationClock(private val frameUs: Long) {
+    private var head: Long? = null
+    private var anchorNs = 0L
+    private var progressing = false
+    var tail = false
+        private set
+    private var tailFrameUs: Long? = null
+    private var tailAnchorUs = 0L
+
+    fun reset() {
+        reanchor()
+        tail = false
+        tailFrameUs = null
+    }
+
+    // Pause and rate changes discard elapsed time but preserve video progress.
+    fun reanchor() {
+        head = null
+        progressing = false
+    }
+
+    fun presented(ptsUs: Long) {
+        if (tail) tailFrameUs = maxOf(ptsUs, tailFrameUs ?: ptsUs)
+    }
+
+    fun positionUs(consumedUs: Long): Long = maxOf(consumedUs, tailFrameUs ?: consumedUs)
+
+    fun dueUs(consumedUs: Long, nowNs: Long, speed: Double, audioDrained: Boolean): Long {
+        if (consumedUs != head || tail != audioDrained) {
+            progressing = head?.let { consumedUs > it } == true
+            head = consumedUs
+            anchorNs = nowNs
+            tail = audioDrained
+            if (!tail) tailFrameUs = null
+            tailAnchorUs = positionUs(consumedUs)
+        }
+        val elapsedUs = ((nowNs - anchorNs).coerceAtLeast(0) / 1000 * speed).toLong()
+        return when {
+            tail -> tailAnchorUs + elapsedUs
+            progressing -> consumedUs + minOf(frameUs, elapsedUs)
+            else -> consumedUs
+        }
+    }
+}
+
 internal enum class YlVideoPacingAction { WAIT, PRESENT }
 
 internal object YlVideoPacingPolicy {

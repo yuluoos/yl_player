@@ -50,7 +50,8 @@ internal class YlNativeFallbackEngine(
     private var observedDecoderIdentity: String? = null
     private var platformVideo: YlPlatformVideoDecoder? = null
     private var audioOutput: YlPcmAudioOutput? = null
-    private var av1Clock: YlAv1PresentationClock? = null
+    private val ticks = YlNativeTickSchedule(playerOptions.positionUpdateIntervalMs)
+    private var presentationClock: YlVideoPresentationClock? = null
     private var output: YlVideoOutput? = null
     private var outputIdentity: YlOutputIdentity? = null
     private var playbackJob: Job? = null
@@ -185,16 +186,15 @@ internal class YlNativeFallbackEngine(
         observedDecoderIdentity = null
         val stream = video ?: return
         val native = requireSession()
+        presentationClock = audioOutput?.let {
+            YlVideoPresentationClock(if (paceAv1Output) 1_000_000L / stream.fpsNumerator else 0L)
+        }
         if (videoPath == YlNativeVideoPath.PLATFORM_AV1) {
             val permit = YlPlatformAv1.acquire(context).also { decodeMonitor = it }
             native.limitPacketBytes(permit.limits.maxPacketBytes)
-            av1Clock = if (audioOutput != null) YlAv1PresentationClock(1_000_000L / stream.fpsNumerator) else null
             permit.measured {
                 platformVideo = YlPlatformVideoDecoder(stream, surface, YlPlatformAv1.NAME, stream.codecConfig,
-                    cancelled = { closed }, observePresented = { pts ->
-                        av1Clock?.presented(pts)
-                        observeVideo?.invoke(pts)
-                    }, decoderPolicy = decoderPolicy, av1 = permit)
+                    cancelled = { closed }, observePresented = ::onVideoPresented, decoderPolicy = decoderPolicy, av1 = permit)
             }
             observedDecoderMode = checkNotNull(platformVideo).decoderMode
             observedDecoderIdentity = checkNotNull(platformVideo).decoderIdentity
@@ -203,7 +203,7 @@ internal class YlNativeFallbackEngine(
             val configured = native.configureHardwareVideo(stream.index)
             if (configured) {
                 platformVideo = runCatching {
-                    YlPlatformVideoDecoder(stream, surface, checkNotNull(hardwareName), native.hardwareCodecConfig(), cancelled = { closed }, observePresented = observeVideo, decoderPolicy = decoderPolicy)
+                    YlPlatformVideoDecoder(stream, surface, checkNotNull(hardwareName), native.hardwareCodecConfig(), cancelled = { closed }, observePresented = ::onVideoPresented, decoderPolicy = decoderPolicy)
                 }.getOrNull()
             }
             if (platformVideo == null) {
@@ -239,15 +239,16 @@ internal class YlNativeFallbackEngine(
                 val softwareVideoFrames = if (videoPath == YlNativeVideoPath.SOFTWARE) {
                     YlSoftwareVideoFrames(
                         decodeFrameTimestamps = { requireSession().decodeSoftwareVideo(it) },
-                        renderNextFrame = { requireSession().renderSoftwareVideoFrame() },
+                        renderNextFrame = { pts ->
+                            requireSession().renderSoftwareVideoFrame().also { if (it) onVideoPresented(pts) }
+                        },
                         finishDecoding = { requireSession().finishSoftwareVideo() },
                     )
                 } else {
                     null
                 }
-                val ticks = YlNativeTickSchedule(playerOptions.positionUpdateIntervalMs)
                 var generation = playbackGeneration
-                val presentation = av1Clock
+                val presentation = presentationClock
                 var av1InputEnded = false
                 var lastProgressMs = SystemClock.elapsedRealtime()
                 while (isActive && !closed) {
@@ -266,21 +267,18 @@ internal class YlNativeFallbackEngine(
                     }
                     // Match Media3's position cadence, independent of packet rate and
                     // including periods spent waiting for AudioTrack to accept PCM.
-                    if (ticks.due(SystemClock.elapsedRealtime(), generation)) {
-                        emit(YlEngineEvent.Tick(timeline(), metrics()))
+                    emitTickIfDue(generation)
+                    val audio = audioOutput
+                    if (audio?.drainedBeforeGap == true) {
+                        // Continue from the last picture until the next PCM is due.
+                        positionAnchorUs = currentPositionUs()
+                        monotonicAnchorNs = System.nanoTime()
+                        audio.prepareAfterGap()
+                        presentation?.reset()
                     }
                     if (paceAv1Output) {
                         val codec = checkNotNull(platformVideo)
                         val before = pendingCodecVideo.size
-                        val audio = audioOutput
-                        if (audio?.drainedBeforeGap == true) {
-                            // Video may already have advanced beyond the old audio
-                            // head. Continue there until the next PCM is due.
-                            positionAnchorUs = currentPositionUs()
-                            monotonicAnchorNs = System.nanoTime()
-                            audio.prepareAfterGap()
-                            presentation?.reset()
-                        }
                         // A video-only stream already has a speed-adjusted monotonic
                         // clock. Only AudioTrack consumption needs interpolation.
                         val masterUs = currentPositionUs(includeTail = false)
@@ -311,6 +309,8 @@ internal class YlNativeFallbackEngine(
                             delay(AUDIO_DRAIN_RETRY_MS)
                             continue
                         }
+                    } else if (audio?.awaitingStart == true) {
+                        audio.startIfDue(currentPositionUs(includeTail = false))
                     }
                     if (audioOutput?.hasPendingData == true) {
                         val written = audioOutput?.drainPending() ?: 0
@@ -344,12 +344,16 @@ internal class YlNativeFallbackEngine(
                         }
                         while (playing && !closed && generation == playbackGeneration && audioOutput?.hasQueuedPlayback == true) delay(AUDIO_DRAIN_RETRY_MS)
                         if (!playing || closed || generation != playbackGeneration) continue
-                        if (paceAv1Output) positionUs = currentPositionUs()
+                        if (paceAv1Output || presentation?.tail == true) positionUs = currentPositionUs()
                         playing = false; audioOutput?.pause(); emitSnapshot(AndroidPlaybackStatus.COMPLETED, true); break
                     }
                     try { when (packet.streamIndex) {
                         selectedAudioIndex -> {
-                            audioOutput?.consume(packet, if (paceAv1Output) currentPositionUs() else null)
+                            val afterTail = !paceAv1Output && presentation?.tail == true
+                            audio?.consume(packet, if (paceAv1Output || afterTail) currentPositionUs() else null)
+                            if (afterTail && audio?.hasPendingData == true && !audio.drainedBeforeGap) {
+                                presentation.reset()
+                            }
                             drainDueVideo(pendingCodecVideo)
                             softwareVideoFrames?.let { markFirstFrame(it.renderDue(currentPositionUs())) }
                         }
@@ -404,11 +408,26 @@ internal class YlNativeFallbackEngine(
 
     private val paceAv1Output get() = videoPath == YlNativeVideoPath.PLATFORM_AV1
 
+    private fun emitTickIfDue(generation: Long) {
+        if (ticks.due(SystemClock.elapsedRealtime(), generation)) {
+            emit(YlEngineEvent.Tick(timeline(), metrics()))
+        }
+    }
+
+    private fun onVideoPresented(pts: Long) {
+        presentationClock?.presented(pts)
+        observeVideo?.invoke(pts)
+    }
+
     private fun drainDueVideo(pending: ArrayDeque<YlNativePacket>) {
         if (paceAv1Output) return
         while (pending.isNotEmpty()) {
-            val pts = pending.first().presentationTimeUs
-            if (YlVideoPacingPolicy.action(pts, currentPositionUs()) == YlVideoPacingAction.WAIT) return
+            val packet = pending.first()
+            val clockUs = currentPositionUs()
+            if (YlVideoPacingPolicy.action(packet.presentationTimeUs, clockUs) == YlVideoPacingAction.WAIT) {
+                if (!firstFrame && audioOutput != null) platformVideo?.primeFirstPacket(packet, clockUs)
+                return
+            }
             renderVideo(pending.removeFirst())
         }
     }
@@ -418,8 +437,17 @@ internal class YlNativeFallbackEngine(
     private suspend fun awaitPresentation(pts: Long, generation: Long): Boolean {
         while (!closed && generation == playbackGeneration) {
             if (!playing) { delay(10); continue }
-            if (pts == Long.MIN_VALUE || YlVideoPacingPolicy.action(pts, currentPositionUs()) == YlVideoPacingAction.PRESENT) return true
-            delay(((pts-currentPositionUs())/1000).coerceIn(1,20))
+            if (pts == Long.MIN_VALUE) return true
+            emitTickIfDue(generation)
+            // Only a full video queue or EOF can block the demuxer here. Once
+            // PCM has actually drained the head cannot advance until we render.
+            // Wall time schedules pictures but never advances public progress.
+            val drained = audioOutput?.drainedPositionUs()
+            val clockUs = if (drained != null) {
+                checkNotNull(presentationClock).dueUs(drained, System.nanoTime(), speed, audioDrained = true)
+            } else currentPositionUs()
+            if (YlVideoPacingPolicy.action(pts, clockUs) == YlVideoPacingAction.PRESENT) return true
+            delay(((pts - clockUs) / 1000).coerceIn(1, 20))
         }
         return false
     }
@@ -462,7 +490,7 @@ internal class YlNativeFallbackEngine(
     }
     override suspend fun pause() = withContext(worker) {
         positionUs = currentPositionUs()
-        av1Clock?.reanchor()
+        presentationClock?.reanchor()
         playing = false
         audioOutput?.pause()
         emitSnapshot(AndroidPlaybackStatus.PAUSED, true)
@@ -479,7 +507,7 @@ internal class YlNativeFallbackEngine(
         resetOutputTimeline(targetUs)
     }
     private fun resetOutputTimeline(targetUs: Long, flushHardware: Boolean = true) {
-        av1Clock?.reset()
+        presentationClock?.reset()
         if (flushHardware) platformVideo?.flush(targetUs)
         audioOutput?.flush(targetUs)
         requireSession().flush()
@@ -499,7 +527,7 @@ internal class YlNativeFallbackEngine(
     }
     override suspend fun setPlaybackSpeed(speed: Double) = withContext(worker) {
         positionUs = currentPositionUs(); positionAnchorUs = positionUs; monotonicAnchorNs = System.nanoTime()
-        av1Clock?.reanchor()
+        presentationClock?.reanchor()
         this@YlNativeFallbackEngine.speed = speed; audioOutput?.setSpeed(speed)
         Unit
     }
@@ -672,11 +700,11 @@ internal class YlNativeFallbackEngine(
     private fun currentPositionUs(includeTail: Boolean = true): Long {
         if (paceAv1Output) audioOutput?.consumedPositionUs()?.let { head ->
             observeAudioClock?.invoke(head)
-            return if (includeTail) av1Clock?.positionUs(head) ?: head else head
+            return if (includeTail) presentationClock?.positionUs(head) ?: head else head
         }
         audioOutput?.positionUs()?.let { audioPosition ->
             if (observeAudioClock != null) audioOutput?.consumedPositionUs()?.let(observeAudioClock)
-            return audioPosition
+            return if (includeTail) presentationClock?.positionUs(audioPosition) ?: audioPosition else audioPosition
         }
         return if (playing && monotonicAnchorNs != 0L) {
             positionAnchorUs + ((System.nanoTime() - monotonicAnchorNs) / 1000 * speed).toLong()

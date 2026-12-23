@@ -63,18 +63,21 @@ Future<void> main() async {
   var passed = false;
   try {
     final profile = RegExp(
-      r'^(?:(public|http)-)?(control|software|720|720p30|1080|1080p30|tail|silent|delay|gap|shortgap)(pause|speed|slow|rewind)?(-soak)?$',
+      r'^(?:(public|http)-)?(control|software|controltail|softwaretail|720|720p30|1080|1080p30|tail|silent|delay|gap|shortgap)(pause|speed|slow|rewind)?(-soak)?$',
     ).firstMatch(label ?? '');
     if (profile == null) throw ArgumentError('unknown profile');
     final public = profile[1] != null;
-    final mode = profile[2]!;
+    final fixture = profile[2]!;
+    final avcTail = fixture == 'controltail' || fixture == 'softwaretail';
+    final mode = avcTail ? fixture.replaceFirst('tail', '') : fixture;
     final control = profile[3];
     final soak = profile[4] != null;
     final silent = mode == 'silent';
     final delayed = mode == 'delay';
     final gap = mode == 'gap' || mode == 'shortgap';
-    final checkTimeline = mode == 'tail' || silent || delayed || gap;
+    final checkTimeline = avcTail || mode == 'tail' || silent || delayed || gap;
     final avcControl =
+        !avcTail &&
         (mode == 'control' || mode == 'software') &&
         control != null &&
         control != 'rewind';
@@ -86,7 +89,7 @@ Future<void> main() async {
         (!checkTimeline || profile[1] == 'http' || control == 'slow')) {
       throw ArgumentError('expected local timeline case');
     }
-    final variant = checkTimeline
+    final variant = checkTimeline && !avcTail
         ? '1280x720-$mode'
         : const {
             '720': '1280x720',
@@ -96,7 +99,11 @@ Future<void> main() async {
           }[mode];
     final av1 = variant != null;
     if (public && mode == 'software') throw ArgumentError('forced route');
-    final asset = av1 ? 'av1-$variant.mkv' : 'ps-avc-mp3.mpg';
+    final asset = av1
+        ? 'av1-$variant.mkv'
+        : avcTail
+        ? 'ps-avc-tail.mpg'
+        : 'ps-avc-mp3.mpg';
     final name = av1
         ? asset
         : avcControl && mode == 'control'
@@ -133,6 +140,7 @@ Future<void> main() async {
     var seeks = 0;
     var next = 0;
     var marker = 0;
+    var tailMarker = 0;
     var priorSeeks = -1;
     var priorPosition = -1;
     var priorTime = 0;
@@ -234,22 +242,31 @@ Future<void> main() async {
         });
         if (stats?['thermal'] != 0) throw StateError('thermal');
       }
-      if (marker < 4 && pos >= marker * 1000 + 350) {
+      // The MPEG-PS fixture repeats the video three times. Verify two
+      // different frames long after its only audio pass has drained.
+      final inTail =
+          avcTail && tailMarker < 2 && pos >= 9350 + tailMarker * 1000;
+      if (inTail || (marker < 4 && pos >= marker * 1000 + 350)) {
+        final color = inTail ? tailMarker + 1 : marker;
         final rgb = await _channel.invokeMethod<int>('pixel');
         _record({'atMs': pos, 'rgb': rgb, 'seeks': seeks});
         // Reference RGB after the fixture's YUV matrix conversion.
         final expected = av1
-            ? [0xff1800, 0x00d700, 0x000fff, 0xffffff][marker]
-            : [0xff0000, 0x00ff00, 0x0000ff, 0xffffff][marker];
+            ? [0xff1800, 0x00d700, 0x000fff, 0xffffff][color]
+            : [0xff0000, 0x00ff00, 0x0000ff, 0xffffff][color];
         if (rgb == null ||
             [0, 8, 16].any(
               (shift) =>
                   (((rgb >> shift) & 255) - ((expected >> shift) & 255)).abs() >
                   24,
             )) {
-          throw StateError('unexpected color at marker $marker');
+          throw StateError('unexpected color at marker $color');
         }
-        marker++;
+        if (inTail) {
+          tailMarker++;
+        } else {
+          marker++;
+        }
       }
       if (control != null && controlMs == null && pos >= controlAt) {
         controlMs = pos;
@@ -374,6 +391,7 @@ Future<void> main() async {
         throw StateError('clock lost during audio gap');
       }
       if (!tailAdvanced ||
+          (avcTail && tailMarker != 2) ||
           (end - 12000).abs() > 200 ||
           (control != null && controlMs == null)) {
         throw StateError('video tail clock');

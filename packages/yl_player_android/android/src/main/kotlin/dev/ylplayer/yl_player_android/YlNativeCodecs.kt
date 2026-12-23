@@ -127,6 +127,7 @@ internal class YlPlatformVideoDecoder(
     private val configuration = if (av1 != null) codecConfig.copyOf() else canonicalAnnexB(codecConfig.copyOf())
     private var resendConfiguration = false
     private var observedOutput = false
+    private var primedPacket: YlNativePacket? = null
     private var presentationFloorUs = 0L
     private var reachedEos = false
     private var queuedEos = false
@@ -221,7 +222,24 @@ internal class YlPlatformVideoDecoder(
         }
         return rendered
     }
+    /** Warm the hardware codec while waiting for a near-start key frame.
+     * Leave the packet at the front of the engine queue. Only consume() may
+     * release its output when the presentation clock reaches this packet. */
+    fun primeFirstPacket(packet: YlNativePacket, clockUs: Long) {
+        if (av1 != null || primedPacket != null || observedOutput || resendConfiguration ||
+            waitingForKeyFrame || !packet.keyFrame || packet.presentationTimeUs - clockUs !in 1L..50_000L) return
+        val index = codec.dequeueInputBuffer(0)
+        if (index < 0) return
+        submit(index, canonicalAnnexB(packet.data), packet.presentationTimeUs.coerceAtLeast(0),
+            MediaCodec.BUFFER_FLAG_KEY_FRAME)
+        primedPacket = packet
+    }
+
     fun consume(packet: YlNativePacket): Boolean {
+        if (primedPacket === packet) {
+            primedPacket = null
+            return drainOutput()
+        }
         if (waitingForKeyFrame) {
             if (!packet.keyFrame) return false
             waitingForKeyFrame = false
@@ -291,6 +309,7 @@ internal class YlPlatformVideoDecoder(
     fun flush(targetUs: Long = 0) {
         // Android MediaCodec documents CSD loss on flush before first output.
         resendConfiguration = !observedOutput && configuration.isNotEmpty()
+        primedPacket = null
         codec.flush(); reachedEos=false; presentationFloorUs=targetUs
         heldOutput = -1
         queuedEos = false
@@ -307,6 +326,7 @@ internal class YlPlatformVideoDecoder(
         }
         // Stop disconnects the old buffer producer. Configure with fresh CSD on the
         // replacement surface, without allocating a second hardware decoder.
+        primedPacket = null
         started = false
         codec.stop()
         configureAndStart(surface)
@@ -352,6 +372,12 @@ internal class YlPcmAudioOutput(
     val hasQueuedPlayback: Boolean get() = output?.let {
         (it.playbackHeadPosition.toLong() and 0xffffffffL) < writtenFrames
     } ?: false
+    // An idle or stalled head is not evidence that the last PCM has played.
+    fun drainedPositionUs(): Long? {
+        if (writtenFrames == 0L || hasPendingData || hasQueuedPlayback) return null
+        return consumedPositionUs()
+    }
+
     val drainedBeforeGap: Boolean get() = afterGapUs != null && !hasQueuedPlayback
 
     fun consume(packet: YlNativePacket, programmeUs: Long? = null) {
@@ -507,6 +533,16 @@ internal class YlPcmAudioOutput(
             writtenFrames = writtenFrames,
         )
         val lastWrittenPositionUs = firstPresentationUs + writtenFrames * 1_000_000L / stream.sampleRate
+        // The mixer can advance faster than the estimate from the initial
+        // sample, especially after a rate transition. Catch up to actual
+        // consumption without snapping backwards on coarse head updates.
+        val consumedFrames = (audio.playbackHeadPosition.toLong() and 0xffffffffL).coerceAtMost(writtenFrames)
+        val consumedUs = firstPresentationUs + consumedFrames * 1_000_000L / stream.sampleRate
+        if (consumedUs > estimated) {
+            clockFramePosition = consumedFrames
+            clockTimestampNs = nowNs
+            return consumedUs
+        }
         if (estimated == lastWrittenPositionUs) {
             clockFramePosition = writtenFrames
             clockTimestampNs = nowNs

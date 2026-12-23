@@ -46,7 +46,15 @@ def prepare(destination, profiles=False):
         shutil.copy2(HERE / 'ProfileActivity.kt.template', main)
         shutil.copy2(HERE / 'profiles.dart.template', host / 'lib/profiles.dart')
         shutil.copy2(host / 'integration_test/support/range_media_server.dart', host / 'lib/range_media_server.dart')
-        subprocess.run(['sh', HERE / 'generate_av1.sh', host / 'assets/test_media/format_matrix'], check=True)
+        media = host / 'assets/test_media/format_matrix'
+        subprocess.run(['sh', HERE / 'generate_av1.sh', media], check=True)
+        # Repeat only the AVC video. The single MP3 pass ends about 8 s before EOF.
+        source = media / 'ps-avc-mp3.mpg'
+        subprocess.run([
+            'ffmpeg', '-nostdin', '-v', 'error', '-n', '-stream_loop', '2',
+            '-i', source, '-i', source, '-map', '0:v:0', '-map', '1:a:0',
+            '-c', 'copy', '-fflags', '+bitexact', media / 'ps-avc-tail.mpg',
+        ], check=True)
     files = [host / 'android/app/build.gradle.kts', *(host / 'android/app/src').rglob('*.kt')]
     package = 'dev.ylplayer.acceptance.decoderprofiles' if profiles else PACKAGE
     for file in files:

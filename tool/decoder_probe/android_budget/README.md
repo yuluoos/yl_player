@@ -17,7 +17,7 @@ cd build/profile-retest/host
 flutter pub get --offline
 flutter build apk --release --no-pub --target-platform android-arm64 --target lib/profiles.dart
 shasum -a 256 build/app/outputs/flutter-apk/app-release.apk
-shasum -a 256 assets/test_media/format_matrix/{ps-avc-mp3.mpg,av1-1280x720*.mkv,av1-1920x1080*.mkv}
+shasum -a 256 assets/test_media/format_matrix/{ps-avc-mp3.mpg,ps-avc-tail.mpg,av1-1280x720*.mkv,av1-1920x1080*.mkv}
 adb install build/app/outputs/flutter-apk/app-release.apk
 ```
 
@@ -45,6 +45,8 @@ installed for the run with `adb uninstall "$pkg"`.
 | `720`, `720p30`, `1080`, `1080p30` | AV1 with native frame, decoded PCM and AudioTrack head observers |
 | `public-control`, `public-720`, `public-720p30`, `public-1080`, `public-1080p30` | Standard Media3 session routing and public fallback, without decoder overrides |
 | `http-720`, `http-720p30`, `http-1080`, `http-1080p30` | Loopback HTTP, range response, hardware-required rejection and a seek to 8 seconds on the original AV1 session |
+| `controltail`, `public-controltail`, `softwaretail` | MPEG-PS with 12 s of AVC and one 4.032 s MP3 pass, using direct hardware, normal routing or forced software |
+| `public-controltailpause`, `public-controltailspeed`, `public-controltailrewind` | At 7 s pause for 1 s, switch to 2× or rewind to 2 s. Use `softwaretail` with the same suffixes for FFmpeg. |
 | `tail`, `public-tail` | 12 s of AV1 video with only the first 5 s of Opus, observed through native and regular playback respectively |
 | `public-tailpause`, `public-tailspeed`, `public-tailrewind` | At 7 s pause for 1 s, switch to 2×, or seek to 2 s and play through the tail again |
 | `http-tail` | Seek from the audio portion to 8 s, beyond the final audio packet, after rejecting a hardware-only load |
@@ -65,6 +67,13 @@ also reject a missing audio head or a video timestamp more than 150 ms
 away from the consumed PCM position. Check the `sync` records for 96
 increasing frame timestamps. These local regression checks measure
 software timing. See the [Bluetooth device results](../../../docs/superpowers/reports/2026-12-22-android-avc-clock.md).
+
+The AVC tail fixture repeats only the video from the four-second sample.
+Check the first four colors and use PixelCopy again for green and blue
+at or after 9.35 and 10.35 s. For uninterrupted direct runs, verify 288
+increasing output timestamps ending near 11.958 s while the consumed PCM
+position stays at 4.032 s. Apply the short tail timeline checks below.
+See the [device comparison](../../../docs/superpowers/reports/2026-12-22-android-avc-tail.md).
 
 On the qualified CPH2065 firmware and swcodec module, use `1080p30` for
 frame and PCM observations, `http-1080p30` for hardware-required rejection

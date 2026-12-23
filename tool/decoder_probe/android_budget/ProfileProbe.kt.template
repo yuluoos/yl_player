@@ -17,7 +17,8 @@ internal fun budgetProbeFactory(
             YlMedia3Engine(context, identity, source, load, options)
         } else if (name == "software.mpg") {
             YlNativeFallbackEngine(context, identity, source, load, options, findHardwareDecoder = { null },
-                observePcm = observer::pcm)
+                observePcm = observer::pcm, observeAudioClock = { observer.head = it },
+                observeVideo = observer::video)
         } else {
             YlNativeFallbackEngine(context, identity, source, load, options,
                 findHardwareDecoder = { stream ->

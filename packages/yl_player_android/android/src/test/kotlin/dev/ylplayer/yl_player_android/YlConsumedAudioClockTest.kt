@@ -10,6 +10,56 @@ import org.mockito.Mockito.*
 
 /** A stalled output must not acquire consumption evidence from elapsed time. */
 class YlConsumedAudioClockTest {
+    @Test fun `only fully written and consumed PCM can start a video tail`() {
+        val session = mock(YlFfmpegSession::class.java)
+        `when`(session.configureSoftwareAudio(1)).thenReturn(true)
+        val stream = YlNativeStreamInfo(1, YlNativeStreamKind.AUDIO, YlNativeCodec.MP3,
+            sampleRate = 48_000, channelCount = 2)
+        val track = mock(AudioTrack::class.java)
+        val packet = YlNativePacket(1, byteArrayOf(1), 0, 0, 20_000, true)
+        val pcm = YlNativePcmChunk(ByteArray(3840), 48_000, 2, 4_000_000)
+        `when`(session.decodeSoftwareAudio(packet)).thenReturn(pcm)
+        `when`(track.write(pcm.data, 0, 3840, AudioTrack.WRITE_NON_BLOCKING)).thenReturn(1920)
+        `when`(track.write(pcm.data, 1920, 1920, AudioTrack.WRITE_NON_BLOCKING)).thenReturn(1920)
+        YlPcmAudioOutput(session, stream).use { output ->
+            YlPcmAudioOutput::class.java.getDeclaredField("output").apply { isAccessible = true }.set(output, track)
+            assertNull(output.drainedPositionUs())
+            output.consume(packet)
+            assertEquals(1920, output.drainPending())
+            `when`(track.playbackHeadPosition).thenReturn(480)
+            assertNull(output.drainedPositionUs()) // half the chunk still pending
+            assertEquals(1920, output.drainPending())
+            assertNull(output.drainedPositionUs()) // mixer still has queued samples
+            `when`(track.playbackHeadPosition).thenReturn(960)
+            assertEquals(4_020_000L, output.drainedPositionUs())
+            output.flush()
+            assertNull(output.drainedPositionUs())
+        }
+    }
+
+    @Test fun `new consumption catches up a slow estimate without passing the write boundary`() {
+        val session = mock(YlFfmpegSession::class.java)
+        `when`(session.configureSoftwareAudio(1)).thenReturn(true)
+        val stream = YlNativeStreamInfo(1, YlNativeStreamKind.AUDIO, YlNativeCodec.MP3,
+            sampleRate = 48_000, channelCount = 2)
+        val track = mock(AudioTrack::class.java)
+        YlPcmAudioOutput(session, stream).use { output ->
+            fun set(name: String, value: Any) {
+                YlPcmAudioOutput::class.java.getDeclaredField(name).apply { isAccessible = true }.set(output, value)
+            }
+            set("output", track)
+            set("playing", true)
+            set("firstPresentationUs", 2_000_000L)
+            set("writtenFrames", 48_000L)
+            set("clockFramePosition", 12_000L)
+            set("clockTimestampNs", System.nanoTime())
+            `when`(track.playbackHeadPosition).thenReturn(36_000)
+            assertTrue(checkNotNull(output.positionUs()) in 2_750_000L..3_000_000L)
+            `when`(track.playbackHeadPosition).thenReturn(49_000)
+            assertEquals(3_000_000L, output.positionUs())
+        }
+    }
+
     @Test fun `speed changes do not rescale audio that already played`() {
         val session = mock(YlFfmpegSession::class.java)
         `when`(session.configureSoftwareAudio(1)).thenReturn(true)
