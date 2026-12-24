@@ -62,12 +62,13 @@ installed for the run with `adb uninstall "$pkg"`.
 | `controlslow`, `controlspeed`, `controlpause` | Direct AVC hardware path at 0.5×, 2× or with a one-second pause |
 | `public-controlslow`, `public-controlspeed`, `public-controlpause` | Same operations through the regular playback entry |
 | `softwareslow`, `softwarespeed`, `softwarepause` | Same operations with hardware discovery disabled for this AVC fixture |
-| `360p30bt601`, `480p30bt601`, `720`, `720p25`, `720p30`, `720p23976`, `720p2997`, `1080`, `1080p25`, `1080p30`, `1080p23976`, `1080p2997` | AV1 with native frame, decoded PCM and AudioTrack head observers |
-| `public-360p30bt601`, `public-480p30bt601`, `public-control`, `public-720`, `public-720p25`, `public-720p30`, `public-720p23976`, `public-720p2997`, `public-1080`, `public-1080p25`, `public-1080p30`, `public-1080p23976`, `public-1080p2997` | Standard Media3 session routing and public fallback, without decoder overrides |
-| `http-360p30bt601`, `http-480p30bt601`, `http-720`, `http-720p25`, `http-720p30`, `http-720p23976`, `http-720p2997`, `http-1080`, `http-1080p25`, `http-1080p30`, `http-1080p23976`, `http-1080p2997` | Loopback HTTP, range response, hardware-required rejection and a seek to 8 seconds on the original AV1 session |
-| `capped-360p30bt601`, `capped-480p30bt601`, `capped-720p2997`, `capped-1080p2997` | Same HTTP seek with each range response limited to 512 KiB |
-| `managedcap-360p30bt601`, `managedcap-480p30bt601`, `managedcap-720p2997`, `managedcap-1080p2997` | Same response limit with the managed network policy |
-| `managedcap-360p30bt601-soak`, `managedcap-480p30bt601-soak`, `managedcap-720p2997-soak`, `managedcap-1080p2997-soak`, `capped-1080p2997-soak` | Ten-minute target for repeated seeks and video marker checks with a capped HTTP source |
+| `360p24bt709`, `480p24bt709`, `360p30bt601`, `480p30bt601`, `720`, `720p25`, `720p30`, `720p23976`, `720p2997`, `1080`, `1080p25`, `1080p30`, `1080p23976`, `1080p2997` | AV1 with native frame, decoded PCM and AudioTrack head observers |
+| `public-360p24bt709`, `public-480p24bt709`, `public-360p30bt601`, `public-480p30bt601`, `public-control`, `public-720`, `public-720p25`, `public-720p30`, `public-720p23976`, `public-720p2997`, `public-1080`, `public-1080p25`, `public-1080p30`, `public-1080p23976`, `public-1080p2997` | Standard Media3 session routing and public fallback, without decoder overrides |
+| `http-360p24bt709`, `http-480p24bt709`, `http-360p30bt601`, `http-480p30bt601`, `http-720`, `http-720p25`, `http-720p30`, `http-720p23976`, `http-720p2997`, `http-1080`, `http-1080p25`, `http-1080p30`, `http-1080p23976`, `http-1080p2997` | Loopback HTTP, range response, hardware-required rejection and a seek to 8 seconds on the original AV1 session |
+| `capped-360p24bt709`, `capped-480p24bt709`, `capped-360p30bt601`, `capped-480p30bt601`, `capped-720p2997`, `capped-1080p2997` | Same HTTP seek with each range response limited to 512 KiB |
+| `managedcap-360p24bt709`, `managedcap-480p24bt709`, `managedcap-360p30bt601`, `managedcap-480p30bt601`, `managedcap-720p2997`, `managedcap-1080p2997` | Same response limit with the managed network policy |
+| `rebind-360p24bt709`, `rebind-480p24bt709` | Invoke the plugin configuration callback after red and check the newly rendered Surface generation |
+| `managedcap-360p24bt709-soak`, `managedcap-480p24bt709-soak`, `managedcap-360p30bt601-soak`, `managedcap-480p30bt601-soak`, `managedcap-720p2997-soak`, `managedcap-1080p2997-soak`, `capped-1080p2997-soak` | Ten-minute target for repeated seeks and video marker checks with a capped HTTP source |
 | `controltail`, `public-controltail`, `softwaretail` | MPEG-PS with 12 s of AVC and one 4.032 s MP3 pass, using direct hardware, normal routing or forced software |
 | `public-controltailpause`, `public-controltailspeed`, `public-controltailrewind` | At 7 s pause for 1 s, switch to 2× or rewind to 2 s. Use `softwaretail` with the same suffixes for FFmpeg. |
 | `controldelay`, `controllate` | MPEG-PS with first MP3 at 6 s or 11.688 s |
@@ -133,10 +134,27 @@ offset from the audio head to stay within ±70 ms and check the decoded
 tone. Repeat with `public-`, `http-`, `capped-` and `managedcap-`.
 Then run `managedcap-360p30bt601-soak` and `managedcap-480p30bt601-soak` in
 fresh processes for ten minutes each, checking the range and progress
-criteria below. Run `public-360p30bt709` and `public-480p30bt709` as
-negative controls. Expect `decoder.unavailable` and `passed=false` for both on this device.
-Their RGB reference uses BT.709 and must remain distinct from the
-BT.601 references. For either matrix, check the four center markers
+criteria below.
+
+For [SD BT.709 output](../../../docs/superpowers/reports/2026-12-24-android-av1-bt709.md),
+run the same short and sustained cases with `360p24bt709` and `480p24bt709`.
+Use the native 24/1 fps fixtures. Require 288 frames over 11.958 seconds
+with the same timestamp, sync, audio, seek and progress checks.
+The separate 30/1 fps cases `public-360p30bt709` and `public-480p30bt709`
+must report `decoder.unavailable` before rendering on this firmware.
+They have correct RGB in the conversion experiment but failed sustained
+CPU qualification. Do not change their frame rate during playback.
+
+For admitted BT.709 inputs, require the four center colors to match the BT.709 reference within 24 per
+channel. Green is particularly diagnostic. Its reference channel value is 215,
+whereas direct SD Surface conversion on this device returned 254.
+Keep the BT.601 and HD controls. Also run `rebind-360p24bt709` and
+`rebind-480p24bt709`. Require `configurationChangedMs` after the first
+marker, two increasing `presented generation=` values in the native log
+and green, blue and white on the replacement output. These callbacks
+do not rotate the phone or change system settings.
+
+For either matrix, check the four center markers
 independently by setting `matrix` to `bt601` or `bt709` and `file` to
 the corresponding generated fixture.
 

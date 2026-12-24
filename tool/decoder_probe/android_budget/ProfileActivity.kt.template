@@ -4,6 +4,7 @@ import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import android.view.*
 import android.graphics.Bitmap
+import dev.ylplayer.yl_player_android.YlPlayerAndroidPlugin
 
 class MainActivity : FlutterActivity() {
     private fun surface(view: View): SurfaceView? {
@@ -18,6 +19,12 @@ class MainActivity : FlutterActivity() {
         io.flutter.plugin.common.MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "yl/decoder-profiles").setMethodCallHandler { call, result ->
             if (call.method == "case") {
                 result.success(intent.getStringExtra("profile"))
+            } else if (call.method == "rebind") {
+                val plugin = flutterEngine.plugins.get(YlPlayerAndroidPlugin::class.java) as? YlPlayerAndroidPlugin
+                if (plugin == null) result.error("plugin", "Player plugin unavailable", null) else {
+                    plugin.onConfigurationChanged(resources.configuration)
+                    result.success(null)
+                }
             } else if (call.method == "thermal") {
                 val power=getSystemService(android.os.PowerManager::class.java)
                 result.success(mapOf("thermal" to power.currentThermalStatus, "cpuMs" to android.os.Process.getElapsedCpuTime(), "pssKiB" to android.os.Debug.getPss()))

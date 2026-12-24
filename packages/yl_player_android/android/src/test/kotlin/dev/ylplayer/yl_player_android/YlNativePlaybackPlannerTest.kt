@@ -61,6 +61,9 @@ class YlNativePlaybackPlannerTest {
             assertFalse(accepts(stream.copy(colorSpace = other)))
             assertFalse(accepts(stream.copy(colorTransfer = other)))
             assertFalse(accepts(stream.copy(colorSpace = other, colorTransfer = other)))
+            assertFalse(YlPlatformAv1.needsRgbConversion(stream))
+            if (height == 1080 && fps == 30) assertEquals(33_333L, YlPlatformAv1.pressureFrameUs(stream))
+            else assertNull(YlPlatformAv1.pressureFrameUs(stream))
             assertFalse(accepts(stream.copy(colorSpace = 9)))
             for (rate in listOf(26, 29, 31, 60)) {
                 assertFalse(accepts(stream.copy(frameRate = rate.toDouble(), fpsNumerator = rate)))
@@ -72,12 +75,40 @@ class YlNativePlaybackPlannerTest {
         }
     }
 
+    @Test fun av1SdBt709StillRequiresTheMeasuredLevelRangeAndPolicy() {
+        for ((width, height, level) in listOf(Triple(640, 360, 1), Triple(854, 480, 4))) {
+            val sd = YlNativeStreamInfo(0, YlNativeStreamKind.VIDEO, YlNativeCodec.AV1,
+                width, height, 24.0, fpsNumerator = 24, fpsDenominator = 1,
+                colorSpace = 1, colorTransfer = 1, colorRange = 1,
+                codecConfig = byteArrayOf(0x81.toByte(), level.toByte(), 12, 0))
+            fun accepts(s: YlNativeStreamInfo) = YlPlatformAv1.accepts(s, AndroidDecoderPolicy.SYSTEM_DEFAULT)
+            assertFalse(accepts(sd.copy(frameRate = 30.0, fpsNumerator = 30)))
+            assertFalse(accepts(sd.copy(colorSpace = 6, colorTransfer = 6)))
+            assertFalse(accepts(sd.copy(colorSpace = 6)))
+            assertFalse(accepts(sd.copy(colorTransfer = 6)))
+            assertFalse(accepts(sd.copy(fpsNumerator = 48, fpsDenominator = 2)))
+            assertTrue(accepts(sd))
+            assertTrue(YlPlatformAv1.needsRgbConversion(sd))
+            assertEquals(41_666L, YlPlatformAv1.pressureFrameUs(sd))
+            assertNull(YlPlatformAv1.pressureFrameUs(sd.copy(colorSpace = 6, colorTransfer = 6)))
+            assertTrue(width * height * 3 / 2 <= YlPlatformAv1.MAX_PACKET)
+            assertTrue(YlPlatformAv1.accepts(sd, AndroidDecoderPolicy.HARDWARE_PREFERRED))
+            assertFalse(YlPlatformAv1.accepts(sd, AndroidDecoderPolicy.HARDWARE_REQUIRED))
+            assertFalse(accepts(sd.copy(colorRange = 2)))
+            assertFalse(accepts(sd.copy(colorRange = 0)))
+            assertFalse(accepts(sd.copy(colorSpace = 2, colorTransfer = 2)))
+            assertFalse(accepts(sd.copy(colorSpace = 9, colorTransfer = 16)))
+            assertFalse(accepts(sd.copy(bitDepth = 10)))
+            assertFalse(accepts(sd.copy(codecConfig = byteArrayOf(0x81.toByte(), 5, 12, 0))))
+        }
+    }
+
     @Test fun av1SdRejectsUnmeasuredSizesAndRates() {
         for ((width, height) in listOf(640 to 360, 854 to 480)) {
             assertNull(YlAndroidDecodeProfiles.av1Level(width, height + 2, 30, 1))
             assertNull(YlAndroidDecodeProfiles.av1Level(width - 2, height, 30, 1))
             assertNull(YlAndroidDecodeProfiles.av1Level(width, height, 30000, 1001))
-            for (fps in listOf(24, 25, 50, 60)) {
+            for (fps in listOf(25, 50, 60)) {
                 assertNull(YlAndroidDecodeProfiles.av1Level(width, height, fps, 1))
             }
         }

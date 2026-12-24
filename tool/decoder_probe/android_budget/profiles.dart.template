@@ -64,9 +64,11 @@ Future<void> main() async {
   var capped = false;
   var passed = false;
   try {
+    final rebind =
+        label == 'rebind-360p24bt709' || label == 'rebind-480p24bt709';
     final profile = RegExp(
-      r'^(?:(public|http|capped|managedcap)-)?((?:control|software)(tail|delay|late|gap|shortgap)?|360p30bt709|480p30bt709|360p30bt601|480p30bt601|720|720p25|720p30|720p23976|720p2997|1080|1080p25|1080p30|1080p2997|1080p23976|tail|silent|delay|gap|shortgap)(pause|speed|slow|rewind)?(-soak)?$',
-    ).firstMatch(label ?? '');
+      r'^(?:(public|http|capped|managedcap)-)?((?:control|software)(tail|delay|late|gap|shortgap)?|360p24bt709|480p24bt709|360p30bt709|480p30bt709|360p30bt601|480p30bt601|720|720p25|720p30|720p23976|720p2997|1080|1080p25|1080p30|1080p2997|1080p23976|tail|silent|delay|gap|shortgap)(pause|speed|slow|rewind)?(-soak)?$',
+    ).firstMatch(rebind ? label!.substring('rebind-'.length) : label ?? '');
     if (profile == null) throw ArgumentError('unknown profile');
     final public = profile[1] != null;
     capped = profile[1] == 'capped' || profile[1] == 'managedcap';
@@ -100,6 +102,8 @@ Future<void> main() async {
         : const {
             '360p30bt601': '640x360-bt601-30',
             '480p30bt601': '854x480-bt601-30',
+            '360p24bt709': '640x360-24',
+            '480p24bt709': '854x480-24',
             '360p30bt709': '640x360-30',
             '480p30bt709': '854x480-30',
             '720': '1280x720',
@@ -301,6 +305,10 @@ Future<void> main() async {
           extraMarker++;
         } else {
           marker++;
+          if (rebind && marker == 1) {
+            await _channel.invokeMethod<void>('rebind');
+            _record({'configurationChangedMs': pos});
+          }
         }
       }
       if (control != null && controlMs == null && pos >= controlAt) {

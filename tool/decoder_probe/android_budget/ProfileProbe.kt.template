@@ -31,11 +31,19 @@ internal fun budgetProbeFactory(
                     YlHardwareCodecProbe.findVideoDecoder(stream, load.decoderPolicyOverride ?: options.decoderPolicy)
                 },
                 observePcm = observer::pcm, observeAudioClock = { observer.head = it },
-                observeVideo = observer::video)
+                observeVideo = observer::video, surfaceForOutput = observer::attach)
         }
     })
 
 private class Probe(private val checkFromUs: Long?) {
+    private var output: YlVideoOutput? = null
+    private var renderedGeneration = -1L
+
+    fun attach(target: YlVideoOutput): android.view.Surface {
+        output = target
+        return target.borrowSurface()
+    }
+
     var head = -1L
     private var frames = 0
     private var audio = 0L
@@ -64,6 +72,11 @@ private class Probe(private val checkFromUs: Long?) {
             Log.i("YlBudgetProbe", "audio=$audio up=$crossings")
     }
     fun video(pts: Long) {
+        val generation = output?.generation
+        if (generation != null && generation != renderedGeneration) {
+            renderedGeneration = generation
+            Log.i("YlBudgetProbe", "presented generation=$generation pts=$pts")
+        }
         frames++
         // Keep long runs bounded. The clock sample is the AudioTrack head
         // from this worker's scheduling pass, before interpolation.

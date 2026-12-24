@@ -19,6 +19,30 @@ class YlNativeCodecProbeTest {
     private val stream = YlNativeStreamInfo(0, YlNativeStreamKind.VIDEO,
         YlNativeCodec.HEVC, 3840, 2160, 25.0, profile = 2)
 
+    @Test fun planarAv1RequiresOneBytePixelsAndEnoughDataIncludingRowPadding() {
+        // Each 854-pixel luma row corresponds to 427 samples per chroma plane.
+        assertTrue(YlAv1Bt709Renderer.validPlane(427, 240, 1, 427, 102480))
+        assertTrue(YlAv1Bt709Renderer.validPlane(427, 240, 1, 432, 239 * 432 + 427))
+        assertFalse(YlAv1Bt709Renderer.validPlane(427, 240, 1, 432, 239 * 432 + 426))
+        assertFalse(YlAv1Bt709Renderer.validPlane(427, 240, 1, 426, 102480))
+        assertFalse(YlAv1Bt709Renderer.validPlane(427, 240, 2, 854, 204960))
+        assertFalse(YlAv1Bt709Renderer.validPlane(427, 240, 1, Int.MAX_VALUE, Int.MAX_VALUE))
+    }
+
+    @Test fun missingAv1ImageReleasesTheCodecSlotWithoutRenderingOrReleasingBorrowedSurfaces() {
+        val codec = mock(MediaCodec::class.java)
+        val first = mock(Surface::class.java)
+        val second = mock(Surface::class.java)
+        YlAv1Bt709Renderer(640, 360, first).use { renderer ->
+            renderer.replaceSurface(second)
+            val error = assertFailsWith<YlBoundaryException> { renderer.present(codec, 7) }
+            assertEquals(YlFailureKind.DECODER_UNSUPPORTED, error.kind)
+        }
+        verify(codec).releaseOutputBuffer(7, false)
+        verify(first, never()).release()
+        verify(second, never()).release()
+    }
+
     @Test fun `non-strict legacy policies can decode native 4K HEVC without strict hardware proof`() {
         assertEquals("OMX.MS.HEVC.Decoder", probe(AndroidDecoderPolicy.SYSTEM_DEFAULT))
         assertEquals("OMX.MS.HEVC.Decoder", probe(AndroidDecoderPolicy.HARDWARE_PREFERRED))

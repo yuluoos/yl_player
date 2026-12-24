@@ -122,6 +122,11 @@ internal class YlPlatformVideoDecoder(
     private val decoderPolicy: AndroidDecoderPolicy = AndroidDecoderPolicy.HARDWARE_REQUIRED,
     private val av1: YlPlatformAv1? = null,
 ) : AutoCloseable {
+    private val converter = if (av1 != null && YlPlatformAv1.needsRgbConversion(stream)) {
+        YlAv1Bt709Renderer(stream.width, stream.height, surface)
+    } else null
+    // One reserved packet slot covers the three R8 textures (at most 614880 bytes).
+    val pendingLimit = if (converter == null) MAX_PENDING_CODEC_PACKETS else MAX_PENDING_CODEC_PACKETS - 1
     private val codec = MediaCodec.createByCodecName(codecName)
     private val info = MediaCodec.BufferInfo()
     private val configuration = if (av1 != null) codecConfig.copyOf() else canonicalAnnexB(codecConfig.copyOf())
@@ -171,7 +176,12 @@ internal class YlPlatformVideoDecoder(
                 format.setByteBuffer("csd-1", ByteBuffer.wrap(pps))
             } else format.setByteBuffer("csd-0", ByteBuffer.wrap(configuration))
         }
-        codec.configure(format, surface, null, 0)
+        if (converter == null) {
+            codec.configure(format, surface, null, 0)
+        } else {
+            format.setInteger(MediaFormat.KEY_COLOR_FORMAT, MediaCodecInfo.CodecCapabilities.COLOR_FormatYUV420Flexible)
+            codec.configure(format, null, null, 0)
+        }
         codec.start()
         started = true
     }
@@ -290,6 +300,11 @@ internal class YlPlatformVideoDecoder(
                 MediaCodec.INFO_OUTPUT_FORMAT_CHANGED -> {
                     if (av1 != null) {
                         val format = codec.outputFormat
+                        if (converter != null && (format.getInteger(MediaFormat.KEY_COLOR_STANDARD, -1) != MediaFormat.COLOR_STANDARD_BT709 ||
+                            format.getInteger(MediaFormat.KEY_COLOR_RANGE, -1) != MediaFormat.COLOR_RANGE_LIMITED ||
+                            format.getInteger(MediaFormat.KEY_COLOR_TRANSFER, -1) != MediaFormat.COLOR_TRANSFER_SDR_VIDEO)) {
+                            throw YlBoundaryException(YlFailureKind.DECODER_UNSUPPORTED)
+                        }
                         if (format.getInteger(MediaFormat.KEY_WIDTH) != stream.width ||
                             format.getInteger(MediaFormat.KEY_HEIGHT) != stream.height) {
                             throw YlBoundaryException(YlFailureKind.DECODER_UNSUPPORTED)
@@ -310,7 +325,8 @@ internal class YlPlatformVideoDecoder(
                     }
                     heldOutput = -1
                     reachedEos = eos
-                    codec.releaseOutputBuffer(outputIndex, render)
+                    if (render && converter != null) converter.present(codec, outputIndex)
+                    else codec.releaseOutputBuffer(outputIndex, render)
                     if (render) observePresented?.invoke(info.presentationTimeUs)
                     rendered = rendered || render
                     // At <= 30 fps, even 8 ms late plus 12 ms of early
@@ -342,6 +358,10 @@ internal class YlPlatformVideoDecoder(
         positionUs: Long = presentationFloorUs,
         requiresRestart: (String) -> Boolean = { needsLegacyHevcSurfaceRestart(it) },
     ): Boolean {
+        if (converter != null) {
+            converter.replaceSurface(surface)
+            return false
+        }
         if (!requiresRestart(decoderIdentity)) {
             codec.setOutputSurface(surface)
             return false
@@ -360,6 +380,7 @@ internal class YlPlatformVideoDecoder(
         return true
     }
     override fun close() {
+        converter?.close()
         if (started) runCatching { codec.stop() }
         codec.release()
     }

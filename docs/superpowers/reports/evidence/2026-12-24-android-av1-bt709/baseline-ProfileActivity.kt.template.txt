@@ -1,0 +1,36 @@
+package dev.ylplayer.yl_player_example
+
+import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.engine.FlutterEngine
+import android.view.*
+import android.graphics.Bitmap
+
+class MainActivity : FlutterActivity() {
+    private fun surface(view: View): SurfaceView? {
+        if (view is SurfaceView) return view
+        if (view is ViewGroup) for (i in 0 until view.childCount)
+            surface(view.getChildAt(i))?.let { return it }
+        return null
+    }
+    override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        super.configureFlutterEngine(flutterEngine)
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        io.flutter.plugin.common.MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "yl/decoder-profiles").setMethodCallHandler { call, result ->
+            if (call.method == "case") {
+                result.success(intent.getStringExtra("profile"))
+            } else if (call.method == "thermal") {
+                val power=getSystemService(android.os.PowerManager::class.java)
+                result.success(mapOf("thermal" to power.currentThermalStatus, "cpuMs" to android.os.Process.getElapsedCpuTime(), "pssKiB" to android.os.Debug.getPss()))
+            } else if (call.method == "pixel") {
+                val view = surface(window.decorView)
+                if (view == null) result.success(null) else {
+                    val bitmap = Bitmap.createBitmap(48, 48, Bitmap.Config.ARGB_8888)
+                    PixelCopy.request(view, bitmap, { status ->
+                        result.success(if (status == 0) bitmap.getPixel(24,24) and 0xffffff else null)
+                        bitmap.recycle()
+                    }, android.os.Handler(mainLooper))
+                }
+            } else result.notImplemented()
+        }
+    }
+}

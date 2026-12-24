@@ -2,6 +2,7 @@ package dev.ylplayer.yl_player_android
 
 import android.content.Context
 import android.content.pm.PackageManager
+import android.media.MediaCodecInfo
 import android.media.MediaCodecList
 import android.media.MediaFormat
 import android.os.Build
@@ -40,15 +41,16 @@ internal class YlPlatformAv1 private constructor(observe: (Long) -> YlSoftwareDe
                 stream.width, stream.height, stream.fpsNumerator, stream.fpsDenominator,
             ) ?: return false
             if (stream.frameRate != stream.fpsNumerator.toDouble() / stream.fpsDenominator) return false
-            // FFmpeg matrix and transfer codes. The qualified SD output uses
-            // SMPTE 170M (BT.601) even when the source signals BT.709.
-            val color = when (stream.height) {
-                180 -> null // Original profile permits unspecified metadata.
-                360, 480 -> 6
-                else -> 1 // BT.709
+            // The original 180p profile permits unspecified metadata. Other
+            // profiles require matching FFmpeg matrix and transfer identifiers.
+            if (stream.height != 180) {
+                if (stream.colorRange != 1) return false
+                // Direct SD output is correct only for BT.601. At 30 fps the
+                // extra BT.709 pass exceeded the sustained app CPU budget.
+                if (isSd(stream) && stream.fpsNumerator == 30) {
+                    if (stream.colorSpace != 6 || stream.colorTransfer != 6) return false
+                } else if (!bt709(stream)) return false
             }
-            if (color != null && (stream.colorSpace != color || stream.colorTransfer != color ||
-                    stream.colorRange != 1)) return false
             // av1C marker/version, Main profile, 8-bit non-monochrome 4:2:0.
             // The bundled FFmpeg demuxer can leave profile/pixel format unknown.
             val config = stream.codecConfig
@@ -57,19 +59,31 @@ internal class YlPlatformAv1 private constructor(observe: (Long) -> YlSoftwareDe
                 stream.profile in listOf(-99, 0) && stream.bitDepth in listOf(0, 8) && stream.chroma in listOf(0, 420)
         }
 
+        private fun isSd(stream: YlNativeStreamInfo) = stream.height == 360 || stream.height == 480
+        private fun bt709(stream: YlNativeStreamInfo) = stream.colorSpace == 1 && stream.colorTransfer == 1
+
+        // Called only for admitted platform AV1 streams.
+        fun needsRgbConversion(stream: YlNativeStreamInfo) = isSd(stream) && bt709(stream)
+
         // Interpolation is capped at one frame of the admitted stream.
         fun frameDurationUs(stream: YlNativeStreamInfo): Long =
             1_000_000L * stream.fpsDenominator / stream.fpsNumerator
 
-        // Under sustained pressure, pace full-HD VOD input at the measured
-        // frame interval. Charge time already spent decoding and feeding PCM.
+        // RGB uploads add work even for SD. Under CPU pressure give these
+        // streams the same VOD pacing as high-rate full HD.
+        fun pressureFrameUs(stream: YlNativeStreamInfo): Long? =
+            if (needsRgbConversion(stream) || (stream.height == 1080 && stream.frameRate > 25.0)) {
+                frameDurationUs(stream)
+            } else null
+
+        // Charge time already spent decoding and feeding PCM.
         fun pressureDelayMs(frameUs: Long, previousNs: Long?, nowNs: Long): Long {
             if (previousNs == null) return 16L
             val intervalNs = frameUs * 1000
             return (intervalNs - (nowNs - previousNs)).coerceIn(0L, intervalNs) / 1_000_000L
         }
 
-        // On full-HD network VOD, a seek can overlap HTTP reads, decoder
+        // On network VOD, a seek can overlap HTTP reads, decoder
         // preroll and composition. Start backing off in the final 12% of
         // the CPU allowance. Add 1 ms per 16 ms consumed in that band,
         // at most 22 ms for our 3 s limit. No delay carries to later windows.
@@ -87,6 +101,9 @@ internal class YlPlatformAv1 private constructor(observe: (Long) -> YlSoftwareDe
                 if (module.longVersionCode != 372042380L) return false
                 val format = MediaFormat.createVideoFormat("video/av01", stream.width, stream.height)
                 format.setFloat(MediaFormat.KEY_FRAME_RATE, stream.frameRate.toFloat())
+                if (needsRgbConversion(stream)) {
+                    format.setInteger(MediaFormat.KEY_COLOR_FORMAT, MediaCodecInfo.CodecCapabilities.COLOR_FormatYUV420Flexible)
+                }
                 MediaCodecList(MediaCodecList.REGULAR_CODECS).codecInfos.any {
                     it.name == NAME && !it.isEncoder && it.isSoftwareOnly && !it.isHardwareAccelerated &&
                         it.getCapabilitiesForType("video/av01").isFormatSupported(format)

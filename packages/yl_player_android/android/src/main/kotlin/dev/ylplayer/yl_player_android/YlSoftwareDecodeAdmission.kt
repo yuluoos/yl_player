@@ -44,8 +44,8 @@ internal object YlAndroidDecodeProfiles {
         }
         denominator != 1 -> null
         width == 320 && height == 180 && numerator == 24 -> 0
-        width == 640 && height == 360 && numerator == 30 -> 1
-        width == 854 && height == 480 && numerator == 30 -> 4
+        width == 640 && height == 360 && (numerator == 24 || numerator == 30) -> 1
+        width == 854 && height == 480 && (numerator == 24 || numerator == 30) -> 4
         width == 1280 && height == 720 && (numerator == 24 || numerator == 25 || numerator == 30) -> 5
         width == 1920 && height == 1080 && (numerator == 24 || numerator == 25 || numerator == 30) -> 8
         else -> null
