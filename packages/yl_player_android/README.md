@@ -7,9 +7,10 @@ an optional clear-video SurfaceView through the existing native-surface SPI.
 It uses explicit hybrid composition beneath Flutter controls/subtitles. Media3
 requests supported audio/video tunneling at normal speed on this output; other
 speeds disable tunneling. Texture startup remains available before the view is
-mounted, and the managed fallback continues to use its texture. Other devices
-retain texture presentation. This uses internal Android schema 8: rebuild the
-Dart and native packages together.
+mounted. On these TVs the managed fallback continues to use its texture.
+On the phone below, two AV1 profiles use the same SurfaceView SPI after
+session activation. Rebuild the Dart and native packages together for
+internal Android schema 9.
 On these legacy TVs, clear non-DASH E-AC-3 audio can use the existing FFmpeg
 codec through a bounded Media3 audio renderer when the system renderer does
 not support it. Video stays in Media3, retaining its clock and supported
@@ -29,10 +30,13 @@ Two narrow software fallbacks are qualified for the OPPO CPH2065 Android 12
 firmware in `YlAndroidDecodeProfiles`. Both respect hardware-required policy.
 
 - AV1 Main 8-bit 4:2:0 uses the system dav1d MediaCodec in swcodec module
-  372042380. The measured size and level pairs are 1280×720 (3.1) and
-  1920×1080 (4.0) at 24 or 30 fps, plus 320×180 (2.0) at 24 fps.
-  The HD paths require limited range and BT.709 matrix and transfer
-  metadata. The app monitors packet ownership, process CPU and
+  372042380. The measured sizes include 320×180 at 24 fps and 1280×720
+  and 1920×1080 at 24, 25, 30, 24000/1001 and 30000/1001 fps. HD requires
+  limited-range BT.709. At 640×360 and 854×480 the measured combinations
+  are limited-range BT.601 at 30 fps and BT.709 at 24 or 30 fps.
+  The SD BT.709 path converts planar samples to RGB. At 30 fps use
+  `YlPlayerView` to mount the native surface and avoid per-frame Flutter
+  texture composition. The app monitors packet ownership, process CPU and
   thermal state. Android manages the codec service separately.
 - If hardware is unavailable, constrained baseline H.264 at 320×180 and
   24 fps can use the two-thread FFmpeg path for limited-range 8-bit 4:2:0

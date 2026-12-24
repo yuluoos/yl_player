@@ -157,9 +157,20 @@ final class AndroidPlayer
   }
 
   YlNativeVideoSurface? _nativeSurface;
+  bool _useNativeSurface = false;
   @override
   YlNativeVideoSurface? get nativeVideoSurface =>
-      state.engine == YlPlaybackEngine.managedFallback ? null : _nativeSurface;
+      _useNativeSurface &&
+          state.sessionId != null &&
+          state.videoGeometry != null &&
+          state.decoderIdentity == 'c2.android.av1-dav1d.decoder'
+      ? const YlNativeVideoSurface(
+          viewType: 'yl_player_android/native_video',
+          platform: TargetPlatform.android,
+        )
+      : state.engine == YlPlaybackEngine.managedFallback
+      ? null
+      : _nativeSurface;
   AndroidDrmChannel? _drm;
   (YlPlayerEvent, int)? _protectedFrame;
   @override
@@ -454,7 +465,12 @@ final class AndroidPlayer
     });
   }
 
-  void _receiveState(YlPlayerState next, int sequence, String? requestId) {
+  void _receiveState(
+    YlPlayerState next,
+    int sequence,
+    String? requestId,
+    bool useNativeSurface,
+  ) {
     if (_disposed || _terminal != null) return;
     final session = next.sessionId;
     if (session != null && session == _stoppedSession) return;
@@ -485,6 +501,7 @@ final class AndroidPlayer
         _stoppedSession = null;
         _currentRequestId = null;
       }
+      _useNativeSurface = useNativeSurface;
       _callbacks.acceptState(next, sequence);
       if ((next.failure != null && requestId == _trafficRequestId) ||
           (session == null && _pending == null)) {
@@ -503,7 +520,7 @@ final class AndroidPlayer
     if (AndroidCallbacks.hasReadyEvidence(next)) {
       pending.readySessions.add(session);
     }
-    final snapshot = (next, sequence);
+    final snapshot = (next, sequence, useNativeSurface);
     pending.firstStates.putIfAbsent(session, () => snapshot);
     if (next.status == YlPlaybackStatus.ready ||
         next.status == YlPlaybackStatus.playing ||
@@ -539,6 +556,7 @@ final class AndroidPlayer
       AndroidCodec.delta(base, delta),
       delta.sequence,
       buffered == null ? _currentRequestId : _pending!.requestId,
+      buffered?.$3 ?? _useNativeSurface,
     );
   }
 
@@ -565,7 +583,7 @@ final class AndroidPlayer
     // Retain only the first, first semantic READY and latest full snapshots.
     // Replaying their real revisions lets the public controller observe Ready
     // even when timing metrics are unknown and the final state is buffering.
-    final snapshots = <int, (YlPlayerState, int)>{};
+    final snapshots = <int, (YlPlayerState, int, bool)>{};
     for (final snapshot in [
       pending.firstStates[session],
       pending.readyStates[session],
@@ -576,6 +594,7 @@ final class AndroidPlayer
     final ordered = snapshots.values.toList()
       ..sort((a, b) => a.$2.compareTo(b.$2));
     for (final snapshot in ordered) {
+      _useNativeSurface = snapshot.$3;
       _callbacks.acceptState(
         snapshot.$1,
         snapshot.$2,
@@ -935,9 +954,9 @@ final class _PendingLoad {
   bool sent = false;
   bool paired = false;
   YlPlaybackSessionId? reply;
-  final states = <YlPlaybackSessionId, (YlPlayerState, int)>{};
-  final firstStates = <YlPlaybackSessionId, (YlPlayerState, int)>{};
-  final readyStates = <YlPlaybackSessionId, (YlPlayerState, int)>{};
+  final states = <YlPlaybackSessionId, (YlPlayerState, int, bool)>{};
+  final firstStates = <YlPlaybackSessionId, (YlPlayerState, int, bool)>{};
+  final readyStates = <YlPlaybackSessionId, (YlPlayerState, int, bool)>{};
   final events = <(YlPlayerEvent, int)>[];
   final readySessions = <YlPlaybackSessionId>{};
   Timer? deadline;

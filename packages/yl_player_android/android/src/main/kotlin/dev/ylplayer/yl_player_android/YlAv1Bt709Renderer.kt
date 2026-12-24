@@ -13,15 +13,55 @@ import androidx.media3.common.util.GlUtil
 /**
  * The qualified dav1d decoder reports BT.709 but its direct SD Surface path
  * produces BT.601 RGB. Upload the decoder's planar samples before that conversion.
- * All calls run on the engine's single video worker. The output Surface is borrowed.
+ * EGL stays on the video worker. Holder destruction on main fences only a
+ * draw or attach already in progress. Both output surfaces are borrowed.
  */
 internal class YlAv1Bt709Renderer(private val width: Int, private val height: Int, private var surface: Surface) :
     AutoCloseable {
     private var output: Output? = null
 
-    fun replaceSurface(next: Surface) {
-        close()
+    private var holder: Surface? = null
+    private var onShown: (() -> Unit)? = null
+    private var windowDirty = false
+    private var hasFrame = false
+
+    @Synchronized fun replaceSurface(next: Surface) {
         surface = next
+        if (holder == null) {
+            windowDirty = true
+            redraw()
+        }
+    }
+
+    @Synchronized fun attach(next: Surface, current: () -> Boolean, shown: () -> Unit) {
+        if (!current()) return
+        holder = next
+        onShown = shown
+        windowDirty = true
+        redraw()
+    }
+
+    @Synchronized fun detach() {
+        holder = null
+        onShown = null
+        // The same Java Surface may wrap a different window on re-creation.
+        windowDirty = true
+    }
+
+    fun invalidateFrame() { hasFrame = false }
+
+    private fun redraw() {
+        if (hasFrame) draw(null)
+    }
+
+    @Synchronized private fun draw(planes: Array<Image.Plane>?) {
+        val target = output ?: Output().also { output = it }
+        if (windowDirty) target.bindWindow()
+        if (planes != null) target.upload(planes)
+        target.swap()
+        hasFrame = true
+        onShown?.invoke()
+        onShown = null
     }
 
     fun present(codec: MediaCodec, index: Int) {
@@ -33,16 +73,16 @@ internal class YlAv1Bt709Renderer(private val width: Int, private val height: In
                     crop.right != width || crop.bottom != height) unsupported()
                 val planes = it.planes
                 if (planes.size != 3) unsupported()
-                // The public texture has its final buffer size by the first frame.
-                val target = output ?: Output().also { output = it }
-                target.draw(planes)
+                draw(planes)
             }
         } finally {
             codec.releaseOutputBuffer(index, false)
         }
     }
 
-    override fun close() {
+    @Synchronized override fun close() {
+        detach()
+        hasFrame = false
         output?.close()
         output = null
     }
@@ -56,8 +96,7 @@ internal class YlAv1Bt709Renderer(private val width: Int, private val height: In
         init {
             try {
                 context = GlUtil.createEglContext(EGL14.EGL_NO_CONTEXT, display, 3, GlUtil.EGL_CONFIG_ATTRIBUTES_RGBA_8888)
-                window = GlUtil.createEglSurface(display, surface, C.COLOR_TRANSFER_SDR, false)
-                GlUtil.focusEglSurface(display, context, window, width, height)
+                bindWindow()
                 val program = GlProgram(VERTEX, FRAGMENT)
                 program.use()
                 glPixelStorei(GL_UNPACK_ALIGNMENT, 1)
@@ -76,7 +115,22 @@ internal class YlAv1Bt709Renderer(private val width: Int, private val height: In
             }
         }
 
-        fun draw(planes: Array<Image.Plane>) {
+        // Keep the context and YUV planes so a remount while paused can
+        // display the last frame without decoding or advancing the clock.
+        fun bindWindow() {
+            if (window != EGL14.EGL_NO_SURFACE) {
+                if (!EGL14.eglMakeCurrent(display, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_CONTEXT)) {
+                    throw YlBoundaryException(YlFailureKind.PLATFORM_FAILURE)
+                }
+                GlUtil.destroyEglSurface(display, window)
+                window = EGL14.EGL_NO_SURFACE
+            }
+            window = GlUtil.createEglSurface(display, holder ?: surface, C.COLOR_TRANSFER_SDR, false)
+            GlUtil.focusEglSurface(display, context, window, width, height)
+            windowDirty = false
+        }
+
+        fun upload(planes: Array<Image.Plane>) {
             for (i in textures.indices) {
                 val plane = planes[i]
                 val buffer = plane.buffer
@@ -90,6 +144,9 @@ internal class YlAv1Bt709Renderer(private val width: Int, private val height: In
                 glPixelStorei(GL_UNPACK_ROW_LENGTH, plane.rowStride)
                 glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, w, h, GL_RED, GL_UNSIGNED_BYTE, buffer)
             }
+        }
+
+        fun swap() {
             glDrawArrays(GL_TRIANGLES, 0, 3)
             GlUtil.checkGlError()
             if (!EGL14.eglSwapBuffers(display, window)) throw YlBoundaryException(YlFailureKind.PLATFORM_FAILURE)

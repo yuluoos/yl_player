@@ -1544,6 +1544,7 @@ class AndroidVideoGeometryMessage {
     required this.displaySize,
     required this.pixelAspectRatio,
     required this.rotationDegrees,
+    this.useNativeSurface,
   });
 
   AndroidSizeMessage encodedSize;
@@ -1554,12 +1555,15 @@ class AndroidVideoGeometryMessage {
 
   int rotationDegrees;
 
+  bool? useNativeSurface;
+
   List<Object?> _toList() {
     return <Object?>[
       encodedSize,
       displaySize,
       pixelAspectRatio,
       rotationDegrees,
+      useNativeSurface,
     ];
   }
 
@@ -1573,6 +1577,7 @@ class AndroidVideoGeometryMessage {
       displaySize: result[1]! as AndroidSizeMessage,
       pixelAspectRatio: result[2]! as double,
       rotationDegrees: result[3]! as int,
+      useNativeSurface: result[4] as bool?,
     );
   }
 
@@ -1585,7 +1590,7 @@ class AndroidVideoGeometryMessage {
     if (identical(this, other)) {
       return true;
     }
-    return _deepEquals(encodedSize, other.encodedSize) && _deepEquals(displaySize, other.displaySize) && _deepEquals(pixelAspectRatio, other.pixelAspectRatio) && _deepEquals(rotationDegrees, other.rotationDegrees);
+    return _deepEquals(encodedSize, other.encodedSize) && _deepEquals(displaySize, other.displaySize) && _deepEquals(pixelAspectRatio, other.pixelAspectRatio) && _deepEquals(rotationDegrees, other.rotationDegrees) && _deepEquals(useNativeSurface, other.useNativeSurface);
   }
 
   @override
@@ -1594,7 +1599,7 @@ class AndroidVideoGeometryMessage {
 
   @override
   String toString() {
-    return 'AndroidVideoGeometryMessage(encodedSize: $encodedSize, displaySize: $displaySize, pixelAspectRatio: $pixelAspectRatio, rotationDegrees: $rotationDegrees)';
+    return 'AndroidVideoGeometryMessage(encodedSize: $encodedSize, displaySize: $displaySize, pixelAspectRatio: $pixelAspectRatio, rotationDegrees: $rotationDegrees, useNativeSurface: $useNativeSurface)';
   }
 }
 

@@ -48,7 +48,7 @@ AndroidFailureMessage wireFailure({
 );
 AndroidCreateReply wireCreate({String suffix = 'instance-1'}) =>
     AndroidCreateReply(
-      schemaMajor: 8,
+      schemaMajor: 9,
       spiMajor: 2,
       channelSuffix: suffix,
       textureId: 42,

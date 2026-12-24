@@ -6,6 +6,7 @@ import java.util.concurrent.atomic.AtomicLong
 
 /** Main-owned clear-video holder; the engine acknowledges detach on its own worker. */
 internal interface YlNativeOutputPort {
+    val bufferSize: android.util.Size? get() = null
     suspend fun attach(surface: Surface, current: () -> Boolean)
     fun detachBeforeDestroy()
     fun failed(error: Throwable) { throw error }
@@ -18,6 +19,8 @@ internal class YlNativeViewBinding(dispatcher: CoroutineDispatcher = Dispatchers
     private var surface: Surface? = null
     private var owner: YlNativeOutputPort? = null
     private var released = false
+    val bufferSize get() = owner?.bufferSize
+    var onSize: ((android.util.Size) -> Unit)? = null
     var onHidden: (() -> Unit)? = null
     var onFrame: (() -> Unit)? = null
     fun claim(id: Int): Boolean {
@@ -27,7 +30,10 @@ internal class YlNativeViewBinding(dispatcher: CoroutineDispatcher = Dispatchers
     fun bind(port: YlNativeOutputPort) {
         if (released || owner === port) return
         owner?.let(::unbind)
-        owner = port; onHidden?.invoke(); scheduleAttach()
+        owner = port
+        onHidden?.invoke()
+        bufferSize?.let { onSize?.invoke(it) }
+        scheduleAttach()
     }
     fun unbind(port: YlNativeOutputPort) {
         if (owner !== port) return
@@ -59,14 +65,14 @@ internal class YlNativeViewBinding(dispatcher: CoroutineDispatcher = Dispatchers
     }
     fun disposeView(id: Int) {
         if (id != viewId) return
-        destroyed(id); viewId = null; onHidden = null; onFrame = null
+        destroyed(id); viewId = null; onHidden = null; onFrame = null; onSize = null
     }
     fun frame(port: YlNativeOutputPort) { if (owner === port && surface != null) onFrame?.invoke() }
     fun release() {
         if (released) return
         viewId?.let(::destroyed)
         released = true; epoch.incrementAndGet(); owner = null; surface = null
-        onHidden = null; onFrame = null; scope.cancel()
+        onHidden = null; onFrame = null; onSize = null; scope.cancel()
     }
 }
 

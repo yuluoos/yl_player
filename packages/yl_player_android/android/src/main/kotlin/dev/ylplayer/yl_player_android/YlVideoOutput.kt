@@ -7,6 +7,7 @@ internal class YlVideoOutput(
     private val texture: TextureRegistry.SurfaceTextureEntry,
     private val ownsTexture: Boolean = true,
     val nativeView: YlNativeViewBinding? = null,
+    val acquireAv1View: (() -> YlNativeViewBinding)? = null,
     private val releaseNativeView: () -> Unit = {},
 ) : YlSessionVideoOutput {
     private val tracker = YlSurfaceGeneration()

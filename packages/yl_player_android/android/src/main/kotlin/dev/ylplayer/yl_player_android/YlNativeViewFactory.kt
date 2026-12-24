@@ -10,7 +10,7 @@ import io.flutter.plugin.common.StandardMessageCodec
 import io.flutter.plugin.platform.PlatformView
 import io.flutter.plugin.platform.PlatformViewFactory
 
-/** Explicit hybrid composition keeps TV sideband video beneath Flutter controls. */
+/** Explicit hybrid composition keeps native video beneath Flutter controls. */
 internal class YlNativeViewFactory(private var registry: YlNativeViewRegistry) : PlatformViewFactory(StandardMessageCodec.INSTANCE) {
     fun bind(registry: YlNativeViewRegistry) { this.registry = registry }
     override fun create(context: Context, viewId: Int, args: Any?): PlatformView {
@@ -27,6 +27,8 @@ internal class YlNativeViewFactory(private var registry: YlNativeViewRegistry) :
             override fun dispose() {}
         }
         val video = SurfaceView(context)
+        binding.onSize = { video.holder.setFixedSize(it.width, it.height) }
+        binding.bufferSize?.let { binding.onSize?.invoke(it) }
         val cover = View(context).apply { setBackgroundColor(Color.BLACK) }
         root.addView(video, FrameLayout.LayoutParams(-1, -1))
         root.addView(cover, FrameLayout.LayoutParams(-1, -1))

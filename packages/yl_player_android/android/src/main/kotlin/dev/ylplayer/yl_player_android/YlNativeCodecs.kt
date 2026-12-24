@@ -122,7 +122,7 @@ internal class YlPlatformVideoDecoder(
     private val decoderPolicy: AndroidDecoderPolicy = AndroidDecoderPolicy.HARDWARE_REQUIRED,
     private val av1: YlPlatformAv1? = null,
 ) : AutoCloseable {
-    private val converter = if (av1 != null && YlPlatformAv1.needsRgbConversion(stream)) {
+    val converter = if (av1 != null && YlPlatformAv1.needsRgbConversion(stream)) {
         YlAv1Bt709Renderer(stream.width, stream.height, surface)
     } else null
     // One reserved packet slot covers the three R8 textures (at most 614880 bytes).
@@ -348,6 +348,7 @@ internal class YlPlatformVideoDecoder(
         resendConfiguration = !observedOutput && configuration.isNotEmpty()
         primedPacket = null
         lastAv1ReleaseNs = null
+        converter?.invalidateFrame()
         codec.flush(); reachedEos=false; presentationFloorUs=targetUs
         heldOutput = -1
         queuedEos = false

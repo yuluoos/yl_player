@@ -140,10 +140,21 @@ For [SD BT.709 output](../../../docs/superpowers/reports/2026-12-24-android-av1-
 run the same short and sustained cases with `360p24bt709` and `480p24bt709`.
 Use the native 24/1 fps fixtures. Require 288 frames over 11.958 seconds
 with the same timestamp, sync, audio, seek and progress checks.
-The separate 30/1 fps cases `public-360p30bt709` and `public-480p30bt709`
-must report `decoder.unavailable` before rendering on this firmware.
-They have correct RGB in the conversion experiment but failed sustained
-CPU qualification. Do not change their frame rate during playback.
+For [SD BT.709 at 30 fps](../../../docs/superpowers/reports/2026-12-24-android-av1-sd30.md),
+repeat the short and sustained cases with `360p30bt709` and `480p30bt709`.
+Use the 30/1 fps fixtures unchanged. Check 360 frames over 11.967 seconds.
+Only these two profiles should select native output. Use PixelCopy on
+the video holder for them and the Flutter surface for texture cases.
+Run `rebind-360p30bt709` and `rebind-480p30bt709` too. These pause after
+the first marker, remove and remount the player view and require the
+same RGB value before resuming and invoking the configuration callback.
+
+For replacement coverage, copy `switch_av1.dart.template` to
+`host/lib/switch_av1.dart` in the prepared profiles project, build with
+`--target lib/switch_av1.dart` and launch with `--es profile switch-av1`.
+Require seven distinct sessions on a single player, including native
+360p to 480p and back, texture-backed 24 fps BT.709 and 30 fps BT.601,
+and a final return to native output. Check red and green after each load.
 
 For admitted BT.709 inputs, require the four center colors to match the BT.709 reference within 24 per
 channel. Green is particularly diagnostic. Its reference channel value is 215,

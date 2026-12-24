@@ -16,7 +16,13 @@ python3 -B -m unittest discover -s tool/playback_benchmark -p test_release_readi
 
 ## 2026-12-24 发布复核
 
-产品源码清单 `da7d5743` 对应 102 行。当前 52 行通过，50 行仍阻止发布。
+产品源码清单 `e0e8d675` 对应 102 行。当前 52 行通过，50 行仍阻止发布。
+其中 22 行待完成整组验证，28 行缺少外部条件。Android 仍有 14 组待完成。
+[OPPO 标清 AV1 BT.709 30 fps 长播](../../docs/superpowers/reports/2026-12-24-android-av1-sd30.md)在已核验的固件和解码模块上，
+让 640×360 和 854×480 的 30/1 fps 限幅 BT.709 视频使用原生窗口。两档各通过 10 分钟
+托管 HTTP 回环、反复定位和取色检查，应用 CPU 预算保持不变。Android 内部协议升至 9，需同步重建 Dart 和原生包。
+
+产品源码清单 `da7d5743` 对应 102 行。当时 52 行通过，50 行仍阻止发布。
 其中 22 行待完成整组验证，28 行缺少外部条件。Android 仍有 14 组待完成。
 [OPPO 标清 AV1 BT.709](../../docs/superpowers/reports/2026-12-24-android-av1-bt709.md)在指定固件和解码模块上新增
 640×360、854×480 的 24/1 fps 限幅 BT.709 组合。两档分别通过 10 分钟回环长播。

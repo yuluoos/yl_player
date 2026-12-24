@@ -1,0 +1,99 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/foundation.dart' show debugPrintSynchronously;
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:yl_player/yl_player.dart';
+
+const _channel = MethodChannel('yl/decoder-profiles');
+
+void _record(Map<String, Object?> values) {
+  debugPrintSynchronously('YL_PROFILE=${jsonEncode(values)}');
+}
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final player = await YlPlayerController.create(
+    options: const YlPlayerOptions(audioPolicy: YlAudioPolicy.appManaged),
+  );
+  runApp(
+    Directionality(
+      textDirection: TextDirection.ltr,
+      child: YlPlayerView(controller: player),
+    ),
+  );
+  final dir = await Directory.systemTemp.createTemp();
+  var passed = false;
+  try {
+    await player.setVolume(0);
+    // Reuse the controller, view and texture. Change holder dimensions in both
+    // directions, then cross the native/texture boundary with each matrix.
+    final sessions = <String>{};
+    for (final variant in [
+      '640x360-30',
+      '854x480-30',
+      '640x360-30',
+      '640x360-24',
+      '854x480-30',
+      '854x480-bt601-30',
+      '640x360-30',
+    ]) {
+      final name = 'av1-$variant.mkv';
+      final native = variant == '640x360-30' || variant == '854x480-30';
+      final data = await rootBundle.load(
+        'assets/test_media/format_matrix/$name',
+      );
+      final file = await File(
+        '${dir.path}/public-$name',
+      ).writeAsBytes(Uint8List.sublistView(data));
+      final session = await player.load(YlFileSource(file.path));
+      await session.ready.timeout(const Duration(seconds: 5));
+      await session.play();
+      await session.firstFrame.timeout(const Duration(seconds: 5));
+      if (!sessions.add(session.id.value)) throw StateError('reused session');
+      final expected = variant.contains('bt601')
+          ? [0xfe0000, 0x00fe00]
+          : [0xff1800, 0x00d700];
+      for (var i = 0; i < expected.length; i++) {
+        final timer = Stopwatch()..start();
+        while (player.state.timeline.position.inMilliseconds < i * 1000 + 350) {
+          if (timer.elapsed.inSeconds >= 4) throw StateError('stalled clock');
+          await Future<void>.delayed(const Duration(milliseconds: 40));
+        }
+        final state = player.state;
+        final rgb = await _channel.invokeMethod<int>('pixel', native);
+        _record({
+          'load': sessions.length,
+          'variant': variant,
+          'native': player.nativeVideoSurface != null,
+          'ms': state.timeline.position.inMilliseconds,
+          'rgb': rgb,
+        });
+        if (state.sessionId != session.id ||
+            state.failure != null ||
+            state.decoderIdentity != 'c2.android.av1-dav1d.decoder' ||
+            (player.nativeVideoSurface != null) != native ||
+            rgb == null ||
+            [0, 8, 16].any(
+              (shift) =>
+                  (((rgb >> shift) & 255) - ((expected[i] >> shift) & 255))
+                      .abs() >
+                  24,
+            )) {
+          throw StateError('incorrect output after replacement');
+        }
+      }
+      if (sessions.length.isEven) await session.pause();
+    }
+    passed = true;
+  } on YlPlayerException catch (error) {
+    _record({'code': error.failure.code});
+  } on Object catch (error) {
+    _record({'error': error.runtimeType.toString()});
+  } finally {
+    await player.dispose();
+    await dir.delete(recursive: true);
+    _record({'passed': passed});
+  }
+}

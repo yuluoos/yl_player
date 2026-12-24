@@ -52,20 +52,22 @@ Future<void> main() async {
   final player = await YlPlayerController.create(
     options: const YlPlayerOptions(audioPolicy: YlAudioPolicy.appManaged),
   );
-  runApp(
+  void mount() => runApp(
     Directionality(
       textDirection: TextDirection.ltr,
       child: YlPlayerView(controller: player),
     ),
   );
+  mount();
   final dir = await Directory.systemTemp.createTemp();
   RangeMediaServer? server;
   const validator = '"av1-profile-v1"';
   var capped = false;
   var passed = false;
   try {
-    final rebind =
-        label == 'rebind-360p24bt709' || label == 'rebind-480p24bt709';
+    final rebind = RegExp(
+      r'^rebind-(360|480)p(24|30)bt709$',
+    ).hasMatch(label ?? '');
     final profile = RegExp(
       r'^(?:(public|http|capped|managedcap)-)?((?:control|software)(tail|delay|late|gap|shortgap)?|360p24bt709|480p24bt709|360p30bt709|480p30bt709|360p30bt601|480p30bt601|720|720p25|720p30|720p23976|720p2997|1080|1080p25|1080p30|1080p2997|1080p23976|tail|silent|delay|gap|shortgap)(pause|speed|slow|rewind)?(-soak)?$',
     ).firstMatch(rebind ? label!.substring('rebind-'.length) : label ?? '');
@@ -118,6 +120,7 @@ Future<void> main() async {
             '1080p23976': '1920x1080-23976',
           }[mode];
     final av1 = variant != null;
+    final native = mode.endsWith('p30bt709');
     if (public && mode == 'software') throw ArgumentError('forced route');
     final asset = av1
         ? 'av1-$variant.mkv'
@@ -232,6 +235,7 @@ Future<void> main() async {
         if (pos >= 8500 && pos < 11500) tailAdvanced = true;
       }
       if (state.sessionId != session.id ||
+          (av1 && (player.nativeVideoSurface != null) != native) ||
           state.decoderMode.name !=
               (mode == 'control' ? 'hardware' : 'software') ||
           (av1 && state.decoderIdentity != 'c2.android.av1-dav1d.decoder') ||
@@ -285,7 +289,7 @@ Future<void> main() async {
           extraMarker < extraMarkers.length && pos >= extraMarkers[extraMarker];
       if (checkExtra || (marker < 4 && pos >= marker * 1000 + 350)) {
         final color = checkExtra ? extraMarker % 2 + 1 : marker;
-        final rgb = await _channel.invokeMethod<int>('pixel');
+        final rgb = await _channel.invokeMethod<int>('pixel', native);
         _record({'atMs': pos, 'rgb': rgb, 'seeks': seeks});
         // Reference RGB after the fixture's YUV matrix conversion.
         final expected = mode.endsWith('bt601')
@@ -306,6 +310,19 @@ Future<void> main() async {
         } else {
           marker++;
           if (rebind && marker == 1) {
+            if (native) {
+              await session.pause();
+              runApp(const SizedBox.shrink());
+              await WidgetsBinding.instance.endOfFrame;
+              await Future<void>.delayed(const Duration(milliseconds: 200));
+              mount();
+              await WidgetsBinding.instance.endOfFrame;
+              await Future<void>.delayed(const Duration(milliseconds: 350));
+              final held = await _channel.invokeMethod<int>('pixel', true);
+              _record({'remountedRgb': held});
+              if (held != rgb) throw StateError('paused frame not restored');
+              await session.play();
+            }
             await _channel.invokeMethod<void>('rebind');
             _record({'configurationChangedMs': pos});
           }

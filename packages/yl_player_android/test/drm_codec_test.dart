@@ -36,7 +36,7 @@ void main() {
           ),
         ),
       );
-      expect(AndroidCodec.schemaMajor, 8);
+      expect(AndroidCodec.schemaMajor, 9);
     },
   );
 }

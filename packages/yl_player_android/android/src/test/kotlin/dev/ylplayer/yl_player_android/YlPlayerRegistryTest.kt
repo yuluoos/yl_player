@@ -198,7 +198,7 @@ class YlPlayerRegistryTest {
         val fixture = RegistryFixture(StandardTestDispatcher(testScheduler))
         val first = fixture.registry.create(createRequest())
         val second = fixture.registry.create(createRequest())
-        assertEquals(8L, first.schemaMajor)
+        assertEquals(9L, first.schemaMajor)
         assertEquals(2L, first.spiMajor)
         assertEquals(41L, first.textureId)
         assertTrue(first.channelSuffix.matches(Regex("p1-[a-zA-Z0-9-]+")))
@@ -275,7 +275,7 @@ class YlPlayerRegistryTest {
         val reply = fixture.registry.create(createRequest())
         assertEquals(AndroidPlaybackStatus.IDLE, reply.initialState.status)
         assertEquals(0L, reply.initialState.revision)
-        for (unsupportedSchema in listOf(1L, 2L, 3L, 4L)) {
+        for (unsupportedSchema in listOf(1L, 2L, 3L, 4L, 8L)) {
             assertEquals("platform.incompatible", assertFailsWith<FlutterError> {
                 fixture.registry.create(createRequest().copy(schemaMajor = unsupportedSchema))
             }.code)
@@ -500,7 +500,7 @@ class YlPlayerRegistryTest {
     }
 }
 
-internal fun createRequest() = AndroidCreateRequest(8, AndroidPlayerOptionsMessage(AndroidDecoderPolicy.SYSTEM_DEFAULT, AndroidAudioPolicy.APP_MANAGED, 250))
+internal fun createRequest() = AndroidCreateRequest(9, AndroidPlayerOptionsMessage(AndroidDecoderPolicy.SYSTEM_DEFAULT, AndroidAudioPolicy.APP_MANAGED, 250))
 
 internal class RegistryFixture(dispatcher: CoroutineDispatcher, factory: YlPlayerSessionFactory? = null) {
     val messenger = mock(BinaryMessenger::class.java)

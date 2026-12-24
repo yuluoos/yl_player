@@ -15,7 +15,7 @@ internal class YlNativeFallbackEngine(
     private val source: AndroidSourceMessage,
     private val options: AndroidLoadOptionsMessage,
     private val playerOptions: AndroidPlayerOptionsMessage,
-    dispatcher: CoroutineDispatcher = Dispatchers.Main,
+    private val dispatcher: CoroutineDispatcher = Dispatchers.Main,
     softwareServicesOverride: YlSoftwareDecodeServices? = null,
     private val findHardwareDecoder: (YlNativeStreamInfo) -> String? = { YlHardwareCodecProbe.findVideoDecoder(it, options.decoderPolicyOverride ?: playerOptions.decoderPolicy) },
     // Internal observation seams sample real output; production has no observer.
@@ -48,6 +48,7 @@ internal class YlNativeFallbackEngine(
     // Planned candidates are not evidence: publish only after successful initialization.
     private var observedDecoderMode = AndroidDecoderMode.UNKNOWN
     private var observedDecoderIdentity: String? = null
+    private var av1Port: Av1Port? = null
     private var platformVideo: YlPlatformVideoDecoder? = null
     private var audioOutput: YlPcmAudioOutput? = null
     private val ticks = YlNativeTickSchedule(playerOptions.positionUpdateIntervalMs)
@@ -175,10 +176,39 @@ internal class YlNativeFallbackEngine(
             }
             initialPositionApplied = true
         }
-        video?.let { public.updateGeometry(geometry(it)) }
+        val stream = video
+        val converter = platformVideo?.converter
+        if (stream != null && converter != null && YlPlatformAv1.needsNativeSurface(stream)) {
+            withContext(dispatcher) {
+                val binding = public.acquireAv1View?.invoke() ?: throw YlBoundaryException(YlFailureKind.DECODER_UNAVAILABLE)
+                val port = Av1Port(binding, converter, android.util.Size(stream.width, stream.height))
+                av1Port = port
+                binding.bind(port)
+            }
+        }
+        stream?.let { public.updateGeometry(geometry(it)) }
         readyAtMs = SystemClock.elapsedRealtime()
         emitSnapshot(AndroidPlaybackStatus.READY, reachedReady = true)
         ensureLoop()
+    }
+
+    private inner class Av1Port(
+        val binding: YlNativeViewBinding,
+        private val renderer: YlAv1Bt709Renderer,
+        override val bufferSize: android.util.Size,
+    ) : YlNativeOutputPort {
+        override suspend fun attach(surface: Surface, current: () -> Boolean) = withContext(worker) {
+            if (closed || av1Port !== this@Av1Port) return@withContext
+            renderer.attach(surface, current) {
+                events.launch { if (current()) binding.frame(this@Av1Port) }
+            }
+        }
+
+        override fun detachBeforeDestroy() = renderer.detach()
+
+        override fun failed(error: Throwable) {
+            scope.launch { if (av1Port === this@Av1Port) failOnce(error) }
+        }
     }
 
     private fun configureVideo(surface: Surface) {
@@ -696,9 +726,13 @@ internal class YlNativeFallbackEngine(
         outputIdentity = public.identity
     }
 
-    private fun stopVideoWorker() {
+    private suspend fun stopVideoWorker() {
         budgetJob?.cancel(); budgetJob = null
         playbackJob?.cancel(); playbackJob = null
+        av1Port?.let { port ->
+            av1Port = null
+            withContext(NonCancellable + dispatcher) { port.binding.unbind(port) }
+        }
         platformVideo?.close(); platformVideo = null
     }
 
@@ -751,7 +785,8 @@ internal class YlNativeFallbackEngine(
     )
     private fun geometry(stream: YlNativeStreamInfo) = AndroidVideoGeometryMessage(
         AndroidSizeMessage(stream.width.toDouble(), stream.height.toDouble()),
-        AndroidSizeMessage(stream.width.toDouble(), stream.height.toDouble()), 1.0, 0)
+        AndroidSizeMessage(stream.width.toDouble(), stream.height.toDouble()), 1.0, 0,
+        useNativeSurface = av1Port != null)
     private fun emitSnapshot(status: AndroidPlaybackStatus, reachedReady: Boolean) = emit(YlEngineEvent.Snapshot(YlEngineSnapshot(
         status, timeline(), video?.let(::geometry), audioTracks(), videoTracks(),
         observedDecoderMode, observedDecoderIdentity, metrics(), reachedReady)))

@@ -292,6 +292,9 @@ internal class YlMedia3SessionFactory(
             val native = if (nativeViews != null && android.os.Build.VERSION.SDK_INT in 24..28 &&
                 (context.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_TYPE_MASK) == android.content.res.Configuration.UI_MODE_TYPE_TELEVISION) nativeViews?.register(texture.id()) else null
             YlSessionCoordinator(playerId, options, YlVideoOutput(texture, ownsTexture = false, nativeView = native,
+                acquireAv1View = nativeViews?.let { views ->
+                    { views.get(texture.id()) ?: views.register(texture.id()) }
+                },
                 releaseNativeView = { nativeViews?.remove(texture.id()) }),
                 object : YlPlaybackEngineFactory {
                   override fun createProtected(identity: YlSessionIdentity, source: AndroidSourceMessage, loadOptions: AndroidLoadOptionsMessage,

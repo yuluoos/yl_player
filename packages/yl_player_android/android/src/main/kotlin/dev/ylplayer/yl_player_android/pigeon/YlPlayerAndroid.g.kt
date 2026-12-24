@@ -1500,7 +1500,8 @@ data class AndroidVideoGeometryMessage (
   val encodedSize: AndroidSizeMessage,
   val displaySize: AndroidSizeMessage,
   val pixelAspectRatio: Double,
-  val rotationDegrees: Long
+  val rotationDegrees: Long,
+  val useNativeSurface: Boolean? = null
 )
  {
   companion object {
@@ -1509,7 +1510,8 @@ data class AndroidVideoGeometryMessage (
       val displaySize = pigeonVar_list[1] as AndroidSizeMessage
       val pixelAspectRatio = pigeonVar_list[2] as Double
       val rotationDegrees = pigeonVar_list[3] as Long
-      return AndroidVideoGeometryMessage(encodedSize, displaySize, pixelAspectRatio, rotationDegrees)
+      val useNativeSurface = pigeonVar_list[4] as Boolean?
+      return AndroidVideoGeometryMessage(encodedSize, displaySize, pixelAspectRatio, rotationDegrees, useNativeSurface)
     }
   }
   fun toList(): List<Any?> {
@@ -1518,6 +1520,7 @@ data class AndroidVideoGeometryMessage (
       displaySize,
       pixelAspectRatio,
       rotationDegrees,
+      useNativeSurface,
     )
   }
   override fun equals(other: Any?): Boolean {
@@ -1528,7 +1531,7 @@ data class AndroidVideoGeometryMessage (
       return true
     }
     val other = other as AndroidVideoGeometryMessage
-    return YlPlayerAndroidPigeonUtils.deepEquals(this.encodedSize, other.encodedSize) && YlPlayerAndroidPigeonUtils.deepEquals(this.displaySize, other.displaySize) && YlPlayerAndroidPigeonUtils.deepEquals(this.pixelAspectRatio, other.pixelAspectRatio) && YlPlayerAndroidPigeonUtils.deepEquals(this.rotationDegrees, other.rotationDegrees)
+    return YlPlayerAndroidPigeonUtils.deepEquals(this.encodedSize, other.encodedSize) && YlPlayerAndroidPigeonUtils.deepEquals(this.displaySize, other.displaySize) && YlPlayerAndroidPigeonUtils.deepEquals(this.pixelAspectRatio, other.pixelAspectRatio) && YlPlayerAndroidPigeonUtils.deepEquals(this.rotationDegrees, other.rotationDegrees) && YlPlayerAndroidPigeonUtils.deepEquals(this.useNativeSurface, other.useNativeSurface)
   }
 
   override fun hashCode(): Int {
@@ -1537,10 +1540,11 @@ data class AndroidVideoGeometryMessage (
     result = 31 * result + YlPlayerAndroidPigeonUtils.deepHash(this.displaySize)
     result = 31 * result + YlPlayerAndroidPigeonUtils.deepHash(this.pixelAspectRatio)
     result = 31 * result + YlPlayerAndroidPigeonUtils.deepHash(this.rotationDegrees)
+    result = 31 * result + YlPlayerAndroidPigeonUtils.deepHash(this.useNativeSurface)
     return result
   }
   override fun toString(): String {
-    return "AndroidVideoGeometryMessage(encodedSize=$encodedSize, displaySize=$displaySize, pixelAspectRatio=$pixelAspectRatio, rotationDegrees=$rotationDegrees)"
+    return "AndroidVideoGeometryMessage(encodedSize=$encodedSize, displaySize=$displaySize, pixelAspectRatio=$pixelAspectRatio, rotationDegrees=$rotationDegrees, useNativeSurface=$useNativeSurface)"
   }
 }
 

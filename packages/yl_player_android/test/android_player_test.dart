@@ -214,6 +214,48 @@ void main() {
       expect(player.nativeVideoSurface, isNull);
     },
   );
+  test(
+    'AV1 surface follows the paired session through deltas and replacement',
+    () async {
+      final t = FakeTransport();
+      final p = await createFake(t);
+      addTearDown(p.dispose);
+      final loading = p.load(source);
+      await flush();
+      final video = wireState(session: 's1', revision: 4, sequence: 10)
+        ..decoderMode = AndroidDecoderMode.software
+        ..decoderIdentity = 'c2.android.av1-dav1d.decoder'
+        ..geometry = AndroidVideoGeometryMessage(
+          encodedSize: AndroidSizeMessage(width: 854, height: 480),
+          displaySize: AndroidSizeMessage(width: 854, height: 480),
+          pixelAspectRatio: 1,
+          rotationDegrees: 0,
+          useNativeSurface: true,
+        );
+      t.callbacks!.onState(video);
+      t.callbacks!.onStateDelta(wireDelta());
+      expect(p.nativeVideoSurface, isNull);
+      t.loads.single.complete(
+        AndroidLoadReply(loadRequestId: 'load-1', sessionId: 's1'),
+      );
+      await loading;
+      expect(p.state.revision, 5);
+      expect(p.nativeVideoSurface?.viewType, 'yl_player_android/native_video');
+      t.callbacks!.onStateDelta(
+        wireDelta(previous: 5, revision: 6, sequence: 12),
+      );
+      expect(p.nativeVideoSurface, isNotNull);
+      await commit(t, p, session: 's2', revision: 7, sequence: 13);
+      expect(p.nativeVideoSurface, isNull);
+      t.callbacks!.onState(
+        video
+          ..revision = 8
+          ..sequence = 14,
+      );
+      expect(p.nativeVideoSurface, isNull);
+    },
+  );
+
   test('unknown native view negotiation releases the player', () async {
     final transport = FakeTransport();
     final reply = wireCreate()

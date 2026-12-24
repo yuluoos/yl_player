@@ -36,7 +36,7 @@ internal class YlPlayerRegistry(
         try {
             checkMainThread()
             if (detached) throw YlBoundaryException(YlFailureKind.PLAYER_DISPOSED)
-            if (request.schemaMajor != 8L) throw YlBoundaryException(YlFailureKind.PLATFORM_INCOMPATIBLE)
+            if (request.schemaMajor != 9L) throw YlBoundaryException(YlFailureKind.PLATFORM_INCOMPATIBLE)
             YlBoundaryValidation.player(request.options)
             val createSession = sessionFactory.prepare(request.options)
             val suffix = "p${nextId++}-${UUID.randomUUID()}"
@@ -61,7 +61,7 @@ internal class YlPlayerRegistry(
                 },
             )
             val reply = AndroidCreateReply(
-                schemaMajor = 8, spiMajor = 2, channelSuffix = suffix, textureId = texture.id(),
+                schemaMajor = 9, spiMajor = 2, channelSuffix = suffix, textureId = texture.id(),
                 implementationName = "yl_player_android", implementationVersion = "0.3.0-dev.8",
                 capabilities = session.capabilities, initialState = session.initialState, drmSupport = drmSupport,
                 nativeVideoSurfaceViewType = if (nativeViews?.get(texture.id()) != null) YlNativeViewFactory.TYPE else null,

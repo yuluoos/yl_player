@@ -32,7 +32,12 @@ final class AndroidCallbacks implements AndroidPlayerFlutterApi {
   @visibleForTesting
   int get retainedEventDeduplicationCount => _eventSequences.length;
 
-  final void Function(YlPlayerState state, int sequence, String? loadRequestId)
+  final void Function(
+    YlPlayerState state,
+    int sequence,
+    String? loadRequestId,
+    bool useNativeSurface,
+  )
   onFullState;
   final void Function(AndroidStateDeltaMessage delta) onDelta;
   final void Function(YlPlayerState state) onAcceptedState;
@@ -118,7 +123,12 @@ final class AndroidCallbacks implements AndroidPlayerFlutterApi {
 
   @override
   void onState(AndroidStateMessage value) => _decode(() {
-    onFullState(AndroidCodec.state(value), value.sequence, value.loadRequestId);
+    onFullState(
+      AndroidCodec.state(value),
+      value.sequence,
+      value.loadRequestId,
+      value.geometry?.useNativeSurface == true,
+    );
     if (!closed &&
         state.sessionId?.value == value.sessionId &&
         state.revision == value.revision) {

@@ -244,6 +244,7 @@ class AndroidVideoGeometryMessage {
   AndroidSizeMessage displaySize;
   double pixelAspectRatio;
   int rotationDegrees;
+  bool? useNativeSurface;
 }
 
 class AndroidTrackMessage {

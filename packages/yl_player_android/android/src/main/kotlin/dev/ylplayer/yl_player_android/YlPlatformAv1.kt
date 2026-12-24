@@ -45,11 +45,9 @@ internal class YlPlatformAv1 private constructor(observe: (Long) -> YlSoftwareDe
             // profiles require matching FFmpeg matrix and transfer identifiers.
             if (stream.height != 180) {
                 if (stream.colorRange != 1) return false
-                // Direct SD output is correct only for BT.601. At 30 fps the
-                // extra BT.709 pass exceeded the sustained app CPU budget.
-                if (isSd(stream) && stream.fpsNumerator == 30) {
-                    if (stream.colorSpace != 6 || stream.colorTransfer != 6) return false
-                } else if (!bt709(stream)) return false
+                val bt601 = isSd(stream) && stream.fpsNumerator == 30 &&
+                    stream.colorSpace == 6 && stream.colorTransfer == 6
+                if (!bt601 && !bt709(stream)) return false
             }
             // av1C marker/version, Main profile, 8-bit non-monochrome 4:2:0.
             // The bundled FFmpeg demuxer can leave profile/pixel format unknown.
@@ -64,6 +62,11 @@ internal class YlPlatformAv1 private constructor(observe: (Long) -> YlSoftwareDe
 
         // Called only for admitted platform AV1 streams.
         fun needsRgbConversion(stream: YlNativeStreamInfo) = isSd(stream) && bt709(stream)
+
+        // Composing these RGB frames through a Flutter texture as well as
+        // uploading them exceeds the sustained CPU limit at 30 fps.
+        fun needsNativeSurface(stream: YlNativeStreamInfo) =
+            needsRgbConversion(stream) && stream.fpsNumerator == 30 && stream.fpsDenominator == 1
 
         // Interpolation is capped at one frame of the admitted stream.
         fun frameDurationUs(stream: YlNativeStreamInfo): Long =
