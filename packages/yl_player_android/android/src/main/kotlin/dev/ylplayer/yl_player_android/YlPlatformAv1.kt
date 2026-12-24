@@ -40,7 +40,14 @@ internal class YlPlatformAv1 private constructor(observe: (Long) -> YlSoftwareDe
                 stream.width, stream.height, stream.fpsNumerator, stream.fpsDenominator,
             ) ?: return false
             if (stream.frameRate != stream.fpsNumerator.toDouble() / stream.fpsDenominator) return false
-            if (stream.height >= 720 && (stream.colorSpace != 1 || stream.colorTransfer != 1 ||
+            // FFmpeg matrix and transfer codes. The qualified SD output uses
+            // SMPTE 170M (BT.601) even when the source signals BT.709.
+            val color = when (stream.height) {
+                180 -> null // Original profile permits unspecified metadata.
+                360, 480 -> 6
+                else -> 1 // BT.709
+            }
+            if (color != null && (stream.colorSpace != color || stream.colorTransfer != color ||
                     stream.colorRange != 1)) return false
             // av1C marker/version, Main profile, 8-bit non-monochrome 4:2:0.
             // The bundled FFmpeg demuxer can leave profile/pixel format unknown.

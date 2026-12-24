@@ -65,7 +65,7 @@ Future<void> main() async {
   var passed = false;
   try {
     final profile = RegExp(
-      r'^(?:(public|http|capped|managedcap)-)?((?:control|software)(tail|delay|late|gap|shortgap)?|720|720p25|720p30|720p23976|720p2997|1080|1080p25|1080p30|1080p2997|1080p23976|tail|silent|delay|gap|shortgap)(pause|speed|slow|rewind)?(-soak)?$',
+      r'^(?:(public|http|capped|managedcap)-)?((?:control|software)(tail|delay|late|gap|shortgap)?|360p30bt709|480p30bt709|360p30bt601|480p30bt601|720|720p25|720p30|720p23976|720p2997|1080|1080p25|1080p30|1080p2997|1080p23976|tail|silent|delay|gap|shortgap)(pause|speed|slow|rewind)?(-soak)?$',
     ).firstMatch(label ?? '');
     if (profile == null) throw ArgumentError('unknown profile');
     final public = profile[1] != null;
@@ -98,6 +98,10 @@ Future<void> main() async {
     final variant = checkTimeline && avcTimeline == null
         ? '1280x720-$mode'
         : const {
+            '360p30bt601': '640x360-bt601-30',
+            '480p30bt601': '854x480-bt601-30',
+            '360p30bt709': '640x360-30',
+            '480p30bt709': '854x480-30',
             '720': '1280x720',
             '720p25': '1280x720-25',
             '720p30': '1280x720-30',
@@ -280,7 +284,9 @@ Future<void> main() async {
         final rgb = await _channel.invokeMethod<int>('pixel');
         _record({'atMs': pos, 'rgb': rgb, 'seeks': seeks});
         // Reference RGB after the fixture's YUV matrix conversion.
-        final expected = av1
+        final expected = mode.endsWith('bt601')
+            ? [0xfe0000, 0x00fe00, 0x0000ff, 0xffffff][color]
+            : av1
             ? [0xff1800, 0x00d700, 0x000fff, 0xffffff][color]
             : [0xff0000, 0x00ff00, 0x0000ff, 0xffffff][color];
         if (rgb == null ||

@@ -16,7 +16,13 @@ python3 -B -m unittest discover -s tool/playback_benchmark -p test_release_readi
 
 ## 2026-12-24 发布复核
 
-产品源码清单 `318a5b6c` 对应 102 行。当前 52 行通过，50 行仍阻止发布。
+产品源码清单 `f84426d1` 对应 102 行。当前 52 行通过，50 行仍阻止发布。
+其中 22 行待完成整组验证，28 行缺少外部条件。Android 仍有 14 组待完成。
+[OPPO 标清 AV1](../../docs/superpowers/reports/2026-12-24-android-av1-sd.md)在指定固件和解码模块上新增
+640×360、854×480 的 30/1 fps 限幅 BT.601 组合。两档各通过 10 分钟回环长播。
+标清 BT.709 取色超出容差，继续拒绝。仍需其他设备、固件和物理音画验证。
+
+产品源码清单 `318a5b6c` 对应 102 行。当时 52 行通过，50 行仍阻止发布。
 其中 22 行待完成整组验证，28 行缺少外部条件。Android 仍有 14 组待完成。
 [OPPO 1080p AV1 网络长播](../../docs/superpowers/reports/2026-12-24-android-av1-network-cpu.md)复现并修复了第三次回跳附近的 CPU 超限。
 保持原有 5 秒内 3000 毫秒 CPU 上限，托管与默认策略各通过 10 分钟回环长播。

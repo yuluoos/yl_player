@@ -3,8 +3,13 @@
 set -eu
 out=${1:?Specify a fixture directory}
 mkdir -p "$out"
-for variant in 1280x720 1920x1080 1920x1080-25 1280x720-25 1280x720-30 1280x720-23976 1280x720-2997 1920x1080-30 1920x1080-2997 1920x1080-23976; do
-  size=${variant%-*}
+for variant in 640x360-30 854x480-30 640x360-bt601-30 854x480-bt601-30 \
+    1280x720 1920x1080 1920x1080-25 1280x720-25 1280x720-30 1280x720-23976 1280x720-2997 1920x1080-30 1920x1080-2997 1920x1080-23976; do
+  size=${variant%%-*}
+  matrix=bt709
+  case "$variant" in
+    *-bt601-*) matrix=smpte170m ;;
+  esac
   rate=24
   if [ "$variant" != "$size" ]; then rate=${variant##*-}; fi
   if [ "$rate" = 2997 ]; then rate=30000/1001; fi
@@ -12,8 +17,8 @@ for variant in 1280x720 1920x1080 1920x1080-25 1280x720-25 1280x720-30 1280x720-
   ffmpeg -v error -nostdin -n \
     -f lavfi -i "testsrc2=size=${size}:rate=${rate}:duration=12" \
     -f lavfi -i "sine=frequency=997:sample_rate=48000:duration=12" \
-    -vf "drawbox=iw/3:ih/3:iw/3:ih/3:red:t=fill,drawbox=iw/3:ih/3:iw/3:ih/3:lime:t=fill:enable='between(mod(t,4),1,2)',drawbox=iw/3:ih/3:iw/3:ih/3:blue:t=fill:enable='between(mod(t,4),2,3)',drawbox=iw/3:ih/3:iw/3:ih/3:white:t=fill:enable='gte(mod(t,4),3)',setparams=range=limited:color_primaries=bt709:color_trc=bt709:colorspace=bt709" \
-    -c:v libsvtav1 -svtav1-params color-primaries=1:transfer-characteristics=1:matrix-coefficients=1 -preset 10 -crf 36 -g 24 -pix_fmt yuv420p -colorspace bt709 -color_trc bt709 -color_primaries bt709 \
+    -vf "drawbox=iw/3:ih/3:iw/3:ih/3:red:t=fill,drawbox=iw/3:ih/3:iw/3:ih/3:lime:t=fill:enable='between(mod(t,4),1,2)',drawbox=iw/3:ih/3:iw/3:ih/3:blue:t=fill:enable='between(mod(t,4),2,3)',drawbox=iw/3:ih/3:iw/3:ih/3:white:t=fill:enable='gte(mod(t,4),3)',setparams=range=limited:color_primaries=$matrix:color_trc=$matrix:colorspace=$matrix" \
+    -c:v libsvtav1 -svtav1-params "color-primaries=$matrix:transfer-characteristics=$matrix:matrix-coefficients=$matrix" -preset 10 -crf 36 -g 24 -pix_fmt yuv420p -colorspace "$matrix" -color_trc "$matrix" -color_primaries "$matrix" \
     -c:a libopus -b:a 64k -fflags +bitexact -flags:v +bitexact -flags:a +bitexact "$out/av1-$variant.mkv"
 done
 
