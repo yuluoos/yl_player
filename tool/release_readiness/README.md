@@ -16,8 +16,11 @@ python3 -B -m unittest discover -s tool/playback_benchmark -p test_release_readi
 
 ## 2026-12-24 发布复核
 
-产品源码清单 `1e123ac0` 对应 102 行。当前 52 行通过，50 行仍阻止发布。
+产品源码清单 `a1720953` 对应 102 行。当前 52 行通过，50 行仍阻止发布。
 其中 22 行待完成整组验证，28 行缺少外部条件。Android 仍有 14 组待完成。
+[OPPO 六组真机验收](../../docs/superpowers/reports/2026-12-24-android-six-groups.md)覆盖 AV1 连续点播、文件和 HTTP 格式矩阵、弱网选轨、HLS 窗口恢复、RTMP 长播与非 DRM 诊断。
+修复短 MKV 无索引定位时从头播放的问题，并减少高帧率 1080p AV1 网络点播的画面滞后。重复封装接缝处仍有较长的画面提交间隔。
+
 [OPPO AV1 拖到进度条终点](../../docs/superpowers/reports/2026-12-24-android-av1-seek-end.md)修复音轨略长于视频时拖到片尾仍显示旧画面的问题。
 修复前 6 例复现。修复后通过 19 项按实际片长定位、12 项定位回归和 8 项播放对照。
 3 个分辨率的末帧时间戳均与样片一致。其他设备与物理音画输出仍需验收。

@@ -44,7 +44,8 @@ def prepare(destination, profiles=False):
     if profiles:
         main = host / 'android/app/src/main/kotlin/dev/ylplayer/yl_player_example/MainActivity.kt'
         shutil.copy2(HERE / 'ProfileActivity.kt.template', main)
-        shutil.copy2(HERE / 'profiles.dart.template', host / 'lib/profiles.dart')
+        for entry in ('profiles', 'continuous', 'release_scenarios'):
+            shutil.copy2(HERE / f'{entry}.dart.template', host / f'lib/{entry}.dart')
         shutil.copy2(host / 'integration_test/support/range_media_server.dart', host / 'lib/range_media_server.dart')
         media = host / 'assets/test_media/format_matrix'
         subprocess.run(['sh', HERE / 'generate_av1.sh', media], check=True)

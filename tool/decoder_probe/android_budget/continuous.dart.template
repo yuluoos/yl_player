@@ -1,0 +1,100 @@
+import 'dart:convert';
+import 'package:flutter/foundation.dart' show debugPrintSynchronously;
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:yl_player/yl_player.dart';
+
+const _channel = MethodChannel('yl/decoder-profiles');
+
+void record(Map<String, Object?> row) =>
+    debugPrintSynchronously('YL_PROFILE=${jsonEncode(row)}');
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final label = (await _channel.invokeMethod<String>('case'))!;
+  final args = RegExp(r'^continuous-(720|1080)-(\d+)-soak$').firstMatch(label)!;
+  final player = await YlPlayerController.create(
+    options: const YlPlayerOptions(audioPolicy: YlAudioPolicy.appManaged),
+  );
+  runApp(
+    Directionality(
+      textDirection: TextDirection.ltr,
+      child: YlPlayerView(controller: player),
+    ),
+  );
+  var passed = false;
+  try {
+    await player.setVolume(0);
+    final source = YlNetworkSource(
+      Uri.http('127.0.0.1:${args[2]}', '/continuous-${args[1]}.mkv'),
+      format: YlMediaFormat.matroska,
+      networkPolicy: const YlNetworkPolicy.managed(),
+    );
+    final session = await player.load(source);
+    await session.ready.timeout(const Duration(seconds: 10));
+    await session.play();
+    await session.firstFrame.timeout(const Duration(seconds: 10));
+    final clock = Stopwatch()..start();
+    final duration = player.state.timeline.duration!.inMilliseconds;
+    if (duration < 600000 || duration > 602000) throw StateError('fixture');
+    record({'durationMs': duration, 'decoder': player.state.decoderIdentity});
+    var next = 0;
+    var lastMs = 0;
+    var lastPosition = 0;
+    var slow = 0;
+    while (clock.elapsed.inSeconds < 635) {
+      final state = player.state;
+      final position = state.timeline.position.inMilliseconds;
+      final now = clock.elapsedMilliseconds;
+      final completed = state.status == YlPlaybackStatus.completed;
+      if (state.failure != null ||
+          state.sessionId != session.id ||
+          state.decoderIdentity != 'c2.android.av1-dav1d.decoder' ||
+          !state.audioTracks.any((t) => t.isSelected)) {
+        throw StateError('session');
+      }
+      if (now >= next || completed) {
+        final rgb = await _channel.invokeMethod<int>('pixel', false);
+        final stats = await _channel.invokeMapMethod<String, dynamic>(
+          'thermal',
+        );
+        record({
+          'ms': now,
+          'positionMs': position,
+          'status': state.status.name,
+          'rgb': rgb,
+          'bytes': state.metrics.networkBytesReceived,
+          ...?stats,
+        });
+        if (rgb == null || position < lastPosition || position > duration) {
+          throw StateError('sample');
+        }
+        if (completed) {
+          passed =
+              (duration - position).abs() < 250 &&
+              (duration - now).abs() < duration * .05;
+          break;
+        }
+        if (lastMs >= 5000) {
+          if (position == lastPosition) throw StateError('stall');
+          slow = position - lastPosition < (now - lastMs) * .9 ? slow + 1 : 0;
+          if (slow >= 3) throw StateError('sustained slow playback');
+        }
+        lastMs = now;
+        lastPosition = position;
+        next = now + 5000;
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 120));
+    }
+  } on Object catch (error) {
+    record({
+      'error': error.runtimeType.toString(),
+      'code': player.state.failure?.code,
+      'status': player.state.status.name,
+      'ms': player.state.timeline.position.inMilliseconds,
+    });
+  } finally {
+    await player.dispose();
+    record({'passed': passed});
+  }
+}

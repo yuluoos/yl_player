@@ -29,12 +29,22 @@ class MainActivity : FlutterActivity() {
             } else if (call.method == "thermal") {
                 val power=getSystemService(android.os.PowerManager::class.java)
                 result.success(mapOf("thermal" to power.currentThermalStatus, "cpuMs" to android.os.Process.getElapsedCpuTime(), "pssKiB" to android.os.Debug.getPss()))
-            } else if (call.method == "pixel") {
+            } else if (call.method == "pixel" || call.method == "picture") {
                 val view = surface(window.decorView, call.arguments == true)
                 if (view == null) result.success(null) else {
                     val bitmap = Bitmap.createBitmap(48, 48, Bitmap.Config.ARGB_8888)
                     PixelCopy.request(view, bitmap, { status ->
-                        result.success(if (status == 0) bitmap.getPixel(24,24) and 0xffffff else null)
+                        val value = when {
+                            status != PixelCopy.SUCCESS -> null
+                            call.method == "pixel" -> bitmap.getPixel(24, 24) and 0xffffff
+                            else -> {
+                                // Moving test patterns can have a static center.
+                                val pixels = IntArray(48 * 48)
+                                bitmap.getPixels(pixels, 0, 48, 0, 0, 48, 48)
+                                pixels.contentHashCode()
+                            }
+                        }
+                        result.success(value)
                         bitmap.recycle()
                     }, android.os.Handler(mainLooper))
                 }

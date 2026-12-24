@@ -1,0 +1,680 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+import 'package:flutter/foundation.dart' show debugPrintSynchronously;
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:yl_player/yl_player.dart';
+import 'range_media_server.dart';
+
+const _channel = MethodChannel('yl/decoder-profiles');
+const assets = 'assets/test_media/format_matrix';
+final clock = Stopwatch();
+
+void record(Map<String, Object?> row) => debugPrintSynchronously(
+  'YL_PROFILE=${jsonEncode({'elapsedMs': clock.elapsedMilliseconds, ...row})}',
+);
+
+void check(bool ok, String stage) {
+  if (!ok) throw StateError(stage);
+}
+
+late final YlPlayerController player;
+int get pos => player.state.timeline.position.inMilliseconds;
+Future<int?> pixel() =>
+    _channel.invokeMethod<int>('pixel', player.nativeVideoSurface != null);
+
+Future<int?> picture() =>
+    _channel.invokeMethod<int>('picture', player.nativeVideoSurface != null);
+
+Future<void> waitFor(bool Function() predicate, {int seconds = 10}) async {
+  final until = clock.elapsedMilliseconds + seconds * 1000;
+  while (!predicate()) {
+    check(player.state.failure == null, 'playback');
+    if (clock.elapsedMilliseconds > until) throw TimeoutException('wait');
+    await Future<void>.delayed(const Duration(milliseconds: 30));
+  }
+}
+
+Future<YlPlaybackSession> start(
+  YlMediaSource media, {
+  YlLoadOptions options = const YlLoadOptions(),
+  bool fast = false,
+}) async {
+  final session = await player
+      .load(media, options: options)
+      .timeout(const Duration(seconds: 16));
+  await session.ready.timeout(const Duration(seconds: 15));
+  if (fast) await session.setPlaybackSpeed(1.25);
+  await session.play();
+  await session.firstFrame.timeout(const Duration(seconds: 15));
+  await waitFor(() => player.state.status == YlPlaybackStatus.playing);
+  record({
+    'stage': 'started',
+    'decoder': player.state.decoderMode.name,
+    'durationMs': player.state.timeline.duration?.inMilliseconds,
+    'seekable': player.state.timeline.isSeekable,
+    'audio': player.state.audioTracks.any((t) => t.isSelected),
+  });
+  return session;
+}
+
+Future<void> marker(int second, String stage) async {
+  final expected = const [0xff0000, 0x00ff00, 0x0000ff, 0xffffff][second];
+  // Match the integration matrix's three-second marker deadline. Log the
+  // intervening positions so a restart at zero is visible on unindexed media.
+  final startMs = clock.elapsedMilliseconds;
+  var nextSampleMs = 250;
+  do {
+    final rgb = await pixel();
+    final waitedMs = clock.elapsedMilliseconds - startMs;
+    if (stage == 'seek' && waitedMs >= nextSampleMs) {
+      check(pos >= second * 1000 - 300, 'seek replayed earlier media');
+      record({
+        'stage': 'waiting',
+        'marker': second,
+        'positionMs': pos,
+        'rgb': rgb,
+        'waitedMs': waitedMs,
+        'status': player.state.status.name,
+      });
+      nextSampleMs += 250;
+    }
+    if (rgb != null &&
+        [0, 8, 16].every(
+          (s) => (((rgb >> s) & 255) - ((expected >> s) & 255)).abs() <= 40,
+        )) {
+      record({
+        'stage': stage,
+        'positionMs': pos,
+        'marker': second,
+        'rgb': rgb,
+        'waitedMs': waitedMs,
+      });
+      return;
+    }
+    await Future<void>.delayed(const Duration(milliseconds: 35));
+  } while (clock.elapsedMilliseconds - startMs < 3000);
+  throw StateError('marker');
+}
+
+Future<void> formatCase(String id, bool http, Directory dir) async {
+  final catalog =
+      jsonDecode(await rootBundle.loadString('$assets/cases.json')) as Map;
+  final row = (catalog['cases'] as List).singleWhere((c) => c['id'] == id);
+  final String file = row['file'];
+  final path = '$assets/$file';
+  RangeMediaServer? server;
+  try {
+    final YlMediaSource media;
+    if (http) {
+      server = await RangeMediaServer.start(asset: path);
+      media = YlNetworkSource(
+        server.mediaUri.replace(path: '/$file'),
+        intent: YlStreamIntent.onDemand,
+      );
+    } else {
+      final f = await File(
+        '${dir.path}/$file',
+      ).writeAsBytes(Uint8List.sublistView(await rootBundle.load(path)));
+      media = YlFileSource(f.path);
+    }
+    final session = await start(media);
+    check(player.state.audioTracks.any((t) => t.isSelected), 'audio track');
+    for (var i = 0; i < 4; i++) {
+      await waitFor(() => pos >= i * 1000);
+      await marker(i, 'play');
+    }
+    for (final target in [2000, 1250, 0]) {
+      check(player.state.timeline.isSeekable, 'seekable');
+      await session.pause();
+      await session.seekTo(Duration(milliseconds: target));
+      await waitFor(() => (pos - target).abs() <= 300);
+      await session.play();
+      await marker(target ~/ 1000, 'seek');
+      check((pos - target).abs() <= 300, 'seek position at marker');
+    }
+    await waitFor(() => player.state.status == YlPlaybackStatus.completed);
+    check(
+      player.state.sessionId == session.id && player.state.failure == null,
+      'session',
+    );
+    record({
+      'stage': 'completed',
+      'positionMs': pos,
+      'requests': server?.requests.length,
+    });
+  } finally {
+    await player.stop();
+    await server?.close();
+  }
+}
+
+Future<void> diagnostics(Directory dir) async {
+  const secret = 'fixture-private';
+  final server = await RangeMediaServer.start(
+    asset: 'assets/test_media/network_seek_h264_aac.mkv',
+    scriptedResponses: const [RangeMediaResponse.status(403)],
+  );
+  final seen = <String>{};
+  Future<void> reject(
+    YlMediaSource source,
+    String code, {
+    YlLoadOptions options = const YlLoadOptions(),
+  }) async {
+    final previous = player.state.sessionId;
+    try {
+      final invalid = await player
+          .load(source, options: options)
+          .timeout(const Duration(seconds: 12));
+      await invalid.ready.timeout(const Duration(seconds: 10));
+      throw StateError('unexpected acceptance');
+    } on YlPlayerException catch (error) {
+      final f = error.failure;
+      final description = [
+        f.message,
+        f.diagnosticId,
+        f.toString(),
+        error.toString(),
+      ].join(' ');
+      final clean = [
+        secret,
+        dir.path,
+        '127.0.0.1',
+        'Authorization',
+      ].every((s) => !description.contains(s));
+      final unique = f.diagnosticId.isNotEmpty && seen.add(f.diagnosticId);
+      record({
+        'stage': 'rejection',
+        'code': f.code,
+        'category': f.category.name,
+        'scope': f.scope.name,
+        'retryable': f.retryable,
+        'redacted': clean,
+        'diagnosticUnique': unique,
+        'retained': previous == player.state.sessionId,
+      });
+      check(
+        clean &&
+            unique &&
+            !f.retryable &&
+            (code == 'invalid'
+                ? const {'source', 'container'}.contains(f.category.name)
+                : f.code == code) &&
+            player.state.sessionId == previous,
+        'diagnostic',
+      );
+    }
+  }
+
+  try {
+    await reject(
+      YlNetworkSource(
+        server.mediaUri.replace(
+          path: '/$secret',
+          queryParameters: {'token': secret},
+        ),
+        format: YlMediaFormat.matroska,
+        networkPolicy: const YlNetworkPolicy.managed(),
+        request: YlHttpRequest(
+          headers: const {'X-Trace': secret},
+          credentials: const {'Authorization': 'Bearer $secret'},
+        ),
+      ),
+      YlFailureCodes.networkHttpForbidden,
+    );
+    check(
+      server.requests.length == 1 &&
+          server.requests.first.header('authorization') == 'Bearer $secret',
+      'request',
+    );
+    final session = await start(
+      YlNetworkSource(
+        server.mediaUri,
+        format: YlMediaFormat.matroska,
+        networkPolicy: const YlNetworkPolicy.managed(),
+      ),
+    );
+    final candidate = await RangeMediaServer.start(
+      asset: '$assets/continuous-avc-aac.mkv',
+    );
+    try {
+      final media = YlNetworkSource(
+        candidate.mediaUri,
+        format: YlMediaFormat.matroska,
+        networkPolicy: const YlNetworkPolicy.managed(),
+      );
+      const bounded = YlLoadOptions(
+        bufferStrategy: YlBufferStrategy.bounded(
+          minDuration: Duration(milliseconds: 100),
+          maxDuration: Duration(seconds: 2),
+          maxManagedBytes: 16 * 1024 * 1024,
+        ),
+      );
+      final assessment = await player.assess(media, options: bounded);
+      check(
+        assessment.outcome == YlSourceAssessmentOutcome.incompatible &&
+            assessment.rejection?.code == YlFailureCodes.policyUnsupported,
+        'assessment',
+      );
+      await reject(media, YlFailureCodes.policyUnsupported, options: bounded);
+      check(candidate.requests.isEmpty, 'premature request');
+      await session.seekTo(const Duration(seconds: 8));
+      await waitFor(() => pos > 8500);
+      check(player.state.sessionId == session.id, 'seek after rejection');
+      record({'stage': 'budget', 'requests': 0, 'positionMs': pos});
+    } finally {
+      await candidate.close();
+    }
+    for (final (name, code, options) in [
+      (
+        'av1-1280x720-30.mkv',
+        YlFailureCodes.decoderUnavailable,
+        const YlLoadOptions(
+          decoderPolicyOverride: YlDecoderPolicy.hardwareRequired,
+        ),
+      ),
+      ('truncated.mp4', 'invalid', const YlLoadOptions()),
+    ]) {
+      final file = await File('${dir.path}/$secret-$name').writeAsBytes(
+        Uint8List.sublistView(await rootBundle.load('$assets/$name')),
+      );
+      await reject(YlFileSource(file.path), code, options: options);
+      final from = pos;
+      await waitFor(() => pos >= from + 450);
+      check(
+        player.state.sessionId == session.id && player.state.failure == null,
+        'preserve',
+      );
+      record({'stage': 'recovered', 'deltaMs': pos - from});
+    }
+  } finally {
+    await player.stop();
+    await server.close();
+  }
+}
+
+Future<void> abr(String proto, int port, bool fast) async {
+  final dash = proto == 'dash';
+  final session = await start(
+    YlNetworkSource(
+      Uri.http(
+        '127.0.0.1:$port',
+        dash ? '/manifest.mpd' : '/direct-master.m3u8',
+      ),
+      format: dash ? YlMediaFormat.dash : YlMediaFormat.automatic,
+      networkPolicy: const YlNetworkPolicy.managed(
+        readTimeout: Duration(seconds: 15),
+      ),
+    ),
+    options: const YlLoadOptions(bufferStrategy: YlBufferStrategy.lowLatency()),
+    fast: fast,
+  );
+  final changes = <int>[];
+  int visible = 0, mismatch = 0;
+  while (clock.elapsed.inSeconds < 88) {
+    final state = player.state;
+    check(state.sessionId == session.id && state.failure == null, 'session');
+    final width = state.videoGeometry?.encodedSize.width.toInt();
+    final selected = state.videoTracks.where((t) => t.isSelected).toList();
+    if (state.status == YlPlaybackStatus.playing && width != null) {
+      visible++;
+      if (changes.isEmpty || changes.last != width) changes.add(width);
+      if (selected.length != 1 || selected.single.width != width) mismatch++;
+    }
+    record({
+      'positionMs': pos,
+      'status': state.status.name,
+      'width': width,
+      'selected': selected.map((v) => v.width).toList(),
+      'bufferMs': state.timeline.bufferedPosition.inMilliseconds - pos,
+      'rebuffers': state.metrics.rebufferCount,
+      'rebufferMs': state.metrics.rebufferDuration?.inMilliseconds,
+    });
+    if (state.status == YlPlaybackStatus.completed) break;
+    await Future<void>.delayed(const Duration(milliseconds: 250));
+  }
+  record({'changes': changes, 'visible': visible, 'mismatches': mismatch});
+  check(
+    player.state.status == YlPlaybackStatus.completed &&
+        pos >= 39500 &&
+        visible > 40 &&
+        mismatch == 0,
+    'completion',
+  );
+  check(changes.join(',') == '640,320,640', 'switch');
+  check(
+    player.state.metrics.rebufferCount == 0 &&
+        player.state.metrics.rebufferDuration == Duration.zero,
+    'rebuffer',
+  );
+}
+
+Future<void> live(int port, bool auto) async {
+  final uri = Uri.http('127.0.0.1:$port', '/live.m3u8');
+  final session = await start(
+    YlNetworkSource(
+      uri,
+      format: auto ? YlMediaFormat.automatic : YlMediaFormat.hls,
+      intent: auto ? YlStreamIntent.automatic : YlStreamIntent.live,
+      networkPolicy: const YlNetworkPolicy.managed(),
+    ),
+  );
+  final client = HttpClient()..connectionTimeout = const Duration(seconds: 5);
+  Future<(int, int, int)> window() async {
+    final request = await client.getUrl(uri);
+    final response = await request.close().timeout(const Duration(seconds: 5));
+    final text = await utf8.decoder.bind(response).join();
+    final start = int.parse(
+      RegExp(r'#EXT-X-MEDIA-SEQUENCE:(\d+)').firstMatch(text)![1]!,
+    );
+    final count = RegExp('#EXTINF:').allMatches(text).length;
+    check(count > 0 && response.statusCode == 200, 'window');
+    return (
+      start,
+      start + count - 1,
+      int.parse(response.headers.value('x-yl-request-id')!),
+    );
+  }
+
+  try {
+    for (final mode in [
+      YlLivePlaybackMode.smoothPlayback,
+      YlLivePlaybackMode.lowLatency,
+    ]) {
+      await session.setLivePlaybackMode(mode);
+      await waitFor(
+        () =>
+            player.state.livePlayback?.mode == mode &&
+            player.state.status == YlPlaybackStatus.playing,
+      );
+      await Future<void>.delayed(const Duration(seconds: 3));
+      await session.pause();
+      await waitFor(() => player.state.status == YlPlaybackStatus.paused);
+      final old = await window();
+      var current = old;
+      final pause = Stopwatch()..start();
+      while (current.$1 <= old.$2 + 5 && pause.elapsed.inSeconds < 35) {
+        await Future<void>.delayed(const Duration(seconds: 1));
+        current = await window();
+        check(
+          player.state.status == YlPlaybackStatus.paused &&
+              player.state.sessionId == session.id,
+          'pause',
+        );
+      }
+      check(current.$1 > old.$2 + 5, 'window expiry');
+      record({
+        'mode': mode.name,
+        'oldLast': old.$2,
+        'newFirst': current.$1,
+        'newLast': current.$2,
+        'resumeRequest': current.$3,
+        'pauseMs': pause.elapsedMilliseconds,
+      });
+      final resume = Stopwatch()..start();
+      await session.play();
+      await waitFor(
+        () => player.state.status == YlPlaybackStatus.playing,
+        seconds: 20,
+      );
+      int? previous;
+      var advanceMs = 0, resets = 0;
+      final retries = player.state.metrics.reconnectCount ?? 0;
+      final pictures = <int>{};
+      final recent = <int>{};
+      for (int i = 0; i < 18; i++) {
+        await Future<void>.delayed(const Duration(seconds: 1));
+        final state = player.state;
+        final head =
+            (state.metrics.mediaClockPosition ?? state.timeline.position)
+                .inMilliseconds;
+        final signature = await picture();
+        if (signature != null) pictures.add(signature);
+        check(state.sessionId == session.id && state.failure == null, 'resume');
+        // A behind-window retry creates a new Media3 period. Do not count
+        // a clock jump in either direction as playback progress.
+        if (previous != null) {
+          final delta = head - previous;
+          if (delta < 0) resets++;
+          if (delta > 0 && delta <= 1500) advanceMs += delta;
+        }
+        previous = head;
+        if (i >= 13 && signature != null) recent.add(signature);
+        record({
+          'mode': mode.name,
+          'resumeMs': resume.elapsedMilliseconds,
+          'status': state.status.name,
+          'positionMs': pos,
+          'headMs': head,
+          'advanceMs': advanceMs,
+          'resets': resets,
+          'reconnects': state.metrics.reconnectCount,
+          'picture': signature,
+          'offsetMs': state.metrics.liveOffset?.inMilliseconds,
+          'rebuffers': state.metrics.rebufferCount,
+        });
+        if (i == 17) {
+          final end = await window();
+          record({
+            'mode': mode.name,
+            'endRequest': end.$3,
+            'lastSegment': end.$2,
+          });
+          check(
+            state.status == YlPlaybackStatus.playing &&
+                state.livePlayback?.mode == mode &&
+                end.$2 > current.$2 &&
+                advanceMs > 12000 &&
+                resets <= (state.metrics.reconnectCount ?? 0) - retries &&
+                recent.length > 1 &&
+                pictures.length >= 3,
+            'live output',
+          );
+        }
+      }
+    }
+  } finally {
+    client.close(force: true);
+  }
+}
+
+Future<void> rtmp(String test) async {
+  final stress = test == 'soak';
+  final session = await start(
+    YlNetworkSource(Uri.parse('rtmp://127.0.0.1:19351/live/owned')),
+  );
+  Future<Map> control(String op) async {
+    final client = HttpClient();
+    try {
+      final request = await client.getUrl(Uri.http('127.0.0.1:19352', '/$op'));
+      final response = await request.close().timeout(
+        const Duration(seconds: 5),
+      );
+      final stats = jsonDecode(await utf8.decoder.bind(response).join()) as Map;
+      check((stats['errors'] as List).isEmpty, 'peer');
+      record({
+        'op': op,
+        'active': stats['active'],
+        'accepted': stats['accepted'],
+        'closed': stats['closed'],
+      });
+      return stats;
+    } finally {
+      client.close(force: true);
+    }
+  }
+
+  final before = await control('stats');
+  final timer = Stopwatch()..start();
+  int fault = 0;
+  final pictures = <int>{};
+  var lastChange = 0, lastPos = -1;
+  var lastPictureChange = 0;
+  int? lastPicture;
+
+  while (timer.elapsed.inSeconds < (stress ? 660 : 60)) {
+    final seconds = timer.elapsed.inSeconds;
+    if (fault == 0 && seconds >= 10) {
+      final hold = Stopwatch()..start();
+      await control('hold');
+      try {
+        if (test == 'stall') {
+          await waitFor(
+            () => player.state.status == YlPlaybackStatus.buffering,
+          );
+          check((await control('stats'))['heldBytes'] > 0, 'empty hold');
+          final retry = await player.events
+              .where(
+                (e) => e is YlRetryScheduledEvent && e.sessionId == session.id,
+              )
+              .cast<YlRetryScheduledEvent>()
+              .first
+              .timeout(const Duration(seconds: 30));
+          check(
+            retry.retryIndex == 1 && hold.elapsedMilliseconds >= 14500,
+            'premature retry',
+          );
+          fault++;
+        } else {
+          await Future<void>.delayed(const Duration(milliseconds: 350));
+        }
+      } finally {
+        await control('release');
+      }
+      if (test == 'stall') {
+        await waitFor(() => player.state.status == YlPlaybackStatus.playing);
+        check(
+          (await control('stats'))['accepted'] == before['accepted'] + 1,
+          'stall recovery',
+        );
+        lastPictureChange = lastChange = timer.elapsedMilliseconds;
+      }
+      fault++;
+    }
+    if (fault == 1 && seconds >= (stress ? 165 : 22) ||
+        fault == 2 && seconds >= (stress ? 440 : 42)) {
+      final old = await control('drop');
+      check(old['active'] == 1, 'no reader');
+      fault++;
+      await waitFor(
+        () =>
+            (player.state.metrics.reconnectCount ?? 0) >= fault - 1 &&
+            player.state.status == YlPlaybackStatus.playing,
+        seconds: 18,
+      );
+      await Future<void>.delayed(const Duration(seconds: 2));
+      final fresh = await control('stats');
+      check(
+        fresh['accepted'] == before['accepted'] + fault - 1 &&
+            fresh['active'] == 1,
+        'reconnect',
+      );
+      lastPictureChange = lastChange = timer.elapsedMilliseconds;
+    }
+    final state = player.state;
+    check(state.sessionId == session.id && state.failure == null, 'session');
+    final signature = await picture();
+    if (signature != null) pictures.add(signature);
+    if (pos != lastPos) lastChange = timer.elapsedMilliseconds;
+    if (signature != null && signature != lastPicture) {
+      lastPicture = signature;
+      lastPictureChange = timer.elapsedMilliseconds;
+    }
+    check(
+      timer.elapsedMilliseconds - lastPictureChange < 6000,
+      'frozen output',
+    );
+    check(timer.elapsedMilliseconds - lastChange < 5000, 'stall');
+    lastPos = pos;
+    record({
+      'ms': timer.elapsedMilliseconds,
+      'positionMs': pos,
+      'status': state.status.name,
+      'picture': signature,
+      'reconnects': state.metrics.reconnectCount,
+      'rebuffers': state.metrics.rebufferCount,
+      'rebufferMs': state.metrics.rebufferDuration?.inMilliseconds,
+      'dropped': state.metrics.droppedVideoFrames,
+      'underruns': state.metrics.audioUnderruns,
+      if (seconds % 10 == 0)
+        'resources': await _channel.invokeMapMethod<String, dynamic>('thermal'),
+    });
+    await Future<void>.delayed(const Duration(milliseconds: 500));
+  }
+  check(
+    fault == 3 &&
+        pictures.length >= 3 &&
+        player.state.metrics.reconnectCount == 2 &&
+        player.state.status == YlPlaybackStatus.playing,
+    'output',
+  );
+  await player.stop();
+  await Future<void>.delayed(const Duration(seconds: 1));
+  final after = await control('stats');
+  check(
+    after['active'] == 0 && after['closed'] == after['accepted'],
+    'cleanup',
+  );
+}
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final label = (await _channel.invokeMethod<String>('case'))!;
+  player = await YlPlayerController.create(
+    options: const YlPlayerOptions(audioPolicy: YlAudioPolicy.appManaged),
+  );
+  runApp(
+    Directionality(
+      textDirection: TextDirection.ltr,
+      child: YlPlayerView(controller: player),
+    ),
+  );
+  final dir = await Directory.systemTemp.createTemp();
+  var passed = false;
+  final events = player.events.listen((event) {
+    if (event is YlRetryScheduledEvent) {
+      record({
+        'retry': event.retryIndex,
+        'delayMs': event.delay.inMilliseconds,
+        'code': event.failure.code,
+      });
+    }
+  });
+  try {
+    await player.setVolume(0);
+    clock.start();
+    final pieces = label.split('-');
+    switch (pieces.first) {
+      case 'file':
+      case 'http':
+        await formatCase(label.substring(5), pieces.first == 'http', dir);
+      case 'diagnostics':
+        await diagnostics(dir);
+      case 'abr':
+        await abr(pieces[1], int.parse(pieces[2]), pieces[3] == 'fast');
+      case 'live':
+        await live(int.parse(pieces[1]), pieces[2] == 'auto');
+      case 'rtmp':
+        await rtmp(pieces[1]);
+      default:
+        throw ArgumentError('case');
+    }
+    passed = true;
+  } on Object catch (error) {
+    record({
+      'error': error.runtimeType.toString(),
+      'stage': error is StateError ? error.message : null,
+      'status': player.state.status.name,
+      'positionMs': pos,
+      'code': error is YlPlayerException
+          ? error.failure.code
+          : player.state.failure?.code,
+    });
+  } finally {
+    await events.cancel();
+    await player.dispose();
+    await dir.delete(recursive: true);
+    record({'passed': passed});
+  }
+}

@@ -1,0 +1,4713 @@
+{
+  "device": {
+    "model": "OPPO CPH2065",
+    "api": 31,
+    "firmware": "Q.202206292303",
+    "abi": "arm64-v8a",
+    "mode": "Release",
+    "audio": "app volume zero, appManaged",
+    "swcodec": 372042380
+  },
+  "baselineCommit": "eeedba589664d4a23e8ac9ce84ed296bb7f991d1",
+  "baselineSource": "1e123ac031bce90a99efce0d0808698f9e2680ebce4846a0ff4042cc37fb94c5",
+  "currentSource": "a17209539ca4f06eb438c43d88efe71103ac36ef77b62840864b8a05cfb30d4a",
+  "scripts": [
+    {
+      "path": "tool/decoder_probe/android_budget/continuous.dart.template",
+      "sha256": "b20257f8328f4df2ca1ec99d430a5d614974130e3dcb5b88c13b388a01e68aa0"
+    },
+    {
+      "path": "tool/decoder_probe/android_budget/verify_continuous.py",
+      "sha256": "499c22cc39a0852a24d244061684523c00ff1a0d41d5cda6d84fcdf66cecbacc"
+    },
+    {
+      "path": "tool/decoder_probe/android_budget/release_scenarios.dart.template",
+      "sha256": "71a89c54a2c2793cfd978befdef74361f229c5f195a3e7a60ee41322a63125ae"
+    },
+    {
+      "path": "tool/decoder_probe/android_budget/ProfileActivity.kt.template",
+      "sha256": "2137275b6f5998fa6571fc91612779da2786cd42d59a0d4d5790c85982f76d5b"
+    },
+    {
+      "path": "tool/decoder_probe/android_budget/ProfileProbe.kt.template",
+      "sha256": "114c2f1cf03e8ccb8a7f3361f813cee9e95d41f7d07b074241f67f90e2a370d0"
+    },
+    {
+      "path": "tool/decoder_probe/android_budget/prepare.py",
+      "sha256": "a14791b510c9daa493b7f7d675e5bd31f0499e159495265d2ac0138cc0d8af72"
+    },
+    {
+      "path": "tool/decoder_probe/android_budget/profiles.dart.template",
+      "sha256": "ce696205ae4a2b4a3b0f0180ebeb021f134bb90752e05bd833f5cd208dd53c40"
+    },
+    {
+      "path": "packages/yl_player/example/integration_test/format_matrix_test.dart",
+      "sha256": "fa4578f6c1b4dea4d6b9c71fc177fcf55359cad4dc074e0ff155edda9a52f221"
+    }
+  ],
+  "fixtures": {
+    "cases.json": "bc475e596088934cc6f8c367abf1ee730473446d0106fc5c671f00096209a368",
+    "continuous-avc-aac.mkv": "f608bf8ab3ddea0589c2a4020593fd807ac78f6ca946288da057c1d264100790",
+    "network_seek_h264_aac.mkv": "fec8a915e965408012ed5148d36b69a64ec38300d707abf0c728148812c5e12b",
+    "av1-1280x720-30.mkv": "a35bf1b2e52d4b508fa0faa263c9f3b59cc70d74e61b46b9beba39a36f235d4b",
+    "av1-1920x1080-2997.mkv": "66e9f6203f4e6aa75a722e380bc616d5086c6086308434e4e6718cce089f7419",
+    "SHA256SUMS": "3e06763f40869172d9eb2f62715f468fd82d04ba5cabafb11b4b1750287df178",
+    "mp4-avc-aac.mp4": "3be1bec9f93c98fe29bc9d725dc030fac22781acd792a5142ab6772bc8413e96",
+    "mov-hevc-aac.mov": "7510780fb779a64ef698f917443b44dcc432968788f8d20b35c13e4aea778956",
+    "mkv-avc-aac.mkv": "0812b7fcb4c587e51621b8e1f08ab494c062a2c345e47ad0ba9a1bfce80230b3",
+    "webm-vp9-opus.webm": "e32bbdbb915c91ad8ec3fc65bb2dfae40c0b42abf416a262a73d7a92b98b5d8d",
+    "flv-avc-mp3.flv": "c51c72a467f63e0d29344f32dfc01a88782f9e78dec7d89f86e4fd5687d98a1f",
+    "ts-avc-ac3.ts": "d0e61a11b46b769bfcc2ea6480991866681f9b89262c0bde1336a229e7bd2b8f",
+    "ps-mpeg2-mp3.mpg": "5ba56c8fe34ec805490e1ea0c79c8d689a437b96f1d02d962f545b5119c91775",
+    "avi-avc-mp3.avi": "8507c46ff72fe8b923ae2eb510ce3de431caaa708965fe028c0cbf0deaabeccc",
+    "mkv-av1-opus.mkv": "60d574496c5da711735f87a5eb1ac998791c4b482b6ff461bbaa9b434f98e920",
+    "mkv-avc-eac3.mkv": "e96d6cd701ad473140a919b8ba2849bad8616c1865e36973642a636432da4a36",
+    "mkv-avc-dts.mkv": "8652de28fefeda796833f65618c152f3fdb70fecc51cf6bf7d8d4b5b68a9ed83",
+    "mkv-avc-flac.mkv": "251da8168c9aa18110cf6bad0324d528114ea9f7d72d1298dbc2fcf9952ab217",
+    "webm-vp9-vorbis.webm": "aa572f75c3f615e5d4f6d2a9f35d501c4b4dc0b1b0f086733a2b7f27025a624e",
+    "mkv-hevc-main10-aac.mkv": "8971c412c033e6b4fafdc2703bd1f4b9c7cb3d01bcedecff8eed3daf150d2245",
+    "mkv-avc-ac3-51.mkv": "18195270c5a74b210131e9b1242ba87ab22de60de185c6443751b1aec39672a3",
+    "mkv-avc-aac-no-cues.mkv": "3b385143133b96604f8b108aa9e129eb96b46576a506d21e4abb51f29c4c3987",
+    "truncated.mp4": "b1c35f1e6d75af66f96c70ff2572346caa6812dee411ad1134cffb50e33fba5c",
+    "mkv-avc-opus.mkv": "918636a0ec494830433e56ecd30ff51a729f45a24d25edb93df14e22bc7166a9",
+    "mkv-avc-opus-silk.mkv": "a2a16aaaf4dec4fcbed0bfca14341c0962771e50aec0efe984259ac2f3f2e08f",
+    "mkv-avc-opus-hybrid.mkv": "ada9695f11eed67aa58ce94f6a78af5e018e6e78ff5a01c331c4af84c647e730",
+    "mkv-avc-vorbis.mkv": "6f22cd9a60abda136bb332e37f70044977892d3cf40b10acdd7629e68054b2e6",
+    "ps-avc-mp3.mpg": "5e5ed0185f7cf102a89aaaad21f2b110342f6268c2fe067619213a9a76de5f26"
+  },
+  "installations": {
+    "continuous": {
+      "apk": "long",
+      "source": "baseline",
+      "activityTemplateSha256": "13817132494bbddba3d85d1916ae21cba0bb509f47a9d00f3b9ab159ac418e3b",
+      "sha256": "44e44bd03cb6d9642392c3cd68a836e4aece782b4d21d04c6e990b10f63e8655",
+      "absentBefore": true,
+      "absentAfter": true
+    },
+    "continuous-trial": {
+      "apk": "trial",
+      "source": "diagnostic",
+      "activityTemplateSha256": "13817132494bbddba3d85d1916ae21cba0bb509f47a9d00f3b9ab159ac418e3b",
+      "sha256": "b28414170744c6ee29ef7119568498be7efc0f0808a65386a60791a2fee67cc2",
+      "absentBefore": true,
+      "absentAfter": true,
+      "temporaryEngineSha256": "d6d9b5e8bdbbd296cb35aba69fea831fc9a1c6066642be51bd179f3fb14795e3"
+    },
+    "continuous-paced": {
+      "apk": "paced",
+      "source": "revised",
+      "activityTemplateSha256": "13817132494bbddba3d85d1916ae21cba0bb509f47a9d00f3b9ab159ac418e3b",
+      "sha256": "0fd353a9720708898ceb4f280b852ac031a5954ca786e59f0eb8052286901675",
+      "absentBefore": true,
+      "absentAfter": true
+    },
+    "suite": {
+      "apk": "checks",
+      "source": "baseline",
+      "activityTemplateSha256": "13817132494bbddba3d85d1916ae21cba0bb509f47a9d00f3b9ab159ac418e3b",
+      "sha256": "7a5fb4e30981f6806d60357d828bfae9ea17b607556f3b126886056d0ae703cd",
+      "absentBefore": true,
+      "absentAfter": true,
+      "entrySha256": "1d2039f7b44109f55e241ea7ff1fe09cf7726a0bf42d83d6354442018b498529"
+    },
+    "soak": {
+      "apk": "recheck",
+      "source": "revised",
+      "activityTemplateSha256": "2137275b6f5998fa6571fc91612779da2786cd42d59a0d4d5790c85982f76d5b",
+      "sha256": "22bb0a0127af9c5b3305f55a85f3a8c729b2f6dc5a4296ebf5135082e2d82409",
+      "absentBefore": true,
+      "absentAfter": true,
+      "entrySha256": "0cab2795fd0b02881b9ec0adadda4d58fe423405ccb515e4dff9f11f2cc409c2"
+    },
+    "verify": {
+      "apk": "indexed",
+      "source": "firstMatroskaAttempt",
+      "activityTemplateSha256": "2137275b6f5998fa6571fc91612779da2786cd42d59a0d4d5790c85982f76d5b",
+      "sha256": "4b3ad4d7ac5f91df27102a434afeadb8aa01fbc937fac4962a83b91ca7184347",
+      "absentBefore": true,
+      "absentAfter": true,
+      "entrySha256": "71a89c54a2c2793cfd978befdef74361f229c5f195a3e7a60ee41322a63125ae"
+    },
+    "finalcases": {
+      "apk": "eof",
+      "source": "final",
+      "activityTemplateSha256": "2137275b6f5998fa6571fc91612779da2786cd42d59a0d4d5790c85982f76d5b",
+      "sha256": "bba4f01e7a683dabe74e8af56b7f0c5f7e0f3815df6df3648714fbeb1e581cb9",
+      "absentBefore": true,
+      "absentAfter": true,
+      "entrySha256": "71a89c54a2c2793cfd978befdef74361f229c5f195a3e7a60ee41322a63125ae"
+    },
+    "feedback": {
+      "apk": "seek",
+      "source": "revised",
+      "activityTemplateSha256": "13817132494bbddba3d85d1916ae21cba0bb509f47a9d00f3b9ab159ac418e3b",
+      "sha256": "7cb1e7e2312bbba5de6ce11ea3ce28ea0b3345bcba56e48a536303a021a6d6f8",
+      "absentBefore": true,
+      "absentAfter": true,
+      "entrySha256": "ce696205ae4a2b4a3b0f0180ebeb021f134bb90752e05bd833f5cd208dd53c40"
+    }
+  },
+  "continuous": {
+    "continuous-720": {
+      "sharedService": {
+        "samples": 62,
+        "peakPssKiB": 64783,
+        "averageCpuPercent": 98.52
+      },
+      "requests": [
+        {
+          "variant": "av1-1280x720-30",
+          "status": 200,
+          "start": 0,
+          "end": 217065124,
+          "method": "GET",
+          "sent": 217065125
+        }
+      ],
+      "mediaSha256": "0cebbc0d568d944a3f45aefba5cd121eb81cb20cc62d8c62cc87253045933f9d",
+      "decoder": "c2.android.av1-dav1d.decoder",
+      "frames": 18000,
+      "exactPacketPts": true,
+      "durationMs": 600400,
+      "elapsedMs": 596071,
+      "positionMs": 600390,
+      "speed": 1.00724,
+      "minIntervalSpeed": 0.9136,
+      "longestSlowRun": 0,
+      "samples": 119,
+      "networkBytes": 217065125,
+      "cpuPercent": 49.71,
+      "maxThermal": 0,
+      "peakPssKiB": 116210,
+      "p99FrameIntervalMs": 56.0,
+      "maxFrameIntervalMs": 274,
+      "over150ms": 0,
+      "p95AbsSkewMs": 37.667,
+      "maxAbsSkewMs": 122.0,
+      "peakSampleCpuPercent": 54.29,
+      "headNondecreasing": true,
+      "within70ms": 17970,
+      "longIntervalsOver150ms": 30
+    },
+    "continuous-1080": {
+      "sharedService": {
+        "samples": 63,
+        "peakPssKiB": 111172,
+        "averageCpuPercent": 117.96
+      },
+      "requests": [
+        {
+          "variant": "av1-1920x1080-2997",
+          "status": 200,
+          "start": 0,
+          "end": 420416702,
+          "method": "GET",
+          "sent": 420416703
+        }
+      ],
+      "mediaSha256": "2ff6df7af4922b59848b38655084ade5a9563aaa339a5a8e01c9529072627c6b",
+      "decoder": "c2.android.av1-dav1d.decoder",
+      "frames": 18000,
+      "exactPacketPts": true,
+      "durationMs": 600943,
+      "elapsedMs": 605656,
+      "positionMs": 600943,
+      "speed": 0.99221,
+      "minIntervalSpeed": 0.8726,
+      "longestSlowRun": 1,
+      "samples": 121,
+      "networkBytes": 420416703,
+      "cpuPercent": 48.92,
+      "maxThermal": 0,
+      "peakPssKiB": 113019,
+      "p99FrameIntervalMs": 99.0,
+      "maxFrameIntervalMs": 424,
+      "over150ms": 69,
+      "p95AbsSkewMs": 126.0,
+      "maxAbsSkewMs": 176.0,
+      "peakSampleCpuPercent": 55.62,
+      "headNondecreasing": true,
+      "within70ms": 10982,
+      "longIntervalsOver150ms": 28
+    },
+    "continuous-trial-1080": {
+      "sharedService": {
+        "samples": 27,
+        "peakPssKiB": 104652,
+        "averageCpuPercent": 106.74
+      },
+      "requests": [
+        {
+          "variant": "av1-1920x1080-2997",
+          "status": 200,
+          "start": 0,
+          "end": 420416702,
+          "method": "GET",
+          "sent": 420416703
+        }
+      ],
+      "mediaSha256": "2ff6df7af4922b59848b38655084ade5a9563aaa339a5a8e01c9529072627c6b",
+      "frames": 7165,
+      "completedTrial": true,
+      "peakSampleCpuPercent": 55.25,
+      "headNondecreasing": true,
+      "within70ms": 5631,
+      "longIntervalsOver150ms": 12,
+      "phases": [
+        {
+          "second": 0,
+          "experiment": false,
+          "frames": 1798,
+          "p95AbsSkewMs": 115.0,
+          "maxAbsSkewMs": 163.666,
+          "over150ms": 3,
+          "pressure": 733,
+          "creditMs": 0,
+          "extraDelayMs": 280,
+          "medianInputLeadWhenLagOver90Ms": 73.334
+        },
+        {
+          "second": 60,
+          "experiment": true,
+          "frames": 1797,
+          "p95AbsSkewMs": 89.666,
+          "maxAbsSkewMs": 154.666,
+          "over150ms": 1,
+          "pressure": 1710,
+          "creditMs": 1386,
+          "extraDelayMs": 1560,
+          "medianInputLeadWhenLagOver90Ms": 82.0005
+        },
+        {
+          "second": 120,
+          "experiment": false,
+          "frames": 1797,
+          "p95AbsSkewMs": 128.666,
+          "maxAbsSkewMs": 162.333,
+          "over150ms": 7,
+          "pressure": 1797,
+          "creditMs": 0,
+          "extraDelayMs": 513,
+          "medianInputLeadWhenLagOver90Ms": 74.667
+        },
+        {
+          "second": 180,
+          "experiment": true,
+          "frames": 1773,
+          "p95AbsSkewMs": 90.2,
+          "maxAbsSkewMs": 143.333,
+          "over150ms": 0,
+          "pressure": 1778,
+          "creditMs": 1686,
+          "extraDelayMs": 1501,
+          "medianInputLeadWhenLagOver90Ms": 87.0
+        }
+      ]
+    },
+    "continuous-paced-1080": {
+      "sharedService": {
+        "samples": 63,
+        "peakPssKiB": 107669,
+        "averageCpuPercent": 114.02
+      },
+      "requests": [
+        {
+          "variant": "av1-1920x1080-2997",
+          "status": 200,
+          "start": 0,
+          "end": 420416702,
+          "method": "GET",
+          "sent": 420416703
+        }
+      ],
+      "mediaSha256": "2ff6df7af4922b59848b38655084ade5a9563aaa339a5a8e01c9529072627c6b",
+      "decoder": "c2.android.av1-dav1d.decoder",
+      "frames": 18000,
+      "exactPacketPts": true,
+      "durationMs": 600943,
+      "elapsedMs": 602743,
+      "positionMs": 600943,
+      "speed": 0.99701,
+      "minIntervalSpeed": 0.8958,
+      "longestSlowRun": 1,
+      "samples": 121,
+      "networkBytes": 420416703,
+      "cpuPercent": 51.68,
+      "maxThermal": 0,
+      "peakPssKiB": 118167,
+      "p99FrameIntervalMs": 97.0,
+      "maxFrameIntervalMs": 424,
+      "over150ms": 3,
+      "p95AbsSkewMs": 62.0,
+      "maxAbsSkewMs": 159.666,
+      "peakSampleCpuPercent": 56.2,
+      "headNondecreasing": true,
+      "within70ms": 17289,
+      "longIntervalsOver150ms": 46
+    }
+  },
+  "scenarios": {
+    "suite/abr-dash-fast": {
+      "passed": true,
+      "elapsedMs": 32973,
+      "started": {
+        "elapsedMs": 524,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 40000,
+        "audio": true
+      },
+      "profile": "weak-repeat-disconnect-v1",
+      "profileSha256": "38fdd6131e1199eeee1016ef3c0b132559b0d10f35852418092ff3e5d74245ff",
+      "phaseBoundariesMs": [
+        0,
+        7000,
+        11000,
+        12200,
+        19000,
+        20200,
+        24000
+      ],
+      "phaseBytes": [
+        1197146,
+        128166,
+        0,
+        209439,
+        1024,
+        111577,
+        402577
+      ],
+      "requests": 116,
+      "outcomes": {
+        "complete": 112,
+        "disconnected": 4
+      },
+      "clean": true,
+      "finalSample": {
+        "elapsedMs": 32903,
+        "positionMs": 40000,
+        "status": "completed",
+        "width": null,
+        "selected": [
+          640
+        ],
+        "bufferMs": 0,
+        "rebuffers": 0,
+        "rebufferMs": 0
+      },
+      "peakRebuffers": 0,
+      "visible": 125,
+      "changes": [
+        640,
+        320,
+        640
+      ],
+      "mismatches": 0
+    },
+    "suite/abr-dash-normal": {
+      "passed": true,
+      "elapsedMs": 40752,
+      "started": {
+        "elapsedMs": 479,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 40000,
+        "audio": true
+      },
+      "profile": "down-and-recover-v1",
+      "profileSha256": "4e4f256c59465f4a573d6ab1c48f7a7571294638025088d0cddba9325f5032ea",
+      "phaseBoundariesMs": [
+        0,
+        10000,
+        25000
+      ],
+      "phaseBytes": [
+        997387,
+        478175,
+        608926
+      ],
+      "requests": 112,
+      "outcomes": {
+        "complete": 112
+      },
+      "clean": true,
+      "finalSample": {
+        "elapsedMs": 40648,
+        "positionMs": 40000,
+        "status": "completed",
+        "width": null,
+        "selected": [
+          640
+        ],
+        "bufferMs": 0,
+        "rebuffers": 0,
+        "rebufferMs": 0
+      },
+      "peakRebuffers": 0,
+      "visible": 156,
+      "changes": [
+        640,
+        320,
+        640
+      ],
+      "mismatches": 0
+    },
+    "suite/abr-hls-fast": {
+      "passed": true,
+      "elapsedMs": 33247,
+      "started": {
+        "elapsedMs": 538,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 40000,
+        "audio": true
+      },
+      "profile": "weak-repeat-disconnect-v1",
+      "profileSha256": "38fdd6131e1199eeee1016ef3c0b132559b0d10f35852418092ff3e5d74245ff",
+      "phaseBoundariesMs": [
+        0,
+        7000,
+        11000,
+        12200,
+        19000,
+        20200,
+        24000
+      ],
+      "phaseBytes": [
+        1187862,
+        127230,
+        0,
+        209106,
+        0,
+        110636,
+        464454
+      ],
+      "requests": 124,
+      "outcomes": {
+        "complete": 118,
+        "disconnected": 6
+      },
+      "clean": true,
+      "finalSample": {
+        "elapsedMs": 33168,
+        "positionMs": 40095,
+        "status": "completed",
+        "width": 640,
+        "selected": [
+          640
+        ],
+        "bufferMs": 0,
+        "rebuffers": 0,
+        "rebufferMs": 0
+      },
+      "peakRebuffers": 0,
+      "visible": 130,
+      "changes": [
+        640,
+        320,
+        640
+      ],
+      "mismatches": 0
+    },
+    "suite/abr-hls-normal": {
+      "passed": true,
+      "elapsedMs": 41099,
+      "started": {
+        "elapsedMs": 567,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 40000,
+        "audio": true
+      },
+      "profile": "down-and-recover-v1",
+      "profileSha256": "4e4f256c59465f4a573d6ab1c48f7a7571294638025088d0cddba9325f5032ea",
+      "phaseBoundariesMs": [
+        0,
+        10000,
+        25000
+      ],
+      "phaseBytes": [
+        988103,
+        437159,
+        720171
+      ],
+      "requests": 118,
+      "outcomes": {
+        "complete": 118
+      },
+      "clean": true,
+      "finalSample": {
+        "elapsedMs": 40985,
+        "positionMs": 40083,
+        "status": "completed",
+        "width": 640,
+        "selected": [
+          640
+        ],
+        "bufferMs": 0,
+        "rebuffers": 0,
+        "rebufferMs": 0
+      },
+      "peakRebuffers": 0,
+      "visible": 161,
+      "changes": [
+        640,
+        320,
+        640
+      ],
+      "mismatches": 0
+    },
+    "suite/diagnostics": {
+      "passed": true,
+      "elapsedMs": 3560,
+      "started": {
+        "elapsedMs": 552,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 20021,
+        "audio": true
+      },
+      "details": [
+        {
+          "elapsedMs": 152,
+          "stage": "rejection",
+          "code": "network.http_forbidden",
+          "category": "network",
+          "scope": "command",
+          "retryable": false,
+          "redacted": true,
+          "diagnosticUnique": true,
+          "retained": true
+        },
+        {
+          "elapsedMs": 552,
+          "stage": "started",
+          "decoder": "hardware",
+          "durationMs": 20021,
+          "audio": true
+        },
+        {
+          "elapsedMs": 555,
+          "stage": "rejection",
+          "code": "policy.unsupported",
+          "category": "unsupported",
+          "scope": "command",
+          "retryable": false,
+          "redacted": true,
+          "diagnosticUnique": true,
+          "retained": true
+        },
+        {
+          "elapsedMs": 1460,
+          "stage": "budget",
+          "requests": 0,
+          "positionMs": 8632
+        },
+        {
+          "elapsedMs": 1750,
+          "stage": "rejection",
+          "code": "decoder.unavailable",
+          "category": "decoder",
+          "scope": "command",
+          "retryable": false,
+          "redacted": true,
+          "diagnosticUnique": true,
+          "retained": true
+        },
+        {
+          "elapsedMs": 2338,
+          "stage": "recovered",
+          "deltaMs": 564
+        },
+        {
+          "elapsedMs": 2660,
+          "stage": "rejection",
+          "code": "container.unsupported",
+          "category": "container",
+          "scope": "command",
+          "retryable": false,
+          "redacted": true,
+          "diagnosticUnique": true,
+          "retained": true
+        },
+        {
+          "elapsedMs": 3466,
+          "stage": "recovered",
+          "deltaMs": 665
+        }
+      ]
+    },
+    "suite/file-avi-avc-mp3": {
+      "passed": true,
+      "elapsedMs": 7838,
+      "started": {
+        "elapsedMs": 229,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 4041,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": [
+        2,
+        1,
+        0
+      ],
+      "endMs": 4032,
+      "requests": null,
+      "waitsMs": [
+        null,
+        null,
+        null
+      ]
+    },
+    "suite/file-flv-avc-mp3": {
+      "passed": true,
+      "elapsedMs": 7792,
+      "started": {
+        "elapsedMs": 210,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 4022,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": [
+        2,
+        1,
+        0
+      ],
+      "endMs": 4032,
+      "requests": null,
+      "waitsMs": [
+        null,
+        null,
+        null
+      ]
+    },
+    "suite/file-mkv-av1-opus": {
+      "passed": true,
+      "elapsedMs": 7463,
+      "started": {
+        "elapsedMs": 188,
+        "stage": "started",
+        "decoder": "software",
+        "durationMs": 4008,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": [
+        2,
+        1,
+        0
+      ],
+      "endMs": 4008,
+      "requests": null,
+      "waitsMs": [
+        null,
+        null,
+        null
+      ]
+    },
+    "suite/file-mkv-avc-aac-no-cues": {
+      "passed": false,
+      "elapsedMs": 5220,
+      "last": [
+        {
+          "elapsedMs": 3572,
+          "stage": "play",
+          "positionMs": 3244,
+          "marker": 3,
+          "rgb": 16777215
+        },
+        {
+          "elapsedMs": 5216,
+          "error": "StateError",
+          "stage": "marker",
+          "status": "idle",
+          "positionMs": 0,
+          "code": null
+        },
+        {
+          "elapsedMs": 5220,
+          "passed": false
+        }
+      ],
+      "started": {
+        "elapsedMs": 185,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 4020,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": []
+    },
+    "suite/file-mkv-avc-aac": {
+      "passed": true,
+      "elapsedMs": 8146,
+      "started": {
+        "elapsedMs": 194,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 4021,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": [
+        2,
+        1,
+        0
+      ],
+      "endMs": 4040,
+      "requests": null,
+      "waitsMs": [
+        null,
+        null,
+        null
+      ]
+    },
+    "suite/file-mkv-avc-ac3-51": {
+      "passed": true,
+      "elapsedMs": 7790,
+      "started": {
+        "elapsedMs": 313,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 4000,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": [
+        2,
+        1,
+        0
+      ],
+      "endMs": 3995,
+      "requests": null,
+      "waitsMs": [
+        null,
+        null,
+        null
+      ]
+    },
+    "suite/file-mkv-avc-dts": {
+      "passed": true,
+      "elapsedMs": 7825,
+      "started": {
+        "elapsedMs": 316,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 4000,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": [
+        2,
+        1,
+        0
+      ],
+      "endMs": 4000,
+      "requests": null,
+      "waitsMs": [
+        null,
+        null,
+        null
+      ]
+    },
+    "suite/file-mkv-avc-eac3": {
+      "passed": true,
+      "elapsedMs": 7846,
+      "started": {
+        "elapsedMs": 303,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 4000,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": [
+        2,
+        1,
+        0
+      ],
+      "endMs": 3995,
+      "requests": null,
+      "waitsMs": [
+        null,
+        null,
+        null
+      ]
+    },
+    "suite/file-mkv-avc-flac": {
+      "passed": true,
+      "elapsedMs": 7854,
+      "started": {
+        "elapsedMs": 184,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 4000,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": [
+        2,
+        1,
+        0
+      ],
+      "endMs": 4003,
+      "requests": null,
+      "waitsMs": [
+        null,
+        null,
+        null
+      ]
+    },
+    "suite/file-mkv-avc-opus-hybrid": {
+      "passed": true,
+      "elapsedMs": 7838,
+      "started": {
+        "elapsedMs": 180,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 4008,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": [
+        2,
+        1,
+        0
+      ],
+      "endMs": 4016,
+      "requests": null,
+      "waitsMs": [
+        null,
+        null,
+        null
+      ]
+    },
+    "suite/file-mkv-avc-opus-silk": {
+      "passed": true,
+      "elapsedMs": 7881,
+      "started": {
+        "elapsedMs": 193,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 4008,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": [
+        2,
+        1,
+        0
+      ],
+      "endMs": 4017,
+      "requests": null,
+      "waitsMs": [
+        null,
+        null,
+        null
+      ]
+    },
+    "suite/file-mkv-avc-opus": {
+      "passed": true,
+      "elapsedMs": 8119,
+      "started": {
+        "elapsedMs": 188,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 4008,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": [
+        2,
+        1,
+        0
+      ],
+      "endMs": 4016,
+      "requests": null,
+      "waitsMs": [
+        null,
+        null,
+        null
+      ]
+    },
+    "suite/file-mkv-avc-vorbis": {
+      "passed": true,
+      "elapsedMs": 7929,
+      "started": {
+        "elapsedMs": 178,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 4003,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": [
+        2,
+        1,
+        0
+      ],
+      "endMs": 4010,
+      "requests": null,
+      "waitsMs": [
+        null,
+        null,
+        null
+      ]
+    },
+    "suite/file-mkv-hevc-main10-aac": {
+      "passed": true,
+      "elapsedMs": 8150,
+      "started": {
+        "elapsedMs": 196,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 4021,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": [
+        2,
+        1,
+        0
+      ],
+      "endMs": 4034,
+      "requests": null,
+      "waitsMs": [
+        null,
+        null,
+        null
+      ]
+    },
+    "suite/file-mov-hevc-aac": {
+      "passed": true,
+      "elapsedMs": 8114,
+      "started": {
+        "elapsedMs": 191,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 4000,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": [
+        2,
+        1,
+        0
+      ],
+      "endMs": 4034,
+      "requests": null,
+      "waitsMs": [
+        null,
+        null,
+        null
+      ]
+    },
+    "suite/file-mp4-avc-aac": {
+      "passed": true,
+      "elapsedMs": 8067,
+      "started": {
+        "elapsedMs": 186,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 4000,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": [
+        2,
+        1,
+        0
+      ],
+      "endMs": 4033,
+      "requests": null,
+      "waitsMs": [
+        null,
+        null,
+        null
+      ]
+    },
+    "suite/file-ps-avc-mp3": {
+      "passed": true,
+      "elapsedMs": 7822,
+      "started": {
+        "elapsedMs": 184,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 4023,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": [
+        2,
+        1,
+        0
+      ],
+      "endMs": 4032,
+      "requests": null,
+      "waitsMs": [
+        null,
+        null,
+        null
+      ]
+    },
+    "suite/file-ts-avc-ac3": {
+      "passed": true,
+      "elapsedMs": 7804,
+      "started": {
+        "elapsedMs": 305,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 4005,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": [
+        2,
+        1,
+        0
+      ],
+      "endMs": 4000,
+      "requests": null,
+      "waitsMs": [
+        null,
+        null,
+        null
+      ]
+    },
+    "suite/file-webm-vp9-opus": {
+      "passed": true,
+      "elapsedMs": 7878,
+      "started": {
+        "elapsedMs": 203,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 4008,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": [
+        2,
+        1,
+        0
+      ],
+      "endMs": 4009,
+      "requests": null,
+      "waitsMs": [
+        null,
+        null,
+        null
+      ]
+    },
+    "suite/file-webm-vp9-vorbis": {
+      "passed": true,
+      "elapsedMs": 7873,
+      "started": {
+        "elapsedMs": 204,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 4021,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": [
+        2,
+        1,
+        0
+      ],
+      "endMs": 4036,
+      "requests": null,
+      "waitsMs": [
+        null,
+        null,
+        null
+      ]
+    },
+    "suite/http-avi-avc-mp3": {
+      "passed": true,
+      "elapsedMs": 7860,
+      "started": {
+        "elapsedMs": 253,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 4041,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": [
+        2,
+        1,
+        0
+      ],
+      "endMs": 4032,
+      "requests": 8,
+      "waitsMs": [
+        null,
+        null,
+        null
+      ]
+    },
+    "suite/http-flv-avc-mp3": {
+      "passed": true,
+      "elapsedMs": 7859,
+      "started": {
+        "elapsedMs": 217,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 4022,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": [
+        2,
+        1,
+        0
+      ],
+      "endMs": 4032,
+      "requests": 4,
+      "waitsMs": [
+        null,
+        null,
+        null
+      ]
+    },
+    "suite/http-mkv-av1-opus": {
+      "passed": true,
+      "elapsedMs": 7594,
+      "started": {
+        "elapsedMs": 217,
+        "stage": "started",
+        "decoder": "software",
+        "durationMs": 4008,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": [
+        2,
+        1,
+        0
+      ],
+      "endMs": 4008,
+      "requests": 7,
+      "waitsMs": [
+        null,
+        null,
+        null
+      ]
+    },
+    "suite/http-mkv-avc-aac-no-cues": {
+      "passed": false,
+      "elapsedMs": 5238,
+      "last": [
+        {
+          "elapsedMs": 3584,
+          "stage": "play",
+          "positionMs": 3189,
+          "marker": 3,
+          "rgb": 16777215
+        },
+        {
+          "elapsedMs": 5233,
+          "error": "StateError",
+          "stage": "marker",
+          "status": "idle",
+          "positionMs": 0,
+          "code": null
+        },
+        {
+          "elapsedMs": 5238,
+          "passed": false
+        }
+      ],
+      "started": {
+        "elapsedMs": 258,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 4020,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": []
+    },
+    "suite/http-mkv-avc-aac": {
+      "passed": true,
+      "elapsedMs": 8209,
+      "started": {
+        "elapsedMs": 197,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 4021,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": [
+        2,
+        1,
+        0
+      ],
+      "endMs": 4040,
+      "requests": 6,
+      "waitsMs": [
+        null,
+        null,
+        null
+      ]
+    },
+    "suite/http-mkv-avc-ac3-51": {
+      "passed": true,
+      "elapsedMs": 7935,
+      "started": {
+        "elapsedMs": 396,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 4000,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": [
+        2,
+        1,
+        0
+      ],
+      "endMs": 3995,
+      "requests": 7,
+      "waitsMs": [
+        null,
+        null,
+        null
+      ]
+    },
+    "suite/http-mkv-avc-dts": {
+      "passed": true,
+      "elapsedMs": 7949,
+      "started": {
+        "elapsedMs": 365,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 4000,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": [
+        2,
+        1,
+        0
+      ],
+      "endMs": 4000,
+      "requests": 7,
+      "waitsMs": [
+        null,
+        null,
+        null
+      ]
+    },
+    "suite/http-mkv-avc-eac3": {
+      "passed": true,
+      "elapsedMs": 7833,
+      "started": {
+        "elapsedMs": 364,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 4000,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": [
+        2,
+        1,
+        0
+      ],
+      "endMs": 3995,
+      "requests": 7,
+      "waitsMs": [
+        null,
+        null,
+        null
+      ]
+    },
+    "suite/http-mkv-avc-flac": {
+      "passed": true,
+      "elapsedMs": 8167,
+      "started": {
+        "elapsedMs": 231,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 4000,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": [
+        2,
+        1,
+        0
+      ],
+      "endMs": 4001,
+      "requests": 6,
+      "waitsMs": [
+        null,
+        null,
+        null
+      ]
+    },
+    "suite/http-mkv-avc-opus-hybrid": {
+      "passed": true,
+      "elapsedMs": 8075,
+      "started": {
+        "elapsedMs": 237,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 4008,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": [
+        2,
+        1,
+        0
+      ],
+      "endMs": 4016,
+      "requests": 6,
+      "waitsMs": [
+        null,
+        null,
+        null
+      ]
+    },
+    "suite/http-mkv-avc-opus-silk": {
+      "passed": true,
+      "elapsedMs": 8199,
+      "started": {
+        "elapsedMs": 251,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 4008,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": [
+        2,
+        1,
+        0
+      ],
+      "endMs": 4009,
+      "requests": 6,
+      "waitsMs": [
+        null,
+        null,
+        null
+      ]
+    },
+    "suite/http-mkv-avc-opus": {
+      "passed": true,
+      "elapsedMs": 8090,
+      "started": {
+        "elapsedMs": 275,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 4008,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": [
+        2,
+        1,
+        0
+      ],
+      "endMs": 4012,
+      "requests": 6,
+      "waitsMs": [
+        null,
+        null,
+        null
+      ]
+    },
+    "suite/http-mkv-avc-vorbis": {
+      "passed": true,
+      "elapsedMs": 8192,
+      "started": {
+        "elapsedMs": 255,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 4003,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": [
+        2,
+        1,
+        0
+      ],
+      "endMs": 4010,
+      "requests": 6,
+      "waitsMs": [
+        null,
+        null,
+        null
+      ]
+    },
+    "suite/http-mkv-hevc-main10-aac": {
+      "passed": true,
+      "elapsedMs": 8138,
+      "started": {
+        "elapsedMs": 251,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 4021,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": [
+        2,
+        1,
+        0
+      ],
+      "endMs": 4033,
+      "requests": 6,
+      "waitsMs": [
+        null,
+        null,
+        null
+      ]
+    },
+    "suite/http-mov-hevc-aac": {
+      "passed": true,
+      "elapsedMs": 8116,
+      "started": {
+        "elapsedMs": 211,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 4000,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": [
+        2,
+        1,
+        0
+      ],
+      "endMs": 4037,
+      "requests": 4,
+      "waitsMs": [
+        null,
+        null,
+        null
+      ]
+    },
+    "suite/http-mp4-avc-aac": {
+      "passed": true,
+      "elapsedMs": 7917,
+      "started": {
+        "elapsedMs": 197,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 4000,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": [
+        2,
+        1,
+        0
+      ],
+      "endMs": 4038,
+      "requests": 4,
+      "waitsMs": [
+        null,
+        null,
+        null
+      ]
+    },
+    "suite/http-ps-avc-mp3": {
+      "passed": true,
+      "elapsedMs": 7923,
+      "started": {
+        "elapsedMs": 249,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 4023,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": [
+        2,
+        1,
+        0
+      ],
+      "endMs": 4032,
+      "requests": 11,
+      "waitsMs": [
+        null,
+        null,
+        null
+      ]
+    },
+    "suite/http-ts-avc-ac3": {
+      "passed": true,
+      "elapsedMs": 7775,
+      "started": {
+        "elapsedMs": 359,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 4005,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": [
+        2,
+        1,
+        0
+      ],
+      "endMs": 4000,
+      "requests": 13,
+      "waitsMs": [
+        null,
+        null,
+        null
+      ]
+    },
+    "suite/http-webm-vp9-opus": {
+      "passed": true,
+      "elapsedMs": 7842,
+      "started": {
+        "elapsedMs": 219,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 4008,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": [
+        2,
+        1,
+        0
+      ],
+      "endMs": 4013,
+      "requests": 6,
+      "waitsMs": [
+        null,
+        null,
+        null
+      ]
+    },
+    "suite/http-webm-vp9-vorbis": {
+      "passed": true,
+      "elapsedMs": 7904,
+      "started": {
+        "elapsedMs": 239,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 4021,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": [
+        2,
+        1,
+        0
+      ],
+      "endMs": 4038,
+      "requests": 6,
+      "waitsMs": [
+        null,
+        null,
+        null
+      ]
+    },
+    "suite/live-auto": {
+      "passed": false,
+      "elapsedMs": 32667,
+      "last": [
+        {
+          "elapsedMs": 32575,
+          "mode": "smoothPlayback",
+          "resumeMs": 18134,
+          "status": "playing",
+          "positionMs": 0,
+          "headMs": 21080,
+          "rgb": 255,
+          "offsetMs": null,
+          "rebuffers": 0
+        },
+        {
+          "elapsedMs": 32576,
+          "error": "StateError",
+          "stage": "live output",
+          "status": "playing",
+          "positionMs": 0,
+          "code": null
+        },
+        {
+          "elapsedMs": 32667,
+          "passed": false
+        }
+      ],
+      "started": {
+        "elapsedMs": 253,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 2026,
+        "audio": true
+      },
+      "clean": true,
+      "modes": [
+        {
+          "elapsedMs": 14441,
+          "mode": "smoothPlayback",
+          "oldLast": 4,
+          "newFirst": 10,
+          "pauseMs": 11143,
+          "firstSampleMs": 1023,
+          "lastSampleMs": 18134,
+          "netClockDeltaMs": 17048,
+          "uniqueSamples": 1,
+          "last": {
+            "elapsedMs": 32575,
+            "mode": "smoothPlayback",
+            "resumeMs": 18134,
+            "status": "playing",
+            "positionMs": 0,
+            "headMs": 21080,
+            "rgb": 255,
+            "offsetMs": null,
+            "rebuffers": 0
+          }
+        }
+      ],
+      "segments": 33,
+      "lastSegment": 32,
+      "fixtureSha256": "cfe009b1b03b6cacf4ae9f037eed4441a32b99508d4fabccb429bea439cf570b"
+    },
+    "suite/live-explicit": {
+      "passed": false,
+      "elapsedMs": 33111,
+      "last": [
+        {
+          "elapsedMs": 33012,
+          "mode": "smoothPlayback",
+          "resumeMs": 18128,
+          "status": "playing",
+          "positionMs": 0,
+          "headMs": 21161,
+          "rgb": 255,
+          "offsetMs": null,
+          "rebuffers": 0
+        },
+        {
+          "elapsedMs": 33013,
+          "error": "StateError",
+          "stage": "live output",
+          "status": "playing",
+          "positionMs": 0,
+          "code": null
+        },
+        {
+          "elapsedMs": 33111,
+          "passed": false
+        }
+      ],
+      "started": {
+        "elapsedMs": 252,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 2026,
+        "audio": true
+      },
+      "clean": true,
+      "modes": [
+        {
+          "elapsedMs": 14883,
+          "mode": "smoothPlayback",
+          "oldLast": 4,
+          "newFirst": 10,
+          "pauseMs": 11551,
+          "firstSampleMs": 1012,
+          "lastSampleMs": 18128,
+          "netClockDeltaMs": 17047,
+          "uniqueSamples": 1,
+          "last": {
+            "elapsedMs": 33012,
+            "mode": "smoothPlayback",
+            "resumeMs": 18128,
+            "status": "playing",
+            "positionMs": 0,
+            "headMs": 21161,
+            "rgb": 255,
+            "offsetMs": null,
+            "rebuffers": 0
+          }
+        }
+      ],
+      "segments": 34,
+      "lastSegment": 33,
+      "fixtureSha256": "cfe009b1b03b6cacf4ae9f037eed4441a32b99508d4fabccb429bea439cf570b"
+    },
+    "suite/rtmp-short": {
+      "passed": true,
+      "elapsedMs": 63905,
+      "started": {
+        "elapsedMs": 2263,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": null,
+        "audio": true
+      },
+      "peer": {
+        "accepted": 3,
+        "closed": 3,
+        "active": 0,
+        "heldBytes": 0,
+        "peakHeldBytes": 14331,
+        "errors": [],
+        "outcome": {
+          "kind": "success",
+          "commandExitCode": 0
+        }
+      },
+      "clean": true,
+      "retries": [
+        {
+          "elapsedMs": 25534,
+          "retry": 1,
+          "delayMs": 500,
+          "code": "network.rtmp_disconnected"
+        },
+        {
+          "elapsedMs": 45494,
+          "retry": 2,
+          "delayMs": 1000,
+          "code": "network.rtmp_disconnected"
+        }
+      ],
+      "operations": [
+        {
+          "elapsedMs": 2272,
+          "op": "stats",
+          "active": 1,
+          "accepted": 1,
+          "closed": 0
+        },
+        {
+          "elapsedMs": 12444,
+          "op": "hold",
+          "active": 1,
+          "accepted": 1,
+          "closed": 0
+        },
+        {
+          "elapsedMs": 12801,
+          "op": "release",
+          "active": 1,
+          "accepted": 1,
+          "closed": 0
+        },
+        {
+          "elapsedMs": 24513,
+          "op": "drop",
+          "active": 1,
+          "accepted": 1,
+          "closed": 0
+        },
+        {
+          "elapsedMs": 29629,
+          "op": "stats",
+          "active": 1,
+          "accepted": 2,
+          "closed": 1
+        },
+        {
+          "elapsedMs": 44551,
+          "op": "drop",
+          "active": 1,
+          "accepted": 2,
+          "closed": 1
+        },
+        {
+          "elapsedMs": 49896,
+          "op": "stats",
+          "active": 1,
+          "accepted": 3,
+          "closed": 2
+        },
+        {
+          "elapsedMs": 63891,
+          "op": "stats",
+          "active": 0,
+          "accepted": 3,
+          "closed": 3
+        }
+      ],
+      "finalSample": {
+        "elapsedMs": 62230,
+        "ms": 59957,
+        "positionMs": 14124,
+        "status": "playing",
+        "rgb": 255,
+        "reconnects": 2,
+        "rebuffers": 2,
+        "rebufferMs": 4456,
+        "dropped": 0,
+        "underruns": 0
+      },
+      "samples": 97,
+      "uniqueSamples": 8,
+      "statuses": {
+        "playing": 97
+      },
+      "app": {
+        "seconds": 50.715,
+        "avgPercent": 51.67,
+        "peakPssKiB": 108716,
+        "samples": 11
+      },
+      "peakThermal": 0
+    },
+    "suite/rtmp-stall": {
+      "passed": true,
+      "elapsedMs": 63092,
+      "started": {
+        "elapsedMs": 1448,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": null,
+        "audio": true
+      },
+      "peer": {
+        "accepted": 3,
+        "closed": 3,
+        "active": 0,
+        "heldBytes": 0,
+        "peakHeldBytes": 634470,
+        "errors": [],
+        "outcome": {
+          "kind": "success",
+          "commandExitCode": 0
+        }
+      },
+      "clean": true,
+      "retries": [
+        {
+          "elapsedMs": 26637,
+          "retry": 1,
+          "delayMs": 500,
+          "code": "network.rtmp_disconnected"
+        },
+        {
+          "elapsedMs": 44560,
+          "retry": 2,
+          "delayMs": 1000,
+          "code": "network.rtmp_disconnected"
+        }
+      ],
+      "operations": [
+        {
+          "elapsedMs": 1456,
+          "op": "stats",
+          "active": 1,
+          "accepted": 1,
+          "closed": 0
+        },
+        {
+          "elapsedMs": 11619,
+          "op": "hold",
+          "active": 1,
+          "accepted": 1,
+          "closed": 0
+        },
+        {
+          "elapsedMs": 12555,
+          "op": "stats",
+          "active": 1,
+          "accepted": 1,
+          "closed": 0
+        },
+        {
+          "elapsedMs": 26643,
+          "op": "release",
+          "active": 0,
+          "accepted": 1,
+          "closed": 1
+        },
+        {
+          "elapsedMs": 28779,
+          "op": "stats",
+          "active": 1,
+          "accepted": 2,
+          "closed": 1
+        },
+        {
+          "elapsedMs": 43683,
+          "op": "drop",
+          "active": 1,
+          "accepted": 2,
+          "closed": 1
+        },
+        {
+          "elapsedMs": 49050,
+          "op": "stats",
+          "active": 1,
+          "accepted": 3,
+          "closed": 2
+        },
+        {
+          "elapsedMs": 63078,
+          "op": "stats",
+          "active": 0,
+          "accepted": 3,
+          "closed": 3
+        }
+      ],
+      "finalSample": {
+        "elapsedMs": 61424,
+        "ms": 59967,
+        "positionMs": 14210,
+        "status": "playing",
+        "rgb": 255,
+        "reconnects": 2,
+        "rebuffers": 2,
+        "rebufferMs": 18686,
+        "dropped": 0,
+        "underruns": 0
+      },
+      "samples": 74,
+      "uniqueSamples": 8,
+      "statuses": {
+        "playing": 74
+      },
+      "app": {
+        "seconds": 50.697,
+        "avgPercent": 41.71,
+        "peakPssKiB": 109052,
+        "samples": 9
+      },
+      "peakThermal": 0
+    },
+    "soak/diagnostics": {
+      "passed": true,
+      "elapsedMs": 3232,
+      "started": {
+        "elapsedMs": 292,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 20021,
+        "seekable": true,
+        "audio": true
+      },
+      "details": [
+        {
+          "elapsedMs": 75,
+          "stage": "rejection",
+          "code": "network.http_forbidden",
+          "category": "network",
+          "scope": "command",
+          "retryable": false,
+          "redacted": true,
+          "diagnosticUnique": true,
+          "retained": true
+        },
+        {
+          "elapsedMs": 292,
+          "stage": "started",
+          "decoder": "hardware",
+          "durationMs": 20021,
+          "seekable": true,
+          "audio": true
+        },
+        {
+          "elapsedMs": 295,
+          "stage": "rejection",
+          "code": "policy.unsupported",
+          "category": "unsupported",
+          "scope": "command",
+          "retryable": false,
+          "redacted": true,
+          "diagnosticUnique": true,
+          "retained": true
+        },
+        {
+          "elapsedMs": 1101,
+          "stage": "budget",
+          "requests": 0,
+          "positionMs": 8543
+        },
+        {
+          "elapsedMs": 1374,
+          "stage": "rejection",
+          "code": "decoder.unavailable",
+          "category": "decoder",
+          "scope": "command",
+          "retryable": false,
+          "redacted": true,
+          "diagnosticUnique": true,
+          "retained": true
+        },
+        {
+          "elapsedMs": 1994,
+          "stage": "recovered",
+          "deltaMs": 517
+        },
+        {
+          "elapsedMs": 2320,
+          "stage": "rejection",
+          "code": "container.unsupported",
+          "category": "container",
+          "scope": "command",
+          "retryable": false,
+          "redacted": true,
+          "diagnosticUnique": true,
+          "retained": true
+        },
+        {
+          "elapsedMs": 3125,
+          "stage": "recovered",
+          "deltaMs": 674
+        }
+      ]
+    },
+    "soak/file-mkv-avc-aac-no-cues": {
+      "passed": true,
+      "elapsedMs": 11310,
+      "started": {
+        "elapsedMs": 399,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 4020,
+        "seekable": false,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": [
+        2,
+        1,
+        0
+      ],
+      "endMs": 4037,
+      "requests": null,
+      "waitsMs": [
+        2080,
+        1253,
+        89
+      ]
+    },
+    "soak/http-mkv-avc-aac-no-cues": {
+      "passed": true,
+      "elapsedMs": 11046,
+      "started": {
+        "elapsedMs": 225,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 4020,
+        "seekable": false,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": [
+        2,
+        1,
+        0
+      ],
+      "endMs": 4034,
+      "requests": 4,
+      "waitsMs": [
+        2095,
+        1266,
+        89
+      ]
+    },
+    "soak/live-auto": {
+      "passed": false,
+      "elapsedMs": 65191,
+      "last": [
+        {
+          "elapsedMs": 65042,
+          "mode": "lowLatency",
+          "resumeMs": 18255,
+          "status": "playing",
+          "positionMs": 3304,
+          "headMs": 13434,
+          "picture": 1409753857,
+          "offsetMs": null,
+          "rebuffers": 1
+        },
+        {
+          "elapsedMs": 65043,
+          "error": "StateError",
+          "stage": "live output",
+          "status": "playing",
+          "positionMs": 3304,
+          "code": null
+        },
+        {
+          "elapsedMs": 65191,
+          "passed": false
+        }
+      ],
+      "started": {
+        "elapsedMs": 242,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 2026,
+        "seekable": true,
+        "audio": true
+      },
+      "clean": true,
+      "modes": [
+        {
+          "elapsedMs": 14462,
+          "mode": "smoothPlayback",
+          "oldLast": 4,
+          "newFirst": 10,
+          "pauseMs": 11145,
+          "firstSampleMs": 1013,
+          "lastSampleMs": 18129,
+          "netClockDeltaMs": 17043,
+          "uniqueSamples": 6,
+          "last": {
+            "elapsedMs": 32592,
+            "mode": "smoothPlayback",
+            "resumeMs": 18129,
+            "status": "playing",
+            "positionMs": 0,
+            "headMs": 21085,
+            "picture": 674298750,
+            "offsetMs": null,
+            "rebuffers": 0
+          }
+        },
+        {
+          "elapsedMs": 46786,
+          "mode": "lowLatency",
+          "oldLast": 36,
+          "newFirst": 42,
+          "pauseMs": 11147,
+          "firstSampleMs": 1024,
+          "lastSampleMs": 18255,
+          "netClockDeltaMs": -12217,
+          "uniqueSamples": 6,
+          "last": {
+            "elapsedMs": 65042,
+            "mode": "lowLatency",
+            "resumeMs": 18255,
+            "status": "playing",
+            "positionMs": 3304,
+            "headMs": 13434,
+            "picture": 1409753857,
+            "offsetMs": null,
+            "rebuffers": 1
+          }
+        }
+      ],
+      "segments": 45,
+      "lastSegment": 65,
+      "fixtureSha256": "cfe009b1b03b6cacf4ae9f037eed4441a32b99508d4fabccb429bea439cf570b"
+    },
+    "soak/live-explicit": {
+      "passed": false,
+      "elapsedMs": 65085,
+      "last": [
+        {
+          "elapsedMs": 64963,
+          "mode": "lowLatency",
+          "resumeMs": 18225,
+          "status": "playing",
+          "positionMs": 3240,
+          "headMs": 13370,
+          "picture": 17783153,
+          "offsetMs": null,
+          "rebuffers": 1
+        },
+        {
+          "elapsedMs": 64964,
+          "error": "StateError",
+          "stage": "live output",
+          "status": "playing",
+          "positionMs": 3240,
+          "code": null
+        },
+        {
+          "elapsedMs": 65085,
+          "passed": false
+        }
+      ],
+      "started": {
+        "elapsedMs": 218,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 2026,
+        "seekable": true,
+        "audio": true
+      },
+      "clean": true,
+      "modes": [
+        {
+          "elapsedMs": 14395,
+          "mode": "smoothPlayback",
+          "oldLast": 4,
+          "newFirst": 10,
+          "pauseMs": 11095,
+          "firstSampleMs": 1013,
+          "lastSampleMs": 18130,
+          "netClockDeltaMs": 17050,
+          "uniqueSamples": 5,
+          "last": {
+            "elapsedMs": 32526,
+            "mode": "smoothPlayback",
+            "resumeMs": 18130,
+            "status": "playing",
+            "positionMs": 0,
+            "headMs": 21117,
+            "picture": 1231297935,
+            "offsetMs": null,
+            "rebuffers": 0
+          }
+        },
+        {
+          "elapsedMs": 46738,
+          "mode": "lowLatency",
+          "oldLast": 36,
+          "newFirst": 42,
+          "pauseMs": 11151,
+          "firstSampleMs": 1022,
+          "lastSampleMs": 18225,
+          "netClockDeltaMs": -12037,
+          "uniqueSamples": 4,
+          "last": {
+            "elapsedMs": 64963,
+            "mode": "lowLatency",
+            "resumeMs": 18225,
+            "status": "playing",
+            "positionMs": 3240,
+            "headMs": 13370,
+            "picture": 17783153,
+            "offsetMs": null,
+            "rebuffers": 1
+          }
+        }
+      ],
+      "segments": 45,
+      "lastSegment": 65,
+      "fixtureSha256": "cfe009b1b03b6cacf4ae9f037eed4441a32b99508d4fabccb429bea439cf570b"
+    },
+    "soak/rtmp-soak": {
+      "passed": true,
+      "elapsedMs": 662703,
+      "started": {
+        "elapsedMs": 1491,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": null,
+        "seekable": false,
+        "audio": true
+      },
+      "peer": {
+        "accepted": 3,
+        "closed": 3,
+        "active": 0,
+        "heldBytes": 0,
+        "peakHeldBytes": 13183,
+        "errors": [],
+        "outcome": {
+          "kind": "success",
+          "commandExitCode": 0
+        }
+      },
+      "clean": true,
+      "retries": [
+        {
+          "elapsedMs": 167321,
+          "retry": 1,
+          "delayMs": 500,
+          "code": "network.rtmp_disconnected"
+        },
+        {
+          "elapsedMs": 442255,
+          "retry": 2,
+          "delayMs": 1000,
+          "code": "network.rtmp_disconnected"
+        }
+      ],
+      "operations": [
+        {
+          "elapsedMs": 1501,
+          "op": "stats",
+          "active": 1,
+          "accepted": 1,
+          "closed": 0
+        },
+        {
+          "elapsedMs": 11670,
+          "op": "hold",
+          "active": 1,
+          "accepted": 1,
+          "closed": 0
+        },
+        {
+          "elapsedMs": 12028,
+          "op": "release",
+          "active": 1,
+          "accepted": 1,
+          "closed": 0
+        },
+        {
+          "elapsedMs": 166801,
+          "op": "drop",
+          "active": 1,
+          "accepted": 1,
+          "closed": 0
+        },
+        {
+          "elapsedMs": 171712,
+          "op": "stats",
+          "active": 1,
+          "accepted": 2,
+          "closed": 1
+        },
+        {
+          "elapsedMs": 441667,
+          "op": "drop",
+          "active": 1,
+          "accepted": 2,
+          "closed": 1
+        },
+        {
+          "elapsedMs": 447229,
+          "op": "stats",
+          "active": 1,
+          "accepted": 3,
+          "closed": 2
+        },
+        {
+          "elapsedMs": 662691,
+          "op": "stats",
+          "active": 0,
+          "accepted": 3,
+          "closed": 3
+        }
+      ],
+      "finalSample": {
+        "elapsedMs": 661051,
+        "ms": 659550,
+        "positionMs": 215949,
+        "status": "playing",
+        "picture": -1733387973,
+        "reconnects": 2,
+        "rebuffers": 2,
+        "rebufferMs": 5305,
+        "dropped": 0,
+        "underruns": 0
+      },
+      "samples": 1263,
+      "uniqueSamples": 49,
+      "statuses": {
+        "playing": 1263
+      },
+      "app": {
+        "seconds": 650.83,
+        "avgPercent": 75.26,
+        "peakPssKiB": 113652,
+        "samples": 121
+      },
+      "peakThermal": 0
+    },
+    "soak/rtmp-stall": {
+      "passed": true,
+      "elapsedMs": 63026,
+      "started": {
+        "elapsedMs": 1399,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": null,
+        "seekable": false,
+        "audio": true
+      },
+      "peer": {
+        "accepted": 3,
+        "closed": 3,
+        "active": 0,
+        "heldBytes": 0,
+        "peakHeldBytes": 634470,
+        "errors": [],
+        "outcome": {
+          "kind": "success",
+          "commandExitCode": 0
+        }
+      },
+      "clean": true,
+      "retries": [
+        {
+          "elapsedMs": 26593,
+          "retry": 1,
+          "delayMs": 500,
+          "code": "network.rtmp_disconnected"
+        },
+        {
+          "elapsedMs": 44545,
+          "retry": 2,
+          "delayMs": 1000,
+          "code": "network.rtmp_disconnected"
+        }
+      ],
+      "operations": [
+        {
+          "elapsedMs": 1408,
+          "op": "stats",
+          "active": 1,
+          "accepted": 1,
+          "closed": 0
+        },
+        {
+          "elapsedMs": 11572,
+          "op": "hold",
+          "active": 1,
+          "accepted": 1,
+          "closed": 0
+        },
+        {
+          "elapsedMs": 12524,
+          "op": "stats",
+          "active": 1,
+          "accepted": 1,
+          "closed": 0
+        },
+        {
+          "elapsedMs": 26604,
+          "op": "release",
+          "active": 0,
+          "accepted": 1,
+          "closed": 1
+        },
+        {
+          "elapsedMs": 28737,
+          "op": "stats",
+          "active": 1,
+          "accepted": 2,
+          "closed": 1
+        },
+        {
+          "elapsedMs": 43642,
+          "op": "drop",
+          "active": 1,
+          "accepted": 2,
+          "closed": 1
+        },
+        {
+          "elapsedMs": 49000,
+          "op": "stats",
+          "active": 1,
+          "accepted": 3,
+          "closed": 2
+        },
+        {
+          "elapsedMs": 63019,
+          "op": "stats",
+          "active": 0,
+          "accepted": 3,
+          "closed": 3
+        }
+      ],
+      "finalSample": {
+        "elapsedMs": 61368,
+        "ms": 59960,
+        "positionMs": 14260,
+        "status": "playing",
+        "picture": 247317567,
+        "reconnects": 2,
+        "rebuffers": 2,
+        "rebufferMs": 18634,
+        "dropped": 0,
+        "underruns": 0
+      },
+      "samples": 74,
+      "uniqueSamples": 25,
+      "statuses": {
+        "playing": 74
+      },
+      "app": {
+        "seconds": 50.697,
+        "avgPercent": 41.72,
+        "peakPssKiB": 110509,
+        "samples": 9
+      },
+      "peakThermal": 0
+    },
+    "verify/diagnostics": {
+      "passed": true,
+      "elapsedMs": 2997,
+      "started": {
+        "elapsedMs": 305,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 20021,
+        "seekable": true,
+        "audio": true
+      },
+      "details": [
+        {
+          "elapsedMs": 75,
+          "stage": "rejection",
+          "code": "network.http_forbidden",
+          "category": "network",
+          "scope": "command",
+          "retryable": false,
+          "redacted": true,
+          "diagnosticUnique": true,
+          "retained": true
+        },
+        {
+          "elapsedMs": 305,
+          "stage": "started",
+          "decoder": "hardware",
+          "durationMs": 20021,
+          "seekable": true,
+          "audio": true
+        },
+        {
+          "elapsedMs": 309,
+          "stage": "rejection",
+          "code": "policy.unsupported",
+          "category": "unsupported",
+          "scope": "command",
+          "retryable": false,
+          "redacted": true,
+          "diagnosticUnique": true,
+          "retained": true
+        },
+        {
+          "elapsedMs": 1116,
+          "stage": "budget",
+          "requests": 0,
+          "positionMs": 8551
+        },
+        {
+          "elapsedMs": 1403,
+          "stage": "rejection",
+          "code": "decoder.unavailable",
+          "category": "decoder",
+          "scope": "command",
+          "retryable": false,
+          "redacted": true,
+          "diagnosticUnique": true,
+          "retained": true
+        },
+        {
+          "elapsedMs": 2023,
+          "stage": "recovered",
+          "deltaMs": 480
+        },
+        {
+          "elapsedMs": 2299,
+          "stage": "rejection",
+          "code": "container.unsupported",
+          "category": "container",
+          "scope": "command",
+          "retryable": false,
+          "redacted": true,
+          "diagnosticUnique": true,
+          "retained": true
+        },
+        {
+          "elapsedMs": 2887,
+          "stage": "recovered",
+          "deltaMs": 462
+        }
+      ]
+    },
+    "verify/file-avi-avc-mp3": {
+      "passed": true,
+      "elapsedMs": 7832,
+      "started": {
+        "elapsedMs": 226,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 4041,
+        "seekable": true,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": [
+        2,
+        1,
+        0
+      ],
+      "endMs": 4032,
+      "requests": null,
+      "waitsMs": [
+        210,
+        129,
+        172
+      ]
+    },
+    "verify/file-flv-avc-mp3": {
+      "passed": true,
+      "elapsedMs": 7769,
+      "started": {
+        "elapsedMs": 205,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 4022,
+        "seekable": true,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": [
+        2,
+        1,
+        0
+      ],
+      "endMs": 4032,
+      "requests": null,
+      "waitsMs": [
+        127,
+        128,
+        130
+      ]
+    },
+    "verify/file-mkv-av1-opus": {
+      "passed": true,
+      "elapsedMs": 7457,
+      "started": {
+        "elapsedMs": 194,
+        "stage": "started",
+        "decoder": "software",
+        "durationMs": 4008,
+        "seekable": true,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": [
+        2,
+        1,
+        0
+      ],
+      "endMs": 4008,
+      "requests": null,
+      "waitsMs": [
+        4,
+        48,
+        46
+      ]
+    },
+    "verify/file-mkv-avc-aac-no-cues": {
+      "passed": false,
+      "elapsedMs": 3654,
+      "last": [
+        {
+          "elapsedMs": 3590,
+          "stage": "play",
+          "positionMs": 3165,
+          "marker": 3,
+          "rgb": 16777215,
+          "waitedMs": 5
+        },
+        {
+          "elapsedMs": 3650,
+          "error": "StateError",
+          "stage": "seekable",
+          "status": "idle",
+          "positionMs": 0,
+          "code": null
+        },
+        {
+          "elapsedMs": 3654,
+          "passed": false
+        }
+      ],
+      "started": {
+        "elapsedMs": 305,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 4020,
+        "seekable": false,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": []
+    },
+    "verify/file-mkv-avc-aac": {
+      "passed": true,
+      "elapsedMs": 7900,
+      "started": {
+        "elapsedMs": 177,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 4021,
+        "seekable": true,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": [
+        2,
+        1,
+        0
+      ],
+      "endMs": 4040,
+      "requests": null,
+      "waitsMs": [
+        43,
+        3,
+        85
+      ]
+    },
+    "verify/file-mkv-avc-ac3-51": {
+      "passed": true,
+      "elapsedMs": 7921,
+      "started": {
+        "elapsedMs": 317,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 4000,
+        "seekable": true,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": [
+        2,
+        1,
+        0
+      ],
+      "endMs": 3995,
+      "requests": null,
+      "waitsMs": [
+        170,
+        132,
+        253
+      ]
+    },
+    "verify/file-mkv-avc-dts": {
+      "passed": true,
+      "elapsedMs": 7915,
+      "started": {
+        "elapsedMs": 323,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 4000,
+        "seekable": true,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": [
+        2,
+        1,
+        0
+      ],
+      "endMs": 4000,
+      "requests": null,
+      "waitsMs": [
+        170,
+        132,
+        171
+      ]
+    },
+    "verify/file-mkv-avc-eac3": {
+      "passed": true,
+      "elapsedMs": 7741,
+      "started": {
+        "elapsedMs": 306,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 4000,
+        "seekable": true,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": [
+        2,
+        1,
+        0
+      ],
+      "endMs": 3995,
+      "requests": null,
+      "waitsMs": [
+        89,
+        127,
+        130
+      ]
+    },
+    "verify/file-mkv-avc-flac": {
+      "passed": true,
+      "elapsedMs": 7884,
+      "started": {
+        "elapsedMs": 189,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 4000,
+        "seekable": true,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": [
+        2,
+        1,
+        0
+      ],
+      "endMs": 4006,
+      "requests": null,
+      "waitsMs": [
+        42,
+        125,
+        88
+      ]
+    },
+    "verify/file-mkv-avc-opus-hybrid": {
+      "passed": true,
+      "elapsedMs": 8141,
+      "started": {
+        "elapsedMs": 222,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 4008,
+        "seekable": true,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": [
+        2,
+        1,
+        0
+      ],
+      "endMs": 4014,
+      "requests": null,
+      "waitsMs": [
+        46,
+        126,
+        89
+      ]
+    },
+    "verify/file-mkv-avc-opus-silk": {
+      "passed": true,
+      "elapsedMs": 7921,
+      "started": {
+        "elapsedMs": 208,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 4008,
+        "seekable": true,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": [
+        2,
+        1,
+        0
+      ],
+      "endMs": 4014,
+      "requests": null,
+      "waitsMs": [
+        45,
+        168,
+        87
+      ]
+    },
+    "verify/file-mkv-avc-opus": {
+      "passed": true,
+      "elapsedMs": 8127,
+      "started": {
+        "elapsedMs": 190,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 4008,
+        "seekable": true,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": [
+        2,
+        1,
+        0
+      ],
+      "endMs": 4012,
+      "requests": null,
+      "waitsMs": [
+        42,
+        131,
+        46
+      ]
+    },
+    "verify/file-mkv-avc-vorbis": {
+      "passed": true,
+      "elapsedMs": 7929,
+      "started": {
+        "elapsedMs": 187,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 4003,
+        "seekable": true,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": [
+        2,
+        1,
+        0
+      ],
+      "endMs": 4011,
+      "requests": null,
+      "waitsMs": [
+        126,
+        85,
+        87
+      ]
+    },
+    "verify/file-mkv-hevc-main10-aac": {
+      "passed": true,
+      "elapsedMs": 8141,
+      "started": {
+        "elapsedMs": 188,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 4021,
+        "seekable": true,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": [
+        2,
+        1,
+        0
+      ],
+      "endMs": 4042,
+      "requests": null,
+      "waitsMs": [
+        85,
+        85,
+        87
+      ]
+    },
+    "verify/file-mov-hevc-aac": {
+      "passed": true,
+      "elapsedMs": 8151,
+      "started": {
+        "elapsedMs": 199,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 4000,
+        "seekable": true,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": [
+        2,
+        1,
+        0
+      ],
+      "endMs": 4038,
+      "requests": null,
+      "waitsMs": [
+        91,
+        84,
+        84
+      ]
+    },
+    "verify/file-mp4-avc-aac": {
+      "passed": true,
+      "elapsedMs": 7826,
+      "started": {
+        "elapsedMs": 180,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 4000,
+        "seekable": true,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": [
+        2,
+        1,
+        0
+      ],
+      "endMs": 4037,
+      "requests": null,
+      "waitsMs": [
+        87,
+        43,
+        44
+      ]
+    },
+    "verify/file-ps-avc-mp3": {
+      "passed": true,
+      "elapsedMs": 7921,
+      "started": {
+        "elapsedMs": 206,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 4023,
+        "seekable": true,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": [
+        2,
+        1,
+        0
+      ],
+      "endMs": 4032,
+      "requests": null,
+      "waitsMs": [
+        212,
+        173,
+        172
+      ]
+    },
+    "verify/file-ts-avc-ac3": {
+      "passed": true,
+      "elapsedMs": 7761,
+      "started": {
+        "elapsedMs": 304,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 4005,
+        "seekable": true,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": [
+        2,
+        1,
+        0
+      ],
+      "endMs": 4000,
+      "requests": null,
+      "waitsMs": [
+        87,
+        125,
+        130
+      ]
+    },
+    "verify/file-webm-vp9-opus": {
+      "passed": true,
+      "elapsedMs": 7791,
+      "started": {
+        "elapsedMs": 194,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 4008,
+        "seekable": true,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": [
+        2,
+        1,
+        0
+      ],
+      "endMs": 4010,
+      "requests": null,
+      "waitsMs": [
+        4,
+        5,
+        84
+      ]
+    },
+    "verify/file-webm-vp9-vorbis": {
+      "passed": true,
+      "elapsedMs": 7855,
+      "started": {
+        "elapsedMs": 207,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 4021,
+        "seekable": true,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": [
+        2,
+        1,
+        0
+      ],
+      "endMs": 4033,
+      "requests": null,
+      "waitsMs": [
+        47,
+        126,
+        45
+      ]
+    },
+    "verify/http-avi-avc-mp3": {
+      "passed": true,
+      "elapsedMs": 7919,
+      "started": {
+        "elapsedMs": 261,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 4041,
+        "seekable": true,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": [
+        2,
+        1,
+        0
+      ],
+      "endMs": 4032,
+      "requests": 8,
+      "waitsMs": [
+        207,
+        170,
+        173
+      ]
+    },
+    "verify/http-flv-avc-mp3": {
+      "passed": true,
+      "elapsedMs": 7866,
+      "started": {
+        "elapsedMs": 217,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 4022,
+        "seekable": true,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": [
+        2,
+        1,
+        0
+      ],
+      "endMs": 4032,
+      "requests": 4,
+      "waitsMs": [
+        171,
+        172,
+        132
+      ]
+    },
+    "verify/http-mkv-av1-opus": {
+      "passed": true,
+      "elapsedMs": 7645,
+      "started": {
+        "elapsedMs": 228,
+        "stage": "started",
+        "decoder": "software",
+        "durationMs": 4008,
+        "seekable": true,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": [
+        2,
+        1,
+        0
+      ],
+      "endMs": 4008,
+      "requests": 7,
+      "waitsMs": [
+        46,
+        48,
+        46
+      ]
+    },
+    "verify/http-mkv-avc-aac-no-cues": {
+      "passed": false,
+      "elapsedMs": 3619,
+      "last": [
+        {
+          "elapsedMs": 3556,
+          "stage": "play",
+          "positionMs": 3240,
+          "marker": 3,
+          "rgb": 16777215,
+          "waitedMs": 5
+        },
+        {
+          "elapsedMs": 3614,
+          "error": "StateError",
+          "stage": "seekable",
+          "status": "idle",
+          "positionMs": 0,
+          "code": null
+        },
+        {
+          "elapsedMs": 3619,
+          "passed": false
+        }
+      ],
+      "started": {
+        "elapsedMs": 207,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 4020,
+        "seekable": false,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": []
+    },
+    "verify/http-mkv-avc-aac": {
+      "passed": true,
+      "elapsedMs": 7939,
+      "started": {
+        "elapsedMs": 197,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 4021,
+        "seekable": true,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": [
+        2,
+        1,
+        0
+      ],
+      "endMs": 4042,
+      "requests": 6,
+      "waitsMs": [
+        90,
+        87,
+        86
+      ]
+    },
+    "verify/http-mkv-avc-ac3-51": {
+      "passed": true,
+      "elapsedMs": 7747,
+      "started": {
+        "elapsedMs": 328,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 4000,
+        "seekable": true,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": [
+        2,
+        1,
+        0
+      ],
+      "endMs": 3995,
+      "requests": 7,
+      "waitsMs": [
+        87,
+        131,
+        131
+      ]
+    },
+    "verify/http-mkv-avc-dts": {
+      "passed": true,
+      "elapsedMs": 7915,
+      "started": {
+        "elapsedMs": 357,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 4000,
+        "seekable": true,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": [
+        2,
+        1,
+        0
+      ],
+      "endMs": 4000,
+      "requests": 7,
+      "waitsMs": [
+        127,
+        172,
+        170
+      ]
+    },
+    "verify/http-mkv-avc-eac3": {
+      "passed": true,
+      "elapsedMs": 7849,
+      "started": {
+        "elapsedMs": 338,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 4000,
+        "seekable": true,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": [
+        2,
+        1,
+        0
+      ],
+      "endMs": 3995,
+      "requests": 7,
+      "waitsMs": [
+        133,
+        131,
+        132
+      ]
+    },
+    "verify/http-mkv-avc-flac": {
+      "passed": true,
+      "elapsedMs": 7855,
+      "started": {
+        "elapsedMs": 199,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 4000,
+        "seekable": true,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": [
+        2,
+        1,
+        0
+      ],
+      "endMs": 4006,
+      "requests": 6,
+      "waitsMs": [
+        47,
+        3,
+        44
+      ]
+    },
+    "verify/http-mkv-avc-opus-hybrid": {
+      "passed": true,
+      "elapsedMs": 8137,
+      "started": {
+        "elapsedMs": 211,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 4008,
+        "seekable": true,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": [
+        2,
+        1,
+        0
+      ],
+      "endMs": 4009,
+      "requests": 6,
+      "waitsMs": [
+        45,
+        128,
+        85
+      ]
+    },
+    "verify/http-mkv-avc-opus-silk": {
+      "passed": true,
+      "elapsedMs": 7927,
+      "started": {
+        "elapsedMs": 213,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 4008,
+        "seekable": true,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": [
+        2,
+        1,
+        0
+      ],
+      "endMs": 4008,
+      "requests": 6,
+      "waitsMs": [
+        45,
+        44,
+        88
+      ]
+    },
+    "verify/http-mkv-avc-opus": {
+      "passed": true,
+      "elapsedMs": 7827,
+      "started": {
+        "elapsedMs": 197,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 4008,
+        "seekable": true,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": [
+        2,
+        1,
+        0
+      ],
+      "endMs": 4012,
+      "requests": 6,
+      "waitsMs": [
+        44,
+        127,
+        45
+      ]
+    },
+    "verify/http-mkv-avc-vorbis": {
+      "passed": true,
+      "elapsedMs": 8145,
+      "started": {
+        "elapsedMs": 201,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 4003,
+        "seekable": true,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": [
+        2,
+        1,
+        0
+      ],
+      "endMs": 4009,
+      "requests": 6,
+      "waitsMs": [
+        123,
+        84,
+        44
+      ]
+    },
+    "verify/http-mkv-hevc-main10-aac": {
+      "passed": true,
+      "elapsedMs": 8125,
+      "started": {
+        "elapsedMs": 205,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 4021,
+        "seekable": true,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": [
+        2,
+        1,
+        0
+      ],
+      "endMs": 4038,
+      "requests": 6,
+      "waitsMs": [
+        88,
+        84,
+        45
+      ]
+    },
+    "verify/http-mov-hevc-aac": {
+      "passed": true,
+      "elapsedMs": 7839,
+      "started": {
+        "elapsedMs": 191,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 4000,
+        "seekable": true,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": [
+        2,
+        1,
+        0
+      ],
+      "endMs": 4041,
+      "requests": 4,
+      "waitsMs": [
+        46,
+        84,
+        43
+      ]
+    },
+    "verify/http-mp4-avc-aac": {
+      "passed": true,
+      "elapsedMs": 8107,
+      "started": {
+        "elapsedMs": 195,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 4000,
+        "seekable": true,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": [
+        2,
+        1,
+        0
+      ],
+      "endMs": 4031,
+      "requests": 4,
+      "waitsMs": [
+        45,
+        85,
+        45
+      ]
+    },
+    "verify/http-ps-avc-mp3": {
+      "passed": true,
+      "elapsedMs": 7860,
+      "started": {
+        "elapsedMs": 231,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 4023,
+        "seekable": true,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": [
+        2,
+        1,
+        0
+      ],
+      "endMs": 4032,
+      "requests": 11,
+      "waitsMs": [
+        171,
+        131,
+        133
+      ]
+    },
+    "verify/http-ts-avc-ac3": {
+      "passed": true,
+      "elapsedMs": 7888,
+      "started": {
+        "elapsedMs": 313,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 4005,
+        "seekable": true,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": [
+        2,
+        1,
+        0
+      ],
+      "endMs": 4000,
+      "requests": 13,
+      "waitsMs": [
+        132,
+        131,
+        131
+      ]
+    },
+    "verify/http-webm-vp9-opus": {
+      "passed": true,
+      "elapsedMs": 7845,
+      "started": {
+        "elapsedMs": 208,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 4008,
+        "seekable": true,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": [
+        2,
+        1,
+        0
+      ],
+      "endMs": 4013,
+      "requests": 6,
+      "waitsMs": [
+        45,
+        126,
+        43
+      ]
+    },
+    "verify/http-webm-vp9-vorbis": {
+      "passed": true,
+      "elapsedMs": 7887,
+      "started": {
+        "elapsedMs": 211,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 4021,
+        "seekable": true,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": [
+        2,
+        1,
+        0
+      ],
+      "endMs": 4031,
+      "requests": 6,
+      "waitsMs": [
+        86,
+        86,
+        88
+      ]
+    },
+    "verify/live-auto": {
+      "passed": true,
+      "elapsedMs": 65128,
+      "started": {
+        "elapsedMs": 253,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 2026,
+        "seekable": true,
+        "audio": true
+      },
+      "clean": true,
+      "modes": [
+        {
+          "elapsedMs": 14405,
+          "mode": "smoothPlayback",
+          "oldLast": 4,
+          "newFirst": 10,
+          "newLast": 15,
+          "resumeRequest": 43,
+          "pauseMs": 11105,
+          "firstSampleMs": 1012,
+          "lastSampleMs": 18117,
+          "netClockDeltaMs": 17038,
+          "uniqueSamples": 7,
+          "last": {
+            "elapsedMs": 32522,
+            "mode": "smoothPlayback",
+            "resumeMs": 18117,
+            "status": "playing",
+            "positionMs": 0,
+            "headMs": 21100,
+            "advanceMs": 17038,
+            "resets": 0,
+            "reconnects": 0,
+            "picture": -977349992,
+            "offsetMs": null,
+            "rebuffers": 0
+          },
+          "endRequest": 80,
+          "freshSegments": 17
+        },
+        {
+          "elapsedMs": 46722,
+          "mode": "lowLatency",
+          "oldLast": 36,
+          "newFirst": 42,
+          "newLast": 47,
+          "resumeRequest": 107,
+          "pauseMs": 11145,
+          "firstSampleMs": 1024,
+          "lastSampleMs": 18253,
+          "netClockDeltaMs": -11990,
+          "uniqueSamples": 5,
+          "last": {
+            "elapsedMs": 64976,
+            "mode": "lowLatency",
+            "resumeMs": 18253,
+            "status": "playing",
+            "positionMs": 4337,
+            "headMs": 13441,
+            "advanceMs": 16338,
+            "resets": 1,
+            "reconnects": 1,
+            "picture": 1621052283,
+            "offsetMs": null,
+            "rebuffers": 1
+          },
+          "endRequest": 140,
+          "freshSegments": 11
+        }
+      ],
+      "segments": 44,
+      "lastSegment": 64,
+      "fixtureSha256": "cfe009b1b03b6cacf4ae9f037eed4441a32b99508d4fabccb429bea439cf570b"
+    },
+    "verify/live-explicit": {
+      "passed": true,
+      "elapsedMs": 65185,
+      "started": {
+        "elapsedMs": 215,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 2026,
+        "seekable": true,
+        "audio": true
+      },
+      "clean": true,
+      "modes": [
+        {
+          "elapsedMs": 14425,
+          "mode": "smoothPlayback",
+          "oldLast": 4,
+          "newFirst": 10,
+          "newLast": 15,
+          "resumeRequest": 44,
+          "pauseMs": 11125,
+          "firstSampleMs": 1012,
+          "lastSampleMs": 18132,
+          "netClockDeltaMs": 17050,
+          "uniqueSamples": 6,
+          "last": {
+            "elapsedMs": 32557,
+            "mode": "smoothPlayback",
+            "resumeMs": 18132,
+            "status": "playing",
+            "positionMs": 0,
+            "headMs": 21083,
+            "advanceMs": 17050,
+            "resets": 0,
+            "reconnects": 0,
+            "picture": 1231297935,
+            "offsetMs": null,
+            "rebuffers": 1
+          },
+          "endRequest": 80,
+          "freshSegments": 17
+        },
+        {
+          "elapsedMs": 46804,
+          "mode": "lowLatency",
+          "oldLast": 36,
+          "newFirst": 42,
+          "newLast": 47,
+          "resumeRequest": 107,
+          "pauseMs": 11184,
+          "firstSampleMs": 1026,
+          "lastSampleMs": 18244,
+          "netClockDeltaMs": -12260,
+          "uniqueSamples": 5,
+          "last": {
+            "elapsedMs": 65049,
+            "mode": "lowLatency",
+            "resumeMs": 18244,
+            "status": "playing",
+            "positionMs": 4262,
+            "headMs": 13366,
+            "advanceMs": 16089,
+            "resets": 1,
+            "reconnects": 1,
+            "picture": 170039043,
+            "offsetMs": null,
+            "rebuffers": 2
+          },
+          "endRequest": 140,
+          "freshSegments": 12
+        }
+      ],
+      "segments": 45,
+      "lastSegment": 65,
+      "fixtureSha256": "cfe009b1b03b6cacf4ae9f037eed4441a32b99508d4fabccb429bea439cf570b"
+    },
+    "finalcases/file-mkv-av1-opus": {
+      "passed": true,
+      "elapsedMs": 7632,
+      "started": {
+        "elapsedMs": 198,
+        "stage": "started",
+        "decoder": "software",
+        "durationMs": 4008,
+        "seekable": true,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": [
+        2,
+        1,
+        0
+      ],
+      "endMs": 4008,
+      "requests": null,
+      "waitsMs": [
+        46,
+        46,
+        6
+      ]
+    },
+    "finalcases/file-mkv-avc-aac-no-cues": {
+      "passed": true,
+      "elapsedMs": 8274,
+      "started": {
+        "elapsedMs": 355,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 4020,
+        "seekable": true,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": [
+        2,
+        1,
+        0
+      ],
+      "endMs": 4036,
+      "requests": null,
+      "waitsMs": [
+        83,
+        87,
+        88
+      ]
+    },
+    "finalcases/file-mkv-avc-aac": {
+      "passed": true,
+      "elapsedMs": 7821,
+      "started": {
+        "elapsedMs": 183,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 4021,
+        "seekable": true,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": [
+        2,
+        1,
+        0
+      ],
+      "endMs": 4038,
+      "requests": null,
+      "waitsMs": [
+        87,
+        45,
+        86
+      ]
+    },
+    "finalcases/file-webm-vp9-opus": {
+      "passed": true,
+      "elapsedMs": 7830,
+      "started": {
+        "elapsedMs": 198,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 4008,
+        "seekable": true,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": [
+        2,
+        1,
+        0
+      ],
+      "endMs": 4015,
+      "requests": null,
+      "waitsMs": [
+        44,
+        85,
+        45
+      ]
+    },
+    "finalcases/http-mkv-av1-opus": {
+      "passed": true,
+      "elapsedMs": 7429,
+      "started": {
+        "elapsedMs": 210,
+        "stage": "started",
+        "decoder": "software",
+        "durationMs": 4008,
+        "seekable": true,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": [
+        2,
+        1,
+        0
+      ],
+      "endMs": 4008,
+      "requests": 7,
+      "waitsMs": [
+        3,
+        46,
+        46
+      ]
+    },
+    "finalcases/http-mkv-avc-aac-no-cues": {
+      "passed": true,
+      "elapsedMs": 8294,
+      "started": {
+        "elapsedMs": 192,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 4020,
+        "seekable": true,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": [
+        2,
+        1,
+        0
+      ],
+      "endMs": 4035,
+      "requests": 4,
+      "waitsMs": [
+        123,
+        165,
+        89
+      ]
+    },
+    "finalcases/http-mkv-avc-aac": {
+      "passed": true,
+      "elapsedMs": 8109,
+      "started": {
+        "elapsedMs": 209,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 4021,
+        "seekable": true,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": [
+        2,
+        1,
+        0
+      ],
+      "endMs": 4041,
+      "requests": 6,
+      "waitsMs": [
+        44,
+        84,
+        47
+      ]
+    },
+    "finalcases/http-webm-vp9-opus": {
+      "passed": true,
+      "elapsedMs": 7895,
+      "started": {
+        "elapsedMs": 218,
+        "stage": "started",
+        "decoder": "hardware",
+        "durationMs": 4008,
+        "seekable": true,
+        "audio": true
+      },
+      "playMarkers": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "seekMarkers": [
+        2,
+        1,
+        0
+      ],
+      "endMs": 4009,
+      "requests": 6,
+      "waitsMs": [
+        45,
+        4,
+        85
+      ]
+    },
+    "feedback/managedcap-1080p2997-soak": {
+      "passed": true,
+      "markers": 157,
+      "app": {
+        "seconds": 595.09,
+        "avgPercent": 52.1,
+        "peakPssKiB": 132977,
+        "samples": 120
+      },
+      "singleSession": true,
+      "thermalMax": 0,
+      "service": {
+        "samples": 63,
+        "peakPssKiB": 106537,
+        "averageCpuPercent": 116.24
+      },
+      "seeks": 51,
+      "continuations": 767,
+      "advancedMs": 339030,
+      "measuredMs": 335077,
+      "endMs": 600097,
+      "requests": 821,
+      "partial": 819
+    },
+    "feedback/capped-1080p30": {
+      "passed": true,
+      "markers": 4,
+      "app": {
+        "seconds": 5.017,
+        "avgPercent": 36.95,
+        "peakPssKiB": 134633,
+        "samples": 2
+      },
+      "singleSession": true,
+      "thermalMax": 0,
+      "service": {
+        "samples": 6,
+        "peakPssKiB": 90409,
+        "averageCpuPercent": 40.43
+      },
+      "seeks": 1,
+      "continuations": 17,
+      "endMs": 7763,
+      "requests": 24,
+      "partial": 20
+    }
+  },
+  "controls": {
+    "jni": "Android JNI artifact verified: 3 ABIs, API24, exact exports and source hashes",
+    "tools": {
+      "probe": 33,
+      "package": 45
+    },
+    "jvm": {
+      "focused": {
+        "suites": 9,
+        "tests": 126,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "all-jvm": {
+        "suites": 98,
+        "tests": 906,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "final-jvm": {
+        "suites": 98,
+        "tests": 907,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "mkv-jvm": {
+        "suites": 98,
+        "tests": 909,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "eof-jvm": {
+        "suites": 98,
+        "tests": 910,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    }
+  },
+  "sources": {
+    "baseline": "1e123ac031bce90a99efce0d0808698f9e2680ebce4846a0ff4042cc37fb94c5",
+    "revised": "6d8ed0534432d9ec6c342953360fd8b2c5d16ef71d1c296e65c118fd1b7f3766",
+    "firstMatroskaAttempt": "18dfa7d09f8b05572da85a8c53de79c07a15ba393dada49a58525ba94a5af1ae",
+    "final": "a17209539ca4f06eb438c43d88efe71103ac36ef77b62840864b8a05cfb30d4a",
+    "diagnostic": "temporary AV1 scheduling comparison"
+  },
+  "formatVerdicts": {
+    "file-avi-avc-mp3": {
+      "run": "verify",
+      "passed": true
+    },
+    "file-flv-avc-mp3": {
+      "run": "verify",
+      "passed": true
+    },
+    "file-mkv-av1-opus": {
+      "run": "finalcases",
+      "passed": true
+    },
+    "file-mkv-avc-aac-no-cues": {
+      "run": "finalcases",
+      "passed": true
+    },
+    "file-mkv-avc-aac": {
+      "run": "finalcases",
+      "passed": true
+    },
+    "file-mkv-avc-ac3-51": {
+      "run": "verify",
+      "passed": true
+    },
+    "file-mkv-avc-dts": {
+      "run": "verify",
+      "passed": true
+    },
+    "file-mkv-avc-eac3": {
+      "run": "verify",
+      "passed": true
+    },
+    "file-mkv-avc-flac": {
+      "run": "verify",
+      "passed": true
+    },
+    "file-mkv-avc-opus-hybrid": {
+      "run": "verify",
+      "passed": true
+    },
+    "file-mkv-avc-opus-silk": {
+      "run": "verify",
+      "passed": true
+    },
+    "file-mkv-avc-opus": {
+      "run": "verify",
+      "passed": true
+    },
+    "file-mkv-avc-vorbis": {
+      "run": "verify",
+      "passed": true
+    },
+    "file-mkv-hevc-main10-aac": {
+      "run": "verify",
+      "passed": true
+    },
+    "file-mov-hevc-aac": {
+      "run": "verify",
+      "passed": true
+    },
+    "file-mp4-avc-aac": {
+      "run": "verify",
+      "passed": true
+    },
+    "file-ps-avc-mp3": {
+      "run": "verify",
+      "passed": true
+    },
+    "file-ts-avc-ac3": {
+      "run": "verify",
+      "passed": true
+    },
+    "file-webm-vp9-opus": {
+      "run": "finalcases",
+      "passed": true
+    },
+    "file-webm-vp9-vorbis": {
+      "run": "verify",
+      "passed": true
+    },
+    "http-avi-avc-mp3": {
+      "run": "verify",
+      "passed": true
+    },
+    "http-flv-avc-mp3": {
+      "run": "verify",
+      "passed": true
+    },
+    "http-mkv-av1-opus": {
+      "run": "finalcases",
+      "passed": true
+    },
+    "http-mkv-avc-aac-no-cues": {
+      "run": "finalcases",
+      "passed": true
+    },
+    "http-mkv-avc-aac": {
+      "run": "finalcases",
+      "passed": true
+    },
+    "http-mkv-avc-ac3-51": {
+      "run": "verify",
+      "passed": true
+    },
+    "http-mkv-avc-dts": {
+      "run": "verify",
+      "passed": true
+    },
+    "http-mkv-avc-eac3": {
+      "run": "verify",
+      "passed": true
+    },
+    "http-mkv-avc-flac": {
+      "run": "verify",
+      "passed": true
+    },
+    "http-mkv-avc-opus-hybrid": {
+      "run": "verify",
+      "passed": true
+    },
+    "http-mkv-avc-opus-silk": {
+      "run": "verify",
+      "passed": true
+    },
+    "http-mkv-avc-opus": {
+      "run": "verify",
+      "passed": true
+    },
+    "http-mkv-avc-vorbis": {
+      "run": "verify",
+      "passed": true
+    },
+    "http-mkv-hevc-main10-aac": {
+      "run": "verify",
+      "passed": true
+    },
+    "http-mov-hevc-aac": {
+      "run": "verify",
+      "passed": true
+    },
+    "http-mp4-avc-aac": {
+      "run": "verify",
+      "passed": true
+    },
+    "http-ps-avc-mp3": {
+      "run": "verify",
+      "passed": true
+    },
+    "http-ts-avc-ac3": {
+      "run": "verify",
+      "passed": true
+    },
+    "http-webm-vp9-opus": {
+      "run": "finalcases",
+      "passed": true
+    },
+    "http-webm-vp9-vorbis": {
+      "run": "verify",
+      "passed": true
+    }
+  },
+  "interpretation": [
+    "Retain initial failures. The first HLS probes saw a constant center pixel. The second compared clocks across period changes. Use verify for fresh segment IDs, clock increments, reconnect and non-static output.",
+    "For both unindexed Matroska transports, the long marker deadline in soak counted a restart from zero. That is a false positive. The first duration-bounded attempt in verify was also unable to seek. Use only finalcases for these transports.",
+    "The continuous AV1 test checks exact packet timestamps, sustained progress and resource limits. Its passed flag does not certify gap-free output. Three revised 1080p skew outliers and long intervals near Opus joins remain in the record.",
+    "Only the six local sub-scopes were exercised. This does not qualify other firmware or external sources, displays, DRM providers or physical latency."
+  ],
+  "observations": {
+    "rows": 72149,
+    "path": "docs/superpowers/reports/evidence/2026-12-24-android-six-groups/observations.jsonl.gz",
+    "sha256": "8a7225095534cce7658904b2f813cb318f1cdbfe5ec9ba019abdd54beb364d1a"
+  }
+}

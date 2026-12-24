@@ -37,6 +37,9 @@ internal fun requiresHlsCredentialAncestry(
 @OptIn(UnstableApi::class)
 internal class YlMediaSourceFactory(source: AndroidSourceMessage, network: NetworkConfiguration, private val drmManager: androidx.media3.exoplayer.drm.DrmSessionManager? = null, private val networkBytes: YlNetworkByteCounter? = null, private val dashDecoderSizing: YlDashDecoderSizing? = null, onRetry: (YlHttpRetry) -> Unit) {
     private val routeFlvForSeek = requiresOwnedFlvSeek(source.kind, source.intent)
+    private val allowMatroskaPreroll = drmManager == null && source.intent != AndroidStreamIntent.LIVE &&
+        (source.kind == AndroidSourceKind.FILE ||
+            source.kind == AndroidSourceKind.NETWORK && source.intent == AndroidStreamIntent.ON_DEMAND)
     private val rtmp = if (YlRtmpSourcePolicy.isRtmp(source)) YlRtmpDataSources(source.locator, networkBytes) else null
     private val managed = source.networkPolicy?.kind == AndroidNetworkPolicyKind.MANAGED
     private val requestHeaders = source.request?.headers.orEmpty()
@@ -89,7 +92,7 @@ internal class YlMediaSourceFactory(source: AndroidSourceMessage, network: Netwo
             }
             .createMediaSource(item)
         else {
-            val extractors = YlProgressiveExtractors(routeFlvForSeek)
+            val extractors = YlProgressiveExtractors(routeFlvForSeek, allowMatroskaPreroll)
             val local = item.localConfiguration
             if (limitProgressiveReadAhead && local != null &&
                 Util.inferContentTypeForUriAndMimeType(local.uri, local.mimeType) == C.CONTENT_TYPE_OTHER) {

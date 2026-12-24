@@ -11,7 +11,7 @@ internal fun budgetProbeFactory(
 ) = YlMedia3SessionFactory(context, protectedViews = protectedViews, nativeViews = nativeViews,
     createEngine = { identity, source, load, options ->
         val name = File(source.locator).name
-        val observer = Probe(checkFromUs = when {
+        val observer = Probe(continuous = name.startsWith("continuous-"), checkFromUs = when {
             name == "control-clock.mpg" -> 0L
             name.endsWith("-late.mpg") -> 11_875_000L
             name.endsWith("-delay.mpg") || name.endsWith("-gap.mpg") || name.endsWith("-shortgap.mpg") -> 8_000_000L
@@ -35,7 +35,7 @@ internal fun budgetProbeFactory(
         }
     })
 
-private class Probe(private val checkFromUs: Long?) {
+private class Probe(private val continuous: Boolean, private val checkFromUs: Long?) {
     private var output: YlVideoOutput? = null
     private var renderedGeneration = -1L
 
@@ -80,7 +80,7 @@ private class Probe(private val checkFromUs: Long?) {
         frames++
         // Keep long runs bounded. The clock sample is the AudioTrack head
         // from this worker's scheduling pass, before interpolation.
-        if (frames <= 360) {
+        if (frames <= (if (continuous) 19_000 else 360)) {
             val consumed = head.takeIf { it >= 0 }
             Log.i("YlBudgetProbe", "sync t=${android.os.SystemClock.elapsedRealtime()} pts=$pts head=$consumed")
             // Completion can hide a collapsed gap. Compare only pictures

@@ -387,3 +387,68 @@ Use samples with a single unchanged PID. Divide the change in summed ticks
 by ticks per second and elapsed uptime to get core equivalents. Other
 clients can also use the service. Keep these measurements separate from
 the app's CPU budget.
+
+## Continuous playback and release scenarios
+
+Use two independent copies of the isolated `--profiles` host. In the first,
+build `lib/continuous.dart` with the Release command above. The observer
+records at most 19,000 frames for `continuous-*` inputs. This covers the
+18,000 video packets of each fixture, with no seek or reload between passes.
+Reuse the two existing AV1/Opus fixtures, remuxing without transcoding.
+
+```sh
+# From the host directory
+mkdir -p continuous-media
+for variant in 1280x720-30 1920x1080-2997; do
+  filename="av1-$variant.mkv"
+  ffmpeg -v error -nostdin -n -stream_loop 49 \
+    -i "assets/test_media/format_matrix/$filename" -c copy -fflags +bitexact \
+    "continuous-media/$filename"
+done
+```
+
+Serve each file over loopback HTTP with byte ranges, a stable ETag and
+Content-Length at `/continuous-720.mkv` and `/continuous-1080.mkv`. Forward
+the chosen host port via ADB reverse. Start each case in a fresh process
+and capture raw logs filtered to that PID with the `flutter` and
+`YlBudgetProbe` tags. Use `continuous-720-PORT-soak` and
+`continuous-1080-PORT-soak` for the `profile` intent extra. Substitute
+the decimal port. For example, with one authorized device and a free port,
+use the following commands from the repository root.
+
+```sh
+adb shell am start -S -W -n dev.ylplayer.acceptance.decoderprofiles/.MainActivity \
+  --es profile continuous-720-8211-soak
+# After capturing the final YL_PROFILE result
+python3 -B tool/decoder_probe/android_budget/verify_continuous.py \
+  build/profile-retest/host/continuous-media/av1-1280x720-30.mkv 720.log
+```
+
+The verifier compares submitted PTS to every packet and checks completion,
+progress, mean app CPU, thermal status and pixel variation. The production
+five-second CPU guard still runs. Inspect the reported skew and interval
+tails separately. These timestamps describe submission, not scanout.
+
+For the other cases use the **second** isolated host. Restore the production
+plugin before building `lib/release_scenarios.dart`. Keep the test Activity,
+the HTTP fixture helper and the assets including `av1-1280x720-30.mkv`.
+
+```sh
+# From the repository root, with a fresh --profiles destination
+src=android/src/main/kotlin/dev/ylplayer/yl_player_android
+dst=build/scenario-retest/plugin/$src
+cp "packages/yl_player_android/$src/YlPlayerAndroidPlugin.kt" "$dst/"
+rm "$dst/YlBudgetProbe.kt"
+diff -qr "packages/yl_player_android/$src" "$dst"
+```
+
+Run one label per launch. Require a final `YL_PROFILE` record with
+`passed=true`. Remove only the forwards and test package created for the run.
+
+| Label | Fixture and check |
+| --- | --- |
+| `file-ID`, `http-ID` | Each required, valid case ID in `format_matrix/cases.json`. Check RGBW, seeks to 2000, 1250 and 0 ms, selected audio and natural completion. |
+| `diagnostics` | HTTP 403, unsupported buffer policy before any candidate I/O, hardware-only AV1 on a software-only device, and truncated MP4. Check redaction, distinct diagnostic IDs and retained playback. |
+| `abr-PROTOCOL-PORT-MODE` | Use `tool/playback_network/prepare_fixture.py` with 40 s and direct HLS control. Serve with `network_profile.py`, strong ETag and start on first GET. Protocol is `hls` or `dash`. Use `normal` for `down-and-recover-v1` and `fast` for `weak-repeat-disconnect-v1` at 1.25×. Require the exact width sequence 640 → 320 → 640 and zero rebuffers. |
+| `live-PORT-auto`, `live-PORT-explicit` | Run `tool/playback_network/live_fixture.py --protocol hls` with a fresh output and run ID. Check both modes after the first segment passes the old last segment by more than five. |
+| `rtmp-short`, `rtmp-stall`, `rtmp-soak` | Use `tool/rtmp_acceptance/run.py` and ports 19351 and 19352. Check a short hold and two drops over 60 or 660 s. The 60 s stall case instead waits for the first retry during a hold and then injects one drop. Verify the peer receipt and zero active readers after stop. |

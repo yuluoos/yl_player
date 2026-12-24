@@ -168,6 +168,20 @@ class YlNativePlaybackPlannerTest {
         assertEquals(0L, YlPlatformAv1.pressureDelayMs(33_366L, 0L, 200_000_000L))
     }
 
+    @Test fun av1PressureRestoresDecoderInputLeadWithoutSpendingNetworkBackoff() {
+        val frame = 33_366L
+        fun waitMs(lead: Long?, elapsedMs: Long = 5L) =
+            YlPlatformAv1.pressureDelayMs(frame, 0L, elapsedMs * 1_000_000L, lead)
+        assertEquals(28L, waitMs(null))
+        assertEquals(28L, waitMs(-1L)) // Preroll before the audio origin.
+        assertEquals(28L, waitMs(frame * 6 + 1))
+        assertEquals(24L, waitMs(frame * 6))
+        assertEquals(24L, waitMs(73_333L))
+        assertEquals(24L, waitMs(0L))
+        assertEquals(0L, waitMs(0L, 32L))
+        assertEquals(16L, YlPlatformAv1.pressureDelayMs(frame, null, 0L, 0L))
+    }
+
     @Test fun av1NetworkBackoffUsesCurrentWindowAndKeepsTheHardLimit() {
         val limits = YlSoftwareDecodeLimits(100, 2, 50, 5_000_000_000L, 3_000_000_000L, 100)
         val budget = YlSoftwareDecodeBudget(limits, YlSoftwareDecodePool())

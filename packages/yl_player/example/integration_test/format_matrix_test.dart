@@ -311,6 +311,11 @@ void main() {
             }
           }
           stage = 'seek';
+          // An unindexed clip used to restart at zero and reach the expected
+          // color by normal playback before the marker timeout.
+          if (Platform.isAndroid && id == 'mkv-avc-aac-no-cues') {
+            expect(player.state.timeline.isSeekable, isTrue);
+          }
           const targets = [2000, 1250, 0];
           for (final targetMs in targets) {
             await session.pause();
