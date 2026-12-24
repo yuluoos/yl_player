@@ -290,7 +290,7 @@ internal class YlNativeFallbackEngine(
                     if (!playing && !preview) {
                         if (previewDeadlineMs != null) {
                             previewDeadlineMs = null
-                            platformVideo?.discardPreviewOutput()
+                            platformVideo?.discardSeekOutput()
                         }
                         delay(10)
                         lastProgressMs = SystemClock.elapsedRealtime()
@@ -582,7 +582,7 @@ internal class YlNativeFallbackEngine(
         emitSnapshot(if (playing) AndroidPlaybackStatus.PLAYING else AndroidPlaybackStatus.PAUSED, true)
     }
     /** Worker-confined programme-time transaction shared by initial positioning,
-     * explicit seek and audio replacement. Demux preroll never reaches output. */
+     * explicit seek and audio replacement. */
     private fun seekAndReset(targetUs: Long) {
         if (!seekNative(requireSession(), targetUs)) throw YlBoundaryException(YlFailureKind.SOURCE_INVALID)
         resetOutputTimeline(targetUs)
@@ -590,7 +590,12 @@ internal class YlNativeFallbackEngine(
     private fun resetOutputTimeline(targetUs: Long, flushHardware: Boolean = true) {
         previewDeadlineMs = null
         presentationClock?.reset()
-        if (flushHardware) platformVideo?.flush(targetUs)
+        if (flushHardware) {
+            val seekFrameUs = if (targetUs > 0 && paceAv1Output && !isLive && requireSession().mediaInfo.seekable) {
+                YlPlatformAv1.frameDurationUs(checkNotNull(video))
+            } else 0L
+            platformVideo?.flush(targetUs, seekFrameUs)
+        }
         audioOutput?.flush(targetUs)
         requireSession().flush()
         playbackGeneration++
@@ -798,9 +803,18 @@ internal class YlNativeFallbackEngine(
         } else positionUs
     }
     private val isLive get() = source.intent == AndroidStreamIntent.LIVE || session?.isLivePlaylist == true
-    private fun timeline() = AndroidTimelineMessage(currentPositionUs().coerceAtLeast(0) / 1000,
-        requireSession().mediaInfo.durationUs.takeIf { it >= 0 }?.div(1000), currentPositionUs().coerceAtLeast(0) / 1000,
-        requireSession().mediaInfo.seekable, isLive, isAtLiveEdge = isLive)
+    private fun timeline(): AndroidTimelineMessage {
+        val info = requireSession().mediaInfo
+        val durationMs = info.durationUs.takeIf { it >= 0 }?.div(1000)
+        val live = isLive
+        // Draining the decoder can outlast the remaining media, especially
+        // with a monotonic video-only clock. Keep pacing on the real clock.
+        val clockMs = currentPositionUs().coerceAtLeast(0) / 1000
+        val positionMs = if (paceAv1Output && !live && durationMs != null && durationMs > 0) {
+            clockMs.coerceAtMost(durationMs)
+        } else clockMs
+        return AndroidTimelineMessage(positionMs, durationMs, positionMs, info.seekable, live, isAtLiveEdge = live)
+    }
     private fun metrics() = AndroidMetricsMessage(
         networkBytesReceived = networkBytes?.bytesReceived,
         loadToReadyMs = readyAtMs.takeIf { it > 0 }?.minus(preparedAtMs),

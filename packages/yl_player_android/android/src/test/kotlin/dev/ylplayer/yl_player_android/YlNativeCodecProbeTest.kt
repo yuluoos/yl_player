@@ -273,7 +273,7 @@ class YlNativeCodecProbeTest {
         }
     }
 
-    @Test fun `only a paused seek may show a final picture below the seek floor`() {
+    @Test fun `without a timed seek window only paused preview can use a picture below the floor`() {
         withInitializedCodec("OMX.vendor.hevc.decoder") { codec ->
             val shown = mutableListOf<Long>()
             YlPlatformVideoDecoder(stream, mock(Surface::class.java), "candidate", byteArrayOf(),
@@ -293,6 +293,85 @@ class YlNativeCodecProbeTest {
                 assertTrue(decoder.pumpAv1(ArrayDeque(), 11_999_000, true, preview = true))
                 verify(codec).releaseOutputBuffer(2, true)
                 assertEquals(listOf(11_958_000L), shown)
+            }
+        }
+    }
+
+    @Test fun `playing AV1 seek retains the covering frame until a separate EOS across polls`() {
+        withInitializedCodec("OMX.vendor.hevc.decoder") { codec ->
+            val shown = mutableListOf<Long>()
+            YlPlatformVideoDecoder(stream, mock(Surface::class.java), "candidate", byteArrayOf(),
+                observePresented = { shown += it }, decoderPolicy = AndroidDecoderPolicy.HARDWARE_PREFERRED).use { decoder ->
+                var polls = 0
+                doAnswer {
+                    val info = it.arguments[0] as MediaCodec.BufferInfo
+                    when (++polls) {
+                        1 -> { info.presentationTimeUs = 11_933_000; info.size = 1; 1 }
+                        2 -> { info.presentationTimeUs = 11_967_000; info.size = 1; 2 }
+                        3 -> MediaCodec.INFO_TRY_AGAIN_LATER
+                        else -> { info.flags = MediaCodec.BUFFER_FLAG_END_OF_STREAM; info.size = 0; 3 }
+                    }
+                }.`when`(codec).dequeueOutputBuffer(any(), eq(0L))
+                decoder.flush(11_999_000, seekFrameUs = 33_333)
+                assertFalse(decoder.pumpAv1(ArrayDeque(), 11_999_000, false))
+                verify(codec).releaseOutputBuffer(1, false)
+                verify(codec, never()).releaseOutputBuffer(eq(2), anyBoolean())
+                assertTrue(shown.isEmpty())
+                assertTrue(decoder.pumpAv1(ArrayDeque(), 12_010_000, true))
+                verify(codec).releaseOutputBuffer(2, true)
+                verify(codec).releaseOutputBuffer(3, false)
+                assertTrue(decoder.drained)
+                assertEquals(listOf(11_967_000L), shown)
+            }
+        }
+    }
+
+    @Test fun `playing AV1 seek accepts attached EOS only within one frame of the target`() {
+        withInitializedCodec("OMX.vendor.hevc.decoder") { codec ->
+            YlPlatformVideoDecoder(stream, mock(Surface::class.java), "candidate", byteArrayOf(),
+                decoderPolicy = AndroidDecoderPolicy.HARDWARE_PREFERRED).use { decoder ->
+                var index = 0
+                doAnswer {
+                    val info = it.arguments[0] as MediaCodec.BufferInfo
+                    info.flags = MediaCodec.BUFFER_FLAG_END_OF_STREAM
+                    info.size = 1
+                    info.presentationTimeUs = 11_958_000
+                    ++index
+                }.`when`(codec).dequeueOutputBuffer(any(), eq(0L))
+                decoder.flush(11_999_000, seekFrameUs = 33_333)
+                assertFalse(decoder.pumpAv1(ArrayDeque(), 11_999_000, true))
+                verify(codec).releaseOutputBuffer(1, false)
+                decoder.flush(11_999_000, seekFrameUs = 41_666)
+                assertTrue(decoder.pumpAv1(ArrayDeque(), 11_999_000, true))
+                verify(codec).releaseOutputBuffer(2, true)
+            }
+        }
+    }
+
+    @Test fun `a post-target AV1 picture replaces the seek candidate but still waits for its clock`() {
+        withInitializedCodec("OMX.vendor.hevc.decoder") { codec ->
+            val shown = mutableListOf<Long>()
+            YlPlatformVideoDecoder(stream, mock(Surface::class.java), "candidate", byteArrayOf(),
+                observePresented = { shown += it }, decoderPolicy = AndroidDecoderPolicy.HARDWARE_PREFERRED).use { decoder ->
+                var polls = 0
+                doAnswer {
+                    val info = it.arguments[0] as MediaCodec.BufferInfo
+                    info.size = 1
+                    when (++polls) {
+                        1 -> { info.presentationTimeUs = 2_367_000; 1 }
+                        2 -> MediaCodec.INFO_TRY_AGAIN_LATER
+                        else -> { info.presentationTimeUs = 2_400_000; info.flags = MediaCodec.BUFFER_FLAG_END_OF_STREAM; 2 }
+                    }
+                }.`when`(codec).dequeueOutputBuffer(any(), eq(0L))
+                decoder.flush(2_381_000, seekFrameUs = 33_333)
+                assertFalse(decoder.pumpAv1(ArrayDeque(), 2_381_000, false, preview = true))
+                assertFalse(decoder.pumpAv1(ArrayDeque(), 2_381_000, true))
+                verify(codec).releaseOutputBuffer(1, false)
+                verify(codec, never()).releaseOutputBuffer(eq(2), anyBoolean())
+                assertTrue(shown.isEmpty())
+                assertTrue(decoder.pumpAv1(ArrayDeque(), 2_400_000, true))
+                verify(codec).releaseOutputBuffer(2, true)
+                assertEquals(listOf(2_400_000L), shown)
             }
         }
     }
@@ -338,8 +417,8 @@ class YlNativeCodecProbeTest {
                 }.`when`(codec).dequeueOutputBuffer(any(), eq(0L))
                 decoder.flush(11_999_000)
                 assertFalse(decoder.pumpAv1(ArrayDeque(), 11_999_000, false, preview = true))
-                decoder.discardPreviewOutput()
-                decoder.discardPreviewOutput()
+                decoder.discardSeekOutput()
+                decoder.discardSeekOutput()
                 verify(codec).releaseOutputBuffer(1, false)
                 decoder.flush(11_999_000)
                 assertFalse(decoder.pumpAv1(ArrayDeque(), 11_999_000, false, preview = true))

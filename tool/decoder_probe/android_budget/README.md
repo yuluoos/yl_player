@@ -162,6 +162,17 @@ green, perform the rapid seeks and resume as above.
   `last-public-1280x720-tail`, `last-ready-640x360-30`,
   `last-http-854x480-30` and `last-http-1280x720-30`.
 
+For [seeking during AV1 playback](../../../docs/superpowers/reports/2026-12-24-android-av1-playing-seek.md),
+replace `last-` with `playing-` in the cases above, except for the
+before-first-play case `last-ready-640x360-30`. Start on red and seek to
+11999 ms **without pausing**. Wait for completion and require white on
+the same layer, including after remount where applicable. Compare the
+reported position at completion and after the hold with the duration
+from ffprobe. It must stay between 11999 ms and the end of the file.
+In particular, the silent file ends at 12000 ms. Verify the three
+observed last timestamps against the final decoded pictures. Seek back
+from completion, then repeat the rapid seeks and manual resume checks.
+
 For [360p and 480p AV1](../../../docs/superpowers/reports/2026-12-24-android-av1-sd.md),
 run `360p30bt601` and `480p30bt601` on the same device build. Check for 640×360
 and 854×480 respectively, both 30/1 with limited-range SMPTE 170M (BT.601). Compare
