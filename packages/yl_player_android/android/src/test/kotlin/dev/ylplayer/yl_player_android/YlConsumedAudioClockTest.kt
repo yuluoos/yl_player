@@ -10,6 +10,30 @@ import org.mockito.Mockito.*
 
 /** A stalled output must not acquire consumption evidence from elapsed time. */
 class YlConsumedAudioClockTest {
+    @Test fun `paused preview can prefill audio without applying a rate or starting playback`() {
+        val session = mock(YlFfmpegSession::class.java)
+        `when`(session.configureSoftwareAudio(1)).thenReturn(true)
+        val stream = YlNativeStreamInfo(1, YlNativeStreamKind.AUDIO, YlNativeCodec.FLAC,
+            sampleRate = 48_000, channelCount = 2)
+        val track = mock(AudioTrack::class.java)
+        val packet = YlNativePacket(1, byteArrayOf(1), 2_381_000, 0, 20_000, true)
+        val pcm = YlNativePcmChunk(ByteArray(3840), 48_000, 2, 2_381_000)
+        `when`(session.decodeSoftwareAudio(packet)).thenReturn(pcm)
+        `when`(track.write(pcm.data, 0, 3840, AudioTrack.WRITE_NON_BLOCKING)).thenReturn(3840)
+        YlPcmAudioOutput(session, stream).use { output ->
+            YlPcmAudioOutput::class.java.getDeclaredField("output").apply { isAccessible = true }.set(output, track)
+            output.flush(2_381_000L)
+            output.consume(packet, 2_381_000L)
+            assertEquals(3840, output.drainPending())
+            output.setSpeed(1.5)
+            verify(track, never()).play()
+            verify(track, never()).setPlaybackParams(any())
+            assertEquals(2_381_000L, output.positionUs())
+            output.play()
+            verify(track).play()
+        }
+    }
+
     @Test fun `only fully written and consumed PCM can start a video tail`() {
         val session = mock(YlFfmpegSession::class.java)
         `when`(session.configureSoftwareAudio(1)).thenReturn(true)

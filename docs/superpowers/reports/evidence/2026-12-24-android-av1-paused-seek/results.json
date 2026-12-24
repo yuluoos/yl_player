@@ -1,0 +1,1611 @@
+{
+  "baselineCommit": "1edd0672338be87183cce621eb6564c49854737d",
+  "sourceHash": "a1f3a713c3ebf177844a4b93601ea8e204589ea9c84d44ebfdf789d02ff0ab7f",
+  "device": {
+    "model": "OPPO CPH2065",
+    "api": 31,
+    "firmware": "Q.202206292303",
+    "swcodec": 372042380,
+    "volume": 0
+  },
+  "inputs": [
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlNativeCodecs.kt",
+      "sha256": "2f521ab448d23df38bc611f1bbaed5a411d937e4acb2a916dd74f86e88a9fdfd"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlNativeFallbackEngine.kt",
+      "sha256": "027444abd4130cbbd4904816bafebcf1bd58c926f1d6116dda46db2596b2f048"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlNativeCodecProbeTest.kt",
+      "sha256": "39636683b38ae8be3f32d9c6666b8ca1a3f3ca1964950519d315a42eaf0b4ef5"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlConsumedAudioClockTest.kt",
+      "sha256": "2e04c15a635e80a6daaa1aef2347dfb5b6e080787964d63cfa34e834f2d75084"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlPlatformAv1.kt",
+      "sha256": "20a583381a25abcd663d7b46e14382aacd8c7f43aa917ad2387ea6f308baae66"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlAv1Bt709Renderer.kt",
+      "sha256": "bc51385f626746c45ecab4c98873b7bc76cac87c71c94664d8a0772d9529c73e"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlSoftwareDecodeBudget.kt",
+      "sha256": "f121fddb96862037469162ef54d1738a5893f8323521a4d9d90fe838c412c02a"
+    },
+    {
+      "path": "tool/decoder_probe/android_budget/paused_av1.dart.template",
+      "sha256": "8b957e345e48c9032f2120bcc157fc12e4a49ff2141eeb16cd28fb601fc8e66e"
+    },
+    {
+      "path": "tool/decoder_probe/android_budget/profiles.dart.template",
+      "sha256": "ce696205ae4a2b4a3b0f0180ebeb021f134bb90752e05bd833f5cd208dd53c40"
+    },
+    {
+      "path": "tool/decoder_probe/android_budget/ProfileActivity.kt.template",
+      "sha256": "13817132494bbddba3d85d1916ae21cba0bb509f47a9d00f3b9ab159ac418e3b"
+    },
+    {
+      "path": "tool/decoder_probe/android_budget/ProfileProbe.kt.template",
+      "sha256": "85991a1d217b940af7e558aec9ff8f46585438c18c3618d0330b20b4fd622b89"
+    },
+    {
+      "path": "tool/decoder_probe/android_budget/prepare.py",
+      "sha256": "f9299f4d20583af4ca3fecac79b2142c9d4bf3d4eac15b71b9495d2536b7f580"
+    },
+    {
+      "path": "tool/decoder_probe/android_budget/generate_av1.sh",
+      "sha256": "4eac5c56b5af161799a04cf31cdc57107824a2dc892d88e9873d2096508c9ebe"
+    },
+    {
+      "path": "packages/yl_player/example/integration_test/support/range_media_server.dart",
+      "sha256": "9d5a2c29ba85785a00d21bf624645ba5ba3139f4a5a87897b9478b3068f32903"
+    }
+  ],
+  "observations": {
+    "path": "docs/superpowers/reports/evidence/2026-12-24-android-av1-paused-seek/observations.jsonl.gz",
+    "sha256": "270a0b20e2a3e163306fe3d4196b5c260afc54562b43433fc087cb9a7fa46b44"
+  },
+  "jvm": {
+    "focused": {
+      "suites": 9,
+      "tests": 117,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "all-jvm": {
+      "suites": 98,
+      "tests": 897,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "package": "dev.ylplayer.acceptance.decoderprofiles",
+  "host": "Flutter Release arm64, muted, local files and managed loopback ranges capped at 512 KiB.",
+  "arm64LibrarySha256": "5b8e095c8cfa5b563885767acbdfc1af1f6059f57ed4ee5de70586b0da43fb2a",
+  "lockSha256": "7155f472fa4bf00d97d8d5c2be8cb5397556b93a85d698829ed353e949aa8e76",
+  "fixtures": {
+    "av1-640x360-30.mkv": "62cefc294dd5055074ef45f962f3ad6addee8f4aa4e1859c86992923083fd61d",
+    "av1-854x480-30.mkv": "0550d744055372d2ff3a9ed6af3202df14c4009b13f861cd175d2c0271a4a71b",
+    "av1-640x360-bt601-30.mkv": "0128ceabe4a1d5869a62258d4e0bc770a9bb9886b9155ee05a9ccfff841cf1fb",
+    "av1-854x480-bt601-30.mkv": "eff47d91e24cd9435bba930b7f6273a2e8623af9b142e6b0d7e7004b1f027364",
+    "av1-1280x720-30.mkv": "a35bf1b2e52d4b508fa0faa263c9f3b59cc70d74e61b46b9beba39a36f235d4b",
+    "av1-1920x1080-2997.mkv": "66e9f6203f4e6aa75a722e380bc616d5086c6086308434e4e6718cce089f7419",
+    "av1-640x360-24.mkv": "345c446f6e6ef65516c33601b5e97975dc0bf016bf02513a370d1beb0cd49222",
+    "av1-854x480-24.mkv": "06146ca8af78ad363d41f04a23b30e19307b8545ae24dcb9ac5bb18185063107",
+    "av1-1280x720-silent.mkv": "c497e45403ebddd6f565ca9db99c256dd7eb005d6824be265279b4e3c65d0b4b",
+    "av1-1280x720-tail.mkv": "528d3f27523a6b06d9262785b9924f9439edf45a607a780d8f6c392a7ae60af1",
+    "av1-1280x720-delay.mkv": "579da9f84522da535a71c3376d0d261607a2053ee11c68c46c458234a03c564c",
+    "av1-1280x720-gap.mkv": "598b8158dedcc0cd0d4a3d5225c8a93f1f88d95bea1c3fc05f2f93796ab3d7f6"
+  },
+  "baselineProbeSha256": "044ec109a1ed2736329e0d4b1df363a1912808651ebca4c01e724f9f2d4ae5f2",
+  "runs": {
+    "baseline": {
+      "apkSha256": "7b300ddc659df6fd3bad0193eeea6b85075a7b6e05c413d76bb3b3441ddc0731",
+      "absentBefore": true,
+      "absentAfter": true,
+      "cases": {
+        "public-640x360-30": {
+          "passed": false,
+          "checks": [
+            {
+              "step": "before",
+              "target": null,
+              "ms": 512,
+              "status": "paused",
+              "rgb": 16717824,
+              "expected": 16717824,
+              "waitMs": 70,
+              "native": true
+            },
+            {
+              "step": "seek",
+              "target": 2381,
+              "ms": 2381,
+              "status": "paused",
+              "rgb": 16717824,
+              "expected": 4095,
+              "waitMs": 1846,
+              "native": true
+            }
+          ]
+        },
+        "public-854x480-24": {
+          "passed": false,
+          "checks": [
+            {
+              "step": "before",
+              "target": null,
+              "ms": 554,
+              "status": "paused",
+              "rgb": 16717824,
+              "expected": 16717824,
+              "waitMs": 63,
+              "native": false
+            },
+            {
+              "step": "seek",
+              "target": 2381,
+              "ms": 2381,
+              "status": "paused",
+              "rgb": 16717824,
+              "expected": 4095,
+              "waitMs": 1831,
+              "native": false
+            }
+          ]
+        },
+        "http-1280x720-30": {
+          "passed": false,
+          "checks": [
+            {
+              "step": "before",
+              "target": null,
+              "ms": 597,
+              "status": "paused",
+              "rgb": 16717824,
+              "expected": 16717824,
+              "waitMs": 66,
+              "native": false
+            },
+            {
+              "step": "seek",
+              "target": 2381,
+              "ms": 2381,
+              "status": "paused",
+              "rgb": 16717824,
+              "expected": 4095,
+              "waitMs": 1834,
+              "native": false
+            }
+          ],
+          "requests": 9,
+          "partial": 7
+        },
+        "eof-854x480-30": {
+          "passed": false,
+          "checks": [
+            {
+              "step": "seek",
+              "target": 2381,
+              "ms": 2381,
+              "status": "paused",
+              "rgb": 16777215,
+              "expected": 4095,
+              "waitMs": 1844,
+              "native": true
+            }
+          ]
+        }
+      }
+    },
+    "accept": {
+      "apkSha256": "b747e84cad8abcf37cb682aba712169ffa60c6d873a4abff09caf222337bea00",
+      "absentBefore": true,
+      "absentAfter": true,
+      "cases": {
+        "public-640x360-30": {
+          "passed": true,
+          "checks": [
+            {
+              "step": "before",
+              "target": null,
+              "ms": 469,
+              "status": "paused",
+              "rgb": 16717824,
+              "expected": 16717824,
+              "waitMs": 70,
+              "native": true
+            },
+            {
+              "step": "seek",
+              "target": 2381,
+              "ms": 2381,
+              "status": "paused",
+              "rgb": 4095,
+              "expected": 4095,
+              "waitMs": 109,
+              "native": true
+            },
+            {
+              "step": "hold",
+              "target": 2381,
+              "ms": 2381,
+              "status": "paused",
+              "rgb": 4095,
+              "expected": 4095,
+              "waitMs": 54,
+              "native": true
+            },
+            {
+              "step": "remount",
+              "target": 2381,
+              "ms": 2381,
+              "status": "paused",
+              "rgb": 4095,
+              "expected": 4095,
+              "waitMs": 52,
+              "native": true
+            },
+            {
+              "step": "seek",
+              "target": 1357,
+              "ms": 1357,
+              "status": "paused",
+              "rgb": 55040,
+              "expected": 55040,
+              "waitMs": 53,
+              "native": true
+            },
+            {
+              "step": "hold",
+              "target": 1357,
+              "ms": 1357,
+              "status": "paused",
+              "rgb": 55040,
+              "expected": 55040,
+              "waitMs": 55,
+              "native": true
+            },
+            {
+              "step": "seek",
+              "target": 7363,
+              "ms": 7363,
+              "status": "paused",
+              "rgb": 16777215,
+              "expected": 16777215,
+              "waitMs": 55,
+              "native": true
+            },
+            {
+              "step": "hold",
+              "target": 7363,
+              "ms": 7363,
+              "status": "paused",
+              "rgb": 16777215,
+              "expected": 16777215,
+              "waitMs": 55,
+              "native": true
+            },
+            {
+              "step": "resume",
+              "target": null,
+              "ms": 8429,
+              "status": "playing",
+              "rgb": 16717824,
+              "expected": 16717824,
+              "waitMs": 55,
+              "native": true
+            },
+            {
+              "step": "advance",
+              "target": null,
+              "ms": 9453,
+              "status": "playing",
+              "rgb": 55040,
+              "expected": 55040,
+              "waitMs": 55,
+              "native": true
+            }
+          ]
+        },
+        "public-854x480-24": {
+          "passed": true,
+          "checks": [
+            {
+              "step": "before",
+              "target": null,
+              "ms": 597,
+              "status": "paused",
+              "rgb": 16717824,
+              "expected": 16717824,
+              "waitMs": 55,
+              "native": false
+            },
+            {
+              "step": "seek",
+              "target": 2381,
+              "ms": 2381,
+              "status": "paused",
+              "rgb": 4095,
+              "expected": 4095,
+              "waitMs": 54,
+              "native": false
+            },
+            {
+              "step": "hold",
+              "target": 2381,
+              "ms": 2381,
+              "status": "paused",
+              "rgb": 4095,
+              "expected": 4095,
+              "waitMs": 54,
+              "native": false
+            },
+            {
+              "step": "seek",
+              "target": 1357,
+              "ms": 1357,
+              "status": "paused",
+              "rgb": 55040,
+              "expected": 55040,
+              "waitMs": 54,
+              "native": false
+            },
+            {
+              "step": "hold",
+              "target": 1357,
+              "ms": 1357,
+              "status": "paused",
+              "rgb": 55040,
+              "expected": 55040,
+              "waitMs": 56,
+              "native": false
+            },
+            {
+              "step": "seek",
+              "target": 7363,
+              "ms": 7363,
+              "status": "paused",
+              "rgb": 16777215,
+              "expected": 16777215,
+              "waitMs": 55,
+              "native": false
+            },
+            {
+              "step": "hold",
+              "target": 7363,
+              "ms": 7363,
+              "status": "paused",
+              "rgb": 16777215,
+              "expected": 16777215,
+              "waitMs": 56,
+              "native": false
+            },
+            {
+              "step": "resume",
+              "target": null,
+              "ms": 8429,
+              "status": "playing",
+              "rgb": 16717824,
+              "expected": 16717824,
+              "waitMs": 56,
+              "native": false
+            },
+            {
+              "step": "advance",
+              "target": null,
+              "ms": 9453,
+              "status": "playing",
+              "rgb": 55040,
+              "expected": 55040,
+              "waitMs": 56,
+              "native": false
+            }
+          ]
+        },
+        "http-1280x720-30": {
+          "passed": true,
+          "checks": [
+            {
+              "step": "before",
+              "target": null,
+              "ms": 597,
+              "status": "paused",
+              "rgb": 16717824,
+              "expected": 16717824,
+              "waitMs": 56,
+              "native": false
+            },
+            {
+              "step": "seek",
+              "target": 2381,
+              "ms": 2381,
+              "status": "paused",
+              "rgb": 4095,
+              "expected": 4095,
+              "waitMs": 108,
+              "native": false
+            },
+            {
+              "step": "hold",
+              "target": 2381,
+              "ms": 2381,
+              "status": "paused",
+              "rgb": 4095,
+              "expected": 4095,
+              "waitMs": 54,
+              "native": false
+            },
+            {
+              "step": "seek",
+              "target": 1357,
+              "ms": 1357,
+              "status": "paused",
+              "rgb": 55040,
+              "expected": 55040,
+              "waitMs": 109,
+              "native": false
+            },
+            {
+              "step": "hold",
+              "target": 1357,
+              "ms": 1357,
+              "status": "paused",
+              "rgb": 55040,
+              "expected": 55040,
+              "waitMs": 56,
+              "native": false
+            },
+            {
+              "step": "seek",
+              "target": 7363,
+              "ms": 7363,
+              "status": "paused",
+              "rgb": 16777215,
+              "expected": 16777215,
+              "waitMs": 169,
+              "native": false
+            },
+            {
+              "step": "hold",
+              "target": 7363,
+              "ms": 7363,
+              "status": "paused",
+              "rgb": 16777215,
+              "expected": 16777215,
+              "waitMs": 56,
+              "native": false
+            },
+            {
+              "step": "resume",
+              "target": null,
+              "ms": 8387,
+              "status": "playing",
+              "rgb": 16717824,
+              "expected": 16717824,
+              "waitMs": 56,
+              "native": false
+            },
+            {
+              "step": "advance",
+              "target": null,
+              "ms": 9453,
+              "status": "playing",
+              "rgb": 55040,
+              "expected": 55040,
+              "waitMs": 57,
+              "native": false
+            }
+          ],
+          "requests": 15,
+          "partial": 13
+        },
+        "eof-854x480-30": {
+          "passed": true,
+          "checks": [
+            {
+              "step": "seek",
+              "target": 2381,
+              "ms": 2381,
+              "status": "paused",
+              "rgb": 4095,
+              "expected": 4095,
+              "waitMs": 54,
+              "native": true
+            },
+            {
+              "step": "hold",
+              "target": 2381,
+              "ms": 2381,
+              "status": "paused",
+              "rgb": 4095,
+              "expected": 4095,
+              "waitMs": 54,
+              "native": true
+            },
+            {
+              "step": "remount",
+              "target": 2381,
+              "ms": 2381,
+              "status": "paused",
+              "rgb": 4095,
+              "expected": 4095,
+              "waitMs": 53,
+              "native": true
+            },
+            {
+              "step": "seek",
+              "target": 1357,
+              "ms": 1357,
+              "status": "paused",
+              "rgb": 55040,
+              "expected": 55040,
+              "waitMs": 53,
+              "native": true
+            },
+            {
+              "step": "hold",
+              "target": 1357,
+              "ms": 1357,
+              "status": "paused",
+              "rgb": 55040,
+              "expected": 55040,
+              "waitMs": 55,
+              "native": true
+            },
+            {
+              "step": "seek",
+              "target": 7363,
+              "ms": 7363,
+              "status": "paused",
+              "rgb": 16777215,
+              "expected": 16777215,
+              "waitMs": 55,
+              "native": true
+            },
+            {
+              "step": "hold",
+              "target": 7363,
+              "ms": 7363,
+              "status": "paused",
+              "rgb": 16777215,
+              "expected": 16777215,
+              "waitMs": 55,
+              "native": true
+            },
+            {
+              "step": "resume",
+              "target": null,
+              "ms": 8429,
+              "status": "playing",
+              "rgb": 16717824,
+              "expected": 16717824,
+              "waitMs": 54,
+              "native": true
+            },
+            {
+              "step": "advance",
+              "target": null,
+              "ms": 9453,
+              "status": "playing",
+              "rgb": 55040,
+              "expected": 55040,
+              "waitMs": 54,
+              "native": true
+            }
+          ]
+        },
+        "ready-640x360-30": {
+          "passed": true,
+          "checks": [
+            {
+              "step": "seek",
+              "target": 2381,
+              "ms": 2381,
+              "status": "paused",
+              "rgb": 4095,
+              "expected": 4095,
+              "waitMs": 158,
+              "native": true
+            },
+            {
+              "step": "hold",
+              "target": 2381,
+              "ms": 2381,
+              "status": "paused",
+              "rgb": 4095,
+              "expected": 4095,
+              "waitMs": 53,
+              "native": true
+            },
+            {
+              "step": "remount",
+              "target": 2381,
+              "ms": 2381,
+              "status": "paused",
+              "rgb": 4095,
+              "expected": 4095,
+              "waitMs": 53,
+              "native": true
+            },
+            {
+              "step": "seek",
+              "target": 1357,
+              "ms": 1357,
+              "status": "paused",
+              "rgb": 55040,
+              "expected": 55040,
+              "waitMs": 53,
+              "native": true
+            },
+            {
+              "step": "hold",
+              "target": 1357,
+              "ms": 1357,
+              "status": "paused",
+              "rgb": 55040,
+              "expected": 55040,
+              "waitMs": 53,
+              "native": true
+            },
+            {
+              "step": "seek",
+              "target": 7363,
+              "ms": 7363,
+              "status": "paused",
+              "rgb": 16777215,
+              "expected": 16777215,
+              "waitMs": 53,
+              "native": true
+            },
+            {
+              "step": "hold",
+              "target": 7363,
+              "ms": 7363,
+              "status": "paused",
+              "rgb": 16777215,
+              "expected": 16777215,
+              "waitMs": 55,
+              "native": true
+            },
+            {
+              "step": "resume",
+              "target": null,
+              "ms": 8429,
+              "status": "playing",
+              "rgb": 16717824,
+              "expected": 16717824,
+              "waitMs": 54,
+              "native": true
+            },
+            {
+              "step": "advance",
+              "target": null,
+              "ms": 9453,
+              "status": "playing",
+              "rgb": 55040,
+              "expected": 55040,
+              "waitMs": 54,
+              "native": true
+            }
+          ]
+        },
+        "854x480-30": {
+          "passed": true,
+          "checks": [
+            {
+              "step": "before",
+              "target": null,
+              "ms": 597,
+              "status": "paused",
+              "rgb": 16717824,
+              "expected": 16717824,
+              "waitMs": 54,
+              "native": true
+            },
+            {
+              "step": "seek",
+              "target": 2381,
+              "ms": 2381,
+              "status": "paused",
+              "rgb": 4095,
+              "expected": 4095,
+              "waitMs": 52,
+              "native": true
+            },
+            {
+              "step": "hold",
+              "target": 2381,
+              "ms": 2381,
+              "status": "paused",
+              "rgb": 4095,
+              "expected": 4095,
+              "waitMs": 53,
+              "native": true
+            },
+            {
+              "step": "remount",
+              "target": 2381,
+              "ms": 2381,
+              "status": "paused",
+              "rgb": 4095,
+              "expected": 4095,
+              "waitMs": 52,
+              "native": true
+            },
+            {
+              "step": "seek",
+              "target": 1357,
+              "ms": 1357,
+              "status": "paused",
+              "rgb": 55040,
+              "expected": 55040,
+              "waitMs": 53,
+              "native": true
+            },
+            {
+              "step": "hold",
+              "target": 1357,
+              "ms": 1357,
+              "status": "paused",
+              "rgb": 55040,
+              "expected": 55040,
+              "waitMs": 55,
+              "native": true
+            },
+            {
+              "step": "seek",
+              "target": 7363,
+              "ms": 7363,
+              "status": "paused",
+              "rgb": 16777215,
+              "expected": 16777215,
+              "waitMs": 55,
+              "native": true
+            },
+            {
+              "step": "hold",
+              "target": 7363,
+              "ms": 7363,
+              "status": "paused",
+              "rgb": 16777215,
+              "expected": 16777215,
+              "waitMs": 55,
+              "native": true
+            },
+            {
+              "step": "resume",
+              "target": null,
+              "ms": 8387,
+              "status": "playing",
+              "rgb": 16717824,
+              "expected": 16717824,
+              "waitMs": 54,
+              "native": true
+            },
+            {
+              "step": "advance",
+              "target": null,
+              "ms": 9453,
+              "status": "playing",
+              "rgb": 55040,
+              "expected": 55040,
+              "waitMs": 53,
+              "native": true
+            }
+          ],
+          "previewFrames": [
+            {
+              "tMs": 2517833182,
+              "ptsUs": 2400000,
+              "headUs": 2381000
+            },
+            {
+              "tMs": 2517833938,
+              "ptsUs": 1367000,
+              "headUs": 1357000
+            },
+            {
+              "tMs": 2517834475,
+              "ptsUs": 7367000,
+              "headUs": 7363000
+            }
+          ],
+          "resumedFrames": 64,
+          "maxResumedSkewUs": 39667
+        },
+        "640x360-24": {
+          "passed": true,
+          "checks": [
+            {
+              "step": "before",
+              "target": null,
+              "ms": 597,
+              "status": "paused",
+              "rgb": 16717824,
+              "expected": 16717824,
+              "waitMs": 55,
+              "native": false
+            },
+            {
+              "step": "seek",
+              "target": 2381,
+              "ms": 2381,
+              "status": "paused",
+              "rgb": 4095,
+              "expected": 4095,
+              "waitMs": 54,
+              "native": false
+            },
+            {
+              "step": "hold",
+              "target": 2381,
+              "ms": 2381,
+              "status": "paused",
+              "rgb": 4095,
+              "expected": 4095,
+              "waitMs": 54,
+              "native": false
+            },
+            {
+              "step": "seek",
+              "target": 1357,
+              "ms": 1357,
+              "status": "paused",
+              "rgb": 55040,
+              "expected": 55040,
+              "waitMs": 54,
+              "native": false
+            },
+            {
+              "step": "hold",
+              "target": 1357,
+              "ms": 1357,
+              "status": "paused",
+              "rgb": 55040,
+              "expected": 55040,
+              "waitMs": 56,
+              "native": false
+            },
+            {
+              "step": "seek",
+              "target": 7363,
+              "ms": 7363,
+              "status": "paused",
+              "rgb": 16777215,
+              "expected": 16777215,
+              "waitMs": 55,
+              "native": false
+            },
+            {
+              "step": "hold",
+              "target": 7363,
+              "ms": 7363,
+              "status": "paused",
+              "rgb": 16777215,
+              "expected": 16777215,
+              "waitMs": 55,
+              "native": false
+            },
+            {
+              "step": "resume",
+              "target": null,
+              "ms": 8387,
+              "status": "playing",
+              "rgb": 16717824,
+              "expected": 16717824,
+              "waitMs": 54,
+              "native": false
+            },
+            {
+              "step": "advance",
+              "target": null,
+              "ms": 9453,
+              "status": "playing",
+              "rgb": 55040,
+              "expected": 55040,
+              "waitMs": 55,
+              "native": false
+            }
+          ],
+          "previewFrames": [
+            {
+              "tMs": 2517839278,
+              "ptsUs": 2417000,
+              "headUs": 2381000
+            },
+            {
+              "tMs": 2517839823,
+              "ptsUs": 1375000,
+              "headUs": 1357000
+            },
+            {
+              "tMs": 2517840389,
+              "ptsUs": 7375000,
+              "headUs": 7363000
+            }
+          ],
+          "resumedFrames": 51,
+          "maxResumedSkewUs": 49334
+        },
+        "public-640x360-bt601-30": {
+          "passed": true,
+          "checks": [
+            {
+              "step": "before",
+              "target": null,
+              "ms": 597,
+              "status": "paused",
+              "rgb": 16646144,
+              "expected": 16646144,
+              "waitMs": 56,
+              "native": false
+            },
+            {
+              "step": "seek",
+              "target": 2381,
+              "ms": 2381,
+              "status": "paused",
+              "rgb": 255,
+              "expected": 255,
+              "waitMs": 53,
+              "native": false
+            },
+            {
+              "step": "hold",
+              "target": 2381,
+              "ms": 2381,
+              "status": "paused",
+              "rgb": 255,
+              "expected": 255,
+              "waitMs": 54,
+              "native": false
+            },
+            {
+              "step": "seek",
+              "target": 1357,
+              "ms": 1357,
+              "status": "paused",
+              "rgb": 65024,
+              "expected": 65024,
+              "waitMs": 54,
+              "native": false
+            },
+            {
+              "step": "hold",
+              "target": 1357,
+              "ms": 1357,
+              "status": "paused",
+              "rgb": 65024,
+              "expected": 65024,
+              "waitMs": 56,
+              "native": false
+            },
+            {
+              "step": "seek",
+              "target": 7363,
+              "ms": 7363,
+              "status": "paused",
+              "rgb": 16777215,
+              "expected": 16777215,
+              "waitMs": 57,
+              "native": false
+            },
+            {
+              "step": "hold",
+              "target": 7363,
+              "ms": 7363,
+              "status": "paused",
+              "rgb": 16777215,
+              "expected": 16777215,
+              "waitMs": 56,
+              "native": false
+            },
+            {
+              "step": "resume",
+              "target": null,
+              "ms": 8387,
+              "status": "playing",
+              "rgb": 16646144,
+              "expected": 16646144,
+              "waitMs": 55,
+              "native": false
+            },
+            {
+              "step": "advance",
+              "target": null,
+              "ms": 9411,
+              "status": "playing",
+              "rgb": 65024,
+              "expected": 65024,
+              "waitMs": 55,
+              "native": false
+            }
+          ]
+        },
+        "http-854x480-30": {
+          "passed": true,
+          "checks": [
+            {
+              "step": "before",
+              "target": null,
+              "ms": 554,
+              "status": "paused",
+              "rgb": 16717824,
+              "expected": 16717824,
+              "waitMs": 54,
+              "native": true
+            },
+            {
+              "step": "seek",
+              "target": 2381,
+              "ms": 2381,
+              "status": "paused",
+              "rgb": 4095,
+              "expected": 4095,
+              "waitMs": 52,
+              "native": true
+            },
+            {
+              "step": "hold",
+              "target": 2381,
+              "ms": 2381,
+              "status": "paused",
+              "rgb": 4095,
+              "expected": 4095,
+              "waitMs": 53,
+              "native": true
+            },
+            {
+              "step": "remount",
+              "target": 2381,
+              "ms": 2381,
+              "status": "paused",
+              "rgb": 4095,
+              "expected": 4095,
+              "waitMs": 52,
+              "native": true
+            },
+            {
+              "step": "seek",
+              "target": 1357,
+              "ms": 1357,
+              "status": "paused",
+              "rgb": 55040,
+              "expected": 55040,
+              "waitMs": 52,
+              "native": true
+            },
+            {
+              "step": "hold",
+              "target": 1357,
+              "ms": 1357,
+              "status": "paused",
+              "rgb": 55040,
+              "expected": 55040,
+              "waitMs": 55,
+              "native": true
+            },
+            {
+              "step": "seek",
+              "target": 7363,
+              "ms": 7363,
+              "status": "paused",
+              "rgb": 16777215,
+              "expected": 16777215,
+              "waitMs": 110,
+              "native": true
+            },
+            {
+              "step": "hold",
+              "target": 7363,
+              "ms": 7363,
+              "status": "paused",
+              "rgb": 16777215,
+              "expected": 16777215,
+              "waitMs": 55,
+              "native": true
+            },
+            {
+              "step": "resume",
+              "target": null,
+              "ms": 8429,
+              "status": "playing",
+              "rgb": 16717824,
+              "expected": 16717824,
+              "waitMs": 55,
+              "native": true
+            },
+            {
+              "step": "advance",
+              "target": null,
+              "ms": 9496,
+              "status": "playing",
+              "rgb": 55040,
+              "expected": 55040,
+              "waitMs": 53,
+              "native": true
+            }
+          ],
+          "requests": 13,
+          "partial": 11
+        },
+        "public-1280x720-silent": {
+          "passed": true,
+          "checks": [
+            {
+              "step": "before",
+              "target": null,
+              "ms": 521,
+              "status": "paused",
+              "rgb": 16717824,
+              "expected": 16717824,
+              "waitMs": 56,
+              "native": false
+            },
+            {
+              "step": "seek",
+              "target": 2381,
+              "ms": 2381,
+              "status": "paused",
+              "rgb": 4095,
+              "expected": 4095,
+              "waitMs": 53,
+              "native": false
+            },
+            {
+              "step": "hold",
+              "target": 2381,
+              "ms": 2381,
+              "status": "paused",
+              "rgb": 4095,
+              "expected": 4095,
+              "waitMs": 54,
+              "native": false
+            },
+            {
+              "step": "seek",
+              "target": 1357,
+              "ms": 1357,
+              "status": "paused",
+              "rgb": 55040,
+              "expected": 55040,
+              "waitMs": 53,
+              "native": false
+            },
+            {
+              "step": "hold",
+              "target": 1357,
+              "ms": 1357,
+              "status": "paused",
+              "rgb": 55040,
+              "expected": 55040,
+              "waitMs": 56,
+              "native": false
+            },
+            {
+              "step": "seek",
+              "target": 7363,
+              "ms": 7363,
+              "status": "paused",
+              "rgb": 16777215,
+              "expected": 16777215,
+              "waitMs": 57,
+              "native": false
+            },
+            {
+              "step": "hold",
+              "target": 7363,
+              "ms": 7363,
+              "status": "paused",
+              "rgb": 16777215,
+              "expected": 16777215,
+              "waitMs": 56,
+              "native": false
+            },
+            {
+              "step": "resume",
+              "target": null,
+              "ms": 8390,
+              "status": "playing",
+              "rgb": 16717824,
+              "expected": 16717824,
+              "waitMs": 56,
+              "native": false
+            },
+            {
+              "step": "advance",
+              "target": null,
+              "ms": 9407,
+              "status": "playing",
+              "rgb": 55040,
+              "expected": 55040,
+              "waitMs": 56,
+              "native": false
+            }
+          ]
+        },
+        "public-1920x1080-2997": {
+          "passed": true,
+          "checks": [
+            {
+              "step": "before",
+              "target": null,
+              "ms": 554,
+              "status": "paused",
+              "rgb": 16717824,
+              "expected": 16717824,
+              "waitMs": 58,
+              "native": false
+            },
+            {
+              "step": "seek",
+              "target": 2381,
+              "ms": 2381,
+              "status": "paused",
+              "rgb": 4095,
+              "expected": 4095,
+              "waitMs": 379,
+              "native": false
+            },
+            {
+              "step": "hold",
+              "target": 2381,
+              "ms": 2381,
+              "status": "paused",
+              "rgb": 4095,
+              "expected": 4095,
+              "waitMs": 54,
+              "native": false
+            },
+            {
+              "step": "seek",
+              "target": 1357,
+              "ms": 1357,
+              "status": "paused",
+              "rgb": 55040,
+              "expected": 55040,
+              "waitMs": 333,
+              "native": false
+            },
+            {
+              "step": "hold",
+              "target": 1357,
+              "ms": 1357,
+              "status": "paused",
+              "rgb": 55040,
+              "expected": 55040,
+              "waitMs": 56,
+              "native": false
+            },
+            {
+              "step": "seek",
+              "target": 7363,
+              "ms": 7363,
+              "status": "paused",
+              "rgb": 16777215,
+              "expected": 16777215,
+              "waitMs": 168,
+              "native": false
+            },
+            {
+              "step": "hold",
+              "target": 7363,
+              "ms": 7363,
+              "status": "paused",
+              "rgb": 16777215,
+              "expected": 16777215,
+              "waitMs": 58,
+              "native": false
+            },
+            {
+              "step": "resume",
+              "target": null,
+              "ms": 8429,
+              "status": "playing",
+              "rgb": 16717824,
+              "expected": 16717824,
+              "waitMs": 55,
+              "native": false
+            },
+            {
+              "step": "advance",
+              "target": null,
+              "ms": 9496,
+              "status": "playing",
+              "rgb": 55040,
+              "expected": 55040,
+              "waitMs": 55,
+              "native": false
+            }
+          ]
+        }
+      }
+    },
+    "controls": {
+      "apkSha256": "ebcc448b4303681772dde94a7ec2b21ceeac6122b3561aea7cb1519626368c9a",
+      "absentBefore": true,
+      "absentAfter": true,
+      "cases": {
+        "360p30bt709": {
+          "seeks": 0,
+          "endMs": 11889,
+          "completed": true,
+          "passed": true,
+          "colors": [
+            16717824,
+            55040,
+            4095,
+            16777215
+          ],
+          "frames": 360,
+          "increasingPts": true,
+          "skewMs": [
+            -18.333,
+            16.0,
+            43.0
+          ],
+          "within70": 360,
+          "medianIntervalMs": 36,
+          "under8ms": 2,
+          "maxIntervalMs": 61,
+          "toneHz": 997.13,
+          "app": {
+            "seconds": 10.054,
+            "avgPercent": 25.29,
+            "peakPssKiB": 118541,
+            "samples": 3
+          },
+          "thermalMax": 0,
+          "singleSession": true,
+          "decoder": "c2.android.av1-dav1d.decoder",
+          "service": {
+            "seconds": 9.18,
+            "avgPercent": 42.27,
+            "peakPssKiB": 26074,
+            "samples": 4
+          }
+        },
+        "480p30bt709": {
+          "seeks": 0,
+          "endMs": 11875,
+          "completed": true,
+          "passed": true,
+          "colors": [
+            16717824,
+            55040,
+            4095,
+            16777215
+          ],
+          "frames": 360,
+          "increasingPts": true,
+          "skewMs": [
+            -24.333,
+            15.667,
+            45.0
+          ],
+          "within70": 360,
+          "medianIntervalMs": 32,
+          "under8ms": 2,
+          "maxIntervalMs": 71,
+          "toneHz": 997.13,
+          "app": {
+            "seconds": 10.045,
+            "avgPercent": 26.35,
+            "peakPssKiB": 120373,
+            "samples": 3
+          },
+          "thermalMax": 0,
+          "singleSession": true,
+          "decoder": "c2.android.av1-dav1d.decoder",
+          "service": {
+            "seconds": 11.89,
+            "avgPercent": 55.26,
+            "peakPssKiB": 35233,
+            "samples": 5
+          }
+        },
+        "rebind-480p30bt709": {
+          "seeks": 0,
+          "endMs": 12475,
+          "completed": true,
+          "passed": true,
+          "colors": [
+            16717824,
+            55040,
+            4095,
+            16777215
+          ],
+          "frames": 360,
+          "increasingPts": true,
+          "skewMs": [
+            -28.0,
+            15.8335,
+            44.334
+          ],
+          "within70": 360,
+          "medianIntervalMs": 32,
+          "under8ms": 3,
+          "maxIntervalMs": 606,
+          "toneHz": 997.13,
+          "app": {
+            "seconds": 10.033,
+            "avgPercent": 25.6,
+            "peakPssKiB": 123590,
+            "samples": 3
+          },
+          "thermalMax": 0,
+          "singleSession": true,
+          "decoder": "c2.android.av1-dav1d.decoder",
+          "service": {
+            "seconds": 9.21,
+            "avgPercent": 56.89,
+            "peakPssKiB": 33784,
+            "samples": 4
+          }
+        },
+        "managedcap-360p30bt709": {
+          "seeks": 1,
+          "strictRejection": "decoder.unavailable",
+          "afterSeekMs": 8503,
+          "http": [
+            200,
+            206,
+            206,
+            206,
+            206,
+            200,
+            200,
+            206,
+            206,
+            206,
+            206,
+            200,
+            206,
+            206,
+            206
+          ],
+          "endMs": 7725,
+          "completed": true,
+          "passed": true,
+          "colors": [
+            16717824,
+            55040,
+            4095,
+            16777215
+          ],
+          "app": {
+            "seconds": 5.082,
+            "avgPercent": 30.79,
+            "peakPssKiB": 127864,
+            "samples": 2
+          },
+          "thermalMax": 0,
+          "singleSession": true,
+          "decoder": "c2.android.av1-dav1d.decoder",
+          "service": {
+            "seconds": 5.91,
+            "avgPercent": 39.26,
+            "peakPssKiB": 25294,
+            "samples": 3
+          }
+        },
+        "public-silentpause": {
+          "seeks": 0,
+          "endMs": 12997,
+          "completed": true,
+          "passed": true,
+          "colors": [
+            16717824,
+            55040,
+            4095,
+            16777215
+          ],
+          "app": {
+            "seconds": 10.052,
+            "avgPercent": 27.38,
+            "peakPssKiB": 112457,
+            "samples": 3
+          },
+          "thermalMax": 0,
+          "singleSession": true,
+          "decoder": "c2.android.av1-dav1d.decoder",
+          "service": {
+            "seconds": 12.03,
+            "avgPercent": 76.81,
+            "peakPssKiB": 52510,
+            "samples": 5
+          }
+        },
+        "public-tailpause": {
+          "seeks": 0,
+          "endMs": 13121,
+          "completed": true,
+          "passed": true,
+          "colors": [
+            16717824,
+            55040,
+            4095,
+            16777215
+          ],
+          "app": {
+            "seconds": 10.074,
+            "avgPercent": 26.44,
+            "peakPssKiB": 115143,
+            "samples": 3
+          },
+          "thermalMax": 0,
+          "singleSession": true,
+          "decoder": "c2.android.av1-dav1d.decoder",
+          "service": {
+            "seconds": 11.81,
+            "avgPercent": 67.82,
+            "peakPssKiB": 53664,
+            "samples": 5
+          }
+        },
+        "public-delayspeed": {
+          "seeks": 0,
+          "endMs": 8540,
+          "completed": true,
+          "passed": true,
+          "colors": [
+            16717824,
+            55040,
+            4095,
+            16777215
+          ],
+          "app": {
+            "seconds": 5.087,
+            "avgPercent": 30.78,
+            "peakPssKiB": 115701,
+            "samples": 2
+          },
+          "thermalMax": 0,
+          "singleSession": true,
+          "decoder": "c2.android.av1-dav1d.decoder",
+          "service": {
+            "seconds": 5.89,
+            "avgPercent": 87.27,
+            "peakPssKiB": 53320,
+            "samples": 3
+          }
+        },
+        "public-gaprewind": {
+          "seeks": 1,
+          "endMs": 17408,
+          "completed": true,
+          "passed": true,
+          "colors": [
+            16717824,
+            55040,
+            4095,
+            16777215
+          ],
+          "app": {
+            "seconds": 15.068,
+            "avgPercent": 29.51,
+            "peakPssKiB": 117333,
+            "samples": 4
+          },
+          "thermalMax": 0,
+          "singleSession": true,
+          "decoder": "c2.android.av1-dav1d.decoder",
+          "service": {
+            "seconds": 15.05,
+            "avgPercent": 86.78,
+            "peakPssKiB": 54709,
+            "samples": 6
+          }
+        }
+      }
+    }
+  }
+}

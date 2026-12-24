@@ -1,0 +1,181 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/foundation.dart' show debugPrintSynchronously;
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:yl_player/yl_player.dart';
+
+import 'range_media_server.dart';
+
+const _channel = MethodChannel('yl/decoder-profiles');
+
+void _record(Map<String, Object?> row) {
+  debugPrintSynchronously('YL_PROFILE=${jsonEncode(row)}');
+}
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final label = (await _channel.invokeMethod<String>('case'))!;
+  final player = await YlPlayerController.create(
+    options: const YlPlayerOptions(audioPolicy: YlAudioPolicy.appManaged),
+  );
+  void mount() => runApp(
+    Directionality(
+      textDirection: TextDirection.ltr,
+      child: YlPlayerView(controller: player),
+    ),
+  );
+  mount();
+  final dir = await Directory.systemTemp.createTemp();
+  RangeMediaServer? server;
+  var passed = false;
+  try {
+    final variant = label.replaceFirst(
+      RegExp(r'^(http|public|eof|ready)-'),
+      '',
+    );
+    final name = 'av1-$variant.mkv';
+    final path = 'assets/test_media/format_matrix/$name';
+    final native = variant == '640x360-30' || variant == '854x480-30';
+    final YlMediaSource source;
+    if (label.startsWith('http-')) {
+      server = await RangeMediaServer.start(
+        asset: path,
+        etag: '"preview"',
+        maxRangeBytes: 512 * 1024,
+      );
+      source = YlNetworkSource(
+        server.mediaUri.replace(path: '/public-$name'),
+        format: YlMediaFormat.matroska,
+        networkPolicy: const YlNetworkPolicy.managed(),
+      );
+    } else {
+      final data = await rootBundle.load(path);
+      final file = await File(
+        '${dir.path}/${variant == label ? '' : 'public-'}$name',
+      ).writeAsBytes(Uint8List.sublistView(data));
+      source = YlFileSource(file.path);
+    }
+    await player.setVolume(0);
+    final session = await player.load(source);
+    await session.ready.timeout(const Duration(seconds: 8));
+    int getMs() => player.state.timeline.position.inMilliseconds;
+    Future<void> waitFor(bool Function() condition) async {
+      final clock = Stopwatch()..start();
+      while (!condition()) {
+        if (clock.elapsed.inSeconds >= 5 || player.state.failure != null) {
+          throw StateError('timeout');
+        }
+        await Future<void>.delayed(const Duration(milliseconds: 30));
+      }
+    }
+
+    final colors = variant.contains('bt601')
+        ? [0xfe0000, 0x00fe00, 0x0000ff, 0xffffff]
+        : [0xff1800, 0x00d700, 0x000fff, 0xffffff];
+    Future<void> check(String step, int marker, {int? target}) async {
+      final clock = Stopwatch()..start();
+      final expected = colors[marker];
+      int? rgb;
+      bool matches() =>
+          rgb != null &&
+          [0, 8, 16].every(
+            (s) => (((rgb! >> s) & 255) - ((expected >> s) & 255)).abs() <= 24,
+          );
+      do {
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+        rgb = await _channel.invokeMethod<int>('pixel', native);
+      } while (!matches() &&
+          clock.elapsedMilliseconds < (target == null ? 350 : 1800));
+      final state = player.state;
+      _record({
+        'step': step,
+        'target': target,
+        'ms': getMs(),
+        'status': state.status.name,
+        'rgb': rgb,
+        'expected': expected,
+        'waitMs': clock.elapsedMilliseconds,
+        'native': player.nativeVideoSurface != null,
+      });
+      if (!matches() ||
+          state.failure != null ||
+          state.sessionId != session.id ||
+          state.decoderIdentity != 'c2.android.av1-dav1d.decoder' ||
+          (player.nativeVideoSurface != null) != native ||
+          (target != null &&
+              (state.status != YlPlaybackStatus.paused ||
+                  (getMs() - target).abs() > 50))) {
+        throw StateError(step);
+      }
+    }
+
+    Future<void> preview(int ms, int marker) async {
+      await session.seekTo(Duration(milliseconds: ms));
+      await waitFor(
+        () =>
+            player.state.status == YlPlaybackStatus.paused &&
+            (getMs() - ms).abs() <= 50,
+      );
+      await check('seek', marker, target: ms);
+      await Future<void>.delayed(const Duration(milliseconds: 400));
+      await check('hold', marker, target: ms);
+    }
+
+    if (!label.startsWith('ready-')) {
+      if (label.startsWith('eof-')) {
+        await session.seekTo(const Duration(milliseconds: 10500));
+      }
+      await session.play();
+      await session.firstFrame.timeout(const Duration(seconds: 5));
+      if (label.startsWith('eof-')) {
+        await waitFor(() => player.state.status == YlPlaybackStatus.completed);
+      } else {
+        await waitFor(() => getMs() >= 320);
+        await session.pause();
+        await waitFor(() => player.state.status == YlPlaybackStatus.paused);
+        await check('before', 0);
+      }
+    }
+    await preview(2381, 2);
+    if (native) {
+      runApp(const SizedBox.shrink());
+      await WidgetsBinding.instance.endOfFrame;
+      await Future<void>.delayed(const Duration(milliseconds: 180));
+      mount();
+      await WidgetsBinding.instance.endOfFrame;
+      await check('remount', 2, target: 2381);
+    }
+    await preview(1357, 1);
+    await session.seekTo(const Duration(milliseconds: 4466));
+    await session.seekTo(const Duration(milliseconds: 6555));
+    await preview(7363, 3);
+    await session.play();
+    await waitFor(
+      () => getMs() >= 8350 && player.state.status == YlPlaybackStatus.playing,
+    );
+    await check('resume', 0);
+    await waitFor(() => getMs() >= 9350);
+    await check('advance', 1);
+    passed = true;
+  } on Object catch (e) {
+    _record({
+      'error': e.runtimeType.toString(),
+      'code': player.state.failure?.code,
+      'ms': player.state.timeline.position.inMilliseconds,
+      'status': player.state.status.name,
+    });
+  } finally {
+    await player.dispose();
+    if (server != null) {
+      _record({
+        'requests': server.requests.length,
+        'partial': server.requests.where((r) => r.statusCode == 206).length,
+      });
+    }
+    await server?.close();
+    await dir.delete(recursive: true);
+    _record({'passed': passed});
+  }
+}

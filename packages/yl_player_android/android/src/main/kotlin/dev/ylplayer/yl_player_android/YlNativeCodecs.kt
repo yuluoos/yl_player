@@ -214,8 +214,9 @@ internal class YlPlatformVideoDecoder(
     fun pumpAv1(
         pending: ArrayDeque<YlNativePacket>, clockUs: Long, endOfInput: Boolean,
         normalSpeedNs: Long? = System.nanoTime(),
+        preview: Boolean = false,
     ): Boolean {
-        val now = normalSpeedNs.takeUnless { endOfInput }
+        val now = normalSpeedNs.takeUnless { endOfInput || preview }
         val last = lastAv1ReleaseNs
         // Keep feeding input during the short interval before another frame
         // is due. Never sleep here: the same worker also feeds AudioTrack.
@@ -223,8 +224,9 @@ internal class YlPlatformVideoDecoder(
             false
         } else {
             lastAv1ReleaseNs = null
-            drainOutput(clockUs, now)
+            drainOutput(clockUs, now, preview)
         }
+        if (preview && rendered) return true
         if (heldOutput >= 0 || reachedEos || queuedEos || (pending.isEmpty() && !endOfInput)) return rendered
         val index = codec.dequeueInputBuffer(0)
         if (index < 0) return rendered
@@ -291,7 +293,9 @@ internal class YlPlatformVideoDecoder(
         return rendered
     }
 
-    private fun drainOutput(clockUs: Long? = null, normalSpeedNs: Long? = null): Boolean {
+    private fun drainOutput(
+        clockUs: Long? = null, normalSpeedNs: Long? = null, preview: Boolean = false,
+    ): Boolean {
         var rendered = false
         while (!reachedEos) {
             // Keep one codec-owned slot and its BufferInfo until the frame is due.
@@ -318,7 +322,9 @@ internal class YlPlatformVideoDecoder(
                     val render = info.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG == 0 &&
                         !(eos && info.size == 0) &&
                         info.presentationTimeUs >= presentationFloorUs
-                    if (render && clockUs != null &&
+                    // A paused seek has a stationary clock. Discard preroll as
+                    // usual, but allow the first picture at or after the target.
+                    if (render && !preview && clockUs != null &&
                         YlVideoPacingPolicy.action(info.presentationTimeUs, clockUs) == YlVideoPacingAction.WAIT) {
                         heldOutput = outputIndex
                         return rendered
@@ -328,6 +334,7 @@ internal class YlPlatformVideoDecoder(
                     if (render && converter != null) converter.present(codec, outputIndex)
                     else codec.releaseOutputBuffer(outputIndex, render)
                     if (render) observePresented?.invoke(info.presentationTimeUs)
+                    if (render && preview) return true
                     rendered = rendered || render
                     // At <= 30 fps, even 8 ms late plus 12 ms of early
                     // tolerance leaves over 13 ms until the next nominal frame.
@@ -521,6 +528,7 @@ internal class YlPcmAudioOutput(
         playing = true
         if (awaitingStart) return
         output?.let {
+            applyParameters(it)
             it.play()
             resetClockAnchor(it)
         }
@@ -565,6 +573,9 @@ internal class YlPcmAudioOutput(
     }
     private fun applyParameters(audio: AudioTrack) {
         audio.setVolume(volume)
+        // Applying a nonzero playback speed can start a paused AudioTrack.
+        // A preview may prefill it, but only play() may start consumption.
+        if (!playing || awaitingStart) return
         if (!YlAudioPlaybackRatePolicy.shouldApply(speed, playbackRateParametersApplied)) return
         runCatching {
             audio.playbackParams = PlaybackParams().setSpeed(speed).setPitch(1f)

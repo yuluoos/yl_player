@@ -126,6 +126,27 @@ and seeking, and `public-1080p30-soak` for sustained playback.
 The [device report](../../../docs/superpowers/reports/2026-12-22-android-av1-rate.md)
 records the original CPU limit failure and both ten-minute runs.
 
+For [paused AV1 seeking](../../../docs/superpowers/reports/2026-12-24-android-av1-paused-seek.md),
+copy `paused_av1.dart.template` to `host/lib/paused_av1.dart` after
+preparing the profiles project. Build with `--target lib/paused_av1.dart`
+and use each of these values as the `profile` extra in a new process.
+
+- `public-640x360-30`, `public-854x480-24`, `public-640x360-bt601-30`,
+  `public-1280x720-silent`, `public-1920x1080-2997` use local files.
+- `http-1280x720-30` and `http-854x480-30` use managed loopback ranges
+  capped at 512 KiB. Require HTTP 206 responses.
+- `ready-640x360-30` seeks before first play. `eof-854x480-30` seeks
+  after completion.
+- `854x480-30` and `640x360-24` include the native frame observer.
+
+Require blue at 2381 ms, green at 1357 ms, then white at 7363 ms after
+rapid seeks through 4466 and 6555 ms. Allow at most 24 per channel.
+Check again after 400 ms with paused position within 50 ms of the target.
+For native output, remount the view while holding blue. Check the
+observed presentation timestamps against the first frame at or after
+each target. No additional picture should appear during a hold.
+Resume manually and check red and green as playback advances.
+
 For [360p and 480p AV1](../../../docs/superpowers/reports/2026-12-24-android-av1-sd.md),
 run `360p30bt601` and `480p30bt601` on the same device build. Check for 640×360
 and 854×480 respectively, both 30/1 with limited-range SMPTE 170M (BT.601). Compare

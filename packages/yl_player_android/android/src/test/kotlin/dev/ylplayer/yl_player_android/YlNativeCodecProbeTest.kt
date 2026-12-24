@@ -205,6 +205,41 @@ class YlNativeCodecProbeTest {
         }
     }
 
+    @Test fun `paused AV1 shows one post-seek picture then retains the next one for timed playback`() {
+        withInitializedCodec("OMX.vendor.hevc.decoder") { codec ->
+            val shown = mutableListOf<Long>()
+            YlPlatformVideoDecoder(stream, mock(Surface::class.java), "candidate", byteArrayOf(),
+                observePresented = { shown += it }, decoderPolicy = AndroidDecoderPolicy.HARDWARE_PREFERRED).use { decoder ->
+                val pending = ArrayDeque<YlNativePacket>()
+                var polls = 0
+                doAnswer {
+                    val info = it.arguments[0] as MediaCodec.BufferInfo
+                    info.presentationTimeUs = when (++polls) {
+                        1 -> 2_367_000L // preroll
+                        2 -> 2_400_000L // more than 12 ms ahead of the frozen target
+                        3 -> 2_433_000L
+                        4 -> 2_467_000L
+                        else -> return@doAnswer MediaCodec.INFO_TRY_AGAIN_LATER
+                    }
+                    polls
+                }.`when`(codec).dequeueOutputBuffer(any(), eq(0L))
+                decoder.flush(2_381_000L)
+                assertTrue(decoder.pumpAv1(pending, 2_381_000L, false, preview = true))
+                verify(codec).releaseOutputBuffer(1, false)
+                verify(codec).releaseOutputBuffer(2, true)
+                assertEquals(2, polls)
+                assertFalse(decoder.pumpAv1(pending, 2_381_000L, false))
+                verify(codec, never()).releaseOutputBuffer(3, true)
+                assertTrue(decoder.pumpAv1(pending, 2_433_000L, false))
+                assertEquals(listOf(2_400_000L, 2_433_000L), shown)
+                decoder.flush(2_450_000L)
+                assertTrue(decoder.pumpAv1(pending, 2_450_000L, true, preview = true))
+                assertEquals(4, polls)
+                assertEquals(2_467_000L, shown.last())
+            }
+        }
+    }
+
     @Test fun `AV1 defers only an on-time picture poll and still drains EOS and seek output`() {
         withInitializedCodec("OMX.vendor.hevc.decoder") { codec ->
             val shown = mutableListOf<Long>()
