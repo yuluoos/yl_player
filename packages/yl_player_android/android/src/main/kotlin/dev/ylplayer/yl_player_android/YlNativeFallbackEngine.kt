@@ -590,11 +590,11 @@ internal class YlNativeFallbackEngine(
     private fun resetOutputTimeline(targetUs: Long, flushHardware: Boolean = true) {
         previewDeadlineMs = null
         presentationClock?.reset()
-        if (flushHardware) {
-            val seekFrameUs = if (targetUs > 0 && paceAv1Output && !isLive && requireSession().mediaInfo.seekable) {
-                YlPlatformAv1.frameDurationUs(checkNotNull(video))
-            } else 0L
-            platformVideo?.flush(targetUs, seekFrameUs)
+        if (flushHardware) platformVideo?.let { decoder ->
+            val info = requireSession().mediaInfo
+            if (targetUs > 0 && paceAv1Output && !isLive && info.seekable) {
+                decoder.flush(targetUs, YlPlatformAv1.frameDurationUs(checkNotNull(video)), info.durationUs)
+            } else decoder.flush(targetUs)
         }
         audioOutput?.flush(targetUs)
         requireSession().flush()

@@ -139,7 +139,7 @@ internal class YlPlatformVideoDecoder(
     private var heldOutput = -1
     private var seekOutput = -1
     private var seekPtsUs = 0L
-    private var seekFrameUs = 0L
+    private var seekCandidateFloorUs = Long.MAX_VALUE
     private var lastAv1ReleaseNs: Long? = null
     private var waitingForKeyFrame = false
     private var started = false
@@ -219,9 +219,8 @@ internal class YlPlatformVideoDecoder(
         normalSpeedNs: Long? = System.nanoTime(),
         preview: Boolean = false,
     ): Boolean {
-        // A paused preview can keep older preroll. On resume only a frame
-        // covering the seek target is still eligible for timed playback.
-        if (!preview && seekOutput >= 0 && !coversSeek(seekPtsUs)) discardSeekOutput()
+        // Paused preview can keep older preroll than a playing seek.
+        if (!preview && seekOutput >= 0 && !canFinishSeek(seekPtsUs)) discardSeekOutput()
         val now = normalSpeedNs.takeUnless { endOfInput || preview }
         val last = lastAv1ReleaseNs
         // Keep feeding input during the short interval before another frame
@@ -299,8 +298,8 @@ internal class YlPlatformVideoDecoder(
         return rendered
     }
 
-    private fun coversSeek(ptsUs: Long) =
-        seekFrameUs > 0 && ptsUs >= presentationFloorUs - seekFrameUs && ptsUs < presentationFloorUs
+    private fun canFinishSeek(ptsUs: Long) =
+        ptsUs >= seekCandidateFloorUs && ptsUs < presentationFloorUs
 
     fun discardSeekOutput() {
         if (seekOutput < 0) return
@@ -309,7 +308,7 @@ internal class YlPlatformVideoDecoder(
     }
 
     private fun present(index: Int, ptsUs: Long) {
-        seekFrameUs = 0
+        seekCandidateFloorUs = Long.MAX_VALUE
         if (converter != null) converter.present(codec, index)
         else codec.releaseOutputBuffer(index, true)
         observePresented?.invoke(ptsUs)
@@ -344,7 +343,7 @@ internal class YlPlatformVideoDecoder(
                     val picture = info.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG == 0 &&
                         !(eos && info.size == 0)
                     val beforeTarget = info.presentationTimeUs < presentationFloorUs
-                    val candidate = picture && beforeTarget && (preview || coversSeek(info.presentationTimeUs))
+                    val candidate = picture && beforeTarget && (preview || canFinishSeek(info.presentationTimeUs))
                     if (picture && seekOutput >= 0) discardSeekOutput()
                     if (candidate && !eos) {
                         // A seek inside the final frame can be later than every
@@ -388,14 +387,23 @@ internal class YlPlatformVideoDecoder(
         return rendered
     }
 
-    fun flush(targetUs: Long = 0, seekFrameUs: Long = 0) {
+    fun flush(targetUs: Long = 0, seekFrameUs: Long = 0, durationUs: Long = -1) {
         // Android MediaCodec documents CSD loss on flush before first output.
         resendConfiguration = !observedOutput && configuration.isNotEmpty()
         primedPacket = null
         lastAv1ReleaseNs = null
         converter?.invalidateFrame()
         codec.flush(); reachedEos=false; presentationFloorUs=targetUs
-        this.seekFrameUs = seekFrameUs
+        seekCandidateFloorUs = when {
+            seekFrameUs <= 0 -> Long.MAX_VALUE
+            // Audio padding can extend the seek bar beyond the last video
+            // frame. At EOS also accept a picture whose end overlaps the
+            // final frame interval: pts + frame > duration - frame.
+            durationUs >= targetUs && targetUs > 0 -> minOf(
+                targetUs - seekFrameUs, durationUs - 2 * seekFrameUs + 1,
+            )
+            else -> targetUs - seekFrameUs
+        }
         // flush invalidates all outstanding output indices.
         heldOutput = -1
         seekOutput = -1

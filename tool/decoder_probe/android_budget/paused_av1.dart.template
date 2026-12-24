@@ -31,9 +31,10 @@ Future<void> main() async {
   RangeMediaServer? server;
   var passed = false;
   try {
-    final playing = label.startsWith('playing-');
-    final last = playing || label.startsWith('last-');
-    final route = label.replaceFirst(RegExp(r'^(last|playing)-'), '');
+    final mode = label.split('-').first;
+    final playing = const {'playing', 'end', 'near'}.contains(mode);
+    final last = playing || mode == 'last' || mode == 'pausedend';
+    final route = last ? label.substring(mode.length + 1) : label;
     final variant = route.replaceFirst(
       RegExp(r'^(http|public|eof|ready)-'),
       '',
@@ -63,6 +64,15 @@ Future<void> main() async {
     await player.setVolume(0);
     final session = await player.load(source);
     await session.ready.timeout(const Duration(seconds: 8));
+    // Container duration can extend past the last video frame, e.g. Opus
+    // padding. Exercise the same endpoint exposed to a seek bar.
+    final durationMs = player.state.timeline.duration!.inMilliseconds;
+    final firstTarget = switch (mode) {
+      'end' || 'pausedend' => durationMs,
+      'near' => durationMs - 1,
+      'last' || 'playing' => 11999,
+      _ => 2381,
+    };
     int getMs() => player.state.timeline.position.inMilliseconds;
     Future<void> waitFor(bool Function() condition) async {
       final clock = Stopwatch()..start();
@@ -96,13 +106,14 @@ Future<void> main() async {
         'step': step,
         'target': target,
         'ms': getMs(),
+        'durationMs': durationMs,
         'status': state.status.name,
         'rgb': rgb,
         'expected': expected,
         'waitMs': clock.elapsedMilliseconds,
         'native': player.nativeVideoSurface != null,
       });
-      final expectedStatus = playing && target == 11999
+      final expectedStatus = playing && target == firstTarget
           ? YlPlaybackStatus.completed
           : YlPlaybackStatus.paused;
       if (!matches() ||
@@ -110,6 +121,9 @@ Future<void> main() async {
           state.sessionId != session.id ||
           state.decoderIdentity != 'c2.android.av1-dav1d.decoder' ||
           (player.nativeVideoSurface != null) != native ||
+          getMs() > durationMs ||
+          (expectedStatus == YlPlaybackStatus.completed &&
+              getMs() < firstTarget) ||
           (target != null &&
               (state.status != expectedStatus ||
                   (getMs() - target).abs() > 50))) {
@@ -146,9 +160,6 @@ Future<void> main() async {
         await check('before', 0);
       }
     }
-    // All fixtures run for 12 seconds. At 11.999 s the last picture
-    // is still on screen, but there is no later video timestamp.
-    final firstTarget = last ? 11999 : 2381;
     final firstColor = last ? 3 : 2;
     if (playing) {
       if (player.state.status != YlPlaybackStatus.playing) {

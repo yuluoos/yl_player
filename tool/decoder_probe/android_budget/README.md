@@ -173,6 +173,24 @@ In particular, the silent file ends at 12000 ms. Verify the three
 observed last timestamps against the final decoded pictures. Seek back
 from completion, then repeat the rapid seeks and manual resume checks.
 
+For [seeking to the AV1 seek bar endpoint](../../../docs/superpowers/reports/2026-12-24-android-av1-seek-end.md),
+use the duration reported by the loaded session. Compare it with ffprobe's
+container duration. The 360p24 sample ends at 12008 ms even though its
+last picture starts at 11958 ms. Require the final white picture after
+completion and after the hold, then repeat the backward and rapid seeks.
+
+- Replace `playing-` with `end-` for all ten cases above. Seek to the
+  exact duration while playing. The reported position must equal it.
+- Repeat at duration minus 1 ms with `near-854x480-30`,
+  `near-public-1280x720-30`, `near-640x360-24`, `near-http-854x480-30`
+  and `near-1920x1080-2997`.
+- For `pausedend-public-640x360-30`, `pausedend-640x360-24`,
+  `pausedend-http-1280x720-30` and `pausedend-854x480-30`, seek to the
+  duration while paused. Require the paused state until manual play.
+- For each observed 360p24, 480p30 and 1080p29.97 case verify the last
+  picture timestamp against ffprobe, including after a view remount
+  where supported. Require no further frame submissions during the hold.
+
 For [360p and 480p AV1](../../../docs/superpowers/reports/2026-12-24-android-av1-sd.md),
 run `360p30bt601` and `480p30bt601` on the same device build. Check for 640×360
 and 854×480 respectively, both 30/1 with limited-range SMPTE 170M (BT.601). Compare

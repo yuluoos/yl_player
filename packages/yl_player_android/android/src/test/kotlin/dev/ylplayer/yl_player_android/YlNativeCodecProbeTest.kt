@@ -326,7 +326,7 @@ class YlNativeCodecProbeTest {
         }
     }
 
-    @Test fun `playing AV1 seek accepts attached EOS only within one frame of the target`() {
+    @Test fun `without a known end playing AV1 accepts EOS only within one frame of the target`() {
         withInitializedCodec("OMX.vendor.hevc.decoder") { codec ->
             YlPlatformVideoDecoder(stream, mock(Surface::class.java), "candidate", byteArrayOf(),
                 decoderPolicy = AndroidDecoderPolicy.HARDWARE_PREFERRED).use { decoder ->
@@ -344,6 +344,64 @@ class YlNativeCodecProbeTest {
                 decoder.flush(11_999_000, seekFrameUs = 41_666)
                 assertTrue(decoder.pumpAv1(ArrayDeque(), 11_999_000, true))
                 verify(codec).releaseOutputBuffer(2, true)
+            }
+        }
+    }
+
+    @Test fun `playing AV1 can reach a padded container endpoint before a separate EOS`() {
+        withInitializedCodec("OMX.vendor.hevc.decoder") { codec ->
+            val shown = mutableListOf<Long>()
+            YlPlatformVideoDecoder(stream, mock(Surface::class.java), "candidate", byteArrayOf(),
+                observePresented = { shown += it }, decoderPolicy = AndroidDecoderPolicy.HARDWARE_PREFERRED).use { decoder ->
+                var polls = 0
+                doAnswer {
+                    val info = it.arguments[0] as MediaCodec.BufferInfo
+                    when (++polls) {
+                        1 -> { info.presentationTimeUs = 11_917_000; info.size = 1; 1 }
+                        2 -> { info.presentationTimeUs = 11_958_000; info.size = 1; 2 }
+                        3 -> MediaCodec.INFO_TRY_AGAIN_LATER
+                        else -> { info.flags = MediaCodec.BUFFER_FLAG_END_OF_STREAM; info.size = 0; 3 }
+                    }
+                }.`when`(codec).dequeueOutputBuffer(any(), eq(0L))
+                decoder.flush(12_008_000, seekFrameUs = 41_666, durationUs = 12_008_000)
+                assertFalse(decoder.pumpAv1(ArrayDeque(), 12_008_000, false))
+                verify(codec).releaseOutputBuffer(1, false)
+                verify(codec, never()).releaseOutputBuffer(eq(2), anyBoolean())
+                assertTrue(shown.isEmpty())
+                assertTrue(decoder.pumpAv1(ArrayDeque(), 12_008_000, true))
+                verify(codec).releaseOutputBuffer(2, true)
+                verify(codec).releaseOutputBuffer(3, false)
+                assertEquals(listOf(11_958_000L), shown)
+            }
+        }
+    }
+
+    @Test fun `only a picture overlapping the last frame interval can bridge a short AV1 tail`() {
+        withInitializedCodec("OMX.vendor.hevc.decoder") { codec ->
+            YlPlatformVideoDecoder(stream, mock(Surface::class.java), "candidate", byteArrayOf(),
+                decoderPolicy = AndroidDecoderPolicy.HARDWARE_PREFERRED).use { decoder ->
+                var pts = 11_967_000L
+                var index = 0
+                doAnswer {
+                    val info = it.arguments[0] as MediaCodec.BufferInfo
+                    info.presentationTimeUs = pts
+                    info.flags = MediaCodec.BUFFER_FLAG_END_OF_STREAM
+                    info.size = 1
+                    ++index
+                }.`when`(codec).dequeueOutputBuffer(any(), eq(0L))
+                fun seek(targetUs: Long, durationUs: Long, frameUs: Long = 33_333): Boolean {
+                    decoder.flush(targetUs, seekFrameUs = frameUs, durationUs = durationUs)
+                    return decoder.pumpAv1(ArrayDeque(), targetUs, true)
+                }
+                assertTrue(seek(12_007_000, 12_008_000))
+                assertFalse(seek(12_007_000, 15_000_000))
+                assertFalse(seek(12_007_000, -1))
+                assertFalse(seek(12_007_000, 12_008_000, frameUs = 0))
+                assertFalse(seek(12_010_000, 12_008_000))
+                pts = 12_008_000L - 2 * 33_333
+                assertFalse(seek(12_008_000, 12_008_000))
+                pts++
+                assertTrue(seek(12_008_000, 12_008_000))
             }
         }
     }
