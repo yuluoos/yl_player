@@ -65,6 +65,9 @@ installed for the run with `adb uninstall "$pkg"`.
 | `720`, `720p25`, `720p30`, `720p23976`, `720p2997`, `1080`, `1080p25`, `1080p30`, `1080p23976`, `1080p2997` | AV1 with native frame, decoded PCM and AudioTrack head observers |
 | `public-control`, `public-720`, `public-720p25`, `public-720p30`, `public-720p23976`, `public-720p2997`, `public-1080`, `public-1080p25`, `public-1080p30`, `public-1080p23976`, `public-1080p2997` | Standard Media3 session routing and public fallback, without decoder overrides |
 | `http-720`, `http-720p25`, `http-720p30`, `http-720p23976`, `http-720p2997`, `http-1080`, `http-1080p25`, `http-1080p30`, `http-1080p23976`, `http-1080p2997` | Loopback HTTP, range response, hardware-required rejection and a seek to 8 seconds on the original AV1 session |
+| `capped-720p2997`, `capped-1080p2997` | Same HTTP seek with each range response limited to 512 KiB |
+| `managedcap-720p2997`, `managedcap-1080p2997` | Same response limit with the managed network policy |
+| `managedcap-720p2997-soak`, `managedcap-1080p2997-soak`, `capped-1080p2997-soak` | Ten-minute target for repeated seeks and video marker checks with a capped HTTP source |
 | `controltail`, `public-controltail`, `softwaretail` | MPEG-PS with 12 s of AVC and one 4.032 s MP3 pass, using direct hardware, normal routing or forced software |
 | `public-controltailpause`, `public-controltailspeed`, `public-controltailrewind` | At 7 s pause for 1 s, switch to 2× or rewind to 2 s. Use `softwaretail` with the same suffixes for FFmpeg. |
 | `controldelay`, `controllate` | MPEG-PS with first MP3 at 6 s or 11.688 s |
@@ -167,6 +170,18 @@ case should return `decoder.unavailable`. Run `public-1080p2997-soak` and
 `public-1080p30-soak` for ten minutes each. Check sustained progress,
 thermal status and repeated color markers as described below. A CPU
 budget failure still fails the run, even if average CPU looks acceptable.
+
+To reproduce [capped HTTP responses](../../../docs/superpowers/reports/2026-12-23-android-av1-http.md),
+compare `http-1080p2997` with `capped-1080p2997` and `managedcap-1080p2997`.
+Each capped 206 has a complete body for its advertised span, a strong ETag
+and the full file size in Content-Range. Check for at least one 206 with
+the matching If-Range request header. Both short cases must show all four
+colors, reject the hardware-only request, advance after the 8 s seek and
+finish at or beyond 11.5 s. Repeat with the 720p profiles. For each
+soak, check repeated color sequences and sustained progress on one session.
+Record `resource.exhausted` as a failure even if the short case passed.
+Run `YlHttpRangeByteSourceTest` separately for truncated bodies, changed
+validators, redirection, cancellation and exhausted retries.
 
 For the native `gap` and `shortgap` cases, check that `pcmGap` reports
 3,994,000 µs followed by 7,014,000 or 4,414,000 µs respectively. Require

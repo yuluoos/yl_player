@@ -170,7 +170,7 @@ internal class YlManagedHttpClient(
             val request = if (network == null) original else original.newBuilder().url(candidates.first()).header("Accept-Encoding", "identity").build()
             val response = acquire(request, allowCandidateSwitch = true)
             val body = response.body ?: return response
-            return try { response.newBuilder().body(resumable(response, body)).build() }
+            return try { resumable(response, body) }
             catch (error: IOException) { response.close(); calls.remove(this); throw error }
         }
         private fun advanceCandidate(initial: Request, current: Request, allowed: Boolean): Request {
@@ -181,7 +181,7 @@ internal class YlManagedHttpClient(
             stripped = stripped || credentials.isStripped(next)
             return initial.newBuilder().url(next).build()
         }
-        private fun acquire(initial: Request, allowCandidateSwitch: Boolean = false): Response {
+        private fun acquire(initial: Request, allowCandidateSwitch: Boolean = false, pinned: Boolean = false): Response {
             var request = initial
             while (true) {
                 checkCancelled()
@@ -205,6 +205,10 @@ internal class YlManagedHttpClient(
                     diagnostics.record(error, response.code); response.close(); throw error
                 }
                 if (follow != null) {
+                    if (pinned) {
+                        response.close()
+                        throw ProtocolException("Range continuation redirected")
+                    }
                     redirectCount++
                     stripped = stripped || credentials.isStripped(follow.url)
                     response.close(); request = follow; continue
@@ -270,7 +274,7 @@ internal class YlManagedHttpClient(
                 synchronized(lock) { if (pending === result) pending = null }
             }
         }
-        private fun resumable(initial: Response, body: ResponseBody): ResponseBody {
+        private fun resumable(initial: Response, body: ResponseBody): Response {
             val initialRange = contentRange(initial)
             val start = if (initial.code == 206) initialRange?.first ?: throw ProtocolException("Invalid byte range") else 0L
             val requestedStart = initial.request.header("Range")?.let { Regex("bytes=(\\d+)-.*").matchEntire(it)?.groupValues?.get(1)?.toLongOrNull() } ?: 0L
@@ -281,16 +285,56 @@ internal class YlManagedHttpClient(
             var input = body.source()
             var delivered = 0L
             val length = body.contentLength()
-            val expectedLength = initialRange?.let { it.second - it.first + 1 } ?: length
-            var spanRemaining = expectedLength
+            val firstSpan = initialRange?.let { it.second - it.first + 1 } ?: length
+            // Some servers cap a valid open-ended request. Consumers must see
+            // the logical length, while each response still has its own EOF.
+            val extend = initialRange != null && initial.code == 206 && initial.request.method == "GET" &&
+                initial.request.header("Range") == "bytes=$start-" && initialRange.second < initialRange.third - 1
+            val expectedLength = if (extend) initialRange!!.third - start else firstSpan
+            var spanRemaining = firstSpan
             val source = object : Source {
                 override fun timeout() = input.timeout()
                 override fun close() { cancel(); response.close(); calls.remove(this@ResourceCall) }
+                private fun continueRange() {
+                    if (etag == null || !matchesEntity(initial, etag)) throw ProtocolException("Unsafe range continuation")
+                    val offset = start + delivered
+                    val request = initial.request.newBuilder().header("Range", "bytes=$offset-")
+                        .header("If-Range", etag).header("Accept-Encoding", "identity").build()
+                    response.close()
+                    // A complete span is progress, not a retry. Reuse this call's
+                    // credentials, cancellation and cumulative retry budget.
+                    response = acquire(request, pinned = true)
+                    if (!response.isSuccessful) {
+                        val failure = YlHttpStatusException(response.code)
+                        response.close(); throw failure
+                    }
+                    val range = contentRange(response)
+                    val nextBody = response.body
+                    if (response.code != 206 || response.request.url != initial.request.url ||
+                        !matchesEntity(response, etag) || range?.first != offset || range.third != total ||
+                        nextBody == null || (nextBody.contentLength() >= 0 && nextBody.contentLength() != range.second - offset + 1)) {
+                        response.close(); throw ProtocolException("Invalid range continuation")
+                    }
+                    input = nextBody.source()
+                    spanRemaining = range.second - offset + 1
+                }
+
+                private var failure: IOException? = null
                 override fun read(sink: Buffer, byteCount: Long): Long {
                     require(byteCount >= 0)
                     if (byteCount == 0L) return 0
+                    failure?.let { throw it }
+                    return try { readSpan(sink, byteCount) } catch (error: IOException) {
+                        // A second read after a failed continuation must not start
+                        // a fresh request or expose bytes from a rejected span.
+                        if (extend) failure = error
+                        throw error
+                    }
+                }
+                private fun readSpan(sink: Buffer, byteCount: Long): Long {
                     while (true) {
                         checkCancelled()
+                        if (extend && spanRemaining == 0L && delivered < expectedLength) continueRange()
                         try {
                             if (spanRemaining == 0L) {
                                 if (expectedLength >= 0 && delivered < expectedLength) throw EOFException("Incomplete body")
@@ -316,7 +360,7 @@ internal class YlManagedHttpClient(
                             diagnostics.record(error, response.code)
                             // A strong entity validator and exact range response are required once
                             // bytes have escaped this body. Never buffer the whole representation.
-                            if (delivered > 0 && (etag == null || total == null ||
+                            if (delivered > 0 && (etag == null || total == null || (extend && !matchesEntity(initial, etag)) ||
                                     initial.header("Content-Encoding") !in listOf(null, "identity"))) {
                                 // Stop before scheduling another request, but preserve the transport
                                 // cause so a partial read timeout remains visible to the caller.
@@ -331,10 +375,11 @@ internal class YlManagedHttpClient(
                             scheduleRetry(lastRequest.method, transportError) ?: throw error
                             response.close()
                             val offset = start + delivered
+                            val retryEnd = if (extend) contentRange(response)?.second else initialRange?.second
                             val request = if (delivered == 0L) lastRequest else lastRequest.newBuilder()
-                                .header("Range", "bytes=$offset-${initialRange?.second ?: ""}")
+                                .header("Range", "bytes=$offset-${retryEnd ?: ""}")
                                 .header("If-Range", etag!!).header("Accept-Encoding", "identity").build()
-                            response = acquire(request)
+                            response = acquire(request, pinned = extend)
                             if (!response.isSuccessful) {
                                 val failure = YlHttpStatusException(response.code)
                                 response.close(); throw failure
@@ -342,11 +387,13 @@ internal class YlManagedHttpClient(
                             if (delivered > 0) {
                                 val range = contentRange(response)
                                 if (response.code != 206 || response.header("ETag") != etag || range?.first != offset || range.third != total ||
-                                    (initialRange != null && range.second != initialRange.second) ||
+                                    (retryEnd != null && range.second != retryEnd) ||
+                                    (extend && (response.request.url != initial.request.url || !matchesEntity(response, etag!!))) ||
                                     (response.body?.contentLength()?.let { it >= 0 && it != range.second - offset + 1 } == true) || response.header("Content-Encoding") !in listOf(null, "identity")) {
                                     response.close(); throw ProtocolException("Unsafe byte resume")
                                 }
                             } else if (response.code != initial.code || response.header("ETag") != initial.header("ETag") ||
+                                (extend && (etag == null || !matchesEntity(response, etag))) ||
                                 response.header("Content-Encoding") != initial.header("Content-Encoding") ||
                                 response.header("Content-Type") != initial.header("Content-Type") ||
                                 response.header("Content-Range") != initial.header("Content-Range") || response.body?.contentLength() != length) {
@@ -358,13 +405,25 @@ internal class YlManagedHttpClient(
                     }
                 }
             }.buffer()
-            return object : ResponseBody() {
-                override fun contentType() = body.contentType()
-                override fun contentLength() = length
-                override fun source(): BufferedSource = source
+            val result = initial.newBuilder()
+            if (extend) {
+                result.removeHeader("Transfer-Encoding")
+                    .header("Content-Length", expectedLength.toString())
+                    .header("Content-Range", "bytes $start-${initialRange!!.third - 1}/${initialRange.third}")
             }
+            return result.body(object : ResponseBody() {
+                override fun contentType() = body.contentType()
+                override fun contentLength() = if (extend) expectedLength else length
+                override fun source(): BufferedSource = source
+            }).build()
         }
     }
+    private fun matchesEntity(response: Response, tag: String): Boolean =
+        response.headers("Content-Range").size == 1 && response.headers("ETag").singleOrNull() == tag &&
+            tag.length >= 2 && tag.first() == '"' && tag.last() == '"' &&
+            tag.substring(1, tag.lastIndex).all { it in '!'..'~' && it != '"' } &&
+            response.headers("Content-Encoding").all { it.equals("identity", ignoreCase = true) }
+
     private fun contentRange(response: Response): Triple<Long, Long, Long>? {
         val parts = Regex("bytes (\\d+)-(\\d+)/(\\d+)").matchEntire(response.header("Content-Range") ?: return null)?.groupValues ?: return null
         val start = parts[1].toLongOrNull() ?: return null

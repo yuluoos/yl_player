@@ -60,13 +60,16 @@ Future<void> main() async {
   );
   final dir = await Directory.systemTemp.createTemp();
   RangeMediaServer? server;
+  const validator = '"av1-profile-v1"';
+  var capped = false;
   var passed = false;
   try {
     final profile = RegExp(
-      r'^(?:(public|http)-)?((?:control|software)(tail|delay|late|gap|shortgap)?|720|720p25|720p30|720p23976|720p2997|1080|1080p25|1080p30|1080p2997|1080p23976|tail|silent|delay|gap|shortgap)(pause|speed|slow|rewind)?(-soak)?$',
+      r'^(?:(public|http|capped|managedcap)-)?((?:control|software)(tail|delay|late|gap|shortgap)?|720|720p25|720p30|720p23976|720p2997|1080|1080p25|1080p30|1080p2997|1080p23976|tail|silent|delay|gap|shortgap)(pause|speed|slow|rewind)?(-soak)?$',
     ).firstMatch(label ?? '');
     if (profile == null) throw ArgumentError('unknown profile');
     final public = profile[1] != null;
+    capped = profile[1] == 'capped' || profile[1] == 'managedcap';
     final fixture = profile[2]!;
     final avcTimeline = profile[3];
     final mode = avcTimeline == null
@@ -122,12 +125,23 @@ Future<void> main() async {
         : '$mode.mpg';
     final path = 'assets/test_media/format_matrix/$asset';
     final YlMediaSource source;
-    if (profile[1] == 'http') {
-      if (!av1 || soak) throw ArgumentError('expected short AV1 case');
-      server = await RangeMediaServer.start(asset: path);
+    if (profile[1] == 'http' || capped) {
+      if (!av1 ||
+          (!capped && soak) ||
+          (capped && (checkTimeline || control != null))) {
+        throw ArgumentError('expected AV1 network case');
+      }
+      server = await RangeMediaServer.start(
+        asset: path,
+        etag: capped ? validator : null,
+        maxRangeBytes: capped ? 512 * 1024 : null,
+      );
       source = YlNetworkSource(
         server.mediaUri.replace(path: '/public-$name'),
         format: YlMediaFormat.matroska,
+        networkPolicy: profile[1] == 'managedcap'
+            ? const YlNetworkPolicy.managed()
+            : const YlNetworkPolicy.platformDefault(),
       );
     } else {
       final data = await rootBundle.load(path);
@@ -331,7 +345,7 @@ Future<void> main() async {
           });
         }
       }
-      if (source is YlNetworkSource && marker == 4 && seeks == 0) {
+      if (source is YlNetworkSource && !soak && marker == 4 && seeks == 0) {
         await _checkHardwareRequired(player, source);
         anchorMs = timer.elapsedMilliseconds;
         anchorPosition = mode == 'gap' ? 5000 : 8000;
@@ -349,6 +363,10 @@ Future<void> main() async {
         seeks++;
       }
       completed = state.status == YlPlaybackStatus.completed;
+      if (capped && completed && pos < 11500) {
+        _record({'prematureEndMs': pos});
+        throw StateError('range boundary mistaken for EOF');
+      }
       if (!soak && completed) break;
       if (soak && (completed || pos >= (av1 ? 11000 : 3000))) {
         if (av1) {
@@ -365,8 +383,20 @@ Future<void> main() async {
     }
     if (server != null) {
       final responses = server.requests.map((r) => r.statusCode).toList();
-      _record({'http': responses});
-      if (seeks != 1 || !responses.contains(HttpStatus.partialContent)) {
+      if (capped) {
+        final continuations = server.requests.where(
+          (r) =>
+              r.header(HttpHeaders.ifRangeHeader) == validator &&
+              r.statusCode == HttpStatus.partialContent,
+        );
+        _record({'continuations': continuations.length});
+        if (continuations.isEmpty) {
+          throw StateError('missing verified range continuation');
+        }
+      }
+      if (!soak) _record({'http': responses});
+      if ((!soak && seeks != 1) ||
+          !responses.contains(HttpStatus.partialContent)) {
         throw StateError('missing seek or range response');
       }
     }
@@ -451,6 +481,18 @@ Future<void> main() async {
     });
   } finally {
     await player.dispose();
+    if (server != null && capped) {
+      _record({
+        'requests': server.requests.length,
+        'partial': server.requests
+            .where((r) => r.statusCode == HttpStatus.partialContent)
+            .length,
+        'rangeStarts': server.requests
+            .take(16)
+            .map((r) => r.header(HttpHeaders.rangeHeader))
+            .toList(),
+      });
+    }
     await server?.close();
     await dir.delete(recursive: true);
     _record({'passed': passed});

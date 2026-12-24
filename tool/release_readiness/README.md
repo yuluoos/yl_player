@@ -16,7 +16,12 @@ python3 -B -m unittest discover -s tool/playback_benchmark -p test_release_readi
 
 ## 2026-12-23 发布复核
 
-产品源码清单 `79152053` 对应 102 行。当前 52 行通过，50 行仍阻止发布。
+产品源码清单 `4e2054b5` 对应 102 行。当前 52 行通过，50 行仍阻止发布。
+其中 22 行待完成整组验证，28 行缺少外部条件。Android 仍有 14 组待完成。
+[OPPO AV1 HTTP 续读](../../docs/superpowers/reports/2026-12-23-android-av1-http.md)修复了分段响应导致的起播和定位失败。
+720p、1080p 的默认与托管短测均通过。1080p 内置回环服务长播仍触发 CPU 保护。
+
+产品源码清单 `79152053` 对应 102 行。当时 52 行通过，50 行仍阻止发布。
 其中 22 行待完成整组验证，28 行缺少外部条件。Android 仍有 14 组待完成。
 [OPPO AV1 1080p 30000/1001](../../docs/superpowers/reports/2026-12-23-android-av1-cpu.md)复现并修复重复定位时的 CPU 超限。
 在原有限额下，诊断版和最终版分别通过 10 分钟长播，最终版的 30/1 对照也通过。

@@ -58,6 +58,7 @@ final class RangeMediaServer {
     this.beforeResponse,
     this.redirectUri,
     this.etag,
+    this.maxRangeBytes,
     required Iterable<RangeMediaResponse> scriptedResponses,
   }) : _scriptedResponses = Queue<RangeMediaResponse>.of(scriptedResponses);
 
@@ -67,9 +68,13 @@ final class RangeMediaServer {
     Future<void> Function(RecordedMediaRequest)? beforeResponse,
     Uri? redirectUri,
     String? etag,
+    int? maxRangeBytes,
     Iterable<RangeMediaResponse> scriptedResponses =
         const <RangeMediaResponse>[],
   }) async {
+    if (maxRangeBytes != null && maxRangeBytes <= 0) {
+      throw ArgumentError.value(maxRangeBytes, 'maxRangeBytes');
+    }
     final assetData = await rootBundle.load(asset);
     final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     final result = RangeMediaServer._(
@@ -82,6 +87,7 @@ final class RangeMediaServer {
       beforeResponse: beforeResponse,
       redirectUri: redirectUri,
       etag: etag,
+      maxRangeBytes: maxRangeBytes,
       scriptedResponses: scriptedResponses,
     );
     server.listen((request) => unawaited(result._handle(request)));
@@ -95,6 +101,7 @@ final class RangeMediaServer {
   final Future<void> Function(RecordedMediaRequest)? beforeResponse;
   final Uri? redirectUri;
   final String? etag;
+  final int? maxRangeBytes;
   final List<RecordedMediaRequest> requests = <RecordedMediaRequest>[];
 
   int get lengthInBytes => _bytes.length;
@@ -235,7 +242,14 @@ final class RangeMediaServer {
     if (start == null || requestedEnd == null || start >= _bytes.length) {
       return null;
     }
-    final end = requestedEnd.clamp(start, _bytes.length - 1);
+    // A short 206 is complete for the advertised span, unlike a dropped body.
+    final cap = maxRangeBytes;
+    final end = requestedEnd.clamp(
+      start,
+      cap == null
+          ? _bytes.length - 1
+          : (start + cap - 1).clamp(start, _bytes.length - 1),
+    );
     return (start, end);
   }
 
