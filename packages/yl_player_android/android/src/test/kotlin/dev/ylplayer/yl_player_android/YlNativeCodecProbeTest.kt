@@ -240,6 +240,116 @@ class YlNativeCodecProbeTest {
         }
     }
 
+    @Test fun `paused AV1 keeps the final picture across polls until a separate EOS`() {
+        withInitializedCodec("OMX.vendor.hevc.decoder") { codec ->
+            val shown = mutableListOf<Long>()
+            YlPlatformVideoDecoder(stream, mock(Surface::class.java), "candidate", byteArrayOf(),
+                observePresented = { shown += it }, decoderPolicy = AndroidDecoderPolicy.HARDWARE_PREFERRED).use { decoder ->
+                var polls = 0
+                doAnswer {
+                    val info = it.arguments[0] as MediaCodec.BufferInfo
+                    when (++polls) {
+                        1 -> { info.presentationTimeUs = 11_933_000; info.size = 1; 1 }
+                        2 -> { info.presentationTimeUs = 11_967_000; info.size = 1; 2 }
+                        3 -> MediaCodec.INFO_TRY_AGAIN_LATER
+                        else -> {
+                            info.flags = MediaCodec.BUFFER_FLAG_END_OF_STREAM
+                            info.presentationTimeUs = 0; info.size = 0; 3
+                        }
+                    }
+                }.`when`(codec).dequeueOutputBuffer(any(), eq(0L))
+                decoder.flush(11_999_000)
+                assertFalse(decoder.pumpAv1(ArrayDeque(), 11_999_000, false, preview = true))
+                verify(codec).releaseOutputBuffer(1, false)
+                verify(codec, never()).releaseOutputBuffer(eq(2), anyBoolean())
+                assertTrue(shown.isEmpty())
+                assertTrue(decoder.pumpAv1(ArrayDeque(), 11_999_000, true, preview = true))
+                verify(codec).releaseOutputBuffer(2, true)
+                verify(codec).releaseOutputBuffer(3, false)
+                assertTrue(decoder.drained)
+                assertFalse(decoder.pumpAv1(ArrayDeque(), 11_999_000, true))
+                assertEquals(listOf(11_967_000L), shown)
+            }
+        }
+    }
+
+    @Test fun `only a paused seek may show a final picture below the seek floor`() {
+        withInitializedCodec("OMX.vendor.hevc.decoder") { codec ->
+            val shown = mutableListOf<Long>()
+            YlPlatformVideoDecoder(stream, mock(Surface::class.java), "candidate", byteArrayOf(),
+                observePresented = { shown += it }, decoderPolicy = AndroidDecoderPolicy.HARDWARE_PREFERRED).use { decoder ->
+                var index = 0
+                doAnswer {
+                    val info = it.arguments[0] as MediaCodec.BufferInfo
+                    info.size = 12
+                    info.flags = MediaCodec.BUFFER_FLAG_END_OF_STREAM
+                    info.presentationTimeUs = 11_958_000
+                    ++index
+                }.`when`(codec).dequeueOutputBuffer(any(), eq(0L))
+                decoder.flush(11_999_000)
+                assertFalse(decoder.pumpAv1(ArrayDeque(), 11_999_000, true))
+                verify(codec).releaseOutputBuffer(1, false)
+                decoder.flush(11_999_000)
+                assertTrue(decoder.pumpAv1(ArrayDeque(), 11_999_000, true, preview = true))
+                verify(codec).releaseOutputBuffer(2, true)
+                assertEquals(listOf(11_958_000L), shown)
+            }
+        }
+    }
+
+    @Test fun `a second AV1 seek invalidates the preview slot before an empty EOS`() {
+        withInitializedCodec("OMX.vendor.hevc.decoder") { codec ->
+            YlPlatformVideoDecoder(stream, mock(Surface::class.java), "candidate", byteArrayOf(),
+                decoderPolicy = AndroidDecoderPolicy.HARDWARE_PREFERRED).use { decoder ->
+                var polls = 0
+                doAnswer {
+                    val info = it.arguments[0] as MediaCodec.BufferInfo
+                    when (++polls) {
+                        1 -> { info.presentationTimeUs = 11_967_000; info.size = 1; 1 }
+                        2 -> MediaCodec.INFO_TRY_AGAIN_LATER
+                        else -> { info.size = 0; info.flags = MediaCodec.BUFFER_FLAG_END_OF_STREAM; 2 }
+                    }
+                }.`when`(codec).dequeueOutputBuffer(any(), eq(0L))
+                decoder.flush(11_999_000)
+                assertFalse(decoder.pumpAv1(ArrayDeque(), 11_999_000, false, preview = true))
+                decoder.flush(5_000_000)
+                assertFalse(decoder.pumpAv1(ArrayDeque(), 5_000_000, true, preview = true))
+                verify(codec, never()).releaseOutputBuffer(eq(1), anyBoolean())
+                verify(codec).releaseOutputBuffer(2, false)
+                assertTrue(decoder.drained)
+            }
+        }
+    }
+
+    @Test fun `expired and interrupted AV1 previews release their candidate without presenting it`() {
+        withInitializedCodec("OMX.vendor.hevc.decoder") { codec ->
+            YlPlatformVideoDecoder(stream, mock(Surface::class.java), "candidate", byteArrayOf(),
+                decoderPolicy = AndroidDecoderPolicy.HARDWARE_PREFERRED).use { decoder ->
+                var polls = 0
+                doAnswer {
+                    val info = it.arguments[0] as MediaCodec.BufferInfo
+                    info.presentationTimeUs = 11_967_000
+                    info.size = 1
+                    when (++polls) {
+                        1 -> 1
+                        3 -> 2
+                        else -> MediaCodec.INFO_TRY_AGAIN_LATER
+                    }
+                }.`when`(codec).dequeueOutputBuffer(any(), eq(0L))
+                decoder.flush(11_999_000)
+                assertFalse(decoder.pumpAv1(ArrayDeque(), 11_999_000, false, preview = true))
+                decoder.discardPreviewOutput()
+                decoder.discardPreviewOutput()
+                verify(codec).releaseOutputBuffer(1, false)
+                decoder.flush(11_999_000)
+                assertFalse(decoder.pumpAv1(ArrayDeque(), 11_999_000, false, preview = true))
+                assertFalse(decoder.pumpAv1(ArrayDeque(), 11_999_000, false))
+                verify(codec).releaseOutputBuffer(2, false)
+                verify(codec, never()).releaseOutputBuffer(anyInt(), eq(true))
+            }
+        }
+    }
+
     @Test fun `AV1 defers only an on-time picture poll and still drains EOS and seek output`() {
         withInitializedCodec("OMX.vendor.hevc.decoder") { codec ->
             val shown = mutableListOf<Long>()

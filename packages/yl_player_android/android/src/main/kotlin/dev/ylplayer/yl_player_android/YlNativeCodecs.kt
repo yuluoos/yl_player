@@ -137,6 +137,8 @@ internal class YlPlatformVideoDecoder(
     private var reachedEos = false
     private var queuedEos = false
     private var heldOutput = -1
+    private var previewOutput = -1
+    private var previewPtsUs = 0L
     private var lastAv1ReleaseNs: Long? = null
     private var waitingForKeyFrame = false
     private var started = false
@@ -216,6 +218,7 @@ internal class YlPlatformVideoDecoder(
         normalSpeedNs: Long? = System.nanoTime(),
         preview: Boolean = false,
     ): Boolean {
+        if (!preview) discardPreviewOutput()
         val now = normalSpeedNs.takeUnless { endOfInput || preview }
         val last = lastAv1ReleaseNs
         // Keep feeding input during the short interval before another frame
@@ -293,6 +296,18 @@ internal class YlPlatformVideoDecoder(
         return rendered
     }
 
+    fun discardPreviewOutput() {
+        if (previewOutput < 0) return
+        codec.releaseOutputBuffer(previewOutput, false)
+        previewOutput = -1
+    }
+
+    private fun present(index: Int, ptsUs: Long) {
+        if (converter != null) converter.present(codec, index)
+        else codec.releaseOutputBuffer(index, true)
+        observePresented?.invoke(ptsUs)
+    }
+
     private fun drainOutput(
         clockUs: Long? = null, normalSpeedNs: Long? = null, preview: Boolean = false,
     ): Boolean {
@@ -319,11 +334,23 @@ internal class YlPlatformVideoDecoder(
                 else -> if (outputIndex >= 0) {
                     observedOutput=true
                     val eos = info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0
-                    val render = info.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG == 0 &&
-                        !(eos && info.size == 0) &&
-                        info.presentationTimeUs >= presentationFloorUs
-                    // A paused seek has a stationary clock. Discard preroll as
-                    // usual, but allow the first picture at or after the target.
+                    val picture = info.flags and MediaCodec.BUFFER_FLAG_CODEC_CONFIG == 0 &&
+                        !(eos && info.size == 0)
+                    val beforeTarget = info.presentationTimeUs < presentationFloorUs
+                    if (preview && picture) {
+                        // A seek inside the final frame can be later than every
+                        // PTS. Retain just the latest preroll slot until a newer
+                        // picture supersedes it or a separate EOS confirms it.
+                        discardPreviewOutput()
+                        if (beforeTarget && !eos) {
+                            previewOutput = outputIndex
+                            previewPtsUs = info.presentationTimeUs
+                            continue
+                        }
+                    }
+                    val render = picture && (!beforeTarget || (preview && eos))
+                    // A paused seek has a stationary clock. Allow the first
+                    // picture at or after the target without waiting.
                     if (render && !preview && clockUs != null &&
                         YlVideoPacingPolicy.action(info.presentationTimeUs, clockUs) == YlVideoPacingAction.WAIT) {
                         heldOutput = outputIndex
@@ -331,9 +358,14 @@ internal class YlPlatformVideoDecoder(
                     }
                     heldOutput = -1
                     reachedEos = eos
-                    if (render && converter != null) converter.present(codec, outputIndex)
-                    else codec.releaseOutputBuffer(outputIndex, render)
-                    if (render) observePresented?.invoke(info.presentationTimeUs)
+                    if (render) present(outputIndex, info.presentationTimeUs)
+                    else codec.releaseOutputBuffer(outputIndex, false)
+                    if (preview && eos && previewOutput >= 0) {
+                        val last = previewOutput
+                        previewOutput = -1
+                        present(last, previewPtsUs)
+                        return true
+                    }
                     if (render && preview) return true
                     rendered = rendered || render
                     // At <= 30 fps, even 8 ms late plus 12 ms of early
@@ -357,7 +389,9 @@ internal class YlPlatformVideoDecoder(
         lastAv1ReleaseNs = null
         converter?.invalidateFrame()
         codec.flush(); reachedEos=false; presentationFloorUs=targetUs
+        // flush invalidates all outstanding output indices.
         heldOutput = -1
+        previewOutput = -1
         queuedEos = false
     }
     /** Returns true when decoded reference frames were lost and demux can replay from a sync point. */

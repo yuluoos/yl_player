@@ -31,7 +31,9 @@ Future<void> main() async {
   RangeMediaServer? server;
   var passed = false;
   try {
-    final variant = label.replaceFirst(
+    final last = label.startsWith('last-');
+    final route = last ? label.substring('last-'.length) : label;
+    final variant = route.replaceFirst(
       RegExp(r'^(http|public|eof|ready)-'),
       '',
     );
@@ -39,7 +41,7 @@ Future<void> main() async {
     final path = 'assets/test_media/format_matrix/$name';
     final native = variant == '640x360-30' || variant == '854x480-30';
     final YlMediaSource source;
-    if (label.startsWith('http-')) {
+    if (route.startsWith('http-')) {
       server = await RangeMediaServer.start(
         asset: path,
         etag: '"preview"',
@@ -53,7 +55,7 @@ Future<void> main() async {
     } else {
       final data = await rootBundle.load(path);
       final file = await File(
-        '${dir.path}/${variant == label ? '' : 'public-'}$name',
+        '${dir.path}/${variant == route ? '' : 'public-'}$name',
       ).writeAsBytes(Uint8List.sublistView(data));
       source = YlFileSource(file.path);
     }
@@ -123,13 +125,13 @@ Future<void> main() async {
       await check('hold', marker, target: ms);
     }
 
-    if (!label.startsWith('ready-')) {
-      if (label.startsWith('eof-')) {
+    if (!route.startsWith('ready-')) {
+      if (route.startsWith('eof-')) {
         await session.seekTo(const Duration(milliseconds: 10500));
       }
       await session.play();
       await session.firstFrame.timeout(const Duration(seconds: 5));
-      if (label.startsWith('eof-')) {
+      if (route.startsWith('eof-')) {
         await waitFor(() => player.state.status == YlPlaybackStatus.completed);
       } else {
         await waitFor(() => getMs() >= 320);
@@ -138,14 +140,25 @@ Future<void> main() async {
         await check('before', 0);
       }
     }
-    await preview(2381, 2);
+    // All fixtures run for 12 seconds. At 11.999 s the last picture
+    // is still on screen, but there is no later video timestamp.
+    final firstTarget = last ? 11999 : 2381;
+    final firstColor = last ? 3 : 2;
+    await preview(firstTarget, firstColor);
     if (native) {
       runApp(const SizedBox.shrink());
       await WidgetsBinding.instance.endOfFrame;
       await Future<void>.delayed(const Duration(milliseconds: 180));
       mount();
       await WidgetsBinding.instance.endOfFrame;
-      await check('remount', 2, target: 2381);
+      await check('remount', firstColor, target: firstTarget);
+    }
+    if (last) {
+      await Future<void>.delayed(const Duration(seconds: 2));
+      await check('lastHeld', firstColor, target: firstTarget);
+      await session.play();
+      await waitFor(() => player.state.status == YlPlaybackStatus.completed);
+      _record({'completedMs': getMs()});
     }
     await preview(1357, 1);
     await session.seekTo(const Duration(milliseconds: 4466));

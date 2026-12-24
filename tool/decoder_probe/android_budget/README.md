@@ -147,6 +147,21 @@ observed presentation timestamps against the first frame at or after
 each target. No additional picture should appear during a hold.
 Resume manually and check red and green as playback advances.
 
+For [the final AV1 picture](../../../docs/superpowers/reports/2026-12-24-android-av1-last-frame.md),
+use the same paused probe with the `last-` prefix. The first target is
+11999 ms, after the last picture timestamp but within each sample.
+Require white while paused, including after a further two seconds and,
+on native output, after a view remount. Play to completion, seek back to
+green, perform the rapid seeks and resume as above.
+
+- `last-640x360-24`, `last-854x480-30`, `last-1920x1080-2997` must show
+  the exact final video PTS reported by ffprobe. Do not accept an earlier
+  white picture as proof of last-frame selection.
+- Repeat with `last-public-640x360-30`, `last-public-854x480-24`,
+  `last-public-640x360-bt601-30`, `last-public-1280x720-silent`,
+  `last-public-1280x720-tail`, `last-ready-640x360-30`,
+  `last-http-854x480-30` and `last-http-1280x720-30`.
+
 For [360p and 480p AV1](../../../docs/superpowers/reports/2026-12-24-android-av1-sd.md),
 run `360p30bt601` and `480p30bt601` on the same device build. Check for 640×360
 and 854×480 respectively, both 30/1 with limited-range SMPTE 170M (BT.601). Compare

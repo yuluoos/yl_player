@@ -288,6 +288,10 @@ internal class YlNativeFallbackEngine(
                 while (isActive && !closed) {
                     val preview = previewDeadlineMs?.let { SystemClock.elapsedRealtime() < it } == true
                     if (!playing && !preview) {
+                        if (previewDeadlineMs != null) {
+                            previewDeadlineMs = null
+                            platformVideo?.discardPreviewOutput()
+                        }
                         delay(10)
                         lastProgressMs = SystemClock.elapsedRealtime()
                         continue
