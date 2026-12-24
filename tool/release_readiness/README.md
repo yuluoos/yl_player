@@ -14,9 +14,16 @@ python3 -B tool/release_readiness/check.py --require-ready
 python3 -B -m unittest discover -s tool/playback_benchmark -p test_release_readiness.py
 ```
 
+## 2026-12-24 发布复核
+
+产品源码清单 `318a5b6c` 对应 102 行。当前 52 行通过，50 行仍阻止发布。
+其中 22 行待完成整组验证，28 行缺少外部条件。Android 仍有 14 组待完成。
+[OPPO 1080p AV1 网络长播](../../docs/superpowers/reports/2026-12-24-android-av1-network-cpu.md)复现并修复了第三次回跳附近的 CPU 超限。
+保持原有 5 秒内 3000 毫秒 CPU 上限，托管与默认策略各通过 10 分钟回环长播。
+
 ## 2026-12-23 发布复核
 
-产品源码清单 `4e2054b5` 对应 102 行。当前 52 行通过，50 行仍阻止发布。
+产品源码清单 `4e2054b5` 对应 102 行。当时 52 行通过，50 行仍阻止发布。
 其中 22 行待完成整组验证，28 行缺少外部条件。Android 仍有 14 组待完成。
 [OPPO AV1 HTTP 续读](../../docs/superpowers/reports/2026-12-23-android-av1-http.md)修复了分段响应导致的起播和定位失败。
 720p、1080p 的默认与托管短测均通过。1080p 内置回环服务长播仍触发 CPU 保护。

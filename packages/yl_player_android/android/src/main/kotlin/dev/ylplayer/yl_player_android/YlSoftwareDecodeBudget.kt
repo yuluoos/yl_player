@@ -27,8 +27,11 @@ internal class YlSoftwareDecodeBudget(
 ) : AutoCloseable {
     private val id = Any()
     private var closed = false
-    @Volatile var cpuPressure = false
+    // Smallest remaining CPU allowance among windows above their high-water
+    // mark. Publish a single value so pressure and headroom change together.
+    @Volatile var pressureHeadroomNs = Long.MAX_VALUE
         private set
+    val cpuPressure get() = pressureHeadroomNs != Long.MAX_VALUE
     private var bytes = 0L
     private var frames = 0
     private var nextReceipt = 0L
@@ -84,7 +87,7 @@ internal class YlSoftwareDecodeBudget(
         pool.mayRestartAfterIdle = false
         val cutoff = (sample.monotonicNs - pool.longestWindow).coerceAtLeast(0)
         while (pool.history.size > 1 && pool.history[1].monotonicNs <= cutoff) pool.history.removeFirst()
-        var pressure = false
+        var headroom = Long.MAX_VALUE
         for (live in pool.leases.values) {
             val boundary = (sample.monotonicNs - live.windowNs).coerceAtLeast(0)
             // Eviction above already found the left edge of the longest
@@ -104,11 +107,12 @@ internal class YlSoftwareDecodeBudget(
                 val fraction = (boundary - first.monotonicNs).toDouble() / (next.monotonicNs - first.monotonicNs)
                 ((next.cumulativeCpuNs - first.cumulativeCpuNs) * fraction).toLong()
             }
-            if (elapsedCpu - excluded > live.maxCpuNs) fail()
-            if (elapsedCpu - excluded > highWater) pressure = true
+            val charged = elapsedCpu - excluded
+            if (charged > live.maxCpuNs) fail()
+            if (charged > highWater) headroom = minOf(headroom, live.maxCpuNs - charged)
         }
         if (pool.history.size >= 1024) fail()
-        cpuPressure = pressure
+        pressureHeadroomNs = headroom
         pool.history.addLast(sample)
     }
     override fun close() = synchronized(pool.lock) { closed = true; removeEmpty() }

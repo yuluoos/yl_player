@@ -387,7 +387,11 @@ internal class YlNativeFallbackEngine(
                                 softwareVideoFrames?.let { markFirstFrame(it.renderDue(currentPositionUs())) }
                                 drainDueVideo(pendingCodecVideo)
                                 if (pressureFrameUs != null && speed == 1.0) {
-                                    delay(YlPlatformAv1.pressureDelayMs(pressureFrameUs, previousPacketNs, System.nanoTime()))
+                                    val backoffMs = if (source.kind == AndroidSourceKind.NETWORK) {
+                                        YlPlatformAv1.networkBackoffMs(monitor.budget.pressureHeadroomNs)
+                                    } else 0L
+                                    val pacingMs = YlPlatformAv1.pressureDelayMs(pressureFrameUs, previousPacketNs, System.nanoTime())
+                                    delay(pacingMs + backoffMs)
                                     previousPacketNs = System.nanoTime()
                                     break
                                 }

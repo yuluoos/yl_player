@@ -98,7 +98,9 @@ class YlSoftwareDecodeBudgetTest {
         // counter at its left edge (6300) interpolates to 1325.
         sample(7200, 1700)
         assertTrue(long.cpuPressure)
+        assertEquals(100L, long.pressureHeadroomNs)
         sample(7300, 1825)
+        assertEquals(0L, long.pressureHeadroomNs)
         assertFailsWith<YlBoundaryException> { sample(7301, 1827) }
         long.close()
         short.close()
@@ -110,8 +112,10 @@ class YlSoftwareDecodeBudgetTest {
         sample(1000, 0)
         sample(1500, 430)
         assertTrue(budget.cpuPressure)
+        assertEquals(70L, budget.pressureHeadroomNs)
         sample(2500, 490)
         assertFalse(budget.cpuPressure)
+        assertEquals(Long.MAX_VALUE, budget.pressureHeadroomNs)
     }
 
     @Test fun aShorterWindowCanStartAfterAnIdleGapWithoutDiscardingSharedHistory() {

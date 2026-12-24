@@ -29,6 +29,30 @@ class YlHttpRangeByteSourceTest {
         }
     }
 
+    @Test fun readOnlyFillsRemainingAvioWindowAndAdvancesByDeliveredBytes() {
+        withSource { server, input ->
+            server.enqueue(span(2, "cd"))
+            server.enqueue(span(4, "efghi"))
+            input.seek(2, 0)
+            val target = ByteBuffer.allocateDirect(70_000)
+            target.put('!'.code.toByte())
+            target.limit(1)
+            assertEquals(0, input.read(target))
+            assertEquals(0, server.requestCount)
+            target.limit(69_999)
+            assertEquals(2, input.read(target))
+            assertEquals(69_999, target.limit())
+            assertEquals(3, target.position())
+            assertEquals(4L, input.seek(0, 1))
+            target.limit(5)
+            assertEquals(2, input.read(target))
+            assertEquals(6L, input.seek(0, 1))
+            target.flip()
+            assertEquals("!cdef", Charsets.UTF_8.decode(target).toString())
+            assertEquals(2, server.requestCount)
+        }
+    }
+
     @Test fun contiguousShortResponsesReachActualEofUnderEitherPolicy() {
         for (managed in listOf(false, true)) withSource(managed) { server, input ->
             server.enqueue(span(2, "cd"))

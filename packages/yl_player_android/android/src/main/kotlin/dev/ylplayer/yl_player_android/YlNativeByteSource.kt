@@ -137,12 +137,20 @@ private class YlHttpRangeByteSource(
 
     override fun read(target: ByteBuffer): Int {
         if (cancelled.get()) return -2
+        if (!target.hasRemaining()) return 0
         ensureOpen()
-        val requested = minOf(target.remaining(), 64 * 1024)
-        val bytes = ByteArray(requested)
-        val count = body?.read(bytes, 0, requested) ?: -1
+        // AVIO offers up to 64 KiB, but Okio typically returns one smaller
+        // segment. Read directly into the caller's buffer without allocating
+        // a full-size intermediate array for every segment.
+        val source = body ?: return 0
+        val count = if (target.remaining() <= 64 * 1024) {
+            source.read(target)
+        } else {
+            val window = target.slice()
+            window.limit(64 * 1024)
+            source.read(window).also { if (it > 0) target.position(target.position() + it) }
+        }
         if (count <= 0) return 0
-        target.put(bytes, 0, count)
         position += count
         return count
     }

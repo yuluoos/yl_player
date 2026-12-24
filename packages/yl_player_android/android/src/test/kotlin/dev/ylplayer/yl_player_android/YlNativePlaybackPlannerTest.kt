@@ -107,6 +107,24 @@ class YlNativePlaybackPlannerTest {
         assertEquals(0L, YlPlatformAv1.pressureDelayMs(33_366L, 0L, 200_000_000L))
     }
 
+    @Test fun av1NetworkBackoffUsesCurrentWindowAndKeepsTheHardLimit() {
+        val limits = YlSoftwareDecodeLimits(100, 2, 50, 5_000_000_000L, 3_000_000_000L, 100)
+        val budget = YlSoftwareDecodeBudget(limits, YlSoftwareDecodePool())
+        fun sample(ms: Long, cpuMs: Long): Long {
+            budget.observe { YlSoftwareDecodeObservation(ms * 1_000_000, cpuMs * 1_000_000, 0, true) }
+            return YlPlatformAv1.networkBackoffMs(budget.pressureHeadroomNs)
+        }
+        assertEquals(0L, sample(0, 0))
+        assertEquals(0L, sample(4000, 2640))
+        assertTrue(budget.cpuPressure)
+        assertEquals(1L, sample(4100, 2656))
+        assertEquals(10L, sample(4300, 2800))
+        assertEquals(22L, sample(4900, 3000))
+        assertEquals(0L, sample(9000, 3040))
+        assertFailsWith<YlBoundaryException> { sample(13_000, 6041) }
+        budget.close()
+    }
+
     @Test fun av1ClockInterpolatesAtMostOneFrameAtTheActualRate() {
         val stream = YlNativeStreamInfo(0, YlNativeStreamKind.VIDEO, YlNativeCodec.AV1,
             1920, 1080, 24000.0 / 1001, fpsNumerator = 24000, fpsDenominator = 1001)

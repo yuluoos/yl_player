@@ -62,6 +62,15 @@ internal class YlPlatformAv1 private constructor(observe: (Long) -> YlSoftwareDe
             return (intervalNs - (nowNs - previousNs)).coerceIn(0L, intervalNs) / 1_000_000L
         }
 
+        // On full-HD network VOD, a seek can overlap HTTP reads, decoder
+        // preroll and composition. Start backing off in the final 12% of
+        // the CPU allowance. Add 1 ms per 16 ms consumed in that band,
+        // at most 22 ms for our 3 s limit. No delay carries to later windows.
+        fun networkBackoffMs(pressureHeadroomNs: Long): Long {
+            val reserveNs = LIMITS.maxCpuNs * 12 / 100
+            return (reserveNs - pressureHeadroomNs).coerceAtLeast(0L) / 16_000_000L
+        }
+
         @Suppress("DEPRECATION")
         fun available(context: Context, stream: YlNativeStreamInfo, policy: AndroidDecoderPolicy): Boolean {
             if (!accepts(stream, policy) || Build.VERSION.SDK_INT != 31 ||

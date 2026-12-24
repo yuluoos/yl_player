@@ -183,6 +183,16 @@ Record `resource.exhausted` as a failure even if the short case passed.
 Run `YlHttpRangeByteSourceTest` separately for truncated bodies, changed
 validators, redirection, cancellation and exhausted retries.
 
+For the [1080p AV1 network CPU regression](../../../docs/superpowers/reports/2026-12-24-android-av1-network-cpu.md),
+run `managedcap-1080p2997-soak` and `capped-1080p2997-soak` for ten
+minutes each in fresh processes on CPH2065. Use the production CPU
+monitor. The previous failure occurred near the third seek, even with
+normal thermal status. Check the full run for sustained speed, video
+markers and validated range continuations. The process CPU limit remains
+3 s per rolling 5 s. The five-second probe samples cannot establish the
+peak of that rolling window. Compare the short local `1080p2997` and
+the network `managedcap-720p2997` and `managedcap-1080p30` cases too.
+
 For the native `gap` and `shortgap` cases, check that `pcmGap` reports
 3,994,000 µs followed by 7,014,000 or 4,414,000 µs respectively. Require
 360 video submissions and a final audio head within 100 ms of 12 s even
