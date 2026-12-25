@@ -29,6 +29,58 @@ class YlSpeedLoadControlTest {
         return video
     }
 
+    @Test fun `a rapid first adaptive fill drains once without starving a weak or capped queue`() {
+        mockStatic(android.os.SystemClock::class.java).use { clock ->
+            val control = YlAdaptiveLoadControl(YlBufferProfile(1_000, 5_000, C.DEFAULT_BUFFER_SEGMENT_SIZE),
+                adaptiveVodReserve = YlAdaptiveVodReserve.MANAGED_RETRY)
+            val video = mock(YlPeriodVideo::class.java)
+            val group = videoSelection().trackGroup
+            `when`(video.trackGroup).thenReturn(group)
+            `when`(video.length()).thenReturn(2)
+            fun select() = control.onTracksSelected(parameters(0, 1f, rebuffering = false),
+                TrackGroupArray.EMPTY, arrayOf(video))
+            fun load(ms: Long, now: Long, speed: Float = 1f, paused: Boolean = false, stalled: Boolean = false): Boolean {
+                clock.`when`<Long> { android.os.SystemClock.elapsedRealtime() }.thenReturn(now)
+                return control.shouldContinueLoading(parameters(ms, speed, rebuffering = stalled, playWhenReady = !paused))
+            }
+            fun start() {
+                control.onStopped(PlayerId.UNSET)
+                select()
+                assertTrue(load(0, 0))
+            }
+            // The Flutter controller awaits ready before it requests play.
+            select()
+            assertTrue(load(0, 0, paused = true))
+            assertTrue(load(1_000, 600, paused = true))
+            assertTrue(load(1_200, 700))
+            assertFalse(load(5_000, 1_750))
+            assertTrue(load(5_000, 1_760, paused = true))
+            assertTrue(load(5_000, 1_800))
+            start()
+            assertTrue(load(4_999, 1_000))
+            assertFalse(load(5_000, 1_200))
+            select() // Preparing a following Period must not renew the allowance.
+            assertFalse(load(4_000, 2_200))
+            assertTrue(load(3_999, 2_201))
+            assertTrue(load(5_000, 2_300))
+            start()
+            assertTrue(load(5_000, 2_001))
+            start()
+            assertFalse(load(5_000, 1_200))
+            assertTrue(load(5_000, 3_201))
+            start()
+            assertTrue(load(5_000, 800, paused = true))
+            assertTrue(load(5_000, 900))
+            start()
+            assertTrue(load(5_000, 800, speed = 1.25f))
+            start()
+            assertTrue(load(5_000, 800, stalled = true))
+            start()
+            `when`(video.selectedIndex).thenReturn(1)
+            assertTrue(load(5_000, 800))
+        }
+    }
+
     @Test fun `only a fast refill after lowest tier starvation trims speculative downloads`() {
         mockStatic(android.os.SystemClock::class.java).use { clock ->
             val video = videoSelection()
@@ -52,7 +104,10 @@ class YlSpeedLoadControlTest {
             assertTrue(load(6_999, 5_850))
             assertFalse(load(7_000, 5_900))
             assertFalse(load(7_000, 8_000))
-            assertTrue(load(6_999, 8_010))
+            // A small dip must not immediately request another whole
+            // fragment while a full normal queue is still available.
+            assertFalse(load(6_999, 8_010))
+            assertFalse(load(5_000, 8_900))
             assertTrue(load(4_999, 9_000))
             assertTrue(load(7_000, 10_100))
             assertTrue(load(4_900, 11_000))
@@ -527,6 +582,51 @@ class YlSpeedLoadControlTest {
             control.onStopped(PlayerId.UNSET)
             control.onTracksSelected(parameters(0, 1f), TrackGroupArray.EMPTY, arrayOf(video))
             assertFalse(ready(2_500, 1_000))
+        }
+    }
+
+    @Test fun `time alone must not restart a depleted queue while delivery is stalled`() {
+        mockStatic(android.os.SystemClock::class.java).use { clock ->
+            val control = YlAdaptiveLoadControl(YlBufferProfile(1_000, 5_000, C.DEFAULT_BUFFER_SEGMENT_SIZE),
+                adaptiveVodReserve = YlAdaptiveVodReserve.MANAGED_RETRY)
+            val video = videoSelection()
+            `when`(video.length()).thenReturn(1)
+            `when`(video.getIndexInTrackGroup(0)).thenReturn(0)
+            fun at(ms: Long) {
+                clock.`when`<Long> { android.os.SystemClock.elapsedRealtime() }.thenReturn(ms)
+            }
+            fun drain() {
+                control.onStopped(PlayerId.UNSET)
+                control.onTracksSelected(parameters(0, 1f), TrackGroupArray.EMPTY, arrayOf(video))
+                at(0)
+                control.shouldContinueLoading(parameters(5_000, 1f, rebuffering = false))
+                at(1_000)
+                control.shouldContinueLoading(parameters(2_700, 1f, rebuffering = false))
+                at(3_000)
+                control.shouldContinueLoading(parameters(50, 1f, rebuffering = false))
+            }
+            fun ready(elapsed: Long, ms: Long, start: Long = 3_000): Boolean {
+                at(start + elapsed)
+                return control.shouldStartPlayback(parameters(ms, 1f, rebufferAt = start))
+            }
+            drain()
+            assertFalse(ready(1_400, 1_382))
+            assertFalse(ready(2_150, 1_382))
+            assertFalse(ready(3_000, 1_382))
+            assertTrue(ready(3_100, 1_640)) // delivery resumed
+            drain()
+            assertFalse(ready(1_400, 1_382))
+            assertFalse(ready(3_999, 1_382))
+            assertTrue(ready(4_000, 1_382)) // bounded from the stall, not the last poll
+            drain()
+            assertFalse(ready(1_400, 1_382))
+            assertTrue(ready(2_150, 1_382, start = 6_000)) // different stall
+            drain()
+            assertFalse(ready(1_400, 1_382))
+            assertTrue(ready(2_150, 1_400))
+            drain()
+            assertFalse(ready(1_400, 1_382))
+            assertTrue(ready(2_150, 2_000))
         }
     }
 

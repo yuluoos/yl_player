@@ -123,7 +123,11 @@ internal class YlAdaptiveLoadControl(
     private val window = Timeline.Window()
     private var adaptiveVideo: Boolean? = null
     private var loadingVideo: Pair<MediaPeriodId, YlPeriodVideo>? = null
+    private var initialFill: InitialFill? = InitialFill()
     private var lowestRenditionOnly = false
+    private var refillStartedMs = C.TIME_UNSET
+    private var refillPositionUs = 0L
+    private var refillChangedMs = 0L
     private var thinLowestSinceMs = C.TIME_UNSET
     private var filledLowestReserve = false
     private var recoveringLowest = false
@@ -190,6 +194,7 @@ internal class YlAdaptiveLoadControl(
         val video = trackSelections.firstOrNull { it?.trackGroup?.type == C.TRACK_TYPE_VIDEO }
         val adaptive = video?.let { it.length() > 1 }
         updateLoadingVideo(parameters, video as? YlPeriodVideo)
+        if (loadingVideo == null) initialFill = null
         // A host cap can turn an adaptive selection into a single track. Use
         // the current Period's full group, including on DASH lookahead.
         lowestRenditionOnly = adaptiveVodReserve == YlAdaptiveVodReserve.MANAGED_RETRY &&
@@ -241,6 +246,24 @@ internal class YlAdaptiveLoadControl(
         val bufferedMs = parameters.bufferedDurationUs / 1_000
         val profile = currentProfile
         val vod = isOnDemandPeriod(parameters)
+        val initial = initialFill
+        val video = loadingVideo?.second
+        if (initial != null && video != null) {
+            // Preparation can be paused until the first ready callback.
+            // Once playback has begun, a pause ends the startup policy.
+            if (!vod || parameters.rebuffering || parameters.playbackSpeed != 1f ||
+                video.selectedIndex !in 0 until (video.length() - 1) ||
+                (!parameters.playWhenReady && (initial.started || bufferedMs >= profile.maxBufferMs))
+            ) {
+                initialFill = null
+            } else if (parameters.playWhenReady) {
+                when (initial.update(bufferedMs, profile, SystemClock.elapsedRealtime())) {
+                    InitialFill.State.HOLD -> return false
+                    InitialFill.State.FINISHED -> initialFill = null
+                    InitialFill.State.LOADING -> Unit
+                }
+            }
+        }
         val reserve = if (vod && lowestRenditionOnly && parameters.playbackSpeed == 1f) {
             lowestReserve(parameters, bufferedMs, profile.maxBufferMs)
         } else {
@@ -252,7 +275,32 @@ internal class YlAdaptiveLoadControl(
         )
     }
 
+    // A host cap can flush both video and already loaded audio. After
+    // a fast first fill above the lowest tier, spend at most one second
+    // of the normal queue before extending it for retries. Never renew
+    // this pause on DASH lookahead or later quality changes.
+    private class InitialFill {
+        private var startMs = C.TIME_UNSET
+        private var fullMs = C.TIME_UNSET
+        val started: Boolean get() = startMs != C.TIME_UNSET
+
+        enum class State { LOADING, HOLD, FINISHED }
+
+        fun update(bufferedMs: Long, profile: YlBufferProfile, now: Long): State {
+            val retryMs = YlAdaptiveVodReserve.MANAGED_RETRY.ms
+            val normal = profile.maxBufferMs
+            if (startMs == C.TIME_UNSET) startMs = now
+            if (fullMs == C.TIME_UNSET) {
+                if (now - startMs > retryMs || normal < profile.minBufferMs + 2 * retryMs) return State.FINISHED
+                if (bufferedMs < normal) return State.LOADING
+                fullMs = now
+            }
+            return if (now - fullMs < retryMs && bufferedMs >= normal - retryMs / 2) State.HOLD else State.FINISHED
+        }
+    }
+
     private fun resetLowestRecovery() {
+        refillStartedMs = C.TIME_UNSET
         thinLowestSinceMs = C.TIME_UNSET
         filledLowestReserve = false
         recoveringLowest = false
@@ -263,7 +311,9 @@ internal class YlAdaptiveLoadControl(
     // A change back to adaptive playback can discard the entire low queue.
     // After starvation, keep both retry windows while delivery is weak. If
     // the queue grows by a retry window in half that time during playout,
-    // stop at normal + one retry window until the normal buffer drains.
+    // let that extra window drain before requesting the next segment.
+    // Topping it up on each playback tick would keep a redundant queue
+    // until the next switch back to automatic playback.
     private fun lowestReserve(parameters: LoadControl.Parameters, bufferedMs: Long, normalMs: Int): YlAdaptiveVodReserve {
         val full = YlAdaptiveVodReserve.MANAGED_LOWEST
         val retry = YlAdaptiveVodReserve.MANAGED_RETRY
@@ -289,7 +339,7 @@ internal class YlAdaptiveLoadControl(
             fastRefill = SystemClock.elapsedRealtime() - belowNormalAtMs in 0L..(retry.ms / 2L)
             belowNormalAtMs = C.TIME_UNSET
         }
-        return if (fastRefill) retry else full
+        return if (fastRefill) YlAdaptiveVodReserve.NONE else full
     }
 
     internal fun managedStaticVod(timeline: Timeline, id: MediaPeriodId): Boolean =
@@ -305,6 +355,20 @@ internal class YlAdaptiveLoadControl(
         timeline.getPeriod(index, period, false)
         timeline.getWindow(period.windowIndex, window, 0L)
         return window.isStaticVod
+    }
+
+    // A disconnect can freeze the queue just below the retry reserve.
+    // Do not release it on a falling time threshold alone. A new sample,
+    // a full retry window of media or the absolute deadline ends the hold.
+    private fun refillStalled(p: LoadControl.Parameters, elapsed: Long, retryMs: Int): Boolean {
+        if (refillStartedMs != p.lastRebufferRealtimeMs || refillPositionUs != p.bufferedDurationUs) {
+            refillStartedMs = p.lastRebufferRealtimeMs
+            refillPositionUs = p.bufferedDurationUs
+            refillChangedMs = elapsed
+            return false
+        }
+        return elapsed >= retryMs && elapsed < 2 * retryMs &&
+            elapsed - refillChangedMs >= retryMs / 4 && refillPositionUs < retryMs * 1_000L
     }
 
     override fun shouldStartPlayback(parameters: LoadControl.Parameters): Boolean {
@@ -331,6 +395,9 @@ internal class YlAdaptiveLoadControl(
                 val retryMs = YlAdaptiveVodReserve.MANAGED_RETRY.ms
                 val depleted = thinLowestSinceMs != C.TIME_UNSET &&
                     parameters.lastRebufferRealtimeMs - thinLowestSinceMs >= retryMs
+                if (!switching && depleted && filledLowestReserve &&
+                    refillStalled(parameters, elapsed, retryMs)
+                ) return false
                 // After a flush, a three-second queue already covers one retry
                 // window and another second of playback. After proven playout,
                 // let the extra reserve decay over the last half second of a
@@ -384,6 +451,7 @@ internal class YlAdaptiveLoadControl(
 
     override fun onStopped(playerId: PlayerId) {
         adaptiveVideo = null
+        initialFill = InitialFill()
         loadingVideo = null
         lowestRenditionOnly = false
         resetLowestRecovery()

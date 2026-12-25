@@ -517,6 +517,20 @@ and total wait. Repeated media bytes are overlapping written ranges of
 the same chunk path, including partial transfers. Nonoverlapping resumes,
 other renditions and initialization files do not count as duplicates.
 
+On the frozen 40 s fixture, `repeatedAudioBytes` and
+`repeatedLowVideoBytes` isolate overlaps for tracks 2 and 0. The
+`repeatedAudioBeforeRecoveryBytes` field counts overlaps written before
+the bandwidth recovery at 24 s. Compare `uniqueLowVideoBefore7Bytes`,
+`uniqueLowVideoBefore11Bytes`, `uniqueLowVideoBefore19Bytes` and
+`uniqueLowVideoBefore24Bytes` across matched runs. Each counts the union
+of low video byte ranges within each asset, split at the server phase
+boundaries even when a request spans a rate change. Between 7 and 24 s,
+`uniqueMediaDuringWeakBytes` counts newly delivered media across tracks.
+`repeatedMediaDuringWeakBytes` includes overlapping writes even when the
+first copy arrived before 7 s. These fields measure server writes.
+Check picture samples separately for decoded frames. Legacy logs without phase sizes
+omit the time-specific fields. The pass criteria are unchanged.
+
 Use `weak-period-dip-v1` to exercise the DASH transition into the last
 Period. It starts the second 145 kB/s dip at 29 s instead of 32 s so the
 bandwidth sample can change before the next Period is requested. Run the

@@ -24,11 +24,32 @@ class RefillTest(unittest.TestCase):
         self.assertEqual(0, repeated_bytes([span(0, 40), span(40, 60), span(0, 100, 'p/chunk-0-1.m4s')]))
         self.assertEqual(120, repeated_bytes([span(25, 75), span(0, 100), span(0, 40), span(15, 5)]))
 
+    def test_delivery_counts_only_new_bytes_across_disconnects_and_track_changes(self):
+        def chunk(i, track, start, sizes):
+            return dict(self.requests[0], asset=f'network-period-1/chunk-{track}-00001.m4s',
+                        requestId=i, rangeStart=start, bodyBytesWritten=sum(sizes),
+                        phaseBoundariesMs=[0, 7000, 11000, 19000, 24000], phaseBytesWritten=sizes)
+        requests = [chunk(1, 0, 0, [20, 30, 0, 0, 0]), chunk(2, 0, 40, [0, 0, 20, 40, 0]),
+                    chunk(3, 2, 0, [100, 0, 0, 0, 0]), chunk(4, 2, 0, [0, 0, 0, 30, 70]),
+                    chunk(5, 1, 0, [100, 0, 0, 0, 0])]
+        result = summarize(self.rows, requests[::-1])
+        self.assertEqual([20, 50, 60, 100], [result[f'uniqueLowVideoBefore{t}Bytes'] for t in (7, 11, 19, 24)])
+        self.assertEqual(30, result['repeatedAudioBeforeRecoveryBytes'])
+        self.assertEqual(40, result['repeatedMediaDuringWeakBytes'])
+        self.assertEqual(80, result['uniqueMediaDuringWeakBytes'])
+        self.assertEqual(100, result['repeatedAudioBytes'])
+        self.assertEqual(10, result['repeatedLowVideoBytes'])
+        self.assertEqual(110, result['repeatedMediaBytes'])
+        requests[0]['phaseBytesWritten'][0] -= 1
+        with self.assertRaisesRegex(ValueError, 'phase accounting'):
+            summarize(self.rows, requests)
+
     def test_stable_and_no_underrun(self):
         result = summarize(self.rows, self.requests)
         self.assertTrue(result['passed'])
         self.assertEqual(300, result['recoveryWaitMs'])
         self.assertEqual(100, result['writtenBytes'])
+        self.assertNotIn('uniqueMediaDuringWeakBytes', result)
 
     def test_wait_breakdown_and_final_period_requests_are_independent_of_rendering(self):
         self.rows[1].update(rebuffers=2, rebufferMs=1100)

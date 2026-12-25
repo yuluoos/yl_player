@@ -26,6 +26,49 @@ def repeated_bytes(requests):
     return repeated
 
 
+def delivery(requests):
+    """Split traffic by actual byte phase, independent of request completion order."""
+    # Only the frozen direct HLS / DASH fixture assigns track 0 to low
+    # video and track 2 to audio. Older summaries can lack phase data.
+    audio, low = [], []
+    for row in requests:
+        if not row['bodyBytesWritten']:
+            continue
+        match = re.fullmatch(r'network-period-[0-9]+/chunk-([02])-[0-9]+[.]m4s', row['asset'])
+        if match:
+            (audio if match[1] == '2' else low).append(row)
+    result = dict(repeatedAudioBytes=repeated_bytes(audio), repeatedLowVideoBytes=repeated_bytes(low))
+    if not (audio or low) or not any('phaseBytesWritten' in row for row in audio + low):
+        return result
+
+    def before(rows, cutoff):
+        for row in rows:
+            times = row.get('phaseBoundariesMs', [])
+            sizes = row.get('phaseBytesWritten', [])
+            if (len(times) != len(sizes) or cutoff not in times or times != sorted(set(times))
+                    or any(size < 0 for size in sizes) or sum(sizes) != row['bodyBytesWritten']):
+                raise ValueError('invalid media phase accounting')
+            # A request writes consecutive bytes from its own Range start.
+            yield dict(row, bodyBytesWritten=sum(sizes[:times.index(cutoff)]))
+
+    result['repeatedAudioBeforeRecoveryBytes'] = repeated_bytes(before(audio, 24000))
+    # Subtract cumulative overlaps so a retry of pre-7 s bytes counts
+    # against the weak link even if the first copy arrived at full speed.
+    media = [row for row in requests if row['bodyBytesWritten'] and '/chunk-' in row['asset']]
+    initial = list(before(media, 7000))
+    recovered = list(before(media, 24000))
+    repeated = repeated_bytes(recovered) - repeated_bytes(initial)
+    result['repeatedMediaDuringWeakBytes'] = repeated
+    result['uniqueMediaDuringWeakBytes'] = (
+        sum(row['bodyBytesWritten'] for row in recovered)
+        - sum(row['bodyBytesWritten'] for row in initial) - repeated)
+    for ms in (7000, 11000, 19000, 24000):
+        spans = list(before(low, ms))
+        result[f'uniqueLowVideoBefore{ms // 1000}Bytes'] = (
+            sum(row['bodyBytesWritten'] for row in spans) - repeated_bytes(spans))
+    return result
+
+
 def lowest_after_high(requests):
     """Unique lower-tier refetches after full high segments in the recovery window."""
     # The refill profiles restore bandwidth 24 s after the first GET.
@@ -91,7 +134,7 @@ def summarize(events, requests):
                                  for r in sorted(last_video, key=lambda row: row['startMs'])],
                 totalWaitMs=samples[-1]['rebufferMs'], recoveryWaitMs=samples[-1]['rebufferMs'] - end['rebufferMs'],
                 writtenBytes=sum(row['bodyBytesWritten'] for row in requests),
-                repeatedMediaBytes=repeated_bytes(requests))
+                repeatedMediaBytes=repeated_bytes(requests), **delivery(requests))
 
 
 if __name__ == '__main__':
