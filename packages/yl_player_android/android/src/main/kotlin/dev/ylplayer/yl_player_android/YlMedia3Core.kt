@@ -1577,7 +1577,11 @@ internal class YlMedia3Core(
         // Without PROGRAM-DATE-TIME only the distance to published media is
         // known. Use it for a forward jump, never for metrics or rate control.
         val duration = window.durationMs
-        if (!window.isSeekable || position < 0 || target > duration) return null
+        if (!window.isSeekable || duration <= 0 || target !in 0L..duration) return null
+        // A sliding HLS window can overtake the cached playhead while paused.
+        // Accept negative window time only if it still maps into this period.
+        if (position < 0 && (exoPlayer.currentPeriodIndex != window.firstPeriodIndex ||
+                position < -(window.positionInFirstPeriodUs / 1_000L))) return null
         return duration - position
     }
 

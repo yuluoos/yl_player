@@ -620,7 +620,37 @@ Future<void> live(int port, bool auto) async {
             player.state.livePlayback?.mode == mode &&
             player.state.status == YlPlaybackStatus.playing,
       );
-      await Future<void>.delayed(const Duration(seconds: 3));
+      if (mode == YlLivePlaybackMode.lowLatency) {
+        // Smooth playback may still be advancing entirely from expired media.
+        // Verify the switch independently of the next pause and its retries.
+        final switched = Stopwatch()..start();
+        for (var i = 0; i < 12; i++) {
+          await Future<void>.delayed(const Duration(milliseconds: 250));
+          final state = player.state;
+          final duration = state.timeline.duration?.inMilliseconds;
+          record({
+            'stage': 'lowLatencySwitch',
+            'switchMs': switched.elapsedMilliseconds,
+            'status': state.status.name,
+            'positionMs': pos,
+            'windowMs': duration,
+            'offsetMs': state.metrics.liveOffset?.inMilliseconds,
+            'reconnects': state.metrics.reconnectCount,
+          });
+          check(state.sessionId == session.id && state.failure == null, 'switch');
+          if (i == 11) {
+            check(
+              state.status == YlPlaybackStatus.playing &&
+                  duration != null &&
+                  pos > 0 &&
+                  pos <= duration,
+              'return to published window',
+            );
+          }
+        }
+      } else {
+        await Future<void>.delayed(const Duration(seconds: 3));
+      }
       await session.pause();
       await waitFor(() => player.state.status == YlPlaybackStatus.paused);
       final old = await window();
@@ -655,8 +685,14 @@ Future<void> live(int port, bool auto) async {
       final retries = player.state.metrics.reconnectCount ?? 0;
       final pictures = <int>{};
       final recent = <int>{};
+      var nextSample = resume.elapsed + const Duration(seconds: 1);
       for (int i = 0; i < 18; i++) {
-        await Future<void>.delayed(const Duration(seconds: 1));
+        // A TV composition capture can take most of the sample interval.
+        // Start each interval at the clock read, not after the capture.
+        final delay = nextSample - resume.elapsed;
+        if (delay > Duration.zero) await Future<void>.delayed(delay);
+        final sampledAt = resume.elapsed;
+        nextSample = sampledAt + const Duration(seconds: 1);
         final state = player.state;
         final head =
             (state.metrics.mediaClockPosition ?? state.timeline.position)
@@ -675,9 +711,10 @@ Future<void> live(int port, bool auto) async {
         if (i >= 13 && signature != null) recent.add(signature);
         record({
           'mode': mode.name,
-          'resumeMs': resume.elapsedMilliseconds,
+          'resumeMs': sampledAt.inMilliseconds,
+          'captureMs': (resume.elapsed - sampledAt).inMilliseconds,
           'status': state.status.name,
-          'positionMs': pos,
+          'positionMs': state.timeline.position.inMilliseconds,
           'headMs': head,
           'advanceMs': advanceMs,
           'resets': resets,

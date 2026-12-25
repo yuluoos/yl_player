@@ -14,10 +14,12 @@ python3 -B tool/release_readiness/check.py --require-ready
 python3 -B -m unittest discover -s tool/playback_benchmark -p test_release_readiness.py
 ```
 
-## 2026-12-25 发布复核
+## 2026-12-26 发布复核
 
-产品源码清单 `7d87363e` 对应 102 行。当前 52 行通过，50 行仍阻止发布。
+产品源码清单 `304148a9` 对应 102 行。当前 52 行通过，50 行仍阻止发布。
 其中 22 行待完成整组验证，28 行缺少外部条件。Android 仍有 14 组待完成。
+
+[小米电视 HLS 直播窗口过期后的低延迟追帧](../../docs/superpowers/reports/2026-12-26-android-mitv-live.md)。流畅播放切换到低延迟后，自动识别和显式指定 HLS 分别在 1004 和 502 毫秒首次采到窗口内播放，两次切换均未重连。 第二次长暂停恢复仍发生窗口过期重试。CAP-LIVE 仍缺物理光学时延验收。
 
 [小米电视多格式暂停定位](../../docs/superpowers/reports/2026-12-25-android-mitv-format.md)。最终包首轮 19/20，保留失败并用同一 APK 补测后，10 种样片的本地文件和 HTTP 回环共 20 个场景均通过。暂停时核对了 62 个目标画面，另有两次短暂播放后再暂停的检查通过。 仍缺其他设备和物理音视频输出证据。
 

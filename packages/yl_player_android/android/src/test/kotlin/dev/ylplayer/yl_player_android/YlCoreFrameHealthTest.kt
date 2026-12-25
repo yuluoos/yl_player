@@ -130,6 +130,51 @@ class YlCoreFrameHealthTest {
             assertFalse(core.snapshotRestorePoint().liveEdge)
         }
 
+    @Test fun `untimed HLS catches up cached playback before a sliding window only within its period`() =
+        withCore(coreSource = managedLive()) { core, player, events ->
+            ready(core, player)
+            val timeline = mock(Timeline::class.java)
+            val window = Timeline.Window().apply {
+                liveConfiguration = MediaItem.LiveConfiguration.Builder().build()
+                isDynamic = true
+                isSeekable = true
+                durationUs = 6_000_000L
+                defaultPositionUs = 3_000_000L
+                positionInFirstPeriodUs = 11_000_000L
+            }
+            `when`(timeline.windowCount).thenReturn(1)
+            `when`(timeline.getPeriod(eq(0), any(Timeline.Period::class.java))).thenReturn(Timeline.Period())
+            `when`(timeline.getWindow(eq(0), any(Timeline.Window::class.java), eq(0L))).thenReturn(window)
+            `when`(player.currentTimeline).thenReturn(timeline)
+            `when`(player.currentLiveOffset).thenReturn(C.TIME_UNSET)
+            `when`(player.isCurrentMediaItemLive).thenReturn(true)
+            `when`(player.isCurrentMediaItemDynamic).thenReturn(true)
+            `when`(player.currentPosition).thenReturn(-8_500L)
+            core.setLivePlaybackMode(AndroidLivePlaybackMode.SMOOTH_PLAYBACK, 1L)
+            tick(core, 1_000)
+            core.setLivePlaybackMode(AndroidLivePlaybackMode.LOW_LATENCY, 2L)
+            for ((i, invalid) in listOf(C.TIME_UNSET, C.TIME_END_OF_SOURCE, -11_001L, -2_000L).withIndex()) {
+                `when`(player.currentPosition).thenReturn(invalid)
+                tick(core, 2_000L + i * 1_000L)
+            }
+            `when`(player.currentPosition).thenReturn(-8_500L)
+            window.defaultPositionUs = -1_000_000L
+            tick(core, 6_000)
+            window.defaultPositionUs = 3_000_000L
+            core.setPlaybackSpeed(0.5)
+            tick(core, 7_000)
+            verify(player, never()).seekToDefaultPosition()
+            core.setPlaybackSpeed(1.0)
+            tick(core, 8_000)
+            tick(core, 9_000)
+            verify(player, times(1)).seekToDefaultPosition()
+            verify(player, never()).setPlaybackSpeed(1.03f)
+            core.emitState()
+            assertNull(events.lastSnapshot().timeline.liveOffsetMs)
+            assertNull(events.lastSnapshot().metrics.liveOffsetMs)
+            assertNull(events.lastSnapshot().timeline.isAtLiveEdge)
+        }
+
     @Test fun `HLS must not jump backward to the playlist default or consume the next forward seek`() =
         withCore(coreSource = source().copy(format = AndroidMediaFormat.HLS, intent = AndroidStreamIntent.LIVE)) { core, player, _ ->
             ready(core, player)

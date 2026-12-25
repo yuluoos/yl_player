@@ -470,7 +470,7 @@ Run one label per launch. Require a final `YL_PROFILE` record with
 | `abr-PROTOCOL-PORT-normal`, `abr-PROTOCOL-PORT-fast` | Use `tool/playback_network/prepare_fixture.py` with 40 s and direct HLS control. Serve with `network_profile.py`, strong ETag and start on first GET. Protocol is `hls` or `dash`. Use `normal` for `down-and-recover-v1` and `fast` for `weak-repeat-disconnect-v1` at 1.25×. Require the exact width sequence 640 → 320 → 640 and zero rebuffers. |
 | `abr-dash-PORT-cross` | On the same 40 s fixture, run `weak-period-dip-v1` with strong ETags and start on first GET. Save the low video track ID before 16 s, select that ID after the Period changes, and check that it stays fixed through the next boundary. |
 | `abr-PROTOCOL-PORT-caps`, `abr-PROTOCOL-PORT-pin` | Same 40 s fixture with `--direct-hls-control --declare-hls-frame-rate`. Run each at 1× with a fresh `weak-repeat-disconnect-v1` server from `android_recovery_profiles.json`. The fixed selection needs a known frame rate on constrained devices. |
-| `live-PORT-auto`, `live-PORT-explicit` | Run `tool/playback_network/live_fixture.py --protocol hls` with a fresh output and run ID. Check both modes after the first segment passes the old last segment by more than five. |
+| `live-PORT-auto`, `live-PORT-explicit` | Run `tool/playback_network/live_fixture.py --protocol hls` with a fresh output and run ID. Check both modes after the first segment passes the old last segment by more than five. On switching from smooth to low latency, require the running playhead to be inside the published window at the three-second check, before the next pause. |
 | `rtmp-short`, `rtmp-stall`, `rtmp-soak` | Use `tool/rtmp_acceptance/run.py` and ports 19351 and 19352. Check a short hold and two drops over 60 or 660 s. The 60 s stall case instead waits for the first retry during a hold and then injects one drop. Verify the peer receipt and zero active readers after stop. |
 
 #### Mi TV composition
@@ -485,7 +485,11 @@ The first line contains a single-run token. Keep it out of evidence.
 python3 -B tool/decoder_probe/android_budget/tv_composition.py --device "$device"
 ```
 
-For local or HTTP format cases forward only the helper port. In the RTMP
+For local or HTTP format cases forward only the helper port. For HLS live
+cases also forward the fixture port. Sample the player clock once per
+second, including composition capture time in that interval. Keep the
+1.5 s cutoff for clock jumps. Use the two request IDs in each mode to
+count distinct nonempty segments newer than the resume playlist. In the RTMP
 runner forward it in addition to 19351 and 19352. Set `token` to the first line and `label` to the test name.
 
 ```sh
