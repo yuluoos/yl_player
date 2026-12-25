@@ -14,10 +14,14 @@ python3 -B tool/release_readiness/check.py --require-ready
 python3 -B -m unittest discover -s tool/playback_benchmark -p test_release_readiness.py
 ```
 
+## 2026-12-25 发布复核
+
+产品源码清单 `96a779f8` 对应 102 行。当前 52 行通过，50 行仍阻止发布。
+其中 22 行待完成整组验证，28 行缺少外部条件。Android 仍有 14 组待完成。
+[OPPO 运行时画质上限复测](../../docs/superpowers/reports/2026-12-25-android-abr-caps.md)修复自动选档时设置过低上限导致的 HLS 画面冻结和 DASH 会话失败。当前档位都无法满足新上限时，命令返回 `policy.unsupported`，保留原上限和播放会话。真实网络交接和其他设备档位仍待验证。
+
 ## 2026-12-24 发布复核
 
-产品源码清单 `3d84434d` 对应 102 行。当前 52 行通过，50 行仍阻止发布。
-其中 22 行待完成整组验证，28 行缺少外部条件。Android 仍有 14 组待完成。
 [OPPO AV1 拼接点复测](../../docs/superpowers/reports/2026-12-24-android-av1-joins.md)覆盖 1080p 和 720p 两份连续点播样片，每份 49 个拼接点。1080p 拼接点内超过 150 毫秒的视频提交间隔从 46 次降至 0 次，最长从 424 降至 102 毫秒。全片 18,000 帧与音频播放头的偏差均在 150 毫秒内。
 
 [OPPO 六组真机验收](../../docs/superpowers/reports/2026-12-24-android-six-groups.md)覆盖 AV1 连续点播、文件和 HTTP 格式矩阵、弱网选轨、HLS 窗口恢复、RTMP 长播与非 DRM 诊断。

@@ -7,6 +7,7 @@ import androidx.media3.common.TrackSelectionOverride
 import androidx.media3.common.Tracks
 import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
 import dev.ylplayer.yl_player_android.pigeon.AndroidVideoSelectionMessage
+import kotlin.math.roundToInt
 
 /** Native quality identity deliberately excludes manifest IDs and ordering. No mutable Format data
  * crosses the application/playback thread boundary or is retained in a restore point. */
@@ -68,8 +69,26 @@ internal object YlVideoSelectionPolicy {
             format.colorInfo?.colorTransfer?.let { it != Format.NO_VALUE && it != C.COLOR_TRANSFER_SDR } == true) unsupported()
     }
 
+    private fun fits(value: Int, limit: Int?) = limit == null || value > 0 && value <= limit
+
+    fun validateAutomatic(tracks: Tracks, caps: AndroidQualityConstraint, envelope: YlVideoEnvelope,
+        bitrateLimit: Int, family: YlDashVideoFamilyPolicy?) {
+        val catalog = candidates(tracks)
+        if (catalog.isEmpty()) return // Audio only or no published tracks yet.
+        // Check the whole ladder, including renditions not currently selected.
+        // Do not impose the fixed-selection codec whitelist on automatic ABR.
+        if (catalog.none { candidate ->
+            val format = candidate.format
+            candidate.supported && fits(format.width, caps.maxWidth) && fits(format.height, caps.maxHeight) &&
+                fits(format.bitrate, caps.maxBitrate) && format.bitrate <= bitrateLimit &&
+                format.width <= (envelope.maxWidth ?: Int.MAX_VALUE) &&
+                format.height <= (envelope.maxHeight ?: Int.MAX_VALUE) &&
+                format.frameRate <= (envelope.maxFrameRate?.roundToInt() ?: Int.MAX_VALUE) &&
+                family?.compatible(format) != false
+        }) unsupported()
+    }
+
     fun validate(quality: YlVideoQualityIdentity, caps: AndroidQualityConstraint, envelope: YlVideoEnvelope) {
-        fun fits(value: Int, limit: Int?) = limit == null || value > 0 && value <= limit
         if (!fits(quality.width, caps.maxWidth) || !fits(quality.width, envelope.maxWidth) ||
             !fits(quality.height, caps.maxHeight) || !fits(quality.height, envelope.maxHeight) ||
             !fits(quality.bitrate, caps.maxBitrate) ||

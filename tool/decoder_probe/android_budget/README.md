@@ -460,6 +460,17 @@ Run one label per launch. Require a final `YL_PROFILE` record with
 | --- | --- |
 | `file-ID`, `http-ID` | Each required, valid case ID in `format_matrix/cases.json`. Check RGBW, seeks to 2000, 1250 and 0 ms, selected audio and natural completion. |
 | `diagnostics` | HTTP 403, unsupported buffer policy before any candidate I/O, hardware-only AV1 on a software-only device, and truncated MP4. Check redaction, distinct diagnostic IDs and retained playback. |
-| `abr-PROTOCOL-PORT-MODE` | Use `tool/playback_network/prepare_fixture.py` with 40 s and direct HLS control. Serve with `network_profile.py`, strong ETag and start on first GET. Protocol is `hls` or `dash`. Use `normal` for `down-and-recover-v1` and `fast` for `weak-repeat-disconnect-v1` at 1.25×. Require the exact width sequence 640 → 320 → 640 and zero rebuffers. |
+| `abr-PROTOCOL-PORT-normal`, `abr-PROTOCOL-PORT-fast` | Use `tool/playback_network/prepare_fixture.py` with 40 s and direct HLS control. Serve with `network_profile.py`, strong ETag and start on first GET. Protocol is `hls` or `dash`. Use `normal` for `down-and-recover-v1` and `fast` for `weak-repeat-disconnect-v1` at 1.25×. Require the exact width sequence 640 → 320 → 640 and zero rebuffers. |
+| `abr-PROTOCOL-PORT-caps`, `abr-PROTOCOL-PORT-pin` | Same 40 s fixture with `--direct-hls-control --declare-hls-frame-rate`. Run each at 1× with a fresh `weak-repeat-disconnect-v1` server from `android_recovery_profiles.json`. The fixed selection needs a known frame rate on constrained devices. |
 | `live-PORT-auto`, `live-PORT-explicit` | Run `tool/playback_network/live_fixture.py --protocol hls` with a fresh output and run ID. Check both modes after the first segment passes the old last segment by more than five. |
 | `rtmp-short`, `rtmp-stall`, `rtmp-soak` | Use `tool/rtmp_acceptance/run.py` and ports 19351 and 19352. Check a short hold and two drops over 60 or 660 s. The 60 s stall case instead waits for the first retry during a hold and then injects one drop. Verify the peer receipt and zero active readers after stop. |
+
+In `caps`, set a 320×180 ceiling, attempt 160×90 and 100 kbps separately,
+then try to pin the excluded 640-wide track. All three invalid commands must
+return `policy.unsupported` while playback continues. Pin the allowed 320-wide
+track, return to automatic and clear the ceiling. In `pin`, fix the 640-wide
+track, reject the conflicting 320×180 ceiling, return to automatic, apply
+the ceiling and clear it. Each phase requires at least three distinct
+PixelCopy samples with matching geometry, selection and mode. Both cases
+must recover high quality in the last eight seconds and finish in the
+original session. Report rebuffer durations separately for manual changes.

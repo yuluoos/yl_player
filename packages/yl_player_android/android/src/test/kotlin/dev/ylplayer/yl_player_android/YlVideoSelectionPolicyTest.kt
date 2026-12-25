@@ -149,6 +149,22 @@ class YlVideoSelectionPolicyTest {
         assertFailsWith<YlBoundaryException> { YlVideoSelectionPolicy.reconcile(tracks(format("duplicate-id"), format("duplicate-id", 200000)), fixed, caps, envelope) }
     }
 
+    @Test fun `automatic selection checks requested limits without imposing fixed codec or frame rate metadata`() = android {
+        fun validate(format: Format, limits: AndroidQualityConstraint) {
+            YlVideoSelectionPolicy.validateAutomatic(tracks(format), limits, envelope, Int.MAX_VALUE, null)
+        }
+        val av1 = format("auto", codec = "av01.0.08M.08").buildUpon().setSampleMimeType("video/av01")
+            .setFrameRate(Format.NO_VALUE.toFloat()).build()
+        val width = AndroidQualityConstraint(maxWidth = 1280)
+        validate(av1, width)
+        val unknown = av1.buildUpon().setAverageBitrate(Format.NO_VALUE).build()
+        validate(unknown, width)
+        assertFailsWith<YlBoundaryException> { validate(unknown, AndroidQualityConstraint(maxBitrate = 900000)) }
+        assertFailsWith<YlBoundaryException> { validate(av1.buildUpon().setWidth(Format.NO_VALUE).build(), width) }
+        assertFailsWith<YlBoundaryException> { validate(av1.buildUpon().setFrameRate(90f).build(), width) }
+        assertFailsWith<YlBoundaryException> { validate(av1.buildUpon().setHeight(1440).build(), width) }
+    }
+
     @Test fun `unsupported decoder cap conflict unknown constrained metadata and HDR fail safely`() = android {
         val high = format("high")
         val fixed = YlVideoSelectionPolicy.select(tracks(high), "high", caps, envelope)

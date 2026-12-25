@@ -1,0 +1,1961 @@
+{
+  "source": "96a779f8b3cc82299ad4145449049b2e791c66c4f2b0bab21aadbd71f4217b34",
+  "baselineCommit": "489c80c6e1249687a3d3b2df06ea627b4f7a7cb5",
+  "previousSource": "3d84434d6d65b40a191e648c8ff8611a1def6a7480ba159e27e5e132af418525",
+  "device": {
+    "model": "OPPO CPH2065",
+    "api": 31,
+    "abi": "arm64-v8a",
+    "audio": "appManaged, volume zero",
+    "mode": "Release"
+  },
+  "installations": {
+    "red": {
+      "sha256": "ecdd9378f6e534eb7e2d6da4e137978f416b869a5cbcdc75011415decab824d6",
+      "absentBefore": true,
+      "absentAfter": true,
+      "source": "baseline",
+      "entry": "original diagnostic",
+      "fixture": "original"
+    },
+    "declared": {
+      "sha256": "ecdd9378f6e534eb7e2d6da4e137978f416b869a5cbcdc75011415decab824d6",
+      "absentBefore": true,
+      "absentAfter": true,
+      "source": "baseline",
+      "entry": "original diagnostic",
+      "fixture": "declaredRate"
+    },
+    "green": {
+      "sha256": "11189a2691e96a6396a2df3db5e1783b65abfc632ac60a3b8de17f7426add883",
+      "absentBefore": true,
+      "absentAfter": true,
+      "source": "current",
+      "entry": "release_scenarios",
+      "fixture": "declaredRate"
+    },
+    "replay": {
+      "sha256": "e28dc2673de989bfe88aab38dc2a2e909dde2ac8a833449bba9c5556cbbe91b6",
+      "absentBefore": true,
+      "absentAfter": true,
+      "source": "current",
+      "entry": "original diagnostic",
+      "fixture": "original"
+    }
+  },
+  "scenarios": {
+    "red/dash-caps": {
+      "entryPassed": false,
+      "commands": [
+        {
+          "elapsedMs": 2914,
+          "command": "limit",
+          "rejected": null,
+          "positionMs": 2152
+        },
+        {
+          "elapsedMs": 7241,
+          "command": "excludeAll",
+          "rejected": null,
+          "positionMs": 6204
+        }
+      ],
+      "errors": [
+        {
+          "elapsedMs": 7442,
+          "error": "StateError",
+          "stage": "session",
+          "status": "failed",
+          "positionMs": 6353,
+          "code": "policy.unsupported"
+        }
+      ],
+      "endMs": 6204,
+      "lastStatus": "playing",
+      "samples": 33,
+      "rebuffers": 1,
+      "rebufferMs": 317,
+      "phases": [
+        {
+          "samples": 12,
+          "positionsMs": [
+            0,
+            2152
+          ],
+          "distinctPictures": 12,
+          "missingSelection": 0,
+          "audioSelected": 12,
+          "visibleWidths": [
+            640
+          ],
+          "automaticSamples": 12
+        },
+        {
+          "samples": 21,
+          "positionsMs": [
+            2298,
+            6204
+          ],
+          "distinctPictures": 21,
+          "missingSelection": 0,
+          "audioSelected": 21,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 21
+        },
+        null,
+        null,
+        null,
+        null
+      ],
+      "afterConflictUntilClear": null,
+      "requests": 53,
+      "disconnects": 0,
+      "profileSha256": "38fdd6131e1199eeee1016ef3c0b132559b0d10f35852418092ff3e5d74245ff",
+      "retryEvents": 0,
+      "serverClean": true
+    },
+    "red/dash-pin": {
+      "entryPassed": true,
+      "commands": [
+        {
+          "elapsedMs": 2558,
+          "command": "fixHigh",
+          "rejected": null,
+          "positionMs": 2023
+        },
+        {
+          "elapsedMs": 7508,
+          "command": "conflict",
+          "rejected": "policy.unsupported",
+          "positionMs": 6175
+        },
+        {
+          "elapsedMs": 13292,
+          "command": "auto",
+          "rejected": null,
+          "positionMs": 12159
+        },
+        {
+          "elapsedMs": 18665,
+          "command": "limit",
+          "rejected": null,
+          "positionMs": 16129
+        },
+        {
+          "elapsedMs": 27546,
+          "command": "clear",
+          "rejected": null,
+          "positionMs": 22056
+        }
+      ],
+      "errors": [],
+      "endMs": 40000,
+      "lastStatus": "completed",
+      "samples": 219,
+      "rebuffers": 4,
+      "rebufferMs": 5769,
+      "phases": [
+        {
+          "samples": 11,
+          "positionsMs": [
+            0,
+            2005
+          ],
+          "distinctPictures": 11,
+          "missingSelection": 0,
+          "audioSelected": 11,
+          "visibleWidths": [
+            640
+          ],
+          "automaticSamples": 11
+        },
+        {
+          "samples": 24,
+          "positionsMs": [
+            2085,
+            6175
+          ],
+          "distinctPictures": 23,
+          "missingSelection": 0,
+          "audioSelected": 24,
+          "visibleWidths": [
+            640
+          ],
+          "automaticSamples": 0
+        },
+        {
+          "samples": 28,
+          "positionsMs": [
+            6422,
+            12035
+          ],
+          "distinctPictures": 27,
+          "missingSelection": 0,
+          "audioSelected": 28,
+          "visibleWidths": [
+            640
+          ],
+          "automaticSamples": 0
+        },
+        {
+          "samples": 26,
+          "positionsMs": [
+            12187,
+            16129
+          ],
+          "distinctPictures": 20,
+          "missingSelection": 0,
+          "audioSelected": 26,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 26
+        },
+        {
+          "samples": 43,
+          "positionsMs": [
+            16235,
+            22056
+          ],
+          "distinctPictures": 28,
+          "missingSelection": 0,
+          "audioSelected": 43,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 43
+        },
+        {
+          "samples": 87,
+          "positionsMs": [
+            22287,
+            40000
+          ],
+          "distinctPictures": 48,
+          "missingSelection": 0,
+          "audioSelected": 87,
+          "visibleWidths": [
+            640
+          ],
+          "automaticSamples": 87
+        }
+      ],
+      "afterConflictUntilClear": {
+        "samples": 97,
+        "positionsMs": [
+          6422,
+          22056
+        ],
+        "distinctPictures": 67,
+        "missingSelection": 0,
+        "audioSelected": 97,
+        "visibleWidths": [
+          320,
+          640
+        ],
+        "automaticSamples": 69
+      },
+      "requests": 157,
+      "disconnects": 7,
+      "profileSha256": "38fdd6131e1199eeee1016ef3c0b132559b0d10f35852418092ff3e5d74245ff",
+      "retryEvents": 6,
+      "serverClean": true
+    },
+    "red/hls-caps": {
+      "entryPassed": true,
+      "commands": [
+        {
+          "elapsedMs": 2810,
+          "command": "limit",
+          "rejected": null,
+          "positionMs": 2204
+        },
+        {
+          "elapsedMs": 7146,
+          "command": "excludeAll",
+          "rejected": null,
+          "positionMs": 6017
+        },
+        {
+          "elapsedMs": 13162,
+          "command": "overLimit",
+          "rejected": "policy.unsupported",
+          "positionMs": 12045
+        },
+        {
+          "elapsedMs": 17298,
+          "command": "fixLow",
+          "rejected": "policy.unsupported",
+          "positionMs": 16050
+        },
+        {
+          "elapsedMs": 23312,
+          "command": "auto",
+          "rejected": null,
+          "positionMs": 22277
+        },
+        {
+          "elapsedMs": 23315,
+          "command": "clear",
+          "rejected": null,
+          "positionMs": 22277
+        }
+      ],
+      "errors": [],
+      "endMs": 40144,
+      "lastStatus": "completed",
+      "samples": 202,
+      "rebuffers": 2,
+      "rebufferMs": 1276,
+      "phases": [
+        {
+          "samples": 12,
+          "positionsMs": [
+            0,
+            2204
+          ],
+          "distinctPictures": 12,
+          "missingSelection": 0,
+          "audioSelected": 12,
+          "visibleWidths": [
+            640
+          ],
+          "automaticSamples": 12
+        },
+        {
+          "samples": 21,
+          "positionsMs": [
+            2224,
+            6017
+          ],
+          "distinctPictures": 21,
+          "missingSelection": 0,
+          "audioSelected": 21,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 21
+        },
+        {
+          "samples": 29,
+          "positionsMs": [
+            6263,
+            12045
+          ],
+          "distinctPictures": 1,
+          "missingSelection": 29,
+          "audioSelected": 29,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 29
+        },
+        {
+          "samples": 20,
+          "positionsMs": [
+            12291,
+            16050
+          ],
+          "distinctPictures": 1,
+          "missingSelection": 20,
+          "audioSelected": 20,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 20
+        },
+        {
+          "samples": 29,
+          "positionsMs": [
+            16300,
+            22073
+          ],
+          "distinctPictures": 1,
+          "missingSelection": 29,
+          "audioSelected": 29,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 29
+        },
+        {
+          "samples": 91,
+          "positionsMs": [
+            22277,
+            40144
+          ],
+          "distinctPictures": 73,
+          "missingSelection": 0,
+          "audioSelected": 91,
+          "visibleWidths": [
+            320,
+            640
+          ],
+          "automaticSamples": 91
+        }
+      ],
+      "afterConflictUntilClear": {
+        "samples": 78,
+        "positionsMs": [
+          6263,
+          22073
+        ],
+        "distinctPictures": 1,
+        "missingSelection": 78,
+        "audioSelected": 78,
+        "visibleWidths": [
+          320
+        ],
+        "automaticSamples": 78
+      },
+      "requests": 141,
+      "disconnects": 4,
+      "profileSha256": "38fdd6131e1199eeee1016ef3c0b132559b0d10f35852418092ff3e5d74245ff",
+      "retryEvents": 4,
+      "serverClean": true
+    },
+    "red/hls-pin": {
+      "entryPassed": true,
+      "commands": [
+        {
+          "elapsedMs": 2866,
+          "command": "fixHigh",
+          "rejected": "policy.unsupported",
+          "positionMs": 2161
+        },
+        {
+          "elapsedMs": 7001,
+          "command": "conflict",
+          "rejected": null,
+          "positionMs": 6166
+        },
+        {
+          "elapsedMs": 16711,
+          "command": "auto",
+          "rejected": null,
+          "positionMs": 12177
+        },
+        {
+          "elapsedMs": 22920,
+          "command": "limit",
+          "rejected": null,
+          "positionMs": 16029
+        },
+        {
+          "elapsedMs": 28908,
+          "command": "clear",
+          "rejected": null,
+          "positionMs": 22065
+        }
+      ],
+      "errors": [],
+      "endMs": 40142,
+      "lastStatus": "completed",
+      "samples": 227,
+      "rebuffers": 4,
+      "rebufferMs": 6943,
+      "phases": [
+        {
+          "samples": 12,
+          "positionsMs": [
+            0,
+            2161
+          ],
+          "distinctPictures": 12,
+          "missingSelection": 0,
+          "audioSelected": 12,
+          "visibleWidths": [
+            640
+          ],
+          "automaticSamples": 12
+        },
+        {
+          "samples": 20,
+          "positionsMs": [
+            2413,
+            6166
+          ],
+          "distinctPictures": 20,
+          "missingSelection": 0,
+          "audioSelected": 20,
+          "visibleWidths": [
+            640
+          ],
+          "automaticSamples": 20
+        },
+        {
+          "samples": 47,
+          "positionsMs": [
+            6366,
+            12051
+          ],
+          "distinctPictures": 31,
+          "missingSelection": 0,
+          "audioSelected": 47,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 47
+        },
+        {
+          "samples": 30,
+          "positionsMs": [
+            12296,
+            16029
+          ],
+          "distinctPictures": 19,
+          "missingSelection": 0,
+          "audioSelected": 30,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 30
+        },
+        {
+          "samples": 29,
+          "positionsMs": [
+            16273,
+            22065
+          ],
+          "distinctPictures": 29,
+          "missingSelection": 0,
+          "audioSelected": 29,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 29
+        },
+        {
+          "samples": 89,
+          "positionsMs": [
+            22088,
+            40142
+          ],
+          "distinctPictures": 67,
+          "missingSelection": 0,
+          "audioSelected": 89,
+          "visibleWidths": [
+            320,
+            640
+          ],
+          "automaticSamples": 89
+        }
+      ],
+      "afterConflictUntilClear": {
+        "samples": 106,
+        "positionsMs": [
+          6366,
+          22065
+        ],
+        "distinctPictures": 62,
+        "missingSelection": 0,
+        "audioSelected": 106,
+        "visibleWidths": [
+          320
+        ],
+        "automaticSamples": 106
+      },
+      "requests": 161,
+      "disconnects": 6,
+      "profileSha256": "38fdd6131e1199eeee1016ef3c0b132559b0d10f35852418092ff3e5d74245ff",
+      "retryEvents": 6,
+      "serverClean": true
+    },
+    "declared/hls-caps": {
+      "entryPassed": true,
+      "commands": [
+        {
+          "elapsedMs": 2893,
+          "command": "limit",
+          "rejected": null,
+          "positionMs": 2189
+        },
+        {
+          "elapsedMs": 7440,
+          "command": "excludeAll",
+          "rejected": null,
+          "positionMs": 6209
+        },
+        {
+          "elapsedMs": 13444,
+          "command": "overLimit",
+          "rejected": "policy.unsupported",
+          "positionMs": 12227
+        },
+        {
+          "elapsedMs": 17587,
+          "command": "fixLow",
+          "rejected": "policy.unsupported",
+          "positionMs": 16237
+        },
+        {
+          "elapsedMs": 23382,
+          "command": "auto",
+          "rejected": null,
+          "positionMs": 22227
+        },
+        {
+          "elapsedMs": 23384,
+          "command": "clear",
+          "rejected": null,
+          "positionMs": 22227
+        }
+      ],
+      "errors": [],
+      "endMs": 40143,
+      "lastStatus": "completed",
+      "samples": 202,
+      "rebuffers": 2,
+      "rebufferMs": 1298,
+      "phases": [
+        {
+          "samples": 12,
+          "positionsMs": [
+            0,
+            2189
+          ],
+          "distinctPictures": 12,
+          "missingSelection": 0,
+          "audioSelected": 12,
+          "visibleWidths": [
+            640
+          ],
+          "automaticSamples": 12
+        },
+        {
+          "samples": 22,
+          "positionsMs": [
+            2235,
+            6209
+          ],
+          "distinctPictures": 22,
+          "missingSelection": 0,
+          "audioSelected": 22,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 22
+        },
+        {
+          "samples": 29,
+          "positionsMs": [
+            6458,
+            12227
+          ],
+          "distinctPictures": 1,
+          "missingSelection": 29,
+          "audioSelected": 29,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 29
+        },
+        {
+          "samples": 20,
+          "positionsMs": [
+            12475,
+            16237
+          ],
+          "distinctPictures": 1,
+          "missingSelection": 20,
+          "audioSelected": 20,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 20
+        },
+        {
+          "samples": 28,
+          "positionsMs": [
+            16496,
+            22012
+          ],
+          "distinctPictures": 1,
+          "missingSelection": 28,
+          "audioSelected": 28,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 28
+        },
+        {
+          "samples": 91,
+          "positionsMs": [
+            22227,
+            40143
+          ],
+          "distinctPictures": 71,
+          "missingSelection": 0,
+          "audioSelected": 91,
+          "visibleWidths": [
+            320,
+            640
+          ],
+          "automaticSamples": 91
+        }
+      ],
+      "afterConflictUntilClear": {
+        "samples": 77,
+        "positionsMs": [
+          6458,
+          22012
+        ],
+        "distinctPictures": 1,
+        "missingSelection": 77,
+        "audioSelected": 77,
+        "visibleWidths": [
+          320
+        ],
+        "automaticSamples": 77
+      },
+      "requests": 141,
+      "disconnects": 4,
+      "profileSha256": "38fdd6131e1199eeee1016ef3c0b132559b0d10f35852418092ff3e5d74245ff",
+      "retryEvents": 4,
+      "serverClean": true
+    },
+    "declared/hls-pin": {
+      "entryPassed": true,
+      "commands": [
+        {
+          "elapsedMs": 2943,
+          "command": "fixHigh",
+          "rejected": null,
+          "positionMs": 2229
+        },
+        {
+          "elapsedMs": 7701,
+          "command": "conflict",
+          "rejected": "policy.unsupported",
+          "positionMs": 6213
+        },
+        {
+          "elapsedMs": 13700,
+          "command": "auto",
+          "rejected": null,
+          "positionMs": 12361
+        },
+        {
+          "elapsedMs": 21981,
+          "command": "limit",
+          "rejected": null,
+          "positionMs": 16041
+        },
+        {
+          "elapsedMs": 30265,
+          "command": "clear",
+          "rejected": null,
+          "positionMs": 22125
+        }
+      ],
+      "errors": [],
+      "endMs": 40142,
+      "lastStatus": "completed",
+      "samples": 233,
+      "rebuffers": 5,
+      "rebufferMs": 7625,
+      "phases": [
+        {
+          "samples": 12,
+          "positionsMs": [
+            0,
+            2076
+          ],
+          "distinctPictures": 12,
+          "missingSelection": 0,
+          "audioSelected": 12,
+          "visibleWidths": [
+            640
+          ],
+          "automaticSamples": 12
+        },
+        {
+          "samples": 23,
+          "positionsMs": [
+            2232,
+            6213
+          ],
+          "distinctPictures": 23,
+          "missingSelection": 0,
+          "audioSelected": 23,
+          "visibleWidths": [
+            640
+          ],
+          "automaticSamples": 0
+        },
+        {
+          "samples": 29,
+          "positionsMs": [
+            6474,
+            12242
+          ],
+          "distinctPictures": 29,
+          "missingSelection": 0,
+          "audioSelected": 29,
+          "visibleWidths": [
+            640
+          ],
+          "automaticSamples": 0
+        },
+        {
+          "samples": 40,
+          "positionsMs": [
+            12361,
+            16041
+          ],
+          "distinctPictures": 22,
+          "missingSelection": 0,
+          "audioSelected": 40,
+          "visibleWidths": [
+            320,
+            640
+          ],
+          "automaticSamples": 40
+        },
+        {
+          "samples": 40,
+          "positionsMs": [
+            16188,
+            22125
+          ],
+          "distinctPictures": 31,
+          "missingSelection": 0,
+          "audioSelected": 40,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 40
+        },
+        {
+          "samples": 89,
+          "positionsMs": [
+            22271,
+            40142
+          ],
+          "distinctPictures": 71,
+          "missingSelection": 0,
+          "audioSelected": 89,
+          "visibleWidths": [
+            320,
+            640
+          ],
+          "automaticSamples": 89
+        }
+      ],
+      "afterConflictUntilClear": {
+        "samples": 109,
+        "positionsMs": [
+          6474,
+          22125
+        ],
+        "distinctPictures": 76,
+        "missingSelection": 0,
+        "audioSelected": 109,
+        "visibleWidths": [
+          320,
+          640
+        ],
+        "automaticSamples": 80
+      },
+      "requests": 174,
+      "disconnects": 6,
+      "profileSha256": "38fdd6131e1199eeee1016ef3c0b132559b0d10f35852418092ff3e5d74245ff",
+      "retryEvents": 6,
+      "serverClean": true
+    },
+    "green/dash-caps": {
+      "entryPassed": true,
+      "commands": [
+        {
+          "elapsedMs": 2857,
+          "command": "limit",
+          "rejected": null,
+          "positionMs": 2201
+        },
+        {
+          "elapsedMs": 7197,
+          "command": "excludeAll",
+          "rejected": "policy.unsupported",
+          "positionMs": 6196
+        },
+        {
+          "elapsedMs": 12985,
+          "command": "bitrate",
+          "rejected": "policy.unsupported",
+          "positionMs": 12039
+        },
+        {
+          "elapsedMs": 12988,
+          "command": "overLimit",
+          "rejected": "policy.unsupported",
+          "positionMs": 12039
+        },
+        {
+          "elapsedMs": 17123,
+          "command": "fixLow",
+          "rejected": null,
+          "positionMs": 16232
+        },
+        {
+          "elapsedMs": 23315,
+          "command": "auto",
+          "rejected": null,
+          "positionMs": 22431
+        },
+        {
+          "elapsedMs": 23318,
+          "command": "clear",
+          "rejected": null,
+          "positionMs": 22431
+        }
+      ],
+      "errors": [],
+      "endMs": 40000,
+      "lastStatus": "completed",
+      "samples": 198,
+      "rebuffers": 2,
+      "rebufferMs": 1289,
+      "phases": [
+        {
+          "samples": 12,
+          "positionsMs": [
+            0,
+            2201
+          ],
+          "distinctPictures": 12,
+          "missingSelection": 0,
+          "audioSelected": 12,
+          "visibleWidths": [
+            640
+          ],
+          "automaticSamples": 12
+        },
+        {
+          "samples": 21,
+          "positionsMs": [
+            2293,
+            6196
+          ],
+          "distinctPictures": 20,
+          "missingSelection": 0,
+          "audioSelected": 21,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 21
+        },
+        {
+          "samples": 28,
+          "positionsMs": [
+            6449,
+            12039
+          ],
+          "distinctPictures": 28,
+          "missingSelection": 0,
+          "audioSelected": 28,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 28
+        },
+        {
+          "samples": 20,
+          "positionsMs": [
+            12218,
+            16032
+          ],
+          "distinctPictures": 20,
+          "missingSelection": 0,
+          "audioSelected": 20,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 20
+        },
+        {
+          "samples": 30,
+          "positionsMs": [
+            16232,
+            22253
+          ],
+          "distinctPictures": 30,
+          "missingSelection": 0,
+          "audioSelected": 30,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 0
+        },
+        {
+          "samples": 87,
+          "positionsMs": [
+            22456,
+            40000
+          ],
+          "distinctPictures": 71,
+          "missingSelection": 0,
+          "audioSelected": 87,
+          "visibleWidths": [
+            320,
+            640
+          ],
+          "automaticSamples": 87
+        }
+      ],
+      "afterConflictUntilClear": {
+        "samples": 78,
+        "positionsMs": [
+          6449,
+          22253
+        ],
+        "distinctPictures": 63,
+        "missingSelection": 0,
+        "audioSelected": 78,
+        "visibleWidths": [
+          320
+        ],
+        "automaticSamples": 48
+      },
+      "requests": 142,
+      "disconnects": 8,
+      "profileSha256": "38fdd6131e1199eeee1016ef3c0b132559b0d10f35852418092ff3e5d74245ff",
+      "retryEvents": 8,
+      "serverClean": true,
+      "pictures": [
+        12,
+        19,
+        27,
+        19,
+        29,
+        31
+      ]
+    },
+    "green/dash-pin": {
+      "entryPassed": true,
+      "commands": [
+        {
+          "elapsedMs": 2708,
+          "command": "fixHigh",
+          "rejected": null,
+          "positionMs": 2234
+        },
+        {
+          "elapsedMs": 7251,
+          "command": "conflict",
+          "rejected": "policy.unsupported",
+          "positionMs": 6208
+        },
+        {
+          "elapsedMs": 13045,
+          "command": "auto",
+          "rejected": null,
+          "positionMs": 12186
+        },
+        {
+          "elapsedMs": 18217,
+          "command": "limit",
+          "rejected": null,
+          "positionMs": 16033
+        },
+        {
+          "elapsedMs": 26897,
+          "command": "clear",
+          "rejected": null,
+          "positionMs": 22010
+        }
+      ],
+      "errors": [],
+      "endMs": 40000,
+      "lastStatus": "completed",
+      "samples": 217,
+      "rebuffers": 4,
+      "rebufferMs": 5441,
+      "phases": [
+        {
+          "samples": 12,
+          "positionsMs": [
+            0,
+            2073
+          ],
+          "distinctPictures": 12,
+          "missingSelection": 0,
+          "audioSelected": 12,
+          "visibleWidths": [
+            640
+          ],
+          "automaticSamples": 12
+        },
+        {
+          "samples": 22,
+          "positionsMs": [
+            2300,
+            6208
+          ],
+          "distinctPictures": 21,
+          "missingSelection": 0,
+          "audioSelected": 22,
+          "visibleWidths": [
+            640
+          ],
+          "automaticSamples": 0
+        },
+        {
+          "samples": 28,
+          "positionsMs": [
+            6458,
+            12031
+          ],
+          "distinctPictures": 27,
+          "missingSelection": 0,
+          "audioSelected": 28,
+          "visibleWidths": [
+            640
+          ],
+          "automaticSamples": 0
+        },
+        {
+          "samples": 25,
+          "positionsMs": [
+            12212,
+            16033
+          ],
+          "distinctPictures": 19,
+          "missingSelection": 0,
+          "audioSelected": 25,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 25
+        },
+        {
+          "samples": 42,
+          "positionsMs": [
+            16080,
+            22010
+          ],
+          "distinctPictures": 28,
+          "missingSelection": 0,
+          "audioSelected": 42,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 42
+        },
+        {
+          "samples": 88,
+          "positionsMs": [
+            22067,
+            40000
+          ],
+          "distinctPictures": 58,
+          "missingSelection": 0,
+          "audioSelected": 88,
+          "visibleWidths": [
+            640
+          ],
+          "automaticSamples": 88
+        }
+      ],
+      "afterConflictUntilClear": {
+        "samples": 95,
+        "positionsMs": [
+          6458,
+          22010
+        ],
+        "distinctPictures": 71,
+        "missingSelection": 0,
+        "audioSelected": 95,
+        "visibleWidths": [
+          320,
+          640
+        ],
+        "automaticSamples": 67
+      },
+      "requests": 159,
+      "disconnects": 6,
+      "profileSha256": "38fdd6131e1199eeee1016ef3c0b132559b0d10f35852418092ff3e5d74245ff",
+      "retryEvents": 6,
+      "serverClean": true,
+      "pictures": [
+        12,
+        19,
+        27,
+        18,
+        26,
+        32
+      ]
+    },
+    "green/dash-fast": {
+      "entryPassed": true,
+      "commands": [],
+      "errors": [],
+      "endMs": 40000,
+      "lastStatus": "completed",
+      "samples": 130,
+      "rebuffers": 0,
+      "rebufferMs": 0,
+      "phases": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "afterConflictUntilClear": null,
+      "requests": 118,
+      "disconnects": 6,
+      "profileSha256": "38fdd6131e1199eeee1016ef3c0b132559b0d10f35852418092ff3e5d74245ff",
+      "retryEvents": 6,
+      "serverClean": true,
+      "changes": [
+        640,
+        320,
+        640
+      ],
+      "visible": 125,
+      "mismatches": 0
+    },
+    "green/hls-caps": {
+      "entryPassed": true,
+      "commands": [
+        {
+          "elapsedMs": 2996,
+          "command": "limit",
+          "rejected": null,
+          "positionMs": 2232
+        },
+        {
+          "elapsedMs": 7131,
+          "command": "excludeAll",
+          "rejected": "policy.unsupported",
+          "positionMs": 6043
+        },
+        {
+          "elapsedMs": 13130,
+          "command": "bitrate",
+          "rejected": "policy.unsupported",
+          "positionMs": 12057
+        },
+        {
+          "elapsedMs": 13133,
+          "command": "overLimit",
+          "rejected": "policy.unsupported",
+          "positionMs": 12057
+        },
+        {
+          "elapsedMs": 17270,
+          "command": "fixLow",
+          "rejected": null,
+          "positionMs": 16255
+        },
+        {
+          "elapsedMs": 23268,
+          "command": "auto",
+          "rejected": null,
+          "positionMs": 22251
+        },
+        {
+          "elapsedMs": 23270,
+          "command": "clear",
+          "rejected": null,
+          "positionMs": 22251
+        }
+      ],
+      "errors": [],
+      "endMs": 40142,
+      "lastStatus": "completed",
+      "samples": 202,
+      "rebuffers": 2,
+      "rebufferMs": 1317,
+      "phases": [
+        {
+          "samples": 13,
+          "positionsMs": [
+            0,
+            2232
+          ],
+          "distinctPictures": 13,
+          "missingSelection": 0,
+          "audioSelected": 13,
+          "visibleWidths": [
+            640
+          ],
+          "automaticSamples": 13
+        },
+        {
+          "samples": 20,
+          "positionsMs": [
+            2432,
+            6043
+          ],
+          "distinctPictures": 20,
+          "missingSelection": 0,
+          "audioSelected": 20,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 20
+        },
+        {
+          "samples": 29,
+          "positionsMs": [
+            6289,
+            12057
+          ],
+          "distinctPictures": 29,
+          "missingSelection": 0,
+          "audioSelected": 29,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 29
+        },
+        {
+          "samples": 20,
+          "positionsMs": [
+            12308,
+            16069
+          ],
+          "distinctPictures": 20,
+          "missingSelection": 0,
+          "audioSelected": 20,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 20
+        },
+        {
+          "samples": 29,
+          "positionsMs": [
+            16317,
+            22090
+          ],
+          "distinctPictures": 29,
+          "missingSelection": 0,
+          "audioSelected": 29,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 0
+        },
+        {
+          "samples": 91,
+          "positionsMs": [
+            22261,
+            40142
+          ],
+          "distinctPictures": 67,
+          "missingSelection": 0,
+          "audioSelected": 91,
+          "visibleWidths": [
+            320,
+            640
+          ],
+          "automaticSamples": 91
+        }
+      ],
+      "afterConflictUntilClear": {
+        "samples": 78,
+        "positionsMs": [
+          6289,
+          22090
+        ],
+        "distinctPictures": 60,
+        "missingSelection": 0,
+        "audioSelected": 78,
+        "visibleWidths": [
+          320
+        ],
+        "automaticSamples": 49
+      },
+      "requests": 155,
+      "disconnects": 8,
+      "profileSha256": "38fdd6131e1199eeee1016ef3c0b132559b0d10f35852418092ff3e5d74245ff",
+      "retryEvents": 8,
+      "serverClean": true,
+      "pictures": [
+        13,
+        19,
+        29,
+        20,
+        29,
+        31
+      ]
+    },
+    "green/hls-pin": {
+      "entryPassed": true,
+      "commands": [
+        {
+          "elapsedMs": 2989,
+          "command": "fixHigh",
+          "rejected": null,
+          "positionMs": 2434
+        },
+        {
+          "elapsedMs": 7332,
+          "command": "conflict",
+          "rejected": "policy.unsupported",
+          "positionMs": 6132
+        },
+        {
+          "elapsedMs": 13533,
+          "command": "auto",
+          "rejected": null,
+          "positionMs": 12357
+        },
+        {
+          "elapsedMs": 18911,
+          "command": "limit",
+          "rejected": null,
+          "positionMs": 16148
+        },
+        {
+          "elapsedMs": 28019,
+          "command": "clear",
+          "rejected": null,
+          "positionMs": 22084
+        }
+      ],
+      "errors": [],
+      "endMs": 40146,
+      "lastStatus": "completed",
+      "samples": 223,
+      "rebuffers": 4,
+      "rebufferMs": 5510,
+      "phases": [
+        {
+          "samples": 13,
+          "positionsMs": [
+            0,
+            2238
+          ],
+          "distinctPictures": 13,
+          "missingSelection": 0,
+          "audioSelected": 13,
+          "visibleWidths": [
+            640
+          ],
+          "automaticSamples": 13
+        },
+        {
+          "samples": 21,
+          "positionsMs": [
+            2434,
+            6132
+          ],
+          "distinctPictures": 20,
+          "missingSelection": 0,
+          "audioSelected": 21,
+          "visibleWidths": [
+            640
+          ],
+          "automaticSamples": 0
+        },
+        {
+          "samples": 30,
+          "positionsMs": [
+            6132,
+            12148
+          ],
+          "distinctPictures": 30,
+          "missingSelection": 0,
+          "audioSelected": 30,
+          "visibleWidths": [
+            640
+          ],
+          "automaticSamples": 0
+        },
+        {
+          "samples": 26,
+          "positionsMs": [
+            12357,
+            16148
+          ],
+          "distinctPictures": 21,
+          "missingSelection": 0,
+          "audioSelected": 26,
+          "visibleWidths": [
+            320,
+            640
+          ],
+          "automaticSamples": 26
+        },
+        {
+          "samples": 44,
+          "positionsMs": [
+            16217,
+            22084
+          ],
+          "distinctPictures": 31,
+          "missingSelection": 0,
+          "audioSelected": 44,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 44
+        },
+        {
+          "samples": 89,
+          "positionsMs": [
+            22235,
+            40146
+          ],
+          "distinctPictures": 49,
+          "missingSelection": 0,
+          "audioSelected": 89,
+          "visibleWidths": [
+            320,
+            640
+          ],
+          "automaticSamples": 89
+        }
+      ],
+      "afterConflictUntilClear": {
+        "samples": 100,
+        "positionsMs": [
+          6132,
+          22084
+        ],
+        "distinctPictures": 71,
+        "missingSelection": 0,
+        "audioSelected": 100,
+        "visibleWidths": [
+          320,
+          640
+        ],
+        "automaticSamples": 70
+      },
+      "requests": 177,
+      "disconnects": 10,
+      "profileSha256": "38fdd6131e1199eeee1016ef3c0b132559b0d10f35852418092ff3e5d74245ff",
+      "retryEvents": 8,
+      "serverClean": true,
+      "pictures": [
+        13,
+        19,
+        30,
+        19,
+        30,
+        30
+      ]
+    },
+    "green/hls-fast": {
+      "entryPassed": true,
+      "commands": [],
+      "errors": [],
+      "endMs": 40078,
+      "lastStatus": "completed",
+      "samples": 131,
+      "rebuffers": 0,
+      "rebufferMs": 0,
+      "phases": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "afterConflictUntilClear": null,
+      "requests": 124,
+      "disconnects": 6,
+      "profileSha256": "38fdd6131e1199eeee1016ef3c0b132559b0d10f35852418092ff3e5d74245ff",
+      "retryEvents": 6,
+      "serverClean": true,
+      "changes": [
+        640,
+        320,
+        640
+      ],
+      "visible": 130,
+      "mismatches": 0
+    },
+    "replay/dash-caps": {
+      "entryPassed": true,
+      "commands": [
+        {
+          "elapsedMs": 2704,
+          "command": "limit",
+          "rejected": null,
+          "positionMs": 2063
+        },
+        {
+          "elapsedMs": 6842,
+          "command": "excludeAll",
+          "rejected": "policy.unsupported",
+          "positionMs": 6106
+        },
+        {
+          "elapsedMs": 12840,
+          "command": "overLimit",
+          "rejected": "policy.unsupported",
+          "positionMs": 12128
+        },
+        {
+          "elapsedMs": 16762,
+          "command": "fixLow",
+          "rejected": null,
+          "positionMs": 16065
+        },
+        {
+          "elapsedMs": 22959,
+          "command": "auto",
+          "rejected": null,
+          "positionMs": 22261
+        },
+        {
+          "elapsedMs": 22961,
+          "command": "clear",
+          "rejected": null,
+          "positionMs": 22261
+        }
+      ],
+      "errors": [],
+      "endMs": 40000,
+      "lastStatus": "completed",
+      "samples": 200,
+      "rebuffers": 2,
+      "rebufferMs": 1579,
+      "phases": [
+        {
+          "samples": 12,
+          "positionsMs": [
+            0,
+            2063
+          ],
+          "distinctPictures": 12,
+          "missingSelection": 0,
+          "audioSelected": 12,
+          "visibleWidths": [
+            640
+          ],
+          "automaticSamples": 12
+        },
+        {
+          "samples": 20,
+          "positionsMs": [
+            2278,
+            6106
+          ],
+          "distinctPictures": 20,
+          "missingSelection": 0,
+          "audioSelected": 20,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 20
+        },
+        {
+          "samples": 29,
+          "positionsMs": [
+            6106,
+            12128
+          ],
+          "distinctPictures": 28,
+          "missingSelection": 0,
+          "audioSelected": 29,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 29
+        },
+        {
+          "samples": 19,
+          "positionsMs": [
+            12128,
+            16025
+          ],
+          "distinctPictures": 19,
+          "missingSelection": 0,
+          "audioSelected": 19,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 19
+        },
+        {
+          "samples": 30,
+          "positionsMs": [
+            16140,
+            22154
+          ],
+          "distinctPictures": 30,
+          "missingSelection": 0,
+          "audioSelected": 30,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 0
+        },
+        {
+          "samples": 90,
+          "positionsMs": [
+            22285,
+            40000
+          ],
+          "distinctPictures": 66,
+          "missingSelection": 0,
+          "audioSelected": 90,
+          "visibleWidths": [
+            320,
+            640
+          ],
+          "automaticSamples": 90
+        }
+      ],
+      "afterConflictUntilClear": {
+        "samples": 78,
+        "positionsMs": [
+          6106,
+          22154
+        ],
+        "distinctPictures": 65,
+        "missingSelection": 0,
+        "audioSelected": 78,
+        "visibleWidths": [
+          320
+        ],
+        "automaticSamples": 48
+      },
+      "requests": 143,
+      "disconnects": 8,
+      "profileSha256": "38fdd6131e1199eeee1016ef3c0b132559b0d10f35852418092ff3e5d74245ff",
+      "retryEvents": 8,
+      "serverClean": true
+    },
+    "replay/hls-caps": {
+      "entryPassed": true,
+      "commands": [
+        {
+          "elapsedMs": 2862,
+          "command": "limit",
+          "rejected": null,
+          "positionMs": 2199
+        },
+        {
+          "elapsedMs": 7412,
+          "command": "excludeAll",
+          "rejected": "policy.unsupported",
+          "positionMs": 6219
+        },
+        {
+          "elapsedMs": 13411,
+          "command": "overLimit",
+          "rejected": "policy.unsupported",
+          "positionMs": 12241
+        },
+        {
+          "elapsedMs": 17554,
+          "command": "fixLow",
+          "rejected": "policy.unsupported",
+          "positionMs": 16243
+        },
+        {
+          "elapsedMs": 23146,
+          "command": "auto",
+          "rejected": null,
+          "positionMs": 22028
+        },
+        {
+          "elapsedMs": 23148,
+          "command": "clear",
+          "rejected": null,
+          "positionMs": 22028
+        }
+      ],
+      "errors": [],
+      "endMs": 40141,
+      "lastStatus": "completed",
+      "samples": 203,
+      "rebuffers": 2,
+      "rebufferMs": 1497,
+      "phases": [
+        {
+          "samples": 12,
+          "positionsMs": [
+            0,
+            2199
+          ],
+          "distinctPictures": 12,
+          "missingSelection": 0,
+          "audioSelected": 12,
+          "visibleWidths": [
+            640
+          ],
+          "automaticSamples": 12
+        },
+        {
+          "samples": 22,
+          "positionsMs": [
+            2236,
+            6219
+          ],
+          "distinctPictures": 22,
+          "missingSelection": 0,
+          "audioSelected": 22,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 22
+        },
+        {
+          "samples": 29,
+          "positionsMs": [
+            6471,
+            12241
+          ],
+          "distinctPictures": 29,
+          "missingSelection": 0,
+          "audioSelected": 29,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 29
+        },
+        {
+          "samples": 20,
+          "positionsMs": [
+            12491,
+            16243
+          ],
+          "distinctPictures": 20,
+          "missingSelection": 0,
+          "audioSelected": 20,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 20
+        },
+        {
+          "samples": 27,
+          "positionsMs": [
+            16491,
+            22007
+          ],
+          "distinctPictures": 27,
+          "missingSelection": 0,
+          "audioSelected": 27,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 27
+        },
+        {
+          "samples": 93,
+          "positionsMs": [
+            22028,
+            40141
+          ],
+          "distinctPictures": 77,
+          "missingSelection": 0,
+          "audioSelected": 93,
+          "visibleWidths": [
+            320,
+            640
+          ],
+          "automaticSamples": 93
+        }
+      ],
+      "afterConflictUntilClear": {
+        "samples": 76,
+        "positionsMs": [
+          6471,
+          22007
+        ],
+        "distinctPictures": 63,
+        "missingSelection": 0,
+        "audioSelected": 76,
+        "visibleWidths": [
+          320
+        ],
+        "automaticSamples": 76
+      },
+      "requests": 155,
+      "disconnects": 8,
+      "profileSha256": "38fdd6131e1199eeee1016ef3c0b132559b0d10f35852418092ff3e5d74245ff",
+      "retryEvents": 8,
+      "serverClean": true
+    }
+  },
+  "tests": {
+    "before": {
+      "suites": 4,
+      "tests": 74,
+      "failures": 3,
+      "errors": 0,
+      "skipped": 0
+    },
+    "after": {
+      "suites": 4,
+      "tests": 74,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "final": {
+      "suites": 4,
+      "tests": 75,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "all-jvm": {
+      "suites": 99,
+      "tests": 919,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "inputs": [
+    {
+      "path": "tool/decoder_probe/android_budget/release_scenarios.dart.template",
+      "sha256": "55024e7fb20ba9f6853e9d8bae75e8561fb741043fe3e55255b753186a97e29f"
+    },
+    {
+      "path": "tool/decoder_probe/android_budget/ProfileActivity.kt.template",
+      "sha256": "2137275b6f5998fa6571fc91612779da2786cd42d59a0d4d5790c85982f76d5b"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlMedia3FixedVideoTest.kt",
+      "sha256": "bbeba6ed114608f17ce7ccec7ac7e8d6cd9c924fdefdba343c8a7d7dfeda33fd"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlVideoSelectionPolicyTest.kt",
+      "sha256": "c756ab3d18ae2622ce47c3f71349921638535d352fa3e44d8f6165cfff059ac9"
+    },
+    {
+      "path": "tool/playback_network/prepare_fixture.py",
+      "sha256": "fdb83c3b9876017620810b60d8251f72fe7bd1000fc2dd745695b368703263e8"
+    },
+    {
+      "path": "tool/playback_network/network_profile.py",
+      "sha256": "3705700d22ab7484d180f6bcd22f30e7429ff9de6ec5e8fc9394d946d49fe639"
+    },
+    {
+      "path": "tool/playback_network/android_recovery_profiles.json",
+      "sha256": "d19ae248f8f28143fd37fb71b2ce6ca94d9459f25a761a84c4ce6dc2d40f9b60"
+    }
+  ],
+  "originalDiagnosticEntrySha256": "326aaef57018bc51235e1240664e24f7f46c822c34dd84fe186465c0463ba7d4",
+  "fixtures": {
+    "declaredRate": {
+      "assetCount": 165,
+      "durationSeconds": 40,
+      "fixedMissingAtMs": null,
+      "inventorySha256": "3d3e61983e28c6d661589138654708b3130eac1cf87ea4896bcf916940bf274e",
+      "manifestSha256": "ee00dce275ab3361397bc369a9e3af759efbf6226b5b350d258d0cb34501debb",
+      "periodCount": 10,
+      "sourceManifestSha256": "1c9d2979524b0d1939fc6f2eefd83694cc6b832172dd22c725d44e2b8b47edbe"
+    },
+    "originalInventorySha256": "3e06763f40869172d9eb2f62715f468fd82d04ba5cabafb11b4b1750287df178"
+  },
+  "observations": {
+    "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-caps/observations.jsonl.gz",
+    "sha256": "7f94e36ae7de603f80003a69b691ebb6b6ed23d7a73d281ffd040b65ec6d4a68",
+    "rows": 4804
+  }
+}

@@ -294,6 +294,161 @@ Future<void> diagnostics(Directory dir) async {
   }
 }
 
+Future<void> abrCommands(String proto, int port, String scenario) async {
+  final dash = proto == 'dash';
+  final pin = scenario == 'pin';
+  final session = await start(
+    YlNetworkSource(
+      Uri.http(
+        '127.0.0.1:$port',
+        dash ? '/manifest.mpd' : '/direct-master.m3u8',
+      ),
+      format: dash ? YlMediaFormat.dash : YlMediaFormat.automatic,
+      networkPolicy: const YlNetworkPolicy.managed(
+        readTimeout: Duration(seconds: 15),
+      ),
+    ),
+    options: const YlLoadOptions(bufferStrategy: YlBufferStrategy.lowLatency()),
+  );
+  const low = YlVideoConstraints(maxWidth: 320, maxHeight: 180);
+  String track(int width) =>
+      player.state.videoTracks.singleWhere((v) => v.width == width).id;
+  Future<void> command(
+    String label,
+    Future<void> Function() execute, {
+    bool reject = false,
+  }) async {
+    String? rejected;
+    try {
+      await execute().timeout(const Duration(seconds: 5));
+    } on YlPlayerException catch (error) {
+      rejected = error.failure.code;
+    }
+    record({'command': label, 'rejected': rejected, 'positionMs': pos});
+    check(rejected == (reject ? 'policy.unsupported' : null), label);
+  }
+
+  int phase = 0;
+  final pictures = List.generate(6, (_) => <int>{});
+  final expected = pin
+      ? [640, 640, 640, null, 320, 640]
+      : [640, 320, 320, 320, 320, 640];
+  while (clock.elapsed.inSeconds < 90) {
+    final s = player.state;
+    check(s.sessionId == session.id && s.failure == null, 'session');
+    final at = pos;
+    final width = s.videoGeometry?.encodedSize.width.toInt();
+    final selected = s.videoTracks
+        .where((v) => v.isSelected)
+        .map((v) => v.width)
+        .toList();
+    final frame = await picture();
+    record({
+      'positionMs': at,
+      'status': s.status.name,
+      'width': width,
+      'selected': selected,
+      'automatic': s.videoSelection.isAutomatic,
+      'reason': s.videoSelection.reason.name,
+      'phase': phase,
+      'picture': frame,
+      'audio': s.audioTracks.any((t) => t.isSelected),
+      'rebuffers': s.metrics.rebufferCount,
+      'rebufferMs': s.metrics.rebufferDuration?.inMilliseconds,
+      'bufferMs': s.timeline.bufferedPosition.inMilliseconds - at,
+    });
+    if (s.status == YlPlaybackStatus.completed) break;
+    // Command completion can precede the first frame at the new size.
+    // Verify continuing output for every phase and the recovered high tier at EOF.
+    if (s.status == YlPlaybackStatus.playing &&
+        frame != null &&
+        width != null &&
+        selected.length == 1 &&
+        selected.single == width &&
+        (expected[phase] == null || expected[phase] == width) &&
+        s.videoSelection.isAutomatic !=
+            (pin ? phase == 1 || phase == 2 : phase == 4) &&
+        (phase != 5 || at >= 32000)) {
+      pictures[phase].add(frame);
+    }
+    if (phase == 2 && s.status == YlPlaybackStatus.playing && at >= 7000) {
+      check(
+        (width == null || width == expected[phase]) &&
+            selected.length == 1 &&
+            selected.single == expected[phase] &&
+            s.videoSelection.isAutomatic != pin,
+        'retained selection',
+      );
+    }
+    if (phase == 0 && at >= 2000) {
+      if (pin) {
+        await command('fixHigh', () => session.selectVideoTrack(track(640)));
+      } else {
+        await command('limit', () => session.setVideoConstraints(low));
+      }
+      phase++;
+    } else if (phase == 1 && at >= 6000) {
+      if (pin) {
+        await command(
+          'conflict',
+          () => session.setVideoConstraints(low),
+          reject: true,
+        );
+      } else {
+        await command(
+          'excludeAll',
+          () => session.setVideoConstraints(
+            const YlVideoConstraints(maxWidth: 160, maxHeight: 90),
+          ),
+          reject: true,
+        );
+      }
+      phase++;
+    } else if (phase == 2 && at >= 12000) {
+      if (pin) {
+        await command('auto', () => session.selectVideoTrack(null));
+      } else {
+        await command(
+          'bitrate',
+          () => session.setVideoConstraints(
+            const YlVideoConstraints(maxBitrate: 100000),
+          ),
+          reject: true,
+        );
+        await command(
+          'overLimit',
+          () => session.selectVideoTrack(track(640)),
+          reject: true,
+        );
+      }
+      phase++;
+    } else if (phase == 3 && at >= 16000) {
+      if (pin) {
+        await command('limit', () => session.setVideoConstraints(low));
+      } else {
+        await command('fixLow', () => session.selectVideoTrack(track(320)));
+      }
+      phase++;
+    } else if (phase == 4 && at >= 22000) {
+      if (!pin) await command('auto', () => session.selectVideoTrack(null));
+      await command(
+        'clear',
+        () => session.setVideoConstraints(const YlVideoConstraints()),
+      );
+      phase++;
+    }
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+  }
+  record({'pictures': pictures.map((set) => set.length).toList()});
+  check(
+    phase == 5 &&
+        player.state.status == YlPlaybackStatus.completed &&
+        pos >= 39500,
+    'completion',
+  );
+  check(pictures.every((set) => set.length >= 3), 'moving video');
+}
+
 Future<void> abr(String proto, int port, bool fast) async {
   final dash = proto == 'dash';
   final session = await start(
@@ -652,7 +807,11 @@ Future<void> main() async {
       case 'diagnostics':
         await diagnostics(dir);
       case 'abr':
-        await abr(pieces[1], int.parse(pieces[2]), pieces[3] == 'fast');
+        if (['caps', 'pin'].contains(pieces[3])) {
+          await abrCommands(pieces[1], int.parse(pieces[2]), pieces[3]);
+        } else {
+          await abr(pieces[1], int.parse(pieces[2]), pieces[3] == 'fast');
+        }
       case 'live':
         await live(int.parse(pieces[1]), pieces[2] == 'auto');
       case 'rtmp':

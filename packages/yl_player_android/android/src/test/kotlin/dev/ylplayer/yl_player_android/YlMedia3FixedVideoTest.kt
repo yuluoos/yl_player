@@ -405,4 +405,65 @@ class YlMedia3FixedVideoTest {
         val ceiling = core.javaClass.getDeclaredField("adaptiveBitrateCeiling").apply { isAccessible = true }.get(core)
         assertNull(ceiling)
     }
+
+    @Test fun `automatic caps must keep a decodable rendition and reject without changing the restore point`() =
+        withCore { core, player, _ ->
+            val high = tracks("high").groups.single().getTrackFormat(0)
+            val low = high.buildUpon().setId("low").setWidth(640).setHeight(360).setAverageBitrate(300000).build()
+            val ladder = Tracks(listOf(Tracks.Group(TrackGroup("video", low, high), true,
+                intArrayOf(C.FORMAT_HANDLED, C.FORMAT_HANDLED), booleanArrayOf(false, true))))
+            `when`(player.currentTracks).thenReturn(ladder)
+            core.setVideoConstraints(AndroidVideoConstraintsMessage(640, 360, 300000))
+            val before = core.snapshotRestorePoint()
+            for (cap in listOf(AndroidVideoConstraintsMessage(maxWidth = 639),
+                AndroidVideoConstraintsMessage(maxHeight = 359), AndroidVideoConstraintsMessage(maxBitrate = 299999))) {
+                val error = assertFailsWith<YlBoundaryException> { core.setVideoConstraints(cap) }
+                assertEquals(YlFailureKind.POLICY_UNSUPPORTED, error.kind)
+                assertEquals(before, core.snapshotRestorePoint())
+            }
+            assertFailsWith<YlBoundaryException> { core.selectVideoTrack("high") }
+            core.selectVideoTrack("low")
+            core.selectVideoTrack(null)
+            core.setVideoConstraints(AndroidVideoConstraintsMessage())
+            core.selectVideoTrack("high")
+        }
+
+    @Test fun `automatic caps require one supported track satisfying every limit together`() =
+        withCore { core, player, _ ->
+            val high = tracks("high", 200000).groups.single().getTrackFormat(0)
+            val low = high.buildUpon().setId("low").setWidth(640).setHeight(360).setAverageBitrate(500000).build()
+            val blocked = low.buildUpon().setId("blocked").setAverageBitrate(180000).build()
+            val ladder = Tracks(listOf(Tracks.Group(TrackGroup("video", low, high, blocked), true,
+                intArrayOf(C.FORMAT_HANDLED, C.FORMAT_HANDLED, C.FORMAT_EXCEEDS_CAPABILITIES),
+                booleanArrayOf(true, true, false))))
+            `when`(player.currentTracks).thenReturn(ladder)
+            val cap = AndroidVideoConstraintsMessage(maxWidth = 640, maxBitrate = 300000)
+            assertFailsWith<YlBoundaryException> { core.setVideoConstraints(cap) }
+            core.field("memoryBitrateCeiling", 300000)
+            assertFailsWith<YlBoundaryException> { core.setVideoConstraints(AndroidVideoConstraintsMessage(maxWidth = 640)) }
+            core.setVideoConstraints(AndroidVideoConstraintsMessage(maxBitrate = 200000))
+        }
+
+    @Test fun `incompatible DASH family cannot satisfy an automatic cap`() =
+        withCore(coreSource = source().copy(format = AndroidMediaFormat.DASH)) { core, player, _ ->
+            val high = tracks("high").groups.single().getTrackFormat(0)
+            val pq = high.buildUpon().setId("pq").setWidth(640).setHeight(360)
+                .setColorInfo(ColorInfo.Builder().setColorTransfer(C.COLOR_TRANSFER_ST2084).build()).build()
+            val ladder = Tracks(listOf(Tracks.Group(TrackGroup("video", high, pq), true,
+                intArrayOf(C.FORMAT_HANDLED, C.FORMAT_HANDLED), booleanArrayOf(true, false))))
+            `when`(player.currentTracks).thenReturn(ladder)
+            core.field("dashVideoFamily", YlDashVideoFamilyPolicy("sdr"))
+            assertFailsWith<YlBoundaryException> { core.setVideoConstraints(AndroidVideoConstraintsMessage(maxWidth = 640)) }
+        }
+
+    @Test fun `automatic caps preserve audio only and temporarily empty catalogs`() = withCore { core, player, _ ->
+        val audio = Format.Builder().setSampleMimeType("audio/mp4a-latm").build()
+        val audioOnly = Tracks(listOf(Tracks.Group(TrackGroup("audio", audio), false,
+            intArrayOf(C.FORMAT_HANDLED), booleanArrayOf(true))))
+        for (catalog in listOf(Tracks.EMPTY, audioOnly)) {
+            `when`(player.currentTracks).thenReturn(catalog)
+            core.setVideoConstraints(AndroidVideoConstraintsMessage(maxHeight = 360))
+            assertEquals(360L, core.snapshotRestorePoint().maxHeight)
+        }
+    }
 }

@@ -765,7 +765,15 @@ internal class YlMedia3Core(
     fun setVideoConstraints(constraint: AndroidVideoConstraintsMessage) {
         YlBoundaryValidation.constraints(constraint)
         val next = AndroidQualityConstraint(constraint.maxWidth?.toInt(), constraint.maxHeight?.toInt(), constraint.maxBitrate?.toInt())
-        videoSelection.quality?.let { YlVideoSelectionPolicy.validate(it, next, deviceProfile.videoEnvelope) }
+        val fixed = videoSelection.quality
+        if (fixed != null) {
+            YlVideoSelectionPolicy.validate(fixed, next, deviceProfile.videoEnvelope)
+        } else if (next != hostQualityConstraint && next != AndroidQualityConstraint()) {
+            // Reject before committing the command. Media3 can otherwise drop
+            // the HLS video renderer or fail the DASH session asynchronously.
+            YlVideoSelectionPolicy.validateAutomatic(commandTracks(), next, deviceProfile.videoEnvelope,
+                videoBitrateLimit(next), dashVideoFamily)
+        }
         hostQualityConstraint = next
         syncFixedVideoIntent()
         applyTrackConstraints()
@@ -777,17 +785,19 @@ internal class YlMedia3Core(
         }
     }
 
+    private fun videoBitrateLimit(constraint: AndroidQualityConstraint): Int =
+        listOfNotNull(
+            constraint.maxBitrate,
+            adaptiveBitrateCeiling,
+            memoryBitrateCeiling,
+            rebufferBitrateCeiling,
+        ).minOrNull() ?: Int.MAX_VALUE
+
     private fun applyTrackConstraints() {
         val envelope = deviceProfile.videoEnvelope.intersect(
             hostQualityConstraint.maxWidth,
             hostQualityConstraint.maxHeight,
         )
-        val bitrate = listOfNotNull(
-            hostQualityConstraint.maxBitrate,
-            adaptiveBitrateCeiling,
-            memoryBitrateCeiling,
-            rebufferBitrateCeiling,
-        ).minOrNull() ?: Int.MAX_VALUE
         trackSelector.parameters = trackSelector.buildUponParameters()
             .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
             // Display size guides adaptive selection, not encoded video dimensions:
@@ -799,7 +809,7 @@ internal class YlMedia3Core(
             )
             .setMaxVideoSize(envelope.maxWidth ?: Int.MAX_VALUE, envelope.maxHeight ?: Int.MAX_VALUE)
             .setMaxVideoFrameRate(envelope.maxFrameRate?.roundToInt() ?: Int.MAX_VALUE)
-            .setMaxVideoBitrate(bitrate)
+            .setMaxVideoBitrate(videoBitrateLimit(hostQualityConstraint))
             .setExceedVideoConstraintsIfNecessary(false)
             .setExceedRendererCapabilitiesIfNecessary(false)
             .build()
