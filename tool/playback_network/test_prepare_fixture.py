@@ -11,6 +11,21 @@ except ModuleNotFoundError:
 
 
 class FixtureTests(unittest.TestCase):
+    def test_single_hls_master_keeps_high_video_audio_and_original_control(self):
+        with tempfile.TemporaryDirectory() as work:
+            base, extra = Path(work) / 'base', Path(work) / 'extra'
+            with self.assertRaisesRegex(ValueError, 'direct HLS'):
+                prepare.create(extra, single_hls_control=True)
+            prepare.create(base, direct_hls_control=True)
+            prepare.create(extra, direct_hls_control=True, single_hls_control=True)
+            expected, actual = prepare.load_assets(base), prepare.load_assets(extra)
+            single = actual.pop('direct-single.m3u8')
+            self.assertEqual(actual, expected)
+            self.assertEqual(single.count(b'#EXT-X-STREAM-INF:'), 1)
+            self.assertIn(b'URI="direct-2.m3u8"', single)
+            self.assertIn(b'RESOLUTION=640x360,AUDIO="audio"\ndirect-1.m3u8\n', single)
+            self.assertNotIn(b'direct-0.m3u8', single)
+
     def test_frame_rate_control_changes_only_the_master(self):
         with tempfile.TemporaryDirectory() as work:
             base, rated = Path(work) / 'base', Path(work) / 'rated'

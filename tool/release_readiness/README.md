@@ -16,8 +16,10 @@ python3 -B -m unittest discover -s tool/playback_benchmark -p test_release_readi
 
 ## 2026-12-26 发布复核
 
-产品源码清单 `50aff6af` 对应 102 行。当前 52 行通过，50 行仍阻止发布。
+产品源码清单 `043f8b5b` 对应 102 行。当前 52 行通过，50 行仍阻止发布。
 其中 22 行待完成整组验证，28 行缺少外部条件。Android 仍有 14 组待完成。
+
+[小米电视 HLS 点播起播](../../docs/superpowers/reports/2026-12-26-android-mitv-vod.md)。单档和双档在默认缓冲、低延迟和平台默认网络下共六场冷启动。相同探针下原版通过 1/6，修复版 6/6。修复后起播再缓冲和重复媒体传输均为零。常速弱网和 1.25 倍速双断网回归通过。
 
 [小米电视 HLS 直播起播](../../docs/superpowers/reports/2026-12-26-android-mitv-start.md)。自动识别和显式 HLS 两次直播起播的重复传输均从 93,812 字节降到 0，再缓冲分别从 306 和 170 毫秒降到 0。 切换到低延迟和长暂停恢复通过。CAP-LIVE 仍需物理光学时延验收。
 

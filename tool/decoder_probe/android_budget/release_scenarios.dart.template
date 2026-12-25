@@ -526,6 +526,71 @@ Future<void> abrCommands(String proto, int port, String scenario) async {
   }
 }
 
+Future<void> hlsVodStartup(int port, String scenario) async {
+  check(
+    RegExp(r'^(single|multi)(Low|Platform)?$').hasMatch(scenario),
+    'HLS startup case',
+  );
+  final single = scenario.startsWith('single');
+  final platform = scenario.endsWith('Platform');
+  final low = scenario.endsWith('Low');
+  final session = await start(
+    YlNetworkSource(
+      Uri.http(
+        '127.0.0.1:$port',
+        single ? '/direct-single.m3u8' : '/direct-master.m3u8',
+      ),
+      networkPolicy: platform
+          ? const YlNetworkPolicy.platformDefault()
+          : const YlNetworkPolicy.managed(),
+    ),
+    options: low
+        ? const YlLoadOptions(bufferStrategy: YlBufferStrategy.lowLatency())
+        : const YlLoadOptions(),
+  );
+  // Cross the first four-second discontinuity before the first bandwidth dip.
+  await Future<void>.delayed(const Duration(seconds: 6));
+  final state = player.state;
+  final widths = state.videoTracks.map((v) => v.width).toList();
+  final selected = state.videoTracks.where((v) => v.isSelected).toList();
+  final width = state.videoGeometry?.encodedSize.width.toInt();
+  record({
+    'stage': 'vodStartup',
+    'scenario': scenario,
+    'status': state.status.name,
+    'positionMs': pos,
+    'widths': widths,
+    'width': width,
+    'selected': selected.map((v) => v.width).toList(),
+    'audio': state.audioTracks.any((t) => t.isSelected),
+    'reconnects': state.metrics.reconnectCount,
+    'rebuffers': state.metrics.rebufferCount,
+    'rebufferMs': state.metrics.rebufferDuration?.inMilliseconds,
+  });
+  check(
+    state.sessionId == session.id &&
+        state.status == YlPlaybackStatus.playing &&
+        pos > 4000 &&
+        widths.length == (single ? 1 : 2) &&
+        widths.contains(640) &&
+        (single || widths.contains(320)) &&
+        selected.length == 1 &&
+        width == 640 &&
+        selected.single.width == width &&
+        state.audioTracks.any((t) => t.isSelected),
+    'HLS startup tracks',
+  );
+  // The platform HTTP stack does not expose a managed reconnect count.
+  // Keep null in the log and check retry events and server requests separately.
+  final retries = state.metrics.reconnectCount;
+  check(
+    (retries == 0 || (platform && retries == null)) &&
+        state.metrics.rebufferCount == 0 &&
+        state.metrics.rebufferDuration == Duration.zero,
+    'HLS startup interrupted',
+  );
+}
+
 Future<void> abr(String proto, int port, bool fast) async {
   final dash = proto == 'dash';
   final session = await start(
@@ -985,6 +1050,8 @@ Future<void> main() async {
         );
       case 'diagnostics':
         await diagnostics(dir);
+      case 'vod':
+        await hlsVodStartup(int.parse(pieces[1]), pieces[2]);
       case 'abr':
         if (['caps', 'pin', 'refill', 'cross'].contains(pieces[3])) {
           await abrCommands(pieces[1], int.parse(pieces[2]), pieces[3]);

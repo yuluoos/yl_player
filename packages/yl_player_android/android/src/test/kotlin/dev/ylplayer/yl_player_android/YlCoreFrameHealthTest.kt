@@ -98,6 +98,57 @@ class YlCoreFrameHealthTest {
         return window
     }
 
+    private fun preparedVod(core: YlMedia3Core, player: androidx.media3.exoplayer.ExoPlayer): Timeline.Window {
+        ready(core, player)
+        val window = slidingWindow(player).apply {
+            liveConfiguration = null
+            isDynamic = false
+        }
+        `when`(player.isCurrentMediaItemLive).thenReturn(false)
+        `when`(player.isCurrentMediaItemDynamic).thenReturn(false)
+        `when`(player.currentPosition).thenReturn(0L)
+        `when`(player.totalBufferedDuration).thenReturn(2_000L)
+        core.field("legacyMiTv", true)
+        core.field("decoderName", "OMX.MS.AVC.Decoder")
+        core.field("availableVideoBitrates", listOf(764_000))
+        return window
+    }
+
+    @Test fun `Mi TV keeps prepared single rendition AVC HLS on the public VOD surface`() {
+        val vod = managedLive().copy(intent = AndroidStreamIntent.AUTOMATIC)
+        for (source in listOf(vod, vod.copy(intent = AndroidStreamIntent.ON_DEMAND, networkPolicy = null))) {
+            withCore(coreSource = source) { core, player, _ ->
+                preparedVod(core, player)
+                val surface = mock(android.view.Surface::class.java)
+                core.switchNativeOutput(surface, YlOutputIdentity(1, true))
+                verify(player).setVideoSurface(surface)
+                assertEquals(false, core.value("tunnelingEnabled"))
+                verify(player, never()).stop()
+                verify(player, never()).prepare()
+            }
+        }
+    }
+
+    @Test fun `prepared AVC VOD requires a finite seekable window and supported buffer mode`() {
+        for (guard in listOf("liveIntent", "unseekable", "unknown", "zero", "stable", "bounded", "placeholder")) {
+            val intent = if (guard == "liveIntent") AndroidStreamIntent.LIVE else AndroidStreamIntent.ON_DEMAND
+            withCore(coreSource = managedLive().copy(intent = intent)) { core, player, _ ->
+                val window = preparedVod(core, player)
+                val config = core.value("configuration") as PlayerConfiguration
+                when (guard) {
+                    "unseekable" -> window.isSeekable = false
+                    "unknown" -> window.durationUs = C.TIME_UNSET
+                    "zero" -> window.durationUs = 0L
+                    "stable" -> core.field("configuration", config.copy(bufferMode = "stable"))
+                    "bounded" -> core.field("configuration", config.copy(maxBufferMs = 8_000))
+                    "placeholder" -> window.isPlaceholder = true
+                }
+                core.switchNativeOutput(mock(android.view.Surface::class.java), YlOutputIdentity(1, true))
+                assertEquals(true, core.value("tunnelingEnabled"), guard)
+            }
+        }
+    }
+
     @Test fun `Mi TV keeps prepared live AVC queues when attaching the public HLS surface`() {
         for (intent in listOf(AndroidStreamIntent.AUTOMATIC, AndroidStreamIntent.LIVE)) {
             withCore(coreSource = managedLive().copy(intent = intent)) { core, player, _ ->

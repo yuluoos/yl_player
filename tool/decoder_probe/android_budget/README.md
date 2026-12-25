@@ -473,6 +473,20 @@ Run one label per launch. Require a final `YL_PROFILE` record with
 | `live-PORT-auto`, `live-PORT-explicit` | Run `tool/playback_network/live_fixture.py --protocol hls` with a fresh output and run ID. Check both modes after the first segment passes the old last segment by more than five. On switching from smooth to low latency, require the running playhead to be inside the published window at the three-second check, before the next pause. |
 | `rtmp-short`, `rtmp-stall`, `rtmp-soak` | Use `tool/rtmp_acceptance/run.py` and ports 19351 and 19352. Check a short hold and two drops over 60 or 660 s. The 60 s stall case instead waits for the first retry during a hold and then injects one drop. Verify the peer receipt and zero active readers after stop. |
 
+For HLS VOD cold starts, generate the 40-second fixture with
+`--direct-hls-control --single-hls-control`. Use a fresh `down-and-recover-v1`
+server with `--start-on-first-get --strong-etag` per launch. Run
+`vod-PORT-single` and `vod-PORT-multi` for managed HTTP with automatic buffering.
+Append `Low` for low-latency buffering or `Platform` for default platform
+HTTP with automatic buffering. Each case must cross the first discontinuity
+with audio and the 640-wide picture and no rebuffer. Platform HTTP can report
+a null reconnect count. Check retry events, request completion and repeated
+media bytes separately. From the repository root run
+
+```sh
+python3 -B -m tool.decoder_probe.android_budget.verify_vod_startup "$log" "$requests"
+```
+
 For each live input, use a fresh fixture. Three seconds after playback
 starts the probe requests a playlist to mark the end of cold startup.
 Require zero reconnects, rebuffers and repeated TS bytes up to this request.

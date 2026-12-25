@@ -57,13 +57,15 @@ def direct_playlists(root):
 
 
 def create(output, missing_high_after=None, *, duration_seconds=40, direct_hls_control=False,
-           declare_hls_frame_rate=False):
+           declare_hls_frame_rate=False, single_hls_control=False):
     if type(duration_seconds) is not int or duration_seconds not in (40, 120):
         raise ValueError('only frozen 40-second or diagnostic 120-second programmes are supported')
     if type(direct_hls_control) is not bool or (direct_hls_control and missing_high_after is not None):
         raise ValueError('direct control requires the complete rendition set')
     if type(declare_hls_frame_rate) is not bool or (declare_hls_frame_rate and not direct_hls_control):
         raise ValueError('frame rate requires direct HLS control')
+    if type(single_hls_control) is not bool or (single_hls_control and not direct_hls_control):
+        raise ValueError('single rendition requires direct HLS control')
     if missing_high_after is not None and (type(missing_high_after) is not int or
                                           not 2 <= missing_high_after <= 9):
         raise ValueError("missing boundary must follow two compatible Periods")
@@ -120,6 +122,11 @@ def create(output, missing_high_after=None, *, duration_seconds=40, direct_hls_c
                 raise ValueError('unexpected frame rate for owned HLS control')
             master = generated['direct-master.m3u8']
             generated['direct-master.m3u8'] = master.replace(b',RESOLUTION=', b',FRAME-RATE=24.000,RESOLUTION=')
+        if single_hls_control:
+            # Compare identical high video and audio with and without a lower variant.
+            lines = generated['direct-master.m3u8'].splitlines(keepends=True)
+            high = lines.index(b'direct-1.m3u8\n')
+            generated['direct-single.m3u8'] = b''.join(lines[:3] + lines[high - 1:high + 1])
     output.mkdir(parents=True, exist_ok=False)
     for name, body in generated.items():
         destination = output / name
@@ -146,8 +153,11 @@ if __name__ == '__main__':
                         help='add a separate direct-HTTP HLS control; never replaces DASH acceptance')
     parser.add_argument('--declare-hls-frame-rate', action='store_true',
                         help='include the owned 24 fps rate in the direct HLS master')
+    parser.add_argument('--single-hls-control', action='store_true',
+                        help='also write a high-only master for the direct HLS control')
     args = parser.parse_args()
     print(json.dumps(create(args.output, args.missing_high_after,
                             duration_seconds=args.duration_seconds,
                             direct_hls_control=args.direct_hls_control,
-                            declare_hls_frame_rate=args.declare_hls_frame_rate), sort_keys=True))
+                            declare_hls_frame_rate=args.declare_hls_frame_rate,
+                            single_hls_control=args.single_hls_control), sort_keys=True))
