@@ -189,7 +189,14 @@ internal class YlAdaptiveLoadControl(
         // A change between adaptive and single-track playback can flush the
         // sample queues even at the same resolution. Ignore preparation and
         // lookahead (the loading Period can be ahead of the playhead).
-        videoSwitchMs = if (adaptiveVodReserve == YlAdaptiveVodReserve.MANAGED_RETRY && !explicitMinBuffer &&
+        // DASH can start loading the next Period while the current switch is
+        // still buffering. Keep the original deadline, never restart it.
+        val continuingSwitch = videoSwitchMs != C.TIME_UNSET && parameters.rebuffering &&
+            parameters.lastRebufferRealtimeMs - videoSwitchMs in 0L..100L &&
+            parameters.playbackPositionUs < 0L && parameters.bufferedDurationUs > 0L &&
+            lowestRenditionOnly && adaptiveVideo == false
+        videoSwitchMs = if (continuingSwitch) videoSwitchMs
+        else if (adaptiveVodReserve == YlAdaptiveVodReserve.MANAGED_RETRY && !explicitMinBuffer &&
             adaptiveVideo != null && adaptive != null && adaptiveVideo != adaptive &&
             parameters.playWhenReady && !parameters.rebuffering && parameters.playbackSpeed == 1f &&
             parameters.playbackPositionUs > 0 && parameters.bufferedDurationUs == 0L && isOnDemandPeriod(parameters)
@@ -223,13 +230,34 @@ internal class YlAdaptiveLoadControl(
     }
 
     override fun shouldStartPlayback(parameters: LoadControl.Parameters): Boolean {
+        val bytes = allocator.totalBytesAllocated
+        val profile = currentProfile
         val ready = shouldStartPlayback(
             bufferedMs = parameters.bufferedDurationUs / 1_000,
             playbackSpeed = parameters.playbackSpeed,
             rebuffering = parameters.rebuffering,
-            profile = currentProfile,
-            allocatedBytes = allocator.totalBytesAllocated,
+            profile = profile,
+            allocatedBytes = bytes,
         )
+        if (lowestRenditionOnly && parameters.rebuffering && parameters.playWhenReady &&
+            parameters.playbackSpeed == 1f && parameters.lastRebufferRealtimeMs != C.TIME_UNSET &&
+            isOnDemandPeriod(parameters)
+        ) {
+            // A fast first fragment says little about sustained delivery at
+            // the lowest bitrate. Prime two retry windows after a queue flush,
+            // or one on a later underrun. Bound the wait from the stall itself.
+            val switching = videoSwitchMs != C.TIME_UNSET &&
+                parameters.lastRebufferRealtimeMs - videoSwitchMs in 0L..100L
+            val elapsed = SystemClock.elapsedRealtime() - parameters.lastRebufferRealtimeMs
+            val retryMs = YlAdaptiveVodReserve.MANAGED_RETRY.ms
+            val targetMs = min(profile.maxBufferMs, if (switching) 2 * retryMs else retryMs)
+            val waitMs = if (switching) 1_500L else 3_000L
+            if (bytes < profile.targetBufferBytes && elapsed in 0L until waitMs &&
+                parameters.bufferedDurationUs < targetMs * 1_000L
+            ) return false
+            if (ready || !switching) videoSwitchMs = C.TIME_UNSET
+            return ready
+        }
         if (videoSwitchMs == C.TIME_UNSET) return ready
         // Only the immediate underrun belongs to this switch. Require half a
         // second of playable media refilled at least 25% faster than playout.

@@ -1,0 +1,6919 @@
+{
+  "source": "0cb336dfddfbca26cbe58a93a2d80c03d0675c2a4df66086e3071ae4645e5e88",
+  "baselineCommit": "7e167748f27f0dd3f3145f48a60f2aaee97631c2",
+  "previousSource": "bedbc380de56a12c85b0260bbdd7fdf863122482a5bed18fc4c7c2fd3278f4fa",
+  "device": {
+    "model": "OPPO CPH2065",
+    "api": 31,
+    "abi": "arm64-v8a",
+    "audio": "appManaged, volume zero",
+    "mode": "Release"
+  },
+  "installations": {
+    "stress-base": {
+      "sha256": "7a00d60a6c41963271f10840997fbbcffcaa9bb7f6b7a01f21fdf0673f7c5aee",
+      "absentBefore": true,
+      "absentAfter": true,
+      "variant": "baseline",
+      "build": "before"
+    },
+    "early-base": {
+      "sha256": "7a00d60a6c41963271f10840997fbbcffcaa9bb7f6b7a01f21fdf0673f7c5aee",
+      "absentBefore": true,
+      "absentAfter": true,
+      "variant": "baseline",
+      "build": "before"
+    },
+    "dip-base": {
+      "sha256": "7a00d60a6c41963271f10840997fbbcffcaa9bb7f6b7a01f21fdf0673f7c5aee",
+      "absentBefore": true,
+      "absentAfter": true,
+      "variant": "baseline",
+      "build": "before"
+    },
+    "stress-fix": {
+      "sha256": "2736c697628bf5550171f9cf0f5e317eed32d57674e8fc86ba6e87e95a5818c3",
+      "absentBefore": true,
+      "absentAfter": true,
+      "variant": "current",
+      "build": "trial"
+    },
+    "dip-fix": {
+      "sha256": "2736c697628bf5550171f9cf0f5e317eed32d57674e8fc86ba6e87e95a5818c3",
+      "absentBefore": true,
+      "absentAfter": true,
+      "variant": "current",
+      "build": "trial"
+    },
+    "early-fix": {
+      "sha256": "2736c697628bf5550171f9cf0f5e317eed32d57674e8fc86ba6e87e95a5818c3",
+      "absentBefore": true,
+      "absentAfter": true,
+      "variant": "current",
+      "build": "trial"
+    },
+    "standard": {
+      "sha256": "2736c697628bf5550171f9cf0f5e317eed32d57674e8fc86ba6e87e95a5818c3",
+      "absentBefore": true,
+      "absentAfter": true,
+      "variant": "current",
+      "build": "trial"
+    },
+    "stress-repeat": {
+      "sha256": "2736c697628bf5550171f9cf0f5e317eed32d57674e8fc86ba6e87e95a5818c3",
+      "absentBefore": true,
+      "absentAfter": true,
+      "variant": "current",
+      "build": "trial"
+    },
+    "early-short": {
+      "sha256": "b6f875a8e833e4a08d786b09ec4a433c7fec29bf6ed2c29595e47976532a22b4",
+      "absentBefore": true,
+      "absentAfter": true,
+      "variant": "diagnostic",
+      "build": "short"
+    },
+    "dip-short": {
+      "sha256": "b6f875a8e833e4a08d786b09ec4a433c7fec29bf6ed2c29595e47976532a22b4",
+      "absentBefore": true,
+      "absentAfter": true,
+      "variant": "diagnostic",
+      "build": "short"
+    },
+    "stress-short": {
+      "sha256": "b6f875a8e833e4a08d786b09ec4a433c7fec29bf6ed2c29595e47976532a22b4",
+      "absentBefore": true,
+      "absentAfter": true,
+      "variant": "diagnostic",
+      "build": "short"
+    },
+    "dip-repeat-base": {
+      "sha256": "7a00d60a6c41963271f10840997fbbcffcaa9bb7f6b7a01f21fdf0673f7c5aee",
+      "absentBefore": true,
+      "absentAfter": true,
+      "variant": "baseline",
+      "build": "before"
+    },
+    "dip-repeat": {
+      "sha256": "2736c697628bf5550171f9cf0f5e317eed32d57674e8fc86ba6e87e95a5818c3",
+      "absentBefore": true,
+      "absentAfter": true,
+      "variant": "current",
+      "build": "trial"
+    }
+  },
+  "scenarios": {
+    "stress-base/dash-refill": {
+      "entryPassed": true,
+      "commands": [
+        {
+          "elapsedMs": 2916,
+          "command": "limit",
+          "rejected": null,
+          "positionMs": 2180
+        },
+        {
+          "elapsedMs": 7053,
+          "command": "excludeAll",
+          "rejected": "policy.unsupported",
+          "positionMs": 6024
+        },
+        {
+          "elapsedMs": 13043,
+          "command": "bitrate",
+          "rejected": "policy.unsupported",
+          "positionMs": 12040
+        },
+        {
+          "elapsedMs": 13045,
+          "command": "overLimit",
+          "rejected": "policy.unsupported",
+          "positionMs": 12040
+        },
+        {
+          "elapsedMs": 16978,
+          "command": "fixLow",
+          "rejected": null,
+          "positionMs": 16139
+        },
+        {
+          "elapsedMs": 22968,
+          "command": "auto",
+          "rejected": null,
+          "positionMs": 22129
+        },
+        {
+          "elapsedMs": 22970,
+          "command": "clear",
+          "rejected": null,
+          "positionMs": 22129
+        }
+      ],
+      "errors": [],
+      "endMs": 40000,
+      "lastStatus": "completed",
+      "samples": 199,
+      "rebuffers": 2,
+      "rebufferMs": 1515,
+      "phases": [
+        {
+          "samples": 12,
+          "positionsMs": [
+            0,
+            2180
+          ],
+          "distinctPictures": 12,
+          "missingSelection": 0,
+          "audioSelected": 12,
+          "visibleWidths": [
+            640
+          ],
+          "automaticSamples": 12,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 0
+        },
+        {
+          "samples": 20,
+          "positionsMs": [
+            2306,
+            6024
+          ],
+          "distinctPictures": 19,
+          "missingSelection": 0,
+          "audioSelected": 20,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 20,
+          "rebufferDeltaMs": 212,
+          "cumulativeRebuffers": 1
+        },
+        {
+          "samples": 29,
+          "positionsMs": [
+            6277,
+            12040
+          ],
+          "distinctPictures": 29,
+          "missingSelection": 0,
+          "audioSelected": 29,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 29,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 1
+        },
+        {
+          "samples": 19,
+          "positionsMs": [
+            12297,
+            16029
+          ],
+          "distinctPictures": 19,
+          "missingSelection": 0,
+          "audioSelected": 19,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 19,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 1
+        },
+        {
+          "samples": 29,
+          "positionsMs": [
+            16314,
+            22098
+          ],
+          "distinctPictures": 29,
+          "missingSelection": 0,
+          "audioSelected": 29,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 0,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 1
+        },
+        {
+          "samples": 90,
+          "positionsMs": [
+            22209,
+            40000
+          ],
+          "distinctPictures": 68,
+          "missingSelection": 0,
+          "audioSelected": 90,
+          "visibleWidths": [
+            320,
+            640
+          ],
+          "automaticSamples": 90,
+          "rebufferDeltaMs": 1303,
+          "cumulativeRebuffers": 2
+        }
+      ],
+      "afterConflictUntilClear": {
+        "samples": 77,
+        "positionsMs": [
+          6277,
+          22098
+        ],
+        "distinctPictures": 64,
+        "missingSelection": 0,
+        "audioSelected": 77,
+        "visibleWidths": [
+          320
+        ],
+        "automaticSamples": 48
+      },
+      "requests": 145,
+      "disconnects": 4,
+      "profileSha256": "443e1a457e3afb7633c9b4f1c045de848f29376297bfb2f1409b966400ba11ad",
+      "retryEvents": 4,
+      "serverClean": true,
+      "completedRequestsStartedBefore24s": {
+        "count": 94,
+        "scheduledMs": 10436,
+        "actualMs": 13381,
+        "excessMs": 2945,
+        "peakExcessMs": 206
+      },
+      "pictures": [
+        12,
+        18,
+        28,
+        18,
+        29,
+        35
+      ],
+      "profile": "weak-repeat-refill-v1",
+      "totalBodyBytes": 2300267,
+      "deliveredBefore7KiB": 1059,
+      "latestLowSegmentEndSec": {
+        "7": 17,
+        "24": 25
+      },
+      "faults": [
+        {
+          "serverMs": 11000,
+          "disconnectedRequests": 2,
+          "uniqueAssets": 1,
+          "completedAfterDisconnect": 1,
+          "lastFirstCompleteMs": 13835
+        },
+        {
+          "serverMs": 19000,
+          "disconnectedRequests": 2,
+          "uniqueAssets": 1,
+          "completedAfterDisconnect": 1,
+          "lastFirstCompleteMs": 21445
+        }
+      ],
+      "approxBufferMsOnAppClock": {
+        "7000": 9965,
+        "11000": 8960,
+        "19000": 4912,
+        "21000": 3174
+      },
+      "cappedPlayback": {
+        "startMs": 4033,
+        "endMs": 22098,
+        "rebuffers": 0,
+        "rebufferMs": 0,
+        "minBufferMs": 2659,
+        "peakBufferMs": 10716,
+        "samples": 88,
+        "beforeWindowMs": 212,
+        "exitMs": 1303,
+        "peakBeforeFirstUnderrunMs": 10716
+      },
+      "firstPlayingLow": {
+        "elapsedMs": 3332,
+        "positionMs": 2347,
+        "bufferMs": 653,
+        "rebufferMs": 212
+      }
+    },
+    "stress-base/hls-refill": {
+      "entryPassed": true,
+      "commands": [
+        {
+          "elapsedMs": 2855,
+          "command": "limit",
+          "rejected": null,
+          "positionMs": 2167
+        },
+        {
+          "elapsedMs": 7201,
+          "command": "excludeAll",
+          "rejected": "policy.unsupported",
+          "positionMs": 6131
+        },
+        {
+          "elapsedMs": 13200,
+          "command": "bitrate",
+          "rejected": "policy.unsupported",
+          "positionMs": 12147
+        },
+        {
+          "elapsedMs": 13203,
+          "command": "overLimit",
+          "rejected": "policy.unsupported",
+          "positionMs": 12147
+        },
+        {
+          "elapsedMs": 17137,
+          "command": "fixLow",
+          "rejected": null,
+          "positionMs": 16203
+        },
+        {
+          "elapsedMs": 23141,
+          "command": "auto",
+          "rejected": null,
+          "positionMs": 22211
+        },
+        {
+          "elapsedMs": 23144,
+          "command": "clear",
+          "rejected": null,
+          "positionMs": 22211
+        }
+      ],
+      "errors": [],
+      "endMs": 40143,
+      "lastStatus": "completed",
+      "samples": 202,
+      "rebuffers": 2,
+      "rebufferMs": 1408,
+      "phases": [
+        {
+          "samples": 12,
+          "positionsMs": [
+            0,
+            2167
+          ],
+          "distinctPictures": 12,
+          "missingSelection": 0,
+          "audioSelected": 12,
+          "visibleWidths": [
+            640
+          ],
+          "automaticSamples": 12,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 0
+        },
+        {
+          "samples": 21,
+          "positionsMs": [
+            2229,
+            6131
+          ],
+          "distinctPictures": 21,
+          "missingSelection": 0,
+          "audioSelected": 21,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 21,
+          "rebufferDeltaMs": 229,
+          "cumulativeRebuffers": 1
+        },
+        {
+          "samples": 29,
+          "positionsMs": [
+            6379,
+            12147
+          ],
+          "distinctPictures": 29,
+          "missingSelection": 0,
+          "audioSelected": 29,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 29,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 1
+        },
+        {
+          "samples": 19,
+          "positionsMs": [
+            12400,
+            16158
+          ],
+          "distinctPictures": 19,
+          "missingSelection": 0,
+          "audioSelected": 19,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 19,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 1
+        },
+        {
+          "samples": 29,
+          "positionsMs": [
+            16411,
+            22179
+          ],
+          "distinctPictures": 29,
+          "missingSelection": 0,
+          "audioSelected": 29,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 0,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 1
+        },
+        {
+          "samples": 92,
+          "positionsMs": [
+            22222,
+            40143
+          ],
+          "distinctPictures": 76,
+          "missingSelection": 0,
+          "audioSelected": 92,
+          "visibleWidths": [
+            320,
+            640
+          ],
+          "automaticSamples": 92,
+          "rebufferDeltaMs": 1179,
+          "cumulativeRebuffers": 2
+        }
+      ],
+      "afterConflictUntilClear": {
+        "samples": 77,
+        "positionsMs": [
+          6379,
+          22179
+        ],
+        "distinctPictures": 59,
+        "missingSelection": 0,
+        "audioSelected": 77,
+        "visibleWidths": [
+          320
+        ],
+        "automaticSamples": 48
+      },
+      "requests": 160,
+      "disconnects": 6,
+      "profileSha256": "443e1a457e3afb7633c9b4f1c045de848f29376297bfb2f1409b966400ba11ad",
+      "retryEvents": 6,
+      "serverClean": true,
+      "completedRequestsStartedBefore24s": {
+        "count": 105,
+        "scheduledMs": 11554,
+        "actualMs": 14871,
+        "excessMs": 3317,
+        "peakExcessMs": 233
+      },
+      "pictures": [
+        12,
+        20,
+        29,
+        19,
+        29,
+        37
+      ],
+      "profile": "weak-repeat-refill-v1",
+      "totalBodyBytes": 2408031,
+      "deliveredBefore7KiB": 1050,
+      "latestLowSegmentEndSec": {
+        "7": 16,
+        "24": 25
+      },
+      "faults": [
+        {
+          "serverMs": 11000,
+          "disconnectedRequests": 4,
+          "uniqueAssets": 2,
+          "completedAfterDisconnect": 2,
+          "lastFirstCompleteMs": 13929
+        },
+        {
+          "serverMs": 19000,
+          "disconnectedRequests": 2,
+          "uniqueAssets": 1,
+          "completedAfterDisconnect": 1,
+          "lastFirstCompleteMs": 21443
+        }
+      ],
+      "approxBufferMsOnAppClock": {
+        "7000": 10113,
+        "11000": 8859,
+        "19000": 5087,
+        "21000": 3333
+      },
+      "cappedPlayback": {
+        "startMs": 4124,
+        "endMs": 22179,
+        "rebuffers": 0,
+        "rebufferMs": 0,
+        "minBufferMs": 2821,
+        "peakBufferMs": 10617,
+        "samples": 88,
+        "beforeWindowMs": 229,
+        "exitMs": 1179,
+        "peakBeforeFirstUnderrunMs": 10617
+      },
+      "firstPlayingLow": {
+        "elapsedMs": 3477,
+        "positionMs": 2381,
+        "bufferMs": 1410,
+        "rebufferMs": 229
+      }
+    },
+    "early-base/dash-refill": {
+      "entryPassed": false,
+      "commands": [
+        {
+          "elapsedMs": 2730,
+          "command": "limit",
+          "rejected": null,
+          "positionMs": 2031
+        },
+        {
+          "elapsedMs": 6866,
+          "command": "excludeAll",
+          "rejected": "policy.unsupported",
+          "positionMs": 6117
+        },
+        {
+          "elapsedMs": 12860,
+          "command": "bitrate",
+          "rejected": "policy.unsupported",
+          "positionMs": 12133
+        },
+        {
+          "elapsedMs": 12863,
+          "command": "overLimit",
+          "rejected": "policy.unsupported",
+          "positionMs": 12133
+        },
+        {
+          "elapsedMs": 18048,
+          "command": "fixLow",
+          "rejected": null,
+          "positionMs": 16015
+        },
+        {
+          "elapsedMs": 27156,
+          "command": "auto",
+          "rejected": null,
+          "positionMs": 22067
+        },
+        {
+          "elapsedMs": 27158,
+          "command": "clear",
+          "rejected": null,
+          "positionMs": 22067
+        }
+      ],
+      "errors": [
+        {
+          "elapsedMs": 45615,
+          "error": "StateError",
+          "stage": "refill underrun",
+          "status": "completed",
+          "positionMs": 40000,
+          "code": null
+        }
+      ],
+      "endMs": 40000,
+      "lastStatus": "completed",
+      "samples": 218,
+      "rebuffers": 6,
+      "rebufferMs": 5500,
+      "phases": [
+        {
+          "samples": 12,
+          "positionsMs": [
+            0,
+            2031
+          ],
+          "distinctPictures": 12,
+          "missingSelection": 0,
+          "audioSelected": 12,
+          "visibleWidths": [
+            640
+          ],
+          "automaticSamples": 12,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 0
+        },
+        {
+          "samples": 20,
+          "positionsMs": [
+            2272,
+            6117
+          ],
+          "distinctPictures": 20,
+          "missingSelection": 0,
+          "audioSelected": 20,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 20,
+          "rebufferDeltaMs": 327,
+          "cumulativeRebuffers": 2
+        },
+        {
+          "samples": 29,
+          "positionsMs": [
+            6369,
+            12133
+          ],
+          "distinctPictures": 28,
+          "missingSelection": 0,
+          "audioSelected": 29,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 29,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 2
+        },
+        {
+          "samples": 25,
+          "positionsMs": [
+            12133,
+            16015
+          ],
+          "distinctPictures": 18,
+          "missingSelection": 0,
+          "audioSelected": 25,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 25,
+          "rebufferDeltaMs": 1401,
+          "cumulativeRebuffers": 4
+        },
+        {
+          "samples": 44,
+          "positionsMs": [
+            16015,
+            22030
+          ],
+          "distinctPictures": 30,
+          "missingSelection": 0,
+          "audioSelected": 44,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 0,
+          "rebufferDeltaMs": 3282,
+          "cumulativeRebuffers": 5
+        },
+        {
+          "samples": 88,
+          "positionsMs": [
+            22128,
+            40000
+          ],
+          "distinctPictures": 61,
+          "missingSelection": 0,
+          "audioSelected": 88,
+          "visibleWidths": [
+            640
+          ],
+          "automaticSamples": 88,
+          "rebufferDeltaMs": 490,
+          "cumulativeRebuffers": 6
+        }
+      ],
+      "afterConflictUntilClear": {
+        "samples": 98,
+        "positionsMs": [
+          6369,
+          22030
+        ],
+        "distinctPictures": 62,
+        "missingSelection": 0,
+        "audioSelected": 98,
+        "visibleWidths": [
+          320
+        ],
+        "automaticSamples": 54
+      },
+      "requests": 167,
+      "disconnects": 8,
+      "profileSha256": "dec4033f0b36ca33772c11d2c8acd5c3ac94c2c8439b27094e6ee7ea56bcc162",
+      "retryEvents": 8,
+      "serverClean": true,
+      "completedRequestsStartedBefore24s": {
+        "count": 76,
+        "scheduledMs": 12869,
+        "actualMs": 16514,
+        "excessMs": 3645,
+        "peakExcessMs": 259
+      },
+      "pictures": [
+        12,
+        19,
+        27,
+        16,
+        28,
+        33
+      ],
+      "profile": "weak-early-refill-v1",
+      "totalBodyBytes": 2732964,
+      "deliveredBefore7KiB": 829,
+      "latestLowSegmentEndSec": {
+        "7": 10,
+        "24": 19
+      },
+      "faults": [
+        {
+          "serverMs": 11000,
+          "disconnectedRequests": 4,
+          "uniqueAssets": 2,
+          "completedAfterDisconnect": 2,
+          "lastFirstCompleteMs": 13148
+        },
+        {
+          "serverMs": 19000,
+          "disconnectedRequests": 4,
+          "uniqueAssets": 2,
+          "completedAfterDisconnect": 2,
+          "lastFirstCompleteMs": 21788
+        }
+      ],
+      "approxBufferMsOnAppClock": {
+        "7000": 3631,
+        "11000": 2165,
+        "19000": 985,
+        "21000": 985
+      },
+      "cappedPlayback": {
+        "startMs": 4039,
+        "endMs": 22030,
+        "rebuffers": 3,
+        "rebufferMs": 4683,
+        "minBufferMs": 0,
+        "peakBufferMs": 10722,
+        "samples": 109,
+        "beforeWindowMs": 327,
+        "exitMs": 490,
+        "peakBeforeFirstUnderrunMs": 3633
+      },
+      "firstPlayingLow": {
+        "elapsedMs": 3146,
+        "positionMs": 2432,
+        "bufferMs": 943,
+        "rebufferMs": 327
+      }
+    },
+    "early-base/hls-refill": {
+      "entryPassed": false,
+      "commands": [
+        {
+          "elapsedMs": 2899,
+          "command": "limit",
+          "rejected": null,
+          "positionMs": 2129
+        },
+        {
+          "elapsedMs": 7248,
+          "command": "excludeAll",
+          "rejected": "policy.unsupported",
+          "positionMs": 6056
+        },
+        {
+          "elapsedMs": 14286,
+          "command": "bitrate",
+          "rejected": "policy.unsupported",
+          "positionMs": 12240
+        },
+        {
+          "elapsedMs": 14289,
+          "command": "overLimit",
+          "rejected": "policy.unsupported",
+          "positionMs": 12240
+        },
+        {
+          "elapsedMs": 21546,
+          "command": "fixLow",
+          "rejected": null,
+          "positionMs": 16200
+        },
+        {
+          "elapsedMs": 28581,
+          "command": "auto",
+          "rejected": null,
+          "positionMs": 22413
+        },
+        {
+          "elapsedMs": 28583,
+          "command": "clear",
+          "rejected": null,
+          "positionMs": 22413
+        }
+      ],
+      "errors": [
+        {
+          "elapsedMs": 46905,
+          "error": "StateError",
+          "stage": "refill underrun",
+          "status": "completed",
+          "positionMs": 40146,
+          "code": null
+        }
+      ],
+      "endMs": 40146,
+      "lastStatus": "completed",
+      "samples": 223,
+      "rebuffers": 6,
+      "rebufferMs": 6176,
+      "phases": [
+        {
+          "samples": 12,
+          "positionsMs": [
+            0,
+            2129
+          ],
+          "distinctPictures": 12,
+          "missingSelection": 0,
+          "audioSelected": 12,
+          "visibleWidths": [
+            640
+          ],
+          "automaticSamples": 12,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 0
+        },
+        {
+          "samples": 21,
+          "positionsMs": [
+            2234,
+            6056
+          ],
+          "distinctPictures": 21,
+          "missingSelection": 0,
+          "audioSelected": 21,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 21,
+          "rebufferDeltaMs": 229,
+          "cumulativeRebuffers": 1
+        },
+        {
+          "samples": 34,
+          "positionsMs": [
+            6310,
+            12240
+          ],
+          "distinctPictures": 30,
+          "missingSelection": 0,
+          "audioSelected": 34,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 34,
+          "rebufferDeltaMs": 934,
+          "cumulativeRebuffers": 2
+        },
+        {
+          "samples": 35,
+          "positionsMs": [
+            12513,
+            16004
+          ],
+          "distinctPictures": 20,
+          "missingSelection": 0,
+          "audioSelected": 35,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 35,
+          "rebufferDeltaMs": 3715,
+          "cumulativeRebuffers": 4
+        },
+        {
+          "samples": 34,
+          "positionsMs": [
+            16285,
+            22218
+          ],
+          "distinctPictures": 31,
+          "missingSelection": 0,
+          "audioSelected": 34,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 0,
+          "rebufferDeltaMs": 936,
+          "cumulativeRebuffers": 5
+        },
+        {
+          "samples": 87,
+          "positionsMs": [
+            22416,
+            40146
+          ],
+          "distinctPictures": 60,
+          "missingSelection": 0,
+          "audioSelected": 87,
+          "visibleWidths": [
+            320,
+            640
+          ],
+          "automaticSamples": 87,
+          "rebufferDeltaMs": 362,
+          "cumulativeRebuffers": 6
+        }
+      ],
+      "afterConflictUntilClear": {
+        "samples": 103,
+        "positionsMs": [
+          6310,
+          22218
+        ],
+        "distinctPictures": 55,
+        "missingSelection": 0,
+        "audioSelected": 103,
+        "visibleWidths": [
+          320
+        ],
+        "automaticSamples": 69
+      },
+      "requests": 179,
+      "disconnects": 8,
+      "profileSha256": "dec4033f0b36ca33772c11d2c8acd5c3ac94c2c8439b27094e6ee7ea56bcc162",
+      "retryEvents": 8,
+      "serverClean": true,
+      "completedRequestsStartedBefore24s": {
+        "count": 81,
+        "scheduledMs": 12956,
+        "actualMs": 16749,
+        "excessMs": 3793,
+        "peakExcessMs": 243
+      },
+      "pictures": [
+        12,
+        20,
+        30,
+        17,
+        30,
+        34
+      ],
+      "profile": "weak-early-refill-v1",
+      "totalBodyBytes": 2736315,
+      "deliveredBefore7KiB": 815,
+      "latestLowSegmentEndSec": {
+        "7": 9,
+        "24": 18
+      },
+      "faults": [
+        {
+          "serverMs": 11000,
+          "disconnectedRequests": 4,
+          "uniqueAssets": 2,
+          "completedAfterDisconnect": 2,
+          "lastFirstCompleteMs": 12758
+        },
+        {
+          "serverMs": 19000,
+          "disconnectedRequests": 4,
+          "uniqueAssets": 2,
+          "completedAfterDisconnect": 2,
+          "lastFirstCompleteMs": 21196
+        }
+      ],
+      "approxBufferMsOnAppClock": {
+        "7000": 3192,
+        "11000": 1953,
+        "19000": 54,
+        "21000": 366
+      },
+      "cappedPlayback": {
+        "startMs": 4051,
+        "endMs": 22218,
+        "rebuffers": 4,
+        "rebufferMs": 5585,
+        "minBufferMs": 31,
+        "peakBufferMs": 10776,
+        "samples": 114,
+        "beforeWindowMs": 229,
+        "exitMs": 362,
+        "peakBeforeFirstUnderrunMs": 3211
+      },
+      "firstPlayingLow": {
+        "elapsedMs": 3312,
+        "positionMs": 2312,
+        "bufferMs": 1229,
+        "rebufferMs": 229
+      }
+    },
+    "dip-base/dash-refill": {
+      "entryPassed": false,
+      "commands": [
+        {
+          "elapsedMs": 2849,
+          "command": "limit",
+          "rejected": null,
+          "positionMs": 2204
+        },
+        {
+          "elapsedMs": 6986,
+          "command": "excludeAll",
+          "rejected": "policy.unsupported",
+          "positionMs": 6159
+        },
+        {
+          "elapsedMs": 12765,
+          "command": "bitrate",
+          "rejected": "policy.unsupported",
+          "positionMs": 12038
+        },
+        {
+          "elapsedMs": 12769,
+          "command": "overLimit",
+          "rejected": "policy.unsupported",
+          "positionMs": 12038
+        },
+        {
+          "elapsedMs": 16907,
+          "command": "fixLow",
+          "rejected": null,
+          "positionMs": 16215
+        },
+        {
+          "elapsedMs": 24345,
+          "command": "auto",
+          "rejected": null,
+          "positionMs": 22448
+        },
+        {
+          "elapsedMs": 24347,
+          "command": "clear",
+          "rejected": null,
+          "positionMs": 22448
+        }
+      ],
+      "errors": [
+        {
+          "elapsedMs": 42286,
+          "error": "StateError",
+          "stage": "refill underrun",
+          "status": "completed",
+          "positionMs": 40000,
+          "code": null
+        }
+      ],
+      "endMs": 40000,
+      "lastStatus": "completed",
+      "samples": 202,
+      "rebuffers": 3,
+      "rebufferMs": 1808,
+      "phases": [
+        {
+          "samples": 12,
+          "positionsMs": [
+            0,
+            2204
+          ],
+          "distinctPictures": 12,
+          "missingSelection": 0,
+          "audioSelected": 12,
+          "visibleWidths": [
+            640
+          ],
+          "automaticSamples": 12,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 0
+        },
+        {
+          "samples": 20,
+          "positionsMs": [
+            2298,
+            6159
+          ],
+          "distinctPictures": 19,
+          "missingSelection": 0,
+          "audioSelected": 20,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 20,
+          "rebufferDeltaMs": 234,
+          "cumulativeRebuffers": 1
+        },
+        {
+          "samples": 28,
+          "positionsMs": [
+            6405,
+            12038
+          ],
+          "distinctPictures": 28,
+          "missingSelection": 0,
+          "audioSelected": 28,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 28,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 1
+        },
+        {
+          "samples": 20,
+          "positionsMs": [
+            12186,
+            16184
+          ],
+          "distinctPictures": 20,
+          "missingSelection": 0,
+          "audioSelected": 20,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 20,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 1
+        },
+        {
+          "samples": 36,
+          "positionsMs": [
+            16215,
+            22250
+          ],
+          "distinctPictures": 29,
+          "missingSelection": 0,
+          "audioSelected": 36,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 0,
+          "rebufferDeltaMs": 1312,
+          "cumulativeRebuffers": 2
+        },
+        {
+          "samples": 86,
+          "positionsMs": [
+            22483,
+            40000
+          ],
+          "distinctPictures": 68,
+          "missingSelection": 0,
+          "audioSelected": 86,
+          "visibleWidths": [
+            320,
+            640
+          ],
+          "automaticSamples": 86,
+          "rebufferDeltaMs": 262,
+          "cumulativeRebuffers": 3
+        }
+      ],
+      "afterConflictUntilClear": {
+        "samples": 84,
+        "positionsMs": [
+          6405,
+          22250
+        ],
+        "distinctPictures": 67,
+        "missingSelection": 0,
+        "audioSelected": 84,
+        "visibleWidths": [
+          320
+        ],
+        "automaticSamples": 48
+      },
+      "requests": 140,
+      "disconnects": 6,
+      "profileSha256": "fc31eaa7e01369fcee9b35d87346270f980c5caad2cd9a424e02b8c003ec3993",
+      "retryEvents": 6,
+      "serverClean": true,
+      "completedRequestsStartedBefore24s": {
+        "count": 85,
+        "scheduledMs": 11736,
+        "actualMs": 15665,
+        "excessMs": 3929,
+        "peakExcessMs": 330
+      },
+      "pictures": [
+        12,
+        18,
+        27,
+        19,
+        27,
+        31
+      ],
+      "profile": "weak-dip-refill-v1",
+      "totalBodyBytes": 2247756,
+      "deliveredBefore7KiB": 965,
+      "latestLowSegmentEndSec": {
+        "7": 14,
+        "24": 22
+      },
+      "faults": [
+        {
+          "serverMs": 11000,
+          "disconnectedRequests": 4,
+          "uniqueAssets": 2,
+          "completedAfterDisconnect": 2,
+          "lastFirstCompleteMs": 13131
+        },
+        {
+          "serverMs": 19000,
+          "disconnectedRequests": 2,
+          "uniqueAssets": 1,
+          "completedAfterDisconnect": 1,
+          "lastFirstCompleteMs": 20847
+        }
+      ],
+      "approxBufferMsOnAppClock": {
+        "7000": 7591,
+        "11000": 6120,
+        "19000": 1809,
+        "21000": 467
+      },
+      "cappedPlayback": {
+        "startMs": 4158,
+        "endMs": 22250,
+        "rebuffers": 1,
+        "rebufferMs": 1312,
+        "minBufferMs": 59,
+        "peakBufferMs": 7595,
+        "samples": 95,
+        "beforeWindowMs": 234,
+        "exitMs": 262,
+        "peakBeforeFirstUnderrunMs": 7595
+      },
+      "firstPlayingLow": {
+        "elapsedMs": 3263,
+        "positionMs": 2348,
+        "bufferMs": 652,
+        "rebufferMs": 234
+      }
+    },
+    "dip-base/hls-refill": {
+      "entryPassed": false,
+      "commands": [
+        {
+          "elapsedMs": 2998,
+          "command": "limit",
+          "rejected": null,
+          "positionMs": 2021
+        },
+        {
+          "elapsedMs": 7752,
+          "command": "excludeAll",
+          "rejected": "policy.unsupported",
+          "positionMs": 6180
+        },
+        {
+          "elapsedMs": 14170,
+          "command": "bitrate",
+          "rejected": "policy.unsupported",
+          "positionMs": 12118
+        },
+        {
+          "elapsedMs": 14173,
+          "command": "overLimit",
+          "rejected": "policy.unsupported",
+          "positionMs": 12118
+        },
+        {
+          "elapsedMs": 22669,
+          "command": "fixLow",
+          "rejected": null,
+          "positionMs": 16151
+        },
+        {
+          "elapsedMs": 28673,
+          "command": "auto",
+          "rejected": null,
+          "positionMs": 22202
+        },
+        {
+          "elapsedMs": 28675,
+          "command": "clear",
+          "rejected": null,
+          "positionMs": 22202
+        }
+      ],
+      "errors": [
+        {
+          "elapsedMs": 47275,
+          "error": "StateError",
+          "stage": "refill underrun",
+          "status": "completed",
+          "positionMs": 40141,
+          "code": null
+        }
+      ],
+      "endMs": 40141,
+      "lastStatus": "completed",
+      "samples": 224,
+      "rebuffers": 5,
+      "rebufferMs": 6407,
+      "phases": [
+        {
+          "samples": 12,
+          "positionsMs": [
+            0,
+            2021
+          ],
+          "distinctPictures": 12,
+          "missingSelection": 0,
+          "audioSelected": 12,
+          "visibleWidths": [
+            640
+          ],
+          "automaticSamples": 12,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 0
+        },
+        {
+          "samples": 23,
+          "positionsMs": [
+            2230,
+            6180
+          ],
+          "distinctPictures": 22,
+          "missingSelection": 0,
+          "audioSelected": 23,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 23,
+          "rebufferDeltaMs": 477,
+          "cumulativeRebuffers": 1
+        },
+        {
+          "samples": 31,
+          "positionsMs": [
+            6427,
+            12118
+          ],
+          "distinctPictures": 28,
+          "missingSelection": 0,
+          "audioSelected": 31,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 31,
+          "rebufferDeltaMs": 794,
+          "cumulativeRebuffers": 2
+        },
+        {
+          "samples": 41,
+          "positionsMs": [
+            12384,
+            16079
+          ],
+          "distinctPictures": 20,
+          "missingSelection": 0,
+          "audioSelected": 41,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 41,
+          "rebufferDeltaMs": 4765,
+          "cumulativeRebuffers": 4
+        },
+        {
+          "samples": 29,
+          "positionsMs": [
+            16363,
+            22151
+          ],
+          "distinctPictures": 29,
+          "missingSelection": 0,
+          "audioSelected": 29,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 0,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 4
+        },
+        {
+          "samples": 88,
+          "positionsMs": [
+            22202,
+            40141
+          ],
+          "distinctPictures": 60,
+          "missingSelection": 0,
+          "audioSelected": 88,
+          "visibleWidths": [
+            320,
+            640
+          ],
+          "automaticSamples": 88,
+          "rebufferDeltaMs": 371,
+          "cumulativeRebuffers": 5
+        }
+      ],
+      "afterConflictUntilClear": {
+        "samples": 101,
+        "positionsMs": [
+          6427,
+          22151
+        ],
+        "distinctPictures": 65,
+        "missingSelection": 0,
+        "audioSelected": 101,
+        "visibleWidths": [
+          320
+        ],
+        "automaticSamples": 72
+      },
+      "requests": 173,
+      "disconnects": 6,
+      "profileSha256": "fc31eaa7e01369fcee9b35d87346270f980c5caad2cd9a424e02b8c003ec3993",
+      "retryEvents": 6,
+      "serverClean": true,
+      "completedRequestsStartedBefore24s": {
+        "count": 77,
+        "scheduledMs": 10586,
+        "actualMs": 15212,
+        "excessMs": 4626,
+        "peakExcessMs": 373
+      },
+      "pictures": [
+        12,
+        21,
+        27,
+        18,
+        29,
+        37
+      ],
+      "profile": "weak-dip-refill-v1",
+      "totalBodyBytes": 2648406,
+      "deliveredBefore7KiB": 732,
+      "latestLowSegmentEndSec": {
+        "7": 9,
+        "24": 18
+      },
+      "faults": [
+        {
+          "serverMs": 11000,
+          "disconnectedRequests": 4,
+          "uniqueAssets": 2,
+          "completedAfterDisconnect": 2,
+          "lastFirstCompleteMs": 13062
+        },
+        {
+          "serverMs": 19000,
+          "disconnectedRequests": 2,
+          "uniqueAssets": 1,
+          "completedAfterDisconnect": 1,
+          "lastFirstCompleteMs": 21017
+        }
+      ],
+      "approxBufferMsOnAppClock": {
+        "7000": 3577,
+        "11000": 2415,
+        "19000": 214,
+        "21000": 50
+      },
+      "cappedPlayback": {
+        "startMs": 4169,
+        "endMs": 22151,
+        "rebuffers": 3,
+        "rebufferMs": 5559,
+        "minBufferMs": 41,
+        "peakBufferMs": 10589,
+        "samples": 112,
+        "beforeWindowMs": 477,
+        "exitMs": 371,
+        "peakBeforeFirstUnderrunMs": 3828
+      },
+      "firstPlayingLow": {
+        "elapsedMs": 3826,
+        "positionMs": 2426,
+        "bufferMs": 1574,
+        "rebufferMs": 477
+      }
+    },
+    "stress-fix/dash-refill": {
+      "entryPassed": true,
+      "commands": [
+        {
+          "elapsedMs": 2759,
+          "command": "limit",
+          "rejected": null,
+          "positionMs": 2010
+        },
+        {
+          "elapsedMs": 7511,
+          "command": "excludeAll",
+          "rejected": "policy.unsupported",
+          "positionMs": 6027
+        },
+        {
+          "elapsedMs": 13506,
+          "command": "bitrate",
+          "rejected": "policy.unsupported",
+          "positionMs": 12044
+        },
+        {
+          "elapsedMs": 13509,
+          "command": "overLimit",
+          "rejected": "policy.unsupported",
+          "positionMs": 12044
+        },
+        {
+          "elapsedMs": 17437,
+          "command": "fixLow",
+          "rejected": null,
+          "positionMs": 16162
+        },
+        {
+          "elapsedMs": 23431,
+          "command": "auto",
+          "rejected": null,
+          "positionMs": 22154
+        },
+        {
+          "elapsedMs": 23433,
+          "command": "clear",
+          "rejected": null,
+          "positionMs": 22154
+        }
+      ],
+      "errors": [],
+      "endMs": 40000,
+      "lastStatus": "completed",
+      "samples": 200,
+      "rebuffers": 2,
+      "rebufferMs": 1659,
+      "phases": [
+        {
+          "samples": 12,
+          "positionsMs": [
+            0,
+            2010
+          ],
+          "distinctPictures": 12,
+          "missingSelection": 0,
+          "audioSelected": 12,
+          "visibleWidths": [
+            640
+          ],
+          "automaticSamples": 12,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 0
+        },
+        {
+          "samples": 23,
+          "positionsMs": [
+            2297,
+            6027
+          ],
+          "distinctPictures": 19,
+          "missingSelection": 0,
+          "audioSelected": 23,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 23,
+          "rebufferDeltaMs": 863,
+          "cumulativeRebuffers": 1
+        },
+        {
+          "samples": 29,
+          "positionsMs": [
+            6278,
+            12044
+          ],
+          "distinctPictures": 29,
+          "missingSelection": 0,
+          "audioSelected": 29,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 29,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 1
+        },
+        {
+          "samples": 19,
+          "positionsMs": [
+            12297,
+            16035
+          ],
+          "distinctPictures": 19,
+          "missingSelection": 0,
+          "audioSelected": 19,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 19,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 1
+        },
+        {
+          "samples": 29,
+          "positionsMs": [
+            16310,
+            22084
+          ],
+          "distinctPictures": 29,
+          "missingSelection": 0,
+          "audioSelected": 29,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 0,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 1
+        },
+        {
+          "samples": 88,
+          "positionsMs": [
+            22221,
+            40000
+          ],
+          "distinctPictures": 66,
+          "missingSelection": 0,
+          "audioSelected": 88,
+          "visibleWidths": [
+            320,
+            640
+          ],
+          "automaticSamples": 88,
+          "rebufferDeltaMs": 796,
+          "cumulativeRebuffers": 2
+        }
+      ],
+      "afterConflictUntilClear": {
+        "samples": 77,
+        "positionsMs": [
+          6278,
+          22084
+        ],
+        "distinctPictures": 61,
+        "missingSelection": 0,
+        "audioSelected": 77,
+        "visibleWidths": [
+          320
+        ],
+        "automaticSamples": 48
+      },
+      "requests": 144,
+      "disconnects": 4,
+      "profileSha256": "443e1a457e3afb7633c9b4f1c045de848f29376297bfb2f1409b966400ba11ad",
+      "retryEvents": 4,
+      "serverClean": true,
+      "completedRequestsStartedBefore24s": {
+        "count": 94,
+        "scheduledMs": 10216,
+        "actualMs": 12898,
+        "excessMs": 2682,
+        "peakExcessMs": 199
+      },
+      "pictures": [
+        12,
+        18,
+        28,
+        18,
+        29,
+        29
+      ],
+      "profile": "weak-repeat-refill-v1",
+      "totalBodyBytes": 2315370,
+      "deliveredBefore7KiB": 1035,
+      "latestLowSegmentEndSec": {
+        "7": 16,
+        "24": 25
+      },
+      "faults": [
+        {
+          "serverMs": 11000,
+          "disconnectedRequests": 2,
+          "uniqueAssets": 1,
+          "completedAfterDisconnect": 1,
+          "lastFirstCompleteMs": 13430
+        },
+        {
+          "serverMs": 19000,
+          "disconnectedRequests": 2,
+          "uniqueAssets": 1,
+          "completedAfterDisconnect": 1,
+          "lastFirstCompleteMs": 20793
+        }
+      ],
+      "approxBufferMsOnAppClock": {
+        "7000": 10214,
+        "11000": 8454,
+        "19000": 5079,
+        "21000": 3337
+      },
+      "cappedPlayback": {
+        "startMs": 4037,
+        "endMs": 22084,
+        "rebuffers": 0,
+        "rebufferMs": 0,
+        "minBufferMs": 2424,
+        "peakBufferMs": 10710,
+        "samples": 88,
+        "beforeWindowMs": 863,
+        "exitMs": 796,
+        "peakBeforeFirstUnderrunMs": 10710
+      },
+      "firstPlayingLow": {
+        "elapsedMs": 3792,
+        "positionMs": 2347,
+        "bufferMs": 4319,
+        "rebufferMs": 863
+      }
+    },
+    "stress-fix/hls-refill": {
+      "entryPassed": true,
+      "commands": [
+        {
+          "elapsedMs": 2960,
+          "command": "limit",
+          "rejected": null,
+          "positionMs": 2119
+        },
+        {
+          "elapsedMs": 7922,
+          "command": "excludeAll",
+          "rejected": "policy.unsupported",
+          "positionMs": 6042
+        },
+        {
+          "elapsedMs": 13917,
+          "command": "bitrate",
+          "rejected": "policy.unsupported",
+          "positionMs": 12065
+        },
+        {
+          "elapsedMs": 13920,
+          "command": "overLimit",
+          "rejected": "policy.unsupported",
+          "positionMs": 12065
+        },
+        {
+          "elapsedMs": 18062,
+          "command": "fixLow",
+          "rejected": null,
+          "positionMs": 16257
+        },
+        {
+          "elapsedMs": 24069,
+          "command": "auto",
+          "rejected": null,
+          "positionMs": 22264
+        },
+        {
+          "elapsedMs": 24071,
+          "command": "clear",
+          "rejected": null,
+          "positionMs": 22264
+        }
+      ],
+      "errors": [],
+      "endMs": 40140,
+      "lastStatus": "completed",
+      "samples": 202,
+      "rebuffers": 2,
+      "rebufferMs": 1371,
+      "phases": [
+        {
+          "samples": 12,
+          "positionsMs": [
+            0,
+            2119
+          ],
+          "distinctPictures": 12,
+          "missingSelection": 0,
+          "audioSelected": 12,
+          "visibleWidths": [
+            640
+          ],
+          "automaticSamples": 12,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 0
+        },
+        {
+          "samples": 24,
+          "positionsMs": [
+            2235,
+            6042
+          ],
+          "distinctPictures": 21,
+          "missingSelection": 0,
+          "audioSelected": 24,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 24,
+          "rebufferDeltaMs": 1008,
+          "cumulativeRebuffers": 1
+        },
+        {
+          "samples": 29,
+          "positionsMs": [
+            6300,
+            12065
+          ],
+          "distinctPictures": 29,
+          "missingSelection": 0,
+          "audioSelected": 29,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 29,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 1
+        },
+        {
+          "samples": 20,
+          "positionsMs": [
+            12065,
+            16073
+          ],
+          "distinctPictures": 20,
+          "missingSelection": 0,
+          "audioSelected": 20,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 20,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 1
+        },
+        {
+          "samples": 29,
+          "positionsMs": [
+            16329,
+            22092
+          ],
+          "distinctPictures": 29,
+          "missingSelection": 0,
+          "audioSelected": 29,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 0,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 1
+        },
+        {
+          "samples": 88,
+          "positionsMs": [
+            22264,
+            40140
+          ],
+          "distinctPictures": 71,
+          "missingSelection": 0,
+          "audioSelected": 88,
+          "visibleWidths": [
+            320,
+            640
+          ],
+          "automaticSamples": 88,
+          "rebufferDeltaMs": 363,
+          "cumulativeRebuffers": 2
+        }
+      ],
+      "afterConflictUntilClear": {
+        "samples": 78,
+        "positionsMs": [
+          6300,
+          22092
+        ],
+        "distinctPictures": 59,
+        "missingSelection": 0,
+        "audioSelected": 78,
+        "visibleWidths": [
+          320
+        ],
+        "automaticSamples": 49
+      },
+      "requests": 158,
+      "disconnects": 6,
+      "profileSha256": "443e1a457e3afb7633c9b4f1c045de848f29376297bfb2f1409b966400ba11ad",
+      "retryEvents": 6,
+      "serverClean": true,
+      "completedRequestsStartedBefore24s": {
+        "count": 101,
+        "scheduledMs": 10163,
+        "actualMs": 14088,
+        "excessMs": 3926,
+        "peakExcessMs": 364
+      },
+      "pictures": [
+        12,
+        19,
+        29,
+        20,
+        29,
+        27
+      ],
+      "profile": "weak-repeat-refill-v1",
+      "totalBodyBytes": 2375705,
+      "deliveredBefore7KiB": 1044,
+      "latestLowSegmentEndSec": {
+        "7": 16,
+        "24": 25
+      },
+      "faults": [
+        {
+          "serverMs": 11000,
+          "disconnectedRequests": 4,
+          "uniqueAssets": 2,
+          "completedAfterDisconnect": 2,
+          "lastFirstCompleteMs": 13606
+        },
+        {
+          "serverMs": 19000,
+          "disconnectedRequests": 2,
+          "uniqueAssets": 1,
+          "completedAfterDisconnect": 1,
+          "lastFirstCompleteMs": 21275
+        }
+      ],
+      "approxBufferMsOnAppClock": {
+        "7000": 9960,
+        "11000": 8960,
+        "19000": 5105,
+        "21000": 3393
+      },
+      "cappedPlayback": {
+        "startMs": 4040,
+        "endMs": 22092,
+        "rebuffers": 0,
+        "rebufferMs": 0,
+        "minBufferMs": 2404,
+        "peakBufferMs": 10705,
+        "samples": 89,
+        "beforeWindowMs": 1008,
+        "exitMs": 363,
+        "peakBeforeFirstUnderrunMs": 10705
+      },
+      "firstPlayingLow": {
+        "elapsedMs": 4406,
+        "positionMs": 2514,
+        "bufferMs": 5486,
+        "rebufferMs": 1008
+      }
+    },
+    "dip-fix/dash-refill": {
+      "entryPassed": true,
+      "commands": [
+        {
+          "elapsedMs": 2846,
+          "command": "limit",
+          "rejected": null,
+          "positionMs": 2231
+        },
+        {
+          "elapsedMs": 7395,
+          "command": "excludeAll",
+          "rejected": "policy.unsupported",
+          "positionMs": 6013
+        },
+        {
+          "elapsedMs": 13394,
+          "command": "bitrate",
+          "rejected": "policy.unsupported",
+          "positionMs": 12027
+        },
+        {
+          "elapsedMs": 13397,
+          "command": "overLimit",
+          "rejected": "policy.unsupported",
+          "positionMs": 12027
+        },
+        {
+          "elapsedMs": 17526,
+          "command": "fixLow",
+          "rejected": null,
+          "positionMs": 16176
+        },
+        {
+          "elapsedMs": 23511,
+          "command": "auto",
+          "rejected": null,
+          "positionMs": 22153
+        },
+        {
+          "elapsedMs": 23514,
+          "command": "clear",
+          "rejected": null,
+          "positionMs": 22153
+        }
+      ],
+      "errors": [],
+      "endMs": 40000,
+      "lastStatus": "completed",
+      "samples": 200,
+      "rebuffers": 2,
+      "rebufferMs": 1729,
+      "phases": [
+        {
+          "samples": 12,
+          "positionsMs": [
+            0,
+            2231
+          ],
+          "distinctPictures": 12,
+          "missingSelection": 0,
+          "audioSelected": 12,
+          "visibleWidths": [
+            640
+          ],
+          "automaticSamples": 12,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 0
+        },
+        {
+          "samples": 22,
+          "positionsMs": [
+            2309,
+            6013
+          ],
+          "distinctPictures": 19,
+          "missingSelection": 0,
+          "audioSelected": 22,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 22,
+          "rebufferDeltaMs": 871,
+          "cumulativeRebuffers": 1
+        },
+        {
+          "samples": 29,
+          "positionsMs": [
+            6271,
+            12027
+          ],
+          "distinctPictures": 29,
+          "missingSelection": 0,
+          "audioSelected": 29,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 29,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 1
+        },
+        {
+          "samples": 20,
+          "positionsMs": [
+            12027,
+            16029
+          ],
+          "distinctPictures": 20,
+          "missingSelection": 0,
+          "audioSelected": 20,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 20,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 1
+        },
+        {
+          "samples": 29,
+          "positionsMs": [
+            16268,
+            22035
+          ],
+          "distinctPictures": 29,
+          "missingSelection": 0,
+          "audioSelected": 29,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 0,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 1
+        },
+        {
+          "samples": 88,
+          "positionsMs": [
+            22184,
+            40000
+          ],
+          "distinctPictures": 68,
+          "missingSelection": 0,
+          "audioSelected": 88,
+          "visibleWidths": [
+            320,
+            640
+          ],
+          "automaticSamples": 88,
+          "rebufferDeltaMs": 858,
+          "cumulativeRebuffers": 2
+        }
+      ],
+      "afterConflictUntilClear": {
+        "samples": 78,
+        "positionsMs": [
+          6271,
+          22035
+        ],
+        "distinctPictures": 71,
+        "missingSelection": 0,
+        "audioSelected": 78,
+        "visibleWidths": [
+          320
+        ],
+        "automaticSamples": 49
+      },
+      "requests": 143,
+      "disconnects": 8,
+      "profileSha256": "fc31eaa7e01369fcee9b35d87346270f980c5caad2cd9a424e02b8c003ec3993",
+      "retryEvents": 8,
+      "serverClean": true,
+      "completedRequestsStartedBefore24s": {
+        "count": 89,
+        "scheduledMs": 12206,
+        "actualMs": 15980,
+        "excessMs": 3774,
+        "peakExcessMs": 264
+      },
+      "pictures": [
+        12,
+        17,
+        28,
+        19,
+        29,
+        29
+      ],
+      "profile": "weak-dip-refill-v1",
+      "totalBodyBytes": 2283143,
+      "deliveredBefore7KiB": 977,
+      "latestLowSegmentEndSec": {
+        "7": 14,
+        "24": 23
+      },
+      "faults": [
+        {
+          "serverMs": 11000,
+          "disconnectedRequests": 4,
+          "uniqueAssets": 2,
+          "completedAfterDisconnect": 2,
+          "lastFirstCompleteMs": 13879
+        },
+        {
+          "serverMs": 19000,
+          "disconnectedRequests": 4,
+          "uniqueAssets": 2,
+          "completedAfterDisconnect": 2,
+          "lastFirstCompleteMs": 21446
+        }
+      ],
+      "approxBufferMsOnAppClock": {
+        "7000": 8482,
+        "11000": 7480,
+        "19000": 3519,
+        "21000": 1725
+      },
+      "cappedPlayback": {
+        "startMs": 4046,
+        "endMs": 22035,
+        "rebuffers": 0,
+        "rebufferMs": 0,
+        "minBufferMs": 965,
+        "peakBufferMs": 8533,
+        "samples": 88,
+        "beforeWindowMs": 871,
+        "exitMs": 858,
+        "peakBeforeFirstUnderrunMs": 8533
+      },
+      "firstPlayingLow": {
+        "elapsedMs": 3882,
+        "positionMs": 2405,
+        "bufferMs": 4595,
+        "rebufferMs": 871
+      }
+    },
+    "dip-fix/hls-refill": {
+      "entryPassed": true,
+      "commands": [
+        {
+          "elapsedMs": 2840,
+          "command": "limit",
+          "rejected": null,
+          "positionMs": 2177
+        },
+        {
+          "elapsedMs": 8013,
+          "command": "excludeAll",
+          "rejected": "policy.unsupported",
+          "positionMs": 6208
+        },
+        {
+          "elapsedMs": 14014,
+          "command": "bitrate",
+          "rejected": "policy.unsupported",
+          "positionMs": 12229
+        },
+        {
+          "elapsedMs": 14017,
+          "command": "overLimit",
+          "rejected": "policy.unsupported",
+          "positionMs": 12229
+        },
+        {
+          "elapsedMs": 17950,
+          "command": "fixLow",
+          "rejected": null,
+          "positionMs": 16356
+        },
+        {
+          "elapsedMs": 23746,
+          "command": "auto",
+          "rejected": null,
+          "positionMs": 22153
+        },
+        {
+          "elapsedMs": 23748,
+          "command": "clear",
+          "rejected": null,
+          "positionMs": 22153
+        }
+      ],
+      "errors": [],
+      "endMs": 40140,
+      "lastStatus": "completed",
+      "samples": 203,
+      "rebuffers": 2,
+      "rebufferMs": 1608,
+      "phases": [
+        {
+          "samples": 12,
+          "positionsMs": [
+            0,
+            2177
+          ],
+          "distinctPictures": 12,
+          "missingSelection": 0,
+          "audioSelected": 12,
+          "visibleWidths": [
+            640
+          ],
+          "automaticSamples": 12,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 0
+        },
+        {
+          "samples": 25,
+          "positionsMs": [
+            2224,
+            6208
+          ],
+          "distinctPictures": 22,
+          "missingSelection": 0,
+          "audioSelected": 25,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 25,
+          "rebufferDeltaMs": 892,
+          "cumulativeRebuffers": 1
+        },
+        {
+          "samples": 29,
+          "positionsMs": [
+            6462,
+            12229
+          ],
+          "distinctPictures": 29,
+          "missingSelection": 0,
+          "audioSelected": 29,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 29,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 1
+        },
+        {
+          "samples": 19,
+          "positionsMs": [
+            12480,
+            16243
+          ],
+          "distinctPictures": 19,
+          "missingSelection": 0,
+          "audioSelected": 19,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 19,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 1
+        },
+        {
+          "samples": 28,
+          "positionsMs": [
+            16493,
+            22015
+          ],
+          "distinctPictures": 28,
+          "missingSelection": 0,
+          "audioSelected": 28,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 0,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 1
+        },
+        {
+          "samples": 90,
+          "positionsMs": [
+            22153,
+            40140
+          ],
+          "distinctPictures": 72,
+          "missingSelection": 0,
+          "audioSelected": 90,
+          "visibleWidths": [
+            320,
+            640
+          ],
+          "automaticSamples": 90,
+          "rebufferDeltaMs": 716,
+          "cumulativeRebuffers": 2
+        }
+      ],
+      "afterConflictUntilClear": {
+        "samples": 76,
+        "positionsMs": [
+          6462,
+          22015
+        ],
+        "distinctPictures": 66,
+        "missingSelection": 0,
+        "audioSelected": 76,
+        "visibleWidths": [
+          320
+        ],
+        "automaticSamples": 48
+      },
+      "requests": 155,
+      "disconnects": 8,
+      "profileSha256": "fc31eaa7e01369fcee9b35d87346270f980c5caad2cd9a424e02b8c003ec3993",
+      "retryEvents": 8,
+      "serverClean": true,
+      "completedRequestsStartedBefore24s": {
+        "count": 98,
+        "scheduledMs": 12252,
+        "actualMs": 15808,
+        "excessMs": 3557,
+        "peakExcessMs": 224
+      },
+      "pictures": [
+        12,
+        21,
+        29,
+        19,
+        28,
+        33
+      ],
+      "profile": "weak-dip-refill-v1",
+      "totalBodyBytes": 2343478,
+      "deliveredBefore7KiB": 986,
+      "latestLowSegmentEndSec": {
+        "7": 14,
+        "24": 23
+      },
+      "faults": [
+        {
+          "serverMs": 11000,
+          "disconnectedRequests": 4,
+          "uniqueAssets": 2,
+          "completedAfterDisconnect": 2,
+          "lastFirstCompleteMs": 13780
+        },
+        {
+          "serverMs": 19000,
+          "disconnectedRequests": 4,
+          "uniqueAssets": 2,
+          "completedAfterDisconnect": 2,
+          "lastFirstCompleteMs": 21238
+        }
+      ],
+      "approxBufferMsOnAppClock": {
+        "7000": 8789,
+        "11000": 7780,
+        "19000": 4020,
+        "21000": 2263
+      },
+      "cappedPlayback": {
+        "startMs": 4201,
+        "endMs": 22015,
+        "rebuffers": 0,
+        "rebufferMs": 0,
+        "minBufferMs": 1214,
+        "peakBufferMs": 8811,
+        "samples": 87,
+        "beforeWindowMs": 892,
+        "exitMs": 716,
+        "peakBeforeFirstUnderrunMs": 8811
+      },
+      "firstPlayingLow": {
+        "elapsedMs": 4083,
+        "positionMs": 2433,
+        "bufferMs": 5567,
+        "rebufferMs": 892
+      }
+    },
+    "early-fix/dash-refill": {
+      "entryPassed": false,
+      "commands": [
+        {
+          "elapsedMs": 2994,
+          "command": "limit",
+          "rejected": null,
+          "positionMs": 2244
+        },
+        {
+          "elapsedMs": 8174,
+          "command": "excludeAll",
+          "rejected": "policy.unsupported",
+          "positionMs": 6101
+        },
+        {
+          "elapsedMs": 16227,
+          "command": "bitrate",
+          "rejected": "policy.unsupported",
+          "positionMs": 12042
+        },
+        {
+          "elapsedMs": 16230,
+          "command": "overLimit",
+          "rejected": "policy.unsupported",
+          "positionMs": 12042
+        },
+        {
+          "elapsedMs": 23072,
+          "command": "fixLow",
+          "rejected": null,
+          "positionMs": 16120
+        },
+        {
+          "elapsedMs": 29267,
+          "command": "auto",
+          "rejected": null,
+          "positionMs": 22320
+        },
+        {
+          "elapsedMs": 29268,
+          "command": "clear",
+          "rejected": null,
+          "positionMs": 22320
+        }
+      ],
+      "errors": [
+        {
+          "elapsedMs": 47153,
+          "error": "StateError",
+          "stage": "refill underrun",
+          "status": "completed",
+          "positionMs": 40000,
+          "code": null
+        }
+      ],
+      "endMs": 40000,
+      "lastStatus": "completed",
+      "samples": 225,
+      "rebuffers": 4,
+      "rebufferMs": 7235,
+      "phases": [
+        {
+          "samples": 13,
+          "positionsMs": [
+            0,
+            2244
+          ],
+          "distinctPictures": 13,
+          "missingSelection": 0,
+          "audioSelected": 13,
+          "visibleWidths": [
+            640
+          ],
+          "automaticSamples": 13,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 0
+        },
+        {
+          "samples": 25,
+          "positionsMs": [
+            2504,
+            6101
+          ],
+          "distinctPictures": 19,
+          "missingSelection": 0,
+          "audioSelected": 25,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 25,
+          "rebufferDeltaMs": 1532,
+          "cumulativeRebuffers": 1
+        },
+        {
+          "samples": 39,
+          "positionsMs": [
+            6359,
+            12042
+          ],
+          "distinctPictures": 27,
+          "missingSelection": 0,
+          "audioSelected": 39,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 39,
+          "rebufferDeltaMs": 2362,
+          "cumulativeRebuffers": 2
+        },
+        {
+          "samples": 33,
+          "positionsMs": [
+            12251,
+            16039
+          ],
+          "distinctPictures": 20,
+          "missingSelection": 0,
+          "audioSelected": 33,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 33,
+          "rebufferDeltaMs": 3007,
+          "cumulativeRebuffers": 3
+        },
+        {
+          "samples": 30,
+          "positionsMs": [
+            16167,
+            22193
+          ],
+          "distinctPictures": 30,
+          "missingSelection": 0,
+          "audioSelected": 30,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 0,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 3
+        },
+        {
+          "samples": 85,
+          "positionsMs": [
+            22377,
+            40000
+          ],
+          "distinctPictures": 52,
+          "missingSelection": 0,
+          "audioSelected": 85,
+          "visibleWidths": [
+            640
+          ],
+          "automaticSamples": 85,
+          "rebufferDeltaMs": 334,
+          "cumulativeRebuffers": 4
+        }
+      ],
+      "afterConflictUntilClear": {
+        "samples": 102,
+        "positionsMs": [
+          6359,
+          22193
+        ],
+        "distinctPictures": 62,
+        "missingSelection": 0,
+        "audioSelected": 102,
+        "visibleWidths": [
+          320
+        ],
+        "automaticSamples": 72
+      },
+      "requests": 166,
+      "disconnects": 6,
+      "profileSha256": "dec4033f0b36ca33772c11d2c8acd5c3ac94c2c8439b27094e6ee7ea56bcc162",
+      "retryEvents": 6,
+      "serverClean": true,
+      "completedRequestsStartedBefore24s": {
+        "count": 72,
+        "scheduledMs": 12823,
+        "actualMs": 16456,
+        "excessMs": 3633,
+        "peakExcessMs": 240
+      },
+      "pictures": [
+        13,
+        17,
+        26,
+        19,
+        30,
+        31
+      ],
+      "profile": "weak-early-refill-v1",
+      "totalBodyBytes": 2709714,
+      "deliveredBefore7KiB": 768,
+      "latestLowSegmentEndSec": {
+        "7": 8,
+        "24": 17
+      },
+      "faults": [
+        {
+          "serverMs": 11000,
+          "disconnectedRequests": 4,
+          "uniqueAssets": 2,
+          "completedAfterDisconnect": 2,
+          "lastFirstCompleteMs": 13938
+        },
+        {
+          "serverMs": 19000,
+          "disconnectedRequests": 2,
+          "uniqueAssets": 1,
+          "completedAfterDisconnect": 1,
+          "lastFirstCompleteMs": 21489
+        }
+      ],
+      "approxBufferMsOnAppClock": {
+        "7000": 3149,
+        "11000": 1883,
+        "19000": 239,
+        "21000": 141
+      },
+      "cappedPlayback": {
+        "startMs": 4093,
+        "endMs": 22193,
+        "rebuffers": 2,
+        "rebufferMs": 5369,
+        "minBufferMs": 58,
+        "peakBufferMs": 10798,
+        "samples": 113,
+        "beforeWindowMs": 1532,
+        "exitMs": 334,
+        "peakBeforeFirstUnderrunMs": 3149
+      },
+      "firstPlayingLow": {
+        "elapsedMs": 4656,
+        "positionMs": 2560,
+        "bufferMs": 3023,
+        "rebufferMs": 1532
+      }
+    },
+    "early-fix/hls-refill": {
+      "entryPassed": false,
+      "commands": [
+        {
+          "elapsedMs": 2920,
+          "command": "limit",
+          "rejected": null,
+          "positionMs": 2129
+        },
+        {
+          "elapsedMs": 8513,
+          "command": "excludeAll",
+          "rejected": "policy.unsupported",
+          "positionMs": 6039
+        },
+        {
+          "elapsedMs": 14515,
+          "command": "bitrate",
+          "rejected": "policy.unsupported",
+          "positionMs": 12058
+        },
+        {
+          "elapsedMs": 14518,
+          "command": "overLimit",
+          "rejected": "policy.unsupported",
+          "positionMs": 12058
+        },
+        {
+          "elapsedMs": 23827,
+          "command": "fixLow",
+          "rejected": null,
+          "positionMs": 16473
+        },
+        {
+          "elapsedMs": 29407,
+          "command": "auto",
+          "rejected": null,
+          "positionMs": 22074
+        },
+        {
+          "elapsedMs": 29409,
+          "command": "clear",
+          "rejected": null,
+          "positionMs": 22074
+        }
+      ],
+      "errors": [
+        {
+          "elapsedMs": 47974,
+          "error": "StateError",
+          "stage": "refill underrun",
+          "status": "completed",
+          "positionMs": 40143,
+          "code": null
+        }
+      ],
+      "endMs": 40143,
+      "lastStatus": "completed",
+      "samples": 228,
+      "rebuffers": 4,
+      "rebufferMs": 7301,
+      "phases": [
+        {
+          "samples": 12,
+          "positionsMs": [
+            0,
+            2129
+          ],
+          "distinctPictures": 12,
+          "missingSelection": 0,
+          "audioSelected": 12,
+          "visibleWidths": [
+            640
+          ],
+          "automaticSamples": 12,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 0
+        },
+        {
+          "samples": 27,
+          "positionsMs": [
+            2249,
+            6039
+          ],
+          "distinctPictures": 20,
+          "missingSelection": 0,
+          "audioSelected": 27,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 27,
+          "rebufferDeltaMs": 1538,
+          "cumulativeRebuffers": 1
+        },
+        {
+          "samples": 29,
+          "positionsMs": [
+            6291,
+            12058
+          ],
+          "distinctPictures": 28,
+          "missingSelection": 0,
+          "audioSelected": 29,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 29,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 1
+        },
+        {
+          "samples": 45,
+          "positionsMs": [
+            12305,
+            16243
+          ],
+          "distinctPictures": 20,
+          "missingSelection": 0,
+          "audioSelected": 45,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 45,
+          "rebufferDeltaMs": 5444,
+          "cumulativeRebuffers": 3
+        },
+        {
+          "samples": 27,
+          "positionsMs": [
+            16518,
+            22038
+          ],
+          "distinctPictures": 27,
+          "missingSelection": 0,
+          "audioSelected": 27,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 0,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 3
+        },
+        {
+          "samples": 88,
+          "positionsMs": [
+            22077,
+            40143
+          ],
+          "distinctPictures": 59,
+          "missingSelection": 0,
+          "audioSelected": 88,
+          "visibleWidths": [
+            320,
+            640
+          ],
+          "automaticSamples": 88,
+          "rebufferDeltaMs": 319,
+          "cumulativeRebuffers": 4
+        }
+      ],
+      "afterConflictUntilClear": {
+        "samples": 101,
+        "positionsMs": [
+          6291,
+          22038
+        ],
+        "distinctPictures": 67,
+        "missingSelection": 0,
+        "audioSelected": 101,
+        "visibleWidths": [
+          320
+        ],
+        "automaticSamples": 74
+      },
+      "requests": 176,
+      "disconnects": 6,
+      "profileSha256": "dec4033f0b36ca33772c11d2c8acd5c3ac94c2c8439b27094e6ee7ea56bcc162",
+      "retryEvents": 6,
+      "serverClean": true,
+      "completedRequestsStartedBefore24s": {
+        "count": 81,
+        "scheduledMs": 12532,
+        "actualMs": 16283,
+        "excessMs": 3751,
+        "peakExcessMs": 246
+      },
+      "pictures": [
+        12,
+        19,
+        28,
+        18,
+        27,
+        36
+      ],
+      "profile": "weak-early-refill-v1",
+      "totalBodyBytes": 2727724,
+      "deliveredBefore7KiB": 801,
+      "latestLowSegmentEndSec": {
+        "7": 9,
+        "24": 18
+      },
+      "faults": [
+        {
+          "serverMs": 11000,
+          "disconnectedRequests": 2,
+          "uniqueAssets": 1,
+          "completedAfterDisconnect": 1,
+          "lastFirstCompleteMs": 13151
+        },
+        {
+          "serverMs": 19000,
+          "disconnectedRequests": 4,
+          "uniqueAssets": 2,
+          "completedAfterDisconnect": 2,
+          "lastFirstCompleteMs": 20751
+        }
+      ],
+      "approxBufferMsOnAppClock": {
+        "7000": 3965,
+        "11000": 2658,
+        "19000": 1847,
+        "21000": 35
+      },
+      "cappedPlayback": {
+        "startMs": 4031,
+        "endMs": 22038,
+        "rebuffers": 2,
+        "rebufferMs": 5444,
+        "minBufferMs": 35,
+        "peakBufferMs": 10702,
+        "samples": 112,
+        "beforeWindowMs": 1538,
+        "exitMs": 319,
+        "peakBeforeFirstUnderrunMs": 4211
+      },
+      "firstPlayingLow": {
+        "elapsedMs": 4991,
+        "positionMs": 2506,
+        "bufferMs": 3494,
+        "rebufferMs": 1538
+      }
+    },
+    "standard/dash-refill": {
+      "entryPassed": true,
+      "commands": [
+        {
+          "elapsedMs": 2830,
+          "command": "limit",
+          "rejected": null,
+          "positionMs": 2213
+        },
+        {
+          "elapsedMs": 7591,
+          "command": "excludeAll",
+          "rejected": "policy.unsupported",
+          "positionMs": 6207
+        },
+        {
+          "elapsedMs": 13581,
+          "command": "bitrate",
+          "rejected": "policy.unsupported",
+          "positionMs": 12044
+        },
+        {
+          "elapsedMs": 13583,
+          "command": "overLimit",
+          "rejected": "policy.unsupported",
+          "positionMs": 12044
+        },
+        {
+          "elapsedMs": 17518,
+          "command": "fixLow",
+          "rejected": null,
+          "positionMs": 16151
+        },
+        {
+          "elapsedMs": 23542,
+          "command": "auto",
+          "rejected": null,
+          "positionMs": 22181
+        },
+        {
+          "elapsedMs": 23544,
+          "command": "clear",
+          "rejected": null,
+          "positionMs": 22181
+        }
+      ],
+      "errors": [],
+      "endMs": 40000,
+      "lastStatus": "completed",
+      "samples": 200,
+      "rebuffers": 2,
+      "rebufferMs": 1630,
+      "phases": [
+        {
+          "samples": 12,
+          "positionsMs": [
+            0,
+            2213
+          ],
+          "distinctPictures": 12,
+          "missingSelection": 0,
+          "audioSelected": 12,
+          "visibleWidths": [
+            640
+          ],
+          "automaticSamples": 12,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 0
+        },
+        {
+          "samples": 23,
+          "positionsMs": [
+            2303,
+            6207
+          ],
+          "distinctPictures": 19,
+          "missingSelection": 0,
+          "audioSelected": 23,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 23,
+          "rebufferDeltaMs": 887,
+          "cumulativeRebuffers": 1
+        },
+        {
+          "samples": 29,
+          "positionsMs": [
+            6207,
+            12044
+          ],
+          "distinctPictures": 29,
+          "missingSelection": 0,
+          "audioSelected": 29,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 29,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 1
+        },
+        {
+          "samples": 19,
+          "positionsMs": [
+            12233,
+            16028
+          ],
+          "distinctPictures": 19,
+          "missingSelection": 0,
+          "audioSelected": 19,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 19,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 1
+        },
+        {
+          "samples": 29,
+          "positionsMs": [
+            16244,
+            22022
+          ],
+          "distinctPictures": 29,
+          "missingSelection": 0,
+          "audioSelected": 29,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 0,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 1
+        },
+        {
+          "samples": 88,
+          "positionsMs": [
+            22251,
+            40000
+          ],
+          "distinctPictures": 68,
+          "missingSelection": 0,
+          "audioSelected": 88,
+          "visibleWidths": [
+            320,
+            640
+          ],
+          "automaticSamples": 88,
+          "rebufferDeltaMs": 743,
+          "cumulativeRebuffers": 2
+        }
+      ],
+      "afterConflictUntilClear": {
+        "samples": 77,
+        "positionsMs": [
+          6207,
+          22022
+        ],
+        "distinctPictures": 67,
+        "missingSelection": 0,
+        "audioSelected": 77,
+        "visibleWidths": [
+          320
+        ],
+        "automaticSamples": 48
+      },
+      "requests": 154,
+      "disconnects": 8,
+      "profileSha256": "38fdd6131e1199eeee1016ef3c0b132559b0d10f35852418092ff3e5d74245ff",
+      "retryEvents": 8,
+      "serverClean": true,
+      "completedRequestsStartedBefore24s": {
+        "count": 100,
+        "scheduledMs": 10613,
+        "actualMs": 14536,
+        "excessMs": 3923,
+        "peakExcessMs": 280
+      },
+      "pictures": [
+        12,
+        18,
+        28,
+        18,
+        29,
+        30
+      ],
+      "profile": "weak-repeat-disconnect-v1",
+      "totalBodyBytes": 2421379,
+      "deliveredBefore7KiB": 1035,
+      "latestLowSegmentEndSec": {
+        "7": 16,
+        "24": 27
+      },
+      "faults": [
+        {
+          "serverMs": 11000,
+          "disconnectedRequests": 4,
+          "uniqueAssets": 2,
+          "completedAfterDisconnect": 2,
+          "lastFirstCompleteMs": 13452
+        },
+        {
+          "serverMs": 19000,
+          "disconnectedRequests": 4,
+          "uniqueAssets": 2,
+          "completedAfterDisconnect": 2,
+          "lastFirstCompleteMs": 21013
+        }
+      ],
+      "approxBufferMsOnAppClock": {
+        "7000": 10539,
+        "11000": 9276,
+        "19000": 6873,
+        "21000": 5493
+      },
+      "cappedPlayback": {
+        "startMs": 4037,
+        "endMs": 22022,
+        "rebuffers": 0,
+        "rebufferMs": 0,
+        "minBufferMs": 4898,
+        "peakBufferMs": 10792,
+        "samples": 88,
+        "beforeWindowMs": 887,
+        "exitMs": 743,
+        "peakBeforeFirstUnderrunMs": 10792
+      },
+      "firstPlayingLow": {
+        "elapsedMs": 3868,
+        "positionMs": 2374,
+        "bufferMs": 4501,
+        "rebufferMs": 887
+      }
+    },
+    "standard/dash-pin": {
+      "entryPassed": true,
+      "commands": [
+        {
+          "elapsedMs": 2748,
+          "command": "fixHigh",
+          "rejected": null,
+          "positionMs": 2233
+        },
+        {
+          "elapsedMs": 6882,
+          "command": "conflict",
+          "rejected": "policy.unsupported",
+          "positionMs": 6068
+        },
+        {
+          "elapsedMs": 12880,
+          "command": "auto",
+          "rejected": null,
+          "positionMs": 12147
+        },
+        {
+          "elapsedMs": 18677,
+          "command": "limit",
+          "rejected": null,
+          "positionMs": 16026
+        },
+        {
+          "elapsedMs": 27770,
+          "command": "clear",
+          "rejected": null,
+          "positionMs": 22151
+        }
+      ],
+      "errors": [],
+      "endMs": 40000,
+      "lastStatus": "completed",
+      "samples": 219,
+      "rebuffers": 4,
+      "rebufferMs": 5732,
+      "phases": [
+        {
+          "samples": 12,
+          "positionsMs": [
+            0,
+            2029
+          ],
+          "distinctPictures": 12,
+          "missingSelection": 0,
+          "audioSelected": 12,
+          "visibleWidths": [
+            640
+          ],
+          "automaticSamples": 12,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 0
+        },
+        {
+          "samples": 20,
+          "positionsMs": [
+            2290,
+            6068
+          ],
+          "distinctPictures": 20,
+          "missingSelection": 0,
+          "audioSelected": 20,
+          "visibleWidths": [
+            640
+          ],
+          "automaticSamples": 0,
+          "rebufferDeltaMs": 302,
+          "cumulativeRebuffers": 1
+        },
+        {
+          "samples": 29,
+          "positionsMs": [
+            6319,
+            12095
+          ],
+          "distinctPictures": 28,
+          "missingSelection": 0,
+          "audioSelected": 29,
+          "visibleWidths": [
+            640
+          ],
+          "automaticSamples": 0,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 1
+        },
+        {
+          "samples": 28,
+          "positionsMs": [
+            12175,
+            16005
+          ],
+          "distinctPictures": 19,
+          "missingSelection": 0,
+          "audioSelected": 28,
+          "visibleWidths": [
+            320,
+            640
+          ],
+          "automaticSamples": 28,
+          "rebufferDeltaMs": 2144,
+          "cumulativeRebuffers": 2
+        },
+        {
+          "samples": 44,
+          "positionsMs": [
+            16059,
+            22151
+          ],
+          "distinctPictures": 29,
+          "missingSelection": 0,
+          "audioSelected": 44,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 44,
+          "rebufferDeltaMs": 2965,
+          "cumulativeRebuffers": 3
+        },
+        {
+          "samples": 86,
+          "positionsMs": [
+            22350,
+            40000
+          ],
+          "distinctPictures": 56,
+          "missingSelection": 0,
+          "audioSelected": 86,
+          "visibleWidths": [
+            640
+          ],
+          "automaticSamples": 86,
+          "rebufferDeltaMs": 321,
+          "cumulativeRebuffers": 4
+        }
+      ],
+      "afterConflictUntilClear": {
+        "samples": 101,
+        "positionsMs": [
+          6319,
+          22151
+        ],
+        "distinctPictures": 67,
+        "missingSelection": 0,
+        "audioSelected": 101,
+        "visibleWidths": [
+          320,
+          640
+        ],
+        "automaticSamples": 72
+      },
+      "requests": 172,
+      "disconnects": 5,
+      "profileSha256": "38fdd6131e1199eeee1016ef3c0b132559b0d10f35852418092ff3e5d74245ff",
+      "retryEvents": 4,
+      "serverClean": true,
+      "completedRequestsStartedBefore24s": {
+        "count": 82,
+        "scheduledMs": 9293,
+        "actualMs": 12713,
+        "excessMs": 3420,
+        "peakExcessMs": 239
+      },
+      "pictures": [
+        12,
+        19,
+        27,
+        17,
+        27,
+        31
+      ],
+      "profile": "weak-repeat-disconnect-v1",
+      "totalBodyBytes": 3090293,
+      "deliveredBefore7KiB": 1153,
+      "faults": [
+        {
+          "serverMs": 11000,
+          "disconnectedRequests": 2,
+          "uniqueAssets": 1,
+          "completedAfterDisconnect": 1,
+          "lastFirstCompleteMs": 12775
+        },
+        {
+          "serverMs": 19000,
+          "disconnectedRequests": 3,
+          "uniqueAssets": 2,
+          "completedAfterDisconnect": 2,
+          "lastFirstCompleteMs": 22115
+        }
+      ],
+      "approxBufferMsOnAppClock": {
+        "7000": 5670,
+        "11000": 3583,
+        "19000": 0,
+        "21000": 232
+      }
+    },
+    "standard/dash-fast": {
+      "entryPassed": true,
+      "commands": [],
+      "errors": [],
+      "endMs": 40000,
+      "lastStatus": "completed",
+      "samples": 130,
+      "rebuffers": 0,
+      "rebufferMs": 0,
+      "phases": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "afterConflictUntilClear": null,
+      "requests": 117,
+      "disconnects": 4,
+      "profileSha256": "38fdd6131e1199eeee1016ef3c0b132559b0d10f35852418092ff3e5d74245ff",
+      "retryEvents": 4,
+      "serverClean": true,
+      "completedRequestsStartedBefore24s": {
+        "count": 88,
+        "scheduledMs": 11193,
+        "actualMs": 14692,
+        "excessMs": 3500,
+        "peakExcessMs": 256
+      },
+      "changes": [
+        640,
+        320,
+        640
+      ],
+      "visible": 125,
+      "mismatches": 0,
+      "profile": "weak-repeat-disconnect-v1",
+      "totalBodyBytes": 2085316,
+      "deliveredBefore7KiB": 1169,
+      "faults": [
+        {
+          "serverMs": 11000,
+          "disconnectedRequests": 2,
+          "uniqueAssets": 1,
+          "completedAfterDisconnect": 1,
+          "lastFirstCompleteMs": 13994
+        },
+        {
+          "serverMs": 19000,
+          "disconnectedRequests": 2,
+          "uniqueAssets": 1,
+          "completedAfterDisconnect": 1,
+          "lastFirstCompleteMs": 21263
+        }
+      ],
+      "approxBufferMsOnAppClock": {
+        "7000": 12105,
+        "11000": 9250,
+        "19000": 4066,
+        "21000": 2045
+      }
+    },
+    "standard/hls-refill": {
+      "entryPassed": true,
+      "commands": [
+        {
+          "elapsedMs": 2947,
+          "command": "limit",
+          "rejected": null,
+          "positionMs": 2082
+        },
+        {
+          "elapsedMs": 7914,
+          "command": "excludeAll",
+          "rejected": "policy.unsupported",
+          "positionMs": 6122
+        },
+        {
+          "elapsedMs": 13915,
+          "command": "bitrate",
+          "rejected": "policy.unsupported",
+          "positionMs": 12143
+        },
+        {
+          "elapsedMs": 13919,
+          "command": "overLimit",
+          "rejected": "policy.unsupported",
+          "positionMs": 12143
+        },
+        {
+          "elapsedMs": 17854,
+          "command": "fixLow",
+          "rejected": null,
+          "positionMs": 16160
+        },
+        {
+          "elapsedMs": 24044,
+          "command": "auto",
+          "rejected": null,
+          "positionMs": 22359
+        },
+        {
+          "elapsedMs": 24046,
+          "command": "clear",
+          "rejected": null,
+          "positionMs": 22359
+        }
+      ],
+      "errors": [],
+      "endMs": 40148,
+      "lastStatus": "completed",
+      "samples": 201,
+      "rebuffers": 2,
+      "rebufferMs": 1167,
+      "phases": [
+        {
+          "samples": 12,
+          "positionsMs": [
+            0,
+            2082
+          ],
+          "distinctPictures": 12,
+          "missingSelection": 0,
+          "audioSelected": 12,
+          "visibleWidths": [
+            640
+          ],
+          "automaticSamples": 12,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 0
+        },
+        {
+          "samples": 24,
+          "positionsMs": [
+            2240,
+            6122
+          ],
+          "distinctPictures": 21,
+          "missingSelection": 0,
+          "audioSelected": 24,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 24,
+          "rebufferDeltaMs": 918,
+          "cumulativeRebuffers": 1
+        },
+        {
+          "samples": 29,
+          "positionsMs": [
+            6376,
+            12143
+          ],
+          "distinctPictures": 29,
+          "missingSelection": 0,
+          "audioSelected": 29,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 29,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 1
+        },
+        {
+          "samples": 19,
+          "positionsMs": [
+            12392,
+            16149
+          ],
+          "distinctPictures": 19,
+          "missingSelection": 0,
+          "audioSelected": 19,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 19,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 1
+        },
+        {
+          "samples": 30,
+          "positionsMs": [
+            16160,
+            22169
+          ],
+          "distinctPictures": 30,
+          "missingSelection": 0,
+          "audioSelected": 30,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 0,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 1
+        },
+        {
+          "samples": 87,
+          "positionsMs": [
+            22359,
+            40148
+          ],
+          "distinctPictures": 73,
+          "missingSelection": 0,
+          "audioSelected": 87,
+          "visibleWidths": [
+            320,
+            640
+          ],
+          "automaticSamples": 87,
+          "rebufferDeltaMs": 249,
+          "cumulativeRebuffers": 2
+        }
+      ],
+      "afterConflictUntilClear": {
+        "samples": 78,
+        "positionsMs": [
+          6376,
+          22169
+        ],
+        "distinctPictures": 69,
+        "missingSelection": 0,
+        "audioSelected": 78,
+        "visibleWidths": [
+          320
+        ],
+        "automaticSamples": 48
+      },
+      "requests": 166,
+      "disconnects": 8,
+      "profileSha256": "38fdd6131e1199eeee1016ef3c0b132559b0d10f35852418092ff3e5d74245ff",
+      "retryEvents": 8,
+      "serverClean": true,
+      "completedRequestsStartedBefore24s": {
+        "count": 105,
+        "scheduledMs": 9852,
+        "actualMs": 13694,
+        "excessMs": 3842,
+        "peakExcessMs": 293
+      },
+      "pictures": [
+        12,
+        20,
+        29,
+        19,
+        30,
+        38
+      ],
+      "profile": "weak-repeat-disconnect-v1",
+      "totalBodyBytes": 2481714,
+      "deliveredBefore7KiB": 1043,
+      "latestLowSegmentEndSec": {
+        "7": 16,
+        "24": 27
+      },
+      "faults": [
+        {
+          "serverMs": 11000,
+          "disconnectedRequests": 4,
+          "uniqueAssets": 2,
+          "completedAfterDisconnect": 2,
+          "lastFirstCompleteMs": 12838
+        },
+        {
+          "serverMs": 19000,
+          "disconnectedRequests": 4,
+          "uniqueAssets": 2,
+          "completedAfterDisconnect": 2,
+          "lastFirstCompleteMs": 21163
+        }
+      ],
+      "approxBufferMsOnAppClock": {
+        "7000": 10626,
+        "11000": 9617,
+        "19000": 6624,
+        "21000": 4984
+      },
+      "cappedPlayback": {
+        "startMs": 4119,
+        "endMs": 22169,
+        "rebuffers": 0,
+        "rebufferMs": 0,
+        "minBufferMs": 4810,
+        "peakBufferMs": 10626,
+        "samples": 89,
+        "beforeWindowMs": 918,
+        "exitMs": 249,
+        "peakBeforeFirstUnderrunMs": 10626
+      },
+      "firstPlayingLow": {
+        "elapsedMs": 4190,
+        "positionMs": 2322,
+        "bufferMs": 4991,
+        "rebufferMs": 918
+      }
+    },
+    "standard/hls-pin": {
+      "entryPassed": true,
+      "commands": [
+        {
+          "elapsedMs": 2848,
+          "command": "fixHigh",
+          "rejected": null,
+          "positionMs": 2229
+        },
+        {
+          "elapsedMs": 7397,
+          "command": "conflict",
+          "rejected": "policy.unsupported",
+          "positionMs": 6200
+        },
+        {
+          "elapsedMs": 13399,
+          "command": "auto",
+          "rejected": null,
+          "positionMs": 12285
+        },
+        {
+          "elapsedMs": 19194,
+          "command": "limit",
+          "rejected": null,
+          "positionMs": 16038
+        },
+        {
+          "elapsedMs": 28301,
+          "command": "clear",
+          "rejected": null,
+          "positionMs": 22023
+        }
+      ],
+      "errors": [],
+      "endMs": 40140,
+      "lastStatus": "completed",
+      "samples": 223,
+      "rebuffers": 4,
+      "rebufferMs": 5508,
+      "phases": [
+        {
+          "samples": 12,
+          "positionsMs": [
+            0,
+            2174
+          ],
+          "distinctPictures": 12,
+          "missingSelection": 0,
+          "audioSelected": 12,
+          "visibleWidths": [
+            640
+          ],
+          "automaticSamples": 12,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 0
+        },
+        {
+          "samples": 22,
+          "positionsMs": [
+            2229,
+            6200
+          ],
+          "distinctPictures": 22,
+          "missingSelection": 0,
+          "audioSelected": 22,
+          "visibleWidths": [
+            640
+          ],
+          "automaticSamples": 0,
+          "rebufferDeltaMs": 351,
+          "cumulativeRebuffers": 1
+        },
+        {
+          "samples": 29,
+          "positionsMs": [
+            6444,
+            12216
+          ],
+          "distinctPictures": 29,
+          "missingSelection": 0,
+          "audioSelected": 29,
+          "visibleWidths": [
+            640
+          ],
+          "automaticSamples": 0,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 1
+        },
+        {
+          "samples": 28,
+          "positionsMs": [
+            12285,
+            16038
+          ],
+          "distinctPictures": 21,
+          "missingSelection": 0,
+          "audioSelected": 28,
+          "visibleWidths": [
+            320,
+            640
+          ],
+          "automaticSamples": 28,
+          "rebufferDeltaMs": 1875,
+          "cumulativeRebuffers": 2
+        },
+        {
+          "samples": 44,
+          "positionsMs": [
+            16141,
+            22023
+          ],
+          "distinctPictures": 30,
+          "missingSelection": 0,
+          "audioSelected": 44,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 44,
+          "rebufferDeltaMs": 2939,
+          "cumulativeRebuffers": 3
+        },
+        {
+          "samples": 88,
+          "positionsMs": [
+            22210,
+            40140
+          ],
+          "distinctPictures": 54,
+          "missingSelection": 0,
+          "audioSelected": 88,
+          "visibleWidths": [
+            320,
+            640
+          ],
+          "automaticSamples": 88,
+          "rebufferDeltaMs": 343,
+          "cumulativeRebuffers": 4
+        }
+      ],
+      "afterConflictUntilClear": {
+        "samples": 101,
+        "positionsMs": [
+          6444,
+          22023
+        ],
+        "distinctPictures": 69,
+        "missingSelection": 0,
+        "audioSelected": 101,
+        "visibleWidths": [
+          320,
+          640
+        ],
+        "automaticSamples": 72
+      },
+      "requests": 190,
+      "disconnects": 10,
+      "profileSha256": "38fdd6131e1199eeee1016ef3c0b132559b0d10f35852418092ff3e5d74245ff",
+      "retryEvents": 10,
+      "serverClean": true,
+      "completedRequestsStartedBefore24s": {
+        "count": 89,
+        "scheduledMs": 10304,
+        "actualMs": 13976,
+        "excessMs": 3672,
+        "peakExcessMs": 465
+      },
+      "pictures": [
+        12,
+        21,
+        29,
+        19,
+        29,
+        38
+      ],
+      "profile": "weak-repeat-disconnect-v1",
+      "totalBodyBytes": 3101792,
+      "deliveredBefore7KiB": 1087,
+      "faults": [
+        {
+          "serverMs": 11000,
+          "disconnectedRequests": 4,
+          "uniqueAssets": 2,
+          "completedAfterDisconnect": 1,
+          "lastFirstCompleteMs": 13153
+        },
+        {
+          "serverMs": 19000,
+          "disconnectedRequests": 6,
+          "uniqueAssets": 4,
+          "completedAfterDisconnect": 4,
+          "lastFirstCompleteMs": 21649
+        }
+      ],
+      "approxBufferMsOnAppClock": {
+        "7000": 5287,
+        "11000": 3063,
+        "19000": 332,
+        "21000": 0
+      }
+    },
+    "standard/hls-fast": {
+      "entryPassed": true,
+      "commands": [],
+      "errors": [],
+      "endMs": 40099,
+      "lastStatus": "completed",
+      "samples": 131,
+      "rebuffers": 0,
+      "rebufferMs": 0,
+      "phases": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "afterConflictUntilClear": null,
+      "requests": 124,
+      "disconnects": 6,
+      "profileSha256": "38fdd6131e1199eeee1016ef3c0b132559b0d10f35852418092ff3e5d74245ff",
+      "retryEvents": 6,
+      "serverClean": true,
+      "completedRequestsStartedBefore24s": {
+        "count": 94,
+        "scheduledMs": 11121,
+        "actualMs": 15041,
+        "excessMs": 3921,
+        "peakExcessMs": 259
+      },
+      "changes": [
+        640,
+        320,
+        640
+      ],
+      "visible": 130,
+      "mismatches": 0,
+      "profile": "weak-repeat-disconnect-v1",
+      "totalBodyBytes": 2099324,
+      "deliveredBefore7KiB": 1160,
+      "faults": [
+        {
+          "serverMs": 11000,
+          "disconnectedRequests": 2,
+          "uniqueAssets": 1,
+          "completedAfterDisconnect": 1,
+          "lastFirstCompleteMs": 13261
+        },
+        {
+          "serverMs": 19000,
+          "disconnectedRequests": 4,
+          "uniqueAssets": 2,
+          "completedAfterDisconnect": 2,
+          "lastFirstCompleteMs": 20694
+        }
+      ],
+      "approxBufferMsOnAppClock": {
+        "7000": 12087,
+        "11000": 9242,
+        "19000": 5143,
+        "21000": 2857
+      }
+    },
+    "stress-repeat/dash-refill": {
+      "entryPassed": true,
+      "commands": [
+        {
+          "elapsedMs": 2886,
+          "command": "limit",
+          "rejected": null,
+          "positionMs": 2207
+        },
+        {
+          "elapsedMs": 7640,
+          "command": "excludeAll",
+          "rejected": "policy.unsupported",
+          "positionMs": 6234
+        },
+        {
+          "elapsedMs": 13426,
+          "command": "bitrate",
+          "rejected": "policy.unsupported",
+          "positionMs": 12035
+        },
+        {
+          "elapsedMs": 13428,
+          "command": "overLimit",
+          "rejected": "policy.unsupported",
+          "positionMs": 12035
+        },
+        {
+          "elapsedMs": 17561,
+          "command": "fixLow",
+          "rejected": null,
+          "positionMs": 16190
+        },
+        {
+          "elapsedMs": 23556,
+          "command": "auto",
+          "rejected": null,
+          "positionMs": 22180
+        },
+        {
+          "elapsedMs": 23558,
+          "command": "clear",
+          "rejected": null,
+          "positionMs": 22180
+        }
+      ],
+      "errors": [],
+      "endMs": 40000,
+      "lastStatus": "completed",
+      "samples": 200,
+      "rebuffers": 2,
+      "rebufferMs": 1597,
+      "phases": [
+        {
+          "samples": 12,
+          "positionsMs": [
+            0,
+            2207
+          ],
+          "distinctPictures": 12,
+          "missingSelection": 0,
+          "audioSelected": 12,
+          "visibleWidths": [
+            640
+          ],
+          "automaticSamples": 12,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 0
+        },
+        {
+          "samples": 23,
+          "positionsMs": [
+            2325,
+            6234
+          ],
+          "distinctPictures": 19,
+          "missingSelection": 0,
+          "audioSelected": 23,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 23,
+          "rebufferDeltaMs": 873,
+          "cumulativeRebuffers": 1
+        },
+        {
+          "samples": 28,
+          "positionsMs": [
+            6234,
+            12035
+          ],
+          "distinctPictures": 28,
+          "missingSelection": 0,
+          "audioSelected": 28,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 28,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 1
+        },
+        {
+          "samples": 20,
+          "positionsMs": [
+            12252,
+            16029
+          ],
+          "distinctPictures": 20,
+          "missingSelection": 0,
+          "audioSelected": 20,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 20,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 1
+        },
+        {
+          "samples": 29,
+          "positionsMs": [
+            16258,
+            22035
+          ],
+          "distinctPictures": 29,
+          "missingSelection": 0,
+          "audioSelected": 29,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 0,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 1
+        },
+        {
+          "samples": 88,
+          "positionsMs": [
+            22241,
+            40000
+          ],
+          "distinctPictures": 65,
+          "missingSelection": 0,
+          "audioSelected": 88,
+          "visibleWidths": [
+            320,
+            640
+          ],
+          "automaticSamples": 88,
+          "rebufferDeltaMs": 724,
+          "cumulativeRebuffers": 2
+        }
+      ],
+      "afterConflictUntilClear": {
+        "samples": 77,
+        "positionsMs": [
+          6234,
+          22035
+        ],
+        "distinctPictures": 61,
+        "missingSelection": 0,
+        "audioSelected": 77,
+        "visibleWidths": [
+          320
+        ],
+        "automaticSamples": 48
+      },
+      "requests": 145,
+      "disconnects": 6,
+      "profileSha256": "443e1a457e3afb7633c9b4f1c045de848f29376297bfb2f1409b966400ba11ad",
+      "retryEvents": 6,
+      "serverClean": true,
+      "completedRequestsStartedBefore24s": {
+        "count": 93,
+        "scheduledMs": 10060,
+        "actualMs": 13035,
+        "excessMs": 2975,
+        "peakExcessMs": 229
+      },
+      "pictures": [
+        12,
+        18,
+        28,
+        19,
+        29,
+        26
+      ],
+      "profile": "weak-repeat-refill-v1",
+      "totalBodyBytes": 2272390,
+      "deliveredBefore7KiB": 1035,
+      "latestLowSegmentEndSec": {
+        "7": 16,
+        "24": 25
+      },
+      "faults": [
+        {
+          "serverMs": 11000,
+          "disconnectedRequests": 4,
+          "uniqueAssets": 2,
+          "completedAfterDisconnect": 2,
+          "lastFirstCompleteMs": 13616
+        },
+        {
+          "serverMs": 19000,
+          "disconnectedRequests": 2,
+          "uniqueAssets": 1,
+          "completedAfterDisconnect": 1,
+          "lastFirstCompleteMs": 21045
+        }
+      ],
+      "approxBufferMsOnAppClock": {
+        "7000": 10516,
+        "11000": 8517,
+        "19000": 4858,
+        "21000": 3149
+      },
+      "cappedPlayback": {
+        "startMs": 4042,
+        "endMs": 22035,
+        "rebuffers": 0,
+        "rebufferMs": 0,
+        "minBufferMs": 2216,
+        "peakBufferMs": 10760,
+        "samples": 88,
+        "beforeWindowMs": 873,
+        "exitMs": 724,
+        "peakBeforeFirstUnderrunMs": 10760
+      },
+      "firstPlayingLow": {
+        "elapsedMs": 3921,
+        "positionMs": 2405,
+        "bufferMs": 4428,
+        "rebufferMs": 873
+      }
+    },
+    "stress-repeat/hls-refill": {
+      "entryPassed": true,
+      "commands": [
+        {
+          "elapsedMs": 2850,
+          "command": "limit",
+          "rejected": null,
+          "positionMs": 2172
+        },
+        {
+          "elapsedMs": 7610,
+          "command": "excludeAll",
+          "rejected": "policy.unsupported",
+          "positionMs": 6002
+        },
+        {
+          "elapsedMs": 13609,
+          "command": "bitrate",
+          "rejected": "policy.unsupported",
+          "positionMs": 12015
+        },
+        {
+          "elapsedMs": 13612,
+          "command": "overLimit",
+          "rejected": "policy.unsupported",
+          "positionMs": 12015
+        },
+        {
+          "elapsedMs": 17756,
+          "command": "fixLow",
+          "rejected": null,
+          "positionMs": 16197
+        },
+        {
+          "elapsedMs": 23767,
+          "command": "auto",
+          "rejected": null,
+          "positionMs": 22210
+        },
+        {
+          "elapsedMs": 23769,
+          "command": "clear",
+          "rejected": null,
+          "positionMs": 22210
+        }
+      ],
+      "errors": [],
+      "endMs": 40138,
+      "lastStatus": "completed",
+      "samples": 202,
+      "rebuffers": 2,
+      "rebufferMs": 1333,
+      "phases": [
+        {
+          "samples": 12,
+          "positionsMs": [
+            0,
+            2172
+          ],
+          "distinctPictures": 12,
+          "missingSelection": 0,
+          "audioSelected": 12,
+          "visibleWidths": [
+            640
+          ],
+          "automaticSamples": 12,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 0
+        },
+        {
+          "samples": 23,
+          "positionsMs": [
+            2226,
+            6002
+          ],
+          "distinctPictures": 21,
+          "missingSelection": 0,
+          "audioSelected": 23,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 23,
+          "rebufferDeltaMs": 875,
+          "cumulativeRebuffers": 1
+        },
+        {
+          "samples": 29,
+          "positionsMs": [
+            6251,
+            12015
+          ],
+          "distinctPictures": 29,
+          "missingSelection": 0,
+          "audioSelected": 29,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 29,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 1
+        },
+        {
+          "samples": 20,
+          "positionsMs": [
+            12015,
+            16027
+          ],
+          "distinctPictures": 20,
+          "missingSelection": 0,
+          "audioSelected": 20,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 20,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 1
+        },
+        {
+          "samples": 29,
+          "positionsMs": [
+            16284,
+            22054
+          ],
+          "distinctPictures": 29,
+          "missingSelection": 0,
+          "audioSelected": 29,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 0,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 1
+        },
+        {
+          "samples": 89,
+          "positionsMs": [
+            22210,
+            40138
+          ],
+          "distinctPictures": 70,
+          "missingSelection": 0,
+          "audioSelected": 89,
+          "visibleWidths": [
+            320,
+            640
+          ],
+          "automaticSamples": 89,
+          "rebufferDeltaMs": 458,
+          "cumulativeRebuffers": 2
+        }
+      ],
+      "afterConflictUntilClear": {
+        "samples": 78,
+        "positionsMs": [
+          6251,
+          22054
+        ],
+        "distinctPictures": 75,
+        "missingSelection": 0,
+        "audioSelected": 78,
+        "visibleWidths": [
+          320
+        ],
+        "automaticSamples": 49
+      },
+      "requests": 157,
+      "disconnects": 6,
+      "profileSha256": "443e1a457e3afb7633c9b4f1c045de848f29376297bfb2f1409b966400ba11ad",
+      "retryEvents": 6,
+      "serverClean": true,
+      "completedRequestsStartedBefore24s": {
+        "count": 101,
+        "scheduledMs": 10285,
+        "actualMs": 13421,
+        "excessMs": 3136,
+        "peakExcessMs": 246
+      },
+      "pictures": [
+        12,
+        19,
+        29,
+        20,
+        29,
+        36
+      ],
+      "profile": "weak-repeat-refill-v1",
+      "totalBodyBytes": 2367284,
+      "deliveredBefore7KiB": 1043,
+      "latestLowSegmentEndSec": {
+        "7": 16,
+        "24": 24
+      },
+      "faults": [
+        {
+          "serverMs": 11000,
+          "disconnectedRequests": 4,
+          "uniqueAssets": 2,
+          "completedAfterDisconnect": 2,
+          "lastFirstCompleteMs": 13790
+        },
+        {
+          "serverMs": 19000,
+          "disconnectedRequests": 2,
+          "uniqueAssets": 1,
+          "completedAfterDisconnect": 1,
+          "lastFirstCompleteMs": 21386
+        }
+      ],
+      "approxBufferMsOnAppClock": {
+        "7000": 10736,
+        "11000": 8738,
+        "19000": 4718,
+        "21000": 3046
+      },
+      "cappedPlayback": {
+        "startMs": 4246,
+        "endMs": 22054,
+        "rebuffers": 0,
+        "rebufferMs": 0,
+        "minBufferMs": 2092,
+        "peakBufferMs": 10740,
+        "samples": 87,
+        "beforeWindowMs": 875,
+        "exitMs": 458,
+        "peakBeforeFirstUnderrunMs": 10740
+      },
+      "firstPlayingLow": {
+        "elapsedMs": 4090,
+        "positionMs": 2469,
+        "bufferMs": 5531,
+        "rebufferMs": 875
+      }
+    },
+    "early-short/dash-refill": {
+      "entryPassed": false,
+      "commands": [
+        {
+          "elapsedMs": 2985,
+          "command": "limit",
+          "rejected": null,
+          "positionMs": 2233
+        },
+        {
+          "elapsedMs": 7745,
+          "command": "excludeAll",
+          "rejected": "policy.unsupported",
+          "positionMs": 6126
+        },
+        {
+          "elapsedMs": 15402,
+          "command": "bitrate",
+          "rejected": "policy.unsupported",
+          "positionMs": 12075
+        },
+        {
+          "elapsedMs": 15405,
+          "command": "overLimit",
+          "rejected": "policy.unsupported",
+          "positionMs": 12075
+        },
+        {
+          "elapsedMs": 23269,
+          "command": "fixLow",
+          "rejected": null,
+          "positionMs": 16211
+        },
+        {
+          "elapsedMs": 29260,
+          "command": "auto",
+          "rejected": null,
+          "positionMs": 22226
+        },
+        {
+          "elapsedMs": 29262,
+          "command": "clear",
+          "rejected": null,
+          "positionMs": 22226
+        }
+      ],
+      "errors": [
+        {
+          "elapsedMs": 47332,
+          "error": "StateError",
+          "stage": "refill underrun",
+          "status": "completed",
+          "positionMs": 40000,
+          "code": null
+        }
+      ],
+      "endMs": 40000,
+      "lastStatus": "completed",
+      "samples": 226,
+      "rebuffers": 5,
+      "rebufferMs": 7397,
+      "phases": [
+        {
+          "samples": 13,
+          "positionsMs": [
+            0,
+            2233
+          ],
+          "distinctPictures": 13,
+          "missingSelection": 0,
+          "audioSelected": 13,
+          "visibleWidths": [
+            640
+          ],
+          "automaticSamples": 13,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 0
+        },
+        {
+          "samples": 23,
+          "positionsMs": [
+            2483,
+            6126
+          ],
+          "distinctPictures": 19,
+          "missingSelection": 0,
+          "audioSelected": 23,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 23,
+          "rebufferDeltaMs": 1035,
+          "cumulativeRebuffers": 1
+        },
+        {
+          "samples": 37,
+          "positionsMs": [
+            6379,
+            12075
+          ],
+          "distinctPictures": 27,
+          "missingSelection": 0,
+          "audioSelected": 37,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 37,
+          "rebufferDeltaMs": 2009,
+          "cumulativeRebuffers": 2
+        },
+        {
+          "samples": 38,
+          "positionsMs": [
+            12321,
+            16045
+          ],
+          "distinctPictures": 21,
+          "missingSelection": 0,
+          "audioSelected": 38,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 38,
+          "rebufferDeltaMs": 4037,
+          "cumulativeRebuffers": 4
+        },
+        {
+          "samples": 29,
+          "positionsMs": [
+            16327,
+            22091
+          ],
+          "distinctPictures": 29,
+          "missingSelection": 0,
+          "audioSelected": 29,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 0,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 4
+        },
+        {
+          "samples": 86,
+          "positionsMs": [
+            22297,
+            40000
+          ],
+          "distinctPictures": 47,
+          "missingSelection": 0,
+          "audioSelected": 86,
+          "visibleWidths": [
+            640
+          ],
+          "automaticSamples": 86,
+          "rebufferDeltaMs": 316,
+          "cumulativeRebuffers": 5
+        }
+      ],
+      "afterConflictUntilClear": {
+        "samples": 104,
+        "positionsMs": [
+          6379,
+          22091
+        ],
+        "distinctPictures": 54,
+        "missingSelection": 0,
+        "audioSelected": 104,
+        "visibleWidths": [
+          320
+        ],
+        "automaticSamples": 75
+      },
+      "requests": 164,
+      "disconnects": 4,
+      "profileSha256": "dec4033f0b36ca33772c11d2c8acd5c3ac94c2c8439b27094e6ee7ea56bcc162",
+      "retryEvents": 4,
+      "serverClean": true,
+      "completedRequestsStartedBefore24s": {
+        "count": 72,
+        "scheduledMs": 12309,
+        "actualMs": 15863,
+        "excessMs": 3554,
+        "peakExcessMs": 210
+      },
+      "pictures": [
+        13,
+        17,
+        26,
+        18,
+        28,
+        28
+      ],
+      "profile": "weak-early-refill-v1",
+      "totalBodyBytes": 2709714,
+      "deliveredBefore7KiB": 777,
+      "latestLowSegmentEndSec": {
+        "7": 8,
+        "24": 17
+      },
+      "faults": [
+        {
+          "serverMs": 11000,
+          "disconnectedRequests": 2,
+          "uniqueAssets": 1,
+          "completedAfterDisconnect": 1,
+          "lastFirstCompleteMs": 13693
+        },
+        {
+          "serverMs": 19000,
+          "disconnectedRequests": 2,
+          "uniqueAssets": 1,
+          "completedAfterDisconnect": 1,
+          "lastFirstCompleteMs": 21175
+        }
+      ],
+      "approxBufferMsOnAppClock": {
+        "7000": 2631,
+        "11000": 1609,
+        "19000": 1303,
+        "21000": 115
+      },
+      "cappedPlayback": {
+        "startMs": 4117,
+        "endMs": 22091,
+        "rebuffers": 3,
+        "rebufferMs": 6046,
+        "minBufferMs": 32,
+        "peakBufferMs": 10652,
+        "samples": 115,
+        "beforeWindowMs": 1035,
+        "exitMs": 316,
+        "peakBeforeFirstUnderrunMs": 2874
+      },
+      "firstPlayingLow": {
+        "elapsedMs": 4226,
+        "positionMs": 2560,
+        "bufferMs": 2440,
+        "rebufferMs": 1035
+      }
+    },
+    "early-short/hls-refill": {
+      "entryPassed": false,
+      "commands": [
+        {
+          "elapsedMs": 2932,
+          "command": "limit",
+          "rejected": null,
+          "positionMs": 2120
+        },
+        {
+          "elapsedMs": 7900,
+          "command": "excludeAll",
+          "rejected": "policy.unsupported",
+          "positionMs": 6034
+        },
+        {
+          "elapsedMs": 15981,
+          "command": "bitrate",
+          "rejected": "policy.unsupported",
+          "positionMs": 12120
+        },
+        {
+          "elapsedMs": 15985,
+          "command": "overLimit",
+          "rejected": "policy.unsupported",
+          "positionMs": 12120
+        },
+        {
+          "elapsedMs": 22208,
+          "command": "fixLow",
+          "rejected": null,
+          "positionMs": 16295
+        },
+        {
+          "elapsedMs": 28838,
+          "command": "auto",
+          "rejected": null,
+          "positionMs": 22424
+        },
+        {
+          "elapsedMs": 28841,
+          "command": "clear",
+          "rejected": null,
+          "positionMs": 22424
+        }
+      ],
+      "errors": [
+        {
+          "elapsedMs": 47185,
+          "error": "StateError",
+          "stage": "refill underrun",
+          "status": "completed",
+          "positionMs": 40139,
+          "code": null
+        }
+      ],
+      "endMs": 40139,
+      "lastStatus": "completed",
+      "samples": 224,
+      "rebuffers": 5,
+      "rebufferMs": 6307,
+      "phases": [
+        {
+          "samples": 12,
+          "positionsMs": [
+            0,
+            2120
+          ],
+          "distinctPictures": 12,
+          "missingSelection": 0,
+          "audioSelected": 12,
+          "visibleWidths": [
+            640
+          ],
+          "automaticSamples": 12,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 0
+        },
+        {
+          "samples": 24,
+          "positionsMs": [
+            2246,
+            6034
+          ],
+          "distinctPictures": 21,
+          "missingSelection": 0,
+          "audioSelected": 24,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 24,
+          "rebufferDeltaMs": 1033,
+          "cumulativeRebuffers": 1
+        },
+        {
+          "samples": 39,
+          "positionsMs": [
+            6284,
+            12120
+          ],
+          "distinctPictures": 30,
+          "missingSelection": 0,
+          "audioSelected": 39,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 39,
+          "rebufferDeltaMs": 2008,
+          "cumulativeRebuffers": 2
+        },
+        {
+          "samples": 30,
+          "positionsMs": [
+            12388,
+            16194
+          ],
+          "distinctPictures": 20,
+          "missingSelection": 0,
+          "audioSelected": 30,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 30,
+          "rebufferDeltaMs": 2282,
+          "cumulativeRebuffers": 3
+        },
+        {
+          "samples": 32,
+          "positionsMs": [
+            16471,
+            22227
+          ],
+          "distinctPictures": 30,
+          "missingSelection": 0,
+          "audioSelected": 32,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 0,
+          "rebufferDeltaMs": 602,
+          "cumulativeRebuffers": 4
+        },
+        {
+          "samples": 87,
+          "positionsMs": [
+            22434,
+            40139
+          ],
+          "distinctPictures": 58,
+          "missingSelection": 0,
+          "audioSelected": 87,
+          "visibleWidths": [
+            320,
+            640
+          ],
+          "automaticSamples": 87,
+          "rebufferDeltaMs": 382,
+          "cumulativeRebuffers": 5
+        }
+      ],
+      "afterConflictUntilClear": {
+        "samples": 101,
+        "positionsMs": [
+          6284,
+          22227
+        ],
+        "distinctPictures": 55,
+        "missingSelection": 0,
+        "audioSelected": 101,
+        "visibleWidths": [
+          320
+        ],
+        "automaticSamples": 69
+      },
+      "requests": 177,
+      "disconnects": 6,
+      "profileSha256": "dec4033f0b36ca33772c11d2c8acd5c3ac94c2c8439b27094e6ee7ea56bcc162",
+      "retryEvents": 6,
+      "serverClean": true,
+      "completedRequestsStartedBefore24s": {
+        "count": 81,
+        "scheduledMs": 12638,
+        "actualMs": 16340,
+        "excessMs": 3702,
+        "peakExcessMs": 235
+      },
+      "pictures": [
+        12,
+        19,
+        30,
+        19,
+        29,
+        32
+      ],
+      "profile": "weak-early-refill-v1",
+      "totalBodyBytes": 2736315,
+      "deliveredBefore7KiB": 798,
+      "latestLowSegmentEndSec": {
+        "7": 9,
+        "24": 18
+      },
+      "faults": [
+        {
+          "serverMs": 11000,
+          "disconnectedRequests": 2,
+          "uniqueAssets": 1,
+          "completedAfterDisconnect": 1,
+          "lastFirstCompleteMs": 13148
+        },
+        {
+          "serverMs": 19000,
+          "disconnectedRequests": 4,
+          "uniqueAssets": 2,
+          "completedAfterDisconnect": 2,
+          "lastFirstCompleteMs": 20765
+        }
+      ],
+      "approxBufferMsOnAppClock": {
+        "7000": 3347,
+        "11000": 2165,
+        "19000": 499,
+        "21000": 34
+      },
+      "cappedPlayback": {
+        "startMs": 4034,
+        "endMs": 22227,
+        "rebuffers": 3,
+        "rebufferMs": 4892,
+        "minBufferMs": 34,
+        "peakBufferMs": 10770,
+        "samples": 112,
+        "beforeWindowMs": 1033,
+        "exitMs": 382,
+        "peakBeforeFirstUnderrunMs": 3695
+      },
+      "firstPlayingLow": {
+        "elapsedMs": 4381,
+        "positionMs": 2513,
+        "bufferMs": 3237,
+        "rebufferMs": 1033
+      }
+    },
+    "dip-short/dash-refill": {
+      "entryPassed": true,
+      "commands": [
+        {
+          "elapsedMs": 2879,
+          "command": "limit",
+          "rejected": null,
+          "positionMs": 2217
+        },
+        {
+          "elapsedMs": 7636,
+          "command": "excludeAll",
+          "rejected": "policy.unsupported",
+          "positionMs": 6230
+        },
+        {
+          "elapsedMs": 13431,
+          "command": "bitrate",
+          "rejected": "policy.unsupported",
+          "positionMs": 12039
+        },
+        {
+          "elapsedMs": 13433,
+          "command": "overLimit",
+          "rejected": "policy.unsupported",
+          "positionMs": 12039
+        },
+        {
+          "elapsedMs": 17570,
+          "command": "fixLow",
+          "rejected": null,
+          "positionMs": 16183
+        },
+        {
+          "elapsedMs": 23558,
+          "command": "auto",
+          "rejected": null,
+          "positionMs": 22177
+        },
+        {
+          "elapsedMs": 23560,
+          "command": "clear",
+          "rejected": null,
+          "positionMs": 22177
+        }
+      ],
+      "errors": [],
+      "endMs": 40000,
+      "lastStatus": "completed",
+      "samples": 200,
+      "rebuffers": 2,
+      "rebufferMs": 1742,
+      "phases": [
+        {
+          "samples": 12,
+          "positionsMs": [
+            0,
+            2217
+          ],
+          "distinctPictures": 12,
+          "missingSelection": 0,
+          "audioSelected": 12,
+          "visibleWidths": [
+            640
+          ],
+          "automaticSamples": 12,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 0
+        },
+        {
+          "samples": 23,
+          "positionsMs": [
+            2308,
+            6230
+          ],
+          "distinctPictures": 19,
+          "missingSelection": 0,
+          "audioSelected": 23,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 23,
+          "rebufferDeltaMs": 904,
+          "cumulativeRebuffers": 1
+        },
+        {
+          "samples": 28,
+          "positionsMs": [
+            6230,
+            12039
+          ],
+          "distinctPictures": 28,
+          "missingSelection": 0,
+          "audioSelected": 28,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 28,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 1
+        },
+        {
+          "samples": 20,
+          "positionsMs": [
+            12257,
+            16018
+          ],
+          "distinctPictures": 20,
+          "missingSelection": 0,
+          "audioSelected": 20,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 20,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 1
+        },
+        {
+          "samples": 29,
+          "positionsMs": [
+            16327,
+            22040
+          ],
+          "distinctPictures": 29,
+          "missingSelection": 0,
+          "audioSelected": 29,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 0,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 1
+        },
+        {
+          "samples": 88,
+          "positionsMs": [
+            22204,
+            40000
+          ],
+          "distinctPictures": 65,
+          "missingSelection": 0,
+          "audioSelected": 88,
+          "visibleWidths": [
+            320,
+            640
+          ],
+          "automaticSamples": 88,
+          "rebufferDeltaMs": 838,
+          "cumulativeRebuffers": 2
+        }
+      ],
+      "afterConflictUntilClear": {
+        "samples": 77,
+        "positionsMs": [
+          6230,
+          22040
+        ],
+        "distinctPictures": 60,
+        "missingSelection": 0,
+        "audioSelected": 77,
+        "visibleWidths": [
+          320
+        ],
+        "automaticSamples": 48
+      },
+      "requests": 143,
+      "disconnects": 8,
+      "profileSha256": "fc31eaa7e01369fcee9b35d87346270f980c5caad2cd9a424e02b8c003ec3993",
+      "retryEvents": 8,
+      "serverClean": true,
+      "completedRequestsStartedBefore24s": {
+        "count": 89,
+        "scheduledMs": 12320,
+        "actualMs": 15896,
+        "excessMs": 3576,
+        "peakExcessMs": 242
+      },
+      "pictures": [
+        12,
+        18,
+        27,
+        19,
+        29,
+        27
+      ],
+      "profile": "weak-dip-refill-v1",
+      "totalBodyBytes": 2283143,
+      "deliveredBefore7KiB": 963,
+      "latestLowSegmentEndSec": {
+        "7": 14,
+        "24": 23
+      },
+      "faults": [
+        {
+          "serverMs": 11000,
+          "disconnectedRequests": 4,
+          "uniqueAssets": 2,
+          "completedAfterDisconnect": 2,
+          "lastFirstCompleteMs": 13124
+        },
+        {
+          "serverMs": 19000,
+          "disconnectedRequests": 4,
+          "uniqueAssets": 2,
+          "completedAfterDisconnect": 2,
+          "lastFirstCompleteMs": 21743
+        }
+      ],
+      "approxBufferMsOnAppClock": {
+        "7000": 8236,
+        "11000": 6923,
+        "19000": 3486,
+        "21000": 1516
+      },
+      "cappedPlayback": {
+        "startMs": 4039,
+        "endMs": 22040,
+        "rebuffers": 0,
+        "rebufferMs": 0,
+        "minBufferMs": 757,
+        "peakBufferMs": 8267,
+        "samples": 88,
+        "beforeWindowMs": 904,
+        "exitMs": 838,
+        "peakBeforeFirstUnderrunMs": 8267
+      },
+      "firstPlayingLow": {
+        "elapsedMs": 3913,
+        "positionMs": 2390,
+        "bufferMs": 4193,
+        "rebufferMs": 904
+      }
+    },
+    "dip-short/hls-refill": {
+      "entryPassed": true,
+      "commands": [
+        {
+          "elapsedMs": 2865,
+          "command": "limit",
+          "rejected": null,
+          "positionMs": 2155
+        },
+        {
+          "elapsedMs": 7829,
+          "command": "excludeAll",
+          "rejected": "policy.unsupported",
+          "positionMs": 6193
+        },
+        {
+          "elapsedMs": 13834,
+          "command": "bitrate",
+          "rejected": "policy.unsupported",
+          "positionMs": 12212
+        },
+        {
+          "elapsedMs": 13837,
+          "command": "overLimit",
+          "rejected": "policy.unsupported",
+          "positionMs": 12212
+        },
+        {
+          "elapsedMs": 17976,
+          "command": "fixLow",
+          "rejected": null,
+          "positionMs": 16369
+        },
+        {
+          "elapsedMs": 23982,
+          "command": "auto",
+          "rejected": null,
+          "positionMs": 22372
+        },
+        {
+          "elapsedMs": 23985,
+          "command": "clear",
+          "rejected": null,
+          "positionMs": 22372
+        }
+      ],
+      "errors": [],
+      "endMs": 40147,
+      "lastStatus": "completed",
+      "samples": 201,
+      "rebuffers": 2,
+      "rebufferMs": 1240,
+      "phases": [
+        {
+          "samples": 12,
+          "positionsMs": [
+            0,
+            2155
+          ],
+          "distinctPictures": 12,
+          "missingSelection": 0,
+          "audioSelected": 12,
+          "visibleWidths": [
+            640
+          ],
+          "automaticSamples": 12,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 0
+        },
+        {
+          "samples": 24,
+          "positionsMs": [
+            2232,
+            6193
+          ],
+          "distinctPictures": 22,
+          "missingSelection": 0,
+          "audioSelected": 24,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 24,
+          "rebufferDeltaMs": 880,
+          "cumulativeRebuffers": 1
+        },
+        {
+          "samples": 29,
+          "positionsMs": [
+            6193,
+            12212
+          ],
+          "distinctPictures": 29,
+          "missingSelection": 0,
+          "audioSelected": 29,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 29,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 1
+        },
+        {
+          "samples": 20,
+          "positionsMs": [
+            12212,
+            16225
+          ],
+          "distinctPictures": 20,
+          "missingSelection": 0,
+          "audioSelected": 20,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 20,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 1
+        },
+        {
+          "samples": 29,
+          "positionsMs": [
+            16474,
+            22244
+          ],
+          "distinctPictures": 29,
+          "missingSelection": 0,
+          "audioSelected": 29,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 0,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 1
+        },
+        {
+          "samples": 87,
+          "positionsMs": [
+            22372,
+            40147
+          ],
+          "distinctPictures": 72,
+          "missingSelection": 0,
+          "audioSelected": 87,
+          "visibleWidths": [
+            320,
+            640
+          ],
+          "automaticSamples": 87,
+          "rebufferDeltaMs": 360,
+          "cumulativeRebuffers": 2
+        }
+      ],
+      "afterConflictUntilClear": {
+        "samples": 78,
+        "positionsMs": [
+          6193,
+          22244
+        ],
+        "distinctPictures": 75,
+        "missingSelection": 0,
+        "audioSelected": 78,
+        "visibleWidths": [
+          320
+        ],
+        "automaticSamples": 49
+      },
+      "requests": 155,
+      "disconnects": 8,
+      "profileSha256": "fc31eaa7e01369fcee9b35d87346270f980c5caad2cd9a424e02b8c003ec3993",
+      "retryEvents": 8,
+      "serverClean": true,
+      "completedRequestsStartedBefore24s": {
+        "count": 96,
+        "scheduledMs": 12475,
+        "actualMs": 16040,
+        "excessMs": 3565,
+        "peakExcessMs": 252
+      },
+      "pictures": [
+        12,
+        20,
+        29,
+        20,
+        29,
+        36
+      ],
+      "profile": "weak-dip-refill-v1",
+      "totalBodyBytes": 2343478,
+      "deliveredBefore7KiB": 980,
+      "latestLowSegmentEndSec": {
+        "7": 14,
+        "24": 23
+      },
+      "faults": [
+        {
+          "serverMs": 11000,
+          "disconnectedRequests": 4,
+          "uniqueAssets": 2,
+          "completedAfterDisconnect": 2,
+          "lastFirstCompleteMs": 13965
+        },
+        {
+          "serverMs": 19000,
+          "disconnectedRequests": 4,
+          "uniqueAssets": 2,
+          "completedAfterDisconnect": 2,
+          "lastFirstCompleteMs": 21404
+        }
+      ],
+      "approxBufferMsOnAppClock": {
+        "7000": 8806,
+        "11000": 7626,
+        "19000": 3893,
+        "21000": 2143
+      },
+      "cappedPlayback": {
+        "startMs": 4194,
+        "endMs": 22244,
+        "rebuffers": 0,
+        "rebufferMs": 0,
+        "minBufferMs": 1005,
+        "peakBufferMs": 8806,
+        "samples": 88,
+        "beforeWindowMs": 880,
+        "exitMs": 360,
+        "peakBeforeFirstUnderrunMs": 8806
+      },
+      "firstPlayingLow": {
+        "elapsedMs": 4106,
+        "positionMs": 2423,
+        "bufferMs": 5577,
+        "rebufferMs": 880
+      }
+    },
+    "stress-short/dash-refill": {
+      "entryPassed": true,
+      "commands": [
+        {
+          "elapsedMs": 2753,
+          "command": "limit",
+          "rejected": null,
+          "positionMs": 2018
+        },
+        {
+          "elapsedMs": 7509,
+          "command": "excludeAll",
+          "rejected": "policy.unsupported",
+          "positionMs": 6051
+        },
+        {
+          "elapsedMs": 13498,
+          "command": "bitrate",
+          "rejected": "policy.unsupported",
+          "positionMs": 12040
+        },
+        {
+          "elapsedMs": 13500,
+          "command": "overLimit",
+          "rejected": "policy.unsupported",
+          "positionMs": 12040
+        },
+        {
+          "elapsedMs": 17436,
+          "command": "fixLow",
+          "rejected": null,
+          "positionMs": 16181
+        },
+        {
+          "elapsedMs": 23429,
+          "command": "auto",
+          "rejected": null,
+          "positionMs": 22171
+        },
+        {
+          "elapsedMs": 23431,
+          "command": "clear",
+          "rejected": null,
+          "positionMs": 22171
+        }
+      ],
+      "errors": [],
+      "endMs": 40000,
+      "lastStatus": "completed",
+      "samples": 200,
+      "rebuffers": 2,
+      "rebufferMs": 1667,
+      "phases": [
+        {
+          "samples": 12,
+          "positionsMs": [
+            0,
+            2018
+          ],
+          "distinctPictures": 12,
+          "missingSelection": 0,
+          "audioSelected": 12,
+          "visibleWidths": [
+            640
+          ],
+          "automaticSamples": 12,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 0
+        },
+        {
+          "samples": 23,
+          "positionsMs": [
+            2279,
+            6051
+          ],
+          "distinctPictures": 20,
+          "missingSelection": 0,
+          "audioSelected": 23,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 23,
+          "rebufferDeltaMs": 869,
+          "cumulativeRebuffers": 1
+        },
+        {
+          "samples": 29,
+          "positionsMs": [
+            6300,
+            12040
+          ],
+          "distinctPictures": 29,
+          "missingSelection": 0,
+          "audioSelected": 29,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 29,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 1
+        },
+        {
+          "samples": 19,
+          "positionsMs": [
+            12320,
+            16024
+          ],
+          "distinctPictures": 19,
+          "missingSelection": 0,
+          "audioSelected": 19,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 19,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 1
+        },
+        {
+          "samples": 29,
+          "positionsMs": [
+            16327,
+            22125
+          ],
+          "distinctPictures": 29,
+          "missingSelection": 0,
+          "audioSelected": 29,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 0,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 1
+        },
+        {
+          "samples": 88,
+          "positionsMs": [
+            22235,
+            40000
+          ],
+          "distinctPictures": 75,
+          "missingSelection": 0,
+          "audioSelected": 88,
+          "visibleWidths": [
+            320,
+            640
+          ],
+          "automaticSamples": 88,
+          "rebufferDeltaMs": 798,
+          "cumulativeRebuffers": 2
+        }
+      ],
+      "afterConflictUntilClear": {
+        "samples": 77,
+        "positionsMs": [
+          6300,
+          22125
+        ],
+        "distinctPictures": 61,
+        "missingSelection": 0,
+        "audioSelected": 77,
+        "visibleWidths": [
+          320
+        ],
+        "automaticSamples": 48
+      },
+      "requests": 143,
+      "disconnects": 4,
+      "profileSha256": "443e1a457e3afb7633c9b4f1c045de848f29376297bfb2f1409b966400ba11ad",
+      "retryEvents": 4,
+      "serverClean": true,
+      "completedRequestsStartedBefore24s": {
+        "count": 93,
+        "scheduledMs": 10243,
+        "actualMs": 13284,
+        "excessMs": 3041,
+        "peakExcessMs": 243
+      },
+      "pictures": [
+        12,
+        18,
+        28,
+        18,
+        29,
+        37
+      ],
+      "profile": "weak-repeat-refill-v1",
+      "totalBodyBytes": 2306949,
+      "deliveredBefore7KiB": 1035,
+      "latestLowSegmentEndSec": {
+        "7": 16,
+        "24": 25
+      },
+      "faults": [
+        {
+          "serverMs": 11000,
+          "disconnectedRequests": 2,
+          "uniqueAssets": 1,
+          "completedAfterDisconnect": 1,
+          "lastFirstCompleteMs": 13516
+        },
+        {
+          "serverMs": 19000,
+          "disconnectedRequests": 2,
+          "uniqueAssets": 1,
+          "completedAfterDisconnect": 1,
+          "lastFirstCompleteMs": 21013
+        }
+      ],
+      "approxBufferMsOnAppClock": {
+        "7000": 10187,
+        "11000": 8437,
+        "19000": 4808,
+        "21000": 3128
+      },
+      "cappedPlayback": {
+        "startMs": 4045,
+        "endMs": 22125,
+        "rebuffers": 0,
+        "rebufferMs": 0,
+        "minBufferMs": 2127,
+        "peakBufferMs": 10694,
+        "samples": 88,
+        "beforeWindowMs": 869,
+        "exitMs": 798,
+        "peakBeforeFirstUnderrunMs": 10694
+      },
+      "firstPlayingLow": {
+        "elapsedMs": 3788,
+        "positionMs": 2347,
+        "bufferMs": 4153,
+        "rebufferMs": 869
+      }
+    },
+    "stress-short/hls-refill": {
+      "entryPassed": true,
+      "commands": [
+        {
+          "elapsedMs": 2915,
+          "command": "limit",
+          "rejected": null,
+          "positionMs": 2149
+        },
+        {
+          "elapsedMs": 7879,
+          "command": "excludeAll",
+          "rejected": "policy.unsupported",
+          "positionMs": 6205
+        },
+        {
+          "elapsedMs": 13882,
+          "command": "bitrate",
+          "rejected": "policy.unsupported",
+          "positionMs": 12223
+        },
+        {
+          "elapsedMs": 13885,
+          "command": "overLimit",
+          "rejected": "policy.unsupported",
+          "positionMs": 12223
+        },
+        {
+          "elapsedMs": 18039,
+          "command": "fixLow",
+          "rejected": null,
+          "positionMs": 16402
+        },
+        {
+          "elapsedMs": 23830,
+          "command": "auto",
+          "rejected": null,
+          "positionMs": 22198
+        },
+        {
+          "elapsedMs": 23832,
+          "command": "clear",
+          "rejected": null,
+          "positionMs": 22198
+        }
+      ],
+      "errors": [],
+      "endMs": 40148,
+      "lastStatus": "completed",
+      "samples": 202,
+      "rebuffers": 2,
+      "rebufferMs": 1296,
+      "phases": [
+        {
+          "samples": 12,
+          "positionsMs": [
+            0,
+            2149
+          ],
+          "distinctPictures": 12,
+          "missingSelection": 0,
+          "audioSelected": 12,
+          "visibleWidths": [
+            640
+          ],
+          "automaticSamples": 12,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 0
+        },
+        {
+          "samples": 24,
+          "positionsMs": [
+            2238,
+            6205
+          ],
+          "distinctPictures": 21,
+          "missingSelection": 0,
+          "audioSelected": 24,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 24,
+          "rebufferDeltaMs": 868,
+          "cumulativeRebuffers": 1
+        },
+        {
+          "samples": 29,
+          "positionsMs": [
+            6205,
+            12223
+          ],
+          "distinctPictures": 29,
+          "missingSelection": 0,
+          "audioSelected": 29,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 29,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 1
+        },
+        {
+          "samples": 20,
+          "positionsMs": [
+            12223,
+            16233
+          ],
+          "distinctPictures": 20,
+          "missingSelection": 0,
+          "audioSelected": 20,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 20,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 1
+        },
+        {
+          "samples": 28,
+          "positionsMs": [
+            16484,
+            22000
+          ],
+          "distinctPictures": 28,
+          "missingSelection": 0,
+          "audioSelected": 28,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 0,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 1
+        },
+        {
+          "samples": 89,
+          "positionsMs": [
+            22201,
+            40148
+          ],
+          "distinctPictures": 71,
+          "missingSelection": 0,
+          "audioSelected": 89,
+          "visibleWidths": [
+            320,
+            640
+          ],
+          "automaticSamples": 89,
+          "rebufferDeltaMs": 428,
+          "cumulativeRebuffers": 2
+        }
+      ],
+      "afterConflictUntilClear": {
+        "samples": 77,
+        "positionsMs": [
+          6205,
+          22000
+        ],
+        "distinctPictures": 65,
+        "missingSelection": 0,
+        "audioSelected": 77,
+        "visibleWidths": [
+          320
+        ],
+        "automaticSamples": 49
+      },
+      "requests": 158,
+      "disconnects": 6,
+      "profileSha256": "443e1a457e3afb7633c9b4f1c045de848f29376297bfb2f1409b966400ba11ad",
+      "retryEvents": 6,
+      "serverClean": true,
+      "completedRequestsStartedBefore24s": {
+        "count": 101,
+        "scheduledMs": 10262,
+        "actualMs": 13248,
+        "excessMs": 2986,
+        "peakExcessMs": 291
+      },
+      "pictures": [
+        12,
+        20,
+        29,
+        20,
+        28,
+        36
+      ],
+      "profile": "weak-repeat-refill-v1",
+      "totalBodyBytes": 2375705,
+      "deliveredBefore7KiB": 1043,
+      "latestLowSegmentEndSec": {
+        "7": 16,
+        "24": 25
+      },
+      "faults": [
+        {
+          "serverMs": 11000,
+          "disconnectedRequests": 4,
+          "uniqueAssets": 2,
+          "completedAfterDisconnect": 2,
+          "lastFirstCompleteMs": 13755
+        },
+        {
+          "serverMs": 19000,
+          "disconnectedRequests": 2,
+          "uniqueAssets": 1,
+          "completedAfterDisconnect": 1,
+          "lastFirstCompleteMs": 21153
+        }
+      ],
+      "approxBufferMsOnAppClock": {
+        "7000": 10796,
+        "11000": 8794,
+        "19000": 5040,
+        "21000": 3328
+      },
+      "cappedPlayback": {
+        "startMs": 4198,
+        "endMs": 22000,
+        "rebuffers": 0,
+        "rebufferMs": 0,
+        "minBufferMs": 2256,
+        "peakBufferMs": 10796,
+        "samples": 87,
+        "beforeWindowMs": 868,
+        "exitMs": 428,
+        "peakBeforeFirstUnderrunMs": 10796
+      },
+      "firstPlayingLow": {
+        "elapsedMs": 4158,
+        "positionMs": 2420,
+        "bufferMs": 5580,
+        "rebufferMs": 868
+      }
+    },
+    "dip-repeat-base/dash-refill": {
+      "entryPassed": true,
+      "commands": [
+        {
+          "elapsedMs": 2758,
+          "command": "limit",
+          "rejected": null,
+          "positionMs": 2008
+        },
+        {
+          "elapsedMs": 6897,
+          "command": "excludeAll",
+          "rejected": "policy.unsupported",
+          "positionMs": 6099
+        },
+        {
+          "elapsedMs": 12882,
+          "command": "bitrate",
+          "rejected": "policy.unsupported",
+          "positionMs": 12123
+        },
+        {
+          "elapsedMs": 12884,
+          "command": "overLimit",
+          "rejected": "policy.unsupported",
+          "positionMs": 12123
+        },
+        {
+          "elapsedMs": 16811,
+          "command": "fixLow",
+          "rejected": null,
+          "positionMs": 16109
+        },
+        {
+          "elapsedMs": 23012,
+          "command": "auto",
+          "rejected": null,
+          "positionMs": 22311
+        },
+        {
+          "elapsedMs": 23015,
+          "command": "clear",
+          "rejected": null,
+          "positionMs": 22311
+        }
+      ],
+      "errors": [],
+      "endMs": 40000,
+      "lastStatus": "completed",
+      "samples": 199,
+      "rebuffers": 2,
+      "rebufferMs": 1471,
+      "phases": [
+        {
+          "samples": 12,
+          "positionsMs": [
+            0,
+            2008
+          ],
+          "distinctPictures": 12,
+          "missingSelection": 0,
+          "audioSelected": 12,
+          "visibleWidths": [
+            640
+          ],
+          "automaticSamples": 12,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 0
+        },
+        {
+          "samples": 20,
+          "positionsMs": [
+            2291,
+            6099
+          ],
+          "distinctPictures": 20,
+          "missingSelection": 0,
+          "audioSelected": 20,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 20,
+          "rebufferDeltaMs": 218,
+          "cumulativeRebuffers": 1
+        },
+        {
+          "samples": 29,
+          "positionsMs": [
+            6354,
+            12123
+          ],
+          "distinctPictures": 28,
+          "missingSelection": 0,
+          "audioSelected": 29,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 29,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 1
+        },
+        {
+          "samples": 19,
+          "positionsMs": [
+            12373,
+            16029
+          ],
+          "distinctPictures": 19,
+          "missingSelection": 0,
+          "audioSelected": 19,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 19,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 1
+        },
+        {
+          "samples": 30,
+          "positionsMs": [
+            16119,
+            22156
+          ],
+          "distinctPictures": 30,
+          "missingSelection": 0,
+          "audioSelected": 30,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 0,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 1
+        },
+        {
+          "samples": 89,
+          "positionsMs": [
+            22336,
+            40000
+          ],
+          "distinctPictures": 66,
+          "missingSelection": 0,
+          "audioSelected": 89,
+          "visibleWidths": [
+            320,
+            640
+          ],
+          "automaticSamples": 89,
+          "rebufferDeltaMs": 1253,
+          "cumulativeRebuffers": 2
+        }
+      ],
+      "afterConflictUntilClear": {
+        "samples": 78,
+        "positionsMs": [
+          6354,
+          22156
+        ],
+        "distinctPictures": 69,
+        "missingSelection": 0,
+        "audioSelected": 78,
+        "visibleWidths": [
+          320
+        ],
+        "automaticSamples": 48
+      },
+      "requests": 142,
+      "disconnects": 8,
+      "profileSha256": "fc31eaa7e01369fcee9b35d87346270f980c5caad2cd9a424e02b8c003ec3993",
+      "retryEvents": 8,
+      "serverClean": true,
+      "completedRequestsStartedBefore24s": {
+        "count": 88,
+        "scheduledMs": 11320,
+        "actualMs": 14650,
+        "excessMs": 3330,
+        "peakExcessMs": 240
+      },
+      "pictures": [
+        12,
+        18,
+        28,
+        19,
+        29,
+        31
+      ],
+      "profile": "weak-dip-refill-v1",
+      "totalBodyBytes": 2237574,
+      "deliveredBefore7KiB": 984,
+      "latestLowSegmentEndSec": {
+        "7": 14,
+        "24": 23
+      },
+      "faults": [
+        {
+          "serverMs": 11000,
+          "disconnectedRequests": 4,
+          "uniqueAssets": 2,
+          "completedAfterDisconnect": 2,
+          "lastFirstCompleteMs": 13478
+        },
+        {
+          "serverMs": 19000,
+          "disconnectedRequests": 4,
+          "uniqueAssets": 2,
+          "completedAfterDisconnect": 2,
+          "lastFirstCompleteMs": 21026
+        }
+      ],
+      "approxBufferMsOnAppClock": {
+        "7000": 7896,
+        "11000": 6886,
+        "19000": 3405,
+        "21000": 1563
+      },
+      "cappedPlayback": {
+        "startMs": 4048,
+        "endMs": 22156,
+        "rebuffers": 0,
+        "rebufferMs": 0,
+        "minBufferMs": 844,
+        "peakBufferMs": 8148,
+        "samples": 89,
+        "beforeWindowMs": 218,
+        "exitMs": 1253,
+        "peakBeforeFirstUnderrunMs": 8148
+      },
+      "firstPlayingLow": {
+        "elapsedMs": 3174,
+        "positionMs": 2349,
+        "bufferMs": 651,
+        "rebufferMs": 218
+      }
+    },
+    "dip-repeat-base/hls-refill": {
+      "entryPassed": true,
+      "commands": [
+        {
+          "elapsedMs": 2939,
+          "command": "limit",
+          "rejected": null,
+          "positionMs": 2131
+        },
+        {
+          "elapsedMs": 7290,
+          "command": "excludeAll",
+          "rejected": "policy.unsupported",
+          "positionMs": 6117
+        },
+        {
+          "elapsedMs": 13297,
+          "command": "bitrate",
+          "rejected": "policy.unsupported",
+          "positionMs": 12138
+        },
+        {
+          "elapsedMs": 13300,
+          "command": "overLimit",
+          "rejected": "policy.unsupported",
+          "positionMs": 12138
+        },
+        {
+          "elapsedMs": 17236,
+          "command": "fixLow",
+          "rejected": null,
+          "positionMs": 16259
+        },
+        {
+          "elapsedMs": 23248,
+          "command": "auto",
+          "rejected": null,
+          "positionMs": 22270
+        },
+        {
+          "elapsedMs": 23251,
+          "command": "clear",
+          "rejected": null,
+          "positionMs": 22270
+        }
+      ],
+      "errors": [],
+      "endMs": 40146,
+      "lastStatus": "completed",
+      "samples": 202,
+      "rebuffers": 2,
+      "rebufferMs": 1304,
+      "phases": [
+        {
+          "samples": 12,
+          "positionsMs": [
+            0,
+            2131
+          ],
+          "distinctPictures": 12,
+          "missingSelection": 0,
+          "audioSelected": 12,
+          "visibleWidths": [
+            640
+          ],
+          "automaticSamples": 12,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 0
+        },
+        {
+          "samples": 21,
+          "positionsMs": [
+            2244,
+            6117
+          ],
+          "distinctPictures": 21,
+          "missingSelection": 0,
+          "audioSelected": 21,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 21,
+          "rebufferDeltaMs": 242,
+          "cumulativeRebuffers": 1
+        },
+        {
+          "samples": 29,
+          "positionsMs": [
+            6367,
+            12138
+          ],
+          "distinctPictures": 29,
+          "missingSelection": 0,
+          "audioSelected": 29,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 29,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 1
+        },
+        {
+          "samples": 19,
+          "positionsMs": [
+            12387,
+            16145
+          ],
+          "distinctPictures": 19,
+          "missingSelection": 0,
+          "audioSelected": 19,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 19,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 1
+        },
+        {
+          "samples": 29,
+          "positionsMs": [
+            16395,
+            22160
+          ],
+          "distinctPictures": 29,
+          "missingSelection": 0,
+          "audioSelected": 29,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 0,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 1
+        },
+        {
+          "samples": 92,
+          "positionsMs": [
+            22279,
+            40146
+          ],
+          "distinctPictures": 75,
+          "missingSelection": 0,
+          "audioSelected": 92,
+          "visibleWidths": [
+            320,
+            640
+          ],
+          "automaticSamples": 92,
+          "rebufferDeltaMs": 1062,
+          "cumulativeRebuffers": 2
+        }
+      ],
+      "afterConflictUntilClear": {
+        "samples": 77,
+        "positionsMs": [
+          6367,
+          22160
+        ],
+        "distinctPictures": 57,
+        "missingSelection": 0,
+        "audioSelected": 77,
+        "visibleWidths": [
+          320
+        ],
+        "automaticSamples": 48
+      },
+      "requests": 153,
+      "disconnects": 8,
+      "profileSha256": "fc31eaa7e01369fcee9b35d87346270f980c5caad2cd9a424e02b8c003ec3993",
+      "retryEvents": 8,
+      "serverClean": true,
+      "completedRequestsStartedBefore24s": {
+        "count": 96,
+        "scheduledMs": 12564,
+        "actualMs": 16155,
+        "excessMs": 3590,
+        "peakExcessMs": 269
+      },
+      "pictures": [
+        12,
+        20,
+        29,
+        19,
+        29,
+        37
+      ],
+      "profile": "weak-dip-refill-v1",
+      "totalBodyBytes": 2309373,
+      "deliveredBefore7KiB": 972,
+      "latestLowSegmentEndSec": {
+        "7": 14,
+        "24": 23
+      },
+      "faults": [
+        {
+          "serverMs": 11000,
+          "disconnectedRequests": 4,
+          "uniqueAssets": 2,
+          "completedAfterDisconnect": 2,
+          "lastFirstCompleteMs": 13204
+        },
+        {
+          "serverMs": 19000,
+          "disconnectedRequests": 4,
+          "uniqueAssets": 2,
+          "completedAfterDisconnect": 2,
+          "lastFirstCompleteMs": 21886
+        }
+      ],
+      "approxBufferMsOnAppClock": {
+        "7000": 7761,
+        "11000": 6273,
+        "19000": 3096,
+        "21000": 1092
+      },
+      "cappedPlayback": {
+        "startMs": 4107,
+        "endMs": 22160,
+        "rebuffers": 0,
+        "rebufferMs": 0,
+        "minBufferMs": 275,
+        "peakBufferMs": 7883,
+        "samples": 88,
+        "beforeWindowMs": 242,
+        "exitMs": 1062,
+        "peakBeforeFirstUnderrunMs": 7883
+      },
+      "firstPlayingLow": {
+        "elapsedMs": 3351,
+        "positionMs": 2315,
+        "bufferMs": 1018,
+        "rebufferMs": 242
+      }
+    },
+    "dip-repeat/dash-refill": {
+      "entryPassed": true,
+      "commands": [
+        {
+          "elapsedMs": 2840,
+          "command": "limit",
+          "rejected": null,
+          "positionMs": 2207
+        },
+        {
+          "elapsedMs": 7596,
+          "command": "excludeAll",
+          "rejected": "policy.unsupported",
+          "positionMs": 6198
+        },
+        {
+          "elapsedMs": 13594,
+          "command": "bitrate",
+          "rejected": "policy.unsupported",
+          "positionMs": 12225
+        },
+        {
+          "elapsedMs": 13596,
+          "command": "overLimit",
+          "rejected": "policy.unsupported",
+          "positionMs": 12225
+        },
+        {
+          "elapsedMs": 17523,
+          "command": "fixLow",
+          "rejected": null,
+          "positionMs": 16152
+        },
+        {
+          "elapsedMs": 23723,
+          "command": "auto",
+          "rejected": null,
+          "positionMs": 22354
+        },
+        {
+          "elapsedMs": 23725,
+          "command": "clear",
+          "rejected": null,
+          "positionMs": 22354
+        }
+      ],
+      "errors": [],
+      "endMs": 40000,
+      "lastStatus": "completed",
+      "samples": 199,
+      "rebuffers": 2,
+      "rebufferMs": 1558,
+      "phases": [
+        {
+          "samples": 12,
+          "positionsMs": [
+            0,
+            2207
+          ],
+          "distinctPictures": 12,
+          "missingSelection": 0,
+          "audioSelected": 12,
+          "visibleWidths": [
+            640
+          ],
+          "automaticSamples": 12,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 0
+        },
+        {
+          "samples": 23,
+          "positionsMs": [
+            2304,
+            6198
+          ],
+          "distinctPictures": 19,
+          "missingSelection": 0,
+          "audioSelected": 23,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 23,
+          "rebufferDeltaMs": 889,
+          "cumulativeRebuffers": 1
+        },
+        {
+          "samples": 29,
+          "positionsMs": [
+            6198,
+            12225
+          ],
+          "distinctPictures": 29,
+          "missingSelection": 0,
+          "audioSelected": 29,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 29,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 1
+        },
+        {
+          "samples": 19,
+          "positionsMs": [
+            12225,
+            16022
+          ],
+          "distinctPictures": 19,
+          "missingSelection": 0,
+          "audioSelected": 19,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 19,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 1
+        },
+        {
+          "samples": 30,
+          "positionsMs": [
+            16205,
+            22249
+          ],
+          "distinctPictures": 30,
+          "missingSelection": 0,
+          "audioSelected": 30,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 0,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 1
+        },
+        {
+          "samples": 86,
+          "positionsMs": [
+            22389,
+            40000
+          ],
+          "distinctPictures": 62,
+          "missingSelection": 0,
+          "audioSelected": 86,
+          "visibleWidths": [
+            320,
+            640
+          ],
+          "automaticSamples": 86,
+          "rebufferDeltaMs": 669,
+          "cumulativeRebuffers": 2
+        }
+      ],
+      "afterConflictUntilClear": {
+        "samples": 78,
+        "positionsMs": [
+          6198,
+          22249
+        ],
+        "distinctPictures": 60,
+        "missingSelection": 0,
+        "audioSelected": 78,
+        "visibleWidths": [
+          320
+        ],
+        "automaticSamples": 48
+      },
+      "requests": 142,
+      "disconnects": 8,
+      "profileSha256": "fc31eaa7e01369fcee9b35d87346270f980c5caad2cd9a424e02b8c003ec3993",
+      "retryEvents": 8,
+      "serverClean": true,
+      "completedRequestsStartedBefore24s": {
+        "count": 89,
+        "scheduledMs": 12737,
+        "actualMs": 16508,
+        "excessMs": 3771,
+        "peakExcessMs": 256
+      },
+      "pictures": [
+        12,
+        18,
+        28,
+        18,
+        30,
+        26
+      ],
+      "profile": "weak-dip-refill-v1",
+      "totalBodyBytes": 2247756,
+      "deliveredBefore7KiB": 968,
+      "latestLowSegmentEndSec": {
+        "7": 14,
+        "24": 23
+      },
+      "faults": [
+        {
+          "serverMs": 11000,
+          "disconnectedRequests": 4,
+          "uniqueAssets": 2,
+          "completedAfterDisconnect": 2,
+          "lastFirstCompleteMs": 14130
+        },
+        {
+          "serverMs": 19000,
+          "disconnectedRequests": 4,
+          "uniqueAssets": 2,
+          "completedAfterDisconnect": 2,
+          "lastFirstCompleteMs": 21632
+        }
+      ],
+      "approxBufferMsOnAppClock": {
+        "7000": 8387,
+        "11000": 6956,
+        "19000": 3517,
+        "21000": 1634
+      },
+      "cappedPlayback": {
+        "startMs": 4025,
+        "endMs": 22249,
+        "rebuffers": 0,
+        "rebufferMs": 0,
+        "minBufferMs": 751,
+        "peakBufferMs": 8387,
+        "samples": 89,
+        "beforeWindowMs": 889,
+        "exitMs": 669,
+        "peakBeforeFirstUnderrunMs": 8387
+      },
+      "firstPlayingLow": {
+        "elapsedMs": 3876,
+        "positionMs": 2363,
+        "bufferMs": 4470,
+        "rebufferMs": 889
+      }
+    },
+    "dip-repeat/hls-refill": {
+      "entryPassed": true,
+      "commands": [
+        {
+          "elapsedMs": 2852,
+          "command": "limit",
+          "rejected": null,
+          "positionMs": 2165
+        },
+        {
+          "elapsedMs": 8016,
+          "command": "excludeAll",
+          "rejected": "policy.unsupported",
+          "positionMs": 6239
+        },
+        {
+          "elapsedMs": 13600,
+          "command": "bitrate",
+          "rejected": "policy.unsupported",
+          "positionMs": 12005
+        },
+        {
+          "elapsedMs": 13603,
+          "command": "overLimit",
+          "rejected": "policy.unsupported",
+          "positionMs": 12005
+        },
+        {
+          "elapsedMs": 17748,
+          "command": "fixLow",
+          "rejected": null,
+          "positionMs": 16176
+        },
+        {
+          "elapsedMs": 23752,
+          "command": "auto",
+          "rejected": null,
+          "positionMs": 22182
+        },
+        {
+          "elapsedMs": 23754,
+          "command": "clear",
+          "rejected": null,
+          "positionMs": 22182
+        }
+      ],
+      "errors": [],
+      "endMs": 40140,
+      "lastStatus": "completed",
+      "samples": 202,
+      "rebuffers": 2,
+      "rebufferMs": 1319,
+      "phases": [
+        {
+          "samples": 12,
+          "positionsMs": [
+            0,
+            2165
+          ],
+          "distinctPictures": 12,
+          "missingSelection": 0,
+          "audioSelected": 12,
+          "visibleWidths": [
+            640
+          ],
+          "automaticSamples": 12,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 0
+        },
+        {
+          "samples": 25,
+          "positionsMs": [
+            2227,
+            6239
+          ],
+          "distinctPictures": 23,
+          "missingSelection": 0,
+          "audioSelected": 25,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 25,
+          "rebufferDeltaMs": 867,
+          "cumulativeRebuffers": 1
+        },
+        {
+          "samples": 27,
+          "positionsMs": [
+            6484,
+            12005
+          ],
+          "distinctPictures": 27,
+          "missingSelection": 0,
+          "audioSelected": 27,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 27,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 1
+        },
+        {
+          "samples": 20,
+          "positionsMs": [
+            12005,
+            16019
+          ],
+          "distinctPictures": 20,
+          "missingSelection": 0,
+          "audioSelected": 20,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 20,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 1
+        },
+        {
+          "samples": 29,
+          "positionsMs": [
+            16272,
+            22033
+          ],
+          "distinctPictures": 29,
+          "missingSelection": 0,
+          "audioSelected": 29,
+          "visibleWidths": [
+            320
+          ],
+          "automaticSamples": 0,
+          "rebufferDeltaMs": 0,
+          "cumulativeRebuffers": 1
+        },
+        {
+          "samples": 89,
+          "positionsMs": [
+            22185,
+            40140
+          ],
+          "distinctPictures": 68,
+          "missingSelection": 0,
+          "audioSelected": 89,
+          "visibleWidths": [
+            320,
+            640
+          ],
+          "automaticSamples": 89,
+          "rebufferDeltaMs": 452,
+          "cumulativeRebuffers": 2
+        }
+      ],
+      "afterConflictUntilClear": {
+        "samples": 76,
+        "positionsMs": [
+          6484,
+          22033
+        ],
+        "distinctPictures": 70,
+        "missingSelection": 0,
+        "audioSelected": 76,
+        "visibleWidths": [
+          320
+        ],
+        "automaticSamples": 47
+      },
+      "requests": 155,
+      "disconnects": 8,
+      "profileSha256": "fc31eaa7e01369fcee9b35d87346270f980c5caad2cd9a424e02b8c003ec3993",
+      "retryEvents": 8,
+      "serverClean": true,
+      "completedRequestsStartedBefore24s": {
+        "count": 97,
+        "scheduledMs": 12333,
+        "actualMs": 15929,
+        "excessMs": 3596,
+        "peakExcessMs": 266
+      },
+      "pictures": [
+        12,
+        21,
+        27,
+        20,
+        29,
+        34
+      ],
+      "profile": "weak-dip-refill-v1",
+      "totalBodyBytes": 2343478,
+      "deliveredBefore7KiB": 982,
+      "latestLowSegmentEndSec": {
+        "7": 14,
+        "24": 23
+      },
+      "faults": [
+        {
+          "serverMs": 11000,
+          "disconnectedRequests": 4,
+          "uniqueAssets": 2,
+          "completedAfterDisconnect": 2,
+          "lastFirstCompleteMs": 13840
+        },
+        {
+          "serverMs": 19000,
+          "disconnectedRequests": 4,
+          "uniqueAssets": 2,
+          "completedAfterDisconnect": 2,
+          "lastFirstCompleteMs": 21445
+        }
+      ],
+      "approxBufferMsOnAppClock": {
+        "7000": 8764,
+        "11000": 7751,
+        "19000": 3767,
+        "21000": 2137
+      },
+      "cappedPlayback": {
+        "startMs": 4234,
+        "endMs": 22033,
+        "rebuffers": 0,
+        "rebufferMs": 0,
+        "minBufferMs": 967,
+        "peakBufferMs": 8764,
+        "samples": 87,
+        "beforeWindowMs": 867,
+        "exitMs": 452,
+        "peakBeforeFirstUnderrunMs": 8764
+      },
+      "firstPlayingLow": {
+        "elapsedMs": 4092,
+        "positionMs": 2461,
+        "bufferMs": 5539,
+        "rebufferMs": 867
+      }
+    }
+  },
+  "tests": {
+    "red": {
+      "suites": 1,
+      "tests": 20,
+      "failures": 2,
+      "errors": 0,
+      "skipped": 0
+    },
+    "guard": {
+      "suites": 5,
+      "tests": 92,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "all-jvm": {
+      "suites": 99,
+      "tests": 926,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "short-focus": {
+      "suites": 5,
+      "tests": 92,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "short-all": {
+      "suites": 99,
+      "tests": 926,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "final-focus": {
+      "suites": 5,
+      "tests": 92,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "final-all": {
+      "suites": 99,
+      "tests": 926,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "inputs": [
+    {
+      "path": "tool/decoder_probe/android_budget/release_scenarios.dart.template",
+      "sha256": "8938fe546d4f689f3eec40c020e0d560984b1f20a152eb87e521da557c067dd7"
+    },
+    {
+      "path": "tool/decoder_probe/android_budget/ProfileActivity.kt.template",
+      "sha256": "2137275b6f5998fa6571fc91612779da2786cd42d59a0d4d5790c85982f76d5b"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlSpeedLoadControlTest.kt",
+      "sha256": "097de79e8198b9532e6806297449c40915443b01e7cc32f1e07f52ca2141737a"
+    },
+    {
+      "path": "tool/playback_network/prepare_fixture.py",
+      "sha256": "fdb83c3b9876017620810b60d8251f72fe7bd1000fc2dd745695b368703263e8"
+    },
+    {
+      "path": "tool/playback_network/network_profile.py",
+      "sha256": "3705700d22ab7484d180f6bcd22f30e7429ff9de6ec5e8fc9394d946d49fe639"
+    },
+    {
+      "path": "tool/playback_network/android_recovery_profiles.json",
+      "sha256": "d19ae248f8f28143fd37fb71b2ce6ca94d9459f25a761a84c4ce6dc2d40f9b60"
+    },
+    {
+      "path": "tool/playback_network/android_refill_profiles.json",
+      "sha256": "1accf0b145844c0eec5559d4773a4d611acd29eb22ff942169d633d306b5f777"
+    },
+    {
+      "path": "tool/playback_network/android_refill_diagnostics.json",
+      "sha256": "a976b848d748cca0a79a6b736734db0e9be5cc7d094ec3d84e12cb39e8f112be"
+    }
+  ],
+  "baselineEntrySha256": "8938fe546d4f689f3eec40c020e0d560984b1f20a152eb87e521da557c067dd7",
+  "baseline": {
+    "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-refill/results.json",
+    "sha256": "ab01d0e48263ad3d4006fc76609d456b02e515a357063f6f150853fac777cc8c"
+  },
+  "tools": {
+    "network": {
+      "passed": 300
+    },
+    "decoder": {
+      "passed": 37
+    },
+    "consumer": {
+      "passed": 45
+    },
+    "jniVerifiedAbis": 3
+  },
+  "fixtures": {
+    "assetCount": 165,
+    "durationSeconds": 40,
+    "fixedMissingAtMs": null,
+    "inventorySha256": "3d3e61983e28c6d661589138654708b3130eac1cf87ea4896bcf916940bf274e",
+    "manifestSha256": "ee00dce275ab3361397bc369a9e3af759efbf6226b5b350d258d0cb34501debb",
+    "periodCount": 10,
+    "sourceManifestSha256": "1c9d2979524b0d1939fc6f2eefd83694cc6b832172dd22c725d44e2b8b47edbe"
+  },
+  "lowestMediaBytesByPeriod": [
+    136646,
+    136611,
+    136646,
+    136611,
+    136646,
+    136611,
+    136646,
+    136611,
+    136646,
+    136611
+  ],
+  "loadControlSha256": {
+    "before": "44fae52cc4c72fc8a60a15c78905f0b0e1d9d4a77cc61d8256b9c213beef2214",
+    "trial": "e76d30a7cf0ef573cc8fe8ab7b4c7dd693bb2fcb50d15ef9469c72542d147fb7",
+    "short": "9dcf7970dd4fe8d7cd45ca66b8d1c3908b37fc869d2e7f8815898b7a57a3452b"
+  },
+  "selectedBuild": "trial",
+  "builds": {
+    "before": {
+      "revision": "7e167748f27f0dd3f3145f48a60f2aaee97631c2"
+    },
+    "short": {
+      "switchDeadlineMs": 1000,
+      "underrunDeadlineMs": 2000,
+      "testSha256": "a574b82f045d8fb7de926e5428a8137df7ed31f6319c0430f135765acd1bb87c",
+      "jvm": [
+        "short-focus",
+        "short-all"
+      ]
+    },
+    "trial": {
+      "switchDeadlineMs": 1500,
+      "underrunDeadlineMs": 3000,
+      "testSha256": "097de79e8198b9532e6806297449c40915443b01e7cc32f1e07f52ca2141737a",
+      "jvm": [
+        "final-focus",
+        "final-all"
+      ]
+    }
+  },
+  "initialRegressionTestSha256": "5307e327702e3d62440ae86be39d1112d244f243a1ba286aa71c99b67ab41464",
+  "observations": {
+    "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-recovery/observations.jsonl.gz",
+    "sha256": "fd887e2a23887d3ad6a25f2788ce3c4ba4cc3d514c3e224f4d20a8da6ab78bb1",
+    "rows": 11262
+  }
+}

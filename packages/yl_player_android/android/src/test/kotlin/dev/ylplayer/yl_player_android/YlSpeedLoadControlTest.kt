@@ -334,10 +334,78 @@ class YlSpeedLoadControlTest {
         assertTrue(control.shouldStartPlayback(parameters(3_000, 1.5f)))
     }
 
-    @Test fun `fast refill after changing between adaptive and single video can resume once`() {
+    @Test fun `lowest rendition waits for recovery headroom across DASH lookahead after a queue reset`() {
+        mockStatic(android.os.SystemClock::class.java).use { clock ->
+            val control = YlAdaptiveLoadControl(YlBufferProfile(1_000, 5_000, C.DEFAULT_BUFFER_SEGMENT_SIZE),
+                adaptiveVodReserve = YlAdaptiveVodReserve.MANAGED_RETRY)
+            val video = videoSelection()
+            `when`(video.getIndexInTrackGroup(0)).thenReturn(0)
+            fun switchDown() {
+                clock.`when`<Long> { android.os.SystemClock.elapsedRealtime() }.thenReturn(1_000L)
+                for (count in listOf(2, 1)) {
+                    `when`(video.length()).thenReturn(count)
+                    control.onTracksSelected(parameters(0, 1f, positionUs = 200_000, rebuffering = false),
+                        TrackGroupArray.EMPTY, arrayOf(video))
+                }
+            }
+            switchDown()
+            clock.`when`<Long> { android.os.SystemClock.elapsedRealtime() }.thenReturn(1_260L)
+            assertFalse(control.shouldStartPlayback(parameters(600, 1f, rebufferAt = 1_003)))
+            assertFalse(control.shouldStartPlayback(parameters(1_200, 1f, rebufferAt = 1_003)))
+            control.onTracksSelected(parameters(1_800, 1f, positionUs = -1_800_000, rebufferAt = 1_003),
+                TrackGroupArray.EMPTY, arrayOf(video))
+            clock.`when`<Long> { android.os.SystemClock.elapsedRealtime() }.thenReturn(1_940L)
+            assertFalse(control.shouldStartPlayback(parameters(3_999, 1f, rebufferAt = 1_003)))
+            assertTrue(control.shouldStartPlayback(parameters(4_000, 1f, rebufferAt = 1_003)))
+            switchDown()
+            clock.`when`<Long> { android.os.SystemClock.elapsedRealtime() }.thenReturn(2_502L)
+            assertFalse(control.shouldStartPlayback(parameters(1_100, 1f, rebufferAt = 1_003)))
+            clock.`when`<Long> { android.os.SystemClock.elapsedRealtime() }.thenReturn(2_503L)
+            assertTrue(control.shouldStartPlayback(parameters(1_100, 1f, rebufferAt = 1_003)))
+            // A later underrun has the normal recovery target, even if no
+            // intervening readiness callback consumed the switch marker.
+            switchDown()
+            clock.`when`<Long> { android.os.SystemClock.elapsedRealtime() }.thenReturn(1_300L)
+            assertTrue(control.shouldStartPlayback(parameters(2_000, 1f, rebufferAt = 1_101)))
+            switchDown()
+            val allocator = control.getAllocator(PlayerId.UNSET)
+            val segment = allocator.allocate()
+            try {
+                assertFalse(control.shouldStartPlayback(parameters(0, 1f, rebufferAt = 1_003)))
+                assertTrue(control.shouldStartPlayback(parameters(200, 1f, rebufferAt = 1_003)))
+            } finally { allocator.release(segment) }
+        }
+    }
+
+    @Test fun `lowest rendition guards actual underruns but not startup seeks or manual pauses`() {
+        mockStatic(android.os.SystemClock::class.java).use { clock ->
+            val control = YlAdaptiveLoadControl(YlBufferProfile(1_000, 5_000, C.DEFAULT_BUFFER_SEGMENT_SIZE),
+                adaptiveVodReserve = YlAdaptiveVodReserve.MANAGED_RETRY)
+            val video = videoSelection()
+            `when`(video.getIndexInTrackGroup(0)).thenReturn(0)
+            `when`(video.length()).thenReturn(1)
+            control.onTracksSelected(parameters(0, 1f), TrackGroupArray.EMPTY, arrayOf(video))
+            clock.`when`<Long> { android.os.SystemClock.elapsedRealtime() }.thenReturn(2_000L)
+            assertFalse(control.shouldStartPlayback(parameters(1_999, 1f, rebufferAt = 1_000)))
+            assertTrue(control.shouldStartPlayback(parameters(2_000, 1f, rebufferAt = 1_000)))
+            assertTrue(control.shouldStartPlayback(parameters(1_000, 1f, rebuffering = false)))
+            assertTrue(control.shouldStartPlayback(parameters(1_000, 1f, playWhenReady = false, rebufferAt = 1_000)))
+            assertTrue(control.shouldStartPlayback(parameters(1_000, 1f, live = true, rebufferAt = 1_000)))
+            assertTrue(control.shouldStartPlayback(parameters(1_000, 1f, ad = true, rebufferAt = 1_000)))
+            assertTrue(control.shouldStartPlayback(parameters(1_250, 1.25f, rebufferAt = 1_000)))
+            clock.`when`<Long> { android.os.SystemClock.elapsedRealtime() }.thenReturn(3_999L)
+            assertFalse(control.shouldStartPlayback(parameters(1_000, 1f, rebufferAt = 1_000)))
+            clock.`when`<Long> { android.os.SystemClock.elapsedRealtime() }.thenReturn(4_000L)
+            assertFalse(control.shouldStartPlayback(parameters(999, 1f, rebufferAt = 1_000)))
+            assertTrue(control.shouldStartPlayback(parameters(1_000, 1f, rebufferAt = 1_000)))
+        }
+    }
+
+    @Test fun `fast refill after changing between adaptive and fixed high video can resume once`() {
         mockStatic(android.os.SystemClock::class.java).use { clock ->
             val control = YlAdaptiveLoadControl(profile, adaptiveVodReserve = YlAdaptiveVodReserve.MANAGED_RETRY)
             val video = videoSelection()
+            `when`(video.getIndexInTrackGroup(0)).thenReturn(1)
             control.onTracksSelected(parameters(0, 1f), TrackGroupArray.EMPTY, arrayOf(video))
             for (count in listOf(1, 2)) {
                 `when`(video.length()).thenReturn(count)
@@ -352,9 +420,10 @@ class YlSpeedLoadControlTest {
         }
     }
 
-    @Test fun `slow refill and late or unrelated underruns keep the normal buffer target`() {
+    @Test fun `slow refill and late or unrelated underruns at the higher tier keep the normal buffer target`() {
         mockStatic(android.os.SystemClock::class.java).use { clock ->
             val video = videoSelection()
+            `when`(video.getIndexInTrackGroup(0)).thenReturn(1)
             fun switched(): YlAdaptiveLoadControl {
                 val control = YlAdaptiveLoadControl(profile, adaptiveVodReserve = YlAdaptiveVodReserve.MANAGED_RETRY)
                 clock.`when`<Long> { android.os.SystemClock.elapsedRealtime() }.thenReturn(1_000L)
@@ -394,6 +463,7 @@ class YlSpeedLoadControlTest {
     @Test fun `only a queue flush during managed low latency VOD can shorten buffering`() {
         mockStatic(android.os.SystemClock::class.java).use { clock ->
             val video = videoSelection()
+            `when`(video.getIndexInTrackGroup(0)).thenReturn(1)
             val selection = parameters(0, 1f, positionUs = 200_000, rebuffering = false)
             fun resumes(p: LoadControl.Parameters = selection, explicit: Boolean = false,
                         reserve: YlAdaptiveVodReserve = YlAdaptiveVodReserve.MANAGED_RETRY,

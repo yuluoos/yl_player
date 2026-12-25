@@ -484,3 +484,11 @@ Require a non-null, unchanged rebuffer count from the first sample at or after
 4 seconds of media to the sample just before clearing the cap at 22 seconds.
 This interval includes pinning the same low track. Report whole-session counts
 and server timing separately, including stalls on entry and exit.
+
+For earlier bandwidth loss, repeat the same `refill` command sequence with
+`--profiles tool/playback_network/android_refill_diagnostics.json`. The
+`weak-dip-refill-v1` and `weak-early-refill-v1` profiles introduce a 65 kB/s,
+120 ms stage at 4.5 and 3.5 seconds respectively. Both keep the original
+34 kB/s stage from 7 seconds and both disconnects. Run the original profile
+separately. Compare the first switch delay, stalls between 4 and 22 seconds,
+and total rebuffer time to catch delays shifted into the initial switch.

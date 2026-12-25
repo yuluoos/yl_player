@@ -16,8 +16,10 @@ python3 -B -m unittest discover -s tool/playback_benchmark -p test_release_readi
 
 ## 2026-12-25 发布复核
 
-产品源码清单 `bedbc380` 对应 102 行。当前 52 行通过，50 行仍阻止发布。
+产品源码清单 `0cb336df` 对应 102 行。当前 52 行通过，50 行仍阻止发布。
 其中 22 行待完成整组验证，28 行缺少外部条件。Android 仍有 14 组待完成。
+[OPPO 加严弱网复测](../../docs/superpowers/reports/2026-12-25-android-abr-recovery.md)覆盖常速托管点播降到最低档后的恢复。切档和后续耗尽分别设置等待上限，DASH 预读下一段时保留原计时。原加严配置两轮均通过低档连续性检查，更早限速时仍会停顿，报告另列切档开销和整场耗时。
+
 [OPPO 最低画质连续断网复测](../../docs/superpowers/reports/2026-12-25-android-abr-refill.md)覆盖 HLS 和多 Period DASH。多档点播只选中最低档时，常速托管播放额外预读 5 秒以应对连续中断，仍遵守字节预算和显式缓冲限制。报告分别记录低档期间与手动切换时的停顿。
 
 [OPPO 点播画质切换复测](../../docs/superpowers/reports/2026-12-25-android-abr-switch.md)覆盖托管 HLS 和多 Period DASH。单档和自动选档切换时，如果队列清空后能快速补足可播数据，播放器可提前恢复一次。弱网传输中断期间仍可能停顿。两组 1.25 倍速自动选档均无再缓冲。
