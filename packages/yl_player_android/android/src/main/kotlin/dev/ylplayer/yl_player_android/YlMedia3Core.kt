@@ -451,10 +451,24 @@ internal class YlMedia3Core(
     private fun updateTunneling() {
         val enabled = nativePresentation && requestedPlaybackSpeed == 1f && dashVideoFamily == null && protectedDrm == null
         if (tunnelingEnabled == enabled) return
+        if (enabled && keepPreparedLiveHlsRenderers()) return
         if (enabled && keepPreparedHlsRenderers(deviceProfile, Build.MODEL, isNetworkHls, reserve,
                 availableVideoBitrates.size, exoPlayer.currentTimeline)) return
         setTunneling(enabled)
     }
+
+    // Switching this MStar AVC decoder into a tunnel after preparation
+    // empties the live queues and fetches the opening segments again.
+    private fun keepPreparedLiveHlsRenderers(): Boolean {
+        if (!legacyMiTv || !managedNetwork || !isNetworkHls || source.intent == AndroidStreamIntent.ON_DEMAND ||
+            decoderName != "OMX.MS.AVC.Decoder" || exoPlayer.playbackState != Player.STATE_READY ||
+            exoPlayer.isPlayingAd || exoPlayer.totalBufferedDuration <= 0) return false
+        val timeline = exoPlayer.currentTimeline
+        if (timeline.windowCount != 1) return false
+        val window = timeline.getWindow(0, Timeline.Window(), 0L)
+        return window.isLive && window.isDynamic && !window.isPlaceholder
+    }
+
     private fun setTunneling(enabled: Boolean) {
         trackSelector.parameters = trackSelector.buildUponParameters().setTunnelingEnabled(enabled).build()
         tunnelingEnabled = enabled

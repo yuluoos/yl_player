@@ -98,6 +98,53 @@ class YlCoreFrameHealthTest {
         return window
     }
 
+    @Test fun `Mi TV keeps prepared live AVC queues when attaching the public HLS surface`() {
+        for (intent in listOf(AndroidStreamIntent.AUTOMATIC, AndroidStreamIntent.LIVE)) {
+            withCore(coreSource = managedLive().copy(intent = intent)) { core, player, _ ->
+                ready(core, player)
+                slidingWindow(player)
+                core.field("legacyMiTv", true)
+                core.field("decoderName", "OMX.MS.AVC.Decoder")
+                `when`(player.totalBufferedDuration).thenReturn(2_041L)
+                val surface = mock(android.view.Surface::class.java)
+                core.switchNativeOutput(surface, YlOutputIdentity(1, true))
+                verify(player).setVideoSurface(surface)
+                assertEquals(false, core.value("tunnelingEnabled"))
+                verify(player, never()).stop()
+                verify(player, never()).prepare()
+            }
+        }
+    }
+
+    @Test fun `live HLS tunnel exception requires confirmed Mi TV AVC and reusable managed media`() {
+        for (guard in listOf("device", "decoder", "unmanaged", "vod", "protocol", "empty", "buffering",
+            "ad", "unknown", "placeholder", "static", "notLive")) {
+            val source = when (guard) {
+                "unmanaged" -> managedLive().copy(networkPolicy = null)
+                "vod" -> managedLive().copy(intent = AndroidStreamIntent.ON_DEMAND)
+                "protocol" -> managedLive().copy(format = AndroidMediaFormat.AUTOMATIC)
+                else -> managedLive()
+            }
+            withCore(coreSource = source) { core, player, _ ->
+                ready(core, player)
+                val window = slidingWindow(player)
+                core.field("legacyMiTv", guard != "device")
+                core.field("decoderName", if (guard == "decoder") "OMX.MS.HEVC.Decoder" else "OMX.MS.AVC.Decoder")
+                `when`(player.totalBufferedDuration).thenReturn(if (guard == "empty") 0L else 1_708L)
+                when (guard) {
+                    "buffering" -> `when`(player.playbackState).thenReturn(Player.STATE_BUFFERING)
+                    "ad" -> `when`(player.isPlayingAd).thenReturn(true)
+                    "unknown" -> `when`(player.currentTimeline).thenReturn(Timeline.EMPTY)
+                    "placeholder" -> window.isPlaceholder = true
+                    "static" -> window.isDynamic = false
+                    "notLive" -> window.liveConfiguration = null
+                }
+                core.switchNativeOutput(mock(android.view.Surface::class.java), YlOutputIdentity(1, true))
+                assertEquals(true, core.value("tunnelingEnabled"), guard)
+            }
+        }
+    }
+
     @Test fun `resume skips a disconnected HLS buffer before starting its clock even during catch up cooldown`() =
         withCore(coreSource = managedLive()) { core, player, events ->
             ready(core, player)

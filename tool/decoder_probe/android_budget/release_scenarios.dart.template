@@ -650,6 +650,25 @@ Future<void> live(int port, bool auto) async {
         }
       } else {
         await Future<void>.delayed(const Duration(seconds: 3));
+        final startup = await window();
+        final state = player.state;
+        record({
+          'stage': 'liveStartup',
+          'request': startup.$3,
+          'positionMs': pos,
+          'status': state.status.name,
+          'reconnects': state.metrics.reconnectCount,
+          'rebuffers': state.metrics.rebufferCount,
+          'rebufferMs': state.metrics.rebufferDuration?.inMilliseconds,
+        });
+        check(
+          state.sessionId == session.id &&
+              state.status == YlPlaybackStatus.playing &&
+              state.metrics.reconnectCount == 0 &&
+              state.metrics.rebufferCount == 0 &&
+              state.metrics.rebufferDuration == Duration.zero,
+          'live startup interrupted',
+        );
       }
       await session.pause();
       await waitFor(() => player.state.status == YlPlaybackStatus.paused);

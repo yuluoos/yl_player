@@ -473,6 +473,16 @@ Run one label per launch. Require a final `YL_PROFILE` record with
 | `live-PORT-auto`, `live-PORT-explicit` | Run `tool/playback_network/live_fixture.py --protocol hls` with a fresh output and run ID. Check both modes after the first segment passes the old last segment by more than five. On switching from smooth to low latency, require the running playhead to be inside the published window at the three-second check, before the next pause. |
 | `rtmp-short`, `rtmp-stall`, `rtmp-soak` | Use `tool/rtmp_acceptance/run.py` and ports 19351 and 19352. Check a short hold and two drops over 60 or 660 s. The 60 s stall case instead waits for the first retry during a hold and then injects one drop. Verify the peer receipt and zero active readers after stop. |
 
+For each live input, use a fresh fixture. Three seconds after playback
+starts the probe requests a playlist to mark the end of cold startup.
+Require zero reconnects, rebuffers and repeated TS bytes up to this request.
+After stopping the fixture, run the following check on the matching log
+and receipt. Also require the final `passed=true` for the full scenario.
+
+```sh
+python3 -B tool/decoder_probe/android_budget/verify_live_startup.py "$log" "$output/receipt.json"
+```
+
 For both live inputs, compare the paused counters with the `resumed` record
 and the final sample. Low-latency resume allows one loading interval before
 playback starts, zero reconnects throughout and no further buffering in the
