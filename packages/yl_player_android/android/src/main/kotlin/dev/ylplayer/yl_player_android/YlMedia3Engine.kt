@@ -143,9 +143,14 @@ internal class YlMedia3Engine(
     private suspend fun attachPublicOutput(output: YlSessionVideoOutput) {
         if (protectedOutput != null) { protectedOutput.resumePresentation(); return }
         val video = output as YlVideoOutput
+        publicOutput = video
+        // Avoid rebuilding the legacy live HEVC codec twice if the host
+        // already mounted its holder. A late holder still needs the texture.
+        val binding = video.nativeView
+        if (binding != null && onWorker { requireCore().preferDirectLiveOutput() } &&
+            binding.bindAvailable(nativePort)) return
         val surface = surfaceForOutput?.invoke(video) ?: video.borrowSurface() // Main-owned texture access.
         val outputIdentity = video.identity
-        publicOutput = video
         // A host may mount its view only after load/FirstFrame. Keep that existing
         // texture startup contract, then negotiate the holder when it is mounted.
         onWorker { requireCore().switchOutput(surface, outputIdentity) }

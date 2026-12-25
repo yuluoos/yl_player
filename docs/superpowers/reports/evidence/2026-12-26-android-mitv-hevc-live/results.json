@@ -1,0 +1,1898 @@
+{
+  "diagnosticDiffs": {
+    "fixed": {
+      "YlMedia3Core.kt": [
+        "--- final/YlMedia3Core.kt",
+        "+++ probe/YlMedia3Core.kt",
+        "@@ -266,7 +266,6 @@",
+        "     private var resumeAtLiveEdge = false",
+        "     private var sourceGeneration = 0L",
+        "     private var firstFrameRendered = false",
+        "-    private var preparingPublicDecoder = false",
+        "     private val stallWatchdog = YlPlaybackStallWatchdog { delayMs, action ->",
+        "         handler.postDelayed(action, delayMs)",
+        "     }",
+        "@@ -483,9 +482,6 @@",
+        "         trackSelector.parameters = trackSelector.buildUponParameters().setTunnelingEnabled(enabled).build()",
+        "         tunnelingEnabled = enabled",
+        "     }",
+        "-    fun preferDirectLiveOutput() = decoderName == \"OMX.MS.HEVC.Decoder\" && protectedDrm == null &&",
+        "-        !hasPlayed && !firstFrameRendered && !exoPlayer.playWhenReady && keepPreparedMiTvHlsRenderers()",
+        "-",
+        "     fun switchNativeOutput(surface: Surface, output: YlOutputIdentity) {",
+        "         switchOutput(surface, output)",
+        "         nativePresentation = true; updateTunneling()",
+        "@@ -505,11 +501,6 @@",
+        "             exoPlayer.playbackState in listOf(Player.STATE_BUFFERING, Player.STATE_READY) &&",
+        "             exoPlayer.isCurrentMediaItemSeekable && !exoPlayer.isCurrentMediaItemLive &&",
+        "             source.intent != AndroidStreamIntent.LIVE",
+        "-        // The private decoder was READY, but MStar must create a new codec",
+        "-        // for the first public Surface. This wait belongs to load-to-first-frame.",
+        "-        if (output.isPublic && preferDirectLiveOutput() && videoOutput.renderedIdentity(surface) == null) {",
+        "-            preparingPublicDecoder = true",
+        "-        }",
+        "         if (replay) exoPlayer.stop()",
+        "         videoOutput.switchTo(surface, output, ::attachSurface)",
+        "         ensureHealthy()",
+        "@@ -744,7 +735,6 @@",
+        "         handler.removeCallbacks(positionTicker)",
+        "         handler.post(positionTicker)",
+        "         firstFrameRendered = false",
+        "-        preparingPublicDecoder = false",
+        "         isHls = mediaSource is HlsMediaSource",
+        "         sourceIsLive = rtmp || source.intent == AndroidStreamIntent.LIVE",
+        " ",
+        "@@ -947,12 +937,9 @@",
+        "     }",
+        " ",
+        "     private fun updateBufferTiming(playbackState: Int, realtimeMs: Long, paused: Boolean) {",
+        "-        if (playbackState == Player.STATE_READY) preparingPublicDecoder = false",
+        "-        val startingOutput = preparingPublicDecoder && !firstFrameRendered && !hasPlayed &&",
+        "-            exoPlayer.totalBufferedDuration > 0",
+        "         when {",
+        "             playbackState == Player.STATE_READY -> metricsCollector.ready(realtimeMs)",
+        "-            playbackState == Player.STATE_BUFFERING && !paused && !startingOutput -> metricsCollector.buffering(realtimeMs)",
+        "+            playbackState == Player.STATE_BUFFERING && !paused -> metricsCollector.buffering(realtimeMs)",
+        "             else -> metricsCollector.endBuffering(realtimeMs)",
+        "         }",
+        "         if (metricsCollector.isRebuffering && bufferingStartedAtMs == null) {"
+      ],
+      "YlMedia3Engine.kt": [
+        "--- final/YlMedia3Engine.kt",
+        "+++ probe/YlMedia3Engine.kt",
+        "@@ -143,14 +143,9 @@",
+        "     private suspend fun attachPublicOutput(output: YlSessionVideoOutput) {",
+        "         if (protectedOutput != null) { protectedOutput.resumePresentation(); return }",
+        "         val video = output as YlVideoOutput",
+        "-        publicOutput = video",
+        "-        // Avoid rebuilding the legacy live HEVC codec twice if the host",
+        "-        // already mounted its holder. A late holder still needs the texture.",
+        "-        val binding = video.nativeView",
+        "-        if (binding != null && onWorker { requireCore().preferDirectLiveOutput() } &&",
+        "-            binding.bindAvailable(nativePort)) return",
+        "         val surface = surfaceForOutput?.invoke(video) ?: video.borrowSurface() // Main-owned texture access.",
+        "         val outputIdentity = video.identity",
+        "+        publicOutput = video",
+        "         // A host may mount its view only after load/FirstFrame. Keep that existing",
+        "         // texture startup contract, then negotiate the holder when it is mounted.",
+        "         onWorker { requireCore().switchOutput(surface, outputIdentity) }"
+      ],
+      "YlNativeViewBinding.kt": [
+        "--- final/YlNativeViewBinding.kt",
+        "+++ probe/YlNativeViewBinding.kt",
+        "@@ -26,22 +26,6 @@",
+        "     fun claim(id: Int): Boolean {",
+        "         if (released || viewId != null) return false",
+        "         viewId = id; return true",
+        "-    }",
+        "-    // Main owns holder availability. Use the same epoch fence as a queued",
+        "-    // attachment and wait for the worker before committing the session.",
+        "-    suspend fun bindAvailable(port: YlNativeOutputPort): Boolean {",
+        "-        val value = surface ?: return false",
+        "-        if (released || owner != null) return false",
+        "-        val expected = epoch.get()",
+        "-        owner = port",
+        "-        onHidden?.invoke()",
+        "-        bufferSize?.let { onSize?.invoke(it) }",
+        "-        port.attach(value) { epoch.get() == expected }",
+        "-        if (owner !== port) throw CancellationException(\"Native output replaced\")",
+        "-        if (surface != null) return true",
+        "-        // destroyed() has already fenced and detached this holder.",
+        "-        owner = null",
+        "-        return false",
+        "     }",
+        "     fun bind(port: YlNativeOutputPort) {",
+        "         if (released || owner === port) return"
+      ]
+    },
+    "trace": {
+      "YlMedia3Core.kt": [
+        "--- final/YlMedia3Core.kt",
+        "+++ probe/YlMedia3Core.kt",
+        "@@ -266,7 +266,6 @@",
+        "     private var resumeAtLiveEdge = false",
+        "     private var sourceGeneration = 0L",
+        "     private var firstFrameRendered = false",
+        "-    private var preparingPublicDecoder = false",
+        "     private val stallWatchdog = YlPlaybackStallWatchdog { delayMs, action ->",
+        "         handler.postDelayed(action, delayMs)",
+        "     }",
+        "@@ -357,6 +356,7 @@",
+        "     }",
+        " ",
+        "     fun play() {",
+        "+        traceAttach(\"play\")",
+        "         val resumeAtEdge = liveMode == AndroidLivePlaybackMode.LOW_LATENCY &&",
+        "             liveCatchUp.automaticEdgeAllowed && requestedPlaybackSpeed == 1f",
+        "         val resumeExpiredHls = resumeAtEdge && shouldSkipExpiredHlsBuffer()",
+        "@@ -455,6 +455,7 @@",
+        "         if (enabled && keepPreparedMiTvHlsRenderers()) return",
+        "         if (enabled && keepPreparedHlsRenderers(deviceProfile, Build.MODEL, isNetworkHls, reserve,",
+        "                 availableVideoBitrates.size, exoPlayer.currentTimeline)) return",
+        "+        traceAttach(\"tunnel-$enabled\")",
+        "         setTunneling(enabled)",
+        "     }",
+        " ",
+        "@@ -483,15 +484,17 @@",
+        "         trackSelector.parameters = trackSelector.buildUponParameters().setTunnelingEnabled(enabled).build()",
+        "         tunnelingEnabled = enabled",
+        "     }",
+        "-    fun preferDirectLiveOutput() = decoderName == \"OMX.MS.HEVC.Decoder\" && protectedDrm == null &&",
+        "-        !hasPlayed && !firstFrameRendered && !exoPlayer.playWhenReady && keepPreparedMiTvHlsRenderers()",
+        "-",
+        "+    private fun traceAttach(op: String) {",
+        "+        android.util.Log.i(\"YlBudgetProbe\", \"attach op=$op at=${SystemClock.elapsedRealtime()} state=${exoPlayer.playbackState} play=${exoPlayer.playWhenReady} pos=${exoPlayer.currentPosition} buffer=${exoPlayer.totalBufferedDuration} decoder=$decoderName public=$firstFrameRendered tunnel=$tunnelingEnabled\")",
+        "+    }",
+        "     fun switchNativeOutput(surface: Surface, output: YlOutputIdentity) {",
+        "+        traceAttach(\"attach\")",
+        "         switchOutput(surface, output)",
+        "         nativePresentation = true; updateTunneling()",
+        "     }",
+        "     fun parkNativeOutput() {",
+        "         if (disposed) return",
+        "+        traceAttach(\"park\")",
+        "         nativePresentation = false; updateTunneling()",
+        "         videoOutput.parkNative(::attachSurface)",
+        "     }",
+        "@@ -505,11 +508,6 @@",
+        "             exoPlayer.playbackState in listOf(Player.STATE_BUFFERING, Player.STATE_READY) &&",
+        "             exoPlayer.isCurrentMediaItemSeekable && !exoPlayer.isCurrentMediaItemLive &&",
+        "             source.intent != AndroidStreamIntent.LIVE",
+        "-        // The private decoder was READY, but MStar must create a new codec",
+        "-        // for the first public Surface. This wait belongs to load-to-first-frame.",
+        "-        if (output.isPublic && preferDirectLiveOutput() && videoOutput.renderedIdentity(surface) == null) {",
+        "-            preparingPublicDecoder = true",
+        "-        }",
+        "         if (replay) exoPlayer.stop()",
+        "         videoOutput.switchTo(surface, output, ::attachSurface)",
+        "         ensureHealthy()",
+        "@@ -744,7 +742,6 @@",
+        "         handler.removeCallbacks(positionTicker)",
+        "         handler.post(positionTicker)",
+        "         firstFrameRendered = false",
+        "-        preparingPublicDecoder = false",
+        "         isHls = mediaSource is HlsMediaSource",
+        "         sourceIsLive = rtmp || source.intent == AndroidStreamIntent.LIVE",
+        " ",
+        "@@ -931,6 +928,7 @@",
+        "         if (playbackState == Player.STATE_ENDED && exoPlayer.playbackState == Player.STATE_ENDED) {",
+        "             pausePlayback()",
+        "         }",
+        "+        traceAttach(\"state-$playbackState\")",
+        "         updatePlaybackState(playbackState, eventTime.realtimeMs)",
+        "         if (playbackState == Player.STATE_READY && videoTracks.isEmpty() && audioTracks.isNotEmpty()) finishDecoderInspection()",
+        "         if (playbackState == Player.STATE_READY && !hasBeenReady) {",
+        "@@ -947,12 +945,9 @@",
+        "     }",
+        " ",
+        "     private fun updateBufferTiming(playbackState: Int, realtimeMs: Long, paused: Boolean) {",
+        "-        if (playbackState == Player.STATE_READY) preparingPublicDecoder = false",
+        "-        val startingOutput = preparingPublicDecoder && !firstFrameRendered && !hasPlayed &&",
+        "-            exoPlayer.totalBufferedDuration > 0",
+        "         when {",
+        "             playbackState == Player.STATE_READY -> metricsCollector.ready(realtimeMs)",
+        "-            playbackState == Player.STATE_BUFFERING && !paused && !startingOutput -> metricsCollector.buffering(realtimeMs)",
+        "+            playbackState == Player.STATE_BUFFERING && !paused -> metricsCollector.buffering(realtimeMs)",
+        "             else -> metricsCollector.endBuffering(realtimeMs)",
+        "         }",
+        "         if (metricsCollector.isRebuffering && bufferingStartedAtMs == null) {",
+        "@@ -1123,6 +1118,7 @@",
+        "         renderTimeMs: Long,",
+        "     ) {",
+        "         if (!isCurrentEvent(eventTime)) return",
+        "+        traceAttach(\"frame-$renderTimeMs\")",
+        "         val frame = videoOutput.firstFrameEvent(output, renderTimeMs) ?: return",
+        "         // This flag feeds worker health metrics only; it never suppresses public observations.",
+        "         if (!firstFrameRendered) {",
+        "@@ -1558,6 +1554,7 @@",
+        "         }",
+        "         // Both DASH renderers initialize codecs. Validate each one, but publish",
+        "         // only the decoder that supplied the current Period's surface output.",
+        "+        traceAttach(\"decoder-$decoderName\")",
+        "         if (!prewarmDash) this.decoderName = decoderName",
+        "         run {",
+        "             if (!decoderEvidence.allowsPlayback(decoderPolicy, decoderName)) {"
+      ],
+      "YlMedia3Engine.kt": [
+        "--- final/YlMedia3Engine.kt",
+        "+++ probe/YlMedia3Engine.kt",
+        "@@ -143,14 +143,9 @@",
+        "     private suspend fun attachPublicOutput(output: YlSessionVideoOutput) {",
+        "         if (protectedOutput != null) { protectedOutput.resumePresentation(); return }",
+        "         val video = output as YlVideoOutput",
+        "-        publicOutput = video",
+        "-        // Avoid rebuilding the legacy live HEVC codec twice if the host",
+        "-        // already mounted its holder. A late holder still needs the texture.",
+        "-        val binding = video.nativeView",
+        "-        if (binding != null && onWorker { requireCore().preferDirectLiveOutput() } &&",
+        "-            binding.bindAvailable(nativePort)) return",
+        "         val surface = surfaceForOutput?.invoke(video) ?: video.borrowSurface() // Main-owned texture access.",
+        "         val outputIdentity = video.identity",
+        "+        publicOutput = video",
+        "         // A host may mount its view only after load/FirstFrame. Keep that existing",
+        "         // texture startup contract, then negotiate the holder when it is mounted.",
+        "         onWorker { requireCore().switchOutput(surface, outputIdentity) }"
+      ],
+      "YlNativeViewBinding.kt": [
+        "--- final/YlNativeViewBinding.kt",
+        "+++ probe/YlNativeViewBinding.kt",
+        "@@ -26,22 +26,6 @@",
+        "     fun claim(id: Int): Boolean {",
+        "         if (released || viewId != null) return false",
+        "         viewId = id; return true",
+        "-    }",
+        "-    // Main owns holder availability. Use the same epoch fence as a queued",
+        "-    // attachment and wait for the worker before committing the session.",
+        "-    suspend fun bindAvailable(port: YlNativeOutputPort): Boolean {",
+        "-        val value = surface ?: return false",
+        "-        if (released || owner != null) return false",
+        "-        val expected = epoch.get()",
+        "-        owner = port",
+        "-        onHidden?.invoke()",
+        "-        bufferSize?.let { onSize?.invoke(it) }",
+        "-        port.attach(value) { epoch.get() == expected }",
+        "-        if (owner !== port) throw CancellationException(\"Native output replaced\")",
+        "-        if (surface != null) return true",
+        "-        // destroyed() has already fenced and detached this holder.",
+        "-        owner = null",
+        "-        return false",
+        "     }",
+        "     fun bind(port: YlNativeOutputPort) {",
+        "         if (released || owner === port) return"
+      ]
+    },
+    "direct": {
+      "YlMedia3Core.kt": [
+        "--- final/YlMedia3Core.kt",
+        "+++ probe/YlMedia3Core.kt",
+        "@@ -266,7 +266,6 @@",
+        "     private var resumeAtLiveEdge = false",
+        "     private var sourceGeneration = 0L",
+        "     private var firstFrameRendered = false",
+        "-    private var preparingPublicDecoder = false",
+        "     private val stallWatchdog = YlPlaybackStallWatchdog { delayMs, action ->",
+        "         handler.postDelayed(action, delayMs)",
+        "     }",
+        "@@ -357,6 +356,7 @@",
+        "     }",
+        " ",
+        "     fun play() {",
+        "+        traceAttach(\"play\")",
+        "         val resumeAtEdge = liveMode == AndroidLivePlaybackMode.LOW_LATENCY &&",
+        "             liveCatchUp.automaticEdgeAllowed && requestedPlaybackSpeed == 1f",
+        "         val resumeExpiredHls = resumeAtEdge && shouldSkipExpiredHlsBuffer()",
+        "@@ -455,6 +455,7 @@",
+        "         if (enabled && keepPreparedMiTvHlsRenderers()) return",
+        "         if (enabled && keepPreparedHlsRenderers(deviceProfile, Build.MODEL, isNetworkHls, reserve,",
+        "                 availableVideoBitrates.size, exoPlayer.currentTimeline)) return",
+        "+        traceAttach(\"tunnel-$enabled\")",
+        "         setTunneling(enabled)",
+        "     }",
+        " ",
+        "@@ -483,15 +484,18 @@",
+        "         trackSelector.parameters = trackSelector.buildUponParameters().setTunnelingEnabled(enabled).build()",
+        "         tunnelingEnabled = enabled",
+        "     }",
+        "-    fun preferDirectLiveOutput() = decoderName == \"OMX.MS.HEVC.Decoder\" && protectedDrm == null &&",
+        "-        !hasPlayed && !firstFrameRendered && !exoPlayer.playWhenReady && keepPreparedMiTvHlsRenderers()",
+        "-",
+        "+    fun preferNativeHlsOutput() = decoderName == \"OMX.MS.HEVC.Decoder\" && keepPreparedMiTvHlsRenderers()",
+        "+    private fun traceAttach(op: String) {",
+        "+        android.util.Log.i(\"YlBudgetProbe\", \"attach op=$op at=${SystemClock.elapsedRealtime()} state=${exoPlayer.playbackState} play=${exoPlayer.playWhenReady} pos=${exoPlayer.currentPosition} buffer=${exoPlayer.totalBufferedDuration} decoder=$decoderName public=$firstFrameRendered tunnel=$tunnelingEnabled\")",
+        "+    }",
+        "     fun switchNativeOutput(surface: Surface, output: YlOutputIdentity) {",
+        "+        traceAttach(\"attach\")",
+        "         switchOutput(surface, output)",
+        "         nativePresentation = true; updateTunneling()",
+        "     }",
+        "     fun parkNativeOutput() {",
+        "         if (disposed) return",
+        "+        traceAttach(\"park\")",
+        "         nativePresentation = false; updateTunneling()",
+        "         videoOutput.parkNative(::attachSurface)",
+        "     }",
+        "@@ -505,11 +509,6 @@",
+        "             exoPlayer.playbackState in listOf(Player.STATE_BUFFERING, Player.STATE_READY) &&",
+        "             exoPlayer.isCurrentMediaItemSeekable && !exoPlayer.isCurrentMediaItemLive &&",
+        "             source.intent != AndroidStreamIntent.LIVE",
+        "-        // The private decoder was READY, but MStar must create a new codec",
+        "-        // for the first public Surface. This wait belongs to load-to-first-frame.",
+        "-        if (output.isPublic && preferDirectLiveOutput() && videoOutput.renderedIdentity(surface) == null) {",
+        "-            preparingPublicDecoder = true",
+        "-        }",
+        "         if (replay) exoPlayer.stop()",
+        "         videoOutput.switchTo(surface, output, ::attachSurface)",
+        "         ensureHealthy()",
+        "@@ -744,7 +743,6 @@",
+        "         handler.removeCallbacks(positionTicker)",
+        "         handler.post(positionTicker)",
+        "         firstFrameRendered = false",
+        "-        preparingPublicDecoder = false",
+        "         isHls = mediaSource is HlsMediaSource",
+        "         sourceIsLive = rtmp || source.intent == AndroidStreamIntent.LIVE",
+        " ",
+        "@@ -931,6 +929,7 @@",
+        "         if (playbackState == Player.STATE_ENDED && exoPlayer.playbackState == Player.STATE_ENDED) {",
+        "             pausePlayback()",
+        "         }",
+        "+        traceAttach(\"state-$playbackState\")",
+        "         updatePlaybackState(playbackState, eventTime.realtimeMs)",
+        "         if (playbackState == Player.STATE_READY && videoTracks.isEmpty() && audioTracks.isNotEmpty()) finishDecoderInspection()",
+        "         if (playbackState == Player.STATE_READY && !hasBeenReady) {",
+        "@@ -947,12 +946,9 @@",
+        "     }",
+        " ",
+        "     private fun updateBufferTiming(playbackState: Int, realtimeMs: Long, paused: Boolean) {",
+        "-        if (playbackState == Player.STATE_READY) preparingPublicDecoder = false",
+        "-        val startingOutput = preparingPublicDecoder && !firstFrameRendered && !hasPlayed &&",
+        "-            exoPlayer.totalBufferedDuration > 0",
+        "         when {",
+        "             playbackState == Player.STATE_READY -> metricsCollector.ready(realtimeMs)",
+        "-            playbackState == Player.STATE_BUFFERING && !paused && !startingOutput -> metricsCollector.buffering(realtimeMs)",
+        "+            playbackState == Player.STATE_BUFFERING && !paused -> metricsCollector.buffering(realtimeMs)",
+        "             else -> metricsCollector.endBuffering(realtimeMs)",
+        "         }",
+        "         if (metricsCollector.isRebuffering && bufferingStartedAtMs == null) {",
+        "@@ -1123,6 +1119,7 @@",
+        "         renderTimeMs: Long,",
+        "     ) {",
+        "         if (!isCurrentEvent(eventTime)) return",
+        "+        traceAttach(\"frame-$renderTimeMs\")",
+        "         val frame = videoOutput.firstFrameEvent(output, renderTimeMs) ?: return",
+        "         // This flag feeds worker health metrics only; it never suppresses public observations.",
+        "         if (!firstFrameRendered) {",
+        "@@ -1558,6 +1555,7 @@",
+        "         }",
+        "         // Both DASH renderers initialize codecs. Validate each one, but publish",
+        "         // only the decoder that supplied the current Period's surface output.",
+        "+        traceAttach(\"decoder-$decoderName\")",
+        "         if (!prewarmDash) this.decoderName = decoderName",
+        "         run {",
+        "             if (!decoderEvidence.allowsPlayback(decoderPolicy, decoderName)) {"
+      ],
+      "YlMedia3Engine.kt": [
+        "--- final/YlMedia3Engine.kt",
+        "+++ probe/YlMedia3Engine.kt",
+        "@@ -143,17 +143,15 @@",
+        "     private suspend fun attachPublicOutput(output: YlSessionVideoOutput) {",
+        "         if (protectedOutput != null) { protectedOutput.resumePresentation(); return }",
+        "         val video = output as YlVideoOutput",
+        "-        publicOutput = video",
+        "-        // Avoid rebuilding the legacy live HEVC codec twice if the host",
+        "-        // already mounted its holder. A late holder still needs the texture.",
+        "-        val binding = video.nativeView",
+        "-        if (binding != null && onWorker { requireCore().preferDirectLiveOutput() } &&",
+        "-            binding.bindAvailable(nativePort)) return",
+        "         val surface = surfaceForOutput?.invoke(video) ?: video.borrowSurface() // Main-owned texture access.",
+        "         val outputIdentity = video.identity",
+        "+        publicOutput = video",
+        "         // A host may mount its view only after load/FirstFrame. Keep that existing",
+        "         // texture startup contract, then negotiate the holder when it is mounted.",
+        "-        onWorker { requireCore().switchOutput(surface, outputIdentity) }",
+        "+        if (video.nativeView?.hasSurface != true || !onWorker { requireCore().preferNativeHlsOutput() } ||",
+        "+            video.nativeView?.hasSurface != true) {",
+        "+            onWorker { requireCore().switchOutput(surface, outputIdentity) }",
+        "+        }",
+        "         video.nativeView?.bind(nativePort)",
+        "     }",
+        "     override suspend fun quiesce(): YlEngineRestorePoint {"
+      ],
+      "YlNativeViewBinding.kt": [
+        "--- final/YlNativeViewBinding.kt",
+        "+++ probe/YlNativeViewBinding.kt",
+        "@@ -23,25 +23,10 @@",
+        "     var onSize: ((android.util.Size) -> Unit)? = null",
+        "     var onHidden: (() -> Unit)? = null",
+        "     var onFrame: (() -> Unit)? = null",
+        "+    val hasSurface get() = !released && surface != null",
+        "     fun claim(id: Int): Boolean {",
+        "         if (released || viewId != null) return false",
+        "         viewId = id; return true",
+        "-    }",
+        "-    // Main owns holder availability. Use the same epoch fence as a queued",
+        "-    // attachment and wait for the worker before committing the session.",
+        "-    suspend fun bindAvailable(port: YlNativeOutputPort): Boolean {",
+        "-        val value = surface ?: return false",
+        "-        if (released || owner != null) return false",
+        "-        val expected = epoch.get()",
+        "-        owner = port",
+        "-        onHidden?.invoke()",
+        "-        bufferSize?.let { onSize?.invoke(it) }",
+        "-        port.attach(value) { epoch.get() == expected }",
+        "-        if (owner !== port) throw CancellationException(\"Native output replaced\")",
+        "-        if (surface != null) return true",
+        "-        // destroyed() has already fenced and detached this holder.",
+        "-        owner = null",
+        "-        return false",
+        "     }",
+        "     fun bind(port: YlNativeOutputPort) {",
+        "         if (released || owner === port) return"
+      ]
+    }
+  },
+  "device": {
+    "model": "MiTV-MTTP0",
+    "apiLevel": 28,
+    "firmware": "2872",
+    "abi": "armeabi-v7a",
+    "appVolume": 0,
+    "mode": "Release"
+  },
+  "baselineCommit": "24e2b4389a0fe21e86503626ebaf417e829e934d",
+  "baselineSource": "1a1b345971a748867bed2baf876f3f4b4d214406cdba2b956445887c39a426c5",
+  "source": "6a973b2e46bb248fc3e9eb7b440d9fddcbd1e2fee92032dd4294443270fa3581",
+  "inputs": [
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3Core.kt",
+      "sha256": "da75b57d62c0fa8aca02dd0433fa93f3e0f7f35f5aef179d41257c0d06a1249f"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlCoreFrameHealthTest.kt",
+      "sha256": "f0697be7db0e87b58bcbdc105cc9153bb6cd365116b01e4c7e7f89db13e96e4d"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlPlaybackHealthMonitor.kt",
+      "sha256": "0345040364902dd1a41e18d1486d00f4b2ae97fe78c00d6ac7f86825c0d1ec5b"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlLiveModePolicy.kt",
+      "sha256": "be8592d899ec3ff308d56c68a1360ba49be357f7a80e54fdf706f54122ca4cfa"
+    },
+    {
+      "path": "tool/decoder_probe/android_budget/ProfileActivity.kt.template",
+      "sha256": "141331f1e00a36404e2134f40a8abf659f2b326b8fc7096c71b60894ec078ce4"
+    },
+    {
+      "path": "tool/decoder_probe/android_budget/release_scenarios.dart.template",
+      "sha256": "e6137d51eeadb4cd81dcf262c71b76d9a53e74180a8c676c70444cb9d2cf327c"
+    },
+    {
+      "path": "tool/decoder_probe/android_budget/prepare.py",
+      "sha256": "1bdb524bebb09494abb03a49a9bd7a8cf0bb06a68309b1f2434fb28d790f3a0d"
+    },
+    {
+      "path": "tool/decoder_probe/android_budget/tv_composition.py",
+      "sha256": "c698ef2d4926fc90c439912a1f3e368a8e7fbc02c9018d01ea241f15e63d1f24"
+    },
+    {
+      "path": "tool/decoder_probe/android_budget/README.md",
+      "sha256": "c57a448434f4713b4f9094e28091ff6aef590adef48d4899e3195db7d09f2aae"
+    },
+    {
+      "path": "tool/decoder_probe/android_budget/verify_live_startup.py",
+      "sha256": "a8a209e67f66c6e7c630a1561f6b94922ba7e6dc0f18242010d6626c6d93e6f7"
+    },
+    {
+      "path": "tool/decoder_probe/android_budget/verify_vod_startup.py",
+      "sha256": "9eeb524dcc9328a9721836c262866011f6c678aac846e121b1629a4ea4436ae5"
+    },
+    {
+      "path": "tool/decoder_probe/test_live_startup.py",
+      "sha256": "a4f69150b0aea9ef48058c2057d453d76e6f78e1c36d9d9f30835f0916af984b"
+    },
+    {
+      "path": "tool/decoder_probe/test_vod_startup.py",
+      "sha256": "e905d84b143b7a657919ae24e061f1f254e18ac7c20cf560eba45e4fdc8bf144"
+    },
+    {
+      "path": "tool/decoder_probe/android_budget/verify_refill.py",
+      "sha256": "6e43fd17715f4da74d1300c40257befff1ed54d4d2700e85104de271e8b84ac6"
+    },
+    {
+      "path": "packages/yl_player/example/assets/test_media/hevc_aac.flv",
+      "sha256": "375e3f8c4b93efb619b276d9b88e6189029a48e2e0a0c15b334f86d2ad4a1170"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlOutputRenderersFactory.kt",
+      "sha256": "f4f5ceac0d9399c26325271850f124acea75c6ad1665babe32895e6a34aa6252"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlCandidateVideoOutputTest.kt",
+      "sha256": "8d79893ea0955f3b84d1218300783dcb460d6be1fd369a0831bffa4d8cd80480"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3Engine.kt",
+      "sha256": "360616e626ba200ed0b3ec892911d8ebe8b11b5037d166abf761b938e08e3d47"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlNativeViewBinding.kt",
+      "sha256": "e12ea3aff835978fa728affee478b271ff9575bf56bb1f97223cfb72446e141b"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlNativeViewBindingTest.kt",
+      "sha256": "e680ca591e75b32e8f85a7d97b32c833097ca7c76b5e79aaa322790ec4aab318"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMetricsCollector.kt",
+      "sha256": "b664c1b03242b5bc7da7d4070c6b1729d652963484283243a369281d5cb82899"
+    },
+    {
+      "path": "tool/playback_network/live_fixture.py",
+      "sha256": "291f0faa73b2f11dc718691290a97593d2bf43f2417e2fda7b2ccef7635ed6c8"
+    },
+    {
+      "path": "tool/playback_network/test_live_fixture.py",
+      "sha256": "9e0cc47a6331f9b13e22182266108c8206be5dc1e7935501272f2cd5e832880e"
+    },
+    {
+      "path": "tool/playback_network/prepare_fixture.py",
+      "sha256": "d4e9bbcd8c78a0a77a100e2d57889d6980bc96863700cf12148cbbbbd4c3ac6d"
+    },
+    {
+      "path": "tool/playback_network/test_prepare_fixture.py",
+      "sha256": "d410a5388992724f253a89df21d21187b525af6628d59789a28152f462fa3685"
+    },
+    {
+      "path": "tool/playback_network/network_profile.py",
+      "sha256": "3705700d22ab7484d180f6bcd22f30e7429ff9de6ec5e8fc9394d946d49fe639"
+    },
+    {
+      "path": "tool/playback_network/profiles.json",
+      "sha256": "b565cbeae26c82f71c0e9e1852101f454f6d788e701dbb8bb5119cd30be9dfab"
+    },
+    {
+      "path": "tool/playback_network/android_recovery_profiles.json",
+      "sha256": "d19ae248f8f28143fd37fb71b2ce6ca94d9459f25a761a84c4ce6dc2d40f9b60"
+    }
+  ],
+  "builds": {
+    "control": {
+      "sha256": "af4b29c9c11067686ae1cb8787d94b9d40b454ab102333b73f3206acc6de13ca",
+      "abi": "armeabi-v7a",
+      "libraries": {
+        "libflutter.so": "d5e7b4070acc3aa661a44bcf12fe160a9c57a0d3b077b517d5a6bf9e422164ec",
+        "libapp.so": "00c660ccf53eca2bc8a329861c701474a8077f3aac01a2de3c3b2a14ce31b8e4",
+        "libyl_player_ffmpeg.so": "3594a2f03016e0acc5065575234aef70c9521938ccc171203fd564e18b4d142a"
+      },
+      "additionalJni": {
+        "lib/arm64-v8a/libyl_player_ffmpeg.so": "5b8e095c8cfa5b563885767acbdfc1af1f6059f57ed4ee5de70586b0da43fb2a",
+        "lib/x86_64/libyl_player_ffmpeg.so": "32c049eb9340d398a74357e2701776d5bdc902c70afa41cbca43d22a6a5cd71e"
+      },
+      "dex": "d25211bd8daed78d8b18da432b832e83c8b35d7875f54fbb37e33932038ce267",
+      "plugin": "control"
+    },
+    "direct": {
+      "sha256": "f01512276db4fab4a36bb5a964f40c435f858c8fe78f0121a78ef56e26db5720",
+      "abi": "armeabi-v7a",
+      "libraries": {
+        "libflutter.so": "d5e7b4070acc3aa661a44bcf12fe160a9c57a0d3b077b517d5a6bf9e422164ec",
+        "libapp.so": "00c660ccf53eca2bc8a329861c701474a8077f3aac01a2de3c3b2a14ce31b8e4",
+        "libyl_player_ffmpeg.so": "3594a2f03016e0acc5065575234aef70c9521938ccc171203fd564e18b4d142a"
+      },
+      "additionalJni": {
+        "lib/arm64-v8a/libyl_player_ffmpeg.so": "5b8e095c8cfa5b563885767acbdfc1af1f6059f57ed4ee5de70586b0da43fb2a",
+        "lib/x86_64/libyl_player_ffmpeg.so": "32c049eb9340d398a74357e2701776d5bdc902c70afa41cbca43d22a6a5cd71e"
+      },
+      "dex": "e6233958150ef278b4f1cd84db19e4401e3515fb785db23f975eb7a61dd16688",
+      "plugin": "direct"
+    },
+    "final": {
+      "sha256": "cc2b77950e585ee3b6825b19f1b3d9ab4fd00031f9231c1a3e04338472eb31f9",
+      "abi": "armeabi-v7a",
+      "libraries": {
+        "libflutter.so": "d5e7b4070acc3aa661a44bcf12fe160a9c57a0d3b077b517d5a6bf9e422164ec",
+        "libapp.so": "00c660ccf53eca2bc8a329861c701474a8077f3aac01a2de3c3b2a14ce31b8e4",
+        "libyl_player_ffmpeg.so": "3594a2f03016e0acc5065575234aef70c9521938ccc171203fd564e18b4d142a"
+      },
+      "additionalJni": {
+        "lib/arm64-v8a/libyl_player_ffmpeg.so": "5b8e095c8cfa5b563885767acbdfc1af1f6059f57ed4ee5de70586b0da43fb2a",
+        "lib/x86_64/libyl_player_ffmpeg.so": "32c049eb9340d398a74357e2701776d5bdc902c70afa41cbca43d22a6a5cd71e"
+      },
+      "dex": "d25c3dc9aa18db5779c363bbea4c8efe2a0f24c32ed80aea3d3752ef11dae593",
+      "plugin": "final"
+    },
+    "fixed": {
+      "sha256": "d67556f3f4fc5b4bb9dba524ac3f13f2d5977c11c9562a7c88da74a698b94704",
+      "abi": "armeabi-v7a",
+      "libraries": {
+        "libflutter.so": "d5e7b4070acc3aa661a44bcf12fe160a9c57a0d3b077b517d5a6bf9e422164ec",
+        "libapp.so": "00c660ccf53eca2bc8a329861c701474a8077f3aac01a2de3c3b2a14ce31b8e4",
+        "libyl_player_ffmpeg.so": "3594a2f03016e0acc5065575234aef70c9521938ccc171203fd564e18b4d142a"
+      },
+      "additionalJni": {
+        "lib/arm64-v8a/libyl_player_ffmpeg.so": "5b8e095c8cfa5b563885767acbdfc1af1f6059f57ed4ee5de70586b0da43fb2a",
+        "lib/x86_64/libyl_player_ffmpeg.so": "32c049eb9340d398a74357e2701776d5bdc902c70afa41cbca43d22a6a5cd71e"
+      },
+      "dex": "9fbe2162c3a05a4614a54c6de1b240ed3756160cd83e6de8f7af16aced0858b1",
+      "plugin": "fixed"
+    },
+    "trace": {
+      "sha256": "cf36f0ca040cca676f864915bcbc34b792fc5e27db71acc51175b21d3c02c99f",
+      "abi": "armeabi-v7a",
+      "libraries": {
+        "libflutter.so": "d5e7b4070acc3aa661a44bcf12fe160a9c57a0d3b077b517d5a6bf9e422164ec",
+        "libapp.so": "00c660ccf53eca2bc8a329861c701474a8077f3aac01a2de3c3b2a14ce31b8e4",
+        "libyl_player_ffmpeg.so": "3594a2f03016e0acc5065575234aef70c9521938ccc171203fd564e18b4d142a"
+      },
+      "additionalJni": {
+        "lib/arm64-v8a/libyl_player_ffmpeg.so": "5b8e095c8cfa5b563885767acbdfc1af1f6059f57ed4ee5de70586b0da43fb2a",
+        "lib/x86_64/libyl_player_ffmpeg.so": "32c049eb9340d398a74357e2701776d5bdc902c70afa41cbca43d22a6a5cd71e"
+      },
+      "dex": "86e3e900e2a4b72fff0b69a08c263343664cb0fcea992100e81fd470684184b5",
+      "plugin": "trace"
+    }
+  },
+  "tests": {
+    "red": {
+      "suites": 7,
+      "tests": 121,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0
+    },
+    "stablefocus": {
+      "suites": 7,
+      "tests": 121,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "flow-all": {
+      "suites": 99,
+      "tests": 960,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "latestfocus": {
+      "suites": 9,
+      "tests": 137,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "final-all": {
+      "suites": 99,
+      "tests": 963,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "decoder_probe": {
+      "passed": 56
+    },
+    "playback_network": {
+      "passed": 303
+    },
+    "dartAnalyzeReleaseScenarios": "passed",
+    "jniAbis": 3
+  },
+  "batches": {
+    "control": {
+      "build": "control",
+      "absentBefore": true,
+      "absentAfter": true,
+      "scenarios": {
+        "control/live-auto": {
+          "passed": false,
+          "elapsedMs": 5497,
+          "errors": [
+            {
+              "elapsedMs": 5331,
+              "error": "StateError",
+              "stage": "live startup interrupted",
+              "status": "playing",
+              "positionMs": 1233,
+              "code": null
+            }
+          ],
+          "startupCheck": {
+            "passed": false,
+            "segments": 8,
+            "repeatedBytes": 118628,
+            "startup": {
+              "elapsedMs": 5330,
+              "stage": "liveStartup",
+              "platformHttp": false,
+              "retryEvents": 0,
+              "request": 18,
+              "positionMs": 1233,
+              "status": "playing",
+              "reconnects": 0,
+              "rebuffers": 1,
+              "rebufferMs": 304
+            }
+          },
+          "label": "live-auto",
+          "server": {
+            "schemaVersion": 1,
+            "runId": "mitv-abr-live-auto",
+            "protocol": "hls",
+            "sourceSha256": "375e3f8c4b93efb619b276d9b88e6189029a48e2e0a0c15b334f86d2ad4a1170",
+            "profileId": "owned-unshaped-v1",
+            "profileSha256": "34dc6fcf1c14c72f679715e4e1c97784fdf7317958a26616ba41f236c78dc364",
+            "connections": 19,
+            "cleaned": true,
+            "endToEndLatencyUs": null,
+            "physicalOutputVerified": false
+          },
+          "modes": [],
+          "requests": 19,
+          "repeatedAtStartup": {
+            "/segment0.ts": 2,
+            "/segment1.ts": 2,
+            "/segment2.ts": 2
+          },
+          "maxStartupSegmentWriteUs": 251926,
+          "started": {
+            "elapsedMs": 2089,
+            "stage": "started",
+            "decoder": "unknown",
+            "durationMs": 4052,
+            "seekable": true,
+            "audio": true
+          }
+        },
+        "control/live-explicitPlatform": {
+          "passed": false,
+          "elapsedMs": 5242,
+          "errors": [
+            {
+              "elapsedMs": 5058,
+              "error": "StateError",
+              "stage": "live startup interrupted",
+              "status": "playing",
+              "positionMs": 1913,
+              "code": null
+            }
+          ],
+          "startupCheck": {
+            "passed": false,
+            "segments": 7,
+            "repeatedBytes": 81404,
+            "startup": {
+              "elapsedMs": 5058,
+              "stage": "liveStartup",
+              "platformHttp": true,
+              "retryEvents": 0,
+              "request": 15,
+              "positionMs": 1913,
+              "status": "playing",
+              "reconnects": null,
+              "rebuffers": 1,
+              "rebufferMs": 359
+            }
+          },
+          "label": "live-explicitPlatform",
+          "server": {
+            "schemaVersion": 1,
+            "runId": "mitv-abr-live-explicitPlatform",
+            "protocol": "hls",
+            "sourceSha256": "375e3f8c4b93efb619b276d9b88e6189029a48e2e0a0c15b334f86d2ad4a1170",
+            "profileId": "owned-unshaped-v1",
+            "profileSha256": "34dc6fcf1c14c72f679715e4e1c97784fdf7317958a26616ba41f236c78dc364",
+            "connections": 16,
+            "cleaned": true,
+            "endToEndLatencyUs": null,
+            "physicalOutputVerified": false
+          },
+          "modes": [],
+          "requests": 16,
+          "repeatedAtStartup": {
+            "/segment0.ts": 2,
+            "/segment1.ts": 2
+          },
+          "maxStartupSegmentWriteUs": 11200,
+          "started": {
+            "elapsedMs": 1982,
+            "stage": "started",
+            "decoder": "unknown",
+            "durationMs": 4052,
+            "seekable": true,
+            "audio": true
+          }
+        }
+      }
+    },
+    "stable": {
+      "build": "fixed",
+      "absentBefore": true,
+      "absentAfter": true,
+      "scenarios": {
+        "stable/live-auto": {
+          "passed": false,
+          "elapsedMs": 4757,
+          "errors": [
+            {
+              "elapsedMs": 4584,
+              "error": "StateError",
+              "stage": "live startup interrupted",
+              "status": "playing",
+              "positionMs": 2925,
+              "code": null
+            }
+          ],
+          "startupCheck": {
+            "passed": false,
+            "segments": 6,
+            "repeatedBytes": 0,
+            "startup": {
+              "elapsedMs": 4582,
+              "stage": "liveStartup",
+              "platformHttp": false,
+              "retryEvents": 0,
+              "request": 12,
+              "positionMs": 2925,
+              "status": "playing",
+              "reconnects": 0,
+              "rebuffers": 1,
+              "rebufferMs": 113
+            }
+          },
+          "label": "live-auto",
+          "server": {
+            "schemaVersion": 1,
+            "runId": "mitv-abr-live-auto",
+            "protocol": "hls",
+            "sourceSha256": "375e3f8c4b93efb619b276d9b88e6189029a48e2e0a0c15b334f86d2ad4a1170",
+            "profileId": "owned-unshaped-v1",
+            "profileSha256": "34dc6fcf1c14c72f679715e4e1c97784fdf7317958a26616ba41f236c78dc364",
+            "connections": 13,
+            "cleaned": true,
+            "endToEndLatencyUs": null,
+            "physicalOutputVerified": false
+          },
+          "modes": [],
+          "requests": 13,
+          "repeatedAtStartup": {},
+          "maxStartupSegmentWriteUs": 2981,
+          "started": {
+            "elapsedMs": 1511,
+            "stage": "started",
+            "decoder": "unknown",
+            "durationMs": 3026,
+            "seekable": true,
+            "audio": true
+          }
+        },
+        "stable/live-explicitPlatform": {
+          "passed": false,
+          "elapsedMs": 4681,
+          "errors": [
+            {
+              "elapsedMs": 4535,
+              "error": "StateError",
+              "stage": "live startup interrupted",
+              "status": "playing",
+              "positionMs": 2842,
+              "code": null
+            }
+          ],
+          "startupCheck": {
+            "passed": false,
+            "segments": 6,
+            "repeatedBytes": 0,
+            "startup": {
+              "elapsedMs": 4534,
+              "stage": "liveStartup",
+              "platformHttp": true,
+              "retryEvents": 0,
+              "request": 12,
+              "positionMs": 2842,
+              "status": "playing",
+              "reconnects": null,
+              "rebuffers": 1,
+              "rebufferMs": 110
+            }
+          },
+          "label": "live-explicitPlatform",
+          "server": {
+            "schemaVersion": 1,
+            "runId": "mitv-abr-live-explicitPlatform",
+            "protocol": "hls",
+            "sourceSha256": "375e3f8c4b93efb619b276d9b88e6189029a48e2e0a0c15b334f86d2ad4a1170",
+            "profileId": "owned-unshaped-v1",
+            "profileSha256": "34dc6fcf1c14c72f679715e4e1c97784fdf7317958a26616ba41f236c78dc364",
+            "connections": 13,
+            "cleaned": true,
+            "endToEndLatencyUs": null,
+            "physicalOutputVerified": false
+          },
+          "modes": [],
+          "requests": 13,
+          "repeatedAtStartup": {},
+          "maxStartupSegmentWriteUs": 1889,
+          "started": {
+            "elapsedMs": 1463,
+            "stage": "started",
+            "decoder": "unknown",
+            "durationMs": 3026,
+            "seekable": true,
+            "audio": true
+          }
+        },
+        "stable/vod-single": {
+          "passed": true,
+          "elapsedMs": 7575,
+          "errors": [],
+          "label": "vod-single",
+          "profile": "down-and-recover-v1",
+          "startup": {
+            "elapsedMs": 7455,
+            "stage": "vodStartup",
+            "scenario": "single",
+            "status": "playing",
+            "positionMs": 5645,
+            "widths": [
+              640
+            ],
+            "width": 640,
+            "selected": [
+              640
+            ],
+            "audio": true,
+            "reconnects": 0,
+            "rebuffers": 0,
+            "rebufferMs": 0
+          },
+          "verification": {
+            "passed": true,
+            "crossed": true,
+            "retries": 0,
+            "repeatedMediaBytes": 0
+          },
+          "requests": 53,
+          "serverClean": true,
+          "repeatedInitRequests": 0,
+          "latestRequestEndMs": 6360,
+          "pixel": 10855803
+        },
+        "stable/vod-multiLow": {
+          "passed": false,
+          "elapsedMs": 7535,
+          "errors": [
+            {
+              "elapsedMs": 7406,
+              "error": "StateError",
+              "stage": "HLS startup tracks",
+              "status": "playing",
+              "positionMs": 5876,
+              "code": null
+            }
+          ],
+          "label": "vod-multiLow",
+          "profile": "down-and-recover-v1",
+          "startup": {
+            "elapsedMs": 7405,
+            "stage": "vodStartup",
+            "scenario": "multiLow",
+            "status": "playing",
+            "positionMs": 5876,
+            "widths": [
+              320,
+              640
+            ],
+            "width": 320,
+            "selected": [
+              320
+            ],
+            "audio": true,
+            "reconnects": 0,
+            "rebuffers": 0,
+            "rebufferMs": 0
+          },
+          "verification": {
+            "passed": false,
+            "crossed": false,
+            "retries": 0,
+            "repeatedMediaBytes": 0
+          },
+          "requests": 40,
+          "serverClean": true,
+          "repeatedInitRequests": 0,
+          "latestRequestEndMs": 6496,
+          "pixel": 9539965
+        },
+        "stable/abr-hls-fast": {
+          "passed": true,
+          "elapsedMs": 34092,
+          "errors": [],
+          "label": "hls-fast",
+          "profile": "weak-repeat-disconnect-v1",
+          "profileSha256": "38fdd6131e1199eeee1016ef3c0b132559b0d10f35852418092ff3e5d74245ff",
+          "serverClean": true,
+          "requests": 124,
+          "first3sRepeatedRequests": {},
+          "first3sRepeatedMediaBytes": 0,
+          "first3sInitRequests": 6,
+          "repeatedMediaBytes": 0,
+          "interrupted": 6,
+          "views": {
+            "320": 0,
+            "640": 0
+          },
+          "disconnects": [
+            2,
+            4
+          ],
+          "lowFirstRequestMs": 9078,
+          "beforeLimit": 1204805,
+          "earlyMaxBufferMs": 14085,
+          "secondDipMinMs": 2998,
+          "samples": 131,
+          "status": "completed",
+          "position": 40084,
+          "rebuffers": 0,
+          "waitMs": 0,
+          "changes": [
+            640,
+            320,
+            640
+          ],
+          "visible": 130,
+          "mismatches": 0
+        }
+      }
+    },
+    "repeat": {
+      "build": "control",
+      "absentBefore": true,
+      "absentAfter": true,
+      "scenarios": {
+        "repeat/live-auto": {
+          "passed": false,
+          "elapsedMs": 5522,
+          "errors": [
+            {
+              "elapsedMs": 5354,
+              "error": "StateError",
+              "stage": "live startup interrupted",
+              "status": "playing",
+              "positionMs": 2114,
+              "code": null
+            }
+          ],
+          "startupCheck": {
+            "passed": false,
+            "segments": 7,
+            "repeatedBytes": 81404,
+            "startup": {
+              "elapsedMs": 5353,
+              "stage": "liveStartup",
+              "platformHttp": false,
+              "retryEvents": 0,
+              "request": 16,
+              "positionMs": 2114,
+              "status": "playing",
+              "reconnects": 0,
+              "rebuffers": 1,
+              "rebufferMs": 726
+            }
+          },
+          "label": "live-auto",
+          "server": {
+            "schemaVersion": 1,
+            "runId": "mitv-abr-live-auto",
+            "protocol": "hls",
+            "sourceSha256": "375e3f8c4b93efb619b276d9b88e6189029a48e2e0a0c15b334f86d2ad4a1170",
+            "profileId": "owned-unshaped-v1",
+            "profileSha256": "34dc6fcf1c14c72f679715e4e1c97784fdf7317958a26616ba41f236c78dc364",
+            "connections": 17,
+            "cleaned": true,
+            "endToEndLatencyUs": null,
+            "physicalOutputVerified": false
+          },
+          "modes": [],
+          "requests": 17,
+          "repeatedAtStartup": {
+            "/segment0.ts": 2,
+            "/segment1.ts": 2
+          },
+          "maxStartupSegmentWriteUs": 5036,
+          "started": {
+            "elapsedMs": 2273,
+            "stage": "started",
+            "decoder": "unknown",
+            "durationMs": 4052,
+            "seekable": true,
+            "audio": true
+          }
+        },
+        "repeat/live-explicitPlatform": {
+          "passed": false,
+          "elapsedMs": 5197,
+          "errors": [
+            {
+              "elapsedMs": 4985,
+              "error": "StateError",
+              "stage": "live startup interrupted",
+              "status": "playing",
+              "positionMs": 3040,
+              "code": null
+            }
+          ],
+          "startupCheck": {
+            "passed": false,
+            "segments": 6,
+            "repeatedBytes": 81404,
+            "startup": {
+              "elapsedMs": 4984,
+              "stage": "liveStartup",
+              "platformHttp": true,
+              "retryEvents": 0,
+              "request": 14,
+              "positionMs": 3040,
+              "status": "playing",
+              "reconnects": null,
+              "rebuffers": 1,
+              "rebufferMs": 282
+            }
+          },
+          "label": "live-explicitPlatform",
+          "server": {
+            "schemaVersion": 1,
+            "runId": "mitv-abr-live-explicitPlatform",
+            "protocol": "hls",
+            "sourceSha256": "375e3f8c4b93efb619b276d9b88e6189029a48e2e0a0c15b334f86d2ad4a1170",
+            "profileId": "owned-unshaped-v1",
+            "profileSha256": "34dc6fcf1c14c72f679715e4e1c97784fdf7317958a26616ba41f236c78dc364",
+            "connections": 15,
+            "cleaned": true,
+            "endToEndLatencyUs": null,
+            "physicalOutputVerified": false
+          },
+          "modes": [],
+          "requests": 15,
+          "repeatedAtStartup": {
+            "/segment0.ts": 2,
+            "/segment1.ts": 2
+          },
+          "maxStartupSegmentWriteUs": 2694,
+          "started": {
+            "elapsedMs": 1902,
+            "stage": "started",
+            "decoder": "unknown",
+            "durationMs": 3026,
+            "seekable": true,
+            "audio": true
+          }
+        }
+      }
+    },
+    "tracecase": {
+      "build": "trace",
+      "absentBefore": true,
+      "absentAfter": true,
+      "scenarios": {
+        "tracecase/live-auto": {
+          "passed": false,
+          "elapsedMs": 5093,
+          "errors": [
+            {
+              "elapsedMs": 4877,
+              "error": "StateError",
+              "stage": "live startup interrupted",
+              "status": "playing",
+              "positionMs": 1974,
+              "code": null
+            }
+          ],
+          "startupCheck": {
+            "passed": false,
+            "segments": 7,
+            "repeatedBytes": 0,
+            "startup": {
+              "elapsedMs": 4876,
+              "stage": "liveStartup",
+              "platformHttp": false,
+              "retryEvents": 0,
+              "request": 14,
+              "positionMs": 1974,
+              "status": "playing",
+              "reconnects": 0,
+              "rebuffers": 1,
+              "rebufferMs": 240
+            }
+          },
+          "label": "live-auto",
+          "server": {
+            "schemaVersion": 1,
+            "runId": "mitv-abr-live-auto",
+            "protocol": "hls",
+            "sourceSha256": "375e3f8c4b93efb619b276d9b88e6189029a48e2e0a0c15b334f86d2ad4a1170",
+            "profileId": "owned-unshaped-v1",
+            "profileSha256": "34dc6fcf1c14c72f679715e4e1c97784fdf7317958a26616ba41f236c78dc364",
+            "connections": 15,
+            "cleaned": true,
+            "endToEndLatencyUs": null,
+            "physicalOutputVerified": false
+          },
+          "modes": [],
+          "requests": 15,
+          "repeatedAtStartup": {},
+          "maxStartupSegmentWriteUs": 1344,
+          "trace": {
+            "codecStarts": 3,
+            "bufferMs": 2041,
+            "attachToFrameMs": 353,
+            "bufferingBeforeFrameMs": 120,
+            "bufferingUntilReadyMs": 240
+          },
+          "started": {
+            "elapsedMs": 1822,
+            "stage": "started",
+            "decoder": "unknown",
+            "durationMs": 4052,
+            "seekable": true,
+            "audio": true
+          }
+        },
+        "tracecase/vod-multiLow": {
+          "passed": true,
+          "elapsedMs": 7806,
+          "errors": [],
+          "label": "vod-multiLow",
+          "profile": "down-and-recover-v1",
+          "startup": {
+            "elapsedMs": 7648,
+            "stage": "vodStartup",
+            "scenario": "multiLow",
+            "status": "playing",
+            "positionMs": 5823,
+            "widths": [
+              320,
+              640
+            ],
+            "width": 640,
+            "selected": [
+              640
+            ],
+            "audio": true,
+            "reconnects": 0,
+            "rebuffers": 0,
+            "rebufferMs": 0
+          },
+          "verification": {
+            "passed": true,
+            "crossed": true,
+            "retries": 0,
+            "repeatedMediaBytes": 0
+          },
+          "requests": 41,
+          "serverClean": true,
+          "repeatedInitRequests": 0,
+          "latestRequestEndMs": 6554,
+          "pixel": 10855803
+        }
+      }
+    },
+    "directcase": {
+      "build": "direct",
+      "absentBefore": true,
+      "absentAfter": true,
+      "scenarios": {
+        "directcase/live-auto": {
+          "passed": false,
+          "elapsedMs": 4738,
+          "errors": [
+            {
+              "elapsedMs": 4541,
+              "error": "StateError",
+              "stage": "live startup interrupted",
+              "status": "playing",
+              "positionMs": 3008,
+              "code": null
+            }
+          ],
+          "startupCheck": {
+            "passed": false,
+            "segments": 6,
+            "repeatedBytes": 0,
+            "startup": {
+              "elapsedMs": 4540,
+              "stage": "liveStartup",
+              "platformHttp": false,
+              "retryEvents": 0,
+              "request": 12,
+              "positionMs": 3008,
+              "status": "playing",
+              "reconnects": 0,
+              "rebuffers": 1,
+              "rebufferMs": 92
+            }
+          },
+          "label": "live-auto",
+          "server": {
+            "schemaVersion": 1,
+            "runId": "mitv-abr-live-auto",
+            "protocol": "hls",
+            "sourceSha256": "375e3f8c4b93efb619b276d9b88e6189029a48e2e0a0c15b334f86d2ad4a1170",
+            "profileId": "owned-unshaped-v1",
+            "profileSha256": "34dc6fcf1c14c72f679715e4e1c97784fdf7317958a26616ba41f236c78dc364",
+            "connections": 13,
+            "cleaned": true,
+            "endToEndLatencyUs": null,
+            "physicalOutputVerified": false
+          },
+          "modes": [],
+          "requests": 13,
+          "repeatedAtStartup": {},
+          "maxStartupSegmentWriteUs": 457,
+          "trace": {
+            "codecStarts": 2,
+            "bufferMs": 2041,
+            "attachToFrameMs": 320,
+            "bufferingBeforeFrameMs": 48,
+            "bufferingUntilReadyMs": 92
+          },
+          "started": {
+            "elapsedMs": 1485,
+            "stage": "started",
+            "decoder": "unknown",
+            "durationMs": 3026,
+            "seekable": true,
+            "audio": true
+          }
+        }
+      }
+    },
+    "validated": {
+      "build": "final",
+      "absentBefore": true,
+      "absentAfter": true,
+      "scenarios": {
+        "validated/live-auto": {
+          "passed": true,
+          "elapsedMs": 69092,
+          "errors": [],
+          "startupCheck": {
+            "passed": true,
+            "segments": 6,
+            "repeatedBytes": 0,
+            "startup": {
+              "elapsedMs": 4437,
+              "stage": "liveStartup",
+              "platformHttp": false,
+              "retryEvents": 0,
+              "request": 13,
+              "positionMs": 2861,
+              "status": "playing",
+              "reconnects": 0,
+              "rebuffers": 0,
+              "rebufferMs": 0
+            }
+          },
+          "label": "live-auto",
+          "server": {
+            "schemaVersion": 1,
+            "runId": "mitv-abr-live-auto",
+            "protocol": "hls",
+            "sourceSha256": "375e3f8c4b93efb619b276d9b88e6189029a48e2e0a0c15b334f86d2ad4a1170",
+            "profileId": "owned-unshaped-v1",
+            "profileSha256": "34dc6fcf1c14c72f679715e4e1c97784fdf7317958a26616ba41f236c78dc364",
+            "connections": 164,
+            "cleaned": true,
+            "endToEndLatencyUs": null,
+            "physicalOutputVerified": false
+          },
+          "modes": [
+            {
+              "elapsedMs": 16841,
+              "mode": "smoothPlayback",
+              "picture": 62023448104347,
+              "oldLast": 6,
+              "newFirst": 13,
+              "newLast": 18,
+              "resumeRequest": 47,
+              "pauseMs": 12343,
+              "reconnects": 0,
+              "rebuffers": 0,
+              "rebufferMs": 0,
+              "endRequest": 86,
+              "lastSegment": 36,
+              "retryEvents": 0,
+              "clockAdvanceMs": 17135,
+              "uniquePictures": 18,
+              "recentPictures": 5,
+              "publishedAfterResume": [
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                27,
+                28,
+                29,
+                30,
+                31,
+                32,
+                33
+              ],
+              "firstInsideMs": null,
+              "last": {
+                "elapsedMs": 35696,
+                "mode": "smoothPlayback",
+                "resumeMs": 18040,
+                "captureMs": 814,
+                "status": "playing",
+                "positionMs": 0,
+                "headMs": 20984,
+                "advanceMs": 17135,
+                "resets": 0,
+                "reconnects": 0,
+                "picture": 273456678416375,
+                "offsetMs": null,
+                "rebuffers": 0,
+                "rebufferMs": 0
+              },
+              "resumed": {
+                "elapsedMs": 17742,
+                "stage": "resumed",
+                "mode": "smoothPlayback",
+                "playWaitMs": 32,
+                "positionMs": 0,
+                "picture": 124776925076622,
+                "captureEndMs": 900,
+                "reconnects": 0,
+                "rebuffers": 0,
+                "rebufferMs": 0
+              },
+              "prePlayRebuffers": 0,
+              "prePlayWaitMs": 0,
+              "postPlayRebuffers": 0,
+              "postPlayWaitMs": 0,
+              "newReconnects": 0,
+              "pictureChangedByMs": 900
+            },
+            {
+              "elapsedMs": 49902,
+              "mode": "lowLatency",
+              "picture": 281166717713909,
+              "oldLast": 39,
+              "newFirst": 45,
+              "newLast": 50,
+              "resumeRequest": 121,
+              "pauseMs": 11082,
+              "reconnects": 0,
+              "rebuffers": 1,
+              "rebufferMs": 130,
+              "endRequest": 163,
+              "lastSegment": 69,
+              "retryEvents": 0,
+              "clockAdvanceMs": 17075,
+              "uniquePictures": 18,
+              "recentPictures": 5,
+              "publishedAfterResume": [
+                51,
+                52,
+                53,
+                54,
+                55,
+                56,
+                57,
+                58,
+                59,
+                60,
+                61,
+                62,
+                63,
+                64,
+                65,
+                66,
+                67,
+                68,
+                69
+              ],
+              "firstInsideMs": 1187,
+              "last": {
+                "elapsedMs": 68890,
+                "mode": "lowLatency",
+                "resumeMs": 18194,
+                "captureMs": 792,
+                "status": "playing",
+                "positionMs": 2704,
+                "headMs": 66510,
+                "advanceMs": 17075,
+                "resets": 0,
+                "reconnects": 0,
+                "picture": 74983306734158,
+                "offsetMs": null,
+                "rebuffers": 2,
+                "rebufferMs": 260
+              },
+              "resumed": {
+                "elapsedMs": 50947,
+                "stage": "resumed",
+                "mode": "lowLatency",
+                "playWaitMs": 186,
+                "positionMs": 3071,
+                "picture": 118123356036251,
+                "captureEndMs": 1044,
+                "reconnects": 0,
+                "rebuffers": 2,
+                "rebufferMs": 260
+              },
+              "prePlayRebuffers": 1,
+              "prePlayWaitMs": 130,
+              "postPlayRebuffers": 0,
+              "postPlayWaitMs": 0,
+              "newReconnects": 0,
+              "pictureChangedByMs": 1044
+            }
+          ],
+          "requests": 164,
+          "repeatedAtStartup": {},
+          "maxStartupSegmentWriteUs": 794,
+          "started": {
+            "elapsedMs": 1381,
+            "stage": "started",
+            "decoder": "unknown",
+            "durationMs": 3026,
+            "seekable": true,
+            "audio": true
+          },
+          "switch": {
+            "firstInside": 753,
+            "last": {
+              "elapsedMs": 38755,
+              "stage": "lowLatencySwitch",
+              "switchMs": 3011,
+              "status": "playing",
+              "positionMs": 2990,
+              "windowMs": 6078,
+              "offsetMs": null,
+              "reconnects": 0
+            }
+          }
+        },
+        "validated/live-explicitPlatform": {
+          "passed": true,
+          "elapsedMs": 70082,
+          "errors": [],
+          "startupCheck": {
+            "passed": true,
+            "segments": 6,
+            "repeatedBytes": 0,
+            "startup": {
+              "elapsedMs": 4342,
+              "stage": "liveStartup",
+              "platformHttp": true,
+              "retryEvents": 0,
+              "request": 12,
+              "positionMs": 2749,
+              "status": "playing",
+              "reconnects": null,
+              "rebuffers": 0,
+              "rebufferMs": 0
+            }
+          },
+          "label": "live-explicitPlatform",
+          "server": {
+            "schemaVersion": 1,
+            "runId": "mitv-abr-live-explicitPlatform",
+            "protocol": "hls",
+            "sourceSha256": "375e3f8c4b93efb619b276d9b88e6189029a48e2e0a0c15b334f86d2ad4a1170",
+            "profileId": "owned-unshaped-v1",
+            "profileSha256": "34dc6fcf1c14c72f679715e4e1c97784fdf7317958a26616ba41f236c78dc364",
+            "connections": 162,
+            "cleaned": true,
+            "endToEndLatencyUs": null,
+            "physicalOutputVerified": false
+          },
+          "modes": [
+            {
+              "elapsedMs": 16518,
+              "mode": "smoothPlayback",
+              "picture": 261427109526216,
+              "oldLast": 5,
+              "newFirst": 12,
+              "newLast": 17,
+              "resumeRequest": 46,
+              "pauseMs": 12107,
+              "reconnects": null,
+              "rebuffers": 0,
+              "rebufferMs": 0,
+              "endRequest": 85,
+              "lastSegment": 36,
+              "retryEvents": 0,
+              "clockAdvanceMs": 16812,
+              "uniquePictures": 18,
+              "recentPictures": 5,
+              "publishedAfterResume": [
+                18,
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                27,
+                28,
+                29,
+                30,
+                31,
+                32,
+                33
+              ],
+              "firstInsideMs": null,
+              "last": {
+                "elapsedMs": 35409,
+                "mode": "smoothPlayback",
+                "resumeMs": 18020,
+                "captureMs": 870,
+                "status": "playing",
+                "positionMs": 0,
+                "headMs": 20759,
+                "advanceMs": 16812,
+                "resets": 0,
+                "reconnects": null,
+                "picture": 4479523442833,
+                "offsetMs": null,
+                "rebuffers": 0,
+                "rebufferMs": 0
+              },
+              "resumed": {
+                "elapsedMs": 17354,
+                "stage": "resumed",
+                "mode": "smoothPlayback",
+                "playWaitMs": 13,
+                "positionMs": 0,
+                "picture": 17591781851720,
+                "captureEndMs": 835,
+                "reconnects": null,
+                "rebuffers": 0,
+                "rebufferMs": 0
+              },
+              "prePlayRebuffers": 0,
+              "prePlayWaitMs": 0,
+              "postPlayRebuffers": 0,
+              "postPlayWaitMs": 0,
+              "newReconnects": null,
+              "pictureChangedByMs": 835
+            },
+            {
+              "elapsedMs": 50795,
+              "mode": "lowLatency",
+              "picture": 17434490973804,
+              "oldLast": 39,
+              "newFirst": 46,
+              "newLast": 51,
+              "resumeRequest": 121,
+              "pauseMs": 12272,
+              "reconnects": null,
+              "rebuffers": 1,
+              "rebufferMs": 150,
+              "endRequest": 161,
+              "lastSegment": 70,
+              "retryEvents": 0,
+              "clockAdvanceMs": 17090,
+              "uniquePictures": 18,
+              "recentPictures": 5,
+              "publishedAfterResume": [
+                52,
+                53,
+                54,
+                55,
+                56,
+                57,
+                58,
+                59,
+                60,
+                61,
+                62,
+                63,
+                64,
+                65,
+                66,
+                67,
+                68,
+                69
+              ],
+              "firstInsideMs": 1177,
+              "last": {
+                "elapsedMs": 69869,
+                "mode": "lowLatency",
+                "resumeMs": 18185,
+                "captureMs": 889,
+                "status": "playing",
+                "positionMs": 4570,
+                "headMs": 68376,
+                "advanceMs": 17090,
+                "resets": 0,
+                "reconnects": null,
+                "picture": 168204707448408,
+                "offsetMs": null,
+                "rebuffers": 2,
+                "rebufferMs": 277
+              },
+              "resumed": {
+                "elapsedMs": 51816,
+                "stage": "resumed",
+                "mode": "lowLatency",
+                "playWaitMs": 176,
+                "positionMs": 4071,
+                "picture": 139203286422479,
+                "captureEndMs": 1020,
+                "reconnects": null,
+                "rebuffers": 2,
+                "rebufferMs": 277
+              },
+              "prePlayRebuffers": 1,
+              "prePlayWaitMs": 127,
+              "postPlayRebuffers": 0,
+              "postPlayWaitMs": 0,
+              "newReconnects": null,
+              "pictureChangedByMs": 1020
+            }
+          ],
+          "requests": 162,
+          "repeatedAtStartup": {},
+          "maxStartupSegmentWriteUs": 3520,
+          "started": {
+            "elapsedMs": 1296,
+            "stage": "started",
+            "decoder": "unknown",
+            "durationMs": 2026,
+            "seekable": true,
+            "audio": true
+          },
+          "switch": {
+            "firstInside": 1004,
+            "last": {
+              "elapsedMs": 38465,
+              "stage": "lowLatencySwitch",
+              "switchMs": 3014,
+              "status": "playing",
+              "positionMs": 3996,
+              "windowMs": 6078,
+              "offsetMs": null,
+              "reconnects": null
+            }
+          }
+        },
+        "validated/vod-single": {
+          "passed": true,
+          "elapsedMs": 7487,
+          "errors": [],
+          "label": "vod-single",
+          "profile": "down-and-recover-v1",
+          "startup": {
+            "elapsedMs": 7352,
+            "stage": "vodStartup",
+            "scenario": "single",
+            "status": "playing",
+            "positionMs": 5759,
+            "widths": [
+              640
+            ],
+            "width": 640,
+            "selected": [
+              640
+            ],
+            "audio": true,
+            "reconnects": 0,
+            "rebuffers": 0,
+            "rebufferMs": 0
+          },
+          "verification": {
+            "passed": true,
+            "crossed": true,
+            "retries": 0,
+            "repeatedMediaBytes": 0
+          },
+          "requests": 53,
+          "serverClean": true,
+          "repeatedInitRequests": 0,
+          "latestRequestEndMs": 6262,
+          "pixel": 10855803
+        },
+        "validated/vod-multiLow": {
+          "passed": true,
+          "elapsedMs": 7552,
+          "errors": [],
+          "label": "vod-multiLow",
+          "profile": "down-and-recover-v1",
+          "startup": {
+            "elapsedMs": 7420,
+            "stage": "vodStartup",
+            "scenario": "multiLow",
+            "status": "playing",
+            "positionMs": 5660,
+            "widths": [
+              320,
+              640
+            ],
+            "width": 640,
+            "selected": [
+              640
+            ],
+            "audio": true,
+            "reconnects": 0,
+            "rebuffers": 0,
+            "rebufferMs": 0
+          },
+          "verification": {
+            "passed": true,
+            "crossed": true,
+            "retries": 0,
+            "repeatedMediaBytes": 0
+          },
+          "requests": 41,
+          "serverClean": true,
+          "repeatedInitRequests": 0,
+          "latestRequestEndMs": 6422,
+          "pixel": 10855803
+        },
+        "validated/abr-hls-fast": {
+          "passed": true,
+          "elapsedMs": 34093,
+          "errors": [],
+          "label": "hls-fast",
+          "profile": "weak-repeat-disconnect-v1",
+          "profileSha256": "38fdd6131e1199eeee1016ef3c0b132559b0d10f35852418092ff3e5d74245ff",
+          "serverClean": true,
+          "requests": 124,
+          "first3sRepeatedRequests": {},
+          "first3sRepeatedMediaBytes": 0,
+          "first3sInitRequests": 6,
+          "repeatedMediaBytes": 0,
+          "interrupted": 6,
+          "views": {
+            "320": 0,
+            "640": 0
+          },
+          "disconnects": [
+            2,
+            4
+          ],
+          "lowFirstRequestMs": 9031,
+          "beforeLimit": 1204805,
+          "earlyMaxBufferMs": 14018,
+          "secondDipMinMs": 2924,
+          "samples": 131,
+          "status": "completed",
+          "position": 40100,
+          "rebuffers": 0,
+          "waitMs": 0,
+          "changes": [
+            640,
+            320,
+            640
+          ],
+          "visible": 130,
+          "mismatches": 0
+        }
+      }
+    }
+  },
+  "abrFixture": {
+    "assetCount": 166,
+    "durationSeconds": 40,
+    "fixedMissingAtMs": null,
+    "inventorySha256": "496bbccd91743d33e3527a41205e53388f13bb18f0f444939f268168f5f863c7",
+    "manifestSha256": "ee00dce275ab3361397bc369a9e3af759efbf6226b5b350d258d0cb34501debb",
+    "periodCount": 10,
+    "sourceManifestSha256": "1c9d2979524b0d1939fc6f2eefd83694cc6b832172dd22c725d44e2b8b47edbe"
+  },
+  "baseCommitProbe": "e6137d51eeadb4cd81dcf262c71b76d9a53e74180a8c676c70444cb9d2cf327c",
+  "observations": {
+    "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-hevc-live/observations.jsonl.gz",
+    "sha256": "ac8ee8313b0499211752ee7b2275fb6ef538cafb73f3d36a8636062d24bbb868",
+    "rows": 1471
+  }
+}

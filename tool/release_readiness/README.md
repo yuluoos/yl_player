@@ -16,8 +16,10 @@ python3 -B -m unittest discover -s tool/playback_benchmark -p test_release_readi
 
 ## 2026-12-26 发布复核
 
-产品源码清单 `1a1b3459` 对应 102 行。当前 52 行通过，50 行仍阻止发布。
+产品源码清单 `6a973b2e` 对应 102 行。当前 52 行通过，50 行仍阻止发布。
 其中 22 行待完成整组验证，28 行缺少外部条件。Android 仍有 14 组待完成。
+
+[小米电视 HEVC 直播起播](../../docs/superpowers/reports/2026-12-26-android-mitv-hevc-live.md)。小米电视 HEVC 直播两组原版各复现两次起播重复传输。修复后两组重复媒体均为零，首个公开画面前的解码器准备耗时归入启动，四次长暂停恢复后均未再缓冲。
 
 [小米电视默认 HTTP 直播与流畅点播](../../docs/superpowers/reports/2026-12-26-android-mitv-platform.md)。小米电视六组 HLS 冷启动从 0/6 通过提升到 6/6，首帧后再缓冲合计从 1,366 毫秒降至 0，重复媒体从 275,533 字节降至 0。两种直播入口的长暂停恢复和 1.25 倍速点播双断网回归通过。
 

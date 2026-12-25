@@ -23,6 +23,8 @@ from network_profile import Disconnected, Profile, Shaper, interrupt_socket, loa
 SOURCE_SHA256 = 'cfe009b1b03b6cacf4ae9f037eed4441a32b99508d4fabccb429bea439cf570b'
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = ROOT / 'tool/consumer_fixtures/apple_flutter/Resources/h264_aac.flv'
+HEVC_SOURCE = ROOT / 'packages/yl_player/example/assets/test_media/hevc_aac.flv'
+HEVC_SHA256 = '375e3f8c4b93efb619b276d9b88e6189029a48e2e0a0c15b334f86d2ad4a1170'
 
 
 def shift_program_dates(playlist, seconds):
@@ -36,10 +38,13 @@ def shift_program_dates(playlist, seconds):
 
 class LiveFixture:
     def __init__(self, protocol, source, output, run_id, ffmpeg, *, profile=None, port=0,
-                 hls_catch_up=False, program_shift_seconds=0, hls_window_only=False):
+                 hls_catch_up=False, program_shift_seconds=0, hls_window_only=False, hls_hevc=False):
         if protocol not in {'hls', 'flv'} or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9._-]{0,79}', run_id):
             raise ValueError('invalid capture identity')
-        if hashlib.sha256(Path(source).read_bytes()).hexdigest() != SOURCE_SHA256:
+        if hls_hevc and protocol != 'hls':
+            raise ValueError('HEVC fixture requires HLS')
+        self.source_sha256 = HEVC_SHA256 if hls_hevc else SOURCE_SHA256
+        if hashlib.sha256(Path(source).read_bytes()).hexdigest() != self.source_sha256:
             raise ValueError('owned media hash mismatch')
         if (hls_catch_up or hls_window_only) and protocol != 'hls':
             raise ValueError('catch-up fixture requires HLS')
@@ -234,7 +239,7 @@ class LiveFixture:
         for handle in self.handles:
             handle.close()
         self.receipt = dict(schemaVersion=1, runId=self.run_id, protocol=self.protocol,
-            sourceSha256=SOURCE_SHA256, profileId=self.profile.id, profileSha256=self.profile.sha256,
+            sourceSha256=self.source_sha256, profileId=self.profile.id, profileSha256=self.profile.sha256,
             requests=self.records, connections=self.total_connections,
             cleaned=not self.thread.is_alive() and not self.connections and all(p.poll() is not None for p in self.children),
             endToEndLatencyUs=None, physicalOutputVerified=False)
@@ -248,6 +253,8 @@ class LiveFixture:
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--protocol', choices=['hls', 'flv'], required=True)
+    parser.add_argument('--hls-hevc', action='store_true',
+                        help='use the pinned HEVC/AAC source for HLS instead of AVC/AAC')
     clock = parser.add_mutually_exclusive_group()
     clock.add_argument('--hls-catch-up', action='store_true',
                        help='use a 36-segment HLS window with programme timestamps')
@@ -271,10 +278,13 @@ def main():
         parser.error('HLS window options require --protocol hls')
     if args.program_shift_seconds and (not args.hls_catch_up or abs(args.program_shift_seconds) > 3600):
         parser.error('--program-shift-seconds requires --hls-catch-up and at most one hour')
-    with LiveFixture(args.protocol, SOURCE, args.output, args.run_id, args.ffmpeg, profile=profile,
-                     port=args.port, hls_catch_up=args.hls_catch_up,
+    if args.hls_hevc and args.protocol != 'hls':
+        parser.error('--hls-hevc requires --protocol hls')
+    source = HEVC_SOURCE if args.hls_hevc else SOURCE
+    with LiveFixture(args.protocol, source, args.output, args.run_id, args.ffmpeg, profile=profile,
+                     port=args.port, hls_hevc=args.hls_hevc, hls_catch_up=args.hls_catch_up,
                      program_shift_seconds=args.program_shift_seconds, hls_window_only=args.hls_window_only) as fixture:
-        print(json.dumps(dict(runId=args.run_id, protocol=args.protocol, sourceSha256=SOURCE_SHA256,
+        print(json.dumps(dict(runId=args.run_id, protocol=args.protocol, sourceSha256=fixture.source_sha256,
             profileId=fixture.profile.id, profileSha256=fixture.profile.sha256,
             url=f'http://127.0.0.1:{fixture.port}/live.' + ('flv' if args.protocol == 'flv' else 'm3u8'))), flush=True)
         stopped.wait(timeout=300)

@@ -495,6 +495,13 @@ count even if it is null. In this case require explicit retry event counts
 at startup and after each resume, and inspect the fixture for duplicate
 media. The managed cases still require a non-null reconnect count.
 
+For HEVC live startup, add `--hls-hevc` to the HLS fixture command.
+Run `live-PORT-auto` and `live-PORT-explicitPlatform` on separate fixtures.
+The publisher copies the pinned HEVC/AAC tracks into MPEG-TS. Verify that
+the receipt records the SHA-256 of `packages/yl_player/example/assets/test_media/hevc_aac.flv`.
+Omit the flag for the AVC control. Use the same startup, picture change
+and expired-window resume checks for both codecs.
+
 For each live input, use a fresh fixture. Three seconds after playback
 starts the probe requests a playlist to mark the end of cold startup.
 Require zero reconnects, rebuffers and repeated TS bytes up to this request.

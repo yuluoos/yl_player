@@ -27,6 +27,22 @@ internal class YlNativeViewBinding(dispatcher: CoroutineDispatcher = Dispatchers
         if (released || viewId != null) return false
         viewId = id; return true
     }
+    // Main owns holder availability. Use the same epoch fence as a queued
+    // attachment and wait for the worker before committing the session.
+    suspend fun bindAvailable(port: YlNativeOutputPort): Boolean {
+        val value = surface ?: return false
+        if (released || owner != null) return false
+        val expected = epoch.get()
+        owner = port
+        onHidden?.invoke()
+        bufferSize?.let { onSize?.invoke(it) }
+        port.attach(value) { epoch.get() == expected }
+        if (owner !== port) throw CancellationException("Native output replaced")
+        if (surface != null) return true
+        // destroyed() has already fenced and detached this holder.
+        owner = null
+        return false
+    }
     fun bind(port: YlNativeOutputPort) {
         if (released || owner === port) return
         owner?.let(::unbind)

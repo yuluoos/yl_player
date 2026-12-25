@@ -182,7 +182,77 @@ class YlCoreFrameHealthTest {
         }
     }
 
-    @Test fun `live HLS tunnel exception requires confirmed Mi TV AVC and reusable media`() {
+    @Test fun `Mi TV keeps the live HEVC renderer mode when the public HLS surface arrives`() {
+        val live = managedLive()
+        for (source in listOf(live.copy(intent = AndroidStreamIntent.AUTOMATIC), live.copy(networkPolicy = null))) {
+            withCore(coreSource = source) { core, player, _ ->
+                ready(core, player)
+                slidingWindow(player)
+                core.field("legacyMiTv", true)
+                core.field("decoderName", "OMX.MS.HEVC.Decoder")
+                `when`(player.totalBufferedDuration).thenReturn(2_041L)
+                val surface = mock(android.view.Surface::class.java)
+                core.switchNativeOutput(surface, YlOutputIdentity(1, true))
+                verify(player).setVideoSurface(surface)
+                assertEquals(false, core.value("tunnelingEnabled"))
+                verify(player, never()).stop()
+                verify(player, never()).prepare()
+            }
+        }
+    }
+
+    @Test fun `HEVC first holder warmup is separate from empty buffers and stalls after presentation`() {
+        for (cause in listOf("warmup", "empty", "presented", "playing")) {
+            withCore(coreSource = managedLive()) { core, player, _ ->
+                val time = ready(core, player)
+                slidingWindow(player)
+                core.field("legacyMiTv", true)
+                core.field("decoderName", "OMX.MS.HEVC.Decoder")
+                `when`(player.playWhenReady).thenReturn(false)
+                `when`(player.totalBufferedDuration).thenReturn(2_041L)
+                val metrics = YlMetricsCollector().apply { start(0, true); ready(50) }
+                core.field("metricsCollector", metrics)
+                val surface = mock(android.view.Surface::class.java)
+                assertTrue(core.preferDirectLiveOutput())
+                core.switchNativeOutput(surface, YlOutputIdentity(1, true))
+                `when`(player.playWhenReady).thenReturn(true)
+                when (cause) {
+                    "empty" -> `when`(player.totalBufferedDuration).thenReturn(0L)
+                    "presented" -> core.onRenderedFirstFrame(time, surface, 100)
+                    "playing" -> core.onIsPlayingChanged(time, true)
+                }
+                fun state(value: Int, at: Long) {
+                    `when`(player.playbackState).thenReturn(value)
+                    core.onPlaybackStateChanged(AnalyticsListener.EventTime(
+                        at, Timeline.EMPTY, 0, null, 0, Timeline.EMPTY, 0, null, 0, 0), value)
+                }
+                state(Player.STATE_BUFFERING, 150)
+                if (cause == "warmup") core.onRenderedFirstFrame(time, surface, 180)
+                state(Player.STATE_READY, 200)
+                val expected = if (cause == "warmup") 0L else 1L
+                assertEquals(expected, metrics.snapshot(200).rebufferCount, cause)
+                if (cause == "warmup") assertEquals(180L, metrics.snapshot(200).loadToFirstFrameMs)
+                state(Player.STATE_BUFFERING, 300)
+                state(Player.STATE_READY, 420)
+                assertEquals(expected + 1, metrics.snapshot(420).rebufferCount)
+                assertEquals(expected * 50 + 120, metrics.snapshot(420).rebufferDurationMs)
+            }
+        }
+    }
+
+    @Test fun `Mi TV HEVC VOD still replays the first GOP on a new surface`() {
+        withCore(coreSource = managedLive().copy(intent = AndroidStreamIntent.ON_DEMAND)) { core, player, _ ->
+            preparedVod(core, player)
+            core.field("decoderName", "OMX.MS.HEVC.Decoder")
+            `when`(player.isCurrentMediaItemSeekable).thenReturn(true)
+            core.switchNativeOutput(mock(android.view.Surface::class.java), YlOutputIdentity(1, true))
+            verify(player).stop()
+            verify(player).prepare()
+            assertEquals(true, core.value("tunnelingEnabled"))
+        }
+    }
+
+    @Test fun `live HLS tunnel exception requires a confirmed Mi TV decoder and reusable media`() {
         for (guard in listOf("device", "decoder", "vod", "protocol", "empty", "buffering",
             "ad", "unknown", "placeholder", "static", "notLive")) {
             val source = when (guard) {
@@ -194,7 +264,7 @@ class YlCoreFrameHealthTest {
                 ready(core, player)
                 val window = slidingWindow(player)
                 core.field("legacyMiTv", guard != "device")
-                core.field("decoderName", if (guard == "decoder") "OMX.MS.HEVC.Decoder" else "OMX.MS.AVC.Decoder")
+                core.field("decoderName", if (guard == "decoder") "OMX.MS.VP9.Decoder" else "OMX.MS.AVC.Decoder")
                 `when`(player.totalBufferedDuration).thenReturn(if (guard == "empty") 0L else 1_708L)
                 when (guard) {
                     "buffering" -> `when`(player.playbackState).thenReturn(Player.STATE_BUFFERING)

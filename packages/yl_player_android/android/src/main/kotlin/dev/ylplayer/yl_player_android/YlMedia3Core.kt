@@ -266,6 +266,7 @@ internal class YlMedia3Core(
     private var resumeAtLiveEdge = false
     private var sourceGeneration = 0L
     private var firstFrameRendered = false
+    private var preparingPublicDecoder = false
     private val stallWatchdog = YlPlaybackStallWatchdog { delayMs, action ->
         handler.postDelayed(action, delayMs)
     }
@@ -451,26 +452,28 @@ internal class YlMedia3Core(
     private fun updateTunneling() {
         val enabled = nativePresentation && requestedPlaybackSpeed == 1f && dashVideoFamily == null && protectedDrm == null
         if (tunnelingEnabled == enabled) return
-        if (enabled && keepPreparedAvcHlsRenderers()) return
+        if (enabled && keepPreparedMiTvHlsRenderers()) return
         if (enabled && keepPreparedHlsRenderers(deviceProfile, Build.MODEL, isNetworkHls, reserve,
                 availableVideoBitrates.size, exoPlayer.currentTimeline)) return
         setTunneling(enabled)
     }
 
-    // Switching this MStar AVC decoder into a tunnel after preparation
-    // restarts the codec even for single-rendition VOD. With adaptive
-    // streams it can also discard the opening audio and video segments.
-    // Both HTTP stacks and all three buffering modes share this renderer.
-    private fun keepPreparedAvcHlsRenderers(): Boolean {
-        if (!legacyMiTv || !isNetworkHls ||
-            decoderName != "OMX.MS.AVC.Decoder" || exoPlayer.playbackState != Player.STATE_READY ||
-            exoPlayer.isPlayingAd || exoPlayer.totalBufferedDuration <= 0) return false
+    // Enabling tunneling after preparation can discard the opening HLS
+    // segments. HEVC live still needs the Surface codec workaround, but
+    // switching renderer mode as well makes it reload the same segments.
+    private fun keepPreparedMiTvHlsRenderers(): Boolean {
+        if (!legacyMiTv || !isNetworkHls) return false
+        val avc = decoderName == "OMX.MS.AVC.Decoder"
+        if (!avc && decoderName != "OMX.MS.HEVC.Decoder") return false
+        if (exoPlayer.playbackState != Player.STATE_READY || exoPlayer.isPlayingAd ||
+            exoPlayer.totalBufferedDuration <= 0) return false
         val timeline = exoPlayer.currentTimeline
         if (timeline.windowCount != 1) return false
         val window = timeline.getWindow(0, Timeline.Window(), 0L)
         if (window.isStaticVod) {
-            return source.intent != AndroidStreamIntent.LIVE && window.isSeekable && window.durationMs > 0 &&
-                configuration.maxBufferMs == null
+            // Seekable HEVC VOD must replay the first GOP on a new Surface.
+            return avc && source.intent != AndroidStreamIntent.LIVE && window.isSeekable &&
+                window.durationMs > 0 && configuration.maxBufferMs == null
         }
         return source.intent != AndroidStreamIntent.ON_DEMAND &&
             window.isLive && window.isDynamic && !window.isPlaceholder
@@ -480,6 +483,9 @@ internal class YlMedia3Core(
         trackSelector.parameters = trackSelector.buildUponParameters().setTunnelingEnabled(enabled).build()
         tunnelingEnabled = enabled
     }
+    fun preferDirectLiveOutput() = decoderName == "OMX.MS.HEVC.Decoder" && protectedDrm == null &&
+        !hasPlayed && !firstFrameRendered && !exoPlayer.playWhenReady && keepPreparedMiTvHlsRenderers()
+
     fun switchNativeOutput(surface: Surface, output: YlOutputIdentity) {
         switchOutput(surface, output)
         nativePresentation = true; updateTunneling()
@@ -499,6 +505,11 @@ internal class YlMedia3Core(
             exoPlayer.playbackState in listOf(Player.STATE_BUFFERING, Player.STATE_READY) &&
             exoPlayer.isCurrentMediaItemSeekable && !exoPlayer.isCurrentMediaItemLive &&
             source.intent != AndroidStreamIntent.LIVE
+        // The private decoder was READY, but MStar must create a new codec
+        // for the first public Surface. This wait belongs to load-to-first-frame.
+        if (output.isPublic && preferDirectLiveOutput() && videoOutput.renderedIdentity(surface) == null) {
+            preparingPublicDecoder = true
+        }
         if (replay) exoPlayer.stop()
         videoOutput.switchTo(surface, output, ::attachSurface)
         ensureHealthy()
@@ -733,6 +744,7 @@ internal class YlMedia3Core(
         handler.removeCallbacks(positionTicker)
         handler.post(positionTicker)
         firstFrameRendered = false
+        preparingPublicDecoder = false
         isHls = mediaSource is HlsMediaSource
         sourceIsLive = rtmp || source.intent == AndroidStreamIntent.LIVE
 
@@ -935,9 +947,12 @@ internal class YlMedia3Core(
     }
 
     private fun updateBufferTiming(playbackState: Int, realtimeMs: Long, paused: Boolean) {
+        if (playbackState == Player.STATE_READY) preparingPublicDecoder = false
+        val startingOutput = preparingPublicDecoder && !firstFrameRendered && !hasPlayed &&
+            exoPlayer.totalBufferedDuration > 0
         when {
             playbackState == Player.STATE_READY -> metricsCollector.ready(realtimeMs)
-            playbackState == Player.STATE_BUFFERING && !paused -> metricsCollector.buffering(realtimeMs)
+            playbackState == Player.STATE_BUFFERING && !paused && !startingOutput -> metricsCollector.buffering(realtimeMs)
             else -> metricsCollector.endBuffering(realtimeMs)
         }
         if (metricsCollector.isRebuffering && bufferingStartedAtMs == null) {

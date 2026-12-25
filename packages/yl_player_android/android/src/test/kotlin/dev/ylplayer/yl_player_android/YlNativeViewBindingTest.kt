@@ -15,6 +15,42 @@ class YlNativeViewBindingTest {
         override suspend fun attach(surface: Surface, current: () -> Boolean) { attaches++; guard = current }
         override fun detachBeforeDestroy() { detaches++ }
     }
+    @Test fun `direct binding needs an available holder and never steals another owner`() = runTest {
+        val binding = YlNativeViewBinding(StandardTestDispatcher(testScheduler))
+        val port = Port()
+        assertTrue(binding.claim(1))
+        assertFalse(binding.bindAvailable(port))
+        binding.available(1, mock(Surface::class.java))
+        assertTrue(binding.bindAvailable(port))
+        assertFalse(binding.bindAvailable(Port()))
+        runCurrent()
+        assertEquals(1, port.attaches)
+        binding.release()
+        assertFalse(port.guard!!.invoke())
+        assertEquals(1, port.detaches)
+    }
+
+    @Test fun `destroy during direct attach falls back without a stale owner`() = runTest {
+        val binding = YlNativeViewBinding(StandardTestDispatcher(testScheduler))
+        val pending = CompletableDeferred<Unit>()
+        val port = object : YlNativeOutputPort {
+            override suspend fun attach(surface: Surface, current: () -> Boolean) {
+                pending.await()
+                assertFalse(current())
+            }
+            override fun detachBeforeDestroy() { pending.complete(Unit) }
+        }
+        assertTrue(binding.claim(1))
+        binding.available(1, mock(Surface::class.java))
+        val attached = async { binding.bindAvailable(port) }
+        runCurrent()
+        binding.destroyed(1)
+        assertFalse(attached.await())
+        binding.available(1, mock(Surface::class.java))
+        assertTrue(binding.bindAvailable(Port()))
+        binding.release()
+    }
+
     @Test fun `destroy fences late attachment and acknowledges detach before returning`() = runTest {
         val binding = YlNativeViewBinding(StandardTestDispatcher(testScheduler))
         val port = Port(); binding.bind(port)

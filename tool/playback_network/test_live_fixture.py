@@ -7,7 +7,7 @@ import threading
 import time
 import unittest
 
-from live_fixture import LiveFixture, SOURCE_SHA256, shift_program_dates
+from live_fixture import HEVC_SHA256, HEVC_SOURCE, LiveFixture, SOURCE_SHA256, shift_program_dates
 from network_profile import Profile
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -79,6 +79,26 @@ class LiveFixtureTests(unittest.TestCase):
                 self.assertEqual(fixture.receipt.get('hlsWindowSegments'), 36 if enabled or window_only else None)
                 if enabled or window_only:
                     self.assertEqual(fixture.receipt['programDateTime'], enabled)
+
+    def test_hevc_requires_explicit_hls_and_its_own_source(self):
+        with tempfile.TemporaryDirectory() as temp:
+            for protocol, source, enabled in [('hls', SOURCE, True), ('hls', HEVC_SOURCE, False),
+                                              ('flv', HEVC_SOURCE, True)]:
+                with self.subTest(protocol=protocol, source=source), self.assertRaises(ValueError):
+                    LiveFixture(protocol, source, Path(temp) / 'reject', 'wrong', 'ffmpeg',
+                                hls_hevc=enabled)
+            self.assertFalse((Path(temp) / 'reject').exists())
+
+    @unittest.skipUnless(shutil.which('ffmpeg'), 'FFmpeg required for owned stream test')
+    def test_hevc_playlist_records_actual_media_identity(self):
+        with tempfile.TemporaryDirectory() as temp:
+            output = Path(temp) / 'run'
+            with LiveFixture('hls', HEVC_SOURCE, output, 'hevc', shutil.which('ffmpeg'),
+                             hls_hevc=True) as fixture:
+                self.assertIn('segment0.ts', (output / 'live.m3u8').read_text())
+                self.assertGreater((output / 'segment0.ts').stat().st_size, 0)
+            self.assertEqual(HEVC_SHA256, fixture.receipt['sourceSha256'])
+            self.assertTrue(fixture.receipt['cleaned'])
 
     def test_source_identity_is_checked_before_starting_children(self):
         with tempfile.TemporaryDirectory() as temp:
