@@ -3792,11 +3792,6 @@
       "sha256": "a26fd99441ad4bc88ca17d5291f60d6026c5af86a26daccb606077860c4b3aba",
       "kind": "acceptance"
     },
-    "android-reg-api-hls-refill-1221": {
-      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-hls-refill/acceptance/android-reg-api.json",
-      "sha256": "8310034be9f831882095762f7f5aafe649b22f8be81712b6e2a56a1ba44b304c",
-      "kind": "acceptance"
-    },
     "ios-reg-api-hls-refill-1221": {
       "path": "docs/superpowers/reports/evidence/2026-12-21-ios-hls-refill/acceptance/ios-reg-api.json",
       "sha256": "db20d7a3837289ba71cf5613346fc245eddaf3ae12a37f3e1a43f1f3851dfb39",
@@ -5656,6 +5651,11 @@
       "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-lowstart/acceptance/macos-reg-net.json",
       "sha256": "0f46935157a083cc268d050e575dc167b27b651db5728ec5bcc2b88c1dd3e04f",
       "kind": "acceptance"
+    },
+    "android-mitv-hlsseek-1226": {
+      "path": "docs/superpowers/reports/2026-12-26-android-mitv-hlsseek.md",
+      "sha256": "64e0ef798c2e6c87aa9afa27a318595336a50e3b9909c75e2c90945ff1add440",
+      "kind": "report"
     }
   },
   "rows": [
@@ -6099,7 +6099,7 @@
         "android-mitv-seek-1225",
         "android-mitv-format-1225",
         "android-mitv-vod-1226",
-        "android-mitv-platform-1226"
+        "android-mitv-hlsseek-1226"
       ],
       "acceptance": null,
       "nextAction": "verify-additional-device-profiles-and-physical-av-output"
@@ -7808,7 +7808,8 @@
         "android-av1-paused-1224",
         "android-av1-last-1224",
         "android-av1-view-1224",
-        "android-av1-end-1224"
+        "android-av1-end-1224",
+        "android-mitv-hlsseek-1226"
       ],
       "acceptance": null,
       "nextAction": "verify-protected-hdr-subtitles-and-external-video-output"

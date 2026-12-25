@@ -213,7 +213,7 @@ class YlCoreFrameHealthTest {
                 val metrics = YlMetricsCollector().apply { start(0, true); ready(50) }
                 core.field("metricsCollector", metrics)
                 val surface = mock(android.view.Surface::class.java)
-                assertTrue(core.preferDirectLiveOutput())
+                assertTrue(core.preferDirectHlsOutput())
                 core.switchNativeOutput(surface, YlOutputIdentity(1, true))
                 `when`(player.playWhenReady).thenReturn(true)
                 when (cause) {
@@ -240,15 +240,98 @@ class YlCoreFrameHealthTest {
         }
     }
 
-    @Test fun `Mi TV HEVC VOD still replays the first GOP on a new surface`() {
+    @Test fun `Mi TV HEVC HLS replays the first GOP without enabling the tunnel on the new surface`() {
         withCore(coreSource = managedLive().copy(intent = AndroidStreamIntent.ON_DEMAND)) { core, player, _ ->
             preparedVod(core, player)
             core.field("decoderName", "OMX.MS.HEVC.Decoder")
             `when`(player.isCurrentMediaItemSeekable).thenReturn(true)
-            core.switchNativeOutput(mock(android.view.Surface::class.java), YlOutputIdentity(1, true))
-            verify(player).stop()
-            verify(player).prepare()
-            assertEquals(true, core.value("tunnelingEnabled"))
+            `when`(player.playWhenReady).thenReturn(false)
+            assertTrue(core.preferDirectHlsOutput())
+            doAnswer {
+                `when`(player.playbackState).thenReturn(Player.STATE_IDLE)
+                `when`(player.totalBufferedDuration).thenReturn(0L)
+                null
+            }.`when`(player).stop()
+            val surface = mock(android.view.Surface::class.java)
+            core.switchNativeOutput(surface, YlOutputIdentity(1, true))
+            val order = inOrder(player)
+            order.verify(player).stop()
+            order.verify(player).setVideoSurface(surface)
+            order.verify(player).prepare()
+            assertEquals(false, core.value("tunnelingEnabled"))
+            assertEquals(false, core.value("preparingPublicDecoder"))
+            assertFalse(core.preferDirectHlsOutput())
+        }
+    }
+
+    @Test fun `direct HEVC HLS attachment is only for a prepared initial VOD picture`() {
+        for (guard in listOf("presented", "started", "playing", "unseekable", "unknown", "other", "ad", "empty")) {
+            withCore(coreSource = managedLive().copy(intent = AndroidStreamIntent.AUTOMATIC)) { core, player, _ ->
+                val window = preparedVod(core, player)
+                core.field("decoderName", "OMX.MS.HEVC.Decoder")
+                `when`(player.playWhenReady).thenReturn(guard == "playing")
+                when (guard) {
+                    "presented" -> core.field("firstFrameRendered", true)
+                    "started" -> core.field("hasPlayed", true)
+                    "unseekable" -> window.isSeekable = false
+                    "unknown" -> window.durationUs = C.TIME_UNSET
+                    "other" -> core.field("legacyMiTv", false)
+                    "ad" -> `when`(player.isPlayingAd).thenReturn(true)
+                    "empty" -> `when`(player.totalBufferedDuration).thenReturn(0L)
+                }
+                assertFalse(core.preferDirectHlsOutput(), guard)
+            }
+        }
+    }
+
+    @Test fun `Mi TV HEVC HLS leaves the tunnel once before a paused VOD seek without restarting playback`() {
+        for (intent in listOf(AndroidStreamIntent.AUTOMATIC, AndroidStreamIntent.ON_DEMAND)) {
+            withCore(coreSource = managedLive().copy(intent = intent)) { core, player, _ ->
+                preparedVod(core, player)
+                core.field("decoderName", "OMX.MS.HEVC.Decoder")
+                core.field("tunnelingEnabled", true)
+                `when`(player.isCurrentMediaItemSeekable).thenReturn(true)
+                `when`(player.playWhenReady).thenReturn(false)
+                val builder = (core.value("trackSelector") as YlFixedVideoTrackSelector).buildUponParameters()
+                core.seekTo(6_200L)
+                core.seekTo(1_250L)
+                val order = inOrder(builder, player)
+                order.verify(builder).setTunnelingEnabled(false)
+                order.verify(player).seekTo(6_200L)
+                order.verify(player).seekTo(1_250L)
+                verify(builder, times(1)).setTunnelingEnabled(false)
+                verify(player, never()).play()
+                verify(player, never()).stop()
+                verify(player, never()).prepare()
+            }
+        }
+    }
+
+    @Test fun `paused HEVC tunnel workaround requires a clear seekable static HLS item on this TV`() {
+        for (guard in listOf("playing", "same", "live", "liveIntent", "dynamic", "placeholder", "ad",
+            "unseekable", "empty", "otherTv", "otherDecoder", "protected", "otherSource")) {
+            val source = managedLive().copy(intent = if (guard == "liveIntent") AndroidStreamIntent.LIVE
+                else AndroidStreamIntent.AUTOMATIC)
+            withCore(coreSource = source) { core, player, _ ->
+                val window = preparedVod(core, player)
+                core.field("decoderName", "OMX.MS.HEVC.Decoder")
+                core.field("tunnelingEnabled", true)
+                `when`(player.isCurrentMediaItemSeekable).thenReturn(guard != "unseekable")
+                `when`(player.playWhenReady).thenReturn(guard == "playing")
+                when (guard) {
+                    "live" -> `when`(player.isCurrentMediaItemLive).thenReturn(true)
+                    "dynamic" -> window.isDynamic = true
+                    "placeholder" -> window.isPlaceholder = true
+                    "ad" -> `when`(player.isPlayingAd).thenReturn(true)
+                    "empty" -> `when`(player.currentTimeline).thenReturn(Timeline.EMPTY)
+                    "otherTv" -> core.field("legacyMiTv", false)
+                    "otherDecoder" -> core.field("decoderName", "OMX.other.HEVC.Decoder")
+                    "protected" -> core.field("protectedDrm", mock(androidx.media3.exoplayer.drm.DrmSessionManager::class.java))
+                    "otherSource" -> core.field("isHls", false)
+                }
+                core.seekTo(if (guard == "same") 0L else 6_200L)
+                assertEquals(true, core.value("tunnelingEnabled"), guard)
+            }
         }
     }
 

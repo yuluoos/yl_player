@@ -526,6 +526,80 @@ Future<void> abrCommands(String proto, int port, String scenario) async {
   }
 }
 
+Future<void> hlsPausedSeek(int port, String codec, String mode) async {
+  check({'avc', 'hevc'}.contains(codec), 'HLS codec');
+  final strategy = switch (mode) {
+    'auto' => const YlBufferStrategy.automatic(),
+    'low' => const YlBufferStrategy.lowLatency(),
+    'smooth' => const YlBufferStrategy.smoothPlayback(),
+    _ => throw StateError('HLS seek mode'),
+  };
+  final session = await start(
+    YlNetworkSource(
+      Uri.http('127.0.0.1:$port', '/$codec.m3u8'),
+      networkPolicy: const YlNetworkPolicy.managed(),
+    ),
+    options: YlLoadOptions(bufferStrategy: strategy),
+  );
+  check(player.state.timeline.isSeekable, 'seekable');
+  void metrics(String stage) {
+    final m = player.state.metrics;
+    record({
+      'stage': stage,
+      'positionMs': pos,
+      'rebuffers': m.rebufferCount,
+      'rebufferMs': m.rebufferDuration?.inMilliseconds,
+      'reconnects': m.reconnectCount,
+    });
+  }
+
+  await session.pause();
+  await waitFor(() => player.state.status == YlPlaybackStatus.paused);
+  await marker(0, 'opening');
+  metrics('firstPause');
+  final startup = player.state.metrics;
+  await session.play();
+  await waitFor(() => pos >= 1100);
+  await session.pause();
+  await waitFor(() => player.state.status == YlPlaybackStatus.paused);
+  await marker(1, 'initial');
+  metrics('beforeSeeks');
+  for (final target in [6200, 1250, 3300, 0]) {
+    await session.seekTo(Duration(milliseconds: target));
+    await waitFor(
+      () => (pos - target).abs() <= 300 &&
+          player.state.status == YlPlaybackStatus.paused,
+    );
+    record({'stage': 'seekPaused', 'targetMs': target, 'positionMs': pos});
+    await marker(target ~/ 1000 % 4, 'seek', targetMs: target);
+    check(
+      (pos - target).abs() <= 300 &&
+          player.state.status == YlPlaybackStatus.paused &&
+          player.state.sessionId == session.id,
+      'paused position and session',
+    );
+  }
+  metrics('afterSeeks');
+  await session.play();
+  await waitFor(() => player.state.status == YlPlaybackStatus.completed,
+      seconds: 14);
+  check(
+    player.state.sessionId == session.id && player.state.failure == null &&
+        pos >= 7900 && player.state.audioTracks.any((t) => t.isSelected),
+    'HLS replay',
+  );
+  metrics('completed');
+  final end = player.state.metrics;
+  check(
+    startup.rebufferCount != null &&
+        startup.rebufferDuration != null &&
+        end.rebufferCount == startup.rebufferCount &&
+        end.rebufferDuration == startup.rebufferDuration &&
+        end.reconnectCount == 0,
+    'HLS seek interrupted',
+  );
+}
+
 Future<void> hlsVodStartup(int port, String scenario) async {
   final limited = scenario == 'multiLimited';
   check(
@@ -1070,6 +1144,8 @@ Future<void> main() async {
         );
       case 'diagnostics':
         await diagnostics(dir);
+      case 'seek':
+        await hlsPausedSeek(int.parse(pieces[1]), pieces[2], pieces[3]);
       case 'vod':
         await hlsVodStartup(int.parse(pieces[1]), pieces[2]);
       case 'abr':

@@ -144,10 +144,10 @@ internal class YlMedia3Engine(
         if (protectedOutput != null) { protectedOutput.resumePresentation(); return }
         val video = output as YlVideoOutput
         publicOutput = video
-        // Avoid rebuilding the legacy live HEVC codec twice if the host
+        // Avoid rebuilding the legacy HLS HEVC codec twice if the host
         // already mounted its holder. A late holder still needs the texture.
         val binding = video.nativeView
-        if (binding != null && onWorker { requireCore().preferDirectLiveOutput() } &&
+        if (binding != null && onWorker { requireCore().preferDirectHlsOutput() } &&
             binding.bindAvailable(nativePort)) return
         val surface = surfaceForOutput?.invoke(video) ?: video.borrowSurface() // Main-owned texture access.
         val outputIdentity = video.identity

@@ -16,8 +16,9 @@ python3 -B -m unittest discover -s tool/playback_benchmark -p test_release_readi
 
 ## 2026-12-26 发布复核
 
-产品源码清单 `54e7f14c` 对应 102 行。当前 52 行通过，50 行仍阻止发布。
-其中 22 行待完成整组验证，28 行缺少外部条件。Android 仍有 14 组待完成。
+冻结源码 `54e7f14c` 的 102 行中有 52 项历史通过。后续 Apple 与 Android 改动尚未统一复核，当前有效通过为 0。原有 22 项整组验证和 28 项外部条件仍待完成，其中 Android 有 14 组。
+
+[小米电视 HEVC 点播暂停定位](../../docs/superpowers/reports/2026-12-26-android-mitv-hlsseek.md)。三种缓冲模式下，HEVC 和 AVC 共 24 次暂停定位均首次取样命中。首次暂停后到片尾无新增缓冲。保留 HEVC 首组画面重播和相应的起播等待。
 
 [小米电视 HLS 低档起播](../../docs/superpowers/reports/2026-12-26-android-mitv-lowstart.md)。小米电视低延迟 HLS 点播在大码率跨度下，六秒内升档从 0/3 提升至 3/3。慢链路保持低档，常速弱网和倍速双断网均播完且无再缓冲。
 

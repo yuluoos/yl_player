@@ -473,6 +473,35 @@ Run one label per launch. Require a final `YL_PROFILE` record with
 | `live-PORT-auto`, `live-PORT-explicit` | Run `tool/playback_network/live_fixture.py --protocol hls` with a fresh output and run ID. Check both modes after the first segment passes the old last segment by more than five. On switching from smooth to low latency, require the running playhead to be inside the published window at the three-second check, before the next pause. |
 | `rtmp-short`, `rtmp-stall`, `rtmp-soak` | Use `tool/rtmp_acceptance/run.py` and ports 19351 and 19352. Check a short hold and two drops over 60 or 660 s. The 60 s stall case instead waits for the first retry during a hold and then injects one drop. Verify the peer receipt and zero active readers after stop. |
 
+For MiTV-MTTP0 paused HLS VOD seeks, use a new directory for the
+eight-second RGBW fixture. Run from the repository root.
+
+```sh
+python3 -B tool/playback_network/prepare_hls_seek.py --output "$media"
+python3 -B tool/playback_network/network_profile.py --root "$media" \
+  --profiles tool/playback_network/android_startup_profiles.json \
+  --profile cold-wide-v1 --start-on-first-get --strong-etag \
+  --run-id seek-avc-auto --port 0 --log "$requests"
+```
+
+Start a fresh server per launch. Reverse its loopback port and use the
+focused TV composition helper on port 19353. Run `seek-PORT-CODEC-MODE`
+with `avc` and `hevc`, each with `auto`, `low` and `smooth`. Retain the
+application PID log and the helper's JSON lines after the handshake token.
+Stop the server and remove each temporary mapping after the case.
+
+```sh
+python3 -B tool/decoder_probe/android_budget/verify_hls_seek.py "$log" "$captures"
+```
+
+Check the red opening and green pause, then blue, green, white and red
+at 6200, 1250, 3300 and 0 ms while still paused. Resume to natural EOF.
+Keep the first pause's cumulative buffering cost. Additional buffering,
+any reconnect, a black sample or a stale final marker fails this check.
+Sampling times include the ADB capture round trip and do not measure
+physical panel latency. Track repeated startup requests separately from
+the media requested again after a deliberate backward seek.
+
 For HLS VOD cold starts, generate the 40-second fixture with
 `--direct-hls-control --single-hls-control`. Use a fresh `down-and-recover-v1`
 server with `--start-on-first-get --strong-etag` per launch. Run

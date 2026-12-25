@@ -415,6 +415,17 @@ internal class YlMedia3Core(
         exoPlayer.pause()
         handler.postDelayed(focusGraceRunnable, 3_000L)
     }
+    private fun needsUntunneledPreview(): Boolean {
+        if (useMiTvPlatformRate) return decoderName in miTvPausedSeekDecoders
+        // HEVC HLS replays the opening GOP on Surface attachment. Keep that
+        // startup path, but a paused seek cannot rely on the tunnel audio clock.
+        if (!legacyMiTv || !isNetworkHls || decoderName != "OMX.MS.HEVC.Decoder" ||
+            protectedDrm != null || source.intent == AndroidStreamIntent.LIVE || exoPlayer.isPlayingAd
+        ) return false
+        val timeline = exoPlayer.currentTimeline
+        return timeline.windowCount == 1 && timeline.getWindow(0, Timeline.Window(), 0L).isStaticVod
+    }
+
     fun seekTo(positionMs: Long) {
         if (rtmp) throw YlBoundaryException(YlFailureKind.POLICY_UNSUPPORTED)
         if (active && exoPlayer.playbackState == Player.STATE_ENDED &&
@@ -431,9 +442,9 @@ internal class YlMedia3Core(
             // The MStar tunnel can hold the old picture until the audio clock
             // runs, or show the preroll keyframe on unindexed Matroska. Switch
             // before the seek so Media3 can discard preroll and render paused.
-            if (useMiTvPlatformRate && tunnelingEnabled && decoderName in miTvPausedSeekDecoders &&
-                !exoPlayer.playWhenReady && exoPlayer.isCurrentMediaItemSeekable &&
-                !exoPlayer.isCurrentMediaItemLive && positionMs != exoPlayer.currentPosition
+            if (tunnelingEnabled && !exoPlayer.playWhenReady && exoPlayer.isCurrentMediaItemSeekable &&
+                !exoPlayer.isCurrentMediaItemLive && positionMs != exoPlayer.currentPosition &&
+                needsUntunneledPreview()
             ) setTunneling(false)
             exoPlayer.seekTo(positionMs)
         } else {
@@ -468,8 +479,8 @@ internal class YlMedia3Core(
     }
 
     // Enabling tunneling after preparation can discard the opening HLS
-    // segments. HEVC live still needs the Surface codec workaround, but
-    // switching renderer mode as well makes it reload the same segments.
+    // segments and leave HEVC paused seeks waiting for the audio clock.
+    // Keep the Surface restart policy independent of the renderer mode.
     private fun keepPreparedMiTvHlsRenderers(): Boolean {
         if (!legacyMiTv || !isNetworkHls) return false
         val avc = decoderName == "OMX.MS.AVC.Decoder"
@@ -480,8 +491,7 @@ internal class YlMedia3Core(
         if (timeline.windowCount != 1) return false
         val window = timeline.getWindow(0, Timeline.Window(), 0L)
         if (window.isStaticVod) {
-            // Seekable HEVC VOD must replay the first GOP on a new Surface.
-            return avc && source.intent != AndroidStreamIntent.LIVE && window.isSeekable &&
+            return source.intent != AndroidStreamIntent.LIVE && window.isSeekable &&
                 window.durationMs > 0 && configuration.maxBufferMs == null
         }
         return source.intent != AndroidStreamIntent.ON_DEMAND &&
@@ -492,12 +502,17 @@ internal class YlMedia3Core(
         trackSelector.parameters = trackSelector.buildUponParameters().setTunnelingEnabled(enabled).build()
         tunnelingEnabled = enabled
     }
-    fun preferDirectLiveOutput() = decoderName == "OMX.MS.HEVC.Decoder" && protectedDrm == null &&
+    fun preferDirectHlsOutput() = decoderName == "OMX.MS.HEVC.Decoder" && protectedDrm == null &&
         !hasPlayed && !firstFrameRendered && !exoPlayer.playWhenReady && keepPreparedMiTvHlsRenderers()
 
     fun switchNativeOutput(surface: Surface, output: YlOutputIdentity) {
+        // Replaying the HEVC GOP can clear READY and the window before
+        // updateTunneling sees them. Preserve the pre-attachment decision.
+        val keepHevcMode = !tunnelingEnabled && decoderName == "OMX.MS.HEVC.Decoder" &&
+            keepPreparedMiTvHlsRenderers()
         switchOutput(surface, output)
-        nativePresentation = true; updateTunneling()
+        nativePresentation = true
+        if (!keepHevcMode) updateTunneling()
     }
     fun parkNativeOutput() {
         if (disposed) return
@@ -516,7 +531,7 @@ internal class YlMedia3Core(
             source.intent != AndroidStreamIntent.LIVE
         // The private decoder was READY, but MStar must create a new codec
         // for the first public Surface. This wait belongs to load-to-first-frame.
-        if (output.isPublic && preferDirectLiveOutput() && videoOutput.renderedIdentity(surface) == null) {
+        if (!replay && output.isPublic && preferDirectHlsOutput() && videoOutput.renderedIdentity(surface) == null) {
             preparingPublicDecoder = true
         }
         if (replay) exoPlayer.stop()
