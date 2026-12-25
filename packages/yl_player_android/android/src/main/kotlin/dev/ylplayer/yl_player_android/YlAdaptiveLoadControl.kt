@@ -7,6 +7,7 @@ import androidx.media3.common.Timeline
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.LoadControl
 import androidx.media3.exoplayer.analytics.PlayerId
+import androidx.media3.exoplayer.source.MediaSource.MediaPeriodId
 import androidx.media3.exoplayer.trackselection.ExoTrackSelection
 import androidx.media3.exoplayer.upstream.Allocator
 import androidx.media3.exoplayer.upstream.DefaultAllocator
@@ -123,6 +124,9 @@ internal class YlAdaptiveLoadControl(
     private var adaptiveVideo: Boolean? = null
     private var lowestRenditionOnly = false
     private var filledLowestReserve = false
+    private var recoveringLowest = false
+    private var belowNormalAtMs = C.TIME_UNSET
+    private var fastRefill = false
     private var videoSwitchMs = C.TIME_UNSET
     private var normalProfile = initialProfile
     private var pressureReduced = false
@@ -187,7 +191,7 @@ internal class YlAdaptiveLoadControl(
         // the current Period's full group, including on DASH lookahead.
         lowestRenditionOnly = adaptiveVodReserve == YlAdaptiveVodReserve.MANAGED_RETRY &&
             !explicitMinBuffer && video?.onlyLowestRendition() == true
-        if (!lowestRenditionOnly) filledLowestReserve = false
+        if (!lowestRenditionOnly) resetLowestRecovery()
         // A change between adaptive and single-track playback can flush the
         // sample queues even at the same resolution. Ignore preparation and
         // lookahead (the loading Period can be ahead of the playhead).
@@ -212,33 +216,60 @@ internal class YlAdaptiveLoadControl(
         val bufferedMs = parameters.bufferedDurationUs / 1_000
         val profile = currentProfile
         val vod = isOnDemandPeriod(parameters)
-        val reserve = when {
-            !vod -> YlAdaptiveVodReserve.NONE
-            adaptiveVideo == true -> adaptiveVodReserve
-            lowestRenditionOnly && parameters.playbackSpeed == 1f -> YlAdaptiveVodReserve.MANAGED_LOWEST
-            else -> YlAdaptiveVodReserve.NONE
-        }
-        // The switch target alone does not prove sustainable delivery. Only
-        // shorten the next stall after filling the normal playout buffer,
-        // excluding the extra retry reserve. This may span DASH Periods.
-        if (reserve != YlAdaptiveVodReserve.MANAGED_LOWEST) {
-            filledLowestReserve = false
-        } else if (!parameters.rebuffering && parameters.playWhenReady &&
-            bufferedMs >= max(profile.maxBufferMs, 2 * YlAdaptiveVodReserve.MANAGED_RETRY.ms)
-        ) {
-            filledLowestReserve = true
+        val reserve = if (vod && lowestRenditionOnly && parameters.playbackSpeed == 1f) {
+            lowestReserve(parameters, bufferedMs, profile.maxBufferMs)
+        } else {
+            resetLowestRecovery()
+            if (vod && adaptiveVideo == true) adaptiveVodReserve else YlAdaptiveVodReserve.NONE
         }
         return shouldContinueLoading(bufferedMs, allocator.totalBytesAllocated, profile,
             if (vod) parameters.playbackSpeed else 1f, reserve,
         )
     }
 
-    private fun isOnDemandPeriod(parameters: LoadControl.Parameters): Boolean {
-        if (parameters.mediaPeriodId.isAd || parameters.timeline.isEmpty) return false
-        val index = parameters.timeline.getIndexOfPeriod(parameters.mediaPeriodId.periodUid)
+    private fun resetLowestRecovery() {
+        filledLowestReserve = false
+        recoveringLowest = false
+        belowNormalAtMs = C.TIME_UNSET
+        fastRefill = false
+    }
+
+    // A change back to adaptive playback can discard the entire low queue.
+    // After starvation, keep both retry windows while delivery is weak. If
+    // the queue grows by a retry window in half that time during playout,
+    // stop at normal + one retry window until the normal buffer drains.
+    private fun lowestReserve(parameters: LoadControl.Parameters, bufferedMs: Long, normalMs: Int): YlAdaptiveVodReserve {
+        val full = YlAdaptiveVodReserve.MANAGED_LOWEST
+        if (parameters.rebuffering || !parameters.playWhenReady) {
+            belowNormalAtMs = C.TIME_UNSET
+            fastRefill = false
+            return full
+        }
+        val retry = YlAdaptiveVodReserve.MANAGED_RETRY
+        if (bufferedMs >= max(normalMs, 2 * retry.ms)) filledLowestReserve = true
+        if (!recoveringLowest) return full
+        if (bufferedMs < normalMs) {
+            belowNormalAtMs = SystemClock.elapsedRealtime()
+            fastRefill = false
+        } else if (belowNormalAtMs != C.TIME_UNSET && bufferedMs >= normalMs + retry.ms) {
+            fastRefill = SystemClock.elapsedRealtime() - belowNormalAtMs in 0L..(retry.ms / 2L)
+            belowNormalAtMs = C.TIME_UNSET
+        }
+        return if (fastRefill) retry else full
+    }
+
+    internal fun managedStaticVod(timeline: Timeline, id: MediaPeriodId): Boolean =
+        adaptiveVodReserve == YlAdaptiveVodReserve.MANAGED_RETRY && !explicitMinBuffer && isOnDemandPeriod(timeline, id)
+
+    private fun isOnDemandPeriod(parameters: LoadControl.Parameters) =
+        isOnDemandPeriod(parameters.timeline, parameters.mediaPeriodId)
+
+    private fun isOnDemandPeriod(timeline: Timeline, id: MediaPeriodId): Boolean {
+        if (id.isAd || timeline.isEmpty) return false
+        val index = timeline.getIndexOfPeriod(id.periodUid)
         if (index == C.INDEX_UNSET) return false
-        parameters.timeline.getPeriod(index, period, false)
-        parameters.timeline.getWindow(period.windowIndex, window, 0L)
+        timeline.getPeriod(index, period, false)
+        timeline.getWindow(period.windowIndex, window, 0L)
         return window.isStaticVod
     }
 
@@ -275,11 +306,14 @@ internal class YlAdaptiveLoadControl(
                 }
                 if (parameters.bufferedDurationUs < min(profile.maxBufferMs, reserveMs) * 1_000L) return false
             }
-            if (ready) filledLowestReserve = false
+            if (ready) {
+                resetLowestRecovery()
+                recoveringLowest = !switching
+            }
             if (ready || !switching) videoSwitchMs = C.TIME_UNSET
             return ready
         }
-        filledLowestReserve = false
+        resetLowestRecovery()
         if (videoSwitchMs == C.TIME_UNSET) return ready
         // Only the immediate underrun belongs to this switch. Require half a
         // second of playable media refilled at least 25% faster than playout.
@@ -304,7 +338,7 @@ internal class YlAdaptiveLoadControl(
     override fun onStopped(playerId: PlayerId) {
         adaptiveVideo = null
         lowestRenditionOnly = false
-        filledLowestReserve = false
+        resetLowestRecovery()
         videoSwitchMs = C.TIME_UNSET
         allocator.reset()
     }

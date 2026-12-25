@@ -496,3 +496,22 @@ between 4 and 22 seconds, and total rebuffer time to catch delays shifted
 into the initial switch. Interleave builds and report bytes sent before
 7 seconds and server sleep overshoot. Equal configured rates alone do not
 imply equal data delivery before the disconnects.
+
+To test a second dip after recovery, repeat the same 40 s `refill` run
+with `weak-recovery-dip-v1`. It follows `weak-early-refill-v1` until
+32 s, limits the shared link to 145 kB/s for 6 s, then restores 500 kB/s.
+The server starts its clock at the first GET. The picture checks use
+media time. Keep both the app log and the matching server request log.
+
+```sh
+python3 -B tool/decoder_probe/android_budget/verify_refill.py app.log requests.jsonl
+```
+
+The additional recovery check requires three distinct high pictures in
+the last eight seconds and no return to 320 after reaching 640 once the
+cap is cleared. Only automatic, playing samples with matching width and
+selection and a captured picture count. A failed original entry still
+fails. The report separates mid-playback stalls, wait after cap removal
+and total wait. Repeated media bytes are overlapping written ranges of
+the same chunk path, including partial transfers. Nonoverlapping resumes,
+other renditions and initialization files do not count as duplicates.

@@ -2,27 +2,112 @@ package dev.ylplayer.yl_player_android
 
 import android.content.Context
 import androidx.media3.common.C
+import androidx.media3.common.Format
 import androidx.media3.common.PlaybackException
+import androidx.media3.common.TrackGroup
+import androidx.media3.common.util.Clock
 import androidx.media3.exoplayer.ExoPlaybackException
 import androidx.media3.exoplayer.RendererCapabilities
+import androidx.media3.exoplayer.source.chunk.MediaChunk
+import androidx.media3.exoplayer.source.chunk.MediaChunkIterator
 import androidx.media3.exoplayer.trackselection.AdaptiveTrackSelection
 import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
 import androidx.media3.exoplayer.trackselection.ExoTrackSelection
+import androidx.media3.exoplayer.upstream.BandwidthMeter
+import com.google.common.collect.ImmutableList
 
 // The default ten-second upgrade gate cannot be reached with a five-second
 // load ceiling. Leave headroom for the next segment without forcing a track.
 @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
-internal fun ylAdaptiveFactory(maxBufferMs: Int): AdaptiveTrackSelection.Factory {
+internal fun ylAdaptiveFactory(maxBufferMs: Int, managedVod: Boolean = false): AdaptiveTrackSelection.Factory {
     val normal = AdaptiveTrackSelection.DEFAULT_MIN_DURATION_FOR_QUALITY_INCREASE_MS
     if (maxBufferMs > normal) return AdaptiveTrackSelection.Factory()
     val threshold = (maxBufferMs * AdaptiveTrackSelection.DEFAULT_BUFFERED_FRACTION_TO_LIVE_EDGE_FOR_QUALITY_INCREASE)
         .toInt().coerceAtLeast(1_000)
+    if (managedVod) return YlVodAdaptiveFactory(threshold, maxBufferMs)
     return AdaptiveTrackSelection.Factory(
         threshold,
         AdaptiveTrackSelection.DEFAULT_MAX_DURATION_FOR_QUALITY_DECREASE_MS,
         AdaptiveTrackSelection.DEFAULT_MIN_DURATION_TO_RETAIN_AFTER_DISCARD_MS,
         AdaptiveTrackSelection.DEFAULT_BANDWIDTH_FRACTION,
     )
+}
+
+// The default 25 s downgrade guard is unreachable on a short VOD buffer.
+// Use the existing allocation for upgrades. The queue can protect the
+// current video through a brief dip without loading the same time range
+// again at a lower bitrate. Media3 still evaluates exclusions first.
+@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
+private class YlVodAdaptiveFactory(
+    private val thresholdMs: Int,
+    private val normalMs: Int,
+) : AdaptiveTrackSelection.Factory(
+    thresholdMs,
+    AdaptiveTrackSelection.DEFAULT_MAX_DURATION_FOR_QUALITY_DECREASE_MS,
+    AdaptiveTrackSelection.DEFAULT_MIN_DURATION_TO_RETAIN_AFTER_DISCARD_MS,
+    AdaptiveTrackSelection.DEFAULT_BANDWIDTH_FRACTION,
+) {
+    override fun createAdaptiveTrackSelection(
+        group: TrackGroup, tracks: IntArray, type: Int, bandwidthMeter: BandwidthMeter,
+        checkpoints: ImmutableList<AdaptiveTrackSelection.AdaptationCheckpoint>,
+    ): AdaptiveTrackSelection {
+        if (group.type != C.TRACK_TYPE_VIDEO) {
+            return super.createAdaptiveTrackSelection(group, tracks, type, bandwidthMeter, checkpoints)
+        }
+        return object : AdaptiveTrackSelection(
+            group, tracks, type, bandwidthMeter, thresholdMs.toLong(),
+            AdaptiveTrackSelection.DEFAULT_MAX_DURATION_FOR_QUALITY_DECREASE_MS.toLong(),
+            AdaptiveTrackSelection.DEFAULT_MIN_DURATION_TO_RETAIN_AFTER_DISCARD_MS.toLong(),
+            AdaptiveTrackSelection.DEFAULT_MAX_WIDTH_TO_DISCARD, AdaptiveTrackSelection.DEFAULT_MAX_HEIGHT_TO_DISCARD,
+            AdaptiveTrackSelection.DEFAULT_BANDWIDTH_FRACTION, AdaptiveTrackSelection.DEFAULT_BUFFERED_FRACTION_TO_LIVE_EDGE_FOR_QUALITY_INCREASE,
+            checkpoints, Clock.DEFAULT,
+        ) {
+            private var speed = 1f
+            private var retained: Format? = null
+            private var requiredBitrate = 0L
+
+            override fun onPlaybackSpeed(playbackSpeed: Float) {
+                speed = playbackSpeed
+                super.onPlaybackSpeed(playbackSpeed)
+            }
+
+            override fun updateSelectedTrack(
+                playbackPositionUs: Long, bufferedDurationUs: Long, availableDurationUs: Long,
+                queue: List<MediaChunk>, mediaChunkIterators: Array<MediaChunkIterator>,
+            ) {
+                // Media3 scales bandwidth for speed. Check the playout reserve in wall time too.
+                val full = bufferedDurationUs >= normalMs * 1_000L * speed.toDouble()
+                if ((speed == 1f || (speed > 1f && full)) && bufferedDurationUs >= thresholdMs * 1_000L &&
+                    selectionReason != C.SELECTION_REASON_UNKNOWN
+                ) {
+                    val last = queue.lastOrNull()
+                    // Mirror Media3's queue lookup. HLS may queue a muxed
+                    // variant while the selectable group is video-only.
+                    val index = last?.let { indexOf(it.trackFormat) } ?: C.INDEX_UNSET
+                    val current = if (index == C.INDEX_UNSET) selectedFormat else getFormat(index)
+                    val bitrate = current.bitrate.toLong()
+                    if (bitrate > 0) {
+                        // With a full buffer and at least three short segments of
+                        // runway, a 2x transfer cost still leaves one in reserve.
+                        // Otherwise allow only a small dip (70% -> 80% budget).
+                        val covered = full &&
+                            last != null && last.isLoadCompleted && last.durationUs in 1..bufferedDurationUs / 3
+                        if (speed == 1f || covered) retained = current
+                        requiredBitrate = if (covered) (bitrate + 1) / 2 else (bitrate * 7 + 7) / 8
+                    }
+                }
+                try {
+                    super.updateSelectedTrack(playbackPositionUs, bufferedDurationUs, availableDurationUs, queue, mediaChunkIterators)
+                } finally {
+                    retained = null
+                }
+            }
+
+            override fun canSelectFormat(format: Format, trackBitrate: Int, effectiveBitrate: Long): Boolean =
+                super.canSelectFormat(format, trackBitrate, effectiveBitrate) ||
+                    (format === retained && effectiveBitrate >= requiredBitrate)
+        }
+    }
 }
 
 /** Audio content intent and fixed video quality are enforced on reading-ahead Periods.
@@ -34,7 +119,7 @@ internal class YlFixedVideoTrackSelector : DefaultTrackSelector {
     constructor(context: Context, loadControl: YlAdaptiveLoadControl) : super(
         context,
         ExoTrackSelection.Factory { definitions, meter, period, timeline ->
-            ylAdaptiveFactory(loadControl.currentProfile.maxBufferMs)
+            ylAdaptiveFactory(loadControl.currentProfile.maxBufferMs, loadControl.managedStaticVod(timeline, period))
                 .createTrackSelections(definitions, meter, period, timeline)
         },
     )

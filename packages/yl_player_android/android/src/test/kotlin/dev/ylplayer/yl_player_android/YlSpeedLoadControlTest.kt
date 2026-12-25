@@ -29,6 +29,67 @@ class YlSpeedLoadControlTest {
         return video
     }
 
+    @Test fun `only a fast refill after lowest tier starvation trims speculative downloads`() {
+        mockStatic(android.os.SystemClock::class.java).use { clock ->
+            val video = videoSelection()
+            `when`(video.length()).thenReturn(1)
+            `when`(video.getIndexInTrackGroup(0)).thenReturn(0)
+            val control = YlAdaptiveLoadControl(YlBufferProfile(1_000, 5_000, C.DEFAULT_BUFFER_SEGMENT_SIZE),
+                adaptiveVodReserve = YlAdaptiveVodReserve.MANAGED_RETRY)
+            fun select() = control.onTracksSelected(parameters(0, 1f), TrackGroupArray.EMPTY, arrayOf(video))
+            fun load(ms: Long, now: Long): Boolean {
+                clock.`when`<Long> { android.os.SystemClock.elapsedRealtime() }.thenReturn(now)
+                return control.shouldContinueLoading(parameters(ms, 1f, rebuffering = false))
+            }
+            select()
+            assertTrue(load(4_900, 0))
+            assertTrue(load(7_000, 900)) // No starvation yet.
+            assertTrue(control.shouldStartPlayback(parameters(2_000, 1f, rebufferAt = 100)))
+            assertTrue(load(4_900, 2_000))
+            assertTrue(load(7_000, 3_100)) // Slow recovery needs the full ten seconds.
+            assertTrue(load(4_900, 5_000))
+            select() // Loading the next DASH Period doesn't reset refill progress.
+            assertTrue(load(6_999, 5_850))
+            assertFalse(load(7_000, 5_900))
+            assertFalse(load(7_000, 8_000))
+            assertTrue(load(6_999, 8_010))
+            assertTrue(load(4_999, 9_000))
+            assertTrue(load(7_000, 10_100))
+            assertTrue(load(4_900, 11_000))
+            assertFalse(load(7_000, 11_900))
+            assertTrue(control.shouldContinueLoading(parameters(7_000, 1f, rebuffering = false, playWhenReady = false)))
+            assertTrue(load(7_000, 12_000))
+            assertTrue(load(4_900, 12_100))
+            assertFalse(load(7_000, 13_100))
+            assertTrue(control.shouldStartPlayback(parameters(1_000, 1f, rebuffering = false)))
+            assertTrue(load(7_000, 13_200))
+            assertTrue(control.shouldStartPlayback(parameters(2_000, 1f, rebufferAt = 12_000)))
+            assertTrue(load(4_900, 14_000))
+            assertFalse(load(7_000, 14_900))
+            control.onStopped(PlayerId.UNSET)
+            select()
+            assertTrue(load(7_000, 15_000))
+        }
+    }
+
+    @Test fun `video hysteresis requires managed short buffering and a static content period`() {
+        fun eligible(p: LoadControl.Parameters, explicit: Boolean = false,
+            reserve: YlAdaptiveVodReserve = YlAdaptiveVodReserve.MANAGED_RETRY) =
+            YlAdaptiveLoadControl(profile, adaptiveVodReserve = reserve, explicitMinBuffer = explicit)
+                .managedStaticVod(p.timeline, p.mediaPeriodId)
+        val vod = parameters(0, 1f)
+        assertTrue(eligible(vod))
+        assertFalse(eligible(vod, explicit = true))
+        assertFalse(eligible(vod, reserve = YlAdaptiveVodReserve.PLATFORM_RETRY))
+        assertFalse(eligible(vod, reserve = YlAdaptiveVodReserve.SWITCH))
+        assertFalse(eligible(vod, reserve = YlAdaptiveVodReserve.NONE))
+        assertFalse(eligible(parameters(0, 1f, ad = true)))
+        assertFalse(eligible(parameters(0, 1f, unknown = true)))
+        assertFalse(eligible(parameters(0, 1f, live = true)))
+        assertFalse(eligible(parameters(0, 1f, dynamic = true)))
+        assertFalse(eligible(parameters(0, 1f, placeholder = true)))
+    }
+
     @Test fun `automatic HLS uses the local estimate only for confirmed static windows`() {
         val shared = mock(DefaultBandwidthMeter::class.java)
         val vod = mock(DefaultBandwidthMeter::class.java)

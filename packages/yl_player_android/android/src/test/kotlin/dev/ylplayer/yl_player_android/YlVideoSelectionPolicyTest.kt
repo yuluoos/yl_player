@@ -9,6 +9,7 @@ import org.mockito.Mockito.*
 import androidx.media3.exoplayer.trackselection.ExoTrackSelection
 import androidx.media3.exoplayer.trackselection.MappingTrackSelector
 import androidx.media3.exoplayer.source.TrackGroupArray
+import androidx.media3.exoplayer.source.chunk.MediaChunk
 import kotlin.test.*
 
 class YlVideoSelectionPolicyTest {
@@ -39,6 +40,104 @@ class YlVideoSelectionPolicyTest {
                 }
             }
         }
+    }
+
+    @Test fun `managed short VOD holds a funded video tier through a small dip but drops on real pressure`() = android {
+        val meter = mock(androidx.media3.exoplayer.upstream.BandwidthMeter::class.java)
+        `when`(meter.timeToFirstByteEstimateUs).thenReturn(C.TIME_UNSET)
+        val group = TrackGroup("video", format("low", 350_000), format("high", 700_000))
+        val selection = ylAdaptiveFactory(5_000, managedVod = true).createTrackSelections(
+            arrayOf(ExoTrackSelection.Definition(group, 0, 1)), meter,
+            androidx.media3.exoplayer.source.MediaSource.MediaPeriodId("period"), Timeline.EMPTY,
+        ).single()!!
+        fun select(bps: Long, ms: Long = 5_000): String? {
+            `when`(meter.bitrateEstimate).thenReturn(bps)
+            selection.updateSelectedTrack(0, ms * 1_000, 30_000_000, emptyList(), emptyArray())
+            return selection.selectedFormat.id
+        }
+        assertEquals("low", select(900_000)) // No boost on startup or upgrades.
+        assertEquals("high", select(1_200_000))
+        assertEquals("high", select(900_000))
+        assertEquals("low", select(900_000, 3_000))
+        assertEquals("low", select(900_000))
+        assertEquals("high", select(1_200_000))
+        assertEquals("low", select(600_000, 6_000))
+        assertEquals("high", select(1_200_000))
+        selection.onPlaybackSpeed(1.25f)
+        assertEquals("low", select(1_100_000))
+    }
+
+    @Test fun `a full queue covers a short completed chunk through a dip but not sustained depletion`() = android {
+        val meter = mock(androidx.media3.exoplayer.upstream.BandwidthMeter::class.java)
+        `when`(meter.timeToFirstByteEstimateUs).thenReturn(C.TIME_UNSET)
+        val high = format("high", 764_000)
+        val group = TrackGroup("video", format("low", 414_000), high)
+        val source = mock(DataSource::class.java)
+        val spec = mock(DataSpec::class.java)
+        fun run(bps: Long, bufferedMs: Long, durationMs: Long = 1_000, complete: Boolean = true,
+            chunkFormat: Format = high, speed: Float = 1f): String? {
+            val selection = ylAdaptiveFactory(5_000, managedVod = true).createTrackSelections(
+                arrayOf(ExoTrackSelection.Definition(group, 0, 1)), meter,
+                androidx.media3.exoplayer.source.MediaSource.MediaPeriodId("period"), Timeline.EMPTY,
+            ).single()!!
+            `when`(meter.bitrateEstimate).thenReturn(2_000_000)
+            selection.updateSelectedTrack(0, 0, 30_000_000, emptyList(), emptyArray())
+            selection.onPlaybackSpeed(speed)
+            val chunk = object : MediaChunk(source, spec, chunkFormat, C.SELECTION_REASON_INITIAL, null,
+                0, durationMs * 1_000, 0, null) {
+                override fun isLoadCompleted() = complete
+                override fun load() = Unit
+                override fun cancelLoad() = Unit
+            }
+            `when`(meter.bitrateEstimate).thenReturn(bps)
+            selection.updateSelectedTrack(0, bufferedMs * 1_000, 30_000_000, listOf(chunk), emptyArray())
+            return selection.selectedFormat.id
+        }
+        assertEquals("high", run(750_000, 5_000))
+        assertEquals("low", run(750_000, 4_999))
+        assertEquals("low", run(750_000, 5_000, durationMs = 3_000))
+        assertEquals("low", run(750_000, 5_000, complete = false))
+        assertEquals("low", run(400_000, 7_000))
+        // HLS queues the playlist variant, while the selectable format
+        // can carry video-only codec and track metadata.
+        val variant = high.buildUpon().setCodecs("avc1.64001f,mp4a.40.2").build()
+        assertEquals("high", run(750_000, 6_000, chunkFormat = variant))
+        assertEquals("low", run(400_000, 6_000, chunkFormat = variant))
+        // At 1.25x a 6.25 s media queue funds only five seconds of playout.
+        assertEquals("high", run(900_000, 6_250, chunkFormat = variant, speed = 1.25f))
+        assertEquals("low", run(900_000, 6_249, chunkFormat = variant, speed = 1.25f))
+        assertEquals("low", run(400_000, 10_000, chunkFormat = variant, speed = 1.25f))
+        assertEquals("low", run(900_000, 6_250, complete = false, speed = 1.25f))
+        assertEquals("low", run(750_000, 4_999, speed = .75f))
+    }
+
+    @Test fun `short VOD hold is video only and preserves fixed tracks and exclusions`() = android {
+        val meter = mock(androidx.media3.exoplayer.upstream.BandwidthMeter::class.java)
+        `when`(meter.timeToFirstByteEstimateUs).thenReturn(C.TIME_UNSET)
+        val video = TrackGroup("video", format("low", 350_000), format("high", 700_000))
+        val audio = TrackGroup("audio", Format.Builder().setSampleMimeType("audio/mp4a-latm")
+            .setAverageBitrate(350_000).setId("low").build(), Format.Builder()
+            .setSampleMimeType("audio/mp4a-latm").setAverageBitrate(700_000).setId("high").build())
+        fun exercise(group: TrackGroup, managed: Boolean = true, fixed: Boolean = false, exclude: Boolean = false): String? {
+            val tracks = if (fixed) intArrayOf(1) else intArrayOf(0, 1)
+            val selection = ylAdaptiveFactory(5_000, managed).createTrackSelections(
+                arrayOf(ExoTrackSelection.Definition(group, *tracks)), meter,
+                androidx.media3.exoplayer.source.MediaSource.MediaPeriodId("period"), Timeline.EMPTY,
+            ).single()!!
+            fun step(rate: Long) {
+                `when`(meter.bitrateEstimate).thenReturn(rate)
+                selection.updateSelectedTrack(0, 5_000_000, 30_000_000, emptyList(), emptyArray())
+            }
+            step(1_200_000)
+            assertEquals("high", selection.selectedFormat.id)
+            if (exclude) assertTrue(selection.excludeTrack(selection.selectedIndex, 2_000))
+            step(900_000)
+            return selection.selectedFormat.id
+        }
+        assertEquals("low", exercise(video, managed = false))
+        assertEquals("low", exercise(audio))
+        assertEquals("low", exercise(video, exclude = true))
+        assertEquals("high", exercise(video, fixed = true))
     }
 
     @Test fun `short buffer allows bandwidth recovery before EOF and normal buffer keeps Media3 hysteresis`() = android {
