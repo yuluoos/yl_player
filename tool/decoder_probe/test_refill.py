@@ -30,6 +30,17 @@ class RefillTest(unittest.TestCase):
         self.assertEqual(300, result['recoveryWaitMs'])
         self.assertEqual(100, result['writtenBytes'])
 
+    def test_wait_breakdown_and_final_period_requests_are_independent_of_rendering(self):
+        self.rows[1].update(rebuffers=2, rebufferMs=1100)
+        for i, (track, start) in enumerate([(0, 35), (2, 32), (1, 33)], 2):
+            self.requests.append(dict(self.requests[0], asset=f'network-period-9/chunk-{track}-00001.m4s',
+                                      startMs=start, requestId=i))
+        result = summarize(self.rows, self.requests)
+        self.assertEqual([900, 200, 100], [result[k] for k in ('waitUntil4Ms', 'stallMs', 'recoveryWaitMs')])
+        self.assertEqual([33, 35], [r['startMs'] for r in result['lastPeriodVideo']])
+        self.assertTrue(result['stableRecovery'])
+        self.assertFalse(result['passed'])
+
     def test_final_low_fails_even_after_three_distinct_high_frames(self):
         self.rows.insert(-2, dict(self.rows[-3], positionMs=38000, width=320, selected=[320]))
         result = summarize(self.rows, self.requests)

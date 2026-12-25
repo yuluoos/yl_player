@@ -4,6 +4,10 @@ import androidx.media3.common.*
 import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DataSpec
 import dev.ylplayer.yl_player_android.pigeon.AndroidStreamIntent
+import androidx.media3.exoplayer.LoadControl
+import androidx.media3.exoplayer.analytics.PlayerId
+import androidx.media3.exoplayer.source.MediaSource.MediaPeriodId
+import androidx.media3.exoplayer.source.chunk.MediaChunkIterator
 import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
 import org.mockito.Mockito.*
 import androidx.media3.exoplayer.trackselection.ExoTrackSelection
@@ -40,6 +44,82 @@ class YlVideoSelectionPolicyTest {
                 }
             }
         }
+    }
+
+    @Test fun `adjacent static periods can retain the same video on short buffered lookahead only`() = android {
+        val meter = mock(androidx.media3.exoplayer.upstream.BandwidthMeter::class.java)
+        `when`(meter.timeToFirstByteEstimateUs).thenReturn(C.TIME_UNSET)
+        val timeline = mock(Timeline::class.java)
+        `when`(timeline.windowCount).thenReturn(1)
+        `when`(timeline.getIndexOfPeriod("first")).thenReturn(0)
+        `when`(timeline.getIndexOfPeriod("second")).thenReturn(1)
+        `when`(timeline.getIndexOfPeriod("third")).thenReturn(2)
+        `when`(timeline.getPeriod(anyInt(), any(Timeline.Period::class.java), eq(false))).thenAnswer {
+            it.arguments[1] as Timeline.Period
+        }
+        `when`(timeline.getWindow(eq(0), any(Timeline.Window::class.java), eq(0L))).thenAnswer {
+            it.arguments[1] as Timeline.Window
+        }
+        fun run(next: String = "second", sequence: Long = 1, buffer: Long = 6_000_000,
+            position: Long = -buffer, duration: Long = 1_000_000, rate: Long = 750_000,
+            stop: Boolean = false, excluded: Boolean = false, highId: String = "high",
+            previousRate: Long = 2_000_000, rebuffer: Boolean = false, speed: Float = 1f,
+            firstStart: Long = 0, available: Boolean = true, paused: Boolean = false,
+            changed: Boolean = false, duplicate: Boolean = false): String? {
+            val control = YlAdaptiveLoadControl(YlBufferProfile(1_000, 5_000, 4_000_000),
+                adaptiveVodReserve = YlAdaptiveVodReserve.MANAGED_RETRY)
+            fun choose(id: MediaPeriodId, high: String, pos: Long, queued: Long, bps: Long): ExoTrackSelection {
+                val low = format("low", 350_000)
+                val top = format(high, if (changed && queued > 0) 750_000 else 700_000)
+                val group = when {
+                    queued == 0L -> TrackGroup("video", low, top)
+                    duplicate -> TrackGroup("video", top, low, format("alternate", 700_000))
+                    else -> TrackGroup("video", top, low)
+                }
+                val selection = ylAdaptiveFactory(5_000, managedVod = true).createTrackSelections(
+                    arrayOf(ExoTrackSelection.Definition(group, *IntArray(group.length) { it })), meter, id, timeline,
+                ).single()!!
+                val params = LoadControl.Parameters(PlayerId.UNSET, timeline, id, pos, queued, speed,
+                    !paused, rebuffer, C.TIME_UNSET, C.TIME_UNSET)
+                control.onTracksSelected(params, TrackGroupArray.EMPTY, arrayOf(selection))
+                selection.onPlaybackSpeed(speed)
+                if (excluded && queued > 0) assertTrue(selection.excludeTrack(selection.indexOf(top), 1_000))
+                `when`(meter.bitrateEstimate).thenReturn(bps)
+                val chunks = Array(group.length) {
+                    mock(MediaChunkIterator::class.java).also {
+                        `when`(it.next()).thenReturn(available)
+                        `when`(it.chunkStartTimeUs).thenReturn(firstStart)
+                        `when`(it.chunkEndTimeUs).thenReturn(firstStart + duration)
+                    }
+                }
+                selection.updateSelectedTrack(pos, queued, C.TIME_UNSET, emptyList(), chunks)
+                return selection
+            }
+            choose(MediaPeriodId("first", 1L), "high", 0, 0, previousRate)
+            if (stop) control.onStopped(PlayerId.UNSET)
+            return choose(MediaPeriodId(next, sequence), highId, position, buffer, rate).selectedFormat.id
+        }
+        assertEquals("high", run())
+        assertEquals("low", run(next = "third"))
+        assertEquals("low", run(sequence = 2))
+        assertEquals("low", run(position = 0))
+        assertEquals("low", run(buffer = 4_999_999))
+        assertEquals("low", run(duration = 2_000_001))
+        assertEquals("low", run(rate = 400_000))
+        assertEquals("low", run(stop = true))
+        assertEquals("low", run(excluded = true))
+        // The network fixture reverses order and renames both representations on odd Periods.
+        assertEquals("second-high", run(highId = "second-high"))
+        assertEquals("low", run(changed = true))
+        assertEquals("low", run(duplicate = true))
+        assertEquals("low", run(previousRate = 400_000))
+        assertEquals("low", run(rebuffer = true))
+        assertEquals("low", run(paused = true))
+        assertEquals("low", run(available = false))
+        assertEquals("low", run(firstStart = 100_000))
+        assertEquals("low", run(position = -5_000_000))
+        assertEquals("low", run(speed = 1.25f))
+        assertEquals("low", run(next = "first"))
     }
 
     @Test fun `managed short VOD holds a funded video tier through a small dip but drops on real pressure`() = android {

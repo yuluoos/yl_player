@@ -419,6 +419,10 @@ class YlSpeedLoadControlTest {
             assertFalse(control.shouldStartPlayback(parameters(3_999, 1f, rebufferAt = 1_003)))
             assertTrue(control.shouldStartPlayback(parameters(4_000, 1f, rebufferAt = 1_003)))
             switchDown()
+            clock.`when`<Long> { android.os.SystemClock.elapsedRealtime() }.thenReturn(2_003L)
+            assertFalse(control.shouldStartPlayback(parameters(2_999, 1f, rebufferAt = 1_003)))
+            assertTrue(control.shouldStartPlayback(parameters(3_000, 1f, rebufferAt = 1_003)))
+            switchDown()
             clock.`when`<Long> { android.os.SystemClock.elapsedRealtime() }.thenReturn(2_502L)
             assertFalse(control.shouldStartPlayback(parameters(1_100, 1f, rebufferAt = 1_003)))
             clock.`when`<Long> { android.os.SystemClock.elapsedRealtime() }.thenReturn(2_503L)
@@ -457,6 +461,27 @@ class YlSpeedLoadControlTest {
         }
     }
 
+    @Test fun `a depleted lowest tier with enough playable media stops waiting after a retry window`() {
+        mockStatic(android.os.SystemClock::class.java).use { clock ->
+            val control = YlAdaptiveLoadControl(YlBufferProfile(1_000, 5_000, C.DEFAULT_BUFFER_SEGMENT_SIZE),
+                adaptiveVodReserve = YlAdaptiveVodReserve.MANAGED_RETRY)
+            val video = videoSelection()
+            `when`(video.length()).thenReturn(1)
+            `when`(video.getIndexInTrackGroup(0)).thenReturn(0)
+            control.onTracksSelected(parameters(0, 1f), TrackGroupArray.EMPTY, arrayOf(video))
+            fun ready(elapsed: Long, buffered: Long): Boolean {
+                clock.`when`<Long> { android.os.SystemClock.elapsedRealtime() }.thenReturn(1_000L + elapsed)
+                return control.shouldStartPlayback(parameters(buffered, 1f, rebufferAt = 1_000L))
+            }
+            assertFalse(ready(1_999, 1_999))
+            assertFalse(ready(2_000, 1_499))
+            assertTrue(ready(2_000, 1_500))
+            assertFalse(ready(2_999, 1_499))
+            assertTrue(ready(3_000, 1_000))
+            assertFalse(ready(3_001, 999))
+        }
+    }
+
     @Test fun `slow lowest tier recovery spends less time waiting for the last second of reserve`() {
         mockStatic(android.os.SystemClock::class.java).use { clock ->
             val control = YlAdaptiveLoadControl(YlBufferProfile(1_000, 5_000, C.DEFAULT_BUFFER_SEGMENT_SIZE),
@@ -481,16 +506,16 @@ class YlSpeedLoadControlTest {
             assertFalse(ready(2_999, 1_000))
             assertTrue(ready(3_000, 1_000))
             refill()
-            assertFalse(ready(2_000, 1_999))
-            assertFalse(ready(2_250, 1_499))
-            assertTrue(ready(2_250, 1_500))
+            assertFalse(ready(1_500, 1_999))
+            assertFalse(ready(1_750, 1_499))
+            assertTrue(ready(1_750, 1_500))
             // A second underrun must not inherit headroom already consumed.
             stallStart += 5_000L
             assertFalse(ready(2_500, 1_000))
             assertTrue(ready(3_000, 1_000))
             refill()
-            assertFalse(ready(2_499, 1_000))
-            assertTrue(ready(2_500, 1_000))
+            assertFalse(ready(1_999, 1_000))
+            assertTrue(ready(2_000, 1_000))
             refill()
             assertFalse(ready(3_000, 999))
             assertTrue(ready(3_010, 1_000))

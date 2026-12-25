@@ -33,6 +33,11 @@ internal fun ylAdaptiveFactory(maxBufferMs: Int, managedVod: Boolean = false): A
     )
 }
 
+@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
+internal interface YlPeriodVideo : ExoTrackSelection {
+    var precedingQuality: YlVideoQualityIdentity?
+}
+
 // The default 25 s downgrade guard is unreachable on a short VOD buffer.
 // Use the existing allocation for upgrades. The queue can protect the
 // current video through a brief dip without loading the same time range
@@ -61,7 +66,8 @@ private class YlVodAdaptiveFactory(
             AdaptiveTrackSelection.DEFAULT_MAX_WIDTH_TO_DISCARD, AdaptiveTrackSelection.DEFAULT_MAX_HEIGHT_TO_DISCARD,
             AdaptiveTrackSelection.DEFAULT_BANDWIDTH_FRACTION, AdaptiveTrackSelection.DEFAULT_BUFFERED_FRACTION_TO_LIVE_EDGE_FOR_QUALITY_INCREASE,
             checkpoints, Clock.DEFAULT,
-        ) {
+        ), YlPeriodVideo {
+            override var precedingQuality: YlVideoQualityIdentity? = null
             private var speed = 1f
             private var retained: Format? = null
             private var requiredBitrate = 0L
@@ -71,13 +77,44 @@ private class YlVodAdaptiveFactory(
                 super.onPlaybackSpeed(playbackSpeed)
             }
 
+            // The first DASH request can be initialization only. Peek and
+            // rewind the actual next segment so Media3 sees the same iterator.
+            private fun adjacentTier(bufferUs: Long, iterators: Array<MediaChunkIterator>): Format? {
+                val previous = precedingQuality ?: return null
+                // DASH Representation IDs and ordering are local to a Period.
+                // Never carry a tier across an ambiguous or changed ladder.
+                if (previous.width <= 0 || previous.height <= 0) return null
+                val index = (0 until length()).singleOrNull {
+                    YlVideoSelectionPolicy.renditionIdentity(getFormat(it)) == previous
+                } ?: return null
+                val candidate = getFormat(index)
+                if (candidate.bitrate <= 0 ||
+                    (selectionReason != C.SELECTION_REASON_UNKNOWN && selectedFormat !== candidate)
+                ) return null
+                val chunks = iterators.getOrNull(index) ?: return null
+                return try {
+                    if (chunks.next() && chunks.chunkStartTimeUs == 0L &&
+                        chunks.chunkEndTimeUs in 1..bufferUs / 3
+                    ) candidate else null
+                } finally {
+                    chunks.reset()
+                }
+            }
+
             override fun updateSelectedTrack(
                 playbackPositionUs: Long, bufferedDurationUs: Long, availableDurationUs: Long,
                 queue: List<MediaChunk>, mediaChunkIterators: Array<MediaChunkIterator>,
             ) {
                 // Media3 scales bandwidth for speed. Check the playout reserve in wall time too.
                 val full = bufferedDurationUs >= normalMs * 1_000L * speed.toDouble()
-                if ((speed == 1f || (speed > 1f && full)) && bufferedDurationUs >= thresholdMs * 1_000L &&
+                val boundary = if (precedingQuality != null && speed == 1f && full &&
+                    queue.isEmpty() && playbackPositionUs == -bufferedDurationUs
+                ) adjacentTier(bufferedDurationUs, mediaChunkIterators) else null
+                if (boundary == null) precedingQuality = null
+                if (boundary != null) {
+                    retained = boundary
+                    requiredBitrate = (boundary.bitrate.toLong() + 1) / 2
+                } else if ((speed == 1f || (speed > 1f && full)) && bufferedDurationUs >= thresholdMs * 1_000L &&
                     selectionReason != C.SELECTION_REASON_UNKNOWN
                 ) {
                     val last = queue.lastOrNull()

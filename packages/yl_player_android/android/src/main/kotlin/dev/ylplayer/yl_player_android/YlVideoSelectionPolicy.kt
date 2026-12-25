@@ -44,10 +44,12 @@ internal object YlVideoSelectionPolicy {
 
     fun identity(format: Format): YlVideoQualityIdentity {
         requireCompatible(format)
-        return uncheckedIdentity(format)
+        return renditionIdentity(format)
     }
 
-    private fun uncheckedIdentity(format: Format): YlVideoQualityIdentity {
+    // Matching a tier across Periods must not apply the fixed-quality codec
+    // whitelist to an already eligible adaptive video selection.
+    fun renditionIdentity(format: Format): YlVideoQualityIdentity {
         return YlVideoQualityIdentity(format.sampleMimeType, format.codecs?.lowercase(), format.width, format.height,
             format.averageBitrate, format.peakBitrate, format.bitrate, format.frameRate,
             format.roleFlags, format.selectionFlags, format.language, format.colorInfo?.colorSpace,
@@ -110,7 +112,7 @@ internal object YlVideoSelectionPolicy {
      * Absence alone permits PD-01. Ambiguous, incompatible, or newly ineligible quality fails. */
     fun resolve(quality: YlVideoQualityIdentity, catalog: List<YlVideoCandidate>, caps: AndroidQualityConstraint,
         envelope: YlVideoEnvelope): YlVideoCandidate? {
-        val matches = catalog.filter { uncheckedIdentity(it.format) == quality }
+        val matches = catalog.filter { renditionIdentity(it.format) == quality }
         if (matches.size > 1) unsupported()
         val candidate = matches.singleOrNull() ?: return null
         requireCompatible(candidate.format)

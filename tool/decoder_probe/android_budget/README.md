@@ -515,3 +515,22 @@ fails. The report separates mid-playback stalls, wait after cap removal
 and total wait. Repeated media bytes are overlapping written ranges of
 the same chunk path, including partial transfers. Nonoverlapping resumes,
 other renditions and initialization files do not count as duplicates.
+
+Use `weak-period-dip-v1` to exercise the DASH transition into the last
+Period. It starts the second 145 kB/s dip at 29 s instead of 32 s so the
+bandwidth sample can change before the next Period is requested. Run the
+same HLS control. Compare like-for-like first GET timing and bytes written
+before 7 s. Keep runs where the first downgrade happens with a thin queue
+separate from those where it happens during buffered lookahead.
+
+The verifier now reports `waitUntil4Ms`, `stallMs` and `recoveryWaitMs`.
+Their sum must equal `totalWaitMs`. The boundaries are the first samples
+at or beyond 4 s and 22 s in phases 1 and 4. `lastPeriodVideo` lists
+payload-bearing video requests for the final four seconds, in server
+request order. Compare these with `visibleChanges` in media time. A
+prefetched video request alone does not establish what the user saw.
+
+For a separate DASH control, `weak-buffered-period-v1` keeps the original
+7 s initial window, both disconnections and the 24 s recovery. It adds
+a dip at 26.5–38 s, targeting prefetch of the final Period after a full
+refill. Report this run separately from the early-throttling comparisons.

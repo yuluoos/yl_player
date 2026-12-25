@@ -2,6 +2,7 @@
 import argparse
 from collections import defaultdict
 import json
+import re
 from pathlib import Path
 
 
@@ -60,10 +61,17 @@ def summarize(events, requests):
     drops = sum(a['width'] > b['width'] for a, b in zip(widths, widths[1:]))
     stable = len(pictures) >= 3 and drops == 0
     stalls = end['rebuffers'] - start['rebuffers']
+    # The frozen 40 s fixture has ten four-second Periods. Keep actual
+    # requests separate from visible samples (prefetch can run seconds ahead).
+    last_video = [row for row in requests if row['bodyBytesWritten'] and
+                  re.fullmatch(r'network-period-9/chunk-[01]-[0-9]+\.m4s', row['asset'])]
     return dict(entryPassed=events[-1]['passed'], stableRecovery=stable,
                 passed=events[-1]['passed'] and stable and stalls == 0,
                 visibleChanges=widths, dropsAfterUpgrade=drops, highPicturesAtEnd=len(pictures),
                 stalls=stalls, stallMs=end['rebufferMs'] - start['rebufferMs'],
+                waitUntil4Ms=start['rebufferMs'],
+                lastPeriodVideo=[dict(asset=r['asset'], startMs=round(r['startMs']), written=r['bodyBytesWritten'])
+                                 for r in sorted(last_video, key=lambda row: row['startMs'])],
                 totalWaitMs=samples[-1]['rebufferMs'], recoveryWaitMs=samples[-1]['rebufferMs'] - end['rebufferMs'],
                 writtenBytes=sum(row['bodyBytesWritten'] for row in requests),
                 repeatedMediaBytes=repeated_bytes(requests))
