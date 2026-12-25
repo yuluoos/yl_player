@@ -222,6 +222,9 @@ final class YlHlsResourceLoader: NSObject, AVAssetResourceLoaderDelegate {
   #if DEBUG
   var diagnosticProxySnapshot: [String: Double] { mediaProxy.diagnosticSnapshot }
   #endif
+  private var lowestVideoPeak: Double?
+  var recoveryPeak: Double? { stateLock.withLock { lowestVideoPeak } }
+  var lastVodLossTime: TimeInterval? { mediaProxy.lastVodLossTime }
   var upstreamFailure: NativePlayerError? { upstreamDiagnostics.latestFailure }
   let trafficScope: YlManagedBufferScope?
   private let stateLock = NSLock()
@@ -442,6 +445,29 @@ final class YlHlsResourceLoader: NSObject, AVAssetResourceLoaderDelegate {
       })
   }
 
+  // Restrict temporary quality advice to masters with multiple declared
+  // video rates. Ignore commas inside quoted attributes such as CODECS.
+  static func lowestVideoBandwidth(_ data: Data) -> Double? {
+    guard let text = String(data: data, encoding: .utf8) else { return nil }
+    let prefix = "#EXT-X-STREAM-INF:"
+    var rates = Set<Int>()
+    for line in text.split(whereSeparator: { $0.isNewline }) where line.hasPrefix(prefix) {
+      let parts = line.dropFirst(prefix.count).split(separator: "\"", omittingEmptySubsequences: false)
+      guard !parts.count.isMultiple(of: 2) else { return nil }
+      let fields = stride(from: 0, to: parts.count, by: 2).map { parts[$0] }
+        .joined(separator: "_").split(separator: ",")
+      let values = fields.filter { $0.hasPrefix("BANDWIDTH=") }
+      guard let resolution = fields.first(where: { $0.hasPrefix("RESOLUTION=") }) else { return nil }
+      let size = resolution.dropFirst("RESOLUTION=".count).split(separator: "x", omittingEmptySubsequences: false)
+      guard size.count == 2, size.allSatisfy({ (Int($0) ?? 0) > 0 }),
+            values.count == 1, let value = values.first,
+            let rate = Int(value.dropFirst("BANDWIDTH=".count)), rate > 0 else { return nil }
+      rates.insert(rate)
+    }
+    guard rates.count > 1, let lowest = rates.min() else { return nil }
+    return Double(lowest)
+  }
+
   static func canReuseMaster(_ data: Data) -> Bool {
     guard let text = String(data: data, encoding: .utf8), text.hasPrefix("#EXTM3U") else { return false }
     var variant = false
@@ -522,8 +548,10 @@ final class YlHlsResourceLoader: NSObject, AVAssetResourceLoaderDelegate {
         }
       } else if let master = directMaster {
         let rewritten = try YlHlsManifestRewriter.rewrite(data: master, baseURL: originURL)
+        let lowest = Self.lowestVideoBandwidth(master)
         try stateLock.withLock {
           guard !cancelled else { throw Self.cancelledError() }
+          lowestVideoPeak = lowest
           cachedResponses["false:\(originURL.absoluteString)"] = Self.virtualResponse(rewritten)
         }
       } else {

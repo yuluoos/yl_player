@@ -134,6 +134,8 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
   private let headerPolicy: YlHlsHeaderPolicy
   private let configuration: YlNetworkConfiguration
   private let resumeVod: Bool
+  private var lastVodLoss: TimeInterval?
+  var lastVodLossTime: TimeInterval? { lock.withLock { lastVodLoss } }
   private let listener: NWListener
   private let accessToken = UUID().uuidString.lowercased()
   private var session: URLSession!
@@ -620,8 +622,8 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
         close(record.connection)
         return
       }
-      record.delivered += Int64(data.count)
     }
+    record.delivered += Int64(data.count)
     let payload: Data
     if record.usesChunkedTransfer {
       var chunk = Data(String(data.count, radix: 16).utf8)
@@ -730,6 +732,12 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
       record.upstreamFinished = true
       record.upstreamError = error
       if let error, record.reportedFailure == nil {
+        // Headerless retries and validated suffixes already have their own
+        // recovery path. Switching in parallel can start a second transfer.
+        if resumeVod, record.method == "GET", record.httpStatus == 200,
+           record.delivered > 0, record.resume == nil, YlManagedRequestPolicy.isTransient(error) {
+          lastVodLoss = ProcessInfo.processInfo.systemUptime
+        }
         let failure = YlNetworkByteSource.transportError(error)
         upstreamDiagnostics.record(failure, resource: record.resourceKey, httpStatus: record.httpStatus)
       }

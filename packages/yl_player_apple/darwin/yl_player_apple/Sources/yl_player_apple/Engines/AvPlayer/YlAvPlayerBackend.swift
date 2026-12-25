@@ -7,6 +7,11 @@ import UIKit
 #endif
 
 enum YlAvPlayerStatePolicy {
+  static func hlsRecoveryPeak(rate: Float, minimum: Double, lastLoss: TimeInterval?, now: TimeInterval) -> Double {
+    guard rate > 1, let lastLoss, now >= lastLoss, now - lastLoss < 6 else { return 0 }
+    return minimum
+  }
+
   // Leave a one-second margin for segment boundaries. After filling, consume
   // a third of the reserve before refilling instead of chasing every tick.
   static func hlsRefillTarget(high: Double, minimum: Double, current: Double, ahead: Double) -> Double {
@@ -436,6 +441,7 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
 
   private func startOutput() throws {
     try beforeAudioOutput()
+    if let item = player.currentItem { updateHlsRecovery(item) }
     let mode = effectiveConfiguration.bufferMode
     let localAutomatic = services.platform == .ios && lastSource?.kind == .file && mode == "automatic"
     if hlsResourceLoader == nil && (mode == "stable" || localAutomatic) {
@@ -962,7 +968,19 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
     installItem(asset: asset, positionMs: positionMs)
   }
 
+  private func updateHlsRecovery(_ item: AVPlayerItem) {
+    guard let loader = hlsResourceLoader, let minimum = loader.recoveryPeak,
+          qualityConstraint == .unconstrained, videoSelection.fixedTrackId == nil,
+          effectiveConfiguration.bufferMode == "automatic" else { return }
+    // An interrupted high rendition can otherwise be requested repeatedly
+    // across a switch. Let AVPlayer pick freely again once the loss expires.
+    let peak = YlAvPlayerStatePolicy.hlsRecoveryPeak(rate: desiredRate, minimum: minimum,
+      lastLoss: loader.lastVodLossTime, now: ProcessInfo.processInfo.systemUptime)
+    if item.preferredPeakBitRate != peak { item.preferredPeakBitRate = peak }
+  }
+
   private func updateForwardBuffer(_ item: AVPlayerItem, checkAhead: Bool = false) {
+    updateHlsRecovery(item)
     let policy = effectiveConfiguration
     var target = policy.preferredForwardBufferDuration
     if policy.bufferMode == "automatic", policy.maxBufferBytes == nil,

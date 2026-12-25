@@ -398,6 +398,79 @@ private struct AbrDiagnosticFaultGate {
 }
 
 final class YlDashResourceLoaderTests: XCTestCase {
+  func testVodRecoveryAdvisesOnlyDistinctVideoRenditions() {
+    func minimum(_ variants: [String]) -> Double? {
+      let body = variants.enumerated().map { i, attrs in
+        "#EXT-X-STREAM-INF:\(attrs)\n\(i).m3u8"
+      }.joined(separator: "\n")
+      return YlHlsResourceLoader.lowestVideoBandwidth(Data(("#EXTM3U\n" + body).utf8))
+    }
+    let low = "CODECS=\"avc1.42c01e,mp4a.40.2\",RESOLUTION=320x180,BANDWIDTH=380000"
+    let high = "BANDWIDTH=980000,AVERAGE-BANDWIDTH=710000,RESOLUTION=1280x720"
+    XCTAssertEqual(minimum([high, low]), 380000)
+    XCTAssertNil(minimum([high]))
+    XCTAssertNil(minimum([high, high]))
+    XCTAssertNil(minimum([high, "BANDWIDTH=64000,CODECS=\"mp4a.40.2\""]))
+    XCTAssertNil(minimum([high, "AVERAGE-BANDWIDTH=98000,RESOLUTION=160x90"]))
+    XCTAssertNil(minimum([high, "BANDWIDTH=0,RESOLUTION=160x90"]))
+    XCTAssertNil(minimum([high, "BANDWIDTH=100000,RESOLUTION=0x90"]))
+    XCTAssertNil(minimum([high, "BANDWIDTH=1,BANDWIDTH=100000,RESOLUTION=160x90"]))
+  }
+
+  func testFastVodLossAdviceExpiresAndRestoresOnNormalRate() {
+    func peak(_ rate: Float, _ loss: Double?, _ now: Double) -> Double {
+      YlAvPlayerStatePolicy.hlsRecoveryPeak(rate: rate, minimum: 380000, lastLoss: loss, now: now)
+    }
+    XCTAssertEqual(peak(1.25, nil, 5), 0)
+    XCTAssertEqual(peak(1.25, 5, 5), 380000)
+    XCTAssertEqual(peak(1, 5, 6), 0)
+    XCTAssertEqual(peak(0.5, 5, 6), 0)
+    XCTAssertEqual(peak(1.25, 5, 11), 0)
+    XCTAssertEqual(peak(1.25, 9, 11), 380000)
+    XCTAssertEqual(peak(1.25, 9, 15), 0)
+  }
+
+  func testVodProxyNeverReusesUnvalidatedPrefixAcrossRenditionRequests() async throws {
+    for tag in [nil, "W/\"v1\""] as [String?] {
+      let delivered = DispatchSemaphore(value: 0)
+      let server = try DashHTTPServer(beforeTruncation: {
+        _ = delivered.wait(timeout: .now() + 5)
+      })
+      defer { delivered.signal(); server.close() }
+      let origin = server.url("/video.m4s")
+      let first = Data(repeating: 0x11, count: 8192)
+      let replacement = Data(repeating: 0x22, count: 16384)
+      server.handler = { _ in
+        var headers = ["Content-Type": "video/mp4", "Cache-Control": "no-store",
+          "Content-Length": "16384", "Accept-Ranges": "bytes"]
+        headers["ETag"] = tag
+        return (200, headers, first)
+      }
+      let proxy = try YlHlsMediaProxy(originURL: origin, headers: [:],
+        configuration: .init(map: ["baseRetryDelayMs": 10]), resumeVod: true)
+      defer { proxy.cancelAll() }
+      let url = try proxy.proxyURL(for: origin)
+      var received = Data()
+      do {
+        let (bytes, _) = try await URLSession.shared.bytes(from: url)
+        for try await byte in bytes {
+          received.append(byte)
+          if received.count == first.count { delivered.signal() }
+        }
+      } catch {
+        XCTAssertEqual((error as NSError).domain, NSURLErrorDomain)
+      }
+      XCTAssertEqual(received, first)
+      XCTAssertNotNil(proxy.lastVodLossTime)
+      XCTAssertEqual(server.requests.count, 1)
+      server.handler = { _ in (200, ["Content-Type": "video/mp4", "Cache-Control": "no-store"], replacement) }
+      let (data, _) = try await URLSession.shared.data(from: url)
+      XCTAssertEqual(data, replacement)
+      XCTAssertEqual(server.requests.count, 2)
+      XCTAssertTrue(server.requests.allSatisfy { $0.headers["range"] == nil && $0.headers["if-range"] == nil })
+    }
+  }
+
   func testFastHlsRefillWaitsForLowWatermarkAndPreservesMinimum() {
     func target(_ current: Double, _ ahead: Double) -> Double {
       YlAvPlayerStatePolicy.hlsRefillTarget(high: 18.75, minimum: 10, current: current, ahead: ahead)
@@ -428,6 +501,7 @@ final class YlDashResourceLoaderTests: XCTestCase {
       let (data, response) = try await URLSession.shared.data(from: proxy.proxyURL(for: origin))
       XCTAssertEqual((response as? HTTPURLResponse)?.statusCode, retries == 2 ? 200 : 502)
       if retries == 2 { XCTAssertEqual(data, Data([7, 8])) }
+      XCTAssertNil(proxy.lastVodLossTime)
       XCTAssertEqual(DashLoaderProtocol.captured.count, retries + 1)
       XCTAssertTrue(DashLoaderProtocol.captured.allSatisfy {
         $0.url == origin && $0.value(forHTTPHeaderField: "Range") == nil && $0.value(forHTTPHeaderField: "If-Range") == nil
@@ -470,6 +544,7 @@ final class YlDashResourceLoaderTests: XCTestCase {
       if data.count == 8192 || data.count == 16384 { delivered.signal() }
     }
     XCTAssertEqual(data, payload)
+    XCTAssertNil(proxy.lastVodLossTime)
     XCTAssertEqual(server.requests.map { $0.headers["range"] }, [nil, "bytes=8192-24575", "bytes=16384-24575"])
     XCTAssertEqual(server.requests.map { $0.headers["if-range"] }, [nil, "\"v1\"", "\"v1\""])
   }
