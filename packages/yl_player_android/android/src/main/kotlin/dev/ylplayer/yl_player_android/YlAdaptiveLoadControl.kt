@@ -1,5 +1,6 @@
 package dev.ylplayer.yl_player_android
 
+import android.os.SystemClock
 import androidx.annotation.OptIn
 import androidx.media3.common.C
 import androidx.media3.common.Timeline
@@ -94,12 +95,14 @@ internal class YlAdaptiveLoadControl(
     initialProfile: YlBufferProfile,
     private val backBufferDurationUs: Long = 0L,
     private val adaptiveVodReserve: YlAdaptiveVodReserve = YlAdaptiveVodReserve.NONE,
+    private val explicitMinBuffer: Boolean = false,
 ) : LoadControl {
     private val allocator = DefaultAllocator(true, C.DEFAULT_BUFFER_SEGMENT_SIZE)
     // LoadControl callbacks own these scratch objects on the playback thread.
     private val period = Timeline.Period()
     private val window = Timeline.Window()
-    private var adaptiveVideo = false
+    private var adaptiveVideo: Boolean? = null
+    private var videoSwitchMs = C.TIME_UNSET
     private var normalProfile = initialProfile
     private var pressureReduced = false
 
@@ -156,9 +159,18 @@ internal class YlAdaptiveLoadControl(
         trackGroups: androidx.media3.exoplayer.source.TrackGroupArray,
         trackSelections: Array<out androidx.media3.exoplayer.trackselection.ExoTrackSelection?>,
     ) {
-        adaptiveVideo = adaptiveVodReserve != YlAdaptiveVodReserve.NONE && trackSelections.any {
-            it != null && it.length() > 1 && it.trackGroup.type == C.TRACK_TYPE_VIDEO
-        }
+        if (adaptiveVodReserve == YlAdaptiveVodReserve.NONE) return
+        val video = trackSelections.firstOrNull { it?.trackGroup?.type == C.TRACK_TYPE_VIDEO }
+        val adaptive = video?.let { it.length() > 1 }
+        // A change between adaptive and single-track playback can flush the
+        // sample queues even at the same resolution. Ignore preparation and
+        // lookahead (the loading Period can be ahead of the playhead).
+        videoSwitchMs = if (adaptiveVodReserve == YlAdaptiveVodReserve.MANAGED_RETRY && !explicitMinBuffer &&
+            adaptiveVideo != null && adaptive != null && adaptiveVideo != adaptive &&
+            parameters.playWhenReady && !parameters.rebuffering && parameters.playbackSpeed == 1f &&
+            parameters.playbackPositionUs > 0 && parameters.bufferedDurationUs == 0L && isOnDemandPeriod(parameters)
+        ) SystemClock.elapsedRealtime() else C.TIME_UNSET
+        adaptiveVideo = adaptive
     }
 
     override fun getAllocator(playerId: PlayerId): Allocator = allocator
@@ -168,7 +180,7 @@ internal class YlAdaptiveLoadControl(
         val vod = isOnDemandPeriod(parameters)
         return shouldContinueLoading(bufferedMs, allocator.totalBytesAllocated, currentProfile,
             if (vod) parameters.playbackSpeed else 1f,
-            if (vod && adaptiveVideo) adaptiveVodReserve else YlAdaptiveVodReserve.NONE,
+            if (vod && adaptiveVideo == true) adaptiveVodReserve else YlAdaptiveVodReserve.NONE,
         )
     }
 
@@ -181,14 +193,29 @@ internal class YlAdaptiveLoadControl(
         return window.isStaticVod
     }
 
-    override fun shouldStartPlayback(parameters: LoadControl.Parameters): Boolean =
-        shouldStartPlayback(
+    override fun shouldStartPlayback(parameters: LoadControl.Parameters): Boolean {
+        val ready = shouldStartPlayback(
             bufferedMs = parameters.bufferedDurationUs / 1_000,
             playbackSpeed = parameters.playbackSpeed,
             rebuffering = parameters.rebuffering,
             profile = currentProfile,
             allocatedBytes = allocator.totalBytesAllocated,
         )
+        if (videoSwitchMs == C.TIME_UNSET) return ready
+        // Only the immediate underrun belongs to this switch. Require half a
+        // second of playable media refilled at least 25% faster than playout.
+        val elapsedMs = SystemClock.elapsedRealtime() - videoSwitchMs
+        if (ready || !parameters.rebuffering || !parameters.playWhenReady || parameters.playbackSpeed != 1f ||
+            parameters.lastRebufferRealtimeMs - videoSwitchMs !in 0L..100L || elapsedMs !in 0L..500L ||
+            !isOnDemandPeriod(parameters)
+        ) {
+            videoSwitchMs = C.TIME_UNSET
+            return ready
+        }
+        if (parameters.bufferedDurationUs < max(500_000L, elapsedMs * 1_250L)) return false
+        videoSwitchMs = C.TIME_UNSET
+        return true
+    }
 
     // Renderer reselection can reuse a recent sync sample instead of reopening the input.
     override fun getBackBufferDurationUs(playerId: PlayerId): Long = backBufferDurationUs
@@ -196,12 +223,13 @@ internal class YlAdaptiveLoadControl(
     override fun retainBackBufferFromKeyframe(playerId: PlayerId): Boolean = false
 
     override fun onStopped(playerId: PlayerId) {
-        adaptiveVideo = false
+        adaptiveVideo = null
+        videoSwitchMs = C.TIME_UNSET
         allocator.reset()
     }
 
     override fun onReleased(playerId: PlayerId) {
-        allocator.reset()
+        onStopped(playerId)
     }
 
     private fun applyProfile(profile: YlBufferProfile) {

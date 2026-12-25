@@ -132,6 +132,7 @@ internal class YlMedia3Core(
         ),
         backBufferDurationUs = if (useMiTvPlatformRate) 2_000_000L else 0L,
         adaptiveVodReserve = reserve,
+        explicitMinBuffer = configuration.minBufferMs != null,
     )
     private val trackSelector = YlFixedVideoTrackSelector(context, loadControl)
     private val sourceFactory = YlMediaSourceFactory(source, configuration.network, protectedDrm, networkBytes, dashDecoderSizing) { retry ->
