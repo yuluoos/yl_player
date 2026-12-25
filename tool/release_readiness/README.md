@@ -16,8 +16,10 @@ python3 -B -m unittest discover -s tool/playback_benchmark -p test_release_readi
 
 ## 2026-12-25 发布复核
 
-产品源码清单 `c291019c` 对应 102 行。当前 52 行通过，50 行仍阻止发布。
+产品源码清单 `bedbc380` 对应 102 行。当前 52 行通过，50 行仍阻止发布。
 其中 22 行待完成整组验证，28 行缺少外部条件。Android 仍有 14 组待完成。
+[OPPO 最低画质连续断网复测](../../docs/superpowers/reports/2026-12-25-android-abr-refill.md)覆盖 HLS 和多 Period DASH。多档点播只选中最低档时，常速托管播放额外预读 5 秒以应对连续中断，仍遵守字节预算和显式缓冲限制。报告分别记录低档期间与手动切换时的停顿。
+
 [OPPO 点播画质切换复测](../../docs/superpowers/reports/2026-12-25-android-abr-switch.md)覆盖托管 HLS 和多 Period DASH。单档和自动选档切换时，如果队列清空后能快速补足可播数据，播放器可提前恢复一次。弱网传输中断期间仍可能停顿。两组 1.25 倍速自动选档均无再缓冲。
 
 [OPPO 运行时画质上限复测](../../docs/superpowers/reports/2026-12-25-android-abr-caps.md)修复自动选档时设置过低上限导致的 HLS 画面冻结和 DASH 会话失败。当前档位都无法满足新上限时，命令返回 `policy.unsupported`，保留原上限和播放会话。真实网络交接和其他设备档位仍待验证。

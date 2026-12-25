@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "profiles": [
+    {
+      "id": "weak-repeat-refill-v1",
+      "steps": [
+        {"atMs": 0, "bytesPerSecond": 500000, "latencyMs": 40},
+        {"atMs": 7000, "bytesPerSecond": 34000, "latencyMs": 165},
+        {"atMs": 11000, "bytesPerSecond": 0, "latencyMs": 0, "disconnect": true},
+        {"atMs": 12200, "bytesPerSecond": 34000, "latencyMs": 165},
+        {"atMs": 19000, "bytesPerSecond": 0, "latencyMs": 0, "disconnect": true},
+        {"atMs": 20200, "bytesPerSecond": 34000, "latencyMs": 165},
+        {"atMs": 24000, "bytesPerSecond": 500000, "latencyMs": 40}
+      ]
+    }
+  ]
+}

@@ -474,3 +474,13 @@ the ceiling and clear it. Each phase requires at least three distinct
 PixelCopy samples with matching geometry, selection and mode. Both cases
 must recover high quality in the last eight seconds and finish in the
 original session. Report rebuffer durations separately for manual changes.
+
+Use `abr-PROTOCOL-PORT-refill` for the same commands and fixture as `caps`.
+Run each protocol with both the regular repeated-disconnect profile and
+`--profiles tool/playback_network/android_refill_profiles.json --profile weak-repeat-refill-v1`.
+The latter limits the weak link to 34 kB/s with 165 ms latency and disconnects
+at 11 and 19 seconds for 1.2 seconds each. Keep `--start-on-first-get --strong-etag`.
+Require a non-null, unchanged rebuffer count from the first sample at or after
+4 seconds of media to the sample just before clearing the cap at 22 seconds.
+This interval includes pinning the same low track. Report whole-session counts
+and server timing separately, including stalls on entry and exit.

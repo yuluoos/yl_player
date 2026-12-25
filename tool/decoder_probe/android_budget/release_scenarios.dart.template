@@ -329,6 +329,8 @@ Future<void> abrCommands(String proto, int port, String scenario) async {
   }
 
   int phase = 0;
+  int? refillStart;
+  int? refillEnd;
   final pictures = List.generate(6, (_) => <int>{});
   final expected = pin
       ? [640, 640, 640, null, 320, 640]
@@ -358,6 +360,10 @@ Future<void> abrCommands(String proto, int port, String scenario) async {
       'bufferMs': s.timeline.bufferedPosition.inMilliseconds - at,
     });
     if (s.status == YlPlaybackStatus.completed) break;
+    // Exclude the two queue resets caused by applying and clearing the cap.
+    if (scenario == 'refill' && phase == 1 && at >= 4000) {
+      refillStart ??= s.metrics.rebufferCount;
+    }
     // Command completion can precede the first frame at the new size.
     // Verify continuing output for every phase and the recovered high tier at EOF.
     if (s.status == YlPlaybackStatus.playing &&
@@ -430,6 +436,7 @@ Future<void> abrCommands(String proto, int port, String scenario) async {
       }
       phase++;
     } else if (phase == 4 && at >= 22000) {
+      if (scenario == 'refill') refillEnd = s.metrics.rebufferCount;
       if (!pin) await command('auto', () => session.selectVideoTrack(null));
       await command(
         'clear',
@@ -447,6 +454,10 @@ Future<void> abrCommands(String proto, int port, String scenario) async {
     'completion',
   );
   check(pictures.every((set) => set.length >= 3), 'moving video');
+  if (scenario == 'refill') {
+    record({'refillStart': refillStart, 'refillEnd': refillEnd});
+    check(refillStart != null && refillStart == refillEnd, 'refill underrun');
+  }
 }
 
 Future<void> abr(String proto, int port, bool fast) async {
@@ -807,7 +818,7 @@ Future<void> main() async {
       case 'diagnostics':
         await diagnostics(dir);
       case 'abr':
-        if (['caps', 'pin'].contains(pieces[3])) {
+        if (['caps', 'pin', 'refill'].contains(pieces[3])) {
           await abrCommands(pieces[1], int.parse(pieces[2]), pieces[3]);
         } else {
           await abr(pieces[1], int.parse(pieces[2]), pieces[3] == 'fast');

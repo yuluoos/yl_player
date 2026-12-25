@@ -7,6 +7,7 @@ import androidx.media3.common.Timeline
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.LoadControl
 import androidx.media3.exoplayer.analytics.PlayerId
+import androidx.media3.exoplayer.trackselection.ExoTrackSelection
 import androidx.media3.exoplayer.upstream.Allocator
 import androidx.media3.exoplayer.upstream.DefaultAllocator
 import dev.ylplayer.yl_player_android.pigeon.AndroidStreamIntent
@@ -19,6 +20,9 @@ internal enum class YlAdaptiveVodReserve(val ms: Int) {
     SWITCH(2_000),
     // The first two managed retries plus transfer time.
     MANAGED_RETRY(2_000),
+    // At the bottom of the ladder there is no cheaper rendition to switch to.
+    // Cover two managed retry windows and a second for the next segment.
+    MANAGED_LOWEST(5_000),
     // Media3 can retry immediately, then wait 1 s and 2 s. Allow another
     // 2 s for the resumed audio/video transfers on a constrained connection.
     PLATFORM_RETRY(5_000),
@@ -48,6 +52,21 @@ internal fun adaptiveVodReserve(
 @OptIn(UnstableApi::class)
 internal val Timeline.Window.isStaticVod: Boolean
     get() = !isPlaceholder && !isLive && !isDynamic
+
+@OptIn(UnstableApi::class)
+private fun ExoTrackSelection.onlyLowestRendition(): Boolean {
+    val group = trackGroup
+    if (length() != 1 || group.length < 2) return false
+    val selected = group.getFormat(getIndexInTrackGroup(0)).bitrate
+    if (selected <= 0) return false
+    var hasHigher = false
+    for (index in 0 until group.length) {
+        val bitrate = group.getFormat(index).bitrate
+        if (bitrate < selected) return false
+        if (bitrate > selected) hasHigher = true
+    }
+    return hasHigher
+}
 
 internal fun shouldContinueLoading(
     bufferedMs: Long,
@@ -102,6 +121,7 @@ internal class YlAdaptiveLoadControl(
     private val period = Timeline.Period()
     private val window = Timeline.Window()
     private var adaptiveVideo: Boolean? = null
+    private var lowestRenditionOnly = false
     private var videoSwitchMs = C.TIME_UNSET
     private var normalProfile = initialProfile
     private var pressureReduced = false
@@ -157,11 +177,15 @@ internal class YlAdaptiveLoadControl(
     override fun onTracksSelected(
         parameters: LoadControl.Parameters,
         trackGroups: androidx.media3.exoplayer.source.TrackGroupArray,
-        trackSelections: Array<out androidx.media3.exoplayer.trackselection.ExoTrackSelection?>,
+        trackSelections: Array<out ExoTrackSelection?>,
     ) {
         if (adaptiveVodReserve == YlAdaptiveVodReserve.NONE) return
         val video = trackSelections.firstOrNull { it?.trackGroup?.type == C.TRACK_TYPE_VIDEO }
         val adaptive = video?.let { it.length() > 1 }
+        // A host cap can turn an adaptive selection into a single track. Use
+        // the current Period's full group, including on DASH lookahead.
+        lowestRenditionOnly = adaptiveVodReserve == YlAdaptiveVodReserve.MANAGED_RETRY &&
+            !explicitMinBuffer && video?.onlyLowestRendition() == true
         // A change between adaptive and single-track playback can flush the
         // sample queues even at the same resolution. Ignore preparation and
         // lookahead (the loading Period can be ahead of the playhead).
@@ -178,9 +202,14 @@ internal class YlAdaptiveLoadControl(
     override fun shouldContinueLoading(parameters: LoadControl.Parameters): Boolean {
         val bufferedMs = parameters.bufferedDurationUs / 1_000
         val vod = isOnDemandPeriod(parameters)
+        val reserve = when {
+            !vod -> YlAdaptiveVodReserve.NONE
+            adaptiveVideo == true -> adaptiveVodReserve
+            lowestRenditionOnly && parameters.playbackSpeed == 1f -> YlAdaptiveVodReserve.MANAGED_LOWEST
+            else -> YlAdaptiveVodReserve.NONE
+        }
         return shouldContinueLoading(bufferedMs, allocator.totalBytesAllocated, currentProfile,
-            if (vod) parameters.playbackSpeed else 1f,
-            if (vod && adaptiveVideo == true) adaptiveVodReserve else YlAdaptiveVodReserve.NONE,
+            if (vod) parameters.playbackSpeed else 1f, reserve,
         )
     }
 
@@ -224,6 +253,7 @@ internal class YlAdaptiveLoadControl(
 
     override fun onStopped(playerId: PlayerId) {
         adaptiveVideo = null
+        lowestRenditionOnly = false
         videoSwitchMs = C.TIME_UNSET
         allocator.reset()
     }

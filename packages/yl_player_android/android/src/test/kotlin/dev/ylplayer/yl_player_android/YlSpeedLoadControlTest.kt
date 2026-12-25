@@ -127,6 +127,75 @@ class YlSpeedLoadControlTest {
         }
     }
 
+    @Test fun `managed VOD keeps recovery headroom when a cap leaves only the lowest rendition`() {
+        val control = YlAdaptiveLoadControl(YlBufferProfile(1_000, 5_000, C.DEFAULT_BUFFER_SEGMENT_SIZE),
+            adaptiveVodReserve = YlAdaptiveVodReserve.MANAGED_RETRY)
+        val video = videoSelection()
+        fun select(count: Int, index: Int = 0) {
+            `when`(video.length()).thenReturn(count)
+            `when`(video.getIndexInTrackGroup(0)).thenReturn(index)
+            control.onTracksSelected(parameters(0, 1f), TrackGroupArray.EMPTY, arrayOf(video))
+        }
+        fun loading(ms: Long) = control.shouldContinueLoading(parameters(ms, 1f))
+        select(2)
+        assertFalse(loading(7_000))
+        select(1)
+        assertTrue(loading(5_000))
+        assertTrue(loading(9_999))
+        assertFalse(loading(10_000))
+        // Reading ahead into a new Period must retain the same protection.
+        select(1)
+        assertTrue(loading(7_000))
+        assertFalse(control.shouldContinueLoading(parameters(5_000, 1f, live = true)))
+        assertFalse(control.shouldContinueLoading(parameters(5_000, 1f, ad = true)))
+        assertFalse(control.shouldContinueLoading(parameters(5_000, 1f, dynamic = true)))
+        assertFalse(control.shouldContinueLoading(parameters(5_000, 1f, unknown = true)))
+        assertFalse(control.shouldContinueLoading(parameters(6_250, 1.25f)))
+        val allocator = control.getAllocator(PlayerId.UNSET)
+        val allocation = allocator.allocate()
+        try {
+            assertFalse(loading(5_000))
+        } finally { allocator.release(allocation) }
+        select(1, 1)
+        assertFalse(loading(5_000))
+        select(1)
+        select(2)
+        assertTrue(loading(6_999))
+        assertFalse(loading(7_000))
+        select(1)
+        control.onStopped(PlayerId.UNSET)
+        assertFalse(loading(5_000))
+    }
+
+    @Test fun `lowest tier protection requires a known ladder and default managed buffering`() {
+        val video = videoSelection()
+        val low = video.trackGroup.getFormat(0)
+        val high = video.trackGroup.getFormat(1)
+        `when`(video.length()).thenReturn(1)
+        fun loading(group: TrackGroup, index: Int = 0, explicit: Boolean = false,
+                    reserve: YlAdaptiveVodReserve = YlAdaptiveVodReserve.MANAGED_RETRY): Boolean {
+            val control = YlAdaptiveLoadControl(YlBufferProfile(1_000, 5_000, C.DEFAULT_BUFFER_SEGMENT_SIZE),
+                adaptiveVodReserve = reserve, explicitMinBuffer = explicit)
+            `when`(video.trackGroup).thenReturn(group)
+            `when`(video.getIndexInTrackGroup(0)).thenReturn(index)
+            control.onTracksSelected(parameters(0, 1f), TrackGroupArray.EMPTY, arrayOf(video))
+            return control.shouldContinueLoading(parameters(5_000, 1f))
+        }
+        mockStatic(android.text.TextUtils::class.java).use {
+            val reversed = TrackGroup("video", high, low)
+            assertTrue(loading(reversed, 1))
+            assertFalse(loading(reversed))
+            assertFalse(loading(TrackGroup("video", low)))
+            assertFalse(loading(TrackGroup("video", low, low)))
+            val unknown = low.buildUpon().setAverageBitrate(Format.NO_VALUE).build()
+            assertFalse(loading(TrackGroup("video", unknown, high)))
+            assertFalse(loading(TrackGroup("video", low, unknown)))
+            assertFalse(loading(reversed, 1, explicit = true))
+            assertFalse(loading(reversed, 1, reserve = YlAdaptiveVodReserve.PLATFORM_RETRY))
+            assertFalse(loading(reversed, 1, reserve = YlAdaptiveVodReserve.SWITCH))
+        }
+    }
+
     @Test fun `platform retries retain playout headroom at fast speeds within the byte budget`() {
         val short = YlBufferProfile(1_000, 5_000, C.DEFAULT_BUFFER_SEGMENT_SIZE)
         val control = YlAdaptiveLoadControl(short, adaptiveVodReserve = YlAdaptiveVodReserve.PLATFORM_RETRY)
