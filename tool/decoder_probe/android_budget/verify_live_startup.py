@@ -27,8 +27,15 @@ def summarize(events, receipt):
         prior = lengths.get(path, 0)
         repeated += min(size, prior)
         lengths[path] = max(prior, size)
+    # Platform HTTP may not expose a managed reconnect counter. Only accept
+    # that gap with explicit retry observation, never for managed HTTP.
+    no_reconnect = mark['reconnects'] == 0 or (
+        mark.get('platformHttp') is True and mark['reconnects'] is None
+        and mark.get('retryEvents') == 0)
     passed = (bool(lengths) and repeated == 0 and mark['status'] == 'playing'
-              and mark['reconnects'] == mark['rebuffers'] == mark['rebufferMs'] == 0)
+              and no_reconnect and mark.get('retryEvents', 0) == 0
+              and not any('retry' in e for e in events[:events.index(mark)])
+              and mark['rebuffers'] == mark['rebufferMs'] == 0)
     return dict(passed=passed, segments=len(lengths), repeatedBytes=repeated,
                 startup=mark)
 

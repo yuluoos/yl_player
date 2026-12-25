@@ -130,7 +130,7 @@ class YlCoreFrameHealthTest {
     }
 
     @Test fun `prepared AVC VOD requires a finite seekable window and supported buffer mode`() {
-        for (guard in listOf("liveIntent", "unseekable", "unknown", "zero", "stable", "bounded", "placeholder")) {
+        for (guard in listOf("liveIntent", "unseekable", "unknown", "zero", "bounded", "placeholder")) {
             val intent = if (guard == "liveIntent") AndroidStreamIntent.LIVE else AndroidStreamIntent.ON_DEMAND
             withCore(coreSource = managedLive().copy(intent = intent)) { core, player, _ ->
                 val window = preparedVod(core, player)
@@ -139,7 +139,6 @@ class YlCoreFrameHealthTest {
                     "unseekable" -> window.isSeekable = false
                     "unknown" -> window.durationUs = C.TIME_UNSET
                     "zero" -> window.durationUs = 0L
-                    "stable" -> core.field("configuration", config.copy(bufferMode = "stable"))
                     "bounded" -> core.field("configuration", config.copy(maxBufferMs = 8_000))
                     "placeholder" -> window.isPlaceholder = true
                 }
@@ -149,9 +148,25 @@ class YlCoreFrameHealthTest {
         }
     }
 
+    @Test fun `Mi TV smooth HLS VOD keeps the prepared AVC decoder with either HTTP policy`() {
+        val vod = managedLive().copy(intent = AndroidStreamIntent.AUTOMATIC)
+        for (source in listOf(vod, vod.copy(networkPolicy = null))) {
+            withCore(coreSource = source) { core, player, _ ->
+                preparedVod(core, player)
+                val config = core.value("configuration") as PlayerConfiguration
+                core.field("configuration", config.copy(bufferMode = "stable"))
+                core.switchNativeOutput(mock(android.view.Surface::class.java), YlOutputIdentity(1, true))
+                assertEquals(false, core.value("tunnelingEnabled"))
+                verify(player, never()).prepare()
+            }
+        }
+    }
+
     @Test fun `Mi TV keeps prepared live AVC queues when attaching the public HLS surface`() {
-        for (intent in listOf(AndroidStreamIntent.AUTOMATIC, AndroidStreamIntent.LIVE)) {
-            withCore(coreSource = managedLive().copy(intent = intent)) { core, player, _ ->
+        val live = managedLive()
+        val automatic = live.copy(intent = AndroidStreamIntent.AUTOMATIC)
+        for (source in listOf(live, automatic, live.copy(networkPolicy = null), automatic.copy(networkPolicy = null))) {
+            withCore(coreSource = source) { core, player, _ ->
                 ready(core, player)
                 slidingWindow(player)
                 core.field("legacyMiTv", true)
@@ -167,11 +182,10 @@ class YlCoreFrameHealthTest {
         }
     }
 
-    @Test fun `live HLS tunnel exception requires confirmed Mi TV AVC and reusable managed media`() {
-        for (guard in listOf("device", "decoder", "unmanaged", "vod", "protocol", "empty", "buffering",
+    @Test fun `live HLS tunnel exception requires confirmed Mi TV AVC and reusable media`() {
+        for (guard in listOf("device", "decoder", "vod", "protocol", "empty", "buffering",
             "ad", "unknown", "placeholder", "static", "notLive")) {
             val source = when (guard) {
-                "unmanaged" -> managedLive().copy(networkPolicy = null)
                 "vod" -> managedLive().copy(intent = AndroidStreamIntent.ON_DEMAND)
                 "protocol" -> managedLive().copy(format = AndroidMediaFormat.AUTOMATIC)
                 else -> managedLive()

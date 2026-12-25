@@ -478,7 +478,9 @@ For HLS VOD cold starts, generate the 40-second fixture with
 server with `--start-on-first-get --strong-etag` per launch. Run
 `vod-PORT-single` and `vod-PORT-multi` for managed HTTP with automatic buffering.
 Append `Low` for low-latency buffering or `Platform` for default platform
-HTTP with automatic buffering. Each case must cross the first discontinuity
+HTTP with automatic buffering. Use `Smooth` and `SmoothPlatform` for
+smooth playback with managed and platform HTTP respectively.
+Each case must cross the first discontinuity
 with audio and the 640-wide picture and no rebuffer. Platform HTTP can report
 a null reconnect count. Check retry events, request completion and repeated
 media bytes separately. From the repository root run
@@ -486,6 +488,12 @@ media bytes separately. From the repository root run
 ```sh
 python3 -B -m tool.decoder_probe.android_budget.verify_vod_startup "$log" "$requests"
 ```
+
+Run `live-PORT-autoPlatform` and `live-PORT-explicitPlatform` to repeat
+the live cases with default platform HTTP. Keep the reported reconnect
+count even if it is null. In this case require explicit retry event counts
+at startup and after each resume, and inspect the fixture for duplicate
+media. The managed cases still require a non-null reconnect count.
 
 For each live input, use a fresh fixture. Three seconds after playback
 starts the probe requests a playlist to mark the end of cold startup.

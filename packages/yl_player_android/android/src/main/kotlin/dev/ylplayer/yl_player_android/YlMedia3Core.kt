@@ -460,6 +460,7 @@ internal class YlMedia3Core(
     // Switching this MStar AVC decoder into a tunnel after preparation
     // restarts the codec even for single-rendition VOD. With adaptive
     // streams it can also discard the opening audio and video segments.
+    // Both HTTP stacks and all three buffering modes share this renderer.
     private fun keepPreparedAvcHlsRenderers(): Boolean {
         if (!legacyMiTv || !isNetworkHls ||
             decoderName != "OMX.MS.AVC.Decoder" || exoPlayer.playbackState != Player.STATE_READY ||
@@ -469,10 +470,9 @@ internal class YlMedia3Core(
         val window = timeline.getWindow(0, Timeline.Window(), 0L)
         if (window.isStaticVod) {
             return source.intent != AndroidStreamIntent.LIVE && window.isSeekable && window.durationMs > 0 &&
-                configuration.maxBufferMs == null &&
-                (configuration.bufferMode == "automatic" || configuration.bufferMode == "lowLatency")
+                configuration.maxBufferMs == null
         }
-        return managedNetwork && source.intent != AndroidStreamIntent.ON_DEMAND &&
+        return source.intent != AndroidStreamIntent.ON_DEMAND &&
             window.isLive && window.isDynamic && !window.isPlaceholder
     }
 

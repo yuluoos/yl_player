@@ -528,12 +528,16 @@ Future<void> abrCommands(String proto, int port, String scenario) async {
 
 Future<void> hlsVodStartup(int port, String scenario) async {
   check(
-    RegExp(r'^(single|multi)(Low|Platform)?$').hasMatch(scenario),
+    RegExp(r'^(single|multi)(Low|Platform|Smooth|SmoothPlatform)?$').hasMatch(scenario),
     'HLS startup case',
   );
   final single = scenario.startsWith('single');
   final platform = scenario.endsWith('Platform');
-  final low = scenario.endsWith('Low');
+  final strategy = scenario.contains('Smooth')
+      ? const YlBufferStrategy.smoothPlayback()
+      : scenario.endsWith('Low')
+      ? const YlBufferStrategy.lowLatency()
+      : const YlBufferStrategy.automatic();
   final session = await start(
     YlNetworkSource(
       Uri.http(
@@ -544,9 +548,7 @@ Future<void> hlsVodStartup(int port, String scenario) async {
           ? const YlNetworkPolicy.platformDefault()
           : const YlNetworkPolicy.managed(),
     ),
-    options: low
-        ? const YlLoadOptions(bufferStrategy: YlBufferStrategy.lowLatency())
-        : const YlLoadOptions(),
+    options: YlLoadOptions(bufferStrategy: strategy),
   );
   // Cross the first four-second discontinuity before the first bandwidth dip.
   await Future<void>.delayed(const Duration(seconds: 6));
@@ -647,14 +649,22 @@ Future<void> abr(String proto, int port, bool fast) async {
   );
 }
 
-Future<void> live(int port, bool auto) async {
+Future<void> live(int port, String scenario, int Function() retryEvents) async {
+  check(
+    RegExp(r'^(auto|explicit)(Platform)?$').hasMatch(scenario),
+    'HLS live case',
+  );
+  final auto = scenario.startsWith('auto');
+  final platform = scenario.endsWith('Platform');
   final uri = Uri.http('127.0.0.1:$port', '/live.m3u8');
   final session = await start(
     YlNetworkSource(
       uri,
       format: auto ? YlMediaFormat.automatic : YlMediaFormat.hls,
       intent: auto ? YlStreamIntent.automatic : YlStreamIntent.live,
-      networkPolicy: const YlNetworkPolicy.managed(),
+      networkPolicy: platform
+          ? const YlNetworkPolicy.platformDefault()
+          : const YlNetworkPolicy.managed(),
     ),
   );
   final client = HttpClient()..connectionTimeout = const Duration(seconds: 5);
@@ -719,6 +729,8 @@ Future<void> live(int port, bool auto) async {
         final state = player.state;
         record({
           'stage': 'liveStartup',
+          'platformHttp': platform,
+          'retryEvents': retryEvents(),
           'request': startup.$3,
           'positionMs': pos,
           'status': state.status.name,
@@ -729,7 +741,9 @@ Future<void> live(int port, bool auto) async {
         check(
           state.sessionId == session.id &&
               state.status == YlPlaybackStatus.playing &&
-              state.metrics.reconnectCount == 0 &&
+              retryEvents() == 0 &&
+              (state.metrics.reconnectCount == 0 ||
+                  (platform && state.metrics.reconnectCount == null)) &&
               state.metrics.rebufferCount == 0 &&
               state.metrics.rebufferDuration == Duration.zero,
           'live startup interrupted',
@@ -836,6 +850,7 @@ Future<void> live(int port, bool auto) async {
           record({
             'mode': mode.name,
             'endRequest': end.$3,
+            'retryEvents': retryEvents(),
             'lastSegment': end.$2,
           });
           check(
@@ -850,7 +865,8 @@ Future<void> live(int port, bool auto) async {
           );
           if (mode == YlLivePlaybackMode.lowLatency) {
             check(
-              pausedMetrics.reconnectCount != null &&
+              (platform || pausedMetrics.reconnectCount != null) &&
+                  retryEvents() == 0 &&
                   state.metrics.reconnectCount == pausedMetrics.reconnectCount &&
                   pausedMetrics.rebufferCount != null &&
                   resumed.rebufferCount != null &&
@@ -1023,8 +1039,10 @@ Future<void> main() async {
   );
   final dir = await Directory.systemTemp.createTemp();
   var passed = false;
+  var retryEvents = 0;
   final events = player.events.listen((event) {
     if (event is YlRetryScheduledEvent) {
+      retryEvents++;
       record({
         'retry': event.retryIndex,
         'delayMs': event.delay.inMilliseconds,
@@ -1059,7 +1077,7 @@ Future<void> main() async {
           await abr(pieces[1], int.parse(pieces[2]), pieces[3] == 'fast');
         }
       case 'live':
-        await live(int.parse(pieces[1]), pieces[2] == 'auto');
+        await live(int.parse(pieces[1]), pieces[2], () => retryEvents);
       case 'rtmp':
         await rtmp(pieces[1]);
       default:

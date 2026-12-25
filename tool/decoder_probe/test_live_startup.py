@@ -28,6 +28,15 @@ class LiveStartupTest(unittest.TestCase):
         self.assertFalse(result['passed'])
         self.assertEqual(40, result['repeatedBytes'])
 
+    def test_platform_unknown_count_needs_explicit_retry_observation(self):
+        mark = dict(self.start, platformHttp=True, reconnects=None, retryEvents=0)
+        self.assertTrue(summarize([mark, dict(retry=1)], self.receipt)['passed'])
+        self.assertFalse(summarize([dict(retry=1), mark], self.receipt)['passed'])
+        for change in [dict(retryEvents=1), dict(reconnects=1), dict(platformHttp=False)]:
+            self.assertFalse(summarize([{**mark, **change}], self.receipt)['passed'])
+        del mark['retryEvents']
+        self.assertFalse(summarize([mark], self.receipt)['passed'])
+
     def test_requires_media_and_uninterrupted_playback(self):
         for field in ['rebuffers', 'rebufferMs', 'reconnects']:
             self.assertFalse(summarize([{**self.start, field: 1}], self.receipt)['passed'])
