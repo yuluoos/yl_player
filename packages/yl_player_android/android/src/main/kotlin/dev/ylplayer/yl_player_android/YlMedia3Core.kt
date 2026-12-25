@@ -28,6 +28,21 @@ import android.view.Surface
 import kotlin.math.max
 import kotlin.math.roundToInt
 
+// On this TV, enabling tunneling when the public Surface arrives can
+// discard the prepared HLS queues and request both first segments again.
+// Keep the existing renderer mode for confirmed adaptive VOD only.
+@OptIn(UnstableApi::class)
+internal fun keepPreparedHlsRenderers(
+    profile: YlAndroidDeviceProfile,
+    model: String?,
+    networkHls: Boolean,
+    reserve: YlAdaptiveVodReserve,
+    variants: Int,
+    timeline: Timeline,
+): Boolean = networkHls && reserve == YlAdaptiveVodReserve.MANAGED_RETRY &&
+    profile.isTelevision && profile.signals.apiLevel == 28 && model == "MiTV-MTTP0" &&
+    variants > 1 && timeline.windowCount == 1 && timeline.getWindow(0, Timeline.Window(), 0L).isStaticVod
+
 @OptIn(UnstableApi::class)
 internal class YlAutoHlsMeter(
     private val shared: BandwidthMeter,
@@ -391,6 +406,8 @@ internal class YlMedia3Core(
     private fun updateTunneling() {
         val enabled = nativePresentation && requestedPlaybackSpeed == 1f && dashVideoFamily == null && protectedDrm == null
         if (tunnelingEnabled == enabled) return
+        if (enabled && keepPreparedHlsRenderers(deviceProfile, Build.MODEL, isNetworkHls, reserve,
+                availableVideoBitrates.size, exoPlayer.currentTimeline)) return
         trackSelector.parameters = trackSelector.buildUponParameters().setTunnelingEnabled(enabled).build()
         tunnelingEnabled = enabled
     }

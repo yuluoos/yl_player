@@ -2,9 +2,11 @@
 # Generate owned SDR AV1/Opus fixtures with a one-second RGBW marker and 997 Hz tone.
 set -eu
 out=${1:?Specify a fixture directory}
+mode=${2:-}
 mkdir -p "$out"
 for variant in 640x360-30 854x480-30 640x360-24 854x480-24 640x360-bt601-30 854x480-bt601-30 \
     1280x720 1920x1080 1920x1080-25 1280x720-25 1280x720-30 1280x720-23976 1280x720-2997 1920x1080-30 1920x1080-2997 1920x1080-23976; do
+  if [ "$mode" = --release-scenarios ] && [ "$variant" != 1280x720-30 ]; then continue; fi
   size=${variant%%-*}
   matrix=bt709
   case "$variant" in
@@ -28,6 +30,8 @@ for variant in 640x360-30 854x480-30 640x360-24 854x480-24 640x360-bt601-30 854x
     -c:v libsvtav1 -svtav1-params "color-primaries=$matrix:transfer-characteristics=$matrix:matrix-coefficients=$matrix" -preset 10 -crf 36 -g 24 -pix_fmt yuv420p -colorspace "$matrix" -color_trc "$matrix" -color_primaries "$matrix" \
     -fflags +bitexact -flags:v +bitexact -flags:a +bitexact "$out/av1-$variant.mkv"
 done
+
+if [ "$mode" = --release-scenarios ]; then exit 0; fi
 
 # Keep all twelve seconds of video, but stop reading audio after five.
 source="$out/av1-1280x720-30.mkv"

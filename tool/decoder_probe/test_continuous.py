@@ -53,6 +53,12 @@ class ContinuousTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'completion'):
             summarize(self.log(self.samples()[:-1]), self.pts)
 
+    def test_unknown_thermal_status_cannot_qualify_a_decoder(self):
+        samples = self.samples()
+        samples[10]['thermal'] = None
+        with self.assertRaisesRegex(ValueError, 'thermal'):
+            summarize(self.log(samples), self.pts)
+
     def test_join_counts_stalls_on_both_sides_and_keeps_150ms_boundary(self):
         # Wall time freezes can be invisible in a complete PTS sequence.
         sync = [(0, 0, 0), (151, 220000, 0), (301, 500000, 0),

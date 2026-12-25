@@ -145,6 +145,30 @@ class YlSpeedLoadControlTest {
         assertFalse(eligible(parameters(0, 1f, placeholder = true)))
     }
 
+    @Test fun `only managed adaptive HLS VOD on the legacy Mi TV keeps its prepared renderer mode`() {
+        val tv = YlAndroidDeviceProfile(YlDeviceSignals(null, 128, false, 28),
+            YlDeviceTier.CONSTRAINED, 1920, 1080, 60.0, isTelevision = true)
+        val vod = parameters(0, 1f).timeline
+        fun keep(timeline: Timeline = vod, profile: YlAndroidDeviceProfile = tv,
+                 model: String = "MiTV-MTTP0", hls: Boolean = true, variants: Int = 2,
+                 reserve: YlAdaptiveVodReserve = YlAdaptiveVodReserve.MANAGED_RETRY) =
+            keepPreparedHlsRenderers(profile, model, hls, reserve, variants, timeline)
+
+        assertTrue(keep())
+        assertFalse(keep(hls = false))
+        assertFalse(keep(variants = 1))
+        assertFalse(keep(model = "other"))
+        assertFalse(keep(profile = tv.copy(isTelevision = false)))
+        assertFalse(keep(profile = tv.copy(signals = tv.signals.copy(apiLevel = 29))))
+        assertFalse(keep(reserve = YlAdaptiveVodReserve.NONE))
+        assertFalse(keep(reserve = YlAdaptiveVodReserve.SWITCH))
+        assertFalse(keep(reserve = YlAdaptiveVodReserve.PLATFORM_RETRY))
+        assertFalse(keep(Timeline.EMPTY))
+        assertFalse(keep(parameters(0, 1f, live = true).timeline))
+        assertFalse(keep(parameters(0, 1f, dynamic = true).timeline))
+        assertFalse(keep(parameters(0, 1f, placeholder = true).timeline))
+    }
+
     @Test fun `automatic HLS uses the local estimate only for confirmed static windows`() {
         val shared = mock(DefaultBandwidthMeter::class.java)
         val vod = mock(DefaultBandwidthMeter::class.java)

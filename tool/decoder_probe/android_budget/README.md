@@ -390,7 +390,8 @@ the app's CPU budget.
 
 ## Continuous playback and release scenarios
 
-Use two independent copies of the isolated `--profiles` host. In the first,
+Use an isolated `--profiles` host for continuous decoder measurement and
+a separate `--release-scenarios` host for playback tests. In the first,
 build `lib/continuous.dart` with the Release command above. The observer
 records at most 19,000 frames for `continuous-*` inputs. This covers the
 18,000 video packets of each fixture, with no seek or reload between passes.
@@ -440,17 +441,21 @@ video submissions that intersects the ±300 ms window in media time.
 field counts frames whose PTS differs from the sampled audio head by more
 than 150 ms over the entire file.
 
-For the other cases use the **second** isolated host. Restore the production
-plugin before building `lib/release_scenarios.dart`. Keep the test Activity,
-the HTTP fixture helper and the assets including `av1-1280x720-30.mkv`.
+For the other cases use the **second** isolated host. This mode keeps the
+production plugin and its engine selection intact. It includes the test
+Activity, the HTTP fixture helper and the AV1 diagnostic fixture. Follow
+the same Gradle wrapper and offline dependency checks as above.
 
 ```sh
-# From the repository root, with a fresh --profiles destination
+# From the repository root, with a fresh destination
+python3 -B tool/decoder_probe/android_budget/prepare.py --release-scenarios build/scenario-retest
 src=android/src/main/kotlin/dev/ylplayer/yl_player_android
 dst=build/scenario-retest/plugin/$src
-cp "packages/yl_player_android/$src/YlPlayerAndroidPlugin.kt" "$dst/"
-rm "$dst/YlBudgetProbe.kt"
 diff -qr "packages/yl_player_android/$src" "$dst"
+cd build/scenario-retest/host
+flutter pub get --offline
+# Use android-arm for the 32-bit Mi TV, android-arm64 for arm64 phones.
+flutter build apk --release --no-pub --target-platform android-arm --target lib/release_scenarios.dart
 ```
 
 Run one label per launch. Require a final `YL_PROFILE` record with
@@ -465,6 +470,38 @@ Run one label per launch. Require a final `YL_PROFILE` record with
 | `abr-PROTOCOL-PORT-caps`, `abr-PROTOCOL-PORT-pin` | Same 40 s fixture with `--direct-hls-control --declare-hls-frame-rate`. Run each at 1× with a fresh `weak-repeat-disconnect-v1` server from `android_recovery_profiles.json`. The fixed selection needs a known frame rate on constrained devices. |
 | `live-PORT-auto`, `live-PORT-explicit` | Run `tool/playback_network/live_fixture.py --protocol hls` with a fresh output and run ID. Check both modes after the first segment passes the old last segment by more than five. |
 | `rtmp-short`, `rtmp-stall`, `rtmp-soak` | Use `tool/rtmp_acceptance/run.py` and ports 19351 and 19352. Check a short hold and two drops over 60 or 660 s. The 60 s stall case instead waits for the first retry during a hold and then injects one drop. Verify the peer receipt and zero active readers after stop. |
+
+#### Mi TV composition
+
+On MiTV-MTTP0 (API 28), PixelCopy can read a uniform black layer while
+the composed screen shows moving video. For clear, owned test streams
+only, start the following helper from the repository root. It requires
+an explicit ADB device, foreground test Activity and 1920×1080 RGBA layout.
+The first line contains a single-run token. Keep it out of evidence.
+
+```sh
+python3 -B tool/decoder_probe/android_budget/tv_composition.py --device "$device"
+```
+
+In the RTMP runner's command, forward the helper port in addition to
+19351 and 19352. Set `token` to the first line and `label` to the test name.
+
+```sh
+adb -s "$device" reverse --no-rebind tcp:19353 tcp:19353
+adb -s "$device" shell am start -S -W -n dev.ylplayer.acceptance.decoderprofiles/.MainActivity \
+  --es profile "$label" --es composition "$token"
+```
+
+Keep the helper running until the final result. Then stop it and remove
+the owned mapping with `adb -s "$device" reverse --remove tcp:19353`.
+Without the extra the app uses PixelCopy. The helper checks focus before
+and after capture. Only the two center rows cross ADB. The app receives
+the center RGB value and a fingerprint of the inner half of a scanline.
+Match these values against the sample log. A capture failure fails the
+case. Include the capture time when interpreting the sampling rate.
+This measures composed output and cannot establish optical latency.
+API 28 resource reports carry a null thermal value. They cannot qualify
+a software decoder that requires observed nominal thermal status.
 
 In `caps`, set a 320×180 ceiling, attempt 160×90 and 100 kbps separately,
 then try to pin the excluded 640-wide track. All three invalid commands must

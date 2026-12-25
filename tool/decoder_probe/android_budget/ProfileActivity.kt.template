@@ -20,6 +20,8 @@ class MainActivity : FlutterActivity() {
         io.flutter.plugin.common.MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "yl/decoder-profiles").setMethodCallHandler { call, result ->
             if (call.method == "case") {
                 result.success(intent.getStringExtra("profile"))
+            } else if (call.method == "composition") {
+                result.success(intent.getStringExtra("composition"))
             } else if (call.method == "rebind") {
                 val plugin = flutterEngine.plugins.get(YlPlayerAndroidPlugin::class.java) as? YlPlayerAndroidPlugin
                 if (plugin == null) result.error("plugin", "Player plugin unavailable", null) else {
@@ -27,8 +29,16 @@ class MainActivity : FlutterActivity() {
                     result.success(null)
                 }
             } else if (call.method == "thermal") {
-                val power=getSystemService(android.os.PowerManager::class.java)
-                result.success(mapOf("thermal" to power.currentThermalStatus, "cpuMs" to android.os.Process.getElapsedCpuTime(), "pssKiB" to android.os.Debug.getPss()))
+                // Older TVs can still report CPU and memory during playback.
+                // Unavailable thermal data must not be treated as nominal.
+                val thermal = if (android.os.Build.VERSION.SDK_INT >= 29) {
+                    getSystemService(android.os.PowerManager::class.java)?.currentThermalStatus
+                } else null
+                result.success(mapOf(
+                    "thermal" to thermal,
+                    "cpuMs" to android.os.Process.getElapsedCpuTime(),
+                    "pssKiB" to android.os.Debug.getPss(),
+                ))
             } else if (call.method == "pixel" || call.method == "picture") {
                 val view = surface(window.decorView, call.arguments == true)
                 if (view == null) result.success(null) else {

@@ -1,0 +1,662 @@
+{
+  "source": "49010caba1f0ac8a9c22538d4467076498d6504774b285eeefcb5c0440adeb56",
+  "previousSource": "322c74e4fc7ae3a76f959d77f59ddb37e1d3b7a3a93521fd5bf223741abbed53",
+  "baselineCommit": "31f0826fadd82f2b1df273b0ae4e57dcc7eb4fa5",
+  "changedProductFiles": [
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3Core.kt"
+  ],
+  "scope": [
+    "Only YlMedia3Core changes in production. Gate the request to switch into tunneled playback for managed, low-latency adaptive HLS with confirmed static timeline on MiTV-MTTP0 API 28. Keep the same native video holder and decoder policy. No metrics changes.",
+    "The production-path RTMP run uses baseline code and the updated test Activity. The HLS-only candidate does not match RTMP. Compare final short RTMP, HLS start, ABR and rejection diagnostics on the same TV.",
+    "Do not count the initial observer build, missing diagnostic asset, black PixelCopy result, or failed capture attempts as passing. Null thermal status on Android 9 cannot qualify software decoding.",
+    "Review previous declarations in their recorded scope only. No new full pass for optical output, DRM, firmware coverage, radio handoffs or external RTMPS."
+  ],
+  "report": {
+    "path": "docs/superpowers/reports/2026-12-25-android-mitv-playback.md",
+    "sha256": "0711ff81a0296d798055a0a7c545cb0360c56782a2c6ddd8a439d79dd4226113"
+  },
+  "results": {
+    "path": "docs/superpowers/reports/evidence/2026-12-25-android-mitv-playback/results.json",
+    "sha256": "326d6c50cb461c1be8f217cdf58fd5407f12d302b658b241e24f4c2d8cd1f7d7"
+  },
+  "reviewed": [
+    {
+      "platform": "android",
+      "requirement": "CAP-DASH",
+      "impact": "DASH tunnel exclusion unchanged. Same-device automatic bitrate and Period transitions checked. No manifest, decoder sizing or timestamp changes.",
+      "previousAcceptance": "android-cap-dash-abr-delivery-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-delivery/acceptance/android-cap-dash.json",
+        "sha256": "3ba6f1f8756f6443680850184ca2856713b2b814c0207ae974aa7dd0e2946360",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "android",
+      "requirement": "CAP-PERIOD",
+      "impact": "DASH tunnel exclusion unchanged. Same-device automatic bitrate and Period transitions checked. No manifest, decoder sizing or timestamp changes.",
+      "previousAcceptance": "android-cap-period-abr-delivery-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-delivery/acceptance/android-cap-period.json",
+        "sha256": "9ab91554a9eeea37a53a2b203eb67f70b078416254416e48cf41b231431216e9",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "ios",
+      "requirement": "CAP-RTMP",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "ios-cap-rtmp-abr-delivery-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-delivery/acceptance/ios-cap-rtmp.json",
+        "sha256": "86298e22489c5a71fbcc3657b7e8ce825195630cb8890280363725a39227e18f",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-01",
+      "impact": "No subscription, script, subtitle, protocol parsing or error mapping changes. Retained-session rejection checks and Android JVM suite.",
+      "previousAcceptance": "android-err-01-abr-delivery-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-delivery/acceptance/android-err-01.json",
+        "sha256": "14b429fe91c5a6b0d6cb84140a2b8e8374e2286d5fa1bf57bc4bb25fe0bb8e75",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-01",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "ios-err-01-abr-delivery-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-delivery/acceptance/ios-err-01.json",
+        "sha256": "be3247320d583261f88030cda712de13e9574529194aec82821fdb1b150f1283",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-01",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "macos-err-01-abr-delivery-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-delivery/acceptance/macos-err-01.json",
+        "sha256": "6b7cc9fc482e0b0a69fae6b9706c315cbff4bf942d72e8301ede97dbe939218f",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-02",
+      "impact": "No retry, authorization, redirect or error handling changes. Real fixture requests, two controlled disconnects, retained-session rejections and network regressions checked.",
+      "previousAcceptance": "android-err-02-abr-delivery-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-delivery/acceptance/android-err-02.json",
+        "sha256": "b5f1d04a91b495e8872ada01f2c523ac91980cee78fba1f48803a62a60417232",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-02",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "ios-err-02-abr-delivery-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-delivery/acceptance/ios-err-02.json",
+        "sha256": "14d591eea82c2c3a5f7de6a41826f78d1ea65db3da85d730614692e675625d54",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-02",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "macos-err-02-abr-delivery-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-delivery/acceptance/macos-err-02.json",
+        "sha256": "83c5687deb4f1920a4df80f5131157b593b85b0a79580c7d6fa0c32a1a4509c0",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-03",
+      "impact": "No retry, authorization, redirect or error handling changes. Real fixture requests, two controlled disconnects, retained-session rejections and network regressions checked.",
+      "previousAcceptance": "android-err-03-abr-delivery-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-delivery/acceptance/android-err-03.json",
+        "sha256": "a721873f7c8a2d876d03e3e27546c13feb9c946b925780265b31220ceda070f3",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-03",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "ios-err-03-abr-delivery-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-delivery/acceptance/ios-err-03.json",
+        "sha256": "8a8e7e4ede68765fe5854a61d6055dadf08dcef41ff929a2a5a58d0094283c72",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-03",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "macos-err-03-abr-delivery-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-delivery/acceptance/macos-err-03.json",
+        "sha256": "38661e406a0d4a781ccbe622f1e5e07039301b7b97b8e30d16452ca4c6073d43",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-04",
+      "impact": "No subscription, script, subtitle, protocol parsing or error mapping changes. Retained-session rejection checks and Android JVM suite.",
+      "previousAcceptance": "android-err-04-abr-delivery-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-delivery/acceptance/android-err-04.json",
+        "sha256": "269c399a1d771a92fbe037be4fd2931777a50a04caa19ac0415e0ff7f131a99d",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-04",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "ios-err-04-abr-delivery-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-delivery/acceptance/ios-err-04.json",
+        "sha256": "2111b0b4d4866687d88b5490bdd479f711b9edf71fb3ce752007061da6c1db80",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-04",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "macos-err-04-abr-delivery-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-delivery/acceptance/macos-err-04.json",
+        "sha256": "f068a7f326457259df83ec00117a5fec5b6685a5e1d644a3521bd90c115295b0",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-05",
+      "impact": "No subscription, script, subtitle, protocol parsing or error mapping changes. Retained-session rejection checks and Android JVM suite.",
+      "previousAcceptance": "android-err-05-abr-delivery-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-delivery/acceptance/android-err-05.json",
+        "sha256": "6e25341b6875032c97cab196f9cb6a205a743bc93124832a037b769d8d9be95a",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-05",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "ios-err-05-abr-delivery-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-delivery/acceptance/ios-err-05.json",
+        "sha256": "01fabbba08f2fd81e2e071ffb3cac9b2789c936800a0e66e01c3ab0a1bef1056",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-05",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "macos-err-05-abr-delivery-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-delivery/acceptance/macos-err-05.json",
+        "sha256": "2943880019cf9801c104a6a53ee238181eb52b8cf1fcaacd57055943f941f368",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-06",
+      "impact": "No subscription, script, subtitle, protocol parsing or error mapping changes. Retained-session rejection checks and Android JVM suite.",
+      "previousAcceptance": "android-err-06-abr-delivery-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-delivery/acceptance/android-err-06.json",
+        "sha256": "c93009917c6022b25f0f001b23a913e907fee09c5166e6aee3bd2e8b60e7a55f",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-06",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "ios-err-06-abr-delivery-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-delivery/acceptance/ios-err-06.json",
+        "sha256": "6672a8e5ab977b264a000900af717f78387b339a47311f7e8693c29f21966db7",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-06",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "macos-err-06-abr-delivery-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-delivery/acceptance/macos-err-06.json",
+        "sha256": "f2945ec536347e429ebda4d8f0adf3f262986c277e6095c18e640da782220838",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-08",
+      "impact": "Prepared renderer configuration retained only on static managed adaptive HLS with multiple supported bitrates on the named TV. Codec policy, secure selection and software budgets unchanged. Validate output separately from the submitted frame count.",
+      "previousAcceptance": "android-err-08-abr-delivery-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-delivery/acceptance/android-err-08.json",
+        "sha256": "7ff7e73972b7573ca389c60ec4d6fccb9ef6b589ad7e799d48322762284882bc",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-08",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "ios-err-08-abr-delivery-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-delivery/acceptance/ios-err-08.json",
+        "sha256": "49a6412a12b191400f5b47579a21cdda89159a8e27ffda5968b6601dba28da56",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-08",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "macos-err-08-abr-delivery-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-delivery/acceptance/macos-err-08.json",
+        "sha256": "1c24fd3379a5e6ebbe29402e135aecde26fe8115398db0531ec295911396cda4",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-09",
+      "impact": "Prepared renderer configuration retained only on static managed adaptive HLS with multiple supported bitrates on the named TV. Codec policy, secure selection and software budgets unchanged. Validate output separately from the submitted frame count.",
+      "previousAcceptance": "android-err-09-abr-delivery-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-delivery/acceptance/android-err-09.json",
+        "sha256": "8f17fce0d0238a9497b410a64b041897a505566191ced6958192a8d16e1bf983",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-09",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "ios-err-09-abr-delivery-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-delivery/acceptance/ios-err-09.json",
+        "sha256": "62aa83e534484c0228680ae2e705b12a96978a86482fe0dbae58691cc486bd16",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-09",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "macos-err-09-abr-delivery-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-delivery/acceptance/macos-err-09.json",
+        "sha256": "1e561d1a70f14b16735d44d5943beb615a94e843e0d9de8414d4d58576d8a0cf",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-10",
+      "impact": "No subscription, script, subtitle, protocol parsing or error mapping changes. Retained-session rejection checks and Android JVM suite.",
+      "previousAcceptance": "android-err-10-abr-delivery-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-delivery/acceptance/android-err-10.json",
+        "sha256": "eab90f41af17c3d0d0fe7ed0e9366c04d3ac2fac1d3aa081fcb7d8cb09d8efa7",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-10",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "ios-err-10-abr-delivery-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-delivery/acceptance/ios-err-10.json",
+        "sha256": "15d67ef7637391ed92c69e471f14022e8bca23619a5671c009622db39627dcbb",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-10",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "macos-err-10-abr-delivery-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-delivery/acceptance/macos-err-10.json",
+        "sha256": "c6ae953363f7022ef6bcb032dd3cd72b1d17249040ad93885710391bf8210e83",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-11",
+      "impact": "No subscription, script, subtitle, protocol parsing or error mapping changes. Retained-session rejection checks and Android JVM suite.",
+      "previousAcceptance": "android-err-11-abr-delivery-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-delivery/acceptance/android-err-11.json",
+        "sha256": "be8de99eb00aa7c4aaa08656db4f793c590938127e0148af889be34f9a44499c",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-11",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "ios-err-11-abr-delivery-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-delivery/acceptance/ios-err-11.json",
+        "sha256": "9aa591bf53baaeb2af443fca2598b2fba5130597f804408d9f0ff13ad16cc811",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-11",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "macos-err-11-abr-delivery-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-delivery/acceptance/macos-err-11.json",
+        "sha256": "d634b3d025dc44177c3793f347a1bcefc391c469fa61dd9e3b367d8a7f41e3f3",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-12",
+      "impact": "No new retained state, callbacks or workers. Existing native holder detach, speed, stop and release paths remain in place. Tunneling disable is never skipped. JVM session regressions.",
+      "previousAcceptance": "android-err-12-abr-delivery-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-delivery/acceptance/android-err-12.json",
+        "sha256": "432cb30515e08d5a09d0e4bee1f798c544ba1fed9e730c9f9150eda81146b0e1",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-12",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "ios-err-12-abr-delivery-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-delivery/acceptance/ios-err-12.json",
+        "sha256": "9a2c9fff670ea255cff2b0514efb49031ebfc53df938166dce863c887590c938",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-12",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "macos-err-12-abr-delivery-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-delivery/acceptance/macos-err-12.json",
+        "sha256": "0f9ea6980fe80a6f4052223130a7a309796a69348678bcdebba228408abaf62f",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "android",
+      "requirement": "REG-API",
+      "impact": "No public interface or bridge changed. Capture and temperature changes exist only in the disposable test app and tools.",
+      "previousAcceptance": "android-reg-api-abr-delivery-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-delivery/acceptance/android-reg-api.json",
+        "sha256": "321ee283eece598748795389d5b177d4d8414cb7cf33ec20fe79ece8d63e8b36",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "ios",
+      "requirement": "REG-API",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "ios-reg-api-abr-delivery-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-delivery/acceptance/ios-reg-api.json",
+        "sha256": "fed262821f8584919a02e99cc571391e5aefcaae7432da941151bd2979336606",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "macos",
+      "requirement": "REG-API",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "macos-reg-api-abr-delivery-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-delivery/acceptance/macos-reg-api.json",
+        "sha256": "95ea8cf77c903517fed8972a74b1004adcaaf469bb93e322cdf1b27c66f86675",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "android",
+      "requirement": "REG-AUDIO",
+      "impact": "No focus, interruption, volume or route changes. HLS keeps the original audio and video renderers during eligible attach. No physical audio claim. Android JVM and TV playback checks.",
+      "previousAcceptance": "android-reg-audio-abr-delivery-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-delivery/acceptance/android-reg-audio.json",
+        "sha256": "64c813806dd7db15ffd82df91101dc99e0ac002f142b11b089143bce7237ce34",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "android",
+      "requirement": "REG-BUF",
+      "impact": "Same playback readiness, stall counters, buffer duration and byte limits. On qualifying Mi TV HLS avoid changing renderer mode at native output attach. Compare repeated initialization and media fragment requests, state and end position against the baseline. JVM covers static, dynamic, explicit limits, non-TV and non-HLS paths.",
+      "previousAcceptance": "android-reg-buf-abr-delivery-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-delivery/acceptance/android-reg-buf.json",
+        "sha256": "090bccb0d214d3d5205b27239b87b74aa79aa20bd979703e49f4d98e35a8fa9a",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "ios",
+      "requirement": "REG-BUF",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "ios-reg-buf-abr-delivery-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-delivery/acceptance/ios-reg-buf.json",
+        "sha256": "7c1bf19eaadf68f6bfb08810d7b71a742a1a11b8a02c73b23e88b8c9513572bc",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "macos",
+      "requirement": "REG-BUF",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "macos-reg-buf-abr-delivery-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-delivery/acceptance/macos-reg-buf.json",
+        "sha256": "f27610d5a2c5c7cd8d6d0d864a5f5c9868bcf3fca80afbe81fdd8415cd51aa9a",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "android",
+      "requirement": "REG-DEC",
+      "impact": "Prepared renderer configuration retained only on static managed adaptive HLS with multiple supported bitrates on the named TV. Codec policy, secure selection and software budgets unchanged. Validate output separately from the submitted frame count.",
+      "previousAcceptance": "android-reg-dec-abr-delivery-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-delivery/acceptance/android-reg-dec.json",
+        "sha256": "406cf065a5e7674fc7ce3d5f09e7ce72fd5ef6e75e9fe681857ddf90fc9096cc",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "ios",
+      "requirement": "REG-DEC",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "ios-reg-dec-abr-delivery-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-delivery/acceptance/ios-reg-dec.json",
+        "sha256": "0c9f928c0c114301bf71926746db3ba2c9c6e03ab6f0a47a563d0d81d1068109",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "macos",
+      "requirement": "REG-DEC",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "macos-reg-dec-abr-delivery-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-delivery/acceptance/macos-reg-dec.json",
+        "sha256": "11c046d6708e2d1276a6b6b54951104826de389084480484b236b2cdda42f017",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "android",
+      "requirement": "REG-LIFE",
+      "impact": "No new retained state, callbacks or workers. Existing native holder detach, speed, stop and release paths remain in place. Tunneling disable is never skipped. JVM session regressions.",
+      "previousAcceptance": "android-reg-life-abr-delivery-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-delivery/acceptance/android-reg-life.json",
+        "sha256": "422e0d4cf92d5be9cf3024426f4487939ca2f3e3f227eebd36acfb80ddcfdca9",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "ios",
+      "requirement": "REG-LIFE",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "ios-reg-life-abr-delivery-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-delivery/acceptance/ios-reg-life.json",
+        "sha256": "5b61767f4335530779fef224b3ec412f419045f74f138c684247010563e8b096",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "macos",
+      "requirement": "REG-LIFE",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "macos-reg-life-abr-delivery-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-delivery/acceptance/macos-reg-life.json",
+        "sha256": "69aa87286a0f4066fd4511b940abda787bf6d7d51789e31f3d7b38c59a79d7d7",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "android",
+      "requirement": "REG-NET",
+      "impact": "No retry, authorization, redirect or error handling changes. Real fixture requests, two controlled disconnects, retained-session rejections and network regressions checked.",
+      "previousAcceptance": "android-reg-net-abr-delivery-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-delivery/acceptance/android-reg-net.json",
+        "sha256": "3d7d16c6a6241c11d8cef5c1a123b1af76cd906635543c216039b61ef33fbd1d",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "ios",
+      "requirement": "REG-NET",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "ios-reg-net-abr-delivery-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-delivery/acceptance/ios-reg-net.json",
+        "sha256": "8cdfd35c055262701c9f76adc6f137df1035824696b7c8353365e6a42732ce02",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "macos",
+      "requirement": "REG-NET",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "macos-reg-net-abr-delivery-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-delivery/acceptance/macos-reg-net.json",
+        "sha256": "43d406e81c4bf6a4b54c265797a471e888a18d4b332283b719c02c278a72287a",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    }
+  ],
+  "archived": {},
+  "supersededIndexLinks": {
+    "CAP-ABR": "android-oppo-abr-20261121",
+    "CAP-RTMP": "android-mitv-remaining-acceptance-20261122",
+    "REG-DIAG": "android-mitv-request-budgets-consumer-20261122",
+    "REG-BUF": "remaining-acceptance-20261026"
+  },
+  "declarationsVerifiedViaArtifacts": {
+    "android-reg-net-avc-focus-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-android-avc-focus/acceptance/android-reg-net.json",
+      "sha256": "2102e473c29c82787f468ee1d71d5a2afe5092726779fca7c8dbb4e61aa79d1d",
+      "kind": "acceptance"
+    }
+  }
+}

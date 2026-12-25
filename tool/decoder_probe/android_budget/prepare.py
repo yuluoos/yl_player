@@ -28,27 +28,32 @@ def replace_once(file, old, new):
     file.write_text(contents.replace(old, new))
 
 
-def prepare(destination, profiles=False):
+def prepare(destination, profiles=False, release_scenarios=False):
     destination.mkdir(parents=True, exist_ok=False)
     host = destination / 'host'
     plugin = destination / 'plugin'
     copy_tracked(EXAMPLE, host, ['android', 'assets', 'lib', 'integration_test/support', 'pubspec.yaml'])
     copy_tracked(PLUGIN, plugin, ['android', 'lib', 'pubspec.yaml'])
-    sources = plugin / 'android/src/main/kotlin/dev/ylplayer/yl_player_android'
-    probe = 'ProfileProbe.kt.template' if profiles else 'Probe.kt.template'
-    shutil.copy2(HERE / probe, sources / 'YlBudgetProbe.kt')
-    replace_once(sources / 'YlPlayerAndroidPlugin.kt',
-                 'YlMedia3SessionFactory(binding.applicationContext, protectedViews = views, nativeViews = native)',
-                 'budgetProbeFactory(binding.applicationContext, views, native)')
+    if not release_scenarios:
+        sources = plugin / 'android/src/main/kotlin/dev/ylplayer/yl_player_android'
+        probe = 'ProfileProbe.kt.template' if profiles else 'Probe.kt.template'
+        shutil.copy2(HERE / probe, sources / 'YlBudgetProbe.kt')
+        replace_once(sources / 'YlPlayerAndroidPlugin.kt',
+                     'YlMedia3SessionFactory(binding.applicationContext, protectedViews = views, nativeViews = native)',
+                     'budgetProbeFactory(binding.applicationContext, views, native)')
     old_package = 'dev.ylplayer.yl_player_example'
-    if profiles:
+    standalone = profiles or release_scenarios
+    if standalone:
         main = host / 'android/app/src/main/kotlin/dev/ylplayer/yl_player_example/MainActivity.kt'
         shutil.copy2(HERE / 'ProfileActivity.kt.template', main)
-        for entry in ('profiles', 'continuous', 'release_scenarios'):
+        entries = ('release_scenarios',) if release_scenarios else ('profiles', 'continuous', 'release_scenarios')
+        for entry in entries:
             shutil.copy2(HERE / f'{entry}.dart.template', host / f'lib/{entry}.dart')
         shutil.copy2(host / 'integration_test/support/range_media_server.dart', host / 'lib/range_media_server.dart')
         media = host / 'assets/test_media/format_matrix'
-        subprocess.run(['sh', HERE / 'generate_av1.sh', media], check=True)
+        args = ['--release-scenarios'] if release_scenarios else []
+        subprocess.run(['sh', HERE / 'generate_av1.sh', media, *args], check=True)
+    if profiles:
         # Repeat only the AVC video. The single MP3 pass ends about 8 s before EOF.
         source = media / 'ps-avc-mp3.mpg'
         subprocess.run([
@@ -73,12 +78,12 @@ def prepare(destination, profiles=False):
                 '-fflags', '+bitexact', media / f'ps-avc-{variant}.mpg',
             ], check=True)
     files = [host / 'android/app/build.gradle.kts', *(host / 'android/app/src').rglob('*.kt')]
-    package = 'dev.ylplayer.acceptance.decoderprofiles' if profiles else PACKAGE
+    package = 'dev.ylplayer.acceptance.decoderprofiles' if standalone else PACKAGE
     for file in files:
         file.write_text(file.read_text().replace(old_package, package))
     pubspec = host / 'pubspec.yaml'
     replace_once(pubspec, 'resolution: workspace\n', '')
-    if profiles:
+    if standalone:
         # This release host runs a standalone entry point. The integration_test
         # plugin is only packaged in debug builds.
         replace_once(pubspec, '  integration_test:\n    sdk: flutter\n', '')
@@ -89,7 +94,7 @@ def prepare(destination, profiles=False):
                 # Keep a copied host paired with its sibling plugin on pub get.
                 path = Path('..') / plugin.name if package == PLUGIN else package
                 out.write(f'  {package.name}:\n    path: {json.dumps(str(path))}\n')
-    if not profiles:
+    if not standalone:
         shutil.copy2(HERE.parent / 'qualified_budget.dart.template',
                      host / 'integration_test/qualified_budget_test.dart')
 
@@ -97,6 +102,8 @@ def prepare(destination, profiles=False):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('destination', type=Path, help='new directory for the test host and plugin')
-    parser.add_argument('--profiles', action='store_true', help='Exercise production admission with RGBW and audio checks')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--profiles', action='store_true', help='Exercise production admission with RGBW and audio checks')
+    mode.add_argument('--release-scenarios', action='store_true', help='Keep the production plugin and engine selection intact')
     args = parser.parse_args()
-    prepare(args.destination.resolve(), args.profiles)
+    prepare(args.destination.resolve(), args.profiles, args.release_scenarios)

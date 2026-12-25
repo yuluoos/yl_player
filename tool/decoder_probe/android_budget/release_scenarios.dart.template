@@ -21,11 +21,30 @@ void check(bool ok, String stage) {
 
 late final YlPlayerController player;
 int get pos => player.state.timeline.position.inMilliseconds;
-Future<int?> pixel() =>
-    _channel.invokeMethod<int>('pixel', player.nativeVideoSurface != null);
+String? _composition;
 
-Future<int?> picture() =>
-    _channel.invokeMethod<int>('picture', player.nativeVideoSurface != null);
+// Some Android TV hardware overlays are missing from PixelCopy. The
+// optional host helper samples only the focused, clear test application.
+Future<int?> sample(String kind) async {
+  final token = _composition;
+  if (token == null) {
+    return _channel.invokeMethod<int>(kind, player.nativeVideoSurface != null);
+  }
+  final client = HttpClient()..connectionTimeout = const Duration(seconds: 2);
+  try {
+    final request = await client.getUrl(Uri.http('127.0.0.1:19353', '/$token'));
+    request.followRedirects = false;
+    final response = await request.close().timeout(const Duration(seconds: 5));
+    check(response.statusCode == 200, 'composition');
+    final row = jsonDecode(await utf8.decoder.bind(response).join()) as Map;
+    return row[kind] as int;
+  } finally {
+    client.close(force: true);
+  }
+}
+
+Future<int?> pixel() => sample('pixel');
+Future<int?> picture() => sample('picture');
 
 Future<void> waitFor(bool Function() predicate, {int seconds = 10}) async {
   final until = clock.elapsedMilliseconds + seconds * 1000;
@@ -68,8 +87,10 @@ Future<void> marker(int second, String stage) async {
   do {
     final rgb = await pixel();
     final waitedMs = clock.elapsedMilliseconds - startMs;
-    if (stage == 'seek' && waitedMs >= nextSampleMs) {
-      check(pos >= second * 1000 - 300, 'seek replayed earlier media');
+    if (waitedMs >= nextSampleMs) {
+      if (stage == 'seek') {
+        check(pos >= second * 1000 - 300, 'seek replayed earlier media');
+      }
       record({
         'stage': 'waiting',
         'marker': second,
@@ -809,6 +830,7 @@ Future<void> rtmp(String test) async {
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final label = (await _channel.invokeMethod<String>('case'))!;
+  _composition = await _channel.invokeMethod<String>('composition');
   player = await YlPlayerController.create(
     options: const YlPlayerOptions(audioPolicy: YlAudioPolicy.appManaged),
   );

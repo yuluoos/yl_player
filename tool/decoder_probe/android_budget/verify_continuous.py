@@ -80,6 +80,8 @@ def summarize(log, expected):
     first, last = samples[0], samples[-1]
     elapsed = last['ms'] - first['ms']
     cpu = 100 * (last['cpuMs'] - first['cpuMs']) / elapsed
+    if any(s.get('thermal') is None for s in samples):
+        raise ValueError('thermal status unavailable')
     thermal = max(s['thermal'] for s in samples)
     gaps = [b[0] - a[0] for a, b in zip(sync, sync[1:])]
     skew = [abs(pts - head) / 1000 for _, pts, head in sync]
