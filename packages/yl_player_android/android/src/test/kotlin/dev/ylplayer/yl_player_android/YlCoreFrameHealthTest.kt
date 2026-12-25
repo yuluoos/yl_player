@@ -77,6 +77,91 @@ class YlCoreFrameHealthTest {
         }
     }
 
+    private fun slidingWindow(player: Player): Timeline.Window {
+        val timeline = mock(Timeline::class.java)
+        val window = Timeline.Window().apply {
+            liveConfiguration = MediaItem.LiveConfiguration.Builder().build()
+            isDynamic = true
+            isSeekable = true
+            durationUs = 6_078_000L
+            defaultPositionUs = 3_026_000L
+            positionInFirstPeriodUs = 30_390_000L
+        }
+        `when`(timeline.windowCount).thenReturn(1)
+        `when`(timeline.getPeriod(eq(0), any(Timeline.Period::class.java))).thenReturn(Timeline.Period())
+        `when`(timeline.getWindow(eq(0), any(Timeline.Window::class.java), eq(0L))).thenReturn(window)
+        `when`(player.currentTimeline).thenReturn(timeline)
+        `when`(player.isCurrentMediaItemLive).thenReturn(true)
+        `when`(player.isCurrentMediaItemDynamic).thenReturn(true)
+        `when`(player.playbackState).thenReturn(Player.STATE_READY)
+        `when`(player.currentPosition).thenReturn(-8_394L)
+        return window
+    }
+
+    @Test fun `resume skips a disconnected HLS buffer before starting its clock even during catch up cooldown`() =
+        withCore(coreSource = managedLive()) { core, player, events ->
+            ready(core, player)
+            core.field("hasPlayed", true)
+            slidingWindow(player)
+            core.setLivePlaybackMode(AndroidLivePlaybackMode.LOW_LATENCY, 1L)
+            tick(core, 1_000L)
+            verify(player).seekToDefaultPosition()
+            core.pause()
+            `when`(player.playWhenReady).thenReturn(false)
+            core.field("status", "paused")
+            `when`(player.currentPosition).thenReturn(-8_000L)
+            `when`(player.bufferedPosition).thenReturn(-3_000L)
+            tick(core, 13_000L)
+            clearInvocations(player)
+            core.play()
+            val order = inOrder(player)
+            order.verify(player).seekToDefaultPosition()
+            order.verify(player).play()
+            verify(player, never()).prepare()
+            assertTrue(events.none { it is YlEngineEvent.Retry || it is YlEngineEvent.Failed })
+            `when`(player.playWhenReady).thenReturn(true)
+            core.field("status", "playing")
+            tick(core, 14_000L)
+            verify(player, times(1)).seekToDefaultPosition()
+        }
+
+    @Test fun `HLS resume preserves usable cache and never overrides a user position or uncertain window`() {
+        for (guard in listOf("overlap", "adjacent", "missing", "invalid", "smooth", "rewind", "speed",
+            "focus", "static", "placeholder", "unseekable", "otherPeriod", "ad", "buffering", "vod")) {
+            val source = if (guard == "vod") managedLive().copy(intent = AndroidStreamIntent.ON_DEMAND) else managedLive()
+            withCore(coreSource = source) { core, player, _ ->
+                ready(core, player)
+                core.field("hasPlayed", true)
+                val window = slidingWindow(player)
+                core.field("liveMode", if (guard == "smooth") AndroidLivePlaybackMode.SMOOTH_PLAYBACK
+                    else AndroidLivePlaybackMode.LOW_LATENCY)
+                core.play()
+                if (guard == "focus") core.pauseForAudioFocus() else core.pause()
+                `when`(player.playWhenReady).thenReturn(false)
+                core.field("status", "paused")
+                `when`(player.bufferedPosition).thenReturn(-3_000L)
+                when (guard) {
+                    "overlap" -> `when`(player.bufferedPosition).thenReturn(1_000L)
+                    "adjacent" -> `when`(player.bufferedPosition).thenReturn(0L)
+                    "missing" -> `when`(player.bufferedPosition).thenReturn(C.TIME_UNSET)
+                    "invalid" -> `when`(player.bufferedPosition).thenReturn(-9_000L)
+                    "rewind" -> core.seekTo(500)
+                    "speed" -> core.setPlaybackSpeed(1.5)
+                    "static" -> window.isDynamic = false
+                    "placeholder" -> window.isPlaceholder = true
+                    "unseekable" -> window.isSeekable = false
+                    "otherPeriod" -> window.positionInFirstPeriodUs = 5_000_000L
+                    "ad" -> `when`(player.isPlayingAd).thenReturn(true)
+                    "buffering" -> `when`(player.playbackState).thenReturn(Player.STATE_BUFFERING)
+                }
+                clearInvocations(player)
+                core.play()
+                verify(player, never().description(guard)).seekToDefaultPosition()
+                verify(player).play()
+            }
+        }
+    }
+
     @Test fun `untimed HLS jumps only from an eligible moving window and keeps public offsets unknown`() =
         withCore(coreSource = source().copy(format = AndroidMediaFormat.HLS, intent = AndroidStreamIntent.AUTOMATIC)) { core, player, events ->
             ready(core, player)
@@ -133,22 +218,12 @@ class YlCoreFrameHealthTest {
     @Test fun `untimed HLS catches up cached playback before a sliding window only within its period`() =
         withCore(coreSource = managedLive()) { core, player, events ->
             ready(core, player)
-            val timeline = mock(Timeline::class.java)
-            val window = Timeline.Window().apply {
-                liveConfiguration = MediaItem.LiveConfiguration.Builder().build()
-                isDynamic = true
-                isSeekable = true
+            val window = slidingWindow(player).apply {
                 durationUs = 6_000_000L
                 defaultPositionUs = 3_000_000L
                 positionInFirstPeriodUs = 11_000_000L
             }
-            `when`(timeline.windowCount).thenReturn(1)
-            `when`(timeline.getPeriod(eq(0), any(Timeline.Period::class.java))).thenReturn(Timeline.Period())
-            `when`(timeline.getWindow(eq(0), any(Timeline.Window::class.java), eq(0L))).thenReturn(window)
-            `when`(player.currentTimeline).thenReturn(timeline)
             `when`(player.currentLiveOffset).thenReturn(C.TIME_UNSET)
-            `when`(player.isCurrentMediaItemLive).thenReturn(true)
-            `when`(player.isCurrentMediaItemDynamic).thenReturn(true)
             `when`(player.currentPosition).thenReturn(-8_500L)
             core.setLivePlaybackMode(AndroidLivePlaybackMode.SMOOTH_PLAYBACK, 1L)
             tick(core, 1_000)

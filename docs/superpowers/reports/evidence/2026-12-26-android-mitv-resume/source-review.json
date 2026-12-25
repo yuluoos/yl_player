@@ -1,0 +1,658 @@
+{
+  "source": "438fc0d0d60683c0017bc6239397f26ab3c4a24767b26a9d9453716c9138f48d",
+  "previousSource": "304148a9549da336d9cf86e6a691fe7251d8a6785890930534ad65b2df4f259f",
+  "baselineCommit": "7b14758395268c793733a55c13603adaf7f95911",
+  "changedProductFiles": [
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3Core.kt"
+  ],
+  "scope": [
+    "Explicit resume of paused Android network HLS in low latency at normal speed. Forward seek only for a disconnected buffer, a valid default start in a dynamic live window and an eligible playback period.",
+    "Preserve manual positioning, continuous cache, smooth playback, focus handling and normal error recovery. The automatic catch-up cooldown and buffering metrics are unchanged.",
+    "Retain the prior retry, a diagnostic trial and both TV Release inputs. Verify timing, composed pictures, post-resume segments and reconnects. No optical latency, handoff or protected-content qualification."
+  ],
+  "report": {
+    "path": "docs/superpowers/reports/2026-12-26-android-mitv-resume.md",
+    "sha256": "df320aafc82f20fcf6841dbd356598c326dc082576ad83ce1092513d70392d33"
+  },
+  "results": {
+    "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-resume/results.json",
+    "sha256": "542eaefaf16ba8a30a295bb8a817c29c67805f707398a9264d10b0f1027e7616"
+  },
+  "reviewed": [
+    {
+      "platform": "android",
+      "requirement": "CAP-DASH",
+      "impact": "No change to DASH, static VOD, track selection or buffering policy. Existing TV VOD coverage remains applicable. Check exclusions for on-demand, static windows, speed and non-contiguous time in the Android JVM suite.",
+      "previousAcceptance": "android-cap-dash-mitv-live-1226",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-live/acceptance/android-cap-dash.json",
+        "sha256": "4238b17ff0f29aadcecb97823e108eafe04078f6735adda7aeef67445d85bc00",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "android",
+      "requirement": "CAP-PERIOD",
+      "impact": "No change to DASH, static VOD, track selection or buffering policy. Existing TV VOD coverage remains applicable. Check exclusions for on-demand, static windows, speed and non-contiguous time in the Android JVM suite.",
+      "previousAcceptance": "android-cap-period-mitv-live-1226",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-live/acceptance/android-cap-period.json",
+        "sha256": "deb969e58303843eae2086bbd2cd39e38b46d3ed682d87fa67290bf7b3ff7863",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "ios",
+      "requirement": "CAP-RTMP",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "ios-cap-rtmp-mitv-live-1226",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-live/acceptance/ios-cap-rtmp.json",
+        "sha256": "919dd328759e89ee14b3a4b3ce9f83212184022f82e356ea25b068161be9a06b",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-01",
+      "impact": "No subscription, script, subtitle, protocol parsing or error mapping changes. Review artifacts and full Android JVM suite.",
+      "previousAcceptance": "android-err-01-mitv-live-1226",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-live/acceptance/android-err-01.json",
+        "sha256": "297a6a6c10a76f4f5fd886a0d3d9f2e5a4c72bc8105fbc81e66b6a75ed5fe2bd",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-01",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "ios-err-01-mitv-live-1226",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-live/acceptance/ios-err-01.json",
+        "sha256": "00f1fbb1d4b878ca5ed9c4d1653c92e055b8e908250713141557c2a9135154fb",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-01",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "macos-err-01-mitv-live-1226",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-live/acceptance/macos-err-01.json",
+        "sha256": "118f4ea593c1dbf7b49d42f6d39c1f8f2a69481335db1cdf43a833188c8fbcee",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-02",
+      "impact": "An eligible forward seek may request a more recent HLS segment, using existing resource policy. No new origin, credential, transport or retry paths. Check local network suite, playlist progression and bounded retry.",
+      "previousAcceptance": "android-err-02-mitv-live-1226",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-live/acceptance/android-err-02.json",
+        "sha256": "d55f0d1b52958f6d32fd2a0122cf058208e71197bb4c56a08405dd0e89748345",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-02",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "ios-err-02-mitv-live-1226",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-live/acceptance/ios-err-02.json",
+        "sha256": "90c0a266981bd62b684382c24647c4a47a1c1c08f74de19810bfa70efdc1826e",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-02",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "macos-err-02-mitv-live-1226",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-live/acceptance/macos-err-02.json",
+        "sha256": "5ecf2ed76e9161825af0725bf3b793db3905ff00400d1ee3c5929be43ac3eb7f",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-03",
+      "impact": "An eligible forward seek may request a more recent HLS segment, using existing resource policy. No new origin, credential, transport or retry paths. Check local network suite, playlist progression and bounded retry.",
+      "previousAcceptance": "android-err-03-mitv-live-1226",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-live/acceptance/android-err-03.json",
+        "sha256": "8528fd41fce68f3bc0d25adbf208f0fe994188a2607d29102f5bf8ce815e7d3b",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-03",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "ios-err-03-mitv-live-1226",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-live/acceptance/ios-err-03.json",
+        "sha256": "602063842ee258c2b10f2cf1bd677c648993c39b3df829e135bb167b3ba6b076",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-03",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "macos-err-03-mitv-live-1226",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-live/acceptance/macos-err-03.json",
+        "sha256": "2eb07ec1b2e8368d30b722e32bbcb4746f269de2fa08ecf370dafa1ded123bf1",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-04",
+      "impact": "No subscription, script, subtitle, protocol parsing or error mapping changes. Review artifacts and full Android JVM suite.",
+      "previousAcceptance": "android-err-04-mitv-live-1226",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-live/acceptance/android-err-04.json",
+        "sha256": "d91f8f28e3c31b8ac7e6fe7ad18ed8daececc3474dcb057dc3e0e3bde38a20a3",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-04",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "ios-err-04-mitv-live-1226",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-live/acceptance/ios-err-04.json",
+        "sha256": "81a77705be5aefdedfb55fd859d4cf06fec4b9c27a96ffada902ae80313c2e0d",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-04",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "macos-err-04-mitv-live-1226",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-live/acceptance/macos-err-04.json",
+        "sha256": "7348abc2509254745b59fb164f9aba28fcfe9a8d6b016271c372c78d72427e6f",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-05",
+      "impact": "No subscription, script, subtitle, protocol parsing or error mapping changes. Review artifacts and full Android JVM suite.",
+      "previousAcceptance": "android-err-05-mitv-live-1226",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-live/acceptance/android-err-05.json",
+        "sha256": "f69e8f48bf00acdf594d94fa69c40f48d3a170f1c495ac72897f7da0f82fbe41",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-05",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "ios-err-05-mitv-live-1226",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-live/acceptance/ios-err-05.json",
+        "sha256": "ad50c7ba5365a3ebf11ca5450574a24dda2489f62b7a6f51bd5f8fe72dea5b7c",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-05",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "macos-err-05-mitv-live-1226",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-live/acceptance/macos-err-05.json",
+        "sha256": "4f15a2b50bbb745e5a03b8f08b22748cc7533aa750245986e04bb4c43414a051",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-06",
+      "impact": "No subscription, script, subtitle, protocol parsing or error mapping changes. Review artifacts and full Android JVM suite.",
+      "previousAcceptance": "android-err-06-mitv-live-1226",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-live/acceptance/android-err-06.json",
+        "sha256": "77b751ec5e5a68c79cd91b998afe19deb0cba6f53b1b2e936d64f8c0072d41a3",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-06",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "ios-err-06-mitv-live-1226",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-live/acceptance/ios-err-06.json",
+        "sha256": "40b3c1408a1c17d27a7dd50f3fe0e297765ec5547863a9dd779df45b2bd1523f",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-06",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "macos-err-06-mitv-live-1226",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-live/acceptance/macos-err-06.json",
+        "sha256": "356fefe79c80adf254196aa2d14b58190ca25ca88a555ae198b131930c2ed0ee",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-08",
+      "impact": "Seek uses the existing Media3 default-position path. Decoder admission, reconfiguration, focus and volume rules unchanged. Check JVM regressions and continuing silent composed output. No acoustic or new firmware claim.",
+      "previousAcceptance": "android-err-08-mitv-live-1226",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-live/acceptance/android-err-08.json",
+        "sha256": "c0d2e4349989ee7f91c80b195b8f60f15224a8979e77f5c810322e8a6784d225",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-08",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "ios-err-08-mitv-live-1226",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-live/acceptance/ios-err-08.json",
+        "sha256": "bcf718596992b6458d8f377fc323e9547e58346ee0c5e4b698da939a5955dee3",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-08",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "macos-err-08-mitv-live-1226",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-live/acceptance/macos-err-08.json",
+        "sha256": "37cb0cab4dc39e7df175a91b383d33b22b15af8dcc0cbb4c6fef8888ee207e11",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-09",
+      "impact": "Seek uses the existing Media3 default-position path. Decoder admission, reconfiguration, focus and volume rules unchanged. Check JVM regressions and continuing silent composed output. No acoustic or new firmware claim.",
+      "previousAcceptance": "android-err-09-mitv-live-1226",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-live/acceptance/android-err-09.json",
+        "sha256": "54277f5298ebf94f6f1a0f7ef0d6cfa21eae5e8eb7a70fe1fb74ea384c31e9a0",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-09",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "ios-err-09-mitv-live-1226",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-live/acceptance/ios-err-09.json",
+        "sha256": "e6226d5e7fa766970c922a3b02e5d36bd61cfc55c30e58dc56789d9054642aaa",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-09",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "macos-err-09-mitv-live-1226",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-live/acceptance/macos-err-09.json",
+        "sha256": "fe11e1106311f1698519460679577197f061301fd533eba81555e8fd30d4f952",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-10",
+      "impact": "No subscription, script, subtitle, protocol parsing or error mapping changes. Review artifacts and full Android JVM suite.",
+      "previousAcceptance": "android-err-10-mitv-live-1226",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-live/acceptance/android-err-10.json",
+        "sha256": "475772a79afc23d5a9bf4c66478f923060ec23dcbe904a2dff473ecdf3966c32",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-10",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "ios-err-10-mitv-live-1226",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-live/acceptance/ios-err-10.json",
+        "sha256": "787c2646f39e8167f62e384d4ec9ee37d72790a03a5e190edc65ac9e98742b5b",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-10",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "macos-err-10-mitv-live-1226",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-live/acceptance/macos-err-10.json",
+        "sha256": "069736a0e7521005eb7da5548a0fa8656532b97ab2b27356b1d9d3791cd64180",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-11",
+      "impact": "No subscription, script, subtitle, protocol parsing or error mapping changes. Review artifacts and full Android JVM suite.",
+      "previousAcceptance": "android-err-11-mitv-live-1226",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-live/acceptance/android-err-11.json",
+        "sha256": "0895e3ce43e82655e0bd8df16dcec3438357c69b50fa2ac14bde95b649ca291d",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-11",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "ios-err-11-mitv-live-1226",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-live/acceptance/ios-err-11.json",
+        "sha256": "e586072bcfe9a502f46bf7277dda9996690a23106ec8a87139f46df51a162f06",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-11",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "macos-err-11-mitv-live-1226",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-live/acceptance/macos-err-11.json",
+        "sha256": "50095ada0788a33b0a59d70384794067ba360e811a4cf402e417647da3484ee0",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-12",
+      "impact": "No new worker or lifecycle changes. Existing playback intent, live mode and foreground checks still apply. Test paused recovery, mode changes, release and stale callbacks.",
+      "previousAcceptance": "android-err-12-mitv-live-1226",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-live/acceptance/android-err-12.json",
+        "sha256": "480df6204a4a9cc54d895bdfab0e39e36c122229a018c47412ab09fd9525e75f",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-12",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "ios-err-12-mitv-live-1226",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-live/acceptance/ios-err-12.json",
+        "sha256": "401d505980b0c44a2198cac8356d9b84ba1228b770ae2059e0749bb4f966fe26",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-12",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "macos-err-12-mitv-live-1226",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-live/acceptance/macos-err-12.json",
+        "sha256": "91b74cf4ceb413cb0302567613e4cbd75748fad576416a0ed5e79bbcb94c1916",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "android",
+      "requirement": "REG-API",
+      "impact": "Internal Media3 play command only. No public API, event, timeline, JNI or platform-channel change.",
+      "previousAcceptance": "android-reg-api-mitv-live-1226",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-live/acceptance/android-reg-api.json",
+        "sha256": "03f08d76e1122e7bd206c69ce60cbd259ae9eb053aa7b0a3cf358ed156be3931",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "ios",
+      "requirement": "REG-API",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "ios-reg-api-mitv-live-1226",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-live/acceptance/ios-reg-api.json",
+        "sha256": "0bd48de293eb579d4ea84474281eef1fba485983bde980ad74844fc687184c09",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "macos",
+      "requirement": "REG-API",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "macos-reg-api-mitv-live-1226",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-live/acceptance/macos-reg-api.json",
+        "sha256": "502fb5c772272c5c6c25475cc96f8b051177fef5fc45a09bbe289a9b6d0e4904",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "android",
+      "requirement": "REG-AUDIO",
+      "impact": "Seek uses the existing Media3 default-position path. Decoder admission, reconfiguration, focus and volume rules unchanged. Check JVM regressions and continuing silent composed output. No acoustic or new firmware claim.",
+      "previousAcceptance": "android-reg-audio-mitv-live-1226",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-live/acceptance/android-reg-audio.json",
+        "sha256": "4db21c112ce1bd2257dba371ce9a51ac5d17a80921c9374ca53f26b4dbe25891",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "android",
+      "requirement": "REG-BUF",
+      "impact": "No change to DASH, static VOD, track selection or buffering policy. Existing TV VOD coverage remains applicable. Check exclusions for on-demand, static windows, speed and non-contiguous time in the Android JVM suite.",
+      "previousAcceptance": "android-reg-buf-mitv-live-1226",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-live/acceptance/android-reg-buf.json",
+        "sha256": "da4ce29f77203d523b7e8431dd7b23a6b201b2d82f436675176860bac9f185b6",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "ios",
+      "requirement": "REG-BUF",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "ios-reg-buf-mitv-live-1226",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-live/acceptance/ios-reg-buf.json",
+        "sha256": "ab947c108a930a2cd0ea8837374fd0cbbf3b4f7e32e93039fd6d8d7fe5faea61",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "macos",
+      "requirement": "REG-BUF",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "macos-reg-buf-mitv-live-1226",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-live/acceptance/macos-reg-buf.json",
+        "sha256": "80fbbb318306ed15a3911fba4894243c22cecff4a4dee12538e02ffd6d00a3af",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "android",
+      "requirement": "REG-DEC",
+      "impact": "Seek uses the existing Media3 default-position path. Decoder admission, reconfiguration, focus and volume rules unchanged. Check JVM regressions and continuing silent composed output. No acoustic or new firmware claim.",
+      "previousAcceptance": "android-reg-dec-mitv-live-1226",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-live/acceptance/android-reg-dec.json",
+        "sha256": "7620fa928f3c1e09e7d9174084754f4d955412010a2381d97bee5fdb42c8eb86",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "ios",
+      "requirement": "REG-DEC",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "ios-reg-dec-mitv-live-1226",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-live/acceptance/ios-reg-dec.json",
+        "sha256": "afcbcd3c4ac12d30e33df39a3df2332e923d84b17ae60f63d5f23d18d2cf219e",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "macos",
+      "requirement": "REG-DEC",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "macos-reg-dec-mitv-live-1226",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-live/acceptance/macos-reg-dec.json",
+        "sha256": "7885bf22b89a18281e27e67fa2d0c5dda9d1c50f7b437bb26e8375ad9e4b6bc5",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "android",
+      "requirement": "REG-LIFE",
+      "impact": "No new worker or lifecycle changes. Existing playback intent, live mode and foreground checks still apply. Test paused recovery, mode changes, release and stale callbacks.",
+      "previousAcceptance": "android-reg-life-mitv-live-1226",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-live/acceptance/android-reg-life.json",
+        "sha256": "b246f176bbc08192ed0ca60fbb9eb697000d6de8cb74eec69181aad3b98d79db",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "ios",
+      "requirement": "REG-LIFE",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "ios-reg-life-mitv-live-1226",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-live/acceptance/ios-reg-life.json",
+        "sha256": "57e21a5c0ae192762f094776cf43fae0616e3ee8bf4a161d26bc2423a91bc758",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "macos",
+      "requirement": "REG-LIFE",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "macos-reg-life-mitv-live-1226",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-live/acceptance/macos-reg-life.json",
+        "sha256": "ada5b3dee922b67f9bf1d4e455eef7a54de6b788d937f6b4a0e18cf8afc254cf",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "android",
+      "requirement": "REG-NET",
+      "impact": "An eligible forward seek may request a more recent HLS segment, using existing resource policy. No new origin, credential, transport or retry paths. Check local network suite, playlist progression and bounded retry.",
+      "previousAcceptance": "android-reg-net-mitv-live-1226",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-live/acceptance/android-reg-net.json",
+        "sha256": "cf7bde819f59ba9084d7763ce8e45bab71054667f3a3276932dc9fc2571776ce",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "ios",
+      "requirement": "REG-NET",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "ios-reg-net-mitv-live-1226",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-live/acceptance/ios-reg-net.json",
+        "sha256": "db7971c6f0923640e009f8b3faec23dc847526839a74626f78555999e3ec8498",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "macos",
+      "requirement": "REG-NET",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "macos-reg-net-mitv-live-1226",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-live/acceptance/macos-reg-net.json",
+        "sha256": "130d52bb8e6312bb0e88128750389fcce38986a5f31e7d2cf3e381a6882305a8",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    }
+  ],
+  "archived": {},
+  "supersededIndexLinks": {
+    "CAP-LIVE": "remaining-local-acceptance-20261028"
+  },
+  "declarationsVerifiedViaArtifacts": {
+    "android-err-05-hls-refill-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-hls-refill/acceptance/android-err-05.json",
+      "sha256": "78b8e9214dd8a3115f8943408eb43ec70e3e194caf2dd471990158b9693ce240",
+      "kind": "acceptance"
+    }
+  }
+}

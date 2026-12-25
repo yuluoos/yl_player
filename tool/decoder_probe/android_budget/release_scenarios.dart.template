@@ -666,13 +666,21 @@ Future<void> live(int port, bool auto) async {
         );
       }
       check(current.$1 > old.$2 + 5, 'window expiry');
+      final pausedPicture = await picture();
+      current = await window();
+      check(player.state.status == YlPlaybackStatus.paused, 'paused picture');
+      final pausedMetrics = player.state.metrics;
       record({
         'mode': mode.name,
+        'picture': pausedPicture,
         'oldLast': old.$2,
         'newFirst': current.$1,
         'newLast': current.$2,
         'resumeRequest': current.$3,
         'pauseMs': pause.elapsedMilliseconds,
+        'reconnects': pausedMetrics.reconnectCount,
+        'rebuffers': pausedMetrics.rebufferCount,
+        'rebufferMs': pausedMetrics.rebufferDuration?.inMilliseconds,
       });
       final resume = Stopwatch()..start();
       await session.play();
@@ -680,12 +688,27 @@ Future<void> live(int port, bool auto) async {
         () => player.state.status == YlPlaybackStatus.playing,
         seconds: 20,
       );
+      final resumed = player.state.metrics;
+      final playWaitMs = resume.elapsedMilliseconds;
+      final resumePosition = pos;
+      var nextSample = resume.elapsed + const Duration(seconds: 1);
+      final firstPicture = await picture();
+      record({
+        'stage': 'resumed',
+        'mode': mode.name,
+        'playWaitMs': playWaitMs,
+        'positionMs': resumePosition,
+        'picture': firstPicture,
+        'captureEndMs': resume.elapsedMilliseconds,
+        'reconnects': resumed.reconnectCount,
+        'rebuffers': resumed.rebufferCount,
+        'rebufferMs': resumed.rebufferDuration?.inMilliseconds,
+      });
       int? previous;
       var advanceMs = 0, resets = 0;
       final retries = player.state.metrics.reconnectCount ?? 0;
       final pictures = <int>{};
       final recent = <int>{};
-      var nextSample = resume.elapsed + const Duration(seconds: 1);
       for (int i = 0; i < 18; i++) {
         // A TV composition capture can take most of the sample interval.
         // Start each interval at the clock read, not after the capture.
@@ -722,6 +745,7 @@ Future<void> live(int port, bool auto) async {
           'picture': signature,
           'offsetMs': state.metrics.liveOffset?.inMilliseconds,
           'rebuffers': state.metrics.rebufferCount,
+          'rebufferMs': state.metrics.rebufferDuration?.inMilliseconds,
         });
         if (i == 17) {
           final end = await window();
@@ -740,6 +764,19 @@ Future<void> live(int port, bool auto) async {
                 pictures.length >= 3,
             'live output',
           );
+          if (mode == YlLivePlaybackMode.lowLatency) {
+            check(
+              pausedMetrics.reconnectCount != null &&
+                  state.metrics.reconnectCount == pausedMetrics.reconnectCount &&
+                  pausedMetrics.rebufferCount != null &&
+                  resumed.rebufferCount != null &&
+                  resumed.rebufferCount! - pausedMetrics.rebufferCount! <= 1 &&
+                  resumed.rebufferDuration != null &&
+                  state.metrics.rebufferCount == resumed.rebufferCount &&
+                  state.metrics.rebufferDuration == resumed.rebufferDuration,
+              'live resume interrupted',
+            );
+          }
         }
       }
     }

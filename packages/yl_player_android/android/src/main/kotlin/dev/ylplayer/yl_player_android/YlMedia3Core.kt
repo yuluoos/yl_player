@@ -356,8 +356,10 @@ internal class YlMedia3Core(
     }
 
     fun play() {
-        val refreshHttpFlv = httpFlvResume.requiresRefresh(liveMode == AndroidLivePlaybackMode.LOW_LATENCY
-                && liveCatchUp.automaticEdgeAllowed && requestedPlaybackSpeed == 1f,
+        val resumeAtEdge = liveMode == AndroidLivePlaybackMode.LOW_LATENCY &&
+            liveCatchUp.automaticEdgeAllowed && requestedPlaybackSpeed == 1f
+        val resumeExpiredHls = resumeAtEdge && shouldSkipExpiredHlsBuffer()
+        val refreshHttpFlv = httpFlvResume.requiresRefresh(resumeAtEdge,
             sourceClass == YlSourceClass.HTTP_FLV_LIVE && !rtmp, SystemClock.elapsedRealtime())
         if (refreshHttpFlv && reconnectCount >= configuration.network.maxRetries) {
             throw YlBoundaryException(YlFailureKind.RESOURCE_EXHAUSTED)
@@ -373,8 +375,21 @@ internal class YlMedia3Core(
         }
         httpFlvResume.clear()
         ensureHealthy()
+        if (resumeExpiredHls) exoPlayer.seekToDefaultPosition()
         exoPlayer.play(); refreshStallWatchdog()
     }
+
+    private fun shouldSkipExpiredHlsBuffer(): Boolean {
+        if (!active || !hasPlayed || status != "paused" || lifecycle.state.playbackIntended ||
+            lifecycle.state.focusPaused || !isNetworkHls || source.intent == AndroidStreamIntent.ON_DEMAND ||
+            protectedDrm != null || exoPlayer.isPlayingAd ||
+            exoPlayer.playWhenReady || exoPlayer.playbackState != Player.STATE_READY) return false
+        // Only skip a cache that ends strictly before the published window.
+        // A negative playhead alone can still have a continuous path to live.
+        val end = exoPlayer.bufferedPosition
+        return end < 0 && end >= exoPlayer.currentPosition && hlsSeekBacklogMs(null) != null
+    }
+
     fun pause() {
         if (lifecycle.state.playbackIntended) httpFlvResume.paused(SystemClock.elapsedRealtime())
         pausePlayback()
