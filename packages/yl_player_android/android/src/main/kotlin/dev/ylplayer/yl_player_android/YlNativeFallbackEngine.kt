@@ -406,7 +406,8 @@ internal class YlNativeFallbackEngine(
                             // A final old audio packet can be interleaved after a
                             // long video run. Decode for continuity, but don't
                             // hand the clock back to already presented samples.
-                            audio?.consume(packet, programmeUs, trimToProgramme = afterTail)
+                            audio?.consume(packet, programmeUs, trimToProgramme = afterTail,
+                                padShortOpusGaps = paceAv1Output && !isLive)
                             // A nonblocking write can avoid an extra pass through the codec.
                             if (paceAv1Output) audio?.drainPending()
                             if (afterTail && audio?.hasPendingData == true && !audio.drainedBeforeGap) {

@@ -81,11 +81,18 @@ internal class YlPlatformAv1 private constructor(observe: (Long) -> YlSoftwareDe
 
         // Charge time already spent decoding and feeding PCM. dav1d needs
         // multiple input packets before it can return a picture. If input
-        // falls within six frames of the audio head, recover up to 1/8 of
-        // a frame per packet. Never shorten the separate CPU backoff.
+        // falls within six frames of the audio head, recover 1/8 of a
+        // frame per packet. Below four frames dav1d risks falling behind
+        // during continuous playback. Recover 1/4 in that band, keeping
+        // the separate CPU backoff intact.
         fun pressureDelayMs(frameUs: Long, previousNs: Long?, nowNs: Long, packetLeadUs: Long? = null): Long {
             if (previousNs == null) return 16L
-            val catchUpUs = if (packetLeadUs != null && packetLeadUs in 0L..frameUs * 6) frameUs / 8 else 0L
+            val catchUpUs = when {
+                packetLeadUs == null || packetLeadUs < 0 -> 0L
+                packetLeadUs < frameUs * 4 -> frameUs / 4
+                packetLeadUs <= frameUs * 6 -> frameUs / 8
+                else -> 0L
+            }
             val intervalNs = (frameUs - catchUpUs) * 1000
             return (intervalNs - (nowNs - previousNs)).coerceIn(0L, intervalNs) / 1_000_000L
         }

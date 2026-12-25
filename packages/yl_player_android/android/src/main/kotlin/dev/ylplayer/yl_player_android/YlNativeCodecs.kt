@@ -481,10 +481,14 @@ internal class YlPcmAudioOutput(
 
     val drainedBeforeGap: Boolean get() = afterGapUs != null && !hasQueuedPlayback
 
-    fun consume(packet: YlNativePacket, programmeUs: Long? = null, trimToProgramme: Boolean = false) {
+    fun consume(
+        packet: YlNativePacket, programmeUs: Long? = null, trimToProgramme: Boolean = false,
+        padShortOpusGaps: Boolean = false,
+    ) {
         check(!pendingWrite.hasData)
         val floorUs = if (trimToProgramme) maxOf(presentationFloorUs, checkNotNull(programmeUs)) else presentationFloorUs
         val pcm = session.decodeSoftwareAudio(packet)?.let { trimNativePcm(it, floorUs) } ?: return
+        var data = pcm.data
         if (firstPresentationUs == Long.MIN_VALUE) {
             firstPresentationUs = pcm.presentationTimeUs.coerceAtLeast(0)
             // Prefill the existing AudioTrack buffer without making a future
@@ -495,7 +499,18 @@ internal class YlPcmAudioOutput(
             // Do not splice future PCM onto the old clock. Allow small timestamp
             // rounding and codec priming differences (one 20 ms Opus packet).
             val endUs = firstPresentationUs + writtenFrames * 1_000_000L / stream.sampleRate
-            if (pcm.presentationTimeUs - endUs > 20_000L) {
+            val gapUs = pcm.presentationTimeUs - endUs
+            if (padShortOpusGaps && gapUs in 20_001L..40_000L &&
+                stream.codec == YlNativeCodec.OPUS && stream.sampleRate == 48_000 &&
+                pcm.sampleRate == stream.sampleRate && pcm.channelCount == outputChannelCount) {
+                // Draining and restarting AudioTrack blocks the AV1 input pump
+                // for much longer than the hole. Preserve up to 40 ms of
+                // silence in the existing nonblocking write instead. Only bytes
+                // actually accepted by AudioTrack advance writtenFrames.
+                val frames = (gapUs * pcm.sampleRate + 999_999L) / 1_000_000L
+                val prefix = frames.toInt() * pcm.channelCount * 2
+                data = pcm.data.copyInto(ByteArray(prefix + pcm.data.size), prefix)
+            } else if (gapUs > 20_000L) {
                 finishSegment()
                 afterGapUs = pcm.presentationTimeUs
             }
@@ -503,7 +518,7 @@ internal class YlPcmAudioOutput(
         outputChannelCount = pcm.channelCount.coerceAtLeast(1)
         output ?: create(pcm).also { output = it }
         observePcm?.invoke(pcm)
-        pendingWrite.enqueue(pcm.data)
+        pendingWrite.enqueue(data)
     }
 
     /** A short final segment may never fill the normal half-second queue.

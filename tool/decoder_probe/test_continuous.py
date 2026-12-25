@@ -1,7 +1,8 @@
 import json
 import unittest
+from unittest.mock import patch
 
-from android_budget.verify_continuous import summarize
+from android_budget.verify_continuous import audio_joins, join_intervals, summarize
 
 
 class ContinuousTest(unittest.TestCase):
@@ -51,3 +52,28 @@ class ContinuousTest(unittest.TestCase):
     def test_missing_completion(self):
         with self.assertRaisesRegex(ValueError, 'completion'):
             summarize(self.log(self.samples()[:-1]), self.pts)
+
+    def test_join_counts_stalls_on_both_sides_and_keeps_150ms_boundary(self):
+        # Wall time freezes can be invisible in a complete PTS sequence.
+        sync = [(0, 0, 0), (151, 220000, 0), (301, 500000, 0),
+                (401, 790000, 0), (825, 830000, 0), (1250, 900000, 0)]
+        self.assertEqual(join_intervals(sync, [500000]), [
+            dict(ptsUs=500000, maxIntervalMs=424, over150ms=2)])
+
+    def test_join_cannot_pass_without_both_sides_of_window(self):
+        with self.assertRaisesRegex(ValueError, 'incomplete join'):
+            join_intervals([(0, 0, 0), (35, 33000, 0)], [300000])
+
+    @patch('android_budget.verify_continuous.subprocess.check_output')
+    def test_audio_joins_ignore_10ms_gaps_and_require_all_49(self, probe):
+        packets = [dict(pts_time=str(i + offset), duration_time='0.020')
+                   for i in range(50) for offset in (0, .030)]
+        probe.return_value = json.dumps(dict(packets=packets))
+        self.assertEqual(audio_joins('test.mkv'), [i * 1_000_000 for i in range(1, 50)])
+        probe.return_value = json.dumps(dict(packets=packets[:-2]))
+        with self.assertRaisesRegex(ValueError, '49 audio'):
+            audio_joins('test.mkv')
+
+    def test_join_rejects_a_pts_reset(self):
+        with self.assertRaisesRegex(ValueError, 'increasing'):
+            join_intervals([(0, 0, 0), (50, 500000, 0), (70, 0, 0), (90, 990000, 0)], [500000])

@@ -1,5 +1,6 @@
 """Validate a continuous AV1 probe against the packets in the served Matroska file."""
 import argparse
+from bisect import bisect_left, bisect_right
 import hashlib
 import json
 from pathlib import Path
@@ -27,6 +28,42 @@ def digest(media):
 def frames(log):
     return [tuple(map(int, m)) for m in re.findall(
         r'sync t=(\d+) pts=(\d+) head=(\d+)', log)]
+
+
+def audio_joins(media):
+    """Locate the 50-pass fixtures' joins from actual audio packet timing."""
+    data = subprocess.check_output([
+        'ffprobe', '-v', 'error', '-select_streams', 'a:0', '-show_entries',
+        'packet=pts_time,duration_time', '-of', 'json', media,
+    ], text=True)
+    rows = json.loads(data)['packets']
+    joins = []
+    for current, following in zip(rows, rows[1:]):
+        end_us = round((float(current['pts_time']) + float(current['duration_time'])) * 1_000_000)
+        start_us = round(float(following['pts_time']) * 1_000_000)
+        if start_us - end_us > 10_000:
+            joins.append(start_us)
+    if len(joins) != 49:
+        raise ValueError('expected 49 audio packet gaps in the repeated fixture')
+    return joins
+
+
+def join_intervals(sync, joins):
+    """Count both edges of each join, including a gap straddling the window."""
+    pts = [v for _, v, _ in sync]
+    if any(b <= a for a, b in zip(pts, pts[1:])):
+        raise ValueError('join check requires increasing video PTS')
+    intervals = [b[0] - a[0] for a, b in zip(sync, sync[1:])]
+    windows = []
+    for join in joins:
+        if not pts or pts[0] > join - 300_000 or pts[-1] < join + 300_000:
+            raise ValueError('incomplete join observation')
+        left = max(0, bisect_left(pts, join - 300_000) - 1)
+        right = bisect_right(pts, join + 300_000)
+        gaps = intervals[left:right]
+        windows.append(dict(ptsUs=join, maxIntervalMs=max(gaps),
+                            over150ms=sum(gap > 150 for gap in gaps)))
+    return windows
 
 
 def summarize(log, expected):
@@ -76,6 +113,15 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('media', type=Path)
     parser.add_argument('log', type=Path)
+    parser.add_argument('--check-joins', action='store_true',
+                        help='reject a submission gap over 150 ms at any of the 49 joins')
     args = parser.parse_args()
-    result = summarize(args.log.read_text(), packets(args.media))
+    log = args.log.read_text()
+    result = summarize(log, packets(args.media))
+    if args.check_joins:
+        windows = join_intervals(frames(log), audio_joins(args.media))
+        result.update(joins=len(windows), maxJoinIntervalMs=max(w['maxIntervalMs'] for w in windows),
+                      longJoinIntervals=sum(w['over150ms'] for w in windows))
     print(json.dumps(dict(result, mediaSha256=digest(args.media)), indent=2))
+    if result.get('longJoinIntervals'):
+        raise SystemExit('video submission stalled at audio joins')

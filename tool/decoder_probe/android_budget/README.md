@@ -421,13 +421,24 @@ adb shell am start -S -W -n dev.ylplayer.acceptance.decoderprofiles/.MainActivit
   --es profile continuous-720-8211-soak
 # After capturing the final YL_PROFILE result
 python3 -B tool/decoder_probe/android_budget/verify_continuous.py \
-  build/profile-retest/host/continuous-media/av1-1280x720-30.mkv 720.log
+  build/profile-retest/host/continuous-media/av1-1280x720-30.mkv 720.log --check-joins
+python3 -B tool/decoder_probe/android_budget/verify_continuous.py \
+  build/profile-retest/host/continuous-media/av1-1920x1080-2997.mkv 1080.log --check-joins
 ```
 
 The verifier compares submitted PTS to every packet and checks completion,
 progress, mean app CPU, thermal status and pixel variation. The production
 five-second CPU guard still runs. Inspect the reported skew and interval
-tails separately. These timestamps describe submission, not scanout.
+tails separately. These timestamps describe Surface submission. Physical
+display timing requires a separate measurement.
+
+For these two repeated fixtures, `--check-joins` locates all 49 boundaries
+from audio packet gaps over 10 ms. It requires observation of both sides
+of each boundary and rejects any interval over 150 ms between successive
+video submissions that intersects the ±300 ms window in media time.
+`longJoinIntervals` counts these intervals. The separate `over150ms`
+field counts frames whose PTS differs from the sampled audio head by more
+than 150 ms over the entire file.
 
 For the other cases use the **second** isolated host. Restore the production
 plugin before building `lib/release_scenarios.dart`. Keep the test Activity,

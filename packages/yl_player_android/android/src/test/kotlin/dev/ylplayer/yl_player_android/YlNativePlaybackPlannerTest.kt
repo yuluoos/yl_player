@@ -176,8 +176,10 @@ class YlNativePlaybackPlannerTest {
         assertEquals(28L, waitMs(-1L)) // Preroll before the audio origin.
         assertEquals(28L, waitMs(frame * 6 + 1))
         assertEquals(24L, waitMs(frame * 6))
-        assertEquals(24L, waitMs(73_333L))
-        assertEquals(24L, waitMs(0L))
+        assertEquals(24L, waitMs(frame * 4))
+        assertEquals(20L, waitMs(frame * 4 - 1))
+        assertEquals(20L, waitMs(73_333L))
+        assertEquals(20L, waitMs(0L))
         assertEquals(0L, waitMs(0L, 32L))
         assertEquals(16L, YlPlatformAv1.pressureDelayMs(frame, null, 0L, 0L))
     }
