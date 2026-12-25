@@ -297,6 +297,8 @@ Future<void> diagnostics(Directory dir) async {
 Future<void> abrCommands(String proto, int port, String scenario) async {
   final dash = proto == 'dash';
   final pin = scenario == 'pin';
+  final cross = scenario == 'cross';
+  String? priorLow;
   final session = await start(
     YlNetworkSource(
       Uri.http(
@@ -428,14 +430,34 @@ Future<void> abrCommands(String proto, int port, String scenario) async {
         );
       }
       phase++;
-    } else if (phase == 3 && at >= 16000) {
+    } else if (phase == 3 && cross && at >= 14000 && at < 16000) {
+      // Keep the handle the user saw before the next Period was published.
+      if (priorLow == null) {
+        priorLow = track(320);
+        record({'savedLowMs': at});
+      }
+    } else if (phase == 3 && at >= (cross ? 16200 : 16000)) {
       if (pin) {
         await command('limit', () => session.setVideoConstraints(low));
       } else {
-        await command('fixLow', () => session.selectVideoTrack(track(320)));
+        if (cross) {
+          check(priorLow != null, 'prior low');
+          record({'sameLow': priorLow == track(320), 'positionMs': at});
+        }
+        await command(
+          'fixLow',
+          () => session.selectVideoTrack(cross ? priorLow! : track(320)),
+        );
       }
       phase++;
     } else if (phase == 4 && at >= 22000) {
+      if (cross) {
+        check(
+          s.videoSelection.fixedTrackId == priorLow && track(320) == priorLow,
+          'fixed identity',
+        );
+        record({'fixedLowMs': at});
+      }
       if (scenario == 'refill') refillEnd = s.metrics.rebufferCount;
       if (!pin) await command('auto', () => session.selectVideoTrack(null));
       await command(
@@ -818,7 +840,7 @@ Future<void> main() async {
       case 'diagnostics':
         await diagnostics(dir);
       case 'abr':
-        if (['caps', 'pin', 'refill'].contains(pieces[3])) {
+        if (['caps', 'pin', 'refill', 'cross'].contains(pieces[3])) {
           await abrCommands(pieces[1], int.parse(pieces[2]), pieces[3]);
         } else {
           await abr(pieces[1], int.parse(pieces[2]), pieces[3] == 'fast');

@@ -339,15 +339,15 @@ internal class YlAdaptiveLoadControl(
                     switching && elapsed < 1_000L -> 2 * retryMs
                     switching && elapsed < 1_500L -> retryMs + 1_000
                     switching -> 0
-                    // Slow refill after sustained depletion. A queue that
-                    // never reached normal needs both retry windows. On a
-                    // previously full queue keep only the 1.5 s minimum.
-                    depleted && !filledLowestReserve && elapsed >= retryMs / 2 && elapsed < 2 * retryMs + 500 ->
-                        2 * retryMs
+                    // Once a retry window has elapsed, trade additional
+                    // waiting for playable media. Do not renew the longer
+                    // reserve on every underrun of the same drained queue.
+                    depleted && !filledLowestReserve && !recoveringLowest &&
+                        elapsed >= retryMs / 2 && elapsed < retryMs + 1_500 ->
+                        retryMs + 1_000 - (elapsed.toInt() - retryMs).coerceAtLeast(0)
+                    depleted && filledLowestReserve && elapsed >= retryMs ->
+                        retryMs - 500 - (elapsed - retryMs).coerceAtMost(500L).toInt()
                     elapsed >= 3_000L -> 0
-                    // A depleted queue still needs half a second beyond the
-                    // normal minimum, but not a third second of silence to
-                    // fill the last half second of the retry allowance.
                     depleted || !filledLowestReserve -> if (elapsed < retryMs) retryMs else retryMs - 500
                     else -> retryMs - 2 * (elapsed.toInt() - (retryMs - 500)).coerceIn(0, 500)
                 }

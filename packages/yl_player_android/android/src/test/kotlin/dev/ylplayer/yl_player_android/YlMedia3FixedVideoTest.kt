@@ -13,6 +13,77 @@ class YlMedia3FixedVideoTest {
         false, intArrayOf(C.FORMAT_HANDLED), booleanArrayOf(true))))
     private fun event(): AnalyticsListener.EventTime = AnalyticsListener.EventTime(0, Timeline.EMPTY, 0, null, 0, Timeline.EMPTY, 0, null, 0, 0)
 
+    @Test fun `a DASH command can cross a Period rename on either side of track publication`() =
+        withCore(coreSource = source().copy(format = AndroidMediaFormat.DASH)) { core, player, events ->
+            val timeline = mock(Timeline::class.java)
+            `when`(timeline.periodCount).thenReturn(3)
+            `when`(player.currentTimeline).thenReturn(timeline)
+            val item = MediaItem.Builder().setMediaId("test").build()
+            `when`(player.currentMediaItem).thenReturn(item)
+            fun ladder(low: String, high: String, reversed: Boolean = false, bitrate: Int = 350000): Tracks {
+                val small = tracks(low, bitrate).groups.single().getTrackFormat(0)
+                val large = tracks(high, 700000).groups.single().getTrackFormat(0)
+                val group = if (reversed) TrackGroup("video", large, small) else TrackGroup("video", small, large)
+                return Tracks(listOf(Tracks.Group(group, true, intArrayOf(C.FORMAT_HANDLED, C.FORMAT_HANDLED),
+                    booleanArrayOf(true, true))))
+            }
+            val first = ladder("second-0", "second-1", true)
+            `when`(player.currentTracks).thenReturn(first)
+            core.onTracksChanged(event(), first)
+            val low = events.lastSnapshot().videoTracks.single { it.bitrate == 350000L }.id
+            val next = ladder("0", "1")
+            `when`(player.currentTracks).thenReturn(next)
+            // ExoPlayer has advanced but the command used the last published snapshot.
+            core.selectVideoTrack(low)
+            assertEquals(low, events.lastSnapshot().videoSelection.fixedTrackId)
+            assertEquals("0", core.snapshotRestorePoint().videoSelection.fixedTrackId)
+            core.onTracksChanged(event(), next)
+            assertEquals(low, events.lastSnapshot().videoTracks.single { it.bitrate == 350000L }.id)
+            core.selectVideoTrack(null)
+            core.selectVideoTrack(low)
+            assertEquals(low, events.lastSnapshot().videoSelection.fixedTrackId)
+            core.selectVideoTrack(null)
+            // The former native ID now denotes another tier. Never follow the name.
+            val swapped = ladder("1", "0")
+            `when`(player.currentTracks).thenReturn(swapped)
+            core.onTracksChanged(event(), swapped)
+            core.outputFrame(swapped.groups.single().getTrackFormat(0))
+            assertEquals(low, events.lastSnapshot().videoTracks.single { it.isSelected }.id)
+            core.selectVideoTrack(low)
+            assertEquals("1", core.snapshotRestorePoint().videoSelection.fixedTrackId)
+            core.selectVideoTrack(null)
+            val changed = ladder("1", "0", bitrate = 360000)
+            `when`(player.currentTracks).thenReturn(changed)
+            assertFailsWith<YlBoundaryException> { core.selectVideoTrack(low) }
+            core.onTracksChanged(event(), changed)
+            assertNotEquals(low, events.lastSnapshot().videoTracks.single { it.bitrate == 360000L }.id)
+            assertFailsWith<YlBoundaryException> { core.selectVideoTrack(low) }
+        }
+
+    @Test fun `DASH handles never bypass ambiguity support or host constraints`() = withCore { _, _, _ ->
+        val catalog = YlDashVideoCatalog()
+        val one = tracks("first")
+        val other = tracks("second")
+        val duplicate = Tracks(one.groups + other.groups)
+        val caps = AndroidQualityConstraint()
+        val envelope = YlVideoEnvelope(1920, 1080, 60.0)
+        catalog.publish(one)
+        val id = catalog.idAt(0)
+        assertFailsWith<YlBoundaryException> { catalog.select(id, duplicate, caps, envelope) }
+        assertFailsWith<YlBoundaryException> { catalog.select(id, Tracks.EMPTY, caps, envelope) }
+        assertFailsWith<YlBoundaryException> { catalog.select(id, other, AndroidQualityConstraint(maxWidth = 320), envelope) }
+        val blocked = Tracks(listOf(Tracks.Group(other.groups.single().mediaTrackGroup, false,
+            intArrayOf(C.FORMAT_UNSUPPORTED_TYPE), booleanArrayOf(false))))
+        assertFailsWith<YlBoundaryException> { catalog.select(id, blocked, caps, envelope) }
+        catalog.publish(duplicate)
+        assertNotEquals(catalog.idAt(0), catalog.idAt(1))
+        assertFailsWith<YlBoundaryException> { catalog.select(catalog.idAt(0), other, caps, envelope) }
+        catalog.publish(Tracks(one.groups + one.groups))
+        assertNull(catalog.fromNative("first"))
+        catalog.publish(other)
+        assertNotEquals(id, catalog.idAt(0))
+    }
+
     @Test fun `read ahead input and scheduled future size stay pending until current Period mode changes`() = withCore { core, player, events ->
         val item = MediaItem.Builder().setMediaId("test").build()
         `when`(player.currentMediaItem).thenReturn(item)

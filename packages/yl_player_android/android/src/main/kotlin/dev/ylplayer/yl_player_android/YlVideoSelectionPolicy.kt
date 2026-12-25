@@ -7,6 +7,7 @@ import androidx.media3.common.TrackSelectionOverride
 import androidx.media3.common.Tracks
 import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
 import dev.ylplayer.yl_player_android.pigeon.AndroidVideoSelectionMessage
+import java.util.UUID
 import kotlin.math.roundToInt
 
 /** Native quality identity deliberately excludes manifest IDs and ordering. No mutable Format data
@@ -32,6 +33,42 @@ internal data class YlFixedVideoState(
 }
 internal data class YlVideoCandidate(val id: String, val group: TrackGroup, val index: Int, val supported: Boolean) {
     val format: Format get() = group.getFormat(index)
+}
+
+/** Representation IDs are local to a Period. Keep handles only for the
+ * published ladder, carrying a handle forward for a unique unchanged tier.
+ * Native selection, rendering and restore still use the actual Media3 IDs. */
+internal class YlDashVideoCatalog {
+    private data class Entry(val id: String, val quality: YlVideoQualityIdentity)
+    private var entries = emptyList<Entry>()
+    private var nativeIds = emptyList<String>()
+
+    fun publish(tracks: Tracks) {
+        val previous = entries.groupBy { it.quality }
+        val candidates = YlVideoSelectionPolicy.candidates(tracks)
+        nativeIds = candidates.map { it.id }
+        val qualities = candidates.map { YlVideoSelectionPolicy.renditionIdentity(it.format) }
+        val counts = qualities.groupingBy { it }.eachCount()
+        entries = qualities.map { quality ->
+            val prior = previous[quality]?.singleOrNull()?.takeIf { counts[quality] == 1 }
+            prior ?: Entry(UUID.randomUUID().toString(), quality)
+        }
+    }
+
+    fun idAt(index: Int) = entries[index].id
+
+    fun fromNative(id: String): String? =
+        nativeIds.indices.singleOrNull { nativeIds[it] == id }?.let(::idAt)
+
+    fun publicId(quality: YlVideoQualityIdentity): String? = entries.singleOrNull { it.quality == quality }?.id
+
+    fun select(id: String, actual: Tracks, caps: AndroidQualityConstraint, envelope: YlVideoEnvelope): YlFixedVideoState {
+        val entry = entries.singleOrNull { it.id == id } ?: throw YlBoundaryException(YlFailureKind.SOURCE_MISSING)
+        if (publicId(entry.quality) == null) throw YlBoundaryException(YlFailureKind.POLICY_UNSUPPORTED)
+        val candidate = YlVideoSelectionPolicy.resolve(entry.quality, YlVideoSelectionPolicy.candidates(actual), caps, envelope)
+            ?: throw YlBoundaryException(YlFailureKind.SOURCE_MISSING)
+        return YlFixedVideoState(entry.quality, candidate.id, "user")
+    }
 }
 
 internal object YlVideoSelectionPolicy {

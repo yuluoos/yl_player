@@ -103,7 +103,20 @@ class YlVideoSelectionPolicyTest {
         assertEquals("low", run(next = "third"))
         assertEquals("low", run(sequence = 2))
         assertEquals("low", run(position = 0))
-        assertEquals("low", run(buffer = 4_999_999))
+        assertEquals("low", run(buffer = 4_999_999, duration = 1_200_000))
+        assertEquals("high", run(buffer = 3_496_401, rate = 784_000))
+        assertEquals("high", run(buffer = 3_496_401, rate = 680_000))
+        assertEquals("low", run(buffer = 3_496_401, rate = 550_000))
+        assertEquals("high", run(buffer = 4_000_000, rate = 840_000))
+        assertEquals("low", run(buffer = 4_000_000, rate = 840_000, changed = true))
+        assertEquals("high", run(buffer = 2_900_000, rate = 740_000))
+        assertEquals("high", run(buffer = 1_300_000, rate = 840_000))
+        assertEquals("high", run(buffer = 1_300_000, rate = 750_000))
+        assertEquals("low", run(buffer = 1_300_000, rate = 650_000))
+        assertEquals("high", run(buffer = 1_200_000, rate = 840_000))
+        assertEquals("low", run(buffer = 1_200_000, rate = 720_000))
+        assertEquals("low", run(buffer = 990_000, rate = 990_000))
+        assertEquals("low", run(buffer = 1_300_000, rate = 840_000, excluded = true))
         assertEquals("low", run(duration = 2_000_001))
         assertEquals("low", run(rate = 400_000))
         assertEquals("low", run(stop = true))
@@ -155,7 +168,7 @@ class YlVideoSelectionPolicyTest {
         val source = mock(DataSource::class.java)
         val spec = mock(DataSpec::class.java)
         fun run(bps: Long, bufferedMs: Long, durationMs: Long = 1_000, complete: Boolean = true,
-            chunkFormat: Format = high, speed: Float = 1f, startMs: Long = 0, exclude: Boolean = false, positionMs: Long = 0): String? {
+            chunkFormat: Format = high, speed: Float = 1f, startMs: Long = 0, exclude: Boolean = false, positionMs: Long = 0, priorEndMs: Long? = null): String? {
             val selection = ylAdaptiveFactory(5_000, managedVod = true).createTrackSelections(
                 arrayOf(ExoTrackSelection.Definition(group, 0, 1)), meter,
                 androidx.media3.exoplayer.source.MediaSource.MediaPeriodId("period"), Timeline.EMPTY,
@@ -171,7 +184,14 @@ class YlVideoSelectionPolicyTest {
             }
             `when`(meter.bitrateEstimate).thenReturn(bps)
             if (exclude) assertTrue(selection.excludeTrack(selection.indexOf(high), 1_000))
-            selection.updateSelectedTrack(positionMs * 1_000, bufferedMs * 1_000, 30_000_000, listOf(chunk), emptyArray())
+            val prior = priorEndMs?.let {
+                object : MediaChunk(source, spec, high, C.SELECTION_REASON_INITIAL, null, 0, it * 1_000, 0, null) {
+                    override fun isLoadCompleted() = true
+                    override fun load() = Unit
+                    override fun cancelLoad() = Unit
+                }
+            }
+            selection.updateSelectedTrack(positionMs * 1_000, bufferedMs * 1_000, 30_000_000, listOfNotNull(prior, chunk), emptyArray())
             return selection.selectedFormat.id
         }
         assertEquals("high", run(750_000, 5_000))
@@ -179,6 +199,34 @@ class YlVideoSelectionPolicyTest {
         assertEquals("low", run(750_000, 5_000, durationMs = 3_000))
         assertEquals("low", run(750_000, 5_000, complete = false))
         assertEquals("low", run(400_000, 7_000))
+        // DASH requests the third second of a new Period with the
+        // playhead still in the preceding Period. Include the entire queue.
+        assertEquals("high", run(850_000, 4_500, startMs = 1_000, positionMs = -2_500))
+        assertEquals("high", run(850_000, 2_999, startMs = 1_000, positionMs = -999))
+        assertEquals("low", run(600_000, 4_500, startMs = 1_000, positionMs = -2_500))
+        assertEquals("low", run(850_000, 4_500, startMs = 1_000, positionMs = -2_500, complete = false))
+        assertEquals("low", run(850_000, 4_500, startMs = 1_000, positionMs = -2_500, exclude = true))
+        // The budget can still cover a short next segment during
+        // lookahead even before the three-segment reserve has filled.
+        assertEquals("high", run(920_000, 1_853, positionMs = -853))
+        assertEquals("high", run(920_000, 1_499, positionMs = -499))
+        assertEquals("high", run(920_000, 1_249, positionMs = -249))
+        assertEquals("low", run(920_000, 1_050, positionMs = -50))
+        assertEquals("low", run(920_000, 1_853, positionMs = -853, speed = 1.25f))
+        assertEquals("low", run(920_000, 1_853, positionMs = -853, complete = false))
+        assertEquals("low", run(920_000, 1_853, positionMs = -853, exclude = true))
+        assertEquals("high", run(850_000, 1_800, startMs = 1_000, positionMs = 200, priorEndMs = 1_000))
+        assertEquals("low", run(850_000, 1_800, startMs = 1_000, positionMs = 200, priorEndMs = 900))
+        assertEquals("high", run(650_000, 1_800, startMs = 1_000, positionMs = 200, priorEndMs = 1_000))
+        assertEquals("low", run(600_000, 1_800, startMs = 1_000, positionMs = 200, priorEndMs = 1_000))
+        // DASH can resume part way through the first segment after
+        // clearing a fixed selection. The next request is still in this Period.
+        assertEquals("high", run(885_000, 774, startMs = 2_000, positionMs = 2_226))
+        assertEquals("low", run(740_000, 774, startMs = 2_000, positionMs = 2_226))
+        assertEquals("low", run(885_000, 499, startMs = 2_000, positionMs = 2_501))
+        assertEquals("low", run(885_000, 774, startMs = 2_000, positionMs = 2_226, exclude = true))
+        assertEquals("low", run(885_000, 774, startMs = 2_000, positionMs = 2_226, complete = false))
+        assertEquals("low", run(885_000, 774, startMs = 2_000, positionMs = 2_226, speed = 1.25f))
         // HLS queues the playlist variant, while the selectable format
         // can carry video-only codec and track metadata.
         val variant = high.buildUpon().setCodecs("avc1.64001f,mp4a.40.2").build()
@@ -188,6 +236,11 @@ class YlVideoSelectionPolicyTest {
         // from the switchable queue. A downgrade would fetch it again.
         assertEquals("high", run(800_000, 2_000, chunkFormat = variant, startMs = 2_000))
         assertEquals("low", run(800_000, 2_000, chunkFormat = variant, startMs = 1_000))
+        // Count a completed overlapping HLS tail once, and leave at
+        // least a quarter of the segment for the next request.
+        assertEquals("high", run(650_000, 600, chunkFormat = variant, startMs = 600))
+        assertEquals("low", run(600_000, 600, chunkFormat = variant, startMs = 600))
+        assertEquals("low", run(650_000, 100, chunkFormat = variant, startMs = 100))
         // Media3 clamps the discount to zero inside the first segment.
         assertEquals("high", run(922_680, 0, chunkFormat = variant, startMs = 22_000, positionMs = 22_161))
         assertEquals("low", run(922_680, 0, startMs = 22_000, positionMs = 22_950))

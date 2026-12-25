@@ -239,6 +239,7 @@ internal class YlMedia3Core(
     }
     private var videoGeometry: AndroidVideoGeometryMessage? = null
     private var dashContentTracks: Tracks? = null
+    private var dashVideoCatalog: YlDashVideoCatalog? = null
     private var videoCoverage: YlDashVideoCoverage? = null
     private var publishedVideoGeometry: AndroidVideoGeometryMessage? = null
     private val pendingVideoOutput = mutableMapOf<Any, YlRenderedVideo>()
@@ -602,6 +603,7 @@ internal class YlMedia3Core(
         trackSelector.audioIntent = null
         audioTracks = emptyList()
         dashContentTracks = null
+        dashVideoCatalog = null
         videoTracks = emptyList()
         clearRenderedTrack()
         videoSelection = YlFixedVideoState()
@@ -679,6 +681,7 @@ internal class YlMedia3Core(
         trackSelector.audioIntent = null
         audioTracks = emptyList()
         dashContentTracks = null
+        dashVideoCatalog = null
         videoTracks = emptyList()
         clearRenderedTrack()
         videoSelection = YlFixedVideoState()
@@ -741,7 +744,10 @@ internal class YlMedia3Core(
     fun selectVideoTrack(trackId: String?) {
         if (disposed || stopped) throw YlBoundaryException(YlFailureKind.SESSION_STALE)
         val actual = commandTracks()
-        val selected = YlVideoSelectionPolicy.select(actual, trackId, hostQualityConstraint, deviceProfile.videoEnvelope)
+        val catalog = dashVideoCatalog
+        val selected = if (trackId != null && catalog != null) {
+            catalog.select(trackId, actual, hostQualityConstraint, deviceProfile.videoEnvelope)
+        } else YlVideoSelectionPolicy.select(actual, trackId, hostQualityConstraint, deviceProfile.videoEnvelope)
         val parameters = YlVideoSelectionPolicy.parameters(trackSelector.parameters, actual, selected)
         videoSelection = selected
         syncFixedVideoIntent()
@@ -954,6 +960,7 @@ internal class YlMedia3Core(
     private fun updateAdaptiveTrack() {
         val candidates = adaptiveTracks ?: return
         val frame = renderedVideo
+        val renderedId = frame?.trackId?.let { dashVideoCatalog?.fromNative(it) ?: it }
         val current = when {
             frame == null -> null
             isHls -> with(frame.geometry.encodedSize) {
@@ -961,7 +968,7 @@ internal class YlMedia3Core(
             }
             else -> candidates.singleOrNull { track ->
                 track.isSelected && track.bitrate == frame.bitrate.toLong() &&
-                    (frame.trackId == null || frame.trackId == track.id)
+                    (renderedId == null || renderedId == track.id)
             }
         }
         // Keep the eligible set during preparation. An empty selection would
@@ -1069,11 +1076,17 @@ internal class YlMedia3Core(
                 YlAudioSelectionPolicy.label(format), format.language, format.codecs ?: format.sampleMimeType,
                 format.bitrate.valueOrNull()?.toLong(), isSelected = observed != null)
         }
+        if (dashVideoFamily != null && tracks.groups.isNotEmpty()) {
+            dashVideoCatalog = if (currentTimeline.periodCount > 1) {
+                (dashVideoCatalog ?: YlDashVideoCatalog()).also { it.publish(tracks) }
+            } else null
+        }
         val video = mutableListOf<AndroidTrackMessage>()
         tracks.groups.forEachIndexed { groupIndex, group ->
             if (group.type == C.TRACK_TYPE_VIDEO) for (trackIndex in 0 until group.length) {
                 val format = group.getTrackFormat(trackIndex)
-                val id = format.id?.takeIf(String::isNotBlank) ?: "video-$groupIndex-$trackIndex"
+                val id = dashVideoCatalog?.idAt(video.size)
+                    ?: format.id?.takeIf(String::isNotBlank) ?: "video-$groupIndex-$trackIndex"
                 video += AndroidTrackMessage(id, AndroidTrackKind.VIDEO,
                     format.label, format.language, format.codecs ?: format.sampleMimeType,
                     format.bitrate.valueOrNull()?.toLong(), format.width.valueOrNull()?.toLong(),
@@ -1562,6 +1575,7 @@ internal class YlMedia3Core(
         // Null geometry makes the public view render its blank/placeholder layer.
         val geometry = visibleVideoGeometry()
         publishedVideoGeometry = geometry
+        val fixedId = videoSelection.quality?.let { dashVideoCatalog?.publicId(it) }
         emit(YlEngineEvent.Snapshot(YlEngineSnapshot(
             when (status) {
                 "idle" -> AndroidPlaybackStatus.IDLE
@@ -1574,7 +1588,8 @@ internal class YlMedia3Core(
                 else -> AndroidPlaybackStatus.LOADING
             }, timeline, geometry, audioTracks.toList(), videoTracks.toList(),
             decoderEvidence.mode(decoderName), decoderName, metrics(timeline), hasBeenReady,
-            livePlayback = livePlaybackState(timeline.isLive), videoSelection = videoSelection.message(),
+            livePlayback = livePlaybackState(timeline.isLive),
+            videoSelection = if (fixedId == null) videoSelection.message() else AndroidVideoSelectionMessage(fixedId, videoSelection.reason),
             decoderReadyWhilePaused = status == "paused" && active && !stopped &&
                 exoPlayer.playbackState == Player.STATE_READY)))
     }

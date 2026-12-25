@@ -77,9 +77,22 @@ private class YlVodAdaptiveFactory(
                 super.onPlaybackSpeed(playbackSpeed)
             }
 
+            // Media3 already reserves 30% of the link. For the same short
+            // tier only, budget up to 1.25 segment durations for delivery
+            // and leave a quarter in the queue. A shrinking queue therefore
+            // raises the required rate instead of indefinitely hiding a dip.
+            private fun shortSegmentBudget(bitrate: Long, durationUs: Long, bufferUs: Long): Long? {
+                if (durationUs !in 1..1_000_000L || bufferUs < durationUs) return null
+                val marginUs = (durationUs + 3) / 4
+                val deliveryUs = minOf(bufferUs - marginUs, durationUs + durationUs / 4)
+                if (deliveryUs <= 0) return null
+                val denominator = 10 * deliveryUs
+                return (7 * bitrate * durationUs + denominator - 1) / denominator
+            }
+
             // The first DASH request can be initialization only. Peek and
             // rewind the actual next segment so Media3 sees the same iterator.
-            private fun adjacentTier(bufferUs: Long, iterators: Array<MediaChunkIterator>): Format? {
+            private fun adjacentTier(bufferUs: Long, full: Boolean, iterators: Array<MediaChunkIterator>): Format? {
                 val previous = precedingQuality ?: return null
                 // DASH Representation IDs and ordering are local to a Period.
                 // Never carry a tier across an ambiguous or changed ladder.
@@ -93,9 +106,15 @@ private class YlVodAdaptiveFactory(
                 ) return null
                 val chunks = iterators.getOrNull(index) ?: return null
                 return try {
-                    if (chunks.next() && chunks.chunkStartTimeUs == 0L &&
-                        chunks.chunkEndTimeUs in 1..bufferUs / 3
-                    ) candidate else null
+                    if (!chunks.next() || chunks.chunkStartTimeUs != 0L) return null
+                    val durationUs = chunks.chunkEndTimeUs
+                    val bitrate = candidate.bitrate.toLong()
+                    requiredBitrate = if (full && durationUs in 1..bufferUs / 3) {
+                        (bitrate + 1) / 2
+                    } else {
+                        shortSegmentBudget(bitrate, durationUs, bufferUs) ?: return null
+                    }
+                    candidate
                 } finally {
                     chunks.reset()
                 }
@@ -107,13 +126,12 @@ private class YlVodAdaptiveFactory(
             ) {
                 // Media3 scales bandwidth for speed. Check the playout reserve in wall time too.
                 val full = bufferedDurationUs >= normalMs * 1_000L * speed.toDouble()
-                val boundary = if (precedingQuality != null && speed == 1f && full &&
+                val boundary = if (precedingQuality != null && speed == 1f && bufferedDurationUs > 0 &&
                     queue.isEmpty() && playbackPositionUs == -bufferedDurationUs
-                ) adjacentTier(bufferedDurationUs, mediaChunkIterators) else null
+                ) adjacentTier(bufferedDurationUs, full, mediaChunkIterators) else null
                 if (boundary == null) precedingQuality = null
                 if (boundary != null) {
                     retained = boundary
-                    requiredBitrate = (boundary.bitrate.toLong() + 1) / 2
                 } else if ((speed == 1f || (speed > 1f && full)) &&
                     selectionReason != C.SELECTION_REASON_UNKNOWN
                 ) {
@@ -126,23 +144,45 @@ private class YlVodAdaptiveFactory(
                     // HLS without independent segments discounts exactly
                     // the last chunk. Switching would download it again.
                     // The discount clamps to zero inside the first chunk.
-                    // Require at least half a short chunk still playable,
-                    // matching video and a link that can sustain 1x.
+                    // Only count a matching, completed tail that is still
+                    // at least half playable.
                     val overlap = speed == 1f && last != null && last.isLoadCompleted &&
                         last.durationUs in 1..1_000_000L && current.width > 0 && current.height > 0 &&
                         last.trackFormat.width == current.width && last.trackFormat.height == current.height &&
                         (last.startTimeUs - playbackPositionUs).coerceAtLeast(0L) == bufferedDurationUs &&
                         last.endTimeUs - playbackPositionUs >= (last.durationUs + 1) / 2
-                    if (bitrate > 0 && (bufferedDurationUs >= thresholdMs * 1_000L || overlap)) {
-                        // With a full buffer and at least three short segments of
-                        // runway, a 2x transfer cost still leaves one in reserve.
-                        // Otherwise allow only a small dip (70% -> 80% budget).
-                        val covered = full &&
-                            last != null && last.isLoadCompleted && last.durationUs in 1..bufferedDurationUs / 3
+                    // Returning to adaptive playback inside a DASH segment
+                    // leaves only its unplayed tail. The first completed
+                    // chunk can cover one decision at a sustainable rate.
+                    val initialTail = speed == 1f && selectionReason == C.SELECTION_REASON_INITIAL &&
+                        queue.size == 1 && last != null && last.isLoadCompleted &&
+                        last.trackFormat === current && current === selectedFormat &&
+                        last.durationUs in 1..1_000_000L && playbackPositionUs > last.startTimeUs &&
+                        last.endTimeUs - playbackPositionUs == bufferedDurationUs &&
+                        bufferedDurationUs >= (last.durationUs + 1) / 2
+                    // DASH lookahead has a negative Period-relative position.
+                    // Once playback crosses zero, require two contiguous
+                    // completed chunks of the selected tier as evidence.
+                    val prior = queue.getOrNull(queue.size - 2)
+                    val lookahead = if (speed == 1f && last != null && last.isLoadCompleted &&
+                        last.trackFormat === current && current === selectedFormat &&
+                        last.endTimeUs - playbackPositionUs == bufferedDurationUs &&
+                        (playbackPositionUs < 0 || (prior != null && prior.isLoadCompleted &&
+                            prior.trackFormat === current && prior.endTimeUs == last.startTimeUs))
+                    ) shortSegmentBudget(bitrate, last.durationUs, bufferedDurationUs) else null
+                    if (bitrate > 0 && (bufferedDurationUs >= thresholdMs * 1_000L || overlap || initialTail || lookahead != null)) {
+                        val covered = full && last != null && last.isLoadCompleted &&
+                            last.durationUs in 1..bufferedDurationUs / 3
                         if (speed == 1f || covered) retained = current
                         requiredBitrate = when {
                             covered -> (bitrate + 1) / 2
-                            overlap -> (bitrate * 7 + 9) / 10
+                            lookahead != null -> lookahead
+                            initialTail -> (bitrate * 7 + 9) / 10
+                            overlap && last != null -> {
+                                val playableUs = last.endTimeUs - playbackPositionUs
+                                val budget = shortSegmentBudget(bitrate, last.durationUs, playableUs)
+                                minOf((bitrate * 7 + 9) / 10, budget ?: Long.MAX_VALUE)
+                            }
                             else -> (bitrate * 7 + 7) / 8
                         }
                     }

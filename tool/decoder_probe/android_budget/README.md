@@ -461,6 +461,7 @@ Run one label per launch. Require a final `YL_PROFILE` record with
 | `file-ID`, `http-ID` | Each required, valid case ID in `format_matrix/cases.json`. Check RGBW, seeks to 2000, 1250 and 0 ms, selected audio and natural completion. |
 | `diagnostics` | HTTP 403, unsupported buffer policy before any candidate I/O, hardware-only AV1 on a software-only device, and truncated MP4. Check redaction, distinct diagnostic IDs and retained playback. |
 | `abr-PROTOCOL-PORT-normal`, `abr-PROTOCOL-PORT-fast` | Use `tool/playback_network/prepare_fixture.py` with 40 s and direct HLS control. Serve with `network_profile.py`, strong ETag and start on first GET. Protocol is `hls` or `dash`. Use `normal` for `down-and-recover-v1` and `fast` for `weak-repeat-disconnect-v1` at 1.25×. Require the exact width sequence 640 → 320 → 640 and zero rebuffers. |
+| `abr-dash-PORT-cross` | On the same 40 s fixture, run `weak-period-dip-v1` with strong ETags and start on first GET. Save the low video track ID before 16 s, select that ID after the Period changes, and check that it stays fixed through the next boundary. |
 | `abr-PROTOCOL-PORT-caps`, `abr-PROTOCOL-PORT-pin` | Same 40 s fixture with `--direct-hls-control --declare-hls-frame-rate`. Run each at 1× with a fresh `weak-repeat-disconnect-v1` server from `android_recovery_profiles.json`. The fixed selection needs a known frame rate on constrained devices. |
 | `live-PORT-auto`, `live-PORT-explicit` | Run `tool/playback_network/live_fixture.py --protocol hls` with a fresh output and run ID. Check both modes after the first segment passes the old last segment by more than five. |
 | `rtmp-short`, `rtmp-stall`, `rtmp-soak` | Use `tool/rtmp_acceptance/run.py` and ports 19351 and 19352. Check a short hold and two drops over 60 or 660 s. The 60 s stall case instead waits for the first retry during a hold and then injects one drop. Verify the peer receipt and zero active readers after stop. |
@@ -545,3 +546,17 @@ when the cap clears. The verifier lists unique low video assets under
 both Period and segment number. This diagnostic does not change the gate.
 Compare with visible changes after the first high picture. A low start
 followed by an upgrade is not a second downgrade.
+
+For the DASH `cross` probe, use the same cap, rejections, picture checks
+and return to automatic playback as in `caps`. The probe saves the
+advertised low ID at 14–16 s and issues the command at or after 16.2 s.
+The MPD changes the native Representation ID and order every four seconds.
+Require `sameLow`, a successful `fixLow`, and `fixedLowMs` at or after
+22 s. The log records the comparison and media positions without printing
+track handles. This checks command handling and visible output. Keep
+running `refill` separately for the zero-stall gate.
+
+For a DASH recovery comparison, repeat `weak-period-dip-v1` and
+`weak-tail-dip-v1` with `abr-dash-PORT-refill`. Compare the video requests
+within each Period with the first visible downgrade. Record total waiting
+and mid-playback stalls even if a later picture check fails.
