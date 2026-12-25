@@ -1,0 +1,83 @@
+import 'dart:io';
+import 'dart:convert';
+import 'package:flutter/widgets.dart';
+import 'package:yl_player/yl_player.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final env = Platform.environment;
+  final url = Uri.parse(env['VOD_URL']!);
+  final player = await YlPlayerController.create(
+    options: const YlPlayerOptions(audioPolicy: YlAudioPolicy.appManaged),
+  );
+  await player.setVolume(0);
+  runApp(
+    Directionality(
+      textDirection: TextDirection.ltr,
+      child: YlPlayerView(controller: player),
+    ),
+  );
+  await WidgetsBinding.instance.endOfFrame;
+  final timer = Stopwatch()..start();
+  void log(String event) {
+    final s = player.state;
+    stdout.writeln(
+      jsonEncode({
+        'event': event,
+        't': timer.elapsedMilliseconds,
+        's': s.status.name,
+        'p': s.timeline.position.inMilliseconds,
+        'b': s.timeline.bufferedPosition.inMilliseconds,
+        'w': s.videoGeometry?.encodedSize.width,
+        'n': s.metrics.rebufferCount,
+        'ms': s.metrics.rebufferDuration?.inMilliseconds,
+        'frame': player.isCurrentFramePresented,
+        'error': s.failure?.code,
+      }),
+    );
+  }
+
+  final sub = player.states.listen((_) => log('state'));
+  int code = 1;
+  try {
+    final session = await player.load(
+      YlNetworkSource(
+        url,
+        format: url.path.endsWith('.mpd')
+            ? YlMediaFormat.dash
+            : YlMediaFormat.hls,
+        intent: YlStreamIntent.onDemand,
+        networkPolicy: env['NET'] == 'direct'
+            ? const YlNetworkPolicy.platformDefault()
+            : const YlNetworkPolicy.managed(),
+      ),
+      options: YlLoadOptions(
+        bufferStrategy: env['BUF'] == 'low'
+            ? const YlBufferStrategy.lowLatency()
+            : const YlBufferStrategy.automatic(),
+      ),
+    );
+    await session.ready.timeout(const Duration(seconds: 15));
+    log('ready');
+    await session.setPlaybackSpeed(double.parse(env['SPEED']!));
+    await session.play();
+    await session.firstFrame.timeout(const Duration(seconds: 15));
+    log('first');
+    final end = timer.elapsedMilliseconds + int.parse(env['LIMIT']!);
+    while (timer.elapsedMilliseconds < end &&
+        player.state.failure == null &&
+        player.state.status != YlPlaybackStatus.completed) {
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      log('point');
+    }
+    log('end');
+    if (player.state.failure == null) code = 0;
+  } catch (e) {
+    log(e.runtimeType.toString());
+  } finally {
+    await sub.cancel();
+    await player.dispose();
+    await stdout.flush();
+    exit(code);
+  }
+}

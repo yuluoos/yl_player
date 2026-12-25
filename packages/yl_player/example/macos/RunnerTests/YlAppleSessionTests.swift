@@ -69,6 +69,58 @@ final class YlHeaderedProgressivePlaybackTests: XCTestCase {
 
 @MainActor
 final class YlAppleHlsProbeTests: XCTestCase {
+  func testAutomaticHlsUsesVodBufferOnceDurationIsKnown() async throws {
+    let server = try HlsProbeServer(segment: clearH264Segment())
+    defer { server.close() }
+    let f = AppleHostFixture()
+    defer { f.host.close() }
+    var request = AppleHostFixture.request("automatic", url: server.url.absoluteString, format: .hls)
+    request.source.intent = .automatic
+    let reply = try await f.host.load(request: request)
+    let item = try XCTUnwrap(f.av.currentItem)
+    try await AppleHostCharacterizations.waitFor { item.status == .readyToPlay && item.duration.isNumeric }
+    try await f.host.play(command: .init(sessionId: reply.sessionId))
+    try await AppleHostCharacterizations.waitFor { !f.output.frames.isEmpty }
+    XCTAssertEqual(item.preferredForwardBufferDuration, 15)
+    try f.host.setPlaybackSpeed(command: .init(sessionId: reply.sessionId, speed: 1.25))
+    XCTAssertEqual(item.preferredForwardBufferDuration, 18.75)
+    try f.host.setPlaybackSpeed(command: .init(sessionId: reply.sessionId, speed: 0.5))
+    XCTAssertEqual(item.preferredForwardBufferDuration, 15)
+    XCTAssertTrue(f.av.currentItem === item)
+  }
+
+  func testDirectVodMasterUsesOneRootRequestPerLoadAndExpandsAfterPreroll() async throws {
+    let server = try HlsProbeServer(segment: clearH264Segment(), master: true)
+    defer { server.close() }
+    let f = AppleHostFixture()
+    defer { f.host.close() }
+    for count in 1...2 {
+      let request = AppleHostFixture.request("master-\(count)", url: server.url.absoluteString, format: .hls)
+      let reply = try await f.host.load(request: request)
+      let item = try XCTUnwrap(f.av.currentItem)
+      let before = f.output.frames.count
+      try f.host.setPlaybackSpeed(command: .init(sessionId: reply.sessionId, speed: 1.25))
+      try await f.host.play(command: .init(sessionId: reply.sessionId))
+      try await AppleHostCharacterizations.waitFor { f.output.frames.count > before }
+      XCTAssertEqual(server.masterRequests, count)
+      XCTAssertEqual(item.preferredForwardBufferDuration, 18.75)
+      try f.host.setPlaybackSpeed(command: .init(sessionId: reply.sessionId, speed: 1))
+      XCTAssertEqual(item.preferredForwardBufferDuration, 15)
+      XCTAssertTrue(item === f.av.currentItem)
+      try await f.host.stop()
+    }
+  }
+
+  func testMasterSharingRejectsMediaAndSpecialPlaylistSemantics() {
+    let basic = "#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=100000\nlow.m3u8\n"
+    XCTAssertTrue(YlHlsResourceLoader.canReuseMaster(Data(basic.utf8)))
+    for extra in ["#EXT-X-SESSION-KEY:METHOD=AES-128", "#EXT-X-CONTENT-STEERING:SERVER-URI=\"a\"",
+                  "#EXT-X-DEFINE:NAME=\"token\",VALUE=\"a\""] {
+      XCTAssertFalse(YlHlsResourceLoader.canReuseMaster(Data((basic + extra).utf8)))
+    }
+    XCTAssertFalse(YlHlsResourceLoader.canReuseMaster(Data("#EXTM3U\n#EXTINF:1,\na.ts\n#EXT-X-ENDLIST".utf8)))
+  }
+
   func testHeaderedLiveHlsPublishesActualOriginTraffic() async throws {
     let server = try HlsProbeServer(segment: clearH264Segment(), live: true)
     defer { server.close() }
@@ -151,6 +203,22 @@ final class YlAppleHlsProbeTests: XCTestCase {
     await next.value
   }
 
+  func testDeclaredLiveHlsCommitsBeforeTheFirstManifestResponse() async throws {
+    let server = try HlsProbeServer(segment: Data(), live: true, holdManifest: true)
+    defer { server.close() }
+    let f = AppleHostFixture()
+    defer { f.host.close() }
+    var request = AppleHostFixture.request("live", url: server.url.absoluteString, format: .hls)
+    request.source.intent = .live
+    let pending = Task { try await f.host.load(request: request) }
+    try await AppleHostCharacterizations.waitFor { server.hasManifestRequest }
+    // An ENDLIST probe would still be blocking the load on this held request.
+    try await AppleHostCharacterizations.waitFor({ f.av.currentItem != nil }, timeout: 2)
+    if f.av.currentItem == nil { try await f.host.stop() }
+    let reply = try await pending.value
+    XCTAssertEqual(f.host.sessionId, reply.sessionId)
+  }
+
   func testLiveHlsKeepsAvPlayerRoute() async throws {
     let server = try HlsProbeServer(segment: clearH264Segment(), live: true)
     defer { server.close() }
@@ -201,7 +269,12 @@ final class HlsProbeServer {
   private var connections = [NWConnection]()
   var url: URL { URL(string: "http://127.0.0.1:\(listener.port!.rawValue)/index.m3u8")! }
 
-  init(segment: Data, live: Bool = false, holdSegment: Bool = false,
+  private var rootRequests = 0
+  var masterRequests: Int { queue.sync { rootRequests } }
+  private var receivedManifest = false
+  var hasManifestRequest: Bool { queue.sync { receivedManifest } }
+
+  init(segment: Data, live: Bool = false, master: Bool = false, holdManifest: Bool = false, holdSegment: Bool = false,
        onHeldSegment: @escaping () -> Void = {}) throws {
     listener = try NWListener(using: .tcp, on: .any)
     let ready = DispatchSemaphore(value: 0)
@@ -216,7 +289,13 @@ final class HlsProbeServer {
         let body: Data
         let type: String
         switch path {
-        case "/index.m3u8":
+        case "/index.m3u8" where master:
+          self.rootRequests += 1
+          body = Data("#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=900000\nvideo.m3u8\n".utf8)
+          type = "application/vnd.apple.mpegurl"
+        case "/index.m3u8", "/video.m3u8":
+          self.receivedManifest = true
+          if holdManifest { return }
           body = Data(("#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:3\n#EXT-X-MEDIA-SEQUENCE:0\n#EXTINF:2.02,\nsegment.ts\n"
             + (live ? "" : "#EXT-X-ENDLIST\n")).utf8)
           type = "application/vnd.apple.mpegurl"

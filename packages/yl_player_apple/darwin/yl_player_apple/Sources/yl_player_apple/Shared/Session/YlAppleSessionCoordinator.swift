@@ -483,7 +483,7 @@ final class YlAppleSessionCoordinator: NSObject {
             identity: identity, bridge: bridge, token: token, emit: self.emit))
         case .avPlayer:
           if source.airPlay { return try self.prepareAirPlay(source, token: token) }
-          return try self.prepareNativeOrMp4(source: source, token: token, identity: identity)
+          return try self.prepareNativeOrMp4(source: source, token: token, identity: identity, constraints: loadConstraints)
         case .localMatroska, .networkMatroska, .networkFlv, .networkRtmp, .transportStream, .programStream, .progressiveMp4, .avi:
           return .fallback(
             source: source,
@@ -501,7 +501,7 @@ final class YlAppleSessionCoordinator: NSObject {
           let refined = YlEngineRouter.assess(inspected)
           if let error = refined.rejection { throw error }
           switch refined.candidate {
-          case .avPlayer: return try self.prepareNativeOrMp4(source: inspected, token: token, identity: identity)
+          case .avPlayer: return try self.prepareNativeOrMp4(source: inspected, token: token, identity: identity, constraints: loadConstraints)
           case .dashHls, .dashProgram:
             return try self.prepareDash(source: inspected, token: token, credentials: hlsCredentials, constraints: loadConstraints)
           case .headeredHls: return .headeredHls(source: inspected,
@@ -1051,17 +1051,28 @@ final class YlAppleSessionCoordinator: NSObject {
   }
 
   private func prepareNativeOrMp4(source: YlAppleSourceDescriptor, token: YlOpenCancellationToken,
-    identity: YlAppleSessionIdentity) throws -> YlPreparedOpen {
+    identity: YlAppleSessionIdentity, constraints: YlAppleVideoConstraints) throws -> YlPreparedOpen {
     if let url = source.url,
        source.kind == .network,
        YlEngineRouter.resolvedFormat(source, url: url) == .hls {
+      // The MPEG-TS fallback requires ENDLIST. A declared live stream
+      // cannot use it, so let AVPlayer issue the first playlist request.
+      if source.intent == .live {
+        try token.throwIfCancelled()
+        return .avPlayer(source: source)
+      }
       // Discarding an unselected HLS probe cancels its resources, not the Load that
       // must still commit AVPlayer. Stop/replacement cancellation continues
       // to propagate from the Load into the probe and the retained decoder.
+      var master: Data?
       let probeToken = YlOpenCancellationToken()
       token.onCancel { probeToken.cancel() }
       do {
-        let prepared = try prepareFallback(source: source, token: probeToken, identity: identity)
+        let prepared = try prepareFallback(source: source, token: probeToken, identity: identity,
+          onDirectHlsManifest: { data in
+            if source.intent == .onDemand, !source.hasHeaders, source.credentialContext.maySendCredentials,
+               YlHlsResourceLoader.canReuseMaster(data) { master = data }
+          })
         if Int(prepared.videoStream.codec) == YLFCodecHEVC ||
             (Int(prepared.videoStream.codec) == YLFCodecMPEG2Video && prepared.sourceRecipe.isRebasedDVDTitle) {
           return .fallback(source: source, prepared: prepared)
@@ -1072,6 +1083,15 @@ final class YlAppleSessionCoordinator: NSObject {
         // Master, fMP4, encrypted and ordinary discontinuous playlists keep
         // their established AVPlayer route. Managed playback is only selected
         // after preparing HEVC in MPEG-TS or the iOS MPEG-2 DVD title.
+        if error.code == "container.hls_managed_unsupported", let master {
+          // The TS probe already fetched this master. Reuse it only for the
+          // initial Load and let concurrent rendition readers share one GET.
+          do {
+            let asset = try prepareHeaderedHls(source: source, token: token, credentialContext: .init(),
+              videoConstraints: constraints, directMaster: master)
+            return .headeredHls(source: source, prepared: asset)
+          } catch { try token.throwIfCancelled() }
+        }
         if error.code != "network.cancelled" { return .avPlayer(source: source) }
         throw error
       }
@@ -1086,7 +1106,8 @@ final class YlAppleSessionCoordinator: NSObject {
     source: YlAppleSourceDescriptor,
     token: YlOpenCancellationToken,
     identity: YlAppleSessionIdentity,
-    reactivating: Bool = false
+    reactivating: Bool = false,
+    onDirectHlsManifest: ((Data) -> Void)? = nil
   ) throws -> YlPreparedFallback {
     let candidateEvents = YlAppleCommitEmitter(identity: identity, emit: emit)
     let prepared = try YlPreparedFallback(
@@ -1095,7 +1116,7 @@ final class YlAppleSessionCoordinator: NSObject {
       softwareServices: services.softwareDecodeServices,
       configuration: configuration.forLoad(source),
       cancellationToken: token,
-      commitEvents: candidateEvents,
+      commitEvents: candidateEvents, onDirectHlsManifest: onDirectHlsManifest,
       onRetry: { attempt, delayMs, error in
         guard !token.isCancelled else { return }
         candidateEvents.accept(YlNativeBackendCallback(generation: 0,
@@ -1124,14 +1145,16 @@ final class YlAppleSessionCoordinator: NSObject {
     let inspected = try YlDashProgramLoader.inspect(url: url, resources: resources, cancellation: token)
     let manifest = inspected.manifest
     if source.networkPolicy != .managed, source.loadOptions?.decoderPolicy != .hardwareRequired {
-      let eligible = (try? YlDashHlsCompiler.compile(data: manifest.data, finalManifestURL: manifest.finalURL,
-        sourceURL: url, credentialsStripped: manifest.credentialsStripped, indexes: inspected.indexes,
-        videoConstraints: constraints, manifestURL: { url.appendingPathComponent($0) }, mediaURL: { value, _ in value })) != nil
-      if eligible {
-        let snapshot = YlDashManifestSnapshot(data: manifest.data, effectiveURL: manifest.finalURL,
-          credentialsStripped: manifest.credentialsStripped, indexes: inspected.indexes)
+      let snapshot = YlDashManifestSnapshot(data: manifest.data, effectiveURL: manifest.finalURL,
+        credentialsStripped: manifest.credentialsStripped, indexes: inspected.indexes)
+      do {
         return .headeredHls(source: source, prepared: try prepareHeaderedHls(source: source, token: token,
-          credentialContext: credentials, videoConstraints: constraints, dashSnapshot: snapshot))
+          credentialContext: credentials, videoConstraints: constraints, dashSnapshot: snapshot,
+          allowProgramFallback: true))
+      } catch is YlDashProjectionUnavailable {
+        // Only the initial projection may fall through. Transport, cancellation
+        // and resource errors must retain their original failure semantics.
+        try token.throwIfCancelled()
       }
     }
     let program = try inspected.program(source: url)
@@ -1148,7 +1171,8 @@ final class YlAppleSessionCoordinator: NSObject {
     credentialContext: YlHlsCredentialContext,
     videoConstraints: YlAppleVideoConstraints,
     dashSnapshot: YlDashManifestSnapshot? = nil,
-    fixedTrackId: String? = nil
+    fixedTrackId: String? = nil,
+    directMaster: Data? = nil, allowProgramFallback: Bool = false
   ) throws -> YlPreparedHlsAsset {
     try token.throwIfCancelled()
     guard let url = source.url else {
@@ -1172,7 +1196,7 @@ final class YlAppleSessionCoordinator: NSObject {
       credentials: source.credentials,
       configuration: configuration.network,
       cancellationToken: token,
-      dashSnapshot: dashSnapshot,
+      dashSnapshot: dashSnapshot, directMaster: directMaster, allowProgramFallback: allowProgramFallback,
       credentialContext: credentialContext,
       opaqueRetention: try bufferLedger.acquireOpaqueHlsRetention(), trafficScope: source.bufferScope
     )

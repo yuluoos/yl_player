@@ -1,0 +1,33 @@
+--- a/packages/yl_player/example/macos/Runner/MainFlutterWindow.swift
++++ b/packages/yl_player/example/macos/Runner/MainFlutterWindow.swift
+@@ -12,6 +12,17 @@
+   }
+ #endif
+   override func awakeFromNib() {
++    let visible = ProcessInfo.processInfo.environment["YL_METER"] == "1"
++    print("METER visible",visible); fflush(stdout)
++    alphaValue = visible ? 1 : 0
++    ignoresMouseEvents = true
++    NSApp.setActivationPolicy(visible ? .accessory : .prohibited)
++    minSize = .zero
++    setContentSize(NSSize(width:320,height:180))
++    if let screen = NSScreen.main {
++      let v = screen.visibleFrame
++      setFrameOrigin(NSPoint(x:v.maxX-frame.width-10,y:v.minY+10))
++    }
+     let flutterViewController = FlutterViewController()
+     let windowFrame = self.frame
+     self.contentViewController = flutterViewController
+@@ -26,6 +37,12 @@
+ #endif
+
+     super.awakeFromNib()
++    if visible {
++      level = .floating
++      collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .ignoresCycle]
++      orderFrontRegardless()
++      print("METER window", windowNumber, frame); fflush(stdout)
++    }
+ #if YL_VIDEO_PERFORMANCE_PROBE
+     if isQualificationWindow {
+       ignoresMouseEvents = true

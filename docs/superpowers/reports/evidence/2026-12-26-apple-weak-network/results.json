@@ -1,0 +1,343 @@
+{
+  "base-d-1-w-auto": {
+    "firstMs": 749,
+    "outcome": "completed",
+    "positionMs": 40009,
+    "rebufferCount": 1,
+    "rebufferMs": 1366,
+    "overlapBytes": {
+      "manifest": 0,
+      "init": 0,
+      "media": 23552
+    },
+    "mediaBytes": 1891289,
+    "widths": [
+      320,
+      640,
+      320
+    ]
+  },
+  "base-d-1.25-w-auto": {
+    "firstMs": 555,
+    "outcome": "completed",
+    "positionMs": 40019,
+    "rebufferCount": 2,
+    "rebufferMs": 5867,
+    "overlapBytes": {
+      "manifest": 0,
+      "init": 0,
+      "media": 10240
+    },
+    "mediaBytes": 1869506,
+    "widths": [
+      320,
+      640,
+      320
+    ]
+  },
+  "base-h-1-w-auto": {
+    "firstMs": 803,
+    "outcome": "completed",
+    "positionMs": 40013,
+    "rebufferCount": 1,
+    "rebufferMs": 5173,
+    "overlapBytes": {
+      "manifest": 3237,
+      "init": 0,
+      "media": 69632
+    },
+    "mediaBytes": 2153051,
+    "widths": [
+      320,
+      640,
+      320,
+      640
+    ]
+  },
+  "base-h-1.25-w-auto": {
+    "firstMs": 1553,
+    "outcome": "completed",
+    "positionMs": 40018,
+    "rebufferCount": 2,
+    "rebufferMs": 4971,
+    "overlapBytes": {
+      "manifest": 3237,
+      "init": 0,
+      "media": 10240
+    },
+    "mediaBytes": 1808306,
+    "widths": [
+      320,
+      640,
+      320
+    ]
+  },
+  "base-m-1.25-w-auto": {
+    "firstMs": 816,
+    "outcome": "completed",
+    "positionMs": 40000,
+    "rebufferCount": null,
+    "rebufferMs": null,
+    "overlapBytes": {
+      "manifest": 0,
+      "init": 0,
+      "media": 43008
+    },
+    "mediaBytes": 2384533,
+    "widths": [
+      640
+    ]
+  },
+  "final-m-1.25-w-auto": {
+    "firstMs": 780,
+    "outcome": "interrupted",
+    "positionMs": 9301,
+    "rebufferCount": null,
+    "rebufferMs": null,
+    "overlapBytes": {
+      "manifest": 0,
+      "init": 0,
+      "media": 0
+    },
+    "mediaBytes": 552732,
+    "widths": [
+      640
+    ]
+  },
+  "tagbase-m-1.25-w-auto": {
+    "firstMs": 696,
+    "outcome": "completed",
+    "positionMs": 40000,
+    "rebufferCount": null,
+    "rebufferMs": null,
+    "overlapBytes": {
+      "manifest": 0,
+      "init": 0,
+      "media": 0
+    },
+    "mediaBytes": 2341525,
+    "widths": [
+      640
+    ]
+  },
+  "tagfinal-m-1.25-w-auto": {
+    "firstMs": 674,
+    "outcome": "interrupted",
+    "positionMs": 38741,
+    "rebufferCount": null,
+    "rebufferMs": null,
+    "overlapBytes": {
+      "manifest": 0,
+      "init": 0,
+      "media": 0
+    },
+    "mediaBytes": 2272861,
+    "widths": [
+      640
+    ]
+  },
+  "tuned-d-1-w-auto": {
+    "firstMs": 892,
+    "outcome": "completed",
+    "positionMs": 40012,
+    "rebufferCount": 0,
+    "rebufferMs": 0,
+    "overlapBytes": {
+      "manifest": 0,
+      "init": 0,
+      "media": 10240
+    },
+    "mediaBytes": 1987780,
+    "widths": [
+      320,
+      640,
+      320
+    ]
+  },
+  "tuned-d-1.25-w-auto": {
+    "firstMs": 668,
+    "outcome": "completed",
+    "positionMs": 40009,
+    "rebufferCount": 0,
+    "rebufferMs": 0,
+    "overlapBytes": {
+      "manifest": 0,
+      "init": 0,
+      "media": 10240
+    },
+    "mediaBytes": 2092794,
+    "widths": [
+      320,
+      640,
+      320
+    ]
+  },
+  "tuned-h-1-w-auto": {
+    "firstMs": 588,
+    "outcome": "completed",
+    "positionMs": 40014,
+    "rebufferCount": 0,
+    "rebufferMs": 0,
+    "overlapBytes": {
+      "manifest": 3237,
+      "init": 0,
+      "media": 10240
+    },
+    "mediaBytes": 1948935,
+    "widths": [
+      320,
+      640,
+      320
+    ]
+  },
+  "tuned-h-1.25-w-auto": {
+    "firstMs": 1117,
+    "outcome": "completed",
+    "positionMs": 40009,
+    "rebufferCount": 0,
+    "rebufferMs": 0,
+    "overlapBytes": {
+      "manifest": 3237,
+      "init": 0,
+      "media": 17408
+    },
+    "mediaBytes": 2100986,
+    "widths": [
+      320,
+      640,
+      320
+    ]
+  },
+  "cold-base-dash": {
+    "firstMs": 635,
+    "outcome": "playing",
+    "positionMs": 6000,
+    "rebufferCount": 0,
+    "rebufferMs": 0,
+    "overlapBytes": {
+      "manifest": 0,
+      "init": 0,
+      "media": 0
+    },
+    "mediaBytes": 941171,
+    "widths": [
+      320,
+      640
+    ]
+  },
+  "cold-base-hls": {
+    "firstMs": 553,
+    "outcome": "playing",
+    "positionMs": 5750,
+    "rebufferCount": 0,
+    "rebufferMs": 0,
+    "overlapBytes": {
+      "manifest": 3237,
+      "init": 0,
+      "media": 0
+    },
+    "mediaBytes": 907437,
+    "widths": [
+      320,
+      640
+    ]
+  },
+  "cold-base-single": {
+    "firstMs": 716,
+    "outcome": "playing",
+    "positionMs": 6000,
+    "rebufferCount": 0,
+    "rebufferMs": 0,
+    "overlapBytes": {
+      "manifest": 2300,
+      "init": 0,
+      "media": 0
+    },
+    "mediaBytes": 937634,
+    "widths": [
+      640
+    ]
+  },
+  "cold-fix-dash": {
+    "firstMs": 900,
+    "outcome": "playing",
+    "positionMs": 6000,
+    "rebufferCount": 0,
+    "rebufferMs": 0,
+    "overlapBytes": {
+      "manifest": 0,
+      "init": 0,
+      "media": 0
+    },
+    "mediaBytes": 1143661,
+    "widths": [
+      320,
+      640
+    ]
+  },
+  "cold-fix-hls": {
+    "firstMs": 954,
+    "outcome": "playing",
+    "positionMs": 6003,
+    "rebufferCount": 0,
+    "rebufferMs": 0,
+    "overlapBytes": {
+      "manifest": 3237,
+      "init": 0,
+      "media": 0
+    },
+    "mediaBytes": 1214857,
+    "widths": [
+      320,
+      640
+    ]
+  },
+  "cold-fix-single": {
+    "firstMs": 999,
+    "outcome": "playing",
+    "positionMs": 5956,
+    "rebufferCount": 0,
+    "rebufferMs": 0,
+    "overlapBytes": {
+      "manifest": 3124,
+      "init": 0,
+      "media": 0
+    },
+    "mediaBytes": 1204805,
+    "widths": [
+      640
+    ]
+  },
+  "drop-base": {
+    "firstMs": 691,
+    "outcome": "playing",
+    "positionMs": 5238,
+    "rebufferCount": null,
+    "rebufferMs": null,
+    "overlapBytes": {
+      "manifest": 0,
+      "init": 0,
+      "media": 16384
+    },
+    "mediaBytes": 338463,
+    "widths": [
+      640
+    ]
+  },
+  "drop-fix": {
+    "firstMs": 561,
+    "outcome": "playing",
+    "positionMs": 5279,
+    "rebufferCount": null,
+    "rebufferMs": null,
+    "overlapBytes": {
+      "manifest": 0,
+      "init": 0,
+      "media": 0
+    },
+    "mediaBytes": 322079,
+    "widths": [
+      640
+    ]
+  }
+}

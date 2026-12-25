@@ -27,6 +27,10 @@ public final class YlNetworkByteSource: NSObject, YlByteSource {
   private var activeTask: URLSessionDataTask?
   private var ignoredTaskIdentifiers = Set<Int>()
   private var responseAccepted = false
+  // A probe can only hand a playlist to a different reader when it does
+  // not need a different base URL or response cookies.
+  private var directResponse = false
+  var canSharePlaylist: Bool { stateLock.withLock { directResponse } }
   private var cancelled = false
   private var requestedOffset: Int64 = 0
   private var writeOffset: Int64 = 0
@@ -391,7 +395,7 @@ public final class YlNetworkByteSource: NSObject, YlByteSource {
   }
 
   private func accept(
-    _ received: YlNetworkResponseMetadata,
+    _ received: YlNetworkResponseMetadata, response: HTTPURLResponse,
     taskIdentifier: Int
   ) -> Bool {
     stateLock.withLock {
@@ -399,6 +403,8 @@ public final class YlNetworkByteSource: NSObject, YlByteSource {
         return false
       }
       metadata = received
+      directResponse = response.url == recipe.url && response.statusCode == 200
+        && response.value(forHTTPHeaderField: "Set-Cookie") == nil
       responseAccepted = true
       return true
     }
@@ -497,7 +503,7 @@ extension YlNetworkByteSource: URLSessionDataDelegate, URLSessionTaskDelegate {
         response: response,
         requestedOffset: stateLock.withLock { requestedOffset }
       )
-      guard accept(received, taskIdentifier: identifier) else {
+      guard accept(received, response: response, taskIdentifier: identifier) else {
         return false
       }
       if received.isEOF {

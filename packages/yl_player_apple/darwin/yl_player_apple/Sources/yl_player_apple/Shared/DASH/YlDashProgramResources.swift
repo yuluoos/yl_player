@@ -48,7 +48,7 @@ final class YlDashProgramResources {
   /// queue. Cancellation is checked every 20 ms without retaining per-hop token
   /// observers for the lifetime of a long programme.
   func read(_ resource: YlDashProgram.Resource, maximumBytes: Int,
-            cancellation: YlOpenCancellationToken) throws -> Payload {
+            cancellation: YlOpenCancellationToken, resumeFragment: Bool = false) throws -> Payload {
     try cancellation.throwIfCancelled()
     guard var context, !resource.candidates.isEmpty,
           resource.candidates.count <= 16 else { throw Self.error("network.request_invalid") }
@@ -80,6 +80,10 @@ final class YlDashProgramResources {
     var url = resource.candidates[0].url
     context = context.child(at: url, previouslyStripped: previouslyStripped || resource.candidates[0].credentialsStripped)
     let policy = YlManagedRequestPolicy()
+    // Keep bytes only within this read's workspace and retry budget. Never
+    // carry a validator between BaseURLs, redirects or explicit byte ranges.
+    var canResume = resumeFragment && resource.range == nil && resource.candidates.count == 1
+    var partial: PartialFragment?
     do {
       while true {
         try cancellation.throwIfCancelled()
@@ -93,7 +97,14 @@ final class YlDashProgramResources {
         for (name, value) in context.headers { request.setValue(value, forHTTPHeaderField: name) }
         request.setValue("identity", forHTTPHeaderField: "Accept-Encoding")
         request.setValue(rangeHeader, forHTTPHeaderField: "Range")
-        let waiter = Waiter(maximum: maximumBytes, range: resource.range, configuration: configuration)
+        if request.value(forHTTPHeaderField: "If-Range") != nil { canResume = false }
+        if let partial {
+          request.setValue("bytes=\(partial.bytes.count)-\(partial.length - 1)", forHTTPHeaderField: "Range")
+          request.setValue(partial.tag, forHTTPHeaderField: "If-Range")
+        }
+        let waiter = Waiter(maximum: maximumBytes, range: resource.range, configuration: configuration,
+          partial: partial)
+        partial = nil
         var response: HTTPURLResponse?
         var failure: Error?
         do {
@@ -115,6 +126,7 @@ final class YlDashProgramResources {
             guard intent.followRedirect(maximum: configuration.maxRedirects) else {
               throw Self.error("network.redirect_limit")
             }
+            canResume = false
             url = next; context = context.child(at: next, redirect: true)
             continue
           }
@@ -143,6 +155,7 @@ final class YlDashProgramResources {
                 retryAfter: response?.value(forHTTPHeaderField: "Retry-After")) else {
           throw failure ?? Self.error("network.response_invalid")
         }
+        if canResume { partial = waiter.takePartialFragment() }
         let until = DispatchTime.now().uptimeNanoseconds + UInt64(max(0, delay)) * 1_000_000
         while DispatchTime.now().uptimeNanoseconds < until {
           try cancellation.throwIfCancelled(); Thread.sleep(forTimeInterval: 0.02)
@@ -165,6 +178,12 @@ final class YlDashProgramResources {
       code: code, message: "DASH resource could not be read within its managed policy.")
   }
 
+  private struct PartialFragment {
+    let bytes: Data
+    let length: Int64
+    let tag: String
+  }
+
   private final class Waiter {
     let condition = NSCondition()
     let maximum: Int
@@ -178,9 +197,24 @@ final class YlDashProgramResources {
     private var finished = false
     private var lastActivity = DispatchTime.now().uptimeNanoseconds
 
-    init(maximum: Int, range: YlDashProgram.Resource.ByteRange?, configuration: YlNetworkConfiguration) {
+    private var tag: String?
+
+    init(maximum: Int, range: YlDashProgram.Resource.ByteRange?, configuration: YlNetworkConfiguration,
+         partial: PartialFragment?) {
       self.maximum = maximum; self.range = range; self.configuration = configuration
+      if let partial {
+        data = partial.bytes; resourceLength = partial.length; tag = partial.tag
+      }
     }
+
+    // Called only after the hop is sealed. A failed reconnect without
+    // headers keeps the already verified prefix for the next attempt.
+    func takePartialFragment() -> PartialFragment? {
+      guard let tag, let length = resourceLength, !data.isEmpty, data.count < length else { return nil }
+      defer { data = Data() }
+      return PartialFragment(bytes: data, length: length, tag: tag)
+    }
+
     func seal() { condition.lock(); finished = true; condition.unlock() }
     func receive(_ event: YlDashResourceEvent) {
       condition.lock(); defer { condition.broadcast(); condition.unlock() }
@@ -201,7 +235,12 @@ final class YlDashProgramResources {
             guard length <= maximum else { throw YlDashProgramResources.error("resource.exhausted") }
             expectedLength = length
           }
-          if let range {
+          if value.statusCode == 206, let tag, let length = resourceLength {
+            guard YlFragmentResume(tag: tag, length: length).accepts(value, offset: Int64(data.count)) else {
+              throw YlDashProgramResources.error("network.range_invalid")
+            }
+            expectedLength = length
+          } else if let range {
             guard value.statusCode == 206,
                   let raw = value.value(forHTTPHeaderField: "Content-Range"), raw.hasPrefix("bytes ") else {
               throw YlDashProgramResources.error("network.range_invalid")
@@ -217,6 +256,9 @@ final class YlDashProgramResources {
             expectedLength = range.length; resourceLength = total
           } else {
             guard value.statusCode == 200 else { throw YlDashProgramResources.error("network.range_invalid") }
+            // If-Range may yield a new full representation. Never splice it.
+            data = Data()
+            tag = YlFragmentResume.strongTag(value)
             resourceLength = expectedLength
           }
         case .body(let bytes):

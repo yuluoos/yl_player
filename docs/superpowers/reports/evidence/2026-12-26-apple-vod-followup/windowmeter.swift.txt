@@ -1,0 +1,74 @@
+import AppKit
+import ScreenCaptureKit
+import CoreMedia
+
+@available(macOS 14.4, *)
+private final class WindowMeter: NSObject, SCStreamOutput, SCStreamDelegate {
+  static let shared = WindowMeter()
+  private var stream: SCStream?
+  @MainActor func start(_ pid: Int32) async {
+    do {
+      guard CGPreflightScreenCaptureAccess() else { print("METER permission missing"); return }
+      for _ in 0..<40 {
+      let content = try await SCShareableContent.excludingDesktopWindows(true, onScreenWindowsOnly: true)
+      guard let own = content.windows.first(where: {
+        $0.owningApplication?.processID == pid && $0.frame.width >= 300
+      }) else { try await Task.sleep(nanoseconds: 50_000_000); continue }
+      let cfg = SCStreamConfiguration()
+      cfg.width = 320; cfg.height = 212
+      cfg.pixelFormat = kCVPixelFormatType_32BGRA
+      cfg.minimumFrameInterval = CMTime(value: 1, timescale: 60)
+      cfg.queueDepth = 5; cfg.showsCursor = false; cfg.capturesAudio = false
+      cfg.ignoreShadowsSingleWindow = true
+      let stream = SCStream(filter: SCContentFilter(desktopIndependentWindow: own), configuration: cfg, delegate: self)
+      self.stream = stream
+      try stream.addStreamOutput(self, type: .screen, sampleHandlerQueue: DispatchQueue(label:"yl.owned.vod.measure"))
+      try await stream.startCapture()
+      print("METER ok", own.frame); fflush(stdout)
+      while NSRunningApplication(processIdentifier: pid)?.isTerminated == false { try await Task.sleep(nanoseconds: 100_000_000) }
+      try? await stream.stopCapture()
+      return
+      }
+      print("METER window missing")
+    } catch { print("METER failed", error) }
+  }
+  func stream(_ stream: SCStream, didStopWithError error: Error) { print("METER stopped",error) }
+  func stream(_ stream: SCStream, didOutputSampleBuffer sample: CMSampleBuffer, of type: SCStreamOutputType) {
+    guard type == .screen, sample.isValid,
+      let attachments = CMSampleBufferGetSampleAttachmentsArray(sample, createIfNecessary:false) as? [[SCStreamFrameInfo:Any]],
+      let info = attachments.first, let status = info[.status] as? Int, status == SCFrameStatus.complete.rawValue,
+      let pixel = CMSampleBufferGetImageBuffer(sample) else { return }
+    CVPixelBufferLockBaseAddress(pixel, .readOnly)
+    defer { CVPixelBufferUnlockBaseAddress(pixel, .readOnly) }
+    guard let base = CVPixelBufferGetBaseAddress(pixel) else { return }
+    let w = CVPixelBufferGetWidth(pixel), h = CVPixelBufferGetHeight(pixel)
+    let pitch = CVPixelBufferGetBytesPerRow(pixel)
+    let bytes = base.assumingMemoryBound(to: UInt8.self)
+    var total = 0, dark = 0, signature: UInt64 = 0
+    for y in 0..<28 {
+      let row = (h/4 + y*h/42) * pitch
+      for x in 0..<48 {
+        let i = row + 4 * (w/10 + x*w/60)
+        let c = max(bytes[i],bytes[i+1],bytes[i+2])
+        total += Int(c)
+        if c < 20 { dark += 1 }
+        signature = signature &* 31 &+ UInt64(c)
+      }
+    }
+    let wallUs = Int64(Date().timeIntervalSince1970 * 1e6)
+    print("FRAME",wallUs,Int64(sample.presentationTimeStamp.seconds * 1e6),dark,total,signature); fflush(stdout)
+  }
+}
+
+@main
+struct Run {
+  static func main() async {
+    _ = NSApplication.shared
+    NSApp.setActivationPolicy(.prohibited)
+    guard #available(macOS 14.4, *) else { return }
+    guard CommandLine.arguments.count == 2, let pid = Int32(CommandLine.arguments[1]) else {
+      print("meter available",CGPreflightScreenCaptureAccess()); return
+    }
+    await WindowMeter.shared.start(pid)
+  }
+}

@@ -46,6 +46,7 @@ final class YlDashProgramBackend: YlPlaybackBackend {
   private var frozenPosition: Int64 = 0
   private var gapClock: YlMediaClock?
   private var frame: YlFrameEnvelope?
+  private var holdingSurface = false
   private var failure: NativePlayerError?
   private var lastStateAt: Int64 = 0
   private var firstFrameSent = false
@@ -260,7 +261,7 @@ final class YlDashProgramBackend: YlPlaybackBackend {
       constraints = context.2; selection = candidate?.prepared.selection ?? context.3; explicitAudio = context.4
       frozenPosition = try target.converted(to: 1_000_000, rounding: .floor)
       failure = nil; transitioning = false; completed = candidate == nil; outputRunning = false
-      frame = nil; gapClock = nil
+      frame = nil; holdingSurface = false; gapClock = nil
       if let candidate, target < candidate.prepared.window.start {
         let gap = YlMediaClock(); gap.seek(to: frozenPosition); gap.setRate(Double(rate), atHostTimeUs: now)
         if active && playing { gap.play(atHostTimeUs: now) }; gapClock = gap
@@ -269,9 +270,13 @@ final class YlDashProgramBackend: YlPlaybackBackend {
     }
     worker.sync { old?.dispose() }
     locked { if pipeline?.video.usesHardwareDecoder != true { decoderLease = nil } }
+    // Commands, timeline gaps and leading video gaps start blank.
+    let keepSurface = expectedEpoch != nil && candidate.map {
+      $0.prepared.window.start == target && $0.prepared.firstVideo.pts <= target
+    } == true
     onMain { [weak self] in
       guard let self, self.locked({ self.epoch == context.1 && !self.disposed }) else { return }
-      self.services.textureOutput.clear()
+      if !keepSurface { self.services.textureOutput.clear() }
       candidate?.setRate(self.locked { self.rate }); candidate?.setVolume(self.locked { self.volume })
       if self.locked({ self.active && self.playing && self.gapClock == nil }) {
         do { try self.startOutput() } catch { self.fail(Self.native(error), epoch: context.1) }
@@ -287,7 +292,7 @@ final class YlDashProgramBackend: YlPlaybackBackend {
   }
   private func startOutput() throws {
     let value = locked { () -> YlDashPeriodPlayback? in
-      guard active, playing, !disposed, !stopped, !completed, !outputRunning else { return nil }
+      guard active, playing, !disposed, !stopped, !completed, !transitioning, !outputRunning else { return nil }
       if let gapClock { gapClock.play(atHostTimeUs: now); outputRunning = true; return nil }
       guard let pipeline else { return nil }
       if pipeline.audio == nil && !pipeline.videoInputDrained && pipeline.videoCoverageEnd <= pipeline.clock.position(atHostTimeUs: now) { return nil }
@@ -319,7 +324,7 @@ final class YlDashProgramBackend: YlPlaybackBackend {
   /// Display callback runs on the platform's presentation thread (main).
   private func tick() {
     let snapshot = locked { () -> (YlDashPeriodPlayback?, Int64, UInt64, Bool)? in
-      guard active, !disposed, !stopped, failure == nil, !completed else { return nil }
+      guard active, !disposed, !stopped, failure == nil, !completed, !transitioning else { return nil }
       let position = positionLocked()
       if let gapClock, let pipeline,
          position >= (try? pipeline.prepared.window.start.converted(to: 1_000_000, rounding: .floor)) ?? .max {
@@ -334,11 +339,6 @@ final class YlDashProgramBackend: YlPlaybackBackend {
         current.pause(); current.clock.seek(to: current.videoCoverageEnd)
         locked { if epoch == expected { outputRunning = false } }
       }
-      let expired = locked { () -> Bool in
-        guard epoch == expected, let frame, position >= frame.ptsUs + frame.durationUs else { return false }
-        self.frame = nil; return true
-      }
-      if expired { services.textureOutput.clear() }
       if position >= (try? current.prepared.window.end.converted(to: 1_000_000, rounding: .floor)) ?? .max {
         finishPeriod(current, epoch: expected); return
       }
@@ -346,7 +346,7 @@ final class YlDashProgramBackend: YlPlaybackBackend {
         let buffer = next.payload as! CVPixelBuffer
         let publishFrame = locked { () -> Bool in
           guard epoch == expected, active, !disposed else { return false }
-          frame = next; return true
+          frame = next; holdingSurface = false; return true
         }
         if publishFrame {
           services.textureOutput.resize(width: CVPixelBufferGetWidth(buffer), height: CVPixelBufferGetHeight(buffer))
@@ -357,6 +357,26 @@ final class YlDashProgramBackend: YlPlaybackBackend {
             publish(.firstFrame(width: CVPixelBufferGetWidth(buffer), height: CVPixelBufferGetHeight(buffer)))
           }
         }
+      } else {
+        // An empty queue during a fragment read is not a timeline gap.
+        // Retire the sample for reads and clock startup, but leave the
+        // display layer intact until a future PTS or EOF confirms a gap.
+        let clear = locked { () -> Bool in
+          guard epoch == expected, active, !disposed else { return false }
+          if let frame, position >= frame.ptsUs + frame.durationUs {
+            self.frame = nil
+            holdingSurface = true
+          }
+          guard holdingSurface else { return false }
+          let drained = current.videoInputDrained
+          if let next = current.scheduler.pendingPTS.first {
+            // The decoder may have queued a due frame since frame(at:).
+            guard next > position + 1 else { return false }
+          } else if !drained { return false }
+          holdingSurface = false
+          return true
+        }
+        if clear { services.textureOutput.clear() }
       }
       #if os(iOS)
       // A second native audio read can block the display callback. The
@@ -372,17 +392,28 @@ final class YlDashProgramBackend: YlPlaybackBackend {
     if now - lastStateAt >= 100_000 { lastStateAt = now; emitState() }
   }
   private func finishPeriod(_ current: YlDashPeriodPlayback, epoch expected: UInt64) {
-    let target: Time? = locked {
-      guard epoch == expected, !transitioning, !completed else { return nil }
-      outputRunning = false; frame = nil; frozenPosition = (try? current.prepared.window.end.converted(to: 1_000_000, rounding: .floor)) ?? frozenPosition
-      if current.prepared.index + 1 == prepared.program.periods.count { completed = true; return nil }
-      transitioning = true; return current.prepared.window.end
+    let boundary = current.prepared.window.end
+    let next = current.prepared.index + 1
+    let hasNext = next < prepared.program.timeline.windows.count
+    let accepted = locked { () -> Bool in
+      guard epoch == expected, !transitioning, !completed, !disposed, !stopped else { return false }
+      outputRunning = false; frame = nil; holdingSurface = false
+      frozenPosition = (try? boundary.converted(to: 1_000_000, rounding: .floor)) ?? frozenPosition
+      completed = !hasNext; transitioning = hasNext
+      return true
     }
-    current.pause(); services.textureOutput.clear(); emitState()
-    if let target {
+    guard accepted else { return }
+    current.pause()
+    // The surface alone holds the previous image during preparation. The
+    // expired frame is no longer readable or eligible for clock startup.
+    if !hasNext || prepared.program.timeline.windows[next].start != boundary {
+      services.textureOutput.clear()
+    }
+    emitState()
+    if hasNext {
       preparation.async { [weak self] in
         guard let self else { return }
-        do { try self.replace(at: target, cancellation: nil, expectedEpoch: expected) }
+        do { try self.replace(at: boundary, cancellation: nil, expectedEpoch: expected) }
         catch { self.fail(Self.native(error), epoch: expected) }
       }
     }
@@ -430,7 +461,7 @@ final class YlDashProgramBackend: YlPlaybackBackend {
       guard !disposed else { return nil }
       frozenPosition = stop ? 0 : positionLocked(); active = false; outputRunning = false; stopped = stopped || stop; disposed = dispose
       pendingToken?.cancel(); pendingToken = nil; token.cancel(); command &+= 1; epoch &+= 1
-      let old = pipeline; pipeline = nil; initialPeriod = nil; gapClock?.stopIsolatedAudioClock(); gapClock = nil; frame = nil
+      let old = pipeline; pipeline = nil; initialPeriod = nil; gapClock?.stopIsolatedAudioClock(); gapClock = nil; frame = nil; holdingSurface = false
       return old
     }
     if DispatchQueue.getSpecific(key: workerKey) == true { old?.dispose() }
@@ -449,6 +480,10 @@ final class YlDashProgramBackend: YlPlaybackBackend {
     }
     if accepted {
       let current = locked { pipeline }; current?.pause()
+      onMain { [weak self] in
+        guard let self, self.locked({ self.epoch == expected && (self.transitioning || self.holdingSurface) }) else { return }
+        self.services.textureOutput.clear()
+      }
       publish(.failure(error)); emitState()
     }
   }

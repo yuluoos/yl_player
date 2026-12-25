@@ -214,6 +214,7 @@ public final class YlOpenedMedia {
     sessionConfiguration: URLSessionConfiguration = .ephemeral,
     onRetry: YlNetworkByteSource.RetryCallback? = nil,
     onSourceCreated: ((YlByteSource) -> Void)? = nil,
+    onDirectHlsManifest: ((Data) -> Void)? = nil,
     byteSourceTransform: ((YlByteSource) -> YlByteSource)? = nil,
     rtmpSourceFactory: ((YlRtmpRequestRecipe) -> YlRtmpByteSource)? = nil
   ) throws {
@@ -263,7 +264,7 @@ public final class YlOpenedMedia {
         request: request,
         capacity: networkBufferBytes,
         sessionConfiguration: sessionConfiguration,
-        onRetry: onRetry
+        onRetry: onRetry, onDirectManifest: onDirectHlsManifest
       )
       onSourceCreated?(source)
       try self.init(byteSource: source, recipe: recipe, container: .hlsMpegTs)

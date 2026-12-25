@@ -7,6 +7,14 @@ import UIKit
 #endif
 
 enum YlAvPlayerStatePolicy {
+  // Leave a one-second margin for segment boundaries. After filling, consume
+  // a third of the reserve before refilling instead of chasing every tick.
+  static func hlsRefillTarget(high: Double, minimum: Double, current: Double, ahead: Double) -> Double {
+    let low = max(minimum, high * 2 / 3)
+    guard low < high - 1 else { return high }
+    return ahead >= high - 1 || (current == low && ahead > low) ? low : high
+  }
+
   static func status(
     wantsToPlay: Bool,
     itemReady: Bool,
@@ -210,7 +218,10 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
     return result
   }
   private func livePlaybackState(_ live: Bool) -> YlNativeLivePlayback? {
+    // A new HLS item has no duration yet. Do not latch the live buffer
+    // policy for an automatic VOD while AVFoundation reads its playlist.
     guard live, let source = lastSource, source.intent != .onDemand,
+          source.isLive || player.currentItem?.status == .readyToPlay,
           source.loadOptions?.bufferStrategy != .bounded,
           source.drm == nil, let url = source.url,
           YlEngineRouter.resolvedFormat(source, url: url) == .hls, dashVideoCatalog == nil else { return nil }
@@ -394,6 +405,10 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
       queue: .main
     ) { [weak self] _ in
       guard let self, self.callbackBinding === binding else { return }
+      if self.firstFrameSent, self.desiredRate > 1, let item = self.player.currentItem,
+         self.isAdaptiveHls, self.playRequested, self.player.timeControlStatus == .playing {
+        self.updateForwardBuffer(item, checkAhead: true)
+      }
       self.emitStateDelta()
     }
     let link = services.makeDisplayDriver { [weak self] in
@@ -598,6 +613,7 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
         message: "Playback speed must be between 0.25 and 4.0.")
     }
     desiredRate = speed
+    if let item = player.currentItem { updateForwardBuffer(item) }
     if player.rate != 0 { player.rate = speed }
   }
   func setVolume(_ volume: Float) throws { try checkAlive(); player.volume = min(max(volume, 0), 1) }
@@ -946,6 +962,38 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
     installItem(asset: asset, positionMs: positionMs)
   }
 
+  private func updateForwardBuffer(_ item: AVPlayerItem, checkAhead: Bool = false) {
+    let policy = effectiveConfiguration
+    var target = policy.preferredForwardBufferDuration
+    if policy.bufferMode == "automatic", policy.maxBufferBytes == nil,
+       policy.network.maxRetries > 0, let source = lastSource, source.kind == .network,
+       source.intent != .live, source.drm == nil, !source.airPlay,
+       source.loadOptions?.bufferStrategy != .bounded,
+       dashVideoCatalog != nil || (isAdaptiveHls && (source.intent == .onDemand ||
+         (item.status == .readyToPlay && item.duration.isNumeric && item.duration.seconds > 0))) {
+      // AVPlayer counts media seconds. Keep one read window of playback in
+      // reserve across a retry, including when alternate audio stalls video.
+      let readWindow = TimeInterval(policy.network.readTimeoutMs) / 1_000
+      // Speed changes during preroll must not inflate the first-frame wait.
+      // Audio-only items can start playback without publishing a picture.
+      if firstFrameSent || (item === player.currentItem && player.timeControlStatus == .playing && item.presentationSize == .zero) {
+        target = min(PlayerConfiguration.smoothBufferSeconds,
+          max(target, readWindow) * max(1, Double(desiredRate)))
+        if checkAhead {
+          let ahead = YlDashAutoRecoveryPolicy.contiguousAhead(position: item.currentTime().seconds,
+            ranges: item.loadedTimeRanges.map { ($0.timeRangeValue.start.seconds, CMTimeRangeGetEnd($0.timeRangeValue).seconds) })
+          target = YlAvPlayerStatePolicy.hlsRefillTarget(high: target, minimum: policy.preferredForwardBufferDuration,
+            current: item.preferredForwardBufferDuration, ahead: ahead)
+        }
+      } else {
+        target = min(target, 2)
+      }
+    } else if checkAhead { return }
+    if item.preferredForwardBufferDuration != target {
+      item.preferredForwardBufferDuration = target
+    }
+  }
+
   private func installItem(asset: AVURLAsset, positionMs: Int64, resumePositionUs: Int64? = nil, anchorRuntimeResume: Bool = false, forceResumeSeek: Bool = false) {
     dashVideoCatalog = hlsResourceLoader?.videoCatalog
     // Empty explicit catalog retains the legacy AV asset-audio path (including
@@ -963,16 +1011,7 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
     boundAudio = YlBoundFlutterProbe.current?.observeAvPlayer(player, item: item)
     #endif
     let effectiveConfiguration = self.effectiveConfiguration
-    var forwardBuffer = effectiveConfiguration.preferredForwardBufferDuration
-    if services.platform == .ios, dashAudioCatalog != nil,
-       effectiveConfiguration.bufferMode == "automatic", effectiveConfiguration.maxBufferBytes == nil,
-       effectiveConfiguration.network.maxRetries > 0 {
-      // A delayed alternate audio segment also holds up buffered video. Cover one
-      // upstream read in automatic mode, within the smooth-playback buffer limit.
-      let readWindow = TimeInterval(effectiveConfiguration.network.readTimeoutMs) / 1_000
-      forwardBuffer = max(forwardBuffer, min(readWindow, PlayerConfiguration.smoothBufferSeconds))
-    }
-    item.preferredForwardBufferDuration = forwardBuffer
+    updateForwardBuffer(item)
     player.automaticallyWaitsToMinimizeStalling = effectiveConfiguration.bufferMode != "lowLatency"
     applyQualityConstraint(qualityConstraint, to: item)
     // HLS may start decoding before asynchronous asset metadata is available.
@@ -1203,6 +1242,7 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
     guard isCurrent(item, generation: generation) else { return }
     switch item.status {
     case .readyToPlay:
+      if lastSource?.intent == .automatic && isAdaptiveHls { updateForwardBuffer(item) }
       if !hasBeenReady {
         hasBeenReady = true
         openDurationMs = elapsedMilliseconds(since: openStartedAt)
@@ -1242,6 +1282,7 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
     case .waitingToPlayAtSpecifiedRate:
       status = "buffering"
     case .playing:
+      if let item = player.currentItem, item.presentationSize == .zero { updateForwardBuffer(item) }
       #if os(iOS)
       liveRefillObservation = nil
       #endif
@@ -1399,6 +1440,7 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
     framePublished = true
     if !firstFrameSent {
       firstFrameSent = true
+      if let item = player.currentItem { updateForwardBuffer(item) }
       firstFrameDurationMs = elapsedMilliseconds(since: openStartedAt)
       let size = hasDashDimensionLimits ? (videoGeometry?.finalDisplaySize ?? .zero) : (player.currentItem?.presentationSize ?? .zero)
       emit(.firstFrame(width: size.width > 0 ? Int(size.width) : nil, height: size.height > 0 ? Int(size.height) : nil))

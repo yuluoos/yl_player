@@ -1,0 +1,1356 @@
+{
+  "macOS": {
+    "tests": [
+      {
+        "test": "RunnerTests.testPerLoadBufferStrategyUsesExistingGoalsWithoutChangingLegacyConfiguration",
+        "status": "passed",
+        "seconds": 0.004
+      },
+      {
+        "test": "YlAppleHlsIntentTests.testRedirectHistorySurvivesRealSessionReconstructionAndFreshLoadResetsIntent",
+        "status": "passed",
+        "seconds": 0.337
+      },
+      {
+        "test": "YlAppleHlsIntentTests.testUnknownInspectionStrippingSurvivesHlsRefinement",
+        "status": "passed",
+        "seconds": 0.012
+      },
+      {
+        "test": "YlAppleHlsProbeTests.testAutomaticHlsUsesVodBufferOnceDurationIsKnown",
+        "status": "passed",
+        "seconds": 0.15
+      },
+      {
+        "test": "YlAppleHlsProbeTests.testDeclaredLiveHlsCommitsBeforeTheFirstManifestResponse",
+        "status": "passed",
+        "seconds": 0.016
+      },
+      {
+        "test": "YlAppleHlsProbeTests.testH264ProbeCleanupCommitsAvPlayerAndReachesReady",
+        "status": "passed",
+        "seconds": 0.069
+      },
+      {
+        "test": "YlAppleHlsProbeTests.testHeaderedLiveHlsPublishesActualOriginTraffic",
+        "status": "passed",
+        "seconds": 1.014
+      },
+      {
+        "test": "YlAppleHlsProbeTests.testLiveHlsKeepsAvPlayerRoute",
+        "status": "passed",
+        "seconds": 0.021
+      },
+      {
+        "test": "YlAppleHlsProbeTests.testStopDuringHlsProbeUnblocksNextLoad",
+        "status": "passed",
+        "seconds": 0.061
+      },
+      {
+        "test": "YlDashProgramNativeTests.testExactProgramParserPreservesPTOAndOverlap",
+        "status": "passed",
+        "seconds": 0.004
+      },
+      {
+        "test": "YlDashProgramNativeTests.testManagedFragmentNeverCombinesDifferentRepresentations",
+        "status": "passed",
+        "seconds": 0.003
+      },
+      {
+        "test": "YlDashProgramNativeTests.testManagedFragmentResumesAfterTwoDropsAndFailedReconnect",
+        "status": "passed",
+        "seconds": 0.001
+      },
+      {
+        "test": "YlDashProgramNativeTests.testManagedTransportReadsExactRangeAndRetainsPayloadBudget",
+        "status": "passed",
+        "seconds": 0.006
+      },
+      {
+        "test": "YlDashProgramNativeTests.testManagedTransportRejectsWholeResponseToRangeWithoutRetry",
+        "status": "passed",
+        "seconds": 0.003
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testActiveDashPlayDoesNotRefetchOrCancelPendingCandidate",
+        "status": "passed",
+        "seconds": 0.045
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testActiveHeaderedHlsPlayDoesNotRefetchOrCancelPendingCandidate",
+        "status": "passed",
+        "seconds": 0.029
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testActualMPDRedirectCrossOriginReturnAndProxyRangesNeverRestoreCredentials",
+        "status": "passed",
+        "seconds": 0.02
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testActualOwnedDashAdaptiveObservation",
+        "status": "passed",
+        "seconds": 0.102
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testAdaptiveVodPreservesWallClockReserveWhenSpeedChanges",
+        "status": "passed",
+        "seconds": 0.016
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testAutomaticRecoveryCandidateBudgetAndSafety",
+        "status": "passed",
+        "seconds": 0.001
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testAutomaticRecoveryCannotReserveUnderDimensionCapsOrFixedSelection",
+        "status": "passed",
+        "seconds": 0.001
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testAutomaticRecoveryExplainsUntriggeredWindows",
+        "status": "passed",
+        "seconds": 0.001
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testAutomaticReplacementFailedLandingCannotPublishWrongTimeline",
+        "status": "passed",
+        "seconds": 0.022
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testAutomaticUserSeekBlocksOldFramesUntilLatestLanding",
+        "status": "passed",
+        "seconds": 0.008
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testCandidateDiscardDoesNotCancelTransferredSessionAndNamespacesDiffer",
+        "status": "passed",
+        "seconds": 0.004
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testCandidateMetadataPreparationRejectsExpiredAndFailedAssets",
+        "status": "passed",
+        "seconds": 2.01
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testCatalogBackendSubMillisecondBoundaryAndInvalidClockAreSafe",
+        "status": "passed",
+        "seconds": 0.017
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testCatalogFollowsMeasuredProgramTimeAndPeriodicPublication",
+        "status": "passed",
+        "seconds": 0.009
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testCatalogLoaderSnapshotSurvivesCancellationWhilePrivateSnapshotClears",
+        "status": "passed",
+        "seconds": 0.003
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testCatalogMetadataIsolationOrdinarySourceAndSavedPositionRestoration",
+        "status": "passed",
+        "seconds": 0.016
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testCatalogRetainedReplacementRestoreSeeksExactFractionalBoundary",
+        "status": "passed",
+        "seconds": 0.005
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testCatalogSeekUsesActualLandingAndRetiredCompletionCannotPublish",
+        "status": "passed",
+        "seconds": 0.007
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testCatalogStagedLoaderRestoreSeeksExactFractionalBoundary",
+        "status": "passed",
+        "seconds": 0.01
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testCommittedMediaFailureRetainsCredentialHistoryThroughRestorationAndFreshLoad",
+        "status": "passed",
+        "seconds": 0.103
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testConfirmedCapsFrameFailureCannotBecomeSilentAfterSeek",
+        "status": "passed",
+        "seconds": 0.01
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testCoordinatorKeepsDashSessionOnInvalidReplacementAndRebuildsPrivateAssetOnResume",
+        "status": "passed",
+        "seconds": 0.049
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testCredentialCommitFenceOrdersInstallationAndBackgroundStripping",
+        "status": "passed",
+        "seconds": 0.056
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testCredentialFenceCoversActualDashBackendItemInstallation",
+        "status": "passed",
+        "seconds": 0.068
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testCredentialRevisionIsConcurrentIdempotentAndLoadScoped",
+        "status": "passed",
+        "seconds": 0.001
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testCrossOriginBaseURLReturnSeedsStickyContext",
+        "status": "passed",
+        "seconds": 0.005
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testDashVodUsesPlaybackRateWhenInstallingPreparedItem",
+        "status": "passed",
+        "seconds": 0.01
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testDelayedItemReadinessPreservesAcknowledgedPause",
+        "status": "passed",
+        "seconds": 0.22
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testDeviceCaptureRequiresExplicitOwnedPrivateURL",
+        "status": "passed",
+        "seconds": 0.002
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testDiscardReleasesPrivateRegistryLoaderAndOpaqueRetention",
+        "status": "passed",
+        "seconds": 0.006
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testExtremeNativeTimeoutsKeepProxyAndPreflightUsable",
+        "status": "passed",
+        "seconds": 0.024
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testFailedPreparationAndRevokedTicketNeverRefundSourceBudget",
+        "status": "passed",
+        "seconds": 0.001
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testFixedAutomaticInstallationFailureRetainsTruthfulModeAndReleasesSpare",
+        "status": "passed",
+        "seconds": 0.014
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testFixedFrameCannotPublishAfterFallbackRetiresItsItem",
+        "status": "passed",
+        "seconds": 0.008
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testFixedLeaseRollbackRebuildsSpareAndNaturalPeriodFallback",
+        "status": "passed",
+        "seconds": 0.027
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testFixedOutputRejectsFuturePeriodAndContradictoryPixelsBeforePublication",
+        "status": "passed",
+        "seconds": 0.01
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testFixedRecoveryFailureAndTimeoutSurfaceSafeFailureWithoutAuto",
+        "status": "passed",
+        "seconds": 5.228
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testFixedSelectionConfirmedLandingFallbackIsStickyAndRestorationRetainsPolicy",
+        "status": "passed",
+        "seconds": 0.036
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testFixedSelectionHostProjectsHighAndKeepsFullCatalog",
+        "status": "passed",
+        "seconds": 0.042
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testFixedSelectionPreparationReconcilesLatestPeriodAndTransportIntent",
+        "status": "passed",
+        "seconds": 0.029
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testFixedSelectionSharesCapsSupersessionAndLifecycleCancellation",
+        "status": "passed",
+        "seconds": 0.119
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testFixedSelectionTransfersLatestUnlandedSeekAndRejectsRetiredCompletions",
+        "status": "passed",
+        "seconds": 0.085
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testHalfClosedClientReceivesCompleteDirectAndProxyResponses",
+        "status": "passed",
+        "seconds": 0.111
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testHeaderedHlsRestoreKeepsLatestPreferencesWhileNewLoadKeepsCapturedTuple",
+        "status": "passed",
+        "seconds": 0.076
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testHeldBodyServerHandlesSplitHeadersAndContinuesUntilPeerEOF",
+        "status": "passed",
+        "seconds": 0.216
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testInactiveBackendCannotRegainPlaybackIntentFromDelayedPlayerRate",
+        "status": "passed",
+        "seconds": 0.004
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testIndexedPreflightBudgetRejectsBeforeFetchingIndex",
+        "status": "passed",
+        "seconds": 0.005
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testIndexedPreflightCancellationStopsPendingIndexAndCannotPublish",
+        "status": "passed",
+        "seconds": 0.01
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testIndexedPreflightRejectsIndexOutsideResourceAndNonRandomAccess",
+        "status": "passed",
+        "seconds": 0.006
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testIndexedPreflightRejectsWrongRangesWholeFilesAndTruncatedBodies",
+        "status": "passed",
+        "seconds": 0.009
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testIndexedPreflightRequestsExactRangeAndSnapshotReprojectsWithoutNetwork",
+        "status": "passed",
+        "seconds": 0.004
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testIndexedRangeAtInt64EndRejectsWithoutArithmeticTrap",
+        "status": "passed",
+        "seconds": 0.002
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testIndexedRedirectCrossOriginReturnKeepsRangeAndStripsCredentials",
+        "status": "passed",
+        "seconds": 0.008
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testIndexedRedirectLoopIsBounded",
+        "status": "passed",
+        "seconds": 0.007
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testLargeExpandedRegistryFailsAndReleasesLoaderRetention",
+        "status": "passed",
+        "seconds": 1.58
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testLiveEdgeRestorationPreservesExplicitAndIndefiniteLiveBehavior",
+        "status": "passed",
+        "seconds": 0.004
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testLoadCapsDropActualOversizedBufferBeforeDirectReturnAndPublication",
+        "status": "passed",
+        "seconds": 0.01
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testLoadCapsExactPixelBoundaryPublishesAndBackendRejectsChangedTuple",
+        "status": "passed",
+        "seconds": 0.004
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testLoadCapsLateMetadataCannotRotatePublishedPixelsBeyondCapsOrErasePAR",
+        "status": "passed",
+        "seconds": 0.017
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testLoadCapsLegacyNilOptionsCaptureOnMainAndPendingRestorationRejectsChanges",
+        "status": "passed",
+        "seconds": 0.078
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testLoadCapsLoaderRejectsIneligibleCandidateBeforePublishingAssetAndRedactsErrors",
+        "status": "passed",
+        "seconds": 0.004
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testLoadCapsPixelAspectRatioRejectsAndRetiredFailureCannotPoisonNewItem",
+        "status": "passed",
+        "seconds": 0.012
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testLoadCapsRetainedDashCannotVetoLegacyMp4AfterFallbackChangesAcceptedTuple",
+        "status": "passed",
+        "seconds": 0.159
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testLoadCapsRuntimeMutationFailsBeforeAcceptedIntentAndSurvivesRestore",
+        "status": "passed",
+        "seconds": 0.041
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testLoaderCancellationCannotInvalidateSessionDuringTaskAdmission",
+        "status": "passed",
+        "seconds": 0.158
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testMetadataPreparationRejectsDeniedIntentAndTaskCancellation",
+        "status": "passed",
+        "seconds": 0.004
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testMetadataPreparationReleasesRequestsWhenIntentIsRevoked",
+        "status": "passed",
+        "seconds": 0.014
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testMissingRecoveryLandingCallbackFailsWithinConfiguredReadTimeout",
+        "status": "passed",
+        "seconds": 1.501
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testPreflightCancellationUnblocksAndCannotPublishLateAsset",
+        "status": "passed",
+        "seconds": 0.005
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testPreflightCreatesPrivateMasterAndProxiesAllMediaWithoutCredentials",
+        "status": "passed",
+        "seconds": 0.007
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testPreparedRecoveryCandidateSharesCredentialStrippingAcrossRedirect",
+        "status": "passed",
+        "seconds": 0.059
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testPrerollCandidateAbortsExpiredDeniedAndRevokedIntent",
+        "status": "passed",
+        "seconds": 2.029
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testPrerollCandidateCreatesFreshItemAndCancelsAfterRealReadiness",
+        "status": "passed",
+        "seconds": 0.327
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testPrerollPreparationCancelsAfterSeekAndPrerollAreIssued",
+        "status": "passed",
+        "seconds": 0.119
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testPrerollRevalidatesIntentAndDeadlineAfterAsyncReadyCommand",
+        "status": "passed",
+        "seconds": 2.343
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testProductionLoadCommitsRecoveryBudgetBeforeReturningAndFailureKeepsIt",
+        "status": "passed",
+        "seconds": 0.028
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testProductionRecoveryBudgetUsesCommittedSessionNotReusedRequestLabel",
+        "status": "passed",
+        "seconds": 0.001
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testProductionRecoveryCancellationKeepsBackoffAndSourceBudget",
+        "status": "passed",
+        "seconds": 0.001
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testProductionRecoveryControllerCancelsHeldCandidateAndPreservesBudget",
+        "status": "passed",
+        "seconds": 0.004
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testProductionRecoveryControllerCommitsWithinPreparationDeadline",
+        "status": "passed",
+        "seconds": 0.001
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testProductionRecoveryHighProofRequiresConsecutivePublishedFrames",
+        "status": "passed",
+        "seconds": 0.001
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testProductionRecoveryKeepsBufferedItemWhenLastTransferPredatesPreparation",
+        "status": "passed",
+        "seconds": 0.001
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testProductionRecoveryNeedsHighHistoryProgressRequestsAndNaturalHighCancels",
+        "status": "passed",
+        "seconds": 0.001
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testProductionRecoveryRejectsCounterRegressionInWindowBackoffAndCommit",
+        "status": "passed",
+        "seconds": 0.001
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testProductionRecoveryRejectsShortOldOrUninstalledHighProof",
+        "status": "passed",
+        "seconds": 0.001
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testProductionRecoveryRejectsStaleUnsafeAndExpiredCommit",
+        "status": "passed",
+        "seconds": 0.001
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testProductionRecoveryRenewsOnceAfterPublishedHighAndStopsAtFour",
+        "status": "passed",
+        "seconds": 0.001
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testProductionRecoveryUsesDynamicBandwidthAndTwoWindows",
+        "status": "passed",
+        "seconds": 0.001
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testProxyBoundarySnapshotTracksRealRequestAndCancellationWithoutResourceIdentity",
+        "status": "passed",
+        "seconds": 0.006
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testProxyCancellationCannotInvalidateSessionDuringTaskAdmission",
+        "status": "passed",
+        "seconds": 0.161
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testProxyCancellationCauseIsFixedBeforeDeferredObserverDelivery",
+        "status": "passed",
+        "seconds": 0.002
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testProxyDeadlineReclaimsSilentClosedAndNonReadingClients",
+        "status": "passed",
+        "seconds": 4.17
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testProxyErrorSourceFreezesBeforeLateCallbackAndTaskSettlement",
+        "status": "passed",
+        "seconds": 0.003
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testProxyPreparedCancellationStillWaitsForTaskSettlement",
+        "status": "passed",
+        "seconds": 0.002
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testProxyRequestTimingCorrelatesOwnedServerWithoutResourceIdentity",
+        "status": "passed",
+        "seconds": 0.013
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testProxyRequestTimingRecordsRealCancellationBeforeUpstreamResponse",
+        "status": "passed",
+        "seconds": 0.623
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testProxyRequestTimingRetainsTerminalOwnershipUntilObserverReturns",
+        "status": "passed",
+        "seconds": 0.019
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testProxyRequestTimingSealsCancellationAndIgnoresLateSendCompletion",
+        "status": "passed",
+        "seconds": 0.001
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testProxyResetRecordsRealLoopbackErrorAndReclaimsTask",
+        "status": "passed",
+        "seconds": 0.007
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testProxyResourceTokenIsStableOnlyWithinOneProxy",
+        "status": "passed",
+        "seconds": 0.023
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testProxyTransactionDurationPreservesUnavailableAndInvalidDates",
+        "status": "passed",
+        "seconds": 0.001
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testProxyTransactionsPreserveMissingResponseDatesAfterOwnedConnectionClose",
+        "status": "passed",
+        "seconds": 0.01
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testPublicLoadCredentialHistorySurvivesRollbackAndResetsOnlyOnCommit",
+        "status": "passed",
+        "seconds": 0.05
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testPublicTransportRevisionOnlyAdvancesForAcknowledgedCommands",
+        "status": "passed",
+        "seconds": 0.047
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testQueuedCancellationPreservesUnknownConnectionWithoutInventingServerReceipt",
+        "status": "passed",
+        "seconds": 1.071
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testQueuedHalfClosedRequestReceivesResponseAfterSlotRelease",
+        "status": "passed",
+        "seconds": 2.027
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testRecoveryCommitRefusalKeepsOldOutputAndSecondAttemptBudget",
+        "status": "passed",
+        "seconds": 0.028
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testRecoveryCredentialRevisionRevokesTicketAndPreservesBudget",
+        "status": "passed",
+        "seconds": 0.001
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testRecoveryDeadlineUsesExistingConfigurationAndLeavesOrdinarySeekUnchanged",
+        "status": "passed",
+        "seconds": 0.041
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testRecoveryLandingDeadlineOnlyCurrentOperationCanFail",
+        "status": "passed",
+        "seconds": 0.091
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testRecoveryTicketRejectsAcknowledgedIntentRevisionWithoutItemChange",
+        "status": "passed",
+        "seconds": 0.001
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testRecreatedLoaderRetainsStrippingWithoutStrippingSyntheticOrigin",
+        "status": "passed",
+        "seconds": 0.005
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testRegistryMissAndWrongKindNeverReachNetworkOrRedirect",
+        "status": "passed",
+        "seconds": 0.003
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testRetiredRecoveryLandingCannotFailLaterIntentOrLifecycle",
+        "status": "passed",
+        "seconds": 0.04
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testRetiredSourceDeadlineCannotCancelFreshSourceRecovery",
+        "status": "passed",
+        "seconds": 0.002
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testRoot403IsSafeAndMalformedOrOversizedMPDFailBeforeAsset",
+        "status": "passed",
+        "seconds": 0.006
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testRuntimeCapsClearRestoresAcceptedOriginalWithoutRefetch",
+        "status": "passed",
+        "seconds": 0.065
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testRuntimeCapsCommitSamplesLatestExactTimeAndPauseAndFreezesPendingSeek",
+        "status": "passed",
+        "seconds": 0.037
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testRuntimeCapsSupersedingNoOpAndLifecycleCancelPendingExactlyOnce",
+        "status": "passed",
+        "seconds": 0.144
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testRuntimeCapsTransfersLatestUnlandedSeekAndRejectsRetiredCompletions",
+        "status": "passed",
+        "seconds": 0.113
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testRuntimeMetadataBeforeHeldResumeKeepsAudioSelectionRotationAndReadiness",
+        "status": "passed",
+        "seconds": 0.054
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testRuntimeSnapshotKeepsOriginalEffectiveURLAndClearsCancelledLoaderOwnership",
+        "status": "passed",
+        "seconds": 0.005
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testSameDashCandidateRevocationCancelsPartiallyReceivedUpstream",
+        "status": "passed",
+        "seconds": 0.09
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testSameSessionAutomaticReplacementRetainsFrameOnlyWithoutChangedIntent",
+        "status": "passed",
+        "seconds": 0.05
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testSeekRevisionRejectsInFlightRasterCopyAndStaleFixedFailure",
+        "status": "passed",
+        "seconds": 0.02
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testStopDuringMPDPreflightAllowsNewLoadAndIgnoresLateResponse",
+        "status": "passed",
+        "seconds": 0.144
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testTriggeredFaultRequiresPublishedHighBaselineAfterInstall",
+        "status": "passed",
+        "seconds": 0.002
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testVirtualManifestRangesClampHugeLengthAndUseCurrentOffset",
+        "status": "passed",
+        "seconds": 0.004
+      },
+      {
+        "test": "YlDashSampleSourceNativeTests.testActualDecodedPCMClipsExactlyThreePointFiveSecondsAndKeepsBothToneMarkers",
+        "status": "passed",
+        "seconds": 0.093
+      },
+      {
+        "test": "YlDashSampleSourceNativeTests.testAudioFragmentKeepsTwentySecondOffsetAndNegativePriming",
+        "status": "passed",
+        "seconds": 0.011
+      },
+      {
+        "test": "YlDashSampleSourceNativeTests.testAudioTimelineSchedulesExactBoundedSilenceAndOriginalPCM",
+        "status": "passed",
+        "seconds": 0.072
+      },
+      {
+        "test": "YlDashSampleSourceNativeTests.testCancelledFragmentDoesNotYieldAnotherPacket",
+        "status": "passed",
+        "seconds": 0.002
+      },
+      {
+        "test": "YlDashSampleSourceNativeTests.testContinuousFramesAndDelayedPeriodDoNotClearTheSurface",
+        "status": "passed",
+        "seconds": 3.929
+      },
+      {
+        "test": "YlDashSampleSourceNativeTests.testManagedProgramCursorLoadsIndependentPTOThroughActualTransport",
+        "status": "passed",
+        "seconds": 0.015
+      },
+      {
+        "test": "YlDashSampleSourceNativeTests.testMappedVideoActuallyDecodesRedFrameAtProgramZero",
+        "status": "passed",
+        "seconds": 0.01
+      },
+      {
+        "test": "YlDashSampleSourceNativeTests.testPCMClipPreservesSamplesAndAllocationAtFractionalBoundaries",
+        "status": "passed",
+        "seconds": 0.001
+      },
+      {
+        "test": "YlDashSampleSourceNativeTests.testPeriodUsesOutputClockAndRevokesItOnGraphInvalidation",
+        "status": "passed",
+        "seconds": 0.047
+      },
+      {
+        "test": "YlDashSampleSourceNativeTests.testProgramAbsoluteFragmentOffsetsSurviveManagedSegmentBaseAndListRanges",
+        "status": "passed",
+        "seconds": 8.435
+      },
+      {
+        "test": "YlDashSampleSourceNativeTests.testProgramAcceptedVideoFamilySurvivesDeactivationAndEndSeek",
+        "status": "passed",
+        "seconds": 0.216
+      },
+      {
+        "test": "YlDashSampleSourceNativeTests.testProgramAudioIdentitySurvivesCatalogAddition",
+        "status": "passed",
+        "seconds": 4.256
+      },
+      {
+        "test": "YlDashSampleSourceNativeTests.testProgramAudioLeadingAndInternalGapsDoNotCompressVideoTime",
+        "status": "passed",
+        "seconds": 10.99
+      },
+      {
+        "test": "YlDashSampleSourceNativeTests.testProgramBackendClipsThreePointFiveAndSeeksOriginalClock",
+        "status": "passed",
+        "seconds": 3.902
+      },
+      {
+        "test": "YlDashSampleSourceNativeTests.testProgramBackendIndependentPTOAndNaturalPeriods",
+        "status": "passed",
+        "seconds": 22.352
+      },
+      {
+        "test": "YlDashSampleSourceNativeTests.testProgramBackendPlaysAndClipsActualHalfSecond",
+        "status": "passed",
+        "seconds": 0.972
+      },
+      {
+        "test": "YlDashSampleSourceNativeTests.testProgramCancelledCandidateCannotChangeCatalogOrAcceptedOutput",
+        "status": "passed",
+        "seconds": 0.164
+      },
+      {
+        "test": "YlDashSampleSourceNativeTests.testProgramCompletedPlayHonorsCommandCancellationDuringReload",
+        "status": "passed",
+        "seconds": 0.942
+      },
+      {
+        "test": "YlDashSampleSourceNativeTests.testProgramCrossCodecResolutionAndBackwardSeekPublishRealHEVCPixels",
+        "status": "passed",
+        "seconds": 3.801
+      },
+      {
+        "test": "YlDashSampleSourceNativeTests.testProgramFailedCandidatePreservesVideoFamilyForRestoration",
+        "status": "passed",
+        "seconds": 0.181
+      },
+      {
+        "test": "YlDashSampleSourceNativeTests.testProgramMissingExplicitAudioRejectsCandidateWithoutReplacingAcceptedTrack",
+        "status": "passed",
+        "seconds": 2.39
+      },
+      {
+        "test": "YlDashSampleSourceNativeTests.testProgramNativeJointBaseline",
+        "status": "passed",
+        "seconds": 92.549
+      },
+      {
+        "test": "YlDashSampleSourceNativeTests.testProgramSameCodecResolutionChangeAndCapsRemainAuthoritative",
+        "status": "passed",
+        "seconds": 6.49
+      },
+      {
+        "test": "YlDashSampleSourceNativeTests.testProgramSeekIntoDeclaredEmptyTailCompletesWithoutInventingSamples",
+        "status": "passed",
+        "seconds": 0.651
+      },
+      {
+        "test": "YlDashSampleSourceNativeTests.testProgramVideoOnlyWaitsForActualCoverageAndResumesAfterDelayedFragment",
+        "status": "passed",
+        "seconds": 5.591
+      },
+      {
+        "test": "YlDashSampleSourceNativeTests.testPublicProgramLoadCommandsAndManagedPolicy",
+        "status": "passed",
+        "seconds": 1.328
+      },
+      {
+        "test": "YlDashSampleSourceNativeTests.testSparseFragmentKeepsAbsoluteOffsetsAboveFourGiBWithoutAllocatingHole",
+        "status": "passed",
+        "seconds": 0.005
+      },
+      {
+        "test": "YlDashSampleSourceNativeTests.testVideoFragmentKeepsOriginalTenSecondTicksAndPacketOwnership",
+        "status": "passed",
+        "seconds": 0.003
+      },
+      {
+        "test": "YlEngineAssessmentTests.testBoundedPlanRequiresCompleteValidDurationsAndSoleByteBoundary",
+        "status": "passed",
+        "seconds": 0.003
+      },
+      {
+        "test": "YlEngineAssessmentTests.testCompletePolicyRouteMatrixEnablesEnforcedManagedBufferAndHardwareRoutes",
+        "status": "passed",
+        "seconds": 0.004
+      },
+      {
+        "test": "YlEngineAssessmentTests.testCustomCredentialsAndOrdinaryHeadersRequireControlledRoutes",
+        "status": "passed",
+        "seconds": 0.002
+      },
+      {
+        "test": "YlEngineAssessmentTests.testDashInspectsManagedAndHardwareButRejectsBoundedLiveAndLocal",
+        "status": "passed",
+        "seconds": 0.001
+      },
+      {
+        "test": "YlEngineAssessmentTests.testHeaderedProgressiveInspectionAndExistingRouteBoundaries",
+        "status": "passed",
+        "seconds": 0.001
+      },
+      {
+        "test": "YlEngineAssessmentTests.testInspectedCodecAndHardwareEvidenceAreRequiredBeforeGuarantee",
+        "status": "passed",
+        "seconds": 0.002
+      },
+      {
+        "test": "YlEngineAssessmentTests.testProgressiveStrictPoliciesUseOwnedSamplesAndKeepHardwareUnprovenUntilPrepared",
+        "status": "passed",
+        "seconds": 0.001
+      },
+      {
+        "test": "YlEngineAssessmentTests.testStaticNetworkDashRequiresPrivateManifestInspection",
+        "status": "passed",
+        "seconds": 0.001
+      },
+      {
+        "test": "YlEngineAssessmentTests.testUnknownFormatInspectionIsBoundedAndRefinedPolicyStillRejects",
+        "status": "passed",
+        "seconds": 0.006
+      },
+      {
+        "test": "YlMacosAvPlayerStateTests.testFailureDiagnosticDoesNotExposeNSErrorUserInfo",
+        "status": "passed",
+        "seconds": 0.001
+      },
+      {
+        "test": "YlMacosAvPlayerStateTests.testFailureGateCoalescesCallbacksForOneItem",
+        "status": "passed",
+        "seconds": 0.001
+      },
+      {
+        "test": "YlMacosAvPlayerStateTests.testInternalPauseWithPlaybackIntentStillTimesOutAfterFirstFrame",
+        "status": "passed",
+        "seconds": 0.001
+      },
+      {
+        "test": "YlMacosAvPlayerStateTests.testPlayIntentReportsBufferingUntilRateStarts",
+        "status": "passed",
+        "seconds": 0.001
+      },
+      {
+        "test": "YlMacosAvPlayerStateTests.testReadyWithoutPlayIntentReportsPaused",
+        "status": "passed",
+        "seconds": 0.001
+      },
+      {
+        "test": "YlMacosAvPlayerStateTests.testStallWatchdogCancelsPendingFailureWhenPlaybackRecovers",
+        "status": "passed",
+        "seconds": 0.002
+      },
+      {
+        "test": "YlMacosAvPlayerStateTests.testStallWatchdogKeepsOriginalFirstFrameDeadlineAcrossRefreshes",
+        "status": "passed",
+        "seconds": 0.002
+      },
+      {
+        "test": "YlMacosAvPlayerStateTests.testStallWatchdogReportsFirstFrameTimeoutBeforeAnyFrameRenders",
+        "status": "passed",
+        "seconds": 0.001
+      },
+      {
+        "test": "YlMacosAvPlayerStateTests.testStallWatchdogReportsRebufferTimeoutAfterFirstFrame",
+        "status": "passed",
+        "seconds": 0.001
+      },
+      {
+        "test": "YlMacosAvPlayerStateTests.testStartedRateReportsPlaying",
+        "status": "passed",
+        "seconds": 0.002
+      },
+      {
+        "test": "YlMacosAvPlayerStateTests.testTerminalPlaybackCannotRearmStallTimeoutOnDelayedPause",
+        "status": "passed",
+        "seconds": 0.001
+      },
+      {
+        "test": "YlMacosAvPlayerStateTests.testUserPauseCancelsInternalPauseTimeout",
+        "status": "passed",
+        "seconds": 0.001
+      }
+    ],
+    "errors": [],
+    "activationDiagnostics": []
+  },
+  "macOS-repeat": {
+    "tests": [
+      {
+        "test": "YlAppleHlsProbeTests.testAutomaticHlsUsesVodBufferOnceDurationIsKnown",
+        "status": "passed",
+        "seconds": 0.543
+      },
+      {
+        "test": "YlAppleHlsProbeTests.testAutomaticHlsUsesVodBufferOnceDurationIsKnown",
+        "status": "passed",
+        "seconds": 0.072
+      },
+      {
+        "test": "YlAppleHlsProbeTests.testAutomaticHlsUsesVodBufferOnceDurationIsKnown",
+        "status": "passed",
+        "seconds": 0.065
+      },
+      {
+        "test": "YlDashSampleSourceNativeTests.testContinuousFramesAndDelayedPeriodDoNotClearTheSurface",
+        "status": "passed",
+        "seconds": 3.967
+      },
+      {
+        "test": "YlDashSampleSourceNativeTests.testContinuousFramesAndDelayedPeriodDoNotClearTheSurface",
+        "status": "passed",
+        "seconds": 3.862
+      },
+      {
+        "test": "YlDashSampleSourceNativeTests.testContinuousFramesAndDelayedPeriodDoNotClearTheSurface",
+        "status": "passed",
+        "seconds": 3.873
+      }
+    ],
+    "errors": [],
+    "activationDiagnostics": []
+  },
+  "iOS-simulator": {
+    "tests": [
+      {
+        "test": "RunnerTests.testPerLoadBufferStrategyUsesExistingGoalsWithoutChangingLegacyConfiguration",
+        "status": "passed",
+        "seconds": 0.005
+      },
+      {
+        "test": "YlAppleHlsIntentTests.testRedirectHistorySurvivesRealSessionReconstructionAndFreshLoadResetsIntent",
+        "status": "passed",
+        "seconds": 8.056
+      },
+      {
+        "test": "YlAppleHlsIntentTests.testUnknownInspectionStrippingSurvivesHlsRefinement",
+        "status": "passed",
+        "seconds": 0.646
+      },
+      {
+        "test": "YlAppleHlsProbeTests.testAutomaticHlsUsesVodBufferOnceDurationIsKnown",
+        "status": "passed",
+        "seconds": 0.705
+      },
+      {
+        "test": "YlAppleHlsProbeTests.testDeclaredLiveHlsCommitsBeforeTheFirstManifestResponse",
+        "status": "passed",
+        "seconds": 0.135
+      },
+      {
+        "test": "YlAppleHlsProbeTests.testH264ProbeCleanupCommitsAvPlayerAndReachesReady",
+        "status": "passed",
+        "seconds": 0.345
+      },
+      {
+        "test": "YlAppleHlsProbeTests.testHeaderedLiveHlsPublishesActualOriginTraffic",
+        "status": "passed",
+        "seconds": 1.015
+      },
+      {
+        "test": "YlAppleHlsProbeTests.testLiveHlsKeepsAvPlayerRoute",
+        "status": "passed",
+        "seconds": 0.017
+      },
+      {
+        "test": "YlAppleHlsProbeTests.testStopDuringHlsProbeUnblocksNextLoad",
+        "status": "passed",
+        "seconds": 0.622
+      },
+      {
+        "test": "YlDashProgramNativeTests.testExactProgramParserPreservesPTOAndOverlap",
+        "status": "passed",
+        "seconds": 0.031
+      },
+      {
+        "test": "YlDashProgramNativeTests.testManagedFragmentNeverCombinesDifferentRepresentations",
+        "status": "passed",
+        "seconds": 0.015
+      },
+      {
+        "test": "YlDashProgramNativeTests.testManagedFragmentResumesAfterTwoDropsAndFailedReconnect",
+        "status": "passed",
+        "seconds": 0.001
+      },
+      {
+        "test": "YlDashProgramNativeTests.testManagedTransportReadsExactRangeAndRetainsPayloadBudget",
+        "status": "passed",
+        "seconds": 0.038
+      },
+      {
+        "test": "YlDashProgramNativeTests.testManagedTransportRejectsWholeResponseToRangeWithoutRetry",
+        "status": "passed",
+        "seconds": 0.157
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testActiveHeaderedHlsPlayDoesNotRefetchOrCancelPendingCandidate",
+        "status": "passed",
+        "seconds": 0.394
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testAdaptiveVodPreservesWallClockReserveWhenSpeedChanges",
+        "status": "passed",
+        "seconds": 0.015
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testCatalogFollowsMeasuredProgramTimeAndPeriodicPublication",
+        "status": "passed",
+        "seconds": 0.047
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testDashVodUsesPlaybackRateWhenInstallingPreparedItem",
+        "status": "passed",
+        "seconds": 0.008
+      },
+      {
+        "test": "YlDashResourceLoaderTests.testDelayedItemReadinessPreservesAcknowledgedPause",
+        "status": "passed",
+        "seconds": 0.309
+      },
+      {
+        "test": "YlDashSampleSourceNativeTests.testContinuousFramesAndDelayedPeriodDoNotClearTheSurface",
+        "status": "failed",
+        "seconds": 0.868
+      },
+      {
+        "test": "YlDashSampleSourceNativeTests.testProgramBackendIndependentPTOAndNaturalPeriods",
+        "status": "failed",
+        "seconds": 0.077
+      },
+      {
+        "test": "YlDashSampleSourceNativeTests.testProgramSeekIntoDeclaredEmptyTailCompletesWithoutInventingSamples",
+        "status": "failed",
+        "seconds": 0.087
+      },
+      {
+        "test": "YlDashSampleSourceNativeTests.testProgramVideoOnlyWaitsForActualCoverageAndResumesAfterDelayedFragment",
+        "status": "failed",
+        "seconds": 0.039
+      },
+      {
+        "test": "YlEngineAssessmentTests.testBoundedPlanRequiresCompleteValidDurationsAndSoleByteBoundary",
+        "status": "passed",
+        "seconds": 0.001
+      },
+      {
+        "test": "YlEngineAssessmentTests.testCompletePolicyRouteMatrixEnablesEnforcedManagedBufferAndHardwareRoutes",
+        "status": "passed",
+        "seconds": 0.002
+      },
+      {
+        "test": "YlEngineAssessmentTests.testCustomCredentialsAndOrdinaryHeadersRequireControlledRoutes",
+        "status": "passed",
+        "seconds": 0.001
+      },
+      {
+        "test": "YlEngineAssessmentTests.testDashInspectsManagedAndHardwareButRejectsBoundedLiveAndLocal",
+        "status": "passed",
+        "seconds": 0.001
+      },
+      {
+        "test": "YlEngineAssessmentTests.testHeaderedProgressiveInspectionAndExistingRouteBoundaries",
+        "status": "passed",
+        "seconds": 0.001
+      },
+      {
+        "test": "YlEngineAssessmentTests.testInspectedCodecAndHardwareEvidenceAreRequiredBeforeGuarantee",
+        "status": "passed",
+        "seconds": 0.003
+      },
+      {
+        "test": "YlEngineAssessmentTests.testProgressiveStrictPoliciesUseOwnedSamplesAndKeepHardwareUnprovenUntilPrepared",
+        "status": "passed",
+        "seconds": 0.001
+      },
+      {
+        "test": "YlEngineAssessmentTests.testStaticNetworkDashRequiresPrivateManifestInspection",
+        "status": "passed",
+        "seconds": 0.002
+      },
+      {
+        "test": "YlEngineAssessmentTests.testUnknownFormatInspectionIsBoundedAndRefinedPolicyStillRejects",
+        "status": "passed",
+        "seconds": 0.006
+      },
+      {
+        "test": "YlLiveReconnectControllerTests.testAutomaticLiveReconnectPreservesFrameUntilReplacementButStopClears",
+        "status": "passed",
+        "seconds": 0.028
+      },
+      {
+        "test": "YlLiveReconnectControllerTests.testAvPlayerDiagnosticExcludesUntrustedDescriptionsCommentsAndCredentials",
+        "status": "passed",
+        "seconds": 0.002
+      },
+      {
+        "test": "YlLiveReconnectControllerTests.testAvPlayerErrorLogCollectorBoundsBlockedLogReads",
+        "status": "passed",
+        "seconds": 0.274
+      },
+      {
+        "test": "YlLiveReconnectControllerTests.testAvPlayerErrorLogCollectorDoesNotHeadOfLineBlockNewFailures",
+        "status": "passed",
+        "seconds": 0.089
+      },
+      {
+        "test": "YlLiveReconnectControllerTests.testAvPlayerFailureGateCoalescesDuplicateAndStaleCallbacks",
+        "status": "passed",
+        "seconds": 0.001
+      },
+      {
+        "test": "YlLiveReconnectControllerTests.testAvPlayerRecoveryCoversPreplayFailureButNotPausedPlayback",
+        "status": "passed",
+        "seconds": 0.002
+      },
+      {
+        "test": "YlLiveReconnectControllerTests.testAvPlayerRecoveryRejectsPermanentAndUnsupportedFailures",
+        "status": "passed",
+        "seconds": 0.001
+      },
+      {
+        "test": "YlLiveReconnectControllerTests.testAvPlayerRecoveryRetriesObservedTransientLiveHlsFailure",
+        "status": "passed",
+        "seconds": 0.001
+      },
+      {
+        "test": "YlLiveReconnectControllerTests.testAvPlayerStallWatchdogCancelsPendingFailureWhenPlaybackRecovers",
+        "status": "passed",
+        "seconds": 0.001
+      },
+      {
+        "test": "YlLiveReconnectControllerTests.testAvPlayerStallWatchdogKeepsOriginalFirstFrameDeadlineAcrossRefreshes",
+        "status": "passed",
+        "seconds": 0.001
+      },
+      {
+        "test": "YlLiveReconnectControllerTests.testAvPlayerStallWatchdogReportsFirstFrameTimeoutBeforeAnyFrameRenders",
+        "status": "passed",
+        "seconds": 0.001
+      },
+      {
+        "test": "YlLiveReconnectControllerTests.testAvPlayerStallWatchdogReportsRebufferTimeoutAfterFirstFrame",
+        "status": "passed",
+        "seconds": 0.001
+      },
+      {
+        "test": "YlLiveReconnectControllerTests.testCancellationPreventsFutureRetriesAndInstallation",
+        "status": "passed",
+        "seconds": 0.002
+      },
+      {
+        "test": "YlLiveReconnectControllerTests.testFirstFrameResetsRetryBudget",
+        "status": "passed",
+        "seconds": 0.001
+      },
+      {
+        "test": "YlLiveReconnectControllerTests.testInternalPauseWithPlaybackIntentStillTimesOutAfterFirstFrame",
+        "status": "passed",
+        "seconds": 0.001
+      },
+      {
+        "test": "YlLiveReconnectControllerTests.testLiveRefillRequiresModeSpecificReserveAndTransportState",
+        "status": "passed",
+        "seconds": 0.001
+      },
+      {
+        "test": "YlLiveReconnectControllerTests.testLiveTimeoutReconnectsInternallyBeforeReportingFailure",
+        "status": "passed",
+        "seconds": 0.07
+      },
+      {
+        "test": "YlLiveReconnectControllerTests.testPausedLivePlaybackDoesNotReconnectAfterReadTimeout",
+        "status": "passed",
+        "seconds": 0.087
+      },
+      {
+        "test": "YlLiveReconnectControllerTests.testRetriesAreBoundedAndExponentiallyCapped",
+        "status": "passed",
+        "seconds": 0.001
+      },
+      {
+        "test": "YlLiveReconnectControllerTests.testStableBufferingRespectsWaitPolicyAndPlaybackSpeed",
+        "status": "passed",
+        "seconds": 0.004
+      },
+      {
+        "test": "YlLiveReconnectControllerTests.testStaleGenerationCannotInstallReconnectedPipeline",
+        "status": "passed",
+        "seconds": 0.001
+      },
+      {
+        "test": "YlLiveReconnectControllerTests.testStopCancelsPendingTimeoutReconnect",
+        "status": "passed",
+        "seconds": 0.192
+      },
+      {
+        "test": "YlLiveReconnectControllerTests.testSwitchingFromLowLatencyCannotStartAnUnrequestedOrPausedItem",
+        "status": "passed",
+        "seconds": 0.002
+      },
+      {
+        "test": "YlLiveReconnectControllerTests.testTerminalPlaybackCannotRearmStallTimeoutOnDelayedPause",
+        "status": "passed",
+        "seconds": 0.001
+      },
+      {
+        "test": "YlLiveReconnectControllerTests.testUserPauseCancelsInternalPauseTimeout",
+        "status": "passed",
+        "seconds": 0.0
+      },
+      {
+        "test": "YlLiveReconnectControllerTests.testVodAndDisabledRetryTimeoutsRemainTerminal",
+        "status": "passed",
+        "seconds": 0.058
+      }
+    ],
+    "errors": [
+      "YlDashSampleSourceNativeTests testContinuousFramesAndDelayedPeriodDoNotClearTheSurface] : failed: caught error: \"Playback operation failed.\"",
+      "YlDashSampleSourceNativeTests testProgramBackendIndependentPTOAndNaturalPeriods] : failed: caught error: \"Playback operation failed.\"",
+      "YlDashSampleSourceNativeTests testProgramSeekIntoDeclaredEmptyTailCompletesWithoutInventingSamples] : failed: caught error: \"Playback operation failed.\"",
+      "YlDashSampleSourceNativeTests testProgramVideoOnlyWaitsForActualCoverageAndResumesAfterDelayedFragment] : failed: caught error: \"Playback operation failed.\"",
+      "YlDashSampleSourceNativeTests testProgramVideoOnlyWaitsForActualCoverageAndResumesAfterDelayedFragment] : Failed due to unwaited expectation 'video fragment pending'."
+    ],
+    "activationDiagnostics": []
+  },
+  "iOS-simulator-diagnostic": {
+    "tests": [
+      {
+        "test": "YlDashSampleSourceNativeTests.testContinuousFramesAndDelayedPeriodDoNotClearTheSurface",
+        "status": "failed",
+        "seconds": 2.145
+      },
+      {
+        "test": "YlDashSampleSourceNativeTests.testProgramBackendIndependentPTOAndNaturalPeriods",
+        "status": "failed",
+        "seconds": 0.206
+      },
+      {
+        "test": "YlDashSampleSourceNativeTests.testProgramSeekIntoDeclaredEmptyTailCompletesWithoutInventingSamples",
+        "status": "failed",
+        "seconds": 0.062
+      },
+      {
+        "test": "YlDashSampleSourceNativeTests.testProgramVideoOnlyWaitsForActualCoverageAndResumesAfterDelayedFragment",
+        "status": "failed",
+        "seconds": 0.184
+      }
+    ],
+    "errors": [
+      "YlDashSampleSourceNativeTests testContinuousFramesAndDelayedPeriodDoNotClearTheSurface] : failed: caught error: \"Playback operation failed.\"",
+      "YlDashSampleSourceNativeTests testProgramBackendIndependentPTOAndNaturalPeriods] : failed: caught error: \"Playback operation failed.\"",
+      "YlDashSampleSourceNativeTests testProgramSeekIntoDeclaredEmptyTailCompletesWithoutInventingSamples] : failed: caught error: \"Playback operation failed.\"",
+      "YlDashSampleSourceNativeTests testProgramVideoOnlyWaitsForActualCoverageAndResumesAfterDelayedFragment] : failed: caught error: \"Playback operation failed.\"",
+      "YlDashSampleSourceNativeTests testProgramVideoOnlyWaitsForActualCoverageAndResumesAfterDelayedFragment] : Failed due to unwaited expectation 'video fragment pending'."
+    ],
+    "activationDiagnostics": [
+      "DASH_ACTIVATION_ERROR decoder.unavailable Positive hardware decoder evidence is unavailable.",
+      "DASH_ACTIVATION_ERROR decoder.unavailable Positive hardware decoder evidence is unavailable.",
+      "DASH_ACTIVATION_ERROR decoder.unavailable Positive hardware decoder evidence is unavailable.",
+      "DASH_ACTIVATION_ERROR decoder.unavailable Positive hardware decoder evidence is unavailable."
+    ]
+  },
+  "before": [
+    "YlAppleHlsProbeTests testAutomaticHlsUsesVodBufferOnceDurationIsKnown] : XCTAssertEqual failed: (\"30.0\") is not equal to (\"15.0\")",
+    "YlAppleHlsProbeTests testAutomaticHlsUsesVodBufferOnceDurationIsKnown] : XCTAssertEqual failed: (\"30.0\") is not equal to (\"18.75\")",
+    "YlDashSampleSourceNativeTests testContinuousFramesAndDelayedPeriodDoNotClearTheSurface] : XCTAssertEqual failed: (\"97\") is not equal to (\"0\") - Continuous frames must replace one another directly",
+    "YlDashSampleSourceNativeTests testContinuousFramesAndDelayedPeriodDoNotClearTheSurface] : XCTAssertTrue failed",
+    "YlDashSampleSourceNativeTests testContinuousFramesAndDelayedPeriodDoNotClearTheSurface] : XCTAssertEqual failed: (\"112\") is not equal to (\"0\")"
+  ],
+  "sha256": {
+    "packages/yl_player/example/ios/RunnerTests/YlAppleSessionTests.swift": "6c45f209e896b351aa476d095e8111ff9ddcbe349ad5e017f691652aedda107b",
+    "packages/yl_player/example/ios/RunnerTests/YlDashResourceLoaderTests.swift": "768361edab267cd3d7a6cd568dc59aa04f78e0469a438b8144b9856aca1ea9ad",
+    "packages/yl_player/example/macos/RunnerTests/YlAppleSessionTests.swift": "6c45f209e896b351aa476d095e8111ff9ddcbe349ad5e017f691652aedda107b",
+    "packages/yl_player/example/macos/RunnerTests/YlDashResourceLoaderTests.swift": "768361edab267cd3d7a6cd568dc59aa04f78e0469a438b8144b9856aca1ea9ad",
+    "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Engines/AvPlayer/YlAvPlayerBackend.swift": "2b1affd38819e3e153c30ef1e33904e8e18b2754106aa889910310c07d30e917",
+    "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Engines/DashProgram/YlDashProgramBackend.swift": "4f34bfeb799908eff3e4954b0f6765b0187d7b0580e50e9bf9ce2a056b53f728",
+    "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/DASH/YlDashProgramResources.swift": "b5a7a9871d089222659ef1d30143bcd89fba2ae24236a72d31f32671733a3b52",
+    "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/DASH/YlDashTrackCursor.swift": "37ac021c435d350914aaf4ed4d64a299ece6f4265af3b921e4de8baf239330fa",
+    "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/Session/YlAppleSessionCoordinator.swift": "255efb2c183994501cb31ea60f734eef9bfef6ec482c1746a9b44fb91494decf"
+  }
+}

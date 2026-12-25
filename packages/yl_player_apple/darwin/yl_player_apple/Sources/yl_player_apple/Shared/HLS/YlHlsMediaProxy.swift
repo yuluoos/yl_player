@@ -58,6 +58,9 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
     var pendingSends = 0
     var upstreamFinished = false
     var upstreamError: Error?
+    var resume: YlFragmentResume?
+    var delivered: Int64 = 0
+    var attempts = 0
     var reportedFailure: NativePlayerError?
     var httpStatus: Int?
     #if DEBUG
@@ -130,6 +133,7 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
   private let opaqueRetention: YlManagedBufferLedger.OpaqueHlsRetention?
   private let headerPolicy: YlHlsHeaderPolicy
   private let configuration: YlNetworkConfiguration
+  private let resumeVod: Bool
   private let listener: NWListener
   private let accessToken = UUID().uuidString.lowercased()
   private var session: URLSession!
@@ -151,10 +155,12 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
     credentialContext: YlHlsCredentialContext = YlHlsCredentialContext(),
     opaqueRetention: YlManagedBufferLedger.OpaqueHlsRetention? = nil,
     trafficScope: YlManagedBufferScope? = nil,
+    resumeVod: Bool = false,
     sessionFactory: (URLSessionConfiguration, URLSessionDelegate, OperationQueue) -> URLSession = {
       URLSession(configuration: $0, delegate: $1, delegateQueue: $2)
     }
   ) throws {
+    self.resumeVod = resumeVod
     self.upstreamDiagnostics = upstreamDiagnostics
     self.trafficScope = trafficScope
     self.opaqueRetention = opaqueRetention
@@ -451,6 +457,7 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
       where !ownedHeaders.contains(name.lowercased()) {
       request.setValue(value, forHTTPHeaderField: name)
     }
+    if resumeVod { request.setValue("identity", forHTTPHeaderField: "Accept-Encoding") }
     if let range { request.setValue(range, forHTTPHeaderField: "Range") }
     return request
   }
@@ -530,6 +537,22 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
     record.trace?.response(status: response.statusCode,
       serverID: response.value(forHTTPHeaderField: "X-Yl-Request-Id").flatMap(Int.init))
     #endif
+    if record.responseStarted {
+      // The downstream response already has its original headers. Reject a
+      // changed representation before forwarding even one byte of the retry.
+      guard record.resume?.accepts(response, offset: record.delivered) == true else {
+        record.resume = nil
+        completionHandler(.cancel)
+        return
+      }
+      upstreamDiagnostics.succeeded(resource: record.resourceKey)
+      completionHandler(.allow)
+      return
+    }
+    if resumeVod, record.method == "GET", record.redirectCount == 0,
+       record.range == nil || record.range == "bytes=0-" {
+      record.resume = YlFragmentResume(initial: response)
+    }
     record.httpStatus = response.statusCode
     if !(200...299).contains(response.statusCode), record.reportedFailure == nil {
       let failure = YlHTTPFailure.error(status: response.statusCode)
@@ -592,6 +615,13 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
     lock.withLock { diagnosticCounters["receivedBodyBytes", default: 0] += Double(data.count) }
     #endif
     trafficScope?.recordNetworkBytes(data.count)
+    if let resume = record.resume {
+      guard data.count <= resume.length - record.delivered else {
+        close(record.connection)
+        return
+      }
+      record.delivered += Int64(data.count)
+    }
     let payload: Data
     if record.usesChunkedTransfer {
       var chunk = Data(String(data.count, radix: 16).utf8)
@@ -637,6 +667,11 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
       return
     }
     guard let record = lock.withLock({ taskRecords[task.taskIdentifier] }) else {
+      completionHandler(nil)
+      return
+    }
+    if record.responseStarted {
+      record.resume = nil
       completionHandler(nil)
       return
     }
@@ -730,7 +765,46 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
     return Data("\(failure.code): \(failure.message)".utf8)
   }
 
+  // Called after the last downstream send completes. Keep one AVPlayer
+  // response open across retries without caching or replaying its prefix.
+  private func resumeIfPossible(_ record: TaskRecord, error: Error?) -> Bool {
+    guard resumeVod, record.method == "GET", record.redirectCount == 0,
+          record.reportedFailure == nil, let error, YlManagedRequestPolicy.isTransient(error),
+          record.attempts < configuration.maxRetries,
+          let url = URL(string: record.resourceKey),
+          let delay = YlManagedRequestPolicy().retryDelay(attempt: record.attempts + 1,
+            configuration: configuration, retryAfter: nil) else { return false }
+    // Before any response, even a new audio or init request can be
+    // retried safely. After headers, only a validated suffix is usable.
+    var range = record.range
+    if record.responseStarted {
+      guard let resume = record.resume, record.delivered > 0, record.delivered < resume.length else { return false }
+      range = "bytes=\(record.delivered)-\(resume.length - 1)"
+    }
+    let retryRange = range
+    record.attempts += 1
+    queue.asyncAfter(deadline: .now() + .milliseconds(Int(clamping: delay))) { [weak self] in
+      guard let self else { return }
+      let id = ObjectIdentifier(record.connection)
+      self.lock.withLock {
+        // Cancellation or the original connection deadline wins even during backoff.
+        guard !self.cancelled, self.connections[id] === record.connection,
+              self.connectionTasks[id] == nil else { return }
+        var request = self.makeRequest(destination: url, range: retryRange, credentialsStripped: record.credentialsStripped)
+        if let resume = record.resume { request.setValue(resume.tag, forHTTPHeaderField: "If-Range") }
+        let next = self.session.dataTask(with: request)
+        record.upstreamFinished = false
+        record.upstreamError = nil
+        self.taskRecords[next.taskIdentifier] = record
+        self.connectionTasks[id] = next
+        next.resume()
+      }
+    }
+    return true
+  }
+
   private func finishProxyResponse(_ record: TaskRecord, error: Error?) {
+    if resumeIfPossible(record, error: error) { return }
     switch Self.completionAction(
       responseStarted: record.responseStarted,
       usesChunkedTransfer: record.usesChunkedTransfer,

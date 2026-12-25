@@ -397,6 +397,173 @@ private struct AbrDiagnosticFaultGate {
 }
 
 final class YlDashResourceLoaderTests: XCTestCase {
+  func testFastHlsRefillWaitsForLowWatermarkAndPreservesMinimum() {
+    func target(_ current: Double, _ ahead: Double) -> Double {
+      YlAvPlayerStatePolicy.hlsRefillTarget(high: 18.75, minimum: 10, current: current, ahead: ahead)
+    }
+    XCTAssertEqual(target(18.75, 16), 18.75)
+    XCTAssertEqual(target(18.75, 18), 12.5)
+    XCTAssertEqual(target(12.5, 16), 12.5)
+    XCTAssertEqual(target(12.5, 12.5), 18.75)
+    XCTAssertEqual(target(12.5, 0), 18.75)
+    XCTAssertEqual(YlAvPlayerStatePolicy.hlsRefillTarget(high: 12, minimum: 10, current: 12, ahead: 12), 10)
+    XCTAssertEqual(YlAvPlayerStatePolicy.hlsRefillTarget(high: 10.5, minimum: 10, current: 10.5, ahead: 12), 10.5)
+  }
+
+  func testVodProxyRetriesUnansweredRequestsWithinBudget() async throws {
+    let origin = URL(string: "https://example.test/audio.m4s")!
+    for retries in [0, 1, 2] {
+      let configuration = DashLoaderProtocol.configuration { task in
+        if DashLoaderProtocol.captured.count <= 2 {
+          task.client?.urlProtocol(task, didFailWithError: URLError(.networkConnectionLost))
+        } else {
+          task.respond(Data([7, 8]), headers: ["Content-Length": "2"])
+        }
+      }
+      let proxy = try YlHlsMediaProxy(originURL: origin, headers: [:],
+        configuration: .init(map: ["maxRetries": retries, "baseRetryDelayMs": 10]), resumeVod: true,
+        sessionFactory: { _, delegate, queue in URLSession(configuration: configuration, delegate: delegate, delegateQueue: queue) })
+      defer { proxy.cancelAll() }
+      let (data, response) = try await URLSession.shared.data(from: proxy.proxyURL(for: origin))
+      XCTAssertEqual((response as? HTTPURLResponse)?.statusCode, retries == 2 ? 200 : 502)
+      if retries == 2 { XCTAssertEqual(data, Data([7, 8])) }
+      XCTAssertEqual(DashLoaderProtocol.captured.count, retries + 1)
+      XCTAssertTrue(DashLoaderProtocol.captured.allSatisfy {
+        $0.url == origin && $0.value(forHTTPHeaderField: "Range") == nil && $0.value(forHTTPHeaderField: "If-Range") == nil
+      })
+    }
+  }
+
+  func testVodProxyResumesTwiceWithinOneResponse() async throws {
+    let delivered = DispatchSemaphore(value: 0)
+    let server = try DashHTTPServer(beforeTruncation: {
+      _ = delivered.wait(timeout: .now() + 5)
+    })
+    defer { delivered.signal(); server.close() }
+    let origin = server.url("/vod.m4s")
+    // Supply enough data for URLSession to finish content sniffing and
+    // actually deliver a prefix to the downstream connection before EOF.
+    let payload = Data((0..<24576).map { UInt8(truncatingIfNeeded: $0 / 257) })
+    server.handler = { request in
+      var headers = ["ETag": "\"v1\"", "Accept-Ranges": "bytes", "Content-Type": "video/mp4"]
+      let offset: Int
+      switch request.headers["range"] {
+      case nil: offset = 0
+      case "bytes=8192-24575": offset = 8192
+      case "bytes=16384-24575": offset = 16384
+      default: return (416, [:], Data())
+      }
+      headers["Content-Length"] = String(payload.count - offset)
+      if offset > 0 { headers["Content-Range"] = "bytes \(offset)-24575/24576" }
+      return (offset == 0 ? 200 : 206, headers, payload.subdata(in: offset..<(offset + 8192)))
+    }
+    let proxy = try YlHlsMediaProxy(originURL: origin, headers: [:],
+      configuration: .init(map: ["baseRetryDelayMs": 10]), resumeVod: true)
+    defer { proxy.cancelAll() }
+    let (bytes, response) = try await URLSession.shared.bytes(from: proxy.proxyURL(for: origin))
+    XCTAssertEqual((response as? HTTPURLResponse)?.statusCode, 200)
+    var data = Data()
+    for try await byte in bytes {
+      data.append(byte)
+      // Disconnect only after URLSession has forwarded this entire prefix.
+      if data.count == 8192 || data.count == 16384 { delivered.signal() }
+    }
+    XCTAssertEqual(data, payload)
+    XCTAssertEqual(server.requests.map { $0.headers["range"] }, [nil, "bytes=8192-24575", "bytes=16384-24575"])
+    XCTAssertEqual(server.requests.map { $0.headers["if-range"] }, [nil, "\"v1\"", "\"v1\""])
+  }
+
+  func testVodResumeRequiresExactIdentityAndSuffix() throws {
+    func response(_ status: Int, _ fields: [String: String]) -> HTTPURLResponse {
+      HTTPURLResponse(url: URL(string: "https://example.test/vod.m4s")!,
+        statusCode: status, httpVersion: "HTTP/1.1", headerFields: fields)!
+    }
+    let initial = ["Accept-Ranges": "bytes", "ETag": "\"v1\"", "Content-Length": "6"]
+    let resume = try XCTUnwrap(YlFragmentResume(initial: response(200, initial)))
+    for field in initial.keys {
+      var incomplete = initial
+      incomplete.removeValue(forKey: field)
+      XCTAssertNil(YlFragmentResume(initial: response(200, incomplete)))
+    }
+    for override in [["ETag": "W/\"v1\""], ["Content-Encoding": "gzip"], ["Content-Length": "0"]] {
+      XCTAssertNil(YlFragmentResume(initial: response(200, initial.merging(override) { $1 })))
+    }
+    let suffix = ["ETag": "\"v1\"", "Content-Range": "bytes 2-5/6", "Content-Length": "4"]
+    XCTAssertTrue(resume.accepts(response(206, suffix), offset: 2))
+    XCTAssertFalse(resume.accepts(response(200, suffix), offset: 2))
+    XCTAssertFalse(resume.accepts(response(206, suffix), offset: 3))
+    for override in [["ETag": "\"v2\""], ["Content-Range": "bytes 2-5/7"],
+                     ["Content-Encoding": "gzip"], ["Content-Length": "5"]] {
+      XCTAssertFalse(resume.accepts(response(206, suffix.merging(override) { $1 }), offset: 2))
+    }
+  }
+
+  @MainActor func testAdaptiveVodSpeedsDoNotInflatePrerollOrOverrideExplicitModes() throws {
+    let player = AVPlayer()
+    let backend = YlAvPlayerBackend(playerId: 996,
+      services: .init(platform: .current, textureOutput: AppleTestTexture(),
+        makeDisplayDriver: { _ in AppleTestDisplay() }),
+      configuration: .init(map: ["audioPolicy": "appManaged"]), player: player,
+      makePlayerItem: { _ in AVPlayerItem(asset: AVMutableComposition()) }, emit: { _ in })
+    defer { backend.dispose() }
+    var vod = YlAppleSourceDescriptor(uri: "https://example.test/vod.m3u8", kind: .network,
+      formatHint: .hls, intent: .onDemand, loadOptions: .init())
+    try backend.open(vod)
+    let item = try XCTUnwrap(player.currentItem)
+    let base = item.preferredForwardBufferDuration
+    XCTAssertEqual(base, 2)
+    try backend.setPlaybackSpeed(1.25)
+    XCTAssertEqual(item.preferredForwardBufferDuration, 2)
+    try backend.setPlaybackSpeed(4)
+    XCTAssertEqual(item.preferredForwardBufferDuration, 2)
+    try backend.setPlaybackSpeed(0.5)
+    XCTAssertEqual(item.preferredForwardBufferDuration, base)
+    XCTAssertTrue(player.currentItem === item)
+    XCTAssertEqual(player.rate, 0)
+    XCTAssertFalse(backend.playbackIntent)
+    try backend.setPlaybackSpeed(1.25)
+    try backend.open(vod)
+    XCTAssertEqual(player.currentItem?.preferredForwardBufferDuration, 2)
+
+    try backend.setPlaybackSpeed(1)
+    XCTAssertEqual(player.currentItem?.preferredForwardBufferDuration, base)
+    try backend.setPlaybackSpeed(2)
+    XCTAssertEqual(player.currentItem?.preferredForwardBufferDuration, 2)
+
+    for (mode, expected) in [(YlBufferGoal.lowLatency, 2.0), (.smoothPlayback, 30.0)] {
+      vod.loadOptions = .init(bufferStrategy: mode)
+      try backend.open(vod)
+      try backend.setPlaybackSpeed(2)
+      XCTAssertEqual(player.currentItem?.preferredForwardBufferDuration, expected)
+    }
+    vod.loadOptions = .init()
+    vod.intent = .live
+    try backend.open(vod)
+    XCTAssertEqual(player.currentItem?.preferredForwardBufferDuration, 30)
+    try backend.open(.init(uri: "file:///tmp/movie.mp4", kind: .file, formatHint: .mp4))
+    XCTAssertEqual(player.currentItem?.preferredForwardBufferDuration, 10)
+  }
+
+  @MainActor func testDashVodDefersSpeedReserveDuringPreroll() throws {
+    let data = changingCatalogMPD
+    let prepared = try prepare(DashLoaderProtocol.configuration { $0.respond(data) })
+    let player = DashCatalogClockPlayer()
+    let backend = YlAvPlayerBackend(playerId: 997,
+      services: .init(platform: .current, textureOutput: AppleTestTexture(),
+        makeDisplayDriver: { _ in AppleTestDisplay() }),
+      configuration: .init(map: ["audioPolicy": "appManaged"]), player: player, emit: { _ in })
+    defer { backend.dispose() }
+    try backend.setPlaybackSpeed(1.25)
+    try backend.stagePreparedHls(source: .init(uri: origin.absoluteString, kind: .network,
+      formatHint: .dash, loadOptions: .init()), prepared: prepared, resume: false)
+    try backend.activate()
+    let item = try XCTUnwrap(player.currentItem)
+    XCTAssertEqual(item.preferredForwardBufferDuration, 2)
+    try backend.setPlaybackSpeed(1)
+    XCTAssertEqual(item.preferredForwardBufferDuration, 2)
+    XCTAssertTrue(player.currentItem === item)
+  }
+
   @MainActor func testDelayedItemReadinessPreservesAcknowledgedPause() async throws {
     let frameworks = try XCTUnwrap(Bundle.main.privateFrameworksURL)
     let app = try XCTUnwrap(Bundle(url: frameworks.appendingPathComponent("App.framework")))
@@ -5624,7 +5791,7 @@ private final class DashHTTPServer {
   }
   var requests: [Request] { lock.lock(); defer { lock.unlock() }; return log }
   func url(_ path: String) -> URL { URL(string: "http://127.0.0.1:\(listener.port!.rawValue)\(path)")! }
-  init(connectionKey: Data? = nil) throws {
+  init(connectionKey: Data? = nil, beforeTruncation: (() -> Void)? = nil) throws {
     listener = try NWListener(using: .tcp, on: .any)
     let ready = DispatchSemaphore(value: 0)
     listener.stateUpdateHandler = { if case .ready = $0 { ready.signal() } }
@@ -5650,9 +5817,13 @@ private final class DashHTTPServer {
         self.lock.lock(); self.log.append(request); let handler = self.responseHandler; self.lock.unlock()
         let (status, extra, body) = handler?(request) ?? (404, [:], Data())
         if status == 0 { connection.cancel(); return }
-        var header = "HTTP/1.1 \(status) Response\r\nContent-Length: \(body.count)\r\nConnection: close\r\n"
+        var header = "HTTP/1.1 \(status) Response\r\nConnection: close\r\n"
+        if extra["Content-Length"] == nil { header += "Content-Length: \(body.count)\r\n" }
         for (key, value) in extra { header += "\(key): \(value)\r\n" }
-        connection.send(content: Data((header + "\r\n").utf8) + body, completion: .contentProcessed { _ in connection.cancel() })
+        connection.send(content: Data((header + "\r\n").utf8) + body, completion: .contentProcessed { _ in
+          if let size = extra["Content-Length"].flatMap(Int.init), size > body.count { beforeTruncation?() }
+          connection.cancel()
+        })
       }
     }
     listener.start(queue: DispatchQueue(label: "yl.test.dash.http"))
@@ -5818,6 +5989,71 @@ private final class DashCatalogTimelineItem: AVPlayerItem, @unchecked Sendable {
 }
 
 final class YlDashProgramNativeTests: XCTestCase {
+  private final class FragmentHop: YlDashResourceHop {
+    let send: () -> Void
+    init(_ send: @escaping () -> Void) { self.send = send }
+    func start() { send() }
+    func cancel() {}
+  }
+
+  private func fragment(_ respond: @escaping (Int, URLRequest) -> [YlDashResourceEvent]) throws -> Data {
+    let url = URL(string: "https://example.test/fragment.m4s")!
+    var requests = 0
+    let reader = YlDashProgramResources(source: url, headers: [:], credentials: [:],
+      configuration: .init(map: ["maxRetries": 3, "baseRetryDelayMs": 0]),
+      factory: { request, receive in
+        requests += 1
+        let events = respond(requests, request)
+        return FragmentHop { events.forEach(receive) }
+      })
+    let resource = YlDashProgram.Resource(candidates: [.init(url: url, credentialsStripped: false)], range: nil)
+    return try reader.read(resource, maximumBytes: 6, cancellation: .init(), resumeFragment: true).data
+  }
+
+  private func fragmentHeaders(_ request: URLRequest, tag: String, start: Int = 0) -> YlDashResourceEvent {
+    var headers = ["Accept-Ranges": "bytes", "Content-Length": String(6 - start), "ETag": tag]
+    if start > 0 { headers["Content-Range"] = "bytes \(start)-5/6" }
+    return .headers(HTTPURLResponse(url: request.url!, statusCode: start > 0 ? 206 : 200,
+      httpVersion: nil, headerFields: headers)!)
+  }
+
+  func testManagedFragmentResumesAfterTwoDropsAndFailedReconnect() throws {
+    let lost = YlDashResourceEvent.complete(URLError(.networkConnectionLost))
+    let bytes = try fragment { attempt, request in
+      let start = [0, 2, 2, 4][attempt - 1]
+      XCTAssertEqual(request.value(forHTTPHeaderField: "Range"), start == 0 ? nil : "bytes=\(start)-5")
+      XCTAssertEqual(request.value(forHTTPHeaderField: "If-Range"), start == 0 ? nil : "\"v1\"")
+      if attempt == 2 { return [lost] }
+      return [self.fragmentHeaders(request, tag: "\"v1\"", start: start),
+        .body(Data([UInt8(start), UInt8(start + 1)])), attempt == 4 ? .complete(nil) : lost]
+    }
+    XCTAssertEqual(bytes, Data([0, 1, 2, 3, 4, 5]))
+  }
+
+  func testManagedFragmentNeverCombinesDifferentRepresentations() throws {
+    for tag in ["\"v1\"", "W/\"v1\"", "unquoted", "\"bad\"tag\""] {
+      let bytes = try fragment { attempt, request in
+        if attempt == 1 {
+          return [self.fragmentHeaders(request, tag: tag), .body(Data([9, 9])),
+            .complete(URLError(.networkConnectionLost))]
+        }
+        XCTAssertEqual(request.value(forHTTPHeaderField: "If-Range"), tag == "\"v1\"" ? tag : nil)
+        XCTAssertEqual(request.value(forHTTPHeaderField: "Range"), tag == "\"v1\"" ? "bytes=2-5" : nil)
+        return [self.fragmentHeaders(request, tag: "\"v2\""), .body(Data(repeating: 2, count: 6)), .complete(nil)]
+      }
+      XCTAssertEqual(bytes, Data(repeating: 2, count: 6))
+    }
+    for (tag, start) in [("\"v2\"", 2), ("\"v1\"", 1)] {
+      XCTAssertThrowsError(try fragment { attempt, request in
+        if attempt == 1 {
+          return [self.fragmentHeaders(request, tag: "\"v1\""), .body(Data([1, 2])),
+            .complete(URLError(.networkConnectionLost))]
+        }
+        return [self.fragmentHeaders(request, tag: tag, start: start), .complete(nil)]
+      }) { XCTAssertEqual(($0 as? NativePlayerError)?.code, "network.range_invalid") }
+    }
+  }
+
   func testExactProgramParserPreservesPTOAndOverlap() throws {
     let origin = URL(string: "https://origin.test/movie.mpd")!
     let xml = """
@@ -6194,6 +6430,31 @@ extension YlDashSampleSourceNativeTests {
     }
     harness.backend.stop(); XCTAssertNil(harness.backend.copyPixelBuffer())
   }
+  @MainActor func testContinuousFramesAndDelayedPeriodDoNotClearTheSurface() async throws {
+    let release = DispatchSemaphore(value: 0)
+    let harness = try DashProgramHarness("manifest", beforeRequest: { path in
+      if path == "/period1/init-0.m4s" { _ = release.wait(timeout: .now() + 8) }
+    })
+    defer { release.signal(); harness.close() }
+    try harness.backend.setPlaybackSpeed(1.25)
+    try harness.backend.play()
+    try await harness.advance(until: {
+      harness.server.requests.contains { $0.path == "/period1/init-0.m4s" }
+    })
+    let count = harness.texture.frames
+    XCTAssertGreaterThan(count, 20)
+    XCTAssertEqual(harness.texture.clears, 0, "Continuous frames must replace one another directly")
+    for _ in 0..<10 { harness.display?.fire(); try await Task.sleep(nanoseconds: 10_000_000) }
+    XCTAssertTrue(harness.texture.visible)
+    XCTAssertEqual(harness.texture.frames, count, "Holding a surface is not a new frame")
+    XCTAssertNil(harness.backend.copyPixelBuffer()?.takeRetainedValue())
+    release.signal()
+    try await harness.advance(until: { harness.video.contains { $0.0 >= 4_000_000 } })
+    XCTAssertEqual(harness.texture.clears, 0)
+    harness.backend.stop()
+    XCTAssertFalse(harness.texture.visible)
+  }
+
   @MainActor func testProgramBackendIndependentPTOAndNaturalPeriods() async throws {
     for name in ["independent-pto", "manifest", "gap", "overlap"] {
       let harness = try DashProgramHarness(name)
@@ -6469,8 +6730,10 @@ extension YlDashSampleSourceNativeTests {
     XCTAssertLessThanOrEqual(harness.states.last?.positionMs ?? .max, 1000)
     XCTAssertEqual(harness.states.last?.status, "buffering")
     XCTAssertNil(harness.backend.copyPixelBuffer(), "expired frame must not cover missing media")
+    XCTAssertTrue(harness.texture.visible, "Keep the last image while waiting for the next fragment")
     release.signal()
     try await harness.advance(until: { harness.states.last?.status == "completed" }, seconds: 5)
+    XCTAssertFalse(harness.texture.visible)
     XCTAssertTrue(harness.video.contains { $0.0 >= 1_000_000 && $0.0 < 1_100_000 }, "resume cannot skip the delayed fragment")
   }
 

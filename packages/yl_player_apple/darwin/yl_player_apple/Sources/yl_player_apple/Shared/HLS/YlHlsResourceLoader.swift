@@ -242,6 +242,7 @@ final class YlHlsResourceLoader: NSObject, AVAssetResourceLoaderDelegate {
     sessionConfiguration: URLSessionConfiguration = .ephemeral,
     opaqueRetention: YlManagedBufferLedger.OpaqueHlsRetention? = nil,
     trafficScope: YlManagedBufferScope? = nil,
+    resumeVod: Bool = false,
     sessionFactory: (URLSessionConfiguration, URLSessionDelegate, OperationQueue) -> URLSession = {
       URLSession(configuration: $0, delegate: $1, delegateQueue: $2)
     }
@@ -259,13 +260,17 @@ final class YlHlsResourceLoader: NSObject, AVAssetResourceLoaderDelegate {
     }
     self.headerPolicy = YlHlsHeaderPolicy(originURL: originURL, headers: headers, credentials: credentials)
     self.configuration = configuration
+    guard !resumeVod || (!isDash && headers.isEmpty && credentials.isEmpty) else {
+      throw Self.virtualResourceError()
+    }
     self.mediaProxy = try YlHlsMediaProxy(
       originURL: originURL,
       upstreamDiagnostics: upstreamDiagnostics,
       headers: headers,
       credentials: credentials,
       configuration: configuration,
-      credentialContext: credentialContext, opaqueRetention: opaqueRetention, trafficScope: trafficScope
+      credentialContext: credentialContext, opaqueRetention: opaqueRetention, trafficScope: trafficScope,
+      resumeVod: resumeVod
     )
     super.init()
 
@@ -437,7 +442,19 @@ final class YlHlsResourceLoader: NSObject, AVAssetResourceLoaderDelegate {
       })
   }
 
-  func preflight(cancellationToken: YlOpenCancellationToken, snapshot: YlDashManifestSnapshot? = nil) throws {
+  static func canReuseMaster(_ data: Data) -> Bool {
+    guard let text = String(data: data, encoding: .utf8), text.hasPrefix("#EXTM3U") else { return false }
+    var variant = false
+    for line in text.split(whereSeparator: { $0.isNewline }) {
+      if line.hasPrefix("#EXT-X-STREAM-INF:") { variant = true }
+      else if line.hasPrefix("#EXT-X-") && !line.hasPrefix("#EXT-X-VERSION:")
+        && !line.hasPrefix("#EXT-X-MEDIA:") && line != "#EXT-X-INDEPENDENT-SEGMENTS" { return false }
+    }
+    return variant
+  }
+
+  func preflight(cancellationToken: YlOpenCancellationToken, snapshot: YlDashManifestSnapshot? = nil,
+                 directMaster: Data? = nil, allowProgramFallback: Bool = false) throws {
     try cancellationToken.throwIfCancelled()
     cancellationToken.onCancel { [weak self] in self?.cancelAll() }
     let maximumWaitSeconds = max(1,
@@ -489,7 +506,9 @@ final class YlHlsResourceLoader: NSObject, AVAssetResourceLoaderDelegate {
           accepted = YlDashManifestSnapshot(data: request.data, effectiveURL: request.effectiveURL,
             credentialsStripped: request.credentialsStripped, indexes: indexes)
         }
-        let presentation = try compile(accepted)
+        let presentation: YlDashHlsPresentation
+        do { presentation = try compile(accepted) }
+        catch where allowProgramFallback { throw YlDashProjectionUnavailable() }
         try cancellationToken.throwIfCancelled()
         guard DispatchTime.now() < deadline else {
           throw NativePlayerError(category: "network", code: "network.read_timeout",
@@ -500,6 +519,12 @@ final class YlHlsResourceLoader: NSObject, AVAssetResourceLoaderDelegate {
           for resource in presentation.strippedResources { credentialContext.strip(resource) }
           dashPresentation = presentation
           acceptedDashSnapshot = accepted
+        }
+      } else if let master = directMaster {
+        let rewritten = try YlHlsManifestRewriter.rewrite(data: master, baseURL: originURL)
+        try stateLock.withLock {
+          guard !cancelled else { throw Self.cancelledError() }
+          cachedResponses["false:\(originURL.absoluteString)"] = Self.virtualResponse(rewritten)
         }
       } else {
         let request = PreflightRequest(url: try encodedAssetURL())
@@ -974,6 +999,8 @@ struct YlDashManifestSnapshot {
   }
 }
 
+struct YlDashProjectionUnavailable: Error {}
+
 final class YlPreparedHlsAsset {
   let asset: AVURLAsset
   let loader: YlHlsResourceLoader
@@ -995,6 +1022,7 @@ final class YlPreparedHlsAsset {
     configuration: YlNetworkConfiguration,
     cancellationToken: YlOpenCancellationToken,
     dashSnapshot: YlDashManifestSnapshot? = nil,
+    directMaster: Data? = nil, allowProgramFallback: Bool = false,
     credentialContext: YlHlsCredentialContext = YlHlsCredentialContext(),
     sessionConfiguration: URLSessionConfiguration = .ephemeral,
     opaqueRetention: YlManagedBufferLedger.OpaqueHlsRetention? = nil,
@@ -1008,11 +1036,13 @@ final class YlPreparedHlsAsset {
       credentials: credentials,
       configuration: configuration,
       credentialContext: credentialContext,
-      sessionConfiguration: sessionConfiguration, opaqueRetention: opaqueRetention, trafficScope: trafficScope
+      sessionConfiguration: sessionConfiguration, opaqueRetention: opaqueRetention, trafficScope: trafficScope,
+      resumeVod: directMaster != nil
     )
     self.loader = loader
     do {
-      try loader.preflight(cancellationToken: cancellationToken, snapshot: dashSnapshot)
+      try loader.preflight(cancellationToken: cancellationToken, snapshot: dashSnapshot,
+        directMaster: directMaster, allowProgramFallback: allowProgramFallback)
       let asset = AVURLAsset(url: try loader.encodedAssetURL())
       asset.resourceLoader.setDelegate(loader, queue: loader.resourceLoaderQueue)
       self.asset = asset

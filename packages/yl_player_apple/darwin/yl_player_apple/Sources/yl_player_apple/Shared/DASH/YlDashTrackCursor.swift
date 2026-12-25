@@ -49,7 +49,8 @@ final class YlDashTrackCursor {
         let descriptor = track.segments[segment]
         let mapped = try descriptor.start.subtracting(track.offset).adding(periodStart)
         if mapped >= window.end { ended = true; return nil }
-        let payload = try resources.read(descriptor.resource, maximumBytes: segmentLimit, cancellation: cancellation)
+        let payload = try resources.read(descriptor.resource, maximumBytes: segmentLimit,
+          cancellation: cancellation, resumeFragment: true)
         source = try YlDashSampleSource(initialization: initialization, fragment: payload,
           kind: track.kind, cancellation: cancellation, scope: scope)
       }
