@@ -169,6 +169,63 @@ class YlSpeedLoadControlTest {
         assertFalse(keep(parameters(0, 1f, placeholder = true).timeline))
     }
 
+    @Test fun `short HLS transfers can lift a cold estimate only for normal speed static VOD`() {
+        val shared = mock(DefaultBandwidthMeter::class.java)
+        val vod = mock(DefaultBandwidthMeter::class.java)
+        `when`(shared.bitrateEstimate).thenReturn(900_000L)
+        `when`(vod.bitrateEstimate).thenReturn(2_400_000L)
+        var now = 0L
+        val startup = YlHlsStartupBandwidth(vod) { now }
+        val meter = YlStaticVodMeter(shared, vod, startup = startup)
+        meter.update(parameters(0, 1f).timeline)
+        fun sample(ms: Int, bytes: Long) = startup.onBandwidthSample(ms, bytes, 2_400_000L)
+        startup.onBandwidthSample(0, 0, 1_000_000L)
+        sample(0, 0)
+        repeat(10) { sample(1, 8_000) }
+        sample(25, 23_935)
+        sample(41, 23_751)
+        assertEquals(2_400_000L, meter.bitrateEstimate)
+        sample(34, 33_734)
+        assertEquals(7_659_200L, meter.bitrateEstimate)
+        meter.playbackSpeed = 1.25f
+        assertEquals(2_400_000L, meter.bitrateEstimate)
+        meter.playbackSpeed = 1f
+        meter.update(parameters(0, 1f, live = true).timeline)
+        assertEquals(900_000L, meter.bitrateEstimate)
+        meter.update(parameters(0, 1f).timeline)
+        `when`(vod.bitrateEstimate).thenReturn(800_000L)
+        assertEquals(800_000L, meter.bitrateEstimate)
+        `when`(vod.bitrateEstimate).thenReturn(2_400_000L)
+        now += 3_000
+        assertEquals(2_400_000L, meter.bitrateEstimate)
+    }
+
+    @Test fun `slow or isolated samples never lift the initial HLS estimate`() {
+        val initial = 2_400_000L
+        val meter = YlHlsStartupBandwidth(mock(DefaultBandwidthMeter::class.java)) { 0L }
+        repeat(4) { meter.onBandwidthSample(200, 32_768, initial) }
+        assertEquals(initial, meter.estimate(initial))
+        meter.onBandwidthSample(10, 32_768, initial)
+        assertEquals(initial, meter.estimate(initial))
+        meter.onBandwidthSample(30, 32_768, initial)
+        assertTrue(meter.estimate(initial) > initial)
+        meter.onBandwidthSample(200, 32_768, initial)
+        assertEquals(initial, meter.estimate(initial))
+    }
+
+    @Test fun `HLS startup hands control back permanently on estimator update or reset`() {
+        val initial = 2_400_000L
+        for (end in listOf(Triple(0, 0L, initial), Triple(1_910, 1L, initial),
+            Triple(10, 416 * 1024L, initial), Triple(10, 1L, 800_000L))) {
+            val meter = YlHlsStartupBandwidth(mock(DefaultBandwidthMeter::class.java)) { 0L }
+            repeat(3) { meter.onBandwidthSample(30, 32_768, initial) }
+            assertTrue(meter.estimate(initial) > initial)
+            meter.onBandwidthSample(end.first, end.second, end.third)
+            repeat(4) { meter.onBandwidthSample(30, 32_768, initial) }
+            assertEquals(initial, meter.estimate(initial))
+        }
+    }
+
     @Test fun `automatic HLS uses the local estimate only for confirmed static windows`() {
         val shared = mock(DefaultBandwidthMeter::class.java)
         val vod = mock(DefaultBandwidthMeter::class.java)

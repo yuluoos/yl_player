@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "profiles": [
+    {
+      "id": "cold-latency-v1",
+      "steps": [
+        {
+          "atMs": 0,
+          "bytesPerSecond": 500000,
+          "latencyMs": 180
+        },
+        {
+          "atMs": 3000,
+          "bytesPerSecond": 500000,
+          "latencyMs": 40
+        }
+      ]
+    },
+    {
+      "id": "cold-wide-v1",
+      "steps": [
+        {
+          "atMs": 0,
+          "bytesPerSecond": 1500000,
+          "latencyMs": 15
+        }
+      ]
+    },
+    {
+      "id": "cold-wide-slow-v1",
+      "steps": [
+        {
+          "atMs": 0,
+          "bytesPerSecond": 175000,
+          "latencyMs": 15
+        }
+      ]
+    }
+  ]
+}

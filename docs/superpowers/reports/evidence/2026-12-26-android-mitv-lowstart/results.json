@@ -1,0 +1,2097 @@
+{
+  "diagnosticDiffs": {
+    "trace": {
+      "YlMedia3Core.kt": [
+        "--- final/YlMedia3Core.kt",
+        "+++ probe/YlMedia3Core.kt",
+        "@@ -52,7 +52,6 @@",
+        "     private val shared: BandwidthMeter,",
+        "     val vod: DefaultBandwidthMeter,",
+        "     private val fastOnly: Boolean = false,",
+        "-    private val startup: YlHlsStartupBandwidth? = null,",
+        " ) : BandwidthMeter by shared {",
+        "     // A .m3u8 URL alone cannot distinguish live from VOD. The application",
+        "     // looper receives timelines while track selection reads on the playback thread.",
+        "@@ -64,12 +63,8 @@",
+        "         staticVod = timeline.windowCount == 1 && timeline.getWindow(0, Timeline.Window(), 0L).isStaticVod",
+        "     }",
+        " ",
+        "-    fun estimate(sharedEstimate: Long): Long {",
+        "-        val speed = playbackSpeed",
+        "-        if (!staticVod || (fastOnly && speed <= 1f)) return sharedEstimate",
+        "-        val current = vod.bitrateEstimate",
+        "-        return if (speed == 1f && startup != null) startup.estimate(current) else current",
+        "-    }",
+        "+    fun estimate(sharedEstimate: Long): Long =",
+        "+        if (staticVod && (!fastOnly || playbackSpeed > 1f)) vod.bitrateEstimate else sharedEstimate",
+        " ",
+        "     override fun getBitrateEstimate(): Long = estimate(shared.bitrateEstimate)",
+        " }",
+        "@@ -92,7 +87,11 @@",
+        "     // Media3 weights a transfer by sqrt(bytes). With a short buffer,",
+        "     // let a slow 64 KiB sample reach the median before several more segments",
+        "     // are requested. A small playlist or audio sample alone cannot do that.",
+        "-    return DefaultBandwidthMeter.Builder(context).setSlidingWindowMaxWeight(512).build()",
+        "+    return DefaultBandwidthMeter.Builder(context).setSlidingWindowMaxWeight(512).build().also { meter ->",
+        "+        meter.addEventListener(Handler(Looper.myLooper()!!)) { ms, bytes, estimate ->",
+        "+            android.util.Log.i(\"YlBudgetProbe\", \"sample at=${SystemClock.elapsedRealtime()} ms=$ms bytes=$bytes estimate=$estimate\")",
+        "+        }",
+        "+    }",
+        " }",
+        " ",
+        " @OptIn(UnstableApi::class)",
+        "@@ -156,12 +155,8 @@",
+        "     private val staticVodMeter = if ((sourceClass == YlSourceClass.HLS_LIVE &&",
+        "         source.intent == AndroidStreamIntent.AUTOMATIC && reserve != YlAdaptiveVodReserve.NONE) ||",
+        "         (dashAudio && fastTvVod)) {",
+        "-        val vod = createVodMeter(context)",
+        "-        val startup = if (fastTvVod && !dashAudio) {",
+        "-            YlHlsStartupBandwidth(vod).also { vod.addEventListener(handler, it) }",
+        "-        } else null",
+        "-        YlStaticVodMeter(DefaultBandwidthMeter.getSingletonInstance(context), vod,",
+        "-            fastOnly = dashAudio, startup = startup)",
+        "+        YlStaticVodMeter(DefaultBandwidthMeter.getSingletonInstance(context), createVodMeter(context),",
+        "+            fastOnly = dashAudio)",
+        "     } else null",
+        "     private val loadControl = YlAdaptiveLoadControl(",
+        "         YlPlaybackPolicy.effectiveBufferProfile("
+      ],
+      "YlFixedVideoTrackSelector.kt": [
+        "--- final/YlFixedVideoTrackSelector.kt",
+        "+++ probe/YlFixedVideoTrackSelector.kt",
+        "@@ -192,6 +192,7 @@",
+        "                 }",
+        "                 try {",
+        "                     super.updateSelectedTrack(playbackPositionUs, bufferedDurationUs, availableDurationUs, queue, mediaChunkIterators)",
+        "+                    android.util.Log.i(\"YlBudgetProbe\", \"decision at=${android.os.SystemClock.elapsedRealtime()} head=$playbackPositionUs queue=${queue.size} buf=$bufferedDurationUs estimate=${bandwidthMeter.bitrateEstimate} selected=${selectedFormat.width}\")",
+        "                 } finally {",
+        "                     retained = null",
+        "                 }"
+      ]
+    },
+    "fixed": {
+      "YlHlsStartupBandwidth.kt": [
+        "--- final/YlHlsStartupBandwidth.kt",
+        "+++ probe/YlHlsStartupBandwidth.kt",
+        "@@ -10,11 +10,10 @@",
+        " // replaces its initial estimate. Only bridge that first sampling window.",
+        " @OptIn(UnstableApi::class)",
+        " internal class YlHlsStartupBandwidth(",
+        "-    private val meter: BandwidthMeter,",
+        "+    private val initial: Long,",
+        "     private val clock: () -> Long = SystemClock::elapsedRealtime,",
+        " ) : BandwidthMeter.EventListener {",
+        "     private val recent = SlidingPercentile(3)",
+        "-    private var initial = 0L",
+        "     private var activeMs = 0L",
+        "     private var transferred = 0L",
+        "     private var samples = 0",
+        "@@ -22,20 +21,16 @@",
+        "     private var finished = false",
+        " ",
+        "     // Events are serialized on the application looper, reads include the playback thread.",
+        "-    private data class Estimate(val base: Long, val bps: Long, val atMs: Long)",
+        "+    private data class Estimate(val bps: Long, val atMs: Long)",
+        "     @Volatile private var early: Estimate? = null",
+        " ",
+        "     override fun onBandwidthSample(elapsedMs: Int, bytesTransferred: Long, bitrateEstimate: Long) {",
+        "         if (finished) return",
+        "-        // NetworkTypeObserver can replace UNKNOWN asynchronously before",
+        "-        // the first transfer. The constructor value is not a measured change.",
+        "-        if (transferred == 0L) initial = bitrateEstimate",
+        "         activeMs += elapsedMs",
+        "         transferred += bytesTransferred",
+        "         if (bitrateEstimate != initial || activeMs >= 2_000 || transferred >= 512 * 1024 ||",
+        "             (elapsedMs == 0 && bytesTransferred == 0L && transferred > 0)) {",
+        "             finished = true",
+        "-            meter.removeEventListener(this)",
+        "             early = null",
+        "             return",
+        "         }",
+        "@@ -49,12 +44,12 @@",
+        "         samples++",
+        "         sampledBytes += bytesTransferred",
+        "         if (samples < 3 || sampledBytes < 64 * 1024) return",
+        "-        val median = recent.getPercentile(0.5f).toLong()",
+        "-        early = if (rate > initial && median > initial) Estimate(initial, median, clock()) else null",
+        "+        val conservative = minOf(rate, recent.getPercentile(0.5f).toLong())",
+        "+        early = if (conservative > initial) Estimate(conservative, clock()) else null",
+        "     }",
+        " ",
+        "     fun estimate(current: Long): Long {",
+        "         val candidate = early ?: return current",
+        "-        return if (current == candidate.base && clock() - candidate.atMs < 2_000) candidate.bps else current",
+        "+        return if (current == initial && clock() - candidate.atMs < 2_000) candidate.bps else current",
+        "     }",
+        " }"
+      ],
+      "YlMedia3Core.kt": [
+        "--- final/YlMedia3Core.kt",
+        "+++ probe/YlMedia3Core.kt",
+        "@@ -158,7 +158,7 @@",
+        "         (dashAudio && fastTvVod)) {",
+        "         val vod = createVodMeter(context)",
+        "         val startup = if (fastTvVod && !dashAudio) {",
+        "-            YlHlsStartupBandwidth(vod).also { vod.addEventListener(handler, it) }",
+        "+            YlHlsStartupBandwidth(vod.bitrateEstimate).also { vod.addEventListener(handler, it) }",
+        "         } else null",
+        "         YlStaticVodMeter(DefaultBandwidthMeter.getSingletonInstance(context), vod,",
+        "             fastOnly = dashAudio, startup = startup)"
+      ]
+    },
+    "second": {
+      "YlHlsStartupBandwidth.kt": [
+        "--- final/YlHlsStartupBandwidth.kt",
+        "+++ probe/YlHlsStartupBandwidth.kt",
+        "@@ -10,11 +10,10 @@",
+        " // replaces its initial estimate. Only bridge that first sampling window.",
+        " @OptIn(UnstableApi::class)",
+        " internal class YlHlsStartupBandwidth(",
+        "-    private val meter: BandwidthMeter,",
+        "+    private val initial: Long,",
+        "     private val clock: () -> Long = SystemClock::elapsedRealtime,",
+        " ) : BandwidthMeter.EventListener {",
+        "     private val recent = SlidingPercentile(3)",
+        "-    private var initial = 0L",
+        "     private var activeMs = 0L",
+        "     private var transferred = 0L",
+        "     private var samples = 0",
+        "@@ -22,20 +21,17 @@",
+        "     private var finished = false",
+        " ",
+        "     // Events are serialized on the application looper, reads include the playback thread.",
+        "-    private data class Estimate(val base: Long, val bps: Long, val atMs: Long)",
+        "+    private data class Estimate(val bps: Long, val atMs: Long)",
+        "     @Volatile private var early: Estimate? = null",
+        " ",
+        "     override fun onBandwidthSample(elapsedMs: Int, bytesTransferred: Long, bitrateEstimate: Long) {",
+        "+        android.util.Log.i(\"YlBudgetProbe\", \"starter initial=$initial finished=$finished rate=$bitrateEstimate samples=$samples\")",
+        "         if (finished) return",
+        "-        // NetworkTypeObserver can replace UNKNOWN asynchronously before",
+        "-        // the first transfer. The constructor value is not a measured change.",
+        "-        if (transferred == 0L) initial = bitrateEstimate",
+        "         activeMs += elapsedMs",
+        "         transferred += bytesTransferred",
+        "         if (bitrateEstimate != initial || activeMs >= 2_000 || transferred >= 512 * 1024 ||",
+        "             (elapsedMs == 0 && bytesTransferred == 0L && transferred > 0)) {",
+        "             finished = true",
+        "-            meter.removeEventListener(this)",
+        "             early = null",
+        "             return",
+        "         }",
+        "@@ -49,12 +45,12 @@",
+        "         samples++",
+        "         sampledBytes += bytesTransferred",
+        "         if (samples < 3 || sampledBytes < 64 * 1024) return",
+        "-        val median = recent.getPercentile(0.5f).toLong()",
+        "-        early = if (rate > initial && median > initial) Estimate(initial, median, clock()) else null",
+        "+        val conservative = minOf(rate, recent.getPercentile(0.5f).toLong())",
+        "+        early = if (conservative > initial) Estimate(conservative, clock()) else null",
+        "     }",
+        " ",
+        "     fun estimate(current: Long): Long {",
+        "         val candidate = early ?: return current",
+        "-        return if (current == candidate.base && clock() - candidate.atMs < 2_000) candidate.bps else current",
+        "+        return if (current == initial && clock() - candidate.atMs < 2_000) candidate.bps else current",
+        "     }",
+        " }"
+      ],
+      "YlMedia3Core.kt": [
+        "--- final/YlMedia3Core.kt",
+        "+++ probe/YlMedia3Core.kt",
+        "@@ -92,7 +92,11 @@",
+        "     // Media3 weights a transfer by sqrt(bytes). With a short buffer,",
+        "     // let a slow 64 KiB sample reach the median before several more segments",
+        "     // are requested. A small playlist or audio sample alone cannot do that.",
+        "-    return DefaultBandwidthMeter.Builder(context).setSlidingWindowMaxWeight(512).build()",
+        "+    return DefaultBandwidthMeter.Builder(context).setSlidingWindowMaxWeight(512).build().also { meter ->",
+        "+        meter.addEventListener(Handler(Looper.myLooper()!!)) { ms, bytes, estimate ->",
+        "+            android.util.Log.i(\"YlBudgetProbe\", \"sample at=${SystemClock.elapsedRealtime()} ms=$ms bytes=$bytes estimate=$estimate\")",
+        "+        }",
+        "+    }",
+        " }",
+        " ",
+        " @OptIn(UnstableApi::class)",
+        "@@ -158,7 +162,7 @@",
+        "         (dashAudio && fastTvVod)) {",
+        "         val vod = createVodMeter(context)",
+        "         val startup = if (fastTvVod && !dashAudio) {",
+        "-            YlHlsStartupBandwidth(vod).also { vod.addEventListener(handler, it) }",
+        "+            YlHlsStartupBandwidth(vod.bitrateEstimate).also { vod.addEventListener(handler, it) }",
+        "         } else null",
+        "         YlStaticVodMeter(DefaultBandwidthMeter.getSingletonInstance(context), vod,",
+        "             fastOnly = dashAudio, startup = startup)"
+      ],
+      "YlFixedVideoTrackSelector.kt": [
+        "--- final/YlFixedVideoTrackSelector.kt",
+        "+++ probe/YlFixedVideoTrackSelector.kt",
+        "@@ -192,6 +192,7 @@",
+        "                 }",
+        "                 try {",
+        "                     super.updateSelectedTrack(playbackPositionUs, bufferedDurationUs, availableDurationUs, queue, mediaChunkIterators)",
+        "+                    android.util.Log.i(\"YlBudgetProbe\", \"decision at=${android.os.SystemClock.elapsedRealtime()} head=$playbackPositionUs queue=${queue.size} buf=$bufferedDurationUs estimate=${bandwidthMeter.bitrateEstimate} selected=${selectedFormat.width}\")",
+        "                 } finally {",
+        "                     retained = null",
+        "                 }"
+      ]
+    }
+  },
+  "device": {
+    "model": "MiTV-MTTP0",
+    "apiLevel": 28,
+    "firmware": "2872",
+    "abi": "armeabi-v7a",
+    "appVolume": 0,
+    "mode": "Release"
+  },
+  "baselineCommit": "cdb944201bc0f73402b6db683696187ed51e81ce",
+  "baselineSource": "6a973b2e46bb248fc3e9eb7b440d9fddcbd1e2fee92032dd4294443270fa3581",
+  "source": "54e7f14ca9ca2a038687a73d1675bb8b0ab1c39c8506feb1a2729a849f19b5f6",
+  "inputs": [
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlHlsStartupBandwidth.kt",
+      "sha256": "bbbee034b33fd2a9f2b7a73510967a47150df88f083e3a986fedf04ea8bdbeb7"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3Core.kt",
+      "sha256": "4824defde916941f6a43e0ae3776db4f5e4770c7ad23cfda42d670a99d8c3765"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlSpeedLoadControlTest.kt",
+      "sha256": "7fb76180cfbcad16a0a7d949f4c41b5b8ed24cd197bad39e5a754ea50b47fa80"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlFixedVideoTrackSelector.kt",
+      "sha256": "27764d1103f33ee05aa155f5d51421b8a611432bbc4ac319db45b680984fc479"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlAdaptiveLoadControl.kt",
+      "sha256": "15324f878157ae551c5b9d005b026d105a69a070e9a6d583ccc4695b2f14f0fc"
+    },
+    {
+      "path": "tool/decoder_probe/android_budget/ProfileActivity.kt.template",
+      "sha256": "141331f1e00a36404e2134f40a8abf659f2b326b8fc7096c71b60894ec078ce4"
+    },
+    {
+      "path": "tool/decoder_probe/android_budget/release_scenarios.dart.template",
+      "sha256": "60d1925125bcfd977a1ef9857640e8d20c019e948e039e77605e2656de2ddc76"
+    },
+    {
+      "path": "tool/decoder_probe/android_budget/prepare.py",
+      "sha256": "1bdb524bebb09494abb03a49a9bd7a8cf0bb06a68309b1f2434fb28d790f3a0d"
+    },
+    {
+      "path": "tool/decoder_probe/android_budget/tv_composition.py",
+      "sha256": "c698ef2d4926fc90c439912a1f3e368a8e7fbc02c9018d01ea241f15e63d1f24"
+    },
+    {
+      "path": "tool/decoder_probe/android_budget/README.md",
+      "sha256": "2eacab1a77c5f487a8225984656a15bfa4de337392c859ae8523a7925b6b38ee"
+    },
+    {
+      "path": "tool/decoder_probe/android_budget/verify_vod_startup.py",
+      "sha256": "1ecdb4b091b899103b18d704952e6e52db2915343648649786873109a03b920a"
+    },
+    {
+      "path": "tool/decoder_probe/test_vod_startup.py",
+      "sha256": "e091ca2274c0cdfa751eaa5bb2d46f601ced00f5d3febfcadae72fa77761ce80"
+    },
+    {
+      "path": "tool/decoder_probe/android_budget/verify_refill.py",
+      "sha256": "6e43fd17715f4da74d1300c40257befff1ed54d4d2700e85104de271e8b84ac6"
+    },
+    {
+      "path": "tool/playback_network/prepare_hls_startup.py",
+      "sha256": "0250cfdc66542f9276ab6728658592d38dc4bb6d101afbcb7b735032da36c750"
+    },
+    {
+      "path": "tool/playback_network/android_startup_profiles.json",
+      "sha256": "1f2c05a4b32c84d6541fdb828083131d6e149c1256e86879eff8a1e11f6808bf"
+    },
+    {
+      "path": "tool/playback_network/prepare_fixture.py",
+      "sha256": "d4e9bbcd8c78a0a77a100e2d57889d6980bc96863700cf12148cbbbbd4c3ac6d"
+    },
+    {
+      "path": "tool/playback_network/network_profile.py",
+      "sha256": "3705700d22ab7484d180f6bcd22f30e7429ff9de6ec5e8fc9394d946d49fe639"
+    },
+    {
+      "path": "tool/playback_network/profiles.json",
+      "sha256": "b565cbeae26c82f71c0e9e1852101f454f6d788e701dbb8bb5119cd30be9dfab"
+    },
+    {
+      "path": "tool/playback_network/android_recovery_profiles.json",
+      "sha256": "d19ae248f8f28143fd37fb71b2ce6ca94d9459f25a761a84c4ce6dc2d40f9b60"
+    }
+  ],
+  "builds": {
+    "control": {
+      "sha256": "67beb55231268ac584dd692df9a8d643d10eddb28b08f5098d76f77032fd8c83",
+      "abi": "armeabi-v7a",
+      "libraries": {
+        "libflutter.so": "d5e7b4070acc3aa661a44bcf12fe160a9c57a0d3b077b517d5a6bf9e422164ec",
+        "libapp.so": "d81eb0dbc1a0ad6358c12414d6a52305a6c5f5a09fb9dffc10c53c1954e4ef66",
+        "libyl_player_ffmpeg.so": "3594a2f03016e0acc5065575234aef70c9521938ccc171203fd564e18b4d142a"
+      },
+      "additionalJni": {
+        "lib/arm64-v8a/libyl_player_ffmpeg.so": "5b8e095c8cfa5b563885767acbdfc1af1f6059f57ed4ee5de70586b0da43fb2a",
+        "lib/x86_64/libyl_player_ffmpeg.so": "32c049eb9340d398a74357e2701776d5bdc902c70afa41cbca43d22a6a5cd71e"
+      },
+      "dex": "d25c3dc9aa18db5779c363bbea4c8efe2a0f24c32ed80aea3d3752ef11dae593",
+      "plugin": "control"
+    },
+    "final": {
+      "sha256": "b2f978715d538e13f4681668475be8fedcee00c220f36af8c1316653554166c0",
+      "abi": "armeabi-v7a",
+      "libraries": {
+        "libflutter.so": "d5e7b4070acc3aa661a44bcf12fe160a9c57a0d3b077b517d5a6bf9e422164ec",
+        "libapp.so": "5fdd6231f574cd1d9776ff3f9c79174ca34d332a8167d1d0039f07baf0deb825",
+        "libyl_player_ffmpeg.so": "3594a2f03016e0acc5065575234aef70c9521938ccc171203fd564e18b4d142a"
+      },
+      "additionalJni": {
+        "lib/arm64-v8a/libyl_player_ffmpeg.so": "5b8e095c8cfa5b563885767acbdfc1af1f6059f57ed4ee5de70586b0da43fb2a",
+        "lib/x86_64/libyl_player_ffmpeg.so": "32c049eb9340d398a74357e2701776d5bdc902c70afa41cbca43d22a6a5cd71e"
+      },
+      "dex": "68cda264782963c0872cbd9ec9465c459c57f5c6bfd25d69e166fd81bacfdd1d",
+      "plugin": "final"
+    },
+    "fixed": {
+      "sha256": "53097d74e44767ef5eec18ba2941fd6250f0531edd31f8c87339e8d00bc752de",
+      "abi": "armeabi-v7a",
+      "libraries": {
+        "libflutter.so": "d5e7b4070acc3aa661a44bcf12fe160a9c57a0d3b077b517d5a6bf9e422164ec",
+        "libapp.so": "d81eb0dbc1a0ad6358c12414d6a52305a6c5f5a09fb9dffc10c53c1954e4ef66",
+        "libyl_player_ffmpeg.so": "3594a2f03016e0acc5065575234aef70c9521938ccc171203fd564e18b4d142a"
+      },
+      "additionalJni": {
+        "lib/arm64-v8a/libyl_player_ffmpeg.so": "5b8e095c8cfa5b563885767acbdfc1af1f6059f57ed4ee5de70586b0da43fb2a",
+        "lib/x86_64/libyl_player_ffmpeg.so": "32c049eb9340d398a74357e2701776d5bdc902c70afa41cbca43d22a6a5cd71e"
+      },
+      "dex": "b5148c2b6f276cf59602aad87d78185c85ca42cc7738ce3cf5826528694b8869",
+      "plugin": "fixed"
+    },
+    "second": {
+      "sha256": "794c8e45cde1d84ce9e6f6198cbcd7fdacbfa53bf7dd9f76318edb71b6bb88f3",
+      "abi": "armeabi-v7a",
+      "libraries": {
+        "libflutter.so": "d5e7b4070acc3aa661a44bcf12fe160a9c57a0d3b077b517d5a6bf9e422164ec",
+        "libapp.so": "5fdd6231f574cd1d9776ff3f9c79174ca34d332a8167d1d0039f07baf0deb825",
+        "libyl_player_ffmpeg.so": "3594a2f03016e0acc5065575234aef70c9521938ccc171203fd564e18b4d142a"
+      },
+      "additionalJni": {
+        "lib/arm64-v8a/libyl_player_ffmpeg.so": "5b8e095c8cfa5b563885767acbdfc1af1f6059f57ed4ee5de70586b0da43fb2a",
+        "lib/x86_64/libyl_player_ffmpeg.so": "32c049eb9340d398a74357e2701776d5bdc902c70afa41cbca43d22a6a5cd71e"
+      },
+      "dex": "7467cdb0b16750ac1b8566bf664ffb176eea90332c81bf573fb47209bb568d3c",
+      "plugin": "second"
+    },
+    "trace": {
+      "sha256": "c6fdacf686bb6b9ad4dd20fbd0ae5b5dc28a9fe237cf8c041808bf2aa0a3f485",
+      "abi": "armeabi-v7a",
+      "libraries": {
+        "libflutter.so": "d5e7b4070acc3aa661a44bcf12fe160a9c57a0d3b077b517d5a6bf9e422164ec",
+        "libapp.so": "d81eb0dbc1a0ad6358c12414d6a52305a6c5f5a09fb9dffc10c53c1954e4ef66",
+        "libyl_player_ffmpeg.so": "3594a2f03016e0acc5065575234aef70c9521938ccc171203fd564e18b4d142a"
+      },
+      "additionalJni": {
+        "lib/arm64-v8a/libyl_player_ffmpeg.so": "5b8e095c8cfa5b563885767acbdfc1af1f6059f57ed4ee5de70586b0da43fb2a",
+        "lib/x86_64/libyl_player_ffmpeg.so": "32c049eb9340d398a74357e2701776d5bdc902c70afa41cbca43d22a6a5cd71e"
+      },
+      "dex": "647806d520ada8515b84f512c4fe7d0febb998b55dc7cd86128a197341dae6e3",
+      "plugin": "trace"
+    }
+  },
+  "tests": {
+    "red": {
+      "suites": 1,
+      "tests": 32,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0
+    },
+    "focused": {
+      "suites": 2,
+      "tests": 55,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "flow-all": {
+      "suites": 99,
+      "tests": 966,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "decoder_probe": {
+      "passed": 59
+    },
+    "playback_network": {
+      "passed": 303
+    },
+    "dartAnalyzeReleaseScenarios": "passed",
+    "jniAbis": 3
+  },
+  "batches": {
+    "control": {
+      "build": "control",
+      "absentBefore": true,
+      "absentAfter": true,
+      "scenarios": {
+        "control/vod-multiLow-1": {
+          "passed": true,
+          "elapsedMs": 7824,
+          "errors": [],
+          "label": "vod-multiLow-1",
+          "profile": "down-and-recover-v1",
+          "startup": {
+            "elapsedMs": 7683,
+            "stage": "vodStartup",
+            "scenario": "multiLow",
+            "status": "playing",
+            "positionMs": 5642,
+            "widths": [
+              320,
+              640
+            ],
+            "width": 640,
+            "selected": [
+              640
+            ],
+            "audio": true,
+            "reconnects": 0,
+            "rebuffers": 0,
+            "rebufferMs": 0
+          },
+          "verification": {
+            "passed": true,
+            "crossed": true,
+            "retries": 0,
+            "repeatedMediaBytes": 0,
+            "crossRenditionSegments": 0
+          },
+          "requests": 41,
+          "serverClean": true,
+          "repeatedInitRequests": 0,
+          "latestRequestEndMs": 6728,
+          "ladder": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "firstHighMs": 590,
+          "overlap": 0,
+          "pixel": 10855803
+        },
+        "control/vod-multiLow-2": {
+          "passed": true,
+          "elapsedMs": 7553,
+          "errors": [],
+          "label": "vod-multiLow-2",
+          "profile": "down-and-recover-v1",
+          "startup": {
+            "elapsedMs": 7420,
+            "stage": "vodStartup",
+            "scenario": "multiLow",
+            "status": "playing",
+            "positionMs": 5707,
+            "widths": [
+              320,
+              640
+            ],
+            "width": 640,
+            "selected": [
+              640
+            ],
+            "audio": true,
+            "reconnects": 0,
+            "rebuffers": 0,
+            "rebufferMs": 0
+          },
+          "verification": {
+            "passed": true,
+            "crossed": true,
+            "retries": 0,
+            "repeatedMediaBytes": 0,
+            "crossRenditionSegments": 0
+          },
+          "requests": 41,
+          "serverClean": true,
+          "repeatedInitRequests": 0,
+          "latestRequestEndMs": 6398,
+          "ladder": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "firstHighMs": 580,
+          "overlap": 0,
+          "pixel": 10855803
+        },
+        "control/vod-multiLow-3": {
+          "passed": true,
+          "elapsedMs": 7604,
+          "errors": [],
+          "label": "vod-multiLow-3",
+          "profile": "down-and-recover-v1",
+          "startup": {
+            "elapsedMs": 7472,
+            "stage": "vodStartup",
+            "scenario": "multiLow",
+            "status": "playing",
+            "positionMs": 5898,
+            "widths": [
+              320,
+              640
+            ],
+            "width": 640,
+            "selected": [
+              640
+            ],
+            "audio": true,
+            "reconnects": 0,
+            "rebuffers": 0,
+            "rebufferMs": 0
+          },
+          "verification": {
+            "passed": true,
+            "crossed": true,
+            "retries": 0,
+            "repeatedMediaBytes": 0,
+            "crossRenditionSegments": 0
+          },
+          "requests": 41,
+          "serverClean": true,
+          "repeatedInitRequests": 0,
+          "latestRequestEndMs": 6464,
+          "ladder": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "firstHighMs": 632,
+          "overlap": 0,
+          "pixel": 10855803
+        },
+        "control/vod-multiLow-4": {
+          "passed": true,
+          "elapsedMs": 7473,
+          "errors": [],
+          "label": "vod-multiLow-4",
+          "profile": "down-and-recover-v1",
+          "startup": {
+            "elapsedMs": 7338,
+            "stage": "vodStartup",
+            "scenario": "multiLow",
+            "status": "playing",
+            "positionMs": 5679,
+            "widths": [
+              320,
+              640
+            ],
+            "width": 640,
+            "selected": [
+              640
+            ],
+            "audio": true,
+            "reconnects": 0,
+            "rebuffers": 0,
+            "rebufferMs": 0
+          },
+          "verification": {
+            "passed": true,
+            "crossed": true,
+            "retries": 0,
+            "repeatedMediaBytes": 0,
+            "crossRenditionSegments": 0
+          },
+          "requests": 41,
+          "serverClean": true,
+          "repeatedInitRequests": 0,
+          "latestRequestEndMs": 6396,
+          "ladder": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "firstHighMs": 584,
+          "overlap": 0,
+          "pixel": 10855803
+        },
+        "control/vod-multiLow-Lag1": {
+          "passed": true,
+          "elapsedMs": 8354,
+          "errors": [],
+          "label": "vod-multiLow-Lag1",
+          "profile": "cold-latency-v1",
+          "startup": {
+            "elapsedMs": 8216,
+            "stage": "vodStartup",
+            "scenario": "multiLow",
+            "status": "playing",
+            "positionMs": 5894,
+            "widths": [
+              320,
+              640
+            ],
+            "width": 640,
+            "selected": [
+              640
+            ],
+            "audio": true,
+            "reconnects": 0,
+            "rebuffers": 0,
+            "rebufferMs": 0
+          },
+          "verification": {
+            "passed": true,
+            "crossed": true,
+            "retries": 0,
+            "repeatedMediaBytes": 0,
+            "crossRenditionSegments": 0
+          },
+          "requests": 41,
+          "serverClean": true,
+          "repeatedInitRequests": 0,
+          "latestRequestEndMs": 7173,
+          "ladder": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "firstHighMs": 1136,
+          "overlap": 0,
+          "pixel": 10855803
+        },
+        "control/vod-multiLow-Lag2": {
+          "passed": true,
+          "elapsedMs": 8361,
+          "errors": [],
+          "label": "vod-multiLow-Lag2",
+          "profile": "cold-latency-v1",
+          "startup": {
+            "elapsedMs": 8236,
+            "stage": "vodStartup",
+            "scenario": "multiLow",
+            "status": "playing",
+            "positionMs": 5663,
+            "widths": [
+              320,
+              640
+            ],
+            "width": 640,
+            "selected": [
+              640
+            ],
+            "audio": true,
+            "reconnects": 0,
+            "rebuffers": 0,
+            "rebufferMs": 0
+          },
+          "verification": {
+            "passed": true,
+            "crossed": true,
+            "retries": 0,
+            "repeatedMediaBytes": 0,
+            "crossRenditionSegments": 0
+          },
+          "requests": 41,
+          "serverClean": true,
+          "repeatedInitRequests": 0,
+          "latestRequestEndMs": 7198,
+          "ladder": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "firstHighMs": 1097,
+          "overlap": 0,
+          "pixel": 10855803
+        }
+      }
+    },
+    "widebase": {
+      "build": "control",
+      "absentBefore": true,
+      "absentAfter": true,
+      "scenarios": {
+        "widebase/vod-multiLow-Wide1": {
+          "passed": false,
+          "elapsedMs": 7331,
+          "errors": [
+            {
+              "elapsedMs": 7196,
+              "error": "StateError",
+              "stage": "HLS startup tracks",
+              "status": "playing",
+              "positionMs": 5872,
+              "code": null
+            }
+          ],
+          "label": "vod-multiLow-Wide1",
+          "profile": "cold-wide-v1",
+          "startup": {
+            "elapsedMs": 7195,
+            "stage": "vodStartup",
+            "scenario": "multiLow",
+            "status": "playing",
+            "positionMs": 5872,
+            "widths": [
+              320,
+              640
+            ],
+            "width": 320,
+            "selected": [
+              320
+            ],
+            "audio": true,
+            "reconnects": 0,
+            "rebuffers": 0,
+            "rebufferMs": 0
+          },
+          "verification": {
+            "passed": false,
+            "crossed": false,
+            "retries": 0,
+            "repeatedMediaBytes": 0,
+            "crossRenditionSegments": 0
+          },
+          "requests": 40,
+          "serverClean": true,
+          "repeatedInitRequests": 0,
+          "latestRequestEndMs": 6119,
+          "ladder": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "firstHighMs": null,
+          "overlap": 0,
+          "pixel": 9539965
+        },
+        "widebase/vod-multiLow-Wide2": {
+          "passed": false,
+          "elapsedMs": 7307,
+          "errors": [
+            {
+              "elapsedMs": 7188,
+              "error": "StateError",
+              "stage": "HLS startup tracks",
+              "status": "playing",
+              "positionMs": 5653,
+              "code": null
+            }
+          ],
+          "label": "vod-multiLow-Wide2",
+          "profile": "cold-wide-v1",
+          "startup": {
+            "elapsedMs": 7188,
+            "stage": "vodStartup",
+            "scenario": "multiLow",
+            "status": "playing",
+            "positionMs": 5653,
+            "widths": [
+              320,
+              640
+            ],
+            "width": 320,
+            "selected": [
+              320
+            ],
+            "audio": true,
+            "reconnects": 0,
+            "rebuffers": 0,
+            "rebufferMs": 0
+          },
+          "verification": {
+            "passed": false,
+            "crossed": false,
+            "retries": 0,
+            "repeatedMediaBytes": 0,
+            "crossRenditionSegments": 0
+          },
+          "requests": 40,
+          "serverClean": true,
+          "repeatedInitRequests": 0,
+          "latestRequestEndMs": 6103,
+          "ladder": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "firstHighMs": null,
+          "overlap": 0,
+          "pixel": 9539965
+        },
+        "widebase/vod-multiLow-Wide3": {
+          "passed": false,
+          "elapsedMs": 7337,
+          "errors": [
+            {
+              "elapsedMs": 7217,
+              "error": "StateError",
+              "stage": "HLS startup tracks",
+              "status": "playing",
+              "positionMs": 5836,
+              "code": null
+            }
+          ],
+          "label": "vod-multiLow-Wide3",
+          "profile": "cold-wide-v1",
+          "startup": {
+            "elapsedMs": 7216,
+            "stage": "vodStartup",
+            "scenario": "multiLow",
+            "status": "playing",
+            "positionMs": 5836,
+            "widths": [
+              320,
+              640
+            ],
+            "width": 320,
+            "selected": [
+              320
+            ],
+            "audio": true,
+            "reconnects": 0,
+            "rebuffers": 0,
+            "rebufferMs": 0
+          },
+          "verification": {
+            "passed": false,
+            "crossed": false,
+            "retries": 0,
+            "repeatedMediaBytes": 0,
+            "crossRenditionSegments": 0
+          },
+          "requests": 40,
+          "serverClean": true,
+          "repeatedInitRequests": 0,
+          "latestRequestEndMs": 6172,
+          "ladder": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "firstHighMs": null,
+          "overlap": 0,
+          "pixel": 9539965
+        }
+      }
+    },
+    "tracecase": {
+      "build": "trace",
+      "absentBefore": true,
+      "absentAfter": true,
+      "scenarios": {
+        "tracecase/vod-multiLow-Wide": {
+          "passed": false,
+          "elapsedMs": 7676,
+          "errors": [
+            {
+              "elapsedMs": 7516,
+              "error": "StateError",
+              "stage": "HLS startup tracks",
+              "status": "playing",
+              "positionMs": 5667,
+              "code": null
+            }
+          ],
+          "label": "vod-multiLow-Wide",
+          "profile": "cold-wide-v1",
+          "startup": {
+            "elapsedMs": 7515,
+            "stage": "vodStartup",
+            "scenario": "multiLow",
+            "status": "playing",
+            "positionMs": 5667,
+            "widths": [
+              320,
+              640
+            ],
+            "width": 320,
+            "selected": [
+              320
+            ],
+            "audio": true,
+            "reconnects": 0,
+            "rebuffers": 0,
+            "rebufferMs": 0
+          },
+          "verification": {
+            "passed": false,
+            "crossed": false,
+            "retries": 0,
+            "repeatedMediaBytes": 0,
+            "crossRenditionSegments": 0
+          },
+          "requests": 40,
+          "serverClean": true,
+          "repeatedInitRequests": 0,
+          "latestRequestEndMs": 6388,
+          "ladder": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "firstHighMs": null,
+          "overlap": 0,
+          "pixel": 9539965
+        },
+        "tracecase/vod-multiLow-Base": {
+          "passed": true,
+          "elapsedMs": 7771,
+          "errors": [],
+          "label": "vod-multiLow-Base",
+          "profile": "down-and-recover-v1",
+          "startup": {
+            "elapsedMs": 7620,
+            "stage": "vodStartup",
+            "scenario": "multiLow",
+            "status": "playing",
+            "positionMs": 5848,
+            "widths": [
+              320,
+              640
+            ],
+            "width": 640,
+            "selected": [
+              640
+            ],
+            "audio": true,
+            "reconnects": 0,
+            "rebuffers": 0,
+            "rebufferMs": 0
+          },
+          "verification": {
+            "passed": true,
+            "crossed": true,
+            "retries": 0,
+            "repeatedMediaBytes": 0,
+            "crossRenditionSegments": 0
+          },
+          "requests": 41,
+          "serverClean": true,
+          "repeatedInitRequests": 0,
+          "latestRequestEndMs": 6583,
+          "ladder": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "firstHighMs": 631,
+          "overlap": 0,
+          "pixel": 10855803
+        },
+        "tracecase/vod-multiLow-WideSlow": {
+          "passed": false,
+          "elapsedMs": 7712,
+          "errors": [
+            {
+              "elapsedMs": 7548,
+              "error": "StateError",
+              "stage": "HLS startup tracks",
+              "status": "playing",
+              "positionMs": 5674,
+              "code": null
+            }
+          ],
+          "label": "vod-multiLow-WideSlow",
+          "profile": "cold-wide-slow-v1",
+          "startup": {
+            "elapsedMs": 7548,
+            "stage": "vodStartup",
+            "scenario": "multiLow",
+            "status": "playing",
+            "positionMs": 5674,
+            "widths": [
+              320,
+              640
+            ],
+            "width": 320,
+            "selected": [
+              320
+            ],
+            "audio": true,
+            "reconnects": 0,
+            "rebuffers": 0,
+            "rebufferMs": 0
+          },
+          "verification": null,
+          "requests": 40,
+          "serverClean": true,
+          "repeatedInitRequests": 0,
+          "latestRequestEndMs": 6462,
+          "ladder": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "firstHighMs": null,
+          "overlap": 0,
+          "pixel": 9539965
+        }
+      }
+    },
+    "validated": {
+      "build": "fixed",
+      "absentBefore": true,
+      "absentAfter": true,
+      "scenarios": {
+        "validated/vod-multiLow-Wide1": {
+          "passed": false,
+          "elapsedMs": 7466,
+          "errors": [
+            {
+              "elapsedMs": 7326,
+              "error": "StateError",
+              "stage": "HLS startup tracks",
+              "status": "playing",
+              "positionMs": 5765,
+              "code": null
+            }
+          ],
+          "label": "vod-multiLow-Wide1",
+          "profile": "cold-wide-v1",
+          "startup": {
+            "elapsedMs": 7325,
+            "stage": "vodStartup",
+            "scenario": "multiLow",
+            "status": "playing",
+            "positionMs": 5765,
+            "widths": [
+              320,
+              640
+            ],
+            "width": 320,
+            "selected": [
+              320
+            ],
+            "audio": true,
+            "reconnects": 0,
+            "rebuffers": 0,
+            "rebufferMs": 0
+          },
+          "verification": {
+            "passed": false,
+            "crossed": false,
+            "retries": 0,
+            "repeatedMediaBytes": 0,
+            "crossRenditionSegments": 0
+          },
+          "requests": 40,
+          "serverClean": true,
+          "repeatedInitRequests": 0,
+          "latestRequestEndMs": 6266,
+          "ladder": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "firstHighMs": null,
+          "overlap": 0,
+          "pixel": 9539965
+        },
+        "validated/vod-multiLow-Wide2": {
+          "passed": false,
+          "elapsedMs": 7353,
+          "errors": [
+            {
+              "elapsedMs": 7223,
+              "error": "StateError",
+              "stage": "HLS startup tracks",
+              "status": "playing",
+              "positionMs": 5806,
+              "code": null
+            }
+          ],
+          "label": "vod-multiLow-Wide2",
+          "profile": "cold-wide-v1",
+          "startup": {
+            "elapsedMs": 7223,
+            "stage": "vodStartup",
+            "scenario": "multiLow",
+            "status": "playing",
+            "positionMs": 5806,
+            "widths": [
+              320,
+              640
+            ],
+            "width": 320,
+            "selected": [
+              320
+            ],
+            "audio": true,
+            "reconnects": 0,
+            "rebuffers": 0,
+            "rebufferMs": 0
+          },
+          "verification": {
+            "passed": false,
+            "crossed": false,
+            "retries": 0,
+            "repeatedMediaBytes": 0,
+            "crossRenditionSegments": 0
+          },
+          "requests": 40,
+          "serverClean": true,
+          "repeatedInitRequests": 0,
+          "latestRequestEndMs": 6179,
+          "ladder": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "firstHighMs": null,
+          "overlap": 0,
+          "pixel": 9539965
+        },
+        "validated/vod-multiLow-Wide3": {
+          "passed": false,
+          "elapsedMs": 7384,
+          "errors": [
+            {
+              "elapsedMs": 7250,
+              "error": "StateError",
+              "stage": "HLS startup tracks",
+              "status": "playing",
+              "positionMs": 5847,
+              "code": null
+            }
+          ],
+          "label": "vod-multiLow-Wide3",
+          "profile": "cold-wide-v1",
+          "startup": {
+            "elapsedMs": 7250,
+            "stage": "vodStartup",
+            "scenario": "multiLow",
+            "status": "playing",
+            "positionMs": 5847,
+            "widths": [
+              320,
+              640
+            ],
+            "width": 320,
+            "selected": [
+              320
+            ],
+            "audio": true,
+            "reconnects": 0,
+            "rebuffers": 0,
+            "rebufferMs": 0
+          },
+          "verification": {
+            "passed": false,
+            "crossed": false,
+            "retries": 0,
+            "repeatedMediaBytes": 0,
+            "crossRenditionSegments": 0
+          },
+          "requests": 40,
+          "serverClean": true,
+          "repeatedInitRequests": 0,
+          "latestRequestEndMs": 6188,
+          "ladder": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "firstHighMs": null,
+          "overlap": 0,
+          "pixel": 9539965
+        },
+        "validated/vod-multiLow-1": {
+          "passed": true,
+          "elapsedMs": 7527,
+          "errors": [],
+          "label": "vod-multiLow-1",
+          "profile": "down-and-recover-v1",
+          "startup": {
+            "elapsedMs": 7412,
+            "stage": "vodStartup",
+            "scenario": "multiLow",
+            "status": "playing",
+            "positionMs": 5728,
+            "widths": [
+              320,
+              640
+            ],
+            "width": 640,
+            "selected": [
+              640
+            ],
+            "audio": true,
+            "reconnects": 0,
+            "rebuffers": 0,
+            "rebufferMs": 0
+          },
+          "verification": {
+            "passed": true,
+            "crossed": true,
+            "retries": 0,
+            "repeatedMediaBytes": 0,
+            "crossRenditionSegments": 0
+          },
+          "requests": 41,
+          "serverClean": true,
+          "repeatedInitRequests": 0,
+          "latestRequestEndMs": 6380,
+          "ladder": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "firstHighMs": 557,
+          "overlap": 0,
+          "pixel": 10855803
+        },
+        "validated/vod-multiLow-Lag1": {
+          "passed": true,
+          "elapsedMs": 8303,
+          "errors": [],
+          "label": "vod-multiLow-Lag1",
+          "profile": "cold-latency-v1",
+          "startup": {
+            "elapsedMs": 8180,
+            "stage": "vodStartup",
+            "scenario": "multiLow",
+            "status": "playing",
+            "positionMs": 5670,
+            "widths": [
+              320,
+              640
+            ],
+            "width": 640,
+            "selected": [
+              640
+            ],
+            "audio": true,
+            "reconnects": 0,
+            "rebuffers": 0,
+            "rebufferMs": 0
+          },
+          "verification": {
+            "passed": true,
+            "crossed": true,
+            "retries": 0,
+            "repeatedMediaBytes": 0,
+            "crossRenditionSegments": 0
+          },
+          "requests": 41,
+          "serverClean": true,
+          "repeatedInitRequests": 0,
+          "latestRequestEndMs": 7142,
+          "ladder": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "firstHighMs": 1128,
+          "overlap": 0,
+          "pixel": 10855803
+        },
+        "validated/hls-normal": {
+          "passed": true,
+          "elapsedMs": 41904,
+          "errors": [],
+          "label": "hls-normal",
+          "profile": "down-and-recover-v1",
+          "profileSha256": "4e4f256c59465f4a573d6ab1c48f7a7571294638025088d0cddba9325f5032ea",
+          "serverClean": true,
+          "requests": 118,
+          "first3sRepeatedRequests": {},
+          "first3sRepeatedMediaBytes": 0,
+          "first3sInitRequests": 4,
+          "repeatedMediaBytes": 0,
+          "interrupted": 0,
+          "views": {
+            "320": 0,
+            "640": 0
+          },
+          "samples": 162,
+          "status": "completed",
+          "position": 40079,
+          "rebuffers": 0,
+          "waitMs": 0,
+          "changes": [
+            640,
+            320,
+            640
+          ],
+          "visible": 161,
+          "mismatches": 0
+        },
+        "validated/hls-fast": {
+          "passed": true,
+          "elapsedMs": 34057,
+          "errors": [],
+          "label": "hls-fast",
+          "profile": "weak-repeat-disconnect-v1",
+          "profileSha256": "38fdd6131e1199eeee1016ef3c0b132559b0d10f35852418092ff3e5d74245ff",
+          "serverClean": true,
+          "requests": 124,
+          "first3sRepeatedRequests": {},
+          "first3sRepeatedMediaBytes": 0,
+          "first3sInitRequests": 6,
+          "repeatedMediaBytes": 0,
+          "interrupted": 6,
+          "views": {
+            "320": 0,
+            "640": 0
+          },
+          "disconnects": [
+            2,
+            4
+          ],
+          "lowFirstRequestMs": 8995,
+          "beforeLimit": 1204805,
+          "earlyMaxBufferMs": 14323,
+          "secondDipMinMs": 3258,
+          "samples": 131,
+          "status": "completed",
+          "position": 40077,
+          "rebuffers": 0,
+          "waitMs": 0,
+          "changes": [
+            640,
+            320,
+            640
+          ],
+          "visible": 130,
+          "mismatches": 0
+        }
+      }
+    },
+    "inspect": {
+      "build": "second",
+      "absentBefore": true,
+      "absentAfter": true,
+      "scenarios": {
+        "inspect/vod-multiLow-Wide": {
+          "passed": false,
+          "elapsedMs": 7671,
+          "errors": [
+            {
+              "elapsedMs": 7506,
+              "error": "StateError",
+              "stage": "HLS startup tracks",
+              "status": "playing",
+              "positionMs": 5779,
+              "code": null
+            }
+          ],
+          "label": "vod-multiLow-Wide",
+          "profile": "cold-wide-v1",
+          "startup": {
+            "elapsedMs": 7506,
+            "stage": "vodStartup",
+            "scenario": "multiLow",
+            "status": "playing",
+            "positionMs": 5779,
+            "widths": [
+              320,
+              640
+            ],
+            "width": 320,
+            "selected": [
+              320
+            ],
+            "audio": true,
+            "reconnects": 0,
+            "rebuffers": 0,
+            "rebufferMs": 0
+          },
+          "verification": {
+            "passed": false,
+            "crossed": false,
+            "retries": 0,
+            "repeatedMediaBytes": 0,
+            "crossRenditionSegments": 0
+          },
+          "requests": 40,
+          "serverClean": true,
+          "repeatedInitRequests": 0,
+          "latestRequestEndMs": 6297,
+          "ladder": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "firstHighMs": null,
+          "overlap": 0,
+          "pixel": 9539965
+        },
+        "inspect/vod-multiLimited-WideSlow": {
+          "passed": true,
+          "elapsedMs": 7726,
+          "errors": [],
+          "label": "vod-multiLimited-WideSlow",
+          "profile": "cold-wide-slow-v1",
+          "startup": {
+            "elapsedMs": 7561,
+            "stage": "vodStartup",
+            "scenario": "multiLimited",
+            "status": "playing",
+            "positionMs": 5658,
+            "widths": [
+              320,
+              640
+            ],
+            "width": 320,
+            "selected": [
+              320
+            ],
+            "audio": true,
+            "reconnects": 0,
+            "rebuffers": 0,
+            "rebufferMs": 0
+          },
+          "verification": {
+            "passed": true,
+            "crossed": true,
+            "retries": 0,
+            "repeatedMediaBytes": 0,
+            "crossRenditionSegments": 0
+          },
+          "requests": 40,
+          "serverClean": true,
+          "repeatedInitRequests": 0,
+          "latestRequestEndMs": 6590,
+          "ladder": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "firstHighMs": null,
+          "overlap": 0,
+          "pixel": 9539965
+        }
+      }
+    },
+    "release": {
+      "build": "final",
+      "absentBefore": true,
+      "absentAfter": true,
+      "scenarios": {
+        "release/vod-multiLow-Wide1": {
+          "passed": true,
+          "elapsedMs": 7412,
+          "errors": [],
+          "label": "vod-multiLow-Wide1",
+          "profile": "cold-wide-v1",
+          "startup": {
+            "elapsedMs": 7276,
+            "stage": "vodStartup",
+            "scenario": "multiLow",
+            "status": "playing",
+            "positionMs": 5830,
+            "widths": [
+              320,
+              640
+            ],
+            "width": 640,
+            "selected": [
+              640
+            ],
+            "audio": true,
+            "reconnects": 0,
+            "rebuffers": 0,
+            "rebufferMs": 0
+          },
+          "verification": {
+            "passed": true,
+            "crossed": true,
+            "retries": 0,
+            "repeatedMediaBytes": 0,
+            "crossRenditionSegments": 1
+          },
+          "requests": 43,
+          "serverClean": true,
+          "repeatedInitRequests": 0,
+          "latestRequestEndMs": 6890,
+          "ladder": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "firstHighMs": 1365,
+          "overlap": 1,
+          "pixel": 9539965
+        },
+        "release/vod-multiLow-Wide2": {
+          "passed": true,
+          "elapsedMs": 7350,
+          "errors": [],
+          "label": "vod-multiLow-Wide2",
+          "profile": "cold-wide-v1",
+          "startup": {
+            "elapsedMs": 7227,
+            "stage": "vodStartup",
+            "scenario": "multiLow",
+            "status": "playing",
+            "positionMs": 5865,
+            "widths": [
+              320,
+              640
+            ],
+            "width": 640,
+            "selected": [
+              640
+            ],
+            "audio": true,
+            "reconnects": 0,
+            "rebuffers": 0,
+            "rebufferMs": 0
+          },
+          "verification": {
+            "passed": true,
+            "crossed": true,
+            "retries": 0,
+            "repeatedMediaBytes": 0,
+            "crossRenditionSegments": 1
+          },
+          "requests": 43,
+          "serverClean": true,
+          "repeatedInitRequests": 0,
+          "latestRequestEndMs": 6531,
+          "ladder": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "firstHighMs": 1346,
+          "overlap": 1,
+          "pixel": 9539965
+        },
+        "release/vod-multiLow-Wide3": {
+          "passed": true,
+          "elapsedMs": 7413,
+          "errors": [],
+          "label": "vod-multiLow-Wide3",
+          "profile": "cold-wide-v1",
+          "startup": {
+            "elapsedMs": 7283,
+            "stage": "vodStartup",
+            "scenario": "multiLow",
+            "status": "playing",
+            "positionMs": 5830,
+            "widths": [
+              320,
+              640
+            ],
+            "width": 640,
+            "selected": [
+              640
+            ],
+            "audio": true,
+            "reconnects": 0,
+            "rebuffers": 0,
+            "rebufferMs": 0
+          },
+          "verification": {
+            "passed": true,
+            "crossed": true,
+            "retries": 0,
+            "repeatedMediaBytes": 0,
+            "crossRenditionSegments": 1
+          },
+          "requests": 43,
+          "serverClean": true,
+          "repeatedInitRequests": 0,
+          "latestRequestEndMs": 6504,
+          "ladder": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "firstHighMs": 1350,
+          "overlap": 1,
+          "pixel": 9539965
+        },
+        "release/vod-multiLimited-WideSlow": {
+          "passed": true,
+          "elapsedMs": 7550,
+          "errors": [],
+          "label": "vod-multiLimited-WideSlow",
+          "profile": "cold-wide-slow-v1",
+          "startup": {
+            "elapsedMs": 7413,
+            "stage": "vodStartup",
+            "scenario": "multiLimited",
+            "status": "playing",
+            "positionMs": 5719,
+            "widths": [
+              320,
+              640
+            ],
+            "width": 320,
+            "selected": [
+              320
+            ],
+            "audio": true,
+            "reconnects": 0,
+            "rebuffers": 0,
+            "rebufferMs": 0
+          },
+          "verification": {
+            "passed": true,
+            "crossed": true,
+            "retries": 0,
+            "repeatedMediaBytes": 0,
+            "crossRenditionSegments": 0
+          },
+          "requests": 40,
+          "serverClean": true,
+          "repeatedInitRequests": 0,
+          "latestRequestEndMs": 6404,
+          "ladder": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "firstHighMs": null,
+          "overlap": 0,
+          "pixel": 9539965
+        },
+        "release/vod-multiLow-1": {
+          "passed": true,
+          "elapsedMs": 7558,
+          "errors": [],
+          "label": "vod-multiLow-1",
+          "profile": "down-and-recover-v1",
+          "startup": {
+            "elapsedMs": 7432,
+            "stage": "vodStartup",
+            "scenario": "multiLow",
+            "status": "playing",
+            "positionMs": 5689,
+            "widths": [
+              320,
+              640
+            ],
+            "width": 640,
+            "selected": [
+              640
+            ],
+            "audio": true,
+            "reconnects": 0,
+            "rebuffers": 0,
+            "rebufferMs": 0
+          },
+          "verification": {
+            "passed": true,
+            "crossed": true,
+            "retries": 0,
+            "repeatedMediaBytes": 0,
+            "crossRenditionSegments": 0
+          },
+          "requests": 41,
+          "serverClean": true,
+          "repeatedInitRequests": 0,
+          "latestRequestEndMs": 6414,
+          "ladder": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "firstHighMs": 551,
+          "overlap": 0,
+          "pixel": 10855803
+        },
+        "release/vod-multiLow-Lag1": {
+          "passed": true,
+          "elapsedMs": 8332,
+          "errors": [],
+          "label": "vod-multiLow-Lag1",
+          "profile": "cold-latency-v1",
+          "startup": {
+            "elapsedMs": 8205,
+            "stage": "vodStartup",
+            "scenario": "multiLow",
+            "status": "playing",
+            "positionMs": 5674,
+            "widths": [
+              320,
+              640
+            ],
+            "width": 640,
+            "selected": [
+              640
+            ],
+            "audio": true,
+            "reconnects": 0,
+            "rebuffers": 0,
+            "rebufferMs": 0
+          },
+          "verification": {
+            "passed": true,
+            "crossed": true,
+            "retries": 0,
+            "repeatedMediaBytes": 0,
+            "crossRenditionSegments": 0
+          },
+          "requests": 41,
+          "serverClean": true,
+          "repeatedInitRequests": 0,
+          "latestRequestEndMs": 7169,
+          "ladder": [
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "firstHighMs": 1103,
+          "overlap": 0,
+          "pixel": 10855803
+        },
+        "release/hls-normal": {
+          "passed": true,
+          "elapsedMs": 42165,
+          "errors": [],
+          "label": "hls-normal",
+          "profile": "down-and-recover-v1",
+          "profileSha256": "4e4f256c59465f4a573d6ab1c48f7a7571294638025088d0cddba9325f5032ea",
+          "serverClean": true,
+          "requests": 118,
+          "first3sRepeatedRequests": {},
+          "first3sRepeatedMediaBytes": 0,
+          "first3sInitRequests": 4,
+          "repeatedMediaBytes": 0,
+          "interrupted": 0,
+          "views": {
+            "320": 0,
+            "640": 0
+          },
+          "samples": 163,
+          "status": "completed",
+          "position": 40113,
+          "rebuffers": 0,
+          "waitMs": 0,
+          "changes": [
+            640,
+            320,
+            640
+          ],
+          "visible": 162,
+          "mismatches": 0
+        },
+        "release/hls-fast": {
+          "passed": true,
+          "elapsedMs": 34059,
+          "errors": [],
+          "label": "hls-fast",
+          "profile": "weak-repeat-disconnect-v1",
+          "profileSha256": "38fdd6131e1199eeee1016ef3c0b132559b0d10f35852418092ff3e5d74245ff",
+          "serverClean": true,
+          "requests": 124,
+          "first3sRepeatedRequests": {},
+          "first3sRepeatedMediaBytes": 0,
+          "first3sInitRequests": 6,
+          "repeatedMediaBytes": 0,
+          "interrupted": 6,
+          "views": {
+            "320": 0,
+            "640": 0
+          },
+          "disconnects": [
+            4,
+            2
+          ],
+          "lowFirstRequestMs": 8700,
+          "beforeLimit": 1170780,
+          "earlyMaxBufferMs": 13042,
+          "secondDipMinMs": 1782,
+          "samples": 131,
+          "status": "completed",
+          "position": 40101,
+          "rebuffers": 0,
+          "waitMs": 0,
+          "changes": [
+            640,
+            320,
+            640
+          ],
+          "visible": 130,
+          "mismatches": 0
+        }
+      }
+    }
+  },
+  "wideFixture": {
+    "assetCount": 166,
+    "durationSeconds": 40,
+    "fixedMissingAtMs": null,
+    "inventorySha256": "10ce245d5367bf7ee093a73c29ecb30a90600bc347135d71334018f307496788",
+    "manifestSha256": "0695835f513e097d5b388e0e3f3ffd6c174cf46bef2e9e85c2db2a60f966466c",
+    "periodCount": 10,
+    "sourceManifestSha256": "1c9d2979524b0d1939fc6f2eefd83694cc6b832172dd22c725d44e2b8b47edbe"
+  },
+  "abrFixture": {
+    "assetCount": 166,
+    "durationSeconds": 40,
+    "fixedMissingAtMs": null,
+    "inventorySha256": "496bbccd91743d33e3527a41205e53388f13bb18f0f444939f268168f5f863c7",
+    "manifestSha256": "ee00dce275ab3361397bc369a9e3af759efbf6226b5b350d258d0cb34501debb",
+    "periodCount": 10,
+    "sourceManifestSha256": "1c9d2979524b0d1939fc6f2eefd83694cc6b832172dd22c725d44e2b8b47edbe"
+  },
+  "baseCommitProbe": "e6137d51eeadb4cd81dcf262c71b76d9a53e74180a8c676c70444cb9d2cf327c",
+  "observations": {
+    "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-lowstart/observations.jsonl.gz",
+    "sha256": "cad0763802d1d39cd25e86290d96ff7808c57d5ce14e2352e2e0aff9e478b794",
+    "rows": 2577
+  }
+}

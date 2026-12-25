@@ -52,6 +52,7 @@ internal class YlStaticVodMeter(
     private val shared: BandwidthMeter,
     val vod: DefaultBandwidthMeter,
     private val fastOnly: Boolean = false,
+    private val startup: YlHlsStartupBandwidth? = null,
 ) : BandwidthMeter by shared {
     // A .m3u8 URL alone cannot distinguish live from VOD. The application
     // looper receives timelines while track selection reads on the playback thread.
@@ -63,8 +64,12 @@ internal class YlStaticVodMeter(
         staticVod = timeline.windowCount == 1 && timeline.getWindow(0, Timeline.Window(), 0L).isStaticVod
     }
 
-    fun estimate(sharedEstimate: Long): Long =
-        if (staticVod && (!fastOnly || playbackSpeed > 1f)) vod.bitrateEstimate else sharedEstimate
+    fun estimate(sharedEstimate: Long): Long {
+        val speed = playbackSpeed
+        if (!staticVod || (fastOnly && speed <= 1f)) return sharedEstimate
+        val current = vod.bitrateEstimate
+        return if (speed == 1f && startup != null) startup.estimate(current) else current
+    }
 
     override fun getBitrateEstimate(): Long = estimate(shared.bitrateEstimate)
 }
@@ -151,8 +156,12 @@ internal class YlMedia3Core(
     private val staticVodMeter = if ((sourceClass == YlSourceClass.HLS_LIVE &&
         source.intent == AndroidStreamIntent.AUTOMATIC && reserve != YlAdaptiveVodReserve.NONE) ||
         (dashAudio && fastTvVod)) {
-        YlStaticVodMeter(DefaultBandwidthMeter.getSingletonInstance(context), createVodMeter(context),
-            fastOnly = dashAudio)
+        val vod = createVodMeter(context)
+        val startup = if (fastTvVod && !dashAudio) {
+            YlHlsStartupBandwidth(vod).also { vod.addEventListener(handler, it) }
+        } else null
+        YlStaticVodMeter(DefaultBandwidthMeter.getSingletonInstance(context), vod,
+            fastOnly = dashAudio, startup = startup)
     } else null
     private val loadControl = YlAdaptiveLoadControl(
         YlPlaybackPolicy.effectiveBufferProfile(

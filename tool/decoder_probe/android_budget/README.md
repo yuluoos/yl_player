@@ -489,6 +489,29 @@ media bytes separately. From the repository root run
 python3 -B -m tool.decoder_probe.android_budget.verify_vod_startup "$log" "$requests"
 ```
 
+For the MiTV-MTTP0 low-latency startup regression, prepare a separate
+40-second ladder with FFmpeg and libx264. The high video is encoded at
+3.4 Mbps. Low video and separate audio stay byte-identical to the control.
+
+```sh
+python3 -B tool/playback_network/prepare_hls_startup.py --output "$wide"
+```
+
+Use `--profiles tool/playback_network/android_startup_profiles.json` and
+a fresh server per case with the same ETag and first-GET flags. Run the
+verifier above with each launch log and its own requests.
+
+| Fixture | Profile | Probe | Required picture at six seconds |
+| --- | --- | --- | --- |
+| Wide | `cold-wide-v1` | `vod-PORT-multiLow` | 320 first, then 640 by the first discontinuity |
+| Wide | `cold-wide-slow-v1` | `vod-PORT-multiLimited` | 320 only, no high video payload |
+| Original | `cold-latency-v1` | `vod-PORT-multiLow` | 640 after 180 ms initial request latency |
+
+Inspect `crossRenditionSegments` separately from repeated payload of the
+same asset. The wide control permits both qualities for the first second
+of period 1 when switching without independent segments. A return to low
+video after that boundary fails the fast-link control.
+
 Run `live-PORT-autoPlatform` and `live-PORT-explicitPlatform` to repeat
 the live cases with default platform HTTP. Keep the reported reconnect
 count even if it is null. In this case require explicit retry event counts

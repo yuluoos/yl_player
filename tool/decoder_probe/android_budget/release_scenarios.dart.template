@@ -527,15 +527,17 @@ Future<void> abrCommands(String proto, int port, String scenario) async {
 }
 
 Future<void> hlsVodStartup(int port, String scenario) async {
+  final limited = scenario == 'multiLimited';
   check(
-    RegExp(r'^(single|multi)(Low|Platform|Smooth|SmoothPlatform)?$').hasMatch(scenario),
+    limited ||
+        RegExp(r'^(single|multi)(Low|Platform|Smooth|SmoothPlatform)?$').hasMatch(scenario),
     'HLS startup case',
   );
   final single = scenario.startsWith('single');
   final platform = scenario.endsWith('Platform');
   final strategy = scenario.contains('Smooth')
       ? const YlBufferStrategy.smoothPlayback()
-      : scenario.endsWith('Low')
+      : limited || scenario.endsWith('Low')
       ? const YlBufferStrategy.lowLatency()
       : const YlBufferStrategy.automatic();
   final session = await start(
@@ -577,7 +579,7 @@ Future<void> hlsVodStartup(int port, String scenario) async {
         widths.contains(640) &&
         (single || widths.contains(320)) &&
         selected.length == 1 &&
-        width == 640 &&
+        width == (limited ? 320 : 640) &&
         selected.single.width == width &&
         state.audioTracks.any((t) => t.isSelected),
     'HLS startup tracks',
