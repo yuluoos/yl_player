@@ -534,3 +534,14 @@ For a separate DASH control, `weak-buffered-period-v1` keeps the original
 7 s initial window, both disconnections and the 24 s recovery. It adds
 a dip at 26.5–38 s, targeting prefetch of the final Period after a full
 refill. Report this run separately from the early-throttling comparisons.
+
+For an HLS control with a shorter recovery window, use
+`weak-tail-dip-v1`. It follows `weak-period-dip-v1` but starts the
+145 kB/s dip at 25.5 s. This leaves only 1.5 s of full bandwidth after
+the second outage and weak phase. Record which rendition is fetched
+when the cap clears. The verifier lists unique low video assets under
+`lowestAfterHigh` when a full high segment (HTTP 200) started at or after
+24 s and completed before the matching low request began. Matching uses
+both Period and segment number. This diagnostic does not change the gate.
+Compare with visible changes after the first high picture. A low start
+followed by an upgrade is not a second downgrade.

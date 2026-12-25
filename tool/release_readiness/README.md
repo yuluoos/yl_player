@@ -16,8 +16,10 @@ python3 -B -m unittest discover -s tool/playback_benchmark -p test_release_readi
 
 ## 2026-12-25 发布复核
 
-产品源码清单 `1196d023` 对应 102 行。当前 52 行通过，50 行仍阻止发布。
+产品源码清单 `2512d67d` 对应 102 行。当前 52 行通过，50 行仍阻止发布。
 其中 22 行待完成整组验证，28 行缺少外部条件。Android 仍有 14 组待完成。
+
+[OPPO HLS 首片选档和极弱网回填](../../docs/superpowers/reports/2026-12-25-android-abr-resume.md)记录恢复后首片被扣除的处理。在新增 HLS 场景中，最终版恢复高档后保持到片尾。同轮六场极弱网对照，中途停顿合计 10 → 8 次，出现多次中途停顿的场次 4 → 2。整场等待合计 30.08 → 38.68 秒。其中 DASH 跨段固定低档失败的一场另列，时长合计使用补测结果。CAP-ABR 仍未通过。
 
 [OPPO 累计等待和 DASH 跨段复测](../../docs/superpowers/reports/2026-12-25-android-abr-period.md)记录跨段轨道 ID 和顺序变化时的画质匹配，以及最低档恢复等待。六场极弱网累计等待从 44.43 秒降到 37.02 秒，仍有 11 次中途停顿，HLS 有两场再次降档。CAP-ABR 继续阻止发布。
 

@@ -530,6 +530,53 @@ class YlSpeedLoadControlTest {
         }
     }
 
+    @Test fun `sustained lowest tier depletion earns one bounded refill across the stall`() {
+        mockStatic(android.os.SystemClock::class.java).use { clock ->
+            val control = YlAdaptiveLoadControl(YlBufferProfile(1_000, 5_000, C.DEFAULT_BUFFER_SEGMENT_SIZE),
+                adaptiveVodReserve = YlAdaptiveVodReserve.MANAGED_RETRY)
+            val video = videoSelection()
+            `when`(video.length()).thenReturn(1)
+            `when`(video.getIndexInTrackGroup(0)).thenReturn(0)
+            control.onTracksSelected(parameters(0, 1f), TrackGroupArray.EMPTY, arrayOf(video))
+            fun at(ms: Long) {
+                clock.`when`<Long> { android.os.SystemClock.elapsedRealtime() }.thenReturn(ms)
+            }
+            fun drain() {
+                at(1_000)
+                control.shouldContinueLoading(parameters(2_800, 1f, rebuffering = false))
+                at(3_000)
+                control.shouldContinueLoading(parameters(50, 1f, rebuffering = false))
+                control.shouldContinueLoading(parameters(500, 1f, rebufferAt = 3_000))
+            }
+            fun ready(elapsed: Long, buffer: Long): Boolean {
+                at(3_000 + elapsed)
+                return control.shouldStartPlayback(parameters(buffer, 1f, rebufferAt = 3_000))
+            }
+            drain()
+            assertFalse(ready(2_000, 1_650))
+            assertFalse(ready(3_000, 2_500))
+            assertFalse(ready(3_050, 3_000))
+            assertTrue(ready(3_500, 4_000))
+            assertTrue(ready(2_000, 1_650))
+            drain()
+            assertFalse(ready(4_499, 1_500))
+            assertFalse(ready(4_500, 999))
+            assertTrue(ready(4_500, 1_000))
+            control.shouldContinueLoading(parameters(5_000, 1f, rebuffering = false))
+            drain()
+            assertFalse(ready(2_000, 1_000))
+            assertTrue(ready(2_250, 1_500))
+            drain()
+            assertTrue(ready(900, 2_050))
+            drain()
+            control.shouldContinueLoading(parameters(3_000, 1f, rebuffering = false))
+            assertTrue(ready(2_000, 1_650))
+            drain()
+            control.shouldContinueLoading(parameters(100, 1f, rebuffering = false, playWhenReady = false))
+            assertTrue(ready(2_000, 1_650))
+        }
+    }
+
     @Test fun `only uninterrupted normal speed lowest tier playback earns early recovery`() {
         mockStatic(android.os.SystemClock::class.java).use { clock ->
             clock.`when`<Long> { android.os.SystemClock.elapsedRealtime() }.thenReturn(3_500L)

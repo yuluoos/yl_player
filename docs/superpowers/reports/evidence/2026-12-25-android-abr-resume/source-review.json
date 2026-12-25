@@ -1,0 +1,659 @@
+{
+  "source": "2512d67d7d4084631f9f63ee6fefc9b34edba89fb5f12bc454e740089ad99ce6",
+  "previousSource": "1196d023ac69216248f9c9a96baf2725b4cc502b044117682856756de7cb25af",
+  "baselineCommit": "6a0acb487f8a81cc12a9041d3cbad0a9dab0228b",
+  "changedProductFiles": [
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlAdaptiveLoadControl.kt",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlFixedVideoTrackSelector.kt"
+  ],
+  "scope": [
+    "Managed static VOD with the default low latency duration limits. During 1x lowest tier refill, preserve normal readiness and strict byte limits. Check startup, stalls after both full and depleted buffers, fixed quality commands, pause, speed changes and stop.",
+    "A completed short tail discounted from the switchable queue can be counted only for retaining the current tier at normal speed. Require positive picture dimensions, a match and at least half a short chunk left even if the switch buffer is clamped to zero. Check discount, duration, completion, playout reserve, sustained bandwidth loss, exclusion and HLS muxed variants. No changes to upgrade, adjacent DASH period, deadlines, HTTP or public interfaces.",
+    "Prior builds remain historical evidence within their recorded scope. Local Release playback covers HLS and DASH on OPPO CPH2065 with managed HTTP shaping. No new whole-group pass or radio handoff claimed."
+  ],
+  "report": {
+    "path": "docs/superpowers/reports/2026-12-25-android-abr-resume.md",
+    "sha256": "1eb6965faf3b8be1dfa0e499646b5b2317c997c1b41ba2a355a42939c3904b4c"
+  },
+  "results": {
+    "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-resume/results.json",
+    "sha256": "12fbf3b900767bc7417a1465697958da22a830ff91888268d99abdf13a13b7c8"
+  },
+  "reviewed": [
+    {
+      "platform": "android",
+      "requirement": "CAP-DASH",
+      "impact": "Rechecked static multi-period DASH, caps and recovery. Hysteresis may bridge adjacent Periods only if a unique previous quality still exists in the new eligible adaptive video set. No change to segment mapping, track eligibility, fixed identity, gaps, seek or timestamps.",
+      "previousAcceptance": "android-cap-dash-abr-period-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-period/acceptance/android-cap-dash.json",
+        "sha256": "d8850b7cc894b9cf25df94e83758f9048083eafa3bb95a279864d78c11240070",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "android",
+      "requirement": "CAP-PERIOD",
+      "impact": "Rechecked static multi-period DASH, caps and recovery. Hysteresis may bridge adjacent Periods only if a unique previous quality still exists in the new eligible adaptive video set. No change to segment mapping, track eligibility, fixed identity, gaps, seek or timestamps.",
+      "previousAcceptance": "android-cap-period-abr-period-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-period/acceptance/android-cap-period.json",
+        "sha256": "c48ba8e8f7154d8a6efd7309f09c82361fc4ebbb70beb1f0be3600e159cd277c",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "ios",
+      "requirement": "CAP-RTMP",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "ios-cap-rtmp-abr-period-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-period/acceptance/ios-cap-rtmp.json",
+        "sha256": "db8e67c28280d4bcee3c818fd2afd90e60c3cbf6d49a4caec3eeb564f1ec0597",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-01",
+      "impact": "Subscription, script, RTMP, subtitle and source aggregation paths and error contracts unchanged. No new failure classification or retry.",
+      "previousAcceptance": "android-err-01-abr-period-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-period/acceptance/android-err-01.json",
+        "sha256": "6e6baeca64fb5e2ab6224692bf5820fd4aace511ccecbe37e78fa43daf42dede",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-01",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "ios-err-01-abr-period-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-period/acceptance/ios-err-01.json",
+        "sha256": "1b9b08202cf31e940be8c0488a81a91e63e10201609805a8029c401f0191537a",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-01",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "macos-err-01-abr-period-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-period/acceptance/macos-err-01.json",
+        "sha256": "36ddd852004e935f29d85a70e91a2f31144c24589be295b46a6f248966ada23a",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-02",
+      "impact": "No request policy, authentication, redirect, retry budget or failure mapping change. Rechecked disconnects on both protocols and network regression suite.",
+      "previousAcceptance": "android-err-02-abr-period-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-period/acceptance/android-err-02.json",
+        "sha256": "b99deb61995267189abb9ff5bc0adfdf06176ef7eff5a636722eb8f5d4c773b5",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-02",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "ios-err-02-abr-period-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-period/acceptance/ios-err-02.json",
+        "sha256": "c9a1891da3c0c7e5765fdee95e1caa66e0a47faf2de183aa27f282cc6f659592",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-02",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "macos-err-02-abr-period-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-period/acceptance/macos-err-02.json",
+        "sha256": "11345c547bac576c60f015ee47bc6e5c9f25065fe5ca23b01a56117fb2e4dab9",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-03",
+      "impact": "No request policy, authentication, redirect, retry budget or failure mapping change. Rechecked disconnects on both protocols and network regression suite.",
+      "previousAcceptance": "android-err-03-abr-period-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-period/acceptance/android-err-03.json",
+        "sha256": "524ce52cadbb21b588a3e1f86ce3be5a8df135941d9fa4e68c472f65ad21ad27",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-03",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "ios-err-03-abr-period-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-period/acceptance/ios-err-03.json",
+        "sha256": "59df9b90ca312338057b822506db38da02bee66f6f262f9c5103e91183921bd3",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-03",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "macos-err-03-abr-period-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-period/acceptance/macos-err-03.json",
+        "sha256": "6e2327015e7a8ae7ad1a36068e8b0044248f27188a2ccf6e1868e757fec42cb9",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-04",
+      "impact": "Subscription, script, RTMP, subtitle and source aggregation paths and error contracts unchanged. No new failure classification or retry.",
+      "previousAcceptance": "android-err-04-abr-period-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-period/acceptance/android-err-04.json",
+        "sha256": "c36ad794182e9cadb7cbf6af08e51d7183f149171db5b72999e110a0c930be61",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-04",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "ios-err-04-abr-period-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-period/acceptance/ios-err-04.json",
+        "sha256": "acbf7ea810f00c56bfc175f4771b7b762c7492b4ed031899360bfb191476094d",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-04",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "macos-err-04-abr-period-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-period/acceptance/macos-err-04.json",
+        "sha256": "9cc8e173d9ea2f95ea1c12ce95bffb943a7d082fa146d3d9665b92dbbf369153",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-05",
+      "impact": "Subscription, script, RTMP, subtitle and source aggregation paths and error contracts unchanged. No new failure classification or retry.",
+      "previousAcceptance": "android-err-05-abr-period-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-period/acceptance/android-err-05.json",
+        "sha256": "24862f5d692088a58181b81488ef98fe4b74e83c804eb47da963f6bbd5008199",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-05",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "ios-err-05-abr-period-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-period/acceptance/ios-err-05.json",
+        "sha256": "f358e43afd13287edf7b89d55dde0cf4bf9ebe70dcbd1bc4a39185fafeebbf9f",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-05",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "macos-err-05-abr-period-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-period/acceptance/macos-err-05.json",
+        "sha256": "cb4d22c693373320972796005b3dac4cad71f5b1a31247549857f54046928168",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-06",
+      "impact": "Subscription, script, RTMP, subtitle and source aggregation paths and error contracts unchanged. No new failure classification or retry.",
+      "previousAcceptance": "android-err-06-abr-period-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-period/acceptance/android-err-06.json",
+        "sha256": "8c627b5e6f40ab547dbbae348508d0e12b0e7ce15e0886c1e811aa3a72cc5647",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-06",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "ios-err-06-abr-period-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-period/acceptance/ios-err-06.json",
+        "sha256": "a551a8fd709fbd01d077580f0f9edff8f1198ca41df3723b7e5838cb82f4973c",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-06",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "macos-err-06-abr-period-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-period/acceptance/macos-err-06.json",
+        "sha256": "101993749d407a51d92978a55f44347afba76095860ff8374ef8d34138084a6a",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-08",
+      "impact": "No decoder admission, hardware evidence, codec, colour policy or protected playback changes. Track selection remains independent of when buffering ends.",
+      "previousAcceptance": "android-err-08-abr-period-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-period/acceptance/android-err-08.json",
+        "sha256": "8a13095f86d46ab9f2aa35e72b7c9bceb291b6d76257b0d3cd3027860b486c81",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-08",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "ios-err-08-abr-period-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-period/acceptance/ios-err-08.json",
+        "sha256": "5d7321b47b7194ccc38e48117c55c4455bfa28eac856fdf59661f51d585ea572",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-08",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "macos-err-08-abr-period-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-period/acceptance/macos-err-08.json",
+        "sha256": "e80a9eb58ef8f24666b552b5f08d3a810f0283749e071ab8f2a49abd348ca63e",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-09",
+      "impact": "No decoder admission, hardware evidence, codec, colour policy or protected playback changes. Track selection remains independent of when buffering ends.",
+      "previousAcceptance": "android-err-09-abr-period-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-period/acceptance/android-err-09.json",
+        "sha256": "12a1ee315912c5ffdc9d2619d6d7ace0d8483f4592790d5ee1cc3d6d2c21fa3d",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-09",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "ios-err-09-abr-period-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-period/acceptance/ios-err-09.json",
+        "sha256": "f82b96a7809db9d6b8dcac0649481a5859955d85a158bc92449473068ef4a278",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-09",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "macos-err-09-abr-period-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-period/acceptance/macos-err-09.json",
+        "sha256": "d9a968d2f9e7e98f1aa3aeca414a88f160cfd2844d7d311b7ffb773bc0049120",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-10",
+      "impact": "Subscription, script, RTMP, subtitle and source aggregation paths and error contracts unchanged. No new failure classification or retry.",
+      "previousAcceptance": "android-err-10-abr-period-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-period/acceptance/android-err-10.json",
+        "sha256": "0db175297dcc3f2579bcc0aa11573a0fc097ed69fe524c9715b21d055ff52446",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-10",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "ios-err-10-abr-period-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-period/acceptance/ios-err-10.json",
+        "sha256": "b22012a629d595e8f6f16725d84742e8f1aba560551460d4d82fcf96b9060984",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-10",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "macos-err-10-abr-period-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-period/acceptance/macos-err-10.json",
+        "sha256": "71f355909a781a279674e1284b2f1a1ac320359fffb96e1da93527b1157a7cd8",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-11",
+      "impact": "Subscription, script, RTMP, subtitle and source aggregation paths and error contracts unchanged. No new failure classification or retry.",
+      "previousAcceptance": "android-err-11-abr-period-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-period/acceptance/android-err-11.json",
+        "sha256": "793723248c644acec0f8720b8d251151061b8a36d6f8ff36cff0dd9c4e733713",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-11",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "ios-err-11-abr-period-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-period/acceptance/ios-err-11.json",
+        "sha256": "d2525f999c7fd572519b242ba076719b583151012f9c3787b5364f40c9523a4d",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-11",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "macos-err-11-abr-period-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-period/acceptance/macos-err-11.json",
+        "sha256": "74868df5492b22fa8cc36d518bfbae780915d7fe47c57b60f78cbdb63b1b3fa8",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-12",
+      "impact": "Playback-thread refill state cleared on stop and release. At most one loading video selection is retained by the load control and cleared on stop and release. No posted work. Stop, cancellation and stale session tests in the Android suite.",
+      "previousAcceptance": "android-err-12-abr-period-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-period/acceptance/android-err-12.json",
+        "sha256": "999390b3111cec9beeb7c0e889bc5459f626a27d63c0cff0394d6677a5272eaf",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-12",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "ios-err-12-abr-period-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-period/acceptance/ios-err-12.json",
+        "sha256": "2becfffc5bcbf5814d36791c740e218235a3e3963adb286adde6c9e616164d6f",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-12",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "macos-err-12-abr-period-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-period/acceptance/macos-err-12.json",
+        "sha256": "15f62029f2eb82c4c2ee7fc21b3d9bc566ce8856aaca9407a35d5ae89c570848",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "android",
+      "requirement": "REG-API",
+      "impact": "Internal Android load control and adaptive video selection only. No public, Pigeon, plugin protocol or model changes. Consumer tests rerun.",
+      "previousAcceptance": "android-reg-api-abr-period-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-period/acceptance/android-reg-api.json",
+        "sha256": "db1be3516b83ed336c9974f9eeadc4133a9ee9d5229ee77517b4b408905ee85e",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "ios",
+      "requirement": "REG-API",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "ios-reg-api-abr-period-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-period/acceptance/ios-reg-api.json",
+        "sha256": "c3d853e0c7217b31fc319980a0879a7779888862975694cb3b68c6b6a9e497aa",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "macos",
+      "requirement": "REG-API",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "macos-reg-api-abr-period-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-period/acceptance/macos-reg-api.json",
+        "sha256": "8718a3650d1bd76c40ce3e64a43a07c7ed6ffd5c57692af4c03f674a225901f6",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "android",
+      "requirement": "REG-AUDIO",
+      "impact": "Only gates already requested playback. No focus ownership, interruption, route or pause changes. No physical output claim in this run.",
+      "previousAcceptance": "android-reg-audio-abr-period-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-period/acceptance/android-reg-audio.json",
+        "sha256": "037d887379c744ee4868d05d338c4a450f388dc4f14cf2880de5ce09b57e5c59",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "android",
+      "requirement": "REG-BUF",
+      "impact": "Explicit duration limits and bounded strategy excluded. Only sustained thin playout at the lowest tier can request a larger reserve on starvation. Bound it from stall onset, reset on recovery and pause, keep the switch rules unchanged. Allocator, byte limit, pressure policy and ordinary minimum unchanged. Rechecked Android duration, initial and repeated refill guards.",
+      "previousAcceptance": "android-reg-buf-abr-period-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-period/acceptance/android-reg-buf.json",
+        "sha256": "2f1b9def8f6c167d6e2fff3c1cfcf1f11cc043db3100393ea4b9b37ee3eb7bb6",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "ios",
+      "requirement": "REG-BUF",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "ios-reg-buf-abr-period-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-period/acceptance/ios-reg-buf.json",
+        "sha256": "2e33dca877733e5775a46c1e9b4c3b8dc629d08160f729a8041061cc51b9ae4d",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "macos",
+      "requirement": "REG-BUF",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "macos-reg-buf-abr-period-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-period/acceptance/macos-reg-buf.json",
+        "sha256": "b4607c31f65e6bda10d5a92a7bd4e9658094d09b53f8c11d146dcf0bd303b3a5",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "android",
+      "requirement": "REG-DEC",
+      "impact": "No decoder admission, hardware evidence, codec, colour policy or protected playback changes. Track selection remains independent of when buffering ends.",
+      "previousAcceptance": "android-reg-dec-abr-period-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-period/acceptance/android-reg-dec.json",
+        "sha256": "a589e0e100400c6caea38395bc3fe6dd0e0726d9e6ea44faf6d75f372c7bbc8e",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "ios",
+      "requirement": "REG-DEC",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "ios-reg-dec-abr-period-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-period/acceptance/ios-reg-dec.json",
+        "sha256": "b63a1fe26575d9ee145f7e6d9a50c3acb215d2a7de0ac9ff0558da6f7de14ec8",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "macos",
+      "requirement": "REG-DEC",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "macos-reg-dec-abr-period-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-period/acceptance/macos-reg-dec.json",
+        "sha256": "50f2483dabc6bb90775107663a522c3e61115e8d102f473b779eab6ea3d18410",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "android",
+      "requirement": "REG-LIFE",
+      "impact": "Playback-thread refill state cleared on stop and release. At most one loading video selection is retained by the load control and cleared on stop and release. No posted work. Stop, cancellation and stale session tests in the Android suite.",
+      "previousAcceptance": "android-reg-life-abr-period-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-period/acceptance/android-reg-life.json",
+        "sha256": "e58e74baece94368cad2de6b4d99a7e1fcebfe3f0ae481caf96f83f670aef8db",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "ios",
+      "requirement": "REG-LIFE",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "ios-reg-life-abr-period-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-period/acceptance/ios-reg-life.json",
+        "sha256": "b031506177468fb0ca0a86e07e4ee803abd986c61dfe4b6a22b2fbe3c49461e9",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "macos",
+      "requirement": "REG-LIFE",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "macos-reg-life-abr-period-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-period/acceptance/macos-reg-life.json",
+        "sha256": "ac500fdf51865864f074897d80a2cb3eabb8039338e978be2f26fffd63678940",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "android",
+      "requirement": "REG-NET",
+      "impact": "No request policy, authentication, redirect, retry budget or failure mapping change. Rechecked disconnects on both protocols and network regression suite.",
+      "previousAcceptance": "android-reg-net-abr-period-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-period/acceptance/android-reg-net.json",
+        "sha256": "9117718e817090eb0cad3b64212e3c1c6b1af3351ca46a140571b4851dd6c9c4",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "ios",
+      "requirement": "REG-NET",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "ios-reg-net-abr-period-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-period/acceptance/ios-reg-net.json",
+        "sha256": "33cb9279d543518572625bc45e6a9afa4a1e8842d51c9f7b4380b60d4404b7bc",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    },
+    {
+      "platform": "macos",
+      "requirement": "REG-NET",
+      "impact": "Apple and shared sources identical to baseline. Prior platform evidence applies in its original scope.",
+      "previousAcceptance": "macos-reg-net-abr-period-1225",
+      "previousDeclaration": {
+        "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-period/acceptance/macos-reg-net.json",
+        "sha256": "ad438b0cc81498416f86b28f4384534e0615a5761e3ffe5360f59ae7d88d0699",
+        "kind": "acceptance"
+      },
+      "artifacts": 100
+    }
+  ],
+  "archived": {},
+  "supersededIndexLinks": {
+    "CAP-ABR": "android-cph2065-playback-20261215"
+  },
+  "declarationsVerifiedViaArtifacts": {
+    "android-err-02-hls-refill-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-hls-refill/acceptance/android-err-02.json",
+      "sha256": "38a704b118fc4002e16a53add960ec8f211f3eb54029a358070782bbea0271c6",
+      "kind": "acceptance"
+    }
+  }
+}

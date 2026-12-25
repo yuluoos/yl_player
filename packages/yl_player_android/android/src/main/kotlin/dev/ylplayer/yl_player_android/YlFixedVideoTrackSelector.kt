@@ -114,7 +114,7 @@ private class YlVodAdaptiveFactory(
                 if (boundary != null) {
                     retained = boundary
                     requiredBitrate = (boundary.bitrate.toLong() + 1) / 2
-                } else if ((speed == 1f || (speed > 1f && full)) && bufferedDurationUs >= thresholdMs * 1_000L &&
+                } else if ((speed == 1f || (speed > 1f && full)) &&
                     selectionReason != C.SELECTION_REASON_UNKNOWN
                 ) {
                     val last = queue.lastOrNull()
@@ -123,14 +123,28 @@ private class YlVodAdaptiveFactory(
                     val index = last?.let { indexOf(it.trackFormat) } ?: C.INDEX_UNSET
                     val current = if (index == C.INDEX_UNSET) selectedFormat else getFormat(index)
                     val bitrate = current.bitrate.toLong()
-                    if (bitrate > 0) {
+                    // HLS without independent segments discounts exactly
+                    // the last chunk. Switching would download it again.
+                    // The discount clamps to zero inside the first chunk.
+                    // Require at least half a short chunk still playable,
+                    // matching video and a link that can sustain 1x.
+                    val overlap = speed == 1f && last != null && last.isLoadCompleted &&
+                        last.durationUs in 1..1_000_000L && current.width > 0 && current.height > 0 &&
+                        last.trackFormat.width == current.width && last.trackFormat.height == current.height &&
+                        (last.startTimeUs - playbackPositionUs).coerceAtLeast(0L) == bufferedDurationUs &&
+                        last.endTimeUs - playbackPositionUs >= (last.durationUs + 1) / 2
+                    if (bitrate > 0 && (bufferedDurationUs >= thresholdMs * 1_000L || overlap)) {
                         // With a full buffer and at least three short segments of
                         // runway, a 2x transfer cost still leaves one in reserve.
                         // Otherwise allow only a small dip (70% -> 80% budget).
                         val covered = full &&
                             last != null && last.isLoadCompleted && last.durationUs in 1..bufferedDurationUs / 3
                         if (speed == 1f || covered) retained = current
-                        requiredBitrate = if (covered) (bitrate + 1) / 2 else (bitrate * 7 + 7) / 8
+                        requiredBitrate = when {
+                            covered -> (bitrate + 1) / 2
+                            overlap -> (bitrate * 7 + 9) / 10
+                            else -> (bitrate * 7 + 7) / 8
+                        }
                     }
                 }
                 try {

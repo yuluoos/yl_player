@@ -26,6 +26,22 @@ def repeated_bytes(requests):
     return repeated
 
 
+def lowest_after_high(requests):
+    """Unique lower-tier refetches after full high segments in the recovery window."""
+    # The refill profiles restore bandwidth 24 s after the first GET.
+    # An overlapping request or a range response cannot prove a full
+    # high segment was already available when the low request began.
+    completed = {}
+    for row in requests:
+        if (row.get('startMs', 0) >= 24000 and row.get('status') == 200
+                and row.get('outcome') == 'complete' and row['bodyBytesWritten']
+                and re.fullmatch(r'network-period-[0-9]+/chunk-1-[0-9]+[.]m4s', row['asset'])):
+            low = row['asset'].replace('/chunk-1-', '/chunk-0-')
+            completed[low] = min(row['endMs'], completed.get(low, row['endMs']))
+    return sorted({row['asset'] for row in requests if row['bodyBytesWritten']
+                   and row['asset'] in completed and row['startMs'] >= completed[row['asset']]})
+
+
 def summarize(events, requests):
     if (not requests or len({row['profileSha256'] for row in requests}) != 1
             or len({row['requestId'] for row in requests}) != len(requests)):
@@ -70,6 +86,7 @@ def summarize(events, requests):
                 visibleChanges=widths, dropsAfterUpgrade=drops, highPicturesAtEnd=len(pictures),
                 stalls=stalls, stallMs=end['rebufferMs'] - start['rebufferMs'],
                 waitUntil4Ms=start['rebufferMs'],
+                lowestAfterHigh=lowest_after_high(requests),
                 lastPeriodVideo=[dict(asset=r['asset'], startMs=round(r['startMs']), written=r['bodyBytesWritten'])
                                  for r in sorted(last_video, key=lambda row: row['startMs'])],
                 totalWaitMs=samples[-1]['rebufferMs'], recoveryWaitMs=samples[-1]['rebufferMs'] - end['rebufferMs'],

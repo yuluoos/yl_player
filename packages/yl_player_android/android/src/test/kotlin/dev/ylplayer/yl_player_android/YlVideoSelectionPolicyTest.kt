@@ -155,7 +155,7 @@ class YlVideoSelectionPolicyTest {
         val source = mock(DataSource::class.java)
         val spec = mock(DataSpec::class.java)
         fun run(bps: Long, bufferedMs: Long, durationMs: Long = 1_000, complete: Boolean = true,
-            chunkFormat: Format = high, speed: Float = 1f): String? {
+            chunkFormat: Format = high, speed: Float = 1f, startMs: Long = 0, exclude: Boolean = false, positionMs: Long = 0): String? {
             val selection = ylAdaptiveFactory(5_000, managedVod = true).createTrackSelections(
                 arrayOf(ExoTrackSelection.Definition(group, 0, 1)), meter,
                 androidx.media3.exoplayer.source.MediaSource.MediaPeriodId("period"), Timeline.EMPTY,
@@ -164,13 +164,14 @@ class YlVideoSelectionPolicyTest {
             selection.updateSelectedTrack(0, 0, 30_000_000, emptyList(), emptyArray())
             selection.onPlaybackSpeed(speed)
             val chunk = object : MediaChunk(source, spec, chunkFormat, C.SELECTION_REASON_INITIAL, null,
-                0, durationMs * 1_000, 0, null) {
+                startMs * 1_000, (startMs + durationMs) * 1_000, 0, null) {
                 override fun isLoadCompleted() = complete
                 override fun load() = Unit
                 override fun cancelLoad() = Unit
             }
             `when`(meter.bitrateEstimate).thenReturn(bps)
-            selection.updateSelectedTrack(0, bufferedMs * 1_000, 30_000_000, listOf(chunk), emptyArray())
+            if (exclude) assertTrue(selection.excludeTrack(selection.indexOf(high), 1_000))
+            selection.updateSelectedTrack(positionMs * 1_000, bufferedMs * 1_000, 30_000_000, listOf(chunk), emptyArray())
             return selection.selectedFormat.id
         }
         assertEquals("high", run(750_000, 5_000))
@@ -183,6 +184,21 @@ class YlVideoSelectionPolicyTest {
         val variant = high.buildUpon().setCodecs("avc1.64001f,mp4a.40.2").build()
         assertEquals("high", run(750_000, 6_000, chunkFormat = variant))
         assertEquals("low", run(400_000, 6_000, chunkFormat = variant))
+        // Without independent segments HLS discounts the completed tail
+        // from the switchable queue. A downgrade would fetch it again.
+        assertEquals("high", run(800_000, 2_000, chunkFormat = variant, startMs = 2_000))
+        assertEquals("low", run(800_000, 2_000, chunkFormat = variant, startMs = 1_000))
+        // Media3 clamps the discount to zero inside the first segment.
+        assertEquals("high", run(922_680, 0, chunkFormat = variant, startMs = 22_000, positionMs = 22_161))
+        assertEquals("low", run(922_680, 0, startMs = 22_000, positionMs = 22_950))
+        assertEquals("low", run(922_680, 0, startMs = 22_000, positionMs = 23_000))
+        assertEquals("low", run(600_000, 0, startMs = 22_000, positionMs = 22_161))
+        assertEquals("low", run(922_680, 0, startMs = 22_000, positionMs = 22_161,
+            chunkFormat = variant.buildUpon().setWidth(320).build()))
+        assertEquals("low", run(800_000, 2_000, startMs = 2_000, complete = false))
+        assertEquals("low", run(800_000, 2_000, startMs = 2_000, exclude = true))
+        assertEquals("low", run(800_000, 2_000, startMs = 2_000, speed = 1.25f))
+        assertEquals("low", run(400_000, 2_000, startMs = 2_000))
         // At 1.25x a 6.25 s media queue funds only five seconds of playout.
         assertEquals("high", run(900_000, 6_250, chunkFormat = variant, speed = 1.25f))
         assertEquals("low", run(900_000, 6_249, chunkFormat = variant, speed = 1.25f))

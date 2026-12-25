@@ -41,6 +41,27 @@ class RefillTest(unittest.TestCase):
         self.assertTrue(result['stableRecovery'])
         self.assertFalse(result['passed'])
 
+    def test_low_request_after_completed_high_is_separate_from_a_visible_drop(self):
+        def request(number, track, start, **kwargs):
+            row = dict(self.requests[0], asset=f'network-period-6/chunk-{track}-00001.m4s',
+                       startMs=start, endMs=start + 100, requestId=number, status=200, outcome='complete')
+            row.update(kwargs)
+            return row
+
+        high = request(1, 1, 28000)
+        low = request(2, 0, 28200)
+        others = [request(3, 0, 28050), request(4, 2, 28200), request(5, 0, 28200, bodyBytesWritten=0),
+                  request(6, 0, 28200, asset='network-period-5/chunk-0-00001.m4s')]
+        # Server logs are in completion order. Repeated requests for the same
+        # segment should count once even if the lower rendition is retried.
+        result = summarize(self.rows, [low, high, request(7, 0, 28300)] + others)
+        self.assertEqual([low['asset']], result['lowestAfterHigh'])
+        self.assertTrue(result['passed'])
+        self.assertEqual([], summarize(self.rows, [high] + others)['lowestAfterHigh'])
+        for excluded in (dict(high, status=206), dict(high, outcome='disconnected'),
+                         request(1, 1, 22000)):
+            self.assertEqual([], summarize(self.rows, [excluded, low])['lowestAfterHigh'])
+
     def test_final_low_fails_even_after_three_distinct_high_frames(self):
         self.rows.insert(-2, dict(self.rows[-3], positionMs=38000, width=320, selected=[320]))
         result = summarize(self.rows, self.requests)

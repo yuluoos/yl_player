@@ -124,6 +124,7 @@ internal class YlAdaptiveLoadControl(
     private var adaptiveVideo: Boolean? = null
     private var loadingVideo: Pair<MediaPeriodId, YlPeriodVideo>? = null
     private var lowestRenditionOnly = false
+    private var thinLowestSinceMs = C.TIME_UNSET
     private var filledLowestReserve = false
     private var recoveringLowest = false
     private var belowNormalAtMs = C.TIME_UNSET
@@ -252,6 +253,7 @@ internal class YlAdaptiveLoadControl(
     }
 
     private fun resetLowestRecovery() {
+        thinLowestSinceMs = C.TIME_UNSET
         filledLowestReserve = false
         recoveringLowest = false
         belowNormalAtMs = C.TIME_UNSET
@@ -264,12 +266,20 @@ internal class YlAdaptiveLoadControl(
     // stop at normal + one retry window until the normal buffer drains.
     private fun lowestReserve(parameters: LoadControl.Parameters, bufferedMs: Long, normalMs: Int): YlAdaptiveVodReserve {
         val full = YlAdaptiveVodReserve.MANAGED_LOWEST
+        val retry = YlAdaptiveVodReserve.MANAGED_RETRY
+        // Loading reports the next load position, which can include an
+        // unfinished segment. Allow a second for that tail. Freeze this
+        // observation at stall onset so the wait cannot qualify itself.
+        if (!parameters.playWhenReady || (!parameters.rebuffering && bufferedMs >= retry.ms + 1_000)) {
+            thinLowestSinceMs = C.TIME_UNSET
+        } else if (!parameters.rebuffering && thinLowestSinceMs == C.TIME_UNSET) {
+            thinLowestSinceMs = SystemClock.elapsedRealtime()
+        }
         if (parameters.rebuffering || !parameters.playWhenReady) {
             belowNormalAtMs = C.TIME_UNSET
             fastRefill = false
             return full
         }
-        val retry = YlAdaptiveVodReserve.MANAGED_RETRY
         if (bufferedMs >= max(normalMs, 2 * retry.ms)) filledLowestReserve = true
         if (!recoveringLowest) return full
         if (bufferedMs < normalMs) {
@@ -319,6 +329,8 @@ internal class YlAdaptiveLoadControl(
             val elapsed = SystemClock.elapsedRealtime() - parameters.lastRebufferRealtimeMs
             if (bytes < profile.targetBufferBytes && elapsed >= 0) {
                 val retryMs = YlAdaptiveVodReserve.MANAGED_RETRY.ms
+                val depleted = thinLowestSinceMs != C.TIME_UNSET &&
+                    parameters.lastRebufferRealtimeMs - thinLowestSinceMs >= retryMs
                 // After a flush, a three-second queue already covers one retry
                 // window and another second of playback. After proven playout,
                 // let the extra reserve decay over the last half second of a
@@ -326,11 +338,17 @@ internal class YlAdaptiveLoadControl(
                 val reserveMs = when {
                     switching && elapsed < 1_000L -> 2 * retryMs
                     switching && elapsed < 1_500L -> retryMs + 1_000
-                    switching || elapsed >= 3_000L -> 0
+                    switching -> 0
+                    // Slow refill after sustained depletion. A queue that
+                    // never reached normal needs both retry windows. On a
+                    // previously full queue keep only the 1.5 s minimum.
+                    depleted && !filledLowestReserve && elapsed >= retryMs / 2 && elapsed < 2 * retryMs + 500 ->
+                        2 * retryMs
+                    elapsed >= 3_000L -> 0
                     // A depleted queue still needs half a second beyond the
                     // normal minimum, but not a third second of silence to
                     // fill the last half second of the retry allowance.
-                    !filledLowestReserve -> if (elapsed < retryMs) retryMs else retryMs - 500
+                    depleted || !filledLowestReserve -> if (elapsed < retryMs) retryMs else retryMs - 500
                     else -> retryMs - 2 * (elapsed.toInt() - (retryMs - 500)).coerceIn(0, 500)
                 }
                 if (parameters.bufferedDurationUs < min(profile.maxBufferMs, reserveMs) * 1_000L) return false

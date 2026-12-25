@@ -1,0 +1,5194 @@
+{
+  "baselineCommit": "6a0acb487f8a81cc12a9041d3cbad0a9dab0228b",
+  "previousSource": "1196d023ac69216248f9c9a96baf2725b4cc502b044117682856756de7cb25af",
+  "source": "2512d67d7d4084631f9f63ee6fefc9b34edba89fb5f12bc454e740089ad99ce6",
+  "baseline": {
+    "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-period/results.json",
+    "sha256": "ce0a00ddc0cb6212bd395e7dba36d65e014664d22518e0c42c7aca48385e01a7"
+  },
+  "device": {
+    "model": "OPPO CPH2065",
+    "api": 31,
+    "abi": "arm64-v8a",
+    "audio": "appManaged, volume zero",
+    "mode": "Release"
+  },
+  "selectorBuilds": {
+    "final": "368f90da6b543fc2391dd6f1fc51e4b63a062fdd92ffaa45515ca590f7a2f802",
+    "fix": "368f90da6b543fc2391dd6f1fc51e4b63a062fdd92ffaa45515ca590f7a2f802",
+    "guard": "04b2a32ce5a798c9dc63d635df56bc1e8546c5d23673d4dc41fc46a7eb9286b6",
+    "trace": "7115f8cf43c87886a4a9561a962844659d073979a22e97c59e10f87f6596a3f2"
+  },
+  "loadControlBuilds": {
+    "final": "96a93abcb54946f53ee13261e2818ac85d9c79235ed44f9acd95c169744e754d",
+    "fix": "ae78c275f22403bccc98542f141da6fdc9d7f2cfc263c6fc0530b216c78c8697",
+    "guard": "96a93abcb54946f53ee13261e2818ac85d9c79235ed44f9acd95c169744e754d",
+    "trace": "a0b3cde9a3367a6209690500ff7d2168c754d66893e279091e163c8685d949ee"
+  },
+  "fixtures": {
+    "assetCount": 165,
+    "durationSeconds": 40,
+    "fixedMissingAtMs": null,
+    "inventorySha256": "3d3e61983e28c6d661589138654708b3130eac1cf87ea4896bcf916940bf274e",
+    "manifestSha256": "ee00dce275ab3361397bc369a9e3af759efbf6226b5b350d258d0cb34501debb",
+    "periodCount": 10,
+    "sourceManifestSha256": "1c9d2979524b0d1939fc6f2eefd83694cc6b832172dd22c725d44e2b8b47edbe"
+  },
+  "installations": {
+    "period-trace": {
+      "build": "trace",
+      "batch": "period-trace",
+      "sha256": "4fd45ad95ae798839171a3ff9c78e1964b97a851fc69cfd67d9dd4b6f97ea7a0",
+      "absentBefore": true,
+      "absentAfter": true,
+      "apkLibraries": {
+        "libyl_player_ffmpeg.so": "5b8e095c8cfa5b563885767acbdfc1af1f6059f57ed4ee5de70586b0da43fb2a",
+        "libapp.so": "1a386845a7f67f4fd2fd29cd3047a620fec0375875d55bde4a7ccc79fc824a97"
+      }
+    },
+    "recover-trace": {
+      "build": "trace",
+      "batch": "period-trace",
+      "sha256": "4fd45ad95ae798839171a3ff9c78e1964b97a851fc69cfd67d9dd4b6f97ea7a0",
+      "absentBefore": true,
+      "absentAfter": true,
+      "apkLibraries": {
+        "libyl_player_ffmpeg.so": "5b8e095c8cfa5b563885767acbdfc1af1f6059f57ed4ee5de70586b0da43fb2a",
+        "libapp.so": "1a386845a7f67f4fd2fd29cd3047a620fec0375875d55bde4a7ccc79fc824a97"
+      }
+    },
+    "drain-trace": {
+      "build": "trace",
+      "batch": "period-trace",
+      "sha256": "4fd45ad95ae798839171a3ff9c78e1964b97a851fc69cfd67d9dd4b6f97ea7a0",
+      "absentBefore": true,
+      "absentAfter": true,
+      "apkLibraries": {
+        "libyl_player_ffmpeg.so": "5b8e095c8cfa5b563885767acbdfc1af1f6059f57ed4ee5de70586b0da43fb2a",
+        "libapp.so": "1a386845a7f67f4fd2fd29cd3047a620fec0375875d55bde4a7ccc79fc824a97"
+      }
+    },
+    "buffered-trace": {
+      "build": "trace",
+      "batch": "buffered-trace",
+      "sha256": "4fd45ad95ae798839171a3ff9c78e1964b97a851fc69cfd67d9dd4b6f97ea7a0",
+      "absentBefore": true,
+      "absentAfter": true,
+      "apkLibraries": {
+        "libyl_player_ffmpeg.so": "5b8e095c8cfa5b563885767acbdfc1af1f6059f57ed4ee5de70586b0da43fb2a",
+        "libapp.so": "1a386845a7f67f4fd2fd29cd3047a620fec0375875d55bde4a7ccc79fc824a97"
+      }
+    },
+    "period-fix": {
+      "build": "fix",
+      "batch": "period-fix",
+      "sha256": "e283c738f29d0cc02f13f9b233084d3aa18046f82cd79b1c20bdaee56a4ac2e5",
+      "absentBefore": true,
+      "absentAfter": true,
+      "apkLibraries": {
+        "libyl_player_ffmpeg.so": "5b8e095c8cfa5b563885767acbdfc1af1f6059f57ed4ee5de70586b0da43fb2a",
+        "libapp.so": "1a386845a7f67f4fd2fd29cd3047a620fec0375875d55bde4a7ccc79fc824a97"
+      }
+    },
+    "recover-fix": {
+      "build": "fix",
+      "batch": "period-fix",
+      "sha256": "e283c738f29d0cc02f13f9b233084d3aa18046f82cd79b1c20bdaee56a4ac2e5",
+      "absentBefore": true,
+      "absentAfter": true,
+      "apkLibraries": {
+        "libyl_player_ffmpeg.so": "5b8e095c8cfa5b563885767acbdfc1af1f6059f57ed4ee5de70586b0da43fb2a",
+        "libapp.so": "1a386845a7f67f4fd2fd29cd3047a620fec0375875d55bde4a7ccc79fc824a97"
+      }
+    },
+    "drain-fix": {
+      "build": "fix",
+      "batch": "period-fix",
+      "sha256": "e283c738f29d0cc02f13f9b233084d3aa18046f82cd79b1c20bdaee56a4ac2e5",
+      "absentBefore": true,
+      "absentAfter": true,
+      "apkLibraries": {
+        "libyl_player_ffmpeg.so": "5b8e095c8cfa5b563885767acbdfc1af1f6059f57ed4ee5de70586b0da43fb2a",
+        "libapp.so": "1a386845a7f67f4fd2fd29cd3047a620fec0375875d55bde4a7ccc79fc824a97"
+      }
+    },
+    "tail-trace": {
+      "build": "trace",
+      "batch": "tail-trace",
+      "sha256": "4fd45ad95ae798839171a3ff9c78e1964b97a851fc69cfd67d9dd4b6f97ea7a0",
+      "absentBefore": true,
+      "absentAfter": true,
+      "apkLibraries": {
+        "libyl_player_ffmpeg.so": "5b8e095c8cfa5b563885767acbdfc1af1f6059f57ed4ee5de70586b0da43fb2a",
+        "libapp.so": "1a386845a7f67f4fd2fd29cd3047a620fec0375875d55bde4a7ccc79fc824a97"
+      }
+    },
+    "period-final": {
+      "build": "final",
+      "batch": "period-final",
+      "sha256": "7377462505742a6e6b8e1a0b839c7d42ab85a7dd61a1eaa458e8d6af7828961b",
+      "absentBefore": true,
+      "absentAfter": true,
+      "apkLibraries": {
+        "libyl_player_ffmpeg.so": "5b8e095c8cfa5b563885767acbdfc1af1f6059f57ed4ee5de70586b0da43fb2a",
+        "libapp.so": "1a386845a7f67f4fd2fd29cd3047a620fec0375875d55bde4a7ccc79fc824a97"
+      }
+    },
+    "recover-final": {
+      "build": "final",
+      "batch": "period-final",
+      "sha256": "7377462505742a6e6b8e1a0b839c7d42ab85a7dd61a1eaa458e8d6af7828961b",
+      "absentBefore": true,
+      "absentAfter": true,
+      "apkLibraries": {
+        "libyl_player_ffmpeg.so": "5b8e095c8cfa5b563885767acbdfc1af1f6059f57ed4ee5de70586b0da43fb2a",
+        "libapp.so": "1a386845a7f67f4fd2fd29cd3047a620fec0375875d55bde4a7ccc79fc824a97"
+      }
+    },
+    "drain-final": {
+      "build": "final",
+      "batch": "period-final",
+      "sha256": "7377462505742a6e6b8e1a0b839c7d42ab85a7dd61a1eaa458e8d6af7828961b",
+      "absentBefore": true,
+      "absentAfter": true,
+      "apkLibraries": {
+        "libyl_player_ffmpeg.so": "5b8e095c8cfa5b563885767acbdfc1af1f6059f57ed4ee5de70586b0da43fb2a",
+        "libapp.so": "1a386845a7f67f4fd2fd29cd3047a620fec0375875d55bde4a7ccc79fc824a97"
+      }
+    },
+    "tail-final": {
+      "build": "final",
+      "batch": "period-final",
+      "sha256": "7377462505742a6e6b8e1a0b839c7d42ab85a7dd61a1eaa458e8d6af7828961b",
+      "absentBefore": true,
+      "absentAfter": true,
+      "apkLibraries": {
+        "libyl_player_ffmpeg.so": "5b8e095c8cfa5b563885767acbdfc1af1f6059f57ed4ee5de70586b0da43fb2a",
+        "libapp.so": "1a386845a7f67f4fd2fd29cd3047a620fec0375875d55bde4a7ccc79fc824a97"
+      }
+    },
+    "tail-guard": {
+      "build": "guard",
+      "batch": "stress-guard",
+      "sha256": "27a5f81f0428ef26b7b6c500476eba71535ffeb79b3fac9049ea05780e0da55c",
+      "absentBefore": true,
+      "absentAfter": true,
+      "apkLibraries": {
+        "libyl_player_ffmpeg.so": "5b8e095c8cfa5b563885767acbdfc1af1f6059f57ed4ee5de70586b0da43fb2a",
+        "libapp.so": "1a386845a7f67f4fd2fd29cd3047a620fec0375875d55bde4a7ccc79fc824a97"
+      }
+    },
+    "period-guard": {
+      "build": "guard",
+      "batch": "stress-guard",
+      "sha256": "27a5f81f0428ef26b7b6c500476eba71535ffeb79b3fac9049ea05780e0da55c",
+      "absentBefore": true,
+      "absentAfter": true,
+      "apkLibraries": {
+        "libyl_player_ffmpeg.so": "5b8e095c8cfa5b563885767acbdfc1af1f6059f57ed4ee5de70586b0da43fb2a",
+        "libapp.so": "1a386845a7f67f4fd2fd29cd3047a620fec0375875d55bde4a7ccc79fc824a97"
+      }
+    },
+    "recover-guard": {
+      "build": "guard",
+      "batch": "stress-guard",
+      "sha256": "27a5f81f0428ef26b7b6c500476eba71535ffeb79b3fac9049ea05780e0da55c",
+      "absentBefore": true,
+      "absentAfter": true,
+      "apkLibraries": {
+        "libyl_player_ffmpeg.so": "5b8e095c8cfa5b563885767acbdfc1af1f6059f57ed4ee5de70586b0da43fb2a",
+        "libapp.so": "1a386845a7f67f4fd2fd29cd3047a620fec0375875d55bde4a7ccc79fc824a97"
+      }
+    },
+    "drain-guard": {
+      "build": "guard",
+      "batch": "stress-guard",
+      "sha256": "27a5f81f0428ef26b7b6c500476eba71535ffeb79b3fac9049ea05780e0da55c",
+      "absentBefore": true,
+      "absentAfter": true,
+      "apkLibraries": {
+        "libyl_player_ffmpeg.so": "5b8e095c8cfa5b563885767acbdfc1af1f6059f57ed4ee5de70586b0da43fb2a",
+        "libapp.so": "1a386845a7f67f4fd2fd29cd3047a620fec0375875d55bde4a7ccc79fc824a97"
+      }
+    },
+    "stress-guard": {
+      "build": "guard",
+      "batch": "stress-guard",
+      "sha256": "27a5f81f0428ef26b7b6c500476eba71535ffeb79b3fac9049ea05780e0da55c",
+      "absentBefore": true,
+      "absentAfter": true,
+      "apkLibraries": {
+        "libyl_player_ffmpeg.so": "5b8e095c8cfa5b563885767acbdfc1af1f6059f57ed4ee5de70586b0da43fb2a",
+        "libapp.so": "1a386845a7f67f4fd2fd29cd3047a620fec0375875d55bde4a7ccc79fc824a97"
+      }
+    },
+    "buffered-guard": {
+      "build": "guard",
+      "batch": "stress-guard",
+      "sha256": "27a5f81f0428ef26b7b6c500476eba71535ffeb79b3fac9049ea05780e0da55c",
+      "absentBefore": true,
+      "absentAfter": true,
+      "apkLibraries": {
+        "libyl_player_ffmpeg.so": "5b8e095c8cfa5b563885767acbdfc1af1f6059f57ed4ee5de70586b0da43fb2a",
+        "libapp.so": "1a386845a7f67f4fd2fd29cd3047a620fec0375875d55bde4a7ccc79fc824a97"
+      }
+    },
+    "auto-guard": {
+      "build": "guard",
+      "batch": "stress-guard",
+      "sha256": "27a5f81f0428ef26b7b6c500476eba71535ffeb79b3fac9049ea05780e0da55c",
+      "absentBefore": true,
+      "absentAfter": true,
+      "apkLibraries": {
+        "libyl_player_ffmpeg.so": "5b8e095c8cfa5b563885767acbdfc1af1f6059f57ed4ee5de70586b0da43fb2a",
+        "libapp.so": "1a386845a7f67f4fd2fd29cd3047a620fec0375875d55bde4a7ccc79fc824a97"
+      }
+    },
+    "standard-guard": {
+      "build": "guard",
+      "batch": "stress-guard",
+      "sha256": "27a5f81f0428ef26b7b6c500476eba71535ffeb79b3fac9049ea05780e0da55c",
+      "absentBefore": true,
+      "absentAfter": true,
+      "apkLibraries": {
+        "libyl_player_ffmpeg.so": "5b8e095c8cfa5b563885767acbdfc1af1f6059f57ed4ee5de70586b0da43fb2a",
+        "libapp.so": "1a386845a7f67f4fd2fd29cd3047a620fec0375875d55bde4a7ccc79fc824a97"
+      }
+    },
+    "periodrepeat-guard": {
+      "build": "guard",
+      "batch": "periodrepeat-guard",
+      "sha256": "27a5f81f0428ef26b7b6c500476eba71535ffeb79b3fac9049ea05780e0da55c",
+      "absentBefore": true,
+      "absentAfter": true,
+      "apkLibraries": {
+        "libyl_player_ffmpeg.so": "5b8e095c8cfa5b563885767acbdfc1af1f6059f57ed4ee5de70586b0da43fb2a",
+        "libapp.so": "1a386845a7f67f4fd2fd29cd3047a620fec0375875d55bde4a7ccc79fc824a97"
+      }
+    }
+  },
+  "observations": {
+    "path": "docs/superpowers/reports/evidence/2026-12-25-android-abr-resume/observations.jsonl.gz",
+    "sha256": "c08a41f2ee9bd09dd1e398ff31d77de362124c82cd4d787db8fd2019fd2d1da5",
+    "rows": 13958
+  },
+  "tests": {
+    "red": {
+      "suites": 2,
+      "tests": 46,
+      "failures": 2,
+      "errors": 0,
+      "skipped": 0
+    },
+    "verified": {
+      "suites": 5,
+      "tests": 93,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "full-all": {
+      "suites": 99,
+      "tests": 936,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "final-focus": {
+      "suites": 5,
+      "tests": 93,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "final-all": {
+      "suites": 99,
+      "tests": 936,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "red-tail": {
+      "suites": 1,
+      "tests": 20,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0
+    },
+    "guard-focus": {
+      "suites": 5,
+      "tests": 93,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "guard-all": {
+      "suites": 99,
+      "tests": 936,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "network": {
+      "passed": 300
+    },
+    "decoder": {
+      "passed": 45
+    },
+    "packaging": {
+      "passed": 45
+    },
+    "abis": 3
+  },
+  "inputs": [
+    {
+      "path": "tool/decoder_probe/android_budget/release_scenarios.dart.template",
+      "sha256": "8938fe546d4f689f3eec40c020e0d560984b1f20a152eb87e521da557c067dd7"
+    },
+    {
+      "path": "tool/decoder_probe/android_budget/ProfileActivity.kt.template",
+      "sha256": "2137275b6f5998fa6571fc91612779da2786cd42d59a0d4d5790c85982f76d5b"
+    },
+    {
+      "path": "tool/decoder_probe/android_budget/verify_refill.py",
+      "sha256": "88f39707062dbbd66ea980be8994ee0b03e8c927d05b98cc149e3bd2987371a5"
+    },
+    {
+      "path": "tool/decoder_probe/test_refill.py",
+      "sha256": "34f8b1deeabfa79c79e1ac57eb85441f903992baf23b4e2467ab8cc3cfe2465f"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlSpeedLoadControlTest.kt",
+      "sha256": "0a99d272e9b5cd5f725821e27bcca170cc3fa348bdff9a1426b057f604df4745"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlVideoSelectionPolicyTest.kt",
+      "sha256": "ce7832627ff186c2296715dbc392e8bf082a0bf7c88e20825a2b4f366fe53043"
+    },
+    {
+      "path": "tool/playback_network/prepare_fixture.py",
+      "sha256": "fdb83c3b9876017620810b60d8251f72fe7bd1000fc2dd745695b368703263e8"
+    },
+    {
+      "path": "tool/playback_network/network_profile.py",
+      "sha256": "3705700d22ab7484d180f6bcd22f30e7429ff9de6ec5e8fc9394d946d49fe639"
+    },
+    {
+      "path": "tool/playback_network/android_recovery_profiles.json",
+      "sha256": "d19ae248f8f28143fd37fb71b2ce6ca94d9459f25a761a84c4ce6dc2d40f9b60"
+    },
+    {
+      "path": "tool/playback_network/android_refill_profiles.json",
+      "sha256": "1accf0b145844c0eec5559d4773a4d611acd29eb22ff942169d633d306b5f777"
+    },
+    {
+      "path": "tool/playback_network/android_refill_diagnostics.json",
+      "sha256": "a2d9eb8b86f82db918e033eb04ba370693893045bf84c921014845490cec2520"
+    },
+    {
+      "path": "tool/playback_network/profiles.json",
+      "sha256": "b565cbeae26c82f71c0e9e1852101f454f6d788e701dbb8bb5119cd30be9dfab"
+    }
+  ],
+  "product": [
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlAdaptiveLoadControl.kt",
+      "sha256": "96a93abcb54946f53ee13261e2818ac85d9c79235ed44f9acd95c169744e754d"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlFixedVideoTrackSelector.kt",
+      "sha256": "04b2a32ce5a798c9dc63d635df56bc1e8546c5d23673d4dc41fc46a7eb9286b6"
+    }
+  ],
+  "scenarios": {
+    "period-trace/dash-refill": {
+      "profile": "weak-period-dip-v1",
+      "profileSha256": "7e7df1e03213c08451c947fe34a5d4d212eb7fa1ea0fcee3e1366c6984a1f22b",
+      "serverClean": true,
+      "requests": 155,
+      "samples": 206,
+      "endMs": 40000,
+      "complete": true,
+      "entryPassed": false,
+      "errors": [
+        {
+          "elapsedMs": 43009,
+          "error": "StateError",
+          "stage": "refill underrun",
+          "status": "completed",
+          "positionMs": 40000,
+          "code": null
+        }
+      ],
+      "commands": [
+        {
+          "elapsedMs": 2724,
+          "command": "limit",
+          "rejected": null,
+          "positionMs": 2031
+        },
+        {
+          "elapsedMs": 7475,
+          "command": "excludeAll",
+          "rejected": "policy.unsupported",
+          "positionMs": 6165
+        },
+        {
+          "elapsedMs": 13261,
+          "command": "bitrate",
+          "rejected": "policy.unsupported",
+          "positionMs": 12040
+        },
+        {
+          "elapsedMs": 13264,
+          "command": "overLimit",
+          "rejected": "policy.unsupported",
+          "positionMs": 12040
+        },
+        {
+          "elapsedMs": 17200,
+          "command": "fixLow",
+          "rejected": null,
+          "positionMs": 16053
+        },
+        {
+          "elapsedMs": 25056,
+          "command": "auto",
+          "rejected": null,
+          "positionMs": 22319
+        },
+        {
+          "elapsedMs": 25058,
+          "command": "clear",
+          "rejected": null,
+          "positionMs": 22319
+        }
+      ],
+      "rebuffers": 3,
+      "totalWaitMs": 3013,
+      "droppedRequests": 8,
+      "retryEvents": 8,
+      "decisions": [
+        "PICK pos=0 buf=0 last=null len=null done=null was=640 reason=0",
+        "RATE width=640 rate=700000 effective=1616000 retained=null required=0",
+        "PICK pos=0 buf=0 last=null len=null done=null was=640 reason=1",
+        "RATE width=640 rate=700000 effective=1616000 retained=null required=0",
+        "PICK pos=0 buf=1000000 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=700000 effective=1616000 retained=null required=0",
+        "PICK pos=37559 buf=1962441 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=700000 effective=1616000 retained=null required=0",
+        "PICK pos=283446 buf=2716554 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=700000 effective=1616000 retained=null required=0",
+        "PICK pos=-3463418 buf=3463418 last=null len=null done=null was=640 reason=0",
+        "RATE width=640 rate=700000 effective=1616000 retained=null required=0",
+        "PICK pos=-3410463 buf=3410463 last=null len=null done=null was=640 reason=1",
+        "RATE width=640 rate=700000 effective=1616000 retained=null required=0",
+        "PICK pos=-3264494 buf=4264494 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=700000 effective=1616000 retained=640 required=612500",
+        "PICK pos=-3083561 buf=5083561 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=700000 effective=1616000 retained=640 required=350000",
+        "PICK pos=-2850126 buf=5850126 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=700000 effective=1616000 retained=640 required=350000",
+        "PICK pos=-6611189 buf=6611189 last=null len=null done=null was=640 reason=0",
+        "RATE width=640 rate=700000 effective=1616000 retained=640 required=350000",
+        "PICK pos=-6550907 buf=6550907 last=null len=null done=null was=640 reason=1",
+        "RATE width=640 rate=700000 effective=1616000 retained=640 required=350000",
+        "PICK pos=-6014702 buf=7014702 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=700000 effective=2134125 retained=640 required=350000",
+        "RESUME pos=2278487 buf=4054846 waited=722 filled=false switching=true",
+        "RESUME pos=2905269 buf=1094731 waited=1957 filled=true switching=false",
+        "PICK pos=2319341 buf=-85334 last=null len=null done=null was=640 reason=0",
+        "RATE width=640 rate=700000 effective=2130599 retained=null required=0",
+        "PICK pos=2386619 buf=-152612 last=null len=null done=null was=640 reason=1",
+        "RATE width=640 rate=700000 effective=2130599 retained=null required=0",
+        "PICK pos=2443113 buf=556887 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=700000 effective=2130599 retained=null required=0",
+        "PICK pos=-1306142 buf=1306142 last=null len=null done=null was=640 reason=0",
+        "RATE width=640 rate=700000 effective=2146638 retained=null required=0",
+        "PICK pos=-1232991 buf=1232991 last=null len=null done=null was=640 reason=1",
+        "RATE width=640 rate=700000 effective=2146638 retained=null required=0",
+        "PICK pos=-1083457 buf=2083457 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=700000 effective=2146638 retained=null required=0",
+        "PICK pos=-866869 buf=2866869 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=700000 effective=2125005 retained=null required=0",
+        "PICK pos=-612683 buf=3612683 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=700000 effective=2125005 retained=null required=0",
+        "PICK pos=-4377670 buf=4377670 last=null len=null done=null was=640 reason=0",
+        "RATE width=640 rate=700000 effective=2125005 retained=null required=0",
+        "PICK pos=-4320111 buf=4320111 last=null len=null done=null was=640 reason=1",
+        "RATE width=640 rate=700000 effective=2125005 retained=640 required=612500",
+        "PICK pos=-4174997 buf=5174997 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=700000 effective=2133935 retained=640 required=350000",
+        "PICK pos=-3968880 buf=5968880 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=700000 effective=2125005 retained=640 required=350000",
+        "PICK pos=-3688368 buf=6688368 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=700000 effective=2125005 retained=640 required=350000",
+        "PICK pos=-2994107 buf=6994107 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=700000 effective=2123987 retained=640 required=350000",
+        "PICK pos=-6982053 buf=6982053 last=null len=null done=null was=640 reason=0",
+        "RATE width=640 rate=700000 effective=2123987 retained=640 required=350000",
+        "PICK pos=-6925094 buf=6925094 last=null len=null done=null was=640 reason=1",
+        "RATE width=640 rate=700000 effective=2123987 retained=640 required=350000",
+        "PICK pos=-6017517 buf=7017517 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=700000 effective=2123987 retained=640 required=350000",
+        "PICK pos=-5012727 buf=7012727 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=700000 effective=2123987 retained=640 required=350000",
+        "PICK pos=-4011982 buf=7011982 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=700000 effective=2113493 retained=640 required=350000",
+        "PICK pos=-2942403 buf=6942403 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=700000 effective=2010867 retained=640 required=350000",
+        "PICK pos=-6931852 buf=6931852 last=null len=null done=null was=640 reason=0",
+        "RATE width=640 rate=700000 effective=2010867 retained=640 required=350000",
+        "PICK pos=-6862314 buf=6862314 last=null len=null done=null was=640 reason=1",
+        "RATE width=640 rate=700000 effective=2010867 retained=640 required=350000",
+        "PICK pos=-6016065 buf=7016065 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=700000 effective=599397 retained=640 required=350000",
+        "PICK pos=-5011375 buf=7011375 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=700000 effective=597237 retained=640 required=350000",
+        "PICK pos=-4010862 buf=7010862 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=700000 effective=593474 retained=640 required=350000",
+        "PICK pos=-2947456 buf=6947456 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=700000 effective=589740 retained=640 required=350000"
+      ],
+      "disconnects": [
+        4,
+        4
+      ],
+      "stableRecovery": true,
+      "passed": false,
+      "visibleChanges": [
+        {
+          "positionMs": 22443,
+          "width": 640
+        }
+      ],
+      "dropsAfterUpgrade": 0,
+      "highPicturesAtEnd": 28,
+      "stalls": 1,
+      "stallMs": 1965,
+      "waitUntil4Ms": 774,
+      "lowestAfterHigh": [],
+      "lastPeriodVideo": [
+        {
+          "asset": "network-period-9/chunk-1-00001.m4s",
+          "startMs": 31951,
+          "written": 25431
+        },
+        {
+          "asset": "network-period-9/chunk-1-00002.m4s",
+          "startMs": 32803,
+          "written": 45466
+        },
+        {
+          "asset": "network-period-9/chunk-1-00003.m4s",
+          "startMs": 33810,
+          "written": 60790
+        },
+        {
+          "asset": "network-period-9/chunk-1-00004.m4s",
+          "startMs": 34801,
+          "written": 68293
+        }
+      ],
+      "recoveryWaitMs": 274,
+      "writtenBytes": 2549297,
+      "repeatedMediaBytes": 85357,
+      "phasePictures": [
+        12,
+        19,
+        27,
+        19,
+        23,
+        28
+      ],
+      "bodyBefore7KiB": 875,
+      "peakPinnedBufferMs": 4869,
+      "sleepExcessBefore7Ms": 826,
+      "phaseFiveHighMs": [
+        39832
+      ],
+      "lowBytesAfter24": 167352
+    },
+    "period-trace/hls-refill": {
+      "profile": "weak-period-dip-v1",
+      "profileSha256": "7e7df1e03213c08451c947fe34a5d4d212eb7fa1ea0fcee3e1366c6984a1f22b",
+      "serverClean": true,
+      "requests": 166,
+      "samples": 210,
+      "endMs": 40139,
+      "complete": true,
+      "entryPassed": false,
+      "errors": [
+        {
+          "elapsedMs": 44135,
+          "error": "StateError",
+          "stage": "refill underrun",
+          "status": "completed",
+          "positionMs": 40139,
+          "code": null
+        }
+      ],
+      "commands": [
+        {
+          "elapsedMs": 2870,
+          "command": "limit",
+          "rejected": null,
+          "positionMs": 2205
+        },
+        {
+          "elapsedMs": 7627,
+          "command": "excludeAll",
+          "rejected": "policy.unsupported",
+          "positionMs": 6116
+        },
+        {
+          "elapsedMs": 13821,
+          "command": "bitrate",
+          "rejected": "policy.unsupported",
+          "positionMs": 12126
+        },
+        {
+          "elapsedMs": 13824,
+          "command": "overLimit",
+          "rejected": "policy.unsupported",
+          "positionMs": 12126
+        },
+        {
+          "elapsedMs": 17757,
+          "command": "fixLow",
+          "rejected": null,
+          "positionMs": 16271
+        },
+        {
+          "elapsedMs": 25833,
+          "command": "auto",
+          "rejected": null,
+          "positionMs": 22359
+        },
+        {
+          "elapsedMs": 25835,
+          "command": "clear",
+          "rejected": null,
+          "positionMs": 22359
+        }
+      ],
+      "rebuffers": 3,
+      "totalWaitMs": 3423,
+      "droppedRequests": 4,
+      "retryEvents": 4,
+      "decisions": [
+        "PICK pos=0 buf=0 last=null len=null done=null was=640 reason=0",
+        "RATE width=640 rate=764000 effective=1680000 retained=null required=0",
+        "PICK pos=0 buf=0 last=null len=null done=null was=640 reason=1",
+        "RATE width=640 rate=764000 effective=1680000 retained=null required=0",
+        "PICK pos=0 buf=0 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=1680000 retained=null required=0",
+        "PICK pos=0 buf=1000000 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=1680000 retained=null required=0",
+        "PICK pos=241295 buf=1758705 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=1680000 retained=null required=0",
+        "PICK pos=487755 buf=2512245 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=1680000 retained=null required=0",
+        "PICK pos=699588 buf=3300412 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=1680000 retained=null required=0",
+        "PICK pos=887700 buf=4112300 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=1680000 retained=640 required=668500",
+        "PICK pos=1115915 buf=4884085 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=1680000 retained=640 required=668500",
+        "PICK pos=1343917 buf=5656083 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=1680000 retained=640 required=382000",
+        "PICK pos=1983200 buf=6016800 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=1680000 retained=640 required=382000",
+        "RESUME pos=2237543 buf=4012457 waited=752 filled=false switching=true",
+        "RESUME pos=18313232 buf=1041438 waited=2319 filled=true switching=false",
+        "PICK pos=22372194 buf=0 last=null len=null done=null was=640 reason=0",
+        "RATE width=640 rate=764000 effective=2350039 retained=null required=0",
+        "PICK pos=22389333 buf=0 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=2153801 retained=null required=0",
+        "PICK pos=22536568 buf=463432 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=2136540 retained=null required=0",
+        "PICK pos=22757857 buf=1242143 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=2136540 retained=null required=0",
+        "PICK pos=22974708 buf=2025292 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=2074867 retained=null required=0",
+        "PICK pos=23209330 buf=2790670 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=2099882 retained=null required=0",
+        "PICK pos=23444640 buf=3555360 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=2197935 retained=null required=0",
+        "PICK pos=23639823 buf=4360177 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=2197935 retained=640 required=668500",
+        "PICK pos=23819301 buf=5180699 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=2357040 retained=640 required=382000",
+        "PICK pos=24056634 buf=5943366 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=2222150 retained=640 required=382000",
+        "PICK pos=25000737 buf=5999263 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=2172958 retained=640 required=382000",
+        "PICK pos=25984829 buf=6015171 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=2172958 retained=640 required=382000",
+        "PICK pos=26989850 buf=6010150 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=654339 retained=640 required=382000",
+        "PICK pos=27992124 buf=6007876 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=654339 retained=640 required=382000",
+        "PICK pos=28996512 buf=6003488 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=657589 retained=640 required=382000",
+        "PICK pos=29982689 buf=6017311 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=657560 retained=640 required=382000",
+        "PICK pos=30992974 buf=6007026 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=658467 retained=640 required=382000",
+        "PICK pos=31989549 buf=6010451 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=596336 retained=640 required=382000",
+        "PICK pos=32999858 buf=6000142 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=566468 retained=640 required=382000"
+      ],
+      "disconnects": [
+        2,
+        2
+      ],
+      "stableRecovery": true,
+      "passed": false,
+      "visibleChanges": [
+        {
+          "positionMs": 22389,
+          "width": 640
+        }
+      ],
+      "dropsAfterUpgrade": 0,
+      "highPicturesAtEnd": 38,
+      "stalls": 1,
+      "stallMs": 2326,
+      "waitUntil4Ms": 781,
+      "lowestAfterHigh": [],
+      "lastPeriodVideo": [
+        {
+          "asset": "network-period-9/chunk-1-00001.m4s",
+          "startMs": 32801,
+          "written": 25431
+        },
+        {
+          "asset": "network-period-9/chunk-1-00002.m4s",
+          "startMs": 33732,
+          "written": 45466
+        },
+        {
+          "asset": "network-period-9/chunk-1-00003.m4s",
+          "startMs": 34746,
+          "written": 60790
+        },
+        {
+          "asset": "network-period-9/chunk-1-00004.m4s",
+          "startMs": 35740,
+          "written": 68293
+        }
+      ],
+      "recoveryWaitMs": 316,
+      "writtenBytes": 2630470,
+      "repeatedMediaBytes": 136690,
+      "phasePictures": [
+        12,
+        20,
+        30,
+        19,
+        22,
+        38
+      ],
+      "bodyBefore7KiB": 870,
+      "peakPinnedBufferMs": 7806,
+      "sleepExcessBefore7Ms": 754,
+      "phaseFiveHighMs": [
+        39871
+      ],
+      "lowBytesAfter24": 204912
+    },
+    "recover-trace/dash-refill": {
+      "profile": "weak-recovery-dip-v1",
+      "profileSha256": "fa74af2f54e8f962aabdf0b89ebd8b0b120f2fdbb0389f23891e4a854bd59ce2",
+      "serverClean": true,
+      "requests": 157,
+      "samples": 209,
+      "endMs": 40000,
+      "complete": true,
+      "entryPassed": false,
+      "errors": [
+        {
+          "elapsedMs": 43676,
+          "error": "StateError",
+          "stage": "refill underrun",
+          "status": "completed",
+          "positionMs": 40000,
+          "code": null
+        }
+      ],
+      "commands": [
+        {
+          "elapsedMs": 2716,
+          "command": "limit",
+          "rejected": null,
+          "positionMs": 2034
+        },
+        {
+          "elapsedMs": 7465,
+          "command": "excludeAll",
+          "rejected": "policy.unsupported",
+          "positionMs": 6168
+        },
+        {
+          "elapsedMs": 13253,
+          "command": "bitrate",
+          "rejected": "policy.unsupported",
+          "positionMs": 12034
+        },
+        {
+          "elapsedMs": 13256,
+          "command": "overLimit",
+          "rejected": "policy.unsupported",
+          "positionMs": 12034
+        },
+        {
+          "elapsedMs": 17180,
+          "command": "fixLow",
+          "rejected": null,
+          "positionMs": 16038
+        },
+        {
+          "elapsedMs": 25448,
+          "command": "auto",
+          "rejected": null,
+          "positionMs": 22117
+        },
+        {
+          "elapsedMs": 25450,
+          "command": "clear",
+          "rejected": null,
+          "positionMs": 22117
+        }
+      ],
+      "rebuffers": 4,
+      "totalWaitMs": 3638,
+      "droppedRequests": 6,
+      "retryEvents": 6,
+      "decisions": [
+        "PICK pos=0 buf=0 last=null len=null done=null was=640 reason=0",
+        "RATE width=640 rate=700000 effective=1616000 retained=null required=0",
+        "PICK pos=0 buf=0 last=null len=null done=null was=640 reason=1",
+        "RATE width=640 rate=700000 effective=1616000 retained=null required=0",
+        "PICK pos=0 buf=1000000 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=700000 effective=1616000 retained=null required=0",
+        "PICK pos=60404 buf=1939596 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=700000 effective=1616000 retained=null required=0",
+        "PICK pos=300455 buf=2699545 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=700000 effective=1616000 retained=null required=0",
+        "PICK pos=-3436630 buf=3436630 last=null len=null done=null was=640 reason=0",
+        "RATE width=640 rate=700000 effective=1616000 retained=null required=0",
+        "PICK pos=-3375665 buf=3375665 last=null len=null done=null was=640 reason=1",
+        "RATE width=640 rate=700000 effective=1616000 retained=null required=0",
+        "PICK pos=-3237792 buf=4237792 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=700000 effective=1616000 retained=640 required=612500",
+        "PICK pos=-3048197 buf=5048197 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=700000 effective=1616000 retained=640 required=350000",
+        "PICK pos=-2818394 buf=5818394 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=700000 effective=1616000 retained=640 required=350000",
+        "PICK pos=-6581884 buf=6581884 last=null len=null done=null was=640 reason=0",
+        "RATE width=640 rate=700000 effective=1616000 retained=640 required=350000",
+        "PICK pos=-6520854 buf=6520854 last=null len=null done=null was=640 reason=1",
+        "RATE width=640 rate=700000 effective=1616000 retained=640 required=350000",
+        "PICK pos=-6010260 buf=7010260 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=700000 effective=2096310 retained=640 required=350000",
+        "RESUME pos=2271956 buf=4061377 waited=747 filled=false switching=true",
+        "RESUME pos=2818829 buf=1014504 waited=2194 filled=true switching=false",
+        "RESUME pos=907880 buf=2008786 waited=407 filled=false switching=false",
+        "PICK pos=2138196 buf=-85334 last=null len=null done=null was=640 reason=0",
+        "RATE width=640 rate=700000 effective=1925799 retained=null required=0",
+        "PICK pos=2189462 buf=-136600 last=null len=null done=null was=640 reason=1",
+        "RATE width=640 rate=700000 effective=1925799 retained=null required=0",
+        "PICK pos=2248983 buf=751017 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=700000 effective=1925799 retained=null required=0",
+        "PICK pos=-1496854 buf=1496854 last=null len=null done=null was=640 reason=0",
+        "RATE width=640 rate=700000 effective=1986746 retained=null required=0",
+        "PICK pos=-1433091 buf=1433091 last=null len=null done=null was=640 reason=1",
+        "RATE width=640 rate=700000 effective=1986746 retained=null required=0",
+        "PICK pos=-1270317 buf=2270317 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=700000 effective=1986746 retained=null required=0",
+        "PICK pos=-1052302 buf=3052302 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=700000 effective=2003247 retained=null required=0",
+        "PICK pos=-814113 buf=3814113 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=700000 effective=1986746 retained=640 required=612500",
+        "PICK pos=-4563142 buf=4563142 last=null len=null done=null was=640 reason=0",
+        "RATE width=640 rate=700000 effective=2003247 retained=null required=0",
+        "PICK pos=-4508218 buf=4508218 last=null len=null done=null was=640 reason=1",
+        "RATE width=640 rate=700000 effective=2003247 retained=640 required=612500",
+        "PICK pos=-4368647 buf=5368647 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=700000 effective=2003247 retained=640 required=350000",
+        "PICK pos=-4164814 buf=6164814 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=700000 effective=2020112 retained=640 required=350000",
+        "PICK pos=-3926297 buf=6926297 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=700000 effective=2022233 retained=640 required=350000",
+        "PICK pos=-2991848 buf=6991848 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=700000 effective=2020112 retained=640 required=350000",
+        "PICK pos=-6970648 buf=6970648 last=null len=null done=null was=640 reason=0",
+        "RATE width=640 rate=700000 effective=2020112 retained=640 required=350000",
+        "PICK pos=-6913050 buf=6913050 last=null len=null done=null was=640 reason=1",
+        "RATE width=640 rate=700000 effective=2020112 retained=640 required=350000",
+        "PICK pos=-6016506 buf=7016506 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=700000 effective=2020112 retained=640 required=350000",
+        "PICK pos=-5010366 buf=7010366 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=700000 effective=2020112 retained=640 required=350000",
+        "PICK pos=-4009342 buf=7009342 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=700000 effective=2020112 retained=640 required=350000",
+        "PICK pos=-2953984 buf=6953984 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=700000 effective=1931616 retained=640 required=350000",
+        "PICK pos=-6942973 buf=6942973 last=null len=null done=null was=640 reason=0",
+        "RATE width=640 rate=700000 effective=1931616 retained=640 required=350000",
+        "PICK pos=-6862962 buf=6862962 last=null len=null done=null was=640 reason=1",
+        "RATE width=640 rate=700000 effective=1904558 retained=640 required=350000",
+        "PICK pos=-6014180 buf=7014180 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=700000 effective=1861714 retained=640 required=350000",
+        "PICK pos=-5013628 buf=7013628 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=700000 effective=1563407 retained=640 required=350000",
+        "PICK pos=-4008856 buf=7008856 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=700000 effective=620241 retained=640 required=350000",
+        "PICK pos=-2948422 buf=6948422 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=700000 effective=583069 retained=640 required=350000"
+      ],
+      "disconnects": [
+        4,
+        2
+      ],
+      "stableRecovery": true,
+      "passed": false,
+      "visibleChanges": [
+        {
+          "positionMs": 22229,
+          "width": 640
+        }
+      ],
+      "dropsAfterUpgrade": 0,
+      "highPicturesAtEnd": 37,
+      "stalls": 2,
+      "stallMs": 2621,
+      "waitUntil4Ms": 782,
+      "lowestAfterHigh": [],
+      "lastPeriodVideo": [
+        {
+          "asset": "network-period-9/chunk-1-00001.m4s",
+          "startMs": 32575,
+          "written": 25431
+        },
+        {
+          "asset": "network-period-9/chunk-1-00002.m4s",
+          "startMs": 33430,
+          "written": 45466
+        },
+        {
+          "asset": "network-period-9/chunk-1-00003.m4s",
+          "startMs": 34428,
+          "written": 60790
+        },
+        {
+          "asset": "network-period-9/chunk-1-00004.m4s",
+          "startMs": 35459,
+          "written": 68293
+        }
+      ],
+      "recoveryWaitMs": 235,
+      "writtenBytes": 2603869,
+      "repeatedMediaBytes": 102369,
+      "phasePictures": [
+        12,
+        19,
+        27,
+        19,
+        22,
+        37
+      ],
+      "bodyBefore7KiB": 875,
+      "peakPinnedBufferMs": 6210,
+      "sleepExcessBefore7Ms": 883,
+      "phaseFiveHighMs": [
+        39948
+      ],
+      "lowBytesAfter24": 204912
+    },
+    "recover-trace/hls-refill": {
+      "profile": "weak-recovery-dip-v1",
+      "profileSha256": "fa74af2f54e8f962aabdf0b89ebd8b0b120f2fdbb0389f23891e4a854bd59ce2",
+      "serverClean": true,
+      "requests": 170,
+      "samples": 222,
+      "endMs": 40148,
+      "complete": true,
+      "entryPassed": false,
+      "errors": [
+        {
+          "elapsedMs": 46581,
+          "error": "StateError",
+          "stage": "refill underrun",
+          "status": "completed",
+          "positionMs": 40148,
+          "code": null
+        }
+      ],
+      "commands": [
+        {
+          "elapsedMs": 2999,
+          "command": "limit",
+          "rejected": null,
+          "positionMs": 2218
+        },
+        {
+          "elapsedMs": 7973,
+          "command": "excludeAll",
+          "rejected": "policy.unsupported",
+          "positionMs": 6100
+        },
+        {
+          "elapsedMs": 13970,
+          "command": "bitrate",
+          "rejected": "policy.unsupported",
+          "positionMs": 12125
+        },
+        {
+          "elapsedMs": 13973,
+          "command": "overLimit",
+          "rejected": "policy.unsupported",
+          "positionMs": 12125
+        },
+        {
+          "elapsedMs": 19766,
+          "command": "fixLow",
+          "rejected": null,
+          "positionMs": 16330
+        },
+        {
+          "elapsedMs": 28253,
+          "command": "auto",
+          "rejected": null,
+          "positionMs": 22319
+        },
+        {
+          "elapsedMs": 28255,
+          "command": "clear",
+          "rejected": null,
+          "positionMs": 22319
+        }
+      ],
+      "rebuffers": 4,
+      "totalWaitMs": 6005,
+      "droppedRequests": 8,
+      "retryEvents": 8,
+      "decisions": [
+        "PICK pos=0 buf=0 last=null len=null done=null was=640 reason=0",
+        "RATE width=640 rate=764000 effective=1680000 retained=null required=0",
+        "PICK pos=0 buf=0 last=null len=null done=null was=640 reason=1",
+        "RATE width=640 rate=764000 effective=1680000 retained=null required=0",
+        "PICK pos=0 buf=0 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=1680000 retained=null required=0",
+        "PICK pos=0 buf=1000000 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=1680000 retained=null required=0",
+        "PICK pos=257971 buf=1742029 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=1680000 retained=null required=0",
+        "PICK pos=508349 buf=2491651 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=1680000 retained=null required=0",
+        "PICK pos=735610 buf=3264390 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=1680000 retained=null required=0",
+        "PICK pos=937265 buf=4062735 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=1680000 retained=640 required=668500",
+        "PICK pos=1186569 buf=4813431 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=1680000 retained=640 required=668500",
+        "PICK pos=1425145 buf=5574855 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=1680000 retained=640 required=382000",
+        "PICK pos=1984432 buf=6015568 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=1680000 retained=640 required=382000",
+        "RESUME pos=2422783 buf=3181884 waited=1007 filled=false switching=true",
+        "RESUME pos=14917643 buf=1665690 waited=2000 filled=false switching=false",
+        "RESUME pos=16912551 buf=1504115 waited=2587 filled=false switching=false",
+        "PICK pos=22332073 buf=0 last=null len=null done=null was=640 reason=0",
+        "RATE width=640 rate=764000 effective=2139200 retained=null required=0",
+        "PICK pos=22332073 buf=0 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=2071852 retained=null required=0",
+        "PICK pos=22433231 buf=566769 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=2160682 retained=null required=0",
+        "PICK pos=22646275 buf=1353725 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=2160682 retained=null required=0",
+        "PICK pos=22877633 buf=2122367 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=2152394 retained=null required=0",
+        "PICK pos=23125249 buf=2874751 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=2152394 retained=null required=0",
+        "PICK pos=23362377 buf=3637623 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=2164978 retained=null required=0",
+        "PICK pos=23555846 buf=4444154 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=2164978 retained=640 required=668500",
+        "PICK pos=23745564 buf=5254436 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=2161455 retained=640 required=382000",
+        "PICK pos=24000869 buf=5999131 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=2161455 retained=640 required=382000",
+        "PICK pos=25002965 buf=5997035 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=2128284 retained=640 required=382000",
+        "PICK pos=25982891 buf=6017109 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=2128284 retained=640 required=382000",
+        "PICK pos=26985805 buf=6014195 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=639781 retained=640 required=382000",
+        "PICK pos=27992354 buf=6007646 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=649021 retained=640 required=382000",
+        "PICK pos=28991438 buf=6008562 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=649021 retained=640 required=382000",
+        "PICK pos=29981383 buf=6018617 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=643755 retained=640 required=382000",
+        "PICK pos=30993222 buf=6006778 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=650262 retained=640 required=382000",
+        "PICK pos=31993577 buf=6006423 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=657474 retained=640 required=382000",
+        "PICK pos=32996743 buf=6003257 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=2172916 retained=640 required=382000"
+      ],
+      "disconnects": [
+        4,
+        4
+      ],
+      "stableRecovery": true,
+      "passed": false,
+      "visibleChanges": [
+        {
+          "positionMs": 22346,
+          "width": 640
+        }
+      ],
+      "dropsAfterUpgrade": 0,
+      "highPicturesAtEnd": 35,
+      "stalls": 2,
+      "stallMs": 4621,
+      "waitUntil4Ms": 1039,
+      "lowestAfterHigh": [],
+      "lastPeriodVideo": [
+        {
+          "asset": "network-period-9/chunk-1-00001.m4s",
+          "startMs": 35352,
+          "written": 25431
+        },
+        {
+          "asset": "network-period-9/chunk-1-00002.m4s",
+          "startMs": 36277,
+          "written": 45466
+        },
+        {
+          "asset": "network-period-9/chunk-1-00003.m4s",
+          "startMs": 37290,
+          "written": 60790
+        },
+        {
+          "asset": "network-period-9/chunk-1-00004.m4s",
+          "startMs": 38289,
+          "written": 68293
+        }
+      ],
+      "recoveryWaitMs": 345,
+      "writtenBytes": 2630470,
+      "repeatedMediaBytes": 136690,
+      "phasePictures": [
+        13,
+        19,
+        29,
+        18,
+        28,
+        35
+      ],
+      "bodyBefore7KiB": 816,
+      "peakPinnedBufferMs": 7806,
+      "sleepExcessBefore7Ms": 860,
+      "phaseFiveHighMs": [
+        39863
+      ],
+      "lowBytesAfter24": 242472
+    },
+    "drain-trace/dash-refill": {
+      "profile": "weak-drain-refill-v1",
+      "profileSha256": "7a4fe766489710fe22cd6dcb9e884ac88cd29efcfd3da7c25d4a750729eec717",
+      "serverClean": true,
+      "requests": 155,
+      "samples": 225,
+      "endMs": 40000,
+      "complete": true,
+      "entryPassed": false,
+      "errors": [
+        {
+          "elapsedMs": 47106,
+          "error": "StateError",
+          "stage": "refill underrun",
+          "status": "completed",
+          "positionMs": 40000,
+          "code": null
+        }
+      ],
+      "commands": [
+        {
+          "elapsedMs": 2720,
+          "command": "limit",
+          "rejected": null,
+          "positionMs": 2040
+        },
+        {
+          "elapsedMs": 8090,
+          "command": "excludeAll",
+          "rejected": "policy.unsupported",
+          "positionMs": 6162
+        },
+        {
+          "elapsedMs": 15951,
+          "command": "bitrate",
+          "rejected": "policy.unsupported",
+          "positionMs": 12031
+        },
+        {
+          "elapsedMs": 15954,
+          "command": "overLimit",
+          "rejected": "policy.unsupported",
+          "positionMs": 12031
+        },
+        {
+          "elapsedMs": 22985,
+          "command": "fixLow",
+          "rejected": null,
+          "positionMs": 16237
+        },
+        {
+          "elapsedMs": 28976,
+          "command": "auto",
+          "rejected": null,
+          "positionMs": 22235
+        },
+        {
+          "elapsedMs": 28979,
+          "command": "clear",
+          "rejected": null,
+          "positionMs": 22235
+        }
+      ],
+      "rebuffers": 5,
+      "totalWaitMs": 7161,
+      "droppedRequests": 4,
+      "retryEvents": 4,
+      "decisions": [
+        "PICK pos=0 buf=0 last=null len=null done=null was=640 reason=0",
+        "RATE width=640 rate=700000 effective=1616000 retained=null required=0",
+        "PICK pos=0 buf=0 last=null len=null done=null was=640 reason=1",
+        "RATE width=640 rate=700000 effective=1616000 retained=null required=0",
+        "PICK pos=0 buf=1000000 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=700000 effective=1616000 retained=null required=0",
+        "PICK pos=70100 buf=1929900 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=700000 effective=1616000 retained=null required=0",
+        "PICK pos=324222 buf=2675778 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=700000 effective=1616000 retained=null required=0",
+        "PICK pos=-3410387 buf=3410387 last=null len=null done=null was=640 reason=0",
+        "RATE width=640 rate=700000 effective=1616000 retained=null required=0",
+        "PICK pos=-3354025 buf=3354025 last=null len=null done=null was=640 reason=1",
+        "RATE width=640 rate=700000 effective=1616000 retained=null required=0",
+        "PICK pos=-3203604 buf=4203604 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=700000 effective=1616000 retained=640 required=612500",
+        "PICK pos=-3011244 buf=5011244 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=700000 effective=1616000 retained=640 required=350000",
+        "PICK pos=-2753638 buf=5753638 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=700000 effective=1616000 retained=640 required=350000",
+        "PICK pos=-6496305 buf=6496305 last=null len=null done=null was=640 reason=0",
+        "RATE width=640 rate=700000 effective=1616000 retained=640 required=350000",
+        "PICK pos=-6431466 buf=6431466 last=null len=null done=null was=640 reason=1",
+        "RATE width=640 rate=700000 effective=1616000 retained=640 required=350000",
+        "PICK pos=-6016929 buf=7016929 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=700000 effective=1961506 retained=640 required=350000",
+        "RESUME pos=2275015 buf=2641651 waited=1507 filled=false switching=true",
+        "RESUME pos=2440431 buf=1559569 waited=2155 filled=false switching=false",
+        "RESUME pos=1896394 buf=1103606 waited=3008 filled=false switching=false",
+        "PICK pos=2246984 buf=-85334 last=null len=null done=null was=640 reason=0",
+        "RATE width=640 rate=700000 effective=2146625 retained=null required=0",
+        "PICK pos=2291776 buf=-130126 last=null len=null done=null was=640 reason=1",
+        "RATE width=640 rate=700000 effective=2146625 retained=null required=0",
+        "PICK pos=2447871 buf=552129 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=700000 effective=2140020 retained=null required=0",
+        "PICK pos=-1384116 buf=1384116 last=null len=null done=null was=640 reason=0",
+        "RATE width=640 rate=700000 effective=2131083 retained=null required=0",
+        "PICK pos=-1315339 buf=1315339 last=null len=null done=null was=640 reason=1",
+        "RATE width=640 rate=700000 effective=2131083 retained=null required=0",
+        "PICK pos=-1160182 buf=2160182 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=700000 effective=2130053 retained=null required=0",
+        "PICK pos=-964361 buf=2964361 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=700000 effective=2103200 retained=null required=0",
+        "PICK pos=-736348 buf=3736348 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=700000 effective=2107536 retained=null required=0",
+        "PICK pos=-4494889 buf=4494889 last=null len=null done=null was=640 reason=0",
+        "RATE width=640 rate=700000 effective=2107536 retained=null required=0",
+        "PICK pos=-4437612 buf=4437612 last=null len=null done=null was=640 reason=1",
+        "RATE width=640 rate=700000 effective=2107536 retained=640 required=612500",
+        "PICK pos=-4307319 buf=5307319 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=700000 effective=2121691 retained=640 required=350000",
+        "PICK pos=-4112640 buf=6112640 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=700000 effective=2127725 retained=640 required=350000",
+        "PICK pos=-3869989 buf=6869989 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=700000 effective=2107536 retained=640 required=350000",
+        "PICK pos=-2999173 buf=6999173 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=700000 effective=2107536 retained=640 required=350000",
+        "PICK pos=-6985926 buf=6985926 last=null len=null done=null was=640 reason=0",
+        "RATE width=640 rate=700000 effective=2107536 retained=640 required=350000",
+        "PICK pos=-6927906 buf=6927906 last=null len=null done=null was=640 reason=1",
+        "RATE width=640 rate=700000 effective=2096682 retained=640 required=350000",
+        "PICK pos=-6017508 buf=7017508 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=700000 effective=2096682 retained=640 required=350000",
+        "PICK pos=-5015045 buf=7015045 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=700000 effective=2082427 retained=640 required=350000",
+        "PICK pos=-4004714 buf=7004714 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=700000 effective=2078763 retained=640 required=350000",
+        "PICK pos=-2926084 buf=6926084 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=700000 effective=2065668 retained=640 required=350000",
+        "PICK pos=-6913979 buf=6913979 last=null len=null done=null was=640 reason=0",
+        "RATE width=640 rate=700000 effective=2065668 retained=640 required=350000",
+        "PICK pos=-6841584 buf=6841584 last=null len=null done=null was=640 reason=1",
+        "RATE width=640 rate=700000 effective=2065668 retained=640 required=350000",
+        "PICK pos=-6018640 buf=7018640 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=700000 effective=2065668 retained=640 required=350000",
+        "PICK pos=-5012725 buf=7012725 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=700000 effective=2007066 retained=640 required=350000",
+        "PICK pos=-4011594 buf=7011594 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=700000 effective=1943582 retained=640 required=350000",
+        "PICK pos=-2931027 buf=6931027 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=700000 effective=1915797 retained=640 required=350000"
+      ],
+      "disconnects": [
+        2,
+        2
+      ],
+      "stableRecovery": true,
+      "passed": false,
+      "visibleChanges": [
+        {
+          "positionMs": 22528,
+          "width": 640
+        }
+      ],
+      "dropsAfterUpgrade": 0,
+      "highPicturesAtEnd": 34,
+      "stalls": 2,
+      "stallMs": 5177,
+      "waitUntil4Ms": 1534,
+      "lowestAfterHigh": [],
+      "lastPeriodVideo": [
+        {
+          "asset": "network-period-9/chunk-1-00001.m4s",
+          "startMs": 36104,
+          "written": 25431
+        },
+        {
+          "asset": "network-period-9/chunk-1-00002.m4s",
+          "startMs": 36928,
+          "written": 45466
+        },
+        {
+          "asset": "network-period-9/chunk-1-00003.m4s",
+          "startMs": 37927,
+          "written": 60790
+        },
+        {
+          "asset": "network-period-9/chunk-1-00004.m4s",
+          "startMs": 38960,
+          "written": 68293
+        }
+      ],
+      "recoveryWaitMs": 450,
+      "writtenBytes": 2603869,
+      "repeatedMediaBytes": 102369,
+      "phasePictures": [
+        12,
+        18,
+        25,
+        18,
+        28,
+        34
+      ],
+      "bodyBefore7KiB": 757,
+      "peakPinnedBufferMs": 7833,
+      "sleepExcessBefore7Ms": 804,
+      "phaseFiveHighMs": [
+        39740
+      ],
+      "lowBytesAfter24": 307368
+    },
+    "drain-trace/hls-refill": {
+      "profile": "weak-drain-refill-v1",
+      "profileSha256": "7a4fe766489710fe22cd6dcb9e884ac88cd29efcfd3da7c25d4a750729eec717",
+      "serverClean": true,
+      "requests": 166,
+      "samples": 226,
+      "endMs": 40145,
+      "complete": true,
+      "entryPassed": false,
+      "errors": [
+        {
+          "elapsedMs": 47447,
+          "error": "StateError",
+          "stage": "refill underrun",
+          "status": "completed",
+          "positionMs": 40145,
+          "code": null
+        }
+      ],
+      "commands": [
+        {
+          "elapsedMs": 2807,
+          "command": "limit",
+          "rejected": null,
+          "positionMs": 2210
+        },
+        {
+          "elapsedMs": 8383,
+          "command": "excludeAll",
+          "rejected": "policy.unsupported",
+          "positionMs": 6119
+        },
+        {
+          "elapsedMs": 16248,
+          "command": "bitrate",
+          "rejected": "policy.unsupported",
+          "positionMs": 12112
+        },
+        {
+          "elapsedMs": 16251,
+          "command": "overLimit",
+          "rejected": "policy.unsupported",
+          "positionMs": 12112
+        },
+        {
+          "elapsedMs": 22882,
+          "command": "fixLow",
+          "rejected": null,
+          "positionMs": 16029
+        },
+        {
+          "elapsedMs": 29089,
+          "command": "auto",
+          "rejected": null,
+          "positionMs": 22232
+        },
+        {
+          "elapsedMs": 29091,
+          "command": "clear",
+          "rejected": null,
+          "positionMs": 22232
+        }
+      ],
+      "rebuffers": 4,
+      "totalWaitMs": 6839,
+      "droppedRequests": 4,
+      "retryEvents": 4,
+      "decisions": [
+        "PICK pos=0 buf=0 last=null len=null done=null was=640 reason=0",
+        "RATE width=640 rate=764000 effective=1680000 retained=null required=0",
+        "PICK pos=0 buf=0 last=null len=null done=null was=640 reason=1",
+        "RATE width=640 rate=764000 effective=1680000 retained=null required=0",
+        "PICK pos=0 buf=0 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=1680000 retained=null required=0",
+        "PICK pos=162821 buf=837179 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=1680000 retained=null required=0",
+        "PICK pos=467088 buf=1532912 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=1680000 retained=null required=0",
+        "PICK pos=734448 buf=2265552 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=1680000 retained=null required=0",
+        "PICK pos=919362 buf=3080638 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=1680000 retained=null required=0",
+        "PICK pos=1133815 buf=3866185 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=1680000 retained=640 required=668500",
+        "PICK pos=1386375 buf=4613625 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=1680000 retained=640 required=668500",
+        "PICK pos=1649485 buf=5350515 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=1680000 retained=640 required=382000",
+        "PICK pos=1983778 buf=6016222 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=1680000 retained=640 required=382000",
+        "RESUME pos=2220276 buf=2057058 waited=1503 filled=false switching=true",
+        "RESUME pos=10923408 buf=1609928 waited=2004 filled=false switching=false",
+        "RESUME pos=15314497 buf=1081840 waited=3001 filled=false switching=false",
+        "PICK pos=22243237 buf=0 last=null len=null done=null was=640 reason=0",
+        "RATE width=640 rate=764000 effective=1851014 retained=null required=0",
+        "PICK pos=22261333 buf=0 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=1929666 retained=null required=0",
+        "PICK pos=22592508 buf=407492 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=1241689 retained=null required=0",
+        "PICK pos=22855623 buf=1144377 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=1576042 retained=null required=0",
+        "PICK pos=23074416 buf=1925584 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=1881305 retained=null required=0",
+        "PICK pos=23331641 buf=2668359 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=1888997 retained=null required=0",
+        "PICK pos=23598334 buf=3401666 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=1795496 retained=null required=0",
+        "PICK pos=23813590 buf=4186410 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=2045456 retained=640 required=668500",
+        "PICK pos=24022504 buf=4977496 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=1964200 retained=640 required=668500",
+        "PICK pos=24287952 buf=5712048 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=1829878 retained=640 required=382000",
+        "PICK pos=25004525 buf=5995475 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=1795496 retained=640 required=382000",
+        "PICK pos=25988163 buf=6011837 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=1917337 retained=640 required=382000",
+        "PICK pos=26986928 buf=6013072 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=2050505 retained=640 required=382000",
+        "PICK pos=27996419 buf=6003581 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=2031370 retained=640 required=382000",
+        "PICK pos=28990600 buf=6009400 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=2106210 retained=640 required=382000",
+        "PICK pos=29984586 buf=6015414 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=2208647 retained=640 required=382000",
+        "PICK pos=30991765 buf=6008235 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=2004380 retained=640 required=382000",
+        "PICK pos=31987350 buf=6012650 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=2139983 retained=640 required=382000",
+        "PICK pos=32998757 buf=6001243 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=2190346 retained=640 required=382000"
+      ],
+      "disconnects": [
+        2,
+        2
+      ],
+      "stableRecovery": true,
+      "passed": false,
+      "visibleChanges": [
+        {
+          "positionMs": 22261,
+          "width": 640
+        }
+      ],
+      "dropsAfterUpgrade": 0,
+      "highPicturesAtEnd": 36,
+      "stalls": 2,
+      "stallMs": 5019,
+      "waitUntil4Ms": 1534,
+      "lowestAfterHigh": [],
+      "lastPeriodVideo": [
+        {
+          "asset": "network-period-9/chunk-1-00001.m4s",
+          "startMs": 36190,
+          "written": 25431
+        },
+        {
+          "asset": "network-period-9/chunk-1-00002.m4s",
+          "startMs": 37129,
+          "written": 45466
+        },
+        {
+          "asset": "network-period-9/chunk-1-00003.m4s",
+          "startMs": 38136,
+          "written": 60790
+        },
+        {
+          "asset": "network-period-9/chunk-1-00004.m4s",
+          "startMs": 39136,
+          "written": 68293
+        }
+      ],
+      "recoveryWaitMs": 286,
+      "writtenBytes": 2630470,
+      "repeatedMediaBytes": 136690,
+      "phasePictures": [
+        12,
+        20,
+        26,
+        17,
+        30,
+        36
+      ],
+      "bodyBefore7KiB": 773,
+      "peakPinnedBufferMs": 7724,
+      "sleepExcessBefore7Ms": 1052,
+      "phaseFiveHighMs": [
+        40000
+      ],
+      "lowBytesAfter24": 276206
+    },
+    "buffered-trace/hls-refill": {
+      "profile": "weak-buffered-period-v1",
+      "profileSha256": "fcc4c79ab74f7774619c1791dc06ddfb5c09ada29eb2bca99b8609ad70202b03",
+      "serverClean": true,
+      "requests": 160,
+      "samples": 202,
+      "endMs": 40143,
+      "complete": true,
+      "entryPassed": true,
+      "errors": [],
+      "commands": [
+        {
+          "elapsedMs": 2871,
+          "command": "limit",
+          "rejected": null,
+          "positionMs": 2168
+        },
+        {
+          "elapsedMs": 7619,
+          "command": "excludeAll",
+          "rejected": "policy.unsupported",
+          "positionMs": 6072
+        },
+        {
+          "elapsedMs": 13613,
+          "command": "bitrate",
+          "rejected": "policy.unsupported",
+          "positionMs": 12091
+        },
+        {
+          "elapsedMs": 13616,
+          "command": "overLimit",
+          "rejected": "policy.unsupported",
+          "positionMs": 12091
+        },
+        {
+          "elapsedMs": 17757,
+          "command": "fixLow",
+          "rejected": null,
+          "positionMs": 16255
+        },
+        {
+          "elapsedMs": 23766,
+          "command": "auto",
+          "rejected": null,
+          "positionMs": 22265
+        },
+        {
+          "elapsedMs": 23769,
+          "command": "clear",
+          "rejected": null,
+          "positionMs": 22265
+        }
+      ],
+      "rebuffers": 2,
+      "totalWaitMs": 1418,
+      "droppedRequests": 6,
+      "retryEvents": 6,
+      "decisions": [
+        "PICK pos=0 buf=0 last=null len=null done=null was=640 reason=0",
+        "RATE width=640 rate=764000 effective=1680000 retained=null required=0",
+        "PICK pos=0 buf=0 last=null len=null done=null was=640 reason=1",
+        "RATE width=640 rate=764000 effective=1680000 retained=null required=0",
+        "PICK pos=0 buf=0 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=1680000 retained=null required=0",
+        "PICK pos=0 buf=1000000 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=1680000 retained=null required=0",
+        "PICK pos=238756 buf=1761244 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=1680000 retained=null required=0",
+        "PICK pos=513645 buf=2486355 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=1680000 retained=null required=0",
+        "PICK pos=725991 buf=3274009 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=1680000 retained=null required=0",
+        "PICK pos=940424 buf=4059576 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=1680000 retained=640 required=668500",
+        "PICK pos=1162810 buf=4837190 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=1680000 retained=640 required=668500",
+        "PICK pos=1397283 buf=5602717 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=1680000 retained=640 required=382000",
+        "PICK pos=1981811 buf=6018189 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=1680000 retained=640 required=382000",
+        "RESUME pos=2237030 buf=4075970 waited=765 filled=false switching=true",
+        "PICK pos=22270983 buf=0 last=null len=null done=null was=640 reason=0",
+        "RATE width=640 rate=764000 effective=168744 retained=null required=0",
+        "RATE width=320 rate=414000 effective=168744 retained=null required=0",
+        "PICK pos=22270983 buf=0 last=320 len=1000000 done=true was=320 reason=1",
+        "RATE width=640 rate=764000 effective=1900241 retained=null required=0",
+        "PICK pos=22282666 buf=717334 last=320 len=1000000 done=true was=320 reason=1",
+        "RATE width=640 rate=764000 effective=2064643 retained=null required=0",
+        "PICK pos=22362763 buf=1637237 last=320 len=1000000 done=true was=320 reason=1",
+        "RATE width=640 rate=764000 effective=2064643 retained=null required=0",
+        "PICK pos=22519961 buf=2480039 last=320 len=1000000 done=true was=320 reason=1",
+        "RATE width=640 rate=764000 effective=2219337 retained=null required=0",
+        "PICK pos=22689631 buf=3310369 last=320 len=1000000 done=true was=320 reason=1",
+        "RATE width=640 rate=764000 effective=2141490 retained=null required=0",
+        "PICK pos=22850165 buf=4149835 last=320 len=1000000 done=true was=320 reason=1",
+        "RATE width=640 rate=764000 effective=2141490 retained=320 required=362250",
+        "PICK pos=23148054 buf=3851946 last=640 len=1000000 done=true was=640 reason=3",
+        "RATE width=640 rate=764000 effective=2089840 retained=640 required=668500",
+        "PICK pos=23334295 buf=4665705 last=640 len=1000000 done=true was=640 reason=3",
+        "RATE width=640 rate=764000 effective=2238673 retained=640 required=668500",
+        "PICK pos=23526510 buf=5473490 last=640 len=1000000 done=true was=640 reason=3",
+        "RATE width=640 rate=764000 effective=2208128 retained=640 required=382000",
+        "PICK pos=24008564 buf=5991436 last=640 len=1000000 done=true was=640 reason=3",
+        "RATE width=640 rate=764000 effective=2191399 retained=640 required=382000",
+        "PICK pos=25004558 buf=5995442 last=640 len=1000000 done=true was=640 reason=3",
+        "RATE width=640 rate=764000 effective=2067247 retained=640 required=382000",
+        "PICK pos=25988576 buf=6011424 last=640 len=1000000 done=true was=640 reason=3",
+        "RATE width=640 rate=764000 effective=669256 retained=640 required=382000",
+        "PICK pos=26992367 buf=6007633 last=640 len=1000000 done=true was=640 reason=3",
+        "RATE width=640 rate=764000 effective=662802 retained=640 required=382000",
+        "PICK pos=27994772 buf=6005228 last=640 len=1000000 done=true was=640 reason=3",
+        "RATE width=640 rate=764000 effective=656396 retained=640 required=382000",
+        "PICK pos=28993701 buf=6006299 last=640 len=1000000 done=true was=640 reason=3",
+        "RATE width=640 rate=764000 effective=656396 retained=640 required=382000",
+        "PICK pos=29983214 buf=6016786 last=640 len=1000000 done=true was=640 reason=3",
+        "RATE width=640 rate=764000 effective=658501 retained=640 required=382000",
+        "PICK pos=30985148 buf=6014852 last=640 len=1000000 done=true was=640 reason=3",
+        "RATE width=640 rate=764000 effective=658501 retained=640 required=382000",
+        "PICK pos=31995290 buf=6004710 last=640 len=1000000 done=true was=640 reason=3",
+        "RATE width=640 rate=764000 effective=658456 retained=640 required=382000",
+        "PICK pos=32991794 buf=6008206 last=640 len=1000000 done=true was=640 reason=3",
+        "RATE width=640 rate=764000 effective=660422 retained=640 required=382000"
+      ],
+      "disconnects": [
+        4,
+        2
+      ],
+      "stableRecovery": true,
+      "passed": true,
+      "visibleChanges": [
+        {
+          "positionMs": 22282,
+          "width": 320
+        },
+        {
+          "positionMs": 26959,
+          "width": 640
+        }
+      ],
+      "dropsAfterUpgrade": 0,
+      "highPicturesAtEnd": 37,
+      "stalls": 0,
+      "stallMs": 0,
+      "waitUntil4Ms": 783,
+      "lowestAfterHigh": [],
+      "lastPeriodVideo": [
+        {
+          "asset": "network-period-9/chunk-1-00001.m4s",
+          "startMs": 31176,
+          "written": 25431
+        },
+        {
+          "asset": "network-period-9/chunk-1-00002.m4s",
+          "startMs": 32100,
+          "written": 45466
+        },
+        {
+          "asset": "network-period-9/chunk-1-00003.m4s",
+          "startMs": 33092,
+          "written": 60790
+        },
+        {
+          "asset": "network-period-9/chunk-1-00004.m4s",
+          "startMs": 34103,
+          "written": 68293
+        }
+      ],
+      "recoveryWaitMs": 635,
+      "writtenBytes": 2408031,
+      "repeatedMediaBytes": 213347,
+      "phasePictures": [
+        12,
+        20,
+        29,
+        20,
+        29,
+        37
+      ],
+      "bodyBefore7KiB": 1043,
+      "peakPinnedBufferMs": 5893,
+      "sleepExcessBefore7Ms": 565,
+      "phaseFiveHighMs": [
+        39992
+      ],
+      "lowBytesAfter24": 136190
+    },
+    "period-fix/dash-refill": {
+      "profile": "weak-period-dip-v1",
+      "profileSha256": "7e7df1e03213c08451c947fe34a5d4d212eb7fa1ea0fcee3e1366c6984a1f22b",
+      "serverClean": true,
+      "requests": 159,
+      "samples": 215,
+      "endMs": 40000,
+      "complete": true,
+      "entryPassed": false,
+      "errors": [
+        {
+          "elapsedMs": 45003,
+          "error": "StateError",
+          "stage": "refill underrun",
+          "status": "completed",
+          "positionMs": 40000,
+          "code": null
+        }
+      ],
+      "commands": [
+        {
+          "elapsedMs": 2719,
+          "command": "limit",
+          "rejected": null,
+          "positionMs": 2045
+        },
+        {
+          "elapsedMs": 7482,
+          "command": "excludeAll",
+          "rejected": "policy.unsupported",
+          "positionMs": 6181
+        },
+        {
+          "elapsedMs": 13279,
+          "command": "bitrate",
+          "rejected": "policy.unsupported",
+          "positionMs": 12039
+        },
+        {
+          "elapsedMs": 13282,
+          "command": "overLimit",
+          "rejected": "policy.unsupported",
+          "positionMs": 12039
+        },
+        {
+          "elapsedMs": 17213,
+          "command": "fixLow",
+          "rejected": null,
+          "positionMs": 16078
+        },
+        {
+          "elapsedMs": 26947,
+          "command": "auto",
+          "rejected": null,
+          "positionMs": 22180
+        },
+        {
+          "elapsedMs": 26949,
+          "command": "clear",
+          "rejected": null,
+          "positionMs": 22180
+        }
+      ],
+      "rebuffers": 3,
+      "totalWaitMs": 5047,
+      "droppedRequests": 8,
+      "retryEvents": 8,
+      "disconnects": [
+        4,
+        4
+      ],
+      "stableRecovery": true,
+      "passed": false,
+      "visibleChanges": [
+        {
+          "positionMs": 22315,
+          "width": 640
+        }
+      ],
+      "dropsAfterUpgrade": 0,
+      "highPicturesAtEnd": 35,
+      "stalls": 1,
+      "stallMs": 4011,
+      "waitUntil4Ms": 781,
+      "lowestAfterHigh": [],
+      "lastPeriodVideo": [
+        {
+          "asset": "network-period-9/chunk-1-00001.m4s",
+          "startMs": 33932,
+          "written": 25431
+        },
+        {
+          "asset": "network-period-9/chunk-1-00002.m4s",
+          "startMs": 34802,
+          "written": 45466
+        },
+        {
+          "asset": "network-period-9/chunk-1-00003.m4s",
+          "startMs": 35802,
+          "written": 60790
+        },
+        {
+          "asset": "network-period-9/chunk-1-00004.m4s",
+          "startMs": 36797,
+          "written": 68293
+        }
+      ],
+      "recoveryWaitMs": 255,
+      "writtenBytes": 2603869,
+      "repeatedMediaBytes": 102369,
+      "phasePictures": [
+        12,
+        19,
+        26,
+        19,
+        22,
+        35
+      ],
+      "bodyBefore7KiB": 876,
+      "peakPinnedBufferMs": 7658,
+      "sleepExcessBefore7Ms": 938,
+      "phaseFiveHighMs": [
+        39843
+      ],
+      "lowBytesAfter24": 204912
+    },
+    "period-fix/hls-refill": {
+      "profile": "weak-period-dip-v1",
+      "profileSha256": "7e7df1e03213c08451c947fe34a5d4d212eb7fa1ea0fcee3e1366c6984a1f22b",
+      "serverClean": true,
+      "requests": 170,
+      "samples": 214,
+      "endMs": 40148,
+      "complete": true,
+      "entryPassed": false,
+      "errors": [
+        {
+          "elapsedMs": 44953,
+          "error": "StateError",
+          "stage": "refill underrun",
+          "status": "completed",
+          "positionMs": 40148,
+          "code": null
+        }
+      ],
+      "commands": [
+        {
+          "elapsedMs": 2868,
+          "command": "limit",
+          "rejected": null,
+          "positionMs": 2221
+        },
+        {
+          "elapsedMs": 8049,
+          "command": "excludeAll",
+          "rejected": "policy.unsupported",
+          "positionMs": 6120
+        },
+        {
+          "elapsedMs": 14054,
+          "command": "bitrate",
+          "rejected": "policy.unsupported",
+          "positionMs": 12140
+        },
+        {
+          "elapsedMs": 14057,
+          "command": "overLimit",
+          "rejected": "policy.unsupported",
+          "positionMs": 12140
+        },
+        {
+          "elapsedMs": 17990,
+          "command": "fixLow",
+          "rejected": null,
+          "positionMs": 16258
+        },
+        {
+          "elapsedMs": 26494,
+          "command": "auto",
+          "rejected": null,
+          "positionMs": 22213
+        },
+        {
+          "elapsedMs": 26495,
+          "command": "clear",
+          "rejected": null,
+          "positionMs": 22213
+        }
+      ],
+      "rebuffers": 4,
+      "totalWaitMs": 4372,
+      "droppedRequests": 8,
+      "retryEvents": 8,
+      "disconnects": [
+        4,
+        4
+      ],
+      "stableRecovery": true,
+      "passed": false,
+      "visibleChanges": [
+        {
+          "positionMs": 22218,
+          "width": 640
+        }
+      ],
+      "dropsAfterUpgrade": 0,
+      "highPicturesAtEnd": 37,
+      "stalls": 2,
+      "stallMs": 2984,
+      "waitUntil4Ms": 1032,
+      "lowestAfterHigh": [],
+      "lastPeriodVideo": [
+        {
+          "asset": "network-period-9/chunk-1-00001.m4s",
+          "startMs": 33748,
+          "written": 25431
+        },
+        {
+          "asset": "network-period-9/chunk-1-00002.m4s",
+          "startMs": 34674,
+          "written": 45466
+        },
+        {
+          "asset": "network-period-9/chunk-1-00003.m4s",
+          "startMs": 35685,
+          "written": 60790
+        },
+        {
+          "asset": "network-period-9/chunk-1-00004.m4s",
+          "startMs": 36681,
+          "written": 68293
+        }
+      ],
+      "recoveryWaitMs": 356,
+      "writtenBytes": 2630470,
+      "repeatedMediaBytes": 136690,
+      "phasePictures": [
+        12,
+        20,
+        29,
+        19,
+        27,
+        37
+      ],
+      "bodyBefore7KiB": 856,
+      "peakPinnedBufferMs": 7615,
+      "sleepExcessBefore7Ms": 786,
+      "phaseFiveHighMs": [
+        39697
+      ],
+      "lowBytesAfter24": 228847
+    },
+    "recover-fix/dash-refill": {
+      "profile": "weak-recovery-dip-v1",
+      "profileSha256": "fa74af2f54e8f962aabdf0b89ebd8b0b120f2fdbb0389f23891e4a854bd59ce2",
+      "serverClean": true,
+      "requests": 157,
+      "samples": 209,
+      "endMs": 40000,
+      "complete": true,
+      "entryPassed": false,
+      "errors": [
+        {
+          "elapsedMs": 43675,
+          "error": "StateError",
+          "stage": "refill underrun",
+          "status": "completed",
+          "positionMs": 40000,
+          "code": null
+        }
+      ],
+      "commands": [
+        {
+          "elapsedMs": 2715,
+          "command": "limit",
+          "rejected": null,
+          "positionMs": 2060
+        },
+        {
+          "elapsedMs": 7470,
+          "command": "excludeAll",
+          "rejected": "policy.unsupported",
+          "positionMs": 6149
+        },
+        {
+          "elapsedMs": 13269,
+          "command": "bitrate",
+          "rejected": "policy.unsupported",
+          "positionMs": 12038
+        },
+        {
+          "elapsedMs": 13272,
+          "command": "overLimit",
+          "rejected": "policy.unsupported",
+          "positionMs": 12038
+        },
+        {
+          "elapsedMs": 17198,
+          "command": "fixLow",
+          "rejected": null,
+          "positionMs": 16045
+        },
+        {
+          "elapsedMs": 25675,
+          "command": "auto",
+          "rejected": null,
+          "positionMs": 22286
+        },
+        {
+          "elapsedMs": 25677,
+          "command": "clear",
+          "rejected": null,
+          "positionMs": 22286
+        }
+      ],
+      "rebuffers": 5,
+      "totalWaitMs": 3829,
+      "droppedRequests": 6,
+      "retryEvents": 6,
+      "disconnects": [
+        4,
+        2
+      ],
+      "stableRecovery": true,
+      "passed": false,
+      "visibleChanges": [
+        {
+          "positionMs": 22417,
+          "width": 640
+        }
+      ],
+      "dropsAfterUpgrade": 0,
+      "highPicturesAtEnd": 33,
+      "stalls": 2,
+      "stallMs": 2606,
+      "waitUntil4Ms": 797,
+      "lowestAfterHigh": [],
+      "lastPeriodVideo": [
+        {
+          "asset": "network-period-9/chunk-1-00001.m4s",
+          "startMs": 32723,
+          "written": 25431
+        },
+        {
+          "asset": "network-period-9/chunk-1-00002.m4s",
+          "startMs": 33567,
+          "written": 45466
+        },
+        {
+          "asset": "network-period-9/chunk-1-00003.m4s",
+          "startMs": 34571,
+          "written": 60790
+        },
+        {
+          "asset": "network-period-9/chunk-1-00004.m4s",
+          "startMs": 35573,
+          "written": 68293
+        }
+      ],
+      "recoveryWaitMs": 426,
+      "writtenBytes": 2603869,
+      "repeatedMediaBytes": 102369,
+      "phasePictures": [
+        12,
+        18,
+        27,
+        18,
+        27,
+        33
+      ],
+      "bodyBefore7KiB": 874,
+      "peakPinnedBufferMs": 7757,
+      "sleepExcessBefore7Ms": 773,
+      "phaseFiveHighMs": [
+        39562
+      ],
+      "lowBytesAfter24": 204912
+    },
+    "recover-fix/hls-refill": {
+      "profile": "weak-recovery-dip-v1",
+      "profileSha256": "fa74af2f54e8f962aabdf0b89ebd8b0b120f2fdbb0389f23891e4a854bd59ce2",
+      "serverClean": true,
+      "requests": 168,
+      "samples": 211,
+      "endMs": 40141,
+      "complete": true,
+      "entryPassed": false,
+      "errors": [
+        {
+          "elapsedMs": 44252,
+          "error": "StateError",
+          "stage": "refill underrun",
+          "status": "completed",
+          "positionMs": 40141,
+          "code": null
+        }
+      ],
+      "commands": [
+        {
+          "elapsedMs": 2820,
+          "command": "limit",
+          "rejected": null,
+          "positionMs": 2193
+        },
+        {
+          "elapsedMs": 7992,
+          "command": "excludeAll",
+          "rejected": "policy.unsupported",
+          "positionMs": 6142
+        },
+        {
+          "elapsedMs": 13995,
+          "command": "bitrate",
+          "rejected": "policy.unsupported",
+          "positionMs": 12162
+        },
+        {
+          "elapsedMs": 13999,
+          "command": "overLimit",
+          "rejected": "policy.unsupported",
+          "positionMs": 12162
+        },
+        {
+          "elapsedMs": 17930,
+          "command": "fixLow",
+          "rejected": null,
+          "positionMs": 16257
+        },
+        {
+          "elapsedMs": 25805,
+          "command": "auto",
+          "rejected": null,
+          "positionMs": 22211
+        },
+        {
+          "elapsedMs": 25807,
+          "command": "clear",
+          "rejected": null,
+          "positionMs": 22211
+        }
+      ],
+      "rebuffers": 3,
+      "totalWaitMs": 3621,
+      "droppedRequests": 6,
+      "retryEvents": 6,
+      "disconnects": [
+        4,
+        2
+      ],
+      "stableRecovery": true,
+      "passed": false,
+      "visibleChanges": [
+        {
+          "positionMs": 22240,
+          "width": 640
+        }
+      ],
+      "dropsAfterUpgrade": 0,
+      "highPicturesAtEnd": 36,
+      "stalls": 1,
+      "stallMs": 2284,
+      "waitUntil4Ms": 1013,
+      "lowestAfterHigh": [],
+      "lastPeriodVideo": [
+        {
+          "asset": "network-period-9/chunk-1-00001.m4s",
+          "startMs": 32975,
+          "written": 25431
+        },
+        {
+          "asset": "network-period-9/chunk-1-00002.m4s",
+          "startMs": 33909,
+          "written": 45466
+        },
+        {
+          "asset": "network-period-9/chunk-1-00003.m4s",
+          "startMs": 34920,
+          "written": 60790
+        },
+        {
+          "asset": "network-period-9/chunk-1-00004.m4s",
+          "startMs": 35916,
+          "written": 68293
+        }
+      ],
+      "recoveryWaitMs": 324,
+      "writtenBytes": 2630470,
+      "repeatedMediaBytes": 136690,
+      "phasePictures": [
+        12,
+        20,
+        29,
+        19,
+        27,
+        36
+      ],
+      "bodyBefore7KiB": 861,
+      "peakPinnedBufferMs": 7203,
+      "sleepExcessBefore7Ms": 785,
+      "phaseFiveHighMs": [
+        39955
+      ],
+      "lowBytesAfter24": 204912
+    },
+    "drain-fix/dash-refill": {
+      "profile": "weak-drain-refill-v1",
+      "profileSha256": "7a4fe766489710fe22cd6dcb9e884ac88cd29efcfd3da7c25d4a750729eec717",
+      "serverClean": true,
+      "requests": 158,
+      "samples": 229,
+      "endMs": 40000,
+      "complete": true,
+      "entryPassed": false,
+      "errors": [
+        {
+          "elapsedMs": 47965,
+          "error": "StateError",
+          "stage": "refill underrun",
+          "status": "completed",
+          "positionMs": 40000,
+          "code": null
+        }
+      ],
+      "commands": [
+        {
+          "elapsedMs": 2750,
+          "command": "limit",
+          "rejected": null,
+          "positionMs": 2004
+        },
+        {
+          "elapsedMs": 8123,
+          "command": "excludeAll",
+          "rejected": "policy.unsupported",
+          "positionMs": 6131
+        },
+        {
+          "elapsedMs": 15992,
+          "command": "bitrate",
+          "rejected": "policy.unsupported",
+          "positionMs": 12089
+        },
+        {
+          "elapsedMs": 15995,
+          "command": "overLimit",
+          "rejected": "policy.unsupported",
+          "positionMs": 12089
+        },
+        {
+          "elapsedMs": 23858,
+          "command": "fixLow",
+          "rejected": null,
+          "positionMs": 16240
+        },
+        {
+          "elapsedMs": 29648,
+          "command": "auto",
+          "rejected": null,
+          "positionMs": 22056
+        },
+        {
+          "elapsedMs": 29650,
+          "command": "clear",
+          "rejected": null,
+          "positionMs": 22056
+        }
+      ],
+      "rebuffers": 4,
+      "totalWaitMs": 7996,
+      "droppedRequests": 6,
+      "retryEvents": 6,
+      "disconnects": [
+        4,
+        2
+      ],
+      "stableRecovery": true,
+      "passed": false,
+      "visibleChanges": [
+        {
+          "positionMs": 22240,
+          "width": 640
+        }
+      ],
+      "dropsAfterUpgrade": 0,
+      "highPicturesAtEnd": 33,
+      "stalls": 2,
+      "stallMs": 6053,
+      "waitUntil4Ms": 1525,
+      "lowestAfterHigh": [],
+      "lastPeriodVideo": [
+        {
+          "asset": "network-period-9/chunk-1-00001.m4s",
+          "startMs": 36930,
+          "written": 25431
+        },
+        {
+          "asset": "network-period-9/chunk-1-00002.m4s",
+          "startMs": 37769,
+          "written": 45466
+        },
+        {
+          "asset": "network-period-9/chunk-1-00003.m4s",
+          "startMs": 38769,
+          "written": 60790
+        },
+        {
+          "asset": "network-period-9/chunk-1-00004.m4s",
+          "startMs": 39775,
+          "written": 68293
+        }
+      ],
+      "recoveryWaitMs": 418,
+      "writtenBytes": 2649335,
+      "repeatedMediaBytes": 102369,
+      "phasePictures": [
+        12,
+        18,
+        26,
+        17,
+        27,
+        33
+      ],
+      "bodyBefore7KiB": 765,
+      "peakPinnedBufferMs": 7708,
+      "sleepExcessBefore7Ms": 1240,
+      "phaseFiveHighMs": [
+        39898
+      ],
+      "lowBytesAfter24": 276206
+    },
+    "drain-fix/hls-refill": {
+      "profile": "weak-drain-refill-v1",
+      "profileSha256": "7a4fe766489710fe22cd6dcb9e884ac88cd29efcfd3da7c25d4a750729eec717",
+      "serverClean": true,
+      "requests": 166,
+      "samples": 230,
+      "endMs": 40141,
+      "complete": true,
+      "entryPassed": false,
+      "errors": [
+        {
+          "elapsedMs": 48346,
+          "error": "StateError",
+          "stage": "refill underrun",
+          "status": "completed",
+          "positionMs": 40141,
+          "code": null
+        }
+      ],
+      "commands": [
+        {
+          "elapsedMs": 2804,
+          "command": "limit",
+          "rejected": null,
+          "positionMs": 2214
+        },
+        {
+          "elapsedMs": 8387,
+          "command": "excludeAll",
+          "rejected": "policy.unsupported",
+          "positionMs": 6125
+        },
+        {
+          "elapsedMs": 16250,
+          "command": "bitrate",
+          "rejected": "policy.unsupported",
+          "positionMs": 12089
+        },
+        {
+          "elapsedMs": 16254,
+          "command": "overLimit",
+          "rejected": "policy.unsupported",
+          "positionMs": 12089
+        },
+        {
+          "elapsedMs": 23923,
+          "command": "fixLow",
+          "rejected": null,
+          "positionMs": 16073
+        },
+        {
+          "elapsedMs": 29922,
+          "command": "auto",
+          "rejected": null,
+          "positionMs": 22106
+        },
+        {
+          "elapsedMs": 29924,
+          "command": "clear",
+          "rejected": null,
+          "positionMs": 22106
+        }
+      ],
+      "rebuffers": 4,
+      "totalWaitMs": 7847,
+      "droppedRequests": 4,
+      "retryEvents": 4,
+      "disconnects": [
+        2,
+        2
+      ],
+      "stableRecovery": true,
+      "passed": false,
+      "visibleChanges": [
+        {
+          "positionMs": 22133,
+          "width": 640
+        }
+      ],
+      "dropsAfterUpgrade": 0,
+      "highPicturesAtEnd": 38,
+      "stalls": 2,
+      "stallMs": 6047,
+      "waitUntil4Ms": 1532,
+      "lowestAfterHigh": [],
+      "lastPeriodVideo": [
+        {
+          "asset": "network-period-9/chunk-1-00001.m4s",
+          "startMs": 37159,
+          "written": 25431
+        },
+        {
+          "asset": "network-period-9/chunk-1-00002.m4s",
+          "startMs": 38082,
+          "written": 45466
+        },
+        {
+          "asset": "network-period-9/chunk-1-00003.m4s",
+          "startMs": 39092,
+          "written": 60790
+        },
+        {
+          "asset": "network-period-9/chunk-1-00004.m4s",
+          "startMs": 40091,
+          "written": 68293
+        }
+      ],
+      "recoveryWaitMs": 268,
+      "writtenBytes": 2630470,
+      "repeatedMediaBytes": 136690,
+      "phasePictures": [
+        12,
+        20,
+        26,
+        17,
+        29,
+        38
+      ],
+      "bodyBefore7KiB": 771,
+      "peakPinnedBufferMs": 7697,
+      "sleepExcessBefore7Ms": 784,
+      "phaseFiveHighMs": [
+        39806
+      ],
+      "lowBytesAfter24": 276206
+    },
+    "tail-trace/hls-refill": {
+      "profile": "weak-tail-dip-v1",
+      "profileSha256": "4045e8addefdb0d0498d5f197152706955cac8c6ab674f1196caa08cf93395a5",
+      "serverClean": true,
+      "requests": 172,
+      "samples": 218,
+      "endMs": 40138,
+      "complete": true,
+      "entryPassed": false,
+      "errors": [
+        {
+          "elapsedMs": 45755,
+          "error": "StateError",
+          "stage": "moving video",
+          "status": "completed",
+          "positionMs": 40138,
+          "code": null
+        }
+      ],
+      "commands": [
+        {
+          "elapsedMs": 2871,
+          "command": "limit",
+          "rejected": null,
+          "positionMs": 2171
+        },
+        {
+          "elapsedMs": 8040,
+          "command": "excludeAll",
+          "rejected": "policy.unsupported",
+          "positionMs": 6072
+        },
+        {
+          "elapsedMs": 14039,
+          "command": "bitrate",
+          "rejected": "policy.unsupported",
+          "positionMs": 12088
+        },
+        {
+          "elapsedMs": 14042,
+          "command": "overLimit",
+          "rejected": "policy.unsupported",
+          "positionMs": 12088
+        },
+        {
+          "elapsedMs": 17972,
+          "command": "fixLow",
+          "rejected": null,
+          "positionMs": 16218
+        },
+        {
+          "elapsedMs": 26470,
+          "command": "auto",
+          "rejected": null,
+          "positionMs": 22160
+        },
+        {
+          "elapsedMs": 26473,
+          "command": "clear",
+          "rejected": null,
+          "positionMs": 22160
+        }
+      ],
+      "rebuffers": 4,
+      "totalWaitMs": 5099,
+      "droppedRequests": 8,
+      "retryEvents": 8,
+      "decisions": [
+        "PICK pos=0 buf=0 last=null len=null done=null was=640 reason=0",
+        "RATE width=640 rate=764000 effective=1680000 retained=null required=0",
+        "PICK pos=0 buf=0 last=null len=null done=null was=640 reason=1",
+        "RATE width=640 rate=764000 effective=1680000 retained=null required=0",
+        "PICK pos=0 buf=0 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=1680000 retained=null required=0",
+        "PICK pos=0 buf=1000000 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=1680000 retained=null required=0",
+        "PICK pos=226967 buf=1773033 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=1680000 retained=null required=0",
+        "PICK pos=491382 buf=2508618 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=1680000 retained=null required=0",
+        "PICK pos=693406 buf=3306594 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=1680000 retained=null required=0",
+        "PICK pos=895220 buf=4104780 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=1680000 retained=640 required=668500",
+        "PICK pos=1133929 buf=4866071 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=1680000 retained=640 required=668500",
+        "PICK pos=1369407 buf=5630593 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=1680000 retained=640 required=382000",
+        "PICK pos=1989694 buf=6010306 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=1680000 retained=640 required=382000",
+        "RESUME pos=2237629 buf=3845704 waited=1009 filled=false switching=true",
+        "RESUME pos=17913546 buf=1003120 waited=2072 filled=true switching=false",
+        "RESUME pos=19902186 buf=2081819 waited=881 filled=false switching=false",
+        "PICK pos=22160759 buf=0 last=null len=null done=null was=640 reason=0",
+        "RATE width=640 rate=764000 effective=2122588 retained=null required=0",
+        "PICK pos=22160759 buf=0 last=640 len=1000000 done=true was=640 reason=1",
+        "RATE width=640 rate=764000 effective=645876 retained=null required=0",
+        "RATE width=320 rate=414000 effective=645876 retained=null required=0",
+        "PICK pos=22478331 buf=521669 last=640 len=1000000 done=true was=320 reason=3",
+        "RATE width=640 rate=764000 effective=654863 retained=null required=0",
+        "RATE width=320 rate=414000 effective=654863 retained=null required=0",
+        "PICK pos=22984667 buf=1015333 last=640 len=1000000 done=true was=320 reason=3",
+        "RATE width=640 rate=764000 effective=647526 retained=null required=0",
+        "RATE width=320 rate=414000 effective=647526 retained=null required=0",
+        "PICK pos=23215993 buf=784007 last=320 len=1000000 done=true was=320 reason=3",
+        "RATE width=640 rate=764000 effective=643940 retained=null required=0",
+        "RATE width=320 rate=414000 effective=643940 retained=null required=0",
+        "PICK pos=23557600 buf=1442400 last=320 len=1000000 done=true was=320 reason=3",
+        "RATE width=640 rate=764000 effective=635833 retained=null required=0",
+        "RATE width=320 rate=414000 effective=635833 retained=null required=0",
+        "PICK pos=23953556 buf=2046444 last=320 len=1000000 done=true was=320 reason=3",
+        "RATE width=640 rate=764000 effective=645625 retained=null required=0",
+        "RATE width=320 rate=414000 effective=645625 retained=null required=0",
+        "PICK pos=24311868 buf=2688132 last=320 len=1000000 done=true was=320 reason=3",
+        "RATE width=640 rate=764000 effective=645625 retained=null required=0",
+        "RATE width=320 rate=414000 effective=645625 retained=null required=0",
+        "PICK pos=24643139 buf=3356861 last=320 len=1000000 done=true was=320 reason=3",
+        "RATE width=640 rate=764000 effective=639788 retained=null required=0",
+        "RATE width=320 rate=414000 effective=639788 retained=null required=0",
+        "PICK pos=24985718 buf=4014282 last=320 len=1000000 done=true was=320 reason=3",
+        "RATE width=640 rate=764000 effective=645932 retained=320 required=362250",
+        "RATE width=320 rate=414000 effective=645932 retained=320 required=362250",
+        "PICK pos=25374660 buf=4625340 last=320 len=1000000 done=true was=320 reason=3",
+        "RATE width=640 rate=764000 effective=649168 retained=320 required=362250",
+        "RATE width=320 rate=414000 effective=649168 retained=320 required=362250",
+        "PICK pos=25717400 buf=5282600 last=320 len=1000000 done=true was=320 reason=3",
+        "RATE width=640 rate=764000 effective=655938 retained=320 required=207000",
+        "RATE width=320 rate=414000 effective=655938 retained=320 required=207000",
+        "PICK pos=26020638 buf=5979362 last=320 len=1000000 done=true was=320 reason=3",
+        "RATE width=640 rate=764000 effective=655938 retained=320 required=207000",
+        "RATE width=320 rate=414000 effective=655938 retained=320 required=207000",
+        "PICK pos=26992486 buf=6007514 last=320 len=1000000 done=true was=320 reason=3",
+        "RATE width=640 rate=764000 effective=642235 retained=320 required=207000",
+        "RATE width=320 rate=414000 effective=642235 retained=320 required=207000",
+        "PICK pos=27987459 buf=6012541 last=320 len=1000000 done=true was=320 reason=3",
+        "RATE width=640 rate=764000 effective=626600 retained=320 required=207000",
+        "RATE width=320 rate=414000 effective=626600 retained=320 required=207000",
+        "PICK pos=28997983 buf=6002017 last=320 len=1000000 done=true was=320 reason=3",
+        "RATE width=640 rate=764000 effective=647217 retained=320 required=207000",
+        "RATE width=320 rate=414000 effective=647217 retained=320 required=207000",
+        "PICK pos=29991158 buf=6008842 last=320 len=1000000 done=true was=320 reason=3",
+        "RATE width=640 rate=764000 effective=666905 retained=320 required=207000",
+        "RATE width=320 rate=414000 effective=666905 retained=320 required=207000",
+        "PICK pos=30984046 buf=6015954 last=320 len=1000000 done=true was=320 reason=3",
+        "RATE width=640 rate=764000 effective=641235 retained=320 required=207000",
+        "RATE width=320 rate=414000 effective=641235 retained=320 required=207000",
+        "PICK pos=31988226 buf=6011774 last=320 len=1000000 done=true was=320 reason=3",
+        "RATE width=640 rate=764000 effective=630243 retained=320 required=207000",
+        "RATE width=320 rate=414000 effective=630243 retained=320 required=207000",
+        "PICK pos=32993354 buf=6006646 last=320 len=1000000 done=true was=320 reason=3",
+        "RATE width=640 rate=764000 effective=644660 retained=320 required=207000",
+        "RATE width=320 rate=414000 effective=644660 retained=320 required=207000"
+      ],
+      "disconnects": [
+        4,
+        4
+      ],
+      "stableRecovery": false,
+      "passed": false,
+      "visibleChanges": [
+        {
+          "positionMs": 22176,
+          "width": 640
+        },
+        {
+          "positionMs": 24952,
+          "width": 320
+        }
+      ],
+      "dropsAfterUpgrade": 1,
+      "highPicturesAtEnd": 0,
+      "stalls": 2,
+      "stallMs": 2973,
+      "waitUntil4Ms": 1043,
+      "lowestAfterHigh": [
+        "network-period-6/chunk-0-00001.m4s"
+      ],
+      "lastPeriodVideo": [
+        {
+          "asset": "network-period-9/chunk-0-00001.m4s",
+          "startMs": 34422,
+          "written": 13625
+        },
+        {
+          "asset": "network-period-9/chunk-0-00002.m4s",
+          "startMs": 35353,
+          "written": 23935
+        },
+        {
+          "asset": "network-period-9/chunk-0-00003.m4s",
+          "startMs": 36353,
+          "written": 31162
+        },
+        {
+          "asset": "network-period-9/chunk-0-00004.m4s",
+          "startMs": 37358,
+          "written": 33734
+        }
+      ],
+      "recoveryWaitMs": 1083,
+      "writtenBytes": 2266625,
+      "repeatedMediaBytes": 276706,
+      "phasePictures": [
+        12,
+        20,
+        29,
+        19,
+        27,
+        0
+      ],
+      "bodyBefore7KiB": 857,
+      "peakPinnedBufferMs": 7656,
+      "sleepExcessBefore7Ms": 754,
+      "phaseFiveHighMs": [
+        24698
+      ],
+      "lowBytesAfter24": 638671
+    },
+    "period-final/dash-refill": {
+      "profile": "weak-period-dip-v1",
+      "profileSha256": "7e7df1e03213c08451c947fe34a5d4d212eb7fa1ea0fcee3e1366c6984a1f22b",
+      "serverClean": true,
+      "requests": 157,
+      "samples": 213,
+      "endMs": 40000,
+      "complete": true,
+      "entryPassed": false,
+      "errors": [
+        {
+          "elapsedMs": 44473,
+          "error": "StateError",
+          "stage": "refill underrun",
+          "status": "completed",
+          "positionMs": 40000,
+          "code": null
+        }
+      ],
+      "commands": [
+        {
+          "elapsedMs": 2705,
+          "command": "limit",
+          "rejected": null,
+          "positionMs": 2053
+        },
+        {
+          "elapsedMs": 7666,
+          "command": "excludeAll",
+          "rejected": "policy.unsupported",
+          "positionMs": 6162
+        },
+        {
+          "elapsedMs": 13449,
+          "command": "bitrate",
+          "rejected": "policy.unsupported",
+          "positionMs": 12035
+        },
+        {
+          "elapsedMs": 13453,
+          "command": "overLimit",
+          "rejected": "policy.unsupported",
+          "positionMs": 12035
+        },
+        {
+          "elapsedMs": 17590,
+          "command": "fixLow",
+          "rejected": null,
+          "positionMs": 16194
+        },
+        {
+          "elapsedMs": 26269,
+          "command": "auto",
+          "rejected": null,
+          "positionMs": 22189
+        },
+        {
+          "elapsedMs": 26271,
+          "command": "clear",
+          "rejected": null,
+          "positionMs": 22189
+        }
+      ],
+      "rebuffers": 4,
+      "totalWaitMs": 4498,
+      "droppedRequests": 6,
+      "retryEvents": 6,
+      "disconnects": [
+        2,
+        4
+      ],
+      "stableRecovery": true,
+      "passed": false,
+      "visibleChanges": [
+        {
+          "positionMs": 22500,
+          "width": 640
+        }
+      ],
+      "dropsAfterUpgrade": 0,
+      "highPicturesAtEnd": 32,
+      "stalls": 1,
+      "stallMs": 3028,
+      "waitUntil4Ms": 1036,
+      "lowestAfterHigh": [],
+      "lastPeriodVideo": [
+        {
+          "asset": "network-period-9/chunk-1-00001.m4s",
+          "startMs": 33458,
+          "written": 25431
+        },
+        {
+          "asset": "network-period-9/chunk-1-00002.m4s",
+          "startMs": 34316,
+          "written": 45466
+        },
+        {
+          "asset": "network-period-9/chunk-1-00003.m4s",
+          "startMs": 35304,
+          "written": 60790
+        },
+        {
+          "asset": "network-period-9/chunk-1-00004.m4s",
+          "startMs": 36306,
+          "written": 68293
+        }
+      ],
+      "recoveryWaitMs": 434,
+      "writtenBytes": 2603869,
+      "repeatedMediaBytes": 102369,
+      "phasePictures": [
+        12,
+        18,
+        27,
+        19,
+        27,
+        32
+      ],
+      "bodyBefore7KiB": 854,
+      "peakPinnedBufferMs": 7689,
+      "sleepExcessBefore7Ms": 863,
+      "phaseFiveHighMs": [
+        39859
+      ],
+      "lowBytesAfter24": 228847
+    },
+    "period-final/hls-refill": {
+      "profile": "weak-period-dip-v1",
+      "profileSha256": "7e7df1e03213c08451c947fe34a5d4d212eb7fa1ea0fcee3e1366c6984a1f22b",
+      "serverClean": true,
+      "requests": 170,
+      "samples": 214,
+      "endMs": 40144,
+      "complete": true,
+      "entryPassed": false,
+      "errors": [
+        {
+          "elapsedMs": 45004,
+          "error": "StateError",
+          "stage": "refill underrun",
+          "status": "completed",
+          "positionMs": 40144,
+          "code": null
+        }
+      ],
+      "commands": [
+        {
+          "elapsedMs": 2880,
+          "command": "limit",
+          "rejected": null,
+          "positionMs": 2176
+        },
+        {
+          "elapsedMs": 8051,
+          "command": "excludeAll",
+          "rejected": "policy.unsupported",
+          "positionMs": 6110
+        },
+        {
+          "elapsedMs": 14052,
+          "command": "bitrate",
+          "rejected": "policy.unsupported",
+          "positionMs": 12129
+        },
+        {
+          "elapsedMs": 14056,
+          "command": "overLimit",
+          "rejected": "policy.unsupported",
+          "positionMs": 12129
+        },
+        {
+          "elapsedMs": 17992,
+          "command": "fixLow",
+          "rejected": null,
+          "positionMs": 16264
+        },
+        {
+          "elapsedMs": 26497,
+          "command": "auto",
+          "rejected": null,
+          "positionMs": 22185
+        },
+        {
+          "elapsedMs": 26499,
+          "command": "clear",
+          "rejected": null,
+          "positionMs": 22185
+        }
+      ],
+      "rebuffers": 3,
+      "totalWaitMs": 4262,
+      "droppedRequests": 8,
+      "retryEvents": 8,
+      "disconnects": [
+        4,
+        4
+      ],
+      "stableRecovery": true,
+      "passed": false,
+      "visibleChanges": [
+        {
+          "positionMs": 22197,
+          "width": 640
+        }
+      ],
+      "dropsAfterUpgrade": 0,
+      "highPicturesAtEnd": 32,
+      "stalls": 1,
+      "stallMs": 2929,
+      "waitUntil4Ms": 1012,
+      "lowestAfterHigh": [],
+      "lastPeriodVideo": [
+        {
+          "asset": "network-period-9/chunk-1-00001.m4s",
+          "startMs": 33724,
+          "written": 25431
+        },
+        {
+          "asset": "network-period-9/chunk-1-00002.m4s",
+          "startMs": 34614,
+          "written": 45466
+        },
+        {
+          "asset": "network-period-9/chunk-1-00003.m4s",
+          "startMs": 35610,
+          "written": 60790
+        },
+        {
+          "asset": "network-period-9/chunk-1-00004.m4s",
+          "startMs": 36625,
+          "written": 68293
+        }
+      ],
+      "recoveryWaitMs": 321,
+      "writtenBytes": 2630470,
+      "repeatedMediaBytes": 136690,
+      "phasePictures": [
+        12,
+        20,
+        29,
+        19,
+        27,
+        32
+      ],
+      "bodyBefore7KiB": 857,
+      "peakPinnedBufferMs": 7656,
+      "sleepExcessBefore7Ms": 808,
+      "phaseFiveHighMs": [
+        40001
+      ],
+      "lowBytesAfter24": 228847
+    },
+    "recover-final/dash-refill": {
+      "profile": "weak-recovery-dip-v1",
+      "profileSha256": "fa74af2f54e8f962aabdf0b89ebd8b0b120f2fdbb0389f23891e4a854bd59ce2",
+      "serverClean": true,
+      "requests": 157,
+      "samples": 219,
+      "endMs": 40000,
+      "complete": true,
+      "entryPassed": false,
+      "errors": [
+        {
+          "elapsedMs": 45879,
+          "error": "StateError",
+          "stage": "refill underrun",
+          "status": "completed",
+          "positionMs": 40000,
+          "code": null
+        }
+      ],
+      "commands": [
+        {
+          "elapsedMs": 2805,
+          "command": "limit",
+          "rejected": null,
+          "positionMs": 2212
+        },
+        {
+          "elapsedMs": 7766,
+          "command": "excludeAll",
+          "rejected": "policy.unsupported",
+          "positionMs": 6080
+        },
+        {
+          "elapsedMs": 13553,
+          "command": "bitrate",
+          "rejected": "policy.unsupported",
+          "positionMs": 12038
+        },
+        {
+          "elapsedMs": 13557,
+          "command": "overLimit",
+          "rejected": "policy.unsupported",
+          "positionMs": 12038
+        },
+        {
+          "elapsedMs": 21834,
+          "command": "fixLow",
+          "rejected": null,
+          "positionMs": 16112
+        },
+        {
+          "elapsedMs": 28034,
+          "command": "auto",
+          "rejected": null,
+          "positionMs": 22307
+        },
+        {
+          "elapsedMs": 28036,
+          "command": "clear",
+          "rejected": null,
+          "positionMs": 22307
+        }
+      ],
+      "rebuffers": 3,
+      "totalWaitMs": 5850,
+      "droppedRequests": 8,
+      "retryEvents": 8,
+      "disconnects": [
+        4,
+        4
+      ],
+      "stableRecovery": true,
+      "passed": false,
+      "visibleChanges": [
+        {
+          "positionMs": 22528,
+          "width": 640
+        }
+      ],
+      "dropsAfterUpgrade": 0,
+      "highPicturesAtEnd": 28,
+      "stalls": 1,
+      "stallMs": 4511,
+      "waitUntil4Ms": 1023,
+      "lowestAfterHigh": [],
+      "lastPeriodVideo": [
+        {
+          "asset": "network-period-9/chunk-1-00001.m4s",
+          "startMs": 34897,
+          "written": 25431
+        },
+        {
+          "asset": "network-period-9/chunk-1-00002.m4s",
+          "startMs": 35752,
+          "written": 45466
+        },
+        {
+          "asset": "network-period-9/chunk-1-00003.m4s",
+          "startMs": 36749,
+          "written": 60790
+        },
+        {
+          "asset": "network-period-9/chunk-1-00004.m4s",
+          "startMs": 37753,
+          "written": 68293
+        }
+      ],
+      "recoveryWaitMs": 316,
+      "writtenBytes": 2549982,
+      "repeatedMediaBytes": 93948,
+      "phasePictures": [
+        12,
+        18,
+        27,
+        18,
+        29,
+        28
+      ],
+      "bodyBefore7KiB": 751,
+      "peakPinnedBufferMs": 7833,
+      "sleepExcessBefore7Ms": 1810,
+      "phaseFiveHighMs": [
+        39636
+      ],
+      "lowBytesAfter24": 276206
+    },
+    "recover-final/hls-refill": {
+      "profile": "weak-recovery-dip-v1",
+      "profileSha256": "fa74af2f54e8f962aabdf0b89ebd8b0b120f2fdbb0389f23891e4a854bd59ce2",
+      "serverClean": true,
+      "requests": 170,
+      "samples": 215,
+      "endMs": 40145,
+      "complete": true,
+      "entryPassed": false,
+      "errors": [
+        {
+          "elapsedMs": 45036,
+          "error": "StateError",
+          "stage": "refill underrun",
+          "status": "completed",
+          "positionMs": 40145,
+          "code": null
+        }
+      ],
+      "commands": [
+        {
+          "elapsedMs": 2805,
+          "command": "limit",
+          "rejected": null,
+          "positionMs": 2221
+        },
+        {
+          "elapsedMs": 7978,
+          "command": "excludeAll",
+          "rejected": "policy.unsupported",
+          "positionMs": 6110
+        },
+        {
+          "elapsedMs": 13982,
+          "command": "bitrate",
+          "rejected": "policy.unsupported",
+          "positionMs": 12130
+        },
+        {
+          "elapsedMs": 13985,
+          "command": "overLimit",
+          "rejected": "policy.unsupported",
+          "positionMs": 12130
+        },
+        {
+          "elapsedMs": 17922,
+          "command": "fixLow",
+          "rejected": null,
+          "positionMs": 16228
+        },
+        {
+          "elapsedMs": 26828,
+          "command": "auto",
+          "rejected": null,
+          "positionMs": 22439
+        },
+        {
+          "elapsedMs": 26829,
+          "command": "clear",
+          "rejected": null,
+          "positionMs": 22439
+        }
+      ],
+      "rebuffers": 3,
+      "totalWaitMs": 4421,
+      "droppedRequests": 8,
+      "retryEvents": 8,
+      "disconnects": [
+        4,
+        4
+      ],
+      "stableRecovery": true,
+      "passed": false,
+      "visibleChanges": [
+        {
+          "positionMs": 22453,
+          "width": 640
+        }
+      ],
+      "dropsAfterUpgrade": 0,
+      "highPicturesAtEnd": 26,
+      "stalls": 1,
+      "stallMs": 3013,
+      "waitUntil4Ms": 1033,
+      "lowestAfterHigh": [],
+      "lastPeriodVideo": [
+        {
+          "asset": "network-period-9/chunk-1-00001.m4s",
+          "startMs": 33857,
+          "written": 25431
+        },
+        {
+          "asset": "network-period-9/chunk-1-00002.m4s",
+          "startMs": 34765,
+          "written": 45466
+        },
+        {
+          "asset": "network-period-9/chunk-1-00003.m4s",
+          "startMs": 35775,
+          "written": 60790
+        },
+        {
+          "asset": "network-period-9/chunk-1-00004.m4s",
+          "startMs": 36772,
+          "written": 68293
+        }
+      ],
+      "recoveryWaitMs": 375,
+      "writtenBytes": 2630470,
+      "repeatedMediaBytes": 136690,
+      "phasePictures": [
+        12,
+        20,
+        29,
+        19,
+        28,
+        26
+      ],
+      "bodyBefore7KiB": 858,
+      "peakPinnedBufferMs": 7759,
+      "sleepExcessBefore7Ms": 832,
+      "phaseFiveHighMs": [
+        39842
+      ],
+      "lowBytesAfter24": 228847
+    },
+    "drain-final/dash-refill": {
+      "profile": "weak-drain-refill-v1",
+      "profileSha256": "7a4fe766489710fe22cd6dcb9e884ac88cd29efcfd3da7c25d4a750729eec717",
+      "serverClean": true,
+      "requests": 155,
+      "samples": 230,
+      "endMs": 40000,
+      "complete": true,
+      "entryPassed": false,
+      "errors": [
+        {
+          "elapsedMs": 48163,
+          "error": "StateError",
+          "stage": "refill underrun",
+          "status": "completed",
+          "positionMs": 40000,
+          "code": null
+        }
+      ],
+      "commands": [
+        {
+          "elapsedMs": 2757,
+          "command": "limit",
+          "rejected": null,
+          "positionMs": 2003
+        },
+        {
+          "elapsedMs": 8127,
+          "command": "excludeAll",
+          "rejected": "policy.unsupported",
+          "positionMs": 6166
+        },
+        {
+          "elapsedMs": 18278,
+          "command": "bitrate",
+          "rejected": "policy.unsupported",
+          "positionMs": 12033
+        },
+        {
+          "elapsedMs": 18280,
+          "command": "overLimit",
+          "rejected": "policy.unsupported",
+          "positionMs": 12033
+        },
+        {
+          "elapsedMs": 22413,
+          "command": "fixLow",
+          "rejected": null,
+          "positionMs": 16076
+        },
+        {
+          "elapsedMs": 30262,
+          "command": "auto",
+          "rejected": null,
+          "positionMs": 22362
+        },
+        {
+          "elapsedMs": 30264,
+          "command": "clear",
+          "rejected": null,
+          "positionMs": 22362
+        }
+      ],
+      "rebuffers": 4,
+      "totalWaitMs": 8050,
+      "droppedRequests": 4,
+      "retryEvents": 4,
+      "disconnects": [
+        2,
+        2
+      ],
+      "stableRecovery": true,
+      "passed": false,
+      "visibleChanges": [
+        {
+          "positionMs": 22528,
+          "width": 640
+        }
+      ],
+      "dropsAfterUpgrade": 0,
+      "highPicturesAtEnd": 36,
+      "stalls": 2,
+      "stallMs": 6189,
+      "waitUntil4Ms": 1521,
+      "lowestAfterHigh": [],
+      "lastPeriodVideo": [
+        {
+          "asset": "network-period-9/chunk-1-00001.m4s",
+          "startMs": 37117,
+          "written": 25431
+        },
+        {
+          "asset": "network-period-9/chunk-1-00002.m4s",
+          "startMs": 37967,
+          "written": 45466
+        },
+        {
+          "asset": "network-period-9/chunk-1-00003.m4s",
+          "startMs": 38980,
+          "written": 60790
+        },
+        {
+          "asset": "network-period-9/chunk-1-00004.m4s",
+          "startMs": 39983,
+          "written": 68293
+        }
+      ],
+      "recoveryWaitMs": 340,
+      "writtenBytes": 2603869,
+      "repeatedMediaBytes": 102369,
+      "phasePictures": [
+        12,
+        18,
+        26,
+        18,
+        29,
+        36
+      ],
+      "bodyBefore7KiB": 765,
+      "peakPinnedBufferMs": 7754,
+      "sleepExcessBefore7Ms": 1357,
+      "phaseFiveHighMs": [
+        39693
+      ],
+      "lowBytesAfter24": 307368
+    },
+    "drain-final/hls-refill": {
+      "profile": "weak-drain-refill-v1",
+      "profileSha256": "7a4fe766489710fe22cd6dcb9e884ac88cd29efcfd3da7c25d4a750729eec717",
+      "serverClean": true,
+      "requests": 168,
+      "samples": 226,
+      "endMs": 40143,
+      "complete": true,
+      "entryPassed": false,
+      "errors": [
+        {
+          "elapsedMs": 47405,
+          "error": "StateError",
+          "stage": "refill underrun",
+          "status": "completed",
+          "positionMs": 40143,
+          "code": null
+        }
+      ],
+      "commands": [
+        {
+          "elapsedMs": 2801,
+          "command": "limit",
+          "rejected": null,
+          "positionMs": 2213
+        },
+        {
+          "elapsedMs": 8376,
+          "command": "excludeAll",
+          "rejected": "policy.unsupported",
+          "positionMs": 6110
+        },
+        {
+          "elapsedMs": 18918,
+          "command": "bitrate",
+          "rejected": "policy.unsupported",
+          "positionMs": 12150
+        },
+        {
+          "elapsedMs": 18921,
+          "command": "overLimit",
+          "rejected": "policy.unsupported",
+          "positionMs": 12150
+        },
+        {
+          "elapsedMs": 23059,
+          "command": "fixLow",
+          "rejected": null,
+          "positionMs": 16403
+        },
+        {
+          "elapsedMs": 29060,
+          "command": "auto",
+          "rejected": null,
+          "positionMs": 22403
+        },
+        {
+          "elapsedMs": 29062,
+          "command": "clear",
+          "rejected": null,
+          "positionMs": 22403
+        }
+      ],
+      "rebuffers": 3,
+      "totalWaitMs": 6421,
+      "droppedRequests": 6,
+      "retryEvents": 6,
+      "disconnects": [
+        4,
+        2
+      ],
+      "stableRecovery": true,
+      "passed": false,
+      "visibleChanges": [
+        {
+          "positionMs": 22410,
+          "width": 640
+        }
+      ],
+      "dropsAfterUpgrade": 0,
+      "highPicturesAtEnd": 37,
+      "stalls": 1,
+      "stallMs": 4536,
+      "waitUntil4Ms": 1540,
+      "lowestAfterHigh": [],
+      "lastPeriodVideo": [
+        {
+          "asset": "network-period-9/chunk-1-00001.m4s",
+          "startMs": 36078,
+          "written": 25431
+        },
+        {
+          "asset": "network-period-9/chunk-1-00002.m4s",
+          "startMs": 37010,
+          "written": 45466
+        },
+        {
+          "asset": "network-period-9/chunk-1-00003.m4s",
+          "startMs": 38021,
+          "written": 60790
+        },
+        {
+          "asset": "network-period-9/chunk-1-00004.m4s",
+          "startMs": 39013,
+          "written": 68293
+        }
+      ],
+      "recoveryWaitMs": 345,
+      "writtenBytes": 2630470,
+      "repeatedMediaBytes": 136690,
+      "phasePictures": [
+        12,
+        20,
+        27,
+        20,
+        29,
+        37
+      ],
+      "bodyBefore7KiB": 774,
+      "peakPinnedBufferMs": 7785,
+      "sleepExcessBefore7Ms": 900,
+      "phaseFiveHighMs": [
+        39874
+      ],
+      "lowBytesAfter24": 276206
+    },
+    "tail-final/hls-refill": {
+      "profile": "weak-tail-dip-v1",
+      "profileSha256": "4045e8addefdb0d0498d5f197152706955cac8c6ab674f1196caa08cf93395a5",
+      "serverClean": true,
+      "requests": 172,
+      "samples": 224,
+      "endMs": 40149,
+      "complete": true,
+      "entryPassed": false,
+      "errors": [
+        {
+          "elapsedMs": 46991,
+          "error": "StateError",
+          "stage": "refill underrun",
+          "status": "completed",
+          "positionMs": 40149,
+          "code": null
+        }
+      ],
+      "commands": [
+        {
+          "elapsedMs": 3003,
+          "command": "limit",
+          "rejected": null,
+          "positionMs": 2221
+        },
+        {
+          "elapsedMs": 7966,
+          "command": "excludeAll",
+          "rejected": "policy.unsupported",
+          "positionMs": 6001
+        },
+        {
+          "elapsedMs": 13961,
+          "command": "bitrate",
+          "rejected": "policy.unsupported",
+          "positionMs": 12022
+        },
+        {
+          "elapsedMs": 13964,
+          "command": "overLimit",
+          "rejected": "policy.unsupported",
+          "positionMs": 12022
+        },
+        {
+          "elapsedMs": 22253,
+          "command": "fixLow",
+          "rejected": null,
+          "positionMs": 16192
+        },
+        {
+          "elapsedMs": 28248,
+          "command": "auto",
+          "rejected": null,
+          "positionMs": 22188
+        },
+        {
+          "elapsedMs": 28250,
+          "command": "clear",
+          "rejected": null,
+          "positionMs": 22188
+        }
+      ],
+      "rebuffers": 3,
+      "totalWaitMs": 6209,
+      "droppedRequests": 8,
+      "retryEvents": 8,
+      "disconnects": [
+        4,
+        4
+      ],
+      "stableRecovery": true,
+      "passed": false,
+      "visibleChanges": [
+        {
+          "positionMs": 22218,
+          "width": 320
+        },
+        {
+          "positionMs": 39051,
+          "width": 640
+        }
+      ],
+      "dropsAfterUpgrade": 0,
+      "highPicturesAtEnd": 6,
+      "stalls": 1,
+      "stallMs": 4517,
+      "waitUntil4Ms": 1168,
+      "lowestAfterHigh": [],
+      "lastPeriodVideo": [
+        {
+          "asset": "network-period-9/chunk-0-00001.m4s",
+          "startMs": 35650,
+          "written": 13625
+        },
+        {
+          "asset": "network-period-9/chunk-0-00002.m4s",
+          "startMs": 36584,
+          "written": 23935
+        },
+        {
+          "asset": "network-period-9/chunk-0-00003.m4s",
+          "startMs": 37586,
+          "written": 31162
+        },
+        {
+          "asset": "network-period-9/chunk-0-00004.m4s",
+          "startMs": 38580,
+          "written": 33734
+        },
+        {
+          "asset": "network-period-9/chunk-1-00004.m4s",
+          "startMs": 39644,
+          "written": 68293
+        }
+      ],
+      "recoveryWaitMs": 524,
+      "writtenBytes": 2245298,
+      "repeatedMediaBytes": 341602,
+      "phasePictures": [
+        13,
+        19,
+        29,
+        18,
+        29,
+        6
+      ],
+      "bodyBefore7KiB": 805,
+      "peakPinnedBufferMs": 7681,
+      "sleepExcessBefore7Ms": 774,
+      "phaseFiveHighMs": [
+        40057
+      ],
+      "lowBytesAfter24": 717192
+    },
+    "tail-guard/hls-refill": {
+      "profile": "weak-tail-dip-v1",
+      "profileSha256": "4045e8addefdb0d0498d5f197152706955cac8c6ab674f1196caa08cf93395a5",
+      "serverClean": true,
+      "requests": 170,
+      "samples": 218,
+      "endMs": 40148,
+      "complete": true,
+      "entryPassed": false,
+      "errors": [
+        {
+          "elapsedMs": 45849,
+          "error": "StateError",
+          "stage": "refill underrun",
+          "status": "completed",
+          "positionMs": 40148,
+          "code": null
+        }
+      ],
+      "commands": [
+        {
+          "elapsedMs": 2889,
+          "command": "limit",
+          "rejected": null,
+          "positionMs": 2183
+        },
+        {
+          "elapsedMs": 8049,
+          "command": "excludeAll",
+          "rejected": "policy.unsupported",
+          "positionMs": 6089
+        },
+        {
+          "elapsedMs": 14049,
+          "command": "bitrate",
+          "rejected": "policy.unsupported",
+          "positionMs": 12109
+        },
+        {
+          "elapsedMs": 14053,
+          "command": "overLimit",
+          "rejected": "policy.unsupported",
+          "positionMs": 12109
+        },
+        {
+          "elapsedMs": 17997,
+          "command": "fixLow",
+          "rejected": null,
+          "positionMs": 16242
+        },
+        {
+          "elapsedMs": 26497,
+          "command": "auto",
+          "rejected": null,
+          "positionMs": 22130
+        },
+        {
+          "elapsedMs": 26499,
+          "command": "clear",
+          "rejected": null,
+          "positionMs": 22130
+        }
+      ],
+      "rebuffers": 3,
+      "totalWaitMs": 5062,
+      "droppedRequests": 8,
+      "retryEvents": 8,
+      "disconnects": [
+        4,
+        4
+      ],
+      "stableRecovery": true,
+      "passed": false,
+      "visibleChanges": [
+        {
+          "positionMs": 22154,
+          "width": 640
+        }
+      ],
+      "dropsAfterUpgrade": 0,
+      "highPicturesAtEnd": 25,
+      "stalls": 1,
+      "stallMs": 2946,
+      "waitUntil4Ms": 1021,
+      "lowestAfterHigh": [],
+      "lastPeriodVideo": [
+        {
+          "asset": "network-period-9/chunk-1-00001.m4s",
+          "startMs": 34814,
+          "written": 25431
+        },
+        {
+          "asset": "network-period-9/chunk-1-00002.m4s",
+          "startMs": 35399,
+          "written": 45466
+        },
+        {
+          "asset": "network-period-9/chunk-1-00003.m4s",
+          "startMs": 36412,
+          "written": 60790
+        },
+        {
+          "asset": "network-period-9/chunk-1-00004.m4s",
+          "startMs": 37411,
+          "written": 68293
+        }
+      ],
+      "recoveryWaitMs": 1095,
+      "writtenBytes": 2630470,
+      "repeatedMediaBytes": 136690,
+      "phasePictures": [
+        12,
+        20,
+        29,
+        19,
+        22,
+        25
+      ],
+      "bodyBefore7KiB": 857,
+      "peakPinnedBufferMs": 7696,
+      "sleepExcessBefore7Ms": 745,
+      "phaseFiveHighMs": [
+        39969
+      ],
+      "lowBytesAfter24": 228847
+    },
+    "period-guard/dash-refill": {
+      "profile": "weak-period-dip-v1",
+      "profileSha256": "7e7df1e03213c08451c947fe34a5d4d212eb7fa1ea0fcee3e1366c6984a1f22b",
+      "serverClean": true,
+      "requests": 75,
+      "samples": 83,
+      "endMs": 16001,
+      "complete": false,
+      "entryPassed": false,
+      "errors": [
+        {
+          "elapsedMs": 17411,
+          "error": "StateError",
+          "stage": "fixLow",
+          "status": "playing",
+          "positionMs": 16024,
+          "code": null
+        }
+      ],
+      "commands": [
+        {
+          "elapsedMs": 2731,
+          "command": "limit",
+          "rejected": null,
+          "positionMs": 2049
+        },
+        {
+          "elapsedMs": 7689,
+          "command": "excludeAll",
+          "rejected": "policy.unsupported",
+          "positionMs": 6191
+        },
+        {
+          "elapsedMs": 13480,
+          "command": "bitrate",
+          "rejected": "policy.unsupported",
+          "positionMs": 12035
+        },
+        {
+          "elapsedMs": 13483,
+          "command": "overLimit",
+          "rejected": "policy.unsupported",
+          "positionMs": 12035
+        },
+        {
+          "elapsedMs": 17411,
+          "command": "fixLow",
+          "rejected": "source.missing",
+          "positionMs": 16024
+        }
+      ],
+      "rebuffers": 1,
+      "totalWaitMs": 1010,
+      "droppedRequests": 5,
+      "retryEvents": 4,
+      "disconnects": [
+        4,
+        0
+      ],
+      "passed": false
+    },
+    "period-guard/hls-refill": {
+      "profile": "weak-period-dip-v1",
+      "profileSha256": "7e7df1e03213c08451c947fe34a5d4d212eb7fa1ea0fcee3e1366c6984a1f22b",
+      "serverClean": true,
+      "requests": 170,
+      "samples": 222,
+      "endMs": 40146,
+      "complete": true,
+      "entryPassed": false,
+      "errors": [
+        {
+          "elapsedMs": 46518,
+          "error": "StateError",
+          "stage": "refill underrun",
+          "status": "completed",
+          "positionMs": 40146,
+          "code": null
+        }
+      ],
+      "commands": [
+        {
+          "elapsedMs": 3001,
+          "command": "limit",
+          "rejected": null,
+          "positionMs": 2220
+        },
+        {
+          "elapsedMs": 7964,
+          "command": "excludeAll",
+          "rejected": "policy.unsupported",
+          "positionMs": 6104
+        },
+        {
+          "elapsedMs": 13958,
+          "command": "bitrate",
+          "rejected": "policy.unsupported",
+          "positionMs": 12119
+        },
+        {
+          "elapsedMs": 13962,
+          "command": "overLimit",
+          "rejected": "policy.unsupported",
+          "positionMs": 12119
+        },
+        {
+          "elapsedMs": 22253,
+          "command": "fixLow",
+          "rejected": null,
+          "positionMs": 16336
+        },
+        {
+          "elapsedMs": 28255,
+          "command": "auto",
+          "rejected": null,
+          "positionMs": 22337
+        },
+        {
+          "elapsedMs": 28256,
+          "command": "clear",
+          "rejected": null,
+          "positionMs": 22337
+        }
+      ],
+      "rebuffers": 3,
+      "totalWaitMs": 5872,
+      "droppedRequests": 8,
+      "retryEvents": 8,
+      "disconnects": [
+        4,
+        4
+      ],
+      "stableRecovery": true,
+      "passed": false,
+      "visibleChanges": [
+        {
+          "positionMs": 22346,
+          "width": 640
+        }
+      ],
+      "dropsAfterUpgrade": 0,
+      "highPicturesAtEnd": 27,
+      "stalls": 1,
+      "stallMs": 4506,
+      "waitUntil4Ms": 1036,
+      "lowestAfterHigh": [],
+      "lastPeriodVideo": [
+        {
+          "asset": "network-period-9/chunk-1-00001.m4s",
+          "startMs": 35531,
+          "written": 25431
+        },
+        {
+          "asset": "network-period-9/chunk-1-00002.m4s",
+          "startMs": 36258,
+          "written": 45466
+        },
+        {
+          "asset": "network-period-9/chunk-1-00003.m4s",
+          "startMs": 37263,
+          "written": 60790
+        },
+        {
+          "asset": "network-period-9/chunk-1-00004.m4s",
+          "startMs": 38260,
+          "written": 68293
+        }
+      ],
+      "recoveryWaitMs": 330,
+      "writtenBytes": 2630470,
+      "repeatedMediaBytes": 136690,
+      "phasePictures": [
+        13,
+        19,
+        29,
+        18,
+        29,
+        27
+      ],
+      "bodyBefore7KiB": 817,
+      "peakPinnedBufferMs": 7796,
+      "sleepExcessBefore7Ms": 751,
+      "phaseFiveHighMs": [
+        39897
+      ],
+      "lowBytesAfter24": 242472
+    },
+    "recover-guard/dash-refill": {
+      "profile": "weak-recovery-dip-v1",
+      "profileSha256": "fa74af2f54e8f962aabdf0b89ebd8b0b120f2fdbb0389f23891e4a854bd59ce2",
+      "serverClean": true,
+      "requests": 155,
+      "samples": 209,
+      "endMs": 40000,
+      "complete": true,
+      "entryPassed": false,
+      "errors": [
+        {
+          "elapsedMs": 43637,
+          "error": "StateError",
+          "stage": "refill underrun",
+          "status": "completed",
+          "positionMs": 40000,
+          "code": null
+        }
+      ],
+      "commands": [
+        {
+          "elapsedMs": 2710,
+          "command": "limit",
+          "rejected": null,
+          "positionMs": 2058
+        },
+        {
+          "elapsedMs": 7463,
+          "command": "excludeAll",
+          "rejected": "policy.unsupported",
+          "positionMs": 6197
+        },
+        {
+          "elapsedMs": 13248,
+          "command": "bitrate",
+          "rejected": "policy.unsupported",
+          "positionMs": 12034
+        },
+        {
+          "elapsedMs": 13251,
+          "command": "overLimit",
+          "rejected": "policy.unsupported",
+          "positionMs": 12034
+        },
+        {
+          "elapsedMs": 17176,
+          "command": "fixLow",
+          "rejected": null,
+          "positionMs": 16071
+        },
+        {
+          "elapsedMs": 25653,
+          "command": "auto",
+          "rejected": null,
+          "positionMs": 22117
+        },
+        {
+          "elapsedMs": 25655,
+          "command": "clear",
+          "rejected": null,
+          "positionMs": 22117
+        }
+      ],
+      "rebuffers": 3,
+      "totalWaitMs": 3782,
+      "droppedRequests": 4,
+      "retryEvents": 4,
+      "disconnects": [
+        2,
+        2
+      ],
+      "stableRecovery": true,
+      "passed": false,
+      "visibleChanges": [
+        {
+          "positionMs": 22272,
+          "width": 640
+        }
+      ],
+      "dropsAfterUpgrade": 0,
+      "highPicturesAtEnd": 34,
+      "stalls": 1,
+      "stallMs": 2785,
+      "waitUntil4Ms": 753,
+      "lowestAfterHigh": [],
+      "lastPeriodVideo": [
+        {
+          "asset": "network-period-9/chunk-1-00001.m4s",
+          "startMs": 32679,
+          "written": 25431
+        },
+        {
+          "asset": "network-period-9/chunk-1-00002.m4s",
+          "startMs": 33548,
+          "written": 45466
+        },
+        {
+          "asset": "network-period-9/chunk-1-00003.m4s",
+          "startMs": 34550,
+          "written": 60790
+        },
+        {
+          "asset": "network-period-9/chunk-1-00004.m4s",
+          "startMs": 35558,
+          "written": 68293
+        }
+      ],
+      "recoveryWaitMs": 244,
+      "writtenBytes": 2603869,
+      "repeatedMediaBytes": 102369,
+      "phasePictures": [
+        12,
+        20,
+        26,
+        19,
+        21,
+        34
+      ],
+      "bodyBefore7KiB": 879,
+      "peakPinnedBufferMs": 7163,
+      "sleepExcessBefore7Ms": 788,
+      "phaseFiveHighMs": [
+        39580
+      ],
+      "lowBytesAfter24": 204912
+    },
+    "recover-guard/hls-refill": {
+      "profile": "weak-recovery-dip-v1",
+      "profileSha256": "fa74af2f54e8f962aabdf0b89ebd8b0b120f2fdbb0389f23891e4a854bd59ce2",
+      "serverClean": true,
+      "requests": 170,
+      "samples": 222,
+      "endMs": 40144,
+      "complete": true,
+      "entryPassed": false,
+      "errors": [
+        {
+          "elapsedMs": 46526,
+          "error": "StateError",
+          "stage": "refill underrun",
+          "status": "completed",
+          "positionMs": 40144,
+          "code": null
+        }
+      ],
+      "commands": [
+        {
+          "elapsedMs": 3005,
+          "command": "limit",
+          "rejected": null,
+          "positionMs": 2220
+        },
+        {
+          "elapsedMs": 7972,
+          "command": "excludeAll",
+          "rejected": "policy.unsupported",
+          "positionMs": 6132
+        },
+        {
+          "elapsedMs": 13971,
+          "command": "bitrate",
+          "rejected": "policy.unsupported",
+          "positionMs": 12143
+        },
+        {
+          "elapsedMs": 13974,
+          "command": "overLimit",
+          "rejected": "policy.unsupported",
+          "positionMs": 12143
+        },
+        {
+          "elapsedMs": 22259,
+          "command": "fixLow",
+          "rejected": null,
+          "positionMs": 16350
+        },
+        {
+          "elapsedMs": 28262,
+          "command": "auto",
+          "rejected": null,
+          "positionMs": 22355
+        },
+        {
+          "elapsedMs": 28264,
+          "command": "clear",
+          "rejected": null,
+          "positionMs": 22355
+        }
+      ],
+      "rebuffers": 3,
+      "totalWaitMs": 5871,
+      "droppedRequests": 8,
+      "retryEvents": 8,
+      "disconnects": [
+        4,
+        4
+      ],
+      "stableRecovery": true,
+      "passed": false,
+      "visibleChanges": [
+        {
+          "positionMs": 22368,
+          "width": 640
+        }
+      ],
+      "dropsAfterUpgrade": 0,
+      "highPicturesAtEnd": 38,
+      "stalls": 1,
+      "stallMs": 4509,
+      "waitUntil4Ms": 1033,
+      "lowestAfterHigh": [],
+      "lastPeriodVideo": [
+        {
+          "asset": "network-period-9/chunk-1-00001.m4s",
+          "startMs": 35337,
+          "written": 25431
+        },
+        {
+          "asset": "network-period-9/chunk-1-00002.m4s",
+          "startMs": 36255,
+          "written": 45466
+        },
+        {
+          "asset": "network-period-9/chunk-1-00003.m4s",
+          "startMs": 37249,
+          "written": 60790
+        },
+        {
+          "asset": "network-period-9/chunk-1-00004.m4s",
+          "startMs": 38260,
+          "written": 68293
+        }
+      ],
+      "recoveryWaitMs": 329,
+      "writtenBytes": 2630470,
+      "repeatedMediaBytes": 136690,
+      "phasePictures": [
+        13,
+        19,
+        29,
+        19,
+        29,
+        38
+      ],
+      "bodyBefore7KiB": 813,
+      "peakPinnedBufferMs": 7782,
+      "sleepExcessBefore7Ms": 757,
+      "phaseFiveHighMs": [
+        39897
+      ],
+      "lowBytesAfter24": 242472
+    },
+    "drain-guard/dash-refill": {
+      "profile": "weak-drain-refill-v1",
+      "profileSha256": "7a4fe766489710fe22cd6dcb9e884ac88cd29efcfd3da7c25d4a750729eec717",
+      "serverClean": true,
+      "requests": 157,
+      "samples": 233,
+      "endMs": 40000,
+      "complete": true,
+      "entryPassed": false,
+      "errors": [
+        {
+          "elapsedMs": 48745,
+          "error": "StateError",
+          "stage": "refill underrun",
+          "status": "completed",
+          "positionMs": 40000,
+          "code": null
+        }
+      ],
+      "commands": [
+        {
+          "elapsedMs": 2719,
+          "command": "limit",
+          "rejected": null,
+          "positionMs": 2051
+        },
+        {
+          "elapsedMs": 8095,
+          "command": "excludeAll",
+          "rejected": "policy.unsupported",
+          "positionMs": 6163
+        },
+        {
+          "elapsedMs": 14096,
+          "command": "bitrate",
+          "rejected": "policy.unsupported",
+          "positionMs": 12007
+        },
+        {
+          "elapsedMs": 14099,
+          "command": "overLimit",
+          "rejected": "policy.unsupported",
+          "positionMs": 12007
+        },
+        {
+          "elapsedMs": 20508,
+          "command": "fixLow",
+          "rejected": null,
+          "positionMs": 16012
+        },
+        {
+          "elapsedMs": 30648,
+          "command": "auto",
+          "rejected": null,
+          "positionMs": 22187
+        },
+        {
+          "elapsedMs": 30650,
+          "command": "clear",
+          "rejected": null,
+          "positionMs": 22187
+        }
+      ],
+      "rebuffers": 4,
+      "totalWaitMs": 7917,
+      "droppedRequests": 6,
+      "retryEvents": 6,
+      "disconnects": [
+        2,
+        4
+      ],
+      "stableRecovery": true,
+      "passed": false,
+      "visibleChanges": [
+        {
+          "positionMs": 22358,
+          "width": 640
+        }
+      ],
+      "dropsAfterUpgrade": 0,
+      "highPicturesAtEnd": 33,
+      "stalls": 2,
+      "stallMs": 6139,
+      "waitUntil4Ms": 1533,
+      "lowestAfterHigh": [],
+      "lastPeriodVideo": [
+        {
+          "asset": "network-period-9/chunk-1-00001.m4s",
+          "startMs": 37615,
+          "written": 25431
+        },
+        {
+          "asset": "network-period-9/chunk-1-00002.m4s",
+          "startMs": 38468,
+          "written": 45466
+        },
+        {
+          "asset": "network-period-9/chunk-1-00003.m4s",
+          "startMs": 39464,
+          "written": 60790
+        },
+        {
+          "asset": "network-period-9/chunk-1-00004.m4s",
+          "startMs": 40453,
+          "written": 68293
+        }
+      ],
+      "recoveryWaitMs": 245,
+      "writtenBytes": 2603869,
+      "repeatedMediaBytes": 102369,
+      "phasePictures": [
+        12,
+        18,
+        27,
+        19,
+        31,
+        33
+      ],
+      "bodyBefore7KiB": 770,
+      "peakPinnedBufferMs": 7822,
+      "sleepExcessBefore7Ms": 870,
+      "phaseFiveHighMs": [
+        39956
+      ],
+      "lowBytesAfter24": 276206
+    },
+    "drain-guard/hls-refill": {
+      "profile": "weak-drain-refill-v1",
+      "profileSha256": "7a4fe766489710fe22cd6dcb9e884ac88cd29efcfd3da7c25d4a750729eec717",
+      "serverClean": true,
+      "requests": 169,
+      "samples": 238,
+      "endMs": 40147,
+      "complete": true,
+      "entryPassed": false,
+      "errors": [
+        {
+          "elapsedMs": 49966,
+          "error": "StateError",
+          "stage": "refill underrun",
+          "status": "completed",
+          "positionMs": 40147,
+          "code": null
+        }
+      ],
+      "commands": [
+        {
+          "elapsedMs": 2992,
+          "command": "limit",
+          "rejected": null,
+          "positionMs": 2241
+        },
+        {
+          "elapsedMs": 8374,
+          "command": "excludeAll",
+          "rejected": "policy.unsupported",
+          "positionMs": 6057
+        },
+        {
+          "elapsedMs": 18723,
+          "command": "bitrate",
+          "rejected": "policy.unsupported",
+          "positionMs": 12008
+        },
+        {
+          "elapsedMs": 18726,
+          "command": "overLimit",
+          "rejected": "policy.unsupported",
+          "positionMs": 12008
+        },
+        {
+          "elapsedMs": 25568,
+          "command": "fixLow",
+          "rejected": null,
+          "positionMs": 16307
+        },
+        {
+          "elapsedMs": 31570,
+          "command": "auto",
+          "rejected": null,
+          "positionMs": 22308
+        },
+        {
+          "elapsedMs": 31572,
+          "command": "clear",
+          "rejected": null,
+          "positionMs": 22308
+        }
+      ],
+      "rebuffers": 4,
+      "totalWaitMs": 9379,
+      "droppedRequests": 6,
+      "retryEvents": 7,
+      "disconnects": [
+        2,
+        4
+      ],
+      "stableRecovery": true,
+      "passed": false,
+      "visibleChanges": [
+        {
+          "positionMs": 22325,
+          "width": 640
+        }
+      ],
+      "dropsAfterUpgrade": 0,
+      "highPicturesAtEnd": 35,
+      "stalls": 2,
+      "stallMs": 7323,
+      "waitUntil4Ms": 1613,
+      "lowestAfterHigh": [],
+      "lastPeriodVideo": [
+        {
+          "asset": "network-period-9/chunk-1-00001.m4s",
+          "startMs": 38806,
+          "written": 25431
+        },
+        {
+          "asset": "network-period-9/chunk-1-00002.m4s",
+          "startMs": 39717,
+          "written": 45466
+        },
+        {
+          "asset": "network-period-9/chunk-1-00003.m4s",
+          "startMs": 40720,
+          "written": 60790
+        },
+        {
+          "asset": "network-period-9/chunk-1-00004.m4s",
+          "startMs": 41723,
+          "written": 68293
+        }
+      ],
+      "recoveryWaitMs": 443,
+      "writtenBytes": 2630470,
+      "repeatedMediaBytes": 136690,
+      "phasePictures": [
+        13,
+        18,
+        24,
+        18,
+        29,
+        35
+      ],
+      "bodyBefore7KiB": 732,
+      "peakPinnedBufferMs": 7637,
+      "sleepExcessBefore7Ms": 724,
+      "phaseFiveHighMs": [
+        39919
+      ],
+      "lowBytesAfter24": 307368
+    },
+    "stress-guard/dash-refill": {
+      "profile": "weak-repeat-refill-v1",
+      "profileSha256": "443e1a457e3afb7633c9b4f1c045de848f29376297bfb2f1409b966400ba11ad",
+      "serverClean": true,
+      "requests": 146,
+      "samples": 200,
+      "endMs": 40000,
+      "complete": true,
+      "entryPassed": true,
+      "errors": [],
+      "commands": [
+        {
+          "elapsedMs": 2704,
+          "command": "limit",
+          "rejected": null,
+          "positionMs": 2056
+        },
+        {
+          "elapsedMs": 7457,
+          "command": "excludeAll",
+          "rejected": "policy.unsupported",
+          "positionMs": 6136
+        },
+        {
+          "elapsedMs": 13253,
+          "command": "bitrate",
+          "rejected": "policy.unsupported",
+          "positionMs": 12042
+        },
+        {
+          "elapsedMs": 13256,
+          "command": "overLimit",
+          "rejected": "policy.unsupported",
+          "positionMs": 12042
+        },
+        {
+          "elapsedMs": 17387,
+          "command": "fixLow",
+          "rejected": null,
+          "positionMs": 16222
+        },
+        {
+          "elapsedMs": 23389,
+          "command": "auto",
+          "rejected": null,
+          "positionMs": 22223
+        },
+        {
+          "elapsedMs": 23391,
+          "command": "clear",
+          "rejected": null,
+          "positionMs": 22223
+        }
+      ],
+      "rebuffers": 2,
+      "totalWaitMs": 1613,
+      "droppedRequests": 4,
+      "retryEvents": 4,
+      "disconnects": [
+        2,
+        2
+      ],
+      "stableRecovery": true,
+      "passed": true,
+      "visibleChanges": [
+        {
+          "positionMs": 22704,
+          "width": 320
+        },
+        {
+          "positionMs": 26950,
+          "width": 640
+        }
+      ],
+      "dropsAfterUpgrade": 0,
+      "highPicturesAtEnd": 33,
+      "stalls": 0,
+      "stallMs": 0,
+      "waitUntil4Ms": 791,
+      "lowestAfterHigh": [],
+      "lastPeriodVideo": [
+        {
+          "asset": "network-period-9/chunk-1-00001.m4s",
+          "startMs": 30636,
+          "written": 25431
+        },
+        {
+          "asset": "network-period-9/chunk-1-00002.m4s",
+          "startMs": 31524,
+          "written": 45466
+        },
+        {
+          "asset": "network-period-9/chunk-1-00003.m4s",
+          "startMs": 32527,
+          "written": 60790
+        },
+        {
+          "asset": "network-period-9/chunk-1-00004.m4s",
+          "startMs": 33517,
+          "written": 68293
+        }
+      ],
+      "recoveryWaitMs": 822,
+      "writtenBytes": 2347696,
+      "repeatedMediaBytes": 179026,
+      "phasePictures": [
+        12,
+        18,
+        27,
+        19,
+        28,
+        33
+      ],
+      "bodyBefore7KiB": 1035,
+      "peakPinnedBufferMs": 5829,
+      "sleepExcessBefore7Ms": 746,
+      "phaseFiveHighMs": [
+        39850
+      ],
+      "lowBytesAfter24": 102456
+    },
+    "stress-guard/hls-refill": {
+      "profile": "weak-repeat-refill-v1",
+      "profileSha256": "443e1a457e3afb7633c9b4f1c045de848f29376297bfb2f1409b966400ba11ad",
+      "serverClean": true,
+      "requests": 160,
+      "samples": 202,
+      "endMs": 40141,
+      "complete": true,
+      "entryPassed": true,
+      "errors": [],
+      "commands": [
+        {
+          "elapsedMs": 2837,
+          "command": "limit",
+          "rejected": null,
+          "positionMs": 2183
+        },
+        {
+          "elapsedMs": 7588,
+          "command": "excludeAll",
+          "rejected": "policy.unsupported",
+          "positionMs": 6048
+        },
+        {
+          "elapsedMs": 13788,
+          "command": "bitrate",
+          "rejected": "policy.unsupported",
+          "positionMs": 12075
+        },
+        {
+          "elapsedMs": 13791,
+          "command": "overLimit",
+          "rejected": "policy.unsupported",
+          "positionMs": 12075
+        },
+        {
+          "elapsedMs": 17729,
+          "command": "fixLow",
+          "rejected": null,
+          "positionMs": 16220
+        },
+        {
+          "elapsedMs": 23734,
+          "command": "auto",
+          "rejected": null,
+          "positionMs": 22227
+        },
+        {
+          "elapsedMs": 23736,
+          "command": "clear",
+          "rejected": null,
+          "positionMs": 22227
+        }
+      ],
+      "rebuffers": 2,
+      "totalWaitMs": 1326,
+      "droppedRequests": 6,
+      "retryEvents": 6,
+      "disconnects": [
+        4,
+        2
+      ],
+      "stableRecovery": true,
+      "passed": true,
+      "visibleChanges": [
+        {
+          "positionMs": 22240,
+          "width": 320
+        },
+        {
+          "positionMs": 26952,
+          "width": 640
+        }
+      ],
+      "dropsAfterUpgrade": 0,
+      "highPicturesAtEnd": 37,
+      "stalls": 0,
+      "stallMs": 0,
+      "waitUntil4Ms": 825,
+      "lowestAfterHigh": [],
+      "lastPeriodVideo": [
+        {
+          "asset": "network-period-9/chunk-1-00001.m4s",
+          "startMs": 31137,
+          "written": 25431
+        },
+        {
+          "asset": "network-period-9/chunk-1-00002.m4s",
+          "startMs": 32071,
+          "written": 45466
+        },
+        {
+          "asset": "network-period-9/chunk-1-00003.m4s",
+          "startMs": 33059,
+          "written": 60790
+        },
+        {
+          "asset": "network-period-9/chunk-1-00004.m4s",
+          "startMs": 34070,
+          "written": 68293
+        }
+      ],
+      "recoveryWaitMs": 501,
+      "writtenBytes": 2408031,
+      "repeatedMediaBytes": 213347,
+      "phasePictures": [
+        12,
+        19,
+        30,
+        19,
+        29,
+        37
+      ],
+      "bodyBefore7KiB": 1043,
+      "peakPinnedBufferMs": 5809,
+      "sleepExcessBefore7Ms": 736,
+      "phaseFiveHighMs": [
+        39786
+      ],
+      "lowBytesAfter24": 167352
+    },
+    "buffered-guard/dash-refill": {
+      "profile": "weak-buffered-period-v1",
+      "profileSha256": "fcc4c79ab74f7774619c1791dc06ddfb5c09ada29eb2bca99b8609ad70202b03",
+      "serverClean": true,
+      "requests": 147,
+      "samples": 201,
+      "endMs": 40000,
+      "complete": true,
+      "entryPassed": true,
+      "errors": [],
+      "commands": [
+        {
+          "elapsedMs": 2702,
+          "command": "limit",
+          "rejected": null,
+          "positionMs": 2064
+        },
+        {
+          "elapsedMs": 7454,
+          "command": "excludeAll",
+          "rejected": "policy.unsupported",
+          "positionMs": 6203
+        },
+        {
+          "elapsedMs": 13234,
+          "command": "bitrate",
+          "rejected": "policy.unsupported",
+          "positionMs": 12040
+        },
+        {
+          "elapsedMs": 13237,
+          "command": "overLimit",
+          "rejected": "policy.unsupported",
+          "positionMs": 12040
+        },
+        {
+          "elapsedMs": 17169,
+          "command": "fixLow",
+          "rejected": null,
+          "positionMs": 16024
+        },
+        {
+          "elapsedMs": 23166,
+          "command": "auto",
+          "rejected": null,
+          "positionMs": 22059
+        },
+        {
+          "elapsedMs": 23168,
+          "command": "clear",
+          "rejected": null,
+          "positionMs": 22059
+        }
+      ],
+      "rebuffers": 2,
+      "totalWaitMs": 1907,
+      "droppedRequests": 4,
+      "retryEvents": 4,
+      "disconnects": [
+        2,
+        2
+      ],
+      "stableRecovery": true,
+      "passed": true,
+      "visibleChanges": [
+        {
+          "positionMs": 22443,
+          "width": 320
+        },
+        {
+          "positionMs": 27042,
+          "width": 640
+        }
+      ],
+      "dropsAfterUpgrade": 0,
+      "highPicturesAtEnd": 29,
+      "stalls": 0,
+      "stallMs": 0,
+      "waitUntil4Ms": 775,
+      "lowestAfterHigh": [],
+      "lastPeriodVideo": [
+        {
+          "asset": "network-period-9/chunk-1-00001.m4s",
+          "startMs": 30929,
+          "written": 25431
+        },
+        {
+          "asset": "network-period-9/chunk-1-00002.m4s",
+          "startMs": 31792,
+          "written": 45466
+        },
+        {
+          "asset": "network-period-9/chunk-1-00003.m4s",
+          "startMs": 32789,
+          "written": 60790
+        },
+        {
+          "asset": "network-period-9/chunk-1-00004.m4s",
+          "startMs": 33777,
+          "written": 68293
+        }
+      ],
+      "recoveryWaitMs": 1132,
+      "writtenBytes": 2371631,
+      "repeatedMediaBytes": 202961,
+      "phasePictures": [
+        12,
+        19,
+        26,
+        19,
+        28,
+        29
+      ],
+      "bodyBefore7KiB": 1035,
+      "peakPinnedBufferMs": 5804,
+      "sleepExcessBefore7Ms": 538,
+      "phaseFiveHighMs": [
+        39598
+      ],
+      "lowBytesAfter24": 133618
+    },
+    "buffered-guard/hls-refill": {
+      "profile": "weak-buffered-period-v1",
+      "profileSha256": "fcc4c79ab74f7774619c1791dc06ddfb5c09ada29eb2bca99b8609ad70202b03",
+      "serverClean": true,
+      "requests": 160,
+      "samples": 202,
+      "endMs": 40140,
+      "complete": true,
+      "entryPassed": true,
+      "errors": [],
+      "commands": [
+        {
+          "elapsedMs": 2993,
+          "command": "limit",
+          "rejected": null,
+          "positionMs": 2218
+        },
+        {
+          "elapsedMs": 7744,
+          "command": "excludeAll",
+          "rejected": "policy.unsupported",
+          "positionMs": 6106
+        },
+        {
+          "elapsedMs": 13743,
+          "command": "bitrate",
+          "rejected": "policy.unsupported",
+          "positionMs": 12130
+        },
+        {
+          "elapsedMs": 13746,
+          "command": "overLimit",
+          "rejected": "policy.unsupported",
+          "positionMs": 12130
+        },
+        {
+          "elapsedMs": 17680,
+          "command": "fixLow",
+          "rejected": null,
+          "positionMs": 16230
+        },
+        {
+          "elapsedMs": 23678,
+          "command": "auto",
+          "rejected": null,
+          "positionMs": 22234
+        },
+        {
+          "elapsedMs": 23680,
+          "command": "clear",
+          "rejected": null,
+          "positionMs": 22234
+        }
+      ],
+      "rebuffers": 2,
+      "totalWaitMs": 1450,
+      "droppedRequests": 6,
+      "retryEvents": 6,
+      "disconnects": [
+        4,
+        2
+      ],
+      "stableRecovery": true,
+      "passed": true,
+      "visibleChanges": [
+        {
+          "positionMs": 22240,
+          "width": 320
+        },
+        {
+          "positionMs": 26966,
+          "width": 640
+        }
+      ],
+      "dropsAfterUpgrade": 0,
+      "highPicturesAtEnd": 36,
+      "stalls": 0,
+      "stallMs": 0,
+      "waitUntil4Ms": 801,
+      "lowestAfterHigh": [],
+      "lastPeriodVideo": [
+        {
+          "asset": "network-period-9/chunk-1-00001.m4s",
+          "startMs": 31169,
+          "written": 25431
+        },
+        {
+          "asset": "network-period-9/chunk-1-00002.m4s",
+          "startMs": 32095,
+          "written": 45466
+        },
+        {
+          "asset": "network-period-9/chunk-1-00003.m4s",
+          "startMs": 33103,
+          "written": 60790
+        },
+        {
+          "asset": "network-period-9/chunk-1-00004.m4s",
+          "startMs": 34088,
+          "written": 68293
+        }
+      ],
+      "recoveryWaitMs": 649,
+      "writtenBytes": 2408031,
+      "repeatedMediaBytes": 213347,
+      "phasePictures": [
+        13,
+        19,
+        29,
+        19,
+        29,
+        36
+      ],
+      "bodyBefore7KiB": 1043,
+      "peakPinnedBufferMs": 5856,
+      "sleepExcessBefore7Ms": 565,
+      "phaseFiveHighMs": [
+        39764
+      ],
+      "lowBytesAfter24": 136190
+    },
+    "auto-guard/dash-fast": {
+      "profile": "weak-repeat-disconnect-v1",
+      "profileSha256": "38fdd6131e1199eeee1016ef3c0b132559b0d10f35852418092ff3e5d74245ff",
+      "serverClean": true,
+      "requests": 118,
+      "samples": 130,
+      "endMs": 40000,
+      "complete": true,
+      "entryPassed": true,
+      "errors": [],
+      "commands": [],
+      "rebuffers": 0,
+      "totalWaitMs": 0,
+      "droppedRequests": 6,
+      "retryEvents": 6,
+      "disconnects": [
+        2,
+        4
+      ],
+      "elapsedMs": 32825,
+      "changes": [
+        640,
+        320,
+        640
+      ],
+      "visible": 125,
+      "mismatches": 0,
+      "passed": true
+    },
+    "auto-guard/hls-fast": {
+      "profile": "weak-repeat-disconnect-v1",
+      "profileSha256": "38fdd6131e1199eeee1016ef3c0b132559b0d10f35852418092ff3e5d74245ff",
+      "serverClean": true,
+      "requests": 126,
+      "samples": 131,
+      "endMs": 40106,
+      "complete": true,
+      "entryPassed": true,
+      "errors": [],
+      "commands": [],
+      "rebuffers": 0,
+      "totalWaitMs": 0,
+      "droppedRequests": 8,
+      "retryEvents": 8,
+      "disconnects": [
+        4,
+        4
+      ],
+      "elapsedMs": 33174,
+      "changes": [
+        640,
+        320,
+        640
+      ],
+      "visible": 130,
+      "mismatches": 0,
+      "passed": true
+    },
+    "standard-guard/dash-normal": {
+      "profile": "down-and-recover-v1",
+      "profileSha256": "4e4f256c59465f4a573d6ab1c48f7a7571294638025088d0cddba9325f5032ea",
+      "serverClean": true,
+      "requests": 111,
+      "samples": 161,
+      "endMs": 40000,
+      "complete": true,
+      "entryPassed": true,
+      "errors": [],
+      "commands": [],
+      "rebuffers": 0,
+      "totalWaitMs": 0,
+      "droppedRequests": 0,
+      "retryEvents": 0,
+      "elapsedMs": 40638,
+      "changes": [
+        640,
+        320,
+        640
+      ],
+      "visible": 156,
+      "mismatches": 0,
+      "passed": true
+    },
+    "standard-guard/hls-normal": {
+      "profile": "down-and-recover-v1",
+      "profileSha256": "4e4f256c59465f4a573d6ab1c48f7a7571294638025088d0cddba9325f5032ea",
+      "serverClean": true,
+      "requests": 118,
+      "samples": 162,
+      "endMs": 40098,
+      "complete": true,
+      "entryPassed": true,
+      "errors": [],
+      "commands": [],
+      "rebuffers": 0,
+      "totalWaitMs": 0,
+      "droppedRequests": 0,
+      "retryEvents": 0,
+      "elapsedMs": 41002,
+      "changes": [
+        640,
+        320,
+        640
+      ],
+      "visible": 161,
+      "mismatches": 0,
+      "passed": true
+    },
+    "periodrepeat-guard/dash-refill": {
+      "profile": "weak-period-dip-v1",
+      "profileSha256": "7e7df1e03213c08451c947fe34a5d4d212eb7fa1ea0fcee3e1366c6984a1f22b",
+      "serverClean": true,
+      "requests": 160,
+      "samples": 219,
+      "endMs": 40000,
+      "complete": true,
+      "entryPassed": false,
+      "errors": [
+        {
+          "elapsedMs": 45851,
+          "error": "StateError",
+          "stage": "moving video",
+          "status": "completed",
+          "positionMs": 40000,
+          "code": null
+        }
+      ],
+      "commands": [
+        {
+          "elapsedMs": 3031,
+          "command": "limit",
+          "rejected": null,
+          "positionMs": 2250
+        },
+        {
+          "elapsedMs": 7786,
+          "command": "excludeAll",
+          "rejected": "policy.unsupported",
+          "positionMs": 6071
+        },
+        {
+          "elapsedMs": 13572,
+          "command": "bitrate",
+          "rejected": "policy.unsupported",
+          "positionMs": 12033
+        },
+        {
+          "elapsedMs": 13575,
+          "command": "overLimit",
+          "rejected": "policy.unsupported",
+          "positionMs": 12033
+        },
+        {
+          "elapsedMs": 21839,
+          "command": "fixLow",
+          "rejected": null,
+          "positionMs": 16067
+        },
+        {
+          "elapsedMs": 28041,
+          "command": "auto",
+          "rejected": null,
+          "positionMs": 22268
+        },
+        {
+          "elapsedMs": 28043,
+          "command": "clear",
+          "rejected": null,
+          "positionMs": 22268
+        }
+      ],
+      "rebuffers": 3,
+      "totalWaitMs": 5860,
+      "droppedRequests": 8,
+      "retryEvents": 8,
+      "disconnects": [
+        4,
+        4
+      ],
+      "stableRecovery": false,
+      "passed": false,
+      "visibleChanges": [
+        {
+          "positionMs": 22519,
+          "width": 640
+        },
+        {
+          "positionMs": 29950,
+          "width": 320
+        }
+      ],
+      "dropsAfterUpgrade": 1,
+      "highPicturesAtEnd": 0,
+      "stalls": 1,
+      "stallMs": 4516,
+      "waitUntil4Ms": 1067,
+      "lowestAfterHigh": [],
+      "lastPeriodVideo": [
+        {
+          "asset": "network-period-9/chunk-0-00001.m4s",
+          "startMs": 34862,
+          "written": 13625
+        },
+        {
+          "asset": "network-period-9/chunk-0-00002.m4s",
+          "startMs": 35723,
+          "written": 23935
+        },
+        {
+          "asset": "network-period-9/chunk-0-00003.m4s",
+          "startMs": 36730,
+          "written": 31162
+        },
+        {
+          "asset": "network-period-9/chunk-0-00004.m4s",
+          "startMs": 37729,
+          "written": 33734
+        }
+      ],
+      "recoveryWaitMs": 277,
+      "writtenBytes": 2345456,
+      "repeatedMediaBytes": 102369,
+      "phasePictures": [
+        13,
+        17,
+        27,
+        18,
+        29,
+        0
+      ],
+      "bodyBefore7KiB": 808,
+      "peakPinnedBufferMs": 7840,
+      "sleepExcessBefore7Ms": 755,
+      "phaseFiveHighMs": [
+        29626
+      ],
+      "lowBytesAfter24": 512280
+    }
+  }
+}
