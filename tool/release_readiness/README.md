@@ -16,8 +16,10 @@ python3 -B -m unittest discover -s tool/playback_benchmark -p test_release_readi
 
 ## 2026-12-25 发布复核
 
-产品源码清单 `0cb336df` 对应 102 行。当前 52 行通过，50 行仍阻止发布。
+产品源码清单 `1818d653` 对应 102 行。当前 52 行通过，50 行仍阻止发布。
 其中 22 行待完成整组验证，28 行缺少外部条件。Android 仍有 14 组待完成。
+[OPPO 极弱网耗尽复测](../../docs/superpowers/reports/2026-12-25-android-abr-drain.md)核对最低档播放中反复停顿和整场等待。常速托管点播在最低档曾达到正常预读目标后，下一次耗尽才逐步缩短额外等待。未攒满时保留原保护。报告列出两次断网前后的实际交付、停顿和未通过的连续性用例。
+
 [OPPO 加严弱网复测](../../docs/superpowers/reports/2026-12-25-android-abr-recovery.md)覆盖常速托管点播降到最低档后的恢复。切档和后续耗尽分别设置等待上限，DASH 预读下一段时保留原计时。原加严配置两轮均通过低档连续性检查，更早限速时仍会停顿，报告另列切档开销和整场耗时。
 
 [OPPO 最低画质连续断网复测](../../docs/superpowers/reports/2026-12-25-android-abr-refill.md)覆盖 HLS 和多 Period DASH。多档点播只选中最低档时，常速托管播放额外预读 5 秒以应对连续中断，仍遵守字节预算和显式缓冲限制。报告分别记录低档期间与手动切换时的停顿。

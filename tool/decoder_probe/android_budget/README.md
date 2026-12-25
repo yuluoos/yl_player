@@ -487,8 +487,12 @@ and server timing separately, including stalls on entry and exit.
 
 For earlier bandwidth loss, repeat the same `refill` command sequence with
 `--profiles tool/playback_network/android_refill_diagnostics.json`. The
-`weak-dip-refill-v1` and `weak-early-refill-v1` profiles introduce a 65 kB/s,
-120 ms stage at 4.5 and 3.5 seconds respectively. Both keep the original
-34 kB/s stage from 7 seconds and both disconnects. Run the original profile
-separately. Compare the first switch delay, stalls between 4 and 22 seconds,
-and total rebuffer time to catch delays shifted into the initial switch.
+`weak-dip-refill-v1`, `weak-early-refill-v1` and `weak-drain-refill-v1`
+profiles introduce a 65 kB/s, 120 ms stage at 4.5, 3.5 and 3 seconds
+respectively. The last profile leaves less time to refill after the track
+switch. All keep the 34 kB/s stage from 7 seconds and both disconnects.
+Run the original profile separately. Compare the first switch delay, stalls
+between 4 and 22 seconds, and total rebuffer time to catch delays shifted
+into the initial switch. Interleave builds and report bytes sent before
+7 seconds and server sleep overshoot. Equal configured rates alone do not
+imply equal data delivery before the disconnects.
