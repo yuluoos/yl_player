@@ -412,6 +412,15 @@ internal class YlSessionCoordinator(
         var completedTimeline: AndroidTimelineMessage? = null
         fun publishSnapshot(snapshot: YlEngineSnapshot) {
             if (snapshot.status == AndroidPlaybackStatus.COMPLETED) {
+                // A paused last frame can drain after the host has requested
+                // an earlier frame but before the worker processes the seek.
+                // Latching that old EOF would mask the new paused snapshot.
+                val seek = pendingSeek
+                val duration = snapshot.timeline.durationMs
+                if (desiredPlay == false && seek != null && !timelineIntent.supersedes(seek.ticket) &&
+                    duration != null && seek.positionMs < duration && snapshot.timeline.isSeekable &&
+                    !snapshot.timeline.isLive && session.source.intent != AndroidStreamIntent.LIVE
+                ) return
                 if (!snapshot.timeline.isLive && session.source.intent != AndroidStreamIntent.LIVE) {
                     completedTimeline = snapshot.timeline
                     leases.clearForegroundChoice(this)

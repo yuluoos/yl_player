@@ -258,6 +258,50 @@ class YlSessionAudioTest {
         f.finish()
     }
 
+    @Test fun `queued old EOF must not latch over a paused interior seek`() = runTest {
+        val f = SessionFixture(StandardTestDispatcher(testScheduler))
+        val id = f.coordinator.load(request("near-end").withAutoplay(true)).sessionId
+        runCurrent()
+        val engine = f.engines.single()
+        f.coordinator.pause(AndroidSessionCommand(id))
+        f.coordinator.seekTo(AndroidSeekCommand(id, 2000))
+        // The last frame was already draining when the host paused. Its
+        // completion reaches the coordinator before the queued seek runs.
+        engine.emit(YlEngineEvent.Snapshot(finished))
+        runCurrent()
+        assertEquals(2000L, engine.position)
+        engine.emit(YlEngineEvent.Snapshot(YlEngineSnapshot(status = AndroidPlaybackStatus.PAUSED,
+            timeline = AndroidTimelineMessage(2000, 4000, 4000, true, false))))
+        assertEquals(AndroidPlaybackStatus.PAUSED, f.coordinator.initialState.status)
+        assertEquals(2000L, f.coordinator.initialState.timeline.positionMs)
+        assertFalse(engine.playing)
+        f.coordinator.play(AndroidSessionCommand(id))
+        runCurrent()
+        assertTrue(engine.playing)
+        engine.emit(YlEngineEvent.Snapshot(finished))
+        assertEquals(AndroidPlaybackStatus.COMPLETED, f.coordinator.initialState.status)
+        f.finish()
+    }
+
+    @Test fun `paused seek to or beyond duration still accepts a pending completion`() = runTest {
+        for (target in listOf(4_000L, 5_000L)) {
+            val f = SessionFixture(StandardTestDispatcher(testScheduler))
+            val id = f.coordinator.load(request("end").withAutoplay(true)).sessionId
+            runCurrent()
+            val engine = f.engines.single()
+            f.coordinator.pause(AndroidSessionCommand(id))
+            f.coordinator.seekTo(AndroidSeekCommand(id, target))
+            engine.emit(YlEngineEvent.Snapshot(finished))
+            runCurrent()
+            f.coordinator.play(AndroidSessionCommand(id))
+            runCurrent()
+            assertFalse(engine.playing)
+            assertEquals(AndroidPlaybackStatus.COMPLETED, f.coordinator.initialState.status)
+            assertEquals(4_000L, f.coordinator.initialState.timeline.positionMs)
+            f.finish()
+        }
+    }
+
     @Test fun `completed seek keeps focus released until explicit replay`() = runTest {
         val driver = RecordingAudioDriver()
         val audio = YlAudioFocusCoordinator(driver)

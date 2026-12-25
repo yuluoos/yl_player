@@ -61,7 +61,7 @@ internal class YlMediaSourceFactory(source: AndroidSourceMessage, network: Netwo
         context: Context,
         item: MediaItem,
         limitProgressiveReadAhead: Boolean = false,
-        hlsTransferListener: TransferListener? = null,
+        vodTransferListener: TransferListener? = null,
     ): MediaSource {
         rtmp?.let { return ProgressiveMediaSource.Factory(it.factory(), ExtractorsFactory { arrayOf(FlvExtractor()) })
             .setLoadErrorHandlingPolicy(loaderPolicy).createMediaSource(item) }
@@ -74,7 +74,7 @@ internal class YlMediaSourceFactory(source: AndroidSourceMessage, network: Netwo
             item.localConfiguration?.uri?.path?.lowercase()?.endsWith(".mpd") == true
         // Keep Media3's shared listener attached. The session-local estimator
         // observes the same transfers without issuing another request.
-        if (hls && hlsTransferListener != null) dataSources.setTransferListener(hlsTransferListener)
+        if ((hls || dash) && vodTransferListener != null) dataSources.setTransferListener(vodTransferListener)
         // Preserve the established DRM route. The programme PCM/window adapters
         // are for clear sources and must not replace its supplied DRM manager.
         return if (dash && drmManager != null) DashMediaSource.Factory(dataSources)

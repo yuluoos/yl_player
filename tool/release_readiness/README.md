@@ -16,8 +16,10 @@ python3 -B -m unittest discover -s tool/playback_benchmark -p test_release_readi
 
 ## 2026-12-25 发布复核
 
-产品源码清单 `49010cab` 对应 102 行。当前 52 行通过，50 行仍阻止发布。
+产品源码清单 `63d6b285` 对应 102 行。当前 52 行通过，50 行仍阻止发布。
 其中 22 行待完成整组验证，28 行缺少外部条件。Android 仍有 14 组待完成。
+
+[小米电视暂停定位与倍速双断网](../../docs/superpowers/reports/2026-12-25-android-mitv-seek.md)。最终包在 MiTV-MTTP0 上通过 8 个暂停定位场景，共检查 24 个目标画面。1.25 倍速下 HLS 和 DASH 各两轮双断网均恢复高档，未发生再缓冲或重复媒体传输。验收仍缺少其他设备、真实网络切换和物理音视频输出证据。
 
 [小米电视 HLS 起播与 RTMP 长播复测](../../docs/superpowers/reports/2026-12-25-android-mitv-playback.md)在 MiTV-MTTP0 上验证了两次 HLS 常速起播，首批分片不再重复下载。RTMP 660 秒内两次断流都恢复，停止后活动连接归零。CAP-RTMP 仍需获准的外网 RTMPS 端点。倍速双断网结果和画面采样边界见报告，CAP-ABR 仍未通过。
 

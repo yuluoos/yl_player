@@ -464,6 +464,8 @@ Run one label per launch. Require a final `YL_PROFILE` record with
 | Label | Fixture and check |
 | --- | --- |
 | `file-ID`, `http-ID` | Each required, valid case ID in `format_matrix/cases.json`. Check RGBW, seeks to 2000, 1250 and 0 ms, selected audio and natural completion. |
+| `file-ID-paused`, `http-ID-paused` | Seek after RGBW and remain paused through the 2000, 1250 and 0 ms checks. Require blue, green and red respectively, paused state and ±300 ms at each marker, then resume to completion. |
+| `file-ID-brief`, `http-ID-brief` | Repeat the same checks after requesting play for 130 ms and pausing again at each target. The delay measures command spacing, not frame time. |
 | `diagnostics` | HTTP 403, unsupported buffer policy before any candidate I/O, hardware-only AV1 on a software-only device, and truncated MP4. Check redaction, distinct diagnostic IDs and retained playback. |
 | `abr-PROTOCOL-PORT-normal`, `abr-PROTOCOL-PORT-fast` | Use `tool/playback_network/prepare_fixture.py` with 40 s and direct HLS control. Serve with `network_profile.py`, strong ETag and start on first GET. Protocol is `hls` or `dash`. Use `normal` for `down-and-recover-v1` and `fast` for `weak-repeat-disconnect-v1` at 1.25×. Require the exact width sequence 640 → 320 → 640 and zero rebuffers. |
 | `abr-dash-PORT-cross` | On the same 40 s fixture, run `weak-period-dip-v1` with strong ETags and start on first GET. Save the low video track ID before 16 s, select that ID after the Period changes, and check that it stays fixed through the next boundary. |
@@ -483,8 +485,8 @@ The first line contains a single-run token. Keep it out of evidence.
 python3 -B tool/decoder_probe/android_budget/tv_composition.py --device "$device"
 ```
 
-In the RTMP runner's command, forward the helper port in addition to
-19351 and 19352. Set `token` to the first line and `label` to the test name.
+For local or HTTP format cases forward only the helper port. In the RTMP
+runner forward it in addition to 19351 and 19352. Set `token` to the first line and `label` to the test name.
 
 ```sh
 adb -s "$device" reverse --no-rebind tcp:19353 tcp:19353
@@ -500,6 +502,12 @@ the center RGB value and a fingerprint of the inner half of a scanline.
 Match these values against the sample log. A capture failure fails the
 case. Include the capture time when interpreting the sampling rate.
 This measures composed output and cannot establish optical latency.
+For the Mi TV double-disconnect runs, use the 40 s fixture with
+`--direct-hls-control --declare-hls-frame-rate` and serve each launch with
+a fresh profile clock. Run the ABR cases without concurrent screen capture.
+Check both disconnects in the request log. Keep any failed runs alongside
+the repeats. The paused cases supplement the moving seek check, which can
+move beyond its position tolerance during a wireless ADB capture.
 API 28 resource reports carry a null thermal value. They cannot qualify
 a software decoder that requires observed nominal thermal status.
 

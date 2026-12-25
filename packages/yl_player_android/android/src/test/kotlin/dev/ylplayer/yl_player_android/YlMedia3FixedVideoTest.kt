@@ -250,6 +250,41 @@ class YlMedia3FixedVideoTest {
             assertNull(core.snapshotRestorePoint().videoSelection.quality)
         }
 
+    @Test fun `only paused progressive Mi TV AVC leaves tunneling before a real seek`() = withCore { core, player, _ ->
+        core.field("active", true)
+        core.field("nativePresentation", true)
+        core.field("tunnelingEnabled", true)
+        core.field("useMiTvPlatformRate", true)
+        val selector = core.javaClass.getDeclaredField("trackSelector").apply { isAccessible = true }
+            .get(core) as YlFixedVideoTrackSelector
+        val builder = selector.buildUponParameters()
+        `when`(player.isCurrentMediaItemSeekable).thenReturn(true)
+        `when`(player.currentPosition).thenReturn(3_000L)
+        core.field("decoderName", "OMX.MS.AVC.Decoder")
+        `when`(player.playWhenReady).thenReturn(true)
+        core.seekTo(500L)
+        `when`(player.playWhenReady).thenReturn(false)
+        core.seekTo(3_000L)
+        core.field("useMiTvPlatformRate", false)
+        core.seekTo(500L)
+        core.field("useMiTvPlatformRate", true)
+        core.field("decoderName", "OMX.other.AVC.Decoder")
+        core.seekTo(500L)
+        core.field("decoderName", "OMX.MS.AVC.Decoder")
+        `when`(player.isCurrentMediaItemLive).thenReturn(true)
+        core.seekTo(500L)
+        verify(builder, never()).setTunnelingEnabled(false)
+        `when`(player.isCurrentMediaItemLive).thenReturn(false)
+        core.seekTo(2_000L)
+        core.seekTo(1_250L)
+        val order = inOrder(builder, player)
+        order.verify(builder).setTunnelingEnabled(false)
+        order.verify(player).seekTo(2_000L)
+        order.verify(player).seekTo(1_250L)
+        verify(builder, times(1)).setTunnelingEnabled(false)
+        verify(player, never()).play()
+    }
+
     @Test fun `seeking out of EOF cannot republish completion during synchronous Period track changes`() =
         withCore(coreSource = source().copy(format = AndroidMediaFormat.DASH)) { core, player, events ->
             core.javaClass.getDeclaredField("active").apply { isAccessible = true }.setBoolean(core, true)

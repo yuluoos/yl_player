@@ -75,6 +75,7 @@ internal fun shouldContinueLoading(
     profile: YlBufferProfile,
     playbackSpeed: Float = 1f,
     reserve: YlAdaptiveVodReserve = YlAdaptiveVodReserve.NONE,
+    fastRetryHeadroom: Boolean = false,
 ): Boolean {
     if (allocatedBytes >= profile.targetBufferBytes) return false
     // Duration is a playout goal; the independent byte target still wins.
@@ -87,7 +88,11 @@ internal fun shouldContinueLoading(
     if (reserve == YlAdaptiveVodReserve.PLATFORM_RETRY || reserve == YlAdaptiveVodReserve.MANAGED_RETRY) {
         val normalMs = targetMs + reserve.ms
         val windowMs = targetMs + YlAdaptiveVodReserve.PLATFORM_RETRY.ms
-        val extraMs = 2 * windowMs * (speed - 1)
+        // On the older TV, accelerated consumption continues through the
+        // retries as well as the transfer. Include both retry windows per
+        // interruption without raising the existing 2x or byte ceiling.
+        val retryMs = if (fastRetryHeadroom && reserve == YlAdaptiveVodReserve.MANAGED_RETRY) 2 * reserve.ms else 0
+        val extraMs = 2 * (windowMs + retryMs) * (speed - 1)
         return bufferedMs < normalMs + min(normalMs, extraMs)
     }
     return bufferedMs < max(targetMs * speed, targetMs + reserve.ms)
@@ -116,6 +121,7 @@ internal class YlAdaptiveLoadControl(
     private val backBufferDurationUs: Long = 0L,
     private val adaptiveVodReserve: YlAdaptiveVodReserve = YlAdaptiveVodReserve.NONE,
     private val explicitMinBuffer: Boolean = false,
+    private val fastRetryHeadroom: Boolean = false,
 ) : LoadControl {
     private val allocator = DefaultAllocator(true, C.DEFAULT_BUFFER_SEGMENT_SIZE)
     // LoadControl callbacks own these scratch objects on the playback thread.
@@ -230,6 +236,12 @@ internal class YlAdaptiveLoadControl(
         if (previous?.second === video && previous.first == id) return
         loadingVideo = id to video
         video.precedingQuality = null
+        // During the first two playout windows, the TV may still be building
+        // its reserve while fetching initialization and media for the next
+        // Period. Do not change the tier in the Period already on screen.
+        video.buildRetryReserve = fastRetryHeadroom && p.playWhenReady && !p.rebuffering &&
+            p.playbackSpeed > 1f && p.playbackPositionUs < 0 && p.bufferedDurationUs > 0 &&
+            period.positionInWindowUs + p.playbackPositionUs in 0L until currentProfile.maxBufferMs * 2_000L
         if (previous == null || !p.playWhenReady || p.rebuffering || p.playbackSpeed != 1f ||
             p.playbackPositionUs >= 0 || id.windowSequenceNumber < 0 ||
             previous.first.windowSequenceNumber != id.windowSequenceNumber ||
@@ -271,7 +283,7 @@ internal class YlAdaptiveLoadControl(
             if (vod && adaptiveVideo == true) adaptiveVodReserve else YlAdaptiveVodReserve.NONE
         }
         return shouldContinueLoading(bufferedMs, allocator.totalBytesAllocated, profile,
-            if (vod) parameters.playbackSpeed else 1f, reserve,
+            if (vod) parameters.playbackSpeed else 1f, reserve, fastRetryHeadroom,
         )
     }
 

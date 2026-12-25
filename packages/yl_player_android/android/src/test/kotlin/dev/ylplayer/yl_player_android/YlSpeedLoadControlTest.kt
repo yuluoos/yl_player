@@ -174,7 +174,7 @@ class YlSpeedLoadControlTest {
         val vod = mock(DefaultBandwidthMeter::class.java)
         `when`(shared.bitrateEstimate).thenReturn(3_000_000L)
         `when`(vod.bitrateEstimate).thenReturn(310_000L)
-        val meter = YlAutoHlsMeter(shared, vod)
+        val meter = YlStaticVodMeter(shared, vod)
         assertEquals(3_000_000L, meter.bitrateEstimate)
         for (other in listOf(
             Timeline.EMPTY,
@@ -188,6 +188,50 @@ class YlSpeedLoadControlTest {
             meter.update(other)
             assertEquals(3_000_000L, meter.bitrateEstimate)
             assertEquals(999L, meter.estimate(999L))
+        }
+    }
+
+    @Test fun `fast DASH uses the recent transfer window only during accelerated static VOD`() {
+        val shared = mock(DefaultBandwidthMeter::class.java)
+        val recent = mock(DefaultBandwidthMeter::class.java)
+        `when`(shared.bitrateEstimate).thenReturn(3_000_000L)
+        `when`(recent.bitrateEstimate).thenReturn(310_000L)
+        val meter = YlStaticVodMeter(shared, recent, fastOnly = true)
+        meter.update(parameters(0, 1f).timeline)
+        assertEquals(3_000_000L, meter.bitrateEstimate)
+        meter.playbackSpeed = 1.25f
+        assertEquals(310_000L, meter.bitrateEstimate)
+        meter.update(parameters(0, 1f, live = true).timeline)
+        assertEquals(3_000_000L, meter.bitrateEstimate)
+        meter.update(parameters(0, 1f).timeline)
+        meter.playbackSpeed = 1f
+        assertEquals(3_000_000L, meter.bitrateEstimate)
+    }
+
+    @Test fun `accelerated TV retries use headroom only for managed adaptive VOD within the byte limit`() {
+        val profile = YlBufferProfile(1_000, 5_000, C.DEFAULT_BUFFER_SEGMENT_SIZE)
+        val control = YlAdaptiveLoadControl(profile, adaptiveVodReserve = YlAdaptiveVodReserve.MANAGED_RETRY,
+            fastRetryHeadroom = true)
+        val video = videoSelection()
+        control.onTracksSelected(parameters(0, 1f), TrackGroupArray.EMPTY, arrayOf(video))
+        fun load(ms: Long, speed: Float) = control.shouldContinueLoading(parameters(ms, speed))
+        assertFalse(load(7_000, 1f))
+        assertTrue(load(13_999, 1.25f))
+        assertFalse(load(14_000, 1.25f))
+        assertFalse(load(14_000, 2f))
+        assertFalse(control.shouldContinueLoading(parameters(5_000, 1.25f, live = true)))
+        assertFalse(control.shouldContinueLoading(parameters(5_000, 1.25f, dynamic = true)))
+        assertFalse(control.shouldContinueLoading(parameters(5_000, 1.25f, ad = true)))
+        val allocator = control.getAllocator(PlayerId.UNSET)
+        val allocation = allocator.allocate()
+        try { assertFalse(load(7_000, 1.25f)) } finally { allocator.release(allocation) }
+        `when`(video.length()).thenReturn(1)
+        control.onTracksSelected(parameters(0, 1f), TrackGroupArray.EMPTY, arrayOf(video))
+        assertFalse(load(6_250, 1.25f))
+        // The existing fixed switch allowance is 5 s + 2 s, independent of retry headroom.
+        for (headroom in listOf(false, true)) {
+            assertTrue(shouldContinueLoading(6_999, 0, profile, 1.25f, YlAdaptiveVodReserve.SWITCH, headroom))
+            assertFalse(shouldContinueLoading(7_000, 0, profile, 1.25f, YlAdaptiveVodReserve.SWITCH, headroom))
         }
     }
 

@@ -119,7 +119,13 @@ Future<void> marker(int second, String stage) async {
   throw StateError('marker');
 }
 
-Future<void> formatCase(String id, bool http, Directory dir) async {
+Future<void> formatCase(
+  String id,
+  bool http,
+  Directory dir, {
+  required bool paused,
+  required bool briefPlay,
+}) async {
   final catalog =
       jsonDecode(await rootBundle.loadString('$assets/cases.json')) as Map;
   final row = (catalog['cases'] as List).singleWhere((c) => c['id'] == id);
@@ -151,10 +157,22 @@ Future<void> formatCase(String id, bool http, Directory dir) async {
       await session.pause();
       await session.seekTo(Duration(milliseconds: target));
       await waitFor(() => (pos - target).abs() <= 300);
-      await session.play();
+      if (!paused) await session.play();
+      if (briefPlay) {
+        await Future<void>.delayed(const Duration(milliseconds: 130));
+        await session.pause();
+      }
+      if (paused || briefPlay) {
+        await waitFor(() => player.state.status == YlPlaybackStatus.paused);
+        record({'stage': 'seekPaused', 'targetMs': target, 'positionMs': pos});
+      }
       await marker(target ~/ 1000, 'seek');
       check((pos - target).abs() <= 300, 'seek position at marker');
+      if (paused || briefPlay) {
+        check(player.state.status == YlPlaybackStatus.paused, 'paused marker');
+      }
     }
+    if (paused || briefPlay) await session.play();
     await waitFor(() => player.state.status == YlPlaybackStatus.completed);
     check(
       player.state.sessionId == session.id && player.state.failure == null,
@@ -858,7 +876,15 @@ Future<void> main() async {
     switch (pieces.first) {
       case 'file':
       case 'http':
-        await formatCase(label.substring(5), pieces.first == 'http', dir);
+        final paused = pieces.last == 'paused';
+        final briefPlay = pieces.last == 'brief';
+        await formatCase(
+          pieces.sublist(1, pieces.length - (paused || briefPlay ? 1 : 0)).join('-'),
+          pieces.first == 'http',
+          dir,
+          paused: paused,
+          briefPlay: briefPlay,
+        );
       case 'diagnostics':
         await diagnostics(dir);
       case 'abr':

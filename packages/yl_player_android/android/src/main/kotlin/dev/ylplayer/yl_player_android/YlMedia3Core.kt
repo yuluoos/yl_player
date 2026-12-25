@@ -44,19 +44,23 @@ internal fun keepPreparedHlsRenderers(
     variants > 1 && timeline.windowCount == 1 && timeline.getWindow(0, Timeline.Window(), 0L).isStaticVod
 
 @OptIn(UnstableApi::class)
-internal class YlAutoHlsMeter(
+internal class YlStaticVodMeter(
     private val shared: BandwidthMeter,
     val vod: DefaultBandwidthMeter,
+    private val fastOnly: Boolean = false,
 ) : BandwidthMeter by shared {
     // A .m3u8 URL alone cannot distinguish live from VOD. The application
     // looper receives timelines while track selection reads on the playback thread.
     @Volatile private var staticVod = false
 
+    @Volatile var playbackSpeed = 1f
+
     fun update(timeline: Timeline) {
         staticVod = timeline.windowCount == 1 && timeline.getWindow(0, Timeline.Window(), 0L).isStaticVod
     }
 
-    fun estimate(sharedEstimate: Long): Long = if (staticVod) vod.bitrateEstimate else sharedEstimate
+    fun estimate(sharedEstimate: Long): Long =
+        if (staticVod && (!fastOnly || playbackSpeed > 1f)) vod.bitrateEstimate else sharedEstimate
 
     override fun getBitrateEstimate(): Long = estimate(shared.bitrateEstimate)
 }
@@ -71,11 +75,11 @@ internal fun lowLatencyHlsMeter(
     // HLS_LIVE also classifies HLS VOD. Keep the shared meter for live and other modes.
     if (sourceClass != YlSourceClass.HLS_LIVE || intent != AndroidStreamIntent.ON_DEMAND ||
         bufferMode != "lowLatency") return null
-    return createHlsVodMeter(context)
+    return createVodMeter(context)
 }
 
 @OptIn(UnstableApi::class)
-private fun createHlsVodMeter(context: Context): DefaultBandwidthMeter {
+private fun createVodMeter(context: Context): DefaultBandwidthMeter {
     // Media3 weights a transfer by sqrt(bytes). With a short buffer,
     // let a slow 64 KiB sample reach the median before several more segments
     // are requested. A small playlist or audio sample alone cannot do that.
@@ -125,8 +129,9 @@ internal class YlMedia3Core(
         source.locator.substringBefore('?').substringBefore('#').lowercase().endsWith(".mpd")
     private val sourceClass = YlPlaybackPolicy.classifySource(source.kind.name.lowercase(),
         rtmp || source.intent == AndroidStreamIntent.LIVE, formatHint(source.format), source.locator)
-    private val useMiTvPlatformRate = deviceProfile.isTelevision && Build.MODEL == "MiTV-MTTP0" &&
-        deviceProfile.signals.apiLevel == 28 && protectedDrm == null && !dashAudio &&
+    private val legacyMiTv = deviceProfile.isTelevision && Build.MODEL == "MiTV-MTTP0" &&
+        deviceProfile.signals.apiLevel == 28
+    private val useMiTvPlatformRate = legacyMiTv && protectedDrm == null && !dashAudio &&
         source.intent != AndroidStreamIntent.LIVE && source.format != AndroidMediaFormat.HLS &&
         !source.locator.substringBefore('?').substringBefore('#').endsWith(".m3u8", ignoreCase = true) &&
         (sourceClass == YlSourceClass.LOCAL || sourceClass == YlSourceClass.NETWORK_VOD)
@@ -134,9 +139,16 @@ internal class YlMedia3Core(
     private val reserve = adaptiveVodReserve(
         sourceClass, source.intent, dashAudio, configuration.bufferRequest(), managedNetwork, protectedDrm != null,
     )
-    private val autoHlsMeter = if (sourceClass == YlSourceClass.HLS_LIVE &&
-        source.intent == AndroidStreamIntent.AUTOMATIC && reserve != YlAdaptiveVodReserve.NONE) {
-        YlAutoHlsMeter(DefaultBandwidthMeter.getSingletonInstance(context), createHlsVodMeter(context))
+    private val fastTvVod = legacyMiTv && reserve == YlAdaptiveVodReserve.MANAGED_RETRY &&
+        configuration.minBufferMs == null
+    // At accelerated rates a stale high estimate can cost several video
+    // segments across a DASH Period boundary. Observe transfers from startup
+    // but only use the short window for confirmed VOD at the requested rate.
+    private val staticVodMeter = if ((sourceClass == YlSourceClass.HLS_LIVE &&
+        source.intent == AndroidStreamIntent.AUTOMATIC && reserve != YlAdaptiveVodReserve.NONE) ||
+        (dashAudio && fastTvVod)) {
+        YlStaticVodMeter(DefaultBandwidthMeter.getSingletonInstance(context), createVodMeter(context),
+            fastOnly = dashAudio)
     } else null
     private val loadControl = YlAdaptiveLoadControl(
         YlPlaybackPolicy.effectiveBufferProfile(
@@ -148,6 +160,7 @@ internal class YlMedia3Core(
         backBufferDurationUs = if (useMiTvPlatformRate) 2_000_000L else 0L,
         adaptiveVodReserve = reserve,
         explicitMinBuffer = configuration.minBufferMs != null,
+        fastRetryHeadroom = fastTvVod,
     )
     private val trackSelector = YlFixedVideoTrackSelector(context, loadControl)
     private val sourceFactory = YlMediaSourceFactory(source, configuration.network, protectedDrm, networkBytes, dashDecoderSizing) { retry ->
@@ -313,7 +326,7 @@ internal class YlMedia3Core(
             .setMediaCodecSelector(protectedSelector ?: YlPolicyCodecSelector(decoderPolicy, evidence = decoderEvidence))
         exoPlayer = ExoPlayer.Builder(context, renderersFactory)
             .setLooper(handler.looper)
-            .apply { (hlsMeter ?: autoHlsMeter)?.let { setBandwidthMeter(it) } }
+            .apply { (hlsMeter ?: staticVodMeter)?.let { setBandwidthMeter(it) } }
             // Queued codec work can outlast Media3's 500 ms default on the playback
             // thread. Allow the same time as surface detach for both handoff and
             // final release. A timeout still permanently quarantines the output.
@@ -386,6 +399,13 @@ internal class YlMedia3Core(
             // A cross-Period seek can deliver track callbacks before STATE_BUFFERING.
             // Publishing EOF at the new position would latch completion again.
             if (status == "completed") status = "buffering"
+            // The MStar tunnel can hold the old picture until the audio clock
+            // runs, or show the preroll keyframe on unindexed Matroska. Switch
+            // before the seek so Media3 can discard preroll and render paused.
+            if (useMiTvPlatformRate && tunnelingEnabled && decoderName == "OMX.MS.AVC.Decoder" &&
+                !exoPlayer.playWhenReady && exoPlayer.isCurrentMediaItemSeekable &&
+                !exoPlayer.isCurrentMediaItemLive && positionMs != exoPlayer.currentPosition
+            ) setTunneling(false)
             exoPlayer.seekTo(positionMs)
         } else {
             savedPositionMs = positionMs
@@ -399,7 +419,13 @@ internal class YlMedia3Core(
         if (active) { resumeAtLiveEdge = false; exoPlayer.seekToDefaultPosition() }
         else { resumeAtLiveEdge = true; emitState() }
     }
-    fun setPlaybackSpeed(speed: Double) { speedDiagnostics.discontinuity(); requestedPlaybackSpeed = speed.toFloat(); updateTunneling(); exoPlayer.setPlaybackSpeed(requestedPlaybackSpeed) }
+    fun setPlaybackSpeed(speed: Double) {
+        speedDiagnostics.discontinuity()
+        requestedPlaybackSpeed = speed.toFloat()
+        staticVodMeter?.playbackSpeed = requestedPlaybackSpeed
+        updateTunneling()
+        exoPlayer.setPlaybackSpeed(requestedPlaybackSpeed)
+    }
     fun setVolume(volume: Double) { exoPlayer.volume = volume.toFloat() }
     private var nativePresentation = false
     private var tunnelingEnabled = false
@@ -408,6 +434,9 @@ internal class YlMedia3Core(
         if (tunnelingEnabled == enabled) return
         if (enabled && keepPreparedHlsRenderers(deviceProfile, Build.MODEL, isNetworkHls, reserve,
                 availableVideoBitrates.size, exoPlayer.currentTimeline)) return
+        setTunneling(enabled)
+    }
+    private fun setTunneling(enabled: Boolean) {
         trackSelector.parameters = trackSelector.buildUponParameters().setTunnelingEnabled(enabled).build()
         tunnelingEnabled = enabled
     }
@@ -655,7 +684,7 @@ internal class YlMedia3Core(
             .build()
 
         val mediaSource = sourceFactory.create(context, mediaItem, limitProgressiveReadAhead = useMiTvPlatformRate,
-            hlsTransferListener = autoHlsMeter?.vod)
+            vodTransferListener = staticVodMeter?.vod)
         cancelFocusGrace()
         stallWatchdog.cancel()
         stopped = false
@@ -1651,12 +1680,12 @@ internal class YlMedia3Core(
         if (isCurrentEvent(eventTime)) metricsCollector.audioEnabled()
     }
     override fun onTimelineChanged(timeline: Timeline, reason: Int) {
-        autoHlsMeter?.update(timeline)
+        staticVodMeter?.update(timeline)
     }
 
     override fun onBandwidthEstimate(eventTime: AnalyticsListener.EventTime, totalLoadTimeMs: Int, totalBytesLoaded: Long, bitrateEstimate: Long) {
         if (!isCurrentEvent(eventTime)) return
-        metricsCollector.bandwidth(autoHlsMeter?.estimate(bitrateEstimate) ?: bitrateEstimate)
+        metricsCollector.bandwidth(staticVodMeter?.estimate(bitrateEstimate) ?: bitrateEstimate)
         speedDiagnostics.transfer(eventTime.realtimeMs, totalLoadTimeMs, totalBytesLoaded)
     }
 

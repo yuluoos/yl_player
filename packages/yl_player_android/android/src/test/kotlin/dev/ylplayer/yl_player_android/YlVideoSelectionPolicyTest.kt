@@ -135,6 +135,49 @@ class YlVideoSelectionPolicyTest {
         assertEquals("low", run(next = "first"))
     }
 
+    @Test fun `accelerated TV lookahead budgets for refill only at startup and never pins a tier`() = android {
+        val meter = mock(androidx.media3.exoplayer.upstream.BandwidthMeter::class.java)
+        `when`(meter.timeToFirstByteEstimateUs).thenReturn(C.TIME_UNSET)
+        val group = TrackGroup("video", format("low", 350_000), format("high", 700_000))
+        val timeline = mock(Timeline::class.java)
+        `when`(timeline.windowCount).thenReturn(1)
+        `when`(timeline.getIndexOfPeriod("next")).thenReturn(1)
+        `when`(timeline.getWindow(eq(0), any(Timeline.Window::class.java), eq(0L))).thenAnswer {
+            it.arguments[1] as Timeline.Window
+        }
+        val id = MediaPeriodId("next", 1L)
+        fun choose(rate: Long = 2_000_000L, position: Long = -3_000_000L, start: Long = 4_000_000L,
+            speed: Float = 1.25f, tv: Boolean = true, rebuffer: Boolean = false, exclude: Boolean = false): String? {
+            val control = YlAdaptiveLoadControl(YlBufferProfile(1_000, 5_000, 4_000_000),
+                adaptiveVodReserve = YlAdaptiveVodReserve.MANAGED_RETRY, fastRetryHeadroom = tv)
+            `when`(timeline.getPeriod(anyInt(), any(Timeline.Period::class.java), eq(false))).thenAnswer {
+                (it.arguments[1] as Timeline.Period).apply { positionInWindowUs = start }
+            }
+            val selection = ylAdaptiveFactory(5_000, true).createTrackSelections(
+                arrayOf(ExoTrackSelection.Definition(group, 0, 1)), meter, id, timeline,
+            ).single()!!
+            val buffered = (-position).coerceAtLeast(0L)
+            val p = LoadControl.Parameters(PlayerId.UNSET, timeline, id, position, buffered, speed,
+                true, rebuffer, C.TIME_UNSET, C.TIME_UNSET)
+            control.onTracksSelected(p, TrackGroupArray.EMPTY, arrayOf(selection))
+            selection.onPlaybackSpeed(speed)
+            if (exclude) assertTrue(selection.excludeTrack(selection.indexOf(group.getFormat(0)), 1_000))
+            `when`(meter.bitrateEstimate).thenReturn(rate)
+            selection.updateSelectedTrack(position, buffered, C.TIME_UNSET, emptyList(), emptyArray())
+            return selection.selectedFormat.id
+        }
+        assertEquals("low", choose())
+        assertEquals("high", choose(rate = 4_000_000))
+        assertEquals("high", choose(speed = 1f))
+        assertEquals("high", choose(tv = false))
+        assertEquals("high", choose(position = 0))
+        assertEquals("high", choose(start = 13_000_000))
+        assertEquals("low", choose(rate = 3_000_000))
+        assertEquals("low", choose(start = 16_000_000, position = -14_000_000))
+        assertEquals("high", choose(rebuffer = true))
+        assertEquals("high", choose(exclude = true))
+    }
+
     @Test fun `managed short VOD holds a funded video tier through a small dip but drops on real pressure`() = android {
         val meter = mock(androidx.media3.exoplayer.upstream.BandwidthMeter::class.java)
         `when`(meter.timeToFirstByteEstimateUs).thenReturn(C.TIME_UNSET)

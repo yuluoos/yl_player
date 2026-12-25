@@ -1,0 +1,4557 @@
+{
+  "diagnosticDiffs": {
+    "observe": {
+      "YlOutputRenderersFactory.kt": [
+        "--- base/YlOutputRenderersFactory.kt",
+        "+++ observe/YlOutputRenderersFactory.kt",
+        "@@ -409,6 +409,8 @@",
+        "             needsLegacyHevcSurfaceRestart(codecName) ||",
+        "             needsLegacyTunneledAvcSurfaceRestart(codecName, state != Renderer.STATE_DISABLED && configuration.tunneling)",
+        "     override fun onProcessedTunneledBuffer(presentationTimeUs: Long) {",
+        "+        if(firstOutputPending) android.util.Log.i(\"YlBudgetProbe\",\"tunnel pts=$presentationTimeUs\")",
+        "+        firstOutputPending = false",
+        "         super.onProcessedTunneledBuffer(presentationTimeUs)",
+        "         observer.rendered(outputStreamStartPositionUs, outputStreamOffsetUs, codecInfo?.name)",
+        "     }",
+        "@@ -448,6 +450,7 @@",
+        "         super.onStreamChanged(formats, startPositionUs, offsetUs, mediaPeriodId)",
+        "     }",
+        "     override fun onPositionReset(positionUs: Long, joining: Boolean, sampleStreamIsResetToKeyFrame: Boolean) {",
+        "+        android.util.Log.i(\"YlBudgetProbe\",\"reset pos=$positionUs tunnel=${configuration.tunneling} join=$joining decoder=${codecInfo?.name}\")",
+        "         firstOutputPending = true",
+        "         startupGate.cancelWait()",
+        "         firstOutputWaitStartMs = 0L",
+        "@@ -465,6 +468,7 @@",
+        "         observer.outputFormat(format, mediaFormat)",
+        "     }",
+        "     override fun renderOutputBuffer(codec: MediaCodecAdapter, index: Int, presentationTimeUs: Long) {",
+        "+        if (firstOutputPending) android.util.Log.i(\"YlBudgetProbe\",\"first pts=$presentationTimeUs\")",
+        "         firstOutputPending = false",
+        "         startupGate.rendered()",
+        "         observer.verifyFormatBeforeRelease()",
+        "@@ -472,6 +476,7 @@",
+        "         observer.rendered(outputStreamStartPositionUs, outputStreamOffsetUs, codecInfo?.name)",
+        "     }",
+        "     override fun renderOutputBufferV21(codec: MediaCodecAdapter, index: Int, presentationTimeUs: Long, releaseTimeNs: Long) {",
+        "+        if (firstOutputPending) android.util.Log.i(\"YlBudgetProbe\",\"first pts=$presentationTimeUs\")",
+        "         firstOutputPending = false",
+        "         startupGate.rendered()",
+        "         observer.verifyFormatBeforeRelease()"
+      ]
+    },
+    "toggle": {
+      "YlOutputRenderersFactory.kt": [
+        "--- base/YlOutputRenderersFactory.kt",
+        "+++ toggle/YlOutputRenderersFactory.kt",
+        "@@ -409,6 +409,8 @@",
+        "             needsLegacyHevcSurfaceRestart(codecName) ||",
+        "             needsLegacyTunneledAvcSurfaceRestart(codecName, state != Renderer.STATE_DISABLED && configuration.tunneling)",
+        "     override fun onProcessedTunneledBuffer(presentationTimeUs: Long) {",
+        "+        if(firstOutputPending) android.util.Log.i(\"YlBudgetProbe\",\"tunnel pts=$presentationTimeUs\")",
+        "+        firstOutputPending = false",
+        "         super.onProcessedTunneledBuffer(presentationTimeUs)",
+        "         observer.rendered(outputStreamStartPositionUs, outputStreamOffsetUs, codecInfo?.name)",
+        "     }",
+        "@@ -448,6 +450,7 @@",
+        "         super.onStreamChanged(formats, startPositionUs, offsetUs, mediaPeriodId)",
+        "     }",
+        "     override fun onPositionReset(positionUs: Long, joining: Boolean, sampleStreamIsResetToKeyFrame: Boolean) {",
+        "+        android.util.Log.i(\"YlBudgetProbe\",\"reset pos=$positionUs tunnel=${configuration.tunneling} join=$joining decoder=${codecInfo?.name}\")",
+        "         firstOutputPending = true",
+        "         startupGate.cancelWait()",
+        "         firstOutputWaitStartMs = 0L",
+        "@@ -465,6 +468,7 @@",
+        "         observer.outputFormat(format, mediaFormat)",
+        "     }",
+        "     override fun renderOutputBuffer(codec: MediaCodecAdapter, index: Int, presentationTimeUs: Long) {",
+        "+        if (firstOutputPending) android.util.Log.i(\"YlBudgetProbe\",\"first pts=$presentationTimeUs\")",
+        "         firstOutputPending = false",
+        "         startupGate.rendered()",
+        "         observer.verifyFormatBeforeRelease()",
+        "@@ -472,6 +476,7 @@",
+        "         observer.rendered(outputStreamStartPositionUs, outputStreamOffsetUs, codecInfo?.name)",
+        "     }",
+        "     override fun renderOutputBufferV21(codec: MediaCodecAdapter, index: Int, presentationTimeUs: Long, releaseTimeNs: Long) {",
+        "+        if (firstOutputPending) android.util.Log.i(\"YlBudgetProbe\",\"first pts=$presentationTimeUs\")",
+        "         firstOutputPending = false",
+        "         startupGate.rendered()",
+        "         observer.verifyFormatBeforeRelease()"
+      ],
+      "YlMedia3Core.kt": [
+        "--- base/YlMedia3Core.kt",
+        "+++ toggle/YlMedia3Core.kt",
+        "@@ -386,6 +386,11 @@",
+        "             // A cross-Period seek can deliver track callbacks before STATE_BUFFERING.",
+        "             // Publishing EOF at the new position would latch completion again.",
+        "             if (status == \"completed\") status = \"buffering\"",
+        "+            if (useMiTvPlatformRate && !exoPlayer.playWhenReady && tunnelingEnabled) {",
+        "+                android.util.Log.i(\"YlBudgetProbe\", \"paused seek decoder=$decoderName\")",
+        "+                trackSelector.parameters = trackSelector.buildUponParameters().setTunnelingEnabled(false).build()",
+        "+                tunnelingEnabled = false",
+        "+            }",
+        "             exoPlayer.seekTo(positionMs)",
+        "         } else {",
+        "             savedPositionMs = positionMs"
+      ]
+    },
+    "reserve": {
+      "YlMedia3Core.kt": [
+        "--- base/YlMedia3Core.kt",
+        "+++ reserve/YlMedia3Core.kt",
+        "@@ -313,7 +313,7 @@",
+        "             .setMediaCodecSelector(protectedSelector ?: YlPolicyCodecSelector(decoderPolicy, evidence = decoderEvidence))",
+        "         exoPlayer = ExoPlayer.Builder(context, renderersFactory)",
+        "             .setLooper(handler.looper)",
+        "-            .apply { (hlsMeter ?: autoHlsMeter)?.let { setBandwidthMeter(it) } }",
+        "+            .apply { (hlsMeter ?: autoHlsMeter ?: if (dashAudio) createHlsVodMeter(context) else null)?.let { setBandwidthMeter(it) } }",
+        "             // Queued codec work can outlast Media3's 500 ms default on the playback",
+        "             // thread. Allow the same time as surface detach for both handoff and",
+        "             // final release. A timeout still permanently quarantines the output."
+      ],
+      "YlAdaptiveLoadControl.kt": [
+        "--- base/YlAdaptiveLoadControl.kt",
+        "+++ reserve/YlAdaptiveLoadControl.kt",
+        "@@ -87,7 +87,7 @@",
+        "     if (reserve == YlAdaptiveVodReserve.PLATFORM_RETRY || reserve == YlAdaptiveVodReserve.MANAGED_RETRY) {",
+        "         val normalMs = targetMs + reserve.ms",
+        "         val windowMs = targetMs + YlAdaptiveVodReserve.PLATFORM_RETRY.ms",
+        "-        val extraMs = 2 * windowMs * (speed - 1)",
+        "+        val extraMs = 2 * (windowMs + reserve.ms * 2) * (speed - 1)",
+        "         return bufferedMs < normalMs + min(normalMs, extraMs)",
+        "     }",
+        "     return bufferedMs < max(targetMs * speed, targetMs + reserve.ms)"
+      ]
+    },
+    "seek": {
+      "YlMedia3Core.kt": [
+        "--- base/YlMedia3Core.kt",
+        "+++ seek/YlMedia3Core.kt",
+        "@@ -386,6 +386,13 @@",
+        "             // A cross-Period seek can deliver track callbacks before STATE_BUFFERING.",
+        "             // Publishing EOF at the new position would latch completion again.",
+        "             if (status == \"completed\") status = \"buffering\"",
+        "+            // The MStar tunnel can hold the old picture until the audio clock",
+        "+            // runs, or show the preroll keyframe on unindexed Matroska. Switch",
+        "+            // before the seek so Media3 can discard preroll and render paused.",
+        "+            if (useMiTvPlatformRate && tunnelingEnabled && decoderName == \"OMX.MS.AVC.Decoder\" &&",
+        "+                !exoPlayer.playWhenReady && exoPlayer.isCurrentMediaItemSeekable &&",
+        "+                !exoPlayer.isCurrentMediaItemLive && positionMs != exoPlayer.currentPosition",
+        "+            ) setTunneling(false)",
+        "             exoPlayer.seekTo(positionMs)",
+        "         } else {",
+        "             savedPositionMs = positionMs",
+        "@@ -408,6 +415,9 @@",
+        "         if (tunnelingEnabled == enabled) return",
+        "         if (enabled && keepPreparedHlsRenderers(deviceProfile, Build.MODEL, isNetworkHls, reserve,",
+        "                 availableVideoBitrates.size, exoPlayer.currentTimeline)) return",
+        "+        setTunneling(enabled)",
+        "+    }",
+        "+    private fun setTunneling(enabled: Boolean) {",
+        "         trackSelector.parameters = trackSelector.buildUponParameters().setTunnelingEnabled(enabled).build()",
+        "         tunnelingEnabled = enabled",
+        "     }"
+      ]
+    },
+    "window": {
+      "YlFixedVideoTrackSelector.kt": [
+        "--- stable/YlFixedVideoTrackSelector.kt",
+        "+++ window/YlFixedVideoTrackSelector.kt",
+        "@@ -126,7 +126,9 @@",
+        "                 playbackPositionUs: Long, bufferedDurationUs: Long, availableDurationUs: Long,",
+        "                 queue: List<MediaChunk>, mediaChunkIterators: Array<MediaChunkIterator>,",
+        "             ) {",
+        "-                if (speed <= 1f || playbackPositionUs >= 0) buildRetryReserve = false",
+        "+                if (speed <= 1f || playbackPositionUs >= 0 ||",
+        "+                    bufferedDurationUs >= (normalMs + YlAdaptiveVodReserve.MANAGED_RETRY.ms) * 2_000L",
+        "+                ) buildRetryReserve = false",
+        "                 // Media3 scales bandwidth for speed. Check the playout reserve in wall time too.",
+        "                 val full = bufferedDurationUs >= normalMs * 1_000L * speed.toDouble()",
+        "                 val boundary = if (precedingQuality != null && speed == 1f && bufferedDurationUs > 0 &&",
+        "@@ -198,10 +200,10 @@",
+        "             }",
+        " ",
+        "             override fun canSelectFormat(format: Format, trackBitrate: Int, effectiveBitrate: Long): Boolean {",
+        "-                // Cover playout plus two retry windows while priming. Keep",
+        "-                // the same budget through this Period's init and media chunks:",
+        "-                // a full queue or fast init alone cannot sustain an upgrade.",
+        "-                if (buildRetryReserve) return super.canSelectFormat(format, trackBitrate, effectiveBitrate / 3)",
+        "+                // Aim to fetch two seconds per second of accelerated playout",
+        "+                // until the initial reserve fills. Leave exclusions and the",
+        "+                // lowest eligible fallback to Media3.",
+        "+                if (buildRetryReserve) return super.canSelectFormat(format, trackBitrate, effectiveBitrate / 2)",
+        "                 return super.canSelectFormat(format, trackBitrate, effectiveBitrate) ||",
+        "                     (format === retained && effectiveBitrate >= requiredBitrate)",
+        "             }"
+      ],
+      "YlSessionCoordinator.kt": [
+        "--- stable/YlSessionCoordinator.kt",
+        "+++ window/YlSessionCoordinator.kt",
+        "@@ -412,15 +412,6 @@",
+        "         var completedTimeline: AndroidTimelineMessage? = null",
+        "         fun publishSnapshot(snapshot: YlEngineSnapshot) {",
+        "             if (snapshot.status == AndroidPlaybackStatus.COMPLETED) {",
+        "-                // A paused last frame can drain after the host has requested",
+        "-                // an earlier frame but before the worker processes the seek.",
+        "-                // Latching that old EOF would mask the new paused snapshot.",
+        "-                val seek = pendingSeek",
+        "-                val duration = snapshot.timeline.durationMs",
+        "-                if (desiredPlay == false && seek != null && !timelineIntent.supersedes(seek.ticket) &&",
+        "-                    duration != null && seek.positionMs < duration && snapshot.timeline.isSeekable &&",
+        "-                    !snapshot.timeline.isLive && session.source.intent != AndroidStreamIntent.LIVE",
+        "-                ) return",
+        "                 if (!snapshot.timeline.isLive && session.source.intent != AndroidStreamIntent.LIVE) {",
+        "                     completedTimeline = snapshot.timeline",
+        "                     leases.clearForegroundChoice(this)"
+      ]
+    },
+    "combined": {
+      "YlAdaptiveLoadControl.kt": [
+        "--- stable/YlAdaptiveLoadControl.kt",
+        "+++ combined/YlAdaptiveLoadControl.kt",
+        "@@ -236,12 +236,6 @@",
+        "         if (previous?.second === video && previous.first == id) return",
+        "         loadingVideo = id to video",
+        "         video.precedingQuality = null",
+        "-        // During the first two playout windows, the TV may still be building",
+        "-        // its reserve while fetching initialization and media for the next",
+        "-        // Period. Do not change the tier in the Period already on screen.",
+        "-        video.buildRetryReserve = fastRetryHeadroom && p.playWhenReady && !p.rebuffering &&",
+        "-            p.playbackSpeed > 1f && p.playbackPositionUs < 0 && p.bufferedDurationUs > 0 &&",
+        "-            period.positionInWindowUs + p.playbackPositionUs in 0L until currentProfile.maxBufferMs * 2_000L",
+        "         if (previous == null || !p.playWhenReady || p.rebuffering || p.playbackSpeed != 1f ||",
+        "             p.playbackPositionUs >= 0 || id.windowSequenceNumber < 0 ||",
+        "             previous.first.windowSequenceNumber != id.windowSequenceNumber ||"
+      ],
+      "YlFixedVideoTrackSelector.kt": [
+        "--- stable/YlFixedVideoTrackSelector.kt",
+        "+++ combined/YlFixedVideoTrackSelector.kt",
+        "@@ -36,7 +36,6 @@",
+        " @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)",
+        " internal interface YlPeriodVideo : ExoTrackSelection {",
+        "     var precedingQuality: YlVideoQualityIdentity?",
+        "-    var buildRetryReserve: Boolean",
+        " }",
+        " ",
+        " // The default 25 s downgrade guard is unreachable on a short VOD buffer.",
+        "@@ -69,7 +68,6 @@",
+        "             checkpoints, Clock.DEFAULT,",
+        "         ), YlPeriodVideo {",
+        "             override var precedingQuality: YlVideoQualityIdentity? = null",
+        "-            override var buildRetryReserve = false",
+        "             private var speed = 1f",
+        "             private var retained: Format? = null",
+        "             private var requiredBitrate = 0L",
+        "@@ -126,7 +124,6 @@",
+        "                 playbackPositionUs: Long, bufferedDurationUs: Long, availableDurationUs: Long,",
+        "                 queue: List<MediaChunk>, mediaChunkIterators: Array<MediaChunkIterator>,",
+        "             ) {",
+        "-                if (speed <= 1f || playbackPositionUs >= 0) buildRetryReserve = false",
+        "                 // Media3 scales bandwidth for speed. Check the playout reserve in wall time too.",
+        "                 val full = bufferedDurationUs >= normalMs * 1_000L * speed.toDouble()",
+        "                 val boundary = if (precedingQuality != null && speed == 1f && bufferedDurationUs > 0 &&",
+        "@@ -197,14 +194,9 @@",
+        "                 }",
+        "             }",
+        " ",
+        "-            override fun canSelectFormat(format: Format, trackBitrate: Int, effectiveBitrate: Long): Boolean {",
+        "-                // Cover playout plus two retry windows while priming. Keep",
+        "-                // the same budget through this Period's init and media chunks:",
+        "-                // a full queue or fast init alone cannot sustain an upgrade.",
+        "-                if (buildRetryReserve) return super.canSelectFormat(format, trackBitrate, effectiveBitrate / 3)",
+        "-                return super.canSelectFormat(format, trackBitrate, effectiveBitrate) ||",
+        "+            override fun canSelectFormat(format: Format, trackBitrate: Int, effectiveBitrate: Long): Boolean =",
+        "+                super.canSelectFormat(format, trackBitrate, effectiveBitrate) ||",
+        "                     (format === retained && effectiveBitrate >= requiredBitrate)",
+        "-            }",
+        "         }",
+        "     }",
+        " }"
+      ],
+      "YlSessionCoordinator.kt": [
+        "--- stable/YlSessionCoordinator.kt",
+        "+++ combined/YlSessionCoordinator.kt",
+        "@@ -412,15 +412,6 @@",
+        "         var completedTimeline: AndroidTimelineMessage? = null",
+        "         fun publishSnapshot(snapshot: YlEngineSnapshot) {",
+        "             if (snapshot.status == AndroidPlaybackStatus.COMPLETED) {",
+        "-                // A paused last frame can drain after the host has requested",
+        "-                // an earlier frame but before the worker processes the seek.",
+        "-                // Latching that old EOF would mask the new paused snapshot.",
+        "-                val seek = pendingSeek",
+        "-                val duration = snapshot.timeline.durationMs",
+        "-                if (desiredPlay == false && seek != null && !timelineIntent.supersedes(seek.ticket) &&",
+        "-                    duration != null && seek.positionMs < duration && snapshot.timeline.isSeekable &&",
+        "-                    !snapshot.timeline.isLive && session.source.intent != AndroidStreamIntent.LIVE",
+        "-                ) return",
+        "                 if (!snapshot.timeline.isLive && session.source.intent != AndroidStreamIntent.LIVE) {",
+        "                     completedTimeline = snapshot.timeline",
+        "                     leases.clearForegroundChoice(this)"
+      ]
+    }
+  },
+  "device": {
+    "model": "MiTV-MTTP0",
+    "apiLevel": 28,
+    "firmware": "2872",
+    "abi": "armeabi-v7a",
+    "appVolume": 0,
+    "mode": "Release"
+  },
+  "baselineCommit": "114f3bbcda5946308ab5d26c0ab657a663fb3ddf",
+  "baselineSource": "49010caba1f0ac8a9c22538d4467076498d6504774b285eeefcb5c0440adeb56",
+  "source": "63d6b2852efa4b4d2031a5f3bcf7e233f5a493ad2effdae3de6a040dfc1a4424",
+  "inputs": [
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlAdaptiveLoadControl.kt",
+      "sha256": "15324f878157ae551c5b9d005b026d105a69a070e9a6d583ccc4695b2f14f0fc"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlFixedVideoTrackSelector.kt",
+      "sha256": "27764d1103f33ee05aa155f5d51421b8a611432bbc4ac319db45b680984fc479"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3Core.kt",
+      "sha256": "b9eed56077ad58f914a29d58b35b7f19ee59be429576b28127807dfb513adf42"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMediaSourceFactory.kt",
+      "sha256": "eaa75000a39b4cd77bf1a68b3d043bd4f93738e5c8ac2f1e5d3868c68f91ed7a"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlSessionCoordinator.kt",
+      "sha256": "8245bb304dd17f0ec3edf1e42a7bd16471306fb8d106563a721451550affaddd"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlSessionAudioTest.kt",
+      "sha256": "0d1ef04e43c82d6270d7a5aa6d1cffae09537e26dc89c7b006198d74da644a6f"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlVideoSelectionPolicyTest.kt",
+      "sha256": "91119a2ccc9d85d2318fe11c2f36fbd44121e8900fdb0c4e04ccc56b8b5ef2cf"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlSpeedLoadControlTest.kt",
+      "sha256": "e0d05e4f18805411735b6c990ccfea5e149dafbdd0d0b69882d4a299feb850be"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlMedia3FixedVideoTest.kt",
+      "sha256": "ce00f00dcb326e00a8b2b987371dc9efbbd6c714cfbec8898a57e00e7bcac049"
+    },
+    {
+      "path": "tool/decoder_probe/android_budget/ProfileActivity.kt.template",
+      "sha256": "141331f1e00a36404e2134f40a8abf659f2b326b8fc7096c71b60894ec078ce4"
+    },
+    {
+      "path": "tool/decoder_probe/android_budget/release_scenarios.dart.template",
+      "sha256": "6333cf52f00a9b34593532cb89e37951394675d8225b7fd02c5af986b11627ef"
+    },
+    {
+      "path": "tool/decoder_probe/android_budget/prepare.py",
+      "sha256": "1bdb524bebb09494abb03a49a9bd7a8cf0bb06a68309b1f2434fb28d790f3a0d"
+    },
+    {
+      "path": "tool/decoder_probe/android_budget/tv_composition.py",
+      "sha256": "c698ef2d4926fc90c439912a1f3e368a8e7fbc02c9018d01ea241f15e63d1f24"
+    },
+    {
+      "path": "tool/decoder_probe/android_budget/verify_refill.py",
+      "sha256": "6e43fd17715f4da74d1300c40257befff1ed54d4d2700e85104de271e8b84ac6"
+    },
+    {
+      "path": "tool/playback_network/prepare_fixture.py",
+      "sha256": "fdb83c3b9876017620810b60d8251f72fe7bd1000fc2dd745695b368703263e8"
+    },
+    {
+      "path": "tool/playback_network/network_profile.py",
+      "sha256": "3705700d22ab7484d180f6bcd22f30e7429ff9de6ec5e8fc9394d946d49fe639"
+    },
+    {
+      "path": "tool/playback_network/android_recovery_profiles.json",
+      "sha256": "d19ae248f8f28143fd37fb71b2ce6ca94d9459f25a761a84c4ce6dc2d40f9b60"
+    },
+    {
+      "path": "tool/playback_network/profiles.json",
+      "sha256": "b565cbeae26c82f71c0e9e1852101f454f6d788e701dbb8bb5119cd30be9dfab"
+    }
+  ],
+  "builds": {
+    "combined": {
+      "sha256": "096fd9be28d4662823f3eebdf67a557776d5f549e2739577e8170edaaebb6ba8",
+      "abi": "armeabi-v7a",
+      "libraries": {
+        "libflutter.so": "d5e7b4070acc3aa661a44bcf12fe160a9c57a0d3b077b517d5a6bf9e422164ec",
+        "libapp.so": "2ba7b053c32351023a570ec560869f0766a44273caf1dc894be0eee99f5c4dd7",
+        "libyl_player_ffmpeg.so": "3594a2f03016e0acc5065575234aef70c9521938ccc171203fd564e18b4d142a"
+      },
+      "plugin": "combined"
+    },
+    "observe": {
+      "sha256": "e59c24e518821f08777372c7679c12e3f37e1dcda387217273f44d737b375357",
+      "abi": "armeabi-v7a",
+      "libraries": {
+        "libflutter.so": "d5e7b4070acc3aa661a44bcf12fe160a9c57a0d3b077b517d5a6bf9e422164ec",
+        "libapp.so": "2ba7b053c32351023a570ec560869f0766a44273caf1dc894be0eee99f5c4dd7",
+        "libyl_player_ffmpeg.so": "3594a2f03016e0acc5065575234aef70c9521938ccc171203fd564e18b4d142a"
+      },
+      "plugin": "observe"
+    },
+    "reserve": {
+      "sha256": "e6a9be04cfc6acc2b318907b33dcf7eadde6e9c9319a2fec350ab7b75d63d5b8",
+      "abi": "armeabi-v7a",
+      "libraries": {
+        "libflutter.so": "d5e7b4070acc3aa661a44bcf12fe160a9c57a0d3b077b517d5a6bf9e422164ec",
+        "libapp.so": "2ba7b053c32351023a570ec560869f0766a44273caf1dc894be0eee99f5c4dd7",
+        "libyl_player_ffmpeg.so": "3594a2f03016e0acc5065575234aef70c9521938ccc171203fd564e18b4d142a"
+      },
+      "plugin": "reserve"
+    },
+    "seek": {
+      "sha256": "5ee16df8619ac7e42324e7ec5b8409d7d83eee5edef365de214c7f0ce52b1340",
+      "abi": "armeabi-v7a",
+      "libraries": {
+        "libflutter.so": "d5e7b4070acc3aa661a44bcf12fe160a9c57a0d3b077b517d5a6bf9e422164ec",
+        "libapp.so": "2ba7b053c32351023a570ec560869f0766a44273caf1dc894be0eee99f5c4dd7",
+        "libyl_player_ffmpeg.so": "3594a2f03016e0acc5065575234aef70c9521938ccc171203fd564e18b4d142a"
+      },
+      "plugin": "seek"
+    },
+    "stable": {
+      "sha256": "c5e1d65e07eb171aa5c2c1c5620d9774c61c01ba24a9ffb69818d6ce70040bbf",
+      "abi": "armeabi-v7a",
+      "libraries": {
+        "libflutter.so": "d5e7b4070acc3aa661a44bcf12fe160a9c57a0d3b077b517d5a6bf9e422164ec",
+        "libapp.so": "2ba7b053c32351023a570ec560869f0766a44273caf1dc894be0eee99f5c4dd7",
+        "libyl_player_ffmpeg.so": "3594a2f03016e0acc5065575234aef70c9521938ccc171203fd564e18b4d142a"
+      },
+      "plugin": "stable"
+    },
+    "toggle": {
+      "sha256": "c04191f70257cfe8c1b45e96345ffa797d4efbb75c2602a16bd7fb78f4632c87",
+      "abi": "armeabi-v7a",
+      "libraries": {
+        "libflutter.so": "d5e7b4070acc3aa661a44bcf12fe160a9c57a0d3b077b517d5a6bf9e422164ec",
+        "libapp.so": "2ba7b053c32351023a570ec560869f0766a44273caf1dc894be0eee99f5c4dd7",
+        "libyl_player_ffmpeg.so": "3594a2f03016e0acc5065575234aef70c9521938ccc171203fd564e18b4d142a"
+      },
+      "plugin": "toggle"
+    },
+    "window": {
+      "sha256": "763edd66b359bb38a53f58fac20a6bd5037852b6c7fdf0aa24d6891211470f7f",
+      "abi": "armeabi-v7a",
+      "libraries": {
+        "libflutter.so": "d5e7b4070acc3aa661a44bcf12fe160a9c57a0d3b077b517d5a6bf9e422164ec",
+        "libapp.so": "2ba7b053c32351023a570ec560869f0766a44273caf1dc894be0eee99f5c4dd7",
+        "libyl_player_ffmpeg.so": "3594a2f03016e0acc5065575234aef70c9521938ccc171203fd564e18b4d142a"
+      },
+      "plugin": "window"
+    }
+  },
+  "tests": {
+    "red": {
+      "suites": 1,
+      "tests": 24,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0
+    },
+    "seekgreen": {
+      "suites": 1,
+      "tests": 24,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "focus": {
+      "suites": 3,
+      "tests": 75,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "flow-all": {
+      "suites": 99,
+      "tests": 944,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "windowfocus": {
+      "suites": 3,
+      "tests": 76,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "window-all": {
+      "suites": 99,
+      "tests": 945,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "eofred": {
+      "suites": 1,
+      "tests": 28,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0
+    },
+    "stablefocus": {
+      "suites": 4,
+      "tests": 104,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "stable-all": {
+      "suites": 99,
+      "tests": 946,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "guardfocus": {
+      "suites": 4,
+      "tests": 105,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "guard-all": {
+      "suites": 99,
+      "tests": 947,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "decoder_probe": {
+      "passed": 49
+    },
+    "playback_network": {
+      "passed": 300
+    },
+    "jniAbis": 3
+  },
+  "batches": {
+    "baseline": {
+      "build": "observe",
+      "absentBefore": true,
+      "absentAfter": true,
+      "scenarios": {
+        "baseline/file-mp4-avc-aac-paused": {
+          "passed": false,
+          "elapsedMs": 9578,
+          "errors": [
+            {
+              "elapsedMs": 9566,
+              "error": "StateError",
+              "stage": "marker",
+              "status": "idle",
+              "positionMs": 0,
+              "code": null
+            }
+          ],
+          "markers": [
+            {
+              "elapsedMs": 3442,
+              "stage": "play",
+              "positionMs": 1265,
+              "marker": 0,
+              "rgb": 16711680,
+              "waitedMs": 2276
+            },
+            {
+              "elapsedMs": 4222,
+              "stage": "play",
+              "positionMs": 2037,
+              "marker": 1,
+              "rgb": 58624,
+              "waitedMs": 780
+            },
+            {
+              "elapsedMs": 5041,
+              "stage": "play",
+              "positionMs": 2798,
+              "marker": 2,
+              "rgb": 2815,
+              "waitedMs": 819
+            },
+            {
+              "elapsedMs": 6074,
+              "stage": "play",
+              "positionMs": 3815,
+              "marker": 3,
+              "rgb": 16776959,
+              "waitedMs": 847
+            }
+          ],
+          "seekPaused": [
+            {
+              "elapsedMs": 6111,
+              "stage": "seekPaused",
+              "targetMs": 2000,
+              "positionMs": 2000
+            }
+          ],
+          "completed": null
+        },
+        "baseline/file-mkv-avc-aac-no-cues-paused": {
+          "passed": false,
+          "elapsedMs": 8899,
+          "errors": [
+            {
+              "elapsedMs": 8888,
+              "error": "StateError",
+              "stage": "marker",
+              "status": "idle",
+              "positionMs": 0,
+              "code": null
+            }
+          ],
+          "markers": [
+            {
+              "elapsedMs": 2532,
+              "stage": "play",
+              "positionMs": 894,
+              "marker": 0,
+              "rgb": 16711680,
+              "waitedMs": 1603
+            },
+            {
+              "elapsedMs": 3412,
+              "stage": "play",
+              "positionMs": 1922,
+              "marker": 1,
+              "rgb": 58624,
+              "waitedMs": 753
+            },
+            {
+              "elapsedMs": 4377,
+              "stage": "play",
+              "positionMs": 2683,
+              "marker": 2,
+              "rgb": 2815,
+              "waitedMs": 717
+            },
+            {
+              "elapsedMs": 5461,
+              "stage": "play",
+              "positionMs": 3956,
+              "marker": 3,
+              "rgb": 16776959,
+              "waitedMs": 773
+            }
+          ],
+          "seekPaused": [
+            {
+              "elapsedMs": 5498,
+              "stage": "seekPaused",
+              "targetMs": 2000,
+              "positionMs": 2000
+            }
+          ],
+          "completed": null
+        },
+        "baseline/http-mkv-avc-aac-no-cues-paused": {
+          "passed": false,
+          "elapsedMs": 8930,
+          "errors": [
+            {
+              "elapsedMs": 8918,
+              "error": "StateError",
+              "stage": "marker",
+              "status": "idle",
+              "positionMs": 0,
+              "code": null
+            }
+          ],
+          "markers": [
+            {
+              "elapsedMs": 2490,
+              "stage": "play",
+              "positionMs": 894,
+              "marker": 0,
+              "rgb": 16711680,
+              "waitedMs": 1554
+            },
+            {
+              "elapsedMs": 3399,
+              "stage": "play",
+              "positionMs": 1658,
+              "marker": 1,
+              "rgb": 58624,
+              "waitedMs": 724
+            },
+            {
+              "elapsedMs": 4435,
+              "stage": "play",
+              "positionMs": 2677,
+              "marker": 2,
+              "rgb": 2815,
+              "waitedMs": 756
+            },
+            {
+              "elapsedMs": 5522,
+              "stage": "play",
+              "positionMs": 3954,
+              "marker": 3,
+              "rgb": 16776959,
+              "waitedMs": 808
+            }
+          ],
+          "seekPaused": [
+            {
+              "elapsedMs": 5557,
+              "stage": "seekPaused",
+              "targetMs": 2000,
+              "positionMs": 2000
+            }
+          ],
+          "completed": null
+        },
+        "baseline/http-mp4-avc-aac-paused": {
+          "passed": true,
+          "elapsedMs": 12515,
+          "errors": [],
+          "markers": [
+            {
+              "elapsedMs": 2570,
+              "stage": "play",
+              "positionMs": 891,
+              "marker": 0,
+              "rgb": 16711680,
+              "waitedMs": 1692
+            },
+            {
+              "elapsedMs": 3411,
+              "stage": "play",
+              "positionMs": 1908,
+              "marker": 1,
+              "rgb": 58624,
+              "waitedMs": 749
+            },
+            {
+              "elapsedMs": 4425,
+              "stage": "play",
+              "positionMs": 2922,
+              "marker": 2,
+              "rgb": 2815,
+              "waitedMs": 766
+            },
+            {
+              "elapsedMs": 5508,
+              "stage": "play",
+              "positionMs": 3947,
+              "marker": 3,
+              "rgb": 16776959,
+              "waitedMs": 803
+            },
+            {
+              "elapsedMs": 6309,
+              "stage": "seek",
+              "positionMs": 2000,
+              "marker": 2,
+              "rgb": 2559,
+              "waitedMs": 761
+            },
+            {
+              "elapsedMs": 7312,
+              "stage": "seek",
+              "positionMs": 1250,
+              "marker": 1,
+              "rgb": 58624,
+              "waitedMs": 961
+            },
+            {
+              "elapsedMs": 8080,
+              "stage": "seek",
+              "positionMs": 0,
+              "marker": 0,
+              "rgb": 16711680,
+              "waitedMs": 731
+            }
+          ],
+          "seekPaused": [
+            {
+              "elapsedMs": 5547,
+              "stage": "seekPaused",
+              "targetMs": 2000,
+              "positionMs": 2000
+            },
+            {
+              "elapsedMs": 6350,
+              "stage": "seekPaused",
+              "targetMs": 1250,
+              "positionMs": 1250
+            },
+            {
+              "elapsedMs": 7349,
+              "stage": "seekPaused",
+              "targetMs": 0,
+              "positionMs": 0
+            }
+          ],
+          "completed": {
+            "elapsedMs": 12351,
+            "stage": "completed",
+            "positionMs": 4031,
+            "requests": 4
+          }
+        },
+        "baseline/file-mkv-avc-aac-no-cues-brief": {
+          "passed": false,
+          "elapsedMs": 15639,
+          "errors": [
+            {
+              "elapsedMs": 15627,
+              "error": "TimeoutException",
+              "stage": null,
+              "status": "idle",
+              "positionMs": 0,
+              "code": null
+            }
+          ],
+          "markers": [
+            {
+              "elapsedMs": 2333,
+              "stage": "play",
+              "positionMs": 938,
+              "marker": 0,
+              "rgb": 16711680,
+              "waitedMs": 1510
+            },
+            {
+              "elapsedMs": 3316,
+              "stage": "play",
+              "positionMs": 1695,
+              "marker": 1,
+              "rgb": 58624,
+              "waitedMs": 734
+            },
+            {
+              "elapsedMs": 4316,
+              "stage": "play",
+              "positionMs": 2719,
+              "marker": 2,
+              "rgb": 2815,
+              "waitedMs": 721
+            },
+            {
+              "elapsedMs": 5459,
+              "stage": "play",
+              "positionMs": 3987,
+              "marker": 3,
+              "rgb": 16776959,
+              "waitedMs": 833
+            }
+          ],
+          "seekPaused": [],
+          "completed": null
+        }
+      }
+    },
+    "toggle": {
+      "build": "toggle",
+      "absentBefore": true,
+      "absentAfter": true,
+      "scenarios": {
+        "toggle/file-mp4-avc-aac-paused": {
+          "passed": true,
+          "elapsedMs": 13259,
+          "errors": [],
+          "markers": [
+            {
+              "elapsedMs": 2900,
+              "stage": "play",
+              "positionMs": 1000,
+              "marker": 0,
+              "rgb": 16711680,
+              "waitedMs": 1875
+            },
+            {
+              "elapsedMs": 3629,
+              "stage": "play",
+              "positionMs": 1764,
+              "marker": 1,
+              "rgb": 58624,
+              "waitedMs": 729
+            },
+            {
+              "elapsedMs": 4448,
+              "stage": "play",
+              "positionMs": 2778,
+              "marker": 2,
+              "rgb": 2815,
+              "waitedMs": 757
+            },
+            {
+              "elapsedMs": 5473,
+              "stage": "play",
+              "positionMs": 3802,
+              "marker": 3,
+              "rgb": 16776959,
+              "waitedMs": 777
+            },
+            {
+              "elapsedMs": 7184,
+              "stage": "seek",
+              "positionMs": 2000,
+              "marker": 2,
+              "rgb": 3071,
+              "waitedMs": 1672
+            },
+            {
+              "elapsedMs": 8065,
+              "stage": "seek",
+              "positionMs": 1250,
+              "marker": 1,
+              "rgb": 58880,
+              "waitedMs": 844
+            },
+            {
+              "elapsedMs": 8897,
+              "stage": "seek",
+              "positionMs": 0,
+              "marker": 0,
+              "rgb": 16711680,
+              "waitedMs": 796
+            }
+          ],
+          "seekPaused": [
+            {
+              "elapsedMs": 5511,
+              "stage": "seekPaused",
+              "targetMs": 2000,
+              "positionMs": 2000
+            },
+            {
+              "elapsedMs": 7221,
+              "stage": "seekPaused",
+              "targetMs": 1250,
+              "positionMs": 1250
+            },
+            {
+              "elapsedMs": 8101,
+              "stage": "seekPaused",
+              "targetMs": 0,
+              "positionMs": 0
+            }
+          ],
+          "completed": {
+            "elapsedMs": 13102,
+            "stage": "completed",
+            "positionMs": 4033,
+            "requests": null
+          }
+        },
+        "toggle/file-mkv-avc-aac-no-cues-paused": {
+          "passed": true,
+          "elapsedMs": 13348,
+          "errors": [],
+          "markers": [
+            {
+              "elapsedMs": 2525,
+              "stage": "play",
+              "positionMs": 891,
+              "marker": 0,
+              "rgb": 16711680,
+              "waitedMs": 1593
+            },
+            {
+              "elapsedMs": 3375,
+              "stage": "play",
+              "positionMs": 1667,
+              "marker": 1,
+              "rgb": 58624,
+              "waitedMs": 724
+            },
+            {
+              "elapsedMs": 4418,
+              "stage": "play",
+              "positionMs": 2697,
+              "marker": 2,
+              "rgb": 2815,
+              "waitedMs": 733
+            },
+            {
+              "elapsedMs": 5469,
+              "stage": "play",
+              "positionMs": 3963,
+              "marker": 3,
+              "rgb": 16776959,
+              "waitedMs": 770
+            },
+            {
+              "elapsedMs": 7204,
+              "stage": "seek",
+              "positionMs": 2000,
+              "marker": 2,
+              "rgb": 3071,
+              "waitedMs": 1698
+            },
+            {
+              "elapsedMs": 8108,
+              "stage": "seek",
+              "positionMs": 1250,
+              "marker": 1,
+              "rgb": 58880,
+              "waitedMs": 867
+            },
+            {
+              "elapsedMs": 8977,
+              "stage": "seek",
+              "positionMs": 0,
+              "marker": 0,
+              "rgb": 16711680,
+              "waitedMs": 832
+            }
+          ],
+          "seekPaused": [
+            {
+              "elapsedMs": 5506,
+              "stage": "seekPaused",
+              "targetMs": 2000,
+              "positionMs": 2000
+            },
+            {
+              "elapsedMs": 7241,
+              "stage": "seekPaused",
+              "targetMs": 1250,
+              "positionMs": 1250
+            },
+            {
+              "elapsedMs": 8145,
+              "stage": "seekPaused",
+              "targetMs": 0,
+              "positionMs": 0
+            }
+          ],
+          "completed": {
+            "elapsedMs": 13194,
+            "stage": "completed",
+            "positionMs": 4035,
+            "requests": null
+          }
+        },
+        "toggle/http-mkv-avc-aac-no-cues-paused": {
+          "passed": true,
+          "elapsedMs": 13332,
+          "errors": [],
+          "markers": [
+            {
+              "elapsedMs": 2618,
+              "stage": "play",
+              "positionMs": 875,
+              "marker": 0,
+              "rgb": 16711680,
+              "waitedMs": 1688
+            },
+            {
+              "elapsedMs": 3405,
+              "stage": "play",
+              "positionMs": 1639,
+              "marker": 1,
+              "rgb": 58624,
+              "waitedMs": 724
+            },
+            {
+              "elapsedMs": 4481,
+              "stage": "play",
+              "positionMs": 2898,
+              "marker": 2,
+              "rgb": 3071,
+              "waitedMs": 765
+            },
+            {
+              "elapsedMs": 5525,
+              "stage": "play",
+              "positionMs": 3922,
+              "marker": 3,
+              "rgb": 16776959,
+              "waitedMs": 827
+            },
+            {
+              "elapsedMs": 7275,
+              "stage": "seek",
+              "positionMs": 2000,
+              "marker": 2,
+              "rgb": 3071,
+              "waitedMs": 1709
+            },
+            {
+              "elapsedMs": 8116,
+              "stage": "seek",
+              "positionMs": 1250,
+              "marker": 1,
+              "rgb": 58880,
+              "waitedMs": 804
+            },
+            {
+              "elapsedMs": 8978,
+              "stage": "seek",
+              "positionMs": 0,
+              "marker": 0,
+              "rgb": 16711680,
+              "waitedMs": 826
+            }
+          ],
+          "seekPaused": [
+            {
+              "elapsedMs": 5566,
+              "stage": "seekPaused",
+              "targetMs": 2000,
+              "positionMs": 2000
+            },
+            {
+              "elapsedMs": 7312,
+              "stage": "seekPaused",
+              "targetMs": 1250,
+              "positionMs": 1250
+            },
+            {
+              "elapsedMs": 8152,
+              "stage": "seekPaused",
+              "targetMs": 0,
+              "positionMs": 0
+            }
+          ],
+          "completed": {
+            "elapsedMs": 13185,
+            "stage": "completed",
+            "positionMs": 4039,
+            "requests": 3
+          }
+        },
+        "toggle/http-mp4-avc-aac-paused": {
+          "passed": true,
+          "elapsedMs": 13324,
+          "errors": [],
+          "markers": [
+            {
+              "elapsedMs": 2604,
+              "stage": "play",
+              "positionMs": 798,
+              "marker": 0,
+              "rgb": 16711680,
+              "waitedMs": 1607
+            },
+            {
+              "elapsedMs": 3378,
+              "stage": "play",
+              "positionMs": 1562,
+              "marker": 1,
+              "rgb": 58624,
+              "waitedMs": 711
+            },
+            {
+              "elapsedMs": 4467,
+              "stage": "play",
+              "positionMs": 2829,
+              "marker": 2,
+              "rgb": 2815,
+              "waitedMs": 780
+            },
+            {
+              "elapsedMs": 5513,
+              "stage": "play",
+              "positionMs": 3846,
+              "marker": 3,
+              "rgb": 16776959,
+              "waitedMs": 798
+            },
+            {
+              "elapsedMs": 7273,
+              "stage": "seek",
+              "positionMs": 2000,
+              "marker": 2,
+              "rgb": 3071,
+              "waitedMs": 1724
+            },
+            {
+              "elapsedMs": 8161,
+              "stage": "seek",
+              "positionMs": 1250,
+              "marker": 1,
+              "rgb": 58880,
+              "waitedMs": 851
+            },
+            {
+              "elapsedMs": 8985,
+              "stage": "seek",
+              "positionMs": 0,
+              "marker": 0,
+              "rgb": 16711680,
+              "waitedMs": 787
+            }
+          ],
+          "seekPaused": [
+            {
+              "elapsedMs": 5549,
+              "stage": "seekPaused",
+              "targetMs": 2000,
+              "positionMs": 2000
+            },
+            {
+              "elapsedMs": 7309,
+              "stage": "seekPaused",
+              "targetMs": 1250,
+              "positionMs": 1250
+            },
+            {
+              "elapsedMs": 8198,
+              "stage": "seekPaused",
+              "targetMs": 0,
+              "positionMs": 0
+            }
+          ],
+          "completed": {
+            "elapsedMs": 13162,
+            "stage": "completed",
+            "positionMs": 4031,
+            "requests": 3
+          }
+        },
+        "toggle/file-mkv-avc-aac-no-cues-brief": {
+          "passed": true,
+          "elapsedMs": 12787,
+          "errors": [],
+          "markers": [
+            {
+              "elapsedMs": 2515,
+              "stage": "play",
+              "positionMs": 867,
+              "marker": 0,
+              "rgb": 16711680,
+              "waitedMs": 1616
+            },
+            {
+              "elapsedMs": 3376,
+              "stage": "play",
+              "positionMs": 1632,
+              "marker": 1,
+              "rgb": 58624,
+              "waitedMs": 736
+            },
+            {
+              "elapsedMs": 4409,
+              "stage": "play",
+              "positionMs": 2894,
+              "marker": 2,
+              "rgb": 2815,
+              "waitedMs": 755
+            },
+            {
+              "elapsedMs": 5462,
+              "stage": "play",
+              "positionMs": 3914,
+              "marker": 3,
+              "rgb": 16776959,
+              "waitedMs": 806
+            },
+            {
+              "elapsedMs": 6459,
+              "stage": "seek",
+              "positionMs": 2000,
+              "marker": 2,
+              "rgb": 2303,
+              "waitedMs": 766
+            },
+            {
+              "elapsedMs": 7439,
+              "stage": "seek",
+              "positionMs": 1250,
+              "marker": 1,
+              "rgb": 58624,
+              "waitedMs": 765
+            },
+            {
+              "elapsedMs": 8489,
+              "stage": "seek",
+              "positionMs": 0,
+              "marker": 0,
+              "rgb": 16711680,
+              "waitedMs": 802
+            }
+          ],
+          "seekPaused": [
+            {
+              "elapsedMs": 5693,
+              "stage": "seekPaused",
+              "targetMs": 2000,
+              "positionMs": 2000
+            },
+            {
+              "elapsedMs": 6672,
+              "stage": "seekPaused",
+              "targetMs": 1250,
+              "positionMs": 1250
+            },
+            {
+              "elapsedMs": 7687,
+              "stage": "seekPaused",
+              "targetMs": 0,
+              "positionMs": 0
+            }
+          ],
+          "completed": {
+            "elapsedMs": 12640,
+            "stage": "completed",
+            "positionMs": 4033,
+            "requests": null
+          }
+        }
+      }
+    },
+    "reserve": {
+      "build": "reserve",
+      "absentBefore": true,
+      "absentAfter": true,
+      "scenarios": {
+        "reserve/abr-hls-fast": {
+          "passed": true,
+          "elapsedMs": 34227,
+          "errors": [],
+          "label": "hls-fast",
+          "profile": "weak-repeat-disconnect-v1",
+          "profileSha256": "38fdd6131e1199eeee1016ef3c0b132559b0d10f35852418092ff3e5d74245ff",
+          "serverClean": true,
+          "requests": 124,
+          "first3sRepeatedRequests": {},
+          "first3sRepeatedMediaBytes": 0,
+          "first3sInitRequests": 6,
+          "repeatedMediaBytes": 0,
+          "interrupted": 6,
+          "views": {
+            "320": 0,
+            "640": 0
+          },
+          "disconnects": [
+            2,
+            4
+          ],
+          "lowFirstRequestMs": 9078,
+          "beforeLimit": 1204805,
+          "earlyMaxBufferMs": 14077,
+          "secondDipMinMs": 2982,
+          "samples": 131,
+          "status": "completed",
+          "position": 40074,
+          "rebuffers": 0,
+          "waitMs": 0,
+          "changes": [
+            640,
+            320,
+            640
+          ],
+          "visible": 130,
+          "mismatches": 0
+        },
+        "reserve/abr-dash-fast": {
+          "passed": true,
+          "elapsedMs": 34413,
+          "errors": [],
+          "label": "dash-fast",
+          "profile": "weak-repeat-disconnect-v1",
+          "profileSha256": "38fdd6131e1199eeee1016ef3c0b132559b0d10f35852418092ff3e5d74245ff",
+          "serverClean": true,
+          "requests": 120,
+          "first3sRepeatedRequests": {},
+          "first3sRepeatedMediaBytes": 0,
+          "first3sInitRequests": 4,
+          "repeatedMediaBytes": 0,
+          "interrupted": 8,
+          "views": {
+            "320": 0,
+            "640": 0
+          },
+          "disconnects": [
+            4,
+            4
+          ],
+          "lowFirstRequestMs": 9336,
+          "beforeLimit": 1032910,
+          "earlyMaxBufferMs": 11399,
+          "secondDipMinMs": 435,
+          "samples": 130,
+          "status": "completed",
+          "position": 40000,
+          "rebuffers": 0,
+          "waitMs": 0,
+          "changes": [
+            640,
+            320,
+            640
+          ],
+          "visible": 125,
+          "mismatches": 0
+        }
+      }
+    },
+    "seek": {
+      "build": "seek",
+      "absentBefore": true,
+      "absentAfter": true,
+      "scenarios": {
+        "seek/file-mp4-avc-aac-paused": {
+          "passed": true,
+          "elapsedMs": 13376,
+          "errors": [],
+          "markers": [
+            {
+              "elapsedMs": 2171,
+              "stage": "play",
+              "positionMs": 512,
+              "marker": 0,
+              "rgb": 16711680,
+              "waitedMs": 1175
+            },
+            {
+              "elapsedMs": 3418,
+              "stage": "play",
+              "positionMs": 1779,
+              "marker": 1,
+              "rgb": 58624,
+              "waitedMs": 750
+            },
+            {
+              "elapsedMs": 4461,
+              "stage": "play",
+              "positionMs": 2791,
+              "marker": 2,
+              "rgb": 2815,
+              "waitedMs": 795
+            },
+            {
+              "elapsedMs": 5493,
+              "stage": "play",
+              "positionMs": 3799,
+              "marker": 3,
+              "rgb": 16776959,
+              "waitedMs": 814
+            },
+            {
+              "elapsedMs": 7219,
+              "stage": "seek",
+              "positionMs": 2000,
+              "marker": 2,
+              "rgb": 3071,
+              "waitedMs": 1689
+            },
+            {
+              "elapsedMs": 8097,
+              "stage": "seek",
+              "positionMs": 1250,
+              "marker": 1,
+              "rgb": 58880,
+              "waitedMs": 842
+            },
+            {
+              "elapsedMs": 8975,
+              "stage": "seek",
+              "positionMs": 0,
+              "marker": 0,
+              "rgb": 16711680,
+              "waitedMs": 842
+            }
+          ],
+          "seekPaused": [
+            {
+              "elapsedMs": 5530,
+              "stage": "seekPaused",
+              "targetMs": 2000,
+              "positionMs": 2000
+            },
+            {
+              "elapsedMs": 7255,
+              "stage": "seekPaused",
+              "targetMs": 1250,
+              "positionMs": 1250
+            },
+            {
+              "elapsedMs": 8133,
+              "stage": "seekPaused",
+              "targetMs": 0,
+              "positionMs": 0
+            }
+          ],
+          "completed": {
+            "elapsedMs": 13153,
+            "stage": "completed",
+            "positionMs": 4035,
+            "requests": null
+          }
+        },
+        "seek/file-mkv-avc-aac-no-cues-paused": {
+          "passed": true,
+          "elapsedMs": 12907,
+          "errors": [],
+          "markers": [
+            {
+              "elapsedMs": 2356,
+              "stage": "play",
+              "positionMs": 754,
+              "marker": 0,
+              "rgb": 16711680,
+              "waitedMs": 1556
+            },
+            {
+              "elapsedMs": 3207,
+              "stage": "play",
+              "positionMs": 1521,
+              "marker": 1,
+              "rgb": 58624,
+              "waitedMs": 727
+            },
+            {
+              "elapsedMs": 4224,
+              "stage": "play",
+              "positionMs": 2538,
+              "marker": 2,
+              "rgb": 2815,
+              "waitedMs": 738
+            },
+            {
+              "elapsedMs": 5253,
+              "stage": "play",
+              "positionMs": 3563,
+              "marker": 3,
+              "rgb": 16776959,
+              "waitedMs": 750
+            },
+            {
+              "elapsedMs": 6923,
+              "stage": "seek",
+              "positionMs": 2000,
+              "marker": 2,
+              "rgb": 3071,
+              "waitedMs": 1622
+            },
+            {
+              "elapsedMs": 7723,
+              "stage": "seek",
+              "positionMs": 1250,
+              "marker": 1,
+              "rgb": 58880,
+              "waitedMs": 764
+            },
+            {
+              "elapsedMs": 8559,
+              "stage": "seek",
+              "positionMs": 0,
+              "marker": 0,
+              "rgb": 16711680,
+              "waitedMs": 799
+            }
+          ],
+          "seekPaused": [
+            {
+              "elapsedMs": 5301,
+              "stage": "seekPaused",
+              "targetMs": 2000,
+              "positionMs": 2000
+            },
+            {
+              "elapsedMs": 6958,
+              "stage": "seekPaused",
+              "targetMs": 1250,
+              "positionMs": 1250
+            },
+            {
+              "elapsedMs": 7759,
+              "stage": "seekPaused",
+              "targetMs": 0,
+              "positionMs": 0
+            }
+          ],
+          "completed": {
+            "elapsedMs": 12765,
+            "stage": "completed",
+            "positionMs": 4036,
+            "requests": null
+          }
+        },
+        "seek/http-mkv-avc-aac-no-cues-paused": {
+          "passed": true,
+          "elapsedMs": 13004,
+          "errors": [],
+          "markers": [
+            {
+              "elapsedMs": 1734,
+              "stage": "play",
+              "positionMs": 100,
+              "marker": 0,
+              "rgb": 16711680,
+              "waitedMs": 817
+            },
+            {
+              "elapsedMs": 3286,
+              "stage": "play",
+              "positionMs": 1628,
+              "marker": 1,
+              "rgb": 58624,
+              "waitedMs": 745
+            },
+            {
+              "elapsedMs": 4291,
+              "stage": "play",
+              "positionMs": 2640,
+              "marker": 2,
+              "rgb": 2815,
+              "waitedMs": 724
+            },
+            {
+              "elapsedMs": 5341,
+              "stage": "play",
+              "positionMs": 3910,
+              "marker": 3,
+              "rgb": 16776959,
+              "waitedMs": 772
+            },
+            {
+              "elapsedMs": 7023,
+              "stage": "seek",
+              "positionMs": 2000,
+              "marker": 2,
+              "rgb": 3071,
+              "waitedMs": 1646
+            },
+            {
+              "elapsedMs": 7857,
+              "stage": "seek",
+              "positionMs": 1250,
+              "marker": 1,
+              "rgb": 58880,
+              "waitedMs": 799
+            },
+            {
+              "elapsedMs": 8656,
+              "stage": "seek",
+              "positionMs": 0,
+              "marker": 0,
+              "rgb": 16711680,
+              "waitedMs": 764
+            }
+          ],
+          "seekPaused": [
+            {
+              "elapsedMs": 5377,
+              "stage": "seekPaused",
+              "targetMs": 2000,
+              "positionMs": 2000
+            },
+            {
+              "elapsedMs": 7058,
+              "stage": "seekPaused",
+              "targetMs": 1250,
+              "positionMs": 1250
+            },
+            {
+              "elapsedMs": 7892,
+              "stage": "seekPaused",
+              "targetMs": 0,
+              "positionMs": 0
+            }
+          ],
+          "completed": {
+            "elapsedMs": 12863,
+            "stage": "completed",
+            "positionMs": 4033,
+            "requests": 3
+          }
+        },
+        "seek/http-mp4-avc-aac-paused": {
+          "passed": true,
+          "elapsedMs": 13067,
+          "errors": [],
+          "markers": [
+            {
+              "elapsedMs": 2561,
+              "stage": "play",
+              "positionMs": 914,
+              "marker": 0,
+              "rgb": 16711680,
+              "waitedMs": 1669
+            },
+            {
+              "elapsedMs": 3353,
+              "stage": "play",
+              "positionMs": 1675,
+              "marker": 1,
+              "rgb": 58624,
+              "waitedMs": 730
+            },
+            {
+              "elapsedMs": 4384,
+              "stage": "play",
+              "positionMs": 2682,
+              "marker": 2,
+              "rgb": 3071,
+              "waitedMs": 750
+            },
+            {
+              "elapsedMs": 5435,
+              "stage": "play",
+              "positionMs": 3959,
+              "marker": 3,
+              "rgb": 16776959,
+              "waitedMs": 771
+            },
+            {
+              "elapsedMs": 7081,
+              "stage": "seek",
+              "positionMs": 2000,
+              "marker": 2,
+              "rgb": 3071,
+              "waitedMs": 1609
+            },
+            {
+              "elapsedMs": 7911,
+              "stage": "seek",
+              "positionMs": 1250,
+              "marker": 1,
+              "rgb": 58880,
+              "waitedMs": 795
+            },
+            {
+              "elapsedMs": 8730,
+              "stage": "seek",
+              "positionMs": 0,
+              "marker": 0,
+              "rgb": 16711680,
+              "waitedMs": 783
+            }
+          ],
+          "seekPaused": [
+            {
+              "elapsedMs": 5472,
+              "stage": "seekPaused",
+              "targetMs": 2000,
+              "positionMs": 2000
+            },
+            {
+              "elapsedMs": 7116,
+              "stage": "seekPaused",
+              "targetMs": 1250,
+              "positionMs": 1250
+            },
+            {
+              "elapsedMs": 7947,
+              "stage": "seekPaused",
+              "targetMs": 0,
+              "positionMs": 0
+            }
+          ],
+          "completed": {
+            "elapsedMs": 12911,
+            "stage": "completed",
+            "positionMs": 4032,
+            "requests": 4
+          }
+        },
+        "seek/file-mp4-avc-aac-brief": {
+          "passed": true,
+          "elapsedMs": 12679,
+          "errors": [],
+          "markers": [
+            {
+              "elapsedMs": 2474,
+              "stage": "play",
+              "positionMs": 873,
+              "marker": 0,
+              "rgb": 16711680,
+              "waitedMs": 1661
+            },
+            {
+              "elapsedMs": 3281,
+              "stage": "play",
+              "positionMs": 1875,
+              "marker": 1,
+              "rgb": 58624,
+              "waitedMs": 746
+            },
+            {
+              "elapsedMs": 4252,
+              "stage": "play",
+              "positionMs": 2645,
+              "marker": 2,
+              "rgb": 2815,
+              "waitedMs": 721
+            },
+            {
+              "elapsedMs": 5359,
+              "stage": "play",
+              "positionMs": 3914,
+              "marker": 3,
+              "rgb": 16776959,
+              "waitedMs": 798
+            },
+            {
+              "elapsedMs": 6383,
+              "stage": "seek",
+              "positionMs": 2000,
+              "marker": 2,
+              "rgb": 2303,
+              "waitedMs": 810
+            },
+            {
+              "elapsedMs": 7399,
+              "stage": "seek",
+              "positionMs": 1258,
+              "marker": 1,
+              "rgb": 58624,
+              "waitedMs": 799
+            },
+            {
+              "elapsedMs": 8448,
+              "stage": "seek",
+              "positionMs": 0,
+              "marker": 0,
+              "rgb": 16711680,
+              "waitedMs": 812
+            }
+          ],
+          "seekPaused": [
+            {
+              "elapsedMs": 5571,
+              "stage": "seekPaused",
+              "targetMs": 2000,
+              "positionMs": 2000
+            },
+            {
+              "elapsedMs": 6600,
+              "stage": "seekPaused",
+              "targetMs": 1250,
+              "positionMs": 1258
+            },
+            {
+              "elapsedMs": 7636,
+              "stage": "seekPaused",
+              "targetMs": 0,
+              "positionMs": 0
+            }
+          ],
+          "completed": {
+            "elapsedMs": 12529,
+            "stage": "completed",
+            "positionMs": 4032,
+            "requests": null
+          }
+        },
+        "seek/file-mkv-avc-aac-no-cues-brief": {
+          "passed": true,
+          "elapsedMs": 12657,
+          "errors": [],
+          "markers": [
+            {
+              "elapsedMs": 2434,
+              "stage": "play",
+              "positionMs": 870,
+              "marker": 0,
+              "rgb": 16711680,
+              "waitedMs": 1592
+            },
+            {
+              "elapsedMs": 3356,
+              "stage": "play",
+              "positionMs": 1640,
+              "marker": 1,
+              "rgb": 58624,
+              "waitedMs": 734
+            },
+            {
+              "elapsedMs": 4334,
+              "stage": "play",
+              "positionMs": 2650,
+              "marker": 2,
+              "rgb": 2815,
+              "waitedMs": 699
+            },
+            {
+              "elapsedMs": 5456,
+              "stage": "play",
+              "positionMs": 3914,
+              "marker": 3,
+              "rgb": 16776959,
+              "waitedMs": 813
+            },
+            {
+              "elapsedMs": 6496,
+              "stage": "seek",
+              "positionMs": 2000,
+              "marker": 2,
+              "rgb": 2303,
+              "waitedMs": 826
+            },
+            {
+              "elapsedMs": 7410,
+              "stage": "seek",
+              "positionMs": 1250,
+              "marker": 1,
+              "rgb": 58880,
+              "waitedMs": 690
+            },
+            {
+              "elapsedMs": 8393,
+              "stage": "seek",
+              "positionMs": 0,
+              "marker": 0,
+              "rgb": 16711680,
+              "waitedMs": 751
+            }
+          ],
+          "seekPaused": [
+            {
+              "elapsedMs": 5670,
+              "stage": "seekPaused",
+              "targetMs": 2000,
+              "positionMs": 2000
+            },
+            {
+              "elapsedMs": 6720,
+              "stage": "seekPaused",
+              "targetMs": 1250,
+              "positionMs": 1250
+            },
+            {
+              "elapsedMs": 7641,
+              "stage": "seekPaused",
+              "targetMs": 0,
+              "positionMs": 0
+            }
+          ],
+          "completed": {
+            "elapsedMs": 12507,
+            "stage": "completed",
+            "positionMs": 4035,
+            "requests": null
+          }
+        },
+        "seek/http-mkv-avc-aac-no-cues-brief": {
+          "passed": true,
+          "elapsedMs": 12787,
+          "errors": [],
+          "markers": [
+            {
+              "elapsedMs": 2569,
+              "stage": "play",
+              "positionMs": 843,
+              "marker": 0,
+              "rgb": 16711680,
+              "waitedMs": 1593
+            },
+            {
+              "elapsedMs": 3391,
+              "stage": "play",
+              "positionMs": 1610,
+              "marker": 1,
+              "rgb": 58624,
+              "waitedMs": 729
+            },
+            {
+              "elapsedMs": 4425,
+              "stage": "play",
+              "positionMs": 2631,
+              "marker": 2,
+              "rgb": 2815,
+              "waitedMs": 723
+            },
+            {
+              "elapsedMs": 5507,
+              "stage": "play",
+              "positionMs": 3894,
+              "marker": 3,
+              "rgb": 16776959,
+              "waitedMs": 802
+            },
+            {
+              "elapsedMs": 6462,
+              "stage": "seek",
+              "positionMs": 2000,
+              "marker": 2,
+              "rgb": 2303,
+              "waitedMs": 740
+            },
+            {
+              "elapsedMs": 7490,
+              "stage": "seek",
+              "positionMs": 1250,
+              "marker": 1,
+              "rgb": 58624,
+              "waitedMs": 814
+            },
+            {
+              "elapsedMs": 8502,
+              "stage": "seek",
+              "positionMs": 0,
+              "marker": 0,
+              "rgb": 16711680,
+              "waitedMs": 751
+            }
+          ],
+          "seekPaused": [
+            {
+              "elapsedMs": 5722,
+              "stage": "seekPaused",
+              "targetMs": 2000,
+              "positionMs": 2000
+            },
+            {
+              "elapsedMs": 6676,
+              "stage": "seekPaused",
+              "targetMs": 1250,
+              "positionMs": 1250
+            },
+            {
+              "elapsedMs": 7751,
+              "stage": "seekPaused",
+              "targetMs": 0,
+              "positionMs": 0
+            }
+          ],
+          "completed": {
+            "elapsedMs": 12650,
+            "stage": "completed",
+            "positionMs": 4038,
+            "requests": 3
+          }
+        },
+        "seek/http-mp4-avc-aac-brief": {
+          "passed": true,
+          "elapsedMs": 12852,
+          "errors": [],
+          "markers": [
+            {
+              "elapsedMs": 2544,
+              "stage": "play",
+              "positionMs": 865,
+              "marker": 0,
+              "rgb": 16711680,
+              "waitedMs": 1635
+            },
+            {
+              "elapsedMs": 3349,
+              "stage": "play",
+              "positionMs": 1627,
+              "marker": 1,
+              "rgb": 58624,
+              "waitedMs": 712
+            },
+            {
+              "elapsedMs": 4371,
+              "stage": "play",
+              "positionMs": 2645,
+              "marker": 2,
+              "rgb": 2815,
+              "waitedMs": 712
+            },
+            {
+              "elapsedMs": 5457,
+              "stage": "play",
+              "positionMs": 3914,
+              "marker": 3,
+              "rgb": 16776959,
+              "waitedMs": 776
+            },
+            {
+              "elapsedMs": 6489,
+              "stage": "seek",
+              "positionMs": 2000,
+              "marker": 2,
+              "rgb": 2303,
+              "waitedMs": 818
+            },
+            {
+              "elapsedMs": 7523,
+              "stage": "seek",
+              "positionMs": 1258,
+              "marker": 1,
+              "rgb": 58624,
+              "waitedMs": 801
+            },
+            {
+              "elapsedMs": 8564,
+              "stage": "seek",
+              "positionMs": 0,
+              "marker": 0,
+              "rgb": 16711680,
+              "waitedMs": 821
+            }
+          ],
+          "seekPaused": [
+            {
+              "elapsedMs": 5671,
+              "stage": "seekPaused",
+              "targetMs": 2000,
+              "positionMs": 2000
+            },
+            {
+              "elapsedMs": 6721,
+              "stage": "seekPaused",
+              "targetMs": 1250,
+              "positionMs": 1258
+            },
+            {
+              "elapsedMs": 7743,
+              "stage": "seekPaused",
+              "targetMs": 0,
+              "positionMs": 0
+            }
+          ],
+          "completed": {
+            "elapsedMs": 12716,
+            "stage": "completed",
+            "positionMs": 4033,
+            "requests": 3
+          }
+        },
+        "seek/abr-dash-fast": {
+          "passed": false,
+          "elapsedMs": 36641,
+          "errors": [
+            {
+              "elapsedMs": 36641,
+              "error": "StateError",
+              "stage": "rebuffer",
+              "status": "completed",
+              "positionMs": 40000,
+              "code": null
+            }
+          ],
+          "label": "dash-fast",
+          "profile": "weak-repeat-disconnect-v1",
+          "profileSha256": "38fdd6131e1199eeee1016ef3c0b132559b0d10f35852418092ff3e5d74245ff",
+          "serverClean": true,
+          "requests": 116,
+          "first3sRepeatedRequests": {},
+          "first3sRepeatedMediaBytes": 0,
+          "first3sInitRequests": 4,
+          "repeatedMediaBytes": 0,
+          "interrupted": 4,
+          "views": {
+            "320": 0,
+            "640": 0
+          },
+          "disconnects": [
+            2,
+            2
+          ],
+          "lowFirstRequestMs": 15406,
+          "beforeLimit": 970632,
+          "earlyMaxBufferMs": 10321,
+          "secondDipMinMs": 92,
+          "samples": 139,
+          "status": "completed",
+          "position": 40000,
+          "rebuffers": 1,
+          "waitMs": 2298,
+          "changes": [
+            640,
+            320,
+            640
+          ],
+          "visible": 126,
+          "mismatches": 0
+        },
+        "seek/abr-hls-fast": {
+          "passed": false,
+          "elapsedMs": 35138,
+          "errors": [
+            {
+              "elapsedMs": 35138,
+              "error": "StateError",
+              "stage": "rebuffer",
+              "status": "completed",
+              "positionMs": 40118,
+              "code": null
+            }
+          ],
+          "label": "hls-fast",
+          "profile": "weak-repeat-disconnect-v1",
+          "profileSha256": "38fdd6131e1199eeee1016ef3c0b132559b0d10f35852418092ff3e5d74245ff",
+          "serverClean": true,
+          "requests": 126,
+          "first3sRepeatedRequests": {},
+          "first3sRepeatedMediaBytes": 0,
+          "first3sInitRequests": 4,
+          "repeatedMediaBytes": 0,
+          "interrupted": 8,
+          "views": {
+            "320": 0,
+            "640": 0
+          },
+          "disconnects": [
+            4,
+            4
+          ],
+          "lowFirstRequestMs": 9425,
+          "beforeLimit": 1102098,
+          "earlyMaxBufferMs": 12298,
+          "secondDipMinMs": 349,
+          "samples": 135,
+          "status": "completed",
+          "position": 40118,
+          "rebuffers": 1,
+          "waitMs": 1069,
+          "changes": [
+            640,
+            320,
+            640
+          ],
+          "visible": 130,
+          "mismatches": 0
+        }
+      }
+    },
+    "final": {
+      "build": "combined",
+      "absentBefore": true,
+      "absentAfter": true,
+      "scenarios": {
+        "final/abr-hls-fast": {
+          "passed": true,
+          "elapsedMs": 34144,
+          "errors": [],
+          "label": "hls-fast",
+          "profile": "weak-repeat-disconnect-v1",
+          "profileSha256": "38fdd6131e1199eeee1016ef3c0b132559b0d10f35852418092ff3e5d74245ff",
+          "serverClean": true,
+          "requests": 124,
+          "first3sRepeatedRequests": {},
+          "first3sRepeatedMediaBytes": 0,
+          "first3sInitRequests": 4,
+          "repeatedMediaBytes": 0,
+          "interrupted": 6,
+          "views": {
+            "320": 0,
+            "640": 0
+          },
+          "disconnects": [
+            4,
+            2
+          ],
+          "lowFirstRequestMs": 8953,
+          "beforeLimit": 1170780,
+          "earlyMaxBufferMs": 12797,
+          "secondDipMinMs": 1824,
+          "samples": 131,
+          "status": "completed",
+          "position": 40084,
+          "rebuffers": 0,
+          "waitMs": 0,
+          "changes": [
+            640,
+            320,
+            640
+          ],
+          "visible": 130,
+          "mismatches": 0
+        },
+        "final/abr-dash-fast": {
+          "passed": false,
+          "elapsedMs": 38931,
+          "errors": [
+            {
+              "elapsedMs": 38932,
+              "error": "StateError",
+              "stage": "switch",
+              "status": "completed",
+              "positionMs": 40000,
+              "code": null
+            }
+          ],
+          "label": "dash-fast",
+          "profile": "weak-repeat-disconnect-v1",
+          "profileSha256": "38fdd6131e1199eeee1016ef3c0b132559b0d10f35852418092ff3e5d74245ff",
+          "serverClean": true,
+          "requests": 123,
+          "first3sRepeatedRequests": {},
+          "first3sRepeatedMediaBytes": 0,
+          "first3sInitRequests": 5,
+          "repeatedMediaBytes": 0,
+          "interrupted": 8,
+          "views": {
+            "320": 0,
+            "640": 0
+          },
+          "disconnects": [
+            4,
+            4
+          ],
+          "lowFirstRequestMs": 2023,
+          "beforeLimit": 541590,
+          "earlyMaxBufferMs": 6867,
+          "secondDipMinMs": 0,
+          "samples": 148,
+          "status": "completed",
+          "position": 40000,
+          "rebuffers": 3,
+          "waitMs": 4212,
+          "changes": [
+            640,
+            320
+          ],
+          "visible": 130,
+          "mismatches": 0
+        },
+        "final/abr-dash-fast-again": {
+          "passed": false,
+          "elapsedMs": 35691,
+          "errors": [
+            {
+              "elapsedMs": 35691,
+              "error": "StateError",
+              "stage": "rebuffer",
+              "status": "completed",
+              "positionMs": 40000,
+              "code": null
+            }
+          ],
+          "label": "dash-fast-again-fast",
+          "profile": "weak-repeat-disconnect-v1",
+          "profileSha256": "38fdd6131e1199eeee1016ef3c0b132559b0d10f35852418092ff3e5d74245ff",
+          "serverClean": true,
+          "requests": 120,
+          "first3sRepeatedRequests": {},
+          "first3sRepeatedMediaBytes": 0,
+          "first3sInitRequests": 4,
+          "repeatedMediaBytes": 0,
+          "interrupted": 8,
+          "views": {
+            "320": 0,
+            "640": 0
+          },
+          "disconnects": [
+            4,
+            4
+          ],
+          "lowFirstRequestMs": 8373,
+          "beforeLimit": 936610,
+          "earlyMaxBufferMs": 9543,
+          "secondDipMinMs": 0,
+          "samples": 136,
+          "status": "completed",
+          "position": 40000,
+          "rebuffers": 1,
+          "waitMs": 1377,
+          "changes": [
+            640,
+            320,
+            640
+          ],
+          "visible": 129,
+          "mismatches": 0
+        },
+        "final/abr-hls-fast-again": {
+          "passed": true,
+          "elapsedMs": 34100,
+          "errors": [],
+          "label": "hls-fast-again-fast",
+          "profile": "weak-repeat-disconnect-v1",
+          "profileSha256": "38fdd6131e1199eeee1016ef3c0b132559b0d10f35852418092ff3e5d74245ff",
+          "serverClean": true,
+          "requests": 124,
+          "first3sRepeatedRequests": {},
+          "first3sRepeatedMediaBytes": 0,
+          "first3sInitRequests": 6,
+          "repeatedMediaBytes": 0,
+          "interrupted": 6,
+          "views": {
+            "320": 0,
+            "640": 0
+          },
+          "disconnects": [
+            4,
+            2
+          ],
+          "lowFirstRequestMs": 8883,
+          "beforeLimit": 1170780,
+          "earlyMaxBufferMs": 12762,
+          "secondDipMinMs": 1795,
+          "samples": 131,
+          "status": "completed",
+          "position": 40078,
+          "rebuffers": 0,
+          "waitMs": 0,
+          "changes": [
+            640,
+            320,
+            640
+          ],
+          "visible": 130,
+          "mismatches": 0
+        },
+        "final/file-mp4-avc-aac-paused": {
+          "passed": false,
+          "elapsedMs": 15671,
+          "errors": [
+            {
+              "elapsedMs": 15657,
+              "error": "TimeoutException",
+              "stage": null,
+              "status": "idle",
+              "positionMs": 0,
+              "code": null
+            }
+          ],
+          "markers": [
+            {
+              "elapsedMs": 2337,
+              "stage": "play",
+              "positionMs": 649,
+              "marker": 0,
+              "rgb": 16711680,
+              "waitedMs": 1489
+            },
+            {
+              "elapsedMs": 3627,
+              "stage": "play",
+              "positionMs": 1931,
+              "marker": 1,
+              "rgb": 58624,
+              "waitedMs": 1011
+            },
+            {
+              "elapsedMs": 4602,
+              "stage": "play",
+              "positionMs": 2951,
+              "marker": 2,
+              "rgb": 3071,
+              "waitedMs": 945
+            },
+            {
+              "elapsedMs": 5507,
+              "stage": "play",
+              "positionMs": 3972,
+              "marker": 3,
+              "rgb": 16776959,
+              "waitedMs": 842
+            }
+          ],
+          "seekPaused": [],
+          "completed": null
+        },
+        "final/file-mkv-avc-aac-no-cues-paused": {
+          "passed": true,
+          "elapsedMs": 13096,
+          "errors": [],
+          "markers": [
+            {
+              "elapsedMs": 2345,
+              "stage": "play",
+              "positionMs": 893,
+              "marker": 0,
+              "rgb": 16712704,
+              "waitedMs": 1548
+            },
+            {
+              "elapsedMs": 3301,
+              "stage": "play",
+              "positionMs": 1658,
+              "marker": 1,
+              "rgb": 58624,
+              "waitedMs": 708
+            },
+            {
+              "elapsedMs": 4349,
+              "stage": "play",
+              "positionMs": 2662,
+              "marker": 2,
+              "rgb": 2815,
+              "waitedMs": 738
+            },
+            {
+              "elapsedMs": 5413,
+              "stage": "play",
+              "positionMs": 3939,
+              "marker": 3,
+              "rgb": 16776959,
+              "waitedMs": 785
+            },
+            {
+              "elapsedMs": 7085,
+              "stage": "seek",
+              "positionMs": 2000,
+              "marker": 2,
+              "rgb": 2815,
+              "waitedMs": 1636
+            },
+            {
+              "elapsedMs": 7948,
+              "stage": "seek",
+              "positionMs": 1250,
+              "marker": 1,
+              "rgb": 58880,
+              "waitedMs": 827
+            },
+            {
+              "elapsedMs": 8734,
+              "stage": "seek",
+              "positionMs": 0,
+              "marker": 0,
+              "rgb": 16711680,
+              "waitedMs": 750
+            }
+          ],
+          "seekPaused": [
+            {
+              "elapsedMs": 5449,
+              "stage": "seekPaused",
+              "targetMs": 2000,
+              "positionMs": 2000
+            },
+            {
+              "elapsedMs": 7120,
+              "stage": "seekPaused",
+              "targetMs": 1250,
+              "positionMs": 1250
+            },
+            {
+              "elapsedMs": 7983,
+              "stage": "seekPaused",
+              "targetMs": 0,
+              "positionMs": 0
+            }
+          ],
+          "completed": {
+            "elapsedMs": 12950,
+            "stage": "completed",
+            "positionMs": 4034,
+            "requests": null
+          }
+        },
+        "final/http-mkv-avc-aac-no-cues-paused": {
+          "passed": true,
+          "elapsedMs": 13178,
+          "errors": [],
+          "markers": [
+            {
+              "elapsedMs": 2518,
+              "stage": "play",
+              "positionMs": 900,
+              "marker": 0,
+              "rgb": 16711680,
+              "waitedMs": 1568
+            },
+            {
+              "elapsedMs": 3394,
+              "stage": "play",
+              "positionMs": 1658,
+              "marker": 1,
+              "rgb": 58624,
+              "waitedMs": 721
+            },
+            {
+              "elapsedMs": 4463,
+              "stage": "play",
+              "positionMs": 2921,
+              "marker": 2,
+              "rgb": 2815,
+              "waitedMs": 790
+            },
+            {
+              "elapsedMs": 5462,
+              "stage": "play",
+              "positionMs": 3929,
+              "marker": 3,
+              "rgb": 16776959,
+              "waitedMs": 781
+            },
+            {
+              "elapsedMs": 7192,
+              "stage": "seek",
+              "positionMs": 2000,
+              "marker": 2,
+              "rgb": 3071,
+              "waitedMs": 1694
+            },
+            {
+              "elapsedMs": 8008,
+              "stage": "seek",
+              "positionMs": 1250,
+              "marker": 1,
+              "rgb": 58880,
+              "waitedMs": 779
+            },
+            {
+              "elapsedMs": 8841,
+              "stage": "seek",
+              "positionMs": 0,
+              "marker": 0,
+              "rgb": 16711680,
+              "waitedMs": 797
+            }
+          ],
+          "seekPaused": [
+            {
+              "elapsedMs": 5498,
+              "stage": "seekPaused",
+              "targetMs": 2000,
+              "positionMs": 2000
+            },
+            {
+              "elapsedMs": 7229,
+              "stage": "seekPaused",
+              "targetMs": 1250,
+              "positionMs": 1250
+            },
+            {
+              "elapsedMs": 8044,
+              "stage": "seekPaused",
+              "targetMs": 0,
+              "positionMs": 0
+            }
+          ],
+          "completed": {
+            "elapsedMs": 13025,
+            "stage": "completed",
+            "positionMs": 4035,
+            "requests": 3
+          }
+        },
+        "final/http-mp4-avc-aac-paused": {
+          "passed": true,
+          "elapsedMs": 13074,
+          "errors": [],
+          "markers": [
+            {
+              "elapsedMs": 2480,
+              "stage": "play",
+              "positionMs": 857,
+              "marker": 0,
+              "rgb": 16711680,
+              "waitedMs": 1590
+            },
+            {
+              "elapsedMs": 3358,
+              "stage": "play",
+              "positionMs": 1619,
+              "marker": 1,
+              "rgb": 58624,
+              "waitedMs": 692
+            },
+            {
+              "elapsedMs": 4418,
+              "stage": "play",
+              "positionMs": 2628,
+              "marker": 2,
+              "rgb": 2815,
+              "waitedMs": 750
+            },
+            {
+              "elapsedMs": 5472,
+              "stage": "play",
+              "positionMs": 3895,
+              "marker": 3,
+              "rgb": 16776959,
+              "waitedMs": 776
+            },
+            {
+              "elapsedMs": 7153,
+              "stage": "seek",
+              "positionMs": 2000,
+              "marker": 2,
+              "rgb": 2815,
+              "waitedMs": 1642
+            },
+            {
+              "elapsedMs": 7931,
+              "stage": "seek",
+              "positionMs": 1250,
+              "marker": 1,
+              "rgb": 58880,
+              "waitedMs": 742
+            },
+            {
+              "elapsedMs": 8742,
+              "stage": "seek",
+              "positionMs": 0,
+              "marker": 0,
+              "rgb": 16711680,
+              "waitedMs": 774
+            }
+          ],
+          "seekPaused": [
+            {
+              "elapsedMs": 5509,
+              "stage": "seekPaused",
+              "targetMs": 2000,
+              "positionMs": 2000
+            },
+            {
+              "elapsedMs": 7189,
+              "stage": "seekPaused",
+              "targetMs": 1250,
+              "positionMs": 1250
+            },
+            {
+              "elapsedMs": 7967,
+              "stage": "seekPaused",
+              "targetMs": 0,
+              "positionMs": 0
+            }
+          ],
+          "completed": {
+            "elapsedMs": 12926,
+            "stage": "completed",
+            "positionMs": 4033,
+            "requests": 3
+          }
+        },
+        "final/file-mp4-avc-aac-brief": {
+          "passed": true,
+          "elapsedMs": 12829,
+          "errors": [],
+          "markers": [
+            {
+              "elapsedMs": 2472,
+              "stage": "play",
+              "positionMs": 861,
+              "marker": 0,
+              "rgb": 16711680,
+              "waitedMs": 1571
+            },
+            {
+              "elapsedMs": 3355,
+              "stage": "play",
+              "positionMs": 1615,
+              "marker": 1,
+              "rgb": 58624,
+              "waitedMs": 728
+            },
+            {
+              "elapsedMs": 4354,
+              "stage": "play",
+              "positionMs": 2631,
+              "marker": 2,
+              "rgb": 2815,
+              "waitedMs": 720
+            },
+            {
+              "elapsedMs": 5476,
+              "stage": "play",
+              "positionMs": 3905,
+              "marker": 3,
+              "rgb": 16776959,
+              "waitedMs": 811
+            },
+            {
+              "elapsedMs": 6563,
+              "stage": "seek",
+              "positionMs": 2000,
+              "marker": 2,
+              "rgb": 2303,
+              "waitedMs": 860
+            },
+            {
+              "elapsedMs": 7579,
+              "stage": "seek",
+              "positionMs": 1258,
+              "marker": 1,
+              "rgb": 58624,
+              "waitedMs": 795
+            },
+            {
+              "elapsedMs": 8555,
+              "stage": "seek",
+              "positionMs": 0,
+              "marker": 0,
+              "rgb": 16711680,
+              "waitedMs": 747
+            }
+          ],
+          "seekPaused": [
+            {
+              "elapsedMs": 5703,
+              "stage": "seekPaused",
+              "targetMs": 2000,
+              "positionMs": 2000
+            },
+            {
+              "elapsedMs": 6783,
+              "stage": "seekPaused",
+              "targetMs": 1250,
+              "positionMs": 1258
+            },
+            {
+              "elapsedMs": 7807,
+              "stage": "seekPaused",
+              "targetMs": 0,
+              "positionMs": 0
+            }
+          ],
+          "completed": {
+            "elapsedMs": 12670,
+            "stage": "completed",
+            "positionMs": 4038,
+            "requests": null
+          }
+        },
+        "final/file-mkv-avc-aac-no-cues-brief": {
+          "passed": true,
+          "elapsedMs": 14338,
+          "errors": [],
+          "markers": [
+            {
+              "elapsedMs": 2481,
+              "stage": "play",
+              "positionMs": 949,
+              "marker": 0,
+              "rgb": 16711680,
+              "waitedMs": 1600
+            },
+            {
+              "elapsedMs": 3377,
+              "stage": "play",
+              "positionMs": 1715,
+              "marker": 1,
+              "rgb": 58624,
+              "waitedMs": 710
+            },
+            {
+              "elapsedMs": 4416,
+              "stage": "play",
+              "positionMs": 2735,
+              "marker": 2,
+              "rgb": 2815,
+              "waitedMs": 728
+            },
+            {
+              "elapsedMs": 6195,
+              "stage": "play",
+              "positionMs": 4051,
+              "marker": 3,
+              "rgb": 16776959,
+              "waitedMs": 1500
+            },
+            {
+              "elapsedMs": 8048,
+              "stage": "seek",
+              "positionMs": 2000,
+              "marker": 2,
+              "rgb": 2815,
+              "waitedMs": 1636
+            },
+            {
+              "elapsedMs": 9050,
+              "stage": "seek",
+              "positionMs": 1250,
+              "marker": 1,
+              "rgb": 58880,
+              "waitedMs": 776
+            },
+            {
+              "elapsedMs": 10048,
+              "stage": "seek",
+              "positionMs": 0,
+              "marker": 0,
+              "rgb": 16711680,
+              "waitedMs": 780
+            }
+          ],
+          "seekPaused": [
+            {
+              "elapsedMs": 6411,
+              "stage": "seekPaused",
+              "targetMs": 2000,
+              "positionMs": 2000
+            },
+            {
+              "elapsedMs": 8274,
+              "stage": "seekPaused",
+              "targetMs": 1250,
+              "positionMs": 1250
+            },
+            {
+              "elapsedMs": 9268,
+              "stage": "seekPaused",
+              "targetMs": 0,
+              "positionMs": 0
+            }
+          ],
+          "completed": {
+            "elapsedMs": 14192,
+            "stage": "completed",
+            "positionMs": 4031,
+            "requests": null
+          }
+        },
+        "final/http-mkv-avc-aac-no-cues-brief": {
+          "passed": true,
+          "elapsedMs": 13829,
+          "errors": [],
+          "markers": [
+            {
+              "elapsedMs": 2549,
+              "stage": "play",
+              "positionMs": 904,
+              "marker": 0,
+              "rgb": 16711680,
+              "waitedMs": 1579
+            },
+            {
+              "elapsedMs": 3474,
+              "stage": "play",
+              "positionMs": 1927,
+              "marker": 1,
+              "rgb": 58624,
+              "waitedMs": 769
+            },
+            {
+              "elapsedMs": 4448,
+              "stage": "play",
+              "positionMs": 2686,
+              "marker": 2,
+              "rgb": 2815,
+              "waitedMs": 725
+            },
+            {
+              "elapsedMs": 5558,
+              "stage": "play",
+              "positionMs": 3961,
+              "marker": 3,
+              "rgb": 16776959,
+              "waitedMs": 800
+            },
+            {
+              "elapsedMs": 7410,
+              "stage": "seek",
+              "positionMs": 2000,
+              "marker": 2,
+              "rgb": 3071,
+              "waitedMs": 1601
+            },
+            {
+              "elapsedMs": 8493,
+              "stage": "seek",
+              "positionMs": 1250,
+              "marker": 1,
+              "rgb": 58880,
+              "waitedMs": 842
+            },
+            {
+              "elapsedMs": 9571,
+              "stage": "seek",
+              "positionMs": 0,
+              "marker": 0,
+              "rgb": 16711680,
+              "waitedMs": 857
+            }
+          ],
+          "seekPaused": [
+            {
+              "elapsedMs": 5808,
+              "stage": "seekPaused",
+              "targetMs": 2000,
+              "positionMs": 2000
+            },
+            {
+              "elapsedMs": 7651,
+              "stage": "seekPaused",
+              "targetMs": 1250,
+              "positionMs": 1250
+            },
+            {
+              "elapsedMs": 8713,
+              "stage": "seekPaused",
+              "targetMs": 0,
+              "positionMs": 0
+            }
+          ],
+          "completed": {
+            "elapsedMs": 13682,
+            "stage": "completed",
+            "positionMs": 4040,
+            "requests": 4
+          }
+        },
+        "final/http-mp4-avc-aac-brief": {
+          "passed": true,
+          "elapsedMs": 12763,
+          "errors": [],
+          "markers": [
+            {
+              "elapsedMs": 2470,
+              "stage": "play",
+              "positionMs": 888,
+              "marker": 0,
+              "rgb": 16711680,
+              "waitedMs": 1544
+            },
+            {
+              "elapsedMs": 3428,
+              "stage": "play",
+              "positionMs": 1909,
+              "marker": 1,
+              "rgb": 58624,
+              "waitedMs": 772
+            },
+            {
+              "elapsedMs": 4467,
+              "stage": "play",
+              "positionMs": 2917,
+              "marker": 2,
+              "rgb": 3071,
+              "waitedMs": 791
+            },
+            {
+              "elapsedMs": 5549,
+              "stage": "play",
+              "positionMs": 3932,
+              "marker": 3,
+              "rgb": 16776959,
+              "waitedMs": 834
+            },
+            {
+              "elapsedMs": 6556,
+              "stage": "seek",
+              "positionMs": 2000,
+              "marker": 2,
+              "rgb": 2303,
+              "waitedMs": 774
+            },
+            {
+              "elapsedMs": 7545,
+              "stage": "seek",
+              "positionMs": 1258,
+              "marker": 1,
+              "rgb": 58624,
+              "waitedMs": 774
+            },
+            {
+              "elapsedMs": 8495,
+              "stage": "seek",
+              "positionMs": 0,
+              "marker": 0,
+              "rgb": 16711680,
+              "waitedMs": 729
+            }
+          ],
+          "seekPaused": [
+            {
+              "elapsedMs": 5782,
+              "stage": "seekPaused",
+              "targetMs": 2000,
+              "positionMs": 2000
+            },
+            {
+              "elapsedMs": 6771,
+              "stage": "seekPaused",
+              "targetMs": 1250,
+              "positionMs": 1258
+            },
+            {
+              "elapsedMs": 7766,
+              "stage": "seekPaused",
+              "targetMs": 0,
+              "positionMs": 0
+            }
+          ],
+          "completed": {
+            "elapsedMs": 12616,
+            "stage": "completed",
+            "positionMs": 4039,
+            "requests": 4
+          }
+        },
+        "final/abr-dash-normal": {
+          "passed": true,
+          "elapsedMs": 42047,
+          "errors": [],
+          "label": "dash-normal",
+          "profile": "down-and-recover-v1",
+          "profileSha256": "4e4f256c59465f4a573d6ab1c48f7a7571294638025088d0cddba9325f5032ea",
+          "serverClean": true,
+          "requests": 113,
+          "first3sRepeatedRequests": {},
+          "first3sRepeatedMediaBytes": 0,
+          "first3sInitRequests": 4,
+          "repeatedMediaBytes": 0,
+          "interrupted": 0,
+          "views": {
+            "320": 0,
+            "640": 0
+          },
+          "samples": 161,
+          "status": "completed",
+          "position": 40000,
+          "rebuffers": 0,
+          "waitMs": 0,
+          "changes": [
+            640,
+            320,
+            640
+          ],
+          "visible": 160,
+          "mismatches": 0
+        },
+        "final/abr-hls-normal": {
+          "passed": true,
+          "elapsedMs": 42095,
+          "errors": [],
+          "label": "hls-normal",
+          "profile": "down-and-recover-v1",
+          "profileSha256": "4e4f256c59465f4a573d6ab1c48f7a7571294638025088d0cddba9325f5032ea",
+          "serverClean": true,
+          "requests": 118,
+          "first3sRepeatedRequests": {},
+          "first3sRepeatedMediaBytes": 0,
+          "first3sInitRequests": 4,
+          "repeatedMediaBytes": 0,
+          "interrupted": 0,
+          "views": {
+            "320": 0,
+            "640": 0
+          },
+          "samples": 163,
+          "status": "completed",
+          "position": 40082,
+          "rebuffers": 0,
+          "waitMs": 0,
+          "changes": [
+            640,
+            320,
+            640
+          ],
+          "visible": 162,
+          "mismatches": 0
+        }
+      }
+    },
+    "window": {
+      "build": "window",
+      "absentBefore": true,
+      "absentAfter": true,
+      "scenarios": {
+        "window/abr-dash-fast": {
+          "passed": false,
+          "elapsedMs": 34432,
+          "errors": [
+            {
+              "elapsedMs": 34432,
+              "error": "StateError",
+              "stage": "switch",
+              "status": "completed",
+              "positionMs": 40000,
+              "code": null
+            }
+          ],
+          "label": "dash-fast",
+          "profile": "weak-repeat-disconnect-v1",
+          "profileSha256": "38fdd6131e1199eeee1016ef3c0b132559b0d10f35852418092ff3e5d74245ff",
+          "serverClean": true,
+          "requests": 116,
+          "first3sRepeatedRequests": {},
+          "first3sRepeatedMediaBytes": 0,
+          "first3sInitRequests": 4,
+          "repeatedMediaBytes": 0,
+          "interrupted": 4,
+          "views": {
+            "320": 0,
+            "640": 0
+          },
+          "disconnects": [
+            2,
+            2
+          ],
+          "lowFirstRequestMs": 2581,
+          "beforeLimit": 780684,
+          "earlyMaxBufferMs": 13450,
+          "secondDipMinMs": 2486,
+          "samples": 130,
+          "status": "completed",
+          "position": 40000,
+          "rebuffers": 0,
+          "waitMs": 0,
+          "changes": [
+            640,
+            320,
+            640,
+            320,
+            640
+          ],
+          "visible": 128,
+          "mismatches": 0
+        },
+        "window/abr-dash-fast-again": {
+          "passed": false,
+          "elapsedMs": 34437,
+          "errors": [
+            {
+              "elapsedMs": 34437,
+              "error": "StateError",
+              "stage": "switch",
+              "status": "completed",
+              "positionMs": 40000,
+              "code": null
+            }
+          ],
+          "label": "dash-fast-again-fast",
+          "profile": "weak-repeat-disconnect-v1",
+          "profileSha256": "38fdd6131e1199eeee1016ef3c0b132559b0d10f35852418092ff3e5d74245ff",
+          "serverClean": true,
+          "requests": 121,
+          "first3sRepeatedRequests": {},
+          "first3sRepeatedMediaBytes": 0,
+          "first3sInitRequests": 4,
+          "repeatedMediaBytes": 0,
+          "interrupted": 8,
+          "views": {
+            "320": 0,
+            "640": 0
+          },
+          "disconnects": [
+            4,
+            4
+          ],
+          "lowFirstRequestMs": 2533,
+          "beforeLimit": 758367,
+          "earlyMaxBufferMs": 12410,
+          "secondDipMinMs": 1823,
+          "samples": 130,
+          "status": "completed",
+          "position": 40000,
+          "rebuffers": 0,
+          "waitMs": 0,
+          "changes": [
+            640,
+            320,
+            640,
+            320,
+            640
+          ],
+          "visible": 128,
+          "mismatches": 0
+        },
+        "window/file-mp4-avc-aac-paused": {
+          "passed": true,
+          "elapsedMs": 13079,
+          "errors": [],
+          "markers": [
+            {
+              "elapsedMs": 2625,
+              "stage": "play",
+              "positionMs": 885,
+              "marker": 0,
+              "rgb": 16711680,
+              "waitedMs": 1763
+            },
+            {
+              "elapsedMs": 3473,
+              "stage": "play",
+              "positionMs": 1898,
+              "marker": 1,
+              "rgb": 58624,
+              "waitedMs": 818
+            },
+            {
+              "elapsedMs": 4454,
+              "stage": "play",
+              "positionMs": 2916,
+              "marker": 2,
+              "rgb": 2815,
+              "waitedMs": 795
+            },
+            {
+              "elapsedMs": 5480,
+              "stage": "play",
+              "positionMs": 3939,
+              "marker": 3,
+              "rgb": 16776959,
+              "waitedMs": 809
+            },
+            {
+              "elapsedMs": 7104,
+              "stage": "seek",
+              "positionMs": 2000,
+              "marker": 2,
+              "rgb": 2815,
+              "waitedMs": 1588
+            },
+            {
+              "elapsedMs": 7899,
+              "stage": "seek",
+              "positionMs": 1250,
+              "marker": 1,
+              "rgb": 58880,
+              "waitedMs": 758
+            },
+            {
+              "elapsedMs": 8718,
+              "stage": "seek",
+              "positionMs": 0,
+              "marker": 0,
+              "rgb": 16711680,
+              "waitedMs": 784
+            }
+          ],
+          "seekPaused": [
+            {
+              "elapsedMs": 5516,
+              "stage": "seekPaused",
+              "targetMs": 2000,
+              "positionMs": 2000
+            },
+            {
+              "elapsedMs": 7140,
+              "stage": "seekPaused",
+              "targetMs": 1250,
+              "positionMs": 1250
+            },
+            {
+              "elapsedMs": 7934,
+              "stage": "seekPaused",
+              "targetMs": 0,
+              "positionMs": 0
+            }
+          ],
+          "completed": {
+            "elapsedMs": 12932,
+            "stage": "completed",
+            "positionMs": 4040,
+            "requests": null
+          }
+        },
+        "window/abr-hls-fast": {
+          "passed": false,
+          "elapsedMs": 34095,
+          "errors": [
+            {
+              "elapsedMs": 34095,
+              "error": "StateError",
+              "stage": "switch",
+              "status": "completed",
+              "positionMs": 40107,
+              "code": null
+            }
+          ],
+          "label": "hls-fast",
+          "profile": "weak-repeat-disconnect-v1",
+          "profileSha256": "38fdd6131e1199eeee1016ef3c0b132559b0d10f35852418092ff3e5d74245ff",
+          "serverClean": true,
+          "requests": 124,
+          "first3sRepeatedRequests": {},
+          "first3sRepeatedMediaBytes": 0,
+          "first3sInitRequests": 6,
+          "repeatedMediaBytes": 0,
+          "interrupted": 4,
+          "views": {
+            "320": 0,
+            "640": 0
+          },
+          "disconnects": [
+            2,
+            2
+          ],
+          "lowFirstRequestMs": 480,
+          "beforeLimit": 910058,
+          "earlyMaxBufferMs": 13898,
+          "secondDipMinMs": 1830,
+          "samples": 131,
+          "status": "completed",
+          "position": 40107,
+          "rebuffers": 0,
+          "waitMs": 0,
+          "changes": [
+            320,
+            640,
+            320,
+            640
+          ],
+          "visible": 130,
+          "mismatches": 0
+        },
+        "window/file-mkv-avc-aac-no-cues-paused": {
+          "passed": true,
+          "elapsedMs": 13102,
+          "errors": [],
+          "markers": [
+            {
+              "elapsedMs": 2480,
+              "stage": "play",
+              "positionMs": 853,
+              "marker": 0,
+              "rgb": 16711680,
+              "waitedMs": 1562
+            },
+            {
+              "elapsedMs": 3398,
+              "stage": "play",
+              "positionMs": 1866,
+              "marker": 1,
+              "rgb": 58624,
+              "waitedMs": 763
+            },
+            {
+              "elapsedMs": 4385,
+              "stage": "play",
+              "positionMs": 2631,
+              "marker": 2,
+              "rgb": 2815,
+              "waitedMs": 706
+            },
+            {
+              "elapsedMs": 5494,
+              "stage": "play",
+              "positionMs": 3894,
+              "marker": 3,
+              "rgb": 16776959,
+              "waitedMs": 829
+            },
+            {
+              "elapsedMs": 7111,
+              "stage": "seek",
+              "positionMs": 2000,
+              "marker": 2,
+              "rgb": 2815,
+              "waitedMs": 1579
+            },
+            {
+              "elapsedMs": 7887,
+              "stage": "seek",
+              "positionMs": 1250,
+              "marker": 1,
+              "rgb": 58880,
+              "waitedMs": 739
+            },
+            {
+              "elapsedMs": 8735,
+              "stage": "seek",
+              "positionMs": 0,
+              "marker": 0,
+              "rgb": 16711680,
+              "waitedMs": 812
+            }
+          ],
+          "seekPaused": [
+            {
+              "elapsedMs": 5532,
+              "stage": "seekPaused",
+              "targetMs": 2000,
+              "positionMs": 2000
+            },
+            {
+              "elapsedMs": 7148,
+              "stage": "seekPaused",
+              "targetMs": 1250,
+              "positionMs": 1250
+            },
+            {
+              "elapsedMs": 7923,
+              "stage": "seekPaused",
+              "targetMs": 0,
+              "positionMs": 0
+            }
+          ],
+          "completed": {
+            "elapsedMs": 12951,
+            "stage": "completed",
+            "positionMs": 4035,
+            "requests": null
+          }
+        },
+        "window/http-mkv-avc-aac-no-cues-paused": {
+          "passed": true,
+          "elapsedMs": 13258,
+          "errors": [],
+          "markers": [
+            {
+              "elapsedMs": 2477,
+              "stage": "play",
+              "positionMs": 872,
+              "marker": 0,
+              "rgb": 16711680,
+              "waitedMs": 1541
+            },
+            {
+              "elapsedMs": 3355,
+              "stage": "play",
+              "positionMs": 1639,
+              "marker": 1,
+              "rgb": 58624,
+              "waitedMs": 724
+            },
+            {
+              "elapsedMs": 4369,
+              "stage": "play",
+              "positionMs": 2651,
+              "marker": 2,
+              "rgb": 2815,
+              "waitedMs": 704
+            },
+            {
+              "elapsedMs": 5482,
+              "stage": "play",
+              "positionMs": 3921,
+              "marker": 3,
+              "rgb": 16776959,
+              "waitedMs": 803
+            },
+            {
+              "elapsedMs": 7194,
+              "stage": "seek",
+              "positionMs": 2000,
+              "marker": 2,
+              "rgb": 3071,
+              "waitedMs": 1672
+            },
+            {
+              "elapsedMs": 8063,
+              "stage": "seek",
+              "positionMs": 1250,
+              "marker": 1,
+              "rgb": 58880,
+              "waitedMs": 832
+            },
+            {
+              "elapsedMs": 8867,
+              "stage": "seek",
+              "positionMs": 0,
+              "marker": 0,
+              "rgb": 16711680,
+              "waitedMs": 768
+            }
+          ],
+          "seekPaused": [
+            {
+              "elapsedMs": 5522,
+              "stage": "seekPaused",
+              "targetMs": 2000,
+              "positionMs": 2000
+            },
+            {
+              "elapsedMs": 7230,
+              "stage": "seekPaused",
+              "targetMs": 1250,
+              "positionMs": 1250
+            },
+            {
+              "elapsedMs": 8099,
+              "stage": "seekPaused",
+              "targetMs": 0,
+              "positionMs": 0
+            }
+          ],
+          "completed": {
+            "elapsedMs": 13084,
+            "stage": "completed",
+            "positionMs": 4041,
+            "requests": 3
+          }
+        },
+        "window/http-mp4-avc-aac-paused": {
+          "passed": true,
+          "elapsedMs": 13119,
+          "errors": [],
+          "markers": [
+            {
+              "elapsedMs": 2440,
+              "stage": "play",
+              "positionMs": 881,
+              "marker": 0,
+              "rgb": 16711680,
+              "waitedMs": 1490
+            },
+            {
+              "elapsedMs": 3433,
+              "stage": "play",
+              "positionMs": 1643,
+              "marker": 1,
+              "rgb": 58624,
+              "waitedMs": 745
+            },
+            {
+              "elapsedMs": 4467,
+              "stage": "play",
+              "positionMs": 2903,
+              "marker": 2,
+              "rgb": 2815,
+              "waitedMs": 755
+            },
+            {
+              "elapsedMs": 5492,
+              "stage": "play",
+              "positionMs": 3925,
+              "marker": 3,
+              "rgb": 16776959,
+              "waitedMs": 776
+            },
+            {
+              "elapsedMs": 7199,
+              "stage": "seek",
+              "positionMs": 2000,
+              "marker": 2,
+              "rgb": 3071,
+              "waitedMs": 1668
+            },
+            {
+              "elapsedMs": 7995,
+              "stage": "seek",
+              "positionMs": 1250,
+              "marker": 1,
+              "rgb": 58880,
+              "waitedMs": 761
+            },
+            {
+              "elapsedMs": 8770,
+              "stage": "seek",
+              "positionMs": 0,
+              "marker": 0,
+              "rgb": 16711680,
+              "waitedMs": 739
+            }
+          ],
+          "seekPaused": [
+            {
+              "elapsedMs": 5530,
+              "stage": "seekPaused",
+              "targetMs": 2000,
+              "positionMs": 2000
+            },
+            {
+              "elapsedMs": 7234,
+              "stage": "seekPaused",
+              "targetMs": 1250,
+              "positionMs": 1250
+            },
+            {
+              "elapsedMs": 8031,
+              "stage": "seekPaused",
+              "targetMs": 0,
+              "positionMs": 0
+            }
+          ],
+          "completed": {
+            "elapsedMs": 12966,
+            "stage": "completed",
+            "positionMs": 4033,
+            "requests": 3
+          }
+        },
+        "window/abr-dash-normal": {
+          "passed": true,
+          "elapsedMs": 41949,
+          "errors": [],
+          "label": "dash-normal",
+          "profile": "down-and-recover-v1",
+          "profileSha256": "4e4f256c59465f4a573d6ab1c48f7a7571294638025088d0cddba9325f5032ea",
+          "serverClean": true,
+          "requests": 113,
+          "first3sRepeatedRequests": {},
+          "first3sRepeatedMediaBytes": 0,
+          "first3sInitRequests": 4,
+          "repeatedMediaBytes": 0,
+          "interrupted": 0,
+          "views": {
+            "320": 0,
+            "640": 0
+          },
+          "samples": 161,
+          "status": "completed",
+          "position": 40000,
+          "rebuffers": 0,
+          "waitMs": 0,
+          "changes": [
+            640,
+            320,
+            640
+          ],
+          "visible": 160,
+          "mismatches": 0
+        }
+      }
+    },
+    "stable": {
+      "build": "stable",
+      "absentBefore": true,
+      "absentAfter": true,
+      "scenarios": {
+        "stable/abr-dash-fast": {
+          "passed": true,
+          "elapsedMs": 34398,
+          "errors": [],
+          "label": "dash-fast",
+          "profile": "weak-repeat-disconnect-v1",
+          "profileSha256": "38fdd6131e1199eeee1016ef3c0b132559b0d10f35852418092ff3e5d74245ff",
+          "serverClean": true,
+          "requests": 120,
+          "first3sRepeatedRequests": {},
+          "first3sRepeatedMediaBytes": 0,
+          "first3sInitRequests": 4,
+          "repeatedMediaBytes": 0,
+          "interrupted": 8,
+          "views": {
+            "320": 0,
+            "640": 0
+          },
+          "disconnects": [
+            4,
+            4
+          ],
+          "lowFirstRequestMs": 2482,
+          "beforeLimit": 780684,
+          "earlyMaxBufferMs": 13333,
+          "secondDipMinMs": 2457,
+          "samples": 130,
+          "status": "completed",
+          "position": 40000,
+          "rebuffers": 0,
+          "waitMs": 0,
+          "changes": [
+            640,
+            320,
+            640
+          ],
+          "visible": 127,
+          "mismatches": 0
+        },
+        "stable/abr-hls-fast": {
+          "passed": true,
+          "elapsedMs": 34115,
+          "errors": [],
+          "label": "hls-fast",
+          "profile": "weak-repeat-disconnect-v1",
+          "profileSha256": "38fdd6131e1199eeee1016ef3c0b132559b0d10f35852418092ff3e5d74245ff",
+          "serverClean": true,
+          "requests": 124,
+          "first3sRepeatedRequests": {},
+          "first3sRepeatedMediaBytes": 0,
+          "first3sInitRequests": 4,
+          "repeatedMediaBytes": 0,
+          "interrupted": 6,
+          "views": {
+            "320": 0,
+            "640": 0
+          },
+          "disconnects": [
+            4,
+            2
+          ],
+          "lowFirstRequestMs": 8956,
+          "beforeLimit": 1170780,
+          "earlyMaxBufferMs": 12749,
+          "secondDipMinMs": 1734,
+          "samples": 131,
+          "status": "completed",
+          "position": 40103,
+          "rebuffers": 0,
+          "waitMs": 0,
+          "changes": [
+            640,
+            320,
+            640
+          ],
+          "visible": 130,
+          "mismatches": 0
+        },
+        "stable/file-mp4-avc-aac-paused": {
+          "passed": true,
+          "elapsedMs": 13221,
+          "errors": [],
+          "markers": [
+            {
+              "elapsedMs": 2131,
+              "stage": "play",
+              "positionMs": 284,
+              "marker": 0,
+              "rgb": 16711680,
+              "waitedMs": 1097
+            },
+            {
+              "elapsedMs": 3462,
+              "stage": "play",
+              "positionMs": 1806,
+              "marker": 1,
+              "rgb": 58624,
+              "waitedMs": 770
+            },
+            {
+              "elapsedMs": 4529,
+              "stage": "play",
+              "positionMs": 2821,
+              "marker": 2,
+              "rgb": 2815,
+              "waitedMs": 851
+            },
+            {
+              "elapsedMs": 5487,
+              "stage": "play",
+              "positionMs": 3833,
+              "marker": 3,
+              "rgb": 16776959,
+              "waitedMs": 770
+            },
+            {
+              "elapsedMs": 7202,
+              "stage": "seek",
+              "positionMs": 2000,
+              "marker": 2,
+              "rgb": 3071,
+              "waitedMs": 1676
+            },
+            {
+              "elapsedMs": 8066,
+              "stage": "seek",
+              "positionMs": 1250,
+              "marker": 1,
+              "rgb": 58880,
+              "waitedMs": 827
+            },
+            {
+              "elapsedMs": 8879,
+              "stage": "seek",
+              "positionMs": 0,
+              "marker": 0,
+              "rgb": 16711680,
+              "waitedMs": 775
+            }
+          ],
+          "seekPaused": [
+            {
+              "elapsedMs": 5525,
+              "stage": "seekPaused",
+              "targetMs": 2000,
+              "positionMs": 2000
+            },
+            {
+              "elapsedMs": 7239,
+              "stage": "seekPaused",
+              "targetMs": 1250,
+              "positionMs": 1250
+            },
+            {
+              "elapsedMs": 8103,
+              "stage": "seekPaused",
+              "targetMs": 0,
+              "positionMs": 0
+            }
+          ],
+          "completed": {
+            "elapsedMs": 13065,
+            "stage": "completed",
+            "positionMs": 4033,
+            "requests": null
+          }
+        },
+        "stable/file-mp4-avc-aac-brief": {
+          "passed": true,
+          "elapsedMs": 12653,
+          "errors": [],
+          "markers": [
+            {
+              "elapsedMs": 2537,
+              "stage": "play",
+              "positionMs": 1100,
+              "marker": 0,
+              "rgb": 16711680,
+              "waitedMs": 1747
+            },
+            {
+              "elapsedMs": 3382,
+              "stage": "play",
+              "positionMs": 1857,
+              "marker": 1,
+              "rgb": 58624,
+              "waitedMs": 844
+            },
+            {
+              "elapsedMs": 4239,
+              "stage": "play",
+              "positionMs": 2630,
+              "marker": 2,
+              "rgb": 2815,
+              "waitedMs": 733
+            },
+            {
+              "elapsedMs": 5281,
+              "stage": "play",
+              "positionMs": 3896,
+              "marker": 3,
+              "rgb": 16776959,
+              "waitedMs": 763
+            },
+            {
+              "elapsedMs": 6395,
+              "stage": "seek",
+              "positionMs": 2000,
+              "marker": 2,
+              "rgb": 2303,
+              "waitedMs": 857
+            },
+            {
+              "elapsedMs": 7430,
+              "stage": "seek",
+              "positionMs": 1258,
+              "marker": 1,
+              "rgb": 58624,
+              "waitedMs": 812
+            },
+            {
+              "elapsedMs": 8422,
+              "stage": "seek",
+              "positionMs": 0,
+              "marker": 0,
+              "rgb": 16711680,
+              "waitedMs": 777
+            }
+          ],
+          "seekPaused": [
+            {
+              "elapsedMs": 5537,
+              "stage": "seekPaused",
+              "targetMs": 2000,
+              "positionMs": 2000
+            },
+            {
+              "elapsedMs": 6618,
+              "stage": "seekPaused",
+              "targetMs": 1250,
+              "positionMs": 1258
+            },
+            {
+              "elapsedMs": 7645,
+              "stage": "seekPaused",
+              "targetMs": 0,
+              "positionMs": 0
+            }
+          ],
+          "completed": {
+            "elapsedMs": 12510,
+            "stage": "completed",
+            "positionMs": 4040,
+            "requests": null
+          }
+        },
+        "stable/abr-dash-fast-again": {
+          "passed": true,
+          "elapsedMs": 34369,
+          "errors": [],
+          "label": "dash-fast-again-fast",
+          "profile": "weak-repeat-disconnect-v1",
+          "profileSha256": "38fdd6131e1199eeee1016ef3c0b132559b0d10f35852418092ff3e5d74245ff",
+          "serverClean": true,
+          "requests": 118,
+          "first3sRepeatedRequests": {},
+          "first3sRepeatedMediaBytes": 0,
+          "first3sInitRequests": 4,
+          "repeatedMediaBytes": 0,
+          "interrupted": 6,
+          "views": {
+            "320": 0,
+            "640": 0
+          },
+          "disconnects": [
+            2,
+            4
+          ],
+          "lowFirstRequestMs": 2449,
+          "beforeLimit": 783756,
+          "earlyMaxBufferMs": 13825,
+          "secondDipMinMs": 3065,
+          "samples": 130,
+          "status": "completed",
+          "position": 40000,
+          "rebuffers": 0,
+          "waitMs": 0,
+          "changes": [
+            640,
+            320,
+            640
+          ],
+          "visible": 127,
+          "mismatches": 0
+        },
+        "stable/abr-hls-fast-again": {
+          "passed": true,
+          "elapsedMs": 34057,
+          "errors": [],
+          "label": "hls-fast-again-fast",
+          "profile": "weak-repeat-disconnect-v1",
+          "profileSha256": "38fdd6131e1199eeee1016ef3c0b132559b0d10f35852418092ff3e5d74245ff",
+          "serverClean": true,
+          "requests": 124,
+          "first3sRepeatedRequests": {},
+          "first3sRepeatedMediaBytes": 0,
+          "first3sInitRequests": 4,
+          "repeatedMediaBytes": 0,
+          "interrupted": 6,
+          "views": {
+            "320": 0,
+            "640": 0
+          },
+          "disconnects": [
+            4,
+            2
+          ],
+          "lowFirstRequestMs": 8789,
+          "beforeLimit": 1170780,
+          "earlyMaxBufferMs": 12802,
+          "secondDipMinMs": 1856,
+          "samples": 131,
+          "status": "completed",
+          "position": 40112,
+          "rebuffers": 0,
+          "waitMs": 0,
+          "changes": [
+            640,
+            320,
+            640
+          ],
+          "visible": 130,
+          "mismatches": 0
+        },
+        "stable/file-mkv-avc-aac-no-cues-paused": {
+          "passed": true,
+          "elapsedMs": 13231,
+          "errors": [],
+          "markers": [
+            {
+              "elapsedMs": 2478,
+              "stage": "play",
+              "positionMs": 819,
+              "marker": 0,
+              "rgb": 16711680,
+              "waitedMs": 1588
+            },
+            {
+              "elapsedMs": 3457,
+              "stage": "play",
+              "positionMs": 1826,
+              "marker": 1,
+              "rgb": 58624,
+              "waitedMs": 792
+            },
+            {
+              "elapsedMs": 4374,
+              "stage": "play",
+              "positionMs": 2594,
+              "marker": 2,
+              "rgb": 2815,
+              "waitedMs": 700
+            },
+            {
+              "elapsedMs": 5563,
+              "stage": "play",
+              "positionMs": 3864,
+              "marker": 3,
+              "rgb": 16776959,
+              "waitedMs": 878
+            },
+            {
+              "elapsedMs": 7218,
+              "stage": "seek",
+              "positionMs": 2000,
+              "marker": 2,
+              "rgb": 2815,
+              "waitedMs": 1615
+            },
+            {
+              "elapsedMs": 8065,
+              "stage": "seek",
+              "positionMs": 1250,
+              "marker": 1,
+              "rgb": 58880,
+              "waitedMs": 812
+            },
+            {
+              "elapsedMs": 8878,
+              "stage": "seek",
+              "positionMs": 0,
+              "marker": 0,
+              "rgb": 16711680,
+              "waitedMs": 777
+            }
+          ],
+          "seekPaused": [
+            {
+              "elapsedMs": 5602,
+              "stage": "seekPaused",
+              "targetMs": 2000,
+              "positionMs": 2000
+            },
+            {
+              "elapsedMs": 7252,
+              "stage": "seekPaused",
+              "targetMs": 1250,
+              "positionMs": 1250
+            },
+            {
+              "elapsedMs": 8101,
+              "stage": "seekPaused",
+              "targetMs": 0,
+              "positionMs": 0
+            }
+          ],
+          "completed": {
+            "elapsedMs": 13090,
+            "stage": "completed",
+            "positionMs": 4036,
+            "requests": null
+          }
+        },
+        "stable/http-mkv-avc-aac-no-cues-paused": {
+          "passed": true,
+          "elapsedMs": 13219,
+          "errors": [],
+          "markers": [
+            {
+              "elapsedMs": 2599,
+              "stage": "play",
+              "positionMs": 872,
+              "marker": 0,
+              "rgb": 16711680,
+              "waitedMs": 1654
+            },
+            {
+              "elapsedMs": 3386,
+              "stage": "play",
+              "positionMs": 1639,
+              "marker": 1,
+              "rgb": 58624,
+              "waitedMs": 725
+            },
+            {
+              "elapsedMs": 4409,
+              "stage": "play",
+              "positionMs": 2661,
+              "marker": 2,
+              "rgb": 2815,
+              "waitedMs": 711
+            },
+            {
+              "elapsedMs": 5541,
+              "stage": "play",
+              "positionMs": 3920,
+              "marker": 3,
+              "rgb": 16776959,
+              "waitedMs": 852
+            },
+            {
+              "elapsedMs": 7184,
+              "stage": "seek",
+              "positionMs": 2000,
+              "marker": 2,
+              "rgb": 2815,
+              "waitedMs": 1603
+            },
+            {
+              "elapsedMs": 8059,
+              "stage": "seek",
+              "positionMs": 1250,
+              "marker": 1,
+              "rgb": 58880,
+              "waitedMs": 839
+            },
+            {
+              "elapsedMs": 8863,
+              "stage": "seek",
+              "positionMs": 0,
+              "marker": 0,
+              "rgb": 16711680,
+              "waitedMs": 766
+            }
+          ],
+          "seekPaused": [
+            {
+              "elapsedMs": 5580,
+              "stage": "seekPaused",
+              "targetMs": 2000,
+              "positionMs": 2000
+            },
+            {
+              "elapsedMs": 7219,
+              "stage": "seekPaused",
+              "targetMs": 1250,
+              "positionMs": 1250
+            },
+            {
+              "elapsedMs": 8096,
+              "stage": "seekPaused",
+              "targetMs": 0,
+              "positionMs": 0
+            }
+          ],
+          "completed": {
+            "elapsedMs": 13046,
+            "stage": "completed",
+            "positionMs": 4032,
+            "requests": 4
+          }
+        },
+        "stable/http-mp4-avc-aac-paused": {
+          "passed": true,
+          "elapsedMs": 13076,
+          "errors": [],
+          "markers": [
+            {
+              "elapsedMs": 2485,
+              "stage": "play",
+              "positionMs": 901,
+              "marker": 0,
+              "rgb": 16711680,
+              "waitedMs": 1545
+            },
+            {
+              "elapsedMs": 3361,
+              "stage": "play",
+              "positionMs": 1661,
+              "marker": 1,
+              "rgb": 58624,
+              "waitedMs": 720
+            },
+            {
+              "elapsedMs": 4409,
+              "stage": "play",
+              "positionMs": 2934,
+              "marker": 2,
+              "rgb": 2815,
+              "waitedMs": 769
+            },
+            {
+              "elapsedMs": 5404,
+              "stage": "play",
+              "positionMs": 3693,
+              "marker": 3,
+              "rgb": 16776959,
+              "waitedMs": 747
+            },
+            {
+              "elapsedMs": 7070,
+              "stage": "seek",
+              "positionMs": 2000,
+              "marker": 2,
+              "rgb": 3071,
+              "waitedMs": 1629
+            },
+            {
+              "elapsedMs": 7920,
+              "stage": "seek",
+              "positionMs": 1250,
+              "marker": 1,
+              "rgb": 58880,
+              "waitedMs": 814
+            },
+            {
+              "elapsedMs": 8695,
+              "stage": "seek",
+              "positionMs": 0,
+              "marker": 0,
+              "rgb": 16711680,
+              "waitedMs": 737
+            }
+          ],
+          "seekPaused": [
+            {
+              "elapsedMs": 5440,
+              "stage": "seekPaused",
+              "targetMs": 2000,
+              "positionMs": 2000
+            },
+            {
+              "elapsedMs": 7106,
+              "stage": "seekPaused",
+              "targetMs": 1250,
+              "positionMs": 1250
+            },
+            {
+              "elapsedMs": 7958,
+              "stage": "seekPaused",
+              "targetMs": 0,
+              "positionMs": 0
+            }
+          ],
+          "completed": {
+            "elapsedMs": 12913,
+            "stage": "completed",
+            "positionMs": 4034,
+            "requests": 3
+          }
+        },
+        "stable/file-mkv-avc-aac-no-cues-brief": {
+          "passed": true,
+          "elapsedMs": 13474,
+          "errors": [],
+          "markers": [
+            {
+              "elapsedMs": 2474,
+              "stage": "play",
+              "positionMs": 873,
+              "marker": 0,
+              "rgb": 16711680,
+              "waitedMs": 1606
+            },
+            {
+              "elapsedMs": 3306,
+              "stage": "play",
+              "positionMs": 1632,
+              "marker": 1,
+              "rgb": 58624,
+              "waitedMs": 708
+            },
+            {
+              "elapsedMs": 4343,
+              "stage": "play",
+              "positionMs": 2646,
+              "marker": 2,
+              "rgb": 2815,
+              "waitedMs": 726
+            },
+            {
+              "elapsedMs": 5461,
+              "stage": "play",
+              "positionMs": 3906,
+              "marker": 3,
+              "rgb": 16776959,
+              "waitedMs": 839
+            },
+            {
+              "elapsedMs": 7256,
+              "stage": "seek",
+              "positionMs": 2000,
+              "marker": 2,
+              "rgb": 2815,
+              "waitedMs": 1578
+            },
+            {
+              "elapsedMs": 8255,
+              "stage": "seek",
+              "positionMs": 1258,
+              "marker": 1,
+              "rgb": 58880,
+              "waitedMs": 776
+            },
+            {
+              "elapsedMs": 9244,
+              "stage": "seek",
+              "positionMs": 0,
+              "marker": 0,
+              "rgb": 16711680,
+              "waitedMs": 770
+            }
+          ],
+          "seekPaused": [
+            {
+              "elapsedMs": 5678,
+              "stage": "seekPaused",
+              "targetMs": 2000,
+              "positionMs": 2000
+            },
+            {
+              "elapsedMs": 7478,
+              "stage": "seekPaused",
+              "targetMs": 1250,
+              "positionMs": 1258
+            },
+            {
+              "elapsedMs": 8474,
+              "stage": "seekPaused",
+              "targetMs": 0,
+              "positionMs": 0
+            }
+          ],
+          "completed": {
+            "elapsedMs": 13331,
+            "stage": "completed",
+            "positionMs": 4038,
+            "requests": null
+          }
+        },
+        "stable/http-mkv-avc-aac-no-cues-brief": {
+          "passed": true,
+          "elapsedMs": 13641,
+          "errors": [],
+          "markers": [
+            {
+              "elapsedMs": 2584,
+              "stage": "play",
+              "positionMs": 922,
+              "marker": 0,
+              "rgb": 16711680,
+              "waitedMs": 1629
+            },
+            {
+              "elapsedMs": 3358,
+              "stage": "play",
+              "positionMs": 1684,
+              "marker": 1,
+              "rgb": 58624,
+              "waitedMs": 681
+            },
+            {
+              "elapsedMs": 4429,
+              "stage": "play",
+              "positionMs": 2708,
+              "marker": 2,
+              "rgb": 3071,
+              "waitedMs": 761
+            },
+            {
+              "elapsedMs": 5526,
+              "stage": "play",
+              "positionMs": 3969,
+              "marker": 3,
+              "rgb": 16776959,
+              "waitedMs": 818
+            },
+            {
+              "elapsedMs": 7302,
+              "stage": "seek",
+              "positionMs": 2000,
+              "marker": 2,
+              "rgb": 2815,
+              "waitedMs": 1543
+            },
+            {
+              "elapsedMs": 8341,
+              "stage": "seek",
+              "positionMs": 1250,
+              "marker": 1,
+              "rgb": 58880,
+              "waitedMs": 814
+            },
+            {
+              "elapsedMs": 9348,
+              "stage": "seek",
+              "positionMs": 0,
+              "marker": 0,
+              "rgb": 16711680,
+              "waitedMs": 790
+            }
+          ],
+          "seekPaused": [
+            {
+              "elapsedMs": 5757,
+              "stage": "seekPaused",
+              "targetMs": 2000,
+              "positionMs": 2000
+            },
+            {
+              "elapsedMs": 7527,
+              "stage": "seekPaused",
+              "targetMs": 1250,
+              "positionMs": 1250
+            },
+            {
+              "elapsedMs": 8558,
+              "stage": "seekPaused",
+              "targetMs": 0,
+              "positionMs": 0
+            }
+          ],
+          "completed": {
+            "elapsedMs": 13503,
+            "stage": "completed",
+            "positionMs": 4040,
+            "requests": 4
+          }
+        },
+        "stable/http-mp4-avc-aac-brief": {
+          "passed": true,
+          "elapsedMs": 12765,
+          "errors": [],
+          "markers": [
+            {
+              "elapsedMs": 2550,
+              "stage": "play",
+              "positionMs": 836,
+              "marker": 0,
+              "rgb": 16711680,
+              "waitedMs": 1557
+            },
+            {
+              "elapsedMs": 3422,
+              "stage": "play",
+              "positionMs": 1586,
+              "marker": 1,
+              "rgb": 58624,
+              "waitedMs": 747
+            },
+            {
+              "elapsedMs": 4375,
+              "stage": "play",
+              "positionMs": 2603,
+              "marker": 2,
+              "rgb": 2815,
+              "waitedMs": 705
+            },
+            {
+              "elapsedMs": 5493,
+              "stage": "play",
+              "positionMs": 3869,
+              "marker": 3,
+              "rgb": 16776959,
+              "waitedMs": 808
+            },
+            {
+              "elapsedMs": 6516,
+              "stage": "seek",
+              "positionMs": 2000,
+              "marker": 2,
+              "rgb": 2303,
+              "waitedMs": 803
+            },
+            {
+              "elapsedMs": 7485,
+              "stage": "seek",
+              "positionMs": 1258,
+              "marker": 1,
+              "rgb": 58624,
+              "waitedMs": 753
+            },
+            {
+              "elapsedMs": 8482,
+              "stage": "seek",
+              "positionMs": 0,
+              "marker": 0,
+              "rgb": 16711680,
+              "waitedMs": 769
+            }
+          ],
+          "seekPaused": [
+            {
+              "elapsedMs": 5712,
+              "stage": "seekPaused",
+              "targetMs": 2000,
+              "positionMs": 2000
+            },
+            {
+              "elapsedMs": 6731,
+              "stage": "seekPaused",
+              "targetMs": 1250,
+              "positionMs": 1258
+            },
+            {
+              "elapsedMs": 7712,
+              "stage": "seekPaused",
+              "targetMs": 0,
+              "positionMs": 0
+            }
+          ],
+          "completed": {
+            "elapsedMs": 12617,
+            "stage": "completed",
+            "positionMs": 4037,
+            "requests": 3
+          }
+        }
+      }
+    }
+  },
+  "fixtures": {
+    "assetCount": 165,
+    "durationSeconds": 40,
+    "fixedMissingAtMs": null,
+    "inventorySha256": "3d3e61983e28c6d661589138654708b3130eac1cf87ea4896bcf916940bf274e",
+    "manifestSha256": "ee00dce275ab3361397bc369a9e3af759efbf6226b5b350d258d0cb34501debb",
+    "periodCount": 10,
+    "sourceManifestSha256": "1c9d2979524b0d1939fc6f2eefd83694cc6b832172dd22c725d44e2b8b47edbe"
+  },
+  "markers": {
+    "mp4-avc-aac.mp4": "3be1bec9f93c98fe29bc9d725dc030fac22781acd792a5142ab6772bc8413e96",
+    "mkv-avc-aac-no-cues.mkv": "3b385143133b96604f8b108aa9e129eb96b46576a506d21e4abb51f29c4c3987"
+  },
+  "observations": {
+    "path": "docs/superpowers/reports/evidence/2026-12-25-android-mitv-seek/observations.jsonl.gz",
+    "sha256": "d729a5fe167207195b4d47ae5c072906910273e049c6938572a9181082dbbbbe",
+    "rows": 6003
+  }
+}

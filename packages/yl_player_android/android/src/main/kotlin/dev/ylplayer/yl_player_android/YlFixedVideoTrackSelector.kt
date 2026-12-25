@@ -36,6 +36,7 @@ internal fun ylAdaptiveFactory(maxBufferMs: Int, managedVod: Boolean = false): A
 @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 internal interface YlPeriodVideo : ExoTrackSelection {
     var precedingQuality: YlVideoQualityIdentity?
+    var buildRetryReserve: Boolean
 }
 
 // The default 25 s downgrade guard is unreachable on a short VOD buffer.
@@ -68,6 +69,7 @@ private class YlVodAdaptiveFactory(
             checkpoints, Clock.DEFAULT,
         ), YlPeriodVideo {
             override var precedingQuality: YlVideoQualityIdentity? = null
+            override var buildRetryReserve = false
             private var speed = 1f
             private var retained: Format? = null
             private var requiredBitrate = 0L
@@ -124,6 +126,7 @@ private class YlVodAdaptiveFactory(
                 playbackPositionUs: Long, bufferedDurationUs: Long, availableDurationUs: Long,
                 queue: List<MediaChunk>, mediaChunkIterators: Array<MediaChunkIterator>,
             ) {
+                if (speed <= 1f || playbackPositionUs >= 0) buildRetryReserve = false
                 // Media3 scales bandwidth for speed. Check the playout reserve in wall time too.
                 val full = bufferedDurationUs >= normalMs * 1_000L * speed.toDouble()
                 val boundary = if (precedingQuality != null && speed == 1f && bufferedDurationUs > 0 &&
@@ -194,9 +197,14 @@ private class YlVodAdaptiveFactory(
                 }
             }
 
-            override fun canSelectFormat(format: Format, trackBitrate: Int, effectiveBitrate: Long): Boolean =
-                super.canSelectFormat(format, trackBitrate, effectiveBitrate) ||
+            override fun canSelectFormat(format: Format, trackBitrate: Int, effectiveBitrate: Long): Boolean {
+                // Cover playout plus two retry windows while priming. Keep
+                // the same budget through this Period's init and media chunks:
+                // a full queue or fast init alone cannot sustain an upgrade.
+                if (buildRetryReserve) return super.canSelectFormat(format, trackBitrate, effectiveBitrate / 3)
+                return super.canSelectFormat(format, trackBitrate, effectiveBitrate) ||
                     (format === retained && effectiveBitrate >= requiredBitrate)
+            }
         }
     }
 }
