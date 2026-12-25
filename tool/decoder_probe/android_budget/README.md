@@ -464,7 +464,7 @@ Run one label per launch. Require a final `YL_PROFILE` record with
 | Label | Fixture and check |
 | --- | --- |
 | `file-ID`, `http-ID` | Each required, valid case ID in `format_matrix/cases.json`. Check RGBW, seeks to 2000, 1250 and 0 ms, selected audio and natural completion. |
-| `file-ID-paused`, `http-ID-paused` | Seek after RGBW and remain paused through the 2000, 1250 and 0 ms checks. Require blue, green and red respectively, paused state and ±300 ms at each marker, then resume to completion. |
+| `file-ID-paused`, `http-ID-paused` | Seek after RGBW and remain paused through the 2000, 1250 and 0 ms checks. Require blue, green and red respectively, paused state and ±300 ms at each marker, then resume to completion. For `avi-avc-mp3`, verify green at 2000 ms and add blue at 2100 ms before returning to 1250 and 0 ms. Its first blue frame occurs at 49/24 s. |
 | `file-ID-brief`, `http-ID-brief` | Repeat the same checks after requesting play for 130 ms and pausing again at each target. The delay measures command spacing, not frame time. |
 | `diagnostics` | HTTP 403, unsupported buffer policy before any candidate I/O, hardware-only AV1 on a software-only device, and truncated MP4. Check redaction, distinct diagnostic IDs and retained playback. |
 | `abr-PROTOCOL-PORT-normal`, `abr-PROTOCOL-PORT-fast` | Use `tool/playback_network/prepare_fixture.py` with 40 s and direct HLS control. Serve with `network_profile.py`, strong ETag and start on first GET. Protocol is `hls` or `dash`. Use `normal` for `down-and-recover-v1` and `fast` for `weak-repeat-disconnect-v1` at 1.25×. Require the exact width sequence 640 → 320 → 640 and zero rebuffers. |

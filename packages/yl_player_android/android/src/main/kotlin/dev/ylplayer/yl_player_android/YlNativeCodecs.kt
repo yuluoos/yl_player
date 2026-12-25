@@ -212,9 +212,9 @@ internal class YlPlatformVideoDecoder(
 
     val drained get() = reachedEos
 
-    // dav1d needs several inputs before the first picture. Pace decoded
-    // output instead of compressed packets. The same worker must keep feeding PCM.
-    fun pumpAv1(
+    // dav1d playback and paused MediaCodec seeks need multiple inputs before
+    // the first picture. Never block the worker that also feeds PCM.
+    fun pumpOutput(
         pending: ArrayDeque<YlNativePacket>, clockUs: Long, endOfInput: Boolean,
         normalSpeedNs: Long? = System.nanoTime(),
         preview: Boolean = false,
@@ -233,6 +233,10 @@ internal class YlPlatformVideoDecoder(
         }
         if (preview && rendered) return true
         if (heldOutput >= 0 || reachedEos || queuedEos || (pending.isEmpty() && !endOfInput)) return rendered
+        if (waitingForKeyFrame && pending.firstOrNull()?.keyFrame == false) {
+            pending.removeFirst()
+            return rendered
+        }
         val index = codec.dequeueInputBuffer(0)
         if (index < 0) return rendered
         when {
@@ -242,7 +246,8 @@ internal class YlPlatformVideoDecoder(
             }
             pending.isNotEmpty() -> {
                 val packet = pending.removeFirst()
-                submit(index, packet.data, packet.presentationTimeUs.coerceAtLeast(0),
+                waitingForKeyFrame = false
+                submit(index, packetBytes(packet), packet.presentationTimeUs.coerceAtLeast(0),
                     if (packet.keyFrame) MediaCodec.BUFFER_FLAG_KEY_FRAME else 0)
             }
             else -> {
@@ -265,6 +270,10 @@ internal class YlPlatformVideoDecoder(
         primedPacket = packet
     }
 
+    // AV1 low-overhead OBUs must never pass through NAL start-code rewriting.
+    private fun packetBytes(packet: YlNativePacket) =
+        if (av1 != null) packet.data else canonicalAnnexB(packet.data)
+
     fun consume(packet: YlNativePacket): Boolean {
         if (primedPacket === packet) {
             primedPacket = null
@@ -279,15 +288,14 @@ internal class YlPlatformVideoDecoder(
             rendered=queue(configuration,0,MediaCodec.BUFFER_FLAG_CODEC_CONFIG) || rendered
             resendConfiguration=false
         }
-        // AV1 low-overhead OBUs must never pass through NAL start-code rewriting.
-        val data = if (av1 != null) packet.data else canonicalAnnexB(packet.data)
-        return queue(data,packet.presentationTimeUs.coerceAtLeast(0),
+        return queue(packetBytes(packet),packet.presentationTimeUs.coerceAtLeast(0),
             if(packet.keyFrame) MediaCodec.BUFFER_FLAG_KEY_FRAME else 0) || rendered
     }
     /** Drain reordered output before publishing completion; cancellation remains bounded. */
     fun finish(): Boolean {
         if (reachedEos || waitingForKeyFrame) return false
-        var rendered=queue(byteArrayOf(),0,MediaCodec.BUFFER_FLAG_END_OF_STREAM)
+        // A paused preview near the tail may already have submitted EOS.
+        var rendered = !queuedEos && queue(byteArrayOf(), 0, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
         val deadline=System.nanoTime()+5_000_000_000L
         while (!reachedEos) {
             if (cancelled()) throw kotlinx.coroutines.CancellationException()
@@ -390,10 +398,9 @@ internal class YlPlatformVideoDecoder(
     fun flush(targetUs: Long = 0, seekFrameUs: Long = 0, durationUs: Long = -1) {
         // Android MediaCodec documents CSD loss on flush before first output.
         resendConfiguration = !observedOutput && configuration.isNotEmpty()
-        primedPacket = null
-        lastAv1ReleaseNs = null
         converter?.invalidateFrame()
-        codec.flush(); reachedEos=false; presentationFloorUs=targetUs
+        codec.flush()
+        resetCodecQueues(targetUs)
         seekCandidateFloorUs = when {
             seekFrameUs <= 0 -> Long.MAX_VALUE
             // Audio padding can extend the seek bar beyond the last video
@@ -404,7 +411,15 @@ internal class YlPlatformVideoDecoder(
             )
             else -> targetUs - seekFrameUs
         }
-        // flush invalidates all outstanding output indices.
+    }
+
+    // Both flush and stop invalidate the codec's slots and the submitted EOS.
+    private fun resetCodecQueues(targetUs: Long) {
+        primedPacket = null
+        lastAv1ReleaseNs = null
+        presentationFloorUs = targetUs
+        seekCandidateFloorUs = Long.MAX_VALUE
+        reachedEos = false
         heldOutput = -1
         seekOutput = -1
         queuedEos = false
@@ -425,15 +440,13 @@ internal class YlPlatformVideoDecoder(
         }
         // Stop disconnects the old buffer producer. Configure with fresh CSD on the
         // replacement surface, without allocating a second hardware decoder.
-        primedPacket = null
         started = false
         codec.stop()
         configureAndStart(surface)
-        reachedEos = false
+        resetCodecQueues(positionUs)
         observedOutput = false
         resendConfiguration = false
         waitingForKeyFrame = true
-        presentationFloorUs = positionUs
         return true
     }
     override fun close() {

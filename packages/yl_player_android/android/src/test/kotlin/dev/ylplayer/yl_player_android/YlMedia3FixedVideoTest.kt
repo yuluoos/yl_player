@@ -250,6 +250,30 @@ class YlMedia3FixedVideoTest {
             assertNull(core.snapshotRestorePoint().videoSelection.quality)
         }
 
+    @Test fun `paused progressive Mi TV seeks release the HEVC VP9 and AV1 tunnels before seeking`() {
+        for (codec in listOf("OMX.MS.HEVC.Decoder", "OMX.MS.VP9.Decoder", "OMX.MS.AV1.Decoder")) withCore { core, player, _ ->
+            core.field("active", true)
+            core.field("useMiTvPlatformRate", true)
+            core.field("tunnelingEnabled", true)
+            val selector = core.javaClass.getDeclaredField("trackSelector").apply { isAccessible = true }
+                .get(core) as YlFixedVideoTrackSelector
+            val builder = selector.buildUponParameters()
+            `when`(player.isCurrentMediaItemSeekable).thenReturn(true)
+            core.field("decoderName", "$codec.secure")
+            core.seekTo(1_000L)
+            core.field("decoderName", codec)
+            `when`(player.playWhenReady).thenReturn(true)
+            core.seekTo(1_250L)
+            verify(builder, never()).setTunnelingEnabled(false)
+            `when`(player.playWhenReady).thenReturn(false)
+            core.seekTo(2_000L)
+            val order = inOrder(builder, player)
+            order.verify(builder).setTunnelingEnabled(false)
+            order.verify(player).seekTo(2_000L)
+            verify(player, never()).play()
+        }
+    }
+
     @Test fun `only paused progressive Mi TV AVC leaves tunneling before a real seek`() = withCore { core, player, _ ->
         core.field("active", true)
         core.field("nativePresentation", true)

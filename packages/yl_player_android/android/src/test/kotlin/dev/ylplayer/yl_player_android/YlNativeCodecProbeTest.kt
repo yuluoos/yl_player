@@ -8,6 +8,7 @@ import android.media.MediaFormat
 import dev.ylplayer.yl_player_android.pigeon.AndroidDecoderPolicy
 import java.nio.ByteBuffer
 import kotlin.test.Test
+import kotlin.test.assertContentEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlin.test.assertEquals
@@ -123,6 +124,28 @@ class YlNativeCodecProbeTest {
         }
     }
 
+    @Test fun `paused preview after surface restart drops dependent packets and unlocks playback on sync`() {
+        withInitializedCodec("OMX.MS.HEVC.Decoder") { codec ->
+            YlPlatformVideoDecoder(stream, mock(Surface::class.java), "candidate", byteArrayOf(),
+                decoderPolicy = AndroidDecoderPolicy.HARDWARE_PREFERRED).use { decoder ->
+                `when`(codec.dequeueOutputBuffer(any(), anyLong())).thenReturn(MediaCodec.INFO_TRY_AGAIN_LATER)
+                `when`(codec.getInputBuffer(0)).thenReturn(ByteBuffer.allocate(8))
+                // EOS belonged to the old codec. It cannot block a seek on the new one.
+                decoder.pumpOutput(ArrayDeque(), 0, true, preview = true)
+                assertTrue(decoder.replaceSurface(mock(Surface::class.java)) { true })
+                val delta = YlNativePacket(0, byteArrayOf(1), 400, 400, 40, false)
+                val pending = ArrayDeque(listOf(delta, delta.copy(keyFrame = true)))
+                decoder.pumpOutput(pending, 0, false, preview = true)
+                assertEquals(1, pending.size)
+                verify(codec, never()).queueInputBuffer(0, 0, 1, 400, 0)
+                decoder.pumpOutput(pending, 0, false, preview = true)
+                verify(codec).queueInputBuffer(0, 0, 1, 400, MediaCodec.BUFFER_FLAG_KEY_FRAME)
+                decoder.consume(delta)
+                verify(codec).queueInputBuffer(0, 0, 1, 400, 0)
+            }
+        }
+    }
+
     @Test fun `failed legacy reconfigure releases codec without a direct surface retry`() {
         withInitializedCodec("OMX.MS.HEVC.Decoder") { codec ->
             val next = mock(Surface::class.java)
@@ -196,11 +219,34 @@ class YlNativeCodecProbeTest {
                 `when`(codec.dequeueOutputBuffer(any(), eq(0L))).thenReturn(4, MediaCodec.INFO_TRY_AGAIN_LATER)
                 `when`(codec.dequeueInputBuffer(0)).thenReturn(2)
                 `when`(codec.getInputBuffer(2)).thenReturn(ByteBuffer.allocate(8))
-                assertTrue(decoder.pumpAv1(pending, 0, false))
+                assertTrue(decoder.pumpOutput(pending, 0, false))
                 verify(codec).releaseOutputBuffer(4, true)
                 verify(codec).dequeueOutputBuffer(any(), eq(0L))
                 verify(codec).queueInputBuffer(2, 0, 1, 33_367L, 0)
                 assertTrue(pending.isEmpty())
+            }
+        }
+    }
+
+    @Test fun `paused hardware preview canonicalizes Annex B without sending end of input twice on resume`() {
+        withInitializedCodec("OMX.MS.HEVC.Decoder") { codec ->
+            YlPlatformVideoDecoder(stream, mock(Surface::class.java), "candidate", byteArrayOf(),
+                decoderPolicy = AndroidDecoderPolicy.HARDWARE_PREFERRED).use { decoder ->
+                val pending = ArrayDeque(listOf(YlNativePacket(0, byteArrayOf(0, 0, 1, 64), 0, 0, 40_000, true)))
+                val input = ByteBuffer.allocate(8)
+                `when`(codec.dequeueOutputBuffer(any(), eq(0L))).thenReturn(MediaCodec.INFO_TRY_AGAIN_LATER)
+                `when`(codec.dequeueInputBuffer(0)).thenReturn(2)
+                `when`(codec.getInputBuffer(2)).thenReturn(input)
+                assertFalse(decoder.pumpOutput(pending, 0, false, preview = true))
+                assertContentEquals(byteArrayOf(0, 0, 0, 1, 64), input.array().copyOf(input.position()))
+                assertFalse(decoder.pumpOutput(pending, 0, true, preview = true))
+                doAnswer {
+                    (it.arguments[0] as MediaCodec.BufferInfo).flags = MediaCodec.BUFFER_FLAG_END_OF_STREAM
+                    3
+                }.`when`(codec).dequeueOutputBuffer(any(), eq(0L))
+                assertFalse(decoder.finish())
+                verify(codec, never()).dequeueInputBuffer(5_000)
+                verify(codec).queueInputBuffer(2, 0, 0, 0, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
             }
         }
     }
@@ -224,16 +270,16 @@ class YlNativeCodecProbeTest {
                     polls
                 }.`when`(codec).dequeueOutputBuffer(any(), eq(0L))
                 decoder.flush(2_381_000L)
-                assertTrue(decoder.pumpAv1(pending, 2_381_000L, false, preview = true))
+                assertTrue(decoder.pumpOutput(pending, 2_381_000L, false, preview = true))
                 verify(codec).releaseOutputBuffer(1, false)
                 verify(codec).releaseOutputBuffer(2, true)
                 assertEquals(2, polls)
-                assertFalse(decoder.pumpAv1(pending, 2_381_000L, false))
+                assertFalse(decoder.pumpOutput(pending, 2_381_000L, false))
                 verify(codec, never()).releaseOutputBuffer(3, true)
-                assertTrue(decoder.pumpAv1(pending, 2_433_000L, false))
+                assertTrue(decoder.pumpOutput(pending, 2_433_000L, false))
                 assertEquals(listOf(2_400_000L, 2_433_000L), shown)
                 decoder.flush(2_450_000L)
-                assertTrue(decoder.pumpAv1(pending, 2_450_000L, true, preview = true))
+                assertTrue(decoder.pumpOutput(pending, 2_450_000L, true, preview = true))
                 assertEquals(4, polls)
                 assertEquals(2_467_000L, shown.last())
             }
@@ -259,15 +305,15 @@ class YlNativeCodecProbeTest {
                     }
                 }.`when`(codec).dequeueOutputBuffer(any(), eq(0L))
                 decoder.flush(11_999_000)
-                assertFalse(decoder.pumpAv1(ArrayDeque(), 11_999_000, false, preview = true))
+                assertFalse(decoder.pumpOutput(ArrayDeque(), 11_999_000, false, preview = true))
                 verify(codec).releaseOutputBuffer(1, false)
                 verify(codec, never()).releaseOutputBuffer(eq(2), anyBoolean())
                 assertTrue(shown.isEmpty())
-                assertTrue(decoder.pumpAv1(ArrayDeque(), 11_999_000, true, preview = true))
+                assertTrue(decoder.pumpOutput(ArrayDeque(), 11_999_000, true, preview = true))
                 verify(codec).releaseOutputBuffer(2, true)
                 verify(codec).releaseOutputBuffer(3, false)
                 assertTrue(decoder.drained)
-                assertFalse(decoder.pumpAv1(ArrayDeque(), 11_999_000, true))
+                assertFalse(decoder.pumpOutput(ArrayDeque(), 11_999_000, true))
                 assertEquals(listOf(11_967_000L), shown)
             }
         }
@@ -287,10 +333,10 @@ class YlNativeCodecProbeTest {
                     ++index
                 }.`when`(codec).dequeueOutputBuffer(any(), eq(0L))
                 decoder.flush(11_999_000)
-                assertFalse(decoder.pumpAv1(ArrayDeque(), 11_999_000, true))
+                assertFalse(decoder.pumpOutput(ArrayDeque(), 11_999_000, true))
                 verify(codec).releaseOutputBuffer(1, false)
                 decoder.flush(11_999_000)
-                assertTrue(decoder.pumpAv1(ArrayDeque(), 11_999_000, true, preview = true))
+                assertTrue(decoder.pumpOutput(ArrayDeque(), 11_999_000, true, preview = true))
                 verify(codec).releaseOutputBuffer(2, true)
                 assertEquals(listOf(11_958_000L), shown)
             }
@@ -313,11 +359,11 @@ class YlNativeCodecProbeTest {
                     }
                 }.`when`(codec).dequeueOutputBuffer(any(), eq(0L))
                 decoder.flush(11_999_000, seekFrameUs = 33_333)
-                assertFalse(decoder.pumpAv1(ArrayDeque(), 11_999_000, false))
+                assertFalse(decoder.pumpOutput(ArrayDeque(), 11_999_000, false))
                 verify(codec).releaseOutputBuffer(1, false)
                 verify(codec, never()).releaseOutputBuffer(eq(2), anyBoolean())
                 assertTrue(shown.isEmpty())
-                assertTrue(decoder.pumpAv1(ArrayDeque(), 12_010_000, true))
+                assertTrue(decoder.pumpOutput(ArrayDeque(), 12_010_000, true))
                 verify(codec).releaseOutputBuffer(2, true)
                 verify(codec).releaseOutputBuffer(3, false)
                 assertTrue(decoder.drained)
@@ -339,10 +385,10 @@ class YlNativeCodecProbeTest {
                     ++index
                 }.`when`(codec).dequeueOutputBuffer(any(), eq(0L))
                 decoder.flush(11_999_000, seekFrameUs = 33_333)
-                assertFalse(decoder.pumpAv1(ArrayDeque(), 11_999_000, true))
+                assertFalse(decoder.pumpOutput(ArrayDeque(), 11_999_000, true))
                 verify(codec).releaseOutputBuffer(1, false)
                 decoder.flush(11_999_000, seekFrameUs = 41_666)
-                assertTrue(decoder.pumpAv1(ArrayDeque(), 11_999_000, true))
+                assertTrue(decoder.pumpOutput(ArrayDeque(), 11_999_000, true))
                 verify(codec).releaseOutputBuffer(2, true)
             }
         }
@@ -364,11 +410,11 @@ class YlNativeCodecProbeTest {
                     }
                 }.`when`(codec).dequeueOutputBuffer(any(), eq(0L))
                 decoder.flush(12_008_000, seekFrameUs = 41_666, durationUs = 12_008_000)
-                assertFalse(decoder.pumpAv1(ArrayDeque(), 12_008_000, false))
+                assertFalse(decoder.pumpOutput(ArrayDeque(), 12_008_000, false))
                 verify(codec).releaseOutputBuffer(1, false)
                 verify(codec, never()).releaseOutputBuffer(eq(2), anyBoolean())
                 assertTrue(shown.isEmpty())
-                assertTrue(decoder.pumpAv1(ArrayDeque(), 12_008_000, true))
+                assertTrue(decoder.pumpOutput(ArrayDeque(), 12_008_000, true))
                 verify(codec).releaseOutputBuffer(2, true)
                 verify(codec).releaseOutputBuffer(3, false)
                 assertEquals(listOf(11_958_000L), shown)
@@ -391,7 +437,7 @@ class YlNativeCodecProbeTest {
                 }.`when`(codec).dequeueOutputBuffer(any(), eq(0L))
                 fun seek(targetUs: Long, durationUs: Long, frameUs: Long = 33_333): Boolean {
                     decoder.flush(targetUs, seekFrameUs = frameUs, durationUs = durationUs)
-                    return decoder.pumpAv1(ArrayDeque(), targetUs, true)
+                    return decoder.pumpOutput(ArrayDeque(), targetUs, true)
                 }
                 assertTrue(seek(12_007_000, 12_008_000))
                 assertFalse(seek(12_007_000, 15_000_000))
@@ -422,12 +468,12 @@ class YlNativeCodecProbeTest {
                     }
                 }.`when`(codec).dequeueOutputBuffer(any(), eq(0L))
                 decoder.flush(2_381_000, seekFrameUs = 33_333)
-                assertFalse(decoder.pumpAv1(ArrayDeque(), 2_381_000, false, preview = true))
-                assertFalse(decoder.pumpAv1(ArrayDeque(), 2_381_000, true))
+                assertFalse(decoder.pumpOutput(ArrayDeque(), 2_381_000, false, preview = true))
+                assertFalse(decoder.pumpOutput(ArrayDeque(), 2_381_000, true))
                 verify(codec).releaseOutputBuffer(1, false)
                 verify(codec, never()).releaseOutputBuffer(eq(2), anyBoolean())
                 assertTrue(shown.isEmpty())
-                assertTrue(decoder.pumpAv1(ArrayDeque(), 2_400_000, true))
+                assertTrue(decoder.pumpOutput(ArrayDeque(), 2_400_000, true))
                 verify(codec).releaseOutputBuffer(2, true)
                 assertEquals(listOf(2_400_000L), shown)
             }
@@ -448,9 +494,9 @@ class YlNativeCodecProbeTest {
                     }
                 }.`when`(codec).dequeueOutputBuffer(any(), eq(0L))
                 decoder.flush(11_999_000)
-                assertFalse(decoder.pumpAv1(ArrayDeque(), 11_999_000, false, preview = true))
+                assertFalse(decoder.pumpOutput(ArrayDeque(), 11_999_000, false, preview = true))
                 decoder.flush(5_000_000)
-                assertFalse(decoder.pumpAv1(ArrayDeque(), 5_000_000, true, preview = true))
+                assertFalse(decoder.pumpOutput(ArrayDeque(), 5_000_000, true, preview = true))
                 verify(codec, never()).releaseOutputBuffer(eq(1), anyBoolean())
                 verify(codec).releaseOutputBuffer(2, false)
                 assertTrue(decoder.drained)
@@ -474,13 +520,13 @@ class YlNativeCodecProbeTest {
                     }
                 }.`when`(codec).dequeueOutputBuffer(any(), eq(0L))
                 decoder.flush(11_999_000)
-                assertFalse(decoder.pumpAv1(ArrayDeque(), 11_999_000, false, preview = true))
+                assertFalse(decoder.pumpOutput(ArrayDeque(), 11_999_000, false, preview = true))
                 decoder.discardSeekOutput()
                 decoder.discardSeekOutput()
                 verify(codec).releaseOutputBuffer(1, false)
                 decoder.flush(11_999_000)
-                assertFalse(decoder.pumpAv1(ArrayDeque(), 11_999_000, false, preview = true))
-                assertFalse(decoder.pumpAv1(ArrayDeque(), 11_999_000, false))
+                assertFalse(decoder.pumpOutput(ArrayDeque(), 11_999_000, false, preview = true))
+                assertFalse(decoder.pumpOutput(ArrayDeque(), 11_999_000, false))
                 verify(codec).releaseOutputBuffer(2, false)
                 verify(codec, never()).releaseOutputBuffer(anyInt(), eq(true))
             }
@@ -505,15 +551,15 @@ class YlNativeCodecProbeTest {
                     polls
                 }.`when`(codec).dequeueOutputBuffer(any(), eq(0L))
                 `when`(codec.dequeueInputBuffer(0)).thenReturn(MediaCodec.INFO_TRY_AGAIN_LATER)
-                assertTrue(decoder.pumpAv1(pending, 0L, false, 0L))
-                assertFalse(decoder.pumpAv1(pending, 10_000L, false, 11_999_999L))
+                assertTrue(decoder.pumpOutput(pending, 0L, false, 0L))
+                assertFalse(decoder.pumpOutput(pending, 10_000L, false, 11_999_999L))
                 assertEquals(1, polls)
-                assertFalse(decoder.pumpAv1(pending, 12_000L, false, 12_000_000L))
+                assertFalse(decoder.pumpOutput(pending, 12_000L, false, 12_000_000L))
                 assertEquals(2, polls)
-                assertTrue(decoder.pumpAv1(pending, 30_000L, false, 30_000_000L))
+                assertTrue(decoder.pumpOutput(pending, 30_000L, false, 30_000_000L))
                 decoder.flush(1_000_000L)
-                assertTrue(decoder.pumpAv1(pending, 1_000_000L, false, 31_000_000L))
-                assertFalse(decoder.pumpAv1(pending, 1_001_000L, true, 32_000_000L))
+                assertTrue(decoder.pumpOutput(pending, 1_000_000L, false, 31_000_000L))
+                assertFalse(decoder.pumpOutput(pending, 1_001_000L, true, 32_000_000L))
                 assertEquals(4, polls)
                 assertEquals(listOf(0L, 33_367L, 1_000_000L), shown)
             }
@@ -537,9 +583,9 @@ class YlNativeCodecProbeTest {
                     }
                     polls
                 }.`when`(codec).dequeueOutputBuffer(any(), eq(0L))
-                assertTrue(decoder.pumpAv1(pending, 33_367L, false, 0L))
+                assertTrue(decoder.pumpOutput(pending, 33_367L, false, 0L))
                 assertEquals(listOf(0L, 33_367L), shown)
-                assertTrue(decoder.pumpAv1(pending, 66_733L, false, null))
+                assertTrue(decoder.pumpOutput(pending, 66_733L, false, null))
                 assertEquals(4, polls)
                 assertEquals(listOf(0L, 33_367L, 66_733L), shown)
             }
@@ -558,13 +604,13 @@ class YlNativeCodecProbeTest {
                 `when`(codec.dequeueInputBuffer(0)).thenReturn(MediaCodec.INFO_TRY_AGAIN_LATER, 2, 3)
                 `when`(codec.getInputBuffer(2)).thenReturn(input)
                 `when`(codec.getInputBuffer(3)).thenReturn(ByteBuffer.allocate(16))
-                assertFalse(decoder.pumpAv1(pending, 0, true))
+                assertFalse(decoder.pumpOutput(pending, 0, true))
                 assertTrue(pending.single() === packet)
-                assertFalse(decoder.pumpAv1(pending, 0, true))
+                assertFalse(decoder.pumpOutput(pending, 0, true))
                 assertTrue(pending.isEmpty())
                 assertTrue(input.array().copyOf(input.position()).contentEquals(data))
                 verify(codec).queueInputBuffer(2, 0, data.size, 33_333L, 0)
-                repeat(3) { assertFalse(decoder.pumpAv1(pending, 0, true)) }
+                repeat(3) { assertFalse(decoder.pumpOutput(pending, 0, true)) }
                 verify(codec).queueInputBuffer(3, 0, 0, 0, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
                 verify(codec, times(3)).dequeueInputBuffer(0)
                 assertFalse(decoder.drained)
@@ -590,17 +636,17 @@ class YlNativeCodecProbeTest {
                         else -> MediaCodec.INFO_TRY_AGAIN_LATER
                     }
                 }.`when`(codec).dequeueOutputBuffer(any(), eq(0L))
-                assertFalse(decoder.pumpAv1(pending, 0, false))
+                assertFalse(decoder.pumpOutput(pending, 0, false))
                 assertTrue(pending.isEmpty())
                 verify(codec).queueInputBuffer(3, 0, 1, 100_000L, MediaCodec.BUFFER_FLAG_KEY_FRAME)
-                assertFalse(decoder.pumpAv1(pending, 30_000, true))
-                assertFalse(decoder.pumpAv1(pending, 60_000, true))
+                assertFalse(decoder.pumpOutput(pending, 30_000, true))
+                assertFalse(decoder.pumpOutput(pending, 60_000, true))
                 assertEquals(2, polls)
                 verify(codec, never()).releaseOutputBuffer(anyInt(), anyBoolean())
-                assertTrue(decoder.pumpAv1(pending, 98_000, true))
+                assertTrue(decoder.pumpOutput(pending, 98_000, true))
                 verify(codec).releaseOutputBuffer(4, true)
                 assertFalse(decoder.drained)
-                assertFalse(decoder.pumpAv1(pending, 120_000, true))
+                assertFalse(decoder.pumpOutput(pending, 120_000, true))
                 assertTrue(decoder.drained)
                 verify(codec).queueInputBuffer(3, 0, 0, 0, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
                 verify(codec).releaseOutputBuffer(5, false)
@@ -622,10 +668,10 @@ class YlNativeCodecProbeTest {
                     if (first) { first = false; 1 } else 2
                 }.`when`(codec).dequeueOutputBuffer(any(), eq(0L))
                 val pending = ArrayDeque<YlNativePacket>()
-                assertFalse(decoder.pumpAv1(pending, 0, false))
+                assertFalse(decoder.pumpOutput(pending, 0, false))
                 assertFalse(decoder.drained)
                 decoder.flush(900_000)
-                assertTrue(decoder.pumpAv1(pending, 950_000, false))
+                assertTrue(decoder.pumpOutput(pending, 950_000, false))
                 verify(codec, never()).releaseOutputBuffer(eq(1), anyBoolean())
                 verify(codec).releaseOutputBuffer(2, true)
                 assertTrue(decoder.drained)

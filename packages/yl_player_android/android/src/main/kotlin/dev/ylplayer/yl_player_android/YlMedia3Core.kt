@@ -28,6 +28,10 @@ import android.view.Surface
 import kotlin.math.max
 import kotlin.math.roundToInt
 
+private val miTvPausedSeekDecoders = setOf(
+    "OMX.MS.AVC.Decoder", "OMX.MS.HEVC.Decoder", "OMX.MS.VP9.Decoder", "OMX.MS.AV1.Decoder",
+)
+
 // On this TV, enabling tunneling when the public Surface arrives can
 // discard the prepared HLS queues and request both first segments again.
 // Keep the existing renderer mode for confirmed adaptive VOD only.
@@ -402,7 +406,7 @@ internal class YlMedia3Core(
             // The MStar tunnel can hold the old picture until the audio clock
             // runs, or show the preroll keyframe on unindexed Matroska. Switch
             // before the seek so Media3 can discard preroll and render paused.
-            if (useMiTvPlatformRate && tunnelingEnabled && decoderName == "OMX.MS.AVC.Decoder" &&
+            if (useMiTvPlatformRate && tunnelingEnabled && decoderName in miTvPausedSeekDecoders &&
                 !exoPlayer.playWhenReady && exoPlayer.isCurrentMediaItemSeekable &&
                 !exoPlayer.isCurrentMediaItemLive && positionMs != exoPlayer.currentPosition
             ) setTunneling(false)

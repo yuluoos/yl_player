@@ -78,7 +78,7 @@ Future<YlPlaybackSession> start(
   return session;
 }
 
-Future<void> marker(int second, String stage) async {
+Future<void> marker(int second, String stage, {int? targetMs}) async {
   final expected = const [0xff0000, 0x00ff00, 0x0000ff, 0xffffff][second];
   // Match the integration matrix's three-second marker deadline. Log the
   // intervening positions so a restart at zero is visible on unindexed media.
@@ -88,8 +88,8 @@ Future<void> marker(int second, String stage) async {
     final rgb = await pixel();
     final waitedMs = clock.elapsedMilliseconds - startMs;
     if (waitedMs >= nextSampleMs) {
-      if (stage == 'seek') {
-        check(pos >= second * 1000 - 300, 'seek replayed earlier media');
+      if (targetMs != null) {
+        check(pos >= targetMs - 300, 'seek replayed earlier media');
       }
       record({
         'stage': 'waiting',
@@ -152,7 +152,12 @@ Future<void> formatCase(
       await waitFor(() => pos >= i * 1000);
       await marker(i, 'play');
     }
-    for (final target in [2000, 1250, 0]) {
+    // The AVI's frame at 48/24 s is still green. Its first blue frame
+    // is at 49/24 s. Check both sides without starting the audio clock.
+    final targets = paused && id == 'avi-avc-mp3'
+        ? const [(2000, 1), (2100, 2), (1250, 1), (0, 0)]
+        : const [(2000, 2), (1250, 1), (0, 0)];
+    for (final (target, color) in targets) {
       check(player.state.timeline.isSeekable, 'seekable');
       await session.pause();
       await session.seekTo(Duration(milliseconds: target));
@@ -166,7 +171,7 @@ Future<void> formatCase(
         await waitFor(() => player.state.status == YlPlaybackStatus.paused);
         record({'stage': 'seekPaused', 'targetMs': target, 'positionMs': pos});
       }
-      await marker(target ~/ 1000, 'seek');
+      await marker(color, 'seek', targetMs: target);
       check((pos - target).abs() <= 300, 'seek position at marker');
       if (paused || briefPlay) {
         check(player.state.status == YlPlaybackStatus.paused, 'paused marker');
