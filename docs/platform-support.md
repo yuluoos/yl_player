@@ -44,8 +44,9 @@ codec, seek and recovery constraints also apply to RTMPS. See
 [Apple RTMPS verification](verification/2026-10-19-rtmps.md) for test scope.
 Android device tests covered [system trust and hostname checks](superpowers/reports/2026-12-17-android-rtmps-system.md)
 and [interruption and recovery](superpowers/reports/2026-12-17-android-rtmps-recovery.md)
-on controlled loopback streams. Playback from an authorized public RTMPS
-endpoint remains unverified for Android CAP-RTMP.
+on controlled loopback streams. A [Mi TV Release run](superpowers/reports/2026-12-26-android-mitv-public-rtmps.md)
+also verified direct playback over public DNS and TLS with an ephemeral
+endpoint serving synthetic H.264/AAC. The endpoint closed after the test.
 
 Apple managed fallback requires a supported video stream; audio-only fallback
 media is currently rejected.

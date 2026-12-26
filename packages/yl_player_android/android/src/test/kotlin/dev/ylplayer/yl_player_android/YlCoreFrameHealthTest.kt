@@ -115,6 +115,27 @@ class YlCoreFrameHealthTest {
         return window
     }
 
+    @Test fun `Mi TV RTMPS handoff preserves only a ready buffered MStar AVC renderer`() {
+        val live = managedLive().copy(locator = "rtmps://stream.example.org/live/bars",
+            format = AndroidMediaFormat.FLV, networkPolicy = null)
+        for (guard in listOf("ready", "device", "decoder", "empty", "loading", "ad", "http")) {
+            val input = if (guard == "http") live.copy(locator = "https://stream.example.org/live.flv") else live
+            withCore(coreSource = input) { core, player, _ ->
+                core.field("legacyMiTv", guard != "device")
+                core.field("decoderName", if (guard == "decoder") "OMX.other.avc" else "OMX.MS.AVC.Decoder")
+                `when`(player.playbackState).thenReturn(if (guard == "loading") Player.STATE_BUFFERING else Player.STATE_READY)
+                `when`(player.totalBufferedDuration).thenReturn(if (guard == "empty") 0L else 1077L)
+                `when`(player.isPlayingAd).thenReturn(guard == "ad")
+                val surface = mock(android.view.Surface::class.java)
+                core.switchNativeOutput(surface, YlOutputIdentity(1, true))
+                verify(player).setVideoSurface(surface)
+                assertEquals(guard != "ready", core.value("tunnelingEnabled"), guard)
+                verify(player, never()).stop()
+                verify(player, never()).prepare()
+            }
+        }
+    }
+
     @Test fun `Mi TV keeps prepared single rendition AVC HLS on the public VOD surface`() {
         val vod = managedLive().copy(intent = AndroidStreamIntent.AUTOMATIC)
         for (source in listOf(vod, vod.copy(intent = AndroidStreamIntent.ON_DEMAND, networkPolicy = null))) {

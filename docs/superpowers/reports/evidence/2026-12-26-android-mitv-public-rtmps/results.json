@@ -1,0 +1,313 @@
+{
+  "device": {
+    "model": "MiTV-MTTP0",
+    "apiLevel": 28,
+    "firmware": "2872",
+    "abi": "armeabi-v7a",
+    "appVolume": 0,
+    "mode": "Release"
+  },
+  "source": "a1078e89de9128445452c1a3e9b08cdeb197bd0beada5fb0d276947907c68774",
+  "androidSource": "cee093ddedc95973a662a5992f767e0a84eff922b68e158bb3052cff93d4fa55",
+  "probeInputs": [
+    {
+      "path": "tool/decoder_probe/android_budget/release_scenarios.dart.template",
+      "sha256": "8eb3d5b4144ea9f46574c61f9b91f8ea7a419d57f8bf6bb444d87d31432ba58c"
+    },
+    {
+      "path": "tool/decoder_probe/android_budget/tv_composition.py",
+      "sha256": "763de385e4fa72aa185e4fbaa01f76348b9c7e19703ec68deb99767deb98c976"
+    },
+    {
+      "path": "tool/decoder_probe/android_budget/ProfileActivity.kt.template",
+      "sha256": "141331f1e00a36404e2134f40a8abf659f2b326b8fc7096c71b60894ec078ce4"
+    },
+    {
+      "path": "tool/decoder_probe/android_budget/prepare.py",
+      "sha256": "1bdb524bebb09494abb03a49a9bd7a8cf0bb06a68309b1f2434fb28d790f3a0d"
+    },
+    {
+      "path": "tool/decoder_probe/test_public_rtmps.py",
+      "sha256": "fe790800b1f607951aafb9df362cc520eff346bbaaa479b30f08d49d04b778ab"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlCoreFrameHealthTest.kt",
+      "sha256": "9bb896b6ea307e37a89d8ae23804488427e9024b63c624bcf623698905378909"
+    }
+  ],
+  "base": "f791f641c7532d6812381c62a21554572f8e4d81",
+  "endpoint": {
+    "provider": "srv.us",
+    "systemDns": true,
+    "systemTrust": true,
+    "mediaPort": 443,
+    "adbControlOnly": [
+      19353
+    ],
+    "transport": "TLS to public endpoint, SSH to read-only live stream",
+    "mediaMTX": "1.21.1",
+    "readerLimit": 1
+  },
+  "fixture": {
+    "sha256": "8539bd3cae86731374b757eeb1f46a4a7197469a2ae355ef2e66f896a0df95c2",
+    "video": "H.264 baseline 384x216 24fps scrolling color bars",
+    "audio": "silent AAC 48000 stereo"
+  },
+  "setup": "One streaming APK installation timed out before any exposure. The three installations used a transferred APK verified by digest.",
+  "batches": {
+    "direct": {
+      "apkSha256": "6027454697d844975af290825b454b845adb83f771b8216e27c9ac1ff4bd69e4",
+      "artifacts": {
+        "classes.dex": "b29cad9b2bb4a43c3de02d9f43766500e5f6099471198763b4d4d070a3632c23",
+        "lib/arm64-v8a/libyl_player_ffmpeg.so": "5b8e095c8cfa5b563885767acbdfc1af1f6059f57ed4ee5de70586b0da43fb2a",
+        "lib/armeabi-v7a/libapp.so": "da7f35aeaaca74ab78bbee67ecd5a6f9ec9a071174d6b91d56fa302144959df0",
+        "lib/armeabi-v7a/libflutter.so": "d5e7b4070acc3aa661a44bcf12fe160a9c57a0d3b077b517d5a6bf9e422164ec",
+        "lib/armeabi-v7a/libyl_player_ffmpeg.so": "3594a2f03016e0acc5065575234aef70c9521938ccc171203fd564e18b4d142a",
+        "lib/x86_64/libyl_player_ffmpeg.so": "32c049eb9340d398a74357e2701776d5bdc902c70afa41cbca43d22a6a5cd71e"
+      },
+      "readyAndFirstFrameMs": 6604,
+      "samples": 3,
+      "distinctPictures": 1,
+      "last": {
+        "elapsedMs": 10967,
+        "ms": 4333,
+        "positionMs": 0,
+        "picture": 28866664637623,
+        "status": "buffering",
+        "retries": 0,
+        "reconnects": null,
+        "rebuffers": 1,
+        "rebufferMs": 4168,
+        "dropped": 0,
+        "underruns": 0
+      },
+      "outcome": {
+        "elapsedMs": 12880,
+        "passed": false
+      },
+      "server": [
+        {
+          "event": "single restricted synthetic stream ready",
+          "time": 1798258059.564806
+        },
+        {
+          "event": "temporary TLS endpoint active",
+          "time": 1798258063.307265,
+          "port": 443
+        },
+        {
+          "event": "before tunnel shutdown",
+          "time": 1798258079.1870809,
+          "appPassed": false,
+          "connections": 3,
+          "closed": 2,
+          "readers": 2,
+          "tunnelAlive": true
+        },
+        {
+          "event": "temporary files and tunnel removed",
+          "time": 1798258079.2254221,
+          "removed": true,
+          "closed": true
+        },
+        {
+          "event": "cleanup",
+          "time": 1798258080.6194901,
+          "packageAbsent": true,
+          "mappingAbsent": true
+        }
+      ]
+    },
+    "trace": {
+      "apkSha256": "0839f0344e900f809a1863d5ae30a3636e4b13ed882c4d56f30b261f3c5f4637",
+      "artifacts": {
+        "classes.dex": "df3f57830d637e88e23f763833b6574334a218c491629983e1f3cfd76fe1021f",
+        "lib/arm64-v8a/libyl_player_ffmpeg.so": "5b8e095c8cfa5b563885767acbdfc1af1f6059f57ed4ee5de70586b0da43fb2a",
+        "lib/armeabi-v7a/libapp.so": "da7f35aeaaca74ab78bbee67ecd5a6f9ec9a071174d6b91d56fa302144959df0",
+        "lib/armeabi-v7a/libflutter.so": "d5e7b4070acc3aa661a44bcf12fe160a9c57a0d3b077b517d5a6bf9e422164ec",
+        "lib/armeabi-v7a/libyl_player_ffmpeg.so": "3594a2f03016e0acc5065575234aef70c9521938ccc171203fd564e18b4d142a",
+        "lib/x86_64/libyl_player_ffmpeg.so": "32c049eb9340d398a74357e2701776d5bdc902c70afa41cbca43d22a6a5cd71e"
+      },
+      "readyAndFirstFrameMs": 6562,
+      "samples": 3,
+      "distinctPictures": 1,
+      "last": {
+        "elapsedMs": 10909,
+        "ms": 4316,
+        "positionMs": 0,
+        "picture": 28866664637623,
+        "status": "buffering",
+        "retries": 0,
+        "reconnects": null,
+        "rebuffers": 1,
+        "rebufferMs": 4104,
+        "dropped": 0,
+        "underruns": 0
+      },
+      "outcome": {
+        "elapsedMs": 12709,
+        "passed": false
+      },
+      "server": [
+        {
+          "event": "single restricted synthetic stream ready",
+          "time": 1798258235.042798
+        },
+        {
+          "event": "temporary TLS endpoint active",
+          "time": 1798258238.8978739,
+          "port": 443
+        },
+        {
+          "event": "before tunnel shutdown",
+          "time": 1798258254.640596,
+          "appPassed": false,
+          "connections": 3,
+          "closed": 2,
+          "readers": 2,
+          "tunnelAlive": true
+        },
+        {
+          "event": "temporary files and tunnel removed",
+          "time": 1798258254.686123,
+          "removed": true,
+          "closed": true
+        },
+        {
+          "event": "cleanup",
+          "time": 1798258256.171447,
+          "packageAbsent": true,
+          "mappingAbsent": true
+        }
+      ]
+    },
+    "fixed": {
+      "apkSha256": "c207f534cf08fcd3cfd8110a0653952ba78c117bef3830dd403a9532193de33c",
+      "artifacts": {
+        "classes.dex": "9b011ce06a0650a6e09d412af027dafd4c93130c437b3fa163959efbd0478eef",
+        "lib/arm64-v8a/libyl_player_ffmpeg.so": "5b8e095c8cfa5b563885767acbdfc1af1f6059f57ed4ee5de70586b0da43fb2a",
+        "lib/armeabi-v7a/libapp.so": "da7f35aeaaca74ab78bbee67ecd5a6f9ec9a071174d6b91d56fa302144959df0",
+        "lib/armeabi-v7a/libflutter.so": "d5e7b4070acc3aa661a44bcf12fe160a9c57a0d3b077b517d5a6bf9e422164ec",
+        "lib/armeabi-v7a/libyl_player_ffmpeg.so": "3594a2f03016e0acc5065575234aef70c9521938ccc171203fd564e18b4d142a",
+        "lib/x86_64/libyl_player_ffmpeg.so": "32c049eb9340d398a74357e2701776d5bdc902c70afa41cbca43d22a6a5cd71e"
+      },
+      "readyAndFirstFrameMs": 5768,
+      "samples": 38,
+      "distinctPictures": 38,
+      "last": {
+        "elapsedMs": 66846,
+        "ms": 61053,
+        "positionMs": 60761,
+        "picture": 91285664150913,
+        "status": "playing",
+        "retries": 0,
+        "reconnects": 0,
+        "rebuffers": 0,
+        "rebufferMs": 0,
+        "dropped": 0,
+        "underruns": 0
+      },
+      "outcome": {
+        "elapsedMs": 68995,
+        "passed": true
+      },
+      "server": [
+        {
+          "event": "single restricted synthetic stream ready",
+          "time": 1798258412.728259
+        },
+        {
+          "event": "temporary TLS endpoint active",
+          "time": 1798258416.5424309,
+          "port": 443
+        },
+        {
+          "event": "before tunnel shutdown",
+          "time": 1798258487.462946,
+          "appPassed": true,
+          "connections": 2,
+          "closed": 1,
+          "readers": 1,
+          "tunnelAlive": true
+        },
+        {
+          "event": "temporary files and tunnel removed",
+          "time": 1798258487.5365388,
+          "removed": true,
+          "closed": true
+        },
+        {
+          "event": "cleanup",
+          "time": 1798258489.404535,
+          "packageAbsent": true,
+          "mappingAbsent": true
+        }
+      ]
+    }
+  },
+  "diagnosticTrace": [
+    {
+      "deviceTime": "12:10:39.649",
+      "event": "state 2 decoder=null buffered=0"
+    },
+    {
+      "deviceTime": "12:10:39.661",
+      "event": "open"
+    },
+    {
+      "deviceTime": "12:10:45.192",
+      "event": "codec OMX.MS.AVC.Decoder"
+    },
+    {
+      "deviceTime": "12:10:45.713",
+      "event": "state 3 decoder=OMX.MS.AVC.Decoder buffered=1077"
+    },
+    {
+      "deviceTime": "12:10:45.715",
+      "event": "output public=true decoder=OMX.MS.AVC.Decoder"
+    },
+    {
+      "deviceTime": "12:10:45.724",
+      "event": "output public=true decoder=OMX.MS.AVC.Decoder"
+    },
+    {
+      "deviceTime": "12:10:45.741",
+      "event": "switch enabled=true decoder=OMX.MS.AVC.Decoder state=3 buffered=1077"
+    },
+    {
+      "deviceTime": "12:10:45.837",
+      "event": "close"
+    },
+    {
+      "deviceTime": "12:10:45.877",
+      "event": "open"
+    },
+    {
+      "deviceTime": "12:10:45.891",
+      "event": "state 2 decoder=OMX.MS.AVC.Decoder buffered=0"
+    },
+    {
+      "deviceTime": "12:10:45.972",
+      "event": "codec OMX.MS.AVC.Decoder"
+    },
+    {
+      "deviceTime": "12:10:51.689",
+      "event": "state 3 decoder=OMX.MS.AVC.Decoder buffered=2026"
+    },
+    {
+      "deviceTime": "12:10:51.788",
+      "event": "close"
+    }
+  ],
+  "observations": {
+    "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-public-rtmps/observations.jsonl.gz",
+    "sha256": "df95fdccf22cc6896ee848f32e35f0f5b3f1f2b55f6909e5108528fd59244df3",
+    "rows": 56
+  },
+  "newChecks": {
+    "unitOld": "failed_ready_tunneled",
+    "unitFixed": "passed_7_branches",
+    "addressTests": 2,
+    "dartAnalyze": "no issues"
+  }
+}

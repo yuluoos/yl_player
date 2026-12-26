@@ -497,6 +497,11 @@ internal class YlMedia3Core(
     private fun updateTunneling() {
         val enabled = nativePresentation && requestedPlaybackSpeed == 1f && dashVideoFamily == null && protectedDrm == null
         if (tunnelingEnabled == enabled) return
+        // On MStar the late tunnel switch discards both ready queues and
+        // reopens the live FLV connection. Keep the buffered AVC renderer.
+        if (enabled && legacyMiTv && rtmp && decoderName == "OMX.MS.AVC.Decoder" &&
+            exoPlayer.playbackState == Player.STATE_READY && !exoPlayer.isPlayingAd &&
+            exoPlayer.totalBufferedDuration > 0) return
         if (enabled && keepPreparedMiTvHlsRenderers()) return
         if (enabled && keepPreparedHlsRenderers(deviceProfile, Build.MODEL, isNetworkHls, reserve,
                 availableVideoBitrates.size, exoPlayer.currentTimeline)) return
@@ -810,7 +815,8 @@ internal class YlMedia3Core(
         savedPositionMs = 0
         resumeAtLiveEdge = false
 
-        metricsCollector.start(SystemClock.elapsedRealtime(), managedNetwork)
+        // RTMP owns its retry budget independently of managed HTTP.
+        metricsCollector.start(SystemClock.elapsedRealtime(), managedNetwork || rtmp)
         hasBeenReady = false
         hasPlayed = false
         rebufferCount = 0

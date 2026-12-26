@@ -1271,6 +1271,111 @@ Future<void> rtmp(String test) async {
   );
 }
 
+// Only the single-use URL and screen samples use the host control channel.
+// The player resolves the RTMPS hostname and connects directly over the network.
+Future<void> publicRtmps(int Function() retries) async {
+  final token = _composition;
+  check(token != null && token.isNotEmpty, 'control');
+  final client = HttpClient()..connectionTimeout = const Duration(seconds: 3);
+  final Uri source;
+  try {
+    final request = await client.getUrl(
+      Uri.http('127.0.0.1:19353', '/$token/source'),
+    );
+    request.followRedirects = false;
+    final response = await request.close().timeout(const Duration(seconds: 4));
+    check(
+      response.statusCode == 200 &&
+          response.contentLength > 0 &&
+          response.contentLength <= 2048,
+      'address',
+    );
+    source = Uri.parse(
+      await utf8.decoder
+          .bind(response)
+          .join()
+          .timeout(const Duration(seconds: 4)),
+    );
+    check(
+      source.scheme == 'rtmps' &&
+          source.userInfo.isEmpty &&
+          source.host.contains('.') &&
+          InternetAddress.tryParse(source.host) == null &&
+          !source.hasQuery &&
+          !source.hasFragment,
+      'source',
+    );
+  } finally {
+    client.close(force: true);
+  }
+  final started = clock.elapsedMilliseconds;
+  final session = await start(YlNetworkSource(source));
+  final first = player.state;
+  check(
+    !first.timeline.isSeekable &&
+        first.timeline.duration == null &&
+        first.audioTracks.any((t) => t.isSelected),
+    'live AV',
+  );
+  final timer = Stopwatch()..start();
+  final initial = pos;
+  record({
+    'stage': 'public',
+    'startupMs': clock.elapsedMilliseconds - started,
+    'positionMs': initial,
+  });
+  final pictures = <int>{};
+  int? previous;
+  var changed = 0;
+  var lastPosition = initial;
+  var advanced = 0;
+  do {
+    final signature = await picture();
+    final ms = timer.elapsedMilliseconds;
+    final state = player.state;
+    check(state.sessionId == session.id && state.failure == null, 'session');
+    check(ms - changed < 6000 && ms - advanced < 5000, 'stalled');
+    if (signature != null && signature != previous) {
+      pictures.add(signature);
+      changed = ms;
+      previous = signature;
+    }
+    if (pos > lastPosition) {
+      lastPosition = pos;
+      advanced = ms;
+    }
+    record({
+      'ms': ms,
+      'positionMs': pos,
+      'picture': signature,
+      'status': state.status.name,
+      'retries': retries(),
+      'reconnects': state.metrics.reconnectCount,
+      'rebuffers': state.metrics.rebufferCount,
+      'rebufferMs': state.metrics.rebufferDuration?.inMilliseconds,
+      'dropped': state.metrics.droppedVideoFrames,
+      'underruns': state.metrics.audioUnderruns,
+    });
+    if (ms >= 60000) break;
+    await Future<void>.delayed(const Duration(milliseconds: 850));
+  } while (true);
+  final end = player.state;
+  check(
+    pictures.length >= 3 &&
+        retries() == 0 &&
+        end.metrics.reconnectCount == 0 &&
+        end.metrics.rebufferCount == 0 &&
+        end.status == YlPlaybackStatus.playing &&
+        pos - initial >= timer.elapsedMilliseconds - 1000,
+    'output',
+  );
+  await player.stop().timeout(const Duration(seconds: 5));
+  await waitFor(() => player.state.status == YlPlaybackStatus.idle, seconds: 3);
+  record({'stage': 'stopped', 'status': player.state.status.name});
+  await Future<void>.delayed(const Duration(seconds: 2));
+  check(player.state.status == YlPlaybackStatus.idle && retries() == 0, 'stop');
+}
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final label = (await _channel.invokeMethod<String>('case'))!;
@@ -1329,6 +1434,8 @@ Future<void> main() async {
         }
       case 'live':
         await live(int.parse(pieces[1]), pieces[2], () => retryEvents);
+      case 'rtmps':
+        await publicRtmps(() => retryEvents);
       case 'rtmp':
         await rtmp(pieces[1]);
       default:

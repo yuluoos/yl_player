@@ -472,6 +472,31 @@ Run one label per launch. Require a final `YL_PROFILE` record with
 | `abr-PROTOCOL-PORT-caps`, `abr-PROTOCOL-PORT-pin` | Same 40 s fixture with `--direct-hls-control --declare-hls-frame-rate`. Run each at 1× with a fresh `weak-repeat-disconnect-v1` server from `android_recovery_profiles.json`. The fixed selection needs a known frame rate on constrained devices. |
 | `live-PORT-auto`, `live-PORT-explicit` | Run `tool/playback_network/live_fixture.py --protocol hls` with a fresh output and run ID. Check both modes after the first segment passes the old last segment by more than five. On switching from smooth to low latency, require the running playhead to be inside the published window at the three-second check, before the next pause. |
 | `rtmp-short`, `rtmp-stall`, `rtmp-soak` | Use `tool/rtmp_acceptance/run.py` and ports 19351 and 19352. Check a short hold and two drops over 60 or 660 s. The 60 s stall case instead waits for the first retry during a hold and then injects one drop. Verify the peer receipt and zero active readers after stop. |
+| `rtmps` | Mi TV public H.264/AAC live input. Use the address handoff below. Check advancing video and playback for at least 60 s without retries or rebuffering, then stop and verify idle. |
+
+### Public RTMPS on Mi TV
+
+Use a temporary, authorized, credential-free test stream with moving video,
+public DNS and a trusted certificate. Require access to the origin's reader
+counts. Do not substitute a publishing URL. Start the composition helper
+from the repository root with the URL supplied as one line on standard input.
+
+```sh
+python3 -B tool/decoder_probe/android_budget/tv_composition.py \
+  --device "$device" --rtmps-stdin < "$private_source_file"
+```
+
+Use the first output line as the ephemeral `composition` extra as in the
+Mi TV composition procedure. Use `rtmps` as the `profile` extra. Reverse
+only the helper port 19353. The helper serves the address once and collects
+screen signatures. Media must connect directly from the TV using system DNS
+and TLS. Keep the URL, token and raw logcat out of reports.
+
+Require one reader for the whole session and verify it disconnected
+**before** shutting down the origin. Check the final app result, progress,
+distinct pictures, selected audio, dropped frames and underruns. An app-only
+pass cannot establish public routing or reader cleanup. Remove the temporary
+package and mapping and retire the source after the run.
 
 For MiTV-MTTP0 paused HLS VOD seeks, use a new directory for the
 eight-second RGBW fixture. Run from the repository root.

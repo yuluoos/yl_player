@@ -1,0 +1,650 @@
+{
+  "source": "a1078e89de9128445452c1a3e9b08cdeb197bd0beada5fb0d276947907c68774",
+  "previousSource": "54e7f14ca9ca2a038687a73d1675bb8b0ab1c39c8506feb1a2729a849f19b5f6",
+  "base": "b6c55a2d1bcfe6a9a822d9e094e2de8d535361c6",
+  "androidParent": "f791f641c7532d6812381c62a21554572f8e4d81",
+  "files": [
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3Core.kt",
+      "previous": "4824defde916941f6a43e0ae3776db4f5e4770c7ad23cfda42d670a99d8c3765",
+      "current": "1dbcc381f02bd2130948a4bd942250430180a3498d541798c342dd8c4d189778"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3Engine.kt",
+      "previous": "360616e626ba200ed0b3ec892911d8ebe8b11b5037d166abf761b938e08e3d47",
+      "current": "07be22c28fa8f281de0e55130336fe26cef7c8b17ee62089a0e2c0899656514a"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlOutputRenderersFactory.kt",
+      "previous": "f4f5ceac0d9399c26325271850f124acea75c6ad1665babe32895e6a34aa6252",
+      "current": "3ab166b9bd2c8381a76d48612728e2254bf19a836ee2fc14d5a2f6aacf31557b"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlPlaybackHealthMonitor.kt",
+      "previous": "0345040364902dd1a41e18d1486d00f4b2ae97fe78c00d6ac7f86825c0d1ec5b",
+      "current": "8ed311ba4ed1bd4ab39161be8530f24dfa12dcfcc3ec3c0297ad22da26c61c53"
+    }
+  ],
+  "scope": "Isolated source snapshot with the four verified Android updates on top of the prior full manifest. All other files retain the exact baseline hashes. Concurrent Darwin changes are not covered.",
+  "priorReports": [
+    {
+      "path": "docs/superpowers/reports/2026-12-26-android-mitv-hlsseek.md",
+      "sha256": "64e0ef798c2e6c87aa9afa27a318595336a50e3b9909c75e2c90945ff1add440"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-26-android-mitv-gop.md",
+      "sha256": "ab56d475d4a09cb9cbafe41460c3401087e607c23a98ece85e863cf6dd25bc6d"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-26-android-mitv-livewait.md",
+      "sha256": "a1fa49df12e0306a56ccd41f48618cb5a686cc55e262067b277d6901ee9ddb07"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-26-android-mitv-hls-resume.md",
+      "sha256": "442cdc0f48a4f73ba58bbb90e893b90930dae8be81a790c847b1c12226d9b962"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-26-android-mitv-ladder.md",
+      "sha256": "10d41b08cf621c253d25e0a0e22fc3c38de0e341b9dd38f6a2768ab490f78628"
+    }
+  ],
+  "report": {
+    "path": "docs/superpowers/reports/2026-12-26-android-mitv-public-rtmps.md",
+    "sha256": "cdb0bce2b7c6f186d6c99718fb937a01d6f52f75b47532474a307448715cd4d2"
+  },
+  "results": {
+    "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-public-rtmps/results.json",
+    "sha256": "2690bcfe0eea0d0874a030ec802f6526bec1e96f9986f404510fc2e2e5713237"
+  },
+  "previousPlatform": {
+    "path": "docs/platform-support.md",
+    "sha256": "2fc9fdab1ef164e61a2937ca9195bfc8b5e0307e6c3c65f256b6d39edc38b75c",
+    "kind": "report"
+  },
+  "platform": {
+    "path": "docs/platform-support.md",
+    "sha256": "d8a621d206ac8d2558c68b41909105c42f60bef31732a98aa48bfc0737d8fe42",
+    "kind": "report"
+  },
+  "retainedThroughArtifact": {
+    "android-err-01-audio-qos-1221": {
+      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-audio-priority/acceptance/android-err-01.json",
+      "sha256": "429d2ddb1ba9f363e1ad0f60920387c75eab9e335febbaccc97a5eb82d74b2ca",
+      "kind": "acceptance"
+    }
+  },
+  "reviewed": [
+    {
+      "previous": "android-cap-dash-mitv-lowstart-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-lowstart/acceptance/android-cap-dash.json",
+        "sha256": "a6adb09a7699c8a77d13a2ddeee46fb3da85694beb57529e0e1533b51f8d6bfe",
+        "kind": "acceptance"
+      },
+      "requirement": "CAP-DASH",
+      "platform": "android",
+      "impact": "No DASH or Period changes. The new RTMP branch requires the RTMP source policy. MStar HLS startup uses HlsMediaSource, separate from DASH."
+    },
+    {
+      "previous": "android-cap-period-mitv-lowstart-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-lowstart/acceptance/android-cap-period.json",
+        "sha256": "669ca013e8876dcf70057e0c1bd93cedbdbddc13b67656de1b854433def24bfe",
+        "kind": "acceptance"
+      },
+      "requirement": "CAP-PERIOD",
+      "platform": "android",
+      "impact": "No DASH or Period changes. The new RTMP branch requires the RTMP source policy. MStar HLS startup uses HlsMediaSource, separate from DASH."
+    },
+    {
+      "previous": "ios-cap-rtmp-mitv-lowstart-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-lowstart/acceptance/ios-cap-rtmp.json",
+        "sha256": "fdc0f7ea9975cf5511b48a3110e2aba73493af3109e2643f4f02fb82654011d4",
+        "kind": "acceptance"
+      },
+      "requirement": "CAP-RTMP",
+      "platform": "ios",
+      "impact": "No product file differs for this platform or shared code in this snapshot. Retain the original scope only."
+    },
+    {
+      "previous": "android-err-01-mitv-lowstart-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-lowstart/acceptance/android-err-01.json",
+        "sha256": "e7ee6ffeb18dc8a48500a8b8b2275a9d535e9d42c164e2b5337ed5a7065b8153",
+        "kind": "acceptance"
+      },
+      "requirement": "ERR-01",
+      "platform": "android",
+      "impact": "No failure mapping, input validation or retry classification changes. Preserve existing error-specific artifacts. TLS rejection and unsupported RTMP variants remain separate from renderer selection."
+    },
+    {
+      "previous": "ios-err-01-mitv-lowstart-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-lowstart/acceptance/ios-err-01.json",
+        "sha256": "5b09e542f0418787dad54cbf106e5dca21209f45b6ee68f55f5409f8a6b73839",
+        "kind": "acceptance"
+      },
+      "requirement": "ERR-01",
+      "platform": "ios",
+      "impact": "No product file differs for this platform or shared code in this snapshot. Retain the original scope only."
+    },
+    {
+      "previous": "macos-err-01-mitv-lowstart-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-lowstart/acceptance/macos-err-01.json",
+        "sha256": "2902b6a1dd9c23c11178c595ebefaf9ef82f3ed30e50fbb20e88690105b27370",
+        "kind": "acceptance"
+      },
+      "requirement": "ERR-01",
+      "platform": "macos",
+      "impact": "No product file differs for this platform or shared code in this snapshot. Retain the original scope only."
+    },
+    {
+      "previous": "android-err-02-mitv-lowstart-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-lowstart/acceptance/android-err-02.json",
+        "sha256": "7c714b6b61e2713e63b8e1c42ff12cf1c145f60ed2491ef0ed8385e2e0afd915",
+        "kind": "acceptance"
+      },
+      "requirement": "ERR-02",
+      "platform": "android",
+      "impact": "No failure mapping, input validation or retry classification changes. Preserve existing error-specific artifacts. TLS rejection and unsupported RTMP variants remain separate from renderer selection."
+    },
+    {
+      "previous": "ios-err-02-mitv-lowstart-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-lowstart/acceptance/ios-err-02.json",
+        "sha256": "1b14b623baf7397416cec2af38d1450f2cb8fd04f810d400767a3c1b0a44340e",
+        "kind": "acceptance"
+      },
+      "requirement": "ERR-02",
+      "platform": "ios",
+      "impact": "No product file differs for this platform or shared code in this snapshot. Retain the original scope only."
+    },
+    {
+      "previous": "macos-err-02-mitv-lowstart-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-lowstart/acceptance/macos-err-02.json",
+        "sha256": "3b6e67a29db32ada01aff28f4ba1117054ee113600c852df2796ccc74ed1281a",
+        "kind": "acceptance"
+      },
+      "requirement": "ERR-02",
+      "platform": "macos",
+      "impact": "No product file differs for this platform or shared code in this snapshot. Retain the original scope only."
+    },
+    {
+      "previous": "android-err-03-mitv-lowstart-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-lowstart/acceptance/android-err-03.json",
+        "sha256": "f91571d00775e16796e78df1d898b091a81e32bd8fd09faf3aa82fe813753d0c",
+        "kind": "acceptance"
+      },
+      "requirement": "ERR-03",
+      "platform": "android",
+      "impact": "No failure mapping, input validation or retry classification changes. Preserve existing error-specific artifacts. TLS rejection and unsupported RTMP variants remain separate from renderer selection."
+    },
+    {
+      "previous": "ios-err-03-mitv-lowstart-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-lowstart/acceptance/ios-err-03.json",
+        "sha256": "f62bf576ac0a8418e99922365e1a15b2c5ba3fc5376dfc2c9bd4dce699863730",
+        "kind": "acceptance"
+      },
+      "requirement": "ERR-03",
+      "platform": "ios",
+      "impact": "No product file differs for this platform or shared code in this snapshot. Retain the original scope only."
+    },
+    {
+      "previous": "macos-err-03-mitv-lowstart-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-lowstart/acceptance/macos-err-03.json",
+        "sha256": "701ac1bc70edc62ca500e3cb814655f0434215a53092f9fff86916f91215f821",
+        "kind": "acceptance"
+      },
+      "requirement": "ERR-03",
+      "platform": "macos",
+      "impact": "No product file differs for this platform or shared code in this snapshot. Retain the original scope only."
+    },
+    {
+      "previous": "android-err-04-mitv-lowstart-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-lowstart/acceptance/android-err-04.json",
+        "sha256": "b6b2b2b29cd33d406b127ed56346d8885cb66f4d50b50c8e4e338da75a65b354",
+        "kind": "acceptance"
+      },
+      "requirement": "ERR-04",
+      "platform": "android",
+      "impact": "No failure mapping, input validation or retry classification changes. Preserve existing error-specific artifacts. TLS rejection and unsupported RTMP variants remain separate from renderer selection."
+    },
+    {
+      "previous": "ios-err-04-mitv-lowstart-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-lowstart/acceptance/ios-err-04.json",
+        "sha256": "cbc907aa61068bedd3d06a9e59b9db0b70f54b58900bee31016bbea5b556587f",
+        "kind": "acceptance"
+      },
+      "requirement": "ERR-04",
+      "platform": "ios",
+      "impact": "No product file differs for this platform or shared code in this snapshot. Retain the original scope only."
+    },
+    {
+      "previous": "macos-err-04-mitv-lowstart-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-lowstart/acceptance/macos-err-04.json",
+        "sha256": "f2fab80210ce2254b9c2f7e82b74df621e49b30770610192353e7290e92db393",
+        "kind": "acceptance"
+      },
+      "requirement": "ERR-04",
+      "platform": "macos",
+      "impact": "No product file differs for this platform or shared code in this snapshot. Retain the original scope only."
+    },
+    {
+      "previous": "android-err-05-mitv-lowstart-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-lowstart/acceptance/android-err-05.json",
+        "sha256": "b2c248538a52e4f1d680904b176df279a4847933396d3639df76a606543ff995",
+        "kind": "acceptance"
+      },
+      "requirement": "ERR-05",
+      "platform": "android",
+      "impact": "No failure mapping, input validation or retry classification changes. Preserve existing error-specific artifacts. TLS rejection and unsupported RTMP variants remain separate from renderer selection."
+    },
+    {
+      "previous": "ios-err-05-mitv-lowstart-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-lowstart/acceptance/ios-err-05.json",
+        "sha256": "5b25a8c4923b8d50534c030dd80fb1dd4a006c3a42cc8566cc48c4881e2addd2",
+        "kind": "acceptance"
+      },
+      "requirement": "ERR-05",
+      "platform": "ios",
+      "impact": "No product file differs for this platform or shared code in this snapshot. Retain the original scope only."
+    },
+    {
+      "previous": "macos-err-05-mitv-lowstart-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-lowstart/acceptance/macos-err-05.json",
+        "sha256": "36d6a9b9ea6fdfad89f3e848e68f587966e73cddb5e351941f7bfdeee731a59e",
+        "kind": "acceptance"
+      },
+      "requirement": "ERR-05",
+      "platform": "macos",
+      "impact": "No product file differs for this platform or shared code in this snapshot. Retain the original scope only."
+    },
+    {
+      "previous": "android-err-06-mitv-lowstart-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-lowstart/acceptance/android-err-06.json",
+        "sha256": "7cbababcf96c8b54cee87abf79d628993829f7ca4fe310a13fe027d83e6a0e94",
+        "kind": "acceptance"
+      },
+      "requirement": "ERR-06",
+      "platform": "android",
+      "impact": "No failure mapping, input validation or retry classification changes. Preserve existing error-specific artifacts. TLS rejection and unsupported RTMP variants remain separate from renderer selection."
+    },
+    {
+      "previous": "ios-err-06-mitv-lowstart-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-lowstart/acceptance/ios-err-06.json",
+        "sha256": "a3828029f0643513966bbb1c95d386a8afbf0b57787b232a675c66f58d338d42",
+        "kind": "acceptance"
+      },
+      "requirement": "ERR-06",
+      "platform": "ios",
+      "impact": "No product file differs for this platform or shared code in this snapshot. Retain the original scope only."
+    },
+    {
+      "previous": "macos-err-06-mitv-lowstart-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-lowstart/acceptance/macos-err-06.json",
+        "sha256": "25d64fd314fbb0bff4e39c9913eb857754b29e96cf9871bfe474dc27bc2ad83a",
+        "kind": "acceptance"
+      },
+      "requirement": "ERR-06",
+      "platform": "macos",
+      "impact": "No product file differs for this platform or shared code in this snapshot. Retain the original scope only."
+    },
+    {
+      "previous": "android-err-08-mitv-lowstart-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-lowstart/acceptance/android-err-08.json",
+        "sha256": "dfc94ebcd6be547f328cfcd9b41c280f373836cd3dea45b194554f7aa477c767",
+        "kind": "acceptance"
+      },
+      "requirement": "ERR-08",
+      "platform": "android",
+      "impact": "No failure mapping, input validation or retry classification changes. Preserve existing error-specific artifacts. TLS rejection and unsupported RTMP variants remain separate from renderer selection."
+    },
+    {
+      "previous": "ios-err-08-mitv-lowstart-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-lowstart/acceptance/ios-err-08.json",
+        "sha256": "4a981cdbac2625d2bcd80718d470446645896607d9cf80e8015b7012a803710e",
+        "kind": "acceptance"
+      },
+      "requirement": "ERR-08",
+      "platform": "ios",
+      "impact": "No product file differs for this platform or shared code in this snapshot. Retain the original scope only."
+    },
+    {
+      "previous": "macos-err-08-mitv-lowstart-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-lowstart/acceptance/macos-err-08.json",
+        "sha256": "a249a3301ba0d63db9a959e74a551fd45761bc5362ea817d7c60bd34a12144bb",
+        "kind": "acceptance"
+      },
+      "requirement": "ERR-08",
+      "platform": "macos",
+      "impact": "No product file differs for this platform or shared code in this snapshot. Retain the original scope only."
+    },
+    {
+      "previous": "android-err-09-mitv-lowstart-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-lowstart/acceptance/android-err-09.json",
+        "sha256": "31e060723fe573950167fee0b64b7a3ab9870f3ae1407202231d515847d7f387",
+        "kind": "acceptance"
+      },
+      "requirement": "ERR-09",
+      "platform": "android",
+      "impact": "No failure mapping, input validation or retry classification changes. Preserve existing error-specific artifacts. TLS rejection and unsupported RTMP variants remain separate from renderer selection."
+    },
+    {
+      "previous": "ios-err-09-mitv-lowstart-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-lowstart/acceptance/ios-err-09.json",
+        "sha256": "d62a1f2df6de74806e2b3fe1bd76cbb2d81c4ac0202a863b7e5926f49d151c76",
+        "kind": "acceptance"
+      },
+      "requirement": "ERR-09",
+      "platform": "ios",
+      "impact": "No product file differs for this platform or shared code in this snapshot. Retain the original scope only."
+    },
+    {
+      "previous": "macos-err-09-mitv-lowstart-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-lowstart/acceptance/macos-err-09.json",
+        "sha256": "88f192b8ec62c4a28457b675c3e5f60aab006c74fd310bd58f0ad05e48da2a17",
+        "kind": "acceptance"
+      },
+      "requirement": "ERR-09",
+      "platform": "macos",
+      "impact": "No product file differs for this platform or shared code in this snapshot. Retain the original scope only."
+    },
+    {
+      "previous": "android-err-10-mitv-lowstart-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-lowstart/acceptance/android-err-10.json",
+        "sha256": "d66c0ffece35642b21ad1b5e91fa5024c187b02dad5c1d7e7b815fea5152ea47",
+        "kind": "acceptance"
+      },
+      "requirement": "ERR-10",
+      "platform": "android",
+      "impact": "No failure mapping, input validation or retry classification changes. Preserve existing error-specific artifacts. TLS rejection and unsupported RTMP variants remain separate from renderer selection."
+    },
+    {
+      "previous": "ios-err-10-mitv-lowstart-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-lowstart/acceptance/ios-err-10.json",
+        "sha256": "a4de16aaf93c0fed13c6b05741bfae76aac4f07081a9d57049c2eee260cb26b9",
+        "kind": "acceptance"
+      },
+      "requirement": "ERR-10",
+      "platform": "ios",
+      "impact": "No product file differs for this platform or shared code in this snapshot. Retain the original scope only."
+    },
+    {
+      "previous": "macos-err-10-mitv-lowstart-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-lowstart/acceptance/macos-err-10.json",
+        "sha256": "f5d8e88d5c611ad272e1702913ae814ba714673ee44d15eed0f423a0b6054483",
+        "kind": "acceptance"
+      },
+      "requirement": "ERR-10",
+      "platform": "macos",
+      "impact": "No product file differs for this platform or shared code in this snapshot. Retain the original scope only."
+    },
+    {
+      "previous": "android-err-11-mitv-lowstart-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-lowstart/acceptance/android-err-11.json",
+        "sha256": "ee6b3ece99ed4edb937197399b2b58b340e20883cea58a99d5b85d3655904db3",
+        "kind": "acceptance"
+      },
+      "requirement": "ERR-11",
+      "platform": "android",
+      "impact": "No failure mapping, input validation or retry classification changes. Preserve existing error-specific artifacts. TLS rejection and unsupported RTMP variants remain separate from renderer selection."
+    },
+    {
+      "previous": "ios-err-11-mitv-lowstart-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-lowstart/acceptance/ios-err-11.json",
+        "sha256": "4daa3ba9765606b2a1b74853d926fdc634a5ebf75a83fbddbbc0e7f906fe0a42",
+        "kind": "acceptance"
+      },
+      "requirement": "ERR-11",
+      "platform": "ios",
+      "impact": "No product file differs for this platform or shared code in this snapshot. Retain the original scope only."
+    },
+    {
+      "previous": "macos-err-11-mitv-lowstart-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-lowstart/acceptance/macos-err-11.json",
+        "sha256": "b5e36f6c31b4d4efc3090ef5de28444d5ed8f8d8d8d17508be8f3be7599d0a8f",
+        "kind": "acceptance"
+      },
+      "requirement": "ERR-11",
+      "platform": "macos",
+      "impact": "No product file differs for this platform or shared code in this snapshot. Retain the original scope only."
+    },
+    {
+      "previous": "android-err-12-mitv-lowstart-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-lowstart/acceptance/android-err-12.json",
+        "sha256": "de4495919591c638de3699583b94e914108203ee7b7b24152fe4861a887aa2d1",
+        "kind": "acceptance"
+      },
+      "requirement": "ERR-12",
+      "platform": "android",
+      "impact": "No failure mapping, input validation or retry classification changes. Preserve existing error-specific artifacts. TLS rejection and unsupported RTMP variants remain separate from renderer selection."
+    },
+    {
+      "previous": "ios-err-12-mitv-lowstart-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-lowstart/acceptance/ios-err-12.json",
+        "sha256": "61da342a560be9f42cf20bef56ad15114ee11b47a29db218710886a580bf28d7",
+        "kind": "acceptance"
+      },
+      "requirement": "ERR-12",
+      "platform": "ios",
+      "impact": "No product file differs for this platform or shared code in this snapshot. Retain the original scope only."
+    },
+    {
+      "previous": "macos-err-12-mitv-lowstart-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-lowstart/acceptance/macos-err-12.json",
+        "sha256": "c1e9459a4332420300b92b5202979713270918aa1ea211b776f38eed643142dd",
+        "kind": "acceptance"
+      },
+      "requirement": "ERR-12",
+      "platform": "macos",
+      "impact": "No product file differs for this platform or shared code in this snapshot. Retain the original scope only."
+    },
+    {
+      "previous": "android-reg-api-mitv-lowstart-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-lowstart/acceptance/android-reg-api.json",
+        "sha256": "74d9a4e67d1ffb0f4ad76c2b1e6907ac8b08946b8747ff346799bd63da7c7d87",
+        "kind": "acceptance"
+      },
+      "requirement": "REG-API",
+      "platform": "android",
+      "impact": "No wire, schema or signature changes. Independent RTMP retry counts start at zero for observed sessions. Contrast the missing initial value in the two failed runs with the fixed run and existing retry receipts."
+    },
+    {
+      "previous": "ios-reg-api-mitv-lowstart-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-lowstart/acceptance/ios-reg-api.json",
+        "sha256": "3fe4c73c508c56cf5624bc2510e3d1bc840e4ce9109caaf175b03598121ac808",
+        "kind": "acceptance"
+      },
+      "requirement": "REG-API",
+      "platform": "ios",
+      "impact": "No product file differs for this platform or shared code in this snapshot. Retain the original scope only."
+    },
+    {
+      "previous": "macos-reg-api-mitv-lowstart-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-lowstart/acceptance/macos-reg-api.json",
+        "sha256": "136e9a5f839015f534a9fb04debabc8c7609506fcfaf511da0bda5c547017dfa",
+        "kind": "acceptance"
+      },
+      "requirement": "REG-API",
+      "platform": "macos",
+      "impact": "No product file differs for this platform or shared code in this snapshot. Retain the original scope only."
+    },
+    {
+      "previous": "android-reg-audio-mitv-lowstart-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-lowstart/acceptance/android-reg-audio.json",
+        "sha256": "b7af4276d19e58655bbab7e6f196b9b7c9167340924d7ee6104ded7ff28b6031",
+        "kind": "acceptance"
+      },
+      "requirement": "REG-AUDIO",
+      "platform": "android",
+      "impact": "No focus, output policy, volume or routing change. Prepared MStar AVC keeps the original renderer and selected AAC audio with zero measured underruns. No acoustic claim."
+    },
+    {
+      "previous": "android-reg-buf-mitv-lowstart-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-lowstart/acceptance/android-reg-buf.json",
+        "sha256": "824ec66fd0cd836f39d87f40ab1df4f6013b5938a4a92fe70c96a34968cb950b",
+        "kind": "acceptance"
+      },
+      "requirement": "REG-BUF",
+      "platform": "android",
+      "impact": "No buffer limits changed. Cooldown follows actual expired HLS window seeks. Review VOD resume, live wait and zero rebuffer time during public RTMPS playback."
+    },
+    {
+      "previous": "ios-reg-buf-mitv-lowstart-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-lowstart/acceptance/ios-reg-buf.json",
+        "sha256": "80a55af46fbda58ef6342fa78f0a66503bb639a6ee03ca8916668575fabe465d",
+        "kind": "acceptance"
+      },
+      "requirement": "REG-BUF",
+      "platform": "ios",
+      "impact": "No product file differs for this platform or shared code in this snapshot. Retain the original scope only."
+    },
+    {
+      "previous": "macos-reg-buf-mitv-lowstart-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-lowstart/acceptance/macos-reg-buf.json",
+        "sha256": "a2402bd63fe653888fe35a3c1d6e1071f216ff8ac5d4b4ba4629b2f1ab00e950",
+        "kind": "acceptance"
+      },
+      "requirement": "REG-BUF",
+      "platform": "macos",
+      "impact": "No product file differs for this platform or shared code in this snapshot. Retain the original scope only."
+    },
+    {
+      "previous": "android-reg-dec-mitv-lowstart-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-lowstart/acceptance/android-reg-dec.json",
+        "sha256": "52903341307ee9ca170ec11348a5075e09725dfdaf954e1a646c797c880742c8",
+        "kind": "acceptance"
+      },
+      "requirement": "REG-DEC",
+      "platform": "android",
+      "impact": "No decoder policy or budget change. HLS HEVC opening and RTMP AVC handoff keep prepared queues on the targeted TV. Review Mi TV seek, GOP, resume, and new public output observations."
+    },
+    {
+      "previous": "ios-reg-dec-mitv-lowstart-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-lowstart/acceptance/ios-reg-dec.json",
+        "sha256": "318c527b916780ccfe81a170262d602e5789b4ffde7116cc4c54eb4469f9a4d6",
+        "kind": "acceptance"
+      },
+      "requirement": "REG-DEC",
+      "platform": "ios",
+      "impact": "No product file differs for this platform or shared code in this snapshot. Retain the original scope only."
+    },
+    {
+      "previous": "macos-reg-dec-mitv-lowstart-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-lowstart/acceptance/macos-reg-dec.json",
+        "sha256": "e4769d060ca0e831b925500e91d57763a330ef64388efcd53a31b3f406605948",
+        "kind": "acceptance"
+      },
+      "requirement": "REG-DEC",
+      "platform": "macos",
+      "impact": "No product file differs for this platform or shared code in this snapshot. Retain the original scope only."
+    },
+    {
+      "previous": "android-reg-life-mitv-lowstart-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-lowstart/acceptance/android-reg-life.json",
+        "sha256": "f956dbb8a455c14d75d5d41e2052789d10eaf05962003ee04e94711780510585",
+        "kind": "acceptance"
+      },
+      "requirement": "REG-LIFE",
+      "platform": "android",
+      "impact": "No owner or stop fence changes. Mi TV HEVC opening guards preserve paused seeks. RTMPS detached its reader and stayed idle after stop."
+    },
+    {
+      "previous": "ios-reg-life-mitv-lowstart-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-lowstart/acceptance/ios-reg-life.json",
+        "sha256": "a26db4ac36b4926d8b41490fd43f85e424371875a96549d4d1cb039d80da5bd0",
+        "kind": "acceptance"
+      },
+      "requirement": "REG-LIFE",
+      "platform": "ios",
+      "impact": "No product file differs for this platform or shared code in this snapshot. Retain the original scope only."
+    },
+    {
+      "previous": "macos-reg-life-mitv-lowstart-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-lowstart/acceptance/macos-reg-life.json",
+        "sha256": "ea82aaa718d9f4c2f884cade30d6ec8b729f27c967dc4eb3d3b58697b620855c",
+        "kind": "acceptance"
+      },
+      "requirement": "REG-LIFE",
+      "platform": "macos",
+      "impact": "No product file differs for this platform or shared code in this snapshot. Retain the original scope only."
+    },
+    {
+      "previous": "android-reg-net-mitv-lowstart-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-lowstart/acceptance/android-reg-net.json",
+        "sha256": "dcb5a48269ceeef054fac331a1baf851a0189c449dbde4331535b14da61188d3",
+        "kind": "acceptance"
+      },
+      "requirement": "REG-NET",
+      "platform": "android",
+      "impact": "No HTTP policy, DNS, TLS, or retry budget changes. Existing HLS window cooldown applies following the explicit seek. Confirm single public reader on the clear RTMPS surface handoff."
+    },
+    {
+      "previous": "ios-reg-net-mitv-lowstart-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-lowstart/acceptance/ios-reg-net.json",
+        "sha256": "2154491ac223c52094efb8cef8a4ec98805a1586569ce078b95771becab4fa36",
+        "kind": "acceptance"
+      },
+      "requirement": "REG-NET",
+      "platform": "ios",
+      "impact": "No product file differs for this platform or shared code in this snapshot. Retain the original scope only."
+    },
+    {
+      "previous": "macos-reg-net-mitv-lowstart-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-lowstart/acceptance/macos-reg-net.json",
+        "sha256": "0f46935157a083cc268d050e575dc167b27b651db5728ec5bcc2b88c1dd3e04f",
+        "kind": "acceptance"
+      },
+      "requirement": "REG-NET",
+      "platform": "macos",
+      "impact": "No product file differs for this platform or shared code in this snapshot. Retain the original scope only."
+    }
+  ]
+}

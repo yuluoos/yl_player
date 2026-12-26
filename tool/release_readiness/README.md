@@ -16,7 +16,9 @@ python3 -B -m unittest discover -s tool/playback_benchmark -p test_release_readi
 
 ## 2026-12-26 发布复核
 
-冻结源码 `54e7f14c` 的 102 行中有 52 项历史通过。后续 Apple 与 Android 改动尚未统一复核，当前有效通过为 0。原有 22 项整组验证和 28 项外部条件仍待完成，其中 Android 有 14 组。
+[小米电视公网 RTMPS 验收](../../docs/superpowers/reports/2026-12-26-android-mitv-public-rtmps.md)完成 Android CAP-RTMP。修复首次出画时切换隧道模式导致的重复拉流和黑屏。公网合成直播持续 61.053 秒，38 次扫描线采样均有变化，单读者停止后关闭。历史通过的场景未重跑。
+
+独立验收快照 `a1078e89` 在原冻结清单 `54e7f14c` 上仅更新四个 Android 产品文件。102 行中有 53 行通过，21 行缺整组验证、28 行缺外部条件。Android 通过 20/33，剩余 13 组。该快照保留原 Apple 版本。当前工作区另有 Darwin 源码差异，跨平台检查仍显示 `source_changed`，当前有效通过数为 0。以下记录按各轮当时的条件保留。
 
 [Android 剩余 14 组的验收条件与小米电视画质复测](../../docs/superpowers/reports/2026-12-26-android-mitv-ladder.md)。小米电视已验证 HLS 和 DASH 固定高档、画质上限，以及 DASH 跨段保留、缺档回退和回看。保留首次画面检查失败。CAP-ABR 仍缺真实网络交接。下次优先补这一条件，避免重复运行相同的回环用例。
 

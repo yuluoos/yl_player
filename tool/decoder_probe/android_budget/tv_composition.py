@@ -3,10 +3,13 @@ import argparse
 import hashlib
 from http.server import BaseHTTPRequestHandler, HTTPServer
 import json
+import re
 import secrets
 import struct
 import subprocess
+import sys
 import time
+from urllib.parse import urlsplit
 
 # Read only a narrow strip around the center from the device. Android 9
 # screencap emits a 16-byte header then native RGBA rows. Never request a
@@ -39,12 +42,35 @@ def measure(data):
                 picture=int.from_bytes(hashlib.sha256(strip).digest()[:6], 'big'))
 
 
+def read_source(stream):
+    """Accept a single credential-free RTMPS test URL without logging it."""
+    raw = stream.read(2051).removesuffix(b'\n').removesuffix(b'\r')
+    if len(raw) <= 2048 and re.fullmatch(
+            rb'rtmps://(?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,}(?::[0-9]{1,5})?/'
+            rb'[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*', raw):
+        try:
+            if urlsplit(raw).port != 0:
+                return raw
+        except ValueError:
+            pass
+    raise ValueError('expected one RTMPS test URL with a DNS host, app and playpath')
+
+
 class Capture(BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass  # Never print the per-run token.
 
     def do_GET(self):
         server = self.server
+        if self.path == '/' + server.token + '/source' and server.source:
+            body, server.source = server.source, None
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/plain')
+            self.send_header('Cache-Control', 'no-store')
+            self.send_header('Content-Length', str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            return
         if self.path != '/' + server.token or server.remaining <= 0:
             self.send_error(404)
             return
@@ -71,8 +97,11 @@ class Capture(BaseHTTPRequestHandler):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--device', required=True)
+    parser.add_argument('--rtmps-stdin', action='store_true',
+                        help='read one authorized RTMPS URL from stdin for the rtmps case')
     args = parser.parse_args()
     with HTTPServer(('127.0.0.1', 19353), Capture) as httpd:
+        httpd.source = read_source(sys.stdin.buffer) if args.rtmps_stdin else None
         httpd.device = args.device
         httpd.remaining = 1500
         httpd.token = secrets.token_hex(16)
