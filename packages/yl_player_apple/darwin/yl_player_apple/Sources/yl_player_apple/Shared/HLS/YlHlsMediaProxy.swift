@@ -108,6 +108,7 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
     var streamingPrefix: FragmentPrefix?
     var awaitingAudioReader = false
     var highStarted: TimeInterval?
+    var pacedRefill = false
 
     // Only suspend an unpublished retry with a single downstream reader.
     // A reopened, immutable audio fragment still has its prefix reserved
@@ -291,8 +292,27 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
   private var slowHighEnd: TimeInterval?
   private var lastAudioEnd: TimeInterval?
 
-  func noteHighReserve(seconds: TimeInterval) {
-    lock.withLock { highReserve = (ProcessInfo.processInfo.systemUptime, seconds) }
+  // Sample both tracks under the same lock as admission. A headerless
+  // video request may already be offline and must retain its normal refill.
+  @discardableResult
+  func noteHighReserve(seconds: TimeInterval) -> Bool {
+    lock.withLock {
+      let now = ProcessInfo.processInfo.systemUptime
+      highReserve = (now, seconds)
+      guard !cancelled, lastVodLoss == nil, unansweredVideo == nil,
+            Self.videoYield(configuration: configuration, reserve: seconds, age: 0) > 0 else { return false }
+      guard let read = taskRecords.values.first(where: { record in
+        guard !record.pacedRefill, let start = record.highStarted else { return false }
+        // Allow one position update beyond the one-second slow-read
+        // threshold before changing the player's buffer target.
+        return now - start >= 1.25 && record.attempts == 0 && !record.upstreamFinished &&
+          record.responseStarted && record.httpStatus == 200 && record.redirectCount == 0
+      }), audioBusy(now) else { return false }
+      // A second reduced target can also defer the next audio request,
+      // causing both tracks to restart together. Use just one update.
+      read.pacedRefill = true
+      return true
+    }
   }
 
   // Bound the extra wait independently of new samples. Leave at least
@@ -302,9 +322,11 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
     return Double(trackYieldMs(configuration: configuration)) / 1_000
   }
 
-  // Allow for the short gap between consecutive alternate audio requests.
-  private func audioBusy(_ now: TimeInterval) -> Bool {
-    if let lastAudioEnd, now - lastAudioEnd < 0.1 { return true }
+  // At admission the next audio GET may follow the video GET in the
+  // same position update. Give it one queue check to arrive. Subsequent
+  // checks use the shorter gap so an idle audio track can't prolong it.
+  private func audioBusy(_ now: TimeInterval, admittingVideo: Bool = false) -> Bool {
+    if let lastAudioEnd, now - lastAudioEnd < (admittingVideo ? 0.25 : 0.1) { return true }
     return taskRecords.values.contains {
       $0.alternateAudio && !$0.strippedAtAdmission && $0.attempts == 0 && !$0.upstreamFinished
     }
@@ -761,7 +783,7 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
       if fullRead, !audio, !stripped, record.pendingFragment == nil, lastVodLoss == nil, unansweredVideo == nil,
          flags?.contains(URLQueryItem(name: "high", value: "1")) == true {
         let now = ProcessInfo.processInfo.systemUptime
-        if let last = slowHighEnd, (0..<0.3).contains(now - last), audioBusy(now),
+        if let last = slowHighEnd, (0..<0.3).contains(now - last), audioBusy(now, admittingVideo: true),
            let sample = highReserve {
           let budget = Self.videoYield(configuration: configuration, reserve: sample.seconds, age: now - sample.time)
           if budget > 0 {

@@ -1,0 +1,43 @@
+--- a/packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Engines/AvPlayer/YlAvPlayerBackend.swift
++++ b/packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Engines/AvPlayer/YlAvPlayerBackend.swift
+@@ -8,0 +9 @@
++let params21 = (try! String(contentsOfFile: NSTemporaryDirectory() + "ylprofile.txt", encoding: .utf8)).split(separator:"x").dropFirst().compactMap { Double($0) }
+@@ -1101,0 +1103,8 @@
++          if highWithAudio, let state = hlsResourceLoader?.pace21 {
++            if state == 1 && !limitAudio && params21[0] > 0 { target = params21[0] }
++            if state == 2 && !limitAudio && params21[2] > 0 { target = params21[2] }
++            if state > 0 && limitAudio && params21[3] > 0 { target = params21[3] }
++            if state > 0 || target != item.preferredForwardBufferDuration {
++              print("FILL21",Int(Date().timeIntervalSince1970*1000),item.currentTime().seconds,ahead,item.preferredForwardBufferDuration,target,state,limitAudio)
++            }
++          }
+--- a/packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/HLS/YlHlsResourceLoader.swift
++++ b/packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/HLS/YlHlsResourceLoader.swift
+@@ -232,0 +233 @@
++  var pace21: Int { mediaProxy.pace21 }
+--- a/packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/HLS/YlHlsMediaProxy.swift
++++ b/packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/HLS/YlHlsMediaProxy.swift
+@@ -330,0 +331,16 @@
++  private var lastSlow21: TimeInterval?
++  private var lastYield21: TimeInterval?
++  var pace21: Int {
++    lock.withLock {
++      let now = ProcessInfo.processInfo.systemUptime
++      if lastVodLoss == nil, unansweredVideo == nil, audioBusy(now), taskRecords.values.contains(where: {
++        if let start = $0.highStarted {
++          return now-start >= 1 && $0.responseStarted && $0.attempts == 0 && !$0.upstreamFinished
++        }
++        return false
++      }) { lastSlow21 = now }
++      if let t = lastSlow21, now-t < params21[1] + 0.01 { return 1 }
++      if let t = lastYield21, now-t < 2.5 {return 2}
++      return 0
++    }
++  }
+@@ -668,0 +685,3 @@
++      if destination.lastPathComponent.hasPrefix("chunk-") {
++        print("GET21",Int(Date().timeIntervalSince1970*1000),destination.lastPathComponent)
++      }
+@@ -772,0 +792,2 @@
++            print("WAIT21",Int(Date().timeIntervalSince1970*1000),sample.seconds)
++            lastYield21 = now

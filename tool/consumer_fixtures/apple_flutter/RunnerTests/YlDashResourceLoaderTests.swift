@@ -866,6 +866,110 @@ final class YlDashResourceLoaderTests: XCTestCase {
     XCTAssertEqual(upstream.suffix(2).compactMap { $0.url?.lastPathComponent }, ["low.m4s", "high.m4s"])
   }
 
+  func testVodHighAdmissionChecksForAudioAcrossOnePositionUpdate() async throws {
+    let origin = URL(string: "https://example.test/")!
+    let data = Data([1, 2, 3])
+    let config = DashLoaderProtocol.configuration { task in
+      let delay = task.request.url?.lastPathComponent == "slow.m4s" ? 1.05 : 0
+      DispatchQueue.global().asyncAfter(deadline: .now() + delay) {
+        task.respond(data, headers: ["Content-Type": "video/mp4", "Content-Length": "3"])
+      }
+    }
+    let proxy = try YlHlsMediaProxy(originURL: origin, headers: [:],
+      configuration: .init(map: [:]), resumeVod: true,
+      sessionFactory: { _, delegate, queue in URLSession(configuration: config, delegate: delegate, delegateQueue: queue) })
+    defer { proxy.cancelAll() }
+    let client = URLSession(configuration: .ephemeral)
+    defer { client.invalidateAndCancel() }
+    let slow = try proxy.proxyURL(for: origin.appendingPathComponent("slow.m4s"), highVideo: true)
+    let audio = try proxy.proxyURL(for: origin.appendingPathComponent("audio.m4s"), alternateAudio: true)
+    let high = try proxy.proxyURL(for: origin.appendingPathComponent("high.m4s"), highVideo: true)
+    _ = try await client.data(from: slow)
+    _ = try await client.data(from: audio)
+    try await Task.sleep(nanoseconds: 130_000_000)
+    proxy.noteHighReserve(seconds: 9)
+    let start = ProcessInfo.processInfo.systemUptime
+    let (picture, _) = try await client.data(from: high)
+    XCTAssertEqual(picture, data)
+    XCTAssertEqual(proxy.diagnosticSnapshot["videoYields"], 1)
+    XCTAssertLessThan(ProcessInfo.processInfo.systemUptime - start, 0.5)
+    XCTAssertEqual(DashLoaderProtocol.captured.count, 3)
+  }
+
+  func testVodSlowHighNeedsResponseAndAudioBeforePacingRefill() async throws {
+    let origin = URL(string: "https://example.test/")!
+    let open = DispatchSemaphore(value: 0)
+    let finish = DispatchSemaphore(value: 0)
+    let sound = DispatchSemaphore(value: 0)
+    defer { open.signal(); finish.signal(); sound.signal() }
+    let data = Data([1, 2, 3])
+    let config = DashLoaderProtocol.configuration { task in
+      let headers = ["Content-Type": "video/mp4", "Content-Length": "3"]
+      DispatchQueue.global().async {
+        if task.request.url?.lastPathComponent == "audio.m4s" {
+          _ = sound.wait(timeout: .now() + 5)
+          task.respond(data, headers: headers)
+        } else {
+          _ = open.wait(timeout: .now() + 5)
+          task.respond(data.prefix(1), headers: headers, finish: false)
+          _ = finish.wait(timeout: .now() + 5)
+          task.client?.urlProtocol(task, didLoad: data.suffix(2))
+          task.client?.urlProtocolDidFinishLoading(task)
+        }
+      }
+    }
+    let proxy = try YlHlsMediaProxy(originURL: origin, headers: [:],
+      configuration: .init(map: [:]), resumeVod: true,
+      sessionFactory: { _, delegate, queue in URLSession(configuration: config, delegate: delegate, delegateQueue: queue) })
+    defer { proxy.cancelAll() }
+    let client = URLSession(configuration: .ephemeral)
+    defer { client.invalidateAndCancel() }
+    let audio = try proxy.proxyURL(for: origin.appendingPathComponent("audio.m4s"), alternateAudio: true)
+    let high = try proxy.proxyURL(for: origin.appendingPathComponent("high.m4s"), highVideo: true)
+    async let video = client.data(from: high)
+    async let pending = client.data(from: audio)
+    let start = Date().addingTimeInterval(1)
+    while DashLoaderProtocol.captured.count < 2 && Date() < start {
+      try await Task.sleep(nanoseconds: 10_000_000)
+    }
+    XCTAssertEqual(DashLoaderProtocol.captured.count, 2)
+    try await Task.sleep(nanoseconds: 1_300_000_000)
+    XCTAssertFalse(proxy.noteHighReserve(seconds: 9))
+    open.signal()
+    let deadline = Date().addingTimeInterval(1)
+    var paced = false
+    while !paced && Date() < deadline {
+      try await Task.sleep(nanoseconds: 10_000_000)
+      XCTAssertFalse(proxy.noteHighReserve(seconds: 1))
+      paced = proxy.noteHighReserve(seconds: 9)
+    }
+    XCTAssertTrue(paced)
+    XCTAssertFalse(proxy.noteHighReserve(seconds: 9))
+    finish.signal()
+    let (picture, _) = try await video
+    XCTAssertEqual(picture, data)
+    XCTAssertFalse(proxy.noteHighReserve(seconds: 9))
+    sound.signal()
+    let (track, _) = try await pending
+    XCTAssertEqual(track, data)
+  }
+
+  func testVodSlowHighRefillPreservesMinimumAndRecoveryTargets() {
+    func refill(high: Bool = true, slow: Bool = true, minimum: Double = 10,
+                recovering: Bool = false, limited: Bool = false) -> Double {
+      YlAvPlayerStatePolicy.hlsRefillTarget(high: 18.75, minimum: minimum, current: 18.75,
+        ahead: 11.75, recovering: recovering, limitAlternateAudio: limited,
+        highWithAudio: high, slowHighRead: slow)
+    }
+    XCTAssertEqual(refill(), 10)
+    XCTAssertEqual(refill(minimum: 0), 18.75)
+    XCTAssertEqual(refill(minimum: 14), 14)
+    XCTAssertEqual(refill(high: false), 18.75)
+    XCTAssertEqual(refill(slow: false), 18.75)
+    XCTAssertEqual(refill(recovering: true), 12.5)
+    XCTAssertEqual(refill(limited: true), 10)
+  }
+
   func testVodHighFrameKeepsCoastingAcrossAnInflightSegment() {
     func target(_ current: Double, _ ahead: Double, high: Bool = true, recovering: Bool = false) -> Double {
       YlAvPlayerStatePolicy.hlsRefillTarget(high: 18.75, minimum: 10, current: current, ahead: ahead,

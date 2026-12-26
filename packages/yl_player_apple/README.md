@@ -291,10 +291,21 @@ recovery and explicit quality settings take precedence.
 On iOS, when the high rendition above is already visible, a slow full
 high-rendition read (at least one second) can give separate audio priority
 over the next same-origin high-rendition `.m4s` read. The next read must
-arrive within 300 ms while audio is active or has just finished, with at
-least six seconds of continuous playback left at the current speed.
-The proxy waits at most one second, subject to the network policy. It
-rechecks every 50 ms and releases the request when audio clears, the
+arrive within 300 ms while audio is active or finished less than 250 ms
+ago, with at least six seconds of continuous playback at the current
+speed. This gives the next audio request a chance to arrive in the same
+position update. The proxy waits at most one second, subject to the
+network policy. Every 50 ms it checks for ongoing audio or an audio
+completion in the last 100 ms. It releases video when audio clears, the
 reserve falls to five seconds, the sample expires, another reader joins
 or video recovery begins. Startup, low-rendition requests and byte-range
 resumes bypass this wait.
+
+While that high rendition is on screen, the player also checks whether
+a full high-rendition response is still competing with audio 1.25 seconds
+after the request started. With at least six seconds of playable reserve
+and the same retry policy, it uses the configured forward buffer duration
+without the extra playback-rate margin for one update per response.
+Pending response headers, retries, redirects and video recovery do not
+trigger this adjustment. It does not change the initial quality selection
+or set a new bitrate limit.
