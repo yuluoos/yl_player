@@ -804,24 +804,25 @@ final class YlDashResourceLoaderTests: XCTestCase {
     let ahead = YlDashAutoRecoveryPolicy.contiguousAhead(position: 8, ranges: [(8, 20), (21, 29)])
     XCTAssertEqual(fill(18.75, ahead), 18.75)
     XCTAssertEqual(fill(18.75, 15.615), 18.75)
-    XCTAssertEqual(fill(18.75, 15.625), 14.625)
-    XCTAssertEqual(fill(14.625, 15.125), 14.625)
-    XCTAssertEqual(fill(14.625, 14.625), 15.625)
-    XCTAssertEqual(fill(15.625, 14.125), 15.625)
-    XCTAssertEqual(fill(15.625, 15.125), 15.625)
-    XCTAssertEqual(fill(15.625, 15.625), 15.625)
-    XCTAssertEqual(fill(18.75, 16.5), 14.625)
-    XCTAssertEqual(fill(18.75, 16.625), 15.625)
-    XCTAssertEqual(fill(14.625, 16.75), 15.625)
-    XCTAssertEqual(fill(15.625, 16), 15.625)
-    XCTAssertEqual(fill(15.625, 13.625), 18.75)
-    XCTAssertEqual(fill(14.625, 13.5), 18.75)
+    XCTAssertEqual(fill(18.75, 15.625), 13.625)
+    XCTAssertEqual(fill(13.625, 14.625), 13.625)
+    XCTAssertEqual(fill(13.625, 13.625), 16.625)
+    XCTAssertEqual(fill(16.625, 13.125), 16.625)
+    XCTAssertEqual(fill(16.625, 15.625), 16.625)
+    XCTAssertEqual(fill(18.75, 16.5), 13.625)
+    XCTAssertEqual(fill(18.75, 16.625), 16.625)
+    XCTAssertEqual(fill(13.625, 16.75), 16.625)
+    XCTAssertEqual(fill(16.625, 12.625), 18.75)
+    XCTAssertEqual(fill(13.625, 12.5), 18.75)
+    XCTAssertEqual(fill(13.625, 0), 18.75)
+    XCTAssertEqual(fill(16.625, 14, active: false), 18.75)
+    XCTAssertEqual(fill(16.625, 14, recovering: true), 12.5)
+    XCTAssertEqual(fill(16.625, 14, limited: true), 10)
+    // A larger configured minimum leaves less room for coasting.
+    XCTAssertEqual(fill(18.75, 15.625, minimum: 13), 14.625)
+    XCTAssertEqual(fill(14.625, 14.625, minimum: 13), 15.625)
     XCTAssertEqual(fill(14.625, 14, minimum: 14), 18.75)
-    XCTAssertEqual(fill(15.625, 14, active: false), 18.75)
-    XCTAssertEqual(fill(15.625, 14, recovering: true), 12.5)
-    XCTAssertEqual(fill(15.625, 14, limited: true), 10)
     XCTAssertEqual(fill(11.5, 11, high: 15), 12.5)
-    XCTAssertEqual(fill(14.625, 0), 18.75)
     XCTAssertEqual(fill(18.75, 16, active: false), 18.75)
     XCTAssertEqual(fill(18.75, 16, recovering: true), 12.5)
     XCTAssertEqual(fill(18.75, 16, limited: true), 10)
@@ -917,6 +918,74 @@ final class YlDashResourceLoaderTests: XCTestCase {
 
   func testVodLateAudioReaderJoinsRetryWithoutReplayingCompletedBody() async throws {
     try await checkAudioRetry(join: true)
+  }
+
+  func testVodLateAudioReaderSharesPendingImmutableSuffix() async throws {
+    let origin = URL(string: "https://example.test/")!
+    let prefix = Data(repeating: 0x21, count: 3072)
+    let suffix = Data(repeating: 0x42, count: 5120)
+    let fresh = Data(repeating: 0x77, count: 8192)
+    let headers = ["Content-Length": "8192", "Accept-Ranges": "bytes", "Content-Type": "audio/mp4",
+                   "Cache-Control": "no-store"]
+    let gate = DispatchSemaphore(value: 0)
+    defer { gate.signal() }
+    let configuration = DashLoaderProtocol.configuration { task in
+      switch DashLoaderProtocol.captured.count {
+      case 1, 4, 5: // Video loss, then two unanswered attempts to resume audio.
+        task.client?.urlProtocol(task, didFailWithError: URLError(.networkConnectionLost))
+      case 2: task.respond(Data([1]), headers: ["Content-Length": "1"])
+      case 3:
+        task.respond(prefix, headers: headers, finish: false)
+        DispatchQueue.global().async {
+          _ = gate.wait(timeout: .now() + 4)
+          task.client?.urlProtocol(task, didFailWithError: URLError(.networkConnectionLost))
+        }
+      case 6:
+        task.respond(suffix, status: 206, headers: ["Content-Range": "bytes 3072-8191/8192",
+          "Content-Type": "audio/mp4", "Content-Length": "5120"])
+      default: task.respond(fresh, headers: headers)
+      }
+    }
+    let proxy = try YlHlsMediaProxy(originURL: origin, headers: [:],
+      configuration: .init(map: ["maxRetries": 2, "baseRetryDelayMs": 150]),
+      resumeVod: true, immutableAudioOrigins: [origin.absoluteString],
+      sessionFactory: { _, delegate, queue in URLSession(configuration: configuration, delegate: delegate, delegateQueue: queue) })
+    defer { proxy.cancelAll() }
+    let audio = try proxy.proxyURL(for: origin.appendingPathComponent("audio.m4s"), alternateAudio: true)
+    let peer = URLSession(configuration: .ephemeral)
+    defer { peer.invalidateAndCancel() }
+    _ = try await peer.data(from: proxy.proxyURL(for: origin.appendingPathComponent("video.m4s")))
+    var bytes = Data()
+    do {
+      let (stream, _) = try await peer.bytes(from: audio)
+      for try await byte in stream {
+        bytes.append(byte)
+        if bytes.count == prefix.count { gate.signal() }
+      }
+    } catch {
+      XCTAssertEqual((error as NSError).domain, NSURLErrorDomain)
+    }
+    XCTAssertEqual(bytes, prefix)
+    async let first = peer.data(from: audio)
+    let deadline = Date().addingTimeInterval(3)
+    while proxy.diagnosticSnapshot["audioJoinWaits"] == nil && Date() < deadline {
+      proxy.noteAudioReserve(seconds: 7)
+      try await Task.sleep(nanoseconds: 10_000_000)
+    }
+    XCTAssertEqual(proxy.diagnosticSnapshot["audioJoinWaits"], 1)
+    XCTAssertEqual(DashLoaderProtocol.captured.count, 5)
+    let (second, _) = try await URLSession.shared.data(from: audio)
+    let (one, _) = try await first
+    XCTAssertEqual(one, prefix + suffix)
+    XCTAssertEqual(second, one)
+    XCTAssertEqual(proxy.diagnosticSnapshot["joinedRequests"], 1)
+    XCTAssertEqual(DashLoaderProtocol.captured.count, 6)
+    XCTAssertTrue(DashLoaderProtocol.captured.dropFirst(3).allSatisfy {
+      $0.value(forHTTPHeaderField: "Range") == "bytes=3072-8191"
+    })
+    let (next, _) = try await peer.data(from: audio)
+    XCTAssertEqual(next, fresh)
+    XCTAssertNil(DashLoaderProtocol.captured.last?.value(forHTTPHeaderField: "Range"))
   }
 
   func testVodAudioRetryDoesNotWaitOutDepletedReserve() async throws {

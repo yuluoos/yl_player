@@ -260,7 +260,11 @@ This lets a matching reader share the pending request. The proxy needs a
 recent measurement of at least three seconds of continuous playback buffer.
 It releases the retry when a matching reader arrives, the buffer runs low,
 or the measurement expires. This can delay audio prefetch if no reader joins.
-Sharing a pending request works independently of the immutable origin lists.
+Sharing an unanswered full GET works independently of the immutable origin
+lists. For an opted-in immutable audio origin, the same wait can apply to
+a pending suffix retry on a full reopen. The proxy needs an unpublished
+prefix and one reader. A matching full GET can then receive the prefix and
+the validated suffix together. A later GET after completion goes upstream.
 
 For an opted-in immutable audio origin, one additional reader can also join
 a running full GET after headers. The proxy sends that reader the in-flight
@@ -271,9 +275,10 @@ last chunk closes this join window before delivery.
 On compatible small two-rendition AVC playlists with separate audio, automatic
 playback above 1× and up to 1.5× can reduce speculative downloads once the high
 rendition is visible. With frequent position updates (250 ms or less), a deep
-continuous buffer allows a shorter refill cycle. As that buffer drains, the
-player first raises the target by one media second. It skips this step if
-the playable reserve is already low. When the buffer exceeds the refill
-threshold by at least a second, the player skips the smallest target to
-keep separate audio moving. Network recovery and explicit quality settings
-take precedence.
+continuous buffer lets the player reduce prefetch and then raise the target
+in stages. When the threshold is at least three media seconds above the
+normal low watermark, playback can consume an extra second of reserve before
+audio and video refill together. A low reserve skips the intermediate step.
+When the buffer exceeds the refill threshold by at least a second, the
+player skips the smallest target to keep separate audio moving. Network
+recovery and explicit quality settings take precedence.

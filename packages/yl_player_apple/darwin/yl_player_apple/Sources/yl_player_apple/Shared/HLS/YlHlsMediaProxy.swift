@@ -107,6 +107,18 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
     #if os(iOS)
     var streamingPrefix: FragmentPrefix?
     var awaitingAudioReader = false
+
+    // Only suspend an unpublished retry with a single downstream reader.
+    // A reopened, immutable audio fragment still has its prefix reserved
+    // while the suffix retries, so a second full GET can join it too.
+    var canAwaitAudioReader: Bool {
+      guard alternateAudio, joinable, readers.count == 1, attempts == 2,
+            httpStatus == nil, !responseStarted else { return false }
+      if let resume {
+        return reopeningAudio && resume.ifRange == nil && pendingFragment != nil
+      }
+      return !reopeningAudio
+    }
     #endif
     var resume: YlFragmentResume?
     // An unpublished body can be continued without exposing the truncation.
@@ -280,7 +292,7 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
     lock.withLock { audioReserve = (ProcessInfo.processInfo.systemUptime, seconds) }
   }
 
-  // Only a fresh playback observation may justify extending an unanswered
+  // Only a fresh playback observation may justify extending a pending
   // audio retry. Keep at least two seconds of playback after the extra wait.
   static func audioJoinMs(configuration: YlNetworkConfiguration, scheduledMs: Int64,
                           reserve: TimeInterval, age: TimeInterval) -> Int64 {
@@ -709,12 +721,11 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
       self.lock.withLock {
         guard !self.cancelled, let record = self.taskRecords[task.taskIdentifier] else { return }
         #if os(iOS)
-        // AVPlayer may reopen the same unanswered audio at the next retry
+        // AVPlayer may reopen the same audio segment at the next retry
         // boundary. Join while the GET is still suspended, never replay a
         // completed response. A new reader ends this extra wait immediately.
         let now = ProcessInfo.processInfo.systemUptime
-        if record.alternateAudio, record.joinable, record.attempts == 2,
-           record.httpStatus == nil, record.resume == nil, !record.reopeningAudio,
+        if record.canAwaitAudioReader,
            let origin = task.originalRequest?.url.flatMap({ YlRequestOrigin(url: $0) }),
            let loss = self.videoRecoveryTimeLocked(for: origin), (0..<3).contains(now - loss),
            let reserve = self.audioReserve, let scheduled = Int64(exactly: (delay * 1_000).rounded()) {
