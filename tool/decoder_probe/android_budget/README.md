@@ -741,6 +741,32 @@ Require `sameLow`, a successful `fixLow`, and `fixedLowMs` at or after
 track handles. This checks command handling and visible output. Keep
 running `refill` separately for the zero-stall gate.
 
+For the separate `abr-dash-PORT-missing` case, prepare a fresh fixture:
+
+```sh
+python3 -B tool/playback_network/prepare_fixture.py --output "$media" --missing-high-after 2
+python3 -B tool/playback_network/network_profile.py --root "$media" \
+  --profiles tool/playback_network/profiles.json --profile down-and-recover-v1 \
+  --start-on-first-get --strong-etag --run-id dash-missing --port 0 --log "$requests"
+```
+
+Reverse the port, run the Release case and retain the app PID log. Start
+with the in-app PixelCopy samples. The center scanline can remain static
+while other parts of this video change. Keep failed captures in the report.
+Stop the server and remove the temporary mapping before verifying.
+
+```sh
+python3 -B tool/decoder_probe/android_budget/verify_missing_high.py "$log" "$requests"
+```
+
+Require the high track to survive a rejected cap and a change in native
+track IDs and order at 4 s. At 8 s the high track disappears. Require
+automatic selection with reason `trackUnavailable`, then apply the low cap
+and seek to 1 s together. Confirm automatic mode, low requests and output
+through the next Period. Check at least two different pictures per phase.
+This is a selection check. Report buffering separately, including command
+costs. A loopback bandwidth change cannot verify a physical network handoff.
+
 For a DASH recovery comparison, repeat `weak-period-dip-v1` and
 `weak-tail-dip-v1` with `abr-dash-PORT-refill`. Compare the video requests
 within each Period with the first visible downgrade. Record total waiting

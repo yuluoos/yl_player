@@ -340,6 +340,141 @@ Future<void> diagnostics(Directory dir) async {
   }
 }
 
+// Same Period boundary as abr_fixed_period_test.dart, with picture samples
+// from the Release host and an additional check after seeking back.
+Future<void> missingHigh(int port) async {
+  final session = await player
+      .load(
+        YlNetworkSource(
+          Uri.http('127.0.0.1:$port', '/manifest.mpd'),
+          format: YlMediaFormat.dash,
+          networkPolicy: const YlNetworkPolicy.managed(),
+        ),
+        options: const YlLoadOptions(
+          videoConstraints: YlVideoConstraints(
+            maxWidth: 640,
+            maxHeight: 360,
+            maxBitrate: 700000,
+          ),
+        ),
+      )
+      .timeout(const Duration(seconds: 20));
+  await session.ready.timeout(const Duration(seconds: 20));
+  final high = player.state.videoTracks.singleWhere(
+    (t) => t.width == 640 && t.height == 360 && t.bitrate == 700000,
+  );
+  await session.selectVideoTrack(high.id).timeout(const Duration(seconds: 10));
+  await waitFor(() => player.state.videoSelection.fixedTrackId == high.id);
+  final fixed = player.state.videoSelection;
+  String? rejection;
+  try {
+    await session
+        .setVideoConstraints(
+          const YlVideoConstraints(maxWidth: 320, maxHeight: 180),
+        )
+        .timeout(const Duration(seconds: 10));
+  } on YlPlayerException catch (error) {
+    rejection = error.failure.code;
+  }
+  record({'command': 'conflict', 'rejected': rejection});
+  check(
+    rejection == 'policy.unsupported' && player.state.videoSelection == fixed,
+    'fixed rollback',
+  );
+  await session.play();
+  await session.firstFrame.timeout(const Duration(seconds: 20));
+  final pictures = List.generate(4, (_) => <int>{});
+  var back = false;
+  var fellBack = false;
+  while (clock.elapsed.inSeconds < 70) {
+    final s = player.state;
+    check(s.sessionId == session.id && s.failure == null, 'session');
+    final at = pos;
+    final selection = s.videoSelection;
+    final width = s.videoGeometry?.encodedSize.width.toInt();
+    final selected = s.videoTracks.where((t) => t.isSelected).toList();
+    final phase = back
+        ? 3
+        : at < 4000
+        ? 0
+        : at < 8000
+        ? 1
+        : 2;
+    final frame = await picture();
+    record({
+      'phase': phase,
+      'positionMs': at,
+      'status': s.status.name,
+      'width': width,
+      'automatic': selection.isAutomatic,
+      'reason': selection.reason.name,
+      'sameHigh': selection.fixedTrackId == high.id,
+      'selected': selected.map((t) => t.width).toList(),
+      'bitrate': selected.map((t) => t.bitrate).toList(),
+      'audio': s.audioTracks.any((t) => t.isSelected),
+      'picture': frame,
+      'rebuffers': s.metrics.rebufferCount,
+      'rebufferMs': s.metrics.rebufferDuration?.inMilliseconds,
+    });
+    if (phase < 2) check(selection.fixedTrackId == high.id, 'early fallback');
+    if (phase == 2 && selection.isAutomatic) {
+      check(
+        selection.reason == YlVideoSelectionReason.trackUnavailable,
+        'fallback reason',
+      );
+      fellBack = true;
+    }
+    if (fellBack) check(selection.isAutomatic, 'fixed restored');
+    final expected = phase < 2 ? 640 : 320;
+    if (s.status == YlPlaybackStatus.playing &&
+        frame != null &&
+        width == expected &&
+        selected.length == 1 &&
+        selected.single.width == expected &&
+        selected.single.bitrate == (phase < 2 ? 700000 : 350000) &&
+        s.audioTracks.any((t) => t.isSelected) &&
+        (phase < 2 || fellBack) &&
+        (!back || at >= 1000 && at < 8000)) {
+      pictures[phase].add(frame);
+    }
+    if (!back && at >= 10500) {
+      check(fellBack && pictures[2].length >= 2, 'missing high');
+      await session.pause();
+      await Future.wait([
+        session.setVideoConstraints(
+          const YlVideoConstraints(
+            maxWidth: 320,
+            maxHeight: 180,
+            maxBitrate: 350000,
+          ),
+        ),
+        session.seekTo(const Duration(seconds: 1)),
+      ]).timeout(const Duration(seconds: 20));
+      await waitFor(() => (pos - 1000).abs() <= 300);
+      check(player.state.videoSelection.isAutomatic, 'automatic after seek');
+      record({'command': 'cappedSeek', 'positionMs': pos});
+      back = true;
+      await session.play();
+    } else if (back && s.status == YlPlaybackStatus.playing && at >= 1500) {
+      check(
+        width == 320 &&
+            selected.length == 1 &&
+            selected.single.width == 320 &&
+            selected.single.bitrate == 350000,
+        'cap after seek',
+      );
+      if (at >= 7000) break;
+    }
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+  }
+  record({'pictures': pictures.map((set) => set.length).toList()});
+  check(
+    back && pos >= 7000 && pictures.every((set) => set.length >= 2),
+    'period pictures',
+  );
+  await player.stop();
+}
+
 Future<void> abrCommands(String proto, int port, String scenario) async {
   final dash = proto == 'dash';
   final pin = scenario == 'pin';
@@ -1185,7 +1320,9 @@ Future<void> main() async {
       case 'vod':
         await hlsVodStartup(int.parse(pieces[1]), pieces[2]);
       case 'abr':
-        if (['caps', 'pin', 'refill', 'cross'].contains(pieces[3])) {
+        if (pieces[1] == 'dash' && pieces[3] == 'missing') {
+          await missingHigh(int.parse(pieces[2]));
+        } else if (['caps', 'pin', 'refill', 'cross'].contains(pieces[3])) {
           await abrCommands(pieces[1], int.parse(pieces[2]), pieces[3]);
         } else {
           await abr(pieces[1], int.parse(pieces[2]), pieces[3] == 'fast');

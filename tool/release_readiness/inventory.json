@@ -3897,11 +3897,6 @@
       "sha256": "aaa9cbb3031e5705c2edbec3fa6ca51bf3efc9dfd72218155dd07df2f4b6cf74",
       "kind": "acceptance"
     },
-    "android-err-03-hls-cycle-1221": {
-      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-hls-recovery/acceptance/android-err-03.json",
-      "sha256": "7f36a4591625fe1b4be7d2c414cb5b661753eb282320b1644baa10478fa8bc73",
-      "kind": "acceptance"
-    },
     "ios-err-03-hls-cycle-1221": {
       "path": "docs/superpowers/reports/evidence/2026-12-21-ios-hls-recovery/acceptance/ios-err-03.json",
       "sha256": "db8017b52a4b5ce5b1897294407c0d58ff19107dc77f525276de2d6b31327cdd",
@@ -5656,6 +5651,11 @@
       "path": "docs/superpowers/reports/2026-12-26-android-mitv-hls-resume.md",
       "sha256": "442cdc0f48a4f73ba58bbb90e893b90930dae8be81a790c847b1c12226d9b962",
       "kind": "report"
+    },
+    "android-mitv-ladder-1226": {
+      "path": "docs/superpowers/reports/2026-12-26-android-mitv-ladder.md",
+      "sha256": "10d41b08cf621c253d25e0a0e22fc3c38de0e341b9dd38f6a2768ab490f78628",
+      "kind": "report"
     }
   },
   "rows": [
@@ -5681,10 +5681,10 @@
         "android-abr-resume-1225",
         "android-abr-cross-1225",
         "android-abr-delivery-1225",
-        "android-mitv-playback-1225",
         "android-mitv-seek-1225",
         "android-mitv-vod-1226",
-        "android-mitv-lowstart-1226"
+        "android-mitv-lowstart-1226",
+        "android-mitv-ladder-1226"
       ],
       "acceptance": null,
       "nextAction": "verify-network-handoffs-and-additional-device-profiles"

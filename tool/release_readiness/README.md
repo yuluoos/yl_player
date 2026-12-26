@@ -18,6 +18,8 @@ python3 -B -m unittest discover -s tool/playback_benchmark -p test_release_readi
 
 冻结源码 `54e7f14c` 的 102 行中有 52 项历史通过。后续 Apple 与 Android 改动尚未统一复核，当前有效通过为 0。原有 22 项整组验证和 28 项外部条件仍待完成，其中 Android 有 14 组。
 
+[Android 剩余 14 组的验收条件与小米电视画质复测](../../docs/superpowers/reports/2026-12-26-android-mitv-ladder.md)。小米电视已验证 HLS 和 DASH 固定高档、画质上限，以及 DASH 跨段保留、缺档回退和回看。保留首次画面检查失败。CAP-ABR 仍缺真实网络交接。下次优先补这一条件，避免重复运行相同的回环用例。
+
 [小米电视 HEVC HLS 从指定位置续播](../../docs/superpowers/reports/2026-12-26-android-mitv-hls-resume.md)。从 2.25 秒起播时，自动模式下重复传输从 41,693 字节降至 0，首次暂停前的再缓冲从 538 毫秒降至 0。三种缓冲模式和 AVC、零起点对照均完成四次暂停定位及片尾播放。
 
 [小米电视 HLS 低延迟切换与长暂停恢复](../../docs/superpowers/reports/2026-12-26-android-mitv-livewait.md)。两场从切换指令到首次采到直播窗口内的播放位置分别用时 267 和 268 毫秒。切换和过期恢复各保留一次加载，回到窗口后、恢复播放后均无新增再缓冲。CAP-LIVE 仍需光学测量。
