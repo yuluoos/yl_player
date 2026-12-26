@@ -1,0 +1,97 @@
+// Test-only on-device transport probe. Build in a scratch copy of the iOS example.
+// Both proxy implementations use the same HTTP origin and the same two readers.
+import Foundation
+import Network
+
+private final class InterruptedOrigin {
+  private let listener: NWListener
+  private let queue = DispatchQueue(label: "test.hls.repeat.origin")
+  private var starts: [String: Int] = [:]
+  init() throws {
+    let p = NWParameters.tcp
+    p.requiredLocalEndpoint = .hostPort(host: "127.0.0.1", port: .any)
+    listener = try NWListener(using: p)
+    let ready = DispatchSemaphore(value: 0)
+    listener.stateUpdateHandler = { if case .ready = $0 { ready.signal() } }
+    listener.newConnectionHandler = { [weak self] c in
+      guard let self else { c.cancel(); return }
+      c.start(queue: self.queue)
+      c.receive(minimumIncompleteLength: 1, maximumLength: 16384) { [weak self] data,_,_,_ in
+        guard let self, let data else { c.cancel(); return }
+        let message = String(decoding: data, as: UTF8.self)
+        let path = String(message.split(separator: " ")[1])
+        let audio = path.contains("audio")
+        let length = audio ? 8192 : 32768
+        let first = self.starts[path] == nil
+        self.starts[path, default: 0] += 1
+        let hdr = "HTTP/1.1 200 OK\r\nConnection: close\r\nAccept-Ranges: bytes\r\nCache-Control: no-store\r\nContent-Type: \(audio ? "audio" : "video")/mp4\r\nContent-Length: \(length)\r\n\r\n"
+        let n = first ? (audio ? 4096 : 16384) : 4096
+        let part = Data(repeating: first ? 0x11 : 0x22, count: n)
+        c.send(content: Data(hdr.utf8) + part, completion: .contentProcessed { _ in
+          self.queue.asyncAfter(deadline: .now() + (first ? 0.1 : 0.45)) {
+            if first { c.cancel(); return }
+            c.send(content: Data(repeating: 0x22, count: length - n), completion: .contentProcessed { _ in c.cancel() })
+          }
+        })
+      }
+    }
+    listener.start(queue: queue)
+    guard ready.wait(timeout: .now()+5) == .success else { throw URLError(.timedOut) }
+  }
+  func url(_ file: String) -> URL { URL(string: "http://127.0.0.1:\(listener.port!.rawValue)/\(file)")! }
+  func counts() -> [String:Int] { queue.sync { starts } }
+  func stop() { listener.cancel() }
+}
+
+enum RepeatProbe {
+  static func run() async throws {
+    for label in ["base","new","new","base","base","new"] {
+      let server = try InterruptedOrigin()
+      defer { server.stop() }
+      let scope = try YlManagedBufferLedger(maxBytes: 1024 * 1024).makeScope(maxBytes: nil)
+      let url = server.url("main.m3u8")
+      let options = YlNetworkConfiguration(map: ["baseRetryDelayMs": 20])
+      let proxy: (URL, Bool) throws -> URL
+      let close: () -> Void
+      if label == "new" {
+        let p = try YlHlsMediaProxy(originURL: url, headers: [:], configuration: options, trafficScope: scope, resumeVod: true)
+        proxy = { try p.proxyURL(for: $0, alternateAudio: $1) }
+        close = { p.cancelAll() }
+      } else {
+        let p = try BaselineProxy(originURL: url, headers: [:], configuration: options, trafficScope: scope, resumeVod: true)
+        proxy = { try p.proxyURL(for: $0, alternateAudio: $1) }
+        close = { p.cancelAll() }
+      }
+      defer { close() }
+      let primary = URLSession(configuration: .ephemeral)
+      let peer = URLSession(configuration: .ephemeral)
+      defer { primary.invalidateAndCancel(); peer.invalidateAndCancel() }
+      func cut(_ target: URL) async throws {
+        do { _ = try await primary.data(from: target) }
+        catch { return }
+        throw URLError(.badServerResponse)
+      }
+      let first = try proxy(server.url("first.m4s"), false)
+      let video = try proxy(server.url("video.m4s"), false)
+      let audio = try proxy(server.url("audio.m4s"), true)
+      try await cut(first)
+      async let v: Void = cut(video)
+      async let a: Void = cut(audio)
+      _ = try await (v,a)
+      let afterLoss = scope.networkBytesReceived ?? -1
+      async let v1 = primary.data(from: video)
+      async let a1 = primary.data(from: audio)
+      let limit = Date().addingTimeInterval(3)
+      while (scope.networkBytesReceived ?? 0) < afterLoss + 8192 && Date() < limit {
+        try await Task.sleep(nanoseconds: 5_000_000)
+      }
+      let mid = scope.networkBytesReceived ?? -1
+      async let v2 = peer.data(from: video)
+      async let a2 = peer.data(from: audio)
+      let bodies = try await [v1.0,v2.0,a1.0,a2.0]
+      let ok = zip(bodies,[32768,32768,8192,8192]).allSatisfy { $0 == Data(repeating: 0x22, count: $1) }
+      let result: [String:Any] = ["label": label, "cut": afterLoss, "mid": mid, "bytes": scope.networkBytesReceived ?? -1, "ok": ok, "gets": server.counts()]
+      print("PAIR " + String(decoding: try JSONSerialization.data(withJSONObject: result, options: .sortedKeys), as: UTF8.self))
+    }
+  }
+}

@@ -181,13 +181,20 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
 
   func videoRecoveryTime(for url: URL) -> TimeInterval? {
     guard let origin = YlRequestOrigin(url: url) else { return nil }
-    return lock.withLock {
-      let partial = origin == lossOrigin ? lastVodLoss : nil
-      guard let unansweredVideo, unansweredVideo.origin == origin else { return partial }
-      return max(partial ?? 0, unansweredVideo.time)
-    }
+    return lock.withLock { videoRecoveryTimeLocked(for: origin) }
   }
 
+  private func videoRecoveryTimeLocked(for origin: YlRequestOrigin) -> TimeInterval? {
+    let partial = origin == lossOrigin ? lastVodLoss : nil
+    guard let unansweredVideo, unansweredVideo.origin == origin else { return partial }
+    return max(partial ?? 0, unansweredVideo.time)
+  }
+
+  #if os(iOS)
+  // Remember only which full read was interrupted again on this origin.
+  // Never retain or splice an earlier response without a validator.
+  private var interruptedVideoKey: String?
+  #endif
   private var lastVodLoss: TimeInterval?
   private var lossOrigin: YlRequestOrigin?
   func lastVideoLoss(for url: URL) -> TimeInterval? {
@@ -504,6 +511,12 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
       record.requestContext = headerPolicy.requestContext(for: destination, credentialsStripped: stripped)
       record.resourceKey = resourceKey
       record.alternateAudio = audio
+      #if os(iOS)
+      if fullRead, !audio, interruptedVideoKey == resourceKey,
+         Self.recoveringVideo(lastLoss: lastVodLoss, now: ProcessInfo.processInfo.systemUptime) {
+        record.restartingVideo = true
+      }
+      #endif
       record.joinable = fullRead
       record.strippedAtAdmission = stripped
       connectionTasks[ObjectIdentifier(connection)] = task
@@ -691,7 +704,6 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
     } else if (200...299).contains(response.statusCode) {
       upstreamDiagnostics.succeeded(resource: record.resourceKey)
     }
-    #if os(macOS)
     // AVPlayer can reopen audio after the retry headers arrive, before
     // its body is complete. Leave this live transfer open to identical
     // readers. Audio and video must not compete for the same staging slot.
@@ -713,7 +725,6 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
       completionHandler(.allow)
       return
     }
-    #endif
     let declaredContentLength = response
       .value(forHTTPHeaderField: "Content-Length")
       .flatMap(Int64.init)
@@ -903,6 +914,12 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
       }
       record.upstreamFinished = true
       record.upstreamError = error
+      #if os(iOS)
+      if error == nil, record.restartingVideo, record.httpStatus == 200,
+         interruptedVideoKey == record.resourceKey {
+        interruptedVideoKey = nil
+      }
+      #endif
       if error == nil, record.alternateAudio, record.method == "GET", record.httpStatus == 200,
          audioRetry?.key == record.resourceKey {
         audioRetry = nil
@@ -916,9 +933,19 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
           if record.alternateAudio {
             noteAudioInterruption(record, now: now)
           } else {
-            lastVodLoss = now
-            lossOrigin = record.redirectCount == 0
+            let origin = record.redirectCount == 0
               ? task.originalRequest?.url.flatMap { YlRequestOrigin(url: $0) } : nil
+            #if os(iOS)
+            interruptedVideoKey = nil
+            // Look back two recovery windows on this origin. A first
+            // failure may have occurred before receiving any headers.
+            if let origin, record.range == nil || record.range == "bytes=0-",
+               let previous = videoRecoveryTimeLocked(for: origin), now - previous < 12 {
+              interruptedVideoKey = record.resourceKey
+            }
+            #endif
+            lastVodLoss = now
+            lossOrigin = origin
           }
         }
         let failure = YlNetworkByteSource.transportError(error)
@@ -1014,8 +1041,13 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
         min(500, configuration.baseRetryDelayMs) * 2)
   }
 
-  #if os(macOS)
   private func shouldStage(_ record: TaskRecord, url: URL) -> Bool {
+    #if os(iOS)
+    // Only hold a full replacement for a previously interrupted body.
+    // Delaying an unanswered audio retry through its last byte can cause
+    // AVPlayer to open the same fragment again after the switch.
+    return record.alternateAudio ? record.reopeningAudio : record.restartingVideo
+    #else
     if record.alternateAudio {
       if record.reopeningAudio { return true }
       guard record.attempts > 0, let loss = videoRecoveryTime(for: url) else { return false }
@@ -1026,8 +1058,10 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
     guard let loss = videoRecoveryTime(for: url) else { return false }
     return record.restartingVideo ||
       Self.shouldStageVideo(age: ProcessInfo.processInfo.systemUptime - loss, attempts: record.attempts)
+    #endif
   }
 
+  #if os(macOS)
   // A second outage may hit audio before any headers arrive. A new
   // reader can then race its retry even without a prior audio prefix.
   // Stream through the initial switch, just as for video.
