@@ -1,0 +1,238 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+import 'package:flutter/foundation.dart' show debugPrintSynchronously;
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:yl_player/yl_player.dart';
+
+const _channel = MethodChannel('yl/decoder-profiles');
+const assets = 'assets/test_media/format_matrix';
+final clock = Stopwatch();
+
+void record(Map<String, Object?> row) => debugPrintSynchronously(
+  'YL_PROFILE=${jsonEncode({'elapsedMs': clock.elapsedMilliseconds, ...row})}',
+);
+
+void check(bool ok, String stage) {
+  if (!ok) throw StateError(stage);
+}
+
+late final YlPlayerController player;
+int get pos => player.state.timeline.position.inMilliseconds;
+String? _composition;
+
+// Some Android TV hardware overlays are missing from PixelCopy. The
+// optional host helper samples only the focused, clear test application.
+Future<int?> sample(String kind) async {
+  final token = _composition;
+  if (token == null) {
+    return _channel.invokeMethod<int>(kind, player.nativeVideoSurface != null);
+  }
+  final client = HttpClient()..connectionTimeout = const Duration(seconds: 2);
+  try {
+    final request = await client.getUrl(Uri.http('127.0.0.1:19353', '/$token'));
+    request.followRedirects = false;
+    final response = await request.close().timeout(const Duration(seconds: 5));
+    check(response.statusCode == 200, 'composition');
+    final row = jsonDecode(await utf8.decoder.bind(response).join()) as Map;
+    return row[kind] as int;
+  } finally {
+    client.close(force: true);
+  }
+}
+
+Future<int?> pixel() => sample('pixel');
+Future<int?> picture() => sample('picture');
+
+Future<void> waitFor(bool Function() predicate, {int seconds = 10}) async {
+  final until = clock.elapsedMilliseconds + seconds * 1000;
+  while (!predicate()) {
+    check(player.state.failure == null, 'playback');
+    if (clock.elapsedMilliseconds > until) throw TimeoutException('wait');
+    await Future<void>.delayed(const Duration(milliseconds: 30));
+  }
+}
+
+Future<void> cross(int port) async {
+  final session = await player
+      .load(
+        YlNetworkSource(
+          Uri.http('127.0.0.1:$port', '/manifest.mpd'),
+          format: YlMediaFormat.dash,
+          networkPolicy: const YlNetworkPolicy.managed(),
+        ),
+        options: const YlLoadOptions(
+          videoConstraints: YlVideoConstraints(
+            maxWidth: 640,
+            maxHeight: 360,
+            maxBitrate: 700000,
+          ),
+        ),
+      )
+      .timeout(const Duration(seconds: 18));
+  await session.ready.timeout(const Duration(seconds: 18));
+  final first = player.state.videoTracks.single.id;
+  Future<void> fix(String id) async {
+    await session.selectVideoTrack(id).timeout(const Duration(seconds: 5));
+    await waitFor(() => player.state.videoSelection.fixedTrackId == id);
+    record({'fixedAt': pos});
+  }
+
+  await fix(first);
+  await session.play();
+  await session.firstFrame.timeout(const Duration(seconds: 12));
+  String? second;
+  final frames = List.generate(4, (_) => <int>{});
+  final rejected = <int>{};
+  final fallback = <int>{};
+  const rates = [700000, 700000, 520000, 700000];
+  const codecs = ['avc1', 'hvc1', 'hvc1', 'avc1'];
+  while (clock.elapsed.inSeconds < 60) {
+    final state = player.state;
+    check(state.sessionId == session.id && state.failure == null, 'session');
+    final at = pos;
+    final part = (at ~/ 4000).clamp(0, 3);
+    final selection = state.videoSelection;
+    final picked = state.videoTracks.where((v) => v.isSelected).toList();
+    final track = picked.length == 1 ? picked.single : null;
+    final width = state.videoGeometry?.encodedSize.width.toInt();
+    final frame = await picture();
+    record({
+      'part': part,
+      'positionMs': at,
+      'status': state.status.name,
+      'codec': track?.codec,
+      'rate': track?.bitrate,
+      'selected': picked.length,
+      'width': width,
+      'audio': state.audioTracks.any((a) => a.isSelected),
+      'automatic': selection.isAutomatic,
+      'reason': selection.reason.name,
+      'fixedFirst': selection.fixedTrackId == first,
+      'fixedSecond': second != null && selection.fixedTrackId == second,
+      'firstId': track?.id == first,
+      'secondId': second != null && track?.id == second,
+      'picture': frame,
+      'rebuffers': state.metrics.rebufferCount,
+      'waitMs': state.metrics.rebufferDuration?.inMilliseconds,
+    });
+    if (state.status == YlPlaybackStatus.completed) break;
+    if (state.status == YlPlaybackStatus.playing &&
+        at % 4000 >= 300 &&
+        at % 4000 < 3800) {
+      check(
+        track != null &&
+            track.bitrate == rates[part] &&
+            track.codec?.startsWith(codecs[part]) == true,
+        'identity-$part',
+      );
+      if (part == 0 || (part == 1 && second != null)) {
+        check(
+          selection.fixedTrackId == (part == 0 ? first : second) &&
+              selection.reason == YlVideoSelectionReason.user,
+          'fixed-$part',
+        );
+      } else {
+        check(
+          selection.isAutomatic &&
+              selection.reason == YlVideoSelectionReason.trackUnavailable,
+          'fallback-$part',
+        );
+        fallback.add(part);
+        if (part < 3 && rejected.add(part)) {
+          final old = part == 1 ? first : second!;
+          check(track!.id != old, 'reused-$part');
+          String? code;
+          try {
+            await session
+                .selectVideoTrack(old)
+                .timeout(const Duration(seconds: 5));
+          } on YlPlayerException catch (e) {
+            code = e.failure.code;
+          }
+          record({'staleAt': pos, 'part': part, 'code': code});
+          check(
+            code == 'source.missing' &&
+                player.state.videoSelection == selection,
+            'stale-$part',
+          );
+        }
+        if (part == 1 && at >= 5100) {
+          second = track!.id;
+          await fix(second);
+        }
+      }
+      if (frame != null &&
+          width == 640 &&
+          state.audioTracks.any((a) => a.isSelected))
+        frames[part].add(frame);
+    }
+    await Future<void>.delayed(const Duration(milliseconds: 130));
+  }
+  record({
+    'pictures': frames.map((v) => v.length).toList(),
+    'fallback': fallback.toList(),
+  });
+  check(
+    rejected.length == 2 &&
+        fallback.length == 3 &&
+        frames.every((v) => v.length >= 3),
+    'coverage',
+  );
+  check(
+    player.state.status == YlPlaybackStatus.completed && pos >= 15500,
+    'completion',
+  );
+}
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final label = (await _channel.invokeMethod<String>('case'))!;
+  _composition = null;
+  player = await YlPlayerController.create(
+    options: const YlPlayerOptions(audioPolicy: YlAudioPolicy.appManaged),
+  );
+  runApp(
+    Directionality(
+      textDirection: TextDirection.ltr,
+      child: YlPlayerView(controller: player),
+    ),
+  );
+  final dir = await Directory.systemTemp.createTemp();
+  var passed = false;
+  var retryEvents = 0;
+  final events = player.events.listen((event) {
+    if (event is YlRetryScheduledEvent) {
+      retryEvents++;
+      record({
+        'retry': event.retryIndex,
+        'delayMs': event.delay.inMilliseconds,
+        'code': event.failure.code,
+      });
+    }
+  });
+  try {
+    await player.setVolume(0);
+    clock.start();
+    final pieces = label.split('-');
+
+    await cross(int.parse(pieces[2]));
+    passed = true;
+  } on Object catch (error) {
+    record({
+      'error': error.runtimeType.toString(),
+      'stage': error is StateError ? error.message : null,
+      'status': player.state.status.name,
+      'positionMs': pos,
+      'code': error is YlPlayerException
+          ? error.failure.code
+          : player.state.failure?.code,
+    });
+  } finally {
+    await events.cancel();
+    await player.dispose();
+    await dir.delete(recursive: true);
+    record({'passed': passed, 'retryEvents': retryEvents});
+  }
+}

@@ -1,0 +1,45 @@
+package dev.ylplayer.yl_script_resolver_example
+
+import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.engine.FlutterEngine
+import android.view.*
+import android.graphics.Bitmap
+
+
+class MainActivity : FlutterActivity() {
+    private fun surface(view: View, native: Boolean): SurfaceView? {
+        if (view is SurfaceView && (view.javaClass == SurfaceView::class.java) == native &&
+            view.holder.surface.isValid) return view
+        if (view is ViewGroup) for (i in 0 until view.childCount)
+            surface(view.getChildAt(i), native)?.let { return it }
+        return null
+    }
+    override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        super.configureFlutterEngine(flutterEngine)
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        io.flutter.plugin.common.MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "yl/decoder-profiles").setMethodCallHandler { call, result ->
+            if (call.method == "case") {
+                result.success(intent.getStringExtra("profile"))
+            } else if (call.method == "pixel" || call.method == "picture") {
+                val view = surface(window.decorView, call.arguments == true)
+                if (view == null) result.success(null) else {
+                    val bitmap = Bitmap.createBitmap(48, 48, Bitmap.Config.ARGB_8888)
+                    PixelCopy.request(view, bitmap, { status ->
+                        val value = when {
+                            status != PixelCopy.SUCCESS -> null
+                            call.method == "pixel" -> bitmap.getPixel(24, 24) and 0xffffff
+                            else -> {
+                                // Moving test patterns can have a static center.
+                                val pixels = IntArray(48 * 48)
+                                bitmap.getPixels(pixels, 0, 48, 0, 0, 48, 48)
+                                pixels.contentHashCode()
+                            }
+                        }
+                        result.success(value)
+                        bitmap.recycle()
+                    }, android.os.Handler(mainLooper))
+                }
+            } else result.notImplemented()
+        }
+    }
+}

@@ -1,0 +1,101 @@
+{
+  "runs": {
+    "base": {
+      "passed": true,
+      "failureStage": null,
+      "apkSha256": "a96856cd3f0898d7e75a328d9944715b70551d87aa879ba8af14c293ca6a5821",
+      "dexSha256": "3b6a0e77329ddea8036f3bc6b9b94ca5ec818b5b4f352f269a35331c8035dc3e",
+      "requests": 45,
+      "events": 119,
+      "fixedMs": [
+        0,
+        5414
+      ],
+      "rejectedMs": [
+        4581,
+        8406
+      ],
+      "confirmed": [
+        {
+          "part": 0,
+          "positionMs": 0
+        },
+        {
+          "part": 1,
+          "positionMs": 4581
+        },
+        {
+          "part": 2,
+          "positionMs": 8017
+        },
+        {
+          "part": 3,
+          "positionMs": 12285
+        }
+      ],
+      "pendingGeometryMs": [
+        4171
+      ],
+      "distinctPictures": [
+        24,
+        23,
+        25,
+        23
+      ],
+      "completedMs": 16000,
+      "rebuffers": 2,
+      "waitMs": 58
+    },
+    "seek": {
+      "passed": false,
+      "failureStage": "return-id",
+      "apkSha256": "bc874c3c6170a2215c83323b59212c5a02b8fb10df074a9b4da869b4e0779b50",
+      "dexSha256": "3b6a0e77329ddea8036f3bc6b9b94ca5ec818b5b4f352f269a35331c8035dc3e",
+      "requests": 32,
+      "events": 14,
+      "fixedMs": [
+        0,
+        6100
+      ],
+      "rejectedMs": [],
+      "pausedPictures": {
+        "6100": 2034523270,
+        "1250": 1409572607
+      }
+    },
+    "skip": {
+      "passed": true,
+      "failureStage": null,
+      "apkSha256": "a0e89b812ed8ad5e5fe944b13ce4ce05b0dfb3e6c91d2b1dc5ff212c82e9e85d",
+      "dexSha256": "3b6a0e77329ddea8036f3bc6b9b94ca5ec818b5b4f352f269a35331c8035dc3e",
+      "requests": 48,
+      "events": 19,
+      "fixedMs": [
+        0,
+        1350
+      ],
+      "rejectedMs": [
+        1350
+      ],
+      "pausedPictures": {
+        "14900": -1147288693,
+        "9500": -1547887905,
+        "1350": 253681083
+      }
+    }
+  },
+  "sha256": {
+    "fixture.py": "129061d3ebb525754163b35f55158a7d6a820f5fbaa931b836dc77eef9573eb1",
+    "manifest.mpd": "1d590409d4b910632cf9bc9ae8c34aec9ec738b8f16db8f7682de3b23cd2a867",
+    "media.sha256": "7d2ec1b8ed4982be25a19d0f4c26973f41a933ed86e82f7e4569e184ae1a72e3",
+    "probe.json": "16c92d8082c5f507274e0022a5e93bb16e5a7773d1cfc50b7fe15a5663e6a651",
+    "observations.jsonl.gz": "aee8233cedb20fdab8359829c15667a865d589458f6dbc01163935802658f1d4",
+    "MainActivity.kt.template": "2a6a92deeb2924a8def2116e592fd168adf6e153cb25b8769015c536dfae5f6c",
+    "verify.py": "54d7d32bc58dab0e48e21df91b71902afa1afbcc4a895480c1f1b0dbaff4424b",
+    "base.dart.template": "756e6e17fc98cdef5cb61fa4d96def04e8e601a4846896fcede98a851f18ee8f",
+    "seek.dart.template": "312954bed4d885291809650e4a38d087a6e971f0c11ed1aa8488b46b4f06ec14",
+    "skip.dart.template": "9a60261327991f78d2c63b5567892d5093b302442edefd68bb3b1bc5f6f26401"
+  },
+  "previousReportSha256": "5a04095febfc7c862da62a5a2d728c259753550007e4406cbda1858cb3e59c8b",
+  "previousResultsSha256": "ad0a087135d1d6cf688aca939314d621e6ea236595275295e00f79fe56dcbac8"
+}
