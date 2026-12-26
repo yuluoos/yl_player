@@ -872,7 +872,7 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
     // cancellation and new readers attached to the same attempt budget.
     record.attempts += 1
     var request = makeRequest(destination: url, range: range, credentialsStripped: record.credentialsStripped)
-    if let resume = record.resume { request.setValue(resume.tag, forHTTPHeaderField: "If-Range") }
+    if let resume = record.resume { request.setValue(resume.ifRange, forHTTPHeaderField: "If-Range") }
     let next = session.dataTask(with: request)
     record.upstreamFinished = false
     record.upstreamError = nil

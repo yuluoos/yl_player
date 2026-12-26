@@ -447,9 +447,11 @@ final class YlDashResourceLoaderTests: XCTestCase {
     func target(_ position: Double, rate: Float = 1.25, high: Double = 18.75) -> Double {
       YlAvPlayerStatePolicy.hlsOpeningTarget(high, position: position, rate: rate)
     }
-    XCTAssertEqual(target(0), 4)
-    XCTAssertEqual(target(1.49), 4)
-    XCTAssertEqual(target(1.5), 18.75)
+    XCTAssertEqual(target(0), 3)
+    XCTAssertEqual(target(3.99), 3)
+    XCTAssertEqual(target(4), 18.75)
+    XCTAssertEqual(target(0, rate: 2), 4)
+    XCTAssertEqual(target(0, rate: 3), 6)
     XCTAssertEqual(target(.nan), 18.75)
     XCTAssertEqual(target(0, rate: 1), 18.75)
     XCTAssertEqual(target(0, high: 2), 2)
@@ -728,6 +730,71 @@ final class YlDashResourceLoaderTests: XCTestCase {
     XCTAssertNil(proxy.lastVodLossTime)
     XCTAssertEqual(server.requests.map { $0.headers["range"] }, [nil, "bytes=8192-24575", "bytes=16384-24575"])
     XCTAssertEqual(server.requests.map { $0.headers["if-range"] }, [nil, "\"v1\"", "\"v1\""])
+  }
+
+  func testVodDateResumeRejectsAmbiguousOrChangedRepresentation() throws {
+    let modified = "Mon, 15 Jun 2026 12:00:00 GMT"
+    let fields = ["Accept-Ranges": "bytes", "Content-Length": "6",
+      "Date": "Mon, 15 Jun 2026 12:01:00 GMT", "Last-Modified": modified]
+    func response(_ status: Int, _ headers: [String: String]) -> HTTPURLResponse {
+      HTTPURLResponse(url: URL(string: "https://example.test/vod.m4s")!, statusCode: status,
+        httpVersion: "HTTP/1.1", headerFields: headers)!
+    }
+    let valid = try XCTUnwrap(YlFragmentResume(initial: response(200, fields)))
+    XCTAssertEqual(valid.ifRange, modified)
+    let partial = fields.merging(["Content-Range": "bytes 0-5/6"]) { $1 }
+    XCTAssertNotNil(YlFragmentResume(initial: response(206, partial)))
+    let tagged = fields.merging(["ETag": "\"v2\""]) { $1 }
+    XCTAssertEqual(YlFragmentResume(initial: response(200, tagged))?.ifRange, "\"v2\"")
+    let suffix = fields.merging(["Content-Range": "bytes 2-5/6", "Content-Length": "4"]) { $1 }
+    XCTAssertTrue(valid.accepts(response(206, suffix), offset: 2))
+    XCTAssertFalse(valid.accepts(response(200, fields), offset: 2))
+    XCTAssertFalse(valid.accepts(response(206, suffix), offset: 1))
+    for key in ["Last-Modified", "Date", "Accept-Ranges", "Content-Length"] {
+      XCTAssertNil(YlFragmentResume(initial: response(200, fields.filter { $0.key != key })))
+    }
+    for overrides in [["ETag": "W/\"v1\""], ["ETag": "invalid"], ["Content-Encoding": "gzip"],
+                      ["Date": "Mon, 15 Jun 2026 12:00:59 GMT"], ["Date": "Mon, 15 Jun 2026 11:59:59 GMT"],
+                      ["Last-Modified": "Tue, 15 Jun 2026 12:00:00 GMT"], ["Last-Modified": "not a date"]] {
+      XCTAssertNil(YlFragmentResume(initial: response(200, fields.merging(overrides) { $1 })))
+      XCTAssertFalse(valid.accepts(response(206, suffix.merging(overrides) { $1 }), offset: 2))
+    }
+    for overrides in [["Last-Modified": "Mon, 15 Jun 2026 11:59:58 GMT"], ["ETag": "\"v2\""],
+                      ["Content-Range": "bytes 2-5/7"], ["Content-Length": "3"]] {
+      XCTAssertFalse(valid.accepts(response(206, suffix.merging(overrides) { $1 }), offset: 2))
+    }
+  }
+
+  func testVodProxyResumesWithoutETagUsingLastModified() async throws {
+    let gate = DispatchSemaphore(value: 0)
+    let server = try DashHTTPServer(beforeTruncation: { _ = gate.wait(timeout: .now() + 5) })
+    defer { gate.signal(); server.close() }
+    let origin = server.url("/video.m4s")
+    let modified = "Mon, 15 Jun 2026 12:00:00 GMT"
+    let payload = Data((0..<16384).map { UInt8(truncatingIfNeeded: $0 / 173) })
+    server.handler = { request in
+      let fields = ["Date": "Mon, 15 Jun 2026 12:10:00 GMT", "Last-Modified": modified,
+        "Content-Type": "video/mp4", "Accept-Ranges": "bytes", "Cache-Control": "no-store"]
+      if request.headers["range"] == nil {
+        return (200, fields.merging(["Content-Length": "16384"]) { $1 }, payload.prefix(8192))
+      }
+      guard request.headers["if-range"] == modified,
+            request.headers["range"] == "bytes=8192-16383" else { return (416, [:], Data()) }
+      return (206, fields.merging(["Content-Range": "bytes 8192-16383/16384"]) { $1 }, payload.suffix(8192))
+    }
+    let proxy = try YlHlsMediaProxy(originURL: origin, headers: [:],
+      configuration: .init(map: ["baseRetryDelayMs": 10]), resumeVod: true)
+    defer { proxy.cancelAll() }
+    let (bytes, response) = try await URLSession.shared.bytes(from: proxy.proxyURL(for: origin))
+    XCTAssertEqual((response as? HTTPURLResponse)?.statusCode, 200)
+    var actual = Data()
+    for try await byte in bytes {
+      actual.append(byte)
+      if actual.count == 8192 { gate.signal() }
+    }
+    XCTAssertEqual(actual, payload)
+    XCTAssertNil(proxy.lastVodLossTime)
+    XCTAssertEqual(server.requests.map { $0.headers["range"] }, [nil, "bytes=8192-16383"])
   }
 
   func testVodResumeRequiresExactIdentityAndSuffix() throws {

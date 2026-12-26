@@ -15,7 +15,9 @@ enum YlAvPlayerStatePolicy {
   // Give adaptive selection a short observation window before expanding
   // the speed reserve. Keep the full recovery target after a video loss.
   static func hlsOpeningTarget(_ target: Double, position: Double, rate: Float) -> Double {
-    rate > 1 && position >= 0 && position < 1.5 ? min(target, 4) : target
+    guard rate > 1, position >= 0, position < 4 else { return target }
+    // Reserve at least two seconds of wall time at higher playback rates.
+    return min(target, max(3, 2 * Double(rate)))
   }
 
   // Leave a one-second margin for segment boundaries. After filling, consume
