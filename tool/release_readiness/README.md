@@ -16,6 +16,8 @@ python3 -B -m unittest discover -s tool/playback_benchmark -p test_release_readi
 
 ## 2026-12-26 发布复核
 
+[小米电视极弱网起播预读](../../docs/superpowers/reports/2026-12-26-android-mitv-abr-reserve.md)。只复测四个失败场景。全自动 HLS、DASH 分别由 2、3 次停顿降到各 1 次，两场合计等待 10.897 → 5.043 秒。限档后两场中途仍各停 2 次，整场合计多等 113 毫秒，写出字节多 7.0%。CAP-ABR 仍阻止发布。该组已达 20 份直接引用上限，[荣耀 HLS 低延迟旧报告](../../docs/superpowers/reports/2026-12-21-android-hls-low-latency.md)仍由 CAP-DASH 验收声明按摘要引用。
+
 [小米电视极弱网预读与自动降档](../../docs/superpowers/reports/2026-12-26-android-mitv-abr-drain.md)。在这台电视上，限档对照中的高低档请求不再重叠。全自动 HLS 停顿从 3 次减至 2 次，DASH 提前约 2.1 秒显示低档画面，仍停顿 3 次。两场总等待接近原版。CAP-ABR 继续阻止发布。台账改为直接引用本次报告，[荣耀 HLS 旧报告](../../docs/superpowers/reports/2026-12-21-android-hls-abr.md)仍由 CAP-DASH 验收声明按摘要引用。
 
 [小米电视画质上限与真实网络交接](../../docs/superpowers/reports/2026-12-26-android-mitv-abr-handoff.md)。修复高档缺失尺寸时越过初始上限及误触发解码器回退的问题。五场真机复测均未再下载超限视频分片。HLS 有线转 Wi-Fi、DASH Wi-Fi 转有线均未新增再缓冲。CAP-ABR 仍需处理极弱网停顿并验证其他设备档位和自动选档振荡。台账用本次报告替换直接索引的荣耀 DASH 旧报告，后者仍由 CAP-DASH 等验收声明按摘要引用。

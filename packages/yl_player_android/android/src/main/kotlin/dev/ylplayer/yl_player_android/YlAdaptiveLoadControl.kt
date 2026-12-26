@@ -287,13 +287,13 @@ internal class YlAdaptiveLoadControl(
         )
     }
 
-    // A host cap can flush both video and already loaded audio. After
-    // a fast first fill above the lowest tier, spend part of the normal
-    // queue before extending it for retries. Never renew
-    // this pause on DASH lookahead or later quality changes.
+    // A host cap can flush both video and audio. Pause speculative
+    // high-tier requests after the initial fill, once per playback.
+    // Do not renew this pause on DASH lookahead or later tier changes.
     private class InitialFill {
         private var startMs = C.TIME_UNSET
         private var fullMs = C.TIME_UNSET
+        private var primed = false
         val started: Boolean get() = startMs != C.TIME_UNSET
 
         enum class State { LOADING, HOLD, FINISHED }
@@ -307,13 +307,17 @@ internal class YlAdaptiveLoadControl(
                 if (bufferedMs < normal) return State.LOADING
                 fullMs = now
             }
-            // A cancelled TV transfer can still consume bandwidth alongside
-            // its replacement. Only for a rapid fill on this path, allow
-            // another half second before starting a speculative high chunk.
-            // Keep the original deadline and at least min + one retry window.
+            // On this TV a fast fill can use the existing retry reserve
+            // before bandwidth drops. Allow at most one extra second and
+            // never re-arm the top-up as the queue drains during the hold.
             val rapidTvFill = legacyTv && fullMs - startMs <= retryMs / 2
+            if (rapidTvFill && !primed) {
+                if (bufferedMs < normal + retryMs && now - fullMs < retryMs / 2) return State.LOADING
+                primed = true
+            }
             val drainMs = if (rapidTvFill) 3 * retryMs / 4 else retryMs / 2
-            return if (now - fullMs < retryMs && bufferedMs >= normal - drainMs) State.HOLD else State.FINISHED
+            val target = if (rapidTvFill) normal + retryMs else normal
+            return if (now - fullMs < retryMs && bufferedMs >= target - drainMs) State.HOLD else State.FINISHED
         }
     }
 

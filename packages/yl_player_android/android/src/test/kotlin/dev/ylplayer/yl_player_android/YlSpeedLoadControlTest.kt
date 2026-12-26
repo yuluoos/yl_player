@@ -81,7 +81,7 @@ class YlSpeedLoadControlTest {
         }
     }
 
-    @Test fun `TV rapid fill delays a speculative high chunk only within the original deadline`() {
+    @Test fun `TV rapid fill uses the existing reserve once within the original deadline`() {
         mockStatic(android.os.SystemClock::class.java).use { clock ->
             val video = mock(YlPeriodVideo::class.java)
             val group = videoSelection().trackGroup
@@ -93,24 +93,44 @@ class YlSpeedLoadControlTest {
                 clock.`when`<Long> { android.os.SystemClock.elapsedRealtime() }.thenReturn(now)
                 return control.shouldContinueLoading(parameters(ms, 1f, rebuffering = false))
             }
-            fun begin(fullAt: Long) {
+            fun begin() {
                 control.onStopped(PlayerId.UNSET)
                 control.onTracksSelected(parameters(0, 1f, rebuffering = false), TrackGroupArray.EMPTY, arrayOf(video))
                 assertTrue(load(1_000, 0))
-                assertFalse(load(5_000, fullAt))
             }
-            begin(1_000)
-            assertFalse(load(3_500, 2_500))
-            assertTrue(load(3_499, 2_501))
+            begin()
+            assertTrue(load(5_000, 1_000))
+            assertTrue(load(4_999, 1_010))
+            assertTrue(load(6_999, 1_350))
+            assertFalse(load(7_000, 1_400))
+            control.onTracksSelected(parameters(5_900, 1f, positionUs = -5_900_000, rebuffering = false),
+                TrackGroupArray.EMPTY, arrayOf(video))
+            assertFalse(load(5_900, 1_401))
+            assertFalse(load(5_500, 2_500))
+            assertTrue(load(5_499, 2_501))
             assertTrue(load(5_000, 2_600))
-            begin(800)
-            assertFalse(load(3_800, 2_799))
-            assertTrue(load(3_800, 2_800))
-            begin(1_001)
+            begin()
+            assertTrue(load(5_000, 800))
+            assertTrue(load(5_700, 1_799))
+            assertFalse(load(5_700, 1_800))
+            assertFalse(load(5_800, 2_799))
+            assertTrue(load(5_800, 2_800))
+            begin()
+            assertFalse(load(5_000, 1_001))
+            assertFalse(load(4_000, 2_100))
             assertTrue(load(3_999, 2_101))
-            begin(900)
+            begin()
+            val allocator = control.getAllocator(PlayerId.UNSET)
+            val allocation = allocator.allocate()
+            try {
+                assertFalse(load(5_000, 900))
+            } finally {
+                allocator.release(allocation)
+            }
+            assertTrue(load(5_000, 901))
+            assertFalse(load(7_000, 1_200))
             `when`(video.selectedIndex).thenReturn(1)
-            assertTrue(load(3_800, 2_000))
+            assertTrue(load(5_800, 2_000))
         }
     }
 
