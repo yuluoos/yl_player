@@ -370,6 +370,11 @@ final class YlPlayerController implements Listenable {
         (backend as YlPlatformDrmSourceSupport).drmContractVersion != 1) {
       throw ylDrmException(YlFailureCodes.drmUnsupported);
     }
+    // Keep the controller's pending handle if the adapter would reject the
+    // replacement before it takes ownership of the load.
+    if (backend case final YlPlatformDrmSourceAdmission admission) {
+      admission.validateDrmSource(source);
+    }
   }
 
   /// 当前平台是否提供独立媒体交付能力；具体源仍需经过准备验证。

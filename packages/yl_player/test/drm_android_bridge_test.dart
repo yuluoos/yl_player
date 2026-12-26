@@ -29,6 +29,65 @@ class _Host extends AndroidDrmHostApi {
 
 void main() {
   final binding = TestWidgetsFlutterBinding.ensureInitialized();
+  for (final (api, scheme, encryption, code) in [
+    (28, true, YlDrmEncryption.cenc, YlFailureCodes.drmProtectionInsufficient),
+    (
+      24,
+      true,
+      YlDrmEncryption.cbcs,
+      YlFailureCodes.drmEncryptionModeUnsupported,
+    ),
+    (35, false, YlDrmEncryption.cenc, YlFailureCodes.drmUnsupported),
+  ]) {
+    test('Android API $api keeps pending clear load after $code', () async {
+      final transport = fake.FakeTransport();
+      final create = fake.wireCreate()
+        ..drmSupport = AndroidDrmSupportMessage(
+          contractVersion: 1,
+          playerId: 1,
+          androidApi: api,
+          schemeAvailable: scheme,
+        );
+      final player = await fake.createFake(transport, reply: create);
+      final controller = await YlPlayerController.create(
+        platform: _Platform(player),
+      );
+      addTearDown(controller.dispose);
+      final protected = YlNetworkSource(
+        Uri.parse('https://media.test/a.mpd'),
+        format: YlMediaFormat.dash,
+        drm: YlWidevineDrm(
+          encryption: encryption,
+          license: YlDrmLicenseEndpoint(Uri.parse('https://license.test')),
+        ),
+      );
+      final pending = controller.load(fake.source);
+      await fake.flush();
+      expect(transport.loads, hasLength(1));
+      final rejected = throwsA(
+        isA<YlPlayerException>()
+            .having((e) => e.failure.code, 'code', code)
+            .having((e) => e.failure.scope, 'scope', YlFailureScope.command)
+            .having((e) => e.failure.retryable, 'retryable', isFalse),
+      );
+      await expectLater(controller.assess(protected), rejected);
+      await expectLater(controller.load(protected), rejected);
+      expect(transport.calls.where((c) => c == 'assess'), hasLength(1));
+      expect(transport.requests, hasLength(1));
+      transport.callbacks!.onState(
+        fake.wireState(session: 's1', revision: 1, sequence: 1),
+      );
+      transport.loads.single.complete(
+        AndroidLoadReply(loadRequestId: 'load-1', sessionId: 's1'),
+      );
+      final session = await pending;
+      expect(controller.state.sessionId, session.id);
+      expect(controller.protectedVideoSurface, isNull);
+      await session.play();
+      expect(transport.calls.last, 'play:s1');
+    });
+  }
+
   test(
     'generated challenge reaches real POST and first frame waits for matching view ACK',
     () async {

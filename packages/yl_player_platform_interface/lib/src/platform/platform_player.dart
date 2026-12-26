@@ -78,6 +78,14 @@ abstract interface class YlPlatformDrmSourceSupport {
   int get drmContractVersion;
 }
 
+/// Optional synchronous check before a protected load supersedes pending work.
+/// Throw the same command failure as load for a known local rejection. This
+/// must not start I/O, allocate a session or change player state.
+abstract interface class YlPlatformDrmSourceAdmission
+    implements YlPlatformDrmSourceSupport {
+  void validateDrmSource(YlMediaSource source);
+}
+
 /// Optional runtime live-mode SPI; requires the operation and session mode gates.
 /// Implementations serialize mode commits with session commands and own rollback,
 /// cancellation, resource budgets and same-mode idempotence. Success occurs only

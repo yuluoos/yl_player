@@ -1,0 +1,69 @@
+{
+  "base": "764f934bcdc53c7049a03de43fe4ca764eba4a94",
+  "device": {
+    "model": "MiTV-MTTP0",
+    "api": 28,
+    "firmware": "2872",
+    "abi": "armeabi-v7a"
+  },
+  "build": "flutter-release",
+  "scope": "Local admission rejection during a pending clear HLS load. No encrypted content or license exchange.",
+  "fixture": {
+    "path": "packages/yl_player_source_resolver/example/assets/fixture-video.mp4",
+    "sha256": "a9746f24e997dac3bf466501c71935155f887aa160131b7ecd581f519933613c"
+  },
+  "before": {
+    "apkSha256": "5ba59a0d5060c5d1c49b5a72a5350880167e1931b467d34218720a537812a687",
+    "result": {
+      "pendingBefore": true,
+      "clearFailure": "load.cancelled",
+      "code": "drm.protection_insufficient",
+      "scope": "command",
+      "category": "unsupported",
+      "retryable": false,
+      "diagnostic": true,
+      "redacted": true,
+      "pendingAfter": false,
+      "unownedSession": true,
+      "mediaRequests": 5,
+      "stateFailure": false,
+      "failureEvents": 0,
+      "protectedRequests": 0
+    },
+    "sentinelInLog": false,
+    "packageAbsent": true,
+    "libappSha256": "724e8740984d4a3f58668affebb01b0418cc0f2532abca3f8686fea1bcfe43ec",
+    "sourceFiles": {
+      "packages/yl_player/lib/src/player_controller.dart": "d32397f88563f7d2a66346bd24886c5dfa7daec634d0113246ada60e91ee6f3f",
+      "packages/yl_player_android/lib/src/android_player.dart": "c63fbf6c02947b230494b000901157847cf9c651be56858d0f7b3f17b5e00000",
+      "packages/yl_player_platform_interface/lib/src/platform/platform_player.dart": "31d47057b1fc4f9968c53a125131908b8ebe7a59da5e9a54aace5f002f44e7ab"
+    }
+  },
+  "after": {
+    "apkSha256": "1ed8d7bddfa9c0c7d6e65cd497bddd5f055e2f866a213a086c1105487e3311e7",
+    "result": {
+      "pendingBefore": true,
+      "code": "drm.protection_insufficient",
+      "scope": "command",
+      "category": "unsupported",
+      "retryable": false,
+      "diagnostic": true,
+      "redacted": true,
+      "pendingAfter": true,
+      "positionMs": 763,
+      "matching": true,
+      "mediaRequests": 5,
+      "stateFailure": false,
+      "failureEvents": 0,
+      "protectedRequests": 0
+    },
+    "sentinelInLog": false,
+    "packageAbsent": true,
+    "libappSha256": "c5addd819dd94867af4af1ccbec6c8e5a16ac39c84ec88f2d52c87f24c320040",
+    "sourceFiles": {
+      "packages/yl_player/lib/src/player_controller.dart": "59ff58d94ea807d0d229293e7bc141afb53f32e7111e0f0416dfe314286b357b",
+      "packages/yl_player_android/lib/src/android_player.dart": "e436a1c0c0477ff587a7b3fa210292aadbfef5352db70380cbd7acbb66a8673d",
+      "packages/yl_player_platform_interface/lib/src/platform/platform_player.dart": "5851705e6ae65e5c1dc947c0b92b39ca47e52cf4e317a13711351fc660fe8dec"
+    }
+  }
+}

@@ -17,7 +17,7 @@ final class AndroidPlayer
         YlNetworkTrafficPlatformPlayer,
         YlLivePlaybackPlatformPlayer,
         YlVideoTrackSelectionPlatformPlayer,
-        YlPlatformDrmSourceSupport,
+        YlPlatformDrmSourceAdmission,
         YlPlatformDrmLicenseTransport,
         YlPlatformProtectedVideoSurfaceProvider,
         YlPlatformNativeVideoSurfaceProvider {
@@ -213,7 +213,8 @@ final class AndroidPlayer
     }
   }
 
-  void _validateDrm(YlMediaSource source) {
+  @override
+  void validateDrmSource(YlMediaSource source) {
     if (source is YlNetworkSource && source.drm != null) {
       if (_drm == null) throw ylDrmException(YlFailureCodes.drmUnsupported);
       _drm!.validate(source);
@@ -364,7 +365,7 @@ final class AndroidPlayer
     YlLoadOptions options = const YlLoadOptions(),
   }) async {
     _checkAlive();
-    _validateDrm(source);
+    validateDrmSource(source);
     final request = AndroidAssessRequest(
       source: AndroidCodec.source(source),
       options: AndroidCodec.loadOptions(options),
@@ -393,7 +394,7 @@ final class AndroidPlayer
   }) {
     try {
       _checkAlive();
-      _validateDrm(source);
+      validateDrmSource(source);
       final request = AndroidLoadRequest(
         loadRequestId: 'load-${++_requestCounter}',
         source: AndroidCodec.source(source),
