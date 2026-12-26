@@ -271,5 +271,9 @@ last chunk closes this join window before delivery.
 On compatible small two-rendition AVC playlists with separate audio, automatic
 playback above 1× and up to 1.5× can reduce speculative downloads once the high
 rendition is visible. With frequent position updates (250 ms or less), a deep
-continuous buffer allows a shorter refill cycle. The existing network recovery
-and explicit quality settings take precedence.
+continuous buffer allows a shorter refill cycle. As that buffer drains, the
+player first raises the target by one media second. It skips this step if
+the playable reserve is already low. When the buffer exceeds the refill
+threshold by at least a second, the player skips the smallest target to
+keep separate audio moving. Network recovery and explicit quality settings
+take precedence.

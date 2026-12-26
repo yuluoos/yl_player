@@ -64,12 +64,19 @@ enum YlAvPlayerStatePolicy {
     if limitAlternateAudio { return min(high, minimum) }
     if recovering { return min(high, low) }
     if highWithAudio {
-      // Once high video is visible, separate audio can keep filling past
-      // the next switch point. Ease off with a deep playable reserve and
-      // start filling again after consuming one media second.
-      let resume = high * 5 / 6 - 1
-      if resume >= minimum, resume + 1 < high {
-        return ahead >= resume + 1 || (current == resume && ahead > resume) ? resume : high
+      // Separate audio can run ahead of video. After coasting, reopen
+      // just one second of headroom before allowing both tracks to fill
+      // the entire window. A shallow reserve skips this step.
+      let step = high * 5 / 6
+      let coast = step - 1
+      if coast >= minimum, step < high {
+        let release = max(minimum, coast - 1)
+        // If the last in-flight segment already took us a full second
+        // past the threshold, skip the smaller target. Otherwise audio
+        // can sit idle behind two extra seconds of buffered video.
+        if ahead >= step + 1 || (current == step && ahead > release) { return step }
+        if ahead >= step || (current == coast && ahead > coast) { return coast }
+        return current == coast && ahead > release ? step : high
       }
     }
     guard low < high - 1 else { return high }
