@@ -81,6 +81,83 @@ class YlSpeedLoadControlTest {
         }
     }
 
+    @Test fun `TV rapid fill delays a speculative high chunk only within the original deadline`() {
+        mockStatic(android.os.SystemClock::class.java).use { clock ->
+            val video = mock(YlPeriodVideo::class.java)
+            val group = videoSelection().trackGroup
+            `when`(video.trackGroup).thenReturn(group)
+            `when`(video.length()).thenReturn(2)
+            val control = YlAdaptiveLoadControl(YlBufferProfile(1_000, 5_000, C.DEFAULT_BUFFER_SEGMENT_SIZE),
+                adaptiveVodReserve = YlAdaptiveVodReserve.MANAGED_RETRY, fastRetryHeadroom = true)
+            fun load(ms: Long, now: Long): Boolean {
+                clock.`when`<Long> { android.os.SystemClock.elapsedRealtime() }.thenReturn(now)
+                return control.shouldContinueLoading(parameters(ms, 1f, rebuffering = false))
+            }
+            fun begin(fullAt: Long) {
+                control.onStopped(PlayerId.UNSET)
+                control.onTracksSelected(parameters(0, 1f, rebuffering = false), TrackGroupArray.EMPTY, arrayOf(video))
+                assertTrue(load(1_000, 0))
+                assertFalse(load(5_000, fullAt))
+            }
+            begin(1_000)
+            assertFalse(load(3_500, 2_500))
+            assertTrue(load(3_499, 2_501))
+            assertTrue(load(5_000, 2_600))
+            begin(800)
+            assertFalse(load(3_800, 2_799))
+            assertTrue(load(3_800, 2_800))
+            begin(1_001)
+            assertTrue(load(3_999, 2_101))
+            begin(900)
+            `when`(video.selectedIndex).thenReturn(1)
+            assertTrue(load(3_800, 2_000))
+        }
+    }
+
+    @Test fun `TV automatic refill checks the loading tier and bounds the wait from the original underrun`() {
+        mockStatic(android.os.SystemClock::class.java).use { clock ->
+            val video = mock(YlPeriodVideo::class.java)
+            val group = videoSelection().trackGroup
+            `when`(video.trackGroup).thenReturn(group)
+            `when`(video.length()).thenReturn(2)
+            `when`(video.getFormat(0)).thenReturn(group.getFormat(1))
+            `when`(video.getFormat(1)).thenReturn(group.getFormat(0))
+            `when`(video.selectionReason).thenReturn(C.SELECTION_REASON_ADAPTIVE)
+            `when`(video.selectedIndex).thenReturn(1)
+            val control = YlAdaptiveLoadControl(YlBufferProfile(1_000, 5_000, C.DEFAULT_BUFFER_SEGMENT_SIZE),
+                adaptiveVodReserve = YlAdaptiveVodReserve.MANAGED_RETRY, fastRetryHeadroom = true)
+            fun ready(elapsed: Long, ms: Long): Boolean {
+                clock.`when`<Long> { android.os.SystemClock.elapsedRealtime() }.thenReturn(5_000 + elapsed)
+                return control.shouldStartPlayback(parameters(ms, 1f, rebufferAt = 5_000))
+            }
+            control.onTracksSelected(parameters(0, 1f, rebuffering = false), TrackGroupArray.EMPTY, arrayOf(video))
+            assertTrue(ready(999, 1_000))
+            assertFalse(ready(1_000, 1_000))
+            assertFalse(ready(2_000, 1_999))
+            assertTrue(ready(2_000, 2_000))
+            // The loading tier in a multi-Period window may be ahead of
+            // playback, even before the renderer crosses the boundary.
+            assertTrue(control.shouldStartPlayback(parameters(1_200, 1f, rebufferAt = 5_000, lastPeriod = 1)))
+            assertFalse(ready(2_500, 1_499))
+            assertTrue(ready(2_500, 1_500))
+            assertTrue(ready(3_000, 1_000))
+            assertFalse(ready(3_001, 999))
+            assertTrue(control.shouldStartPlayback(parameters(1_000, 1f, rebuffering = false)))
+            assertTrue(control.shouldStartPlayback(parameters(1_000, 1f, live = true, rebufferAt = 7_000)))
+            assertTrue(control.shouldStartPlayback(parameters(1_250, 1.25f, rebufferAt = 7_000)))
+            assertTrue(control.shouldStartPlayback(parameters(1_000, 1f, playWhenReady = false, rebufferAt = 7_000)))
+            `when`(video.selectedIndex).thenReturn(0)
+            assertTrue(ready(1_500, 1_000))
+            `when`(video.selectedIndex).thenReturn(1)
+            val allocation = control.getAllocator(PlayerId.UNSET).allocate()
+            assertTrue(ready(1_500, 1_000))
+            control.getAllocator(PlayerId.UNSET).release(allocation)
+            assertFalse(ready(1_500, 1_000))
+            control.onStopped(PlayerId.UNSET)
+            assertTrue(ready(1_500, 1_000))
+        }
+    }
+
     @Test fun `only a fast refill after lowest tier starvation trims speculative downloads`() {
         mockStatic(android.os.SystemClock::class.java).use { clock ->
             val video = videoSelection()
@@ -248,20 +325,24 @@ class YlSpeedLoadControlTest {
         }
     }
 
-    @Test fun `fast DASH uses the recent transfer window only during accelerated static VOD`() {
+    @Test fun `TV DASH uses recent transfers at normal speed after confirming static VOD`() {
         val shared = mock(DefaultBandwidthMeter::class.java)
         val recent = mock(DefaultBandwidthMeter::class.java)
         `when`(shared.bitrateEstimate).thenReturn(3_000_000L)
         `when`(recent.bitrateEstimate).thenReturn(310_000L)
-        val meter = YlStaticVodMeter(shared, recent, fastOnly = true)
-        meter.update(parameters(0, 1f).timeline)
+        val meter = YlStaticVodMeter(shared, recent, dash = true)
         assertEquals(3_000_000L, meter.bitrateEstimate)
+        meter.update(parameters(0, 1f).timeline)
+        assertEquals(310_000L, meter.bitrateEstimate)
+        assertEquals(310_000L, meter.estimate(3_000_000L))
         meter.playbackSpeed = 1.25f
         assertEquals(310_000L, meter.bitrateEstimate)
         meter.update(parameters(0, 1f, live = true).timeline)
         assertEquals(3_000_000L, meter.bitrateEstimate)
         meter.update(parameters(0, 1f).timeline)
         meter.playbackSpeed = 1f
+        assertEquals(310_000L, meter.bitrateEstimate)
+        meter.playbackSpeed = 0.75f
         assertEquals(3_000_000L, meter.bitrateEstimate)
     }
 
@@ -938,7 +1019,7 @@ class YlSpeedLoadControlTest {
     private fun parameters(ms: Long, speed: Float, live: Boolean = false, dynamic: Boolean = false,
         unknown: Boolean = false, ad: Boolean = false, placeholder: Boolean = false,
         positionUs: Long = 0, rebuffering: Boolean = true, rebufferAt: Long = C.TIME_UNSET,
-        playWhenReady: Boolean = true): LoadControl.Parameters {
+        playWhenReady: Boolean = true, lastPeriod: Int = 0): LoadControl.Parameters {
         val timeline = if (unknown) Timeline.EMPTY else mock(Timeline::class.java).also { timeline ->
             `when`(timeline.windowCount).thenReturn(1)
             `when`(timeline.getIndexOfPeriod("period")).thenReturn(0)
@@ -947,6 +1028,7 @@ class YlSpeedLoadControlTest {
             }
             `when`(timeline.getWindow(eq(0), any(Timeline.Window::class.java), eq(0L))).thenAnswer {
                 (it.arguments[1] as Timeline.Window).apply {
+                    lastPeriodIndex = lastPeriod
                     isDynamic = dynamic
                     isPlaceholder = placeholder
                     liveConfiguration = if (live) MediaItem.LiveConfiguration.Builder().build() else null

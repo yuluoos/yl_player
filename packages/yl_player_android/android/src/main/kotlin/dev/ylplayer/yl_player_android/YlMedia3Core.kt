@@ -51,7 +51,7 @@ internal fun keepPreparedHlsRenderers(
 internal class YlStaticVodMeter(
     private val shared: BandwidthMeter,
     val vod: DefaultBandwidthMeter,
-    private val fastOnly: Boolean = false,
+    private val dash: Boolean = false,
     private val startup: YlHlsStartupBandwidth? = null,
 ) : BandwidthMeter by shared {
     // A .m3u8 URL alone cannot distinguish live from VOD. The application
@@ -66,7 +66,7 @@ internal class YlStaticVodMeter(
 
     fun estimate(sharedEstimate: Long): Long {
         val speed = playbackSpeed
-        if (!staticVod || (fastOnly && speed <= 1f)) return sharedEstimate
+        if (!staticVod || (dash && speed < 1f)) return sharedEstimate
         val current = vod.bitrateEstimate
         return if (speed == 1f && startup != null) startup.estimate(current) else current
     }
@@ -150,9 +150,9 @@ internal class YlMedia3Core(
     )
     private val fastTvVod = legacyMiTv && reserve == YlAdaptiveVodReserve.MANAGED_RETRY &&
         configuration.minBufferMs == null
-    // At accelerated rates a stale high estimate can cost several video
+    // A stale shared estimate can cost several video
     // segments across a DASH Period boundary. Observe transfers from startup
-    // but only use the short window for confirmed VOD at the requested rate.
+    // but use the short window for confirmed DASH VOD at 1x or faster.
     private val staticVodMeter = if ((sourceClass == YlSourceClass.HLS_LIVE &&
         source.intent == AndroidStreamIntent.AUTOMATIC && reserve != YlAdaptiveVodReserve.NONE) ||
         (dashAudio && fastTvVod)) {
@@ -161,7 +161,7 @@ internal class YlMedia3Core(
             YlHlsStartupBandwidth(vod).also { vod.addEventListener(handler, it) }
         } else null
         YlStaticVodMeter(DefaultBandwidthMeter.getSingletonInstance(context), vod,
-            fastOnly = dashAudio, startup = startup)
+            dash = dashAudio, startup = startup)
     } else null
     private val loadControl = YlAdaptiveLoadControl(
         YlPlaybackPolicy.effectiveBufferProfile(

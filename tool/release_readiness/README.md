@@ -16,6 +16,8 @@ python3 -B -m unittest discover -s tool/playback_benchmark -p test_release_readi
 
 ## 2026-12-26 发布复核
 
+[小米电视极弱网预读与自动降档](../../docs/superpowers/reports/2026-12-26-android-mitv-abr-drain.md)。在这台电视上，限档对照中的高低档请求不再重叠。全自动 HLS 停顿从 3 次减至 2 次，DASH 提前约 2.1 秒显示低档画面，仍停顿 3 次。两场总等待接近原版。CAP-ABR 继续阻止发布。台账改为直接引用本次报告，[荣耀 HLS 旧报告](../../docs/superpowers/reports/2026-12-21-android-hls-abr.md)仍由 CAP-DASH 验收声明按摘要引用。
+
 [小米电视画质上限与真实网络交接](../../docs/superpowers/reports/2026-12-26-android-mitv-abr-handoff.md)。修复高档缺失尺寸时越过初始上限及误触发解码器回退的问题。五场真机复测均未再下载超限视频分片。HLS 有线转 Wi-Fi、DASH Wi-Fi 转有线均未新增再缓冲。CAP-ABR 仍需处理极弱网停顿并验证其他设备档位和自动选档振荡。台账用本次报告替换直接索引的荣耀 DASH 旧报告，后者仍由 CAP-DASH 等验收声明按摘要引用。
 
 [小米电视脚本原件验收](../../docs/superpowers/reports/2026-12-26-android-mitv-original-scripts.md)完成 Android CAP-JS。9 份原件均与冻结哈希一致，受控解析、异常与取消、缺参与迟到响应、Media3 播放交接共 36 项通过。未访问真实频道。台账已达 1,000 个索引项，移除无行直接引用的旧索引 `android-err-01-hls-cycle-1221`，其文件和摘要仍由后续验收声明引用。
