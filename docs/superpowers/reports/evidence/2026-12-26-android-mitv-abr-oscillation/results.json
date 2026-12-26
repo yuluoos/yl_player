@@ -1,0 +1,1013 @@
+{
+  "device": {
+    "model": "MiTV-MTTP0",
+    "api": 28,
+    "firmware": "2872",
+    "abi": "armeabi-v7a",
+    "build": "release",
+    "volume": 0,
+    "transport": "adb reverse over Ethernet"
+  },
+  "previousReportSha256": "37abdbbfb8278b9118398f65730374ec75be8ab0a7082804b665f13ad37a459f",
+  "previousResultsSha256": "04557860a5263fa003710653d774ef0119dd985a06963e227550277196d517db",
+  "gateSha256": "9bd4c3d8a41424e1a74d355daf2da04c2f7f29e370de69f1a913a9c284e99147",
+  "evaluatorSha256": "a3c7c3c4133c1dd7cf54f247444307eb3531abd1c940ca85812d3ed414782570",
+  "runs": {
+    "baseline": {
+      "apkSha256": "47a0cf1a0915f37412d7fa63a4951f0c639794b387551ad1503ec2437c4a7fa1",
+      "dexSha256": "45028beaa1704dca15ffe20d74835060dc529ee1975de02f4a38b24455b14c95",
+      "libappSha256": "b7e976f82ec2766dd16bcac35a7c23d257c49fa89c96b5ecfe3bc8c01d5ef84c",
+      "sourceSha256": {
+        "YlAdaptiveLoadControl": "8540ca05c8b8d2f7d7f67740250d752ff21dc29035ec190f617666136ee12e2b",
+        "YlFixedVideoTrackSelector": "1699103d1df5e942dfb09bffe6c069a8a5986389474cd58ca672688290c93d6b",
+        "YlHlsInitPlan": "4ab6a264db7d89515fced47eda1b44c784879e9793eacbd75dd4d67b0bf86349",
+        "YlHlsVideoHandoff": "78358bf29d0e359ab653cf188146a8e46783a3b26b808a8bace3ed735d145e21",
+        "YlInitCalls": "9d153e5104824f44e541ef879ba81a23dee12e7029d51fb8176b712e3ad44712",
+        "YlMedia3Core": "8492cd0b8ca552a1c4540aa643db47289276bde8519d63311322b20b1f549220",
+        "YlMediaSourceFactory": "7d9858870e4417f19968a7e98e72fae7a1b3c56c3c4aab06a49754c766fbe3fe",
+        "YlPairedLoaderFactory": "68c5a2d405803c1a96408b1d3988066f4602b6e9094d348140629109af4edc11"
+      },
+      "absentBefore": true,
+      "absentAfter": true,
+      "cases": {
+        "hls-rebounds": {
+          "clean": true,
+          "summary": {
+            "passed": false,
+            "failed": [
+              "probe",
+              "requests",
+              "notifications",
+              "samples"
+            ],
+            "requestStartMs": [
+              [
+                918,
+                1
+              ],
+              [
+                2146,
+                0
+              ],
+              [
+                7852,
+                1
+              ],
+              [
+                13194,
+                0
+              ],
+              [
+                14299,
+                1
+              ],
+              [
+                15978,
+                0
+              ],
+              [
+                17165,
+                1
+              ],
+              [
+                19718,
+                0
+              ],
+              [
+                20541,
+                1
+              ]
+            ],
+            "notificationPositionMs": [
+              [
+                0,
+                1
+              ],
+              [
+                2957,
+                0
+              ],
+              [
+                14970,
+                1
+              ],
+              [
+                16965,
+                0
+              ],
+              [
+                20948,
+                1
+              ],
+              [
+                21949,
+                0
+              ],
+              [
+                23952,
+                1
+              ]
+            ],
+            "samplePositionMs": [
+              [
+                0,
+                1
+              ],
+              [
+                3091,
+                0
+              ],
+              [
+                15029,
+                1
+              ],
+              [
+                17071,
+                0
+              ],
+              [
+                20948,
+                1
+              ],
+              [
+                21949,
+                0
+              ],
+              [
+                23952,
+                1
+              ]
+            ],
+            "pulseVideoBytes": [
+              101318,
+              25431,
+              78591,
+              57982
+            ],
+            "visible": 156,
+            "mismatches": 0,
+            "audio": true,
+            "pictures": 118,
+            "rebuffers": 0,
+            "waitMs": 0,
+            "endMs": 40082
+          },
+          "adbPollIntervalsMs": [
+            2484,
+            3150,
+            3137,
+            3148,
+            3133,
+            2536,
+            3150,
+            3132,
+            3145,
+            2539,
+            3117,
+            3122,
+            3142,
+            3138,
+            2526,
+            815
+          ]
+        },
+        "dash-rebounds": {
+          "clean": true,
+          "summary": {
+            "passed": false,
+            "failed": [
+              "probe",
+              "requests",
+              "notifications",
+              "samples"
+            ],
+            "requestStartMs": [
+              [
+                1054,
+                1
+              ],
+              [
+                2180,
+                0
+              ],
+              [
+                14801,
+                1
+              ],
+              [
+                15655,
+                0
+              ],
+              [
+                17638,
+                1
+              ],
+              [
+                19515,
+                0
+              ],
+              [
+                21638,
+                1
+              ]
+            ],
+            "notificationPositionMs": [
+              [
+                0,
+                1
+              ],
+              [
+                4008,
+                0
+              ],
+              [
+                20016,
+                1
+              ],
+              [
+                20956,
+                0
+              ],
+              [
+                22984,
+                1
+              ],
+              [
+                24010,
+                0
+              ],
+              [
+                26958,
+                1
+              ]
+            ],
+            "samplePositionMs": [
+              [
+                0,
+                1
+              ],
+              [
+                4008,
+                0
+              ],
+              [
+                20016,
+                1
+              ],
+              [
+                20956,
+                0
+              ],
+              [
+                22984,
+                1
+              ],
+              [
+                24010,
+                0
+              ],
+              [
+                27036,
+                1
+              ]
+            ],
+            "pulseVideoBytes": [
+              16639,
+              35200,
+              0,
+              31162
+            ],
+            "visible": 156,
+            "mismatches": 0,
+            "audio": true,
+            "pictures": 96,
+            "rebuffers": 0,
+            "waitMs": 0,
+            "endMs": 40000
+          },
+          "adbPollIntervalsMs": [
+            1316,
+            3138,
+            3144,
+            3147,
+            3117,
+            2527,
+            3150,
+            3143,
+            3114,
+            2607,
+            3137,
+            3156,
+            3119,
+            2519,
+            3190
+          ]
+        },
+        "dash-dips": {
+          "clean": true,
+          "summary": {
+            "passed": false,
+            "failed": [
+              "probe",
+              "requests",
+              "notifications",
+              "samples"
+            ],
+            "requestStartMs": [
+              [
+                1033,
+                1
+              ],
+              [
+                2176,
+                0
+              ],
+              [
+                6792,
+                1
+              ],
+              [
+                7631,
+                0
+              ],
+              [
+                14742,
+                1
+              ]
+            ],
+            "notificationPositionMs": [
+              [
+                0,
+                1
+              ],
+              [
+                4011,
+                0
+              ],
+              [
+                12022,
+                1
+              ],
+              [
+                12965,
+                0
+              ],
+              [
+                20023,
+                1
+              ]
+            ],
+            "samplePositionMs": [
+              [
+                0,
+                1
+              ],
+              [
+                4249,
+                0
+              ],
+              [
+                12195,
+                1
+              ],
+              [
+                12974,
+                0
+              ],
+              [
+                20134,
+                1
+              ]
+            ],
+            "pulseVideoBytes": [
+              7168,
+              28672,
+              7168,
+              28672
+            ],
+            "visible": 156,
+            "mismatches": 0,
+            "audio": true,
+            "pictures": 81,
+            "rebuffers": 0,
+            "waitMs": 0,
+            "endMs": 40000
+          },
+          "adbPollIntervalsMs": [
+            1251,
+            3111,
+            3119,
+            3137,
+            3127,
+            2516,
+            3127,
+            3123,
+            3120,
+            3133,
+            2524,
+            3148,
+            3119,
+            3143,
+            3193
+          ]
+        },
+        "hls-dips": {
+          "clean": true,
+          "summary": {
+            "passed": true,
+            "failed": [],
+            "requestStartMs": [
+              [
+                804,
+                1
+              ],
+              [
+                1883,
+                0
+              ],
+              [
+                14416,
+                1
+              ]
+            ],
+            "notificationPositionMs": [
+              [
+                0,
+                1
+              ],
+              [
+                2953,
+                0
+              ],
+              [
+                21965,
+                1
+              ]
+            ],
+            "samplePositionMs": [
+              [
+                0,
+                1
+              ],
+              [
+                2973,
+                0
+              ],
+              [
+                21985,
+                1
+              ]
+            ],
+            "pulseVideoBytes": [
+              27648,
+              42358,
+              19456,
+              29082
+            ],
+            "visible": 157,
+            "mismatches": 0,
+            "audio": true,
+            "pictures": 112,
+            "rebuffers": 0,
+            "waitMs": 0,
+            "endMs": 40079
+          },
+          "adbPollIntervalsMs": [
+            1165,
+            3112,
+            3149,
+            3135,
+            3151,
+            2539,
+            3144,
+            3135,
+            3144,
+            2536,
+            3145,
+            3131,
+            3133,
+            3127,
+            2552,
+            806
+          ]
+        }
+      }
+    },
+    "confirm": {
+      "apkSha256": "42b651cfd19d6a7b487846fa72879ca897a5088d364dac5df610095eaaf9bafe",
+      "dexSha256": "56f5055e52a95aab437cc32a7a97f8e685a902576c90e2d1da55975ba9a788d7",
+      "libappSha256": "b7e976f82ec2766dd16bcac35a7c23d257c49fa89c96b5ecfe3bc8c01d5ef84c",
+      "sourceSha256": {
+        "YlAdaptiveLoadControl": "84a148c8b6834d130ff18fd5b7855c90d4c3017a4f61ab441f52ac54539eb3a5",
+        "YlFixedVideoTrackSelector": "f63d7f32dc441af2c1989169ca48f328fa6369107241800e72618780e2a57122",
+        "YlHlsInitPlan": "4ab6a264db7d89515fced47eda1b44c784879e9793eacbd75dd4d67b0bf86349",
+        "YlHlsVideoHandoff": "78358bf29d0e359ab653cf188146a8e46783a3b26b808a8bace3ed735d145e21",
+        "YlInitCalls": "9d153e5104824f44e541ef879ba81a23dee12e7029d51fb8176b712e3ad44712",
+        "YlMedia3Core": "8492cd0b8ca552a1c4540aa643db47289276bde8519d63311322b20b1f549220",
+        "YlMediaSourceFactory": "7d9858870e4417f19968a7e98e72fae7a1b3c56c3c4aab06a49754c766fbe3fe",
+        "YlPairedLoaderFactory": "68c5a2d405803c1a96408b1d3988066f4602b6e9094d348140629109af4edc11"
+      },
+      "absentBefore": true,
+      "absentAfter": true,
+      "cases": {
+        "hls-rebounds": {
+          "clean": true,
+          "summary": {
+            "passed": true,
+            "failed": [],
+            "requestStartMs": [
+              [
+                892,
+                1
+              ],
+              [
+                2085,
+                0
+              ],
+              [
+                24620,
+                1
+              ]
+            ],
+            "notificationPositionMs": [
+              [
+                0,
+                1
+              ],
+              [
+                2956,
+                0
+              ],
+              [
+                31993,
+                1
+              ]
+            ],
+            "samplePositionMs": [
+              [
+                0,
+                1
+              ],
+              [
+                3030,
+                0
+              ],
+              [
+                32037,
+                1
+              ]
+            ],
+            "pulseVideoBytes": [
+              47359,
+              33734,
+              31162,
+              23935
+            ],
+            "visible": 156,
+            "mismatches": 0,
+            "audio": true,
+            "pictures": 98,
+            "rebuffers": 0,
+            "waitMs": 0,
+            "endMs": 40102
+          },
+          "adbPollIntervalsMs": [
+            1319,
+            3174,
+            3126,
+            3132,
+            3147,
+            2534,
+            3159,
+            3188,
+            3163,
+            2535,
+            3151,
+            3151,
+            3148,
+            2541,
+            3229
+          ]
+        },
+        "dash-rebounds": {
+          "clean": true,
+          "summary": {
+            "passed": true,
+            "failed": [],
+            "requestStartMs": [
+              [
+                1051,
+                1
+              ],
+              [
+                2221,
+                0
+              ],
+              [
+                26869,
+                1
+              ]
+            ],
+            "notificationPositionMs": [
+              [
+                0,
+                1
+              ],
+              [
+                4013,
+                0
+              ],
+              [
+                32017,
+                1
+              ]
+            ],
+            "samplePositionMs": [
+              [
+                0,
+                1
+              ],
+              [
+                4013,
+                0
+              ],
+              [
+                32163,
+                1
+              ]
+            ],
+            "pulseVideoBytes": [
+              23807,
+              39296,
+              31162,
+              25272
+            ],
+            "visible": 156,
+            "mismatches": 0,
+            "audio": true,
+            "pictures": 118,
+            "rebuffers": 0,
+            "waitMs": 0,
+            "endMs": 40000
+          },
+          "adbPollIntervalsMs": [
+            1354,
+            3164,
+            3172,
+            3167,
+            2569,
+            3183,
+            3182,
+            3156,
+            2596,
+            3179,
+            3165,
+            2742,
+            3314,
+            2596,
+            3260
+          ]
+        },
+        "dash-dips": {
+          "clean": true,
+          "summary": {
+            "passed": false,
+            "failed": [
+              "probe",
+              "requests",
+              "notifications",
+              "samples"
+            ],
+            "requestStartMs": [
+              [
+                1249,
+                1
+              ],
+              [
+                3724,
+                0
+              ],
+              [
+                19533,
+                1
+              ],
+              [
+                21690,
+                0
+              ],
+              [
+                30442,
+                1
+              ]
+            ],
+            "notificationPositionMs": [
+              [
+                0,
+                1
+              ],
+              [
+                4022,
+                0
+              ],
+              [
+                24010,
+                1
+              ],
+              [
+                25980,
+                0
+              ],
+              [
+                34973,
+                1
+              ]
+            ],
+            "samplePositionMs": [
+              [
+                0,
+                1
+              ],
+              [
+                4213,
+                0
+              ],
+              [
+                24010,
+                1
+              ],
+              [
+                25980,
+                0
+              ],
+              [
+                35014,
+                1
+              ]
+            ],
+            "pulseVideoBytes": [
+              0,
+              37888,
+              28672,
+              0
+            ],
+            "visible": 156,
+            "mismatches": 0,
+            "audio": true,
+            "pictures": 86,
+            "rebuffers": 0,
+            "waitMs": 0,
+            "endMs": 40000
+          },
+          "adbPollIntervalsMs": [
+            1288,
+            3367,
+            3202,
+            2638,
+            3149,
+            3144,
+            2544,
+            3162,
+            3162,
+            3164,
+            2549,
+            3169,
+            3142,
+            3162,
+            2545,
+            1407
+          ]
+        }
+      }
+    },
+    "bridge": {
+      "apkSha256": "c1b28c7c0e5b5e94b2506ca61c8f1601861258d995bb1df3165ea23e7b28648c",
+      "dexSha256": "f5a5e8139e11bd65b6141875b1cc5e4f58a626bde945f956bb7273b04fd8fbc3",
+      "libappSha256": "b7e976f82ec2766dd16bcac35a7c23d257c49fa89c96b5ecfe3bc8c01d5ef84c",
+      "sourceSha256": {
+        "YlAdaptiveLoadControl": "5be836626cedbaaec87bc63934f47e3bf7dfe526b450e0ed9fb6db35d6cd7354",
+        "YlFixedVideoTrackSelector": "ce7f3c849188d5a5cc51fcb3fb66bc8f0ca3398949765cf5289c56ff91925d28",
+        "YlHlsInitPlan": "4ab6a264db7d89515fced47eda1b44c784879e9793eacbd75dd4d67b0bf86349",
+        "YlHlsVideoHandoff": "78358bf29d0e359ab653cf188146a8e46783a3b26b808a8bace3ed735d145e21",
+        "YlInitCalls": "9d153e5104824f44e541ef879ba81a23dee12e7029d51fb8176b712e3ad44712",
+        "YlMedia3Core": "8492cd0b8ca552a1c4540aa643db47289276bde8519d63311322b20b1f549220",
+        "YlMediaSourceFactory": "7d9858870e4417f19968a7e98e72fae7a1b3c56c3c4aab06a49754c766fbe3fe",
+        "YlPairedLoaderFactory": "68c5a2d405803c1a96408b1d3988066f4602b6e9094d348140629109af4edc11"
+      },
+      "absentBefore": true,
+      "absentAfter": true,
+      "cases": {
+        "dash-dips": {
+          "clean": true,
+          "summary": {
+            "passed": false,
+            "failed": [
+              "probe",
+              "requests",
+              "notifications",
+              "samples"
+            ],
+            "requestStartMs": [
+              [
+                1068,
+                1
+              ],
+              [
+                2480,
+                0
+              ],
+              [
+                18950,
+                1
+              ],
+              [
+                38301,
+                0
+              ]
+            ],
+            "notificationPositionMs": [
+              [
+                0,
+                1
+              ],
+              [
+                4022,
+                0
+              ],
+              [
+                24023,
+                1
+              ],
+              [
+                36969,
+                0
+              ]
+            ],
+            "samplePositionMs": [
+              [
+                0,
+                1
+              ],
+              [
+                4022,
+                0
+              ],
+              [
+                24023,
+                1
+              ],
+              [
+                36982,
+                0
+              ]
+            ],
+            "pulseVideoBytes": [
+              0,
+              16384,
+              34202,
+              16384
+            ],
+            "visible": 155,
+            "mismatches": 0,
+            "audio": true,
+            "pictures": 131,
+            "rebuffers": 0,
+            "waitMs": 0,
+            "endMs": 40000
+          },
+          "adbPollIntervalsMs": [
+            1417,
+            3167,
+            3182,
+            3146,
+            2552,
+            3160,
+            3178,
+            3166,
+            2561,
+            3177,
+            3168,
+            5847,
+            944,
+            1950,
+            3168,
+            861
+          ]
+        }
+      }
+    },
+    "adjacent": {
+      "apkSha256": "77a81642756e4e33be6c8a0c6cfd8fae2cb5306c9bcd206f82bde92d874e563e",
+      "dexSha256": "3b6a0e77329ddea8036f3bc6b9b94ca5ec818b5b4f352f269a35331c8035dc3e",
+      "libappSha256": "b7e976f82ec2766dd16bcac35a7c23d257c49fa89c96b5ecfe3bc8c01d5ef84c",
+      "sourceSha256": {
+        "YlAdaptiveLoadControl": "3207a22faee0cfa508a6a5a29c97a63a789e31a4aa49f914a879cf5a59757ef9",
+        "YlFixedVideoTrackSelector": "0268b1bf03e41e36682ddba4ebdf2a742249a136e5f1906aadb590274fc37f9d",
+        "YlHlsInitPlan": "4ab6a264db7d89515fced47eda1b44c784879e9793eacbd75dd4d67b0bf86349",
+        "YlHlsVideoHandoff": "78358bf29d0e359ab653cf188146a8e46783a3b26b808a8bace3ed735d145e21",
+        "YlInitCalls": "9d153e5104824f44e541ef879ba81a23dee12e7029d51fb8176b712e3ad44712",
+        "YlMedia3Core": "8492cd0b8ca552a1c4540aa643db47289276bde8519d63311322b20b1f549220",
+        "YlMediaSourceFactory": "7d9858870e4417f19968a7e98e72fae7a1b3c56c3c4aab06a49754c766fbe3fe",
+        "YlPairedLoaderFactory": "68c5a2d405803c1a96408b1d3988066f4602b6e9094d348140629109af4edc11"
+      },
+      "absentBefore": true,
+      "absentAfter": true,
+      "cases": {
+        "dash-dips": {
+          "clean": true,
+          "summary": {
+            "passed": true,
+            "failed": [],
+            "requestStartMs": [
+              [
+                1079,
+                1
+              ],
+              [
+                2564,
+                0
+              ],
+              [
+                18991,
+                1
+              ]
+            ],
+            "notificationPositionMs": [
+              [
+                0,
+                1
+              ],
+              [
+                4021,
+                0
+              ],
+              [
+                24019,
+                1
+              ]
+            ],
+            "samplePositionMs": [
+              [
+                0,
+                1
+              ],
+              [
+                4021,
+                0
+              ],
+              [
+                24019,
+                1
+              ]
+            ],
+            "pulseVideoBytes": [
+              0,
+              13312,
+              39322,
+              14336
+            ],
+            "visible": 155,
+            "mismatches": 0,
+            "audio": true,
+            "pictures": 118,
+            "rebuffers": 0,
+            "waitMs": 0,
+            "endMs": 40000
+          },
+          "adbPollIntervalsMs": [
+            1401,
+            3171,
+            3162,
+            3135,
+            2549,
+            3147,
+            3156,
+            3148,
+            2537,
+            3145,
+            3200,
+            3175,
+            2559,
+            3169,
+            3181,
+            813
+          ]
+        }
+      }
+    }
+  },
+  "selected": {
+    "hls-dips": "baseline",
+    "hls-rebounds": "confirm",
+    "dash-rebounds": "confirm",
+    "dash-dips": "adjacent"
+  },
+  "jvmPassed": [
+    "TV high tier cannot renew marginal delivery at a matching DASH boundary()",
+    "TV upgrade confirmation bridges one marginal DASH chunk only with sufficient cover()",
+    "TV upgrade confirmation crosses only matching consecutive DASH periods()",
+    "TV upgrade confirmation preserves initial choice downshift and exclusion()",
+    "TV upgrade confirmation rejects spikes stale estimates and repeated evaluations()"
+  ],
+  "rows": 2536,
+  "observationsSha256": "5a8ece806f15863c28f04d3d2a796fd30476ed2e3e15a19d10fae037136f1091"
+}

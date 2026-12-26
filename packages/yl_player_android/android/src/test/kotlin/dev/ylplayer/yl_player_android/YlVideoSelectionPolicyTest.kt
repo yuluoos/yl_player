@@ -46,6 +46,146 @@ class YlVideoSelectionPolicyTest {
         }
     }
 
+    @Test fun `TV upgrade confirmation rejects spikes stale estimates and repeated evaluations`() {
+        var now = 0L
+        val window = YlUpgradeWindow { now }
+        fun at(ms: Long, enough: Boolean = true): Boolean {
+            now = ms
+            return window.allows(enough)
+        }
+        assertFalse(at(0))
+        assertFalse(at(750))
+        assertFalse(at(800, false))
+        assertFalse(at(900))
+        assertFalse(at(3_000))
+        repeat(4) { assertFalse(at(3_000)) }
+        assertFalse(at(4_800))
+        assertFalse(at(5_799))
+        assertTrue(at(5_800))
+        window.reset()
+        assertFalse(at(5_900))
+    }
+
+    @Test fun `TV upgrade confirmation preserves initial choice downshift and exclusion`() = android {
+        val meter = mock(androidx.media3.exoplayer.upstream.BandwidthMeter::class.java)
+        `when`(meter.timeToFirstByteEstimateUs).thenReturn(C.TIME_UNSET)
+        val group = TrackGroup("video", format("low", 350_000), format("high", 700_000))
+        val video = ylAdaptiveFactory(5_000, true).createTrackSelections(
+            arrayOf(ExoTrackSelection.Definition(group, 0, 1)), meter, MediaPeriodId("first"), Timeline.EMPTY,
+        ).single() as YlPeriodVideo
+        var now = 0L
+        video.upgradeWindow = YlUpgradeWindow { now }
+        fun choose(time: Long, bps: Long = 2_000_000): String? {
+            now = time
+            `when`(meter.bitrateEstimate).thenReturn(bps)
+            video.updateSelectedTrack(0, 6_000_000, C.TIME_UNSET, emptyList(), emptyArray())
+            return video.selectedFormat.id
+        }
+        assertEquals("high", choose(0))
+        assertEquals("low", choose(1_000, 200_000))
+        assertEquals("low", choose(1_100))
+        assertEquals("low", choose(2_100))
+        video.onDiscontinuity()
+        assertEquals("low", choose(3_100))
+        assertEquals("low", choose(4_100))
+        assertEquals("high", choose(5_100))
+        assertEquals("low", choose(6_100, 200_000))
+        assertTrue(video.excludeTrack(1, 1_000))
+        assertEquals("high", choose(6_200, 200_000))
+    }
+
+    @Test fun `TV upgrade confirmation crosses only matching consecutive DASH periods`() = android {
+        checkPeriodWindow(highTier = false)
+    }
+
+    @Test fun `TV high tier cannot renew marginal delivery at a matching DASH boundary`() = android {
+        checkPeriodWindow(highTier = true)
+    }
+
+    private fun checkPeriodWindow(highTier: Boolean) {
+        val meter = mock(androidx.media3.exoplayer.upstream.BandwidthMeter::class.java)
+        `when`(meter.timeToFirstByteEstimateUs).thenReturn(C.TIME_UNSET)
+        val timeline = mock(Timeline::class.java)
+        `when`(timeline.windowCount).thenReturn(1)
+        `when`(timeline.getIndexOfPeriod("first")).thenReturn(0)
+        `when`(timeline.getIndexOfPeriod("second")).thenReturn(1)
+        `when`(timeline.getPeriod(anyInt(), any(Timeline.Period::class.java), eq(false))).thenAnswer {
+            it.arguments[1] as Timeline.Period
+        }
+        `when`(timeline.getWindow(eq(0), any(Timeline.Window::class.java), eq(0L))).thenAnswer {
+            it.arguments[1] as Timeline.Window
+        }
+        fun checkBoundary(same: Boolean, sequence: Long, expected: Boolean) {
+            val control = YlAdaptiveLoadControl(YlBufferProfile(1_000, 5_000, 4_000_000),
+                adaptiveVodReserve = YlAdaptiveVodReserve.MANAGED_RETRY, fastRetryHeadroom = true)
+            fun period(name: String, seq: Long, high: Int): YlPeriodVideo {
+                val group = TrackGroup(name, format("low", 350_000), format("high", high))
+                val id = MediaPeriodId(name, seq)
+                val video = ylAdaptiveFactory(5_000, true).createTrackSelections(
+                    arrayOf(ExoTrackSelection.Definition(group, 0, 1)), meter, id, timeline,
+                ).single() as YlPeriodVideo
+                val p = LoadControl.Parameters(PlayerId.UNSET, timeline, id, -6_000_000, 6_000_000,
+                    1f, true, false, C.TIME_UNSET, C.TIME_UNSET)
+                control.onTracksSelected(p, TrackGroupArray.EMPTY, arrayOf(video))
+                return video
+            }
+            val first = period("first", 1, 700_000)
+            `when`(meter.bitrateEstimate).thenReturn(if (highTier) 2_000_000L else 200_000L)
+            first.updateSelectedTrack(0, 0, C.TIME_UNSET, emptyList(), emptyArray())
+            assertEquals(if (highTier) "high" else "low", first.selectedFormat.id)
+            if (highTier) assertTrue(assertNotNull(first.upgradeWindow).allowDip(false, true))
+            val next = period("second", sequence, if (same) 700_000 else 800_000)
+            assertNotNull(next.upgradeWindow)
+            assertEquals(expected, first.upgradeWindow === next.upgradeWindow)
+            if (highTier && expected) {
+                val window = assertNotNull(next.upgradeWindow)
+                assertFalse(window.allowDip(false, true))
+                assertFalse(window.allowDip(false, false))
+                assertFalse(window.allowDip(false, true))
+                assertFalse(window.allowDip(true, false))
+                assertTrue(window.allowDip(false, true))
+            }
+        }
+        checkBoundary(true, 1, true)
+        checkBoundary(false, 1, false)
+        checkBoundary(true, 2, false)
+    }
+
+    @Test fun `TV upgrade confirmation bridges one marginal DASH chunk only with sufficient cover`() = android {
+        val meter = mock(androidx.media3.exoplayer.upstream.BandwidthMeter::class.java)
+        `when`(meter.timeToFirstByteEstimateUs).thenReturn(C.TIME_UNSET)
+        val high = format("high", 700_000)
+        val group = TrackGroup("video", format("low", 350_000), high)
+        val source = mock(DataSource::class.java)
+        val spec = mock(DataSpec::class.java)
+        fun run(dash: Boolean = true, rate: Long = 460_000, duration: Long = 1_000_000,
+            buffer: Long = 6_000_000): List<String?> {
+            val video = ylAdaptiveFactory(5_000, true).createTrackSelections(
+                arrayOf(ExoTrackSelection.Definition(group, 0, 1)), meter, MediaPeriodId("first"), Timeline.EMPTY,
+            ).single() as YlPeriodVideo
+            video.upgradeWindow = YlUpgradeWindow(dash) { 0L }
+            `when`(meter.bitrateEstimate).thenReturn(2_000_000L)
+            video.updateSelectedTrack(0, 0, C.TIME_UNSET, emptyList(), emptyArray())
+            `when`(meter.bitrateEstimate).thenReturn(rate)
+            return List(2) { i ->
+                val start = duration * i
+                val chunk = object : MediaChunk(source, spec, high, C.SELECTION_REASON_INITIAL, null,
+                    start, start + duration, i.toLong(), null) {
+                    override fun isLoadCompleted() = true
+                    override fun load() = Unit
+                    override fun cancelLoad() = Unit
+                }
+                video.updateSelectedTrack(start + duration - buffer, buffer, C.TIME_UNSET, listOf(chunk), emptyArray())
+                video.selectedFormat.id
+            }
+        }
+        assertEquals(listOf("high", "low"), run())
+        assertEquals("low", run(dash = false).first())
+        assertEquals("low", run(rate = 250_000).first())
+        assertEquals("low", run(duration = 1_100_000).first())
+        assertEquals("low", run(buffer = 4_999_999).first())
+    }
+
     @Test fun `adjacent static periods can retain the same video on short buffered lookahead only`() = android {
         val meter = mock(androidx.media3.exoplayer.upstream.BandwidthMeter::class.java)
         `when`(meter.timeToFirstByteEstimateUs).thenReturn(C.TIME_UNSET)

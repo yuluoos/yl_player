@@ -271,6 +271,8 @@ internal class YlAdaptiveLoadControl(
         video.precedingQuality = null
         val startup = fastRetryHeadroom && !p.rebuffering && p.playbackSpeed == 1f &&
             video.length() == 2 && video.trackGroup.length == 2
+        video.upgradeWindow = if (fastRetryHeadroom && video.length() == 2 && video.trackGroup.length == 2)
+            YlUpgradeWindow(dash = !hls) else null
         video.startupWindowUs = if (startup && initialFill != null && period.positionInWindowUs == 0L)
             0L else C.TIME_UNSET
         // During the first two playout windows, the TV may still be building
@@ -287,6 +289,12 @@ internal class YlAdaptiveLoadControl(
         val index = p.timeline.getIndexOfPeriod(id.periodUid)
         if (index <= window.firstPeriodIndex || p.timeline.getIndexOfPeriod(previous.first.periodUid) != index - 1) return
         video.precedingQuality = YlVideoSelectionPolicy.renditionIdentity(previous.second.selectedFormat)
+        val priorWindow = previous.second.upgradeWindow
+        if (priorWindow != null && video.upgradeWindow != null && (0..1).all {
+                YlVideoSelectionPolicy.renditionIdentity(previous.second.getFormat(it)) ==
+                    YlVideoSelectionPolicy.renditionIdentity(video.getFormat(it))
+            }
+        ) video.upgradeWindow = priorWindow
         if (startup && previous.second.startupWindowUs != C.TIME_UNSET &&
             period.positionInWindowUs + p.playbackPositionUs in 0L until (YlAdaptiveVodReserve.MANAGED_RETRY.ms + 1_000L) * 1_000L
         ) video.startupWindowUs = period.positionInWindowUs

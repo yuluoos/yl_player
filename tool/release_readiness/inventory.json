@@ -5652,9 +5652,9 @@
       "sha256": "9d64f58e64d2373c34d8e792ade4b5c84b366296f903afa0e191285bea8a8774",
       "kind": "report"
     },
-    "android-mitv-hls-auto-1226": {
-      "path": "docs/superpowers/reports/2026-12-26-android-mitv-hls-auto.md",
-      "sha256": "37abdbbfb8278b9118398f65730374ec75be8ab0a7082804b665f13ad37a459f",
+    "android-mitv-abr-oscillation-1226": {
+      "path": "docs/superpowers/reports/2026-12-26-android-mitv-abr-oscillation.md",
+      "sha256": "5a04095febfc7c862da62a5a2d728c259753550007e4406cbda1858cb3e59c8b",
       "kind": "report"
     }
   },
@@ -5684,10 +5684,10 @@
         "android-mitv-abr-handoff-1226",
         "android-mitv-abr-drain-1226",
         "android-mitv-abr-reserve-1226",
-        "android-mitv-hls-auto-1226"
+        "android-mitv-abr-oscillation-1226"
       ],
       "acceptance": null,
-      "nextAction": "verify-device-profiles-and-abr-oscillation"
+      "nextAction": "verify-other-device-profiles-and-oppo-weak-network-recovery"
     },
     {
       "requirement": "CAP-ABR",

@@ -33,9 +33,52 @@ internal fun ylAdaptiveFactory(maxBufferMs: Int, managedVod: Boolean = false): A
     )
 }
 
+// Only credit consecutive upgrade decisions. A single fast transfer
+// followed by an idle, full queue is not evidence of continued recovery.
+internal class YlUpgradeWindow(
+    val dash: Boolean = false,
+    private val now: () -> Long = android.os.SystemClock::elapsedRealtime,
+) {
+    private var lastMs: Long? = null
+    private var confirmedMs = 0L
+    private var dipAvailable = true
+
+    // A new Period or a queue-size evaluation is not evidence of recovery.
+    // Rearm only on an actual high-tier decision at full bandwidth.
+    fun allowDip(fits: Boolean, marginal: Boolean): Boolean {
+        if (fits) {
+            dipAvailable = true
+            return false
+        }
+        if (!marginal || !dipAvailable) return false
+        dipAvailable = false
+        return true
+    }
+
+    fun reset() {
+        lastMs = null
+        confirmedMs = 0
+    }
+
+    fun allows(enough: Boolean): Boolean {
+        if (!enough) {
+            reset()
+            return false
+        }
+        val time = now()
+        val gap = lastMs?.let { time - it }
+        val windowMs = YlAdaptiveVodReserve.MANAGED_RETRY.ms.toLong()
+        confirmedMs = if (gap == null || gap !in 0..windowMs) 0L
+            else minOf(windowMs, confirmedMs + minOf(gap, windowMs / 2))
+        lastMs = time
+        return confirmedMs >= windowMs
+    }
+}
+
 @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 internal interface YlPeriodVideo : ExoTrackSelection {
     var precedingQuality: YlVideoQualityIdentity?
+    var upgradeWindow: YlUpgradeWindow?
     var buildRetryReserve: Boolean
     // Period origin on the playback timeline, not time since allocation.
     var startupWindowUs: Long
@@ -73,6 +116,9 @@ private class YlVodAdaptiveFactory(
             checkpoints, Clock.DEFAULT,
         ), YlPeriodVideo {
             override var precedingQuality: YlVideoQualityIdentity? = null
+            override var upgradeWindow: YlUpgradeWindow? = null
+            private var upgrading = false
+            private var canBridgeDip = false
             override var buildRetryReserve = false
             override var startupWindowUs = C.TIME_UNSET
             // A later downgrade cannot prove earlier requests were low.
@@ -87,8 +133,23 @@ private class YlVodAdaptiveFactory(
             private var requiredBitrate = 0L
 
             override fun onPlaybackSpeed(playbackSpeed: Float) {
+                if (speed != playbackSpeed) upgradeWindow?.reset()
                 speed = playbackSpeed
                 super.onPlaybackSpeed(playbackSpeed)
+            }
+
+            override fun onDiscontinuity() {
+                super<AdaptiveTrackSelection>.onDiscontinuity()
+                upgradeWindow?.reset()
+            }
+
+            // Keep at least four short chunks in reserve. At half the
+            // declared throughput one more chunk can cost two playout
+            // durations, consuming one of the five buffered durations.
+            private fun coveredBudget(bitrate: Long, durationUs: Long, bufferedUs: Long): Long {
+                canBridgeDip = upgradeWindow?.dash == true && speed == 1f &&
+                    durationUs in 1..minOf(1_000_000L, bufferedUs / 5)
+                return (bitrate + 1) / 2
             }
 
             // Media3 already reserves 30% of the link. For the same short
@@ -124,7 +185,7 @@ private class YlVodAdaptiveFactory(
                     val durationUs = chunks.chunkEndTimeUs
                     val bitrate = candidate.bitrate.toLong()
                     requiredBitrate = if (full && durationUs in 1..bufferUs / 3) {
-                        (bitrate + 1) / 2
+                        coveredBudget(bitrate, durationUs, bufferUs)
                     } else {
                         shortSegmentBudget(bitrate, durationUs, bufferUs) ?: return null
                     }
@@ -141,6 +202,13 @@ private class YlVodAdaptiveFactory(
                 if (speed <= 1f || playbackPositionUs >= 0) buildRetryReserve = false
                 // Media3 scales bandwidth for speed. Check the playout reserve in wall time too.
                 val full = bufferedDurationUs >= normalMs * 1_000L * speed.toDouble()
+                // At a DASH boundary the new selection has no history yet.
+                // Only an adjacent, matching low tier can continue the window.
+                upgrading = upgradeWindow != null && speed == 1f && length() == 2 &&
+                    getFormat(1).bitrate in 1 until getFormat(0).bitrate &&
+                    if (selectionReason != C.SELECTION_REASON_UNKNOWN) selectedIndex == 1
+                    else precedingQuality != null &&
+                        precedingQuality == YlVideoSelectionPolicy.renditionIdentity(getFormat(1))
                 val boundary = if (precedingQuality != null && speed == 1f && bufferedDurationUs > 0 &&
                     queue.isEmpty() && playbackPositionUs == -bufferedDurationUs
                 ) adjacentTier(bufferedDurationUs, full, mediaChunkIterators) else null
@@ -190,7 +258,7 @@ private class YlVodAdaptiveFactory(
                             last.durationUs in 1..bufferedDurationUs / 3
                         if (speed == 1f || covered) retained = current
                         requiredBitrate = when {
-                            covered -> (bitrate + 1) / 2
+                            covered && last != null -> coveredBudget(bitrate, last.durationUs, bufferedDurationUs)
                             lookahead != null -> lookahead
                             initialTail -> (bitrate * 7 + 9) / 10
                             overlap && last != null -> {
@@ -220,8 +288,13 @@ private class YlVodAdaptiveFactory(
                     super.updateSelectedTrack(playbackPositionUs, bufferedDurationUs, availableDurationUs, queue, mediaChunkIterators)
                     primingLowest = startupReserve && selectedIndex == length() - 1
                     requested = true
-                    if (selectedIndex != length() - 1) higher = true
+                    if (selectedIndex != length() - 1) {
+                        higher = true
+                        upgradeWindow?.reset()
+                    }
                 } finally {
+                    canBridgeDip = false
+                    upgrading = false
                     startupReserve = false
                     retained = null
                 }
@@ -230,9 +303,17 @@ private class YlVodAdaptiveFactory(
             override fun canSelectFormat(format: Format, trackBitrate: Int, effectiveBitrate: Long): Boolean {
                 // Budget playout and recovery together. Strong links can
                 // still qualify for the high tier; exclusions always win.
-                if (buildRetryReserve || startupReserve) return super.canSelectFormat(format, trackBitrate, effectiveBitrate / 3)
-                return super.canSelectFormat(format, trackBitrate, effectiveBitrate) ||
-                    (format === retained && effectiveBitrate >= requiredBitrate)
+                val reserve = buildRetryReserve || startupReserve
+                val budget = if (reserve) effectiveBitrate / 3 else effectiveBitrate
+                val fits = super.canSelectFormat(format, trackBitrate, budget)
+                if (upgrading && format === getFormat(0)) return checkNotNull(upgradeWindow).allows(fits)
+                val keep = !reserve && format === retained && effectiveBitrate >= requiredBitrate
+                if (canBridgeDip && !reserve && format === retained && format === getFormat(0)) {
+                    // Media3 already discounts bandwidth by 30%.
+                    val marginal = !fits && !keep && effectiveBitrate * 20 >= trackBitrate.toLong() * 7
+                    if (checkNotNull(upgradeWindow).allowDip(fits, marginal)) return true
+                }
+                return fits || keep
             }
         }
     }

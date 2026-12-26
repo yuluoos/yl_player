@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "profiles": [
+    {
+      "id": "abr-brief-rebounds-v1",
+      "steps": [
+        {"atMs": 0, "bytesPerSecond": 500000, "latencyMs": 40},
+        {"atMs": 3500, "bytesPerSecond": 60000, "latencyMs": 90},
+        {"atMs": 7500, "bytesPerSecond": 240000, "latencyMs": 40},
+        {"atMs": 8250, "bytesPerSecond": 60000, "latencyMs": 90},
+        {"atMs": 10500, "bytesPerSecond": 240000, "latencyMs": 40},
+        {"atMs": 11250, "bytesPerSecond": 60000, "latencyMs": 90},
+        {"atMs": 13500, "bytesPerSecond": 240000, "latencyMs": 40},
+        {"atMs": 14250, "bytesPerSecond": 60000, "latencyMs": 90},
+        {"atMs": 16500, "bytesPerSecond": 240000, "latencyMs": 40},
+        {"atMs": 17250, "bytesPerSecond": 60000, "latencyMs": 90},
+        {"atMs": 20000, "bytesPerSecond": 500000, "latencyMs": 40}
+      ]
+    },
+    {
+      "id": "abr-brief-dips-v1",
+      "steps": [
+        {"atMs": 0, "bytesPerSecond": 500000, "latencyMs": 40},
+        {"atMs": 3500, "bytesPerSecond": 60000, "latencyMs": 90},
+        {"atMs": 13500, "bytesPerSecond": 500000, "latencyMs": 40},
+        {"atMs": 17000, "bytesPerSecond": 60000, "latencyMs": 90},
+        {"atMs": 18000, "bytesPerSecond": 260000, "latencyMs": 40},
+        {"atMs": 20500, "bytesPerSecond": 60000, "latencyMs": 90},
+        {"atMs": 21500, "bytesPerSecond": 260000, "latencyMs": 40},
+        {"atMs": 24000, "bytesPerSecond": 60000, "latencyMs": 90},
+        {"atMs": 25000, "bytesPerSecond": 260000, "latencyMs": 40},
+        {"atMs": 27500, "bytesPerSecond": 60000, "latencyMs": 90},
+        {"atMs": 28500, "bytesPerSecond": 500000, "latencyMs": 40}
+      ]
+    }
+  ]
+}
