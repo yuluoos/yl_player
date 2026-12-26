@@ -146,6 +146,61 @@ class YlSpeedLoadControlTest {
         }
     }
 
+    @Test fun `HLS automatic reserve tracks the selected tier after startup and stops on upgrade`() {
+        val group = videoSelection().trackGroup
+        val video = mock(YlPeriodVideo::class.java)
+        `when`(video.trackGroup).thenReturn(group)
+        `when`(video.length()).thenReturn(2)
+        `when`(video.getFormat(0)).thenReturn(group.getFormat(1))
+        `when`(video.getFormat(1)).thenReturn(group.getFormat(0))
+        val control = YlAdaptiveLoadControl(YlBufferProfile(1_000, 5_000, C.DEFAULT_BUFFER_SEGMENT_SIZE),
+            adaptiveVodReserve = YlAdaptiveVodReserve.MANAGED_RETRY, fastRetryHeadroom = true, hls = true)
+        fun load(ms: Long, speed: Float = 1f, playing: Boolean = true) =
+            control.shouldContinueLoading(parameters(ms, speed, rebuffering = false, playWhenReady = playing))
+        control.onTracksSelected(parameters(0, 1f), TrackGroupArray.EMPTY, arrayOf(video))
+        `when`(video.selectedIndex).thenReturn(1)
+        assertFalse(load(7_000))
+        `when`(video.selectionReason).thenReturn(C.SELECTION_REASON_ADAPTIVE)
+        assertTrue(control.coordinateHlsLowest)
+        assertFalse(control.coordinateLowest)
+        assertTrue(load(9_999))
+        assertFalse(load(10_000))
+        assertFalse(load(7_000, playing = false))
+        assertFalse(load(7_000, speed = 0.75f))
+        `when`(video.selectedIndex).thenReturn(0)
+        assertFalse(control.coordinateHlsLowest)
+        assertFalse(load(7_000))
+        `when`(video.selectedIndex).thenReturn(1)
+        control.onStopped(PlayerId.UNSET)
+        assertFalse(control.coordinateHlsLowest)
+    }
+
+    @Test fun `HLS automatic reserve requires managed static TV playback with an unambiguous ladder`() {
+        val group = videoSelection().trackGroup
+        val video = mock(YlPeriodVideo::class.java)
+        `when`(video.trackGroup).thenReturn(group)
+        `when`(video.length()).thenReturn(2)
+        `when`(video.getFormat(0)).thenReturn(group.getFormat(1))
+        `when`(video.getFormat(1)).thenReturn(group.getFormat(0))
+        `when`(video.selectedIndex).thenReturn(1)
+        `when`(video.selectionReason).thenReturn(C.SELECTION_REASON_ADAPTIVE)
+        fun paired(hls: Boolean = true, tv: Boolean = true, live: Boolean = false, custom: Boolean = false,
+            reserve: YlAdaptiveVodReserve = YlAdaptiveVodReserve.MANAGED_RETRY): Boolean {
+            val control = YlAdaptiveLoadControl(YlBufferProfile(1_000, 5_000, C.DEFAULT_BUFFER_SEGMENT_SIZE),
+                adaptiveVodReserve = reserve, fastRetryHeadroom = tv, explicitMinBuffer = custom, hls = hls)
+            control.onTracksSelected(parameters(0, 1f, live = live), TrackGroupArray.EMPTY, arrayOf(video))
+            return control.coordinateHlsLowest
+        }
+        assertTrue(paired())
+        assertFalse(paired(hls = false))
+        assertFalse(paired(tv = false))
+        assertFalse(paired(live = true))
+        assertFalse(paired(custom = true))
+        assertFalse(paired(reserve = YlAdaptiveVodReserve.PLATFORM_RETRY))
+        `when`(video.getFormat(0)).thenReturn(group.getFormat(0))
+        assertFalse(paired())
+    }
+
     @Test fun `DASH automatic overlap follows the actual low queue and stops on mixed selections`() {
         val group = videoSelection().trackGroup
         val video = mock(YlPeriodVideo::class.java)

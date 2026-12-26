@@ -1,0 +1,161 @@
+{
+  "base": "9a0db93e9a84dc1352317d298d237e10bfc7e698",
+  "device": {
+    "model": "MiTV-MTTP0",
+    "api": 28,
+    "firmware": "2872",
+    "abi": "armeabi-v7a",
+    "build": "release",
+    "volume": 0,
+    "transport": "adb reverse over Ethernet"
+  },
+  "previousReportSha256": "b6a51dce8141010f929e7107e8020a3adf120323ceb4e5161007c7b7a4fd49ac",
+  "previousResultsSha256": "b608ae4ed447e49279bceb2d6b2fc10895d5655a5d5c0e4b5c3cadda1160e27d",
+  "selected": "hlsReserve",
+  "runs": {
+    "hlsCurrent": {
+      "apkSha256": "37ca6cf250d80a2f54b2329e4c6ea9d76e43f6e6dda6bbc125c2c21d7ef213a4",
+      "dexSha256": "f0d3f52e46f33a5890624c3c93eb7d7e78d1511368cd32d47f02df1e51084dc3",
+      "libappSha256": "71953ebc3454471af9c601d485d9ec78acbcf42e06b386f301dca144b556da60",
+      "sourceSha256": {
+        "YlAdaptiveLoadControl": "43ac7ab0948459242ecb85cccef7856c6f828a99a771ebe0a9de6e01f9bf72c0",
+        "YlFixedVideoTrackSelector": "1699103d1df5e942dfb09bffe6c069a8a5986389474cd58ca672688290c93d6b",
+        "YlHlsInitPlan": "4ab6a264db7d89515fced47eda1b44c784879e9793eacbd75dd4d67b0bf86349",
+        "YlHlsVideoHandoff": "78358bf29d0e359ab653cf188146a8e46783a3b26b808a8bace3ed735d145e21",
+        "YlInitCalls": "9d153e5104824f44e541ef879ba81a23dee12e7029d51fb8176b712e3ad44712",
+        "YlMedia3Core": "ed54aca815fd396d1093a7d6a03556fa900c704fcc274e09b69782cbe1dd7904",
+        "YlMediaSourceFactory": "7d9858870e4417f19968a7e98e72fae7a1b3c56c3c4aab06a49754c766fbe3fe",
+        "YlPairedLoaderFactory": "68c5a2d405803c1a96408b1d3988066f4602b6e9094d348140629109af4edc11"
+      },
+      "absentBefore": true,
+      "absentAfter": true,
+      "clean": true,
+      "summary": {
+        "passed": false,
+        "profileSha256": "7e7df1e03213c08451c947fe34a5d4d212eb7fa1ea0fcee3e1366c6984a1f22b",
+        "startedMs": 2852,
+        "at16": [
+          16179,
+          2592
+        ],
+        "mapDeltaMs": [
+          257,
+          261,
+          82
+        ],
+        "pairEndSeconds": [
+          15,
+          19
+        ],
+        "firstMissingPairMs": [
+          1713,
+          937
+        ],
+        "stalls": [
+          19891
+        ],
+        "waitMs": 748,
+        "endMs": 40097,
+        "changes": [
+          [
+            0,
+            640
+          ],
+          [
+            2985,
+            320
+          ],
+          [
+            27111,
+            640
+          ]
+        ],
+        "visible": 156,
+        "pictures": 103,
+        "audio": true,
+        "mismatches": 0,
+        "retryEvents": 6,
+        "repeatedBytes": 0,
+        "bothTiersSeconds": [
+          3,
+          27
+        ],
+        "extraSleepMs": 2914
+      }
+    },
+    "hlsReserve": {
+      "apkSha256": "c6c72481c4c92b770ac4900d9ea03516463b008cf389e71cfedbf812c7094b14",
+      "dexSha256": "45028beaa1704dca15ffe20d74835060dc529ee1975de02f4a38b24455b14c95",
+      "libappSha256": "71953ebc3454471af9c601d485d9ec78acbcf42e06b386f301dca144b556da60",
+      "sourceSha256": {
+        "YlAdaptiveLoadControl": "8540ca05c8b8d2f7d7f67740250d752ff21dc29035ec190f617666136ee12e2b",
+        "YlFixedVideoTrackSelector": "1699103d1df5e942dfb09bffe6c069a8a5986389474cd58ca672688290c93d6b",
+        "YlHlsInitPlan": "4ab6a264db7d89515fced47eda1b44c784879e9793eacbd75dd4d67b0bf86349",
+        "YlHlsVideoHandoff": "78358bf29d0e359ab653cf188146a8e46783a3b26b808a8bace3ed735d145e21",
+        "YlInitCalls": "9d153e5104824f44e541ef879ba81a23dee12e7029d51fb8176b712e3ad44712",
+        "YlMedia3Core": "8492cd0b8ca552a1c4540aa643db47289276bde8519d63311322b20b1f549220",
+        "YlMediaSourceFactory": "7d9858870e4417f19968a7e98e72fae7a1b3c56c3c4aab06a49754c766fbe3fe",
+        "YlPairedLoaderFactory": "68c5a2d405803c1a96408b1d3988066f4602b6e9094d348140629109af4edc11"
+      },
+      "absentBefore": true,
+      "absentAfter": true,
+      "clean": true,
+      "summary": {
+        "passed": true,
+        "profileSha256": "7e7df1e03213c08451c947fe34a5d4d212eb7fa1ea0fcee3e1366c6984a1f22b",
+        "startedMs": 2367,
+        "at16": [
+          16057,
+          5943
+        ],
+        "mapDeltaMs": [
+          -83,
+          -556,
+          -546
+        ],
+        "pairEndSeconds": [
+          18,
+          23
+        ],
+        "firstMissingPairMs": [
+          1132,
+          1877
+        ],
+        "stalls": [],
+        "waitMs": 0,
+        "endMs": 40105,
+        "changes": [
+          [
+            0,
+            640
+          ],
+          [
+            3090,
+            320
+          ],
+          [
+            26987,
+            640
+          ]
+        ],
+        "visible": 156,
+        "pictures": 116,
+        "audio": true,
+        "mismatches": 0,
+        "retryEvents": 6,
+        "repeatedBytes": 0,
+        "bothTiersSeconds": [
+          3,
+          27
+        ],
+        "extraSleepMs": 2723
+      }
+    }
+  },
+  "jvmPassed": [
+    "HLS automatic reserve requires managed static TV playback with an unambiguous ladder()",
+    "HLS automatic reserve tracks the selected tier after startup and stops on upgrade()"
+  ],
+  "rows": 585,
+  "observationsSha256": "acbb5c0113f475438bda5eb838cc402369c938e8c97dd4756f09cd640462e2cb"
+}

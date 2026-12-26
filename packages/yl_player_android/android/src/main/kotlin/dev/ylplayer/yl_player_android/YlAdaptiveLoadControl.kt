@@ -122,6 +122,7 @@ internal class YlAdaptiveLoadControl(
     private val adaptiveVodReserve: YlAdaptiveVodReserve = YlAdaptiveVodReserve.NONE,
     private val explicitMinBuffer: Boolean = false,
     private val fastRetryHeadroom: Boolean = false,
+    private val hls: Boolean = false,
 ) : LoadControl {
     private val allocator = DefaultAllocator(true, C.DEFAULT_BUFFER_SEGMENT_SIZE)
     // LoadControl callbacks own these scratch objects on the playback thread.
@@ -143,6 +144,17 @@ internal class YlAdaptiveLoadControl(
             val video = loadingVideo?.second ?: return false
             return fastRetryHeadroom && video.length() == 2 && video.trackGroup.length == 2 &&
                 video.onlyLowestRequested
+        }
+
+    // HLS keeps one selection across discontinuities. A high startup
+    // chunk must not mask a later automatic drop to the bottom tier.
+    internal val coordinateHlsLowest: Boolean
+        get() {
+            if (!hls || !fastRetryHeadroom) return false
+            val video = loadingVideo?.second ?: return false
+            return video.length() == 2 && video.trackGroup.length == 2 &&
+                video.selectionReason != C.SELECTION_REASON_UNKNOWN && video.selectedIndex == 1 &&
+                video.getFormat(1).bitrate in 1 until video.getFormat(0).bitrate
         }
 
     @Volatile private var connectionLostMs = C.TIME_UNSET
@@ -325,6 +337,8 @@ internal class YlAdaptiveLoadControl(
             resetLowestRecovery()
             when {
                 !vod || adaptiveVideo != true -> YlAdaptiveVodReserve.NONE
+                parameters.playbackSpeed == 1f && parameters.playWhenReady && coordinateHlsLowest ->
+                    YlAdaptiveVodReserve.MANAGED_LOWEST
                 // The queue still contains both ABR candidates, but every
                 // request in this Period is already at the bottom tier.
                 // Use the bounded low reserve for loading only, never for

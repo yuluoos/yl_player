@@ -175,6 +175,7 @@ internal class YlMedia3Core(
         adaptiveVodReserve = reserve,
         explicitMinBuffer = configuration.minBufferMs != null,
         fastRetryHeadroom = fastTvVod,
+        hls = sourceClass == YlSourceClass.HLS_LIVE && !dashAudio,
     )
     private val trackSelector = YlFixedVideoTrackSelector(context, loadControl)
     private val sourceFactory = YlMediaSourceFactory(source, configuration.network, protectedDrm, networkBytes, dashDecoderSizing) { retry ->
@@ -798,7 +799,7 @@ internal class YlMedia3Core(
             .build()
 
         val pairedLoaders = if (fastTvVod) YlPairedLoaderFactory(
-            automaticLow = { dashAudio && loadControl.coordinateDashLowest },
+            automaticLow = { if (dashAudio) loadControl.coordinateDashLowest else loadControl.coordinateHlsLowest },
         ) { loadControl.coordinateLowest } else null
         val mediaSource = sourceFactory.create(context, mediaItem, limitProgressiveReadAhead = useMiTvPlatformRate,
             vodTransferListener = staticVodMeter?.vod,
