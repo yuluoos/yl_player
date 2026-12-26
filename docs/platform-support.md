@@ -21,7 +21,7 @@ actual source and requirements before Load.
 | Network Matroska marked live | Media3 route; runtime-dependent | Not selected | Rejected |
 | Network HTTP-FLV | Owned demux for explicit onDemand; automatic/live retain Media3 | Not selected | Inspection-dependent; automatic/live use sequential input, explicit onDemand supports VOD with seekability determined by HTTP Range |
 | Plain TCP RTMP, classic AVC with optional AAC | Owned bounded transport into Media3 FLV extractor; no fallback/retry nesting | Not selected | Owned bounded transport into custom AVIO/FLV and VideoToolbox |
-| RTMPS, classic AVC with optional AAC | Explicitly unsupported | Not selected directly; opt-in AirPlay remux available | Owned RTMP transport over authenticated TLS, system trust/hostname validation |
+| RTMPS, classic AVC with optional AAC | Owned TLS transport into Media3 FLV extractor, system trust and hostname validation | Not selected directly; opt-in AirPlay remux available | Owned RTMP transport over authenticated TLS, system trust/hostname validation |
 | Enhanced RTMP, other RTMP codecs or audio-only RTMP | Explicitly unsupported | Not selected | Explicitly unsupported |
 | Local FLV | Owned demux for VOD seek | Not selected | Inspection-dependent VOD; AVC/MP3 lifecycle measured on macOS |
 | Local WebM | Media3 with observed decoder admission | Not selected | Inspected VP9 with Opus/Vorbis; native hardware first, exact software admission when qualified |
@@ -35,12 +35,18 @@ demuxing plus the documented parsers. It has no networking. Its controlled
 AV1 (dav1d), VP9 and iOS DVD MPEG-2 software candidates require an exact
 qualified device/build profile and a shared resource lease. The iOS app
 publisher packages the measured DVD profile in the signed application.
-Apple RTMPS uses port 443 by default and accepts explicit valid ports. TLS 1.2+
-and certificate/hostname validation are required; TLS failures are terminal
+
+Android and Apple RTMPS use port 443 by default and accept explicit valid ports.
+Both require TLS 1.2+ and certificate and hostname validation. TLS failures are terminal
 `network.rtmp_tls_failed` with no plaintext downgrade. Ordinary RTMP policy,
 codec, seek and recovery constraints also apply to RTMPS. See
 [AirPlay support](airplay.md) for its separate opt-in path and
-[RTMPS verification](verification/2026-10-19-rtmps.md) for test scope.
+[Apple RTMPS verification](verification/2026-10-19-rtmps.md) for test scope.
+Android device tests covered [system trust and hostname checks](superpowers/reports/2026-12-17-android-rtmps-system.md)
+and [interruption and recovery](superpowers/reports/2026-12-17-android-rtmps-recovery.md)
+on controlled loopback streams. Playback from an authorized public RTMPS
+endpoint remains unverified for Android CAP-RTMP.
+
 Apple managed fallback requires a supported video stream; audio-only fallback
 media is currently rejected.
 
@@ -653,8 +659,8 @@ as credentials, with sticky removal after a cross-origin redirect.
 
 A valid header-free resolved RTMP or RTMPS app/playpath URI converts to a
 player source and retains live intent. Both reject HTTP headers and use core
-URI validation. RTMPS playback is supported on Apple, including opt-in AirPlay;
-Android still rejects RTMPS during native assessment. HTTP(S) conversion retains
+URI validation. Android and Apple apply the same live source restrictions to
+resolved RTMPS URLs as to direct RTMPS URLs. HTTP(S) conversion retains
 credentials and live intent. Playback remains subject to the selected engine's route and
 policy checks above. Unknown script expiry remains unknown.
 
