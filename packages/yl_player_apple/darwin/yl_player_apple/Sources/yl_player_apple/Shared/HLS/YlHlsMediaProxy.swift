@@ -142,6 +142,12 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
   // Retain only retry timing after an interrupted audio response.
   private var audioRetry: (key: String, deadline: TimeInterval)?
   private var lastVodLoss: TimeInterval?
+  private var lossOrigin: YlRequestOrigin?
+  func lastVideoLoss(for url: URL) -> TimeInterval? {
+    guard let origin = YlRequestOrigin(url: url) else { return nil }
+    return lock.withLock { origin == lossOrigin ? lastVodLoss : nil }
+  }
+
   var lastVodLossTime: TimeInterval? { lock.withLock { lastVodLoss } }
 
   static func recoveringVideo(lastLoss: TimeInterval?, now: TimeInterval) -> Bool {
@@ -801,6 +807,8 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
             noteAudioInterruption(record, now: now)
           } else {
             lastVodLoss = now
+            lossOrigin = record.redirectCount == 0
+              ? task.originalRequest?.url.flatMap { YlRequestOrigin(url: $0) } : nil
           }
         }
         let failure = YlNetworkByteSource.transportError(error)

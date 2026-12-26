@@ -25,6 +25,7 @@ private final class YlClosureHlsResourceLoader: YlHlsResourceLoading {
 private final class YlNetworkHlsResourceLoader: YlHlsResourceLoading {
   private let template: YlNetworkRequestRecipe
   private(set) var shareable = false
+  private(set) var inexpensive = false
   private let capacity: Int
   private let sessionConfiguration: URLSessionConfiguration
   private let onRetry: YlNetworkByteSource.RetryCallback?
@@ -78,6 +79,7 @@ private final class YlNetworkHlsResourceLoader: YlHlsResourceLoading {
       let count = try buffer.withUnsafeMutableBytes { try source.read(into: $0) }
       if count == 0 {
         shareable = source.canSharePlaylist
+        inexpensive = source.usedInexpensivePath
         return result
       }
       guard result.count <= maximumBytes - count else {
@@ -129,6 +131,7 @@ public final class YlHlsSegmentByteSource: YlMediaTimeSeekableByteSource {
     capacity: Int,
     sessionConfiguration: URLSessionConfiguration,
     onRetry: YlNetworkByteSource.RetryCallback?,
+    onDirectResponse: ((Data, Bool) -> Void)? = nil,
     onDirectManifest: ((Data) -> Void)? = nil
   ) throws {
     let loader = YlNetworkHlsResourceLoader(
@@ -141,7 +144,10 @@ public final class YlHlsSegmentByteSource: YlMediaTimeSeekableByteSource {
       request.url,
       maximumBytes: Self.maximumManifestBytes
     )
-    if loader.shareable { onDirectManifest?(manifest) }
+    if loader.shareable {
+      onDirectManifest?(manifest)
+      onDirectResponse?(manifest, loader.inexpensive)
+    }
     let playlist = try YlHlsMediaPlaylist.parse(
       data: manifest,
       baseURL: request.url

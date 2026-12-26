@@ -1044,6 +1044,10 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
     }
     let generation = itemGeneration
     let item = makePlayerItem(asset)
+    if hlsResourceLoader?.prefersFirstVariant == true, qualityConstraint == .unconstrained,
+       videoSelection.fixedTrackId == nil, positionMs == 0, resumePositionUs == nil {
+      item.startsOnFirstEligibleVariant = true
+    }
     #if DEBUG && YL_BOUND_AV
     boundAudio = YlBoundFlutterProbe.current?.observeAvPlayer(player, item: item)
     #endif

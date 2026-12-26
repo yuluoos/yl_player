@@ -30,6 +30,8 @@ public final class YlNetworkByteSource: NSObject, YlByteSource {
   // A probe can only hand a playlist to a different reader when it does
   // not need a different base URL or response cookies.
   private var directResponse = false
+  private var inexpensivePath = false
+  var usedInexpensivePath: Bool { stateLock.withLock { inexpensivePath } }
   var canSharePlaylist: Bool { stateLock.withLock { directResponse } }
   private var cancelled = false
   private var requestedOffset: Int64 = 0
@@ -192,6 +194,7 @@ public final class YlNetworkByteSource: NSObject, YlByteSource {
         writeOffset = offset
         bytesThisAttempt = 0
         responseAccepted = false
+        inexpensivePath = false
         if recipe.managedIntent != nil, managedTransportFactory != nil {
           managedToStart = try installManagedRequestLocked(request)
           return nil
@@ -572,6 +575,18 @@ extension YlNetworkByteSource: URLSessionDataDelegate, URLSessionTaskDelegate {
         transient: false,
         taskIdentifier: identifier
       )
+    }
+  }
+
+  // Inspect the actual playlist transaction, not a snapshot of the
+  // default route. Missing metrics, redirects and cache hits opt out.
+  public func urlSession(_ session: URLSession, task: URLSessionTask,
+                         didFinishCollecting metrics: URLSessionTaskMetrics) {
+    guard metrics.transactionMetrics.count == 1, let transfer = metrics.transactionMetrics.first,
+          transfer.resourceFetchType == .networkLoad, !transfer.isCellular,
+          !transfer.isExpensive, !transfer.isConstrained else { return }
+    stateLock.withLock {
+      if activeTask === task, !cancelled { inexpensivePath = true }
     }
   }
 

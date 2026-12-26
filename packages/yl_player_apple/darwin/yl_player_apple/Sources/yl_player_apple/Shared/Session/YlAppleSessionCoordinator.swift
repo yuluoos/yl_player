@@ -1065,11 +1065,18 @@ final class YlAppleSessionCoordinator: NSObject {
       // must still commit AVPlayer. Stop/replacement cancellation continues
       // to propagate from the Load into the probe and the retained decoder.
       var master: Data?
+      #if os(iOS)
+      var inexpensive = false
+      let started = ProcessInfo.processInfo.systemUptime
+      #endif
       let probeToken = YlOpenCancellationToken()
       token.onCancel { probeToken.cancel() }
       do {
         let prepared = try prepareFallback(source: source, token: probeToken, identity: identity,
-          onDirectHlsManifest: { data in
+          onDirectHlsResponse: { data, cheap in
+            #if os(iOS)
+            inexpensive = cheap
+            #endif
             if source.intent == .onDemand, !source.hasHeaders, source.credentialContext.maySendCredentials,
                YlHlsResourceLoader.canReuseMaster(data) { master = data }
           })
@@ -1087,8 +1094,24 @@ final class YlAppleSessionCoordinator: NSObject {
           // The TS probe already fetched this master. Reuse it only for the
           // initial Load and let concurrent rendition readers share one GET.
           do {
+            // On macOS, forcing the first variant can exhaust the reserve
+            // during a second outage. Preserve the system's startup choice.
+            #if os(iOS)
+            var startup: Data?
+            let policy = configuration.forLoad(source)
+            let network = source.networkConfiguration.map(YlNetworkConfiguration.init(options:)) ?? policy.network
+            if inexpensive, constraints == .unconstrained, !source.airPlay, source.drm == nil,
+               (source.loadOptions?.startPositionMs ?? 0) == 0, source.loadOptions?.bufferStrategy != .bounded,
+               policy.bufferMode == "automatic", policy.maxBufferBytes == nil, network.maxRetries >= 2,
+               ProcessInfo.processInfo.systemUptime - started < 0.25 {
+              startup = YlHlsResourceLoader.startupMaster(master)
+            }
+            #else
+            let startup: Data? = nil
+            #endif
             let asset = try prepareHeaderedHls(source: source, token: token, credentialContext: .init(),
-              videoConstraints: constraints, directMaster: master)
+              videoConstraints: constraints, directMaster: startup ?? master)
+            asset.loader.prefersFirstVariant = startup != nil
             return .headeredHls(source: source, prepared: asset)
           } catch { try token.throwIfCancelled() }
         }
@@ -1107,7 +1130,7 @@ final class YlAppleSessionCoordinator: NSObject {
     token: YlOpenCancellationToken,
     identity: YlAppleSessionIdentity,
     reactivating: Bool = false,
-    onDirectHlsManifest: ((Data) -> Void)? = nil
+    onDirectHlsResponse: ((Data, Bool) -> Void)? = nil
   ) throws -> YlPreparedFallback {
     let candidateEvents = YlAppleCommitEmitter(identity: identity, emit: emit)
     let prepared = try YlPreparedFallback(
@@ -1116,7 +1139,7 @@ final class YlAppleSessionCoordinator: NSObject {
       softwareServices: services.softwareDecodeServices,
       configuration: configuration.forLoad(source),
       cancellationToken: token,
-      commitEvents: candidateEvents, onDirectHlsManifest: onDirectHlsManifest,
+      commitEvents: candidateEvents, onDirectHlsResponse: onDirectHlsResponse,
       onRetry: { attempt, delayMs, error in
         guard !token.isCancelled else { return }
         candidateEvents.accept(YlNativeBackendCallback(generation: 0,

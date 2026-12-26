@@ -67,7 +67,7 @@ final class YlPreparedFallback {
     sessionConfiguration: URLSessionConfiguration = .ephemeral,
     cancellationToken: YlOpenCancellationToken? = nil,
     commitEvents: YlAppleCommitEmitter? = nil,
-    onDirectHlsManifest: ((Data) -> Void)? = nil,
+    onDirectHlsResponse: ((Data, Bool) -> Void)? = nil,
     onRetry: YlNetworkByteSource.RetryCallback? = nil,
     rtmpSourceFactory: ((YlRtmpRequestRecipe) -> YlRtmpByteSource)? = nil
   ) throws {
@@ -159,7 +159,7 @@ final class YlPreparedFallback {
       onRetry: onRetry,
       onSourceCreated: { source in
         cancellationToken?.onCancel { source.cancel() }
-      }, onDirectHlsManifest: onDirectHlsManifest, rtmpSourceFactory: rtmpSourceFactory
+      }, onDirectHlsResponse: onDirectHlsResponse, rtmpSourceFactory: rtmpSourceFactory
     )
     try cancellationToken?.throwIfCancelled()
     mediaInfo = opened.info

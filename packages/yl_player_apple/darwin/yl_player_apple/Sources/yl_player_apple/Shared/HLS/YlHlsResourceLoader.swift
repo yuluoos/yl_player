@@ -117,6 +117,7 @@ final class YlHlsResourceLoader: NSObject, AVAssetResourceLoaderDelegate {
       return preflight
     }
     var manifestData = Data()
+    var playlistRetries = 0
     var requestContext: YlManagedRequestContext?
     var redirectCount: Int { requestContext?.redirectsFollowed ?? 0 }
     var credentialsStripped: Bool { requestContext?.credentialsAllowed != true }
@@ -224,6 +225,8 @@ final class YlHlsResourceLoader: NSObject, AVAssetResourceLoaderDelegate {
   #endif
   private var alternateAudioPlaylists = Set<String>()
   private var lowestVideoPeak: Double?
+  // Set only while staging the asset, before AVPlayer can read its master.
+  var prefersFirstVariant = false
   var recoveryPeak: Double? { stateLock.withLock { lowestVideoPeak } }
   var lastVodLossTime: TimeInterval? { mediaProxy.lastVodLossTime }
   var upstreamFailure: NativePlayerError? { upstreamDiagnostics.latestFailure }
@@ -491,6 +494,39 @@ final class YlHlsResourceLoader: NSObject, AVAssetResourceLoaderDelegate {
     return Double(lowest)
   }
 
+  // Let a fast, unmetered connection start one rung higher only for small,
+  // compatible VOD ladders. Keep both renditions available for normal ABR.
+  static func startupMaster(_ data: Data) -> Data? {
+    guard data.count <= 16 * 1024, let text = String(data: data, encoding: .utf8) else { return nil }
+    let prefix = "#EXT-X-STREAM-INF:"
+    let separator = text.contains("\r\n") ? "\r\n" : "\n"
+    var lines = text.components(separatedBy: separator)
+    let indices = lines.indices.filter { lines[$0].hasPrefix(prefix) }
+    guard indices.count == 2, let i = indices.first, indices[1] == i + 2, i + 3 < lines.count else { return nil }
+    func variant(_ index: Int) -> (rate: Int, width: Int, height: Int, format: [String: String])? {
+      let uri = lines[index + 1].trimmingCharacters(in: .whitespacesAndNewlines)
+      let line = lines[index].trimmingCharacters(in: .newlines)
+      guard !uri.isEmpty, !uri.hasPrefix("#"), let fields = attributes(line.dropFirst(prefix.count)) else { return nil }
+      var values = [String: String]()
+      for field in fields {
+        let parts = field.split(separator: "=", maxSplits: 1)
+        guard parts.count == 2, values.updateValue(String(parts[1]), forKey: String(parts[0])) == nil else { return nil }
+      }
+      guard let rate = Int(values.removeValue(forKey: "BANDWIDTH") ?? ""), rate > 0, rate <= 1_000_000,
+            let size = values.removeValue(forKey: "RESOLUTION")?.split(separator: "x"), size.count == 2,
+            let w = Int(size[0]), let h = Int(size[1]), (1...854).contains(w), (1...480).contains(h),
+            values["CODECS"]?.hasPrefix("\"avc1.") == true else { return nil }
+      values.removeValue(forKey: "AVERAGE-BANDWIDTH")
+      return (rate, w, h, values)
+    }
+    guard let low = variant(i), let high = variant(i + 2), low.format == high.format,
+          low.width < high.width, low.height < high.height,
+          low.rate < high.rate, high.rate <= 2 * low.rate else { return nil }
+    lines.swapAt(i, i + 2)
+    lines.swapAt(i + 1, i + 3)
+    return Data(lines.joined(separator: separator).utf8)
+  }
+
   static func canReuseMaster(_ data: Data) -> Bool {
     guard let text = String(data: data, encoding: .utf8), text.hasPrefix("#EXTM3U") else { return false }
     var variant = false
@@ -644,6 +680,47 @@ final class YlHlsResourceLoader: NSObject, AVAssetResourceLoaderDelegate {
 
   deinit {
     cancelAll()
+  }
+
+  // A same-origin fallback can fail during the first backoff interval
+  // of a lost video. Count time already spent switching, preserving at
+  // least half of the interval and every subsequent retry in full.
+  static func playlistBackoff(delayMs: Int64, retries: Int, loss: TimeInterval?, now: TimeInterval) -> TimeInterval {
+    let delay = Double(delayMs) / 1_000
+    guard retries == 0, let loss, now >= loss, now - loss < delay else { return delay }
+    return max(delay / 2, delay - (now - loss))
+  }
+
+  // An outage can also break the playlist request for a fallback rendition.
+  // If we fail that immediately, AVPlayer can reopen the previous rendition
+  // from the start of the discontinuity, including successfully read segments.
+  private func retryVodPlaylist(_ task: URLSessionTask, record: TaskRecord, error: Error) -> Bool {
+    guard record.sharedManifestKey != nil, record.redirectCount == 0,
+          record.response == nil, record.manifestData.isEmpty,
+          record.playlistRetries < configuration.maxRetries,
+          YlManagedRequestPolicy.isTransient(error), let request = task.originalRequest,
+          let delay = YlManagedRequestPolicy().retryDelay(attempt: record.playlistRetries + 1,
+            configuration: configuration, retryAfter: nil) else { return false }
+
+    let interval = Self.playlistBackoff(delayMs: delay, retries: record.playlistRetries,
+      loss: mediaProxy.lastVideoLoss(for: record.destinationURL), now: ProcessInfo.processInfo.systemUptime)
+    return stateLock.withLock {
+      guard !cancelled, records[task.taskIdentifier] === record,
+            lowestVideoPeak != nil, !alternateAudioPlaylists.contains(record.cacheKey) else { return false }
+      let next = session.dataTask(with: request)
+      records.removeValue(forKey: task.taskIdentifier)
+      record.task = next
+      record.playlistRetries += 1
+      records[next.taskIdentifier] = record
+      resourceLoaderQueue.asyncAfter(deadline: .now() + interval) { [weak self, weak next] in
+        guard let self, let next else { return }
+        self.stateLock.withLock {
+          guard !self.cancelled, self.records[next.taskIdentifier]?.task === next else { return }
+          next.resume()
+        }
+      }
+      return true
+    }
   }
 
   private func makeRequest(url: URL, rangeHeader: String?, credentialsStripped: Bool = false) -> URLRequest {
@@ -957,6 +1034,7 @@ extension YlHlsResourceLoader: URLSessionDataDelegate, URLSessionTaskDelegate {
   ) {
     guard let record = record(for: task) else { return }
     if let error {
+      if retryVodPlaylist(task, record: record, error: error) { return }
       finish(task: task, result: .failure(Self.transportError(error)))
       return
     }

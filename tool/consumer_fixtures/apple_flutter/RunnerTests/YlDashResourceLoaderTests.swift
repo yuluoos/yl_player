@@ -410,6 +410,107 @@ final class YlDashResourceLoaderTests: XCTestCase {
     XCTAssertEqual(target(10, ahead: 8, recovering: true, high: 8), 8)
   }
 
+  func testVodStartupReordersOnlySmallCompatiblePairs() throws {
+    let attrs = "CODECS=\"avc1.42c01e,mp4a.40.2\",AUDIO=\"main\""
+    let low = "#EXT-X-STREAM-INF:BANDWIDTH=420000,RESOLUTION=320x180," + attrs
+    let high = "#EXT-X-STREAM-INF:BANDWIDTH=800000,RESOLUTION=640x360," + attrs
+    let header = ["#EXTM3U", "#EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID=\"main\",URI=\"audio.m3u8\""]
+    for separator in ["\n", "\r\n"] {
+      func master(_ variants: [String]) -> Data {
+        Data((header + variants).joined(separator: separator).utf8)
+      }
+      let ordered = master([high, "high?x=1", low, "low?x=2"])
+      XCTAssertEqual(YlHlsResourceLoader.startupMaster(master([low, "low?x=2", high, "high?x=1"])), ordered)
+      XCTAssertNil(YlHlsResourceLoader.startupMaster(ordered))
+      for invalid in [[low, "low"], [low, "low", high], [low, "low", high, "#comment"],
+                      [low, "low", high, "high", high, "third"],
+                      [low, "low", high + ",BANDWIDTH=680000", "high"]] {
+        XCTAssertNil(YlHlsResourceLoader.startupMaster(master(invalid)))
+      }
+      for (from, to) in [("avc1", "hvc1"), ("main", "other"), ("800000", "1800000"),
+                         ("800000", "900000"), ("640x360", "1280x720"), ("640x360", "bad")] {
+        XCTAssertNil(YlHlsResourceLoader.startupMaster(master([low, "low",
+          high.replacingOccurrences(of: from, with: to), "high"])))
+      }
+    }
+  }
+
+  func testVodVideoPlaylistRetriesShareBudgetWithoutReplayingPartialData() throws {
+    func backoff(_ loss: Double?, retries: Int = 0) -> Double {
+      YlHlsResourceLoader.playlistBackoff(delayMs: 500, retries: retries, loss: loss, now: 10)
+    }
+    XCTAssertEqual(backoff(nil), 0.5)
+    XCTAssertEqual(backoff(9.875), 0.375)
+    XCTAssertEqual(backoff(9.625), 0.25)
+    XCTAssertEqual(backoff(9.5), 0.5)
+    XCTAssertEqual(backoff(10.1), 0.5)
+    XCTAssertEqual(backoff(9.875, retries: 1), 0.5)
+    let master = Data("""
+      #EXTM3U
+      #EXT-X-MEDIA:TYPE=AUDIO,URI="audio"
+      #EXT-X-STREAM-INF:BANDWIDTH=420000,RESOLUTION=320x180
+      low
+      #EXT-X-STREAM-INF:BANDWIDTH=800000,RESOLUTION=640x360
+      high
+      """.utf8)
+    for (path, retries, count) in [("low", 2, 3), ("low", 1, 2), ("low", 0, 1), ("audio", 2, 1)] {
+      let config = DashLoaderProtocol.configuration { task in
+        if DashLoaderProtocol.captured.count <= 2 {
+          task.client?.urlProtocol(task, didFailWithError: URLError(.networkConnectionLost))
+        } else {
+          task.respond(Data("#EXTM3U\n#EXTINF:1,\nclip.m4s\n#EXT-X-ENDLIST".utf8))
+        }
+      }
+      let loader = try YlHlsResourceLoader(originURL: origin, headers: [:],
+        configuration: .init(map: ["maxRetries": retries, "baseRetryDelayMs": 20]),
+        sessionConfiguration: config, resumeVod: true)
+      defer { loader.cancelAll() }
+      try loader.preflight(cancellationToken: .init(), directMaster: master)
+      let url = try XCTUnwrap(URL(string: path, relativeTo: origin)?.absoluteURL)
+      let encoded = try YlHlsURLCodec.encode(url, kind: .manifest)
+      let readers = (0..<(count == 3 ? 2 : 1)).map { _ in DashLoadingRequest(encoded) }
+      for reader in readers {
+        reader.finished = expectation(description: path)
+        XCTAssertTrue(loader.startLoading(reader))
+      }
+      wait(for: readers.compactMap(\.finished), timeout: 3)
+      XCTAssertEqual(DashLoaderProtocol.captured.map(\.url), Array(repeating: url, count: count))
+      for reader in readers {
+        XCTAssertEqual(reader.finishCount, 1)
+        XCTAssertEqual(reader.error == nil, count == 3)
+        XCTAssertEqual(reader.received.isEmpty, count != 3)
+      }
+    }
+
+    // A URLProtocol error can overtake its response callback. Use an actual
+    // short HTTP body to verify that the headerless retry is no longer eligible.
+    let scope = try YlManagedBufferLedger(maxBytes: 4 * 1024 * 1024).makeScope(maxBytes: nil)
+    let body = Data(repeating: 65, count: 16384)
+    let server = try DashHTTPServer(beforeTruncation: {
+      let deadline = ProcessInfo.processInfo.systemUptime + 2
+      while scope.networkBytesReceived != Int64(body.count), ProcessInfo.processInfo.systemUptime < deadline {
+        Thread.sleep(forTimeInterval: 0.005)
+      }
+    })
+    defer { server.close() }
+    server.handler = { _ in
+      (200, ["Content-Length": "32768", "Content-Type": "application/vnd.apple.mpegurl"], body)
+    }
+    let loader = try YlHlsResourceLoader(originURL: server.url("/master"), headers: [:],
+      configuration: .init(map: ["maxRetries": 2, "baseRetryDelayMs": 10]), trafficScope: scope, resumeVod: true)
+    defer { loader.cancelAll() }
+    try loader.preflight(cancellationToken: .init(), directMaster: master)
+    let reader = try DashLoadingRequest(YlHlsURLCodec.encode(server.url("/low"), kind: .manifest))
+    let done = expectation(description: "truncated playlist")
+    reader.finished = done
+    XCTAssertTrue(loader.startLoading(reader))
+    wait(for: [done], timeout: 3)
+    XCTAssertNotNil(reader.error)
+    XCTAssertTrue(reader.received.isEmpty)
+    XCTAssertEqual(scope.networkBytesReceived, Int64(body.count))
+    XCTAssertEqual(server.requests.count, 1)
+  }
+
   func testVodAlternateAudioMatchesOnlyDeclaredRendition() throws {
     let master = Data("""
       #EXTM3U
@@ -644,6 +745,8 @@ final class YlDashResourceLoaderTests: XCTestCase {
       }
       XCTAssertEqual(received, first)
       XCTAssertNotNil(proxy.lastVodLossTime)
+      XCTAssertEqual(proxy.lastVideoLoss(for: server.url("/low.m3u8")), proxy.lastVodLossTime)
+      XCTAssertNil(proxy.lastVideoLoss(for: URL(string: "https://example.test/low.m3u8")!))
       XCTAssertEqual(server.requests.count, 1)
       server.handler = { _ in (200, ["Content-Type": "video/mp4", "Cache-Control": "no-store"], replacement) }
       let (data, _) = try await URLSession.shared.data(from: url)
