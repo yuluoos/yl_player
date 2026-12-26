@@ -66,13 +66,16 @@ internal class YlMediaSourceFactory(source: AndroidSourceMessage, network: Netwo
     ): MediaSource {
         rtmp?.let { return ProgressiveMediaSource.Factory(it.factory(), ExtractorsFactory { arrayOf(FlvExtractor()) })
             .setLoadErrorHandlingPolicy(loaderPolicy).createMediaSource(item) }
-        val dataSources = if (http == null) DefaultDataSource.Factory(context)
-            else DefaultDataSource.Factory(context, OkHttpDataSource.Factory(http))
         val hls = item.localConfiguration?.mimeType == "application/x-mpegURL" ||
             item.localConfiguration?.mimeType == "application/vnd.apple.mpegurl" ||
             item.localConfiguration?.uri?.path?.lowercase()?.endsWith(".m3u8") == true
         val dash = item.localConfiguration?.mimeType == "application/dash+xml" ||
             item.localConfiguration?.uri?.path?.lowercase()?.endsWith(".mpd") == true
+        val initCalls = if ((hls || dash && dashCandidates != null) && pairedLoaders != null && managed && drmManager == null &&
+            requestHeaders.isEmpty() && requestCredentials.isEmpty() && http != null)
+            YlInitCalls(http, YlHttpOrigin.from(checkNotNull(item.localConfiguration).uri.toString().toHttpUrl())) else null
+        val dataSources = if (http == null) DefaultDataSource.Factory(context)
+            else DefaultDataSource.Factory(context, OkHttpDataSource.Factory(initCalls ?: http))
         // Keep Media3's shared listener attached. The session-local estimator
         // observes the same transfers without issuing another request.
         if ((hls || dash) && vodTransferListener != null) dataSources.setTransferListener(vodTransferListener)
@@ -83,13 +86,15 @@ internal class YlMediaSourceFactory(source: AndroidSourceMessage, network: Netwo
             .setManifestParser(YlDashManifestParser(credentials))
             .setLoadErrorHandlingPolicy(loaderPolicy)
             .createMediaSource(item)
-        else if (dash) YlDashProgramMediaSource(item, dataSources, YlDashManifestParser(credentials, dashCandidates), loaderPolicy, dashGapGroups, dashDecoderSizing, pairedLoaders)
+        else if (dash) YlDashProgramMediaSource(item, dataSources, YlDashManifestParser(credentials, dashCandidates), loaderPolicy, dashGapGroups, dashDecoderSizing, pairedLoaders, initCalls)
         else if (hls) HlsMediaSource.Factory(dataSources)
             .setLoadErrorHandlingPolicy(loaderPolicy)
             .apply {
                 pairedLoaders?.let { setCompositeSequenceableLoaderFactory(it) }
-                if (protectHlsCredentialAncestry) {
-                    setPlaylistParserFactory(YlOriginPlaylistParserFactory(checkNotNull(credentials)))
+                val plan = initCalls?.let(::YlHlsInitPlan)
+                pairedLoaders?.hlsInit = plan
+                if (protectHlsCredentialAncestry || plan != null) {
+                    setPlaylistParserFactory(YlOriginPlaylistParserFactory(checkNotNull(credentials), plan))
                 }
             }
             .createMediaSource(item)
@@ -128,7 +133,9 @@ internal class YlManagedLoadErrorPolicy : DefaultLoadErrorHandlingPolicy(0) {
 /** Register the parser's fully resolved graph before any consumer can issue child requests.
  * The delegate retains Media3 variable substitution, key inheritance and LL-HLS semantics. */
 @OptIn(UnstableApi::class)
-internal class YlOriginPlaylistParserFactory(private val credentials: YlOriginCredentialPolicy) : HlsPlaylistParserFactory {
+internal class YlOriginPlaylistParserFactory(
+    private val credentials: YlOriginCredentialPolicy, private val initPlan: YlHlsInitPlan? = null,
+) : HlsPlaylistParserFactory {
     private val delegate = DefaultHlsPlaylistParserFactory()
     override fun createPlaylistParser() = protect(delegate.createPlaylistParser())
     override fun createPlaylistParser(multivariantPlaylist: HlsMultivariantPlaylist, previousMediaPlaylist: HlsMediaPlaylist?) =
@@ -154,6 +161,7 @@ internal class YlOriginPlaylistParserFactory(private val credentials: YlOriginCr
                     playlist.interstitials.forEach { child(it.assetUri?.toString()); child(it.assetListUri?.toString()) }
                 }
             }
+            initPlan?.observe(parent, playlist)
         }
     }
 }

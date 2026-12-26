@@ -14,6 +14,7 @@ import androidx.media3.exoplayer.upstream.Allocator
 import androidx.media3.exoplayer.upstream.LoadErrorHandlingPolicy
 import androidx.media3.exoplayer.upstream.Loader
 import androidx.media3.exoplayer.upstream.ParsingLoadable
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import java.io.IOException
 import java.util.IdentityHashMap
 
@@ -29,6 +30,7 @@ internal class YlDashProgramMediaSource(
     private val gapGroups: YlDashGapGroups,
     private val decoderSizing: YlDashDecoderSizing? = null,
     private val pairedLoaders: YlPairedLoaderFactory? = null,
+    private val initCalls: YlInitCalls? = null,
 ) : CompositeMediaSource<Unit>(), Loader.Callback<ParsingLoadable<DashManifest>> {
     private var loader: Loader? = null
     private var child: MediaSource? = null
@@ -76,8 +78,11 @@ internal class YlDashProgramMediaSource(
                 // Project absolute endpoints once, so fractional Periods do not
                 // accumulate one rounding error per transition.
                 val durationUs = window.end.units(1_000_000, true) - window.start.units(1_000_000, true)
+                val next = manifest.program.windows.getOrNull(index + 1)
+                val prepare = if (initCalls != null && next != null && window.end == next.start)
+                    nextInit(original, manifest.getPeriod(index + 1), initCalls) else null
                 val dash = DashMediaSource.Factory(dataSources).setLoadErrorHandlingPolicy(policy)
-                    .apply { pairedLoaders?.forPeriod(durationUs)?.let { setCompositeSequenceableLoaderFactory(it) } }
+                    .apply { pairedLoaders?.forPeriod(durationUs, prepare)?.let { setCompositeSequenceableLoaderFactory(it) } }
                     .createMediaSource(single, item)
                 builder.add(ClippingMediaSource.Builder(YlDashDeclaredWindowSource(dash, durationUs, audioPrerollUs(original))).setEndPositionUs(durationUs).build())
                 cursor = window.end
@@ -87,6 +92,34 @@ internal class YlDashProgramMediaSource(
             failure = IOException("Unsupported DASH programme.", YlBoundaryException(YlFailureKind.CONTAINER_UNSUPPORTED))
         }
     }
+    // Restrict early opens to an unchanged two-tier ladder with one
+    // independent audio representation. Leave ranges and mirrors to Media3.
+    private fun nextInit(current: Period, next: Period, calls: YlInitCalls): (() -> Unit)? {
+        fun tracks(period: Period, type: Int) =
+            period.adaptationSets.singleOrNull { it.type == type }?.representations.orEmpty()
+                .sortedBy { it.format.bitrate }
+        val urls = listOf(C.TRACK_TYPE_AUDIO, C.TRACK_TYPE_VIDEO).map { type ->
+            val before = tracks(current, type)
+            val after = tracks(next, type)
+            if (after.size != (if (type == C.TRACK_TYPE_AUDIO) 1 else 2) || after.size != before.size) return null
+            for (i in after.indices) {
+                val a = before[i].format
+                val b = after[i].format
+                if (a.sampleMimeType != b.sampleMimeType || a.bitrate != b.bitrate ||
+                    a.width != b.width || a.height != b.height || b.drmInitData != null) return null
+            }
+            val low = after.first()
+            if (type == C.TRACK_TYPE_VIDEO && (low.format.bitrate <= 0 ||
+                low.format.bitrate >= after.last().format.bitrate)) return null
+            val base = low.baseUrls.singleOrNull()?.url ?: return null
+            val init = low.initializationUri ?: return null
+            if (low.index == null || low.indexUri != null || init.start != 0L ||
+                init.length != C.LENGTH_UNSET.toLong()) return null
+            init.resolveUriString(base).toHttpUrlOrNull() ?: return null
+        }
+        return { calls.prepare(urls) }
+    }
+
     /** Bounded audio decoder preroll. AAC includes its largest supported frame;
      * FLAC can contain 65,535 samples. The sample sink still starts at the exact seek. */
     private fun audioPrerollUs(period: Period): Long = period.adaptationSets.filter { it.type == C.TRACK_TYPE_AUDIO }
@@ -111,6 +144,7 @@ internal class YlDashProgramMediaSource(
     override fun createPeriod(id: MediaSource.MediaPeriodId, allocator: Allocator, startPositionUs: Long): MediaPeriod = requireNotNull(child).createPeriod(id, allocator, startPositionUs)
     override fun releasePeriod(mediaPeriod: MediaPeriod) = requireNotNull(child).releasePeriod(mediaPeriod)
     override fun releaseSourceInternal() {
+        initCalls?.discard()
         decoderSizing?.clear()
         released = true; loader?.release(); loader = null
         super.releaseSourceInternal(); child = null; failure = null

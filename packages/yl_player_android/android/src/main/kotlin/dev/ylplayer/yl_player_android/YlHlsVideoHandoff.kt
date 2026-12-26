@@ -16,21 +16,30 @@ import androidx.media3.exoplayer.upstream.Allocator
 // when the primary stream is replaced. For a single independent audio group,
 // let the existing video stream switch variants at a media chunk boundary.
 @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
-internal class YlHlsVideoHandoff(source: MediaSource, private val revision: () -> Long) : WrappingMediaSource(source) {
+internal class YlHlsVideoHandoff(
+    source: MediaSource, private val loaders: YlPairedLoaderFactory? = null, private val revision: () -> Long,
+) : WrappingMediaSource(source) {
     private var separateAudio = false
 
     override fun onChildSourceInfoRefreshed(newTimeline: Timeline) {
         val window = if (newTimeline.windowCount == 1) newTimeline.getWindow(0, Timeline.Window()) else null
-        val master = (window?.manifest as? HlsManifest)?.multivariantPlaylist
+        val manifest = window?.manifest as? HlsManifest
+        val master = manifest?.multivariantPlaylist
         val group = master?.audios?.singleOrNull()
         separateAudio = window?.isStaticVod == true && group?.url != null && master.muxedAudioFormat == null &&
             master.variants.all { it.audioGroupId == group.groupId }
+        loaders?.setHlsBoundaries(if (separateAudio) manifest?.mediaPlaylist else null)
         super.onChildSourceInfoRefreshed(newTimeline)
     }
 
     override fun createPeriod(id: MediaSource.MediaPeriodId, allocator: Allocator, startPositionUs: Long): MediaPeriod {
         val period = super.createPeriod(id, allocator, startPositionUs)
         return if (separateAudio && !id.isAd) YlHlsSwitchPeriod(period, revision) else period
+    }
+
+    override fun releaseSourceInternal() {
+        loaders?.hlsInit?.discard()
+        super.releaseSourceInternal()
     }
 
     override fun releasePeriod(mediaPeriod: MediaPeriod) =

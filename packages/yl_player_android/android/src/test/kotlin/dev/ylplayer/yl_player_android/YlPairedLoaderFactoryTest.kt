@@ -2,19 +2,22 @@ package dev.ylplayer.yl_player_android
 
 import androidx.media3.common.C
 import androidx.media3.exoplayer.LoadingInfo
+import androidx.media3.exoplayer.hls.playlist.HlsMediaPlaylist
 import androidx.media3.exoplayer.source.SequenceableLoader
 import kotlin.test.*
 
 class YlPairedLoaderFactoryTest {
     private class Track(var queued: Long, var busy: Boolean) : SequenceableLoader {
         var offered = 0
+        var next = 2_000_000L
+        var start = false
         override fun getBufferedPositionUs() = queued
-        override fun getNextLoadPositionUs() = if (queued == C.TIME_END_OF_SOURCE) queued else 2_000_000L
+        override fun getNextLoadPositionUs() = if (queued == C.TIME_END_OF_SOURCE) queued else next
         override fun isLoading() = busy
         override fun reevaluateBuffer(positionUs: Long) = Unit
         override fun continueLoading(loadingInfo: LoadingInfo): Boolean {
             offered++
-            return false
+            return start.also { start = false }
         }
     }
 
@@ -56,6 +59,52 @@ class YlPairedLoaderFactoryTest {
         video.queued = 1_700_000
         pair.continueLoading(now)
         assertEquals(4, audio.offered)
+    }
+
+    @Test fun `boundary offers only a short HLS tail before a declared discontinuity with a map`() {
+        val init = HlsMediaPlaylist.Segment("init", 0L, -1L, null, null)
+        fun segment(start: Long, sequence: Int, map: HlsMediaPlaylist.Segment?) =
+            HlsMediaPlaylist.Segment("chunk", map, "", 1_000_000L, sequence, start,
+                null, null, null, 0L, -1L, false, emptyList())
+        fun manifest(sequence: Int, hasMap: Boolean = true, ended: Boolean = true) = HlsMediaPlaylist(
+            1, "https://example.org/v", emptyList(), C.TIME_UNSET, false, 0L, false, 0, 0L, 7,
+            1_000_000L, C.TIME_UNSET, false, ended, false, null,
+            listOf(segment(0, 0, init), segment(2_000_000L, sequence, if (hasMap) init else null)),
+            emptyList(), org.mockito.Mockito.mock(HlsMediaPlaylist.ServerControl::class.java),
+            emptyMap(), emptyList(), init)
+        val pair = factory.create(listOf(audio, video), listOf(listOf(C.TRACK_TYPE_AUDIO), listOf(C.TRACK_TYPE_VIDEO)))
+        audio.next = 1_989_333L
+        for (playlist in listOf(manifest(0), manifest(1, false), manifest(1, ended = false))) {
+            factory.setHlsBoundaries(playlist)
+            pair.continueLoading(now)
+            assertEquals(0, audio.offered)
+        }
+        factory.setHlsBoundaries(manifest(1))
+        pair.continueLoading(now)
+        assertEquals(1, audio.offered)
+        audio.next = 1_899_999L
+        pair.continueLoading(now)
+        assertEquals(1, audio.offered)
+    }
+
+    @Test fun `boundary prepares the adjacent Period only once when the final audio load really starts`() {
+        var starts = 0
+        val pair = factory.forPeriod(2_000_000) { starts++ }.create(listOf(audio, video),
+            listOf(listOf(C.TRACK_TYPE_AUDIO), listOf(C.TRACK_TYPE_VIDEO)))
+        audio.next = 1_975_000L
+        pair.continueLoading(now)
+        assertEquals(0, starts)
+        audio.start = true
+        limited = false
+        pair.continueLoading(now)
+        assertEquals(0, starts)
+        limited = true
+        audio.start = true
+        pair.continueLoading(now)
+        assertEquals(1, starts)
+        audio.start = true
+        pair.continueLoading(now)
+        assertEquals(1, starts)
     }
 
     @Test fun `a short final DASH audio tail loads alongside video without affecting the next Period`() {

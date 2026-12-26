@@ -797,9 +797,10 @@ internal class YlMedia3Core(
                 .setMinPlaybackSpeed(1f).setMaxPlaybackSpeed(1f).build())
             .build()
 
+        val pairedLoaders = if (fastTvVod) YlPairedLoaderFactory { loadControl.coordinateLowest } else null
         val mediaSource = sourceFactory.create(context, mediaItem, limitProgressiveReadAhead = useMiTvPlatformRate,
             vodTransferListener = staticVodMeter?.vod,
-            pairedLoaders = if (fastTvVod) YlPairedLoaderFactory { loadControl.coordinateLowest } else null)
+            pairedLoaders = pairedLoaders)
         cancelFocusGrace()
         stallWatchdog.cancel()
         stopped = false
@@ -872,7 +873,7 @@ internal class YlMedia3Core(
             ),
         )
         val playbackSource = when {
-            fastTvVod && mediaSource is HlsMediaSource -> YlHlsVideoHandoff(mediaSource) { videoLimitRevision }
+            fastTvVod && mediaSource is HlsMediaSource -> YlHlsVideoHandoff(mediaSource, pairedLoaders) { videoLimitRevision }
             fastTvVod && mediaSource is YlDashProgramMediaSource -> YlDashAudioHandoff(mediaSource) { videoLimitRevision }
             else -> mediaSource
         }
