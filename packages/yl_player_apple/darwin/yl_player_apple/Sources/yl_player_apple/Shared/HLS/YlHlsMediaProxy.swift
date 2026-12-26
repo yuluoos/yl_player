@@ -82,6 +82,15 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
     // join and the remaining connections belong to finishProxyResponse.
     var readers: [NWConnection]
     var joinable = false
+    // Only the live, bounded prefix of an opted-in audio GET can catch
+    // up a second reader after headers. Called under the proxy lock.
+    var canJoin: Bool {
+      #if os(iOS)
+      if alternateAudio, responseStarted, !upstreamFinished, readers.count == 1,
+         streamingPrefix != nil { return true }
+      #endif
+      return joinable
+    }
     var strippedAtAdmission = false
     let method: String
     let range: String?
@@ -600,12 +609,23 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
       // downstream response starts, including during backoff.
       let fullRead = resumeVod && method == "GET" && (range == nil || range == "bytes=0-")
       if fullRead, let record = taskRecords.values.first(where: {
-        $0.joinable && $0.resourceKey == resourceKey && $0.range == range &&
+        $0.canJoin && $0.resourceKey == resourceKey && $0.range == range &&
           $0.alternateAudio == audio && $0.strippedAtAdmission == stripped
       }), let owner = record.readers.first, let task = connectionTasks[ObjectIdentifier(owner)] {
         record.readers.append(connection)
         connectionTasks[ObjectIdentifier(connection)] = task
         #if os(iOS)
+        if record.responseStarted, let fragment = record.streamingPrefix?.fragment {
+          // Queue the missing bytes before the next live reader snapshot.
+          // NWConnection sends in order, including an already queued prefix.
+          let failed: (NWError?) -> Void = { [weak self, weak connection] error in
+            if error != nil, let connection { self?.close(connection) }
+          }
+          sendHead(status: 200, headers: fragment.headers, to: connection, completion: failed)
+          if !fragment.data.isEmpty {
+            connection.send(content: fragment.data, completion: .contentProcessed(retainingPayloadCompletion(failed)))
+          }
+        }
         if record.awaitingAudioReader {
           record.awaitingAudioReader = false
           task.resume()
@@ -961,16 +981,6 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
         return
       }
     }
-    #if os(iOS)
-    if let fragment = record.streamingPrefix?.fragment {
-      if data.count < fragment.length - fragment.data.count {
-        fragment.data.append(data)
-      } else {
-        record.streamingPrefix = nil
-        lock.withLock { releaseTransfer(record) }
-      }
-    }
-    #endif
     record.delivered += Int64(data.count)
     let payload: Data
     if record.usesChunkedTransfer {
@@ -984,6 +994,18 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
     }
     dataTask.suspend()
     let readers = lock.withLock {
+      // Admission sees each chunk either in the prefix or in the live
+      // broadcast. Drop the prefix before sending the last chunk.
+      #if os(iOS)
+      if let fragment = record.streamingPrefix?.fragment {
+        if data.count < fragment.length - fragment.data.count {
+          fragment.data.append(data)
+        } else {
+          record.streamingPrefix = nil
+          releaseTransfer(record)
+        }
+      }
+      #endif
       record.pendingSends += 1
       return record.readers
     }

@@ -261,3 +261,15 @@ recent measurement of at least three seconds of continuous playback buffer.
 It releases the retry when a matching reader arrives, the buffer runs low,
 or the measurement expires. This can delay audio prefetch if no reader joins.
 Sharing a pending request works independently of the immutable origin lists.
+
+For an opted-in immutable audio origin, one additional reader can also join
+a running full GET after headers. The proxy sends that reader the in-flight
+prefix already held for recovery (at most 16 KiB), then forwards the remaining
+chunks to both readers. URL, range and credential handling must match. The
+last chunk closes this join window before delivery.
+
+On compatible small two-rendition AVC playlists with separate audio, automatic
+playback above 1× and up to 1.5× can reduce speculative downloads once the high
+rendition is visible. With frequent position updates (250 ms or less), a deep
+continuous buffer allows a shorter refill cycle. The existing network recovery
+and explicit quality settings take precedence.

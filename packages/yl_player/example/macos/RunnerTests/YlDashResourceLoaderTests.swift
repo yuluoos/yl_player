@@ -432,6 +432,7 @@ final class YlDashResourceLoaderTests: XCTestCase {
         directMaster: master([low, "low?x=2", high, "high?x=1"]))
       let size = CGSize(width: 320, height: 180)
       XCTAssertEqual(loader.openingVideoSize, size)
+      XCTAssertEqual(loader.refillVideoSize, CGSize(width: 640, height: 360))
       for path in ["low?x=2", "audio.m3u8", "high?x=1", "low?x=2"] {
         let url = try XCTUnwrap(URL(string: path, relativeTo: origin)?.absoluteURL)
         let req = try DashLoadingRequest(YlHlsURLCodec.encode(url, kind: .manifest))
@@ -441,6 +442,7 @@ final class YlDashResourceLoaderTests: XCTestCase {
         wait(for: [done], timeout: 3)
         XCTAssertNil(req.error)
         XCTAssertEqual(loader.openingVideoSize, DashLoaderProtocol.captured.count < 3 ? size : nil)
+        XCTAssertEqual(loader.refillVideoSize, CGSize(width: 640, height: 360))
       }
       #endif
       for invalid in [[low, "low"], [low, "low", high], [low, "low", high, "#comment"],
@@ -792,6 +794,78 @@ final class YlDashResourceLoaderTests: XCTestCase {
   }
 
   #if os(iOS)
+  func testVodHighVideoWithAudioCoastsOnlyWithEnoughReserve() {
+    func fill(_ current: Double, _ ahead: Double, high: Double = 18.75, minimum: Double = 10,
+              active: Bool = true, recovering: Bool = false, limited: Bool = false) -> Double {
+      YlAvPlayerStatePolicy.hlsRefillTarget(high: high, minimum: minimum, current: current, ahead: ahead,
+        recovering: recovering, limitAlternateAudio: limited, highWithAudio: active)
+    }
+    // A separate audio track may be ahead of video. Only the contiguous
+    // interval playable at this position qualifies for a smaller target.
+    let ahead = YlDashAutoRecoveryPolicy.contiguousAhead(position: 8, ranges: [(8, 20), (21, 29)])
+    XCTAssertEqual(fill(18.75, ahead), 18.75)
+    XCTAssertEqual(fill(18.75, 15.615), 18.75)
+    XCTAssertEqual(fill(18.75, 15.625), 14.625)
+    XCTAssertEqual(fill(14.625, 15.125), 14.625)
+    XCTAssertEqual(fill(14.625, 14.625), 18.75)
+    XCTAssertEqual(fill(14.625, 0), 18.75)
+    XCTAssertEqual(fill(18.75, 16, active: false), 18.75)
+    XCTAssertEqual(fill(18.75, 16, recovering: true), 12.5)
+    XCTAssertEqual(fill(18.75, 16, limited: true), 10)
+    XCTAssertEqual(fill(15, 14, high: 15), 11.5)
+    XCTAssertEqual(fill(12, 10, high: 12), 12)
+    XCTAssertEqual(fill(18.75, 16, minimum: 16), 18.75)
+  }
+
+  func testVodSecondAudioReaderGetsStreamingPrefixAndRemainingBodyOnce() async throws {
+    let origin = URL(string: "https://example.test/")!
+    let prefix = Data(repeating: 0x15, count: 4096)
+    let suffix = Data(repeating: 0x31, count: 4096)
+    let fresh = Data(repeating: 0x42, count: 8192)
+    let gate = DispatchSemaphore(value: 0)
+    defer { gate.signal() }
+    let configuration = DashLoaderProtocol.configuration { task in
+      let headers = ["Content-Type": "audio/mp4", "Accept-Ranges": "bytes",
+                     "Content-Length": "8192", "Cache-Control": "no-store"]
+      if DashLoaderProtocol.captured.count > 1 {
+        task.respond(fresh, headers: headers)
+        return
+      }
+      task.respond(prefix, headers: headers, finish: false)
+      DispatchQueue.global().async {
+        _ = gate.wait(timeout: .now() + 5)
+        task.client?.urlProtocol(task, didLoad: suffix)
+        task.client?.urlProtocolDidFinishLoading(task)
+      }
+    }
+    let proxy = try YlHlsMediaProxy(originURL: origin, headers: [:],
+      configuration: .init(map: [:]), resumeVod: true, immutableAudioOrigins: [origin.absoluteString],
+      sessionFactory: { _, delegate, queue in URLSession(configuration: configuration, delegate: delegate, delegateQueue: queue) })
+    defer { proxy.cancelAll() }
+    let url = try proxy.proxyURL(for: origin.appendingPathComponent("audio.m4s"), alternateAudio: true)
+    let first = URLSession(configuration: .ephemeral)
+    defer { first.invalidateAndCancel() }
+    let (stream, _) = try await first.bytes(from: url)
+    var data = Data()
+    for try await byte in stream {
+      data.append(byte)
+      if data.count == prefix.count {
+        let (second, _) = try await URLSession.shared.bytes(from: url)
+        var copy = Data()
+        for try await next in second {
+          copy.append(next)
+          if copy.count == prefix.count { gate.signal() }
+        }
+        XCTAssertEqual(copy, prefix + suffix)
+      }
+    }
+    XCTAssertEqual(data, prefix + suffix)
+    XCTAssertEqual(DashLoaderProtocol.captured.count, 1)
+    let (next, _) = try await first.data(from: url)
+    XCTAssertEqual(next, fresh)
+    XCTAssertEqual(DashLoaderProtocol.captured.count, 2)
+  }
+
   func testVodAlternateAudioOpensReserveAfterVariantSelection() {
     let low = CGSize(width: 320, height: 180)
     func step(_ position: Double, _ rate: Float = 1.25, tick: Int64 = 250,
