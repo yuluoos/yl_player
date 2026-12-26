@@ -792,6 +792,97 @@ final class YlDashResourceLoaderTests: XCTestCase {
   }
 
   #if os(iOS)
+  func testVodAlternateAudioOpensReserveAfterVariantSelection() {
+    let low = CGSize(width: 320, height: 180)
+    func step(_ position: Double, _ rate: Float = 1.25, tick: Int64 = 250,
+              displayed: CGSize? = nil) -> YlAvPlayerStatePolicy.OpeningStep {
+      YlAvPlayerStatePolicy.openingStep(position: position, rate: rate, intervalMs: tick,
+        displayed: displayed ?? low, low: low, alternateAudio: true)
+    }
+    XCTAssertEqual(step(3.374), .normal)
+    XCTAssertEqual(step(3.5), .finishLowRead)
+    XCTAssertEqual(step(3.625), .selectVariant)
+    XCTAssertEqual(step(3.5, 1.5), .finishLowRead)
+    XCTAssertEqual(step(4), .normal)
+    XCTAssertEqual(step(3.5, 1), .normal)
+    XCTAssertEqual(step(3.5, 2), .normal)
+    XCTAssertEqual(step(3.5, tick: 500), .normal)
+    XCTAssertEqual(step(3.5, displayed: CGSize(width: 640, height: 360)), .normal)
+  }
+
+  func testVodAudioJoinNeedsRecentContiguousPlaybackReserve() {
+    func waitMs(_ reserve: Double, age: Double = 0, cap: Int = 8000) -> Int64 {
+      YlHlsMediaProxy.audioJoinMs(configuration: .init(map: ["maxRetryDelayMs": cap]),
+        scheduledMs: 1500, reserve: reserve, age: age)
+    }
+    XCTAssertEqual(waitMs(3.5, age: 0.5), 1000)
+    XCTAssertEqual(waitMs(7.5, age: 0.5), 5000)
+    XCTAssertEqual(waitMs(6.5, age: 0.25), 4250)
+    XCTAssertEqual(waitMs(3.49, age: 0.5), 0)
+    XCTAssertEqual(waitMs(12, age: 0.6), 0)
+    XCTAssertEqual(waitMs(10, age: -1), 0)
+    XCTAssertEqual(waitMs(.nan), 0)
+    XCTAssertEqual(waitMs(.infinity), 0)
+    XCTAssertEqual(waitMs(5, cap: 1600), 100)
+    XCTAssertEqual(waitMs(5, cap: 1500), 0)
+  }
+
+  func testVodLateAudioReaderJoinsRetryWithoutReplayingCompletedBody() async throws {
+    try await checkAudioRetry(join: true)
+  }
+
+  func testVodAudioRetryDoesNotWaitOutDepletedReserve() async throws {
+    try await checkAudioRetry(join: false)
+  }
+
+  private func checkAudioRetry(join: Bool) async throws {
+    let origin = URL(string: "https://example.test/")!
+    let payload = Data(repeating: 0x21, count: 371)
+    let fresh = Data(repeating: 0x33, count: 371)
+    let configuration = DashLoaderProtocol.configuration { task in
+      let count = DashLoaderProtocol.captured.count
+      if [1, 3, 4].contains(count) {
+        task.client?.urlProtocol(task, didFailWithError: URLError(.networkConnectionLost))
+      } else {
+        task.respond(count == 6 ? fresh : payload, headers: ["Content-Length": "371", "Cache-Control": "no-store"])
+      }
+    }
+    let proxy = try YlHlsMediaProxy(originURL: origin, headers: [:],
+      configuration: .init(map: ["maxRetries": 2, "baseRetryDelayMs": 150]), resumeVod: true,
+      sessionFactory: { _, delegate, queue in URLSession(configuration: configuration, delegate: delegate, delegateQueue: queue) })
+    defer { proxy.cancelAll() }
+    let video = try proxy.proxyURL(for: origin.appendingPathComponent("video.m4s"))
+    let audio = try proxy.proxyURL(for: origin.appendingPathComponent("audio.m4s"), alternateAudio: true)
+    let client = URLSession(configuration: .ephemeral)
+    defer { client.invalidateAndCancel() }
+    _ = try await client.data(from: video)
+    XCTAssertNotNil(proxy.videoRecoveryTime(for: origin))
+    async let first = client.data(from: audio)
+    let deadline = Date().addingTimeInterval(3)
+    while proxy.diagnosticSnapshot["audioJoinWaits"] == nil && Date() < deadline {
+      proxy.noteAudioReserve(seconds: 6)
+      try await Task.sleep(nanoseconds: 10_000_000)
+    }
+    XCTAssertEqual(proxy.diagnosticSnapshot["audioJoinWaits"], 1)
+    XCTAssertEqual(DashLoaderProtocol.captured.count, 4)
+    let start = ProcessInfo.processInfo.systemUptime
+    if join {
+      let (second, _) = try await URLSession.shared.data(from: audio)
+      XCTAssertEqual(second, payload)
+      XCTAssertEqual(proxy.diagnosticSnapshot["joinedRequests"], 1)
+    } else {
+      proxy.noteAudioReserve(seconds: 0.2)
+    }
+    let (one, _) = try await first
+    // The full extra wait at this retry budget is 1.5 seconds.
+    XCTAssertLessThan(ProcessInfo.processInfo.systemUptime - start, 1.25)
+    XCTAssertEqual(one, payload)
+    XCTAssertEqual(DashLoaderProtocol.captured.count, 5)
+    let (next, _) = try await client.data(from: audio)
+    XCTAssertEqual(next, fresh)
+    XCTAssertEqual(DashLoaderProtocol.captured.count, 6)
+  }
+
   func testVodUnansweredAudioRetryStreamsBeforeCompletion() async throws {
     let origin = URL(string: "https://example.test/track.m4s")!
     let scope = try YlManagedBufferLedger(maxBytes: 1024 * 1024).makeScope(maxBytes: nil)

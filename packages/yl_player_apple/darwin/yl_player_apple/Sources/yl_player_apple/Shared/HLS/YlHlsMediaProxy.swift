@@ -97,6 +97,7 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
     var upstreamError: Error?
     #if os(iOS)
     var streamingPrefix: FragmentPrefix?
+    var awaitingAudioReader = false
     #endif
     var resume: YlFragmentResume?
     // An unpublished body can be continued without exposing the truncation.
@@ -264,6 +265,45 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
   }
 
   private var interruptedVideoKey: String?
+  private var audioReserve: (time: TimeInterval, seconds: TimeInterval)?
+
+  func noteAudioReserve(seconds: TimeInterval) {
+    lock.withLock { audioReserve = (ProcessInfo.processInfo.systemUptime, seconds) }
+  }
+
+  // Only a fresh playback observation may justify extending an unanswered
+  // audio retry. Keep at least two seconds of playback after the extra wait.
+  static func audioJoinMs(configuration: YlNetworkConfiguration, scheduledMs: Int64,
+                          reserve: TimeInterval, age: TimeInterval) -> Int64 {
+    guard (0..<0.6).contains(age), reserve.isFinite, reserve - age >= 3 else { return 0 }
+    // AVPlayer can reopen after several seconds when it already has a
+    // deep reserve. Never extend the deadline as new media arrives.
+    let availableMs = Int64(min(5, reserve - age - 2) * 1_000)
+    return min(availableMs, configuration.readTimeoutMs / 3,
+               min(500, configuration.baseRetryDelayMs) * 10,
+               max(0, configuration.maxRetryDelayMs - scheduledMs))
+  }
+
+  // Called under lock. Recheck the remaining playable time while waiting.
+  // A stale observation or low buffer ends the wait. The original
+  // task identity also fences cancellation and late timer callbacks.
+  private func awaitAudioReader(_ task: URLSessionDataTask, until deadline: TimeInterval) {
+    let remaining = deadline - ProcessInfo.processInfo.systemUptime
+    queue.asyncAfter(deadline: .now() + min(0.25, max(0, remaining))) { [weak self, weak task] in
+      guard let self, let task else { return }
+      self.lock.withLock {
+        guard let record = self.taskRecords[task.taskIdentifier], record.awaitingAudioReader else { return }
+        let now = ProcessInfo.processInfo.systemUptime
+        if now < deadline, let reserve = self.audioReserve, now - reserve.time < 0.6,
+           reserve.seconds.isFinite, reserve.seconds - (now - reserve.time) > 2.5 {
+          self.awaitAudioReader(task, until: deadline)
+        } else {
+          record.awaitingAudioReader = false
+          task.resume()
+        }
+      }
+    }
+  }
   #endif
   private var lastVodLoss: TimeInterval?
   private var lossOrigin: YlRequestOrigin?
@@ -565,6 +605,12 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
       }), let owner = record.readers.first, let task = connectionTasks[ObjectIdentifier(owner)] {
         record.readers.append(connection)
         connectionTasks[ObjectIdentifier(connection)] = task
+        #if os(iOS)
+        if record.awaitingAudioReader {
+          record.awaitingAudioReader = false
+          task.resume()
+        }
+        #endif
         #if DEBUG
         diagnosticCounters["joinedRequests", default: 0] += 1
         #endif
@@ -642,7 +688,28 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
       guard let self, let task else { return }
       self.lock.withLock {
         guard !self.cancelled, let record = self.taskRecords[task.taskIdentifier] else { return }
-        #if os(macOS)
+        #if os(iOS)
+        // AVPlayer may reopen the same unanswered audio at the next retry
+        // boundary. Join while the GET is still suspended, never replay a
+        // completed response. A new reader ends this extra wait immediately.
+        let now = ProcessInfo.processInfo.systemUptime
+        if record.alternateAudio, record.joinable, record.attempts == 2,
+           record.httpStatus == nil, record.resume == nil, !record.reopeningAudio,
+           let origin = task.originalRequest?.url.flatMap({ YlRequestOrigin(url: $0) }),
+           let loss = self.videoRecoveryTimeLocked(for: origin), (0..<3).contains(now - loss),
+           let reserve = self.audioReserve, let scheduled = Int64(exactly: (delay * 1_000).rounded()) {
+          let wait = Self.audioJoinMs(configuration: self.configuration, scheduledMs: scheduled,
+            reserve: reserve.seconds, age: now - reserve.time)
+          if wait > 0 {
+            record.awaitingAudioReader = true
+            #if DEBUG
+            self.diagnosticCounters["audioJoinWaits", default: 0] += 1
+            #endif
+            self.awaitAudioReader(task, until: now + Double(wait) / 1_000)
+            return
+          }
+        }
+        #elseif os(macOS)
         // Two backoffs can expire together after the second outage. Give
         // the interrupted video a short head start before audio retries
         // compete for bandwidth. Never hold an initial audio request.

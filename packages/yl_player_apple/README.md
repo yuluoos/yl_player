@@ -249,3 +249,15 @@ segment for a full read. Client offsets take precedence. The server must
 advertise byte ranges and return an exact 206 suffix with its length. If the
 server sends a full 200 response, the proxy discards the prefix. Completed
 responses are never cached by this mechanism.
+
+## iOS HLS alternate audio retries
+
+During automatic HLS VOD playback above 1× and up to 1.5×, AVPlayer can
+reopen a separate audio segment while video recovers from a connection loss.
+If the original audio GET received no headers, the proxy may hold its second
+retry for up to five additional seconds within the configured retry limit.
+This lets a matching reader share the pending request. The proxy needs a
+recent measurement of at least three seconds of continuous playback buffer.
+It releases the retry when a matching reader arrives, the buffer runs low,
+or the measurement expires. This can delay audio prefetch if no reader joins.
+Sharing a pending request works independently of the immutable origin lists.

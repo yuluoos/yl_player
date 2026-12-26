@@ -33,9 +33,15 @@ enum YlAvPlayerStatePolicy {
   enum OpeningStep { case normal, finishLowRead, selectVariant }
 
   static func openingStep(position: Double, rate: Float, intervalMs: Int64,
-                          displayed: CGSize, low: CGSize?) -> OpeningStep {
-    guard rate > 1, rate <= 1.5, intervalMs <= 250, let low, displayed == low,
-          (3.875..<4.5).contains(position) else { return .normal }
+                          displayed: CGSize, low: CGSize?, alternateAudio: Bool = false) -> OpeningStep {
+    guard rate > 1, rate <= 1.5, intervalMs <= 250, let low, displayed == low else { return .normal }
+    // Separate audio competes with the selected video during refill. Give
+    // the last low read half a media second of lead and release at 4 seconds.
+    if alternateAudio {
+      guard (3.375..<4).contains(position) else { return .normal }
+      return position < 3.625 ? .finishLowRead : .selectVariant
+    }
+    guard (3.875..<4.5).contains(position) else { return .normal }
     return position < 4.125 ? .finishLowRead : .selectVariant
   }
 
@@ -1047,24 +1053,39 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
         let limitAudio = false
         #endif
         if checkAhead || recovering || limitAudio {
-          let ahead = recovering || limitAudio ? 0 : YlDashAutoRecoveryPolicy.contiguousAhead(position: item.currentTime().seconds,
+          let measureAhead = checkAhead && (!recovering || limitAudio)
+          let ahead = !measureAhead ? 0 : YlDashAutoRecoveryPolicy.contiguousAhead(position: item.currentTime().seconds,
             ranges: item.loadedTimeRanges.map { ($0.timeRangeValue.start.seconds, CMTimeRangeGetEnd($0.timeRangeValue).seconds) })
+          #if os(iOS)
+          if checkAhead, limitAudio {
+            hlsResourceLoader?.noteAudioReserve(seconds: ahead / Double(desiredRate))
+          }
+          #endif
           target = YlAvPlayerStatePolicy.hlsRefillTarget(high: target, minimum: policy.preferredForwardBufferDuration,
             current: item.preferredForwardBufferDuration, ahead: ahead, recovering: recovering, limitAlternateAudio: limitAudio)
         }
         if firstFrameSent, !recovering, hlsResourceLoader?.recoveryPeak != nil,
            qualityConstraint == .unconstrained, videoSelection.fixedTrackId == nil {
           let position = item.currentTime().seconds
+          #if os(iOS)
+          let reserve = target
+          #endif
           target = YlAvPlayerStatePolicy.hlsOpeningTarget(target, position: position, rate: desiredRate)
           #if os(iOS)
           if checkAhead, let loader = hlsResourceLoader, loader.lastVodLossTime == nil,
-             let minimum = loader.recoveryPeak {
+             let minimum = loader.recoveryPeak, position < 4.5 {
+            let alternateAudio = loader.hasAlternateAudio
             let step = YlAvPlayerStatePolicy.openingStep(position: position, rate: desiredRate,
               intervalMs: configuration.positionEventIntervalMs, displayed: item.presentationSize,
-              low: loader.openingVideoSize)
-            // updateHlsRecovery clears this one-tick hint on the next update.
-            if step == .finishLowRead { item.preferredPeakBitRate = minimum }
-            if step != .normal { target = min(target, 3) }
+              low: loader.openingVideoSize, alternateAudio: alternateAudio)
+            switch step {
+            case .finishLowRead:
+              // updateHlsRecovery clears this one-tick hint on the next update.
+              item.preferredPeakBitRate = minimum
+              target = min(reserve, alternateAudio ? 4 : 3)
+            case .selectVariant: target = min(target, 3)
+            case .normal: break
+            }
           }
           #endif
         }
