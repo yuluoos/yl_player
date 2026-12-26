@@ -136,6 +136,15 @@ internal class YlAdaptiveLoadControl(
     internal var coordinateLowest = false
         get() = field || (fastRetryHeadroom && loadingVideo?.second?.primingLowest == true)
         private set
+    // When auto stays low for a DASH Period the startup window can
+    // expire long before recovery. Stop pairing as soon as ABR upgrades.
+    internal val coordinateDashLowest: Boolean
+        get() {
+            val video = loadingVideo?.second ?: return false
+            return fastRetryHeadroom && video.length() == 2 && video.trackGroup.length == 2 &&
+                video.onlyLowestRequested
+        }
+
     @Volatile private var connectionLostMs = C.TIME_UNSET
 
     fun onConnectionLost(nowMs: Long) {
@@ -273,6 +282,20 @@ internal class YlAdaptiveLoadControl(
 
     override fun getAllocator(playerId: PlayerId): Allocator = allocator
 
+    // Media3 asks whether to load the next Period before its first
+    // selection. Keep the low reserve across that gap only for a matching
+    // adjacent tier. Once selected, the actual requests take precedence.
+    private fun carryLowReserve(p: LoadControl.Parameters): Boolean {
+        val video = loadingVideo?.second ?: return false
+        val previous = video.precedingQuality ?: return false
+        if (!fastRetryHeadroom || p.playbackPositionUs >= 0 || p.rebuffering ||
+            video.selectionReason != C.SELECTION_REASON_UNKNOWN ||
+            video.length() != 2 || video.trackGroup.length != 2) return false
+        val low = video.getFormat(1)
+        return low.bitrate in 1 until video.getFormat(0).bitrate &&
+            YlVideoSelectionPolicy.renditionIdentity(low) == previous
+    }
+
     override fun shouldContinueLoading(parameters: LoadControl.Parameters): Boolean {
         val bufferedMs = parameters.bufferedDurationUs / 1_000
         val profile = currentProfile
@@ -300,7 +323,18 @@ internal class YlAdaptiveLoadControl(
             lowestReserve(parameters, bufferedMs, profile.maxBufferMs)
         } else {
             resetLowestRecovery()
-            if (vod && adaptiveVideo == true) adaptiveVodReserve else YlAdaptiveVodReserve.NONE
+            when {
+                !vod || adaptiveVideo != true -> YlAdaptiveVodReserve.NONE
+                // The queue still contains both ABR candidates, but every
+                // request in this Period is already at the bottom tier.
+                // Use the bounded low reserve for loading only, never for
+                // the start threshold or the upgrade decision.
+                parameters.playbackSpeed == 1f && parameters.playWhenReady &&
+                    window.firstPeriodIndex != window.lastPeriodIndex &&
+                    (coordinateDashLowest || carryLowReserve(parameters)) ->
+                    YlAdaptiveVodReserve.MANAGED_LOWEST
+                else -> adaptiveVodReserve
+            }
         }
         return shouldContinueLoading(bufferedMs, allocator.totalBytesAllocated, profile,
             if (vod) parameters.playbackSpeed else 1f, reserve, fastRetryHeadroom,

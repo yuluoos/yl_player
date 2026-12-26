@@ -61,6 +61,49 @@ class YlPairedLoaderFactoryTest {
         assertEquals(4, audio.offered)
     }
 
+    @Test fun `DASH overlap offers only one aligned pair while the audio queue is safely ahead`() {
+        val offers = mutableListOf<Pair<Long, Long>>()
+        val pair = factory.forPeriod(4_000_000L, pair = { v, a -> offers.add(v to a) })
+            .create(listOf(audio, video), listOf(listOf(C.TRACK_TYPE_AUDIO), listOf(C.TRACK_TYPE_VIDEO)))
+        audio.next = 1_984_000L
+        limited = false
+        pair.continueLoading(now)
+        limited = true
+        pair.continueLoading(now.buildUpon().setPlaybackSpeed(1.5f).build())
+        pair.continueLoading(now.buildUpon().setPlaybackPositionUs(1_100_000L).build())
+        video.busy = false
+        pair.continueLoading(now)
+        video.busy = true
+        audio.busy = true
+        pair.continueLoading(now)
+        audio.busy = false
+        audio.next = 1_500_000L
+        pair.continueLoading(now)
+        assertTrue(offers.isEmpty())
+        audio.next = 1_984_000L
+        repeat(3) { pair.continueLoading(now) }
+        assertEquals(listOf(2_000_000L to 1_984_000L), offers)
+        video.next = 4_000_000L
+        audio.next = 3_989_000L
+        pair.continueLoading(now)
+        assertEquals(1, offers.size)
+    }
+
+    @Test fun `DASH automatic pairing follows audio rounded just past the busy video`() {
+        var adaptive = false
+        val offers = mutableListOf<Pair<Long, Long>>()
+        val pair = YlPairedLoaderFactory(automaticLow = { adaptive }) { false }
+            .forPeriod(4_000_000L, pair = { v, a -> offers.add(v to a) })
+            .create(listOf(video, audio), listOf(listOf(C.TRACK_TYPE_VIDEO), listOf(C.TRACK_TYPE_AUDIO)))
+        audio.next = 2_005_333L
+        pair.continueLoading(now)
+        assertTrue(offers.isEmpty())
+        adaptive = true
+        repeat(2) { assertFalse(pair.continueLoading(now)) }
+        assertEquals(listOf(2_000_000L to 2_005_333L), offers)
+        assertEquals(0, audio.offered)
+    }
+
     @Test fun `boundary offers only a short HLS tail before a declared discontinuity with a map`() {
         val init = HlsMediaPlaylist.Segment("init", 0L, -1L, null, null)
         fun segment(start: Long, sequence: Int, map: HlsMediaPlaylist.Segment?) =

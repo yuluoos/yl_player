@@ -1,0 +1,846 @@
+{
+  "base": "451872a6a7142c2e89cb96bab3471d54516ffd35",
+  "device": {
+    "model": "MiTV-MTTP0",
+    "api": 28,
+    "firmware": "2872",
+    "abi": "armeabi-v7a",
+    "build": "release",
+    "volume": 0,
+    "transport": "adb reverse over Ethernet"
+  },
+  "previousReportSha256": "2e260091077ab5e11801bb7cba85b85343156f768402747e6386fc33b38e6feb",
+  "comparison": {
+    "caps": {
+      "stem": "2026-12-26-android-mitv-abr-lookahead",
+      "run": "tierPair",
+      "resultsSha256": "3d297a52af5e18d1e5d7a8e575eadb19da58703d13317eb3d78d8706c37f292b",
+      "summary": {
+        "startedMs": 2015,
+        "gapAt12Ms": 69,
+        "visibleSamples": 192,
+        "gate": {
+          "entryPassed": false,
+          "stableRecovery": true,
+          "passed": false,
+          "visibleChanges": [
+            {
+              "positionMs": 22392,
+              "width": 320
+            },
+            {
+              "positionMs": 24014,
+              "width": 640
+            }
+          ],
+          "dropsAfterUpgrade": 0,
+          "highPicturesAtEnd": 32,
+          "stalls": 1,
+          "stallMs": 4802,
+          "waitUntil4Ms": 0,
+          "lowestAfterHigh": [],
+          "lastPeriodVideo": [
+            {
+              "asset": "network-period-9/chunk-1-00001.m4s",
+              "startMs": 35768,
+              "written": 25431
+            },
+            {
+              "asset": "network-period-9/chunk-1-00002.m4s",
+              "startMs": 36534,
+              "written": 45466
+            },
+            {
+              "asset": "network-period-9/chunk-1-00003.m4s",
+              "startMs": 37531,
+              "written": 60790
+            },
+            {
+              "asset": "network-period-9/chunk-1-00004.m4s",
+              "startMs": 38540,
+              "written": 68293
+            }
+          ],
+          "totalWaitMs": 4802,
+          "recoveryWaitMs": 0,
+          "writtenBytes": 2006343,
+          "repeatedMediaBytes": 0,
+          "repeatedAudioBytes": 0,
+          "repeatedLowVideoBytes": 0,
+          "repeatedAudioBeforeRecoveryBytes": 0,
+          "repeatedMediaDuringWeakBytes": 0,
+          "uniqueMediaDuringWeakBytes": 305538,
+          "uniqueLowVideoBefore7Bytes": 176298,
+          "uniqueLowVideoBefore11Bytes": 242472,
+          "uniqueLowVideoBefore19Bytes": 346976,
+          "uniqueLowVideoBefore24Bytes": 409824
+        },
+        "profileSha256": "7a4fe766489710fe22cd6dcb9e884ac88cd29efcfd3da7c25d4a750729eec717",
+        "earlyPairs": [],
+        "pairEndSeconds": [
+          14,
+          18,
+          20
+        ],
+        "resumeMs": [
+          [
+            "network-period-3/chunk-0-00003.m4s",
+            2060
+          ],
+          [
+            "network-period-4/chunk-0-00003.m4s",
+            1875
+          ]
+        ],
+        "extraSleepMs": 5091,
+        "at16": [
+          16014,
+          986
+        ],
+        "stalls": [
+          17858
+        ],
+        "waitMs": 4802,
+        "changes": [
+          [
+            0,
+            640
+          ],
+          [
+            4118,
+            320
+          ],
+          [
+            24014,
+            640
+          ]
+        ],
+        "repeatedBytes": 0,
+        "pictures": 135,
+        "audio": true,
+        "endMs": 40000,
+        "retryEvents": 8
+      }
+    },
+    "auto": {
+      "stem": "2026-12-26-android-mitv-abr-reserve",
+      "run": "period-prime",
+      "resultsSha256": "cdc9b6b49ffd22fde2d2f616306ea5acb52f6ef8a56fe40cf2e7e2c867404d23",
+      "summary": {
+        "startedMs": 1983,
+        "gapAt12Ms": 346,
+        "visibleSamples": 155,
+        "gate": {
+          "mismatches": 0,
+          "passed": false
+        },
+        "profileSha256": "7e7df1e03213c08451c947fe34a5d4d212eb7fa1ea0fcee3e1366c6984a1f22b",
+        "earlyPairs": [],
+        "pairEndSeconds": [
+          14,
+          18,
+          21
+        ],
+        "resumeMs": [
+          [
+            "network-period-3/chunk-0-00003.m4s",
+            1908
+          ],
+          [
+            "network-period-4/chunk-0-00003.m4s",
+            1152
+          ]
+        ],
+        "extraSleepMs": 2758,
+        "at16": [
+          16021,
+          1479
+        ],
+        "stalls": [
+          18156
+        ],
+        "waitMs": 2182,
+        "changes": [
+          [
+            0,
+            640
+          ],
+          [
+            9999,
+            320
+          ],
+          [
+            24031,
+            640
+          ]
+        ],
+        "repeatedBytes": 0,
+        "pictures": 118,
+        "audio": true,
+        "endMs": 40000,
+        "retryEvents": 6
+      }
+    }
+  },
+  "selected": {
+    "caps": "followPair",
+    "auto": "followCarry"
+  },
+  "runs": {
+    "followPair": {
+      "group": "caps",
+      "apkSha256": "13222334c819433d740471c2468ade025bc198c571e0c3e39ea2895a1218948e",
+      "dexSha256": "b806606867d92295ecb30fbb086b0457c6a0933126ce085c3b58e1dd1ed720fd",
+      "libappSha256": "b41afdd268ebe4294277ed47af5753a3abda3df44fec5d4a4423dfcd0b587573",
+      "sourceSha256": {
+        "YlAdaptiveLoadControl": "c2009bb0f5b0f7728b1e00af9792a932f998bb4939ce5b22f7b85e57312148c0",
+        "YlDashAudioHandoff": "d2e3a9f53be9adfc1c460e65fa80036ab8a00dd3d17fb12c645c7108af2e768a",
+        "YlDashPairPlan": "9235ac62c984b4059ec28a0a8ccbae23601d49b01630a48152a13201698d6f0e",
+        "YlDashProgramMediaSource": "2583c514f6bed9bd9f91781b67b6daa5095f7dab59a587bcac66790e847ccabd",
+        "YlFixedVideoTrackSelector": "1699103d1df5e942dfb09bffe6c069a8a5986389474cd58ca672688290c93d6b",
+        "YlInitCalls": "9d153e5104824f44e541ef879ba81a23dee12e7029d51fb8176b712e3ad44712",
+        "YlMedia3Core": "f6d720b80990c8021f5b01608b1cdfa52a071b238892b2077c884bc0fb1ae37e",
+        "YlPairedLoaderFactory": "2523a54d88259ebe52c6ee6790d0d6dcc5fcd4fbc0038e8fd12a17db082e4a6d"
+      },
+      "absentBefore": true,
+      "absentAfter": true,
+      "clean": true,
+      "summary": {
+        "startedMs": 2535,
+        "gapAt12Ms": 96,
+        "visibleSamples": 192,
+        "gate": {
+          "entryPassed": true,
+          "stableRecovery": true,
+          "passed": true,
+          "visibleChanges": [
+            {
+              "positionMs": 22391,
+              "width": 320
+            },
+            {
+              "positionMs": 24013,
+              "width": 640
+            }
+          ],
+          "dropsAfterUpgrade": 0,
+          "highPicturesAtEnd": 33,
+          "stalls": 0,
+          "stallMs": 0,
+          "waitUntil4Ms": 0,
+          "lowestAfterHigh": [],
+          "lastPeriodVideo": [
+            {
+              "asset": "network-period-9/chunk-1-00001.m4s",
+              "startMs": 31181,
+              "written": 25431
+            },
+            {
+              "asset": "network-period-9/chunk-1-00002.m4s",
+              "startMs": 31932,
+              "written": 45466
+            },
+            {
+              "asset": "network-period-9/chunk-1-00003.m4s",
+              "startMs": 32929,
+              "written": 60790
+            },
+            {
+              "asset": "network-period-9/chunk-1-00004.m4s",
+              "startMs": 33949,
+              "written": 68293
+            }
+          ],
+          "totalWaitMs": 0,
+          "recoveryWaitMs": 0,
+          "writtenBytes": 1889436,
+          "repeatedMediaBytes": 0,
+          "repeatedAudioBytes": 0,
+          "repeatedLowVideoBytes": 0,
+          "repeatedAudioBeforeRecoveryBytes": 0,
+          "repeatedMediaDuringWeakBytes": 0,
+          "uniqueMediaDuringWeakBytes": 356294,
+          "uniqueLowVideoBefore7Bytes": 218224,
+          "uniqueLowVideoBefore11Bytes": 303330,
+          "uniqueLowVideoBefore19Bytes": 423136,
+          "uniqueLowVideoBefore24Bytes": 483224
+        },
+        "profileSha256": "7a4fe766489710fe22cd6dcb9e884ac88cd29efcfd3da7c25d4a750729eec717",
+        "earlyPairs": [
+          [
+            1,
+            4,
+            15
+          ],
+          [
+            2,
+            4,
+            738
+          ],
+          [
+            3,
+            2,
+            58
+          ],
+          [
+            3,
+            4,
+            1299
+          ],
+          [
+            4,
+            2,
+            110
+          ],
+          [
+            4,
+            4,
+            1331
+          ]
+        ],
+        "pairEndSeconds": [
+          15,
+          20,
+          22
+        ],
+        "resumeMs": [
+          [
+            "network-period-3/chunk-0-00004.m4s",
+            660
+          ],
+          [
+            "network-period-5/chunk-0-00001.m4s",
+            553
+          ]
+        ],
+        "extraSleepMs": 2471,
+        "at16": [
+          16015,
+          3776
+        ],
+        "stalls": [],
+        "waitMs": 0,
+        "changes": [
+          [
+            0,
+            640
+          ],
+          [
+            4015,
+            320
+          ],
+          [
+            24013,
+            640
+          ]
+        ],
+        "repeatedBytes": 0,
+        "pictures": 114,
+        "audio": true,
+        "endMs": 40000,
+        "retryEvents": 8
+      }
+    },
+    "followAuto": {
+      "group": "auto",
+      "apkSha256": "63a55c9900474f784013a22cac5bbda836162262673e8781c4bd8b0e51826508",
+      "dexSha256": "b806606867d92295ecb30fbb086b0457c6a0933126ce085c3b58e1dd1ed720fd",
+      "libappSha256": "71953ebc3454471af9c601d485d9ec78acbcf42e06b386f301dca144b556da60",
+      "sourceSha256": {
+        "YlAdaptiveLoadControl": "c2009bb0f5b0f7728b1e00af9792a932f998bb4939ce5b22f7b85e57312148c0",
+        "YlDashAudioHandoff": "d2e3a9f53be9adfc1c460e65fa80036ab8a00dd3d17fb12c645c7108af2e768a",
+        "YlDashPairPlan": "9235ac62c984b4059ec28a0a8ccbae23601d49b01630a48152a13201698d6f0e",
+        "YlDashProgramMediaSource": "2583c514f6bed9bd9f91781b67b6daa5095f7dab59a587bcac66790e847ccabd",
+        "YlFixedVideoTrackSelector": "1699103d1df5e942dfb09bffe6c069a8a5986389474cd58ca672688290c93d6b",
+        "YlInitCalls": "9d153e5104824f44e541ef879ba81a23dee12e7029d51fb8176b712e3ad44712",
+        "YlMedia3Core": "f6d720b80990c8021f5b01608b1cdfa52a071b238892b2077c884bc0fb1ae37e",
+        "YlPairedLoaderFactory": "2523a54d88259ebe52c6ee6790d0d6dcc5fcd4fbc0038e8fd12a17db082e4a6d"
+      },
+      "absentBefore": true,
+      "absentAfter": true,
+      "clean": true,
+      "summary": {
+        "startedMs": 2242,
+        "gapAt12Ms": 324,
+        "visibleSamples": 157,
+        "gate": {
+          "mismatches": 1,
+          "passed": false
+        },
+        "profileSha256": "7e7df1e03213c08451c947fe34a5d4d212eb7fa1ea0fcee3e1366c6984a1f22b",
+        "earlyPairs": [
+          [
+            1,
+            2,
+            61
+          ],
+          [
+            1,
+            4,
+            763
+          ]
+        ],
+        "pairEndSeconds": [
+          11,
+          16,
+          18
+        ],
+        "resumeMs": [
+          [
+            "network-period-2/chunk-0-00004.m4s",
+            1142
+          ],
+          [
+            "network-period-4/chunk-0-00001.m4s",
+            1501
+          ]
+        ],
+        "extraSleepMs": 3033,
+        "at16": [
+          16016,
+          0
+        ],
+        "stalls": [
+          12000,
+          13846,
+          16016
+        ],
+        "waitMs": 4183,
+        "changes": [
+          [
+            0,
+            640
+          ],
+          [
+            4022,
+            320
+          ],
+          [
+            20097,
+            640
+          ]
+        ],
+        "repeatedBytes": 0,
+        "pictures": 93,
+        "audio": true,
+        "endMs": 40000,
+        "retryEvents": 6
+      }
+    },
+    "followSteady": {
+      "group": "auto",
+      "apkSha256": "4af06ff404b25059963028d12a38a605e7b192b75ed3e793fdfc09bd396d164c",
+      "dexSha256": "21a25c7f01fdc5124ae7155e67dd87cc678efa78dfcd09528e01fa7d89242c8e",
+      "libappSha256": "71953ebc3454471af9c601d485d9ec78acbcf42e06b386f301dca144b556da60",
+      "sourceSha256": {
+        "YlAdaptiveLoadControl": "0900863dad983b43e9d0b9116d4299418f3fc37e7b74897108d7e46cab373de8",
+        "YlDashAudioHandoff": "d2e3a9f53be9adfc1c460e65fa80036ab8a00dd3d17fb12c645c7108af2e768a",
+        "YlDashPairPlan": "9235ac62c984b4059ec28a0a8ccbae23601d49b01630a48152a13201698d6f0e",
+        "YlDashProgramMediaSource": "2583c514f6bed9bd9f91781b67b6daa5095f7dab59a587bcac66790e847ccabd",
+        "YlFixedVideoTrackSelector": "1699103d1df5e942dfb09bffe6c069a8a5986389474cd58ca672688290c93d6b",
+        "YlInitCalls": "9d153e5104824f44e541ef879ba81a23dee12e7029d51fb8176b712e3ad44712",
+        "YlMedia3Core": "15b7e820306c734128c734702195307a2abc551df6f6dbc3f18b804ef1e7d7ab",
+        "YlPairedLoaderFactory": "2523a54d88259ebe52c6ee6790d0d6dcc5fcd4fbc0038e8fd12a17db082e4a6d"
+      },
+      "absentBefore": true,
+      "absentAfter": true,
+      "clean": true,
+      "summary": {
+        "startedMs": 2072,
+        "gapAt12Ms": 95,
+        "visibleSamples": 156,
+        "gate": {
+          "mismatches": 0,
+          "passed": false
+        },
+        "profileSha256": "7e7df1e03213c08451c947fe34a5d4d212eb7fa1ea0fcee3e1366c6984a1f22b",
+        "earlyPairs": [
+          [
+            3,
+            2,
+            79
+          ],
+          [
+            3,
+            4,
+            3003
+          ],
+          [
+            4,
+            4,
+            2816
+          ]
+        ],
+        "pairEndSeconds": [
+          14,
+          18,
+          20
+        ],
+        "resumeMs": [
+          [
+            "network-period-3/chunk-0-00003.m4s",
+            973
+          ],
+          [
+            "network-period-4/chunk-0-00003.m4s",
+            950
+          ]
+        ],
+        "extraSleepMs": 4735,
+        "at16": [
+          16018,
+          1982
+        ],
+        "stalls": [
+          18440
+        ],
+        "waitMs": 2463,
+        "changes": [
+          [
+            0,
+            640
+          ],
+          [
+            4070,
+            320
+          ],
+          [
+            24186,
+            640
+          ]
+        ],
+        "repeatedBytes": 0,
+        "pictures": 104,
+        "audio": true,
+        "endMs": 40000,
+        "retryEvents": 8
+      }
+    },
+    "followReserve": {
+      "group": "auto",
+      "apkSha256": "7c3c1cd4c817923bd8243a7fba6af6a2bd1c443cbb405b155b9270ac8908f9f0",
+      "dexSha256": "c470c80b0a5c032220698392b2360b72609ab889ecfda2cc5a41822937092246",
+      "libappSha256": "71953ebc3454471af9c601d485d9ec78acbcf42e06b386f301dca144b556da60",
+      "sourceSha256": {
+        "YlAdaptiveLoadControl": "74ffd371e11ec477915504321c6fce11a3202b2118684f7c03f6468618819b31",
+        "YlDashAudioHandoff": "d2e3a9f53be9adfc1c460e65fa80036ab8a00dd3d17fb12c645c7108af2e768a",
+        "YlDashPairPlan": "9235ac62c984b4059ec28a0a8ccbae23601d49b01630a48152a13201698d6f0e",
+        "YlDashProgramMediaSource": "2583c514f6bed9bd9f91781b67b6daa5095f7dab59a587bcac66790e847ccabd",
+        "YlFixedVideoTrackSelector": "1699103d1df5e942dfb09bffe6c069a8a5986389474cd58ca672688290c93d6b",
+        "YlInitCalls": "9d153e5104824f44e541ef879ba81a23dee12e7029d51fb8176b712e3ad44712",
+        "YlMedia3Core": "15b7e820306c734128c734702195307a2abc551df6f6dbc3f18b804ef1e7d7ab",
+        "YlPairedLoaderFactory": "2523a54d88259ebe52c6ee6790d0d6dcc5fcd4fbc0038e8fd12a17db082e4a6d"
+      },
+      "absentBefore": true,
+      "absentAfter": true,
+      "clean": true,
+      "summary": {
+        "startedMs": 2757,
+        "gapAt12Ms": 152,
+        "visibleSamples": 155,
+        "gate": {
+          "mismatches": 0,
+          "passed": false
+        },
+        "profileSha256": "7e7df1e03213c08451c947fe34a5d4d212eb7fa1ea0fcee3e1366c6984a1f22b",
+        "earlyPairs": [
+          [
+            1,
+            4,
+            897
+          ],
+          [
+            2,
+            2,
+            50
+          ],
+          [
+            2,
+            4,
+            1528
+          ],
+          [
+            3,
+            2,
+            2105
+          ],
+          [
+            3,
+            4,
+            1710
+          ],
+          [
+            4,
+            2,
+            159
+          ],
+          [
+            4,
+            4,
+            1662
+          ]
+        ],
+        "pairEndSeconds": [
+          12,
+          17,
+          19
+        ],
+        "resumeMs": [
+          [
+            "network-period-3/chunk-0-00001.m4s",
+            811
+          ],
+          [
+            "network-period-4/chunk-0-00002.m4s",
+            1032
+          ]
+        ],
+        "extraSleepMs": 5552,
+        "at16": [
+          16172,
+          828
+        ],
+        "stalls": [
+          17203
+        ],
+        "waitMs": 2551,
+        "changes": [
+          [
+            0,
+            640
+          ],
+          [
+            4020,
+            320
+          ],
+          [
+            24033,
+            640
+          ]
+        ],
+        "repeatedBytes": 0,
+        "pictures": 120,
+        "audio": true,
+        "endMs": 40000,
+        "retryEvents": 8
+      }
+    },
+    "followAlign": {
+      "group": "auto",
+      "apkSha256": "82f43c3649fde447306260afb62079053d51a1b309660c91530f993cc194acc2",
+      "dexSha256": "af596db5a3bfcaedba13dc15f4019d532a8ee8b35d11664cd7daf9dd2d07c80e",
+      "libappSha256": "71953ebc3454471af9c601d485d9ec78acbcf42e06b386f301dca144b556da60",
+      "sourceSha256": {
+        "YlAdaptiveLoadControl": "74ffd371e11ec477915504321c6fce11a3202b2118684f7c03f6468618819b31",
+        "YlDashAudioHandoff": "d2e3a9f53be9adfc1c460e65fa80036ab8a00dd3d17fb12c645c7108af2e768a",
+        "YlDashPairPlan": "9235ac62c984b4059ec28a0a8ccbae23601d49b01630a48152a13201698d6f0e",
+        "YlDashProgramMediaSource": "2583c514f6bed9bd9f91781b67b6daa5095f7dab59a587bcac66790e847ccabd",
+        "YlFixedVideoTrackSelector": "1699103d1df5e942dfb09bffe6c069a8a5986389474cd58ca672688290c93d6b",
+        "YlInitCalls": "9d153e5104824f44e541ef879ba81a23dee12e7029d51fb8176b712e3ad44712",
+        "YlMedia3Core": "ed54aca815fd396d1093a7d6a03556fa900c704fcc274e09b69782cbe1dd7904",
+        "YlPairedLoaderFactory": "68c5a2d405803c1a96408b1d3988066f4602b6e9094d348140629109af4edc11"
+      },
+      "absentBefore": true,
+      "absentAfter": true,
+      "clean": true,
+      "summary": {
+        "startedMs": 2725,
+        "gapAt12Ms": 1368,
+        "visibleSamples": 155,
+        "gate": {
+          "mismatches": 0,
+          "passed": false
+        },
+        "profileSha256": "7e7df1e03213c08451c947fe34a5d4d212eb7fa1ea0fcee3e1366c6984a1f22b",
+        "earlyPairs": [
+          [
+            1,
+            4,
+            19
+          ],
+          [
+            2,
+            4,
+            865
+          ],
+          [
+            3,
+            2,
+            173
+          ],
+          [
+            3,
+            4,
+            3248
+          ],
+          [
+            4,
+            2,
+            114
+          ],
+          [
+            4,
+            4,
+            3315
+          ]
+        ],
+        "pairEndSeconds": [
+          14,
+          18,
+          21
+        ],
+        "resumeMs": [
+          [
+            "network-period-3/chunk-0-00003.m4s",
+            717
+          ],
+          [
+            "network-period-4/chunk-0-00003.m4s",
+            699
+          ]
+        ],
+        "extraSleepMs": 4644,
+        "at16": [
+          16185,
+          2148
+        ],
+        "stalls": [
+          18703
+        ],
+        "waitMs": 1819,
+        "changes": [
+          [
+            0,
+            640
+          ],
+          [
+            4017,
+            320
+          ],
+          [
+            24122,
+            640
+          ]
+        ],
+        "repeatedBytes": 0,
+        "pictures": 94,
+        "audio": true,
+        "endMs": 40000,
+        "retryEvents": 6
+      }
+    },
+    "followCarry": {
+      "group": "auto",
+      "apkSha256": "37ca6cf250d80a2f54b2329e4c6ea9d76e43f6e6dda6bbc125c2c21d7ef213a4",
+      "dexSha256": "f0d3f52e46f33a5890624c3c93eb7d7e78d1511368cd32d47f02df1e51084dc3",
+      "libappSha256": "71953ebc3454471af9c601d485d9ec78acbcf42e06b386f301dca144b556da60",
+      "sourceSha256": {
+        "YlAdaptiveLoadControl": "43ac7ab0948459242ecb85cccef7856c6f828a99a771ebe0a9de6e01f9bf72c0",
+        "YlDashAudioHandoff": "d2e3a9f53be9adfc1c460e65fa80036ab8a00dd3d17fb12c645c7108af2e768a",
+        "YlDashPairPlan": "9235ac62c984b4059ec28a0a8ccbae23601d49b01630a48152a13201698d6f0e",
+        "YlDashProgramMediaSource": "2583c514f6bed9bd9f91781b67b6daa5095f7dab59a587bcac66790e847ccabd",
+        "YlFixedVideoTrackSelector": "1699103d1df5e942dfb09bffe6c069a8a5986389474cd58ca672688290c93d6b",
+        "YlInitCalls": "9d153e5104824f44e541ef879ba81a23dee12e7029d51fb8176b712e3ad44712",
+        "YlMedia3Core": "ed54aca815fd396d1093a7d6a03556fa900c704fcc274e09b69782cbe1dd7904",
+        "YlPairedLoaderFactory": "68c5a2d405803c1a96408b1d3988066f4602b6e9094d348140629109af4edc11"
+      },
+      "absentBefore": true,
+      "absentAfter": true,
+      "clean": true,
+      "summary": {
+        "startedMs": 2009,
+        "gapAt12Ms": 102,
+        "visibleSamples": 155,
+        "gate": {
+          "mismatches": 0,
+          "passed": true
+        },
+        "profileSha256": "7e7df1e03213c08451c947fe34a5d4d212eb7fa1ea0fcee3e1366c6984a1f22b",
+        "earlyPairs": [
+          [
+            1,
+            4,
+            28
+          ],
+          [
+            2,
+            4,
+            950
+          ],
+          [
+            3,
+            2,
+            59
+          ],
+          [
+            3,
+            4,
+            1576
+          ],
+          [
+            4,
+            2,
+            2027
+          ],
+          [
+            4,
+            4,
+            1672
+          ]
+        ],
+        "pairEndSeconds": [
+          16,
+          21,
+          22
+        ],
+        "resumeMs": [
+          [
+            "network-period-4/chunk-0-00001.m4s",
+            727
+          ],
+          [
+            "network-period-5/chunk-0-00002.m4s",
+            1187
+          ]
+        ],
+        "extraSleepMs": 5360,
+        "at16": [
+          16013,
+          3987
+        ],
+        "stalls": [],
+        "waitMs": 0,
+        "changes": [
+          [
+            0,
+            640
+          ],
+          [
+            4012,
+            320
+          ],
+          [
+            24027,
+            640
+          ]
+        ],
+        "repeatedBytes": 0,
+        "pictures": 101,
+        "audio": true,
+        "endMs": 40000,
+        "retryEvents": 10
+      }
+    }
+  },
+  "jvmPassed": [
+    "DASH automatic overlap follows the actual low queue and stops on mixed selections()",
+    "DASH automatic pairing follows audio rounded just past the busy video()",
+    "DASH low automatic reserve extends only multiperiod loading at normal speed()",
+    "DASH overlap offers only one aligned pair while the audio queue is safely ahead()",
+    "DASH reserve bridges an unselected adjacent low tier only until the first decision()",
+    "overlap skips byte ranges mirrors and ambiguous ladders()",
+    "overlap uses exact per track segment times and actual low representation URLs()"
+  ],
+  "rows": 1812,
+  "observationsSha256": "e2f2756011e8bbeeafa04bf0ba0269a9abd4563b6aed8b5e0fd071ee72e2a1c2"
+}

@@ -81,8 +81,9 @@ internal class YlDashProgramMediaSource(
                 val next = manifest.program.windows.getOrNull(index + 1)
                 val prepare = if (initCalls != null && next != null && window.end == next.start)
                     nextInit(original, manifest.getPeriod(index + 1), initCalls) else null
+                val pair = initCalls?.let { YlDashPairPlan.create(original, durationUs, it) }
                 val dash = DashMediaSource.Factory(dataSources).setLoadErrorHandlingPolicy(policy)
-                    .apply { pairedLoaders?.forPeriod(durationUs, prepare)?.let { setCompositeSequenceableLoaderFactory(it) } }
+                    .apply { pairedLoaders?.forPeriod(durationUs, pair, prepare)?.let { setCompositeSequenceableLoaderFactory(it) } }
                     .createMediaSource(single, item)
                 builder.add(ClippingMediaSource.Builder(YlDashDeclaredWindowSource(dash, durationUs, audioPrerollUs(original))).setEndPositionUs(durationUs).build())
                 cursor = window.end

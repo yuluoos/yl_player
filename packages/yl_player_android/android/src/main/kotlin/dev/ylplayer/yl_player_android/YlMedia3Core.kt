@@ -797,7 +797,9 @@ internal class YlMedia3Core(
                 .setMinPlaybackSpeed(1f).setMaxPlaybackSpeed(1f).build())
             .build()
 
-        val pairedLoaders = if (fastTvVod) YlPairedLoaderFactory { loadControl.coordinateLowest } else null
+        val pairedLoaders = if (fastTvVod) YlPairedLoaderFactory(
+            automaticLow = { dashAudio && loadControl.coordinateDashLowest },
+        ) { loadControl.coordinateLowest } else null
         val mediaSource = sourceFactory.create(context, mediaItem, limitProgressiveReadAhead = useMiTvPlatformRate,
             vodTransferListener = staticVodMeter?.vod,
             pairedLoaders = pairedLoaders)

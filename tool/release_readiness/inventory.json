@@ -5652,9 +5652,9 @@
       "sha256": "9d64f58e64d2373c34d8e792ade4b5c84b366296f903afa0e191285bea8a8774",
       "kind": "report"
     },
-    "android-mitv-abr-lookahead-1226": {
-      "path": "docs/superpowers/reports/2026-12-26-android-mitv-abr-lookahead.md",
-      "sha256": "2e260091077ab5e11801bb7cba85b85343156f768402747e6386fc33b38e6feb",
+    "android-mitv-dash-overlap-1226": {
+      "path": "docs/superpowers/reports/2026-12-26-android-mitv-dash-overlap.md",
+      "sha256": "b6a51dce8141010f929e7107e8020a3adf120323ceb4e5161007c7b7a4fd49ac",
       "kind": "report"
     }
   },
@@ -5684,10 +5684,10 @@
         "android-mitv-abr-handoff-1226",
         "android-mitv-abr-drain-1226",
         "android-mitv-abr-reserve-1226",
-        "android-mitv-abr-lookahead-1226"
+        "android-mitv-dash-overlap-1226"
       ],
       "acceptance": null,
-      "nextAction": "resolve-dash-second-outage-and-verify-device-profiles-and-abr-oscillation"
+      "nextAction": "resolve-auto-hls-stalls-and-verify-device-profiles-and-abr-oscillation"
     },
     {
       "requirement": "CAP-ABR",

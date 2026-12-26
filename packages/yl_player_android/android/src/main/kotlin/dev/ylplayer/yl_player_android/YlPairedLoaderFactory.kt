@@ -13,7 +13,9 @@ import androidx.media3.exoplayer.source.SequenceableLoader
 @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 internal class YlPairedLoaderFactory(
     private val endUs: Long = C.TIME_UNSET,
+    private val preparePair: ((Long, Long) -> Unit)? = null,
     private val prepareNext: (() -> Unit)? = null,
+    private val automaticLow: () -> Boolean = { false },
     private val constrained: () -> Boolean,
 ) : CompositeSequenceableLoaderFactory by DefaultCompositeSequenceableLoaderFactory() {
     // A VOD discontinuity can split a final AAC frame into its own
@@ -32,8 +34,8 @@ internal class YlPairedLoaderFactory(
         }
     }
 
-    fun forPeriod(durationUs: Long, prepare: (() -> Unit)? = null) =
-        YlPairedLoaderFactory(durationUs, prepare, constrained)
+    fun forPeriod(durationUs: Long, pair: ((Long, Long) -> Unit)? = null, prepare: (() -> Unit)? = null) =
+        YlPairedLoaderFactory(durationUs, pair, prepare, automaticLow, constrained)
 
     override fun create(loaders: List<SequenceableLoader>, types: List<List<Int>>): SequenceableLoader {
         val factory = DefaultCompositeSequenceableLoaderFactory()
@@ -45,8 +47,23 @@ internal class YlPairedLoaderFactory(
         val audio = loaders[audioIndex]
         val paired = object : SequenceableLoader by audio {
             private var preparedAt = C.TIME_UNSET
+            private var offeredVideo = C.TIME_UNSET
+            fun offer(loadingInfo: LoadingInfo) {
+                val prepare = preparePair ?: return
+                val nextVideo = video.nextLoadPositionUs
+                val nextAudio = audio.nextLoadPositionUs
+                if (nextVideo == offeredVideo || nextVideo !in 1L until endUs ||
+                    nextAudio !in 1L until (endUs - 100_000L) ||
+                    kotlin.math.abs(nextVideo - nextAudio) > 100_000L) return
+                val ahead = audio.bufferedPositionUs
+                val behind = video.bufferedPositionUs
+                if (ahead <= loadingInfo.playbackPositionUs + 1_000_000L ||
+                    behind < 0L || ahead <= behind + 300_000L) return
+                offeredVideo = nextVideo
+                prepare(nextVideo, nextAudio)
+            }
             override fun continueLoading(loadingInfo: LoadingInfo): Boolean {
-                if (loadingInfo.playbackSpeed != 1f || !constrained() || audio.isLoading) {
+                if (loadingInfo.playbackSpeed != 1f || !(constrained() || automaticLow()) || audio.isLoading) {
                     return audio.continueLoading(loadingInfo)
                 }
                 val nextVideo = video.nextLoadPositionUs
@@ -55,6 +72,7 @@ internal class YlPairedLoaderFactory(
                 if (video.isLoading) {
                     val ahead = audio.bufferedPositionUs
                     val behind = video.bufferedPositionUs
+                    if (!finalAudio) offer(loadingInfo)
                     // Only defer a new request. A low audio queue must still
                     // load in parallel. Video completion wakes the composite.
                     // A short trailing audio sample can gate the entire
@@ -72,6 +90,17 @@ internal class YlPairedLoaderFactory(
                 return started
             }
         }
-        return factory.create(loaders.mapIndexed { i, loader -> if (i == audioIndex) paired else loader }, types)
+        val composite = factory.create(loaders.mapIndexed { i, loader -> if (i == audioIndex) paired else loader }, types)
+        if (preparePair == null) return composite
+        // AAC rounding can put the next audio timestamp just after video.
+        // In that case the composite only offers work to the busy video.
+        return object : SequenceableLoader by composite {
+            override fun continueLoading(loadingInfo: LoadingInfo): Boolean {
+                val started = composite.continueLoading(loadingInfo)
+                if (loadingInfo.playbackSpeed == 1f && video.isLoading && !audio.isLoading &&
+                    automaticLow() && !constrained()) paired.offer(loadingInfo)
+                return started
+            }
+        }
     }
 }

@@ -146,6 +146,80 @@ class YlSpeedLoadControlTest {
         }
     }
 
+    @Test fun `DASH automatic overlap follows the actual low queue and stops on mixed selections`() {
+        val group = videoSelection().trackGroup
+        val video = mock(YlPeriodVideo::class.java)
+        `when`(video.trackGroup).thenReturn(group)
+        `when`(video.length()).thenReturn(2)
+        for (tv in listOf(false, true)) {
+            val control = YlAdaptiveLoadControl(YlBufferProfile(1_000, 5_000, C.DEFAULT_BUFFER_SEGMENT_SIZE),
+                adaptiveVodReserve = YlAdaptiveVodReserve.MANAGED_RETRY, fastRetryHeadroom = tv)
+            fun select(live: Boolean = false) {
+                control.onTracksSelected(parameters(2_500, 1f, live, rebuffering = false),
+                    TrackGroupArray.EMPTY, arrayOf(video))
+            }
+            `when`(video.onlyLowestRequested).thenReturn(true)
+            select(live = true)
+            assertFalse(control.coordinateDashLowest)
+            select()
+            assertEquals(tv, control.coordinateDashLowest)
+            assertFalse(control.coordinateLowest)
+            `when`(video.onlyLowestRequested).thenReturn(false)
+            assertFalse(control.coordinateDashLowest)
+            control.onStopped(PlayerId.UNSET)
+            `when`(video.onlyLowestRequested).thenReturn(true)
+            assertFalse(control.coordinateDashLowest)
+        }
+    }
+
+    @Test fun `DASH low automatic reserve extends only multiperiod loading at normal speed`() {
+        val group = videoSelection().trackGroup
+        val video = mock(YlPeriodVideo::class.java)
+        `when`(video.trackGroup).thenReturn(group)
+        `when`(video.length()).thenReturn(2)
+        `when`(video.selectedIndex).thenReturn(1)
+        `when`(video.onlyLowestRequested).thenReturn(true)
+        val control = YlAdaptiveLoadControl(YlBufferProfile(1_000, 5_000, C.DEFAULT_BUFFER_SEGMENT_SIZE),
+            adaptiveVodReserve = YlAdaptiveVodReserve.MANAGED_RETRY, fastRetryHeadroom = true)
+        fun load(ms: Long, speed: Float = 1f, multi: Boolean = true, playing: Boolean = true): Boolean {
+            val p = parameters(ms, speed, rebuffering = false, playWhenReady = playing,
+                lastPeriod = if (multi) 2 else 0)
+            control.onTracksSelected(p, TrackGroupArray.EMPTY, arrayOf(video))
+            return control.shouldContinueLoading(p)
+        }
+        assertTrue(load(9_999))
+        assertFalse(load(10_000))
+        assertFalse(load(7_000, multi = false))
+        assertFalse(load(7_000, playing = false))
+        assertFalse(load(7_000, speed = 0.75f))
+        `when`(video.onlyLowestRequested).thenReturn(false)
+        assertFalse(load(7_000))
+    }
+
+    @Test fun `DASH reserve bridges an unselected adjacent low tier only until the first decision`() {
+        val group = videoSelection().trackGroup
+        val video = mock(YlPeriodVideo::class.java)
+        `when`(video.trackGroup).thenReturn(group)
+        `when`(video.length()).thenReturn(2)
+        `when`(video.getFormat(1)).thenReturn(group.getFormat(0))
+        `when`(video.getFormat(0)).thenReturn(group.getFormat(1))
+        val control = YlAdaptiveLoadControl(YlBufferProfile(1_000, 5_000, C.DEFAULT_BUFFER_SEGMENT_SIZE),
+            adaptiveVodReserve = YlAdaptiveVodReserve.MANAGED_RETRY, fastRetryHeadroom = true)
+        fun next(position: Long = -8_000_000L) = parameters(8_000, 1f, positionUs = position,
+            lastPeriod = 2, rebuffering = false)
+        // This lookahead happens after the initial startup fill.
+        control.onTracksSelected(next(), TrackGroupArray.EMPTY, emptyArray())
+        control.onTracksSelected(next(), TrackGroupArray.EMPTY, arrayOf(video))
+        assertFalse(control.shouldContinueLoading(next()))
+        `when`(video.precedingQuality).thenReturn(YlVideoSelectionPolicy.renditionIdentity(group.getFormat(1)))
+        assertFalse(control.shouldContinueLoading(next()))
+        `when`(video.precedingQuality).thenReturn(YlVideoSelectionPolicy.renditionIdentity(group.getFormat(0)))
+        assertTrue(control.shouldContinueLoading(next()))
+        assertFalse(control.shouldContinueLoading(next(0)))
+        `when`(video.selectionReason).thenReturn(C.SELECTION_REASON_INITIAL)
+        assertFalse(control.shouldContinueLoading(next()))
+    }
+
     @Test fun `TV paired refill extends only a recent disconnect at the restricted tier across DASH periods`() {
         mockStatic(android.os.SystemClock::class.java).use { clock ->
             val video = videoSelection()
