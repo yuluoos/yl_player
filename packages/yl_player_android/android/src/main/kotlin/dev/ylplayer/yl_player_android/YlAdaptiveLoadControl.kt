@@ -131,7 +131,10 @@ internal class YlAdaptiveLoadControl(
     private var loadingVideo: Pair<MediaPeriodId, YlPeriodVideo>? = null
     private var initialFill: InitialFill? = InitialFill()
     private var lowestRenditionOnly = false
+    // The first low lookahead may reach a boundary before the host cap.
+    // Keep tail pairing independent of the fixed-track rebuffer policy.
     internal var coordinateLowest = false
+        get() = field || (fastRetryHeadroom && loadingVideo?.second?.primingLowest == true)
         private set
     @Volatile private var connectionLostMs = C.TIME_UNSET
 
@@ -245,6 +248,10 @@ internal class YlAdaptiveLoadControl(
         if (previous?.second === video && previous.first == id) return
         loadingVideo = id to video
         video.precedingQuality = null
+        val startup = fastRetryHeadroom && !p.rebuffering && p.playbackSpeed == 1f &&
+            video.length() == 2 && video.trackGroup.length == 2
+        video.startupWindowUs = if (startup && initialFill != null && period.positionInWindowUs == 0L)
+            0L else C.TIME_UNSET
         // During the first two playout windows, the TV may still be building
         // its reserve while fetching initialization and media for the next
         // Period. Do not change the tier in the Period already on screen.
@@ -259,6 +266,9 @@ internal class YlAdaptiveLoadControl(
         val index = p.timeline.getIndexOfPeriod(id.periodUid)
         if (index <= window.firstPeriodIndex || p.timeline.getIndexOfPeriod(previous.first.periodUid) != index - 1) return
         video.precedingQuality = YlVideoSelectionPolicy.renditionIdentity(previous.second.selectedFormat)
+        if (startup && previous.second.startupWindowUs != C.TIME_UNSET &&
+            period.positionInWindowUs + p.playbackPositionUs in 0L until (YlAdaptiveVodReserve.MANAGED_RETRY.ms + 1_000L) * 1_000L
+        ) video.startupWindowUs = period.positionInWindowUs
     }
 
     override fun getAllocator(playerId: PlayerId): Allocator = allocator

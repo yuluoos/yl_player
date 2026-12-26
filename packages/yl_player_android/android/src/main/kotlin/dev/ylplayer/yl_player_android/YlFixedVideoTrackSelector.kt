@@ -37,6 +37,10 @@ internal fun ylAdaptiveFactory(maxBufferMs: Int, managedVod: Boolean = false): A
 internal interface YlPeriodVideo : ExoTrackSelection {
     var precedingQuality: YlVideoQualityIdentity?
     var buildRetryReserve: Boolean
+    // Period origin on the playback timeline, not time since allocation.
+    var startupWindowUs: Long
+    val onlyLowestRequested: Boolean
+    val primingLowest: Boolean
 }
 
 // The default 25 s downgrade guard is unreachable on a short VOD buffer.
@@ -70,6 +74,14 @@ private class YlVodAdaptiveFactory(
         ), YlPeriodVideo {
             override var precedingQuality: YlVideoQualityIdentity? = null
             override var buildRetryReserve = false
+            override var startupWindowUs = C.TIME_UNSET
+            // A later downgrade cannot prove earlier requests were low.
+            private var requested = false
+            private var higher = false
+            override val onlyLowestRequested get() = requested && !higher
+            private var startupReserve = false
+            override var primingLowest = false
+                private set
             private var speed = 1f
             private var retained: Format? = null
             private var requiredBitrate = 0L
@@ -190,18 +202,35 @@ private class YlVodAdaptiveFactory(
                         }
                     }
                 }
+                // Preserve the initial tier for two retry windows of media.
+                // Allow one short chunk for an in-flight transfer at the end
+                // of the startup window so a refill cannot bounce back early.
+                val start = startupWindowUs
+                if (start != C.TIME_UNSET) {
+                    val position = start + playbackPositionUs
+                    val retryUs = YlAdaptiveVodReserve.MANAGED_RETRY.ms * 1_000L
+                    if (speed != 1f || position >= retryUs + 1_000_000L) startupWindowUs = C.TIME_UNSET
+                    val last = queue.lastOrNull()
+                    val end = start + (last?.endTimeUs ?: 0L)
+                    startupReserve = startupWindowUs != C.TIME_UNSET && position >= 0 &&
+                        end >= 2 * retryUs && end - position >= retryUs &&
+                        (last == null || last.durationUs in 1L..1_000_000L)
+                }
                 try {
                     super.updateSelectedTrack(playbackPositionUs, bufferedDurationUs, availableDurationUs, queue, mediaChunkIterators)
+                    primingLowest = startupReserve && selectedIndex == length() - 1
+                    requested = true
+                    if (selectedIndex != length() - 1) higher = true
                 } finally {
+                    startupReserve = false
                     retained = null
                 }
             }
 
             override fun canSelectFormat(format: Format, trackBitrate: Int, effectiveBitrate: Long): Boolean {
-                // Cover playout plus two retry windows while priming. Keep
-                // the same budget through this Period's init and media chunks:
-                // a full queue or fast init alone cannot sustain an upgrade.
-                if (buildRetryReserve) return super.canSelectFormat(format, trackBitrate, effectiveBitrate / 3)
+                // Budget playout and recovery together. Strong links can
+                // still qualify for the high tier; exclusions always win.
+                if (buildRetryReserve || startupReserve) return super.canSelectFormat(format, trackBitrate, effectiveBitrate / 3)
                 return super.canSelectFormat(format, trackBitrate, effectiveBitrate) ||
                     (format === retained && effectiveBitrate >= requiredBitrate)
             }

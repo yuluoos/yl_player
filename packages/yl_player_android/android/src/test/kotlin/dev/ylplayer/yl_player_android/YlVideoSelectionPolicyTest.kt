@@ -203,6 +203,126 @@ class YlVideoSelectionPolicyTest {
         assertEquals("low", select(1_100_000))
     }
 
+    @Test fun `startup reserve budgets only speculative short video and respects real capacity and exclusions`() = android {
+        val meter = mock(androidx.media3.exoplayer.upstream.BandwidthMeter::class.java)
+        `when`(meter.timeToFirstByteEstimateUs).thenReturn(C.TIME_UNSET)
+        val high = format("high", 764_000)
+        val group = TrackGroup("video", format("low", 414_000), high)
+        val source = mock(DataSource::class.java)
+        val spec = mock(DataSpec::class.java)
+        fun pick(end: Long, rate: Long = 2_400_000, pos: Long = 750_000, exclude: Boolean = false,
+            start: Long = 0L, speed: Float = 1f): String? {
+            val selection = ylAdaptiveFactory(5_000, true).createTrackSelections(
+                arrayOf(ExoTrackSelection.Definition(group, 0, 1)), meter, MediaPeriodId("first"), Timeline.EMPTY,
+            ).single() as YlPeriodVideo
+            selection.startupWindowUs = start
+            selection.onPlaybackSpeed(speed)
+            `when`(meter.bitrateEstimate).thenReturn(rate)
+            selection.updateSelectedTrack(0, 0, C.TIME_UNSET, emptyList(), emptyArray())
+            assertEquals("high", selection.selectedFormat.id)
+            if (exclude) assertTrue(selection.excludeTrack(selection.indexOf(group.getFormat(0)), 1_000))
+            val chunk = object : MediaChunk(source, spec, high, C.SELECTION_REASON_INITIAL, null,
+                end - 1_000_000L, end, 0, null) {
+                override fun isLoadCompleted() = true
+                override fun load() = Unit
+                override fun cancelLoad() = Unit
+            }
+            selection.updateSelectedTrack(pos, end - pos, C.TIME_UNSET, listOf(chunk), emptyArray())
+            assertFalse(selection.onlyLowestRequested)
+            return selection.selectedFormat.id
+        }
+        assertEquals("low", pick(4_000_000))
+        assertEquals("low", pick(8_000_000, pos = 2_100_000))
+        assertEquals("high", pick(3_000_000))
+        assertEquals("high", pick(4_000_000, rate = 5_000_000))
+        assertEquals("high", pick(4_000_000, exclude = true))
+        assertEquals("high", pick(4_000_000, start = C.TIME_UNSET))
+        assertEquals("high", pick(4_000_000, speed = 1.25f))
+        assertEquals("high", pick(8_000_000, pos = 3_000_000))
+    }
+
+    @Test fun `startup reserve follows adjacent lookahead only and cannot relabel a mixed queue`() = android {
+        val meter = mock(androidx.media3.exoplayer.upstream.BandwidthMeter::class.java)
+        `when`(meter.timeToFirstByteEstimateUs).thenReturn(C.TIME_UNSET)
+        val group = TrackGroup("video", format("low", 350_000), format("high", 700_000))
+        val timeline = mock(Timeline::class.java)
+        `when`(timeline.windowCount).thenReturn(1)
+        `when`(timeline.getIndexOfPeriod("first")).thenReturn(0)
+        `when`(timeline.getIndexOfPeriod("next")).thenReturn(1)
+        `when`(timeline.getWindow(eq(0), any(Timeline.Window::class.java), eq(0L))).thenAnswer {
+            it.arguments[1] as Timeline.Window
+        }
+        `when`(timeline.getPeriod(anyInt(), any(Timeline.Period::class.java), eq(false))).thenAnswer {
+            (it.arguments[1] as Timeline.Period).apply { positionInWindowUs = it.getArgument<Int>(0) * 4_000_000L }
+        }
+        fun choose(tv: Boolean, sequence: Long): YlPeriodVideo {
+            val control = YlAdaptiveLoadControl(YlBufferProfile(1_000, 5_000, 4_000_000),
+                adaptiveVodReserve = YlAdaptiveVodReserve.MANAGED_RETRY, fastRetryHeadroom = tv)
+            fun period(id: MediaPeriodId, pos: Long): YlPeriodVideo {
+                val selection = ylAdaptiveFactory(5_000, true).createTrackSelections(
+                    arrayOf(ExoTrackSelection.Definition(group, 0, 1)), meter, id, timeline,
+                ).single() as YlPeriodVideo
+                control.onTracksSelected(LoadControl.Parameters(PlayerId.UNSET, timeline, id, pos, -pos,
+                    1f, true, false, C.TIME_UNSET, C.TIME_UNSET), TrackGroupArray.EMPTY, arrayOf(selection))
+                `when`(meter.bitrateEstimate).thenReturn(2_400_000)
+                selection.updateSelectedTrack(pos, -pos, C.TIME_UNSET, emptyList(), emptyArray())
+                return selection
+            }
+            assertEquals("high", period(MediaPeriodId("first", 1L), 0L).selectedFormat.id)
+            return period(MediaPeriodId("next", sequence), -3_000_000L)
+        }
+        assertFalse(choose(false, 1L).onlyLowestRequested)
+        assertFalse(choose(true, 2L).onlyLowestRequested)
+        val low = choose(true, 1L)
+        assertTrue(low.onlyLowestRequested)
+        assertEquals("low", low.selectedFormat.id)
+        `when`(meter.bitrateEstimate).thenReturn(6_000_000)
+        low.updateSelectedTrack(0, 5_000_000L, C.TIME_UNSET, emptyList(), emptyArray())
+        assertEquals("high", low.selectedFormat.id)
+        assertFalse(low.onlyLowestRequested)
+        `when`(meter.bitrateEstimate).thenReturn(300_000)
+        low.updateSelectedTrack(0, 0, C.TIME_UNSET, emptyList(), emptyArray())
+        assertEquals("low", low.selectedFormat.id)
+        assertFalse(low.onlyLowestRequested)
+    }
+
+    @Test fun `prime pairing follows adaptive low lookahead without waiting for a cap`() = android {
+        val meter = mock(androidx.media3.exoplayer.upstream.BandwidthMeter::class.java)
+        `when`(meter.timeToFirstByteEstimateUs).thenReturn(C.TIME_UNSET)
+        val high = format("high", 764_000)
+        val group = TrackGroup("video", format("low", 414_000), high)
+        val timeline = mock(Timeline::class.java)
+        `when`(timeline.windowCount).thenReturn(1)
+        `when`(timeline.getIndexOfPeriod("vod")).thenReturn(0)
+        `when`(timeline.getPeriod(eq(0), any(Timeline.Period::class.java), eq(false))).thenAnswer {
+            it.arguments[1] as Timeline.Period
+        }
+        `when`(timeline.getWindow(eq(0), any(Timeline.Window::class.java), eq(0L))).thenAnswer {
+            it.arguments[1] as Timeline.Window
+        }
+        val control = YlAdaptiveLoadControl(YlBufferProfile(1_000, 5_000, 4_000_000),
+            adaptiveVodReserve = YlAdaptiveVodReserve.MANAGED_RETRY, fastRetryHeadroom = true)
+        val id = MediaPeriodId("vod", 1L)
+        val selection = ylAdaptiveFactory(5_000, true).createTrackSelections(
+            arrayOf(ExoTrackSelection.Definition(group, 0, 1)), meter, id, timeline,
+        ).single()!!
+        control.onTracksSelected(LoadControl.Parameters(PlayerId.UNSET, timeline, id, 0L, 0L,
+            1f, true, false, C.TIME_UNSET, C.TIME_UNSET), TrackGroupArray.EMPTY, arrayOf(selection))
+        `when`(meter.bitrateEstimate).thenReturn(2_400_000)
+        selection.updateSelectedTrack(0, 0, C.TIME_UNSET, emptyList(), emptyArray())
+        assertFalse(control.coordinateLowest)
+        val chunk = object : MediaChunk(mock(DataSource::class.java), mock(DataSpec::class.java), high,
+            C.SELECTION_REASON_INITIAL, null, 3_000_000L, 4_000_000L, 3, null) {
+            override fun isLoadCompleted() = true
+            override fun load() = Unit
+            override fun cancelLoad() = Unit
+        }
+        selection.updateSelectedTrack(500_000, 3_500_000, C.TIME_UNSET, listOf(chunk), emptyArray())
+        assertTrue(control.coordinateLowest)
+        selection.updateSelectedTrack(3_000_000, 1_000_000, C.TIME_UNSET, listOf(chunk), emptyArray())
+        assertFalse(control.coordinateLowest)
+    }
+
     @Test fun `a full queue covers a short completed chunk through a dip but not sustained depletion`() = android {
         val meter = mock(androidx.media3.exoplayer.upstream.BandwidthMeter::class.java)
         `when`(meter.timeToFirstByteEstimateUs).thenReturn(C.TIME_UNSET)

@@ -190,6 +190,65 @@ class YlVideoHandoffTest {
         assertContentEquals(booleanArrayOf(false, true), child.retained)
     }
 
+    private fun lowLookahead(): YlDashSwitchPeriod {
+        `when`(adaptive.onlyLowestRequested).thenReturn(true)
+        `when`(adaptive.getFormat(1)).thenReturn(low)
+        `when`(adaptive.getFormat(0)).thenReturn(group.getFormat(1))
+        `when`(adaptive.selectedIndexInTrackGroup).thenReturn(0)
+        child.loading = true
+        return shortPeriod().also(::start)
+    }
+
+    @Test fun `reserve handoff keeps unread low video including the active download exactly once`() {
+        val period = lowLookahead()
+        child.buffered = 0L // First fragment is still in flight.
+        val original = streams.clone()
+        revision++
+        assertTrue(period.detachVideo())
+        assertSame(adaptive, child.primary)
+        val next = arrayOfNulls<SampleStream>(2)
+        val resets = BooleanArray(2)
+        period.selectTracks(arrayOf(limit, audio), BooleanArray(2), next, resets, 0L)
+        assertContentEquals(original, next)
+        assertContentEquals(booleanArrayOf(true, true), resets)
+        assertContentEquals(booleanArrayOf(true, true), child.retained)
+        assertSame(low, child.primary?.selectedFormat)
+        assertTrue(checkNotNull(child.primary).isTrackExcluded(0, 0))
+        assertFalse(period.detachVideo())
+    }
+
+    @Test fun `reserve handoff releases video after a read or any higher request`() {
+        for (read in listOf(true, false)) {
+            val period = lowLookahead()
+            val original = streams.clone()
+            if (read) streams[0]!!.skipData(0L) else `when`(adaptive.onlyLowestRequested).thenReturn(false)
+            revision++
+            assertTrue(period.detachVideo())
+            assertNull(child.primary)
+            val next = arrayOfNulls<SampleStream>(2)
+            period.selectTracks(arrayOf(limit, audio), BooleanArray(2), next, BooleanArray(2), 0L)
+            assertNotSame(original[0], next[0])
+            assertSame(original[1], next[1])
+        }
+    }
+
+    @Test fun `reserve handoff declines a different tier audio or holder mapping`() {
+        for (change in listOf("video", "audio", "mapping")) {
+            val period = lowLookahead()
+            val before = streams.clone()
+            revision++
+            assertTrue(period.detachVideo())
+            if (change == "mapping") `when`(adaptive.getIndexInTrackGroup(0)).thenReturn(0)
+            val target = if (change == "video") FixedTrackSelection(group, 1) else limit
+            val sound = if (change == "audio") null else audio
+            val next = arrayOfNulls<SampleStream>(2)
+            period.selectTracks(arrayOf(target, sound), BooleanArray(2), next, BooleanArray(2), 0L)
+            assertFalse(child.retained[0])
+            assertNotSame(before[0], next[0])
+            assertSame(target, child.primary)
+        }
+    }
+
     @Test fun `DASH declines empty or consumed streams`() {
         val period = dash()
         revision++

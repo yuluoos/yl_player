@@ -14,7 +14,8 @@ import androidx.media3.exoplayer.trackselection.ExoTrackSelection
 import androidx.media3.exoplayer.upstream.Allocator
 
 // On a video limit change ExoPlayer releases lookahead Periods and then
-// prepares them again. Keep up to two unread audio streams in the same
+// prepares them again. Keep up to two unread audio queues (and matching
+// low video when every request was for the same rendition) in the same
 // allocator, never an HTTP response or a cross-session media cache.
 @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 internal class YlDashAudioHandoff(source: MediaSource, private val revision: () -> Long) : WrappingMediaSource(source) {
@@ -81,10 +82,12 @@ internal class YlDashSwitchPeriod(
 ) : MediaPeriod by child {
     private var callback: MediaPeriod.Callback? = null
     private var selectedAt = revision()
-    private var audio: UnreadAudio? = null
+    private var audio: UnreadStream? = null
+    private var unreadVideo: UnreadStream? = null
     private var audioIndex = -1
     private var selectedStreams: Array<SampleStream?>? = null
     private var detached = false
+    private var savedVideoIndex = -1
     private var videoLoader: ExoTrackSelection? = null
 
     override fun prepare(callback: MediaPeriod.Callback, positionUs: Long) {
@@ -103,7 +106,7 @@ internal class YlDashSwitchPeriod(
         }, positionUs)
     }
 
-    private class UnreadAudio(val raw: SampleStream, val selection: ExoTrackSelection) : SampleStream by raw {
+    private class UnreadStream(val raw: SampleStream, val selection: ExoTrackSelection) : SampleStream by raw {
         var touched = false
         override fun readData(formatHolder: FormatHolder, buffer: DecoderInputBuffer, readFlags: Int): Int {
             touched = true
@@ -129,7 +132,25 @@ internal class YlDashSwitchPeriod(
         val streams = selectedStreams ?: return false
         val version = revision()
         if (selectedAt == version || track.touched || detached || id.isAd || startUs != 0L ||
-            id.windowSequenceNumber < 0 || child.bufferedPositionUs == 0L) return false
+            id.windowSequenceNumber < 0) return false
+        val old = videoLoader as? YlPeriodVideo
+        val videoIndex = streams.indices.singleOrNull { it != audioIndex && streams[it] != null }
+        // An in-flight low fragment is safe to finish into its own queue.
+        // Do not let an already read or mixed rendition cross the detach.
+        val video = unreadVideo
+        val empty = child.bufferedPositionUs == 0L
+        if ((!empty || child.isLoading) && old?.onlyLowestRequested == true && old.length() == 2 &&
+            videoIndex != null && video != null && !video.touched && video.selection === old &&
+            video.raw === streams[videoIndex] &&
+            old.trackGroup.length == 2 && old.getFormat(1).bitrate > 0 &&
+            old.getFormat(0).bitrate > old.getFormat(1).bitrate) {
+            callback = null
+            selectedAt = version
+            savedVideoIndex = videoIndex
+            detached = true
+            return true
+        }
+        if (empty) return false
         val keep = BooleanArray(streams.size) { it == audioIndex }
         val onlyAudio = arrayOfNulls<ExoTrackSelection>(streams.size)
         onlyAudio[audioIndex] = track.selection
@@ -142,6 +163,7 @@ internal class YlDashSwitchPeriod(
             streams[audioIndex] !== track.raw || reset[audioIndex]) return false
         selectedAt = version
         videoLoader = null
+        unreadVideo = null
         detached = true
         return true
     }
@@ -169,7 +191,7 @@ internal class YlDashSwitchPeriod(
     override fun selectTracks(selections: Array<out ExoTrackSelection?>, mayRetainStreamFlags: BooleanArray,
         streams: Array<SampleStream?>, streamResetFlags: BooleanArray, positionUs: Long): Long {
         val previous = audio
-        val local = Array(streams.size) { i -> (streams[i] as? UnreadAudio)?.raw ?: streams[i] }
+        val local = Array(streams.size) { i -> (streams[i] as? UnreadStream)?.raw ?: streams[i] }
         val keep = mayRetainStreamFlags.clone()
         if (detached && previous != null) {
             local[audioIndex] = previous.raw
@@ -179,7 +201,18 @@ internal class YlDashSwitchPeriod(
         val index = selections.indexOfFirst { it?.trackGroup?.type == C.TRACK_TYPE_VIDEO }
         val video = selections.getOrNull(index)
         val old = videoLoader
+        val saved = savedVideoIndex
+        if (saved >= 0) {
+            local[saved] = selectedStreams?.get(saved)
+            keep[saved] = false
+        }
         val loader = when {
+            saved >= 0 && saved == index && keep[audioIndex] && version == selectedAt &&
+                old != null && video != null && old.trackGroup === video.trackGroup &&
+                video.length() == 1 && video.selectedIndexInTrackGroup == old.selectedIndexInTrackGroup &&
+                local[index] != null -> YlPinnedVideoPair(video).takeIf { pinned ->
+                    (0..1).all { old.getIndexInTrackGroup(it) == pinned.getIndexInTrackGroup(it) }
+                }?.also { keep[index] = true } ?: video
             video == null || old == null || local[index] == null -> video
             keep[index] && (old is YlPinnedVideoPair || old.length() != video.length()) -> old
             version != selectedAt && previous != null && keep[audioIndex] &&
@@ -191,6 +224,8 @@ internal class YlDashSwitchPeriod(
         val applied = if (video === loader) selections else Array(selections.size) { if (it == index) loader else selections[it] }
         val actual = child.selectTracks(applied, keep, local, streamResetFlags, positionUs)
         videoLoader = loader
+        if (saved >= 0 && keep[saved]) streamResetFlags[saved] = true
+        savedVideoIndex = -1
         if (detached) streamResetFlags[audioIndex] = true
         detached = false
         selectedAt = version
@@ -200,12 +235,21 @@ internal class YlDashSwitchPeriod(
         audio = when {
             raw == null || track == null || track.length() != 1 -> null
             previous?.raw === raw -> previous
-            actual == 0L && selections.any { it?.trackGroup?.type == C.TRACK_TYPE_VIDEO } -> UnreadAudio(raw, track)
+            actual == 0L && selections.any { it?.trackGroup?.type == C.TRACK_TYPE_VIDEO } -> UnreadStream(raw, track)
+            else -> null
+        }
+        val primary = local.getOrNull(index)
+        unreadVideo = when {
+            primary == null || video == null -> null
+            unreadVideo?.raw === primary -> unreadVideo
+            actual == 0L && loader is YlPeriodVideo && loader.length() == 2 && audio != null ->
+                UnreadStream(primary, loader)
             else -> null
         }
         selectedStreams = local
         local.copyInto(streams)
         audio?.let { streams[audioIndex] = it }
+        unreadVideo?.let { streams[index] = it }
         return actual
     }
 }
