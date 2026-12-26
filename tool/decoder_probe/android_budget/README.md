@@ -490,6 +490,12 @@ with `avc` and `hevc`, each with `auto`, `low` and `smooth`. Retain the
 application PID log and the helper's JSON lines after the handshake token.
 Stop the server and remove each temporary mapping after the case.
 
+Append `Resume` to the mode (for example `seek-PORT-hevc-autoResume`) to
+load at 2250 ms inside segment 2. Check blue at 2250 ms (±300 ms), then
+white in the next second. Use the same four paused seeks and completion
+checks as for the zero start. Verify the playlist, initialization file
+and segments 2 and 3 each transferred once before seeking.
+
 ```sh
 python3 -B tool/decoder_probe/android_budget/verify_hls_seek.py "$log" "$captures" --requests "$requests"
 ```
@@ -500,7 +506,8 @@ Keep the first pause's cumulative buffering cost. Additional buffering,
 any reconnect, a black sample or a stale final marker fails this check.
 Sampling times include the ADB capture round trip and do not measure
 physical panel latency. With `--requests`, require exactly one full GET each
-for the playlist, initialization file and segments 0 and 1 in the opening
+for the playlist, initialization file and the first two requested segments
+(0 and 1 for a zero start, 2 and 3 for a resume) in the opening
 window. Measure from the server's first GET for the duration between
 `started` and `beforeSeeks`. This conservative window ends before deliberate
 seeks and may exclude requests late in the initial pause. Omit the option

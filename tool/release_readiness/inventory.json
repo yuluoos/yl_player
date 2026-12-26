@@ -3887,11 +3887,6 @@
       "sha256": "e9eeae8c4aa316a11c3d7e32206dd323d520bc958cb4883c13a1672ff6c744f5",
       "kind": "acceptance"
     },
-    "android-err-02-hls-cycle-1221": {
-      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-hls-recovery/acceptance/android-err-02.json",
-      "sha256": "8ff44976ec5329612b0f654835a61bc6d012bf10788d6dcdd95231016534b989",
-      "kind": "acceptance"
-    },
     "ios-err-02-hls-cycle-1221": {
       "path": "docs/superpowers/reports/evidence/2026-12-21-ios-hls-recovery/acceptance/ios-err-02.json",
       "sha256": "13566b73ba3c0096fc83f8224fc237771176d34c15a03e4702a42cbdf3840506",
@@ -5656,6 +5651,11 @@
       "path": "docs/superpowers/reports/2026-12-26-android-mitv-livewait.md",
       "sha256": "a1fa49df12e0306a56ccd41f48618cb5a686cc55e262067b277d6901ee9ddb07",
       "kind": "report"
+    },
+    "android-mitv-hls-resume-1226": {
+      "path": "docs/superpowers/reports/2026-12-26-android-mitv-hls-resume.md",
+      "sha256": "442cdc0f48a4f73ba58bbb90e893b90930dae8be81a790c847b1c12226d9b962",
+      "kind": "report"
     }
   },
   "rows": [
@@ -6083,7 +6083,6 @@
         "p03",
         "android-mitv-format-matrix-20261122",
         "android-mitv-format-recovery-20261122",
-        "android-mitv-signed-dash-20261202",
         "android-mitv-signed-vod-dash-seek-20261202",
         "android-mitv-audio-track-switch-20261202",
         "android-cph2065-format-matrix-20261203",
@@ -6099,7 +6098,8 @@
         "android-mitv-format-1225",
         "android-mitv-vod-1226",
         "android-mitv-hlsseek-1226",
-        "android-mitv-gop-1226"
+        "android-mitv-gop-1226",
+        "android-mitv-hls-resume-1226"
       ],
       "acceptance": null,
       "nextAction": "verify-additional-device-profiles-and-physical-av-output"
@@ -7810,7 +7810,8 @@
         "android-av1-view-1224",
         "android-av1-end-1224",
         "android-mitv-hlsseek-1226",
-        "android-mitv-gop-1226"
+        "android-mitv-gop-1226",
+        "android-mitv-hls-resume-1226"
       ],
       "acceptance": null,
       "nextAction": "verify-protected-hdr-subtitles-and-external-video-output"

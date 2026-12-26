@@ -1,0 +1,577 @@
+{
+  "device": {
+    "model": "MiTV-MTTP0",
+    "apiLevel": 28,
+    "firmware": "2872",
+    "abi": "armeabi-v7a",
+    "appVolume": 0,
+    "mode": "Release"
+  },
+  "baselineCommit": "e0b4c428c37b82cc03b6b321a83ffcf4ee1561a8",
+  "frozenSource": "54e7f14ca9ca2a038687a73d1675bb8b0ab1c39c8506feb1a2729a849f19b5f6",
+  "androidSource": "0662c18a2ace7b3af95dbfcd479078b84cd33ce61a931df4e6dacddc83df4d1f",
+  "inputs": [
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3Core.kt",
+      "sha256": "cd1843fe68e09ba29831c045bd87f0f00f6fc1bf7752f65a702ee128901cf599"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlOutputRenderersFactory.kt",
+      "sha256": "3ab166b9bd2c8381a76d48612728e2254bf19a836ee2fc14d5a2f6aacf31557b"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlCoreFrameHealthTest.kt",
+      "sha256": "6a2d1be6b451a59b6a7b0cfa51f56563003cfa09baa0f18a6c3c14d64e6f4f24"
+    },
+    {
+      "path": "tool/decoder_probe/android_budget/ProfileActivity.kt.template",
+      "sha256": "141331f1e00a36404e2134f40a8abf659f2b326b8fc7096c71b60894ec078ce4"
+    },
+    {
+      "path": "tool/decoder_probe/android_budget/release_scenarios.dart.template",
+      "sha256": "be5eb7007d961eadb88da34e4be87ec3ef7302f8f8d1b14a1c4e56a225bb2c0f"
+    },
+    {
+      "path": "tool/decoder_probe/android_budget/prepare.py",
+      "sha256": "1bdb524bebb09494abb03a49a9bd7a8cf0bb06a68309b1f2434fb28d790f3a0d"
+    },
+    {
+      "path": "tool/decoder_probe/android_budget/tv_composition.py",
+      "sha256": "c698ef2d4926fc90c439912a1f3e368a8e7fbc02c9018d01ea241f15e63d1f24"
+    },
+    {
+      "path": "tool/decoder_probe/android_budget/README.md",
+      "sha256": "587f607c63f83dbca438337681a00042905d39d75a58a75e07368bd10291a4c6"
+    },
+    {
+      "path": "tool/decoder_probe/android_budget/verify_hls_seek.py",
+      "sha256": "7479f975ba3b5b55597903d1a07d5a639e4637f4eecfee0f50b371f9b6cac13e"
+    },
+    {
+      "path": "tool/decoder_probe/test_hls_seek.py",
+      "sha256": "378a53db157496e8354fc6863e65aad736e7edf5e65eb459cfbf008bd25b1624"
+    },
+    {
+      "path": "tool/playback_network/prepare_hls_seek.py",
+      "sha256": "e51b8e659fad2216a36bed4b518310c91d8c53daf7ff2a256aab41411731a937"
+    },
+    {
+      "path": "tool/playback_network/test_prepare_hls_seek.py",
+      "sha256": "89642466f03369e4ad449019c864982953213ba4c55e877dd90c870f15a7f3d2"
+    },
+    {
+      "path": "tool/playback_network/android_startup_profiles.json",
+      "sha256": "1f2c05a4b32c84d6541fdb828083131d6e149c1256e86879eff8a1e11f6808bf"
+    },
+    {
+      "path": "tool/playback_network/network_profile.py",
+      "sha256": "3705700d22ab7484d180f6bcd22f30e7429ff9de6ec5e8fc9394d946d49fe639"
+    },
+    {
+      "path": "packages/yl_player/example/assets/test_media/format_matrix/mov-hevc-aac.mov",
+      "sha256": "7510780fb779a64ef698f917443b44dcc432968788f8d20b35c13e4aea778956"
+    },
+    {
+      "path": "packages/yl_player/example/assets/test_media/format_matrix/mp4-avc-aac.mp4",
+      "sha256": "3be1bec9f93c98fe29bc9d725dc030fac22781acd792a5142ab6772bc8413e96"
+    }
+  ],
+  "builds": {
+    "orig": {
+      "sha256": "55a4946e23b519c4fe4e9623115e5708ac7184998228052276e0d414a0081564",
+      "abi": "armeabi-v7a",
+      "libraries": {
+        "libflutter.so": "d5e7b4070acc3aa661a44bcf12fe160a9c57a0d3b077b517d5a6bf9e422164ec",
+        "libapp.so": "249e50f2e89a8c3c8dc1088d6c7433a214930e766c03f5250b1a26061941f66c",
+        "libyl_player_ffmpeg.so": "3594a2f03016e0acc5065575234aef70c9521938ccc171203fd564e18b4d142a"
+      },
+      "additionalJni": {
+        "lib/arm64-v8a/libyl_player_ffmpeg.so": "5b8e095c8cfa5b563885767acbdfc1af1f6059f57ed4ee5de70586b0da43fb2a",
+        "lib/x86_64/libyl_player_ffmpeg.so": "32c049eb9340d398a74357e2701776d5bdc902c70afa41cbca43d22a6a5cd71e"
+      },
+      "dex": "e8bbcf3f20fd553c6bce92dfa99b37e27c1bdd88fac7b6f9e982bff2a3bb0c58",
+      "plugin": "orig"
+    },
+    "fixed": {
+      "sha256": "2da835b9ebe57cff1e178d00ccf5e803e630506139764daefe8a1b5bd0179fbc",
+      "abi": "armeabi-v7a",
+      "libraries": {
+        "libflutter.so": "d5e7b4070acc3aa661a44bcf12fe160a9c57a0d3b077b517d5a6bf9e422164ec",
+        "libapp.so": "249e50f2e89a8c3c8dc1088d6c7433a214930e766c03f5250b1a26061941f66c",
+        "libyl_player_ffmpeg.so": "3594a2f03016e0acc5065575234aef70c9521938ccc171203fd564e18b4d142a"
+      },
+      "additionalJni": {
+        "lib/arm64-v8a/libyl_player_ffmpeg.so": "5b8e095c8cfa5b563885767acbdfc1af1f6059f57ed4ee5de70586b0da43fb2a",
+        "lib/x86_64/libyl_player_ffmpeg.so": "32c049eb9340d398a74357e2701776d5bdc902c70afa41cbca43d22a6a5cd71e"
+      },
+      "dex": "b29cad9b2bb4a43c3de02d9f43766500e5f6099471198763b4d4d070a3632c23",
+      "plugin": "fixed"
+    }
+  },
+  "tests": {
+    "red": {
+      "suites": 4,
+      "tests": 66,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0
+    },
+    "focused": {
+      "suites": 4,
+      "tests": 66,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "flow-all": {
+      "suites": 99,
+      "tests": 972,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "playback_network": {
+      "passed": 304
+    },
+    "decoder_probe": {
+      "passed": 65
+    },
+    "jniAbis": 3,
+    "dartAnalyzeReleaseScenarios": "passed"
+  },
+  "batches": {
+    "original": {
+      "build": "orig",
+      "absentBefore": true,
+      "absentAfter": true,
+      "scenarios": {
+        "original/seek-hevc-autoResume": {
+          "passed": false,
+          "blackSamples": 0,
+          "samples": 6,
+          "startupWaitMs": 538,
+          "maxSeekSampleMs": 881,
+          "opening": {
+            "windowMs": 2785,
+            "counts": {
+              "hevc.m3u8": 2,
+              "hevc-init.mp4": 2,
+              "hevc-2.m4s": 2,
+              "hevc-3.m4s": 2
+            },
+            "duplicateBytes": 41693,
+            "passed": false
+          },
+          "started": {
+            "elapsedMs": 2205,
+            "stage": "started",
+            "startPositionMs": 2250,
+            "decoder": "unknown",
+            "durationMs": 8146,
+            "seekable": true,
+            "audio": true
+          },
+          "first": {
+            "elapsedMs": 3182,
+            "stage": "opening",
+            "positionMs": 2260,
+            "marker": 2,
+            "rgb": 255,
+            "waitedMs": 939
+          },
+          "end": {
+            "elapsedMs": 16727,
+            "stage": "completed",
+            "positionMs": 8153,
+            "rebuffers": 1,
+            "rebufferMs": 538,
+            "reconnects": 0
+          },
+          "seeks": [
+            6200,
+            1250,
+            3300,
+            0
+          ],
+          "requests": 29,
+          "upperCounts": {
+            "hevc.m3u8": 2,
+            "hevc-init.mp4": 2,
+            "hevc-2.m4s": 2,
+            "hevc-3.m4s": 2
+          }
+        },
+        "original/seek-avc-autoResume": {
+          "passed": true,
+          "blackSamples": 0,
+          "samples": 6,
+          "startupWaitMs": 0,
+          "maxSeekSampleMs": 730,
+          "opening": {
+            "windowMs": 2588,
+            "counts": {
+              "avc.m3u8": 1,
+              "avc-init.mp4": 1,
+              "avc-2.m4s": 1,
+              "avc-3.m4s": 1
+            },
+            "duplicateBytes": 0,
+            "passed": true
+          },
+          "started": {
+            "elapsedMs": 1569,
+            "stage": "started",
+            "startPositionMs": 2250,
+            "decoder": "unknown",
+            "durationMs": 8021,
+            "seekable": true,
+            "audio": true
+          },
+          "first": {
+            "elapsedMs": 2269,
+            "stage": "opening",
+            "positionMs": 2261,
+            "marker": 2,
+            "rgb": 255,
+            "waitedMs": 663
+          },
+          "end": {
+            "elapsedMs": 15310,
+            "stage": "completed",
+            "positionMs": 8043,
+            "rebuffers": 0,
+            "rebufferMs": 0,
+            "reconnects": 0
+          },
+          "seeks": [
+            6200,
+            1250,
+            3300,
+            0
+          ],
+          "requests": 25,
+          "upperCounts": {
+            "avc.m3u8": 1,
+            "avc-init.mp4": 1,
+            "avc-2.m4s": 1,
+            "avc-3.m4s": 1
+          }
+        }
+      }
+    },
+    "fixed": {
+      "build": "fixed",
+      "absentBefore": true,
+      "absentAfter": true,
+      "scenarios": {
+        "fixed/seek-hevc-autoResume": {
+          "passed": true,
+          "blackSamples": 0,
+          "samples": 6,
+          "startupWaitMs": 0,
+          "maxSeekSampleMs": 821,
+          "opening": {
+            "windowMs": 2572,
+            "counts": {
+              "hevc.m3u8": 1,
+              "hevc-init.mp4": 1,
+              "hevc-2.m4s": 1,
+              "hevc-3.m4s": 1
+            },
+            "duplicateBytes": 0,
+            "passed": true
+          },
+          "started": {
+            "elapsedMs": 1598,
+            "stage": "started",
+            "startPositionMs": 2250,
+            "decoder": "unknown",
+            "durationMs": 8146,
+            "seekable": true,
+            "audio": true
+          },
+          "first": {
+            "elapsedMs": 2378,
+            "stage": "opening",
+            "positionMs": 2291,
+            "marker": 2,
+            "rgb": 255,
+            "waitedMs": 738
+          },
+          "end": {
+            "elapsedMs": 15738,
+            "stage": "completed",
+            "positionMs": 8148,
+            "rebuffers": 0,
+            "rebufferMs": 0,
+            "reconnects": 0
+          },
+          "seeks": [
+            6200,
+            1250,
+            3300,
+            0
+          ],
+          "requests": 25,
+          "upperCounts": {
+            "hevc.m3u8": 1,
+            "hevc-init.mp4": 1,
+            "hevc-2.m4s": 1,
+            "hevc-3.m4s": 1
+          }
+        },
+        "fixed/seek-hevc-lowResume": {
+          "passed": true,
+          "blackSamples": 0,
+          "samples": 6,
+          "startupWaitMs": 0,
+          "maxSeekSampleMs": 848,
+          "opening": {
+            "windowMs": 2541,
+            "counts": {
+              "hevc.m3u8": 1,
+              "hevc-init.mp4": 1,
+              "hevc-2.m4s": 1,
+              "hevc-3.m4s": 1
+            },
+            "duplicateBytes": 0,
+            "passed": true
+          },
+          "started": {
+            "elapsedMs": 1338,
+            "stage": "started",
+            "startPositionMs": 2250,
+            "decoder": "unknown",
+            "durationMs": 8146,
+            "seekable": true,
+            "audio": true
+          },
+          "first": {
+            "elapsedMs": 2096,
+            "stage": "opening",
+            "positionMs": 2260,
+            "marker": 2,
+            "rgb": 255,
+            "waitedMs": 723
+          },
+          "end": {
+            "elapsedMs": 15493,
+            "stage": "completed",
+            "positionMs": 8146,
+            "rebuffers": 0,
+            "rebufferMs": 0,
+            "reconnects": 0
+          },
+          "seeks": [
+            6200,
+            1250,
+            3300,
+            0
+          ],
+          "requests": 25,
+          "upperCounts": {
+            "hevc.m3u8": 1,
+            "hevc-init.mp4": 1,
+            "hevc-2.m4s": 1,
+            "hevc-3.m4s": 1
+          }
+        },
+        "fixed/seek-hevc-smoothResume": {
+          "passed": true,
+          "blackSamples": 0,
+          "samples": 6,
+          "startupWaitMs": 0,
+          "maxSeekSampleMs": 823,
+          "opening": {
+            "windowMs": 2711,
+            "counts": {
+              "hevc.m3u8": 1,
+              "hevc-init.mp4": 1,
+              "hevc-2.m4s": 1,
+              "hevc-3.m4s": 1
+            },
+            "duplicateBytes": 0,
+            "passed": true
+          },
+          "started": {
+            "elapsedMs": 1329,
+            "stage": "started",
+            "startPositionMs": 2250,
+            "decoder": "unknown",
+            "durationMs": 8146,
+            "seekable": true,
+            "audio": true
+          },
+          "first": {
+            "elapsedMs": 2113,
+            "stage": "opening",
+            "positionMs": 2260,
+            "marker": 2,
+            "rgb": 255,
+            "waitedMs": 749
+          },
+          "end": {
+            "elapsedMs": 15597,
+            "stage": "completed",
+            "positionMs": 8156,
+            "rebuffers": 0,
+            "rebufferMs": 0,
+            "reconnects": 0
+          },
+          "seeks": [
+            6200,
+            1250,
+            3300,
+            0
+          ],
+          "requests": 25,
+          "upperCounts": {
+            "hevc.m3u8": 1,
+            "hevc-init.mp4": 1,
+            "hevc-2.m4s": 1,
+            "hevc-3.m4s": 1
+          }
+        },
+        "fixed/seek-avc-autoResume": {
+          "passed": true,
+          "blackSamples": 0,
+          "samples": 6,
+          "startupWaitMs": 0,
+          "maxSeekSampleMs": 717,
+          "opening": {
+            "windowMs": 2256,
+            "counts": {
+              "avc.m3u8": 1,
+              "avc-init.mp4": 1,
+              "avc-2.m4s": 1,
+              "avc-3.m4s": 1
+            },
+            "duplicateBytes": 0,
+            "passed": true
+          },
+          "started": {
+            "elapsedMs": 1068,
+            "stage": "started",
+            "startPositionMs": 2250,
+            "decoder": "unknown",
+            "durationMs": 8021,
+            "seekable": true,
+            "audio": true
+          },
+          "first": {
+            "elapsedMs": 1758,
+            "stage": "opening",
+            "positionMs": 2261,
+            "marker": 2,
+            "rgb": 255,
+            "waitedMs": 640
+          },
+          "end": {
+            "elapsedMs": 14456,
+            "stage": "completed",
+            "positionMs": 8042,
+            "rebuffers": 0,
+            "rebufferMs": 0,
+            "reconnects": 0
+          },
+          "seeks": [
+            6200,
+            1250,
+            3300,
+            0
+          ],
+          "requests": 25,
+          "upperCounts": {
+            "avc.m3u8": 1,
+            "avc-init.mp4": 1,
+            "avc-2.m4s": 1,
+            "avc-3.m4s": 1
+          }
+        },
+        "fixed/seek-hevc-auto": {
+          "passed": true,
+          "blackSamples": 0,
+          "samples": 6,
+          "startupWaitMs": 0,
+          "maxSeekSampleMs": 798,
+          "opening": {
+            "windowMs": 2862,
+            "counts": {
+              "hevc.m3u8": 1,
+              "hevc-init.mp4": 1,
+              "hevc-0.m4s": 1,
+              "hevc-1.m4s": 1
+            },
+            "duplicateBytes": 0,
+            "passed": true
+          },
+          "started": {
+            "elapsedMs": 1275,
+            "stage": "started",
+            "decoder": "unknown",
+            "durationMs": 8146,
+            "seekable": true,
+            "audio": true
+          },
+          "first": {
+            "elapsedMs": 1986,
+            "stage": "opening",
+            "positionMs": 2,
+            "marker": 0,
+            "rgb": 16711680,
+            "waitedMs": 676
+          },
+          "end": {
+            "elapsedMs": 15600,
+            "stage": "completed",
+            "positionMs": 8146,
+            "rebuffers": 0,
+            "rebufferMs": 0,
+            "reconnects": 0
+          },
+          "seeks": [
+            6200,
+            1250,
+            3300,
+            0
+          ],
+          "requests": 27,
+          "upperCounts": {
+            "hevc.m3u8": 1,
+            "hevc-init.mp4": 1,
+            "hevc-0.m4s": 1,
+            "hevc-1.m4s": 1
+          }
+        }
+      }
+    }
+  },
+  "fixtureInventory": [
+    "690c99e7847d479ffc582bb502ecb9e7e7fe0d0d392ac52a38c3023f590773a1  ./avc-0.m4s",
+    "166afca6fe55b5588e2dae2be4eb8a2002181b99bcde8ee6447283f2f1ef0d73  ./avc-1.m4s",
+    "e6b3213164acd1e975d77d6aab89a1d67b1ed4ff04523fd461a5e9e0cb5a65ab  ./avc-2.m4s",
+    "c8c6368b83ae64692eb9c32dc04562c51b5885e231bf0bd0f8e907ff159439bb  ./avc-3.m4s",
+    "8818f8ab9ad23ae926cad5ec62cc67b137beb067fe7160f54499effd4bbfff47  ./avc-4.m4s",
+    "f253c8ef4f2c945e5a4697eb9b0cd768f2f61e624dcebc18230f45fe2ad64e95  ./avc-5.m4s",
+    "62640e23c4df2ca1d1c023975737020a701cd3fc49e960c9d34fff098a141071  ./avc-6.m4s",
+    "bed85a84db343f70160c401e63b0987b7a1e734d779b4fc989ff2f26bf79e8ef  ./avc-7.m4s",
+    "9b3d4108ff272d67082f1a4c0ff17ef3ac8d7adaef2c74727b45903d40b3bdba  ./avc-init.mp4",
+    "737a115478135adaf2a2af3a6175f11cb0e66b81629d455f60a184a3f9c07cab  ./avc.m3u8",
+    "31229c23b390e370bb8cd27345ad9f437a2971cd37ee702afe8c78317e82dca8  ./hevc-0.m4s",
+    "4464c7b47b74596a98455c9ddd38837758e194b62bcd1959476351727ca6a762  ./hevc-1.m4s",
+    "9eff4826d798050ef415869d3299f3887d329a3cd1e710d69c3eaad600211326  ./hevc-2.m4s",
+    "c8252e1bc743fbdad312d5768c0f9af3c349d6a359c5df0982d50d4f1584f5f3  ./hevc-3.m4s",
+    "ae3824b432fd47eb0cee96bbcc2f244923542223bab6ae28b440dc797ebb158e  ./hevc-4.m4s",
+    "5a63dccb3225b0bb5c199655bd3626e01f245ede64117e15a299d4f69d455984  ./hevc-5.m4s",
+    "904b58d46198e7836b1a3c804141c2a9ee2c647e7b09abfa9045c88726359d18  ./hevc-6.m4s",
+    "6cb74c6c5f59399e7a87bcd244dbec5efc17c4175f701abbb9df47fbcfcbc4e2  ./hevc-7.m4s",
+    "dcb006495f72f1e889719e9cd3555559c47b593478971ba4177d7ab2b68d52b6  ./hevc-init.mp4",
+    "b8fcdf5fa35b6f039ff403ceff2fecf92c61088fecd95717836e5276f3483338  ./hevc.m3u8"
+  ],
+  "fixtureSha256": "64c7721ac7f5c9bfad906ed34e4ac1bf4745eca2b03fb20fa05a79d92ff64160",
+  "observations": {
+    "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-hls-resume/observations.jsonl.gz",
+    "sha256": "763ba2d6ffd392bd1b597ea25633b8d98faa7edc0e1c3ba5b121e02e924aebe3",
+    "rows": 377
+  }
+}

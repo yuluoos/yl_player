@@ -269,8 +269,8 @@ class YlCoreFrameHealthTest {
         }
     }
 
-    @Test fun `Mi TV HEVC HLS skips replay only for a retained initial public opening at zero`() {
-        for (guard in listOf("opening", "private", "nonzero", "started", "empty", "tunneled", "released")) {
+    @Test fun `Mi TV HEVC HLS skips replay only at the retained initial position`() {
+        for (guard in listOf("opening", "private", "moved", "started", "empty", "tunneled", "released", "resumeMoved", "resume")) {
             withCore(coreSource = managedLive().copy(intent = AndroidStreamIntent.ON_DEMAND)) { core, player, _ ->
                 preparedVod(core, player)
                 val hevc = "OMX.MS.HEVC.Decoder"
@@ -284,7 +284,11 @@ class YlCoreFrameHealthTest {
                 val adapter = opening.wrap(mock(MediaCodecAdapter::class.java), hevc, candidate)
                 core.field("hlsOpening", opening)
                 when (guard) {
-                    "nonzero" -> `when`(player.currentPosition).thenReturn(100L)
+                    "moved" -> `when`(player.currentPosition).thenReturn(100L)
+                    "resume", "resumeMoved" -> {
+                        core.field("loadOptions", request("load").options.copy(startPositionMs = 2_250L))
+                        `when`(player.currentPosition).thenReturn(if (guard == "resume") 2_250L else 0L)
+                    }
                     "started" -> core.field("hasPlayed", true)
                     "empty" -> `when`(player.totalBufferedDuration).thenReturn(0L)
                     "tunneled" -> core.field("tunnelingEnabled", true)
@@ -292,7 +296,7 @@ class YlCoreFrameHealthTest {
                 }
                 val surface = mock(android.view.Surface::class.java)
                 core.switchOutput(surface, YlOutputIdentity(1, guard != "private"))
-                if (guard == "opening") {
+                if (guard == "opening" || guard == "resume") {
                     verify(player, never()).stop()
                     verify(player, never()).prepare()
                     verify(player).setVideoSurface(surface)

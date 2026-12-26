@@ -70,6 +70,8 @@ Future<YlPlaybackSession> start(
   await waitFor(() => player.state.status == YlPlaybackStatus.playing);
   record({
     'stage': 'started',
+    if (options.startPosition != null)
+      'startPositionMs': options.startPosition!.inMilliseconds,
     'decoder': player.state.decoderMode.name,
     'durationMs': player.state.timeline.duration?.inMilliseconds,
     'seekable': player.state.timeline.isSeekable,
@@ -528,7 +530,8 @@ Future<void> abrCommands(String proto, int port, String scenario) async {
 
 Future<void> hlsPausedSeek(int port, String codec, String mode) async {
   check({'avc', 'hevc'}.contains(codec), 'HLS codec');
-  final strategy = switch (mode) {
+  final resume = mode.endsWith('Resume');
+  final strategy = switch (resume ? mode.substring(0, mode.length - 6) : mode) {
     'auto' => const YlBufferStrategy.automatic(),
     'low' => const YlBufferStrategy.lowLatency(),
     'smooth' => const YlBufferStrategy.smoothPlayback(),
@@ -539,7 +542,10 @@ Future<void> hlsPausedSeek(int port, String codec, String mode) async {
       Uri.http('127.0.0.1:$port', '/$codec.m3u8'),
       networkPolicy: const YlNetworkPolicy.managed(),
     ),
-    options: YlLoadOptions(bufferStrategy: strategy),
+    options: YlLoadOptions(
+      bufferStrategy: strategy,
+      startPosition: resume ? const Duration(milliseconds: 2250) : null,
+    ),
   );
   check(player.state.timeline.isSeekable, 'seekable');
   void metrics(String stage) {
@@ -555,14 +561,15 @@ Future<void> hlsPausedSeek(int port, String codec, String mode) async {
 
   await session.pause();
   await waitFor(() => player.state.status == YlPlaybackStatus.paused);
-  await marker(0, 'opening');
+  await marker(resume ? 2 : 0, 'opening');
+  if (resume) check((pos - 2250).abs() <= 300, 'resume position');
   metrics('firstPause');
   final startup = player.state.metrics;
   await session.play();
-  await waitFor(() => pos >= 1100);
+  await waitFor(() => pos >= (resume ? 3100 : 1100));
   await session.pause();
   await waitFor(() => player.state.status == YlPlaybackStatus.paused);
-  await marker(1, 'initial');
+  await marker(resume ? 3 : 1, 'initial');
   metrics('beforeSeeks');
   for (final target in [6200, 1250, 3300, 0]) {
     await session.seekTo(Duration(milliseconds: target));

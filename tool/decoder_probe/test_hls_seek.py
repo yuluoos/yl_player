@@ -52,6 +52,23 @@ class HlsSeekTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 summarize(self.events, self.captures, requests[:-1] + [dict(requests[-1], **change)])
 
+    def test_resume_checks_the_requested_picture_and_its_own_segments(self):
+        requests = self.opening()
+        self.events[0]['startPositionMs'] = 2250
+        self.assertFalse(summarize(self.events, self.captures, requests)['passed'])
+        for i, (stage, pos, marker, pixel) in enumerate([
+                ('opening', 2250, 2, 0x0000ff), ('initial', 3150, 3, 0xffffff)]):
+            j = next(j for j, e in enumerate(self.events) if e.get('stage') == stage)
+            self.events[j].update(positionMs=pos, marker=marker, rgb=pixel)
+            self.events[j-1]['rgb'] = self.captures[i]['pixel'] = pixel
+        self.assertFalse(summarize(self.events, self.captures, requests)['passed'])
+        requests[2]['asset'], requests[3]['asset'] = 'hevc-2.m4s', 'hevc-3.m4s'
+        self.assertTrue(summarize(self.events, self.captures, requests)['passed'])
+        duplicate = dict(requests[2], startMs=1000)
+        self.assertFalse(summarize(self.events, self.captures, requests + [duplicate])['passed'])
+        self.events[2]['positionMs'] = 200
+        self.assertFalse(summarize(self.events, self.captures, requests)['passed'])
+
     def test_rejects_black_samples_even_if_target_later_appears(self):
         self.captures.insert(0, dict(pixel=0))
         self.events.insert(1, dict(stage='waiting', rgb=0, status='paused'))

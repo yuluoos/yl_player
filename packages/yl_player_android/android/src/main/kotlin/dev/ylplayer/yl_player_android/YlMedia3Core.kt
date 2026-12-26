@@ -290,9 +290,10 @@ internal class YlMedia3Core(
     private var sourceGeneration = 0L
     private var firstFrameRendered = false
     private var preparingPublicDecoder = false
+    private val initialPositionMs: Long get() = loadOptions.startPositionMs ?: 0L
     private val hlsOpening = if (legacyMiTv && protectedDrm == null && source.kind == AndroidSourceKind.NETWORK &&
         source.intent != AndroidStreamIntent.LIVE && configuration.maxBufferMs == null &&
-        decoderPolicy != AndroidDecoderPolicy.HARDWARE_REQUIRED && (loadOptions.startPositionMs ?: 0L) == 0L)
+        decoderPolicy != AndroidDecoderPolicy.HARDWARE_REQUIRED)
         YlMiTvHlsOpening() else null
     private val stallWatchdog = YlPlaybackStallWatchdog { delayMs, action ->
         handler.postDelayed(action, delayMs)
@@ -557,7 +558,10 @@ internal class YlMedia3Core(
         // the public codec. All other seekable handoffs still require replay.
         val initialHls = output.isPublic && videoOutput.renderedIdentity(surface) == null &&
             preferDirectHlsOutput()
-        val retained = initialHls && hlsOpening?.held == true && !tunnelingEnabled && exoPlayer.currentPosition == 0L
+        // Media3 also queues the GOP containing a requested resume position.
+        // A later seek invalidates that handoff even if it lands at zero.
+        val retained = initialHls && hlsOpening?.held == true && !tunnelingEnabled &&
+            exoPlayer.currentPosition == initialPositionMs
         val restart = replay && !retained
         if (!restart && initialHls) preparingPublicDecoder = true
         if (restart) exoPlayer.stop()
@@ -848,7 +852,6 @@ internal class YlMedia3Core(
         status = "opening"
         exoPlayer.stop()
         exoPlayer.clearMediaItems()
-        val startPosition = loadOptions.startPositionMs ?: 0L
         loadControl.updateProfile(
             YlPlaybackPolicy.effectiveBufferProfile(
                 deviceProfile.tier,
@@ -857,7 +860,7 @@ internal class YlMedia3Core(
                 memoryClassMb = deviceProfile.signals.memoryClassMb,
             ),
         )
-        exoPlayer.setMediaSource(mediaSource, startPosition)
+        exoPlayer.setMediaSource(mediaSource, initialPositionMs)
         // Candidates initialize privately and silently. Coordinator applies autoplay after commit.
         lifecycle.reduce(YlLifecycleEvent.USER_PAUSE)
         syncRtmpDemand()
