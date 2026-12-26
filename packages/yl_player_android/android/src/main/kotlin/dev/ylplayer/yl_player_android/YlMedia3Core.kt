@@ -119,6 +119,7 @@ internal class YlMedia3Core(
     private var lastFailureCause: Throwable? = null
     private val lifecycle = YlLifecycleCoordinator()
     private val deviceProfile = YlAndroidDeviceProfile.collect(context)
+    @Volatile private var videoLimitRevision = 0L
     private var videoSelection = YlFixedVideoState()
     private val decoderPolicy = if (protectedDrm != null) AndroidDecoderPolicy.HARDWARE_REQUIRED else AndroidDecoderPolicy.valueOf(configuration.decoderPolicy)
     private val decoderEvidence = YlDecoderEvidenceProvider.collect()
@@ -866,7 +867,12 @@ internal class YlMedia3Core(
                 memoryClassMb = deviceProfile.signals.memoryClassMb,
             ),
         )
-        exoPlayer.setMediaSource(mediaSource, initialPositionMs)
+        val playbackSource = when {
+            fastTvVod && mediaSource is HlsMediaSource -> YlHlsVideoHandoff(mediaSource) { videoLimitRevision }
+            fastTvVod && mediaSource is YlDashProgramMediaSource -> YlDashAudioHandoff(mediaSource) { videoLimitRevision }
+            else -> mediaSource
+        }
+        exoPlayer.setMediaSource(playbackSource, initialPositionMs)
         // Candidates initialize privately and silently. Coordinator applies autoplay after commit.
         lifecycle.reduce(YlLifecycleEvent.USER_PAUSE)
         syncRtmpDemand()
@@ -942,6 +948,7 @@ internal class YlMedia3Core(
             YlVideoSelectionPolicy.validateAutomatic(commandTracks(), next, deviceProfile.videoEnvelope,
                 videoBitrateLimit(next), dashVideoFamily)
         }
+        if (hostQualityConstraint != next) videoLimitRevision++
         hostQualityConstraint = next
         syncFixedVideoIntent()
         applyTrackConstraints()

@@ -5107,11 +5107,6 @@
       "sha256": "a78a810e36908a77e133cb70cedee8dceea9440c32b72847e3109385e2bfa2f1",
       "kind": "report"
     },
-    "android-dash-repeat-1222": {
-      "path": "docs/superpowers/reports/2026-12-22-android-dash-repeat.md",
-      "sha256": "84fee2cacf3062b7bc681f2b002a1d354df94d0ea6a498dd28bcfcad497617ee",
-      "kind": "report"
-    },
     "android-av1-720p30-1222": {
       "path": "docs/superpowers/reports/2026-12-22-android-av1-720p30.md",
       "sha256": "d64d169bd7a61126eee5ed1b73699c3745680e145c5ae549a2fdfec4e153a0c6",
@@ -5656,6 +5651,11 @@
       "path": "docs/superpowers/reports/2026-12-26-android-mitv-abr-reserve.md",
       "sha256": "9d64f58e64d2373c34d8e792ade4b5c84b366296f903afa0e191285bea8a8774",
       "kind": "report"
+    },
+    "android-mitv-abr-audio-1226": {
+      "path": "docs/superpowers/reports/2026-12-26-android-mitv-abr-audio.md",
+      "sha256": "1c891c9701ce620c0eb4943f3484418e0d344752212affc09795dad193d994c4",
+      "kind": "report"
     }
   },
   "rows": [
@@ -5666,7 +5666,6 @@
       "verification": "not_run",
       "evidence": [
         "p04",
-        "android-dash-repeat-1222",
         "android-managed-speed-1223",
         "android-abr-caps-1225",
         "android-abr-switch-1225",
@@ -5684,7 +5683,8 @@
         "android-mitv-ladder-1226",
         "android-mitv-abr-handoff-1226",
         "android-mitv-abr-drain-1226",
-        "android-mitv-abr-reserve-1226"
+        "android-mitv-abr-reserve-1226",
+        "android-mitv-abr-audio-1226"
       ],
       "acceptance": null,
       "nextAction": "resolve-extreme-network-stalls-and-verify-device-profiles-and-abr-oscillation"
