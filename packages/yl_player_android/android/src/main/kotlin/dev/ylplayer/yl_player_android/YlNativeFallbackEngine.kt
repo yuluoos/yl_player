@@ -316,7 +316,20 @@ internal class YlNativeFallbackEngine(
                         audio.prepareAfterGap()
                         presentation?.reset()
                     }
-                    if (preview && !paceAv1Output) {
+                    if (preview && softwareVideoFrames != null) {
+                        // FFmpeg already discards preroll before the seek target. The
+                        // paused clock cannot reach the next frame's exact timestamp.
+                        if (softwareVideoFrames.bufferedCount > 0) {
+                            softwareVideoFrames.renderNext()
+                            markFirstFrame(1)
+                            previewDeadlineMs = null
+                            continue
+                        }
+                        if (videoInputEnded) {
+                            previewDeadlineMs = null
+                            continue
+                        }
+                    } else if (preview && !paceAv1Output) {
                         // Hardware normally feeds packets against the running audio clock.
                         // While paused, feed one at a time until a target picture is ready.
                         val codec = checkNotNull(platformVideo)
@@ -390,6 +403,8 @@ internal class YlNativeFallbackEngine(
                     if (packet == null) {
                         if ((paceAv1Output || preview) && !videoInputEnded) {
                             videoInputEnded = true
+                            // The target can be a delayed frame released only at EOF.
+                            softwareVideoFrames?.finish()
                             lastProgressMs = SystemClock.elapsedRealtime()
                             continue
                         }
@@ -401,7 +416,7 @@ internal class YlNativeFallbackEngine(
                         if (generation != playbackGeneration || closed) continue
                         if (!paceAv1Output) platformVideo?.let { markFirstFrame(if (it.finish()) 1 else 0) }
                         softwareVideoFrames?.let { frames ->
-                            frames.finish()
+                            if (!videoInputEnded) frames.finish()
                             while (frames.bufferedCount > 0 && playing && generation == playbackGeneration) renderSoftwareWhenDue(frames, generation)
                         }
                         while (playing && !closed && generation == playbackGeneration && audioOutput?.hasQueuedPlayback == true) {
@@ -469,7 +484,7 @@ internal class YlNativeFallbackEngine(
                                 }
                                 if (generation != playbackGeneration || closed) continue
                                 softwareVideoFrames.decode(packet)
-                                markFirstFrame(softwareVideoFrames.renderDue(currentPositionUs()))
+                                if (!preview) markFirstFrame(softwareVideoFrames.renderDue(currentPositionUs()))
                             } else {
                                 pendingCodecVideo.addLast(packet)
                                 drainDueVideo(pendingCodecVideo)
@@ -592,14 +607,19 @@ internal class YlNativeFallbackEngine(
     override suspend fun seekTo(positionMs: Long) = withContext(worker) {
         val targetUs = positionMs.coerceAtLeast(0) * 1000
         seekAndReset(targetUs)
-        if (!playing && platformVideo != null && !isLive && requireSession().mediaInfo.seekable) {
-            // Share the playback pump and its bounded queues. A full paused
-            // AudioTrack or a missing picture must not keep polling forever.
-            previewDeadlineMs = SystemClock.elapsedRealtime() + 1_500L
-            ensureLoop()
+        val softwareReady = videoPath == YlNativeVideoPath.SOFTWARE && decodeMonitor != null
+        if (!playing && (platformVideo != null || softwareReady) && !isLive && requireSession().mediaInfo.seekable) {
+            startPausedPreview()
         }
         emitSnapshot(if (playing) AndroidPlaybackStatus.PLAYING else AndroidPlaybackStatus.PAUSED, true)
     }
+    private fun startPausedPreview() {
+        // Share the playback pump and its bounded queues. A full paused
+        // AudioTrack or a missing picture must not keep polling forever.
+        previewDeadlineMs = SystemClock.elapsedRealtime() + 1_500L
+        ensureLoop()
+    }
+
     /** Worker-confined programme-time transaction shared by initial positioning,
      * explicit seek and audio replacement. */
     private fun seekAndReset(targetUs: Long) {
@@ -700,6 +720,7 @@ internal class YlNativeFallbackEngine(
             speed, volume, options.videoConstraints.maxWidth, options.videoConstraints.maxHeight, options.videoConstraints.maxBitrate)
         playing = false
         audioOutput?.pause()
+        previewDeadlineMs = null
         // A paused MediaCodec still owns the Surface's producer connection.
         // Release it before acknowledging the handoff. Restore will activate
         // a fresh codec on the same output and seek the retained demuxer.
@@ -763,10 +784,25 @@ internal class YlNativeFallbackEngine(
                 return@withContext
             }
         } else video?.let { stream ->
-            if (!requireSession().configureSoftwareVideo(stream.index, surface, decodeMonitor as YlSoftwareDecodeLease)) {
+            val native = requireSession()
+            val targetUs = (if (playing) currentPositionUs() else positionUs).coerceAtLeast(0)
+            val refresh = playing || firstFrame || previewDeadlineMs != null
+            if (!native.configureSoftwareVideo(stream.index, surface, decodeMonitor as YlSoftwareDecodeLease)) {
                 throw YlBoundaryException(YlFailureKind.PLATFORM_FAILURE)
             }
-            playbackGeneration++
+            // Replacing the EGL output also recreates FFmpeg's decoder. The
+            // retained demux cursor can be beyond the last random access point.
+            if (refresh && playbackJob?.isActive == true && !isLive && native.mediaInfo.seekable &&
+                seekNative(native, targetUs)) {
+                resetOutputTimeline(targetUs)
+                if (!playing) startPausedPreview()
+            } else {
+                playbackGeneration++
+                waitingForResumeKeyFrame = true
+                previewDeadlineMs = null
+                firstFrame = false
+                firstFrameAtMs = 0L
+            }
         }
         public.acknowledgeReplacement(surface)
         outputIdentity = public.identity

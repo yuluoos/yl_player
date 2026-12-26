@@ -1,0 +1,128 @@
+{
+  "androidBase": "5889084615a9d9ec4340897cefdeeb02ec380fca",
+  "device": "MiTV-MTTP0",
+  "api": 28,
+  "abi": "armeabi-v7a",
+  "applicationId": "dev.ylplayer.acceptance.swpreview",
+  "controlledSoftwareAdmission": true,
+  "hardwareDecoderInjectedAbsent": true,
+  "fixture": "packages/yl_player/example/assets/test_media/format_matrix/ps-avc-mp3.mpg",
+  "fixtureSha256": "5e5ed0185f7cf102a89aaaad21f2b110342f6268c2fe067619213a9a76de5f26",
+  "releaseAarSha256": "2f7c9eb278f966f79f4a0453d4ff1fbeceb428a9c9680c51c71b8aade519a786",
+  "previousReports": {
+    "2026-12-24-android-av1-joins.md": "58ece09a512d6017c386c5fbd93e76bb0b003475ad3afe96900eed80b2aad2fa",
+    "2026-12-26-android-mitv-hls-resume.md": "442cdc0f48a4f73ba58bbb90e893b90930dae8be81a790c847b1c12226d9b962"
+  },
+  "runs": {
+    "baseline": {
+      "apkSha256": "38b53d3f76483367e8ce81a66059c0de96cd9847350fb1574f02b55ab2227780",
+      "engineSha256": "bfe9e4d8e7a30140a393411b71c3c9578552a4f634fbc876e6d0deb2b1d43d00",
+      "instrumentationSha256": "fdd8ba4000dde2d2bf1e42376461957971c8433bdf786fa2439d479e3369f9c0",
+      "jniSha256": "3594a2f03016e0acc5065575234aef70c9521938ccc171203fd564e18b4d142a",
+      "absentBefore": true,
+      "absentAfter": true,
+      "outcome": "noFrame",
+      "method": "softwarePausedSeekPresentsOneTargetPictureAndResumes",
+      "runner": [
+        "INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: target=2251 position=2251 status=PAUSED pixel=null pts=[] errors=[]",
+        "Tests run: 1,  Failures: 1",
+        "INSTRUMENTATION_CODE: -1"
+      ],
+      "samples": [
+        "target=2251 position=2251 status=PAUSED pixel=null pts=[] errors=[]"
+      ]
+    },
+    "preview": {
+      "apkSha256": "26d559382163831354a64ea9fd4fcdaf582802c330e053f718f25d7163dc6e58",
+      "engineSha256": "52ced5b9c0d0639f96f683e6ac964df4c513035df96ebcbe9de55b0a5225f510",
+      "instrumentationSha256": "fdd8ba4000dde2d2bf1e42376461957971c8433bdf786fa2439d479e3369f9c0",
+      "jniSha256": "3594a2f03016e0acc5065575234aef70c9521938ccc171203fd564e18b4d142a",
+      "absentBefore": true,
+      "absentAfter": true,
+      "outcome": "probeFormatMismatch",
+      "method": "softwarePausedSeekPresentsOneTargetPictureAndResumes",
+      "runner": [
+        "INSTRUMENTATION_STATUS: stack=java.lang.UnsupportedOperationException: The producer output buffer format 0x2b doesn't match the ImageReader's configured buffer format 0x2.",
+        "INSTRUMENTATION_RESULT: shortMsg=Process crashed.",
+        "INSTRUMENTATION_CODE: 0"
+      ],
+      "samples": []
+    },
+    "pixel": {
+      "apkSha256": "56dfacd1024c0a54da640f48f7a697c2cb4e464a7fb1a4ce5bf7f02c3049957e",
+      "engineSha256": "52ced5b9c0d0639f96f683e6ac964df4c513035df96ebcbe9de55b0a5225f510",
+      "instrumentationSha256": "709a3ce27a7dd89efa5126307bbb4baf1bed988b34daee602740954d49732a17",
+      "jniSha256": "3594a2f03016e0acc5065575234aef70c9521938ccc171203fd564e18b4d142a",
+      "absentBefore": true,
+      "absentAfter": true,
+      "outcome": "passed",
+      "method": "softwarePausedSeekPresentsOneTargetPictureAndResumes",
+      "runner": [
+        "OK (1 test)",
+        "INSTRUMENTATION_CODE: -1"
+      ],
+      "samples": [
+        "target=2251 position=2251 status=PAUSED pixel=[16, 15, 241] pts=[2273022] errors=[]",
+        "target=1251 position=1251 status=PAUSED pixel=[13, 236, 14] pts=[1273022] errors=[]",
+        "target=3900 position=3900 status=PAUSED pixel=[236, 235, 236] pts=[3939689] errors=[]",
+        "completed pts=[3939689, 3981356]"
+      ]
+    },
+    "rebuild": {
+      "apkSha256": "99580a11b68083fa9b77922224c7f4d495e4061634c8d4e5e04d9c50bc6bfb41",
+      "engineSha256": "52ced5b9c0d0639f96f683e6ac964df4c513035df96ebcbe9de55b0a5225f510",
+      "instrumentationSha256": "b40f3d29d7d0baaf8b5a78c368b25976680017fa435bdeeef5de23143f7329e3",
+      "jniSha256": "3594a2f03016e0acc5065575234aef70c9521938ccc171203fd564e18b4d142a",
+      "absentBefore": true,
+      "absentAfter": true,
+      "outcome": "decoderUnsupported",
+      "method": "softwareSurfaceRebuildInLastGopResumesWithoutAnotherKeyFrame",
+      "runner": [
+        "INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: end=PLAYING pts=[] errors=[DECODER_UNSUPPORTED]",
+        "Tests run: 1,  Failures: 1",
+        "INSTRUMENTATION_CODE: -1"
+      ],
+      "samples": [
+        "target=3570 position=3570 status=PAUSED pixel=[236, 235, 236] pts=[3606356] errors=[]",
+        "end=PLAYING pts=[] errors=[DECODER_UNSUPPORTED]"
+      ]
+    },
+    "fixed": {
+      "apkSha256": "38baaf420397cd39a3297cf5dc0cee6a17f74b8a4f43b7e8e483e782a19e663d",
+      "engineSha256": "63c4ffe581ff0d06bb26b74e25f53f62f37931e179e72319215f2f765a264029",
+      "instrumentationSha256": "b228234a611ec7ba58b689a7a2d4db43742ae5d7e1743515bbaf25992f39908f",
+      "jniSha256": "3594a2f03016e0acc5065575234aef70c9521938ccc171203fd564e18b4d142a",
+      "absentBefore": true,
+      "absentAfter": true,
+      "outcome": "passed",
+      "method": "softwareSurfaceRebuildInLastGopResumesWithoutAnotherKeyFrame",
+      "runner": [
+        "OK (1 test)",
+        "INSTRUMENTATION_CODE: -1"
+      ],
+      "samples": [
+        "target=3570 position=3570 status=PAUSED pixel=[236, 235, 236] pts=[3606356] errors=[]",
+        "rebuilt pixel=[236, 235, 236] pts=[3606356]",
+        "end=COMPLETED pts=[3606356, 3648022, 3689689, 3731356, 3773022, 3814689, 3856356, 3898022, 3939689, 3981356] errors=[]"
+      ]
+    },
+    "active": {
+      "apkSha256": "506b56506843d9bad99213e2342046b88752c9671864816dcddbea63b4e11cc3",
+      "engineSha256": "63c4ffe581ff0d06bb26b74e25f53f62f37931e179e72319215f2f765a264029",
+      "instrumentationSha256": "dcc4ab1a3300ef44d988d02da593b4c91bd4c4a380bd53607e8bb11426998c4b",
+      "jniSha256": "3594a2f03016e0acc5065575234aef70c9521938ccc171203fd564e18b4d142a",
+      "absentBefore": true,
+      "absentAfter": true,
+      "outcome": "passed",
+      "method": "softwareActiveRebuildInLastGopPreservesPlayback",
+      "runner": [
+        "OK (1 test)",
+        "INSTRUMENTATION_CODE: -1"
+      ],
+      "samples": [
+        "active restartUs=3430636",
+        "end=COMPLETED pts=[3439689, 3481356, 3523022, 3564689, 3606356, 3648022, 3689689, 3731356, 3773022, 3814689, 3856356, 3898022, 3939689, 3981356] errors=[]"
+      ]
+    }
+  }
+}

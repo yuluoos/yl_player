@@ -5357,11 +5357,6 @@
       "sha256": "a1fa49df12e0306a56ccd41f48618cb5a686cc55e262067b277d6901ee9ddb07",
       "kind": "report"
     },
-    "android-mitv-hls-resume-1226": {
-      "path": "docs/superpowers/reports/2026-12-26-android-mitv-hls-resume.md",
-      "sha256": "442cdc0f48a4f73ba58bbb90e893b90930dae8be81a790c847b1c12226d9b962",
-      "kind": "report"
-    },
     "android-mitv-ladder-1226": {
       "path": "docs/superpowers/reports/2026-12-26-android-mitv-ladder.md",
       "sha256": "10d41b08cf621c253d25e0a0e22fc3c38de0e341b9dd38f6a2768ab490f78628",
@@ -5656,6 +5651,11 @@
       "path": "docs/superpowers/reports/2026-12-26-android-mitv-dash-identity.md",
       "sha256": "de32e8db9a76f6bbea9475b254a667d75a023920bac3581c98b586088e2fa5ca",
       "kind": "report"
+    },
+    "android-mitv-software-preview-1226": {
+      "path": "docs/superpowers/reports/2026-12-26-android-mitv-software-preview.md",
+      "sha256": "56c79a67b58593c798fcedd2bc32a821376c54a05f6e8cf5062796c35a678c4b",
+      "kind": "report"
     }
   },
   "rows": [
@@ -5859,7 +5859,7 @@
         "android-avc-gap-1223",
         "android-av1-end-1224",
         "android-six-1224",
-        "android-av1-joins-1224"
+        "android-mitv-software-preview-1226"
       ],
       "acceptance": null,
       "nextAction": "qualify-other-firmware-and-software-decoder-profiles"
@@ -6099,7 +6099,7 @@
         "android-mitv-vod-1226",
         "android-mitv-hlsseek-1226",
         "android-mitv-gop-1226",
-        "android-mitv-hls-resume-1226"
+        "android-mitv-software-preview-1226"
       ],
       "acceptance": null,
       "nextAction": "verify-additional-device-profiles-and-physical-av-output"
@@ -7812,7 +7812,7 @@
         "android-av1-end-1224",
         "android-mitv-hlsseek-1226",
         "android-mitv-gop-1226",
-        "android-mitv-hls-resume-1226"
+        "android-mitv-software-preview-1226"
       ],
       "acceptance": null,
       "nextAction": "verify-protected-hdr-subtitles-and-external-video-output"

@@ -247,6 +247,158 @@ class YlFormatDecodeInstrumentedTest {
         assertEquals(0L,pool.ownedBytes)
     }
 
+    @Test fun softwarePausedSeekPresentsOneTargetPictureAndResumes() = checkSoftwarePreview(PreviewCase.SEEK)
+
+    @Test fun softwareSurfaceRebuildInLastGopResumesWithoutAnotherKeyFrame() = checkSoftwarePreview(PreviewCase.PAUSED_REBUILD)
+
+    @Test fun softwareActiveRebuildInLastGopPreservesPlayback() = checkSoftwarePreview(PreviewCase.PLAYING_REBUILD)
+
+    private enum class PreviewCase { SEEK, PAUSED_REBUILD, PLAYING_REBUILD }
+
+    private fun checkSoftwarePreview(scenario: PreviewCase) = kotlinx.coroutines.runBlocking {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val context = instrumentation.targetContext
+        val file = File(context.cacheDir, "software-preview.mpg")
+        instrumentation.context.assets.open("format_matrix/ps-avc-mp3.mpg").use { input ->
+            file.outputStream().use(input::copyTo)
+        }
+        val pool = YlSoftwareDecodePool()
+        val stream = openNativePs().use { it.mediaInfo.streams.single { s -> s.kind == YlNativeStreamKind.VIDEO } }
+        val identity = YlSoftwareDecodeIdentity("controlled", "test", "test")
+        val key = YlSoftwareDecodeKey(identity.model, identity.osBuild, identity.decoderBuild,
+            stream.codec.ordinal, stream.profile, stream.bitDepth, stream.chroma, stream.width, stream.height,
+            stream.fpsNumerator, stream.fpsDenominator, 2, 1)
+        val limits = YlSoftwareDecodeLimits(32L * 1024 * 1024, 64, 1024 * 1024, 1_000_000_000, 1_000_000_000, 1_000_000_000)
+        var tick = 0L
+        val services = YlSoftwareDecodeServices(identity, YlSoftwareDecodeAdmission(mapOf(key to limits)), pool, 2) {
+            tick++; YlSoftwareDecodeObservation(tick, tick, 1, true)
+        }
+        val texture = android.graphics.SurfaceTexture(false)
+        val output = YlVideoOutput(object : io.flutter.view.TextureRegistry.SurfaceTextureEntry {
+            override fun id() = 905L
+            override fun surfaceTexture() = texture
+            override fun release() = texture.release()
+        })
+        // Let EGL choose its actual window format (including RGB10_A2 on
+        // some TVs). An RGBX ImageReader rejects buffers from those drivers.
+        fun sample(): List<Int> {
+            val bitmap = android.graphics.Bitmap.createBitmap(8, 8, android.graphics.Bitmap.Config.ARGB_8888)
+            val copied = java.util.concurrent.LinkedBlockingQueue<Int>()
+            android.view.PixelCopy.request(output.borrowSurface(), bitmap, { copied.add(it) }, Handler(context.mainLooper))
+            assertEquals(android.view.PixelCopy.SUCCESS, copied.poll(2, TimeUnit.SECONDS))
+            val rgb = bitmap.getPixel(4, 4)
+            bitmap.recycle()
+            return listOf(android.graphics.Color.red(rgb), android.graphics.Color.green(rgb), android.graphics.Color.blue(rgb))
+        }
+        val timestamps = java.util.Collections.synchronizedList(mutableListOf<Long>())
+        val errors = java.util.Collections.synchronizedList(mutableListOf<YlFailureKind>())
+        val state = java.util.concurrent.atomic.AtomicReference<YlEngineSnapshot>()
+        val activeRebuild = scenario == PreviewCase.PLAYING_REBUILD
+        val restartUs = java.util.concurrent.atomic.AtomicLong(-1)
+        val engine = YlNativeFallbackEngine(context, YlSessionIdentity("p03", "software-preview"),
+            AndroidSourceMessage(AndroidSourceKind.FILE, file.absolutePath, AndroidStreamIntent.ON_DEMAND, AndroidMediaFormat.MPEG_PS),
+            AndroidLoadOptionsMessage(false, startPositionMs = if (activeRebuild) 3100 else 0,
+                bufferStrategy = AndroidBufferStrategyMessage(AndroidBufferKind.AUTOMATIC),
+                videoConstraints = AndroidVideoConstraintsMessage()),
+            AndroidPlayerOptionsMessage(AndroidDecoderPolicy.HARDWARE_PREFERRED, AndroidAudioPolicy.APP_MANAGED, 250),
+            kotlinx.coroutines.Dispatchers.Unconfined, services, findHardwareDecoder = { null },
+            observeVideo = { timestamps.add(it) },
+            seekNative = { session, target ->
+                // Split the two sets of timestamps on the decoder worker.
+                if (activeRebuild) {
+                    timestamps.clear()
+                    restartUs.set(target)
+                }
+                session.seekTo(target)
+            })
+        engine.registerCallback { _, event -> when (event) {
+            is YlEngineEvent.Failed -> errors.add(event.kind)
+            is YlEngineEvent.Snapshot -> state.set(event.value)
+            else -> Unit
+        } }
+        try {
+            engine.prepare()
+            engine.activate(output)
+            engine.setVolume(0.0)
+            assertEquals(AndroidDecoderMode.SOFTWARE, state.get().decoderMode)
+            assertEquals("ffmpeg-h264", state.get().decoderIdentity)
+            if (!activeRebuild) engine.pause()
+            suspend fun preview(targetMs: Long, expected: List<Int>) {
+                timestamps.clear()
+                engine.seekTo(targetMs)
+                kotlinx.coroutines.withTimeoutOrNull(2000) {
+                    while (timestamps.isEmpty() && errors.isEmpty()) kotlinx.coroutines.delay(10)
+                }
+                val pixel = if (timestamps.isEmpty()) null else sample()
+                kotlinx.coroutines.delay(180)
+                val status = state.get()
+                val message = "target=$targetMs position=${status.timeline.positionMs} status=${status.status} " +
+                    "pixel=$pixel pts=$timestamps errors=$errors"
+                android.util.Log.i("YL_SW_PREVIEW", message)
+                assertEquals(message, AndroidPlaybackStatus.PAUSED, status.status)
+                assertEquals(message, targetMs, status.timeline.positionMs)
+                assertNotNull(message, pixel)
+                assertTrue(message, expected.indices.all { kotlin.math.abs(pixel!![it] - expected[it]) <= 35 })
+                assertEquals(message, 1, timestamps.size)
+                assertTrue(message, timestamps.single() - targetMs * 1000 in 0..50_000L)
+            }
+            if (activeRebuild) {
+                engine.play()
+                kotlinx.coroutines.withTimeout(3000) {
+                    while (synchronized(timestamps) { (timestamps.lastOrNull() ?: 0L) < 3_350_000L }) {
+                        kotlinx.coroutines.delay(5)
+                    }
+                }
+                val generation = output.generation
+                engine.onConfigurationChanged()
+                assertTrue(output.generation > generation)
+                assertEquals(AndroidPlaybackStatus.PLAYING, state.get().status)
+                android.util.Log.i("YL_SW_PREVIEW", "active restartUs=${restartUs.get()}")
+                assertTrue(restartUs.get() in 3_250_000L..3_900_000L)
+            } else if (scenario == PreviewCase.PAUSED_REBUILD) {
+                // No new key frame between this pause and EOF. A newly
+                // configured decoder must not resume on dependent packets.
+                preview(3570, listOf(255, 255, 255))
+                val generation = output.generation
+                timestamps.clear()
+                engine.onConfigurationChanged()
+                assertTrue(output.generation > generation)
+                kotlinx.coroutines.withTimeout(2000) {
+                    while (timestamps.isEmpty() && errors.isEmpty()) kotlinx.coroutines.delay(10)
+                }
+                val pixel = sample()
+                assertTrue(pixel.toString(), pixel.all { it >= 220 })
+                assertEquals(1, timestamps.size)
+                android.util.Log.i("YL_SW_PREVIEW", "rebuilt pixel=$pixel pts=$timestamps")
+                assertEquals(AndroidPlaybackStatus.PAUSED, state.get().status)
+                assertEquals(3570L, state.get().timeline.positionMs)
+            } else {
+                preview(2251, listOf(0, 0, 255))
+                preview(1251, listOf(0, 255, 0))
+                preview(3900, listOf(255, 255, 255))
+            }
+            if (!activeRebuild) engine.play()
+            kotlinx.coroutines.withTimeout(5000) {
+                while (state.get().status != AndroidPlaybackStatus.COMPLETED && errors.isEmpty()) kotlinx.coroutines.delay(10)
+            }
+            val result = "end=${state.get().status} pts=$timestamps errors=$errors"
+            android.util.Log.i("YL_SW_PREVIEW", result)
+            assertTrue(result, errors.isEmpty())
+            assertTrue(result, timestamps.size > 1)
+            assertTrue(result, timestamps.zipWithNext().all { (a, b) -> b > a })
+            if (scenario != PreviewCase.SEEK) {
+                val targetUs = if (activeRebuild) restartUs.get() else 3_570_000L
+                assertTrue(result, timestamps.first() - targetUs in 0..50_000L)
+                assertTrue(result, timestamps.last() >= 3_950_000L)
+            }
+        } finally {
+            engine.dispose().await()
+            output.release()
+            file.delete()
+        }
+        assertEquals(0L, pool.ownedBytes)
+    }
+
     @Test fun nativeInitialPositionTrimsActualAudioAndVideo() = kotlinx.coroutines.runBlocking {
         for (fixture in listOf("avi-avc-mp3.avi", "flv-avc-mp3.flv")) checkTimelineReset(fixture, false)
     }
