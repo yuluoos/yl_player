@@ -107,6 +107,7 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
     #if os(iOS)
     var streamingPrefix: FragmentPrefix?
     var awaitingAudioReader = false
+    var highStarted: TimeInterval?
 
     // Only suspend an unpublished retry with a single downstream reader.
     // A reopened, immutable audio fragment still has its prefix reserved
@@ -286,6 +287,47 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
   }
 
   private var interruptedVideoKey: String?
+  private var highReserve: (time: TimeInterval, seconds: TimeInterval)?
+  private var slowHighEnd: TimeInterval?
+  private var lastAudioEnd: TimeInterval?
+
+  func noteHighReserve(seconds: TimeInterval) {
+    lock.withLock { highReserve = (ProcessInfo.processInfo.systemUptime, seconds) }
+  }
+
+  // Bound the extra wait independently of new samples. Leave at least
+  // five seconds of playback for the next video read.
+  static func videoYield(configuration: YlNetworkConfiguration, reserve: TimeInterval, age: TimeInterval) -> TimeInterval {
+    guard reserve.isFinite, (0..<0.6).contains(age), reserve - age >= 6 else { return 0 }
+    return Double(trackYieldMs(configuration: configuration)) / 1_000
+  }
+
+  // Allow for the short gap between consecutive alternate audio requests.
+  private func audioBusy(_ now: TimeInterval) -> Bool {
+    if let lastAudioEnd, now - lastAudioEnd < 0.1 { return true }
+    return taskRecords.values.contains {
+      $0.alternateAudio && !$0.strippedAtAdmission && $0.attempts == 0 && !$0.upstreamFinished
+    }
+  }
+
+  private func yieldToAudio(_ task: URLSessionDataTask, until deadline: TimeInterval) {
+    let remaining = deadline - ProcessInfo.processInfo.systemUptime
+    queue.asyncAfter(deadline: .now() + min(0.05, max(0, remaining))) { [weak self, weak task] in
+      guard let self, let task else { return }
+      self.lock.withLock {
+        guard !self.cancelled, let record = self.taskRecords[task.taskIdentifier] else { return }
+        let now = ProcessInfo.processInfo.systemUptime
+        if now < deadline, record.readers.count == 1, self.lastVodLoss == nil, self.unansweredVideo == nil,
+           let sample = self.highReserve, now - sample.time < 0.6,
+           sample.seconds - (now - sample.time) > 5, self.audioBusy(now) {
+          self.yieldToAudio(task, until: deadline)
+        } else {
+          task.resume()
+        }
+      }
+    }
+  }
+
   private var audioReserve: (time: TimeInterval, seconds: TimeInterval)?
 
   func noteAudioReserve(seconds: TimeInterval) {
@@ -441,7 +483,8 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
     }
   }
 
-  func proxyURL(for destination: URL, credentialsStripped: Bool = false, alternateAudio: Bool = false) throws -> URL {
+  func proxyURL(for destination: URL, credentialsStripped: Bool = false, alternateAudio: Bool = false,
+                highVideo: Bool = false) throws -> URL {
     guard let scheme = destination.scheme?.lowercased(),
           (scheme == "http" || scheme == "https"),
           destination.host?.isEmpty == false else {
@@ -468,6 +511,11 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
     var flags = [URLQueryItem]()
     if credentialsStripped { flags.append(URLQueryItem(name: "credentialsStripped", value: "1")) }
     if resumeVod && alternateAudio { flags.append(URLQueryItem(name: "audio", value: "1")) }
+    #if os(iOS)
+    if resumeVod, highVideo, !alternateAudio, destination.pathExtension.lowercased() == "m4s" {
+      flags.append(URLQueryItem(name: "high", value: "1"))
+    }
+    #endif
     if !flags.isEmpty { components.queryItems = flags }
     components.path = "/\(accessToken)/\(Self.encode(destination))/\(resourceName(for: destination))"
     guard let url = components.url else {
@@ -606,9 +654,8 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
     let range = incomingHeaders["range"]
     let method = String(requestParts[0])
     let resourceKey = destination.absoluteString
-    let audio = resumeVod && URLComponents(string: requestTarget)?.queryItems?.contains {
-      $0.name == "audio" && $0.value == "1"
-    } == true
+    let flags = resumeVod ? URLComponents(string: requestTarget)?.queryItems : nil
+    let audio = flags?.contains(URLQueryItem(name: "audio", value: "1")) == true
     let stripped = Self.inheritsCredentialStripping(fromRequestTarget: requestTarget) || !headerPolicy.isSourceOrigin(destination) || credentialContext.isStripped(resourceKey)
     if stripped { credentialContext.strip(resourceKey) }
     var request = makeRequest(destination: destination, range: range, method: method, credentialsStripped: stripped)
@@ -708,6 +755,28 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
           return true
         }
       }
+      #if os(iOS)
+      // Only pace a follow-up high rendition read after a slow transfer.
+      // The local marker never changes the origin URL or the cache key.
+      if fullRead, !audio, !stripped, record.pendingFragment == nil, lastVodLoss == nil, unansweredVideo == nil,
+         flags?.contains(URLQueryItem(name: "high", value: "1")) == true {
+        let now = ProcessInfo.processInfo.systemUptime
+        if let last = slowHighEnd, (0..<0.3).contains(now - last), audioBusy(now),
+           let sample = highReserve {
+          let budget = Self.videoYield(configuration: configuration, reserve: sample.seconds, age: now - sample.time)
+          if budget > 0 {
+            // Consume the signal once. Never count time in this queue as a slow transfer.
+            slowHighEnd = nil
+            #if DEBUG
+            diagnosticCounters["videoYields", default: 0] += 1
+            #endif
+            yieldToAudio(task, until: now + budget)
+            return true
+          }
+        }
+        record.highStarted = now
+      }
+      #endif
       task.resume()
       return true
     }
@@ -750,7 +819,7 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
              $0.restartingVideo && $0.attempts >= 2 && !$0.upstreamFinished &&
                URL(string: $0.resourceKey).flatMap { YlRequestOrigin(url: $0) } == origin
            }) {
-          let wait = Self.audioYieldMs(configuration: self.configuration)
+          let wait = Self.trackYieldMs(configuration: self.configuration)
           if wait > 0 {
             self.schedule(task, after: TimeInterval(wait) / 1_000, allowYield: false)
             return
@@ -1138,6 +1207,14 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
       record.upstreamFinished = true
       record.upstreamError = error
       #if os(iOS)
+      if record.alternateAudio, !record.strippedAtAdmission, error == nil {
+        lastAudioEnd = ProcessInfo.processInfo.systemUptime
+      }
+      if let start = record.highStarted {
+        let now = ProcessInfo.processInfo.systemUptime
+        slowHighEnd = error == nil && record.attempts == 0 && record.redirectCount == 0 &&
+          record.httpStatus == 200 && now - start >= 1 ? now : nil
+      }
       if error == nil, record.restartingVideo, record.httpStatus == 200,
          interruptedVideoKey == record.resourceKey {
         interruptedVideoKey = nil
@@ -1262,7 +1339,7 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
     return true
   }
 
-  static func audioYieldMs(configuration: YlNetworkConfiguration) -> Int64 {
+  static func trackYieldMs(configuration: YlNetworkConfiguration) -> Int64 {
     // Bound a single yield by the retry policy and one tenth of a read.
     min(1_000, configuration.readTimeoutMs / 10, configuration.maxRetryDelayMs,
         min(500, configuration.baseRetryDelayMs) * 2)

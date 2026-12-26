@@ -1079,6 +1079,9 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
             configuration.positionEventIntervalMs <= 250 && qualityConstraint == .unconstrained &&
             videoSelection.fixedTrackId == nil && hlsResourceLoader?.refillVideoSize == item.presentationSize &&
             hlsResourceLoader?.lastVodLossTime == nil
+          if checkAhead {
+            hlsResourceLoader?.noteHighReserve(seconds: highWithAudio ? ahead / Double(desiredRate) : 0)
+          }
           if checkAhead, limitAudio {
             hlsResourceLoader?.noteAudioReserve(seconds: ahead / Double(desiredRate))
           }

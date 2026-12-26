@@ -282,3 +282,14 @@ audio and video refill together. A low reserve skips the intermediate step.
 When the buffer exceeds the refill threshold by at least a second, the
 player skips the smallest target to keep separate audio moving. Network
 recovery and explicit quality settings take precedence.
+
+On iOS, when the high rendition above is already visible, a slow full
+high-rendition read (at least one second) can give separate audio priority
+over the next same-origin high-rendition `.m4s` read. The next read must
+arrive within 300 ms while audio is active or has just finished, with at
+least six seconds of continuous playback left at the current speed.
+The proxy waits at most one second, subject to the network policy. It
+rechecks every 50 ms and releases the request when audio clears, the
+reserve falls to five seconds, the sample expires, another reader joins
+or video recovery begins. Startup, low-rendition requests and byte-range
+resumes bypass this wait.

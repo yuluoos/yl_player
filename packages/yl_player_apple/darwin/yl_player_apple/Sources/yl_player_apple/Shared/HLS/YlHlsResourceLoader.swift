@@ -228,8 +228,11 @@ final class YlHlsResourceLoader: NSObject, AVAssetResourceLoaderDelegate {
   #if os(iOS)
   // Keep the high size after the first variant request clears the
   // opening hint. The refill policy follows the displayed picture.
-  private var alternateAudioHighSize: CGSize?
-  var refillVideoSize: CGSize? { stateLock.withLock { alternateAudioHighSize } }
+  private var refillVideo: (url: URL, size: CGSize)?
+  var refillVideoSize: CGSize? { stateLock.withLock { refillVideo?.size } }
+  func noteHighReserve(seconds: TimeInterval) {
+    mediaProxy.noteHighReserve(seconds: seconds)
+  }
   private var openingVideo: (url: URL, size: CGSize)?
   var hasAlternateAudio: Bool { stateLock.withLock { !alternateAudioPlaylists.isEmpty } }
   var alternateAudioRecoveryTime: TimeInterval? {
@@ -523,7 +526,7 @@ final class YlHlsResourceLoader: NSObject, AVAssetResourceLoaderDelegate {
     startupPair(data)?.ordered
   }
 
-  private static func startupPair(_ data: Data) -> (ordered: Data, lowURI: String, lowSize: CGSize, highSize: CGSize)? {
+  private static func startupPair(_ data: Data) -> (ordered: Data, lowURI: String, highURI: String, lowSize: CGSize, highSize: CGSize)? {
     guard data.count <= 16 * 1024, let text = String(data: data, encoding: .utf8) else { return nil }
     let prefix = "#EXT-X-STREAM-INF:"
     let separator = text.contains("\r\n") ? "\r\n" : "\n"
@@ -552,6 +555,7 @@ final class YlHlsResourceLoader: NSObject, AVAssetResourceLoaderDelegate {
     lines.swapAt(i, i + 2)
     lines.swapAt(i + 1, i + 3)
     return (Data(lines.joined(separator: separator).utf8), lines[i + 3].trimmingCharacters(in: .whitespacesAndNewlines),
+      lines[i + 1].trimmingCharacters(in: .whitespacesAndNewlines),
       CGSize(width: low.width, height: low.height), CGSize(width: high.width, height: high.height))
   }
 
@@ -644,7 +648,9 @@ final class YlHlsResourceLoader: NSObject, AVAssetResourceLoaderDelegate {
           if let pair = Self.startupPair(master),
              let url = URL(string: pair.lowURI, relativeTo: originURL)?.absoluteURL {
             openingVideo = (url, pair.lowSize)
-            if !audio.isEmpty { alternateAudioHighSize = pair.highSize }
+            if !audio.isEmpty, let high = URL(string: pair.highURI, relativeTo: originURL)?.absoluteURL, high != url {
+              refillVideo = (high, pair.highSize)
+            }
           }
           #endif
           alternateAudioPlaylists = audio
@@ -1091,12 +1097,18 @@ extension YlHlsResourceLoader: URLSessionDataDelegate, URLSessionTaskDelegate {
         return
       }
       let audio = stateLock.withLock { alternateAudioPlaylists.contains(record.cacheKey) }
+      #if os(iOS)
+      let high = !audio && stateLock.withLock { refillVideo?.url.absoluteString == record.cacheKey }
+      #else
+      let high = false
+      #endif
       let rewritten = try YlHlsManifestRewriter.rewrite(
         data: record.manifestData,
         baseURL: record.destinationURL,
         credentialsStripped: record.credentialsStripped,
         mediaURL: { [mediaProxy] in
-          try mediaProxy.proxyURL(for: $0, credentialsStripped: record.credentialsStripped, alternateAudio: audio)
+          try mediaProxy.proxyURL(for: $0, credentialsStripped: record.credentialsStripped,
+            alternateAudio: audio, highVideo: high)
         }
       )
       let response = record.response
