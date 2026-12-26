@@ -867,6 +867,25 @@ final class YlDashResourceLoaderTests: XCTestCase {
     XCTAssertEqual(upstream.suffix(2).compactMap { $0.url?.lastPathComponent }, ["low.m4s", "high.m4s"])
   }
 
+  func testVodHighFrameKeepsCoastingAcrossAnInflightSegment() {
+    func target(_ current: Double, _ ahead: Double, high: Bool = true, recovering: Bool = false) -> Double {
+      YlAvPlayerStatePolicy.hlsRefillTarget(high: 18.75, minimum: 10, current: current, ahead: ahead,
+        recovering: recovering, highWithAudio: high)
+    }
+
+    // First high frame at 8 s with 24 s loaded. The pending segment
+    // finishes before the next position callback at 8.25 s.
+    let coast = target(18.75, 24 - 8)
+    XCTAssertEqual(coast, 13.625)
+    XCTAssertEqual(target(coast, 25 - 8.25), coast)
+    XCTAssertEqual(target(coast, 17.749), coast)
+    XCTAssertEqual(target(coast, 17.75), 16.625)
+    XCTAssertEqual(target(coast, 13.625), 16.625)
+    XCTAssertEqual(target(18.75, 16.75), 16.625)
+    XCTAssertEqual(target(coast, 16.75, high: false), 18.75)
+    XCTAssertEqual(target(coast, 16.75, recovering: true), 12.5)
+  }
+
   func testVodHighVideoWithAudioCoastsOnlyWithEnoughReserve() {
     func fill(_ current: Double, _ ahead: Double, high: Double = 18.75, minimum: Double = 10,
               active: Bool = true, recovering: Bool = false, limited: Bool = false) -> Double {
@@ -885,7 +904,7 @@ final class YlDashResourceLoaderTests: XCTestCase {
     XCTAssertEqual(fill(16.625, 15.625), 16.625)
     XCTAssertEqual(fill(18.75, 16.5), 13.625)
     XCTAssertEqual(fill(18.75, 16.625), 16.625)
-    XCTAssertEqual(fill(13.625, 16.75), 16.625)
+    XCTAssertEqual(fill(13.625, 17.75), 16.625)
     XCTAssertEqual(fill(16.625, 12.625), 18.75)
     XCTAssertEqual(fill(13.625, 12.5), 18.75)
     XCTAssertEqual(fill(13.625, 0), 18.75)

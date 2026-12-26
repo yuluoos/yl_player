@@ -73,8 +73,10 @@ enum YlAvPlayerStatePolicy {
       let step = threshold + (wide ? 1 : 0)
       if coast >= minimum, step < high {
         let release = max(minimum, coast - 1)
-        // Skip the smaller target when the in-flight segment already
-        // carried us well past the threshold.
+        // A segment already in flight can finish just after the first
+        // high frame. Keep coasting through that overshoot, but preserve
+        // the normal one-second margin near the full target.
+        if wide, current == coast, ahead > coast, ahead < high - 1 { return coast }
         if ahead >= threshold + 1 || (current == step && ahead > release) { return step }
         if ahead >= threshold || (current == coast && ahead > coast) { return coast }
         return current == coast && ahead > release ? step : high
@@ -1032,6 +1034,14 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
     installItem(asset: asset, positionMs: positionMs)
   }
 
+  #if os(iOS)
+  private func canPaceHighVideo(size: CGSize) -> Bool {
+    desiredRate > 1 && desiredRate <= 1.5 && configuration.positionEventIntervalMs <= 250 &&
+      qualityConstraint == .unconstrained && videoSelection.fixedTrackId == nil &&
+      hlsResourceLoader?.refillVideoSize == size && hlsResourceLoader?.lastVodLossTime == nil
+  }
+  #endif
+
   @discardableResult
   private func updateHlsRecovery(_ item: AVPlayerItem) -> Bool {
     guard let loader = hlsResourceLoader, let minimum = loader.recoveryPeak,
@@ -1045,7 +1055,8 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
     return peak > 0
   }
 
-  private func updateForwardBuffer(_ item: AVPlayerItem, checkAhead: Bool = false) {
+  private func updateForwardBuffer(_ item: AVPlayerItem, checkAhead: Bool = false,
+                                   publishedHighFrame: Bool = false) {
     let recovering = updateHlsRecovery(item)
     let policy = effectiveConfiguration
     var target = policy.preferredForwardBufferDuration
@@ -1075,10 +1086,7 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
           let ahead = !measureAhead ? 0 : YlDashAutoRecoveryPolicy.contiguousAhead(position: item.currentTime().seconds,
             ranges: item.loadedTimeRanges.map { ($0.timeRangeValue.start.seconds, CMTimeRangeGetEnd($0.timeRangeValue).seconds) })
           #if os(iOS)
-          let highWithAudio = checkAhead && desiredRate > 1 && desiredRate <= 1.5 &&
-            configuration.positionEventIntervalMs <= 250 && qualityConstraint == .unconstrained &&
-            videoSelection.fixedTrackId == nil && hlsResourceLoader?.refillVideoSize == item.presentationSize &&
-            hlsResourceLoader?.lastVodLossTime == nil
+          let highWithAudio = checkAhead && (publishedHighFrame || canPaceHighVideo(size: item.presentationSize))
           if checkAhead {
             hlsResourceLoader?.noteHighReserve(seconds: highWithAudio ? ahead / Double(desiredRate) : 0)
           }
@@ -1574,6 +1582,17 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
       width: CVPixelBufferGetWidth(buffer), height: CVPixelBufferGetHeight(buffer),
       playing: active && playRequested && player.rate > 0 && pendingUserSeek == nil && pendingRuntimeResume == nil)
     framePublished = true
+    #if os(iOS)
+    // presentationSize can still describe the previous rendition on
+    // this tick. Use the frame just published, before the next periodic
+    // check lets another speculative segment start.
+    if geometryChanged, firstFrameSent, active, playRequested, pendingUserSeek == nil,
+       pendingRuntimeResume == nil, player.timeControlStatus == .playing, isAdaptiveHls,
+       let item = player.currentItem, let size = frameGeometry?.encodedSize,
+       canPaceHighVideo(size: size) {
+      updateForwardBuffer(item, checkAhead: true, publishedHighFrame: true)
+    }
+    #endif
     if !firstFrameSent {
       firstFrameSent = true
       if let item = player.currentItem { updateForwardBuffer(item) }

@@ -279,8 +279,13 @@ continuous buffer lets the player reduce prefetch and then raise the target
 in stages. When the threshold is at least three media seconds above the
 normal low watermark, playback can consume an extra second of reserve before
 audio and video refill together. A low reserve skips the intermediate step.
-When the buffer exceeds the refill threshold by at least a second, the
-player skips the smallest target to keep separate audio moving. Network
+On iOS, the first published high frame triggers a buffer check immediately.
+The frame size takes precedence on that tick because AVPlayer can still
+report the previous rendition. If a pending segment finishes during the
+longer coasting interval, the player keeps the smaller target until the
+normal refill boundary or until the buffer is within one second of the
+full target. When starting a new cycle with at least one second above the
+refill threshold, the player still skips the smallest target. Network
 recovery and explicit quality settings take precedence.
 
 On iOS, when the high rendition above is already visible, a slow full
