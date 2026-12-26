@@ -1,0 +1,348 @@
+{
+  "sourceHash": "a1078e89de9128445452c1a3e9b08cdeb197bd0beada5fb0d276947907c68774",
+  "base": "44c83cdb73feb6ba78d7887de02b5fc4c0ac333c",
+  "scope": "Controlled originals, QuickJS, Media3, owned video-only fMP4/HLS. No live channel access or protected output claim.",
+  "device": {
+    "model": "MiTV-MTTP0",
+    "api": 28,
+    "abi": "armeabi-v7a",
+    "build": "release",
+    "volume": 0
+  },
+  "archive": {
+    "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-original-scripts/archive.json",
+    "sha256": "bb08a33d663b16e53b4c82330f05a4c9e2113c054af71b9cd32342d3345257d5"
+  },
+  "failedBuild": "Gradle 9.1.0 below local Flutter minimum 9.3.1. Aligned with main example Gradle 9.5.0 and AGP 9.3.1.",
+  "inputs": [
+    {
+      "path": "packages/yl_player_source_resolver/test/support/controlled_contract.dart",
+      "sha256": "6826251aa05b098f932b586342ede4c94cba5e9cdc151db9310fc04429db2a25"
+    },
+    {
+      "path": "packages/yl_player_source_resolver/tool/generate_controlled_integration.py",
+      "sha256": "a7b8e789754635f81d4b81fecc006ee80d8970c3c5011508a8f50e367d06861e"
+    },
+    {
+      "path": "packages/yl_player_source_resolver/example/integration_test/controlled_media_handoff.dart",
+      "sha256": "1150a8d607ff7a455ba6c1b18edab0a4ec04b3125035317e7e720b19d29217ee"
+    },
+    {
+      "path": "packages/yl_player_source_resolver/example/lib/demo_server.dart",
+      "sha256": "e2267f20b93711744266dea5552a59a59d26558a6cf0ae0739ea6a431489701c"
+    },
+    {
+      "path": "packages/yl_player_source_resolver/example/assets/fixture-video.mp4",
+      "sha256": "a9746f24e997dac3bf466501c71935155f887aa160131b7ecd581f519933613c"
+    },
+    {
+      "path": "packages/yl_player_source_resolver/example/android/gradle/wrapper/gradle-wrapper.properties",
+      "sha256": "3de516f4f385c54420ea21dbaa8d928f9493f5c811f2f1cf5f2e2393e5bf9d51"
+    },
+    {
+      "path": "packages/yl_player_source_resolver/example/android/settings.gradle.kts",
+      "sha256": "b1ab3cfebee5987d1b900817d6b03075a74c8e40e8b0628d601a253b97869b7b"
+    }
+  ],
+  "passed": 36,
+  "required": 36,
+  "jobs": [
+    {
+      "id": "first",
+      "build": {
+        "apkSha256": "94844f10839ebfc43b30de817bac1d4ccd31ce81b7293d6dfcd4de1f27fe9565",
+        "native": {
+          "lib/armeabi-v7a/libapp.so": "57a43e9f0351dc429317af99a06801c8ea09a7dd98f4ef6e50bbef2844084312",
+          "lib/armeabi-v7a/libflutter.so": "d5e7b4070acc3aa661a44bcf12fe160a9c57a0d3b077b517d5a6bf9e422164ec",
+          "lib/armeabi-v7a/libyl_player_ffmpeg.so": "3594a2f03016e0acc5065575234aef70c9521938ccc171203fd564e18b4d142a",
+          "lib/armeabi-v7a/libyl_script_runtime.so": "a4b5cfc264204c97efe1b704d1bceba35bb17df2bc2f434bc1c906635fc99af0"
+        },
+        "originalsInApk": false
+      },
+      "contractSha256": "bc51b1832d30e2674d7e89081c23918d5511ddfc4b06986583c75a51c995ac93",
+      "controlSha256": "5f40520025feac7b25de3c349d8c317da1ac8f5a861b5cb230704cc7077a168e",
+      "adapterSha256": "6c8adb4ca5b06677b4bb9a6170f026eb6c40bfd8dcfc759278726d666f074f0f",
+      "cases": [
+        {
+          "id": "JS-01-negative",
+          "ok": true,
+          "ms": 418
+        },
+        {
+          "id": "JS-01-resolve",
+          "ok": true,
+          "ms": 187
+        },
+        {
+          "id": "JS-02-negative",
+          "ok": true,
+          "ms": 1050
+        },
+        {
+          "id": "JS-02-resolve",
+          "ok": true,
+          "ms": 920
+        },
+        {
+          "id": "JS-03-negative",
+          "ok": true,
+          "ms": 588
+        },
+        {
+          "id": "JS-03-resolve",
+          "ok": true,
+          "ms": 342
+        },
+        {
+          "id": "JS-04-negative",
+          "ok": true,
+          "ms": 356
+        },
+        {
+          "id": "JS-04-resolve",
+          "ok": true,
+          "ms": 186
+        },
+        {
+          "id": "JS-05-negative",
+          "ok": true,
+          "ms": 719
+        },
+        {
+          "id": "JS-05-resolve",
+          "ok": true,
+          "ms": 446
+        },
+        {
+          "id": "JS-06-negative",
+          "ok": true,
+          "ms": 388
+        },
+        {
+          "id": "JS-06-resolve",
+          "ok": true,
+          "ms": 201
+        },
+        {
+          "id": "JS-07-negative",
+          "ok": true,
+          "ms": 970
+        },
+        {
+          "id": "JS-07-resolve",
+          "ok": true,
+          "ms": 882
+        },
+        {
+          "id": "JS-08-negative",
+          "ok": true,
+          "ms": 390
+        },
+        {
+          "id": "JS-08-resolve",
+          "ok": true,
+          "ms": 200
+        },
+        {
+          "id": "JS-09-negative",
+          "ok": true,
+          "ms": 284
+        },
+        {
+          "id": "JS-09-resolve",
+          "ok": true,
+          "ms": 192
+        },
+        {
+          "id": "JS-01-video",
+          "ok": true,
+          "ms": 2328,
+          "requests": 5,
+          "checkedHeaders": 0,
+          "width": 320.0,
+          "height": 180.0,
+          "positionMs": 541,
+          "frames": 1
+        },
+        {
+          "id": "JS-02-video",
+          "ok": true,
+          "ms": 2119,
+          "requests": 5,
+          "checkedHeaders": 0,
+          "width": 320.0,
+          "height": 180.0,
+          "positionMs": 663,
+          "frames": 1
+        },
+        {
+          "id": "JS-03-video",
+          "ok": true,
+          "ms": 1881,
+          "requests": 5,
+          "checkedHeaders": 0,
+          "width": 320.0,
+          "height": 180.0,
+          "positionMs": 625,
+          "frames": 1
+        },
+        {
+          "id": "JS-04-video",
+          "ok": true,
+          "ms": 1734,
+          "requests": 5,
+          "checkedHeaders": 0,
+          "width": 320.0,
+          "height": 180.0,
+          "positionMs": 655,
+          "frames": 1
+        },
+        {
+          "id": "JS-05-video",
+          "ok": true,
+          "ms": 1802,
+          "requests": 5,
+          "checkedHeaders": 6,
+          "width": 320.0,
+          "height": 180.0,
+          "positionMs": 607,
+          "frames": 1
+        },
+        {
+          "id": "JS-06-video",
+          "ok": true,
+          "ms": 1704,
+          "requests": 5,
+          "checkedHeaders": 0,
+          "width": 320.0,
+          "height": 180.0,
+          "positionMs": 591,
+          "frames": 1
+        },
+        {
+          "id": "JS-07-video",
+          "ok": true,
+          "ms": 2069,
+          "requests": 5,
+          "checkedHeaders": 6,
+          "width": 320.0,
+          "height": 180.0,
+          "positionMs": 661,
+          "frames": 1
+        },
+        {
+          "id": "JS-08-video",
+          "ok": true,
+          "ms": 1694,
+          "requests": 5,
+          "checkedHeaders": 0,
+          "width": 320.0,
+          "height": 180.0,
+          "positionMs": 613,
+          "frames": 1
+        },
+        {
+          "id": "JS-09-video",
+          "ok": true,
+          "ms": 1693,
+          "requests": 5,
+          "checkedHeaders": 0,
+          "width": 320.0,
+          "height": 180.0,
+          "positionMs": 676,
+          "frames": 1
+        }
+      ],
+      "cleanup": {
+        "packageAbsent": true,
+        "controlRemoved": true
+      }
+    },
+    {
+      "id": "aborted-setup",
+      "build": {
+        "apkSha256": "3f3e9b2645801918aafd1fe830857f8915b9db20069f788bdae342bf06989e46",
+        "native": {
+          "lib/armeabi-v7a/libapp.so": "3c34873256b96bf0e371d3324937329cfe1734630095f12915099696e67b1bc5",
+          "lib/armeabi-v7a/libflutter.so": "d5e7b4070acc3aa661a44bcf12fe160a9c57a0d3b077b517d5a6bf9e422164ec",
+          "lib/armeabi-v7a/libyl_player_ffmpeg.so": "3594a2f03016e0acc5065575234aef70c9521938ccc171203fd564e18b4d142a",
+          "lib/armeabi-v7a/libyl_script_runtime.so": "a4b5cfc264204c97efe1b704d1bceba35bb17df2bc2f434bc1c906635fc99af0"
+        },
+        "originalsInApk": false
+      },
+      "reason": "A case count edit also changed the control IP. Manually force-stopped before hash verification or test start. The process-exit monitor reported crash. No original embedded. No evidence that the attempted connection succeeded.",
+      "cases": [],
+      "cleanup": {
+        "packageAbsent": true,
+        "controlRemoved": true
+      }
+    },
+    {
+      "id": "corrected",
+      "build": {
+        "apkSha256": "72bbcd8043d0500f6cfa3fed7ee372343c14c33efdcb844e2d93653a62b7b1a1",
+        "native": {
+          "lib/armeabi-v7a/libapp.so": "a1bbe9fdce801f4a89ec148e0aae3c9aa52b8b4ea29c58133b28ce76c0928b0d",
+          "lib/armeabi-v7a/libflutter.so": "d5e7b4070acc3aa661a44bcf12fe160a9c57a0d3b077b517d5a6bf9e422164ec",
+          "lib/armeabi-v7a/libyl_player_ffmpeg.so": "3594a2f03016e0acc5065575234aef70c9521938ccc171203fd564e18b4d142a",
+          "lib/armeabi-v7a/libyl_script_runtime.so": "a4b5cfc264204c97efe1b704d1bceba35bb17df2bc2f434bc1c906635fc99af0"
+        },
+        "originalsInApk": false
+      },
+      "contractSha256": "6826251aa05b098f932b586342ede4c94cba5e9cdc151db9310fc04429db2a25",
+      "controlSha256": "eb3e5e88d82413b3449961f04dee3243e44d5ed9f0ad01f27edaf460373b78cd",
+      "adapterSha256": "69392aeb17f09a147e484b6c95ca33f1981cec396c68a448bad64d2ebc4a6b79",
+      "cases": [
+        {
+          "id": "JS-01-late",
+          "ok": true,
+          "ms": 337
+        },
+        {
+          "id": "JS-02-late",
+          "ok": true,
+          "ms": 1284
+        },
+        {
+          "id": "JS-03-late",
+          "ok": true,
+          "ms": 520
+        },
+        {
+          "id": "JS-04-late",
+          "ok": true,
+          "ms": 271
+        },
+        {
+          "id": "JS-05-late",
+          "ok": true,
+          "ms": 614
+        },
+        {
+          "id": "JS-06-late",
+          "ok": true,
+          "ms": 278
+        },
+        {
+          "id": "JS-07-late",
+          "ok": true,
+          "ms": 925
+        },
+        {
+          "id": "JS-08-late",
+          "ok": true,
+          "ms": 286
+        },
+        {
+          "id": "JS-09-late",
+          "ok": true,
+          "ms": 214
+        }
+      ],
+      "cleanup": {
+        "packageAbsent": true,
+        "controlRemoved": true
+      }
+    }
+  ]
+}

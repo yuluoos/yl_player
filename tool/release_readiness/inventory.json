@@ -3872,11 +3872,6 @@
       "sha256": "dba902f276501999b4ba4cca381e3fdea7d09769dee1f31a7df6fbdd6a24b91e",
       "kind": "acceptance"
     },
-    "android-err-01-hls-cycle-1221": {
-      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-hls-recovery/acceptance/android-err-01.json",
-      "sha256": "160f26fdccae89ecdab53c5f5eefa0f57bf3816987a5c073e760cb74c7244113",
-      "kind": "acceptance"
-    },
     "ios-err-01-hls-cycle-1221": {
       "path": "docs/superpowers/reports/evidence/2026-12-21-ios-hls-recovery/acceptance/ios-err-01.json",
       "sha256": "0d15ddd8e40f3d23644b879c6d58882e274f3c4137b1db8deb6ace77a6494b84",
@@ -5656,6 +5651,11 @@
       "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-public-rtmps/acceptance/android-cap-rtmp.json",
       "sha256": "87742672a110d8ad651f94bbf281451357185d3e73c74346fc533469f0e08c57",
       "kind": "acceptance"
+    },
+    "android-cap-js-mitv-originals-1226": {
+      "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-original-scripts/android-cap-js.json",
+      "sha256": "9e3485b07549e6bc2f0826c59c850e22d7bd2a9f946104e657467b835660e0ff",
+      "kind": "acceptance"
     }
   },
   "rows": [
@@ -6167,7 +6167,7 @@
       "requirement": "CAP-JS",
       "platform": "android",
       "implementation": "implemented",
-      "verification": "external_missing",
+      "verification": "passed",
       "evidence": [
         "p05",
         "remaining-acceptance-20261026",
@@ -6182,10 +6182,11 @@
         "android-cph2065-sweep-20261203",
         "android-cph2065-external-inputs-20261203",
         "resolver-gate-20261220",
-        "resolver-gate-evidence-20261220"
+        "resolver-gate-evidence-20261220",
+        "android-cap-js-mitv-originals-1226"
       ],
-      "acceptance": null,
-      "nextAction": "supply-nine-hash-matched-originals-after-project-and-consumer-search"
+      "acceptance": "android-cap-js-mitv-originals-1226",
+      "nextAction": "retain-source-bound-acceptance"
     },
     {
       "requirement": "CAP-JS",

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -200,6 +201,78 @@ void registerControlledContracts(Map<String, String> base64Sources) {
     expect(encrypted.length, 32);
   });
   for (final entry in frozenScripts.entries) {
+    test('${entry.key} missing parameters and late cancelled reply', () async {
+      final raw = base64Decode(base64Sources[entry.key]!);
+      expect(sha256.convert(raw).toString(), entry.value.$3);
+      final source = controlledScriptSource(entry.key, utf8.decode(raw));
+      final resolver = YlScriptResolver();
+      addTearDown(resolver.dispose);
+      // Some scripts supply a default channel. A missing id must either
+      // resolve safely or give a redacted, bounded script failure.
+      await withScriptHttpFixture(
+        (uri, method, headers, body) async =>
+            fixtureResponse(entry.key, headers),
+        () async {
+          try {
+            final result = await resolver.resolveSource(source).result;
+            expect(result.uri.host.isNotEmpty, isTrue);
+          } on YlScriptException catch (error) {
+            expect(error.code.startsWith('script.'), isTrue);
+            expect(error.code == 'script.timeout', isFalse);
+            expect(error.toString().contains('http'), isFalse);
+          }
+        },
+      );
+
+      // JS-09 has no HTTP call in main. Hold the source download instead.
+      final entered = Completer<void>();
+      final release = Completer<void>();
+      final old = withScriptHttpFixture(
+        (uri, method, headers, body) async {
+          entered.complete();
+          await release.future;
+          return entry.key == 'JS-09'
+              ? ScriptHttpReply(200, raw)
+              : fixtureResponse(entry.key, headers);
+        },
+        () => entry.key == 'JS-09'
+            ? resolver.resolve(
+                YlScriptReference(
+                  scriptUri: Uri.parse('https://fixture.invalid/script.js'),
+                  parameters: entry.value.$2,
+                ),
+              )
+            : resolver.resolveSource(source, parameters: entry.value.$2),
+      );
+      final cancelled = expectLater(
+        old.result,
+        throwsA(
+          isA<YlScriptException>().having(
+            (e) => e.code,
+            'code',
+            'script.cancelled',
+          ),
+        ),
+      );
+      try {
+        await entered.future.timeout(const Duration(seconds: 5));
+        final cleanup = old.cancel();
+        final current = withScriptHttpFixture(
+          (uri, method, headers, body) async =>
+              fixtureResponse(entry.key, headers),
+          () => resolver.resolveSource(source, parameters: entry.value.$2),
+        );
+        final result = await current.result;
+        expect(result.uri.host.isNotEmpty, isTrue);
+        expect(current.diagnosticId == old.diagnosticId, isFalse);
+        release.complete();
+        await cleanup.timeout(const Duration(seconds: 5));
+        await cancelled;
+        expect(identical(await current.result, result), isTrue);
+      } finally {
+        if (!release.isCompleted) release.complete();
+      }
+    });
     test(
       '${entry.key} controlled failures malformed input timeout cancellation',
       () async {
