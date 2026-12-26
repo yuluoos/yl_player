@@ -8,8 +8,14 @@ import UIKit
 
 enum YlAvPlayerStatePolicy {
   static func hlsRecoveryPeak(rate: Float, minimum: Double, lastLoss: TimeInterval?, now: TimeInterval) -> Double {
-    guard rate > 1, let lastLoss, now >= lastLoss, now - lastLoss < 6 else { return 0 }
+    guard rate > 1, YlHlsMediaProxy.recoveringVideo(lastLoss: lastLoss, now: now) else { return 0 }
     return minimum
+  }
+
+  // Give adaptive selection a short observation window before expanding
+  // the speed reserve. Keep the full recovery target after a video loss.
+  static func hlsOpeningTarget(_ target: Double, position: Double, rate: Float) -> Double {
+    rate > 1 && position >= 0 && position < 1.5 ? min(target, 4) : target
   }
 
   // Leave a one-second margin for segment boundaries. After filling, consume
@@ -1009,6 +1015,10 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
             ranges: item.loadedTimeRanges.map { ($0.timeRangeValue.start.seconds, CMTimeRangeGetEnd($0.timeRangeValue).seconds) })
           target = YlAvPlayerStatePolicy.hlsRefillTarget(high: target, minimum: policy.preferredForwardBufferDuration,
             current: item.preferredForwardBufferDuration, ahead: ahead, recovering: recovering)
+        }
+        if firstFrameSent, !recovering, hlsResourceLoader?.recoveryPeak != nil,
+           qualityConstraint == .unconstrained, videoSelection.fixedTrackId == nil {
+          target = YlAvPlayerStatePolicy.hlsOpeningTarget(target, position: item.currentTime().seconds, rate: desiredRate)
         }
       } else {
         target = min(target, 2)

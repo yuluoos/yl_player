@@ -1,0 +1,118 @@
+[
+  {
+    "version": "l",
+    "track": "audio",
+    "secondReaderMs": 50,
+    "outage": false,
+    "bytesPerReader": 8591,
+    "bodyBytes": 17182,
+    "startsMs": [
+      0,
+      39
+    ]
+  },
+  {
+    "version": "o",
+    "track": "audio",
+    "secondReaderMs": 50,
+    "outage": false,
+    "bytesPerReader": 8591,
+    "bodyBytes": 8591,
+    "startsMs": [
+      0
+    ]
+  },
+  {
+    "version": "l",
+    "track": "video",
+    "secondReaderMs": 50,
+    "outage": false,
+    "bytesPerReader": 23935,
+    "bodyBytes": 47870,
+    "startsMs": [
+      0,
+      48
+    ]
+  },
+  {
+    "version": "o",
+    "track": "video",
+    "secondReaderMs": 50,
+    "outage": false,
+    "bytesPerReader": 23935,
+    "bodyBytes": 23935,
+    "startsMs": [
+      0
+    ]
+  },
+  {
+    "version": "l",
+    "track": "audio",
+    "secondReaderMs": 1900,
+    "outage": true,
+    "bytesPerReader": 8591,
+    "bodyBytes": 17182,
+    "startsMs": [
+      0,
+      3,
+      4,
+      540,
+      541,
+      542,
+      1611,
+      1898
+    ]
+  },
+  {
+    "version": "o",
+    "track": "audio",
+    "secondReaderMs": 1900,
+    "outage": true,
+    "bytesPerReader": 8591,
+    "bodyBytes": 8591,
+    "startsMs": [
+      0,
+      2,
+      3,
+      541,
+      543,
+      544,
+      2144
+    ]
+  },
+  {
+    "version": "l",
+    "track": "video",
+    "secondReaderMs": 1900,
+    "outage": true,
+    "bytesPerReader": 23935,
+    "bodyBytes": 47870,
+    "startsMs": [
+      0,
+      4,
+      6,
+      549,
+      550,
+      553,
+      1621,
+      1945
+    ]
+  },
+  {
+    "version": "o",
+    "track": "video",
+    "secondReaderMs": 1900,
+    "outage": true,
+    "bytesPerReader": 23935,
+    "bodyBytes": 23935,
+    "startsMs": [
+      0,
+      2,
+      3,
+      538,
+      539,
+      539,
+      2140
+    ]
+  }
+]
