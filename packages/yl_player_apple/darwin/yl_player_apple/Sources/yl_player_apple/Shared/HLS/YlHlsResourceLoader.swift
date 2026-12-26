@@ -222,6 +222,7 @@ final class YlHlsResourceLoader: NSObject, AVAssetResourceLoaderDelegate {
   #if DEBUG
   var diagnosticProxySnapshot: [String: Double] { mediaProxy.diagnosticSnapshot }
   #endif
+  private var alternateAudioPlaylists = Set<String>()
   private var lowestVideoPeak: Double?
   var recoveryPeak: Double? { stateLock.withLock { lowestVideoPeak } }
   var lastVodLossTime: TimeInterval? { mediaProxy.lastVodLossTime }
@@ -445,17 +446,39 @@ final class YlHlsResourceLoader: NSObject, AVAssetResourceLoaderDelegate {
       })
   }
 
-  // Restrict temporary quality advice to masters with multiple declared
-  // video rates. Ignore commas inside quoted attributes such as CODECS.
+  // HLS quoted strings can include commas, but never embedded quotes.
+  private static func attributes(_ list: Substring) -> [Substring]? {
+    var quoted = false
+    let fields = list.split { character in
+      if character == "\"" { quoted.toggle() }
+      return !quoted && character == ","
+    }
+    return quoted ? nil : fields
+  }
+
+  // Match the original playlist URL, including its query, before following
+  // redirects. A shared audio track is independent of the video ladder.
+  static func alternateAudioURLs(_ data: Data, baseURL: URL) -> Set<String> {
+    guard let text = String(data: data, encoding: .utf8) else { return [] }
+    let prefix = "#EXT-X-MEDIA:"
+    var urls = Set<String>()
+    for line in text.split(whereSeparator: { $0.isNewline }) where line.hasPrefix(prefix) {
+      guard let fields = attributes(line.dropFirst(prefix.count)), fields.contains("TYPE=AUDIO"),
+            let uri = fields.first(where: { $0.hasPrefix("URI=\"") && $0.hasSuffix("\"") }),
+            uri.count > 6, let url = URL(string: String(uri.dropFirst(5).dropLast()), relativeTo: baseURL)
+        else { continue }
+      urls.insert(url.absoluteURL.absoluteString)
+    }
+    return urls
+  }
+
+  // Restrict temporary quality advice to masters with multiple declared video rates.
   static func lowestVideoBandwidth(_ data: Data) -> Double? {
     guard let text = String(data: data, encoding: .utf8) else { return nil }
     let prefix = "#EXT-X-STREAM-INF:"
     var rates = Set<Int>()
     for line in text.split(whereSeparator: { $0.isNewline }) where line.hasPrefix(prefix) {
-      let parts = line.dropFirst(prefix.count).split(separator: "\"", omittingEmptySubsequences: false)
-      guard !parts.count.isMultiple(of: 2) else { return nil }
-      let fields = stride(from: 0, to: parts.count, by: 2).map { parts[$0] }
-        .joined(separator: "_").split(separator: ",")
+      guard let fields = attributes(line.dropFirst(prefix.count)) else { return nil }
       let values = fields.filter { $0.hasPrefix("BANDWIDTH=") }
       guard let resolution = fields.first(where: { $0.hasPrefix("RESOLUTION=") }) else { return nil }
       let size = resolution.dropFirst("RESOLUTION=".count).split(separator: "x", omittingEmptySubsequences: false)
@@ -549,9 +572,11 @@ final class YlHlsResourceLoader: NSObject, AVAssetResourceLoaderDelegate {
       } else if let master = directMaster {
         let rewritten = try YlHlsManifestRewriter.rewrite(data: master, baseURL: originURL)
         let lowest = Self.lowestVideoBandwidth(master)
+        let audio = Self.alternateAudioURLs(master, baseURL: originURL)
         try stateLock.withLock {
           guard !cancelled else { throw Self.cancelledError() }
           lowestVideoPeak = lowest
+          alternateAudioPlaylists = audio
           cachedResponses["false:\(originURL.absoluteString)"] = Self.virtualResponse(rewritten)
         }
       } else {
@@ -952,11 +977,14 @@ extension YlHlsResourceLoader: URLSessionDataDelegate, URLSessionTaskDelegate {
         finish(task: task, result: .success(Self.virtualResponse(record.manifestData)))
         return
       }
+      let audio = stateLock.withLock { alternateAudioPlaylists.contains(record.cacheKey) }
       let rewritten = try YlHlsManifestRewriter.rewrite(
         data: record.manifestData,
         baseURL: record.destinationURL,
         credentialsStripped: record.credentialsStripped,
-        mediaURL: { [mediaProxy] in try mediaProxy.proxyURL(for: $0, credentialsStripped: record.credentialsStripped) }
+        mediaURL: { [mediaProxy] in
+          try mediaProxy.proxyURL(for: $0, credentialsStripped: record.credentialsStripped, alternateAudio: audio)
+        }
       )
       let response = record.response
       finish(task: task, result: .success(CachedResponse(

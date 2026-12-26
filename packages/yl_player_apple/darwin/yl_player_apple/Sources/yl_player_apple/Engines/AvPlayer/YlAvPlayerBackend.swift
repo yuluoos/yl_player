@@ -14,8 +14,13 @@ enum YlAvPlayerStatePolicy {
 
   // Leave a one-second margin for segment boundaries. After filling, consume
   // a third of the reserve before refilling instead of chasing every tick.
-  static func hlsRefillTarget(high: Double, minimum: Double, current: Double, ahead: Double) -> Double {
+  static func hlsRefillTarget(high: Double, minimum: Double, current: Double, ahead: Double,
+                              recovering: Bool = false) -> Double {
     let low = max(minimum, high * 2 / 3)
+    // Stay at the normal refill threshold during a temporary downgrade.
+    // Going below it can make the player reopen the interrupted segment
+    // when the peak restriction expires.
+    if recovering { return min(high, low) }
     guard low < high - 1 else { return high }
     return ahead >= high - 1 || (current == low && ahead > low) ? low : high
   }
@@ -968,19 +973,21 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
     installItem(asset: asset, positionMs: positionMs)
   }
 
-  private func updateHlsRecovery(_ item: AVPlayerItem) {
+  @discardableResult
+  private func updateHlsRecovery(_ item: AVPlayerItem) -> Bool {
     guard let loader = hlsResourceLoader, let minimum = loader.recoveryPeak,
           qualityConstraint == .unconstrained, videoSelection.fixedTrackId == nil,
-          effectiveConfiguration.bufferMode == "automatic" else { return }
+          effectiveConfiguration.bufferMode == "automatic" else { return false }
     // An interrupted high rendition can otherwise be requested repeatedly
     // across a switch. Let AVPlayer pick freely again once the loss expires.
     let peak = YlAvPlayerStatePolicy.hlsRecoveryPeak(rate: desiredRate, minimum: minimum,
       lastLoss: loader.lastVodLossTime, now: ProcessInfo.processInfo.systemUptime)
     if item.preferredPeakBitRate != peak { item.preferredPeakBitRate = peak }
+    return peak > 0
   }
 
   private func updateForwardBuffer(_ item: AVPlayerItem, checkAhead: Bool = false) {
-    updateHlsRecovery(item)
+    let recovering = updateHlsRecovery(item)
     let policy = effectiveConfiguration
     var target = policy.preferredForwardBufferDuration
     if policy.bufferMode == "automatic", policy.maxBufferBytes == nil,
@@ -997,11 +1004,11 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
       if firstFrameSent || (item === player.currentItem && player.timeControlStatus == .playing && item.presentationSize == .zero) {
         target = min(PlayerConfiguration.smoothBufferSeconds,
           max(target, readWindow) * max(1, Double(desiredRate)))
-        if checkAhead {
-          let ahead = YlDashAutoRecoveryPolicy.contiguousAhead(position: item.currentTime().seconds,
+        if checkAhead || recovering {
+          let ahead = recovering ? 0 : YlDashAutoRecoveryPolicy.contiguousAhead(position: item.currentTime().seconds,
             ranges: item.loadedTimeRanges.map { ($0.timeRangeValue.start.seconds, CMTimeRangeGetEnd($0.timeRangeValue).seconds) })
           target = YlAvPlayerStatePolicy.hlsRefillTarget(high: target, minimum: policy.preferredForwardBufferDuration,
-            current: item.preferredForwardBufferDuration, ahead: ahead)
+            current: item.preferredForwardBufferDuration, ahead: ahead, recovering: recovering)
         }
       } else {
         target = min(target, 2)

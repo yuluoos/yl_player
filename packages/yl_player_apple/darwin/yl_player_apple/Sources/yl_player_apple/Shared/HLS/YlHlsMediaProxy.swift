@@ -53,6 +53,7 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
     var redirectCount: Int { requestContext?.redirectsFollowed ?? 0 }
     var credentialsStripped: Bool { requestContext?.credentialsAllowed != true }
     var resourceKey = ""
+    var alternateAudio = false
     var responseStarted = false
     var usesChunkedTransfer = false
     var pendingSends = 0
@@ -134,6 +135,9 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
   private let headerPolicy: YlHlsHeaderPolicy
   private let configuration: YlNetworkConfiguration
   private let resumeVod: Bool
+  // Remember only retry timing for the last interrupted audio URL. No
+  // media bytes or HTTP responses are shared between AVPlayer requests.
+  private var audioRetry: (key: String, deadline: TimeInterval)?
   private var lastVodLoss: TimeInterval?
   var lastVodLossTime: TimeInterval? { lock.withLock { lastVodLoss } }
   private let listener: NWListener
@@ -226,7 +230,7 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
     }
   }
 
-  func proxyURL(for destination: URL, credentialsStripped: Bool = false) throws -> URL {
+  func proxyURL(for destination: URL, credentialsStripped: Bool = false, alternateAudio: Bool = false) throws -> URL {
     guard let scheme = destination.scheme?.lowercased(),
           (scheme == "http" || scheme == "https"),
           destination.host?.isEmpty == false else {
@@ -250,7 +254,10 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
     components.scheme = "http"
     components.host = "127.0.0.1"
     components.port = Int(port.rawValue)
-    if credentialsStripped { components.queryItems = [URLQueryItem(name: "credentialsStripped", value: "1")] }
+    var flags = [URLQueryItem]()
+    if credentialsStripped { flags.append(URLQueryItem(name: "credentialsStripped", value: "1")) }
+    if resumeVod && alternateAudio { flags.append(URLQueryItem(name: "audio", value: "1")) }
+    if !flags.isEmpty { components.queryItems = flags }
     components.path = "/\(accessToken)/\(Self.encode(destination))/\(resourceName(for: destination))"
     guard let url = components.url else {
       throw NativePlayerError(
@@ -385,6 +392,9 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
     let range = incomingHeaders["range"]
     let method = String(requestParts[0])
     let resourceKey = destination.absoluteString
+    let audio = resumeVod && URLComponents(string: requestTarget)?.queryItems?.contains {
+      $0.name == "audio" && $0.value == "1"
+    } == true
     let stripped = Self.inheritsCredentialStripping(fromRequestTarget: requestTarget) || !headerPolicy.isSourceOrigin(destination) || credentialContext.isStripped(resourceKey)
     if stripped { credentialContext.strip(resourceKey) }
     let request = makeRequest(destination: destination, range: range, method: method, credentialsStripped: stripped)
@@ -416,6 +426,7 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
       )
       taskRecords[task.taskIdentifier]?.requestContext = headerPolicy.requestContext(for: destination, credentialsStripped: stripped)
       taskRecords[task.taskIdentifier]?.resourceKey = resourceKey
+      taskRecords[task.taskIdentifier]?.alternateAudio = audio
       connectionTasks[ObjectIdentifier(connection)] = task
       #if DEBUG
       if let diagnosticTrace {
@@ -427,7 +438,20 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
       diagnosticCounters["admittedRequests", default: 0] += 1
       diagnosticCounters["lastAdmissionUptime"] = ProcessInfo.processInfo.systemUptime
       #endif
-      task.resume()
+      if audio, method == "GET", range == nil || range == "bytes=0-",
+         let retry = audioRetry, retry.key == resourceKey,
+         retry.deadline > ProcessInfo.processInfo.systemUptime {
+        let remaining = max(0, retry.deadline - ProcessInfo.processInfo.systemUptime)
+        queue.asyncAfter(deadline: .now() + remaining) { [weak self, weak task] in
+          guard let self, let task else { return }
+          self.lock.withLock {
+            guard !self.cancelled, self.taskRecords[task.taskIdentifier] != nil else { return }
+            task.resume()
+          }
+        }
+      } else {
+        task.resume()
+      }
       return true
     }
     if !admitted { close(connection) }
@@ -731,12 +755,21 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
       #endif
       record.upstreamFinished = true
       record.upstreamError = error
+      if error == nil, record.alternateAudio, record.method == "GET", record.httpStatus == 200,
+         audioRetry?.key == record.resourceKey {
+        audioRetry = nil
+      }
       if let error, record.reportedFailure == nil {
         // Headerless retries and validated suffixes already have their own
         // recovery path. Switching in parallel can start a second transfer.
         if resumeVod, record.method == "GET", record.httpStatus == 200,
            record.delivered > 0, record.resume == nil, YlManagedRequestPolicy.isTransient(error) {
-          lastVodLoss = ProcessInfo.processInfo.systemUptime
+          let now = ProcessInfo.processInfo.systemUptime
+          if record.alternateAudio {
+            noteAudioInterruption(record, now: now)
+          } else {
+            lastVodLoss = now
+          }
         }
         let failure = YlNetworkByteSource.transportError(error)
         upstreamDiagnostics.record(failure, resource: record.resourceKey, httpStatus: record.httpStatus)
@@ -748,6 +781,19 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
     }
     guard let (record, error) = outcome else { return }
     finishProxyResponse(record, error: error)
+  }
+
+  // Called under lock. AVPlayer can immediately reopen a failed audio
+  // segment several times across a video switch. Apply the network policy
+  // only to the same full GET and bound the wait to one second.
+  private func noteAudioInterruption(_ record: TaskRecord, now: TimeInterval) {
+    guard configuration.maxRetries > 0, record.redirectCount == 0,
+          record.range == nil || record.range == "bytes=0-" else { return }
+    let repeated = audioRetry.map { $0.key == record.resourceKey && now < $0.deadline + 1 } ?? false
+    let attempt = repeated && configuration.maxRetries > 1 ? 2 : 1
+    if let delay = YlManagedRequestPolicy().retryDelay(attempt: attempt, configuration: configuration, retryAfter: nil) {
+      audioRetry = (record.resourceKey, now + Double(min(delay, 1_000)) / 1_000)
+    }
   }
 
   static func inheritsCredentialStripping(fromRequestTarget target: String) -> Bool {

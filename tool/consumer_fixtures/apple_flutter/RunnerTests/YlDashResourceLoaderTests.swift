@@ -45,6 +45,7 @@ private final class DashLoadingRequest: YlHlsLoadingRequest {
   var contentLength: Int64 = 0
   var rangeSupported = false
   var finishCount = 0
+  var finished: XCTestExpectation?
   var redirectRequest: URLRequest?
   init(_ url: URL) { self.url = url }
   func setContentInformation(contentType: String?, contentLength: Int64, byteRangeAccessSupported: Bool) {
@@ -52,8 +53,8 @@ private final class DashLoadingRequest: YlHlsLoadingRequest {
   }
   func redirect(to request: URLRequest) { redirectRequest = request }
   func respond(with data: Data) { received.append(data) }
-  func finishLoading() { finishCount += 1 }
-  func finishLoading(with error: NativePlayerError) { self.error = error; finishCount += 1 }
+  func finishLoading() { finishCount += 1; finished?.fulfill() }
+  func finishLoading(with error: NativePlayerError) { self.error = error; finishLoading() }
 }
 
 // Experimental policy for the owned 320/640 fixture only. No production hook.
@@ -397,6 +398,83 @@ private struct AbrDiagnosticFaultGate {
 }
 
 final class YlDashResourceLoaderTests: XCTestCase {
+  func testFastHlsLimitsPrefetchOnlyAtSwitchBoundaries() {
+    func target(_ current: Double, ahead: Double, recovering: Bool, high: Double = 18.75) -> Double {
+      YlAvPlayerStatePolicy.hlsRefillTarget(high: high, minimum: 10, current: current,
+        ahead: ahead, recovering: recovering)
+    }
+    XCTAssertEqual(target(18.75, ahead: 12, recovering: true), 12.5)
+    XCTAssertEqual(target(12.5, ahead: 18, recovering: true), 12.5)
+    XCTAssertEqual(target(12.5, ahead: 12, recovering: false), 18.75)
+    XCTAssertEqual(target(12.5, ahead: 18, recovering: false), 12.5)
+    XCTAssertEqual(target(10, ahead: 8, recovering: true, high: 8), 8)
+  }
+
+  func testVodAlternateAudioMatchesOnlyDeclaredRendition() throws {
+    let master = Data("""
+      #EXTM3U
+      #EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="a",NAME="one,two",URI="play.m3u8?id=a,b"
+      #EXT-X-MEDIA:NAME="TYPE=AUDIO",TYPE=SUBTITLES,URI="play.m3u8?id=s"
+      #EXT-X-MEDIA:TYPE=AUDIO,GROUP-ID="inband",NAME="x"
+      #EXT-X-STREAM-INF:BANDWIDTH=1200000,AUDIO="a"
+      play.m3u8?id=v
+      """.utf8)
+    XCTAssertEqual(YlHlsResourceLoader.alternateAudioURLs(master, baseURL: origin),
+      ["https://origin.test/root/play.m3u8?id=a,b"])
+    let config = DashLoaderProtocol.configuration {
+      $0.respond(Data("#EXTM3U\n#EXTINF:1,\nclip.m4s\n#EXT-X-ENDLIST".utf8))
+    }
+    let loader = try YlHlsResourceLoader(originURL: origin, headers: [:],
+      configuration: .init(map: [:]), sessionConfiguration: config, resumeVod: true)
+    defer { loader.cancelAll() }
+    try loader.preflight(cancellationToken: .init(), directMaster: master)
+    for id in ["a,b", "v", "s"] {
+      let url = try XCTUnwrap(URL(string: "play.m3u8?id=" + id, relativeTo: origin)?.absoluteURL)
+      let request = DashLoadingRequest(try YlHlsURLCodec.encode(url, kind: .manifest))
+      let done = expectation(description: "rewrote " + id)
+      request.finished = done
+      XCTAssertTrue(loader.startLoading(request))
+      wait(for: [done], timeout: 3)
+      XCTAssertNil(request.error)
+      let segment = try XCTUnwrap(String(decoding: request.received, as: UTF8.self)
+        .split(separator: "\n").first { $0.hasPrefix("http://") })
+      XCTAssertEqual(segment.hasSuffix("?audio=1"), id == "a,b")
+    }
+  }
+
+  func testVodAudioInterruptionPacesReopenWithoutDowngradingVideo() async throws {
+    let delivered = DispatchSemaphore(value: 0)
+    let server = try DashHTTPServer(beforeTruncation: { _ = delivered.wait(timeout: .now() + 5) })
+    defer { delivered.signal(); server.close() }
+    let audio = server.url("/shared.m4s?track=1")
+    let proxy = try YlHlsMediaProxy(originURL: audio, headers: [:],
+      configuration: .init(map: ["baseRetryDelayMs": 300]), resumeVod: true)
+    defer { proxy.cancelAll() }
+    let url = try proxy.proxyURL(for: audio, alternateAudio: true)
+    let first = Data(repeating: 0x11, count: 8192)
+    server.handler = { _ in (200, ["Content-Length": "16384", "Cache-Control": "no-store"], first) }
+    var count = 0
+    let start = ProcessInfo.processInfo.systemUptime
+    do {
+      let (bytes, _) = try await URLSession.shared.bytes(from: url)
+      for try await _ in bytes {
+        count += 1
+        if count == first.count { delivered.signal() }
+      }
+    } catch {
+      XCTAssertEqual((error as NSError).domain, NSURLErrorDomain)
+    }
+    XCTAssertEqual(count, first.count)
+    XCTAssertNil(proxy.lastVodLossTime)
+    let replacement = Data(repeating: 0x22, count: 16384)
+    server.handler = { _ in (200, ["Cache-Control": "no-store"], replacement) }
+    let (body, _) = try await URLSession.shared.data(from: url)
+    XCTAssertGreaterThanOrEqual(ProcessInfo.processInfo.systemUptime - start, 0.29)
+    XCTAssertEqual(body, replacement)
+    XCTAssertEqual(server.requests.map(\.path), ["/shared.m4s?track=1", "/shared.m4s?track=1"])
+    XCTAssertTrue(server.requests.allSatisfy { $0.headers["range"] == nil && $0.headers["if-range"] == nil })
+  }
+
   func testVodRecoveryAdvisesOnlyDistinctVideoRenditions() {
     func minimum(_ variants: [String]) -> Double? {
       let body = variants.enumerated().map { i, attrs in
