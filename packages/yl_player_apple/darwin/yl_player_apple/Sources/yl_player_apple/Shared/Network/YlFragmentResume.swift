@@ -70,7 +70,9 @@ struct YlFragmentResume {
     }
   }
 
-  init?(initial response: HTTPURLResponse, immutableVideo: Bool = false) {
+  enum ImmutableTrack { case video, audio }
+
+  init?(initial response: HTTPURLResponse, immutableTrack: ImmutableTrack? = nil) {
     guard response.value(forHTTPHeaderField: "Accept-Ranges")?.lowercased() == "bytes",
           let size = response.value(forHTTPHeaderField: "Content-Length").flatMap(Int64.init), size > 0,
           (response.value(forHTTPHeaderField: "Content-Encoding") ?? "identity").lowercased() == "identity",
@@ -81,12 +83,12 @@ struct YlFragmentResume {
       validator = .entityTag(tag)
     } else if let date = Self.strongDate(response) {
       validator = .lastModified(date)
-    } else if immutableVideo, response.statusCode == 200,
+    } else if immutableTrack != nil, response.statusCode == 200,
               response.value(forHTTPHeaderField: "ETag") == nil,
               response.value(forHTTPHeaderField: "Last-Modified") == nil,
               response.value(forHTTPHeaderField: "Content-Range") == nil,
               response.url?.pathExtension.lowercased() == "m4s",
-              response.mimeType == "video/mp4" {
+              response.mimeType == "video/mp4" || (immutableTrack == .audio && response.mimeType == "audio/mp4") {
       validator = .immutable
     } else {
       return nil

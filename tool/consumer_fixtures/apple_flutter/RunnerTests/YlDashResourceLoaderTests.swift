@@ -1133,7 +1133,7 @@ final class YlDashResourceLoaderTests: XCTestCase {
   #if os(iOS)
   func testVodImmutableVideoRequiresExplicitExactOrigin() throws {
     let url = try XCTUnwrap(URL(string: "https://vod.example.test/master.m3u8"))
-    let match = YlHlsMediaProxy.trustsImmutableVideo
+    let match = YlHlsMediaProxy.trustsImmutableOrigin
     XCTAssertTrue(match(url, ["https://VOD.example.test:443/"]))
     XCTAssertFalse(match(url, []))
     for value in ["http://vod.example.test", "https://example.test", "https://vod.example.test:8443",
@@ -1143,6 +1143,71 @@ final class YlDashResourceLoaderTests: XCTestCase {
     }
     let http = try XCTUnwrap(URL(string: "http://vod.example.test"))
     XCTAssertFalse(match(http, [http.absoluteString]))
+  }
+
+  func testVodImmutableFirstVideoAndTwoAudioLossesUseSeparatePrefixes() async throws {
+    try await checkTrackPrefixes(audioAllowed: true)
+  }
+
+  func testVodImmutableVideoPermissionDoesNotAuthorizeAudio() async throws {
+    try await checkTrackPrefixes(audioAllowed: false)
+  }
+
+  private func checkTrackPrefixes(audioAllowed: Bool) async throws {
+    let gate = DispatchSemaphore(value: 0)
+    let server = try DashHTTPServer(beforeTruncation: { _ = gate.wait(timeout: .now() + 4) })
+    defer { gate.signal(); server.close() }
+    let scope = try YlManagedBufferLedger(maxBytes: 1024 * 1024).makeScope(maxBytes: nil)
+    let origin = [server.url("/").absoluteString]
+    let proxy = try YlHlsMediaProxy(originURL: server.url("/master.m3u8"), headers: [:],
+      configuration: .init(map: ["baseRetryDelayMs": 10]), trafficScope: scope, resumeVod: true,
+      immutableVideoOrigins: origin, immutableAudioOrigins: audioAllowed ? origin : [])
+    defer { proxy.cancelAll() }
+    let video = try proxy.proxyURL(for: server.url("/video.m4s"))
+    let audio = try proxy.proxyURL(for: server.url("/audio.m4s"), alternateAudio: true)
+    let other = try proxy.proxyURL(for: server.url("/next.m4s"), alternateAudio: true)
+    let videoBody = Data(repeating: 0x51, count: 16384)
+    let audioBody = Data(repeating: 0x22, count: 16384)
+    let fresh = Data(repeating: 0x33, count: 16384)
+    let headers = ["Accept-Ranges": "bytes", "Content-Length": "16384", "Cache-Control": "no-store"]
+    func interrupt(_ url: URL, body: Data, type: String) async throws {
+      server.handler = { _ in
+        (200, headers.merging(["Content-Type": type]) { $1 }, body.prefix(8192))
+      }
+      var received = Data()
+      do {
+        let (stream, _) = try await URLSession.shared.bytes(from: url)
+        for try await byte in stream {
+          received.append(byte)
+          if received.count == 8192 { gate.signal() }
+        }
+      } catch {
+        XCTAssertEqual((error as NSError).domain, NSURLErrorDomain)
+      }
+      XCTAssertEqual(received, body.prefix(8192))
+    }
+    func reopen(_ url: URL, body: Data, allowed: Bool) async throws {
+      server.handler = { request in
+        if request.headers["range"] == nil { return (200, headers, fresh) }
+        return (206, ["Content-Range": "bytes 8192-16383/16384"], Data(body.suffix(8192)))
+      }
+      let (data, response) = try await URLSession.shared.data(from: url)
+      XCTAssertEqual((response as? HTTPURLResponse)?.statusCode, 200)
+      XCTAssertEqual(data, allowed ? body : fresh)
+      XCTAssertEqual(server.requests.last?.headers["range"], allowed ? "bytes=8192-16383" : nil)
+    }
+    try await interrupt(audio, body: audioBody, type: "audio/mp4")
+    XCTAssertNil(proxy.lastVodLossTime)
+    try await interrupt(video, body: videoBody, type: "video/mp4")
+    XCTAssertEqual(scope.ledger.snapshot.currentBytes, audioAllowed ? 32768 : 16384)
+    try await reopen(video, body: videoBody, allowed: true)
+    try await reopen(audio, body: audioBody, allowed: audioAllowed)
+    // Some origins use video/mp4 even for a separate audio rendition.
+    try await interrupt(other, body: audioBody, type: "video/mp4")
+    try await reopen(other, body: audioBody, allowed: audioAllowed)
+    XCTAssertEqual(server.requests.count, 6)
+    XCTAssertEqual(scope.networkBytesReceived, audioAllowed ? 49152 : 65536)
+    XCTAssertTrue(server.requests.allSatisfy { $0.headers["if-range"] == nil })
   }
 
   func testVodImmutableVideoResumesOnlyTheRepeatedLoss() async throws {
@@ -1169,7 +1234,7 @@ final class YlDashResourceLoaderTests: XCTestCase {
     server.handler = { _ in (200, headers, body.prefix(8192)) }
     let second = try proxy.proxyURL(for: server.url("/part-1.m4s"))
     for i in 0...1 {
-      let url = try proxy.proxyURL(for: server.url("/part-\(i).m4s"))
+      let url = try proxy.proxyURL(for: server.url(i == 0 ? "/warmup.ts" : "/part-1.m4s"))
       var received = Data()
       do {
         let (bytes, _) = try await URLSession.shared.bytes(from: url)
@@ -1224,15 +1289,18 @@ final class YlDashResourceLoaderTests: XCTestCase {
     }
     let fields = ["Content-Length": "16384", "Accept-Ranges": "bytes", "Content-Type": "video/mp4"]
     XCTAssertNil(YlFragmentResume(initial: reply(200, fields)))
-    let resume = try XCTUnwrap(YlFragmentResume(initial: reply(200, fields), immutableVideo: true))
+    let resume = try XCTUnwrap(YlFragmentResume(initial: reply(200, fields), immutableTrack: .video))
     XCTAssertNil(resume.ifRange)
+    let audio = reply(200, fields.merging(["Content-Type": "audio/mp4"]) { $1 })
+    XCTAssertNil(YlFragmentResume(initial: audio, immutableTrack: .video))
+    XCTAssertNotNil(YlFragmentResume(initial: audio, immutableTrack: .audio))
     let suffix = ["Content-Length": "8192", "Content-Range": "bytes 8192-16383/16384", "Content-Type": "video/mp4"]
     XCTAssertTrue(resume.accepts(reply(206, suffix), offset: 8192))
     XCTAssertFalse(resume.accepts(reply(200, fields), offset: 8192))
     XCTAssertFalse(resume.accepts(reply(206, suffix), offset: 8191))
     for change in [["ETag": "W/\"v2\""], ["Last-Modified": "invalid"], ["Content-Encoding": "gzip"],
                    ["Content-Range": "bytes 8192-16383/16385"]] {
-      XCTAssertNil(YlFragmentResume(initial: reply(200, fields.merging(change) { _, v in v }), immutableVideo: true))
+      XCTAssertNil(YlFragmentResume(initial: reply(200, fields.merging(change) { _, v in v }), immutableTrack: .video))
       XCTAssertFalse(resume.accepts(reply(206, suffix.merging(change) { _, v in v }), offset: 8192))
     }
     XCTAssertFalse(resume.accepts(reply(206, ["Content-Range": "bytes 8192-16383/16384"]), offset: 8192))
