@@ -8,8 +8,6 @@ import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.exoplayer.source.SampleStream
 import androidx.media3.exoplayer.source.WrappingMediaSource
 import androidx.media3.exoplayer.source.chunk.MediaChunk
-import androidx.media3.exoplayer.source.chunk.MediaChunkIterator
-import androidx.media3.exoplayer.trackselection.BaseTrackSelection
 import androidx.media3.exoplayer.trackselection.ExoTrackSelection
 import androidx.media3.exoplayer.trackselection.ForwardingTrackSelection
 import androidx.media3.exoplayer.upstream.Allocator
@@ -101,24 +99,11 @@ internal class YlHlsSwitchPeriod(val child: MediaPeriod, private val revision: (
         }
     }
 
-    // HlsChunkSource looks up the LAST queued variant in the NEW selection
-    // and only reevaluates multi-variant queues. Keep both indices addressable
-    // but exclude the high one unconditionally, including on load failure.
-    private class Limited(private val limit: ExoTrackSelection, positionUs: Long) :
-        BaseTrackSelection(limit.trackGroup, 0, 1) {
-        private val allowed = indexOf(limit.selectedIndexInTrackGroup)
+    private class Limited(limit: ExoTrackSelection, positionUs: Long) : YlPinnedVideoPair(limit) {
         // Retain at most one retry window plus a short segment. Include
         // the segment end in the bound so a long chunk cannot extend it.
         private val boundaryUs = positionUs + 3_000_000L
         private var trimming = true
-
-        override fun getSelectedIndex() = allowed
-        override fun getSelectionReason() = limit.selectionReason
-        override fun getSelectionData() = limit.selectionData
-        override fun isTrackExcluded(index: Int, nowMs: Long) = index != allowed
-        override fun excludeTrack(index: Int, exclusionDurationMs: Long) = false
-        override fun updateSelectedTrack(playbackPositionUs: Long, bufferedDurationUs: Long, availableDurationUs: Long,
-            queue: List<MediaChunk>, mediaChunkIterators: Array<MediaChunkIterator>) = Unit
 
         override fun evaluateQueueSize(playbackPositionUs: Long, queue: List<MediaChunk>): Int {
             if (!trimming) return queue.size

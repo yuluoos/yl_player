@@ -3,6 +3,7 @@ package dev.ylplayer.yl_player_android
 import android.os.Handler
 import android.os.Looper
 import androidx.media3.common.C
+import androidx.media3.common.Timeline
 import androidx.media3.decoder.DecoderInputBuffer
 import androidx.media3.exoplayer.FormatHolder
 import androidx.media3.exoplayer.source.MediaPeriod
@@ -17,6 +18,12 @@ import androidx.media3.exoplayer.upstream.Allocator
 // allocator, never an HTTP response or a cross-session media cache.
 @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 internal class YlDashAudioHandoff(source: MediaSource, private val revision: () -> Long) : WrappingMediaSource(source) {
+    private var timeline = Timeline.EMPTY
+    override fun onChildSourceInfoRefreshed(newTimeline: Timeline) {
+        timeline = newTimeline
+        super.onChildSourceInfoRefreshed(newTimeline)
+    }
+
     private val periods = mutableListOf<YlDashSwitchPeriod>()
     private val pending = mutableListOf<YlDashSwitchPeriod>()
     private val handler by lazy { Handler(Looper.myLooper()!!) }
@@ -38,7 +45,11 @@ internal class YlDashAudioHandoff(source: MediaSource, private val revision: () 
             old
         } else {
             discardPending()
-            YlDashSwitchPeriod(super.createPeriod(id, allocator, startPositionUs), id, allocator, startPositionUs, revision)
+            val index = timeline.getIndexOfPeriod(id.periodUid)
+            val durationUs = if (index in 0 until timeline.periodCount - 1)
+                timeline.getPeriod(index, Timeline.Period()).durationUs else C.TIME_UNSET
+            YlDashSwitchPeriod(super.createPeriod(id, allocator, startPositionUs), id, allocator, startPositionUs,
+                durationUs, revision)
         }
         periods.add(period)
         return period
@@ -66,7 +77,7 @@ internal class YlDashAudioHandoff(source: MediaSource, private val revision: () 
 @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 internal class YlDashSwitchPeriod(
     val child: MediaPeriod, private val id: MediaSource.MediaPeriodId, private val allocator: Allocator,
-    private val startUs: Long, private val revision: () -> Long,
+    private val startUs: Long, private val durationUs: Long = C.TIME_UNSET, private val revision: () -> Long,
 ) : MediaPeriod by child {
     private var callback: MediaPeriod.Callback? = null
     private var selectedAt = revision()
@@ -74,6 +85,7 @@ internal class YlDashSwitchPeriod(
     private var audioIndex = -1
     private var selectedStreams: Array<SampleStream?>? = null
     private var detached = false
+    private var videoLoader: ExoTrackSelection? = null
 
     override fun prepare(callback: MediaPeriod.Callback, positionUs: Long) {
         this.callback = callback
@@ -129,8 +141,29 @@ internal class YlDashSwitchPeriod(
         if (child.selectTracks(onlyAudio, keep, streams, reset, 0L) != 0L ||
             streams[audioIndex] !== track.raw || reset[audioIndex]) return false
         selectedAt = version
+        videoLoader = null
         detached = true
         return true
+    }
+
+    // The loader can be ahead of the renderer. Only finish a short,
+    // fully downloaded tail. A new Period always gets the real selection.
+    private fun tailSelection(old: ExoTrackSelection, next: ExoTrackSelection, positionUs: Long): ExoTrackSelection? {
+        val group = old.trackGroup
+        if (group !== next.trackGroup || group.length != 2 || id.isAd ||
+            durationUs !in 1L..5_000_000L || positionUs <= 0 || durationUs - positionUs !in 1L..3_000_000L ||
+            child.isLoading || child.nextLoadPositionUs != C.TIME_END_OF_SOURCE) return null
+        val a = group.getFormat(0)
+        val b = group.getFormat(1)
+        if (a.sampleMimeType == null || a.sampleMimeType != b.sampleMimeType || a.drmInitData != null ||
+            b.drmInitData != null || a.bitrate <= 0 || b.bitrate <= 0 || a.bitrate == b.bitrate) return null
+        // A source created with just the low representation cannot accept
+        // an adaptive index. Keep that low tail until the next Period.
+        if (old.length() == 1 && next is YlPeriodVideo &&
+            next.indexOf(old.selectedIndexInTrackGroup) >= 0) return old
+        if (old.length() != 2 || next.length() != 1 || next.selectedFormat.bitrate != minOf(a.bitrate, b.bitrate)) return null
+        val pinned = YlPinnedVideoPair(next)
+        return pinned.takeIf { (0..1).all { old.getIndexInTrackGroup(it) == pinned.getIndexInTrackGroup(it) } }
     }
 
     override fun selectTracks(selections: Array<out ExoTrackSelection?>, mayRetainStreamFlags: BooleanArray,
@@ -142,10 +175,25 @@ internal class YlDashSwitchPeriod(
             local[audioIndex] = previous.raw
             keep[audioIndex] = positionUs == 0L && selections[audioIndex] == previous.selection
         }
-        val actual = child.selectTracks(selections, keep, local, streamResetFlags, positionUs)
+        val version = revision()
+        val index = selections.indexOfFirst { it?.trackGroup?.type == C.TRACK_TYPE_VIDEO }
+        val video = selections.getOrNull(index)
+        val old = videoLoader
+        val loader = when {
+            video == null || old == null || local[index] == null -> video
+            keep[index] && (old is YlPinnedVideoPair || old.length() != video.length()) -> old
+            version != selectedAt && previous != null && keep[audioIndex] &&
+                previous.selection == selections[audioIndex] -> tailSelection(old, video, positionUs)?.also {
+                    keep[index] = true
+                } ?: video
+            else -> video
+        }
+        val applied = if (video === loader) selections else Array(selections.size) { if (it == index) loader else selections[it] }
+        val actual = child.selectTracks(applied, keep, local, streamResetFlags, positionUs)
+        videoLoader = loader
         if (detached) streamResetFlags[audioIndex] = true
         detached = false
-        selectedAt = revision()
+        selectedAt = version
         audioIndex = selections.indices.singleOrNull { selections[it]?.trackGroup?.type == C.TRACK_TYPE_AUDIO } ?: -1
         val track = selections.getOrNull(audioIndex)
         val raw = local.getOrNull(audioIndex)

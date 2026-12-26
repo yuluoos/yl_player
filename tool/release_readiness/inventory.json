@@ -5652,9 +5652,9 @@
       "sha256": "9d64f58e64d2373c34d8e792ade4b5c84b366296f903afa0e191285bea8a8774",
       "kind": "report"
     },
-    "android-mitv-abr-audio-1226": {
-      "path": "docs/superpowers/reports/2026-12-26-android-mitv-abr-audio.md",
-      "sha256": "1c891c9701ce620c0eb4943f3484418e0d344752212affc09795dad193d994c4",
+    "android-mitv-abr-tail-1226": {
+      "path": "docs/superpowers/reports/2026-12-26-android-mitv-abr-tail.md",
+      "sha256": "8efe95b7cb4a72d285d7344ff581242782b19975220174d5643032d43de1c043",
       "kind": "report"
     }
   },
@@ -5684,7 +5684,7 @@
         "android-mitv-abr-handoff-1226",
         "android-mitv-abr-drain-1226",
         "android-mitv-abr-reserve-1226",
-        "android-mitv-abr-audio-1226"
+        "android-mitv-abr-tail-1226"
       ],
       "acceptance": null,
       "nextAction": "resolve-extreme-network-stalls-and-verify-device-profiles-and-abr-oscillation"

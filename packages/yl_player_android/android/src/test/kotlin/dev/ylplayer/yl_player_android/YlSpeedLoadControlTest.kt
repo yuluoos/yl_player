@@ -811,6 +811,94 @@ class YlSpeedLoadControlTest {
         }
     }
 
+    @Test fun `TV first slow depleted refill rebuilds once without delaying fast delivery or DASH lookahead`() {
+        mockStatic(android.os.SystemClock::class.java).use { clock ->
+            val control = YlAdaptiveLoadControl(YlBufferProfile(1_000, 5_000, C.DEFAULT_BUFFER_SEGMENT_SIZE),
+                adaptiveVodReserve = YlAdaptiveVodReserve.MANAGED_RETRY, fastRetryHeadroom = true)
+            val video = videoSelection()
+            `when`(video.length()).thenReturn(1)
+            `when`(video.getIndexInTrackGroup(0)).thenReturn(0)
+            fun at(ms: Long) {
+                clock.`when`<Long> { android.os.SystemClock.elapsedRealtime() }.thenReturn(ms)
+            }
+            fun drain(start: Long = 4_000) {
+                at(start - 3_000)
+                control.shouldContinueLoading(parameters(2_800, 1f, rebuffering = false))
+                at(start)
+                control.shouldContinueLoading(parameters(50, 1f, rebuffering = false))
+            }
+            fun first() {
+                control.onStopped(PlayerId.UNSET)
+                control.onTracksSelected(parameters(0, 1f), TrackGroupArray.EMPTY, arrayOf(video))
+                drain()
+            }
+            fun ready(elapsed: Long, buffer: Long, last: Int = 0, start: Long = 4_000): Boolean {
+                at(start + elapsed)
+                return control.shouldStartPlayback(parameters(buffer, 1f, rebufferAt = start, lastPeriod = last))
+            }
+            first()
+            assertFalse(ready(3_000, 1_531))
+            assertFalse(ready(5_000, 3_177))
+            assertFalse(ready(5_999, 3_750))
+            assertTrue(ready(6_000, 3_750))
+            drain(14_000)
+            assertTrue(ready(2_100, 2_100, start = 14_000))
+            first()
+            assertTrue(ready(4_500, 5_000))
+            first()
+            // Without a prior full queue the normal first refill still
+            // requires three seconds of media after two seconds of waiting.
+            assertFalse(ready(2_000, 2_500))
+            assertTrue(ready(2_000, 3_000))
+            first()
+            assertTrue(ready(3_000, 2_000, last = 2))
+        }
+    }
+
+    @Test fun `TV repeat underrun waits for new playout but stays bounded and respects memory pressure`() {
+        mockStatic(android.os.SystemClock::class.java).use { clock ->
+            val control = YlAdaptiveLoadControl(YlBufferProfile(1_000, 5_000, C.DEFAULT_BUFFER_SEGMENT_SIZE),
+                adaptiveVodReserve = YlAdaptiveVodReserve.MANAGED_RETRY, fastRetryHeadroom = true)
+            val video = videoSelection()
+            `when`(video.length()).thenReturn(1)
+            `when`(video.getIndexInTrackGroup(0)).thenReturn(0)
+            fun at(ms: Long) {
+                clock.`when`<Long> { android.os.SystemClock.elapsedRealtime() }.thenReturn(ms)
+            }
+            fun drain() {
+                control.onStopped(PlayerId.UNSET)
+                control.onTracksSelected(parameters(0, 1f), TrackGroupArray.EMPTY, arrayOf(video))
+                at(3_000)
+                assertTrue(control.shouldStartPlayback(parameters(2_000, 1f, rebufferAt = 1_000)))
+                control.shouldContinueLoading(parameters(2_000, 1f, rebuffering = false))
+                at(5_500)
+                control.shouldContinueLoading(parameters(50, 1f, rebuffering = false))
+            }
+            fun ready(elapsed: Long, ms: Long, last: Int = 0): Boolean {
+                at(5_500 + elapsed)
+                return control.shouldStartPlayback(parameters(ms, 1f, rebufferAt = 5_500, lastPeriod = last))
+            }
+            drain()
+            assertFalse(ready(1_500, 1_146))
+            assertFalse(ready(3_000, 1_146))
+            assertFalse(ready(3_999, 1_146))
+            assertTrue(ready(4_000, 1_146))
+            drain()
+            assertFalse(ready(2_050, 1_600))
+            assertTrue(ready(2_100, 2_000))
+            drain()
+            assertTrue(ready(3_000, 1_146, last = 2))
+            drain()
+            val allocator = control.getAllocator(PlayerId.UNSET)
+            val allocation = allocator.allocate()
+            try {
+                assertTrue(ready(2_000, 500))
+            } finally {
+                allocator.release(allocation)
+            }
+        }
+    }
+
     @Test fun `time alone must not restart a depleted queue while delivery is stalled`() {
         mockStatic(android.os.SystemClock::class.java).use { clock ->
             val control = YlAdaptiveLoadControl(YlBufferProfile(1_000, 5_000, C.DEFAULT_BUFFER_SEGMENT_SIZE),

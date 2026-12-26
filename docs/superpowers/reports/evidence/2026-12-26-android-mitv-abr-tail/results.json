@@ -1,0 +1,639 @@
+{
+  "base": "5185cfc10ef7122bc8ccb6603912307bebb89d09",
+  "device": {
+    "model": "MiTV-MTTP0",
+    "api": 28,
+    "firmware": "2872",
+    "abi": "armeabi-v7a",
+    "build": "release",
+    "volume": 0,
+    "transport": "adb reverse over Ethernet"
+  },
+  "previousSha256": "40ca0cedbf780afc71b50025e914a0491e64b45c125d11f608321e04b5fa4794",
+  "previousReportSha256": "1c891c9701ce620c0eb4943f3484418e0d344752212affc09795dad193d994c4",
+  "previousRun": "handMulti",
+  "comparison": {
+    "hls": {
+      "firstWrittenLowStartMs": 3766,
+      "distinctHighSegmentsBeforeLow": 9,
+      "profile": "weak-drain-refill-v1",
+      "profileSha256": "7a4fe766489710fe22cd6dcb9e884ac88cd29efcfd3da7c25d4a750729eec717",
+      "requests": 127,
+      "sleepOvershootMs": 5106.67,
+      "writtenBefore7Bytes": 629179,
+      "completedMs": 40108,
+      "samples": 229,
+      "retryEvents": 4,
+      "error": "refill underrun",
+      "pictures": [
+        12,
+        11,
+        29,
+        19,
+        25,
+        38
+      ],
+      "overlappingHighRequests": 0,
+      "overlappingHighResponseBytes": 0,
+      "overlapMs": 0,
+      "entryPassed": false,
+      "stableRecovery": true,
+      "passed": false,
+      "visibleChanges": [
+        {
+          "positionMs": 22413,
+          "width": 320
+        },
+        {
+          "positionMs": 27968,
+          "width": 640
+        }
+      ],
+      "dropsAfterUpgrade": 0,
+      "highPicturesAtEnd": 38,
+      "stalls": 3,
+      "stallMs": 7074,
+      "waitUntil4Ms": 0,
+      "lowestAfterHigh": [],
+      "lastPeriodVideo": [
+        {
+          "asset": "network-period-9/chunk-1-00001.m4s",
+          "startMs": 37521,
+          "written": 25431
+        },
+        {
+          "asset": "network-period-9/chunk-1-00002.m4s",
+          "startMs": 38399,
+          "written": 45466
+        },
+        {
+          "asset": "network-period-9/chunk-1-00003.m4s",
+          "startMs": 39407,
+          "written": 60790
+        },
+        {
+          "asset": "network-period-9/chunk-1-00004.m4s",
+          "startMs": 40411,
+          "written": 68293
+        }
+      ],
+      "totalWaitMs": 7074,
+      "recoveryWaitMs": 0,
+      "writtenBytes": 2023354,
+      "repeatedMediaBytes": 0,
+      "repeatedAudioBytes": 0,
+      "repeatedLowVideoBytes": 0,
+      "repeatedAudioBeforeRecoveryBytes": 0,
+      "repeatedMediaDuringWeakBytes": 0,
+      "uniqueMediaDuringWeakBytes": 305314,
+      "uniqueLowVideoBefore7Bytes": 102456,
+      "uniqueLowVideoBefore11Bytes": 174250,
+      "uniqueLowVideoBefore19Bytes": 281826,
+      "uniqueLowVideoBefore24Bytes": 334305,
+      "limitMs": 2045,
+      "limitVisibleMs": 4068,
+      "clearMs": 22368,
+      "clearVisibleMs": 27968,
+      "firstLowRequestMs": 3766,
+      "highStartsAfterLowBeforeRecovery": 0,
+      "midAudioSelected": true,
+      "beforeLimitMs": 6455,
+      "afterLimitMs": 6538,
+      "stallPositionsMs": [
+        10849,
+        13875,
+        15870
+      ],
+      "limitPeriodLowRequests": 0,
+      "limitPeriodLowBytes": 0,
+      "clearPeriodHighRequests": 0,
+      "clearPeriodHighBytes": 0
+    },
+    "dash": {
+      "firstWrittenLowStartMs": 4254,
+      "distinctHighSegmentsBeforeLow": 8,
+      "profile": "weak-drain-refill-v1",
+      "profileSha256": "7a4fe766489710fe22cd6dcb9e884ac88cd29efcfd3da7c25d4a750729eec717",
+      "requests": 137,
+      "sleepOvershootMs": 4986.71,
+      "writtenBefore7Bytes": 536667,
+      "completedMs": 40000,
+      "samples": 237,
+      "retryEvents": 8,
+      "error": "refill underrun",
+      "pictures": [
+        12,
+        19,
+        27,
+        21,
+        29,
+        36
+      ],
+      "overlappingHighRequests": 1,
+      "overlappingHighResponseBytes": 34816,
+      "overlapMs": 1077,
+      "entryPassed": false,
+      "stableRecovery": true,
+      "passed": false,
+      "visibleChanges": [
+        {
+          "positionMs": 22310,
+          "width": 640
+        }
+      ],
+      "dropsAfterUpgrade": 0,
+      "highPicturesAtEnd": 36,
+      "stalls": 2,
+      "stallMs": 6358,
+      "waitUntil4Ms": 1925,
+      "lowestAfterHigh": [],
+      "lastPeriodVideo": [
+        {
+          "asset": "network-period-9/chunk-1-00001.m4s",
+          "startMs": 39983,
+          "written": 25431
+        },
+        {
+          "asset": "network-period-9/chunk-1-00002.m4s",
+          "startMs": 40754,
+          "written": 45466
+        },
+        {
+          "asset": "network-period-9/chunk-1-00003.m4s",
+          "startMs": 41764,
+          "written": 60790
+        },
+        {
+          "asset": "network-period-9/chunk-1-00004.m4s",
+          "startMs": 42779,
+          "written": 68293
+        }
+      ],
+      "totalWaitMs": 8637,
+      "recoveryWaitMs": 354,
+      "writtenBytes": 2369307,
+      "repeatedMediaBytes": 0,
+      "repeatedAudioBytes": 0,
+      "repeatedLowVideoBytes": 0,
+      "repeatedAudioBeforeRecoveryBytes": 0,
+      "repeatedMediaDuringWeakBytes": 0,
+      "uniqueMediaDuringWeakBytes": 307374,
+      "uniqueLowVideoBefore7Bytes": 78208,
+      "uniqueLowVideoBefore11Bytes": 167352,
+      "uniqueLowVideoBefore19Bytes": 270832,
+      "uniqueLowVideoBefore24Bytes": 317608,
+      "limitMs": 2066,
+      "limitVisibleMs": 2386,
+      "clearMs": 22167,
+      "clearVisibleMs": 22310,
+      "firstLowRequestMs": 4254,
+      "highStartsAfterLowBeforeRecovery": 0,
+      "midAudioSelected": true,
+      "beforeLimitMs": 4767,
+      "afterLimitMs": 0,
+      "stallPositionsMs": [
+        2337,
+        8012,
+        12017,
+        22281
+      ],
+      "limitPeriodLowRequests": 2,
+      "limitPeriodLowBytes": 64896,
+      "clearPeriodHighRequests": 2,
+      "clearPeriodHighBytes": 129083
+    }
+  },
+  "selected": {
+    "dash": "tailOne",
+    "hls": "tailThree"
+  },
+  "runs": {
+    "tailOne": {
+      "apkSha256": "1d11432f492425a52e7755dadc34c5dda4e83945f8324fe202e8ef77e0b28bf9",
+      "dexSha256": "0f277aaf0e5d702bd1c89805f11382bcd1383b0bebe722dc2669905c036d7849",
+      "libappSha256": "b41afdd268ebe4294277ed47af5753a3abda3df44fec5d4a4423dfcd0b587573",
+      "sourceSha256": {
+        "YlAdaptiveLoadControl": "83089637e4e8268041ae8a5deaac9bceda25559a19e963c3a434d11dc1ee4433",
+        "YlDashAudioHandoff": "4ed363c50e57349faf3d04fd102fdf12e722ea767a821ffb120698056508f90f",
+        "YlHlsVideoHandoff": "b0198d2223994bb67b8f56a601af89e1d4a9fc4d4def68561a1052b43313c2cf",
+        "YlPinnedVideoPair": "69a07874376706221c6a2c4245cd862e4229d9c402585377b2f57c84fafdafc6"
+      },
+      "absentBefore": true,
+      "absentAfter": true,
+      "dash": {
+        "firstWrittenLowStartMs": 4080,
+        "distinctHighSegmentsBeforeLow": 8,
+        "profile": "weak-drain-refill-v1",
+        "profileSha256": "7a4fe766489710fe22cd6dcb9e884ac88cd29efcfd3da7c25d4a750729eec717",
+        "requests": 127,
+        "sleepOvershootMs": 2715.67,
+        "writtenBefore7Bytes": 593566,
+        "completedMs": 40000,
+        "samples": 220,
+        "retryEvents": 4,
+        "error": "refill underrun",
+        "pictures": [
+          11,
+          11,
+          27,
+          18,
+          27,
+          36
+        ],
+        "overlappingHighRequests": 1,
+        "overlappingHighResponseBytes": 68293,
+        "overlapMs": 779,
+        "entryPassed": false,
+        "stableRecovery": true,
+        "passed": false,
+        "visibleChanges": [
+          {
+            "positionMs": 22457,
+            "width": 320
+          },
+          {
+            "positionMs": 24250,
+            "width": 640
+          }
+        ],
+        "dropsAfterUpgrade": 0,
+        "highPicturesAtEnd": 36,
+        "stalls": 2,
+        "stallMs": 5687,
+        "waitUntil4Ms": 0,
+        "lowestAfterHigh": [],
+        "lastPeriodVideo": [
+          {
+            "asset": "network-period-9/chunk-1-00001.m4s",
+            "startMs": 36641,
+            "written": 25431
+          },
+          {
+            "asset": "network-period-9/chunk-1-00002.m4s",
+            "startMs": 37414,
+            "written": 45466
+          },
+          {
+            "asset": "network-period-9/chunk-1-00003.m4s",
+            "startMs": 38419,
+            "written": 60790
+          },
+          {
+            "asset": "network-period-9/chunk-1-00004.m4s",
+            "startMs": 39428,
+            "written": 68293
+          }
+        ],
+        "totalWaitMs": 5687,
+        "recoveryWaitMs": 0,
+        "writtenBytes": 2207151,
+        "repeatedMediaBytes": 0,
+        "repeatedAudioBytes": 0,
+        "repeatedLowVideoBytes": 0,
+        "repeatedAudioBeforeRecoveryBytes": 0,
+        "repeatedMediaDuringWeakBytes": 0,
+        "uniqueMediaDuringWeakBytes": 335837,
+        "uniqueLowVideoBefore7Bytes": 102456,
+        "uniqueLowVideoBefore11Bytes": 168688,
+        "uniqueLowVideoBefore19Bytes": 286946,
+        "uniqueLowVideoBefore24Bytes": 344545,
+        "limitMs": 2003,
+        "limitVisibleMs": 4016,
+        "clearMs": 22368,
+        "clearVisibleMs": 24250,
+        "firstLowRequestMs": 4080,
+        "highStartsAfterLowBeforeRecovery": 0,
+        "midAudioSelected": true,
+        "beforeLimitMs": 5330,
+        "afterLimitMs": 1741,
+        "stallPositionsMs": [
+          10776,
+          15114
+        ],
+        "limitPeriodLowRequests": 0,
+        "limitPeriodLowBytes": 0,
+        "clearPeriodHighRequests": 0,
+        "clearPeriodHighBytes": 0
+      },
+      "hls": {
+        "firstWrittenLowStartMs": 3528,
+        "distinctHighSegmentsBeforeLow": 9,
+        "profile": "weak-drain-refill-v1",
+        "profileSha256": "7a4fe766489710fe22cd6dcb9e884ac88cd29efcfd3da7c25d4a750729eec717",
+        "requests": 131,
+        "sleepOvershootMs": 2378.39,
+        "writtenBefore7Bytes": 656116,
+        "completedMs": 40115,
+        "samples": 221,
+        "retryEvents": 8,
+        "error": "refill underrun",
+        "pictures": [
+          12,
+          12,
+          27,
+          19,
+          24,
+          30
+        ],
+        "overlappingHighRequests": 0,
+        "overlappingHighResponseBytes": 0,
+        "overlapMs": 0,
+        "entryPassed": false,
+        "stableRecovery": true,
+        "passed": false,
+        "visibleChanges": [
+          {
+            "positionMs": 22360,
+            "width": 320
+          },
+          {
+            "positionMs": 27976,
+            "width": 640
+          }
+        ],
+        "dropsAfterUpgrade": 0,
+        "highPicturesAtEnd": 30,
+        "stalls": 2,
+        "stallMs": 5433,
+        "waitUntil4Ms": 0,
+        "lowestAfterHigh": [],
+        "lastPeriodVideo": [
+          {
+            "asset": "network-period-9/chunk-1-00001.m4s",
+            "startMs": 35813,
+            "written": 25431
+          },
+          {
+            "asset": "network-period-9/chunk-1-00002.m4s",
+            "startMs": 36696,
+            "written": 45466
+          },
+          {
+            "asset": "network-period-9/chunk-1-00003.m4s",
+            "startMs": 37704,
+            "written": 60790
+          },
+          {
+            "asset": "network-period-9/chunk-1-00004.m4s",
+            "startMs": 38705,
+            "written": 68293
+          }
+        ],
+        "totalWaitMs": 5433,
+        "recoveryWaitMs": 0,
+        "writtenBytes": 2023354,
+        "repeatedMediaBytes": 0,
+        "repeatedAudioBytes": 0,
+        "repeatedLowVideoBytes": 0,
+        "repeatedAudioBeforeRecoveryBytes": 0,
+        "repeatedMediaDuringWeakBytes": 0,
+        "uniqueMediaDuringWeakBytes": 342460,
+        "uniqueLowVideoBefore7Bytes": 123249,
+        "uniqueLowVideoBefore11Bytes": 205936,
+        "uniqueLowVideoBefore19Bytes": 320993,
+        "uniqueLowVideoBefore24Bytes": 386330,
+        "limitMs": 2157,
+        "limitVisibleMs": 3983,
+        "clearMs": 22293,
+        "clearVisibleMs": 27976,
+        "firstLowRequestMs": 3528,
+        "highStartsAfterLowBeforeRecovery": 0,
+        "midAudioSelected": true,
+        "beforeLimitMs": 6824,
+        "afterLimitMs": 2591,
+        "stallPositionsMs": [
+          11849,
+          16873
+        ],
+        "limitPeriodLowRequests": 0,
+        "limitPeriodLowBytes": 0,
+        "clearPeriodHighRequests": 0,
+        "clearPeriodHighBytes": 0
+      }
+    },
+    "tailTwo": {
+      "apkSha256": "2012e0414b077be5f7a73ac1099f18b937495af153d6ce5741eb16e45250ce94",
+      "dexSha256": "ac2cf91a4519562ffb126a95fcd96bc9a89b933698c2226ee0304efaaf97580c",
+      "libappSha256": "b41afdd268ebe4294277ed47af5753a3abda3df44fec5d4a4423dfcd0b587573",
+      "sourceSha256": {
+        "YlAdaptiveLoadControl": "d12ed9e2f777d90e380e1420e6040488451e96cd9ef91c68efbbe7120305d3dd",
+        "YlDashAudioHandoff": "4ed363c50e57349faf3d04fd102fdf12e722ea767a821ffb120698056508f90f",
+        "YlHlsVideoHandoff": "b0198d2223994bb67b8f56a601af89e1d4a9fc4d4def68561a1052b43313c2cf",
+        "YlPinnedVideoPair": "69a07874376706221c6a2c4245cd862e4229d9c402585377b2f57c84fafdafc6"
+      },
+      "absentBefore": true,
+      "absentAfter": true,
+      "hls": {
+        "firstWrittenLowStartMs": 3996,
+        "distinctHighSegmentsBeforeLow": 8,
+        "profile": "weak-drain-refill-v1",
+        "profileSha256": "7a4fe766489710fe22cd6dcb9e884ac88cd29efcfd3da7c25d4a750729eec717",
+        "requests": 125,
+        "sleepOvershootMs": 4574.98,
+        "writtenBefore7Bytes": 585908,
+        "completedMs": 40097,
+        "samples": 228,
+        "retryEvents": 4,
+        "error": "refill underrun",
+        "pictures": [
+          12,
+          11,
+          29,
+          19,
+          26,
+          38
+        ],
+        "overlappingHighRequests": 0,
+        "overlappingHighResponseBytes": 0,
+        "overlapMs": 0,
+        "entryPassed": false,
+        "stableRecovery": true,
+        "passed": false,
+        "visibleChanges": [
+          {
+            "positionMs": 22434,
+            "width": 320
+          },
+          {
+            "positionMs": 27024,
+            "width": 640
+          }
+        ],
+        "dropsAfterUpgrade": 0,
+        "highPicturesAtEnd": 38,
+        "stalls": 2,
+        "stallMs": 6890,
+        "waitUntil4Ms": 0,
+        "lowestAfterHigh": [],
+        "lastPeriodVideo": [
+          {
+            "asset": "network-period-9/chunk-1-00001.m4s",
+            "startMs": 37723,
+            "written": 25431
+          },
+          {
+            "asset": "network-period-9/chunk-1-00002.m4s",
+            "startMs": 38409,
+            "written": 45466
+          },
+          {
+            "asset": "network-period-9/chunk-1-00003.m4s",
+            "startMs": 39413,
+            "written": 60790
+          },
+          {
+            "asset": "network-period-9/chunk-1-00004.m4s",
+            "startMs": 40418,
+            "written": 68293
+          }
+        ],
+        "totalWaitMs": 6890,
+        "recoveryWaitMs": 0,
+        "writtenBytes": 2051765,
+        "repeatedMediaBytes": 0,
+        "repeatedAudioBytes": 0,
+        "repeatedLowVideoBytes": 0,
+        "repeatedAudioBeforeRecoveryBytes": 0,
+        "repeatedMediaDuringWeakBytes": 0,
+        "uniqueMediaDuringWeakBytes": 318230,
+        "uniqueLowVideoBefore7Bytes": 102456,
+        "uniqueLowVideoBefore11Bytes": 169712,
+        "uniqueLowVideoBefore19Bytes": 277730,
+        "uniqueLowVideoBefore24Bytes": 334305,
+        "limitMs": 2163,
+        "limitVisibleMs": 3962,
+        "clearMs": 22374,
+        "clearVisibleMs": 27024,
+        "firstLowRequestMs": 3996,
+        "highStartsAfterLowBeforeRecovery": 0,
+        "midAudioSelected": true,
+        "beforeLimitMs": 5503,
+        "afterLimitMs": 5462,
+        "stallPositionsMs": [
+          10779,
+          15868
+        ],
+        "limitPeriodLowRequests": 0,
+        "limitPeriodLowBytes": 0,
+        "clearPeriodHighRequests": 0,
+        "clearPeriodHighBytes": 0
+      }
+    },
+    "tailThree": {
+      "apkSha256": "04e70eca268bc7caacdf68cba051df97a8f654b59ce32a96bb4e7d481bf9d09c",
+      "dexSha256": "16aa81329279c57205cee7f9d5a207e9d03066701562f62b29645d74b90ea4b9",
+      "libappSha256": "b41afdd268ebe4294277ed47af5753a3abda3df44fec5d4a4423dfcd0b587573",
+      "sourceSha256": {
+        "YlAdaptiveLoadControl": "d46f8968dcbad9a77c5a0a3d1679fc6efaeb9115fe036181c00c05aca3f05dbd",
+        "YlDashAudioHandoff": "4ed363c50e57349faf3d04fd102fdf12e722ea767a821ffb120698056508f90f",
+        "YlHlsVideoHandoff": "b0198d2223994bb67b8f56a601af89e1d4a9fc4d4def68561a1052b43313c2cf",
+        "YlPinnedVideoPair": "69a07874376706221c6a2c4245cd862e4229d9c402585377b2f57c84fafdafc6"
+      },
+      "absentBefore": true,
+      "absentAfter": true,
+      "hls": {
+        "firstWrittenLowStartMs": 3796,
+        "distinctHighSegmentsBeforeLow": 9,
+        "profile": "weak-drain-refill-v1",
+        "profileSha256": "7a4fe766489710fe22cd6dcb9e884ac88cd29efcfd3da7c25d4a750729eec717",
+        "requests": 127,
+        "sleepOvershootMs": 4285.49,
+        "writtenBefore7Bytes": 635323,
+        "completedMs": 40096,
+        "samples": 224,
+        "retryEvents": 4,
+        "error": "refill underrun",
+        "pictures": [
+          12,
+          10,
+          28,
+          19,
+          27,
+          28
+        ],
+        "overlappingHighRequests": 0,
+        "overlappingHighResponseBytes": 0,
+        "overlapMs": 0,
+        "entryPassed": false,
+        "stableRecovery": true,
+        "passed": false,
+        "visibleChanges": [
+          {
+            "positionMs": 22302,
+            "width": 320
+          },
+          {
+            "positionMs": 27950,
+            "width": 640
+          }
+        ],
+        "dropsAfterUpgrade": 0,
+        "highPicturesAtEnd": 28,
+        "stalls": 1,
+        "stallMs": 6012,
+        "waitUntil4Ms": 0,
+        "lowestAfterHigh": [],
+        "lastPeriodVideo": [
+          {
+            "asset": "network-period-9/chunk-1-00001.m4s",
+            "startMs": 36630,
+            "written": 25431
+          },
+          {
+            "asset": "network-period-9/chunk-1-00002.m4s",
+            "startMs": 37510,
+            "written": 45466
+          },
+          {
+            "asset": "network-period-9/chunk-1-00003.m4s",
+            "startMs": 38506,
+            "written": 60790
+          },
+          {
+            "asset": "network-period-9/chunk-1-00004.m4s",
+            "startMs": 39516,
+            "written": 68293
+          }
+        ],
+        "totalWaitMs": 6012,
+        "recoveryWaitMs": 0,
+        "writtenBytes": 2023354,
+        "repeatedMediaBytes": 0,
+        "repeatedAudioBytes": 0,
+        "repeatedLowVideoBytes": 0,
+        "repeatedAudioBeforeRecoveryBytes": 0,
+        "repeatedMediaDuringWeakBytes": 0,
+        "uniqueMediaDuringWeakBytes": 311657,
+        "uniqueLowVideoBefore7Bytes": 108600,
+        "uniqueLowVideoBefore11Bytes": 184490,
+        "uniqueLowVideoBefore19Bytes": 293090,
+        "uniqueLowVideoBefore24Bytes": 343521,
+        "limitMs": 2205,
+        "limitVisibleMs": 3977,
+        "clearMs": 22125,
+        "clearVisibleMs": 27950,
+        "firstLowRequestMs": 3796,
+        "highStartsAfterLowBeforeRecovery": 0,
+        "midAudioSelected": true,
+        "beforeLimitMs": 6608,
+        "afterLimitMs": 2542,
+        "stallPositionsMs": [
+          11123
+        ],
+        "limitPeriodLowRequests": 0,
+        "limitPeriodLowBytes": 0,
+        "clearPeriodHighRequests": 0,
+        "clearPeriodHighBytes": 0
+      }
+    }
+  },
+  "jvmPassed": [
+    "TV repeat underrun waits for new playout but stays bounded and respects memory pressure()",
+    "DASH tail rejects incomplete incompatible or unrelated reselects()",
+    "DASH tail never widens an existing single representation source on cap removal()",
+    "DASH tail keeps a complete short video but pins all new requests to the low representation()",
+    "TV first slow depleted refill rebuilds once without delaying fast delivery or DASH lookahead()"
+  ],
+  "rows": 1471,
+  "observationsSha256": "0209de4edfd1f28fc1d610af9040de7c5b3f1da0e4f15e8249e8b0c8196e8d60"
+}

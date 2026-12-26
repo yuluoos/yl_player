@@ -441,7 +441,11 @@ internal class YlAdaptiveLoadControl(
                 val retryMs = YlAdaptiveVodReserve.MANAGED_RETRY.ms
                 val depleted = thinLowestSinceMs != C.TIME_UNSET &&
                     parameters.lastRebufferRealtimeMs - thinLowestSinceMs >= retryMs
-                if (!switching && depleted && filledLowestReserve &&
+                // After a real underrun, the single-Period TV queue can
+                // drain again without ever reaching the normal target.
+                val singleTv = fastRetryHeadroom && window.firstPeriodIndex == window.lastPeriodIndex
+                val repeat = singleTv && recoveringLowest
+                if (!switching && depleted && (filledLowestReserve || repeat) &&
                     refillStalled(parameters, elapsed, retryMs)
                 ) return false
                 // After a flush, a three-second queue already covers one retry
@@ -452,6 +456,16 @@ internal class YlAdaptiveLoadControl(
                     switching && elapsed < 1_000L -> 2 * retryMs
                     switching && elapsed < 1_500L -> retryMs + 1_000
                     switching -> 0
+                    // A sustained drain followed by a slow first refill
+                    // cannot cover another retry at the normal start target.
+                    // Rebuild the lowest-tier reserve once, allowing up to
+                    // three retry windows from the original underrun. Faster
+                    // delivery and subsequent stalls bypass this extra wait.
+                    singleTv && depleted && !recoveringLowest && elapsed >= retryMs / 2 &&
+                        elapsed < 3L * retryMs && parameters.bufferedDurationUs < elapsed * 1_250L ->
+                        YlAdaptiveVodReserve.MANAGED_LOWEST.ms
+                    repeat && elapsed in retryMs.toLong() until 2L * retryMs ->
+                        min(retryMs, (2L * retryMs - elapsed).toInt() + 1_000)
                     // Once a retry window has elapsed, trade additional
                     // waiting for playable media. Do not renew the longer
                     // reserve on every underrun of the same drained queue.

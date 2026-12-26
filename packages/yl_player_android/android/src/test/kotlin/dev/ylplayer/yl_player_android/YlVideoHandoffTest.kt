@@ -30,6 +30,8 @@ class YlVideoHandoffTest {
         FixedTrackSelection(TrackGroup("audio", Format.Builder().setSampleMimeType("audio/mp4a-latm").build()), 0)
     }
     private val child = object : MediaPeriod by mock(MediaPeriod::class.java) {
+        var nextUs = C.TIME_END_OF_SOURCE
+        override fun getNextLoadPositionUs() = nextUs
         var buffered = 3_000_000L
         var primary: ExoTrackSelection? = null
         var retained = booleanArrayOf()
@@ -99,6 +101,70 @@ class YlVideoHandoffTest {
             assertFalse(child.retained[0])
             assertNotEquals(previous, child.primary)
         }
+    }
+
+    private fun shortPeriod(durationUs: Long = 4_000_000L): YlDashSwitchPeriod {
+        `when`(adaptive.getIndexInTrackGroup(0)).thenReturn(1)
+        `when`(adaptive.getIndexInTrackGroup(1)).thenReturn(0)
+        return YlDashSwitchPeriod(child, id, allocator, 0L, durationUs) { revision }
+    }
+
+    @Test fun `DASH tail keeps a complete short video but pins all new requests to the low representation`() {
+        val period = shortPeriod()
+        start(period)
+        val original = streams.clone()
+        revision++
+        period.selectTracks(arrayOf(limit, audio), booleanArrayOf(false, true), streams, BooleanArray(2), 2_000_000L)
+        assertContentEquals(original, streams)
+        val pinned = checkNotNull(child.primary)
+        assertEquals(2, pinned.length())
+        assertSame(low, pinned.selectedFormat)
+        assertEquals(1, pinned.selectedIndex)
+        assertTrue(pinned.isTrackExcluded(0, 0))
+        assertFalse(pinned.excludeTrack(1, 1_000))
+        // Reselecting an equivalent track must not change the holder mapping.
+        period.selectTracks(arrayOf(limit, audio), booleanArrayOf(true, true), streams, BooleanArray(2), 2_250_000L)
+        assertSame(pinned, child.primary)
+    }
+
+    @Test fun `DASH tail never widens an existing single representation source on cap removal`() {
+        val period = shortPeriod()
+        period.selectTracks(arrayOf(limit, audio), BooleanArray(2), streams, BooleanArray(2), 0L)
+        val original = streams.clone()
+        revision++
+        period.selectTracks(arrayOf(adaptive, audio), booleanArrayOf(false, true), streams, BooleanArray(2), 2_000_000L)
+        assertContentEquals(original, streams)
+        assertSame(limit, child.primary)
+        period.selectTracks(arrayOf(adaptive, audio), booleanArrayOf(true, true), streams, BooleanArray(2), 2_500_000L)
+        assertSame(limit, child.primary)
+        val next = shortPeriod()
+        start(next)
+        assertSame(adaptive, child.primary)
+    }
+
+    @Test fun `DASH tail rejects incomplete incompatible or unrelated reselects`() {
+        fun checkReset(duration: Long = 4_000_000L, pos: Long = 2_000_000L, change: Boolean = true,
+            retainAudio: Boolean = true, reversed: Boolean = false) {
+            val period = shortPeriod(duration)
+            if (reversed) `when`(adaptive.getIndexInTrackGroup(0)).thenReturn(0)
+            start(period)
+            val old = streams[0]
+            if (change) revision++
+            period.selectTracks(arrayOf(limit, audio), booleanArrayOf(false, retainAudio), streams, BooleanArray(2), pos)
+            assertNotSame(old, streams[0])
+            assertSame(limit, child.primary)
+        }
+        checkReset(duration = C.TIME_UNSET)
+        checkReset(duration = 7_000_000L, pos = 6_000_000L)
+        checkReset(pos = 999_999L)
+        checkReset(change = false)
+        checkReset(retainAudio = false)
+        checkReset(reversed = true)
+        child.loading = true
+        checkReset()
+        child.loading = false
+        child.nextUs = 3_750_000L
+        checkReset()
     }
 
     private fun dash() = YlDashSwitchPeriod(child, id, allocator, 0L) { revision }.also(::start)
