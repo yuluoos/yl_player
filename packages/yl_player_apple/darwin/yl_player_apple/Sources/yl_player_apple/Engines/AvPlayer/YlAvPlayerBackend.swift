@@ -81,7 +81,11 @@ enum YlAvPlayerStatePolicy {
         // the normal one-second margin near the full target.
         if wide, current == coast, ahead > coast, ahead < high - 1 { return coast }
         if ahead >= threshold + 1 || (current == step && ahead > release) { return step }
-        if ahead >= threshold || (current == coast && ahead > coast) { return coast }
+        // A segment can finish between position updates. Allow two
+        // quarter-second ticks of drift on entry from full refill, but
+        // leave the read in progress when the reserve is a segment short.
+        let entry = wide && current == high ? threshold - 0.5 : threshold
+        if ahead >= entry || (current == coast && ahead > coast) { return coast }
         return current == coast && ahead > release ? step : high
       }
     }

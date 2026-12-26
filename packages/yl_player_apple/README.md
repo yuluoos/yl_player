@@ -278,7 +278,11 @@ rendition is visible. With frequent position updates (250 ms or less), a deep
 continuous buffer lets the player reduce prefetch and then raise the target
 in stages. When the threshold is at least three media seconds above the
 normal low watermark, playback can consume an extra second of reserve before
-audio and video refill together. A low reserve skips the intermediate step.
+audio and video refill together. In that case, when refilling at the full
+target, the player can enter the smaller target up to half a media second
+below the usual threshold. This accounts for a segment completing between
+position updates. It leaves the refill and recovery boundaries unchanged.
+A low reserve skips the intermediate step.
 On iOS, the first published high frame triggers a buffer check immediately.
 The frame size takes precedence on that tick because AVPlayer can still
 report the previous rendition. If a pending segment finishes during the

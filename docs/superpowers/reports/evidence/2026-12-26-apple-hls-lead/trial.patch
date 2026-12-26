@@ -1,0 +1,21 @@
+--- a/packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Engines/AvPlayer/YlAvPlayerBackend.swift
++++ b/packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Engines/AvPlayer/YlAvPlayerBackend.swift
+@@ -59 +59,2 @@
+-                              highWithAudio: Bool = false, slowHighRead: Bool = false) -> Double {
++                              highWithAudio: Bool = false, slowHighRead: Bool = false,
++                              publishedHighFrame: Bool = false) -> Double {
+@@ -79,4 +80,7 @@
+-        // A segment already in flight can finish just after the first
+-        // high frame. Keep coasting through that overshoot, but preserve
+-        // the normal one-second margin near the full target.
+-        if wide, current == coast, ahead > coast, ahead < high - 1 { return coast }
++        // The first high frame and the end of an in-flight segment
++        // can arrive in either order. Allow one second of variation
++        // when entering coast, without lowering the steady-state threshold.
++        if wide, ahead < high - 1 {
++          if publishedHighFrame, ahead >= threshold - 1 { return coast }
++          if current == coast, ahead > coast { return coast }
++        }
+@@ -1103 +1107 @@
+-            highWithAudio: highWithAudio, slowHighRead: slowHighRead)
++            highWithAudio: highWithAudio, slowHighRead: slowHighRead, publishedHighFrame: publishedHighFrame)

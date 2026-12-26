@@ -970,6 +970,38 @@ final class YlDashResourceLoaderTests: XCTestCase {
     XCTAssertEqual(refill(limited: true), 10)
   }
 
+  func testVodHighRefillAllowsOneReadBeforeCoastingOnALateSegment() {
+    func target(_ ahead: Double, current: Double = 18.75, active: Bool = true,
+                minimum: Double = 10, recovering: Bool = false,
+                limited: Bool = false, slow: Bool = false) -> Double {
+      YlAvPlayerStatePolicy.hlsRefillTarget(high: 18.75, minimum: minimum, current: current,
+        ahead: ahead, recovering: recovering, limitAlternateAudio: limited,
+        highWithAudio: active, slowHighRead: slow)
+    }
+
+    // On device the high picture arrived before the pending segment
+    // completed. Coasting immediately leaves the next read exposed
+    // to an outage. The completion is visible one or two ticks later.
+    let full = target(23 - 8.015)
+    XCTAssertEqual(full, 18.75)
+    XCTAssertEqual(target(23 - 8.25, current: full), full)
+    for position in [8.5, 8.75] {
+      let coast = target(24 - position, current: full)
+      XCTAssertEqual(coast, 13.625)
+      XCTAssertEqual(target(25 - 9.5, current: coast), coast)
+      XCTAssertEqual(target(25 - 11.5, current: coast), 16.625)
+    }
+    XCTAssertEqual(target(15.125), 13.625)
+    XCTAssertEqual(target(15.124), full)
+    XCTAssertEqual(target(15.5, current: 16.625), 16.625)
+    XCTAssertEqual(target(15.5, current: 10), full)
+    XCTAssertEqual(target(15.5, active: false), full)
+    XCTAssertEqual(target(15.5, minimum: 13), full)
+    XCTAssertEqual(target(15.5, recovering: true), 12.5)
+    XCTAssertEqual(target(15.5, limited: true), 10)
+    XCTAssertEqual(target(15.5, slow: true), 10)
+  }
+
   func testVodHighFrameKeepsCoastingAcrossAnInflightSegment() {
     func target(_ current: Double, _ ahead: Double, high: Bool = true, recovering: Bool = false) -> Double {
       YlAvPlayerStatePolicy.hlsRefillTarget(high: 18.75, minimum: 10, current: current, ahead: ahead,
@@ -999,7 +1031,7 @@ final class YlDashResourceLoaderTests: XCTestCase {
     // interval playable at this position qualifies for a smaller target.
     let ahead = YlDashAutoRecoveryPolicy.contiguousAhead(position: 8, ranges: [(8, 20), (21, 29)])
     XCTAssertEqual(fill(18.75, ahead), 18.75)
-    XCTAssertEqual(fill(18.75, 15.615), 18.75)
+    XCTAssertEqual(fill(18.75, 15.615), 13.625)
     XCTAssertEqual(fill(18.75, 15.625), 13.625)
     XCTAssertEqual(fill(13.625, 14.625), 13.625)
     XCTAssertEqual(fill(13.625, 13.625), 16.625)
