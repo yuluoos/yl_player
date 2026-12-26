@@ -227,6 +227,10 @@ final class YlHlsResourceLoader: NSObject, AVAssetResourceLoaderDelegate {
   private var lowestVideoPeak: Double?
   #if os(iOS)
   private var openingVideo: (url: URL, size: CGSize)?
+  var hasAlternateAudio: Bool { stateLock.withLock { !alternateAudioPlaylists.isEmpty } }
+  var alternateAudioRecoveryTime: TimeInterval? {
+    hasAlternateAudio ? mediaProxy.videoRecoveryTime(for: originURL) : nil
+  }
   var openingVideoSize: CGSize? { stateLock.withLock { openingVideo?.size } }
   #endif
   // Set only while staging the asset, before AVPlayer can read its master.

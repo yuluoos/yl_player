@@ -44,22 +44,23 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
     case close
   }
 
-  // Hold at most one small, unvalidated fragment during repeated outages.
+  // At most one small, unvalidated fragment per track during recovery.
   // It is private to this live GET, never retained as a completed response.
-  private final class PendingVideo {
+  private final class PendingFragment {
     let length: Int
     let headers: [String: String]
     let reservation: YlManagedBufferLedger.Token?
     var data: Data
 
-    init?(response: HTTPURLResponse, scope: YlManagedBufferScope?) {
-      let fragment = response.mimeType == "video/mp4" ||
+    init?(response: HTTPURLResponse, audio: Bool, scope: YlManagedBufferScope?) {
+      let fragment = response.mimeType == "video/mp4" || (audio && response.mimeType == "audio/mp4") ||
         (response.mimeType == "application/octet-stream" && response.url?.pathExtension.lowercased() == "m4s")
+      let limit = (audio ? 16 : 64) * 1024
       guard fragment, response.statusCode == 200,
             response.value(forHTTPHeaderField: "Content-Encoding") == nil,
             response.value(forHTTPHeaderField: "Content-Range") == nil,
             let length = Int(response.value(forHTTPHeaderField: "Content-Length") ?? ""),
-            (1...64 * 1024).contains(length) else { return nil }
+            (1...limit).contains(length) else { return nil }
       reservation = scope?.reserve(category: .networkCache, bytes: length)
       guard scope == nil || reservation != nil else { return nil }
       self.length = length
@@ -73,8 +74,9 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
   }
 
   private final class TaskRecord {
-    var pendingVideo: PendingVideo?
+    var pendingFragment: PendingFragment?
     var restartingVideo = false
+    var reopeningAudio = false
     var opaqueRetention: YlManagedBufferLedger.OpaqueHlsRetention?
     // Mutate only under the proxy lock. Once detached, no new reader can
     // join and the remaining connections belong to finishProxyResponse.
@@ -171,8 +173,8 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
   private let resumeVod: Bool
   // Retain only retry timing after an interrupted audio response.
   private var audioRetry: (key: String, deadline: TimeInterval)?
-  private weak var pendingTransfer: TaskRecord?
-  #if os(macOS)
+  private weak var pendingAudioTransfer: TaskRecord?
+  private weak var pendingVideoTransfer: TaskRecord?
   // A lost connection before the headers needs prompt retry as well, but
   // does not establish a failed rendition or warrant a bitrate ceiling.
   private var unansweredVideo: (origin: YlRequestOrigin, time: TimeInterval)?
@@ -185,7 +187,7 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
       return max(partial ?? 0, unansweredVideo.time)
     }
   }
-  #endif
+
   private var lastVodLoss: TimeInterval?
   private var lossOrigin: YlRequestOrigin?
   func lastVideoLoss(for url: URL) -> TimeInterval? {
@@ -515,14 +517,16 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
       diagnosticCounters["admittedRequests", default: 0] += 1
       diagnosticCounters["lastAdmissionUptime"] = ProcessInfo.processInfo.systemUptime
       #endif
-      if audio, method == "GET", range == nil || range == "bytes=0-",
-         let retry = audioRetry, retry.key == resourceKey,
-         retry.deadline > ProcessInfo.processInfo.systemUptime {
-        let remaining = max(0, retry.deadline - ProcessInfo.processInfo.systemUptime)
-        schedule(task, after: remaining)
-      } else {
-        task.resume()
+      if audio, fullRead, let retry = audioRetry, retry.key == resourceKey {
+        let remaining = retry.deadline - ProcessInfo.processInfo.systemUptime
+        // AVPlayer may reopen just after the scheduled time.
+        record.reopeningAudio = remaining > -1
+        if remaining > 0 {
+          schedule(task, after: remaining)
+          return true
+        }
       }
+      task.resume()
       return true
     }
     if !admitted { close(connection) }
@@ -688,18 +692,22 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
       upstreamDiagnostics.succeeded(resource: record.resourceKey)
     }
     #if os(macOS)
-    // Stream the first fallback immediately. Holding it while AVPlayer is
-    // still switching can make it return to the failed rendition.
-    // Keep a replacement joinable until the full body arrives. A second
-    // reader may appear just before the origin finishes writing it.
-    if record.resume == nil, record.redirectCount == 0, !record.alternateAudio, configuration.maxRetries > 0,
-       let url = dataTask.originalRequest?.url, let loss = videoRecoveryTime(for: url),
-       record.restartingVideo || Self.shouldStageVideo(age: ProcessInfo.processInfo.systemUptime - loss, attempts: record.attempts),
-       let video = PendingVideo(response: response, scope: trafficScope),
+    // AVPlayer can reopen audio after the retry headers arrive, before
+    // its body is complete. Leave this live transfer open to identical
+    // readers. Audio and video must not compete for the same staging slot.
+    if record.resume == nil, record.redirectCount == 0, configuration.maxRetries > 0,
+       let url = dataTask.originalRequest?.url, shouldStage(record, url: url),
+       let fragment = PendingFragment(response: response, audio: record.alternateAudio, scope: trafficScope),
        lock.withLock({
-         guard taskRecords[dataTask.taskIdentifier] === record, record.joinable, pendingTransfer == nil else { return false }
-         pendingTransfer = record
-         record.pendingVideo = video
+         guard taskRecords[dataTask.taskIdentifier] === record, record.joinable else { return false }
+         if record.alternateAudio {
+           guard pendingAudioTransfer == nil else { return false }
+           pendingAudioTransfer = record
+         } else {
+           guard pendingVideoTransfer == nil else { return false }
+           pendingVideoTransfer = record
+         }
+         record.pendingFragment = fragment
          return true
        }) {
       completionHandler(.allow)
@@ -746,12 +754,12 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
     lock.withLock { diagnosticCounters["receivedBodyBytes", default: 0] += Double(data.count) }
     #endif
     trafficScope?.recordNetworkBytes(data.count)
-    if let video = record.pendingVideo {
-      guard data.count <= video.length - video.data.count else {
+    if let fragment = record.pendingFragment {
+      guard data.count <= fragment.length - fragment.data.count else {
         for reader in lock.withLock({ record.readers }) { close(reader) }
         return
       }
-      video.data.append(data)
+      fragment.data.append(data)
       return
     }
     if let resume = record.resume {
@@ -881,13 +889,17 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
       #if DEBUG
       record.trace?.point("upstreamComplete")
       #endif
-      if let video = record.pendingVideo, error != nil || video.data.count != video.length {
+      if let fragment = record.pendingFragment, error != nil || fragment.data.count != fragment.length {
         // No header or byte has reached AVPlayer. Discard all partial data
         // before using the ordinary full-request retry budget.
         if error == nil { error = URLError(.networkConnectionLost) }
-        record.pendingVideo = nil
-        record.restartingVideo = true
-        pendingTransfer = nil
+        record.pendingFragment = nil
+        if record.alternateAudio {
+          pendingAudioTransfer = nil
+        } else {
+          record.restartingVideo = true
+          pendingVideoTransfer = nil
+        }
       }
       record.upstreamFinished = true
       record.upstreamError = error
@@ -984,22 +996,14 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
     record.upstreamError = nil
     taskRecords[next.taskIdentifier] = record
     for reader in record.readers { connectionTasks[ObjectIdentifier(reader)] = next }
-    // After two unanswered attempts, AVPlayer may reopen the fragment
-    // just as the next response starts. Allow that reader to join while
-    // the task is still suspended. Never hold an already-started suffix.
-    var canWait = !record.restartingVideo && record.joinable
-    #if os(macOS)
-    if canWait, !record.alternateAudio, record.httpStatus == nil,
+    if record.joinable, !record.alternateAudio, record.httpStatus == nil, record.attempts == 1,
        let origin = YlRequestOrigin(url: url) {
-      if record.attempts == 1 {
-        unansweredVideo = (origin, ProcessInfo.processInfo.systemUptime)
-      }
-      canWait = false
+      unansweredVideo = (origin, ProcessInfo.processInfo.systemUptime)
     }
-    #endif
-    let grace = canWait && record.attempts == 2
-      ? Self.reopenGrace(configuration: configuration, delay: delay, audio: record.alternateAudio,
-                         lastLoss: lastVodLoss, now: ProcessInfo.processInfo.systemUptime) : 0
+    // Video has already waited through both backoffs. An audio reopen
+    // can still arrive at the switch, so keep its bounded join window.
+    let grace = record.joinable && record.attempts == 2
+      ? Self.reopenGrace(configuration: configuration, delay: delay, audio: record.alternateAudio) : 0
     schedule(next, after: TimeInterval(delay + grace) / 1_000)
     return true
   }
@@ -1010,17 +1014,36 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
         min(500, configuration.baseRetryDelayMs) * 2)
   }
 
+  #if os(macOS)
+  private func shouldStage(_ record: TaskRecord, url: URL) -> Bool {
+    if record.alternateAudio {
+      if record.reopeningAudio { return true }
+      guard record.attempts > 0, let loss = videoRecoveryTime(for: url) else { return false }
+      return Self.shouldStageAudioRetry(age: ProcessInfo.processInfo.systemUptime - loss)
+    }
+    // Stream the first fallback immediately. Holding it while AVPlayer is
+    // still switching can make it return to the failed rendition.
+    guard let loss = videoRecoveryTime(for: url) else { return false }
+    return record.restartingVideo ||
+      Self.shouldStageVideo(age: ProcessInfo.processInfo.systemUptime - loss, attempts: record.attempts)
+  }
+
+  // A second outage may hit audio before any headers arrive. A new
+  // reader can then race its retry even without a prior audio prefix.
+  // Stream through the initial switch, just as for video.
+  static func shouldStageAudioRetry(age: TimeInterval) -> Bool {
+    (3..<12).contains(age)
+  }
+  #endif
+
   // Give the new rendition half the normal six-second recovery window
   // to start streaming. Protect the following reads for up to two windows.
   static func shouldStageVideo(age: TimeInterval, attempts: Int) -> Bool {
     attempts == 0 && (3..<12).contains(age)
   }
 
-  static func reopenGrace(configuration: YlNetworkConfiguration, delay: Int64, audio: Bool,
-                          lastLoss: TimeInterval?, now: TimeInterval) -> Int64 {
-    // A fallback needs its init and media immediately. Delaying those reads
-    // can cause AVPlayer to abandon them and reopen the failed high variant.
-    if !audio && recoveringVideo(lastLoss: lastLoss, now: now) { return 0 }
+  static func reopenGrace(configuration: YlNetworkConfiguration, delay: Int64, audio: Bool) -> Int64 {
+    guard audio else { return 0 }
     return min(500, configuration.baseRetryDelayMs, max(0, configuration.maxRetryDelayMs - delay))
   }
 
@@ -1031,17 +1054,17 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
   }
 
   private func finishProxyResponse(_ record: TaskRecord, to reader: NWConnection, error: Error?) {
-    if let video = record.pendingVideo, error == nil {
-      sendHead(status: 200, headers: video.headers, to: reader) { _ in }
+    if let fragment = record.pendingFragment, error == nil {
+      sendHead(status: 200, headers: fragment.headers, to: reader) { _ in }
       #if DEBUG
       let started = record.trace?.enqueue()
       #endif
-      reader.send(content: video.data, completion: .contentProcessed(retainingPayloadCompletion { [weak self, video] error in
+      reader.send(content: fragment.data, completion: .contentProcessed(retainingPayloadCompletion { [weak self, fragment] error in
         #if DEBUG
-        record.trace?.sent(started: started, bytes: video.length, failed: error != nil)
+        record.trace?.sent(started: started, bytes: fragment.length, failed: error != nil)
         record.trace?.finish(outcome: error == nil ? 0 : 2)
         #endif
-        withExtendedLifetime(video) { self?.close(reader) }
+        withExtendedLifetime(fragment) { self?.close(reader) }
       }))
       return
     }

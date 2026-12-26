@@ -1,0 +1,186 @@
+{
+  "base": [
+    [
+      {
+        "kind": "truncated",
+        "start": 0.0,
+        "size": 8192,
+        "range": null,
+        "ifRange": null,
+        "end": 105.33
+      },
+      {
+        "kind": "retry",
+        "start": 133.62,
+        "size": 16384,
+        "range": null,
+        "ifRange": null,
+        "end": 638.98
+      },
+      {
+        "kind": "retry",
+        "start": 142.53,
+        "size": 16384,
+        "range": null,
+        "ifRange": null,
+        "end": 643.8
+      },
+      {
+        "kind": "fresh",
+        "start": 653.44,
+        "size": 16384,
+        "range": null,
+        "ifRange": null,
+        "end": 653.6
+      }
+    ],
+    [
+      {
+        "kind": "truncated",
+        "start": 0.0,
+        "size": 8192,
+        "range": null,
+        "ifRange": null,
+        "end": 105.13
+      },
+      {
+        "kind": "retry",
+        "start": 131.77,
+        "size": 16384,
+        "range": null,
+        "ifRange": null,
+        "end": 637.19
+      },
+      {
+        "kind": "retry",
+        "start": 140.99,
+        "size": 16384,
+        "range": null,
+        "ifRange": null,
+        "end": 642.01
+      },
+      {
+        "kind": "fresh",
+        "start": 650.8,
+        "size": 16384,
+        "range": null,
+        "ifRange": null,
+        "end": 650.91
+      }
+    ],
+    [
+      {
+        "kind": "truncated",
+        "start": 0.0,
+        "size": 8192,
+        "range": null,
+        "ifRange": null,
+        "end": 105.16
+      },
+      {
+        "kind": "retry",
+        "start": 131.32,
+        "size": 16384,
+        "range": null,
+        "ifRange": null,
+        "end": 636.66
+      },
+      {
+        "kind": "retry",
+        "start": 139.54,
+        "size": 16384,
+        "range": null,
+        "ifRange": null,
+        "end": 640.56
+      },
+      {
+        "kind": "fresh",
+        "start": 647.65,
+        "size": 16384,
+        "range": null,
+        "ifRange": null,
+        "end": 647.76
+      }
+    ]
+  ],
+  "final": [
+    [
+      {
+        "kind": "truncated",
+        "start": 0.0,
+        "size": 8192,
+        "range": null,
+        "ifRange": null,
+        "end": 105.18
+      },
+      {
+        "kind": "retry",
+        "start": 132.66,
+        "size": 16384,
+        "range": null,
+        "ifRange": null,
+        "end": 637.97
+      },
+      {
+        "kind": "fresh",
+        "start": 646.21,
+        "size": 16384,
+        "range": null,
+        "ifRange": null,
+        "end": 646.38
+      }
+    ],
+    [
+      {
+        "kind": "truncated",
+        "start": 0.0,
+        "size": 8192,
+        "range": null,
+        "ifRange": null,
+        "end": 102.06
+      },
+      {
+        "kind": "retry",
+        "start": 128.16,
+        "size": 16384,
+        "range": null,
+        "ifRange": null,
+        "end": 629.63
+      },
+      {
+        "kind": "fresh",
+        "start": 638.57,
+        "size": 16384,
+        "range": null,
+        "ifRange": null,
+        "end": 638.74
+      }
+    ],
+    [
+      {
+        "kind": "truncated",
+        "start": 0.0,
+        "size": 8192,
+        "range": null,
+        "ifRange": null,
+        "end": 101.87
+      },
+      {
+        "kind": "retry",
+        "start": 128.72,
+        "size": 16384,
+        "range": null,
+        "ifRange": null,
+        "end": 629.76
+      },
+      {
+        "kind": "fresh",
+        "start": 638.95,
+        "size": 16384,
+        "range": null,
+        "ifRange": null,
+        "end": 639.19
+      }
+    ]
+  ]
+}

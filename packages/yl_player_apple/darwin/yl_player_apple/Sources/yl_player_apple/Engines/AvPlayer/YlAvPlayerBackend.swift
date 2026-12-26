@@ -39,14 +39,22 @@ enum YlAvPlayerStatePolicy {
     return position < 4.125 ? .finishLowRead : .selectVariant
   }
 
+  // Let quality recover on the normal schedule. With separate audio,
+  // avoid a simultaneous refill burst for one more recovery window.
+  static func limitAudioRefill(rate: Float, lastLoss: TimeInterval?, now: TimeInterval) -> Bool {
+    guard rate > 1, rate <= 1.5, let lastLoss else { return false }
+    return (0..<12).contains(now - lastLoss)
+  }
+
   // Leave a one-second margin for segment boundaries. After filling, consume
   // a third of the reserve before refilling instead of chasing every tick.
   static func hlsRefillTarget(high: Double, minimum: Double, current: Double, ahead: Double,
-                              recovering: Bool = false) -> Double {
+                              recovering: Bool = false, limitAlternateAudio: Bool = false) -> Double {
     let low = max(minimum, high * 2 / 3)
-    // Stay at the normal refill threshold during a temporary downgrade.
-    // Going below it can make the player reopen the interrupted segment
-    // when the peak restriction expires.
+    // While recovering at modest playback rates, keep separate audio
+    // from prefetching too far ahead of the interrupted video. Keep the
+    // configured reserve, and the larger speed margin at higher rates.
+    if limitAlternateAudio { return min(high, minimum) }
     if recovering { return min(high, low) }
     guard low < high - 1 else { return high }
     return ahead >= high - 1 || (current == low && ahead > low) ? low : high
@@ -1031,11 +1039,18 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
       if firstFrameSent || (item === player.currentItem && player.timeControlStatus == .playing && item.presentationSize == .zero) {
         target = min(PlayerConfiguration.smoothBufferSeconds,
           max(target, readWindow) * max(1, Double(desiredRate)))
-        if checkAhead || recovering {
-          let ahead = recovering ? 0 : YlDashAutoRecoveryPolicy.contiguousAhead(position: item.currentTime().seconds,
+        #if os(iOS)
+        let limitAudio = hlsResourceLoader?.recoveryPeak != nil && qualityConstraint == .unconstrained &&
+          videoSelection.fixedTrackId == nil && YlAvPlayerStatePolicy.limitAudioRefill(rate: desiredRate,
+            lastLoss: hlsResourceLoader?.alternateAudioRecoveryTime, now: ProcessInfo.processInfo.systemUptime)
+        #else
+        let limitAudio = false
+        #endif
+        if checkAhead || recovering || limitAudio {
+          let ahead = recovering || limitAudio ? 0 : YlDashAutoRecoveryPolicy.contiguousAhead(position: item.currentTime().seconds,
             ranges: item.loadedTimeRanges.map { ($0.timeRangeValue.start.seconds, CMTimeRangeGetEnd($0.timeRangeValue).seconds) })
           target = YlAvPlayerStatePolicy.hlsRefillTarget(high: target, minimum: policy.preferredForwardBufferDuration,
-            current: item.preferredForwardBufferDuration, ahead: ahead, recovering: recovering)
+            current: item.preferredForwardBufferDuration, ahead: ahead, recovering: recovering, limitAlternateAudio: limitAudio)
         }
         if firstFrameSent, !recovering, hlsResourceLoader?.recoveryPeak != nil,
            qualityConstraint == .unconstrained, videoSelection.fixedTrackId == nil {
