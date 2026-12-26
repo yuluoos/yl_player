@@ -207,3 +207,37 @@ position. It does not enable recovery for direct HLS, live, DRM, AirPlay, fixed
 selection, constrained selection, or the managed DASH program backend. Publication
 of new video frames is measured separately from physical audio/video continuity;
 release acceptance remains subject to the release ledger.
+
+## iOS HLS video recovery on immutable origins
+
+By default, the HLS proxy only creates a suffix request for an interrupted
+response when it can validate the representation. It also forwards ranges
+requested by AVPlayer itself.
+
+Only enable this option if you control the origin and can guarantee that
+**each video segment URL always identifies exactly the same bytes** across
+retries, CDN nodes and deployments. Add the exact origin to the application's
+`Info.plist`.
+
+```xml
+<key>YLPlayerImmutableHLSVideoOrigins</key>
+<array>
+  <string>https://vod.example.com</string>
+</array>
+```
+
+Each entry covers the entire origin, including its port. Use HTTPS in production.
+Plain HTTP is restricted to loopback. Leave the list empty for mutable URLs,
+shared hosts without that guarantee, and playlists that reuse segment names.
+A changed file of the same length could otherwise produce mixed video data.
+
+This opt-in applies to the iOS proxy for clear HLS VOD without request headers
+or credentials. After a recent video failure on that origin, a subsequent
+same-origin, unredirected full video MP4 segment read (`.m4s`) can resume on
+AVPlayer’s next full read even without ETag or Last-Modified. The proxy streams
+the initial response and can hold one incomplete segment of at most 64 KiB in
+memory for up to six seconds after the interruption. It requests the missing
+bytes only when the player reopens that segment. The server must advertise
+byte ranges and return an exact 206 suffix with its length. If the server sends
+a full 200 response, the proxy discards the prefix. Completed responses are
+never cached by this mechanism.

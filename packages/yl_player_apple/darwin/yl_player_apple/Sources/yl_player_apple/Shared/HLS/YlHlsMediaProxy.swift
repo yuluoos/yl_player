@@ -95,7 +95,12 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
     var pendingSends = 0
     var upstreamFinished = false
     var upstreamError: Error?
+    #if os(iOS)
+    var videoPrefix: VideoPrefix?
+    #endif
     var resume: YlFragmentResume?
+    // An unpublished body can be continued without exposing the truncation.
+    var resumeOffset: Int64 { pendingFragment.map { Int64($0.data.count) } ?? delivered }
     var delivered: Int64 = 0
     var attempts = 0
     var reportedFailure: NativePlayerError?
@@ -171,6 +176,21 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
   private let headerPolicy: YlHlsHeaderPolicy
   private let configuration: YlNetworkConfiguration
   private let resumeVod: Bool
+  #if os(iOS)
+  private let immutableVideo: Bool
+
+  // The app, never the playlist, may guarantee that a segment URL always
+  // denotes the same bytes. Match exact origins, including the port.
+  static func trustsImmutableVideo(origin: URL, entries: [String]) -> Bool {
+    guard let source = YlRequestOrigin(url: origin), origin.user == nil, origin.password == nil,
+          source.scheme == "https" || source.host == "127.0.0.1" || source.host == "::1" else { return false }
+    return entries.contains { entry in
+      guard let url = URL(string: entry), url.user == nil, url.password == nil,
+            url.query == nil, url.fragment == nil, url.path.isEmpty || url.path == "/" else { return false }
+      return YlRequestOrigin(url: url) == source
+    }
+  }
+  #endif
   // Retain only retry timing after an interrupted audio response.
   private var audioRetry: (key: String, deadline: TimeInterval)?
   private weak var pendingAudioTransfer: TaskRecord?
@@ -191,8 +211,14 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
   }
 
   #if os(iOS)
-  // Remember only which full read was interrupted again on this origin.
-  // Never retain or splice an earlier response without a validator.
+  // A single incomplete, explicitly immutable video may continue on
+  // AVPlayer's next full read. Completed responses never enter this slot.
+  private struct VideoPrefix {
+    let fragment: PendingFragment
+    let resume: YlFragmentResume
+    let range: String?
+  }
+  private var interruptedPrefix: VideoPrefix?
   private var interruptedVideoKey: String?
   #endif
   private var lastVodLoss: TimeInterval?
@@ -231,11 +257,18 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
     opaqueRetention: YlManagedBufferLedger.OpaqueHlsRetention? = nil,
     trafficScope: YlManagedBufferScope? = nil,
     resumeVod: Bool = false,
+    immutableVideoOrigins: [String]? = nil,
     sessionFactory: (URLSessionConfiguration, URLSessionDelegate, OperationQueue) -> URLSession = {
       URLSession(configuration: $0, delegate: $1, delegateQueue: $2)
     }
   ) throws {
     self.resumeVod = resumeVod
+    #if os(iOS)
+    let origins = immutableVideoOrigins ??
+      (Bundle.main.object(forInfoDictionaryKey: "YLPlayerImmutableHLSVideoOrigins") as? [String] ?? [])
+    immutableVideo = resumeVod && headers.isEmpty && credentials.isEmpty &&
+      Self.trustsImmutableVideo(origin: originURL, entries: origins)
+    #endif
     self.upstreamDiagnostics = upstreamDiagnostics
     self.trafficScope = trafficScope
     self.opaqueRetention = opaqueRetention
@@ -349,6 +382,9 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
       deliveries = diagnosticActiveTraces.values.compactMap {
         $0.trace.prepareFinish(outcome: 1, cancelCause: 1)
       }
+      #endif
+      #if os(iOS)
+      interruptedPrefix = nil
       #endif
       taskRecords.removeAll()
       connectionTasks.removeAll()
@@ -466,14 +502,14 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
     } == true
     let stripped = Self.inheritsCredentialStripping(fromRequestTarget: requestTarget) || !headerPolicy.isSourceOrigin(destination) || credentialContext.isStripped(resourceKey)
     if stripped { credentialContext.strip(resourceKey) }
-    let request = makeRequest(destination: destination, range: range, method: method, credentialsStripped: stripped)
+    var request = makeRequest(destination: destination, range: range, method: method, credentialsStripped: stripped)
     let admitted = lock.withLock { () -> Bool in
       // Cancellation and disconnect remove ownership under this same lock.
       // Creating a task after URLSession invalidation raises an ObjC exception;
       // even the task factory and resume must belong to this admission fence.
       guard !cancelled, connections[ObjectIdentifier(connection)] === connection else { return false }
       // A single in-flight GET can serve identical readers before its
-      // downstream response starts, including during backoff. Never replay a prefix.
+      // downstream response starts, including during backoff.
       let fullRead = resumeVod && method == "GET" && (range == nil || range == "bytes=0-")
       if fullRead, let record = taskRecords.values.first(where: {
         $0.joinable && $0.resourceKey == resourceKey && $0.range == range &&
@@ -486,6 +522,19 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
         #endif
         return true
       }
+      #if os(iOS)
+      let restarting = fullRead && !audio && interruptedVideoKey == resourceKey &&
+        Self.recoveringVideo(lastLoss: lastVodLoss, now: ProcessInfo.processInfo.systemUptime)
+      var continuation: VideoPrefix?
+      if !audio, method == "GET", interruptedVideoKey == resourceKey, let prefix = interruptedPrefix {
+        interruptedPrefix = nil
+        // A reader supplying its own offset already owns its prefix.
+        if restarting, !stripped, prefix.range == range, pendingVideoTransfer == nil {
+          continuation = prefix
+          request.setValue("bytes=\(prefix.fragment.data.count)-\(prefix.fragment.length - 1)", forHTTPHeaderField: "Range")
+        }
+      }
+      #endif
       #if DEBUG
       let connectionID = ObjectIdentifier(connection)
       diagnosticSequence += 1
@@ -512,9 +561,11 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
       record.resourceKey = resourceKey
       record.alternateAudio = audio
       #if os(iOS)
-      if fullRead, !audio, interruptedVideoKey == resourceKey,
-         Self.recoveringVideo(lastLoss: lastVodLoss, now: ProcessInfo.processInfo.systemUptime) {
-        record.restartingVideo = true
+      record.restartingVideo = restarting
+      if let continuation {
+        record.pendingFragment = continuation.fragment
+        record.resume = continuation.resume
+        pendingVideoTransfer = record
       }
       #endif
       record.joinable = fullRead
@@ -680,21 +731,54 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
     record.trace?.response(status: response.statusCode,
       serverID: response.value(forHTTPHeaderField: "X-Yl-Request-Id").flatMap(Int.init))
     #endif
-    if record.responseStarted {
-      // The downstream response already has its original headers. Reject a
-      // changed representation before forwarding even one byte of the retry.
-      guard record.resume?.accepts(response, offset: record.delivered) == true else {
+    if !record.responseStarted, record.pendingFragment != nil, response.statusCode == 200 {
+      // Range ignored. Start from this fresh full body, never append it.
+      record.pendingFragment = nil
+      record.resume = nil
+      lock.withLock { if pendingVideoTransfer === record { pendingVideoTransfer = nil } }
+    }
+    if record.responseStarted || record.pendingFragment != nil {
+      // Check the exact remaining interval before appending or forwarding.
+      guard record.resume?.accepts(response, offset: record.resumeOffset) == true else {
         record.resume = nil
         completionHandler(.cancel)
         return
       }
+      if record.pendingFragment != nil { record.httpStatus = 200 }
       upstreamDiagnostics.succeeded(resource: record.resourceKey)
       completionHandler(.allow)
       return
     }
     if resumeVod, record.method == "GET", record.redirectCount == 0,
        record.range == nil || record.range == "bytes=0-" {
-      record.resume = YlFragmentResume(initial: response)
+      var allowImmutable = false
+      #if os(iOS)
+      // Keep the first interruption on AVPlayer's existing switch path.
+      // AVPlayer can request its own suffix at a rendition boundary.
+      if immutableVideo, !record.alternateAudio, !record.credentialsStripped,
+         !record.restartingVideo, let url = response.url, url.absoluteString == record.resourceKey,
+         url.user == nil, url.password == nil, headerPolicy.isSourceOrigin(url),
+         let previous = videoRecoveryTime(for: url) {
+        allowImmutable = ProcessInfo.processInfo.systemUptime - previous < 12
+      }
+      #endif
+      record.resume = YlFragmentResume(initial: response, immutableVideo: allowImmutable)
+      #if os(iOS)
+      // Stream normally. Starting a suffix retry here races AVPlayer's
+      // own full reopen, so let that reopen drive the upstream request.
+      if let resume = record.resume, resume.ifRange == nil {
+        record.resume = nil
+        if configuration.maxRetries > 0,
+           let fragment = PendingFragment(response: response, audio: false, scope: trafficScope) {
+          lock.withLock {
+            guard !cancelled, pendingVideoTransfer == nil, interruptedPrefix == nil,
+                  taskRecords[dataTask.taskIdentifier] === record else { return }
+            pendingVideoTransfer = record
+            record.videoPrefix = VideoPrefix(fragment: fragment, resume: resume, range: record.range)
+          }
+        }
+      }
+      #endif
     }
     record.httpStatus = response.statusCode
     if !(200...299).contains(response.statusCode), record.reportedFailure == nil {
@@ -779,6 +863,16 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
         return
       }
     }
+    #if os(iOS)
+    if let fragment = record.videoPrefix?.fragment {
+      if data.count < fragment.length - fragment.data.count {
+        fragment.data.append(data)
+      } else {
+        record.videoPrefix = nil
+        lock.withLock { if pendingVideoTransfer === record { pendingVideoTransfer = nil } }
+      }
+    }
+    #endif
     record.delivered += Int64(data.count)
     let payload: Data
     if record.usesChunkedTransfer {
@@ -841,7 +935,7 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
       completionHandler(nil)
       return
     }
-    if record.responseStarted {
+    if record.responseStarted || record.pendingFragment != nil {
       record.resume = nil
       completionHandler(nil)
       return
@@ -901,15 +995,17 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
       record.trace?.point("upstreamComplete")
       #endif
       if let fragment = record.pendingFragment, error != nil || fragment.data.count != fragment.length {
-        // No header or byte has reached AVPlayer. Discard all partial data
-        // before using the ordinary full-request retry budget.
         if error == nil { error = URLError(.networkConnectionLost) }
-        record.pendingFragment = nil
-        if record.alternateAudio {
-          pendingAudioTransfer = nil
-        } else {
-          record.restartingVideo = true
-          pendingVideoTransfer = nil
+        // Only an immutable segment can retain an unpublished prefix while
+        // the same live GET is backing off. All other attempts start clean.
+        if record.resume == nil || fragment.data.isEmpty || fragment.data.count >= fragment.length {
+          record.pendingFragment = nil
+          if record.alternateAudio {
+            pendingAudioTransfer = nil
+          } else {
+            record.restartingVideo = true
+            pendingVideoTransfer = nil
+          }
         }
       }
       record.upstreamFinished = true
@@ -937,11 +1033,23 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
               ? task.originalRequest?.url.flatMap { YlRequestOrigin(url: $0) } : nil
             #if os(iOS)
             interruptedVideoKey = nil
+            interruptedPrefix = nil
             // Look back two recovery windows on this origin. A first
             // failure may have occurred before receiving any headers.
             if let origin, record.range == nil || record.range == "bytes=0-",
                let previous = videoRecoveryTimeLocked(for: origin), now - previous < 12 {
               interruptedVideoKey = record.resourceKey
+              if let prefix = record.videoPrefix, prefix.fragment.data.count == record.delivered {
+                interruptedPrefix = prefix
+                record.videoPrefix = nil
+                pendingVideoTransfer = nil
+                queue.asyncAfter(deadline: .now() + 6) { [weak self, weak fragment = prefix.fragment] in
+                  guard let self, let fragment else { return }
+                  self.lock.withLock {
+                    if self.interruptedPrefix?.fragment === fragment { self.interruptedPrefix = nil }
+                  }
+                }
+              }
             }
             #endif
             lastVodLoss = now
@@ -1009,21 +1117,22 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
     // Before any response, even a new audio or init request can be
     // retried safely. After headers, only a validated suffix is usable.
     var range = record.range
-    if record.responseStarted {
-      guard let resume = record.resume, record.delivered > 0, record.delivered < resume.length else { return false }
-      range = "bytes=\(record.delivered)-\(resume.length - 1)"
+    if record.responseStarted || record.pendingFragment != nil {
+      let offset = record.resumeOffset
+      guard let resume = record.resume, offset > 0, offset < resume.length else { return false }
+      range = "bytes=\(offset)-\(resume.length - 1)"
     }
     // Publish the suspended retry before releasing the lock. This keeps
     // cancellation and new readers attached to the same attempt budget.
     record.attempts += 1
     var request = makeRequest(destination: url, range: range, credentialsStripped: record.credentialsStripped)
-    if let resume = record.resume { request.setValue(resume.ifRange, forHTTPHeaderField: "If-Range") }
+    if let validator = record.resume?.ifRange { request.setValue(validator, forHTTPHeaderField: "If-Range") }
     let next = session.dataTask(with: request)
     record.upstreamFinished = false
     record.upstreamError = nil
     taskRecords[next.taskIdentifier] = record
     for reader in record.readers { connectionTasks[ObjectIdentifier(reader)] = next }
-    if record.joinable, !record.alternateAudio, record.httpStatus == nil, record.attempts == 1,
+    if record.joinable, !record.alternateAudio, record.resume == nil, record.httpStatus == nil, record.attempts == 1,
        let origin = YlRequestOrigin(url: url) {
       unansweredVideo = (origin, ProcessInfo.processInfo.systemUptime)
     }

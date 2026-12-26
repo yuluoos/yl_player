@@ -5,14 +5,18 @@ struct YlFragmentResume {
   private enum Validator {
     case entityTag(String)
     case lastModified(String)
+    // Explicit promise by the application for one origin. There is no
+    // HTTP validator to attach to this request.
+    case immutable
   }
 
   private let validator: Validator
   let length: Int64
 
-  var ifRange: String {
+  var ifRange: String? {
     switch validator {
     case .entityTag(let tag), .lastModified(let tag): return tag
+    case .immutable: return nil
     }
   }
 
@@ -59,10 +63,14 @@ struct YlFragmentResume {
     switch validator {
     case .entityTag(let tag): return response.value(forHTTPHeaderField: "ETag") == tag
     case .lastModified(let date): return Self.strongDate(response) == date
+    case .immutable:
+      return response.value(forHTTPHeaderField: "ETag") == nil &&
+        response.value(forHTTPHeaderField: "Last-Modified") == nil &&
+        response.value(forHTTPHeaderField: "Content-Length") == String(length - offset)
     }
   }
 
-  init?(initial response: HTTPURLResponse) {
+  init?(initial response: HTTPURLResponse, immutableVideo: Bool = false) {
     guard response.value(forHTTPHeaderField: "Accept-Ranges")?.lowercased() == "bytes",
           let size = response.value(forHTTPHeaderField: "Content-Length").flatMap(Int64.init), size > 0,
           (response.value(forHTTPHeaderField: "Content-Encoding") ?? "identity").lowercased() == "identity",
@@ -73,6 +81,13 @@ struct YlFragmentResume {
       validator = .entityTag(tag)
     } else if let date = Self.strongDate(response) {
       validator = .lastModified(date)
+    } else if immutableVideo, response.statusCode == 200,
+              response.value(forHTTPHeaderField: "ETag") == nil,
+              response.value(forHTTPHeaderField: "Last-Modified") == nil,
+              response.value(forHTTPHeaderField: "Content-Range") == nil,
+              response.url?.pathExtension.lowercased() == "m4s",
+              response.mimeType == "video/mp4" {
+      validator = .immutable
     } else {
       return nil
     }

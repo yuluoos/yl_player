@@ -1130,6 +1130,114 @@ final class YlDashResourceLoaderTests: XCTestCase {
     }
   }
 
+  #if os(iOS)
+  func testVodImmutableVideoRequiresExplicitExactOrigin() throws {
+    let url = try XCTUnwrap(URL(string: "https://vod.example.test/master.m3u8"))
+    let match = YlHlsMediaProxy.trustsImmutableVideo
+    XCTAssertTrue(match(url, ["https://VOD.example.test:443/"]))
+    XCTAssertFalse(match(url, []))
+    for value in ["http://vod.example.test", "https://example.test", "https://vod.example.test:8443",
+                  "https://vod.example.test/media", "https://other@vod.example.test",
+                  "https://vod.example.test?scope=1", "https://vod.example.test#name"] {
+      XCTAssertFalse(match(url, [value]), value)
+    }
+    let http = try XCTUnwrap(URL(string: "http://vod.example.test"))
+    XCTAssertFalse(match(http, [http.absoluteString]))
+  }
+
+  func testVodImmutableVideoResumesOnlyTheRepeatedLoss() async throws {
+    try await checkVideoReopen(suffixStatus: 206)
+  }
+
+  func testVodImmutableVideoDropsOldPrefixIfServerIgnoresRange() async throws {
+    try await checkVideoReopen(suffixStatus: 200)
+  }
+
+  private func checkVideoReopen(suffixStatus: Int) async throws {
+    let gate = DispatchSemaphore(value: 0)
+    let server = try DashHTTPServer(beforeTruncation: { _ = gate.wait(timeout: .now() + 4) })
+    defer { gate.signal(); server.close() }
+    let scope = try YlManagedBufferLedger(maxBytes: 1024 * 1024).makeScope(maxBytes: nil)
+    let proxy = try YlHlsMediaProxy(originURL: server.url("/master.m3u8"), headers: [:],
+      configuration: .init(map: ["baseRetryDelayMs": 100]), trafficScope: scope, resumeVod: true,
+      immutableVideoOrigins: [server.url("/").absoluteString])
+    defer { proxy.cancelAll() }
+    let body = Data((0..<16384).map { UInt8(truncatingIfNeeded: $0 / 257) })
+    let fresh = Data(repeating: 0x77, count: 16384)
+    let headers = ["Accept-Ranges": "bytes", "Content-Type": "video/mp4", "Cache-Control": "no-store",
+                   "Content-Length": "16384"]
+    server.handler = { _ in (200, headers, body.prefix(8192)) }
+    let second = try proxy.proxyURL(for: server.url("/part-1.m4s"))
+    for i in 0...1 {
+      let url = try proxy.proxyURL(for: server.url("/part-\(i).m4s"))
+      var received = Data()
+      do {
+        let (bytes, _) = try await URLSession.shared.bytes(from: url)
+        for try await byte in bytes {
+          received.append(byte)
+          if received.count == 8192 { gate.signal() }
+        }
+      } catch {
+        XCTAssertEqual((error as NSError).domain, NSURLErrorDomain)
+      }
+      XCTAssertEqual(received, body.prefix(8192))
+      XCTAssertEqual(server.requests.count, i + 1)
+      XCTAssertEqual(scope.ledger.snapshot.currentBytes, i == 0 ? 0 : 16384)
+    }
+    // A full reopen should consume the interrupted prefix once, even when
+    // the first suffix transfer fails before headers. A concurrent reader
+    // joins the same retry. Only the fresh body is usable on a 200.
+    server.handler = { [weak server] request in
+      guard request.headers["range"] == "bytes=8192-16383" else { return (416, [:], Data()) }
+      if let server, server.requests.count <= 5 { return (0, [:], Data()) }
+      if suffixStatus == 200 { return (200, headers, fresh) }
+      return (206, ["Content-Range": "bytes 8192-16383/16384", "Content-Type": "video/mp4"],
+        Data(body.suffix(8192)))
+    }
+    let peer = URLSession(configuration: .ephemeral)
+    defer { peer.invalidateAndCancel() }
+    async let a = URLSession.shared.data(from: second)
+    async let b = peer.data(from: second)
+    let (one, two) = try await (a, b)
+    for result in [one, two] {
+      XCTAssertEqual((result.1 as? HTTPURLResponse)?.statusCode, 200)
+      XCTAssertEqual(result.0, suffixStatus == 200 ? fresh : body)
+    }
+    XCTAssertEqual(proxy.diagnosticSnapshot["joinedRequests"], 1)
+    XCTAssertEqual(scope.networkBytesReceived, suffixStatus == 200 ? 32768 : 24576)
+    let ranges = server.requests.map { $0.headers["range"] }
+    XCTAssertGreaterThanOrEqual(ranges.count, 6)
+    XCTAssertEqual(Array(ranges.prefix(2)), [nil, nil])
+    XCTAssertTrue(ranges.dropFirst(2).allSatisfy { $0 == "bytes=8192-16383" })
+    XCTAssertTrue(server.requests.allSatisfy { $0.headers["if-range"] == nil })
+    server.handler = { _ in (200, headers, fresh) }
+    let (newBody, _) = try await peer.data(from: second)
+    XCTAssertEqual(newBody, fresh)
+    XCTAssertNil(server.requests.last?.headers["range"])
+  }
+  #endif
+
+  func testVodImmutableVideoRejectsChangedOrAmbiguousResponse() throws {
+    func reply(_ status: Int, _ fields: [String: String]) -> HTTPURLResponse {
+      HTTPURLResponse(url: URL(string: "https://example.test/part.m4s")!, statusCode: status,
+        httpVersion: "HTTP/1.1", headerFields: fields)!
+    }
+    let fields = ["Content-Length": "16384", "Accept-Ranges": "bytes", "Content-Type": "video/mp4"]
+    XCTAssertNil(YlFragmentResume(initial: reply(200, fields)))
+    let resume = try XCTUnwrap(YlFragmentResume(initial: reply(200, fields), immutableVideo: true))
+    XCTAssertNil(resume.ifRange)
+    let suffix = ["Content-Length": "8192", "Content-Range": "bytes 8192-16383/16384", "Content-Type": "video/mp4"]
+    XCTAssertTrue(resume.accepts(reply(206, suffix), offset: 8192))
+    XCTAssertFalse(resume.accepts(reply(200, fields), offset: 8192))
+    XCTAssertFalse(resume.accepts(reply(206, suffix), offset: 8191))
+    for change in [["ETag": "W/\"v2\""], ["Last-Modified": "invalid"], ["Content-Encoding": "gzip"],
+                   ["Content-Range": "bytes 8192-16383/16385"]] {
+      XCTAssertNil(YlFragmentResume(initial: reply(200, fields.merging(change) { _, v in v }), immutableVideo: true))
+      XCTAssertFalse(resume.accepts(reply(206, suffix.merging(change) { _, v in v }), offset: 8192))
+    }
+    XCTAssertFalse(resume.accepts(reply(206, ["Content-Range": "bytes 8192-16383/16384"]), offset: 8192))
+  }
+
   func testVodProxyResumesTwiceWithinOneResponse() async throws {
     let delivered = DispatchSemaphore(value: 0)
     let server = try DashHTTPServer(beforeTruncation: {
