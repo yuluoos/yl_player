@@ -727,11 +727,11 @@ Future<void> abr(String proto, int port, bool fast) async {
 
 Future<void> live(int port, String scenario, int Function() retryEvents) async {
   check(
-    RegExp(r'^(auto|explicit)(Platform)?$').hasMatch(scenario),
+    RegExp(r'^(auto|explicit)(Platform)?(Long)?$').hasMatch(scenario),
     'HLS live case',
   );
   final auto = scenario.startsWith('auto');
-  final platform = scenario.endsWith('Platform');
+  final platform = scenario.contains('Platform');
   final uri = Uri.http('127.0.0.1:$port', '/live.m3u8');
   final session = await start(
     YlNetworkSource(
@@ -765,16 +765,26 @@ Future<void> live(int port, String scenario, int Function() retryEvents) async {
       YlLivePlaybackMode.smoothPlayback,
       YlLivePlaybackMode.lowLatency,
     ]) {
+      final switching = mode == YlLivePlaybackMode.lowLatency;
+      final before = player.state.metrics;
+      final switched = Stopwatch()..start();
       await session.setLivePlaybackMode(mode);
       await waitFor(
         () =>
             player.state.livePlayback?.mode == mode &&
             player.state.status == YlPlaybackStatus.playing,
       );
-      if (mode == YlLivePlaybackMode.lowLatency) {
+      if (switching) {
         // Smooth playback may still be advancing entirely from expired media.
         // Verify the switch independently of the next pause and its retries.
-        final switched = Stopwatch()..start();
+        record({
+          'stage': 'switchReady',
+          'commandMs': switched.elapsedMilliseconds,
+          'beforeCount': before.rebufferCount,
+          'beforeMs': before.rebufferDuration?.inMilliseconds,
+        });
+        int? joinedCount;
+        Duration? joinedWait;
         for (var i = 0; i < 12; i++) {
           await Future<void>.delayed(const Duration(milliseconds: 250));
           final state = player.state;
@@ -782,6 +792,8 @@ Future<void> live(int port, String scenario, int Function() retryEvents) async {
           record({
             'stage': 'lowLatencySwitch',
             'switchMs': switched.elapsedMilliseconds,
+            'rebuffers': state.metrics.rebufferCount,
+            'rebufferMs': state.metrics.rebufferDuration?.inMilliseconds,
             'status': state.status.name,
             'positionMs': pos,
             'windowMs': duration,
@@ -789,15 +801,27 @@ Future<void> live(int port, String scenario, int Function() retryEvents) async {
             'reconnects': state.metrics.reconnectCount,
           });
           check(state.sessionId == session.id && state.failure == null, 'switch');
-          if (i == 11) {
+          final inside = state.status == YlPlaybackStatus.playing &&
+              duration != null && pos > 0 && pos <= duration;
+          if (inside && joinedCount == null) {
+            joinedCount = state.metrics.rebufferCount;
+            joinedWait = state.metrics.rebufferDuration;
             check(
-              state.status == YlPlaybackStatus.playing &&
-                  duration != null &&
-                  pos > 0 &&
-                  pos <= duration,
-              'return to published window',
+              before.rebufferCount != null && joinedCount != null &&
+                  joinedCount - before.rebufferCount! <= 1 &&
+                  joinedWait != null,
+              'repeated buffering during live switch',
             );
           }
+          if (joinedCount != null) {
+            check(
+              state.status == YlPlaybackStatus.playing &&
+                  state.metrics.rebufferCount == joinedCount &&
+                  state.metrics.rebufferDuration == joinedWait,
+              'live switch interrupted',
+            );
+          }
+          if (i == 11) check(inside, 'return to published window');
         }
       } else {
         await Future<void>.delayed(const Duration(seconds: 3));
@@ -830,7 +854,9 @@ Future<void> live(int port, String scenario, int Function() retryEvents) async {
       final old = await window();
       var current = old;
       final pause = Stopwatch()..start();
-      while (current.$1 <= old.$2 + 5 && pause.elapsed.inSeconds < 35) {
+      final minPause = switching && scenario.endsWith('Long') ? 60 : 0;
+      while ((current.$1 <= old.$2 + 5 || pause.elapsed.inSeconds < minPause) &&
+          pause.elapsed.inSeconds < minPause + 35) {
         await Future<void>.delayed(const Duration(seconds: 1));
         current = await window();
         check(
@@ -839,7 +865,10 @@ Future<void> live(int port, String scenario, int Function() retryEvents) async {
           'pause',
         );
       }
-      check(current.$1 > old.$2 + 5, 'window expiry');
+      check(
+        current.$1 > old.$2 + 5 && pause.elapsed.inSeconds >= minPause,
+        'window expiry',
+      );
       final pausedPicture = await picture();
       current = await window();
       check(player.state.status == YlPlaybackStatus.paused, 'paused picture');

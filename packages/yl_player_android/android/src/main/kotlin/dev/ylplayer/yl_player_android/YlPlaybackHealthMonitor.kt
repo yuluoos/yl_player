@@ -53,6 +53,10 @@ internal class YlPlaybackHealthMonitor {
         stableWindows = 0
     }
 
+    fun onLiveEdgeSeek(nowMs: Long) {
+        lastLiveEdgeSeekMs = nowMs
+    }
+
     fun record(sample: YlHealthSample): YlRecoveryAction {
         if (sample.memoryPressure) {
             discardObservation()
@@ -78,7 +82,7 @@ internal class YlPlaybackHealthMonitor {
         if (sample.canCatchUp && sample.sourceClass == YlSourceClass.HLS_LIVE) {
             val forceThreshold = sample.maxBufferMs + LIVE_RECOVERY_MARGIN_MS
             if (sample.hlsSeekBacklogMs != null && sample.hlsSeekBacklogMs > forceThreshold && canSeekLiveEdge(sample.nowMs)) {
-                lastLiveEdgeSeekMs = sample.nowMs
+                onLiveEdgeSeek(sample.nowMs)
                 return YlRecoveryAction.SeekLiveEdge
             }
             if (sample.liveOffsetMs == null) return YlRecoveryAction.None

@@ -223,6 +223,20 @@ internal class YlMedia3Core(
         loadControl.updateRuntimeProfile(target)
         liveMode = mode
         liveModeRequestId = requestId
+        // An expired smooth-mode playhead can be several segments outside
+        // the window. Check after committing the policy, before the next
+        // periodic health sample. Keep the normal seek cooldown and intent.
+        if (mode != previous.mode && mode == AndroidLivePlaybackMode.LOW_LATENCY &&
+            legacyMiTv && isNetworkHls && exoPlayer.isPlaying && exoPlayer.currentPosition < 0) {
+            val generation = sourceGeneration
+            handler.post {
+                if (!disposed && active && !stopped && generation == sourceGeneration &&
+                    liveModeRequestId == requestId && liveMode == mode && exoPlayer.isPlaying &&
+                    exoPlayer.currentPosition < 0 && !exoPlayer.isPlayingAd) {
+                    maybeEvaluateHealth(liveModeChanged = true)
+                }
+            }
+        }
         return previous.copy(mode = mode, committedRequestId = requestId)
     }
     private var isHls = source.format == AndroidMediaFormat.HLS
@@ -390,7 +404,12 @@ internal class YlMedia3Core(
         }
         httpFlvResume.clear()
         ensureHealthy()
-        if (resumeExpiredHls) exoPlayer.seekToDefaultPosition()
+        if (resumeExpiredHls) {
+            exoPlayer.seekToDefaultPosition()
+            // A disconnected buffer must be skipped even during cooldown.
+            // Don't let a stale timeline trigger a second automatic seek.
+            healthMonitor.onLiveEdgeSeek(SystemClock.elapsedRealtime())
+        }
         exoPlayer.play(); refreshStallWatchdog()
     }
 
@@ -1432,7 +1451,7 @@ internal class YlMedia3Core(
         return true
     }
 
-    private fun maybeEvaluateHealth(memoryPressure: Boolean = false) {
+    private fun maybeEvaluateHealth(memoryPressure: Boolean = false, liveModeChanged: Boolean = false) {
         if (rtmp) { refreshRtmpLiveHeadIfNeeded(); return }
         if (!hasBeenReady || status == "error") return
         val nowMs = SystemClock.elapsedRealtime()
@@ -1442,7 +1461,7 @@ internal class YlMedia3Core(
             if (!memoryPressure) return
         }
         val startedAtMs = healthWindowStartedAtMs ?: nowMs.also(::resetHealthWindow)
-        if (!memoryPressure && nowMs - lastHealthEvaluationMs < 1_000L) return
+        if (!memoryPressure && !liveModeChanged && nowMs - lastHealthEvaluationMs < 1_000L) return
         lastHealthEvaluationMs = nowMs
         val elapsedMs = max(0L, nowMs - startedAtMs)
         val currentRebufferDuration = rebufferDurationMs +

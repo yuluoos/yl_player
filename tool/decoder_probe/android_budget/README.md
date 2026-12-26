@@ -568,6 +568,18 @@ and receipt. Also require the final `passed=true` for the full scenario.
 python3 -B tool/decoder_probe/android_budget/verify_live_startup.py "$log" "$output/receipt.json"
 ```
 
+For an extended pause, append `Long` to the scenario (for example
+`live-PORT-autoLong`). This holds the second pause for at least 60 seconds.
+Allow at least 155 seconds for the case. Both pauses still require window
+expiry and a paused session throughout.
+
+Time the low-latency switch from the command, including the wait for mode
+confirmation. Compare `switchReady.beforeCount` and `beforeMs` with the
+12 `lowLatencySwitch` samples. Report how soon a playing sample enters the
+published window separately from accumulated buffering. Allow at most one
+loading interval up to that sample and none afterwards. A moving window
+without programme timestamps cannot measure end-to-end latency.
+
 For both live inputs, compare the paused counters with the `resumed` record
 and the final sample. Low-latency resume allows one loading interval before
 playback starts, zero reconnects throughout and no further buffering in the

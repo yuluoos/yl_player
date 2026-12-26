@@ -431,6 +431,41 @@ class YlCoreFrameHealthTest {
         }
     }
 
+    @Test fun `Mi TV evaluates an expired window after low latency commit without waiting for another tick`() {
+        for (guard in listOf("playing", "paused", "superseded", "generation", "userSeek", "speed", "fresh")) {
+            val worker = mock(android.os.Handler::class.java)
+            withCore(coreSource = managedLive(), coreHandler = worker) { core, player, _ ->
+                ready(core, player)
+                slidingWindow(player)
+                core.field("legacyMiTv", true)
+                `when`(player.isPlaying).thenReturn(true)
+                core.setLivePlaybackMode(AndroidLivePlaybackMode.SMOOTH_PLAYBACK, 1L)
+                tick(core, 10_000L)
+                clearInvocations(worker)
+                core.setLivePlaybackMode(AndroidLivePlaybackMode.LOW_LATENCY, 2L)
+                verify(player, never()).seekToDefaultPosition()
+                val work = org.mockito.ArgumentCaptor.forClass(Runnable::class.java)
+                verify(worker).post(work.capture())
+                when (guard) {
+                    "paused" -> `when`(player.isPlaying).thenReturn(false)
+                    "superseded" -> core.setLivePlaybackMode(AndroidLivePlaybackMode.SMOOTH_PLAYBACK, 3L)
+                    "generation" -> core.field("sourceGeneration", 2L)
+                    "userSeek" -> core.seekTo(500L)
+                    "speed" -> core.setPlaybackSpeed(1.5)
+                    "fresh" -> `when`(player.currentPosition).thenReturn(3_000L)
+                }
+                work.value.run()
+                val expected = if (guard == "playing") 1 else 0
+                verify(player, times(expected).description(guard)).seekToDefaultPosition()
+                if (guard == "playing") {
+                    tick(core, 11_100L)
+                    verify(player, times(1)).seekToDefaultPosition()
+                }
+                verify(player, never()).play()
+            }
+        }
+    }
+
     @Test fun `resume skips a disconnected HLS buffer before starting its clock even during catch up cooldown`() =
         withCore(coreSource = managedLive()) { core, player, events ->
             ready(core, player)
@@ -456,6 +491,12 @@ class YlCoreFrameHealthTest {
             core.field("status", "playing")
             tick(core, 14_000L)
             verify(player, times(1)).seekToDefaultPosition()
+            // A stale timeline outlives the original cooldown, but the
+            // explicit recovery must get its own full interval.
+            tick(core, 31_001L)
+            verify(player, times(1)).seekToDefaultPosition()
+            tick(core, 43_000L)
+            verify(player, times(2)).seekToDefaultPosition()
         }
 
     @Test fun `HLS resume preserves usable cache and never overrides a user position or uncertain window`() {
