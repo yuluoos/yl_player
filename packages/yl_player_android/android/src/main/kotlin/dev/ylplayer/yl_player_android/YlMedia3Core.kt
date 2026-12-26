@@ -966,7 +966,7 @@ internal class YlMedia3Core(
             hostQualityConstraint.maxWidth,
             hostQualityConstraint.maxHeight,
         )
-        trackSelector.parameters = trackSelector.buildUponParameters()
+        val parameters = trackSelector.buildUponParameters()
             .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
             // Display size guides adaptive selection, not encoded video dimensions:
             // a portrait 1080px screen can still display a 1920px landscape stream.
@@ -981,6 +981,7 @@ internal class YlMedia3Core(
             .setExceedVideoConstraintsIfNecessary(false)
             .setExceedRendererCapabilitiesIfNecessary(false)
             .build()
+        trackSelector.applyVideoLimits(hostQualityConstraint, parameters)
     }
 
     override fun onPlaybackStateChanged(eventTime: AnalyticsListener.EventTime, playbackState: Int) {

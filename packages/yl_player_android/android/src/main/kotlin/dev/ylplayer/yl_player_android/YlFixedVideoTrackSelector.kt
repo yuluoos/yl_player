@@ -223,6 +223,48 @@ internal class YlFixedVideoTrackSelector : DefaultTrackSelector {
         },
     )
     constructor(context: Context, parameters: Parameters) : super(context, parameters)
+    @Volatile private var hostLimits: AndroidQualityConstraint? = null
+
+    fun applyVideoLimits(limits: AndroidQualityConstraint, next: Parameters) {
+        // Device and health ceilings can mask a change in explicit host limits.
+        val explicit = limits.takeIf { it.maxWidth != null || it.maxHeight != null || it.maxBitrate != null }
+        val refresh = hostLimits != explicit && parameters == next
+        hostLimits = explicit
+        parameters = next
+        if (refresh) invalidate(null)
+    }
+
+    // Media3 treats unknown dimensions and bitrate as satisfying a maximum.
+    // Exclude those tracks only for fields explicitly limited by the host.
+    // Keep Media3's capability arrays intact for later changes to the limits.
+    private fun eligibleVideo(
+        info: MappedTrackInfo, supports: Array<Array<IntArray>>, limits: AndroidQualityConstraint,
+    ): Array<Array<IntArray>> {
+        val filtered = supports.clone()
+        var excluded = false
+        var eligible = false
+        for (renderer in 0 until info.rendererCount) {
+            if (info.getRendererType(renderer) != C.TRACK_TYPE_VIDEO) continue
+            val groups = info.getTrackGroups(renderer)
+            filtered[renderer] = Array(groups.length) { g ->
+                val group = groups[g]
+                val flags = supports[renderer][g].clone()
+                for (i in 0 until group.length) {
+                    val handled = RendererCapabilities.getFormatSupport(flags[i]) == C.FORMAT_HANDLED
+                    if (!YlVideoSelectionPolicy.fitsHostLimits(group.getFormat(i), limits)) {
+                        flags[i] = RendererCapabilities.create(C.FORMAT_UNSUPPORTED_SUBTYPE)
+                        if (handled) excluded = true
+                    } else if (handled) eligible = true
+                }
+                flags
+            }
+        }
+        // A policy conflict must not trigger a decoder retry on another backend.
+        if (excluded && !eligible) throw ExoPlaybackException.createForUnexpected(
+            YlBoundaryException(YlFailureKind.POLICY_UNSUPPORTED), PlaybackException.ERROR_CODE_FAILED_RUNTIME_CHECK)
+        return filtered
+    }
+
     // Identity and independent limits travel together. Exo's queued parameters may still
     // contain a superseded health ceiling when a valid explicit fixed command arrives.
     @Volatile var audioIntent: YlAudioIntent? = null
@@ -319,7 +361,8 @@ internal class YlFixedVideoTrackSelector : DefaultTrackSelector {
                 throw ExoPlaybackException.createForUnexpected(error, PlaybackException.ERROR_CODE_FAILED_RUNTIME_CHECK)
             }
         }
-        super.selectAllTracks(definitions, mappedTrackInfo, rendererFormatSupports, rendererMixedMimeTypeAdaptationSupports, params)
+        val eligible = hostLimits?.let { eligibleVideo(mappedTrackInfo, rendererFormatSupports, it) } ?: rendererFormatSupports
+        super.selectAllTracks(definitions, mappedTrackInfo, eligible, rendererMixedMimeTypeAdaptationSupports, params)
         dashVideoFamily?.let { family ->
             try {
                 val videoRenderers = definitions.indices.filter { mappedTrackInfo.getRendererType(it) == C.TRACK_TYPE_VIDEO }
@@ -327,7 +370,7 @@ internal class YlFixedVideoTrackSelector : DefaultTrackSelector {
                     family.accept(it.group.getFormat(it.tracks[0]))
                 }
                 val filtered = Array(mappedTrackInfo.rendererCount) { renderer ->
-                    Array(mappedTrackInfo.getTrackGroups(renderer).length) { group -> rendererFormatSupports[renderer][group].clone() }
+                    Array(mappedTrackInfo.getTrackGroups(renderer).length) { group -> eligible[renderer][group].clone() }
                 }
                 var hasVideo = false
                 for (renderer in videoRenderers) {

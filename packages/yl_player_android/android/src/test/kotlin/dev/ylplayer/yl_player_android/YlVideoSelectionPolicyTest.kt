@@ -547,6 +547,60 @@ class YlVideoSelectionPolicyTest {
         return result.second.single()!!
     }
 
+    @Test fun `host caps exclude unproven renditions before adaptive selection and DASH lookahead`() = android {
+        val params = DefaultTrackSelector.Parameters.Builder()
+            .setConstrainAudioChannelCountToDeviceCapabilities(false)
+            .setExceedVideoConstraintsIfNecessary(false).build()
+        val low = format("low", 200000).buildUpon().setWidth(320).setHeight(180).build()
+        val unknown = format("high").buildUpon().setWidth(Format.NO_VALUE).setHeight(Format.NO_VALUE).build()
+        for (dash in listOf(false, true)) {
+            val selector = YlFixedVideoTrackSelector(mock(android.content.Context::class.java), params)
+            if (dash) selector.dashVideoFamily = YlDashVideoFamilyPolicy()
+            selector.init(mock(androidx.media3.exoplayer.trackselection.TrackSelector.InvalidationListener::class.java),
+                mock(androidx.media3.exoplayer.upstream.BandwidthMeter::class.java))
+            val limited = params.buildUpon().setMaxVideoSize(320, 180).build()
+            selector.applyVideoLimits(AndroidQualityConstraint(320, 180), limited)
+            val selected = choose(selector, TrackGroup("mixed", unknown, low))
+            assertEquals(1, selected.length())
+            assertEquals("low", selected.selectedFormat.id)
+            for (excluded in listOf(unknown, format("oversized"))) {
+                val error = assertFailsWith<java.lang.reflect.InvocationTargetException> {
+                    choose(selector, TrackGroup("next", excluded))
+                }
+                assertEquals(YlFailureKind.POLICY_UNSUPPORTED, mediaFailure(
+                    error.cause as androidx.media3.exoplayer.ExoPlaybackException,
+                    dev.ylplayer.yl_player_android.pigeon.AndroidDecoderPolicy.SYSTEM_DEFAULT))
+            }
+            // Device limits may keep the same Media3 parameters after the host clears its cap.
+            selector.applyVideoLimits(caps, limited)
+            assertEquals("high", choose(selector, TrackGroup("clear", unknown)).selectedFormat.id)
+        }
+    }
+
+    @Test fun `bitrate cap survives missing fixed tier without requiring unrelated dimensions`() = android {
+        val params = DefaultTrackSelector.Parameters.Builder().setMaxVideoBitrate(400000)
+            .setConstrainAudioChannelCountToDeviceCapabilities(false)
+            .setExceedVideoConstraintsIfNecessary(false).build()
+        val selector = YlFixedVideoTrackSelector(mock(android.content.Context::class.java), params)
+        val listener = mock(androidx.media3.exoplayer.trackselection.TrackSelector.InvalidationListener::class.java)
+        selector.init(listener, mock(androidx.media3.exoplayer.upstream.BandwidthMeter::class.java))
+        val limit = AndroidQualityConstraint(maxBitrate = 400000)
+        selector.applyVideoLimits(limit, params)
+        selector.dashVideoFamily = YlDashVideoFamilyPolicy()
+        selector.fixedIntent = YlFixedVideoIntent(YlVideoSelectionPolicy.identity(format("gone", 350000)), limit, envelope)
+        val unknownRate = format("unknown", Format.NO_VALUE)
+        val sizedByDecoder = format("eligible", 300000).buildUpon().setHeight(Format.NO_VALUE).build()
+        val next = TrackGroup("next", unknownRate, sizedByDecoder)
+        val selection = choose(selector, next)
+        assertEquals(1, selection.length())
+        assertEquals("eligible", selection.selectedFormat.id)
+        assertEquals(Format.NO_VALUE, next.getFormat(0).bitrate)
+        val error = assertFailsWith<java.lang.reflect.InvocationTargetException> {
+            choose(selector, TrackGroup("missing-rate", unknownRate))
+        }
+        assertIs<androidx.media3.exoplayer.ExoPlaybackException>(error.cause)
+    }
+
     @Test fun `DASH automatic selection stays in accepted SDR family across Period and restore`() = android {
         val selector = YlFixedVideoTrackSelector(mock(android.content.Context::class.java),
             DefaultTrackSelector.Parameters.Builder().setConstrainAudioChannelCountToDeviceCapabilities(false).build())

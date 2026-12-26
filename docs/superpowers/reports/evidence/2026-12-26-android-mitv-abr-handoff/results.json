@@ -1,0 +1,312 @@
+{
+  "base": "b5625832eb817651c7d6b232702c91493193fd03",
+  "device": {
+    "model": "MiTV-MTTP0",
+    "api": 28,
+    "firmware": "2872",
+    "abi": "armeabi-v7a",
+    "build": "release",
+    "volume": 0
+  },
+  "source": {
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlFixedVideoTrackSelector.kt": {
+      "before": "27764d1103f33ee05aa155f5d51421b8a611432bbc4ac319db45b680984fc479",
+      "after": "85dad1ddf72fd1d6d84b49290f81e46ac9b286d1b1ef52bdeb1b474d907abb5f"
+    },
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3Core.kt": {
+      "before": "1dbcc381f02bd2130948a4bd942250430180a3498d541798c342dd8c4d189778",
+      "after": "0e1e36304973639130cd7f00e368da31b748c189f73882497fe135bfd6da278b"
+    },
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlVideoSelectionPolicy.kt": {
+      "before": "db3ae0fb4c8724b7c17d6d4ebfe67a4df626982a8c2ef0ac737fb23ae3185523",
+      "after": "4aee72709c5d092dc25ed80a20603a5c1714f3539c51e0b43e54f0cb9f2676d2"
+    }
+  },
+  "fixture": {
+    "direct-0.m3u8": "e1c090b7726a2c560a10b99b1a629dd58e0ae2c59ef64d3dd8898931ed923220",
+    "direct-1.m3u8": "1e72b6b103dd3d2823dd6ac38a78a4e31506104cf82953e9943ba0ab1f2c2b78",
+    "direct-2.m3u8": "127c7ba9ffb369b18fa171aefe931273f9c2e8df072b6dd68bcb412c436e37d4",
+    "excluded.m3u8": "bf990fbfb8cb349b1b193f5ac195dbb3d239127584b9e2de3801f72bbfe9b887",
+    "mix.m3u8": "b5abe05af9e69f52369421764a232e07088242ad938c64df932e76ee5b2c4718",
+    "mix.mpd": "5f90832d9fac452a51313f49d26fe6e118fda8633813a3fa113d5dbb3c68d82c",
+    "network-period-0/chunk-0-00001.m4s": "6af3f999a14954623ed3f4affc581cba50deba2aa071d7c36e4d1a82e7d5fd0b",
+    "network-period-0/chunk-0-00002.m4s": "0d4153c5dfa35a5d1b643a47fe22ed7f10f8a72286c8f73b37a8848804e28fa3",
+    "network-period-0/chunk-0-00003.m4s": "e049d048bf3eb7644341c4e0178f3a6a899ae7144f9f5e626d8b2160afe52ac8",
+    "network-period-0/chunk-0-00004.m4s": "370718810b3093c8871c7383c40bf25e1380ec59c22fd26f9b83481b76314998",
+    "network-period-0/chunk-1-00001.m4s": "af2f256d51ffe9467a1cb5e0e3bf3bdfae5a254545160a23eb94379cd8e4a2ab",
+    "network-period-0/chunk-1-00002.m4s": "a13950250e91111eb5bbc232e77db3781c908b992c0372bd22882880f60655dc",
+    "network-period-0/chunk-1-00003.m4s": "e92ef3a1b1e34f606c94b620ad4b2b8cca61dbfbf1a9dd84bfddddd9c2fbcc3c",
+    "network-period-0/chunk-1-00004.m4s": "0644678cc0b4e2357813c4d10f4eeecdcedb164074ae4043ee0d05a0dbe95d08",
+    "network-period-0/chunk-2-00001.m4s": "74de3174a35ae04e614468689724e35f7e0e4554cacffc220bf8d788d51ef301",
+    "network-period-0/chunk-2-00002.m4s": "ee09b27229d93a88794cefa377c5bdc4fca0be2a460b4c5f06d8ad61c104ba7c",
+    "network-period-0/chunk-2-00003.m4s": "179b4e78138d4e6b52bf080a3e78102fb2b261fe421daf709a817444d6453d03",
+    "network-period-0/chunk-2-00004.m4s": "3dd79adae3df89b7912140995377a5b9df420c23ff9c0a89cf71460e65532d28",
+    "network-period-0/chunk-2-00005.m4s": "01e2bc9c61fcb9e2ce81dcb7418983fa6d0d4be4b4fe5ecb5f2df681dd5b69cd",
+    "network-period-0/init-0.m4s": "faddea3efc09bd5ad95026d0b066a2bc4e386b974a43d647889fe0b739d72187",
+    "network-period-0/init-1.m4s": "c32ea3317baccc3aa4ba062c61ec0ea2960a1baaabb4da3c23f4cd829a220cf0",
+    "network-period-0/init-2.m4s": "4a087649b5b2b965dc8ce3a2696cf8f804044b2ac6472373629ea571c087623a",
+    "only.m3u8": "14559e8b6209c819c9ae56b2814bc04c6312f605f5b1d1b29a23f4d15b482848",
+    "only.mpd": "b18d7d481d0d2fc7526a252538f7cc0056764adbc340b5479a04417e0b84652d"
+  },
+  "before": {
+    "apkSha256": "ad6e1c7f6c2fa81e42778c9a5e11c2a57f54bc7d5981b53d8b9a084d90c63926",
+    "result": {
+      "complete": 5
+    },
+    "cases": [
+      {
+        "case": "mix.m3u8",
+        "committed": true,
+        "frame": true,
+        "ms": 1063,
+        "selected": [
+          414000,
+          764000
+        ],
+        "widths": [
+          640
+        ],
+        "requests": {
+          "mix.m3u8": 1,
+          "direct-0.m3u8": 1,
+          "direct-1.m3u8": 1,
+          "direct-2.m3u8": 1,
+          "init-1": 1,
+          "init-2": 1,
+          "chunk-1": 4,
+          "chunk-2": 5
+        }
+      },
+      {
+        "case": "only.m3u8",
+        "committed": true,
+        "frame": true,
+        "ms": 1133,
+        "selected": [
+          764000
+        ],
+        "widths": [
+          640
+        ],
+        "requests": {
+          "only.m3u8": 1,
+          "direct-1.m3u8": 1,
+          "direct-2.m3u8": 1,
+          "init-1": 1,
+          "init-2": 1,
+          "chunk-1": 4,
+          "chunk-2": 5
+        }
+      },
+      {
+        "case": "excluded.m3u8",
+        "failure": "decoder.unavailable",
+        "scope": "command",
+        "retryable": false,
+        "widths": [],
+        "requests": {
+          "excluded.m3u8": 2,
+          "direct-1.m3u8": 2,
+          "direct-2.m3u8": 1,
+          "init-2": 1,
+          "chunk-2": 2,
+          "init-1": 1,
+          "chunk-1": 4
+        }
+      },
+      {
+        "case": "mix.mpd",
+        "committed": true,
+        "frame": true,
+        "ms": 1254,
+        "selected": [
+          700000
+        ],
+        "widths": [
+          640
+        ],
+        "requests": {
+          "mix.mpd": 1,
+          "init-1": 1,
+          "init-2": 1,
+          "chunk-1": 4,
+          "chunk-2": 5
+        }
+      },
+      {
+        "case": "only.mpd",
+        "committed": true,
+        "frame": true,
+        "ms": 1123,
+        "selected": [
+          700000
+        ],
+        "widths": [
+          640
+        ],
+        "requests": {
+          "only.mpd": 1,
+          "init-1": 1,
+          "init-2": 1,
+          "chunk-1": 4,
+          "chunk-2": 5
+        }
+      }
+    ],
+    "packageAbsent": true
+  },
+  "after": {
+    "apkSha256": "c9782d894dbbdc768bee8636be498e48161837cc2659f65baa0602bbf8c24167",
+    "result": {
+      "complete": 5
+    },
+    "cases": [
+      {
+        "case": "mix.m3u8",
+        "committed": true,
+        "frame": true,
+        "ms": 1301,
+        "selected": [
+          414000
+        ],
+        "widths": [
+          320
+        ],
+        "requests": {
+          "mix.m3u8": 1,
+          "direct-0.m3u8": 1,
+          "init-0": 1,
+          "direct-2.m3u8": 1,
+          "chunk-0": 4,
+          "init-2": 1,
+          "chunk-2": 5
+        }
+      },
+      {
+        "case": "only.m3u8",
+        "failure": "policy.unsupported",
+        "scope": "command",
+        "retryable": false,
+        "widths": [],
+        "requests": {
+          "only.m3u8": 1,
+          "direct-1.m3u8": 1
+        }
+      },
+      {
+        "case": "excluded.m3u8",
+        "failure": "policy.unsupported",
+        "scope": "command",
+        "retryable": false,
+        "widths": [],
+        "requests": {
+          "excluded.m3u8": 1,
+          "direct-1.m3u8": 1
+        }
+      },
+      {
+        "case": "mix.mpd",
+        "committed": true,
+        "frame": true,
+        "ms": 1132,
+        "selected": [
+          350000
+        ],
+        "widths": [
+          320
+        ],
+        "requests": {
+          "mix.mpd": 1,
+          "init-2": 1,
+          "init-0": 1,
+          "chunk-2": 5,
+          "chunk-0": 4
+        }
+      },
+      {
+        "case": "only.mpd",
+        "failure": "policy.unsupported",
+        "scope": "command",
+        "retryable": false,
+        "widths": [],
+        "requests": {
+          "only.mpd": 1
+        }
+      }
+    ],
+    "packageAbsent": true
+  },
+  "handoff": {
+    "apkSha256": "6145e81f5a8a4395e72902da5e98b4d1a71980703dfdbdac4bbf9a7154d6e4ff",
+    "packageAbsent": true,
+    "manifestSha256": "1be00f4b713ecdcaf00a5744ba344b6973d67db764e3f4aa65bdf613da46ceb6",
+    "inventorySha256": "c4acd9648a2791fe638cf7fdb1f2ef24fe5c3119490245548e6b34ceb92420aa",
+    "policy": {
+      "connectMs": 4000,
+      "readMs": 6000,
+      "maxRetries": 5,
+      "maxRetryDelayMs": 4000
+    },
+    "hls": {
+      "routes": {
+        "wired": {
+          "samples": 252,
+          "fromMs": 0,
+          "toMs": 74889,
+          "pictures": 95,
+          "audioGets": 104,
+          "videoGets": 84
+        },
+        "none": {
+          "samples": 14,
+          "fromMs": 74964,
+          "toMs": 79027,
+          "pictures": 14,
+          "audioGets": 0,
+          "videoGets": 0
+        },
+        "wifi": {
+          "samples": 46,
+          "fromMs": 79288,
+          "toMs": 92754,
+          "pictures": 38,
+          "audioGets": 24,
+          "videoGets": 19
+        }
+      },
+      "waitMs": 0,
+      "buffers": 0,
+      "positionMs": 92754,
+      "stopped": true
+    },
+    "dash": {
+      "routes": {
+        "wifi": {
+          "samples": 81,
+          "fromMs": 0,
+          "toMs": 23632,
+          "pictures": 64,
+          "audioGets": 36,
+          "videoGets": 32
+        },
+        "wired": {
+          "samples": 45,
+          "fromMs": 24075,
+          "toMs": 37282,
+          "pictures": 45,
+          "audioGets": 19,
+          "videoGets": 15
+        }
+      },
+      "waitMs": 188,
+      "buffers": 1,
+      "positionMs": 37282,
+      "stopped": true
+    }
+  },
+  "observationsSha256": "e53fa629178d0a92213cc8dec2f8e25d2a8dee946b7064fa027e7b050b256526",
+  "jvm": [
+    "host caps exclude unproven renditions before adaptive selection and DASH lookahead()",
+    "bitrate cap survives missing fixed tier without requiring unrelated dimensions()"
+  ]
+}

@@ -5082,11 +5082,6 @@
       "sha256": "d37ee6a22e53c98cb98580ff028c317f4d2f7e332d243074d437ff106d0942af",
       "kind": "report"
     },
-    "android-dash-abr-1221": {
-      "path": "docs/superpowers/reports/2026-12-21-android-dash-abr.md",
-      "sha256": "352510266cb33f3e5aafa2175314936830843560ccccac192e611909a7ef77e8",
-      "kind": "report"
-    },
     "android-dash-timeout-1221": {
       "path": "docs/superpowers/reports/2026-12-21-android-dash-timeout.md",
       "sha256": "802bbfcd2ab332e7940070952d37ad884659d45ccffa6d421116568b797d0a12",
@@ -5656,6 +5651,11 @@
       "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-original-scripts/android-cap-js.json",
       "sha256": "9e3485b07549e6bc2f0826c59c850e22d7bd2a9f946104e657467b835660e0ff",
       "kind": "acceptance"
+    },
+    "android-mitv-abr-handoff-1226": {
+      "path": "docs/superpowers/reports/2026-12-26-android-mitv-abr-handoff.md",
+      "sha256": "5aa090acca168ac3d6529103f2a353b42f5fc6512533841508523b42c738827c",
+      "kind": "report"
     }
   },
   "rows": [
@@ -5666,7 +5666,6 @@
       "verification": "not_run",
       "evidence": [
         "p04",
-        "android-dash-abr-1221",
         "android-hls-abr-1221",
         "android-hls-low-latency-1221",
         "android-dash-repeat-1222",
@@ -5684,10 +5683,11 @@
         "android-mitv-seek-1225",
         "android-mitv-vod-1226",
         "android-mitv-lowstart-1226",
-        "android-mitv-ladder-1226"
+        "android-mitv-ladder-1226",
+        "android-mitv-abr-handoff-1226"
       ],
       "acceptance": null,
-      "nextAction": "verify-network-handoffs-and-additional-device-profiles"
+      "nextAction": "resolve-extreme-network-stalls-and-verify-device-profiles-and-abr-oscillation"
     },
     {
       "requirement": "CAP-ABR",

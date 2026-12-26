@@ -110,6 +110,9 @@ internal object YlVideoSelectionPolicy {
 
     private fun fits(value: Int, limit: Int?) = limit == null || value > 0 && value <= limit
 
+    fun fitsHostLimits(format: Format, caps: AndroidQualityConstraint) =
+        fits(format.width, caps.maxWidth) && fits(format.height, caps.maxHeight) && fits(format.bitrate, caps.maxBitrate)
+
     fun validateAutomatic(tracks: Tracks, caps: AndroidQualityConstraint, envelope: YlVideoEnvelope,
         bitrateLimit: Int, family: YlDashVideoFamilyPolicy?) {
         val catalog = candidates(tracks)
@@ -118,8 +121,7 @@ internal object YlVideoSelectionPolicy {
         // Do not impose the fixed-selection codec whitelist on automatic ABR.
         if (catalog.none { candidate ->
             val format = candidate.format
-            candidate.supported && fits(format.width, caps.maxWidth) && fits(format.height, caps.maxHeight) &&
-                fits(format.bitrate, caps.maxBitrate) && format.bitrate <= bitrateLimit &&
+            candidate.supported && fitsHostLimits(format, caps) && format.bitrate <= bitrateLimit &&
                 format.width <= (envelope.maxWidth ?: Int.MAX_VALUE) &&
                 format.height <= (envelope.maxHeight ?: Int.MAX_VALUE) &&
                 format.frameRate <= (envelope.maxFrameRate?.roundToInt() ?: Int.MAX_VALUE) &&

@@ -16,13 +16,15 @@ python3 -B -m unittest discover -s tool/playback_benchmark -p test_release_readi
 
 ## 2026-12-26 发布复核
 
+[小米电视画质上限与真实网络交接](../../docs/superpowers/reports/2026-12-26-android-mitv-abr-handoff.md)。修复高档缺失尺寸时越过初始上限及误触发解码器回退的问题。五场真机复测均未再下载超限视频分片。HLS 有线转 Wi-Fi、DASH Wi-Fi 转有线均未新增再缓冲。CAP-ABR 仍需处理极弱网停顿并验证其他设备档位和自动选档振荡。台账用本次报告替换直接索引的荣耀 DASH 旧报告，后者仍由 CAP-DASH 等验收声明按摘要引用。
+
 [小米电视脚本原件验收](../../docs/superpowers/reports/2026-12-26-android-mitv-original-scripts.md)完成 Android CAP-JS。9 份原件均与冻结哈希一致，受控解析、异常与取消、缺参与迟到响应、Media3 播放交接共 36 项通过。未访问真实频道。台账已达 1,000 个索引项，移除无行直接引用的旧索引 `android-err-01-hls-cycle-1221`，其文件和摘要仍由后续验收声明引用。
 
 [小米电视公网 RTMPS 验收](../../docs/superpowers/reports/2026-12-26-android-mitv-public-rtmps.md)完成 Android CAP-RTMP。修复首次出画时切换隧道模式导致的重复拉流和黑屏。公网合成直播持续 61.053 秒，38 次扫描线采样均有变化，单读者停止后关闭。历史通过的场景未重跑。
 
-独立验收快照 `a1078e89` 在原冻结清单 `54e7f14c` 上仅更新四个 Android 产品文件。102 行中有 54 行通过，21 行缺整组验证、27 行缺外部条件。Android 通过 21/33，剩余 12 组。该快照保留原 Apple 版本。当前工作区另有 Darwin 源码差异，跨平台检查仍显示 `source_changed`，当前有效通过数为 0。以下记录按各轮当时的条件保留。
+独立验收快照 `a1078e89` 在原冻结清单 `54e7f14c` 上仅更新四个 Android 产品文件。102 行中有 54 行通过，21 行缺整组验证、27 行缺外部条件。Android 通过 21/33，剩余 12 组。该快照保留原 Apple 版本。当前工作区另有 Android、共享层和 Darwin 源码差异，跨平台检查仍显示 `source_changed`，当前有效通过数为 0。以下记录按各轮当时的条件保留。
 
-[Android 剩余 14 组的验收条件与小米电视画质复测](../../docs/superpowers/reports/2026-12-26-android-mitv-ladder.md)。小米电视已验证 HLS 和 DASH 固定高档、画质上限，以及 DASH 跨段保留、缺档回退和回看。保留首次画面检查失败。CAP-ABR 仍缺真实网络交接。下次优先补这一条件，避免重复运行相同的回环用例。
+[Android 剩余 14 组的验收条件与小米电视画质复测](../../docs/superpowers/reports/2026-12-26-android-mitv-ladder.md)。小米电视已验证 HLS 和 DASH 固定高档、画质上限，以及 DASH 跨段保留、缺档回退和回看。保留首次画面检查失败。后续的真实网络交接见本节开头。
 
 [小米电视 HEVC HLS 从指定位置续播](../../docs/superpowers/reports/2026-12-26-android-mitv-hls-resume.md)。从 2.25 秒起播时，自动模式下重复传输从 41,693 字节降至 0，首次暂停前的再缓冲从 538 毫秒降至 0。三种缓冲模式和 AVC、零起点对照均完成四次暂停定位及片尾播放。
 
