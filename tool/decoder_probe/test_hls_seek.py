@@ -29,6 +29,29 @@ class HlsSeekTest(unittest.TestCase):
         self.events[-2]['rebufferMs'] += 1
         self.assertFalse(summarize(self.events, self.captures)['passed'])
 
+    def opening(self):
+        self.events[0]['elapsedMs'] = 1800
+        next(e for e in self.events if e.get('stage') == 'beforeSeeks')['elapsedMs'] = 4800
+        return [dict(asset='hevc' + suffix, startMs=i * 200, runId='test',
+                     timelineMode='first-get', outcome='complete', status=200, bodyBytesWritten=100)
+                for i, suffix in enumerate(('.m3u8', '-init.mp4', '-0.m4s', '-1.m4s'))]
+
+    def test_detects_duplicate_opening_even_after_one_second_but_excludes_back_seeks(self):
+        requests = self.opening()
+        requests.append(dict(requests[2], startMs=3100))
+        self.assertTrue(summarize(self.events, self.captures, requests)['passed'])
+        requests.insert(4, dict(requests[2], startMs=1400))
+        result = summarize(self.events, self.captures, requests)
+        self.assertFalse(result['passed'])
+        self.assertEqual(100, result['opening']['duplicateBytes'])
+
+    def test_requires_complete_opening_in_one_run(self):
+        requests = self.opening()
+        self.assertFalse(summarize(self.events, self.captures, requests[:-1])['passed'])
+        for change in (dict(runId='other'), dict(timelineMode='manual'), dict(outcome='canceled')):
+            with self.assertRaises(ValueError):
+                summarize(self.events, self.captures, requests[:-1] + [dict(requests[-1], **change)])
+
     def test_rejects_black_samples_even_if_target_later_appears(self):
         self.captures.insert(0, dict(pixel=0))
         self.events.insert(1, dict(stage='waiting', rgb=0, status='paused'))

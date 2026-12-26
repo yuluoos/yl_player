@@ -1,0 +1,2518 @@
+{
+  "diagnosticDiffs": {
+    "control": {
+      "YlMedia3Core.kt": [
+        "--- final/YlMedia3Core.kt",
+        "+++ probe/YlMedia3Core.kt",
+        "@@ -276,10 +276,6 @@",
+        "     private var sourceGeneration = 0L",
+        "     private var firstFrameRendered = false",
+        "     private var preparingPublicDecoder = false",
+        "-    private val hlsOpening = if (legacyMiTv && protectedDrm == null && source.kind == AndroidSourceKind.NETWORK &&",
+        "-        source.intent != AndroidStreamIntent.LIVE && configuration.maxBufferMs == null &&",
+        "-        decoderPolicy != AndroidDecoderPolicy.HARDWARE_REQUIRED && (loadOptions.startPositionMs ?: 0L) == 0L)",
+        "-        YlMiTvHlsOpening() else null",
+        "     private val stallWatchdog = YlPlaybackStallWatchdog { delayMs, action ->",
+        "         handler.postDelayed(action, delayMs)",
+        "     }",
+        "@@ -330,7 +326,6 @@",
+        "             ?: YlOutputRenderersFactory(context, outputObserver))",
+        "             .also {",
+        "                 it.dashPlayWhenReady = { wantsDashPlayback }",
+        "-                it.hlsOpening = hlsOpening",
+        "                 it.guardRtmpAudioClock = rtmp",
+        "                 it.allowDashPrewarming = prewarmDash",
+        "                 it.dashDecoderSizing = dashDecoderSizing.takeIf { dashVideoFamily != null }",
+        "@@ -534,17 +529,15 @@",
+        "             exoPlayer.playbackState in listOf(Player.STATE_BUFFERING, Player.STATE_READY) &&",
+        "             exoPlayer.isCurrentMediaItemSeekable && !exoPlayer.isCurrentMediaItemLive &&",
+        "             source.intent != AndroidStreamIntent.LIVE",
+        "-        // A private codec that never took input leaves the opening GOP for",
+        "-        // the public codec. All other seekable handoffs still require replay.",
+        "-        val initialHls = output.isPublic && videoOutput.renderedIdentity(surface) == null &&",
+        "-            preferDirectHlsOutput()",
+        "-        val retained = initialHls && hlsOpening?.held == true && !tunnelingEnabled && exoPlayer.currentPosition == 0L",
+        "-        val restart = replay && !retained",
+        "-        if (!restart && initialHls) preparingPublicDecoder = true",
+        "-        if (restart) exoPlayer.stop()",
+        "+        // The private decoder was READY, but MStar must create a new codec",
+        "+        // for the first public Surface. This wait belongs to load-to-first-frame.",
+        "+        if (!replay && output.isPublic && preferDirectHlsOutput() && videoOutput.renderedIdentity(surface) == null) {",
+        "+            preparingPublicDecoder = true",
+        "+        }",
+        "+        if (replay) exoPlayer.stop()",
+        "         videoOutput.switchTo(surface, output, ::attachSurface)",
+        "         ensureHealthy()",
+        "-        if (restart) exoPlayer.prepare()",
+        "+        if (replay) exoPlayer.prepare()",
+        "     }",
+        "     fun switchProtectedOutput(surface: Surface, output: YlOutputIdentity) {",
+        "         if (disposed || stopped) throw YlBoundaryException(YlFailureKind.SESSION_STALE)",
+        "@@ -771,11 +764,7 @@",
+        "         stallWatchdog.cancel()",
+        "         stopped = false",
+        "         sourceGeneration = generation",
+        "-        videoOutput.attach(generation, generation) { surface ->",
+        "-            if (generation == 1L && mediaSource is HlsMediaSource &&",
+        "-                videoOutput.renderedIdentity(surface)?.isPublic == false) hlsOpening?.arm(surface)",
+        "-            attachSurface(surface)",
+        "-        }",
+        "+        videoOutput.attach(generation, generation, ::attachSurface)",
+        "         handler.removeCallbacks(positionTicker)",
+        "         handler.post(positionTicker)",
+        "         firstFrameRendered = false"
+      ],
+      "YlOutputRenderersFactory.kt": [
+        "--- final/YlOutputRenderersFactory.kt",
+        "+++ probe/YlOutputRenderersFactory.kt",
+        "@@ -4,8 +4,6 @@",
+        " import android.media.MediaFormat",
+        " import android.hardware.display.DisplayManager",
+        " import android.view.Display",
+        "-import android.view.Surface",
+        "-import androidx.media3.common.Timeline",
+        " import android.os.Build",
+        " import android.os.Handler",
+        " import android.os.SystemClock",
+        "@@ -189,31 +187,6 @@",
+        " internal fun needsSynchronousOpus(api: Int, codec: String, encrypted: Boolean): Boolean =",
+        "     api == 36 && codec == \"c2.android.opus.decoder\" && !encrypted",
+        " ",
+        "-/** Leave the first GOP in Media3's sample queue while validating the",
+        "- * private MStar codec. Its replacement receives an ordinary adapter. */",
+        "-internal class YlMiTvHlsOpening {",
+        "-    @Volatile private var candidate: Surface? = null",
+        "-    @Volatile var held = false",
+        "-        private set",
+        "-    var staticVod = false",
+        "-",
+        "-    fun arm(surface: Surface) { candidate = surface }",
+        "-",
+        "-    fun wrap(adapter: MediaCodecAdapter, name: String, surface: Surface?): MediaCodecAdapter {",
+        "-        val initial = candidate ?: return adapter",
+        "-        candidate = null",
+        "-        if (surface !== initial || !staticVod || name != \"OMX.MS.HEVC.Decoder\") return adapter",
+        "-        held = true",
+        "-        return object : MediaCodecAdapter by adapter {",
+        "-            override fun dequeueInputBufferIndex() = android.media.MediaCodec.INFO_TRY_AGAIN_LATER",
+        "-            override fun release() {",
+        "-                held = false",
+        "-                adapter.release()",
+        "-            }",
+        "-        }",
+        "-    }",
+        "-}",
+        "-",
+        " /** Preserves the existing factory's audio/text/etc and the pinned video Builder defaults.",
+        "  * DASH may allocate a second video renderer for Media3 to prepare a following Period. */",
+        " internal open class YlOutputRenderersFactory(context: Context, private val observer: YlVideoOutputObserver) : DefaultRenderersFactory(context) {",
+        "@@ -230,7 +203,6 @@",
+        "     var useConstrainedTvAudioBuffer = false",
+        "     var useMiTvPlatformRate = false",
+        "     var guardRtmpAudioClock = false",
+        "-    var hlsOpening: YlMiTvHlsOpening? = null",
+        "     var isMiTv3xRequested: (() -> Boolean)? = null",
+        "     // Keep the Google AAC input queue fed while video output and the audio",
+        "     // sink compete for playback-thread time at high rates.",
+        "@@ -346,11 +318,8 @@",
+        "         val prewarm = pool?.let { YlDashCodecHandoff(codecAdapterFactory) }",
+        "         val adapters = if (pool != null && prewarm != null) pool.factory(prewarm, rendererObserver)",
+        "             else handoff ?: codecAdapterFactory",
+        "-        val opening = hlsOpening",
+        "         val builder = MediaCodecVideoRenderer.Builder(context)",
+        "-            .setCodecAdapterFactory(if (opening == null) adapters else MediaCodecAdapter.Factory { config ->",
+        "-                opening.wrap(adapters.createAdapter(config), config.codecInfo.name, config.surface)",
+        "-            })",
+        "+            .setCodecAdapterFactory(adapters)",
+        "             .setMediaCodecSelector(mediaCodecSelector)",
+        "             .setAllowedJoiningTimeMs(allowedVideoJoiningTimeMs)",
+        "             .setEnableDecoderFallback(enableDecoderFallback)",
+        "@@ -368,14 +337,13 @@",
+        "             YlDashTransitionRenderer(context, builder, rendererObserver, sizing, audioPosition, waiting, dashPlayWhenReady, handoff)",
+        "         } else if (handoff != null && isMiTv3xRequested != null) {",
+        "             YlMiTvSpeedVideoRenderer(context, builder, rendererObserver, checkNotNull(isMiTv3xRequested), handoff)",
+        "-        } else YlOutputVideoRenderer(context, builder, rendererObserver, isMiTv3xRequested, sizing, audioPosition, waiting, opening)",
+        "+        } else YlOutputVideoRenderer(context, builder, rendererObserver, isMiTv3xRequested, sizing, audioPosition, waiting)",
+        "     }",
+        " }",
+        " ",
+        " internal open class YlOutputVideoRenderer(private val playbackContext: Context, builder: Builder, private val observer: YlVideoOutputObserver,",
+        "     private val isMiTv3xRequested: (() -> Boolean)?, private val dashDecoderSizing: YlDashDecoderSizing?,",
+        "     private val startupAudioPosition: () -> Long?, private val waitingForAudio: () -> Boolean,",
+        "-    private val opening: YlMiTvHlsOpening? = null,",
+        " ) : MediaCodecVideoRenderer(builder) {",
+        "     // Poll on ordinary renderer iterations. A missing/late audio stream must never",
+        "     // prevent a preview, a seek or a video-only Period from producing a frame.",
+        "@@ -386,7 +354,7 @@",
+        "     private val startupGate = YlDashStartupFrameGate()",
+        "     protected open fun gateDecoderStartup() = true",
+        " ",
+        "-    override fun isReady() = if (opening?.held == true) isSourceReady else super.isReady() || (startupGate.holding && surface != null && codec != null)",
+        "+    override fun isReady() = super.isReady() || (startupGate.holding && surface != null && codec != null)",
+        " ",
+        "     override fun getDurationToProgressUs(positionUs: Long, elapsedRealtimeUs: Long, hasBufferAvailableListener: Boolean): Long {",
+        "         val normal = super.getDurationToProgressUs(positionUs, elapsedRealtimeUs, hasBufferAvailableListener)",
+        "@@ -476,10 +444,6 @@",
+        "     }",
+        " ",
+        "     override fun onStreamChanged(formats: Array<Format>, startPositionUs: Long, offsetUs: Long, mediaPeriodId: MediaPeriodId) {",
+        "-        if (opening != null) {",
+        "-            opening.staticVod = !configuration.tunneling && !mediaPeriodId.isAd && timeline.windowCount == 1 &&",
+        "-                timeline.getWindow(0, Timeline.Window()).let { it.isStaticVod && it.isSeekable && it.durationMs > 0 }",
+        "-        }",
+        "         observer.stream(startPositionUs, offsetUs, mediaPeriodId.periodUid)",
+        "         super.onStreamChanged(formats, startPositionUs, offsetUs, mediaPeriodId)",
+        "     }"
+      ],
+      "YlFixedVideoTrackSelector.kt": []
+    },
+    "fixed": {
+      "YlMedia3Core.kt": [
+        "--- final/YlMedia3Core.kt",
+        "+++ probe/YlMedia3Core.kt",
+        "@@ -276,10 +276,6 @@",
+        "     private var sourceGeneration = 0L",
+        "     private var firstFrameRendered = false",
+        "     private var preparingPublicDecoder = false",
+        "-    private val hlsOpening = if (legacyMiTv && protectedDrm == null && source.kind == AndroidSourceKind.NETWORK &&",
+        "-        source.intent != AndroidStreamIntent.LIVE && configuration.maxBufferMs == null &&",
+        "-        decoderPolicy != AndroidDecoderPolicy.HARDWARE_REQUIRED && (loadOptions.startPositionMs ?: 0L) == 0L)",
+        "-        YlMiTvHlsOpening() else null",
+        "     private val stallWatchdog = YlPlaybackStallWatchdog { delayMs, action ->",
+        "         handler.postDelayed(action, delayMs)",
+        "     }",
+        "@@ -330,7 +326,6 @@",
+        "             ?: YlOutputRenderersFactory(context, outputObserver))",
+        "             .also {",
+        "                 it.dashPlayWhenReady = { wantsDashPlayback }",
+        "-                it.hlsOpening = hlsOpening",
+        "                 it.guardRtmpAudioClock = rtmp",
+        "                 it.allowDashPrewarming = prewarmDash",
+        "                 it.dashDecoderSizing = dashDecoderSizing.takeIf { dashVideoFamily != null }",
+        "@@ -534,16 +529,20 @@",
+        "             exoPlayer.playbackState in listOf(Player.STATE_BUFFERING, Player.STATE_READY) &&",
+        "             exoPlayer.isCurrentMediaItemSeekable && !exoPlayer.isCurrentMediaItemLive &&",
+        "             source.intent != AndroidStreamIntent.LIVE",
+        "-        // A private codec that never took input leaves the opening GOP for",
+        "-        // the public codec. All other seekable handoffs still require replay.",
+        "         val initialHls = output.isPublic && videoOutput.renderedIdentity(surface) == null &&",
+        "             preferDirectHlsOutput()",
+        "-        val retained = initialHls && hlsOpening?.held == true && !tunnelingEnabled && exoPlayer.currentPosition == 0L",
+        "-        val restart = replay && !retained",
+        "+        // Only the first untunneled VOD handoff at zero can reuse the prepared",
+        "+        // queues. MStar cannot carry decoded frames across this Surface change.",
+        "+        val rewind = if (replay && initialHls && !tunnelingEnabled && exoPlayer.currentPosition == 0L) {",
+        "+            (0 until exoPlayer.rendererCount).firstOrNull { exoPlayer.getRendererType(it) == C.TRACK_TYPE_VIDEO }",
+        "+                ?.let { exoPlayer.getRenderer(it) }",
+        "+        } else null",
+        "+        val restart = replay && rewind == null",
+        "         if (!restart && initialHls) preparingPublicDecoder = true",
+        "         if (restart) exoPlayer.stop()",
+        "         videoOutput.switchTo(surface, output, ::attachSurface)",
+        "         ensureHealthy()",
+        "+        if (rewind != null) trackSelector.onHevcSurfaceRestart(rewind)",
+        "         if (restart) exoPlayer.prepare()",
+        "     }",
+        "     fun switchProtectedOutput(surface: Surface, output: YlOutputIdentity) {",
+        "@@ -771,11 +770,7 @@",
+        "         stallWatchdog.cancel()",
+        "         stopped = false",
+        "         sourceGeneration = generation",
+        "-        videoOutput.attach(generation, generation) { surface ->",
+        "-            if (generation == 1L && mediaSource is HlsMediaSource &&",
+        "-                videoOutput.renderedIdentity(surface)?.isPublic == false) hlsOpening?.arm(surface)",
+        "-            attachSurface(surface)",
+        "-        }",
+        "+        videoOutput.attach(generation, generation, ::attachSurface)",
+        "         handler.removeCallbacks(positionTicker)",
+        "         handler.post(positionTicker)",
+        "         firstFrameRendered = false"
+      ],
+      "YlOutputRenderersFactory.kt": [
+        "--- final/YlOutputRenderersFactory.kt",
+        "+++ probe/YlOutputRenderersFactory.kt",
+        "@@ -4,8 +4,6 @@",
+        " import android.media.MediaFormat",
+        " import android.hardware.display.DisplayManager",
+        " import android.view.Display",
+        "-import android.view.Surface",
+        "-import androidx.media3.common.Timeline",
+        " import android.os.Build",
+        " import android.os.Handler",
+        " import android.os.SystemClock",
+        "@@ -189,31 +187,6 @@",
+        " internal fun needsSynchronousOpus(api: Int, codec: String, encrypted: Boolean): Boolean =",
+        "     api == 36 && codec == \"c2.android.opus.decoder\" && !encrypted",
+        " ",
+        "-/** Leave the first GOP in Media3's sample queue while validating the",
+        "- * private MStar codec. Its replacement receives an ordinary adapter. */",
+        "-internal class YlMiTvHlsOpening {",
+        "-    @Volatile private var candidate: Surface? = null",
+        "-    @Volatile var held = false",
+        "-        private set",
+        "-    var staticVod = false",
+        "-",
+        "-    fun arm(surface: Surface) { candidate = surface }",
+        "-",
+        "-    fun wrap(adapter: MediaCodecAdapter, name: String, surface: Surface?): MediaCodecAdapter {",
+        "-        val initial = candidate ?: return adapter",
+        "-        candidate = null",
+        "-        if (surface !== initial || !staticVod || name != \"OMX.MS.HEVC.Decoder\") return adapter",
+        "-        held = true",
+        "-        return object : MediaCodecAdapter by adapter {",
+        "-            override fun dequeueInputBufferIndex() = android.media.MediaCodec.INFO_TRY_AGAIN_LATER",
+        "-            override fun release() {",
+        "-                held = false",
+        "-                adapter.release()",
+        "-            }",
+        "-        }",
+        "-    }",
+        "-}",
+        "-",
+        " /** Preserves the existing factory's audio/text/etc and the pinned video Builder defaults.",
+        "  * DASH may allocate a second video renderer for Media3 to prepare a following Period. */",
+        " internal open class YlOutputRenderersFactory(context: Context, private val observer: YlVideoOutputObserver) : DefaultRenderersFactory(context) {",
+        "@@ -230,7 +203,6 @@",
+        "     var useConstrainedTvAudioBuffer = false",
+        "     var useMiTvPlatformRate = false",
+        "     var guardRtmpAudioClock = false",
+        "-    var hlsOpening: YlMiTvHlsOpening? = null",
+        "     var isMiTv3xRequested: (() -> Boolean)? = null",
+        "     // Keep the Google AAC input queue fed while video output and the audio",
+        "     // sink compete for playback-thread time at high rates.",
+        "@@ -346,11 +318,8 @@",
+        "         val prewarm = pool?.let { YlDashCodecHandoff(codecAdapterFactory) }",
+        "         val adapters = if (pool != null && prewarm != null) pool.factory(prewarm, rendererObserver)",
+        "             else handoff ?: codecAdapterFactory",
+        "-        val opening = hlsOpening",
+        "         val builder = MediaCodecVideoRenderer.Builder(context)",
+        "-            .setCodecAdapterFactory(if (opening == null) adapters else MediaCodecAdapter.Factory { config ->",
+        "-                opening.wrap(adapters.createAdapter(config), config.codecInfo.name, config.surface)",
+        "-            })",
+        "+            .setCodecAdapterFactory(adapters)",
+        "             .setMediaCodecSelector(mediaCodecSelector)",
+        "             .setAllowedJoiningTimeMs(allowedVideoJoiningTimeMs)",
+        "             .setEnableDecoderFallback(enableDecoderFallback)",
+        "@@ -368,14 +337,13 @@",
+        "             YlDashTransitionRenderer(context, builder, rendererObserver, sizing, audioPosition, waiting, dashPlayWhenReady, handoff)",
+        "         } else if (handoff != null && isMiTv3xRequested != null) {",
+        "             YlMiTvSpeedVideoRenderer(context, builder, rendererObserver, checkNotNull(isMiTv3xRequested), handoff)",
+        "-        } else YlOutputVideoRenderer(context, builder, rendererObserver, isMiTv3xRequested, sizing, audioPosition, waiting, opening)",
+        "+        } else YlOutputVideoRenderer(context, builder, rendererObserver, isMiTv3xRequested, sizing, audioPosition, waiting)",
+        "     }",
+        " }",
+        " ",
+        " internal open class YlOutputVideoRenderer(private val playbackContext: Context, builder: Builder, private val observer: YlVideoOutputObserver,",
+        "     private val isMiTv3xRequested: (() -> Boolean)?, private val dashDecoderSizing: YlDashDecoderSizing?,",
+        "     private val startupAudioPosition: () -> Long?, private val waitingForAudio: () -> Boolean,",
+        "-    private val opening: YlMiTvHlsOpening? = null,",
+        " ) : MediaCodecVideoRenderer(builder) {",
+        "     // Poll on ordinary renderer iterations. A missing/late audio stream must never",
+        "     // prevent a preview, a seek or a video-only Period from producing a frame.",
+        "@@ -386,7 +354,7 @@",
+        "     private val startupGate = YlDashStartupFrameGate()",
+        "     protected open fun gateDecoderStartup() = true",
+        " ",
+        "-    override fun isReady() = if (opening?.held == true) isSourceReady else super.isReady() || (startupGate.holding && surface != null && codec != null)",
+        "+    override fun isReady() = super.isReady() || (startupGate.holding && surface != null && codec != null)",
+        " ",
+        "     override fun getDurationToProgressUs(positionUs: Long, elapsedRealtimeUs: Long, hasBufferAvailableListener: Boolean): Long {",
+        "         val normal = super.getDurationToProgressUs(positionUs, elapsedRealtimeUs, hasBufferAvailableListener)",
+        "@@ -476,10 +444,6 @@",
+        "     }",
+        " ",
+        "     override fun onStreamChanged(formats: Array<Format>, startPositionUs: Long, offsetUs: Long, mediaPeriodId: MediaPeriodId) {",
+        "-        if (opening != null) {",
+        "-            opening.staticVod = !configuration.tunneling && !mediaPeriodId.isAd && timeline.windowCount == 1 &&",
+        "-                timeline.getWindow(0, Timeline.Window()).let { it.isStaticVod && it.isSeekable && it.durationMs > 0 }",
+        "-        }",
+        "         observer.stream(startPositionUs, offsetUs, mediaPeriodId.periodUid)",
+        "         super.onStreamChanged(formats, startPositionUs, offsetUs, mediaPeriodId)",
+        "     }"
+      ],
+      "YlFixedVideoTrackSelector.kt": [
+        "--- final/YlFixedVideoTrackSelector.kt",
+        "+++ probe/YlFixedVideoTrackSelector.kt",
+        "@@ -7,6 +7,7 @@",
+        " import androidx.media3.common.TrackGroup",
+        " import androidx.media3.common.util.Clock",
+        " import androidx.media3.exoplayer.ExoPlaybackException",
+        "+import androidx.media3.exoplayer.Renderer",
+        " import androidx.media3.exoplayer.RendererCapabilities",
+        " import androidx.media3.exoplayer.source.chunk.MediaChunk",
+        " import androidx.media3.exoplayer.source.chunk.MediaChunkIterator",
+        "@@ -223,6 +224,11 @@",
+        "         },",
+        "     )",
+        "     constructor(context: Context, parameters: Parameters) : super(context, parameters)",
+        "+",
+        "+    // Media3 1.11 reselects and seeks within the current period on a renderer",
+        "+    // capability change. A normal seek to the current millisecond is a no-op.",
+        "+    fun onHevcSurfaceRestart(renderer: Renderer) = invalidateForRendererCapabilitiesChange(renderer)",
+        "+",
+        "     // Identity and independent limits travel together. Exo's queued parameters may still",
+        "     // contain a superseded health ceiling when a valid explicit fixed command arrives.",
+        "     @Volatile var audioIntent: YlAudioIntent? = null"
+      ]
+    }
+  },
+  "device": {
+    "model": "MiTV-MTTP0",
+    "apiLevel": 28,
+    "firmware": "2872",
+    "abi": "armeabi-v7a",
+    "appVolume": 0,
+    "mode": "Release"
+  },
+  "baselineCommit": "fc83ed6463fcfb94af13c16aac6aad3d9b31e672",
+  "frozenSource": "54e7f14ca9ca2a038687a73d1675bb8b0ab1c39c8506feb1a2729a849f19b5f6",
+  "androidSource": "f84afaa0e996ce6f50f075af0f93272fdbb8a66231640b189ed88e07165b820d",
+  "inputs": [
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3Core.kt",
+      "sha256": "24865319a6a2203d52077cb47b6d5dc3039324ce75f2d662075ebf6c3cf14b0a"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlOutputRenderersFactory.kt",
+      "sha256": "3ab166b9bd2c8381a76d48612728e2254bf19a836ee2fc14d5a2f6aacf31557b"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlFixedVideoTrackSelector.kt",
+      "sha256": "27764d1103f33ee05aa155f5d51421b8a611432bbc4ac319db45b680984fc479"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlCoreFrameHealthTest.kt",
+      "sha256": "27071e87ff44aa1fda6f09e90deb28e085929b48d51d662c705555d7b42670fa"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlMedia3FixedVideoTest.kt",
+      "sha256": "a04ddd01383fe2712b8a3522722419febbd4f954dee9a5f46c21f6cbf731dd99"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlNativeViewBinding.kt",
+      "sha256": "e12ea3aff835978fa728affee478b271ff9575bf56bb1f97223cfb72446e141b"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlNativeCodecs.kt",
+      "sha256": "8d304a67c618b454b6488a975c71397e0b1db091b7bdbaf0d375ce8e1cae41f0"
+    },
+    {
+      "path": "tool/decoder_probe/android_budget/ProfileActivity.kt.template",
+      "sha256": "141331f1e00a36404e2134f40a8abf659f2b326b8fc7096c71b60894ec078ce4"
+    },
+    {
+      "path": "tool/decoder_probe/android_budget/release_scenarios.dart.template",
+      "sha256": "73d5c37b8862b01a204381cb437f2ddfeb2e767133e826a0847a9c28fb132390"
+    },
+    {
+      "path": "tool/decoder_probe/android_budget/prepare.py",
+      "sha256": "1bdb524bebb09494abb03a49a9bd7a8cf0bb06a68309b1f2434fb28d790f3a0d"
+    },
+    {
+      "path": "tool/decoder_probe/android_budget/tv_composition.py",
+      "sha256": "c698ef2d4926fc90c439912a1f3e368a8e7fbc02c9018d01ea241f15e63d1f24"
+    },
+    {
+      "path": "tool/decoder_probe/android_budget/README.md",
+      "sha256": "ced9db3cc3df32301355dbd18f6263aebd25413d7dd0fe838c6263120678fee3"
+    },
+    {
+      "path": "tool/decoder_probe/android_budget/verify_hls_seek.py",
+      "sha256": "b26e60f0321a67add30eb753ec122555fc0b545d2166f343c6595a36b7dd9b4e"
+    },
+    {
+      "path": "tool/decoder_probe/test_hls_seek.py",
+      "sha256": "87bfa313a7f80bf65bf29b1d6aba4185e62c6c11ef7eeeb43f3afc4f51eff02f"
+    },
+    {
+      "path": "tool/decoder_probe/android_budget/verify_live_startup.py",
+      "sha256": "a8a209e67f66c6e7c630a1561f6b94922ba7e6dc0f18242010d6626c6d93e6f7"
+    },
+    {
+      "path": "tool/playback_network/prepare_hls_seek.py",
+      "sha256": "e51b8e659fad2216a36bed4b518310c91d8c53daf7ff2a256aab41411731a937"
+    },
+    {
+      "path": "tool/playback_network/test_prepare_hls_seek.py",
+      "sha256": "89642466f03369e4ad449019c864982953213ba4c55e877dd90c870f15a7f3d2"
+    },
+    {
+      "path": "tool/playback_network/android_startup_profiles.json",
+      "sha256": "1f2c05a4b32c84d6541fdb828083131d6e149c1256e86879eff8a1e11f6808bf"
+    },
+    {
+      "path": "tool/playback_network/network_profile.py",
+      "sha256": "3705700d22ab7484d180f6bcd22f30e7429ff9de6ec5e8fc9394d946d49fe639"
+    },
+    {
+      "path": "tool/playback_network/live_fixture.py",
+      "sha256": "291f0faa73b2f11dc718691290a97593d2bf43f2417e2fda7b2ccef7635ed6c8"
+    },
+    {
+      "path": "packages/yl_player/example/assets/test_media/hevc_aac.flv",
+      "sha256": "375e3f8c4b93efb619b276d9b88e6189029a48e2e0a0c15b334f86d2ad4a1170"
+    },
+    {
+      "path": "packages/yl_player/example/assets/test_media/format_matrix/mov-hevc-aac.mov",
+      "sha256": "7510780fb779a64ef698f917443b44dcc432968788f8d20b35c13e4aea778956"
+    },
+    {
+      "path": "packages/yl_player/example/assets/test_media/format_matrix/mp4-avc-aac.mp4",
+      "sha256": "3be1bec9f93c98fe29bc9d725dc030fac22781acd792a5142ab6772bc8413e96"
+    },
+    {
+      "path": "packages/yl_player/example/assets/test_media/format_matrix/mkv-hevc-main10-aac.mkv",
+      "sha256": "8971c412c033e6b4fafdc2703bd1f4b9c7cb3d01bcedecff8eed3daf150d2245"
+    }
+  ],
+  "builds": {
+    "control": {
+      "sha256": "08f35eb80c52d4a6ab1b4ec4d0b6745f20f346db183cde84fe1b965e339befb5",
+      "abi": "armeabi-v7a",
+      "libraries": {
+        "libflutter.so": "d5e7b4070acc3aa661a44bcf12fe160a9c57a0d3b077b517d5a6bf9e422164ec",
+        "libapp.so": "71485b7b9e34f79f34d4b826404d2b71fcda0c25b3975f0947891adaf1019db6",
+        "libyl_player_ffmpeg.so": "3594a2f03016e0acc5065575234aef70c9521938ccc171203fd564e18b4d142a"
+      },
+      "additionalJni": {
+        "lib/arm64-v8a/libyl_player_ffmpeg.so": "5b8e095c8cfa5b563885767acbdfc1af1f6059f57ed4ee5de70586b0da43fb2a",
+        "lib/x86_64/libyl_player_ffmpeg.so": "32c049eb9340d398a74357e2701776d5bdc902c70afa41cbca43d22a6a5cd71e"
+      },
+      "dex": "5ee382de29cec3673a89050bfd98a38a846621ed576647c6392e8e9b0503b3a3",
+      "plugin": "control"
+    },
+    "fixed": {
+      "sha256": "7452eb4c82d1911617bcef32c53d45eec804ee09b29b656213f70d78e0d1fece",
+      "abi": "armeabi-v7a",
+      "libraries": {
+        "libflutter.so": "d5e7b4070acc3aa661a44bcf12fe160a9c57a0d3b077b517d5a6bf9e422164ec",
+        "libapp.so": "71485b7b9e34f79f34d4b826404d2b71fcda0c25b3975f0947891adaf1019db6",
+        "libyl_player_ffmpeg.so": "3594a2f03016e0acc5065575234aef70c9521938ccc171203fd564e18b4d142a"
+      },
+      "additionalJni": {
+        "lib/arm64-v8a/libyl_player_ffmpeg.so": "5b8e095c8cfa5b563885767acbdfc1af1f6059f57ed4ee5de70586b0da43fb2a",
+        "lib/x86_64/libyl_player_ffmpeg.so": "32c049eb9340d398a74357e2701776d5bdc902c70afa41cbca43d22a6a5cd71e"
+      },
+      "dex": "fd1f6ee55520d08dce127d139100c81a7a2bc5767880684ace97c0c9def9fc18",
+      "plugin": "fixed"
+    },
+    "held": {
+      "sha256": "c5a8500ac7df82d0a72314ec138e16ca22b1c70241fbfb3608a037d15bbc879d",
+      "abi": "armeabi-v7a",
+      "libraries": {
+        "libflutter.so": "d5e7b4070acc3aa661a44bcf12fe160a9c57a0d3b077b517d5a6bf9e422164ec",
+        "libapp.so": "71485b7b9e34f79f34d4b826404d2b71fcda0c25b3975f0947891adaf1019db6",
+        "libyl_player_ffmpeg.so": "3594a2f03016e0acc5065575234aef70c9521938ccc171203fd564e18b4d142a"
+      },
+      "additionalJni": {
+        "lib/arm64-v8a/libyl_player_ffmpeg.so": "5b8e095c8cfa5b563885767acbdfc1af1f6059f57ed4ee5de70586b0da43fb2a",
+        "lib/x86_64/libyl_player_ffmpeg.so": "32c049eb9340d398a74357e2701776d5bdc902c70afa41cbca43d22a6a5cd71e"
+      },
+      "dex": "278b19098856322325225f13416b4cf34c6ed887a19812f0533be8659d1b4683",
+      "plugin": "held"
+    }
+  },
+  "tests": {
+    "red": {
+      "suites": 2,
+      "tests": 64,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0
+    },
+    "heldfocus": {
+      "suites": 2,
+      "tests": 65,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "flow-all": {
+      "suites": 99,
+      "tests": 971,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "decoder_probe": {
+      "passed": 64
+    },
+    "playback_network": {
+      "passed": 304
+    },
+    "dartAnalyzeReleaseScenarios": "passed",
+    "jniAbis": 3
+  },
+  "batches": {
+    "baseline": {
+      "build": "control",
+      "absentBefore": true,
+      "absentAfter": true,
+      "scenarios": {
+        "baseline/seek-hevc-auto": {
+          "passed": true,
+          "elapsedMs": 18690,
+          "errors": [],
+          "samples": 6,
+          "black": 0,
+          "targets": [
+            6200,
+            1250,
+            3300,
+            0
+          ],
+          "seeks": [
+            {
+              "elapsedMs": 7602,
+              "stage": "seek",
+              "positionMs": 6200,
+              "marker": 2,
+              "rgb": 255,
+              "waitedMs": 859
+            },
+            {
+              "elapsedMs": 8462,
+              "stage": "seek",
+              "positionMs": 1250,
+              "marker": 1,
+              "rgb": 65280,
+              "waitedMs": 821
+            },
+            {
+              "elapsedMs": 9275,
+              "stage": "seek",
+              "positionMs": 3300,
+              "marker": 3,
+              "rgb": 16776959,
+              "waitedMs": 779
+            },
+            {
+              "elapsedMs": 10117,
+              "stage": "seek",
+              "positionMs": 0,
+              "marker": 0,
+              "rgb": 16711680,
+              "waitedMs": 809
+            }
+          ],
+          "metrics": [
+            {
+              "elapsedMs": 4375,
+              "stage": "firstPause",
+              "positionMs": 2,
+              "rebuffers": 1,
+              "rebufferMs": 447,
+              "reconnects": 0
+            },
+            {
+              "elapsedMs": 6710,
+              "stage": "beforeSeeks",
+              "positionMs": 1369,
+              "rebuffers": 1,
+              "rebufferMs": 447,
+              "reconnects": 0
+            },
+            {
+              "elapsedMs": 10117,
+              "stage": "afterSeeks",
+              "positionMs": 0,
+              "rebuffers": 1,
+              "rebufferMs": 447,
+              "reconnects": 0
+            },
+            {
+              "elapsedMs": 18455,
+              "stage": "completed",
+              "positionMs": 8157,
+              "rebuffers": 1,
+              "rebufferMs": 447,
+              "reconnects": 0
+            }
+          ],
+          "completed": {
+            "elapsedMs": 18455,
+            "stage": "completed",
+            "positionMs": 8157,
+            "rebuffers": 1,
+            "rebufferMs": 447,
+            "reconnects": 0
+          },
+          "requests": 31,
+          "playlistRequests": 2,
+          "startedMs": 2461,
+          "verification": {
+            "passed": false,
+            "blackSamples": 0,
+            "samples": 6,
+            "startupWaitMs": 447,
+            "maxSeekSampleMs": 859,
+            "opening": {
+              "windowMs": 4249,
+              "counts": {
+                "hevc.m3u8": 2,
+                "hevc-init.mp4": 2,
+                "hevc-0.m4s": 2,
+                "hevc-1.m4s": 2
+              },
+              "duplicateBytes": 34675,
+              "passed": false
+            }
+          }
+        },
+        "baseline/seek-hevc-low": {
+          "passed": true,
+          "elapsedMs": 16180,
+          "errors": [],
+          "samples": 6,
+          "black": 0,
+          "targets": [
+            6200,
+            1250,
+            3300,
+            0
+          ],
+          "seeks": [
+            {
+              "elapsedMs": 5140,
+              "stage": "seek",
+              "positionMs": 6200,
+              "marker": 2,
+              "rgb": 255,
+              "waitedMs": 724
+            },
+            {
+              "elapsedMs": 6006,
+              "stage": "seek",
+              "positionMs": 1250,
+              "marker": 1,
+              "rgb": 65280,
+              "waitedMs": 832
+            },
+            {
+              "elapsedMs": 6865,
+              "stage": "seek",
+              "positionMs": 3300,
+              "marker": 3,
+              "rgb": 16776959,
+              "waitedMs": 826
+            },
+            {
+              "elapsedMs": 7703,
+              "stage": "seek",
+              "positionMs": 0,
+              "marker": 0,
+              "rgb": 16711680,
+              "waitedMs": 804
+            }
+          ],
+          "metrics": [
+            {
+              "elapsedMs": 2263,
+              "stage": "firstPause",
+              "positionMs": 2,
+              "rebuffers": 1,
+              "rebufferMs": 469,
+              "reconnects": 0
+            },
+            {
+              "elapsedMs": 4381,
+              "stage": "beforeSeeks",
+              "positionMs": 1332,
+              "rebuffers": 1,
+              "rebufferMs": 469,
+              "reconnects": 0
+            },
+            {
+              "elapsedMs": 7703,
+              "stage": "afterSeeks",
+              "positionMs": 0,
+              "rebuffers": 1,
+              "rebufferMs": 469,
+              "reconnects": 0
+            },
+            {
+              "elapsedMs": 16035,
+              "stage": "completed",
+              "positionMs": 8151,
+              "rebuffers": 1,
+              "rebufferMs": 469,
+              "reconnects": 0
+            }
+          ],
+          "completed": {
+            "elapsedMs": 16035,
+            "stage": "completed",
+            "positionMs": 8151,
+            "rebuffers": 1,
+            "rebufferMs": 469,
+            "reconnects": 0
+          },
+          "requests": 31,
+          "playlistRequests": 2,
+          "startedMs": 1490,
+          "verification": {
+            "passed": false,
+            "blackSamples": 0,
+            "samples": 6,
+            "startupWaitMs": 469,
+            "maxSeekSampleMs": 832,
+            "opening": {
+              "windowMs": 2891,
+              "counts": {
+                "hevc.m3u8": 2,
+                "hevc-init.mp4": 2,
+                "hevc-0.m4s": 2,
+                "hevc-1.m4s": 2
+              },
+              "duplicateBytes": 34675,
+              "passed": false
+            }
+          }
+        },
+        "baseline/seek-hevc-smooth": {
+          "passed": true,
+          "elapsedMs": 16190,
+          "errors": [],
+          "samples": 6,
+          "black": 0,
+          "targets": [
+            6200,
+            1250,
+            3300,
+            0
+          ],
+          "seeks": [
+            {
+              "elapsedMs": 5089,
+              "stage": "seek",
+              "positionMs": 6200,
+              "marker": 2,
+              "rgb": 255,
+              "waitedMs": 773
+            },
+            {
+              "elapsedMs": 6011,
+              "stage": "seek",
+              "positionMs": 1250,
+              "marker": 1,
+              "rgb": 65280,
+              "waitedMs": 855
+            },
+            {
+              "elapsedMs": 6844,
+              "stage": "seek",
+              "positionMs": 3300,
+              "marker": 3,
+              "rgb": 16776959,
+              "waitedMs": 800
+            },
+            {
+              "elapsedMs": 7724,
+              "stage": "seek",
+              "positionMs": 0,
+              "marker": 0,
+              "rgb": 16711680,
+              "waitedMs": 847
+            }
+          ],
+          "metrics": [
+            {
+              "elapsedMs": 2312,
+              "stage": "firstPause",
+              "positionMs": 2,
+              "rebuffers": 1,
+              "rebufferMs": 475,
+              "reconnects": 0
+            },
+            {
+              "elapsedMs": 4282,
+              "stage": "beforeSeeks",
+              "positionMs": 1175,
+              "rebuffers": 1,
+              "rebufferMs": 475,
+              "reconnects": 0
+            },
+            {
+              "elapsedMs": 7724,
+              "stage": "afterSeeks",
+              "positionMs": 0,
+              "rebuffers": 1,
+              "rebufferMs": 475,
+              "reconnects": 0
+            },
+            {
+              "elapsedMs": 16060,
+              "stage": "completed",
+              "positionMs": 8151,
+              "rebuffers": 1,
+              "rebufferMs": 475,
+              "reconnects": 0
+            }
+          ],
+          "completed": {
+            "elapsedMs": 16060,
+            "stage": "completed",
+            "positionMs": 8151,
+            "rebuffers": 1,
+            "rebufferMs": 475,
+            "reconnects": 0
+          },
+          "requests": 31,
+          "playlistRequests": 2,
+          "startedMs": 1460,
+          "verification": {
+            "passed": false,
+            "blackSamples": 0,
+            "samples": 6,
+            "startupWaitMs": 475,
+            "maxSeekSampleMs": 855,
+            "opening": {
+              "windowMs": 2822,
+              "counts": {
+                "hevc.m3u8": 2,
+                "hevc-init.mp4": 2,
+                "hevc-0.m4s": 2,
+                "hevc-1.m4s": 2
+              },
+              "duplicateBytes": 34675,
+              "passed": false
+            }
+          }
+        }
+      }
+    },
+    "trial": {
+      "build": "fixed",
+      "absentBefore": true,
+      "absentAfter": true,
+      "scenarios": {
+        "trial/seek-hevc-auto": {
+          "passed": false,
+          "elapsedMs": 6047,
+          "errors": [
+            {
+              "elapsedMs": 5893,
+              "error": "StateError",
+              "stage": "marker",
+              "status": "paused",
+              "positionMs": 2,
+              "code": null
+            }
+          ],
+          "samples": 4,
+          "black": 0,
+          "targets": [],
+          "seeks": [],
+          "metrics": [],
+          "completed": null,
+          "requests": 13,
+          "playlistRequests": 1,
+          "startedMs": 2586
+        },
+        "trial/seek-hevc-low": {
+          "passed": true,
+          "elapsedMs": 16158,
+          "errors": [],
+          "samples": 6,
+          "black": 0,
+          "targets": [
+            6200,
+            1250,
+            3300,
+            0
+          ],
+          "seeks": [
+            {
+              "elapsedMs": 5242,
+              "stage": "seek",
+              "positionMs": 6200,
+              "marker": 2,
+              "rgb": 255,
+              "waitedMs": 827
+            },
+            {
+              "elapsedMs": 6136,
+              "stage": "seek",
+              "positionMs": 1250,
+              "marker": 1,
+              "rgb": 65280,
+              "waitedMs": 828
+            },
+            {
+              "elapsedMs": 6920,
+              "stage": "seek",
+              "positionMs": 3300,
+              "marker": 3,
+              "rgb": 16776959,
+              "waitedMs": 748
+            },
+            {
+              "elapsedMs": 7707,
+              "stage": "seek",
+              "positionMs": 0,
+              "marker": 0,
+              "rgb": 16711680,
+              "waitedMs": 754
+            }
+          ],
+          "metrics": [
+            {
+              "elapsedMs": 2225,
+              "stage": "firstPause",
+              "positionMs": 2,
+              "rebuffers": 0,
+              "rebufferMs": 0,
+              "reconnects": 0
+            },
+            {
+              "elapsedMs": 4382,
+              "stage": "beforeSeeks",
+              "positionMs": 1353,
+              "rebuffers": 0,
+              "rebufferMs": 0,
+              "reconnects": 0
+            },
+            {
+              "elapsedMs": 7707,
+              "stage": "afterSeeks",
+              "positionMs": 0,
+              "rebuffers": 0,
+              "rebufferMs": 0,
+              "reconnects": 0
+            },
+            {
+              "elapsedMs": 16020,
+              "stage": "completed",
+              "positionMs": 8153,
+              "rebuffers": 0,
+              "rebufferMs": 0,
+              "reconnects": 0
+            }
+          ],
+          "completed": {
+            "elapsedMs": 16020,
+            "stage": "completed",
+            "positionMs": 8153,
+            "rebuffers": 0,
+            "rebufferMs": 0,
+            "reconnects": 0
+          },
+          "requests": 30,
+          "playlistRequests": 1,
+          "startedMs": 1435,
+          "verification": {
+            "passed": false,
+            "blackSamples": 0,
+            "samples": 6,
+            "startupWaitMs": 0,
+            "maxSeekSampleMs": 828,
+            "opening": {
+              "windowMs": 2947,
+              "counts": {
+                "hevc.m3u8": 1,
+                "hevc-init.mp4": 2,
+                "hevc-0.m4s": 2,
+                "hevc-1.m4s": 2
+              },
+              "duplicateBytes": 34299,
+              "passed": false
+            }
+          }
+        },
+        "trial/seek-hevc-smooth": {
+          "passed": true,
+          "elapsedMs": 16025,
+          "errors": [],
+          "samples": 6,
+          "black": 0,
+          "targets": [
+            6200,
+            1250,
+            3300,
+            0
+          ],
+          "seeks": [
+            {
+              "elapsedMs": 5137,
+              "stage": "seek",
+              "positionMs": 6200,
+              "marker": 2,
+              "rgb": 255,
+              "waitedMs": 717
+            },
+            {
+              "elapsedMs": 5974,
+              "stage": "seek",
+              "positionMs": 1250,
+              "marker": 1,
+              "rgb": 65280,
+              "waitedMs": 803
+            },
+            {
+              "elapsedMs": 6783,
+              "stage": "seek",
+              "positionMs": 3300,
+              "marker": 3,
+              "rgb": 16776959,
+              "waitedMs": 774
+            },
+            {
+              "elapsedMs": 7573,
+              "stage": "seek",
+              "positionMs": 0,
+              "marker": 0,
+              "rgb": 16711680,
+              "waitedMs": 756
+            }
+          ],
+          "metrics": [
+            {
+              "elapsedMs": 2245,
+              "stage": "firstPause",
+              "positionMs": 2,
+              "rebuffers": 0,
+              "rebufferMs": 0,
+              "reconnects": 0
+            },
+            {
+              "elapsedMs": 4387,
+              "stage": "beforeSeeks",
+              "positionMs": 1352,
+              "rebuffers": 0,
+              "rebufferMs": 0,
+              "reconnects": 0
+            },
+            {
+              "elapsedMs": 7573,
+              "stage": "afterSeeks",
+              "positionMs": 0,
+              "rebuffers": 0,
+              "rebufferMs": 0,
+              "reconnects": 0
+            },
+            {
+              "elapsedMs": 15889,
+              "stage": "completed",
+              "positionMs": 8154,
+              "rebuffers": 0,
+              "rebufferMs": 0,
+              "reconnects": 0
+            }
+          ],
+          "completed": {
+            "elapsedMs": 15889,
+            "stage": "completed",
+            "positionMs": 8154,
+            "rebuffers": 0,
+            "rebufferMs": 0,
+            "reconnects": 0
+          },
+          "requests": 31,
+          "playlistRequests": 1,
+          "startedMs": 1495,
+          "verification": {
+            "passed": false,
+            "blackSamples": 0,
+            "samples": 6,
+            "startupWaitMs": 0,
+            "maxSeekSampleMs": 803,
+            "opening": {
+              "windowMs": 2892,
+              "counts": {
+                "hevc.m3u8": 1,
+                "hevc-init.mp4": 2,
+                "hevc-0.m4s": 2,
+                "hevc-1.m4s": 2
+              },
+              "duplicateBytes": 34299,
+              "passed": false
+            }
+          }
+        }
+      }
+    },
+    "retained": {
+      "build": "held",
+      "absentBefore": true,
+      "absentAfter": true,
+      "scenarios": {
+        "retained/seek-hevc-auto": {
+          "passed": true,
+          "elapsedMs": 17189,
+          "errors": [],
+          "samples": 6,
+          "black": 0,
+          "targets": [
+            6200,
+            1250,
+            3300,
+            0
+          ],
+          "seeks": [
+            {
+              "elapsedMs": 6056,
+              "stage": "seek",
+              "positionMs": 6200,
+              "marker": 2,
+              "rgb": 255,
+              "waitedMs": 855
+            },
+            {
+              "elapsedMs": 7038,
+              "stage": "seek",
+              "positionMs": 1250,
+              "marker": 1,
+              "rgb": 65280,
+              "waitedMs": 948
+            },
+            {
+              "elapsedMs": 7915,
+              "stage": "seek",
+              "positionMs": 3300,
+              "marker": 3,
+              "rgb": 16776959,
+              "waitedMs": 843
+            },
+            {
+              "elapsedMs": 8734,
+              "stage": "seek",
+              "positionMs": 0,
+              "marker": 0,
+              "rgb": 16711680,
+              "waitedMs": 785
+            }
+          ],
+          "metrics": [
+            {
+              "elapsedMs": 2944,
+              "stage": "firstPause",
+              "positionMs": 2,
+              "rebuffers": 0,
+              "rebufferMs": 0,
+              "reconnects": 0
+            },
+            {
+              "elapsedMs": 5167,
+              "stage": "beforeSeeks",
+              "positionMs": 1352,
+              "rebuffers": 0,
+              "rebufferMs": 0,
+              "reconnects": 0
+            },
+            {
+              "elapsedMs": 8734,
+              "stage": "afterSeeks",
+              "positionMs": 0,
+              "rebuffers": 0,
+              "rebufferMs": 0,
+              "reconnects": 0
+            },
+            {
+              "elapsedMs": 17041,
+              "stage": "completed",
+              "positionMs": 8155,
+              "rebuffers": 0,
+              "rebufferMs": 0,
+              "reconnects": 0
+            }
+          ],
+          "completed": {
+            "elapsedMs": 17041,
+            "stage": "completed",
+            "positionMs": 8155,
+            "rebuffers": 0,
+            "rebufferMs": 0,
+            "reconnects": 0
+          },
+          "requests": 27,
+          "playlistRequests": 1,
+          "startedMs": 1954,
+          "verification": {
+            "passed": true,
+            "blackSamples": 0,
+            "samples": 6,
+            "startupWaitMs": 0,
+            "maxSeekSampleMs": 948,
+            "opening": {
+              "windowMs": 3213,
+              "counts": {
+                "hevc.m3u8": 1,
+                "hevc-init.mp4": 1,
+                "hevc-0.m4s": 1,
+                "hevc-1.m4s": 1
+              },
+              "duplicateBytes": 0,
+              "passed": true
+            }
+          },
+          "openingThroughLatestPreSeek": {
+            "hevc.m3u8": 1,
+            "hevc-init.mp4": 1,
+            "hevc-0.m4s": 1,
+            "hevc-1.m4s": 1
+          }
+        },
+        "retained/seek-hevc-low": {
+          "passed": true,
+          "elapsedMs": 15962,
+          "errors": [],
+          "samples": 6,
+          "black": 0,
+          "targets": [
+            6200,
+            1250,
+            3300,
+            0
+          ],
+          "seeks": [
+            {
+              "elapsedMs": 5016,
+              "stage": "seek",
+              "positionMs": 6200,
+              "marker": 2,
+              "rgb": 255,
+              "waitedMs": 787
+            },
+            {
+              "elapsedMs": 5893,
+              "stage": "seek",
+              "positionMs": 1250,
+              "marker": 1,
+              "rgb": 65280,
+              "waitedMs": 843
+            },
+            {
+              "elapsedMs": 6718,
+              "stage": "seek",
+              "positionMs": 3300,
+              "marker": 3,
+              "rgb": 16776959,
+              "waitedMs": 791
+            },
+            {
+              "elapsedMs": 7515,
+              "stage": "seek",
+              "positionMs": 0,
+              "marker": 0,
+              "rgb": 16711680,
+              "waitedMs": 763
+            }
+          ],
+          "metrics": [
+            {
+              "elapsedMs": 2081,
+              "stage": "firstPause",
+              "positionMs": 2,
+              "rebuffers": 0,
+              "rebufferMs": 0,
+              "reconnects": 0
+            },
+            {
+              "elapsedMs": 4195,
+              "stage": "beforeSeeks",
+              "positionMs": 1364,
+              "rebuffers": 0,
+              "rebufferMs": 0,
+              "reconnects": 0
+            },
+            {
+              "elapsedMs": 7515,
+              "stage": "afterSeeks",
+              "positionMs": 0,
+              "rebuffers": 0,
+              "rebufferMs": 0,
+              "reconnects": 0
+            },
+            {
+              "elapsedMs": 15828,
+              "stage": "completed",
+              "positionMs": 8148,
+              "rebuffers": 0,
+              "rebufferMs": 0,
+              "reconnects": 0
+            }
+          ],
+          "completed": {
+            "elapsedMs": 15828,
+            "stage": "completed",
+            "positionMs": 8148,
+            "rebuffers": 0,
+            "rebufferMs": 0,
+            "reconnects": 0
+          },
+          "requests": 27,
+          "playlistRequests": 1,
+          "startedMs": 1320,
+          "verification": {
+            "passed": true,
+            "blackSamples": 0,
+            "samples": 6,
+            "startupWaitMs": 0,
+            "maxSeekSampleMs": 843,
+            "opening": {
+              "windowMs": 2875,
+              "counts": {
+                "hevc.m3u8": 1,
+                "hevc-init.mp4": 1,
+                "hevc-0.m4s": 1,
+                "hevc-1.m4s": 1
+              },
+              "duplicateBytes": 0,
+              "passed": true
+            }
+          },
+          "openingThroughLatestPreSeek": {
+            "hevc.m3u8": 1,
+            "hevc-init.mp4": 1,
+            "hevc-0.m4s": 1,
+            "hevc-1.m4s": 1
+          }
+        },
+        "retained/seek-hevc-smooth": {
+          "passed": true,
+          "elapsedMs": 15556,
+          "errors": [],
+          "samples": 6,
+          "black": 0,
+          "targets": [
+            6200,
+            1250,
+            3300,
+            0
+          ],
+          "seeks": [
+            {
+              "elapsedMs": 4614,
+              "stage": "seek",
+              "positionMs": 6200,
+              "marker": 2,
+              "rgb": 255,
+              "waitedMs": 692
+            },
+            {
+              "elapsedMs": 5482,
+              "stage": "seek",
+              "positionMs": 1250,
+              "marker": 1,
+              "rgb": 65280,
+              "waitedMs": 836
+            },
+            {
+              "elapsedMs": 6251,
+              "stage": "seek",
+              "positionMs": 3300,
+              "marker": 3,
+              "rgb": 16776959,
+              "waitedMs": 736
+            },
+            {
+              "elapsedMs": 7087,
+              "stage": "seek",
+              "positionMs": 0,
+              "marker": 0,
+              "rgb": 16711680,
+              "waitedMs": 801
+            }
+          ],
+          "metrics": [
+            {
+              "elapsedMs": 2016,
+              "stage": "firstPause",
+              "positionMs": 2,
+              "rebuffers": 0,
+              "rebufferMs": 0,
+              "reconnects": 0
+            },
+            {
+              "elapsedMs": 3887,
+              "stage": "beforeSeeks",
+              "positionMs": 1132,
+              "rebuffers": 0,
+              "rebufferMs": 0,
+              "reconnects": 0
+            },
+            {
+              "elapsedMs": 7087,
+              "stage": "afterSeeks",
+              "positionMs": 0,
+              "rebuffers": 0,
+              "rebufferMs": 0,
+              "reconnects": 0
+            },
+            {
+              "elapsedMs": 15399,
+              "stage": "completed",
+              "positionMs": 8150,
+              "rebuffers": 0,
+              "rebufferMs": 0,
+              "reconnects": 0
+            }
+          ],
+          "completed": {
+            "elapsedMs": 15399,
+            "stage": "completed",
+            "positionMs": 8150,
+            "rebuffers": 0,
+            "rebufferMs": 0,
+            "reconnects": 0
+          },
+          "requests": 27,
+          "playlistRequests": 1,
+          "startedMs": 1285,
+          "verification": {
+            "passed": true,
+            "blackSamples": 0,
+            "samples": 6,
+            "startupWaitMs": 0,
+            "maxSeekSampleMs": 836,
+            "opening": {
+              "windowMs": 2602,
+              "counts": {
+                "hevc.m3u8": 1,
+                "hevc-init.mp4": 1,
+                "hevc-0.m4s": 1,
+                "hevc-1.m4s": 1
+              },
+              "duplicateBytes": 0,
+              "passed": true
+            }
+          },
+          "openingThroughLatestPreSeek": {
+            "hevc.m3u8": 1,
+            "hevc-init.mp4": 1,
+            "hevc-0.m4s": 1,
+            "hevc-1.m4s": 1
+          }
+        }
+      }
+    },
+    "validated": {
+      "build": "held",
+      "absentBefore": true,
+      "absentAfter": true,
+      "scenarios": {
+        "validated/seek-hevc-auto": {
+          "passed": true,
+          "elapsedMs": 15952,
+          "errors": [],
+          "samples": 6,
+          "black": 0,
+          "targets": [
+            6200,
+            1250,
+            3300,
+            0
+          ],
+          "seeks": [
+            {
+              "elapsedMs": 4947,
+              "stage": "seek",
+              "positionMs": 6200,
+              "marker": 2,
+              "rgb": 255,
+              "waitedMs": 719
+            },
+            {
+              "elapsedMs": 5866,
+              "stage": "seek",
+              "positionMs": 1250,
+              "marker": 1,
+              "rgb": 65280,
+              "waitedMs": 884
+            },
+            {
+              "elapsedMs": 6671,
+              "stage": "seek",
+              "positionMs": 3300,
+              "marker": 3,
+              "rgb": 16776959,
+              "waitedMs": 771
+            },
+            {
+              "elapsedMs": 7504,
+              "stage": "seek",
+              "positionMs": 0,
+              "marker": 0,
+              "rgb": 16711680,
+              "waitedMs": 798
+            }
+          ],
+          "metrics": [
+            {
+              "elapsedMs": 2193,
+              "stage": "firstPause",
+              "positionMs": 2,
+              "rebuffers": 0,
+              "rebufferMs": 0,
+              "reconnects": 0
+            },
+            {
+              "elapsedMs": 4194,
+              "stage": "beforeSeeks",
+              "positionMs": 1215,
+              "rebuffers": 0,
+              "rebufferMs": 0,
+              "reconnects": 0
+            },
+            {
+              "elapsedMs": 7504,
+              "stage": "afterSeeks",
+              "positionMs": 0,
+              "rebuffers": 0,
+              "rebufferMs": 0,
+              "reconnects": 0
+            },
+            {
+              "elapsedMs": 15815,
+              "stage": "completed",
+              "positionMs": 8152,
+              "rebuffers": 0,
+              "rebufferMs": 0,
+              "reconnects": 0
+            }
+          ],
+          "completed": {
+            "elapsedMs": 15815,
+            "stage": "completed",
+            "positionMs": 8152,
+            "rebuffers": 0,
+            "rebufferMs": 0,
+            "reconnects": 0
+          },
+          "requests": 27,
+          "playlistRequests": 1,
+          "startedMs": 1374,
+          "verification": {
+            "passed": true,
+            "blackSamples": 0,
+            "samples": 6,
+            "startupWaitMs": 0,
+            "maxSeekSampleMs": 884,
+            "opening": {
+              "windowMs": 2820,
+              "counts": {
+                "hevc.m3u8": 1,
+                "hevc-init.mp4": 1,
+                "hevc-0.m4s": 1,
+                "hevc-1.m4s": 1
+              },
+              "duplicateBytes": 0,
+              "passed": true
+            }
+          },
+          "openingThroughLatestPreSeek": {
+            "hevc.m3u8": 1,
+            "hevc-init.mp4": 1,
+            "hevc-0.m4s": 1,
+            "hevc-1.m4s": 1
+          }
+        },
+        "validated/seek-hevc-low": {
+          "passed": true,
+          "elapsedMs": 15573,
+          "errors": [],
+          "samples": 6,
+          "black": 0,
+          "targets": [
+            6200,
+            1250,
+            3300,
+            0
+          ],
+          "seeks": [
+            {
+              "elapsedMs": 4637,
+              "stage": "seek",
+              "positionMs": 6200,
+              "marker": 2,
+              "rgb": 255,
+              "waitedMs": 736
+            },
+            {
+              "elapsedMs": 5480,
+              "stage": "seek",
+              "positionMs": 1250,
+              "marker": 1,
+              "rgb": 65280,
+              "waitedMs": 810
+            },
+            {
+              "elapsedMs": 6275,
+              "stage": "seek",
+              "positionMs": 3300,
+              "marker": 3,
+              "rgb": 16776959,
+              "waitedMs": 761
+            },
+            {
+              "elapsedMs": 7118,
+              "stage": "seek",
+              "positionMs": 0,
+              "marker": 0,
+              "rgb": 16711680,
+              "waitedMs": 810
+            }
+          ],
+          "metrics": [
+            {
+              "elapsedMs": 2036,
+              "stage": "firstPause",
+              "positionMs": 2,
+              "rebuffers": 0,
+              "rebufferMs": 0,
+              "reconnects": 0
+            },
+            {
+              "elapsedMs": 3867,
+              "stage": "beforeSeeks",
+              "positionMs": 1129,
+              "rebuffers": 0,
+              "rebufferMs": 0,
+              "reconnects": 0
+            },
+            {
+              "elapsedMs": 7118,
+              "stage": "afterSeeks",
+              "positionMs": 0,
+              "rebuffers": 0,
+              "rebufferMs": 0,
+              "reconnects": 0
+            },
+            {
+              "elapsedMs": 15434,
+              "stage": "completed",
+              "positionMs": 8148,
+              "rebuffers": 0,
+              "rebufferMs": 0,
+              "reconnects": 0
+            }
+          ],
+          "completed": {
+            "elapsedMs": 15434,
+            "stage": "completed",
+            "positionMs": 8148,
+            "rebuffers": 0,
+            "rebufferMs": 0,
+            "reconnects": 0
+          },
+          "requests": 27,
+          "playlistRequests": 1,
+          "startedMs": 1312,
+          "verification": {
+            "passed": true,
+            "blackSamples": 0,
+            "samples": 6,
+            "startupWaitMs": 0,
+            "maxSeekSampleMs": 810,
+            "opening": {
+              "windowMs": 2555,
+              "counts": {
+                "hevc.m3u8": 1,
+                "hevc-init.mp4": 1,
+                "hevc-0.m4s": 1,
+                "hevc-1.m4s": 1
+              },
+              "duplicateBytes": 0,
+              "passed": true
+            }
+          },
+          "openingThroughLatestPreSeek": {
+            "hevc.m3u8": 1,
+            "hevc-init.mp4": 1,
+            "hevc-0.m4s": 1,
+            "hevc-1.m4s": 1
+          }
+        },
+        "validated/seek-hevc-smooth": {
+          "passed": true,
+          "elapsedMs": 16006,
+          "errors": [],
+          "samples": 6,
+          "black": 0,
+          "targets": [
+            6200,
+            1250,
+            3300,
+            0
+          ],
+          "seeks": [
+            {
+              "elapsedMs": 4944,
+              "stage": "seek",
+              "positionMs": 6200,
+              "marker": 2,
+              "rgb": 255,
+              "waitedMs": 737
+            },
+            {
+              "elapsedMs": 5915,
+              "stage": "seek",
+              "positionMs": 1250,
+              "marker": 1,
+              "rgb": 65280,
+              "waitedMs": 937
+            },
+            {
+              "elapsedMs": 6716,
+              "stage": "seek",
+              "positionMs": 3300,
+              "marker": 3,
+              "rgb": 16776959,
+              "waitedMs": 765
+            },
+            {
+              "elapsedMs": 7561,
+              "stage": "seek",
+              "positionMs": 0,
+              "marker": 0,
+              "rgb": 16711680,
+              "waitedMs": 812
+            }
+          ],
+          "metrics": [
+            {
+              "elapsedMs": 2071,
+              "stage": "firstPause",
+              "positionMs": 2,
+              "rebuffers": 0,
+              "rebufferMs": 0,
+              "reconnects": 0
+            },
+            {
+              "elapsedMs": 4174,
+              "stage": "beforeSeeks",
+              "positionMs": 1363,
+              "rebuffers": 0,
+              "rebufferMs": 0,
+              "reconnects": 0
+            },
+            {
+              "elapsedMs": 7562,
+              "stage": "afterSeeks",
+              "positionMs": 0,
+              "rebuffers": 0,
+              "rebufferMs": 0,
+              "reconnects": 0
+            },
+            {
+              "elapsedMs": 15864,
+              "stage": "completed",
+              "positionMs": 8147,
+              "rebuffers": 0,
+              "rebufferMs": 0,
+              "reconnects": 0
+            }
+          ],
+          "completed": {
+            "elapsedMs": 15864,
+            "stage": "completed",
+            "positionMs": 8147,
+            "rebuffers": 0,
+            "rebufferMs": 0,
+            "reconnects": 0
+          },
+          "requests": 27,
+          "playlistRequests": 1,
+          "startedMs": 1333,
+          "verification": {
+            "passed": true,
+            "blackSamples": 0,
+            "samples": 6,
+            "startupWaitMs": 0,
+            "maxSeekSampleMs": 937,
+            "opening": {
+              "windowMs": 2841,
+              "counts": {
+                "hevc.m3u8": 1,
+                "hevc-init.mp4": 1,
+                "hevc-0.m4s": 1,
+                "hevc-1.m4s": 1
+              },
+              "duplicateBytes": 0,
+              "passed": true
+            }
+          },
+          "openingThroughLatestPreSeek": {
+            "hevc.m3u8": 1,
+            "hevc-init.mp4": 1,
+            "hevc-0.m4s": 1,
+            "hevc-1.m4s": 1
+          }
+        },
+        "validated/seek-avc-auto": {
+          "passed": true,
+          "elapsedMs": 15140,
+          "errors": [],
+          "samples": 6,
+          "black": 0,
+          "targets": [
+            6200,
+            1250,
+            3300,
+            0
+          ],
+          "seeks": [
+            {
+              "elapsedMs": 4500,
+              "stage": "seek",
+              "positionMs": 6200,
+              "marker": 2,
+              "rgb": 255,
+              "waitedMs": 671
+            },
+            {
+              "elapsedMs": 5280,
+              "stage": "seek",
+              "positionMs": 1250,
+              "marker": 1,
+              "rgb": 65280,
+              "waitedMs": 746
+            },
+            {
+              "elapsedMs": 6029,
+              "stage": "seek",
+              "positionMs": 3300,
+              "marker": 3,
+              "rgb": 16777215,
+              "waitedMs": 683
+            },
+            {
+              "elapsedMs": 6807,
+              "stage": "seek",
+              "positionMs": 0,
+              "marker": 0,
+              "rgb": 16711680,
+              "waitedMs": 744
+            }
+          ],
+          "metrics": [
+            {
+              "elapsedMs": 1832,
+              "stage": "firstPause",
+              "positionMs": 0,
+              "rebuffers": 0,
+              "rebufferMs": 0,
+              "reconnects": 0
+            },
+            {
+              "elapsedMs": 3795,
+              "stage": "beforeSeeks",
+              "positionMs": 1274,
+              "rebuffers": 0,
+              "rebufferMs": 0,
+              "reconnects": 0
+            },
+            {
+              "elapsedMs": 6807,
+              "stage": "afterSeeks",
+              "positionMs": 0,
+              "rebuffers": 0,
+              "rebufferMs": 0,
+              "reconnects": 0
+            },
+            {
+              "elapsedMs": 15027,
+              "stage": "completed",
+              "positionMs": 8048,
+              "rebuffers": 0,
+              "rebufferMs": 0,
+              "reconnects": 0
+            }
+          ],
+          "completed": {
+            "elapsedMs": 15027,
+            "stage": "completed",
+            "positionMs": 8048,
+            "rebuffers": 0,
+            "rebufferMs": 0,
+            "reconnects": 0
+          },
+          "requests": 27,
+          "playlistRequests": 1,
+          "startedMs": 1092,
+          "verification": {
+            "passed": true,
+            "blackSamples": 0,
+            "samples": 6,
+            "startupWaitMs": 0,
+            "maxSeekSampleMs": 746,
+            "opening": {
+              "windowMs": 2703,
+              "counts": {
+                "avc.m3u8": 1,
+                "avc-init.mp4": 1,
+                "avc-0.m4s": 1,
+                "avc-1.m4s": 1
+              },
+              "duplicateBytes": 0,
+              "passed": true
+            }
+          },
+          "openingThroughLatestPreSeek": {
+            "avc.m3u8": 1,
+            "avc-init.mp4": 1,
+            "avc-0.m4s": 1,
+            "avc-1.m4s": 1
+          }
+        },
+        "validated/seek-avc-low": {
+          "passed": true,
+          "elapsedMs": 15218,
+          "errors": [],
+          "samples": 6,
+          "black": 0,
+          "targets": [
+            6200,
+            1250,
+            3300,
+            0
+          ],
+          "seeks": [
+            {
+              "elapsedMs": 4390,
+              "stage": "seek",
+              "positionMs": 6200,
+              "marker": 2,
+              "rgb": 255,
+              "waitedMs": 651
+            },
+            {
+              "elapsedMs": 5212,
+              "stage": "seek",
+              "positionMs": 1250,
+              "marker": 1,
+              "rgb": 65280,
+              "waitedMs": 787
+            },
+            {
+              "elapsedMs": 6022,
+              "stage": "seek",
+              "positionMs": 3300,
+              "marker": 3,
+              "rgb": 16777215,
+              "waitedMs": 777
+            },
+            {
+              "elapsedMs": 6882,
+              "stage": "seek",
+              "positionMs": 0,
+              "marker": 0,
+              "rgb": 16711680,
+              "waitedMs": 827
+            }
+          ],
+          "metrics": [
+            {
+              "elapsedMs": 1690,
+              "stage": "firstPause",
+              "positionMs": 0,
+              "rebuffers": 0,
+              "rebufferMs": 0,
+              "reconnects": 0
+            },
+            {
+              "elapsedMs": 3705,
+              "stage": "beforeSeeks",
+              "positionMs": 1273,
+              "rebuffers": 0,
+              "rebufferMs": 0,
+              "reconnects": 0
+            },
+            {
+              "elapsedMs": 6882,
+              "stage": "afterSeeks",
+              "positionMs": 0,
+              "rebuffers": 0,
+              "rebufferMs": 0,
+              "reconnects": 0
+            },
+            {
+              "elapsedMs": 15096,
+              "stage": "completed",
+              "positionMs": 8043,
+              "rebuffers": 0,
+              "rebufferMs": 0,
+              "reconnects": 0
+            }
+          ],
+          "completed": {
+            "elapsedMs": 15096,
+            "stage": "completed",
+            "positionMs": 8043,
+            "rebuffers": 0,
+            "rebufferMs": 0,
+            "reconnects": 0
+          },
+          "requests": 27,
+          "playlistRequests": 1,
+          "startedMs": 1031,
+          "verification": {
+            "passed": true,
+            "blackSamples": 0,
+            "samples": 6,
+            "startupWaitMs": 0,
+            "maxSeekSampleMs": 827,
+            "opening": {
+              "windowMs": 2674,
+              "counts": {
+                "avc.m3u8": 1,
+                "avc-init.mp4": 1,
+                "avc-0.m4s": 1,
+                "avc-1.m4s": 1
+              },
+              "duplicateBytes": 0,
+              "passed": true
+            }
+          },
+          "openingThroughLatestPreSeek": {
+            "avc.m3u8": 1,
+            "avc-init.mp4": 1,
+            "avc-0.m4s": 1,
+            "avc-1.m4s": 1
+          }
+        },
+        "validated/seek-avc-smooth": {
+          "passed": true,
+          "elapsedMs": 15259,
+          "errors": [],
+          "samples": 6,
+          "black": 0,
+          "targets": [
+            6200,
+            1250,
+            3300,
+            0
+          ],
+          "seeks": [
+            {
+              "elapsedMs": 4475,
+              "stage": "seek",
+              "positionMs": 6200,
+              "marker": 2,
+              "rgb": 255,
+              "waitedMs": 676
+            },
+            {
+              "elapsedMs": 5244,
+              "stage": "seek",
+              "positionMs": 1250,
+              "marker": 1,
+              "rgb": 65280,
+              "waitedMs": 735
+            },
+            {
+              "elapsedMs": 6103,
+              "stage": "seek",
+              "positionMs": 3300,
+              "marker": 3,
+              "rgb": 16777215,
+              "waitedMs": 770
+            },
+            {
+              "elapsedMs": 6898,
+              "stage": "seek",
+              "positionMs": 0,
+              "marker": 0,
+              "rgb": 16711680,
+              "waitedMs": 762
+            }
+          ],
+          "metrics": [
+            {
+              "elapsedMs": 1717,
+              "stage": "firstPause",
+              "positionMs": 0,
+              "rebuffers": 0,
+              "rebufferMs": 0,
+              "reconnects": 0
+            },
+            {
+              "elapsedMs": 3765,
+              "stage": "beforeSeeks",
+              "positionMs": 1324,
+              "rebuffers": 0,
+              "rebufferMs": 0,
+              "reconnects": 0
+            },
+            {
+              "elapsedMs": 6899,
+              "stage": "afterSeeks",
+              "positionMs": 0,
+              "rebuffers": 0,
+              "rebufferMs": 0,
+              "reconnects": 0
+            },
+            {
+              "elapsedMs": 15136,
+              "stage": "completed",
+              "positionMs": 8048,
+              "rebuffers": 0,
+              "rebufferMs": 0,
+              "reconnects": 0
+            }
+          ],
+          "completed": {
+            "elapsedMs": 15136,
+            "stage": "completed",
+            "positionMs": 8048,
+            "rebuffers": 0,
+            "rebufferMs": 0,
+            "reconnects": 0
+          },
+          "requests": 27,
+          "playlistRequests": 1,
+          "startedMs": 1011,
+          "verification": {
+            "passed": true,
+            "blackSamples": 0,
+            "samples": 6,
+            "startupWaitMs": 0,
+            "maxSeekSampleMs": 770,
+            "opening": {
+              "windowMs": 2754,
+              "counts": {
+                "avc.m3u8": 1,
+                "avc-init.mp4": 1,
+                "avc-0.m4s": 1,
+                "avc-1.m4s": 1
+              },
+              "duplicateBytes": 0,
+              "passed": true
+            }
+          },
+          "openingThroughLatestPreSeek": {
+            "avc.m3u8": 1,
+            "avc-init.mp4": 1,
+            "avc-0.m4s": 1,
+            "avc-1.m4s": 1
+          }
+        },
+        "validated/file-mov-hevc-aac-paused": {
+          "passed": true,
+          "elapsedMs": 13718,
+          "errors": [],
+          "samples": 8,
+          "black": 1,
+          "targets": [
+            2000,
+            1250,
+            0
+          ],
+          "seeks": [
+            {
+              "elapsedMs": 7682,
+              "stage": "seek",
+              "positionMs": 2000,
+              "marker": 2,
+              "rgb": 255,
+              "waitedMs": 1768
+            },
+            {
+              "elapsedMs": 8553,
+              "stage": "seek",
+              "positionMs": 1250,
+              "marker": 1,
+              "rgb": 65280,
+              "waitedMs": 824
+            },
+            {
+              "elapsedMs": 9386,
+              "stage": "seek",
+              "positionMs": 0,
+              "marker": 0,
+              "rgb": 16711680,
+              "waitedMs": 797
+            }
+          ],
+          "metrics": [],
+          "completed": {
+            "elapsedMs": 13563,
+            "stage": "completed",
+            "positionMs": 4038,
+            "requests": null
+          }
+        },
+        "validated/http-mkv-hevc-main10-aac-paused": {
+          "passed": true,
+          "elapsedMs": 13499,
+          "errors": [],
+          "samples": 8,
+          "black": 1,
+          "targets": [
+            2000,
+            1250,
+            0
+          ],
+          "seeks": [
+            {
+              "elapsedMs": 7378,
+              "stage": "seek",
+              "positionMs": 2000,
+              "marker": 2,
+              "rgb": 255,
+              "waitedMs": 1713
+            },
+            {
+              "elapsedMs": 8234,
+              "stage": "seek",
+              "positionMs": 1250,
+              "marker": 1,
+              "rgb": 65280,
+              "waitedMs": 817
+            },
+            {
+              "elapsedMs": 9130,
+              "stage": "seek",
+              "positionMs": 0,
+              "marker": 0,
+              "rgb": 16711680,
+              "waitedMs": 858
+            }
+          ],
+          "metrics": [],
+          "completed": {
+            "elapsedMs": 13346,
+            "stage": "completed",
+            "positionMs": 4038,
+            "requests": 10
+          }
+        },
+        "validated/live-auto": {
+          "passed": true,
+          "elapsedMs": 72265,
+          "errors": [],
+          "startupCheck": {
+            "passed": true,
+            "segments": 7,
+            "repeatedBytes": 0,
+            "startup": {
+              "elapsedMs": 4346,
+              "stage": "liveStartup",
+              "platformHttp": false,
+              "retryEvents": 0,
+              "request": 13,
+              "positionMs": 2773,
+              "status": "playing",
+              "reconnects": 0,
+              "rebuffers": 0,
+              "rebufferMs": 0
+            }
+          },
+          "label": "live-auto",
+          "server": {
+            "schemaVersion": 1,
+            "runId": "mitv-abr-live-auto",
+            "protocol": "hls",
+            "sourceSha256": "375e3f8c4b93efb619b276d9b88e6189029a48e2e0a0c15b334f86d2ad4a1170",
+            "profileId": "owned-unshaped-v1",
+            "profileSha256": "34dc6fcf1c14c72f679715e4e1c97784fdf7317958a26616ba41f236c78dc364",
+            "connections": 168,
+            "cleaned": true,
+            "endToEndLatencyUs": null,
+            "physicalOutputVerified": false
+          },
+          "modes": [
+            {
+              "elapsedMs": 17044,
+              "mode": "smoothPlayback",
+              "picture": 254298760733895,
+              "oldLast": 6,
+              "newFirst": 13,
+              "newLast": 18,
+              "resumeRequest": 47,
+              "pauseMs": 12619,
+              "reconnects": 0,
+              "rebuffers": 0,
+              "rebufferMs": 0,
+              "endRequest": 88,
+              "lastSegment": 38,
+              "retryEvents": 0,
+              "clockAdvanceMs": 15297,
+              "uniquePictures": 16,
+              "recentPictures": 5,
+              "publishedAfterResume": [
+                19,
+                20,
+                21,
+                22,
+                23,
+                24,
+                25,
+                26,
+                27,
+                28,
+                29,
+                30,
+                31,
+                32,
+                33,
+                34
+              ],
+              "firstInsideMs": null,
+              "last": {
+                "elapsedMs": 37374,
+                "mode": "smoothPlayback",
+                "resumeMs": 19408,
+                "captureMs": 922,
+                "status": "playing",
+                "positionMs": 0,
+                "headMs": 22291,
+                "advanceMs": 15297,
+                "resets": 0,
+                "reconnects": 0,
+                "picture": 241080521769309,
+                "offsetMs": null,
+                "rebuffers": 0,
+                "rebufferMs": 0
+              },
+              "resumed": {
+                "elapsedMs": 18158,
+                "stage": "resumed",
+                "mode": "smoothPlayback",
+                "playWaitMs": 18,
+                "positionMs": 0,
+                "picture": 11073732532347,
+                "captureEndMs": 1113,
+                "reconnects": 0,
+                "rebuffers": 0,
+                "rebufferMs": 0
+              },
+              "prePlayRebuffers": 0,
+              "prePlayWaitMs": 0,
+              "postPlayRebuffers": 0,
+              "postPlayWaitMs": 0,
+              "newReconnects": 0,
+              "pictureChangedByMs": 1113
+            },
+            {
+              "elapsedMs": 53032,
+              "mode": "lowLatency",
+              "picture": 218659751246248,
+              "oldLast": 42,
+              "newFirst": 49,
+              "newLast": 54,
+              "resumeRequest": 125,
+              "pauseMs": 12410,
+              "reconnects": 0,
+              "rebuffers": 1,
+              "rebufferMs": 150,
+              "endRequest": 167,
+              "lastSegment": 73,
+              "retryEvents": 0,
+              "clockAdvanceMs": 17076,
+              "uniquePictures": 18,
+              "recentPictures": 5,
+              "publishedAfterResume": [
+                55,
+                56,
+                57,
+                58,
+                59,
+                60,
+                61,
+                62,
+                63,
+                64,
+                65,
+                66,
+                67,
+                68,
+                69,
+                70,
+                71,
+                72
+              ],
+              "firstInsideMs": 1174,
+              "last": {
+                "elapsedMs": 72080,
+                "mode": "lowLatency",
+                "resumeMs": 18179,
+                "captureMs": 869,
+                "status": "playing",
+                "positionMs": 2624,
+                "headMs": 69482,
+                "advanceMs": 17076,
+                "resets": 0,
+                "reconnects": 0,
+                "picture": 2254448157005,
+                "offsetMs": null,
+                "rebuffers": 2,
+                "rebufferMs": 281
+              },
+              "resumed": {
+                "elapsedMs": 53973,
+                "stage": "resumed",
+                "mode": "lowLatency",
+                "playWaitMs": 173,
+                "positionMs": 3044,
+                "picture": 32242846571645,
+                "captureEndMs": 940,
+                "reconnects": 0,
+                "rebuffers": 2,
+                "rebufferMs": 281
+              },
+              "prePlayRebuffers": 1,
+              "prePlayWaitMs": 131,
+              "postPlayRebuffers": 0,
+              "postPlayWaitMs": 0,
+              "newReconnects": 0,
+              "pictureChangedByMs": 940
+            }
+          ],
+          "requests": 168,
+          "repeatedAtStartup": {},
+          "maxStartupSegmentWriteUs": 7470,
+          "started": {
+            "elapsedMs": 1302,
+            "stage": "started",
+            "decoder": "unknown",
+            "durationMs": 3026,
+            "seekable": true,
+            "audio": true
+          },
+          "switch": {
+            "firstInside": 502,
+            "last": {
+              "elapsedMs": 40489,
+              "stage": "lowLatencySwitch",
+              "switchMs": 3012,
+              "status": "playing",
+              "positionMs": 2533,
+              "windowMs": 6078,
+              "offsetMs": null,
+              "reconnects": 0
+            }
+          }
+        }
+      }
+    }
+  },
+  "fixtureInventory": [
+    "690c99e7847d479ffc582bb502ecb9e7e7fe0d0d392ac52a38c3023f590773a1  ./avc-0.m4s",
+    "166afca6fe55b5588e2dae2be4eb8a2002181b99bcde8ee6447283f2f1ef0d73  ./avc-1.m4s",
+    "e6b3213164acd1e975d77d6aab89a1d67b1ed4ff04523fd461a5e9e0cb5a65ab  ./avc-2.m4s",
+    "c8c6368b83ae64692eb9c32dc04562c51b5885e231bf0bd0f8e907ff159439bb  ./avc-3.m4s",
+    "8818f8ab9ad23ae926cad5ec62cc67b137beb067fe7160f54499effd4bbfff47  ./avc-4.m4s",
+    "f253c8ef4f2c945e5a4697eb9b0cd768f2f61e624dcebc18230f45fe2ad64e95  ./avc-5.m4s",
+    "62640e23c4df2ca1d1c023975737020a701cd3fc49e960c9d34fff098a141071  ./avc-6.m4s",
+    "bed85a84db343f70160c401e63b0987b7a1e734d779b4fc989ff2f26bf79e8ef  ./avc-7.m4s",
+    "9b3d4108ff272d67082f1a4c0ff17ef3ac8d7adaef2c74727b45903d40b3bdba  ./avc-init.mp4",
+    "737a115478135adaf2a2af3a6175f11cb0e66b81629d455f60a184a3f9c07cab  ./avc.m3u8",
+    "31229c23b390e370bb8cd27345ad9f437a2971cd37ee702afe8c78317e82dca8  ./hevc-0.m4s",
+    "4464c7b47b74596a98455c9ddd38837758e194b62bcd1959476351727ca6a762  ./hevc-1.m4s",
+    "9eff4826d798050ef415869d3299f3887d329a3cd1e710d69c3eaad600211326  ./hevc-2.m4s",
+    "c8252e1bc743fbdad312d5768c0f9af3c349d6a359c5df0982d50d4f1584f5f3  ./hevc-3.m4s",
+    "ae3824b432fd47eb0cee96bbcc2f244923542223bab6ae28b440dc797ebb158e  ./hevc-4.m4s",
+    "5a63dccb3225b0bb5c199655bd3626e01f245ede64117e15a299d4f69d455984  ./hevc-5.m4s",
+    "904b58d46198e7836b1a3c804141c2a9ee2c647e7b09abfa9045c88726359d18  ./hevc-6.m4s",
+    "6cb74c6c5f59399e7a87bcd244dbec5efc17c4175f701abbb9df47fbcfcbc4e2  ./hevc-7.m4s",
+    "dcb006495f72f1e889719e9cd3555559c47b593478971ba4177d7ab2b68d52b6  ./hevc-init.mp4",
+    "b8fcdf5fa35b6f039ff403ceff2fecf92c61088fecd95717836e5276f3483338  ./hevc.m3u8"
+  ],
+  "fixtureSha256": "64c7721ac7f5c9bfad906ed34e4ac1bf4745eca2b03fb20fa05a79d92ff64160",
+  "observations": {
+    "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-gop/observations.jsonl.gz",
+    "sha256": "6f6a2b00c0cb29b07965caface0a7f87747cbc56090534714df134a82dacbac9",
+    "rows": 1136
+  }
+}

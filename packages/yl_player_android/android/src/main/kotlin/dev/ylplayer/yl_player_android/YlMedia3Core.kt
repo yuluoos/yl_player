@@ -276,6 +276,10 @@ internal class YlMedia3Core(
     private var sourceGeneration = 0L
     private var firstFrameRendered = false
     private var preparingPublicDecoder = false
+    private val hlsOpening = if (legacyMiTv && protectedDrm == null && source.kind == AndroidSourceKind.NETWORK &&
+        source.intent != AndroidStreamIntent.LIVE && configuration.maxBufferMs == null &&
+        decoderPolicy != AndroidDecoderPolicy.HARDWARE_REQUIRED && (loadOptions.startPositionMs ?: 0L) == 0L)
+        YlMiTvHlsOpening() else null
     private val stallWatchdog = YlPlaybackStallWatchdog { delayMs, action ->
         handler.postDelayed(action, delayMs)
     }
@@ -326,6 +330,7 @@ internal class YlMedia3Core(
             ?: YlOutputRenderersFactory(context, outputObserver))
             .also {
                 it.dashPlayWhenReady = { wantsDashPlayback }
+                it.hlsOpening = hlsOpening
                 it.guardRtmpAudioClock = rtmp
                 it.allowDashPrewarming = prewarmDash
                 it.dashDecoderSizing = dashDecoderSizing.takeIf { dashVideoFamily != null }
@@ -529,15 +534,17 @@ internal class YlMedia3Core(
             exoPlayer.playbackState in listOf(Player.STATE_BUFFERING, Player.STATE_READY) &&
             exoPlayer.isCurrentMediaItemSeekable && !exoPlayer.isCurrentMediaItemLive &&
             source.intent != AndroidStreamIntent.LIVE
-        // The private decoder was READY, but MStar must create a new codec
-        // for the first public Surface. This wait belongs to load-to-first-frame.
-        if (!replay && output.isPublic && preferDirectHlsOutput() && videoOutput.renderedIdentity(surface) == null) {
-            preparingPublicDecoder = true
-        }
-        if (replay) exoPlayer.stop()
+        // A private codec that never took input leaves the opening GOP for
+        // the public codec. All other seekable handoffs still require replay.
+        val initialHls = output.isPublic && videoOutput.renderedIdentity(surface) == null &&
+            preferDirectHlsOutput()
+        val retained = initialHls && hlsOpening?.held == true && !tunnelingEnabled && exoPlayer.currentPosition == 0L
+        val restart = replay && !retained
+        if (!restart && initialHls) preparingPublicDecoder = true
+        if (restart) exoPlayer.stop()
         videoOutput.switchTo(surface, output, ::attachSurface)
         ensureHealthy()
-        if (replay) exoPlayer.prepare()
+        if (restart) exoPlayer.prepare()
     }
     fun switchProtectedOutput(surface: Surface, output: YlOutputIdentity) {
         if (disposed || stopped) throw YlBoundaryException(YlFailureKind.SESSION_STALE)
@@ -764,7 +771,11 @@ internal class YlMedia3Core(
         stallWatchdog.cancel()
         stopped = false
         sourceGeneration = generation
-        videoOutput.attach(generation, generation, ::attachSurface)
+        videoOutput.attach(generation, generation) { surface ->
+            if (generation == 1L && mediaSource is HlsMediaSource &&
+                videoOutput.renderedIdentity(surface)?.isPublic == false) hlsOpening?.arm(surface)
+            attachSurface(surface)
+        }
         handler.removeCallbacks(positionTicker)
         handler.post(positionTicker)
         firstFrameRendered = false

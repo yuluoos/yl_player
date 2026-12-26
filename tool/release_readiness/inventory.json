@@ -3822,11 +3822,6 @@
       "sha256": "2d27d65fa4c27e3919c60bb53444eb378fb245d6276713891d35a07cc7c3ba41",
       "kind": "acceptance"
     },
-    "android-reg-life-hls-refill-1221": {
-      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-hls-refill/acceptance/android-reg-life.json",
-      "sha256": "72f8f9f8b7bef3891739045a8b96031db2c445c173aa2d4a175c4c0aee7328fb",
-      "kind": "acceptance"
-    },
     "ios-reg-life-hls-refill-1221": {
       "path": "docs/superpowers/reports/evidence/2026-12-21-ios-hls-refill/acceptance/ios-reg-life.json",
       "sha256": "d66265d7aea3fba0af4698d44c97c50c232502304e944f8573b6e051b6b7dac8",
@@ -5656,6 +5651,11 @@
       "path": "docs/superpowers/reports/2026-12-26-android-mitv-hlsseek.md",
       "sha256": "64e0ef798c2e6c87aa9afa27a318595336a50e3b9909c75e2c90945ff1add440",
       "kind": "report"
+    },
+    "android-mitv-gop-1226": {
+      "path": "docs/superpowers/reports/2026-12-26-android-mitv-gop.md",
+      "sha256": "ab56d475d4a09cb9cbafe41460c3401087e607c23a98ece85e863cf6dd25bc6d",
+      "kind": "report"
     }
   },
   "rows": [
@@ -6096,10 +6096,10 @@
         "android-av1-end-1224",
         "android-six-1224",
         "android-av1-joins-1224",
-        "android-mitv-seek-1225",
         "android-mitv-format-1225",
         "android-mitv-vod-1226",
-        "android-mitv-hlsseek-1226"
+        "android-mitv-hlsseek-1226",
+        "android-mitv-gop-1226"
       ],
       "acceptance": null,
       "nextAction": "verify-additional-device-profiles-and-physical-av-output"
@@ -7809,7 +7809,8 @@
         "android-av1-last-1224",
         "android-av1-view-1224",
         "android-av1-end-1224",
-        "android-mitv-hlsseek-1226"
+        "android-mitv-hlsseek-1226",
+        "android-mitv-gop-1226"
       ],
       "acceptance": null,
       "nextAction": "verify-protected-hdr-subtitles-and-external-video-output"

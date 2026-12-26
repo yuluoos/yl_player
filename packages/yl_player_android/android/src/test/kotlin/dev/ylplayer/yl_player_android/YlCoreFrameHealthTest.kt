@@ -13,6 +13,7 @@ import androidx.media3.common.Tracks
 import androidx.media3.exoplayer.DecoderCounters
 import androidx.media3.exoplayer.ExoPlaybackException
 import androidx.media3.exoplayer.analytics.AnalyticsListener
+import androidx.media3.exoplayer.mediacodec.MediaCodecAdapter
 import androidx.media3.exoplayer.hls.HlsManifest
 import androidx.media3.exoplayer.hls.playlist.HlsMediaPlaylist
 import androidx.media3.exoplayer.source.BehindLiveWindowException
@@ -236,6 +237,73 @@ class YlCoreFrameHealthTest {
                 state(Player.STATE_READY, 420)
                 assertEquals(expected + 1, metrics.snapshot(420).rebufferCount)
                 assertEquals(expected * 50 + 120, metrics.snapshot(420).rebufferDurationMs)
+            }
+        }
+    }
+
+    @Test fun `Mi TV holds input only for the first private HEVC codec on confirmed VOD`() {
+        val hevc = "OMX.MS.HEVC.Decoder"
+        val surface = mock(android.view.Surface::class.java)
+        val adapter = mock(MediaCodecAdapter::class.java)
+        val opening = YlMiTvHlsOpening()
+        opening.arm(surface)
+        opening.staticVod = true
+        val held = opening.wrap(adapter, hevc, surface)
+        assertTrue(opening.held)
+        assertEquals(-1, held.dequeueInputBufferIndex())
+        verify(adapter, never()).dequeueInputBufferIndex()
+        held.release()
+        verify(adapter).release()
+        assertFalse(opening.held)
+        assertSame(adapter, opening.wrap(adapter, hevc, surface))
+
+        for (guard in listOf("other", "public", "live", "unarmed")) {
+            val gate = YlMiTvHlsOpening()
+            if (guard != "unarmed") gate.arm(surface)
+            gate.staticVod = guard != "live"
+            val name = if (guard == "other") "OMX.MS.AVC.Decoder" else hevc
+            val target = if (guard == "public") mock(android.view.Surface::class.java) else surface
+            assertSame(adapter, gate.wrap(adapter, name, target))
+            assertFalse(gate.held)
+            assertSame(adapter, gate.wrap(adapter, hevc, surface))
+        }
+    }
+
+    @Test fun `Mi TV HEVC HLS skips replay only for a retained initial public opening at zero`() {
+        for (guard in listOf("opening", "private", "nonzero", "started", "empty", "tunneled", "released")) {
+            withCore(coreSource = managedLive().copy(intent = AndroidStreamIntent.ON_DEMAND)) { core, player, _ ->
+                preparedVod(core, player)
+                val hevc = "OMX.MS.HEVC.Decoder"
+                core.field("decoderName", hevc)
+                `when`(player.isCurrentMediaItemSeekable).thenReturn(true)
+                `when`(player.playWhenReady).thenReturn(false)
+                val opening = YlMiTvHlsOpening()
+                val candidate = mock(android.view.Surface::class.java)
+                opening.arm(candidate)
+                opening.staticVod = true
+                val adapter = opening.wrap(mock(MediaCodecAdapter::class.java), hevc, candidate)
+                core.field("hlsOpening", opening)
+                when (guard) {
+                    "nonzero" -> `when`(player.currentPosition).thenReturn(100L)
+                    "started" -> core.field("hasPlayed", true)
+                    "empty" -> `when`(player.totalBufferedDuration).thenReturn(0L)
+                    "tunneled" -> core.field("tunnelingEnabled", true)
+                    "released" -> adapter.release()
+                }
+                val surface = mock(android.view.Surface::class.java)
+                core.switchOutput(surface, YlOutputIdentity(1, guard != "private"))
+                if (guard == "opening") {
+                    verify(player, never()).stop()
+                    verify(player, never()).prepare()
+                    verify(player).setVideoSurface(surface)
+                } else {
+                    val order = inOrder(player)
+                    order.verify(player).stop()
+                    order.verify(player).setVideoSurface(surface)
+                    order.verify(player).prepare()
+                }
+                verify(player, never()).play()
+                verify(player, never()).seekTo(anyLong())
             }
         }
     }

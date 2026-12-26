@@ -4,6 +4,8 @@ import android.content.Context
 import android.media.MediaFormat
 import android.hardware.display.DisplayManager
 import android.view.Display
+import android.view.Surface
+import androidx.media3.common.Timeline
 import android.os.Build
 import android.os.Handler
 import android.os.SystemClock
@@ -187,6 +189,31 @@ internal fun isSmallHonorAvc(api: Int, model: String, format: Format): Boolean {
 internal fun needsSynchronousOpus(api: Int, codec: String, encrypted: Boolean): Boolean =
     api == 36 && codec == "c2.android.opus.decoder" && !encrypted
 
+/** Leave the first GOP in Media3's sample queue while validating the
+ * private MStar codec. Its replacement receives an ordinary adapter. */
+internal class YlMiTvHlsOpening {
+    @Volatile private var candidate: Surface? = null
+    @Volatile var held = false
+        private set
+    var staticVod = false
+
+    fun arm(surface: Surface) { candidate = surface }
+
+    fun wrap(adapter: MediaCodecAdapter, name: String, surface: Surface?): MediaCodecAdapter {
+        val initial = candidate ?: return adapter
+        candidate = null
+        if (surface !== initial || !staticVod || name != "OMX.MS.HEVC.Decoder") return adapter
+        held = true
+        return object : MediaCodecAdapter by adapter {
+            override fun dequeueInputBufferIndex() = android.media.MediaCodec.INFO_TRY_AGAIN_LATER
+            override fun release() {
+                held = false
+                adapter.release()
+            }
+        }
+    }
+}
+
 /** Preserves the existing factory's audio/text/etc and the pinned video Builder defaults.
  * DASH may allocate a second video renderer for Media3 to prepare a following Period. */
 internal open class YlOutputRenderersFactory(context: Context, private val observer: YlVideoOutputObserver) : DefaultRenderersFactory(context) {
@@ -203,6 +230,7 @@ internal open class YlOutputRenderersFactory(context: Context, private val obser
     var useConstrainedTvAudioBuffer = false
     var useMiTvPlatformRate = false
     var guardRtmpAudioClock = false
+    var hlsOpening: YlMiTvHlsOpening? = null
     var isMiTv3xRequested: (() -> Boolean)? = null
     // Keep the Google AAC input queue fed while video output and the audio
     // sink compete for playback-thread time at high rates.
@@ -318,8 +346,11 @@ internal open class YlOutputRenderersFactory(context: Context, private val obser
         val prewarm = pool?.let { YlDashCodecHandoff(codecAdapterFactory) }
         val adapters = if (pool != null && prewarm != null) pool.factory(prewarm, rendererObserver)
             else handoff ?: codecAdapterFactory
+        val opening = hlsOpening
         val builder = MediaCodecVideoRenderer.Builder(context)
-            .setCodecAdapterFactory(adapters)
+            .setCodecAdapterFactory(if (opening == null) adapters else MediaCodecAdapter.Factory { config ->
+                opening.wrap(adapters.createAdapter(config), config.codecInfo.name, config.surface)
+            })
             .setMediaCodecSelector(mediaCodecSelector)
             .setAllowedJoiningTimeMs(allowedVideoJoiningTimeMs)
             .setEnableDecoderFallback(enableDecoderFallback)
@@ -337,13 +368,14 @@ internal open class YlOutputRenderersFactory(context: Context, private val obser
             YlDashTransitionRenderer(context, builder, rendererObserver, sizing, audioPosition, waiting, dashPlayWhenReady, handoff)
         } else if (handoff != null && isMiTv3xRequested != null) {
             YlMiTvSpeedVideoRenderer(context, builder, rendererObserver, checkNotNull(isMiTv3xRequested), handoff)
-        } else YlOutputVideoRenderer(context, builder, rendererObserver, isMiTv3xRequested, sizing, audioPosition, waiting)
+        } else YlOutputVideoRenderer(context, builder, rendererObserver, isMiTv3xRequested, sizing, audioPosition, waiting, opening)
     }
 }
 
 internal open class YlOutputVideoRenderer(private val playbackContext: Context, builder: Builder, private val observer: YlVideoOutputObserver,
     private val isMiTv3xRequested: (() -> Boolean)?, private val dashDecoderSizing: YlDashDecoderSizing?,
     private val startupAudioPosition: () -> Long?, private val waitingForAudio: () -> Boolean,
+    private val opening: YlMiTvHlsOpening? = null,
 ) : MediaCodecVideoRenderer(builder) {
     // Poll on ordinary renderer iterations. A missing/late audio stream must never
     // prevent a preview, a seek or a video-only Period from producing a frame.
@@ -354,7 +386,7 @@ internal open class YlOutputVideoRenderer(private val playbackContext: Context, 
     private val startupGate = YlDashStartupFrameGate()
     protected open fun gateDecoderStartup() = true
 
-    override fun isReady() = super.isReady() || (startupGate.holding && surface != null && codec != null)
+    override fun isReady() = if (opening?.held == true) isSourceReady else super.isReady() || (startupGate.holding && surface != null && codec != null)
 
     override fun getDurationToProgressUs(positionUs: Long, elapsedRealtimeUs: Long, hasBufferAvailableListener: Boolean): Long {
         val normal = super.getDurationToProgressUs(positionUs, elapsedRealtimeUs, hasBufferAvailableListener)
@@ -444,6 +476,10 @@ internal open class YlOutputVideoRenderer(private val playbackContext: Context, 
     }
 
     override fun onStreamChanged(formats: Array<Format>, startPositionUs: Long, offsetUs: Long, mediaPeriodId: MediaPeriodId) {
+        if (opening != null) {
+            opening.staticVod = !configuration.tunneling && !mediaPeriodId.isAd && timeline.windowCount == 1 &&
+                timeline.getWindow(0, Timeline.Window()).let { it.isStaticVod && it.isSeekable && it.durationMs > 0 }
+        }
         observer.stream(startPositionUs, offsetUs, mediaPeriodId.periodUid)
         super.onStreamChanged(formats, startPositionUs, offsetUs, mediaPeriodId)
     }

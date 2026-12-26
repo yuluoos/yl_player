@@ -491,7 +491,7 @@ application PID log and the helper's JSON lines after the handshake token.
 Stop the server and remove each temporary mapping after the case.
 
 ```sh
-python3 -B tool/decoder_probe/android_budget/verify_hls_seek.py "$log" "$captures"
+python3 -B tool/decoder_probe/android_budget/verify_hls_seek.py "$log" "$captures" --requests "$requests"
 ```
 
 Check the red opening and green pause, then blue, green, white and red
@@ -499,8 +499,12 @@ at 6200, 1250, 3300 and 0 ms while still paused. Resume to natural EOF.
 Keep the first pause's cumulative buffering cost. Additional buffering,
 any reconnect, a black sample or a stale final marker fails this check.
 Sampling times include the ADB capture round trip and do not measure
-physical panel latency. Track repeated startup requests separately from
-the media requested again after a deliberate backward seek.
+physical panel latency. With `--requests`, require exactly one full GET each
+for the playlist, initialization file and segments 0 and 1 in the opening
+window. Measure from the server's first GET for the duration between
+`started` and `beforeSeeks`. This conservative window ends before deliberate
+seeks and may exclude requests late in the initial pause. Omit the option
+for a picture-only comparison with earlier probes.
 
 For HLS VOD cold starts, generate the 40-second fixture with
 `--direct-hls-control --single-hls-control`. Use a fresh `down-and-recover-v1`
