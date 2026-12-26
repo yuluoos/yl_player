@@ -28,6 +28,7 @@ internal class YlDashProgramMediaSource(
     private val policy: LoadErrorHandlingPolicy,
     private val gapGroups: YlDashGapGroups,
     private val decoderSizing: YlDashDecoderSizing? = null,
+    private val pairedLoaders: YlPairedLoaderFactory? = null,
 ) : CompositeMediaSource<Unit>(), Loader.Callback<ParsingLoadable<DashManifest>> {
     private var loader: Loader? = null
     private var child: MediaSource? = null
@@ -72,10 +73,12 @@ internal class YlDashProgramMediaSource(
                     manifest.suggestedPresentationDelayMs, manifest.publishTimeMs, manifest.programInformation,
                     manifest.utcTiming, manifest.serviceDescription,
                     listOf(Period(original.id, 0, original.adaptationSets, original.eventStreams, original.assetIdentifier)), manifest.locations)
-                val dash = DashMediaSource.Factory(dataSources).setLoadErrorHandlingPolicy(policy).createMediaSource(single, item)
                 // Project absolute endpoints once, so fractional Periods do not
                 // accumulate one rounding error per transition.
                 val durationUs = window.end.units(1_000_000, true) - window.start.units(1_000_000, true)
+                val dash = DashMediaSource.Factory(dataSources).setLoadErrorHandlingPolicy(policy)
+                    .apply { pairedLoaders?.forPeriod(durationUs)?.let { setCompositeSequenceableLoaderFactory(it) } }
+                    .createMediaSource(single, item)
                 builder.add(ClippingMediaSource.Builder(YlDashDeclaredWindowSource(dash, durationUs, audioPrerollUs(original))).setEndPositionUs(durationUs).build())
                 cursor = window.end
             }

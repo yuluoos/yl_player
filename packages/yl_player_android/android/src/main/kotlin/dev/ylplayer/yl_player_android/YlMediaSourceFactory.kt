@@ -62,6 +62,7 @@ internal class YlMediaSourceFactory(source: AndroidSourceMessage, network: Netwo
         item: MediaItem,
         limitProgressiveReadAhead: Boolean = false,
         vodTransferListener: TransferListener? = null,
+        pairedLoaders: YlPairedLoaderFactory? = null,
     ): MediaSource {
         rtmp?.let { return ProgressiveMediaSource.Factory(it.factory(), ExtractorsFactory { arrayOf(FlvExtractor()) })
             .setLoadErrorHandlingPolicy(loaderPolicy).createMediaSource(item) }
@@ -82,10 +83,11 @@ internal class YlMediaSourceFactory(source: AndroidSourceMessage, network: Netwo
             .setManifestParser(YlDashManifestParser(credentials))
             .setLoadErrorHandlingPolicy(loaderPolicy)
             .createMediaSource(item)
-        else if (dash) YlDashProgramMediaSource(item, dataSources, YlDashManifestParser(credentials, dashCandidates), loaderPolicy, dashGapGroups, dashDecoderSizing)
+        else if (dash) YlDashProgramMediaSource(item, dataSources, YlDashManifestParser(credentials, dashCandidates), loaderPolicy, dashGapGroups, dashDecoderSizing, pairedLoaders)
         else if (hls) HlsMediaSource.Factory(dataSources)
             .setLoadErrorHandlingPolicy(loaderPolicy)
             .apply {
+                pairedLoaders?.let { setCompositeSequenceableLoaderFactory(it) }
                 if (protectHlsCredentialAncestry) {
                     setPlaylistParserFactory(YlOriginPlaylistParserFactory(checkNotNull(credentials)))
                 }

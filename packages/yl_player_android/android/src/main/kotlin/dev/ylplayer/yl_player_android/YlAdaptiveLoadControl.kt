@@ -131,6 +131,14 @@ internal class YlAdaptiveLoadControl(
     private var loadingVideo: Pair<MediaPeriodId, YlPeriodVideo>? = null
     private var initialFill: InitialFill? = InitialFill()
     private var lowestRenditionOnly = false
+    internal var coordinateLowest = false
+        private set
+    @Volatile private var connectionLostMs = C.TIME_UNSET
+
+    fun onConnectionLost(nowMs: Long) {
+        connectionLostMs = nowMs
+    }
+
     private var refillStartedMs = C.TIME_UNSET
     private var refillPositionUs = 0L
     private var refillChangedMs = 0L
@@ -205,6 +213,7 @@ internal class YlAdaptiveLoadControl(
         // the current Period's full group, including on DASH lookahead.
         lowestRenditionOnly = adaptiveVodReserve == YlAdaptiveVodReserve.MANAGED_RETRY &&
             !explicitMinBuffer && video?.onlyLowestRendition() == true
+        coordinateLowest = fastRetryHeadroom && lowestRenditionOnly && isOnDemandPeriod(parameters)
         if (!lowestRenditionOnly) resetLowestRecovery()
         // A change between adaptive and single-track playback can flush the
         // sample queues even at the same resolution. Ignore preparation and
@@ -269,7 +278,8 @@ internal class YlAdaptiveLoadControl(
             ) {
                 initialFill = null
             } else if (parameters.playWhenReady) {
-                when (initial.update(bufferedMs, profile, SystemClock.elapsedRealtime(), fastRetryHeadroom)) {
+                when (initial.update(bufferedMs, profile, SystemClock.elapsedRealtime(), fastRetryHeadroom,
+                    period.positionInWindowUs + parameters.playbackPositionUs)) {
                     InitialFill.State.HOLD -> return false
                     InitialFill.State.FINISHED -> initialFill = null
                     InitialFill.State.LOADING -> Unit
@@ -294,22 +304,29 @@ internal class YlAdaptiveLoadControl(
         private var startMs = C.TIME_UNSET
         private var fullMs = C.TIME_UNSET
         private var primed = false
+        private var draining = false
         val started: Boolean get() = startMs != C.TIME_UNSET
 
         enum class State { LOADING, HOLD, FINISHED }
 
-        fun update(bufferedMs: Long, profile: YlBufferProfile, now: Long, legacyTv: Boolean): State {
+        fun update(bufferedMs: Long, profile: YlBufferProfile, now: Long, legacyTv: Boolean, positionUs: Long): State {
             val retryMs = YlAdaptiveVodReserve.MANAGED_RETRY.ms
             val normal = profile.maxBufferMs
             if (startMs == C.TIME_UNSET) startMs = now
+            // A fast start can spend the extra retry window on speculative
+            // high video. Let the first second play before ending that burst:
+            // stopping too early makes us refill again on a slower link.
+            val enough = legacyTv && positionUs >= retryMs * 500L && bufferedMs >= normal - retryMs / 2
             if (fullMs == C.TIME_UNSET) {
                 if (now - startMs > retryMs || normal < profile.minBufferMs + 2 * retryMs) return State.FINISHED
-                if (bufferedMs < normal) return State.LOADING
+                if (!enough && bufferedMs < normal) return State.LOADING
                 fullMs = now
             }
-            // On this TV a fast fill can use the existing retry reserve
-            // before bandwidth drops. Allow at most one extra second and
-            // never re-arm the top-up as the queue drains during the hold.
+            if (enough) draining = true
+            if (draining) {
+                return if (now - fullMs < retryMs && bufferedMs >= normal - retryMs) State.HOLD else State.FINISHED
+            }
+            // The top-up deadline is measured from the first full queue.
             val rapidTvFill = legacyTv && fullMs - startMs <= retryMs / 2
             if (rapidTvFill && !primed) {
                 if (bufferedMs < normal + retryMs && now - fullMs < retryMs / 2) return State.LOADING
@@ -445,6 +462,12 @@ internal class YlAdaptiveLoadControl(
                 // drain again without ever reaching the normal target.
                 val singleTv = fastRetryHeadroom && window.firstPeriodIndex == window.lastPeriodIndex
                 val repeat = singleTv && recoveringLowest
+                // Lookahead can change the loading Period during a DASH
+                // underrun. Only extend its first refill on a real network
+                // interruption near the original stall, never a track flush.
+                val lost = connectionLostMs
+                val interrupted = fastRetryHeadroom && lost != C.TIME_UNSET &&
+                    parameters.lastRebufferRealtimeMs - lost in -retryMs.toLong()..retryMs.toLong()
                 if (!switching && depleted && (filledLowestReserve || repeat) &&
                     refillStalled(parameters, elapsed, retryMs)
                 ) return false
@@ -461,7 +484,13 @@ internal class YlAdaptiveLoadControl(
                     // Rebuild the lowest-tier reserve once, allowing up to
                     // three retry windows from the original underrun. Faster
                     // delivery and subsequent stalls bypass this extra wait.
-                    singleTv && depleted && !recoveringLowest && elapsed >= retryMs / 2 &&
+                    // After two retry windows, a recovery averaging at
+                    // least 3/4 of playout can use three quarters of the
+                    // normal reserve. Count only jointly playable media.
+                    interrupted && !recoveringLowest && elapsed >= 2L * retryMs && elapsed < 3L * retryMs &&
+                        parameters.bufferedDurationUs >= elapsed * 750L ->
+                        3 * YlAdaptiveVodReserve.MANAGED_LOWEST.ms / 4
+                    (singleTv && depleted || interrupted) && !recoveringLowest && elapsed >= retryMs / 2 &&
                         elapsed < 3L * retryMs && parameters.bufferedDurationUs < elapsed * 1_250L ->
                         YlAdaptiveVodReserve.MANAGED_LOWEST.ms
                     repeat && elapsed in retryMs.toLong() until 2L * retryMs ->
@@ -516,6 +545,8 @@ internal class YlAdaptiveLoadControl(
         initialFill = InitialFill()
         loadingVideo = null
         lowestRenditionOnly = false
+        coordinateLowest = false
+        connectionLostMs = C.TIME_UNSET
         resetLowestRecovery()
         videoSwitchMs = C.TIME_UNSET
         allocator.reset()

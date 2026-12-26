@@ -81,6 +81,105 @@ class YlSpeedLoadControlTest {
         }
     }
 
+    @Test fun `TV paired startup drains a nearly full high queue once across DASH lookahead`() {
+        mockStatic(android.os.SystemClock::class.java).use { clock ->
+            val video = mock(YlPeriodVideo::class.java)
+            val group = videoSelection().trackGroup
+            `when`(video.trackGroup).thenReturn(group)
+            `when`(video.length()).thenReturn(2)
+            val control = YlAdaptiveLoadControl(YlBufferProfile(1_000, 5_000, C.DEFAULT_BUFFER_SEGMENT_SIZE),
+                adaptiveVodReserve = YlAdaptiveVodReserve.MANAGED_RETRY, fastRetryHeadroom = true)
+            fun load(ms: Long, now: Long, position: Long = now * 1_000): Boolean {
+                clock.`when`<Long> { android.os.SystemClock.elapsedRealtime() }.thenReturn(now)
+                val p = parameters(ms, 1f, positionUs = position, rebuffering = false)
+                `when`(p.timeline.getPeriod(eq(0), any(Timeline.Period::class.java), eq(false))).thenAnswer {
+                    (it.arguments[1] as Timeline.Period).apply {
+                        positionInWindowUs = if (position < 0) 4_000_000L else 0L
+                    }
+                }
+                return control.shouldContinueLoading(p)
+            }
+            fun start() {
+                control.onStopped(PlayerId.UNSET)
+                control.onTracksSelected(parameters(0, 1f, rebuffering = false), TrackGroupArray.EMPTY, arrayOf(video))
+                assertTrue(load(1_000, 0))
+            }
+            start()
+            assertTrue(load(3_999, 800))
+            assertFalse(load(4_941, 1_059, -2_941_000))
+            assertFalse(load(3_050, 2_950))
+            assertTrue(load(2_999, 2_960))
+            assertTrue(load(5_000, 3_000))
+            start()
+            assertTrue(load(5_000, 400))
+            assertTrue(load(5_100, 500))
+            assertFalse(load(5_000, 1_000))
+            assertTrue(load(4_900, 2_400))
+        }
+    }
+
+    @Test fun `TV paired recovery uses jointly playable media only after two full retry windows`() {
+        mockStatic(android.os.SystemClock::class.java).use { clock ->
+            val video = videoSelection()
+            `when`(video.length()).thenReturn(1)
+            `when`(video.getIndexInTrackGroup(0)).thenReturn(0)
+            val control = YlAdaptiveLoadControl(YlBufferProfile(1_000, 5_000, C.DEFAULT_BUFFER_SEGMENT_SIZE),
+                adaptiveVodReserve = YlAdaptiveVodReserve.MANAGED_RETRY, fastRetryHeadroom = true)
+            fun begin() {
+                control.onStopped(PlayerId.UNSET)
+                control.onTracksSelected(parameters(0, 1f), TrackGroupArray.EMPTY, arrayOf(video))
+                control.onConnectionLost(4_950)
+            }
+            fun ready(elapsed: Long, ms: Long): Boolean {
+                clock.`when`<Long> { android.os.SystemClock.elapsedRealtime() }.thenReturn(5_000 + elapsed)
+                return control.shouldStartPlayback(parameters(ms, 1f, rebufferAt = 5_000))
+            }
+            begin()
+            assertFalse(ready(3_999, 3_750))
+            assertTrue(ready(4_000, 3_750))
+            begin()
+            assertFalse(ready(4_900, 3_749))
+            assertTrue(ready(5_000, 3_750))
+            begin()
+            assertFalse(ready(5_200, 3_899))
+            assertTrue(ready(5_200, 3_900))
+        }
+    }
+
+    @Test fun `TV paired refill extends only a recent disconnect at the restricted tier across DASH periods`() {
+        mockStatic(android.os.SystemClock::class.java).use { clock ->
+            val video = videoSelection()
+            `when`(video.length()).thenReturn(1)
+            `when`(video.getIndexInTrackGroup(0)).thenReturn(0)
+            val control = YlAdaptiveLoadControl(YlBufferProfile(1_000, 5_000, C.DEFAULT_BUFFER_SEGMENT_SIZE),
+                adaptiveVodReserve = YlAdaptiveVodReserve.MANAGED_RETRY, fastRetryHeadroom = true)
+            fun select(live: Boolean = false) {
+                control.onTracksSelected(parameters(0, 1f, live = live, lastPeriod = 3), TrackGroupArray.EMPTY, arrayOf(video))
+            }
+            fun ready(elapsed: Long, queue: Long): Boolean {
+                clock.`when`<Long> { android.os.SystemClock.elapsedRealtime() }.thenReturn(5_000 + elapsed)
+                return control.shouldStartPlayback(parameters(queue, 1f, rebufferAt = 5_000, lastPeriod = 3))
+            }
+            select(live = true)
+            assertFalse(control.coordinateLowest)
+            select()
+            assertTrue(control.coordinateLowest)
+            control.onConnectionLost(4_100)
+            assertFalse(ready(3_100, 2_117))
+            select()
+            assertFalse(ready(5_999, 4_000))
+            assertTrue(ready(6_000, 4_000))
+            control.onStopped(PlayerId.UNSET)
+            assertFalse(control.coordinateLowest)
+            select()
+            assertTrue(ready(3_100, 2_117))
+            control.onStopped(PlayerId.UNSET)
+            select()
+            control.onConnectionLost(2_999)
+            assertTrue(ready(3_100, 2_117))
+        }
+    }
+
     @Test fun `TV rapid fill uses the existing reserve once within the original deadline`() {
         mockStatic(android.os.SystemClock::class.java).use { clock ->
             val video = mock(YlPeriodVideo::class.java)

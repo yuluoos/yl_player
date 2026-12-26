@@ -179,6 +179,9 @@ internal class YlMedia3Core(
     private val trackSelector = YlFixedVideoTrackSelector(context, loadControl)
     private val sourceFactory = YlMediaSourceFactory(source, configuration.network, protectedDrm, networkBytes, dashDecoderSizing) { retry ->
         val occurredAtMs = SystemClock.elapsedRealtime()
+        if (fastTvVod && retry.failure.kind == YlFailureKind.NETWORK_CONNECTION_LOST) {
+            loadControl.onConnectionLost(occurredAtMs)
+        }
         handler.post { if (!disposed && !stopped) recordRetry(retry.index, retry.delayMs, occurredAtMs, retry.failure) }
     }.also { trackSelector.isDashGapGroup = it::isDashGapGroup }
     @Volatile private var wantsDashPlayback = false
@@ -795,7 +798,8 @@ internal class YlMedia3Core(
             .build()
 
         val mediaSource = sourceFactory.create(context, mediaItem, limitProgressiveReadAhead = useMiTvPlatformRate,
-            vodTransferListener = staticVodMeter?.vod)
+            vodTransferListener = staticVodMeter?.vod,
+            pairedLoaders = if (fastTvVod) YlPairedLoaderFactory { loadControl.coordinateLowest } else null)
         cancelFocusGrace()
         stallWatchdog.cancel()
         stopped = false
