@@ -15,9 +15,28 @@ enum YlAvPlayerStatePolicy {
   // Give adaptive selection a short observation window before expanding
   // the speed reserve. Keep the full recovery target after a video loss.
   static func hlsOpeningTarget(_ target: Double, position: Double, rate: Float) -> Double {
-    guard rate > 1, position >= 0, position < 4 else { return target }
+    #if os(macOS)
+    // Allow one progress tick of lead time before the opening boundary.
+    // At higher rates keep the longer initial observation window.
+    let end = rate <= 1.5 ? 3.75 : 4.0
+    #else
+    let end = 4.0
+    #endif
+    guard rate > 1, position >= 0, position < end else { return target }
     // Reserve at least two seconds of wall time at higher playback rates.
     return min(target, max(3, 2 * Double(rate)))
+  }
+
+  // At the opening boundary, let AVPlayer re-evaluate a low start before
+  // it issues the larger batch of requests. Release the bitrate advice
+  // first, while there is still space to choose the next rendition.
+  enum OpeningStep { case normal, finishLowRead, selectVariant }
+
+  static func openingStep(position: Double, rate: Float, intervalMs: Int64,
+                          displayed: CGSize, low: CGSize?) -> OpeningStep {
+    guard rate > 1, rate <= 1.5, intervalMs <= 250, let low, displayed == low,
+          (3.875..<4.5).contains(position) else { return .normal }
+    return position < 4.125 ? .finishLowRead : .selectVariant
   }
 
   // Leave a one-second margin for segment boundaries. After filling, consume
@@ -1020,7 +1039,19 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
         }
         if firstFrameSent, !recovering, hlsResourceLoader?.recoveryPeak != nil,
            qualityConstraint == .unconstrained, videoSelection.fixedTrackId == nil {
-          target = YlAvPlayerStatePolicy.hlsOpeningTarget(target, position: item.currentTime().seconds, rate: desiredRate)
+          let position = item.currentTime().seconds
+          target = YlAvPlayerStatePolicy.hlsOpeningTarget(target, position: position, rate: desiredRate)
+          #if os(iOS)
+          if checkAhead, let loader = hlsResourceLoader, loader.lastVodLossTime == nil,
+             let minimum = loader.recoveryPeak {
+            let step = YlAvPlayerStatePolicy.openingStep(position: position, rate: desiredRate,
+              intervalMs: configuration.positionEventIntervalMs, displayed: item.presentationSize,
+              low: loader.openingVideoSize)
+            // updateHlsRecovery clears this one-tick hint on the next update.
+            if step == .finishLowRead { item.preferredPeakBitRate = minimum }
+            if step != .normal { target = min(target, 3) }
+          }
+          #endif
         }
       } else {
         target = min(target, 2)

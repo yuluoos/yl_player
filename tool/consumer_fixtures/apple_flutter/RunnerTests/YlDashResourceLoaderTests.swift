@@ -422,6 +422,26 @@ final class YlDashResourceLoaderTests: XCTestCase {
       let ordered = master([high, "high?x=1", low, "low?x=2"])
       XCTAssertEqual(YlHlsResourceLoader.startupMaster(master([low, "low?x=2", high, "high?x=1"])), ordered)
       XCTAssertNil(YlHlsResourceLoader.startupMaster(ordered))
+      #if os(iOS)
+      let session = DashLoaderProtocol.configuration { $0.respond(Data("#EXTM3U\n#EXT-X-ENDLIST".utf8)) }
+      let loader = try YlHlsResourceLoader(originURL: origin, headers: [:],
+        configuration: .init(map: [:]), sessionConfiguration: session, resumeVod: true)
+      defer { loader.cancelAll() }
+      try loader.preflight(cancellationToken: .init(),
+        directMaster: master([low, "low?x=2", high, "high?x=1"]))
+      let size = CGSize(width: 320, height: 180)
+      XCTAssertEqual(loader.openingVideoSize, size)
+      for path in ["low?x=2", "audio.m3u8", "high?x=1", "low?x=2"] {
+        let url = try XCTUnwrap(URL(string: path, relativeTo: origin)?.absoluteURL)
+        let req = try DashLoadingRequest(YlHlsURLCodec.encode(url, kind: .manifest))
+        let done = expectation(description: path)
+        req.finished = done
+        XCTAssertTrue(loader.startLoading(req))
+        wait(for: [done], timeout: 3)
+        XCTAssertNil(req.error)
+        XCTAssertEqual(loader.openingVideoSize, DashLoaderProtocol.captured.count < 3 ? size : nil)
+      }
+      #endif
       for invalid in [[low, "low"], [low, "low", high], [low, "low", high, "#comment"],
                       [low, "low", high, "high", high, "third"],
                       [low, "low", high + ",BANDWIDTH=680000", "high"]] {
@@ -548,13 +568,124 @@ final class YlDashResourceLoaderTests: XCTestCase {
       YlAvPlayerStatePolicy.hlsOpeningTarget(high, position: position, rate: rate)
     }
     XCTAssertEqual(target(0), 3)
+    #if os(macOS)
+    XCTAssertEqual(target(3.74), 3)
+    XCTAssertEqual(target(3.75), 18.75)
+    XCTAssertEqual(target(3.75, rate: 1.5), 18.75)
+    XCTAssertEqual(target(3.75, rate: 1.75), 3.5)
+    XCTAssertEqual(target(3.99, rate: 2), 4)
+    #else
     XCTAssertEqual(target(3.99), 3)
+    #endif
+    func step(_ position: Double, rate: Float = 1.25, tick: Int64 = 250,
+              low: CGSize? = CGSize(width: 320, height: 180)) -> YlAvPlayerStatePolicy.OpeningStep {
+      YlAvPlayerStatePolicy.openingStep(position: position, rate: rate, intervalMs: tick,
+        displayed: CGSize(width: 320, height: 180), low: low)
+    }
+    XCTAssertEqual(step(3.87), .normal)
+    XCTAssertEqual(step(4), .finishLowRead)
+    XCTAssertEqual(step(4.125), .selectVariant)
+    XCTAssertEqual(step(4.25), .selectVariant)
+    XCTAssertEqual(step(4.5), .normal)
+    XCTAssertEqual(step(4, low: nil), .normal)
+    XCTAssertEqual(step(4, low: CGSize(width: 640, height: 360)), .normal)
+    XCTAssertEqual(step(4, tick: 500), .normal)
+    XCTAssertEqual(step(4, rate: 1), .normal)
+    XCTAssertEqual(step(4, rate: 2), .normal)
+    XCTAssertEqual(step(.nan), .normal)
     XCTAssertEqual(target(4), 18.75)
     XCTAssertEqual(target(0, rate: 2), 4)
     XCTAssertEqual(target(0, rate: 3), 6)
     XCTAssertEqual(target(.nan), 18.75)
     XCTAssertEqual(target(0, rate: 1), 18.75)
     XCTAssertEqual(target(0, high: 2), 2)
+  }
+
+  func testVodRepeatedLossOnlyRestartsUnpublishedVideo() async throws {
+    func yieldMs(_ values: [String: Any?]) -> Int64 {
+      YlHlsMediaProxy.audioYieldMs(configuration: .init(map: values))
+    }
+    XCTAssertEqual(yieldMs([:]), 1000)
+    XCTAssertEqual(yieldMs(["readTimeoutMs": 750]), 75)
+    XCTAssertEqual(yieldMs(["baseRetryDelayMs": 0]), 0)
+    XCTAssertEqual(yieldMs(["baseRetryDelayMs": 15]), 30)
+    XCTAssertEqual(yieldMs(["maxRetryDelayMs": 250]), 250)
+    XCTAssertFalse(YlHlsMediaProxy.shouldStageVideo(age: 2.99, attempts: 0))
+    XCTAssertTrue(YlHlsMediaProxy.shouldStageVideo(age: 3, attempts: 0))
+    XCTAssertFalse(YlHlsMediaProxy.shouldStageVideo(age: 6, attempts: 1))
+    XCTAssertFalse(YlHlsMediaProxy.shouldStageVideo(age: 12, attempts: 0))
+    #if os(macOS)
+    let scope = try YlManagedBufferLedger(maxBytes: 1024 * 1024).makeScope(maxBytes: nil)
+    let ready = DispatchSemaphore(value: 0)
+    let prefix = Data(repeating: 0x11, count: 16384)
+    let replacement = Data(repeating: 0x22, count: 32768)
+    let server = try DashHTTPServer(beforeTruncation: {
+      _ = ready.wait(timeout: .now() + 5)
+    })
+    defer { ready.signal(); server.close() }
+    let origin = server.url("/video.m4s")
+    let proxy = try YlHlsMediaProxy(originURL: origin, headers: [:],
+      configuration: .init(map: ["maxRetries": 2, "baseRetryDelayMs": 10]),
+      trafficScope: scope, resumeVod: true)
+    defer { proxy.cancelAll() }
+    let url = try proxy.proxyURL(for: origin)
+    let headers = ["Content-Type": "video/mp4", "Cache-Control": "no-store", "Content-Length": "32768"]
+    server.handler = { _ in (200, headers, prefix) }
+    let client = URLSession(configuration: .ephemeral)
+    defer { client.invalidateAndCancel() }
+    let initial = client.dataTask(with: url)
+    initial.resume()
+    let deadline = Date().addingTimeInterval(3)
+    while scope.networkBytesReceived != 16384 && Date() < deadline {
+      try await Task.sleep(nanoseconds: 10_000_000)
+    }
+    ready.signal()
+    while proxy.lastVodLossTime == nil && Date() < deadline {
+      try await Task.sleep(nanoseconds: 10_000_000)
+    }
+    XCTAssertNotNil(proxy.lastVodLossTime)
+    try await Task.sleep(nanoseconds: 3_050_000_000)
+    async let first = client.data(from: url)
+    let secondDeadline = Date().addingTimeInterval(3)
+    while scope.networkBytesReceived != 32768 && Date() < secondDeadline {
+      try await Task.sleep(nanoseconds: 10_000_000)
+    }
+    XCTAssertEqual(scope.ledger.snapshot.currentBytes, 32768)
+    async let second = URLSession.shared.data(from: url)
+    while proxy.diagnosticSnapshot["joinedRequests"] == nil && Date() < secondDeadline {
+      try await Task.sleep(nanoseconds: 10_000_000)
+    }
+    XCTAssertEqual(proxy.diagnosticSnapshot["joinedRequests"], 1)
+    ready.signal()
+    // A third reader joins while a replacement is partially downloaded.
+    let retryDeadline = Date().addingTimeInterval(3)
+    while scope.networkBytesReceived != 49152 && Date() < retryDeadline {
+      try await Task.sleep(nanoseconds: 10_000_000)
+    }
+    XCTAssertEqual(scope.networkBytesReceived, 49152)
+    XCTAssertEqual(scope.ledger.snapshot.currentBytes, 32768)
+    server.handler = { _ in (200, headers, replacement) }
+    let lateClient = URLSession(configuration: .ephemeral)
+    defer { lateClient.invalidateAndCancel() }
+    async let third = lateClient.data(from: url)
+    while proxy.diagnosticSnapshot["joinedRequests"] != 2 && Date() < retryDeadline {
+      try await Task.sleep(nanoseconds: 10_000_000)
+    }
+    XCTAssertEqual(proxy.diagnosticSnapshot["joinedRequests"], 2)
+    ready.signal()
+    let (a, b, c) = try await (first, second, third)
+    XCTAssertEqual(a.0, replacement)
+    XCTAssertEqual(b.0, replacement)
+    XCTAssertEqual(c.0, replacement)
+    XCTAssertEqual(scope.networkBytesReceived, 81920)
+    XCTAssertEqual(server.requests.count, 4)
+    XCTAssertTrue(server.requests.allSatisfy { $0.headers["range"] == nil && $0.headers["if-range"] == nil })
+    let fresh = Data(repeating: 0x33, count: 32768)
+    server.handler = { _ in (200, headers, fresh) }
+    let (next, _) = try await client.data(from: url)
+    XCTAssertEqual(next, fresh)
+    XCTAssertEqual(server.requests.count, 5)
+    #endif
   }
 
   func testVodParallelAudioSharesOnlyIdenticalUnansweredReads() async throws {
@@ -625,6 +756,11 @@ final class YlDashResourceLoaderTests: XCTestCase {
       try await Task.sleep(nanoseconds: 10_000_000)
     }
     XCTAssertEqual(proxy.diagnosticSnapshot["failedCompletions"], 1)
+    #if os(macOS)
+    XCTAssertNotNil(proxy.videoRecoveryTime(for: origin))
+    XCTAssertNil(proxy.videoRecoveryTime(for: URL(string: "https://other.test/video.m4s")!))
+    XCTAssertNil(proxy.lastVodLossTime)
+    #endif
     async let next = URLSession.shared.data(from: url)
     while proxy.diagnosticSnapshot["joinedRequests"] == nil && Date() < deadline {
       try await Task.sleep(nanoseconds: 10_000_000)

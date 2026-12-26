@@ -225,6 +225,10 @@ final class YlHlsResourceLoader: NSObject, AVAssetResourceLoaderDelegate {
   #endif
   private var alternateAudioPlaylists = Set<String>()
   private var lowestVideoPeak: Double?
+  #if os(iOS)
+  private var openingVideo: (url: URL, size: CGSize)?
+  var openingVideoSize: CGSize? { stateLock.withLock { openingVideo?.size } }
+  #endif
   // Set only while staging the asset, before AVPlayer can read its master.
   var prefersFirstVariant = false
   var recoveryPeak: Double? { stateLock.withLock { lowestVideoPeak } }
@@ -417,6 +421,14 @@ final class YlHlsResourceLoader: NSObject, AVAssetResourceLoaderDelegate {
       // Session invalidation follows cancellation under this lock. Never call
       // its task factory, publish a record, or resume after that ownership ends.
       guard !cancelled else { return false }
+      #if os(iOS)
+      // Once another rendition is being loaded, never interfere with the
+      // switch, even if the last rendered frame still has the lower size.
+      if isManifest, let openingVideo, destination != openingVideo.url,
+         !alternateAudioPlaylists.contains(destination.absoluteString) {
+        self.openingVideo = nil
+      }
+      #endif
       if let sharedManifestKey,
          let pending = records.values.first(where: { $0.sharedManifestKey == sharedManifestKey }) {
         pending.recipients.append(loadingRequest)
@@ -497,6 +509,10 @@ final class YlHlsResourceLoader: NSObject, AVAssetResourceLoaderDelegate {
   // Let a fast, unmetered connection start one rung higher only for small,
   // compatible VOD ladders. Keep both renditions available for normal ABR.
   static func startupMaster(_ data: Data) -> Data? {
+    startupPair(data)?.ordered
+  }
+
+  private static func startupPair(_ data: Data) -> (ordered: Data, lowURI: String, lowSize: CGSize)? {
     guard data.count <= 16 * 1024, let text = String(data: data, encoding: .utf8) else { return nil }
     let prefix = "#EXT-X-STREAM-INF:"
     let separator = text.contains("\r\n") ? "\r\n" : "\n"
@@ -524,7 +540,8 @@ final class YlHlsResourceLoader: NSObject, AVAssetResourceLoaderDelegate {
           low.rate < high.rate, high.rate <= 2 * low.rate else { return nil }
     lines.swapAt(i, i + 2)
     lines.swapAt(i + 1, i + 3)
-    return Data(lines.joined(separator: separator).utf8)
+    return (Data(lines.joined(separator: separator).utf8), lines[i + 3].trimmingCharacters(in: .whitespacesAndNewlines),
+      CGSize(width: low.width, height: low.height))
   }
 
   static func canReuseMaster(_ data: Data) -> Bool {
@@ -612,6 +629,12 @@ final class YlHlsResourceLoader: NSObject, AVAssetResourceLoaderDelegate {
         try stateLock.withLock {
           guard !cancelled else { throw Self.cancelledError() }
           lowestVideoPeak = lowest
+          #if os(iOS)
+          if let pair = Self.startupPair(master),
+             let url = URL(string: pair.lowURI, relativeTo: originURL)?.absoluteURL {
+            openingVideo = (url, pair.lowSize)
+          }
+          #endif
           alternateAudioPlaylists = audio
           cachedResponses["false:\(originURL.absoluteString)"] = Self.virtualResponse(rewritten)
         }
