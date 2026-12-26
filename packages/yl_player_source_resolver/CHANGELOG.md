@@ -1,7 +1,10 @@
-## 0.3.0-dev.8
+## 0.3.0-dev.9
 
 - Keep the native resolver compatible with macOS 12 when Flutter requests a newer deployment target.
 - Rebuild the native resolver when its runtime header or embedded CryptoJS data changes.
+
+## 0.3.0-dev.8
+
 - Update the platform interface dependency and the resolver compatibility checks.
 
 ## 0.3.0-dev.7

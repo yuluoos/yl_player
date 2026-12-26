@@ -885,7 +885,7 @@ void main() {
         p.implementation,
         const YlPlatformImplementationInfo(
           name: 'yl_player_android',
-          version: '0.3.0-dev.8',
+          version: '0.3.0-dev.9',
           spiMajor: 2,
         ),
       );

@@ -149,7 +149,7 @@ void main() {
       textureId: 42,
       platform: platform,
       implementationName: 'yl_player_apple',
-      implementationVersion: '0.3.0-dev.8',
+      implementationVersion: '0.3.0-dev.9',
       capabilities: capabilities,
       initialState: state,
       nativeViewType: platform == ApplePlatform.ios

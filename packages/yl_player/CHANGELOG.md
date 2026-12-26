@@ -1,8 +1,11 @@
-## 0.3.0-dev.8
+## 0.3.0-dev.9
 
 - Complete pending loads with `player.disposed` when teardown races a backend reply and release the player only once if an AirPlay listener calls `dispose()` again.
-- Size Android native video surfaces for the playback viewport and keep them mounted when subtitle cues change.
 - Ship the example entry point and usage instructions without workspace test hosts or TLS fixtures.
+
+## 0.3.0-dev.8
+
+- Size Android native video surfaces for the playback viewport and keep them mounted when subtitle cues change.
 
 ## 0.3.0-dev.7
 

@@ -1,3 +1,7 @@
+## 0.3.0-dev.9
+
+- Update the package for the coordinated 0.3.0-dev.9 release.
+
 ## 0.3.0-dev.8
 
 - Align internal dependencies with the 0.3.0-dev.8 release.

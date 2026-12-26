@@ -62,7 +62,7 @@ internal class YlPlayerRegistry(
             )
             val reply = AndroidCreateReply(
                 schemaMajor = 9, spiMajor = 2, channelSuffix = suffix, textureId = texture.id(),
-                implementationName = "yl_player_android", implementationVersion = "0.3.0-dev.8",
+                implementationName = "yl_player_android", implementationVersion = "0.3.0-dev.9",
                 capabilities = session.capabilities, initialState = session.initialState, drmSupport = drmSupport,
                 nativeVideoSurfaceViewType = if (nativeViews?.get(texture.id()) != null) YlNativeViewFactory.TYPE else null,
             )

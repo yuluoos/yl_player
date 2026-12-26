@@ -1,5 +1,6 @@
-## 0.3.0-dev.8
+## 0.3.0-dev.9
 
+- Improve Mi TV HLS and DASH bitrate switching and restore FFmpeg decoding after surface changes.
 - Keep the selected audio programme when Android falls back from Media3 to FFmpeg and apply track changes made in the background on resume. Missing or ambiguous selections report a track error.
 - Resume seekable Android videos at the interrupted position when playback switches from Media3 to FFmpeg. A seek during recovery waits for the new decoder and is discarded if playback stops.
 - Keep audio and video track selection, video constraints, live-edge seeking and live mode changes responsive on the current Android video while a replacement source prepares.
@@ -23,6 +24,9 @@
 - Allow Media3 up to two seconds to acknowledge leaving foreground mode during a source change.
 - Release the fallback MediaCodec before another source takes over the video surface. This prevents playback from hanging when switching from AVI back to Media3.
 - Keep session and event tracking bounded during repeated channel changes and retries. Ignore cancelled load replies and deliver the first frame only once per session.
+
+## 0.3.0-dev.8
+
 - Improve Mi TV playback when switching surfaces, changing DASH resolutions, recovering an expired HLS live window, or switching directly from 1× to 3×.
 
 ## 0.3.0-dev.7

@@ -1,3 +1,7 @@
+## 0.3.0-dev.9
+
+- Improve iOS HLS high-rendition buffering and give concurrent audio requests priority during refill.
+
 ## 0.3.0-dev.8
 
 - Improve buffered local MP4 startup, DASH recovery and audio clock handling on iOS and macOS.
