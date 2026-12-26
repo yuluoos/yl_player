@@ -575,7 +575,10 @@ final class YlDashResourceLoaderTests: XCTestCase {
     }
     XCTAssertEqual(target(0), 3)
     #if os(macOS)
-    XCTAssertEqual(target(3.74), 3)
+    XCTAssertEqual(target(3.49), 3)
+    XCTAssertEqual(target(3.5), 18.75)
+    XCTAssertEqual(target(3.5, rate: 1.5), 18.75)
+    XCTAssertEqual(target(3.5, rate: 1.75), 3.5)
     XCTAssertEqual(target(3.75), 18.75)
     XCTAssertEqual(target(3.75, rate: 1.5), 18.75)
     XCTAssertEqual(target(3.75, rate: 1.75), 3.5)

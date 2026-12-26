@@ -16,9 +16,9 @@ enum YlAvPlayerStatePolicy {
   // the speed reserve. Keep the full recovery target after a video loss.
   static func hlsOpeningTarget(_ target: Double, position: Double, rate: Float) -> Double {
     #if os(macOS)
-    // Allow one progress tick of lead time before the opening boundary.
+    // Give the selected rendition half a media second of lead time.
     // At higher rates keep the longer initial observation window.
-    let end = rate <= 1.5 ? 3.75 : 4.0
+    let end = rate <= 1.5 ? 3.5 : 4.0
     #else
     let end = 4.0
     #endif
