@@ -99,9 +99,8 @@ internal class YlMediaSourceFactory(source: AndroidSourceMessage, network: Netwo
                 }
                 val plan = initCalls?.let(::YlHlsInitPlan)
                 pairedLoaders?.hlsInit = plan
-                if (protectHlsCredentialAncestry || plan != null) {
-                    setPlaylistParserFactory(YlOriginPlaylistParserFactory(checkNotNull(credentials), plan))
-                }
+                val ancestry = credentials.takeIf { protectHlsCredentialAncestry || plan != null }
+                setPlaylistParserFactory(YlOriginPlaylistParserFactory(ancestry, plan))
             }
             .createMediaSource(item)
         else {
@@ -140,14 +139,16 @@ internal class YlManagedLoadErrorPolicy : DefaultLoadErrorHandlingPolicy(0) {
  * The delegate retains Media3 variable substitution, key inheritance and LL-HLS semantics. */
 @OptIn(UnstableApi::class)
 internal class YlOriginPlaylistParserFactory(
-    private val credentials: YlOriginCredentialPolicy, private val initPlan: YlHlsInitPlan? = null,
+    private val credentials: YlOriginCredentialPolicy?, private val initPlan: YlHlsInitPlan? = null,
 ) : HlsPlaylistParserFactory {
     private val delegate = DefaultHlsPlaylistParserFactory()
     override fun createPlaylistParser() = protect(delegate.createPlaylistParser())
     override fun createPlaylistParser(multivariantPlaylist: HlsMultivariantPlaylist, previousMediaPlaylist: HlsMediaPlaylist?) =
         protect(delegate.createPlaylistParser(multivariantPlaylist, previousMediaPlaylist))
     private fun protect(parser: ParsingLoadable.Parser<HlsPlaylist>) = ParsingLoadable.Parser<HlsPlaylist> { uri, input ->
-        parser.parse(uri, input).also { playlist ->
+        val parsed = parser.parse(uri, input)
+        val playlist = if (parsed is HlsMultivariantPlaylist) parsed.compatibleVideoRanges() else parsed
+        if (credentials != null) {
             val parent = uri.toString().toHttpUrl()
             fun child(value: String?) { value?.let { parent.resolve(it) }?.let { credentials.inherit(parent, it) } }
             fun segment(value: HlsMediaPlaylist.SegmentBase) {
@@ -169,5 +170,6 @@ internal class YlOriginPlaylistParserFactory(
             }
             initPlan?.observe(parent, playlist)
         }
+        playlist
     }
 }

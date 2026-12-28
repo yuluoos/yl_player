@@ -5652,9 +5652,9 @@
       "sha256": "fe46b55cf396b2b630c89367c3fb4584c4ad50022004b7c6d42d8c5098aa2325",
       "kind": "report"
     },
-    "android-honor-abr-1228": {
-      "path": "docs/superpowers/reports/2026-12-28-android-honor-abr.md",
-      "sha256": "0755484faf0998d1ddb04f5347c6be57e808d6b0f17e633eb294721ab0bf29f1",
+    "android-pixel-abr-1228": {
+      "path": "docs/superpowers/reports/2026-12-28-android-pixel-abr.md",
+      "sha256": "46102a9f09a8ba14e11352b9a0b16ec08e65d5f3ef54c9cee49969ff63c706ee",
       "kind": "report"
     }
   },
@@ -5684,10 +5684,10 @@
         "android-mitv-abr-handoff-1226",
         "android-mitv-abr-drain-1226",
         "android-mitv-abr-reserve-1226",
-        "android-honor-abr-1228"
+        "android-pixel-abr-1228"
       ],
       "acceptance": null,
-      "nextAction": "verify-android-abr-capable-tier-coverage"
+      "nextAction": "verify-hls-dolby-profile-isolation-within-the-same-video-range"
     },
     {
       "requirement": "CAP-ABR",

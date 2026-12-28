@@ -32,10 +32,13 @@ private val miTvPausedSeekDecoders = setOf(
     "OMX.MS.AVC.Decoder", "OMX.MS.HEVC.Decoder", "OMX.MS.VP9.Decoder", "OMX.MS.AV1.Decoder",
 )
 
-// This firmware also needs the low-tier reserve to cover managed retries.
+// Only builds verified with the managed outage and oscillation profiles.
 // Decoder qualification is separate from adaptive loading.
-private const val HONOR_STF_VOD_FIRMWARE =
-    "HONOR/STF-AL00/HWSTF:9/HUAWEISTF-AL00/9.1.0.225C00:user/release-keys"
+private val coordinatedVodFirmwares = setOf(
+    YlAndroidDecodeProfiles.FIRMWARE,
+    "HONOR/STF-AL00/HWSTF:9/HUAWEISTF-AL00/9.1.0.225C00:user/release-keys",
+    "google/raven/raven:16/CP1A.260405.005/15001963:user/release-keys",
+)
 
 // Keep the paired loaders and the handoff of already buffered media under
 // one switch. Qualifying a phone here does not enable TV renderer workarounds.
@@ -45,7 +48,7 @@ internal fun coordinateManagedVod(
     reserve: YlAdaptiveVodReserve,
     explicitMinimum: Boolean,
 ): Boolean = !explicitMinimum && reserve == YlAdaptiveVodReserve.MANAGED_RETRY &&
-    (legacyMiTv || fingerprint == YlAndroidDecodeProfiles.FIRMWARE || fingerprint == HONOR_STF_VOD_FIRMWARE)
+    (legacyMiTv || fingerprint in coordinatedVodFirmwares)
 
 // On this TV, enabling tunneling when the public Surface arrives can
 // discard the prepared HLS queues and request both first segments again.

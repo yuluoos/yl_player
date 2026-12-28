@@ -1,0 +1,590 @@
+{
+  "base": "0f4039cd96e68f023e1469097de83aeef9a11327",
+  "firmware": "google/raven/raven:16/CP1A.260405.005/15001963:user/release-keys",
+  "memTotalKiB": 11827592,
+  "abi": "arm64-v8a",
+  "observationsSha256": "9283d26f2511534a369ca3bf4299a88e38e8dcb4bf67759991a2992dae29ac17",
+  "sourceSha256": {
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlAdaptiveLoadControl.kt": "fd8dc96dfc34d1e38a96c36743430f03d14c78e872af224ffdd64ebd25ec385f",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlFixedVideoTrackSelector.kt": "8a888b1ec35de14ef27838ccf0753f09d49141543f79f51062f54437ee316ba5",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3Core.kt": "e278bec523c5c6267f74d4cf6c30c7f16053333b92ba6f5ab00b20cc81dfe4ee",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlDashAudioHandoff.kt": "113022f023e44604a0238795973015805a6b06549e694bebc720b04f3c57f2c1",
+    "tool/playback_network/android_abr_oscillation.py": "a3c7c3c4133c1dd7cf54f247444307eb3531abd1c940ca85812d3ed414782570",
+    "tool/playback_network/network_profile.py": "3705700d22ab7484d180f6bcd22f30e7429ff9de6ec5e8fc9394d946d49fe639",
+    "tool/playback_network/android_abr_oscillation.json": "37b0d2642a509c892da0bacd3193bc8fa9a4f90966460da9823f1ca52fd93981",
+    "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlAdaptiveLoadControlTest.kt": "1078ad360facbc78807b2adb150670c84a335604c13b37007f9caab813ff6f1f",
+    "docs/superpowers/reports/evidence/2026-12-28-android-honor-abr/capture.json": "ae60b208c78e9693035edf6a1ca97f9c3142dbb63a6942a4b5b0450dafdef60b",
+    "docs/superpowers/reports/evidence/2026-12-28-android-oppo-hls-outage/profiles.json": "bf5687efa309f8e7ba7764d74cfdc159ee1f6def027b4f2c3dea86c9ae4991cc",
+    "docs/superpowers/reports/evidence/2026-12-26-android-mitv-abr-oscillation/media.sha256": "3d3e61983e28c6d661589138654708b3130eac1cf87ea4896bcf916940bf274e",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlPlaybackPolicy.kt": "41829164299a4d41d34a14e60b07fa4719121e8f13f189281e9dc27b3a67ee4b",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlAndroidDeviceProfile.kt": "99cbb4760cfc5f1d56160b8ceb9cb95e1e06d23884e1acdb1dd833d90af8a6e8",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlHlsVideoHandoff.kt": "c07de7d90d87f3c248ed06dca881f126eec36efea788223c4760f151ce6a26f5",
+    "packages/yl_player_android/lib/src/android_codec.dart": "1e350d87be3c65c7c2e58fed707dcfdd68af9efb1a550ef269397920d0d550c2",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMediaSourceFactory.kt": "7f0a34a4b01aba3890a7356abe3e9e81cbc3239e211b35295154e8e3d92c3cc7",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlHlsVideoRange.kt": "69230fd37ffefbc477c55cf539fc591f2e3b4c3e738e895dd553d943ae361f0c",
+    "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlHlsVideoRangeTest.kt": "974b7f141c6e4fb2d0d39bf20035b6ce616983818ce827c8a7c91a8421670670",
+    "docs/superpowers/reports/evidence/2026-12-28-android-pixel-abr/mixed-gate.json": "3920347248fc919b8d3abae60083cecd1834db41bd7b1ce0005b3e40035ad0ce",
+    "docs/superpowers/reports/evidence/2026-12-28-android-pixel-abr/gate.json": "c8932f4610e1047de514cf463e9450e9d10ae7a2137132f81c00e6cda1b1f53e",
+    "docs/superpowers/reports/evidence/2026-12-28-android-pixel-abr/verify.py": "feec2bf7c5f6b5535d046aff72454c7b462dbb89353ad7f1a0ccf2e2257ca4df",
+    "docs/superpowers/reports/evidence/2026-12-26-android-mitv-abr-oscillation/oscillation.dart.template": "1ca5452d77090d439a917704eafbb87523fc7b59f5fcb1296ce2d4eae3d751ec"
+  },
+  "packages": {
+    "pxbase": {
+      "factorySha256": "9bddc6a8b16d330637faa37313b709e2bbd2bee43420b28dc7ac62b3bc5c5afa",
+      "coreSha256": "dd5f1367b5559115d0ef4f11f82cf3e4f55bc44ac0dcdd7a90eaf1f68406d9fe",
+      "receipt": {
+        "sha": "f5e55d9a4b348876d01f8a29f92a3fc144db3ec08efd578e4e04de06a441fff5",
+        "absentBefore": true,
+        "model": "Pixel 6 Pro",
+        "firmware": "CP1A.260405.005",
+        "api": "36",
+        "cases": {
+          "hls-outage": {
+            "elapsedMs": 48074,
+            "passed": false,
+            "retryEvents": 4
+          }
+        },
+        "memTotalKiB": 11827592,
+        "fingerprint": "google/raven/raven:16/CP1A.260405.005/15001963:user/release-keys",
+        "abi": "arm64-v8a",
+        "abr-hls-62009-outage": false,
+        "absentAfter": true
+      },
+      "apk": "f5e55d9a4b348876d01f8a29f92a3fc144db3ec08efd578e4e04de06a441fff5",
+      "dex": {
+        "classes.dex": "c51dc60fd54fab7f37171a4cb64eedeeb21f597f7e1939d4aa9e385abcc42424"
+      },
+      "libraries": {
+        "lib/arm64-v8a/libapp.so": "27105af912c8178bedfa809423f29e9fc8ab2a9f54ef103c09944fe653b46485",
+        "lib/arm64-v8a/libflutter.so": "897269cb58e4ae58e67be458235a15180eee37dd8a0fd648bfc095798bf1a005",
+        "lib/arm64-v8a/libyl_player_ffmpeg.so": "5b8e095c8cfa5b563885767acbdfc1af1f6059f57ed4ee5de70586b0da43fb2a"
+      }
+    },
+    "pxfix": {
+      "factorySha256": "9bddc6a8b16d330637faa37313b709e2bbd2bee43420b28dc7ac62b3bc5c5afa",
+      "coreSha256": "e278bec523c5c6267f74d4cf6c30c7f16053333b92ba6f5ab00b20cc81dfe4ee",
+      "receipt": {
+        "sha": "5ba21c4324ab14555b7f29e230742c1868424e725970d61b4e1eca740fa50bcd",
+        "absentBefore": true,
+        "model": "Pixel 6 Pro",
+        "firmware": "CP1A.260405.005",
+        "api": "36",
+        "cases": {
+          "hls-outage": {
+            "elapsedMs": 41243,
+            "passed": true,
+            "retryEvents": 8
+          },
+          "hls-rebounds": {
+            "passed": true,
+            "failed": [],
+            "requestStartMs": [
+              [
+                271,
+                1
+              ],
+              [
+                1230,
+                0
+              ],
+              [
+                22626,
+                1
+              ]
+            ],
+            "notificationPositionMs": [
+              [
+                0,
+                1
+              ],
+              [
+                3932,
+                0
+              ],
+              [
+                31946,
+                1
+              ]
+            ],
+            "samplePositionMs": [
+              [
+                0,
+                1
+              ],
+              [
+                3950,
+                0
+              ],
+              [
+                31946,
+                1
+              ]
+            ],
+            "pulseVideoBytes": [
+              23935,
+              15615,
+              0,
+              31162
+            ],
+            "visible": 156,
+            "mismatches": 0,
+            "audio": true,
+            "pictures": 110,
+            "rebuffers": 0,
+            "waitMs": 0,
+            "endMs": 40084
+          },
+          "dash-rebounds": {
+            "passed": true,
+            "failed": [],
+            "requestStartMs": [
+              [
+                270,
+                1
+              ],
+              [
+                1233,
+                0
+              ],
+              [
+                23661,
+                1
+              ]
+            ],
+            "notificationPositionMs": [
+              [
+                0,
+                1
+              ],
+              [
+                4018,
+                0
+              ],
+              [
+                29947,
+                1
+              ]
+            ],
+            "samplePositionMs": [
+              [
+                0,
+                1
+              ],
+              [
+                4034,
+                0
+              ],
+              [
+                29947,
+                1
+              ]
+            ],
+            "pulseVideoBytes": [
+              64896,
+              23935,
+              37560,
+              33734
+            ],
+            "visible": 152,
+            "mismatches": 0,
+            "audio": true,
+            "pictures": 127,
+            "rebuffers": 0,
+            "waitMs": 0,
+            "endMs": 40000
+          },
+          "dash-dips": {
+            "passed": true,
+            "failed": [],
+            "requestStartMs": [
+              [
+                218,
+                1
+              ],
+              [
+                1156,
+                0
+              ],
+              [
+                19594,
+                1
+              ]
+            ],
+            "notificationPositionMs": [
+              [
+                0,
+                1
+              ],
+              [
+                4020,
+                0
+              ],
+              [
+                25945,
+                1
+              ]
+            ],
+            "samplePositionMs": [
+              [
+                0,
+                1
+              ],
+              [
+                4033,
+                0
+              ],
+              [
+                26180,
+                1
+              ]
+            ],
+            "pulseVideoBytes": [
+              10240,
+              40960,
+              12288,
+              37888
+            ],
+            "visible": 151,
+            "mismatches": 0,
+            "audio": true,
+            "pictures": 128,
+            "rebuffers": 0,
+            "waitMs": 0,
+            "endMs": 40000
+          },
+          "hls-dips": {
+            "passed": true,
+            "failed": [],
+            "requestStartMs": [
+              [
+                454,
+                1
+              ],
+              [
+                1417,
+                0
+              ],
+              [
+                18839,
+                1
+              ]
+            ],
+            "notificationPositionMs": [
+              [
+                0,
+                1
+              ],
+              [
+                3948,
+                0
+              ],
+              [
+                27948,
+                1
+              ]
+            ],
+            "samplePositionMs": [
+              [
+                0,
+                1
+              ],
+              [
+                3984,
+                0
+              ],
+              [
+                27948,
+                1
+              ]
+            ],
+            "pulseVideoBytes": [
+              3072,
+              0,
+              38262,
+              22528
+            ],
+            "visible": 156,
+            "mismatches": 0,
+            "audio": true,
+            "pictures": 130,
+            "rebuffers": 0,
+            "waitMs": 0,
+            "endMs": 40083
+          }
+        },
+        "memTotalKiB": 11827592,
+        "fingerprint": "google/raven/raven:16/CP1A.260405.005/15001963:user/release-keys",
+        "abi": "arm64-v8a",
+        "abr-hls-64583-outage": true,
+        "abr-hls-65198-rebounds": true,
+        "abr-dash-49390-rebounds": true,
+        "abr-dash-52400-dips": true,
+        "abr-hls-52876-dips": true,
+        "absentAfter": true
+      },
+      "apk": "5ba21c4324ab14555b7f29e230742c1868424e725970d61b4e1eca740fa50bcd",
+      "dex": {
+        "classes.dex": "61aedc9b5a28236d3ddb2f54c4a6e28b2538e59a39563806f498b956ef3804cf"
+      },
+      "libraries": {
+        "lib/arm64-v8a/libapp.so": "27105af912c8178bedfa809423f29e9fc8ab2a9f54ef103c09944fe653b46485",
+        "lib/arm64-v8a/libflutter.so": "897269cb58e4ae58e67be458235a15180eee37dd8a0fd648bfc095798bf1a005",
+        "lib/arm64-v8a/libyl_player_ffmpeg.so": "5b8e095c8cfa5b563885767acbdfc1af1f6059f57ed4ee5de70586b0da43fb2a"
+      }
+    },
+    "pxmixbase": {
+      "factorySha256": "9bddc6a8b16d330637faa37313b709e2bbd2bee43420b28dc7ac62b3bc5c5afa",
+      "coreSha256": "e278bec523c5c6267f74d4cf6c30c7f16053333b92ba6f5ab00b20cc81dfe4ee",
+      "receipt": {
+        "sha": "5ba21c4324ab14555b7f29e230742c1868424e725970d61b4e1eca740fa50bcd",
+        "absentBefore": true,
+        "model": "Pixel 6 Pro",
+        "firmware": "CP1A.260405.005",
+        "api": "36",
+        "cases": {
+          "hls-rebounds": {
+            "passed": false,
+            "failed": [
+              "probe",
+              "selection",
+              "requests",
+              "notifications",
+              "samples",
+              "incompatibleVariant"
+            ],
+            "requestStartMs": [
+              [
+                267,
+                1
+              ],
+              [
+                5253,
+                0
+              ],
+              [
+                11135,
+                1
+              ],
+              [
+                12851,
+                0
+              ],
+              [
+                13823,
+                1
+              ],
+              [
+                15812,
+                0
+              ],
+              [
+                17160,
+                1
+              ],
+              [
+                20008,
+                0
+              ],
+              [
+                20587,
+                1
+              ]
+            ],
+            "notificationPositionMs": [
+              [
+                0,
+                1
+              ],
+              [
+                5956,
+                null
+              ],
+              [
+                15957,
+                1
+              ],
+              [
+                16957,
+                null
+              ],
+              [
+                17957,
+                1
+              ],
+              [
+                18952,
+                null
+              ],
+              [
+                20957,
+                1
+              ],
+              [
+                21957,
+                null
+              ],
+              [
+                23952,
+                1
+              ]
+            ],
+            "samplePositionMs": [
+              [
+                0,
+                1
+              ],
+              [
+                5956,
+                null
+              ],
+              [
+                15985,
+                1
+              ],
+              [
+                16992,
+                null
+              ],
+              [
+                18002,
+                1
+              ],
+              [
+                19009,
+                null
+              ],
+              [
+                20957,
+                1
+              ],
+              [
+                21957,
+                null
+              ],
+              [
+                24037,
+                1
+              ]
+            ],
+            "pulseVideoBytes": [
+              85817,
+              68281,
+              91952,
+              48766
+            ],
+            "visible": 156,
+            "mismatches": 61,
+            "audio": true,
+            "pictures": 130,
+            "rebuffers": 0,
+            "waitMs": 0,
+            "endMs": 40100,
+            "pqRequests": 1
+          }
+        },
+        "memTotalKiB": 11827592,
+        "fingerprint": "google/raven/raven:16/CP1A.260405.005/15001963:user/release-keys",
+        "abi": "arm64-v8a",
+        "abr-hls-53834-rebounds": false,
+        "absentAfter": true
+      },
+      "apk": "5ba21c4324ab14555b7f29e230742c1868424e725970d61b4e1eca740fa50bcd",
+      "dex": {
+        "classes.dex": "61aedc9b5a28236d3ddb2f54c4a6e28b2538e59a39563806f498b956ef3804cf"
+      },
+      "libraries": {
+        "lib/arm64-v8a/libapp.so": "27105af912c8178bedfa809423f29e9fc8ab2a9f54ef103c09944fe653b46485",
+        "lib/arm64-v8a/libflutter.so": "897269cb58e4ae58e67be458235a15180eee37dd8a0fd648bfc095798bf1a005",
+        "lib/arm64-v8a/libyl_player_ffmpeg.so": "5b8e095c8cfa5b563885767acbdfc1af1f6059f57ed4ee5de70586b0da43fb2a"
+      }
+    },
+    "pxmixfix": {
+      "factorySha256": "7f0a34a4b01aba3890a7356abe3e9e81cbc3239e211b35295154e8e3d92c3cc7",
+      "coreSha256": "e278bec523c5c6267f74d4cf6c30c7f16053333b92ba6f5ab00b20cc81dfe4ee",
+      "receipt": {
+        "sha": "17fde56743f9ff32bb0feb2c4d16f90d2fd6e306e9360db8a9a66f1edfce8d65",
+        "absentBefore": true,
+        "model": "Pixel 6 Pro",
+        "firmware": "CP1A.260405.005",
+        "api": "36",
+        "cases": {
+          "hls-rebounds": {
+            "passed": true,
+            "failed": [],
+            "requestStartMs": [
+              [
+                407,
+                1
+              ],
+              [
+                1473,
+                0
+              ],
+              [
+                31316,
+                1
+              ]
+            ],
+            "notificationPositionMs": [
+              [
+                0,
+                1
+              ],
+              [
+                3934,
+                0
+              ],
+              [
+                35964,
+                1
+              ]
+            ],
+            "samplePositionMs": [
+              [
+                0,
+                1
+              ],
+              [
+                3934,
+                0
+              ],
+              [
+                36012,
+                1
+              ]
+            ],
+            "pulseVideoBytes": [
+              31416,
+              0,
+              47359,
+              66174
+            ],
+            "visible": 156,
+            "mismatches": 0,
+            "audio": true,
+            "pictures": 117,
+            "rebuffers": 0,
+            "waitMs": 0,
+            "endMs": 40100,
+            "pqRequests": 0
+          }
+        },
+        "memTotalKiB": 11827592,
+        "fingerprint": "google/raven/raven:16/CP1A.260405.005/15001963:user/release-keys",
+        "abi": "arm64-v8a",
+        "abr-hls-57426-rebounds": true,
+        "absentAfter": true
+      },
+      "apk": "17fde56743f9ff32bb0feb2c4d16f90d2fd6e306e9360db8a9a66f1edfce8d65",
+      "dex": {
+        "classes.dex": "a80378df5ed19468ddd8397333ab62f271782049ec5e1bfaab01cec839456864"
+      },
+      "libraries": {
+        "lib/arm64-v8a/libapp.so": "27105af912c8178bedfa809423f29e9fc8ab2a9f54ef103c09944fe653b46485",
+        "lib/arm64-v8a/libflutter.so": "897269cb58e4ae58e67be458235a15180eee37dd8a0fd648bfc095798bf1a005",
+        "lib/arm64-v8a/libyl_player_ffmpeg.so": "5b8e095c8cfa5b563885767acbdfc1af1f6059f57ed4ee5de70586b0da43fb2a"
+      }
+    }
+  }
+}

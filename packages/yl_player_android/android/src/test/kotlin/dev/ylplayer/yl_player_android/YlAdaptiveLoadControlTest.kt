@@ -12,6 +12,17 @@ class YlAdaptiveLoadControlTest {
         targetBufferBytes = 24 * MIB,
     )
 
+    @Test fun pixelVodReserveRequiresMeasuredFirmwareAndAutomaticLimits() {
+        val pixel = "google/raven/raven:16/CP1A.260405.005/15001963:user/release-keys"
+        val managed = YlAdaptiveVodReserve.MANAGED_RETRY
+        assertTrue(coordinateManagedVod(false, pixel, managed, false))
+        assertFalse(coordinateManagedVod(false, pixel.replace("15001963", "15001964"), managed, false))
+        assertFalse(coordinateManagedVod(false, pixel, managed, true))
+        for (reserve in YlAdaptiveVodReserve.entries.filterNot { it == managed }) {
+            assertFalse(coordinateManagedVod(false, pixel, reserve, false))
+        }
+    }
+
     @Test fun honorVodReserveRequiresMeasuredFirmwareAndAutomaticLimits() {
         val honor = "HONOR/STF-AL00/HWSTF:9/HUAWEISTF-AL00/9.1.0.225C00:user/release-keys"
         val managed = YlAdaptiveVodReserve.MANAGED_RETRY
