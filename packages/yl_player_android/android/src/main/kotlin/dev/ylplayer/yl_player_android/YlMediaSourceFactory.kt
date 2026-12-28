@@ -90,7 +90,13 @@ internal class YlMediaSourceFactory(source: AndroidSourceMessage, network: Netwo
         else if (hls) HlsMediaSource.Factory(dataSources)
             .setLoadErrorHandlingPolicy(loaderPolicy)
             .apply {
-                pairedLoaders?.let { setCompositeSequenceableLoaderFactory(it) }
+                pairedLoaders?.let { loaders ->
+                    setCompositeSequenceableLoaderFactory(loaders)
+                    setPlaylistTrackerFactory { data, errors, parser, cmcd, executor ->
+                        val tracker = DefaultHlsPlaylistTracker.FACTORY.createTracker(data, errors, parser, cmcd, executor)
+                        YlHlsSwitchTracker(tracker).also { loaders.hlsSwitches = it }
+                    }
+                }
                 val plan = initCalls?.let(::YlHlsInitPlan)
                 pairedLoaders?.hlsInit = plan
                 if (protectHlsCredentialAncestry || plan != null) {

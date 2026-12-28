@@ -40,7 +40,7 @@ internal class YlHlsVideoHandoff(
 
     override fun createPeriod(id: MediaSource.MediaPeriodId, allocator: Allocator, startPositionUs: Long): MediaPeriod {
         val period = super.createPeriod(id, allocator, startPositionUs)
-        return if (separateAudio && !id.isAd) YlHlsSwitchPeriod(period, endUs, revision) else period
+        return if (separateAudio && !id.isAd) YlHlsSwitchPeriod(period, endUs, loaders?.hlsSwitches, revision) else period
     }
 
     override fun releaseSourceInternal() {
@@ -54,7 +54,8 @@ internal class YlHlsVideoHandoff(
 
 @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 internal class YlHlsSwitchPeriod(
-    val child: MediaPeriod, private val endUs: Long = C.TIME_UNSET, private val revision: () -> Long,
+    val child: MediaPeriod, private val endUs: Long = C.TIME_UNSET,
+    private val switches: YlHlsSwitchTracker? = null, private val revision: () -> Long,
 ) : MediaPeriod by child {
     private var video: Primary? = null
     private var selectedAt = revision()
@@ -88,7 +89,7 @@ internal class YlHlsSwitchPeriod(
             compatible && next.length() == 1 -> Limited(next, positionUs)
             else -> next
         }
-        val primary = Primary(loader, next, endUs, if (same || compatible) checkNotNull(previous).stream else Any())
+        val primary = Primary(loader, next, endUs, switches, if (same || compatible) checkNotNull(previous).stream else Any())
         video = primary
         val retain = mayRetainStreamFlags.clone()
         if (compatible) retain[index] = true
@@ -100,7 +101,8 @@ internal class YlHlsSwitchPeriod(
 
     // Only the HLS loader sees this identity. The selector and LoadControl
     // still see the real constrained selection, including its new track set.
-    private class Primary(loader: ExoTrackSelection, val intent: ExoTrackSelection, private val endUs: Long, val stream: Any) :
+    private class Primary(loader: ExoTrackSelection, val intent: ExoTrackSelection, private val endUs: Long,
+        private val switches: YlHlsSwitchTracker?, val stream: Any) :
         ForwardingTrackSelection(loader) {
         override fun equals(other: Any?) = other is Primary && stream === other.stream
         override fun hashCode() = System.identityHashCode(stream)
@@ -112,13 +114,23 @@ internal class YlHlsSwitchPeriod(
             // For non-independent HLS a variant change overlaps the previous
             // chunk. Once that chunk ends the playlist there is nothing left
             // to adapt. A new host selection or exclusion must still win.
+            switches?.clear()
             val last = queue.lastOrNull()
             if (endUs > 0 && last != null && last.endTimeUs == endUs && last.isLoadCompleted &&
                 intent is YlPeriodVideo && selectionReason != C.SELECTION_REASON_UNKNOWN &&
                 selectedFormat.bitrate > 0 && last.trackFormat.bitrate == selectedFormat.bitrate &&
                 last.trackFormat.width == selectedFormat.width && last.trackFormat.height == selectedFormat.height &&
                 !isTrackExcluded(selectedIndex, SystemClock.elapsedRealtime())) return
-            super.updateSelectedTrack(playbackPositionUs, bufferedDurationUs, availableDurationUs, queue, mediaChunkIterators)
+            val window = (intent as? YlPeriodVideo)?.upgradeWindow
+            if (window != null && endUs > 0 && last != null && switches != null) {
+                window.deferHlsUpgrade = switches.deferUpgrade(last)
+            }
+            try {
+                super.updateSelectedTrack(playbackPositionUs, bufferedDurationUs, availableDurationUs, queue, mediaChunkIterators)
+            } finally {
+                window?.deferHlsUpgrade = false
+            }
+            if (last == null || last.trackFormat.bitrate == selectedFormat.bitrate) switches?.clear()
         }
 
         fun canSwitch(next: ExoTrackSelection): Boolean {

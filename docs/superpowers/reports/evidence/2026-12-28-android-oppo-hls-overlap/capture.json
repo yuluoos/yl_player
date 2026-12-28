@@ -1,0 +1,177 @@
+{
+  "base": "b1ee9b771138fcec32802a34af8183463fc99942",
+  "previousCaptureSha256": "a42a08c2c3ae2b4ab0b90aeae43c7e138d4e99196c1088f8e2cc9988bafbe671",
+  "observationsSha256": "84ff5e867565796c97ec119fe267bd6b579785cd90bc8ef88d303c3329016435",
+  "sourceSha256": {
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlFixedVideoTrackSelector.kt": "583f4d5584f37846c82823c73a8821fdca8cd050ef31e3404cf1608579b405bc",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlHlsSwitchTracker.kt": "cda0228e0c7f8459f21f2fac90effe00deadd647adbfdebbc72f7333d26d359f",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlHlsVideoHandoff.kt": "bd1682c795ae708dee8d5dcf5e3f058c6e5f6121d762dae27b2fd711bbe69a6e",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMediaSourceFactory.kt": "9bddc6a8b16d330637faa37313b709e2bbd2bee43420b28dc7ac62b3bc5c5afa",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlPairedLoaderFactory.kt": "5cf20e206d501db8f00091583c896232621fd6ac78c5ab8c85fbd50f27615242",
+    "tool/playback_network/android_abr_oscillation.py": "a3c7c3c4133c1dd7cf54f247444307eb3531abd1c940ca85812d3ed414782570",
+    "tool/playback_network/network_profile.py": "3705700d22ab7484d180f6bcd22f30e7429ff9de6ec5e8fc9394d946d49fe639",
+    "tool/playback_network/android_abr_oscillation.json": "37b0d2642a509c892da0bacd3193bc8fa9a4f90966460da9823f1ca52fd93981",
+    "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlHlsSwitchTrackerTest.kt": "9b004705c525e6af643c588575286b7bdbd31930a94bb49e715cff74caccfcbc",
+    "docs/superpowers/reports/evidence/2026-12-28-android-oppo-abr-oscillation/gate.json": "a30c0bf8bc504d33b5fa951020acf599753013e9da1f272c1f5640b50da346ea",
+    "docs/superpowers/reports/evidence/2026-12-28-android-oppo-hls-overlap/verify.py": "1c35e6eceb4fb511505d3ce6e142277317d5bcf81455f04034ea12186275c3e2",
+    "docs/superpowers/reports/evidence/2026-12-26-android-mitv-abr-oscillation/oscillation.dart.template": "1ca5452d77090d439a917704eafbb87523fc7b59f5fcb1296ce2d4eae3d751ec"
+  },
+  "packages": {
+    "hlscut": {
+      "code": {
+        "YlFixedVideoTrackSelector.kt": "583f4d5584f37846c82823c73a8821fdca8cd050ef31e3404cf1608579b405bc",
+        "YlHlsSwitchTracker.kt": "cda0228e0c7f8459f21f2fac90effe00deadd647adbfdebbc72f7333d26d359f",
+        "YlHlsVideoHandoff.kt": "bd1682c795ae708dee8d5dcf5e3f058c6e5f6121d762dae27b2fd711bbe69a6e",
+        "YlMediaSourceFactory.kt": "9bddc6a8b16d330637faa37313b709e2bbd2bee43420b28dc7ac62b3bc5c5afa",
+        "YlPairedLoaderFactory.kt": "5cf20e206d501db8f00091583c896232621fd6ac78c5ab8c85fbd50f27615242"
+      },
+      "receipt": {
+        "sha": "0fcbd8a474c9463d7af64e5dd30101dbe43286f99a86c4c2201c458608fa4f93",
+        "absentBefore": true,
+        "model": "CPH2065",
+        "firmware": "CPH2065_11_F.69",
+        "api": "31",
+        "cases": {
+          "hls-rebounds": {
+            "passed": true,
+            "failed": [],
+            "requestStartMs": [
+              [
+                298,
+                1
+              ],
+              [
+                1161,
+                0
+              ],
+              [
+                26624,
+                1
+              ]
+            ],
+            "notificationPositionMs": [
+              [
+                0,
+                1
+              ],
+              [
+                3942,
+                0
+              ],
+              [
+                35940,
+                1
+              ]
+            ],
+            "samplePositionMs": [
+              [
+                0,
+                1
+              ],
+              [
+                3942,
+                0
+              ],
+              [
+                35940,
+                1
+              ]
+            ],
+            "pulseVideoBytes": [
+              23935,
+              15615,
+              33734,
+              31162
+            ],
+            "visible": 157,
+            "mismatches": 0,
+            "audio": true,
+            "pictures": 109,
+            "rebuffers": 0,
+            "waitMs": 0,
+            "endMs": 40079,
+            "videoBodies": 40,
+            "repeatedSeconds": {},
+            "videoBytes": 1219608,
+            "overlapPassed": true
+          },
+          "hls-dips": {
+            "passed": true,
+            "failed": [],
+            "requestStartMs": [
+              [
+                267,
+                1
+              ],
+              [
+                1100,
+                0
+              ],
+              [
+                18603,
+                1
+              ]
+            ],
+            "notificationPositionMs": [
+              [
+                0,
+                1
+              ],
+              [
+                3953,
+                0
+              ],
+              [
+                27933,
+                1
+              ]
+            ],
+            "samplePositionMs": [
+              [
+                0,
+                1
+              ],
+              [
+                3953,
+                0
+              ],
+              [
+                28007,
+                1
+              ]
+            ],
+            "pulseVideoBytes": [
+              9216,
+              0,
+              9216,
+              34816
+            ],
+            "visible": 158,
+            "mismatches": 0,
+            "audio": true,
+            "pictures": 114,
+            "rebuffers": 0,
+            "waitMs": 0,
+            "endMs": 40075,
+            "videoBodies": 40,
+            "repeatedSeconds": {},
+            "videoBytes": 1414656,
+            "overlapPassed": true
+          }
+        },
+        "abr-hls-50643-rebounds": true,
+        "abr-hls-50936-dips": true,
+        "absentAfter": true
+      },
+      "apk": "0fcbd8a474c9463d7af64e5dd30101dbe43286f99a86c4c2201c458608fa4f93",
+      "dex": {
+        "classes.dex": "17f5dde679325b34302acb52f022c28647acd401042f6715b2b746e71aa5ee6e"
+      },
+      "libraries": {
+        "lib/arm64-v8a/libapp.so": "5edbd251f16e19ba6b8c528bdd765e89decebda08be73b53bd3fd0306b8f7db8",
+        "lib/arm64-v8a/libflutter.so": "897269cb58e4ae58e67be458235a15180eee37dd8a0fd648bfc095798bf1a005",
+        "lib/arm64-v8a/libyl_player_ffmpeg.so": "5b8e095c8cfa5b563885767acbdfc1af1f6059f57ed4ee5de70586b0da43fb2a"
+      }
+    }
+  }
+}

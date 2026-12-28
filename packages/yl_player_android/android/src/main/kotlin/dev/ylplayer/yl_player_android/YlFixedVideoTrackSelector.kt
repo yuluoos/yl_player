@@ -43,6 +43,7 @@ internal class YlUpgradeWindow(
     private val windowMs = YlAdaptiveVodReserve.MANAGED_RETRY.ms.toLong()
     private var confirmedMs = 0L
     private var dipAvailable = true
+    var deferHlsUpgrade = false
 
     // A new Period or a queue-size evaluation is not evidence of recovery.
     // Rearm only on an actual high-tier decision at full bandwidth.
@@ -317,7 +318,10 @@ private class YlVodAdaptiveFactory(
                 val reserve = buildRetryReserve || startupReserve
                 val budget = if (reserve) effectiveBitrate / 3 else effectiveBitrate
                 val fits = super.canSelectFormat(format, trackBitrate, budget)
-                if (upgrading && format === getFormat(0)) return checkNotNull(upgradeWindow).allows(fits)
+                if (upgrading && format === getFormat(0)) {
+                    val window = checkNotNull(upgradeWindow)
+                    return window.allows(fits) && !window.deferHlsUpgrade
+                }
                 val keep = !reserve && format === retained && effectiveBitrate >= requiredBitrate
                 if (canBridgeDip && !reserve && format === retained && format === getFormat(0)) {
                     // Media3 already discounts bandwidth by 30%.

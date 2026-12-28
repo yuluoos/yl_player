@@ -20,6 +20,7 @@ internal class YlPairedLoaderFactory(
 ) : CompositeSequenceableLoaderFactory by DefaultCompositeSequenceableLoaderFactory() {
     // A VOD discontinuity can split a final AAC frame into its own
     // tiny segment. Only use declared boundaries, not ordinary A/V drift.
+    var hlsSwitches: YlHlsSwitchTracker? = null
     var hlsInit: YlHlsInitPlan? = null
     private var boundaries = emptySet<Long>()
 

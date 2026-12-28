@@ -5652,9 +5652,9 @@
       "sha256": "fe46b55cf396b2b630c89367c3fb4584c4ad50022004b7c6d42d8c5098aa2325",
       "kind": "report"
     },
-    "android-oppo-abr-oscillation-1228": {
-      "path": "docs/superpowers/reports/2026-12-28-android-oppo-abr-oscillation.md",
-      "sha256": "424763a2c59679244ff8ddefb16feb27c0baf942544defb1e9bd22496d5702bf",
+    "android-oppo-hls-overlap-1228": {
+      "path": "docs/superpowers/reports/2026-12-28-android-oppo-hls-overlap.md",
+      "sha256": "4151b17d0e25eb89b22eb76419c90a3182b4ea3fc86bded4f453631ec8599f49",
       "kind": "report"
     }
   },
@@ -5684,7 +5684,7 @@
         "android-mitv-abr-handoff-1226",
         "android-mitv-abr-drain-1226",
         "android-mitv-abr-reserve-1226",
-        "android-oppo-abr-oscillation-1228"
+        "android-oppo-hls-overlap-1228"
       ],
       "acceptance": null,
       "nextAction": "verify-remaining-android-device-profiles"
