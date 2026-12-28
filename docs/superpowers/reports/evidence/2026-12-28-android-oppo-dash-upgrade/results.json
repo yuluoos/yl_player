@@ -1,0 +1,145 @@
+{
+  "captureSha256": "6fedf36fc63126c0548213bc389f06d91d666742940dcc3e61b2c73b4224d59a",
+  "runs": {
+    "dashresume": {
+      "entryPassed": true,
+      "stableRecovery": true,
+      "passed": true,
+      "visibleChanges": [
+        {
+          "positionMs": 22397,
+          "width": 320
+        },
+        {
+          "positionMs": 38954,
+          "width": 640
+        }
+      ],
+      "dropsAfterUpgrade": 0,
+      "highPicturesAtEnd": 5,
+      "stalls": 0,
+      "stallMs": 0,
+      "waitUntil4Ms": 0,
+      "lowestAfterHigh": [],
+      "lastPeriodVideo": [
+        {
+          "asset": "network-period-9/chunk-0-00001.m4s",
+          "startMs": 27271,
+          "written": 13625
+        },
+        {
+          "asset": "network-period-9/chunk-0-00002.m4s",
+          "startMs": 27646,
+          "written": 23935
+        },
+        {
+          "asset": "network-period-9/chunk-0-00003.m4s",
+          "startMs": 28638,
+          "written": 31162
+        },
+        {
+          "asset": "network-period-9/chunk-1-00004.m4s",
+          "startMs": 32654,
+          "written": 68293
+        }
+      ],
+      "totalWaitMs": 0,
+      "recoveryWaitMs": 0,
+      "writtenBytes": 1533893,
+      "repeatedMediaBytes": 0,
+      "repeatedAudioBytes": 0,
+      "repeatedLowVideoBytes": 0,
+      "repeatedAudioBeforeRecoveryBytes": 0,
+      "repeatedMediaDuringWeakBytes": 0,
+      "uniqueMediaDuringWeakBytes": 480030,
+      "uniqueLowVideoBefore7Bytes": 308392,
+      "uniqueLowVideoBefore11Bytes": 386912,
+      "uniqueLowVideoBefore19Bytes": 496978,
+      "uniqueLowVideoBefore24Bytes": 660488,
+      "repeatedInitBytes": 0,
+      "repeatedByPeriod": {},
+      "crossTierSeconds": [],
+      "deliveryPassed": true,
+      "clearPositionMs": 22266,
+      "initialBufferMs": 6603,
+      "peakBufferMs": 10820,
+      "firstHighRequestMs": 32654,
+      "firstHighCompleteMs": 33323,
+      "firstHighPositionMs": 38954,
+      "mediaDelayMs": 16688,
+      "highTailSeconds": 1,
+      "rebufferCount": 0,
+      "upgradePassed": false
+    },
+    "hdpace": {
+      "entryPassed": true,
+      "stableRecovery": true,
+      "passed": true,
+      "visibleChanges": [
+        {
+          "positionMs": 22463,
+          "width": 320
+        },
+        {
+          "positionMs": 33995,
+          "width": 640
+        }
+      ],
+      "dropsAfterUpgrade": 0,
+      "highPicturesAtEnd": 26,
+      "stalls": 0,
+      "stallMs": 0,
+      "waitUntil4Ms": 0,
+      "lowestAfterHigh": [],
+      "lastPeriodVideo": [
+        {
+          "asset": "network-period-9/chunk-1-00001.m4s",
+          "startMs": 29725,
+          "written": 25431
+        },
+        {
+          "asset": "network-period-9/chunk-1-00002.m4s",
+          "startMs": 30580,
+          "written": 45466
+        },
+        {
+          "asset": "network-period-9/chunk-1-00003.m4s",
+          "startMs": 31584,
+          "written": 60790
+        },
+        {
+          "asset": "network-period-9/chunk-1-00004.m4s",
+          "startMs": 32583,
+          "written": 68293
+        }
+      ],
+      "totalWaitMs": 0,
+      "recoveryWaitMs": 0,
+      "writtenBytes": 1661047,
+      "repeatedMediaBytes": 0,
+      "repeatedAudioBytes": 0,
+      "repeatedLowVideoBytes": 0,
+      "repeatedAudioBeforeRecoveryBytes": 0,
+      "repeatedMediaDuringWeakBytes": 0,
+      "uniqueMediaDuringWeakBytes": 483102,
+      "uniqueLowVideoBefore7Bytes": 311464,
+      "uniqueLowVideoBefore11Bytes": 378720,
+      "uniqueLowVideoBefore19Bytes": 490392,
+      "uniqueLowVideoBefore24Bytes": 668680,
+      "repeatedInitBytes": 0,
+      "repeatedByPeriod": {},
+      "crossTierSeconds": [],
+      "deliveryPassed": true,
+      "clearPositionMs": 22307,
+      "initialBufferMs": 5537,
+      "peakBufferMs": 8289,
+      "firstHighRequestMs": 27648,
+      "firstHighCompleteMs": 27877,
+      "firstHighPositionMs": 33995,
+      "mediaDelayMs": 11688,
+      "highTailSeconds": 6,
+      "rebufferCount": 0,
+      "upgradePassed": true
+    }
+  }
+}

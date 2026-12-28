@@ -353,8 +353,13 @@ internal class YlAdaptiveLoadControl(
                 // the start threshold or the upgrade decision.
                 parameters.playbackSpeed == 1f && parameters.playWhenReady &&
                     window.firstPeriodIndex != window.lastPeriodIndex &&
-                    (coordinateDashLowest || carryLowReserve(parameters)) ->
-                    YlAdaptiveVodReserve.MANAGED_LOWEST
+                    (coordinateDashLowest || carryLowReserve(parameters)) -> {
+                    // During a burst, queuing the entire weak-link reserve
+                    // before the upgrade can be confirmed delays visible HD.
+                    // Keep queued media and the normal retry headroom.
+                    if (!parameters.rebuffering && video?.upgradeWindow?.confirmingDashUpgrade == true)
+                        adaptiveVodReserve else YlAdaptiveVodReserve.MANAGED_LOWEST
+                }
                 else -> adaptiveVodReserve
             }
         }

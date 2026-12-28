@@ -1,0 +1,27 @@
+{
+  "base": "56355642",
+  "model": "CPH2065",
+  "sdk": 31,
+  "abi": "arm64-v8a",
+  "packages": {
+    "hdpace": {
+      "apk": "d8d593ec41af8c41786f50dc04f12edcd8afca859914818f400623799a1116e5",
+      "handoffSha256": "113022f023e44604a0238795973015805a6b06549e694bebc720b04f3c57f2c1",
+      "classes.dex": "9b0098c4ce8c232a8d001e25539dbf0f58bf1fd7a50e8598595cdd1e797beab9",
+      "lib/arm64-v8a/libapp.so": "c750b663134c38fcfff89178f11e90fced13332bdd3060e73b5d0eef88e75653",
+      "lib/arm64-v8a/libflutter.so": "897269cb58e4ae58e67be458235a15180eee37dd8a0fd648bfc095798bf1a005",
+      "lib/arm64-v8a/libyl_player_ffmpeg.so": "5b8e095c8cfa5b563885767acbdfc1af1f6059f57ed4ee5de70586b0da43fb2a"
+    }
+  },
+  "sourceSha256": {
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlAdaptiveLoadControl.kt": "9e5046454e7b568d5ada726ff50613c1a1ae33acd2c3a05808a61c6e72b71424",
+    "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlSpeedLoadControlTest.kt": "89c7329d6a745337c1e94047fc16328c52205efaffd1108a46dc2e52f24476ee",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlFixedVideoTrackSelector.kt": "ec06443eeb034204c7c13c411cd2adbf9817f452e0dafeb2facc04aa7205252a",
+    "tool/decoder_probe/android_budget/release_scenarios.dart.template": "8eb3d5b4144ea9f46574c61f9b91f8ea7a419d57f8bf6bb444d87d31432ba58c",
+    "tool/decoder_probe/android_budget/verify_refill.py": "6e43fd17715f4da74d1300c40257befff1ed54d4d2700e85104de271e8b84ac6",
+    "docs/superpowers/reports/evidence/2026-12-28-android-oppo-dash-handoff/deep.json": "26cd556c936ea84c93b4e6ba855ad7bd3992fe948e00623d44e68bbf854bb9c5",
+    "docs/superpowers/reports/evidence/2026-12-28-android-oppo-dash-upgrade/verify.py": "bbb460d715a8e636028823287b95352a4c5dec6233f014205c8b0ce2b33f9132"
+  },
+  "previousCaptureSha256": "22b67b1d8a04b0f83d4776c7de364a5189ad8d77adc1ee4b38b70ea212fcb1b1",
+  "observationsSha256": "0e2b8fe0a342a551cd13723fcf207537959968a6a266456f04e5fa229066ce22"
+}

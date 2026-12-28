@@ -40,6 +40,7 @@ internal class YlUpgradeWindow(
     private val now: () -> Long = android.os.SystemClock::elapsedRealtime,
 ) {
     private var lastMs: Long? = null
+    private val windowMs = YlAdaptiveVodReserve.MANAGED_RETRY.ms.toLong()
     private var confirmedMs = 0L
     private var dipAvailable = true
 
@@ -60,6 +61,9 @@ internal class YlUpgradeWindow(
         confirmedMs = 0
     }
 
+    val confirmingDashUpgrade: Boolean
+        get() = dash && lastMs?.let { now() - it in 0L..windowMs } == true
+
     fun allows(enough: Boolean): Boolean {
         if (!enough) {
             reset()
@@ -67,7 +71,6 @@ internal class YlUpgradeWindow(
         }
         val time = now()
         val gap = lastMs?.let { time - it }
-        val windowMs = YlAdaptiveVodReserve.MANAGED_RETRY.ms.toLong()
         confirmedMs = if (gap == null || gap !in 0..windowMs) 0L
             else minOf(windowMs, confirmedMs + minOf(gap, windowMs / 2))
         lastMs = time

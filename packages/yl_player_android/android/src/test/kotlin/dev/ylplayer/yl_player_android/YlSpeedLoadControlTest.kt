@@ -251,6 +251,39 @@ class YlSpeedLoadControlTest {
         assertFalse(load(7_000))
     }
 
+    @Test fun dashUpgradePacesLowLookaheadOnlyWhileHigherTierFits() {
+        var now = 0L
+        val window = YlUpgradeWindow(dash = true) { now }
+        val video = mock(YlPeriodVideo::class.java)
+        val group = videoSelection().trackGroup
+        `when`(video.trackGroup).thenReturn(group)
+        `when`(video.length()).thenReturn(2)
+        `when`(video.selectedIndex).thenReturn(1)
+        `when`(video.onlyLowestRequested).thenReturn(true)
+        `when`(video.upgradeWindow).thenReturn(window)
+        val control = YlAdaptiveLoadControl(YlBufferProfile(1_000, 5_000, C.DEFAULT_BUFFER_SEGMENT_SIZE),
+            adaptiveVodReserve = YlAdaptiveVodReserve.MANAGED_RETRY, fastRetryHeadroom = true)
+        fun lookahead(ms: Long, stalled: Boolean = false) =
+            parameters(ms, 1f, positionUs = -ms * 1_000, lastPeriod = 2, rebuffering = stalled)
+        control.onTracksSelected(lookahead(8_000), TrackGroupArray.EMPTY, arrayOf(video))
+        assertTrue(control.shouldContinueLoading(lookahead(8_000)))
+        assertFalse(window.allows(true))
+        assertTrue(control.shouldContinueLoading(lookahead(6_999)))
+        assertFalse(control.shouldContinueLoading(lookahead(7_000)))
+        assertTrue(control.shouldContinueLoading(lookahead(8_000, stalled = true)))
+        assertFalse(window.allows(false))
+        assertTrue(control.shouldContinueLoading(lookahead(8_000)))
+        assertFalse(window.allows(true))
+        now += 2_001
+        assertTrue(control.shouldContinueLoading(lookahead(8_000)))
+        // An idle interval alone cannot authorize an upgrade.
+        assertFalse(window.allows(true))
+        now += 1_000
+        assertFalse(window.allows(true))
+        now += 1_000
+        assertTrue(window.allows(true))
+    }
+
     @Test fun `DASH reserve bridges an unselected adjacent low tier only until the first decision`() {
         val group = videoSelection().trackGroup
         val video = mock(YlPeriodVideo::class.java)
