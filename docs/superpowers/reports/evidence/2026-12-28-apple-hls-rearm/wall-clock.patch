@@ -1,0 +1,36 @@
+--- a/packages/yl_player/example/ios/RunnerTests/YlDashResourceLoaderTests.swift
++++ b/packages/yl_player/example/ios/RunnerTests/YlDashResourceLoaderTests.swift
+@@ -868,6 +868,10 @@
+     defer { gate.signal() }
+     let data = Data([1, 2, 3])
+     let config = DashLoaderProtocol.configuration { task in
++      if DashLoaderProtocol.captured.count == 1 {
++        task.client?.urlProtocol(task, didFailWithError: URLError(.networkConnectionLost))
++        return
++      }
+       let headers = ["Content-Type": "video/mp4", "Content-Length": "3"]
+       switch task.request.url?.lastPathComponent {
+       case "audio.m4s":
+@@ -892,6 +896,13 @@
+     let slow = try proxy.proxyURL(for: origin.appendingPathComponent("slow.m4s"), highVideo: true)
+     let high = try proxy.proxyURL(for: origin.appendingPathComponent("high.m4s"), highVideo: true)
+     let low = try proxy.proxyURL(for: origin.appendingPathComponent("low.m4s"))
++    let first = try proxy.proxyURL(for: origin.appendingPathComponent("first.m4s"), highVideo: true)
++    _ = try await client.data(from: first)
++    let interrupted = try XCTUnwrap(proxy.videoRecoveryTime(for: origin))
++    XCTAssertFalse(proxy.canPaceHighVideo(at: ProcessInfo.processInfo.systemUptime))
++    try await Task.sleep(nanoseconds: 12_050_000_000)
++    XCTAssertEqual(proxy.videoRecoveryTime(for: origin), interrupted)
++    XCTAssertTrue(proxy.canPaceHighVideo(at: ProcessInfo.processInfo.systemUptime))
+     async let pending = client.data(from: audio)
+     _ = try await client.data(from: slow)
+     proxy.noteHighReserve(seconds: 9)
+@@ -911,7 +922,7 @@
+     let (sound, _) = try await pending
+     XCTAssertEqual(sound, data)
+     let upstream = DashLoaderProtocol.captured
+-    XCTAssertEqual(upstream.count, 4)
++    XCTAssertEqual(upstream.count, 6)
+     XCTAssertTrue(upstream.allSatisfy { $0.url?.query == nil })
+     XCTAssertEqual(upstream.suffix(2).compactMap { $0.url?.lastPathComponent }, ["low.m4s", "high.m4s"])
+   }

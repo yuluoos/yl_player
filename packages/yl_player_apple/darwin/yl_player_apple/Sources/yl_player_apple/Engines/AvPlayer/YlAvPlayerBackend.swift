@@ -49,7 +49,7 @@ enum YlAvPlayerStatePolicy {
   // avoid a simultaneous refill burst for one more recovery window.
   static func limitAudioRefill(rate: Float, lastLoss: TimeInterval?, now: TimeInterval) -> Bool {
     guard rate > 1, rate <= 1.5, let lastLoss else { return false }
-    return (0..<12).contains(now - lastLoss)
+    return (0..<YlHlsMediaProxy.audioRecoveryWindow).contains(now - lastLoss)
   }
 
   // The normal refill cycle leaves a one-second margin for segment
@@ -1045,7 +1045,7 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
   private func canPaceHighVideo(size: CGSize) -> Bool {
     desiredRate > 1 && desiredRate <= 1.5 && configuration.positionEventIntervalMs <= 250 &&
       qualityConstraint == .unconstrained && videoSelection.fixedTrackId == nil &&
-      hlsResourceLoader?.refillVideoSize == size && hlsResourceLoader?.lastVodLossTime == nil
+      hlsResourceLoader?.refillVideoSize == size && hlsResourceLoader?.canPaceHighVideo == true
   }
   #endif
 

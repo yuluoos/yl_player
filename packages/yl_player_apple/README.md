@@ -313,3 +313,9 @@ without the extra playback-rate margin for one update per response.
 Pending response headers, retries, redirects and video recovery do not
 trigger this adjustment. It does not change the initial quality selection
 or set a new bitrate limit.
+
+On iOS, a truncated video response or a video retry before response
+headers suspends this pacing for 12 seconds. Once that window has
+elapsed and no video retry is in progress, subsequent high-rendition
+reads can yield to audio again. The proxy retains the interruption
+history for range recovery. A new interruption starts a new window.

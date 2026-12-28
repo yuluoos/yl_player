@@ -230,6 +230,9 @@ final class YlHlsResourceLoader: NSObject, AVAssetResourceLoaderDelegate {
   // opening hint. The refill policy follows the displayed picture.
   private var refillVideo: (url: URL, size: CGSize)?
   var refillVideoSize: CGSize? { stateLock.withLock { refillVideo?.size } }
+  var canPaceHighVideo: Bool {
+    mediaProxy.canPaceHighVideo(at: ProcessInfo.processInfo.systemUptime)
+  }
   func noteHighReserve(seconds: TimeInterval) -> Bool {
     mediaProxy.noteHighReserve(seconds: seconds)
   }

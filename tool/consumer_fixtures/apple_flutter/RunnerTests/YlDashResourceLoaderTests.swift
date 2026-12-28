@@ -796,6 +796,55 @@ final class YlDashResourceLoaderTests: XCTestCase {
   }
 
   #if os(iOS)
+  func testVodHighPacingResumesAfterUnansweredVideoRetryAndRenewsOnNextLoss() async throws {
+    let origin = URL(string: "https://example.test/")!
+    let gate = DispatchSemaphore(value: 0)
+    defer { gate.signal() }
+    let config = DashLoaderProtocol.configuration { task in
+      let count = DashLoaderProtocol.captured.count
+      if count == 1 || count == 3 {
+        task.client?.urlProtocol(task, didFailWithError: URLError(.networkConnectionLost))
+        return
+      }
+      DispatchQueue.global().async {
+        if count == 2 { _ = gate.wait(timeout: .now() + 5) }
+        task.respond(Data([7]), headers: ["Content-Length": "1"])
+      }
+    }
+    let proxy = try YlHlsMediaProxy(originURL: origin, headers: [:],
+      configuration: .init(map: ["baseRetryDelayMs": 10]), resumeVod: true,
+      sessionFactory: { _, delegate, queue in URLSession(configuration: config, delegate: delegate, delegateQueue: queue) })
+    defer { proxy.cancelAll() }
+    let client = URLSession(configuration: .ephemeral)
+    defer { client.invalidateAndCancel() }
+    XCTAssertTrue(proxy.canPaceHighVideo(at: ProcessInfo.processInfo.systemUptime))
+    let url = try proxy.proxyURL(for: origin.appendingPathComponent("first.m4s"), highVideo: true)
+    async let pending = client.data(from: url)
+    let deadline = Date().addingTimeInterval(2)
+    while DashLoaderProtocol.captured.count < 2 && Date() < deadline {
+      try await Task.sleep(nanoseconds: 10_000_000)
+    }
+    XCTAssertEqual(DashLoaderProtocol.captured.count, 2)
+    let first = try XCTUnwrap(proxy.videoRecoveryTime(for: origin))
+    // Even a long backoff or stalled retry must finish before pacing resumes.
+    XCTAssertFalse(proxy.canPaceHighVideo(at: first + 13))
+    gate.signal()
+    let (body, _) = try await pending
+    XCTAssertEqual(body, Data([7]))
+    XCTAssertFalse(proxy.canPaceHighVideo(at: first + 11.999))
+    XCTAssertTrue(proxy.canPaceHighVideo(at: first + 12))
+    let next = try proxy.proxyURL(for: origin.appendingPathComponent("next.m4s"), highVideo: true)
+    _ = try await client.data(from: next)
+    let second = try XCTUnwrap(proxy.videoRecoveryTime(for: origin))
+    XCTAssertGreaterThan(second, first)
+    XCTAssertFalse(proxy.canPaceHighVideo(at: first + 12))
+    XCTAssertTrue(proxy.canPaceHighVideo(at: second + 12))
+    XCTAssertNil(proxy.lastVodLossTime)
+    XCTAssertEqual(DashLoaderProtocol.captured.count, 4)
+    proxy.cancelAll()
+    XCTAssertFalse(proxy.canPaceHighVideo(at: second + 12))
+  }
+
   func testVodHighPrefetchNeedsFreshPlaybackHeadroom() {
     func wait(_ reserve: Double, age: Double = 0, config: [String: Any?] = [:]) -> Double {
       YlHlsMediaProxy.videoYield(configuration: .init(map: config), reserve: reserve, age: age)
@@ -1546,6 +1595,11 @@ final class YlDashResourceLoaderTests: XCTestCase {
       }
       XCTAssertEqual(received, first)
       XCTAssertNotNil(proxy.lastVodLossTime)
+      #if os(iOS)
+      let loss = try XCTUnwrap(proxy.lastVodLossTime)
+      XCTAssertFalse(proxy.canPaceHighVideo(at: loss + 11.999))
+      XCTAssertTrue(proxy.canPaceHighVideo(at: loss + 12))
+      #endif
       XCTAssertEqual(proxy.lastVideoLoss(for: server.url("/low.m3u8")), proxy.lastVodLossTime)
       XCTAssertNil(proxy.lastVideoLoss(for: URL(string: "https://example.test/low.m3u8")!))
       XCTAssertEqual(server.requests.count, 1)

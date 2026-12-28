@@ -292,6 +292,22 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
   private var slowHighEnd: TimeInterval?
   private var lastAudioEnd: TimeInterval?
 
+  func canPaceHighVideo(at now: TimeInterval) -> Bool {
+    lock.withLock { canPaceHighVideoLocked(at: now) }
+  }
+
+  // Retain the loss timestamps for resume and playlist policy, but only
+  // suspend speculative-read pacing for the recovery window. A video
+  // retry can outlive that window and must still be allowed to finish.
+  private func canPaceHighVideoLocked(at now: TimeInterval) -> Bool {
+    guard !cancelled else { return false }
+    if let lastVodLoss, now - lastVodLoss < Self.audioRecoveryWindow { return false }
+    if let unansweredVideo, now - unansweredVideo.time < Self.audioRecoveryWindow { return false }
+    return !taskRecords.values.contains {
+      !$0.alternateAudio && $0.attempts > 0 && !$0.upstreamFinished
+    }
+  }
+
   // Sample both tracks under the same lock as admission. A headerless
   // video request may already be offline and must retain its normal refill.
   @discardableResult
@@ -299,8 +315,8 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
     lock.withLock {
       let now = ProcessInfo.processInfo.systemUptime
       highReserve = (now, seconds)
-      guard !cancelled, lastVodLoss == nil, unansweredVideo == nil,
-            Self.videoYield(configuration: configuration, reserve: seconds, age: 0) > 0 else { return false }
+      guard Self.videoYield(configuration: configuration, reserve: seconds, age: 0) > 0,
+            canPaceHighVideoLocked(at: now) else { return false }
       guard let read = taskRecords.values.first(where: { record in
         guard !record.pacedRefill, let start = record.highStarted else { return false }
         // Allow one position update beyond the one-second slow-read
@@ -339,7 +355,7 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
       self.lock.withLock {
         guard !self.cancelled, let record = self.taskRecords[task.taskIdentifier] else { return }
         let now = ProcessInfo.processInfo.systemUptime
-        if now < deadline, record.readers.count == 1, self.lastVodLoss == nil, self.unansweredVideo == nil,
+        if now < deadline, record.readers.count == 1, self.canPaceHighVideoLocked(at: now),
            let sample = self.highReserve, now - sample.time < 0.6,
            sample.seconds - (now - sample.time) > 5, self.audioBusy(now) {
           self.yieldToAudio(task, until: deadline)
@@ -398,6 +414,8 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
   }
 
   var lastVodLossTime: TimeInterval? { lock.withLock { lastVodLoss } }
+
+  static let audioRecoveryWindow: TimeInterval = 12
 
   static func recoveringVideo(lastLoss: TimeInterval?, now: TimeInterval) -> Bool {
     guard let lastLoss else { return false }
@@ -780,9 +798,9 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
       #if os(iOS)
       // Only pace a follow-up high rendition read after a slow transfer.
       // The local marker never changes the origin URL or the cache key.
-      if fullRead, !audio, !stripped, record.pendingFragment == nil, lastVodLoss == nil, unansweredVideo == nil,
-         flags?.contains(URLQueryItem(name: "high", value: "1")) == true {
-        let now = ProcessInfo.processInfo.systemUptime
+      let now = ProcessInfo.processInfo.systemUptime
+      if fullRead, !audio, !stripped, record.pendingFragment == nil,
+         flags?.contains(URLQueryItem(name: "high", value: "1")) == true, canPaceHighVideoLocked(at: now) {
         if let last = slowHighEnd, (0..<0.3).contains(now - last), audioBusy(now, admittingVideo: true),
            let sample = highReserve {
           let budget = Self.videoYield(configuration: configuration, reserve: sample.seconds, age: now - sample.time)
