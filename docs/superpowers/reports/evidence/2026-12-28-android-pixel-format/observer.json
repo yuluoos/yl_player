@@ -1,0 +1,18 @@
+{
+  "method": "现场人员分次观察同一 APK 的本地双音轨用例。未录音录像，未在提示中透露目标顺序。",
+  "listen": {
+    "report": "声音正常  没注意看画面",
+    "audible": true,
+    "colors": null
+  },
+  "visual": {
+    "report": "红  蓝  绿  白",
+    "pitchRecall": "记不清",
+    "colors": ["红", "蓝", "绿", "白"],
+    "pitch": null
+  },
+  "pitch": {
+    "report": "低 高 低 高",
+    "pitch": ["低", "高", "低", "高"]
+  }
+}

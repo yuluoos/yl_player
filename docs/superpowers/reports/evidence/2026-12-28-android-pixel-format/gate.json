@@ -1,0 +1,30 @@
+{
+  "base": "ee26bd04",
+  "model": "Pixel 6 Pro",
+  "sdk": 36,
+  "firmware": "google/raven/raven:16/CP1A.260405.005/15001963:user/release-keys",
+  "transports": ["file", "http"],
+  "paused": [
+    "mkv-hevc-main10-aac.mkv",
+    "webm-vp9-vorbis.webm",
+    "mkv-avc-ac3-51.mkv",
+    "mkv-avc-dts.mkv",
+    "mkv-avc-aac-opus.mkv",
+    "mkv-avc-aac-vorbis.mkv"
+  ],
+  "seeksMs": [2250, 1250, 0],
+  "markers": [0, 2, 1, 0, 3],
+  "multi": ["mkv-avc-aac-opus.mkv", "mkv-avc-aac-vorbis.mkv"],
+  "maxPositionErrorMs": 300,
+  "colorTolerance": 40,
+  "markerDeadlineMs": 1500,
+  "output": {
+    "file": "output.mkv",
+    "markers": [0, 2, 1, 3],
+    "tracks": ["aac", "opus", "aac", "opus"],
+    "toneHz": [425, 1100, 425, 1100],
+    "segmentMs": 4000,
+    "audibleRequiresConsent": true,
+    "observe": "Confirm the visible color sequence and audible pitch changes on the actual device. Do not use a selection event as evidence of physical sound."
+  }
+}

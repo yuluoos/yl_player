@@ -14,6 +14,16 @@ python3 -B tool/release_readiness/check.py --require-ready
 python3 -B -m unittest discover -s tool/playback_benchmark -p test_release_readiness.py
 ```
 
+## 2026-12-28 Android 多格式播放
+
+[Pixel 6 Pro 真机与历史矩阵复核](../../docs/superpowers/reports/2026-12-28-android-pixel-format.md)
+完成 Android CAP-FORMAT。13 条新增静音用例和双音轨现场观察通过。屏幕颜色和蓝牙耳机音调
+分次核对。OPPO、小米电视既有格式矩阵和路由记录按原始文件复核。AV1 拼接报告继续由
+CAP-DECODE 声明直接校验。
+
+冻结产品清单 `9bc29e36` 匹配时 Android 通过 24/33，剩 2 组缺整组验收、7 组缺外部条件。
+全库通过 57/102，仍有 18 组缺整组验收、27 组缺外部条件。
+
 ## 2026-12-28 Android 解码策略
 
 [Pixel 真机与现有解码准入复核](../../docs/superpowers/reports/2026-12-28-android-pixel-decode.md)

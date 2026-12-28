@@ -1,0 +1,202 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+import 'package:flutter/foundation.dart' show debugPrintSynchronously;
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:yl_player/yl_player.dart';
+import 'range_media_server.dart';
+
+const channel = MethodChannel('yl/decoder-profiles');
+const assets = 'assets/test_media/format_matrix';
+final clock = Stopwatch();
+late final YlPlayerController player;
+int get pos => player.state.timeline.position.inMilliseconds;
+YlMediaTrack? get audio =>
+    player.state.audioTracks.where((t) => t.isSelected).singleOrNull;
+void record(Map<String, Object?> fields) => debugPrintSynchronously(
+  'YL_FMT=${jsonEncode({'ms': clock.elapsedMilliseconds, ...fields})}',
+);
+void check(bool ok, String reason) {
+  if (!ok) throw StateError(reason);
+}
+
+Future<void> waitFor(bool Function() ready) async {
+  final start = clock.elapsedMilliseconds;
+  while (!ready()) {
+    check(player.state.failure == null, 'player failed');
+    check(clock.elapsedMilliseconds - start < 12000, 'state timeout');
+    await Future<void>.delayed(const Duration(milliseconds: 25));
+  }
+}
+
+Future<void> marker(int index, {int? seek}) async {
+  final reference = [0xff0000, 0x00ff00, 0x0000ff, 0xffffff][index];
+  final start = clock.elapsedMilliseconds;
+  int? rgb;
+  while (clock.elapsedMilliseconds - start < 1500) {
+    rgb = await channel.invokeMethod<int>(
+      'pixel',
+      player.nativeVideoSurface != null,
+    );
+    if (rgb != null &&
+        [0, 8, 16].every(
+          (s) => (((rgb! >> s) & 255) - ((reference >> s) & 255)).abs() <= 40,
+        )) {
+      record({
+        'marker': index,
+        'rgb': rgb,
+        'pos': pos,
+        'seek': seek,
+        'codec': audio?.codec,
+        'waitMs': clock.elapsedMilliseconds - start,
+      });
+      return;
+    }
+    await Future<void>.delayed(const Duration(milliseconds: 40));
+  }
+  record({'miss': index, 'pos': pos, 'seek': seek, 'rgb': rgb});
+  throw StateError('color timeout');
+}
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final name = (await channel.invokeMethod<String>('case'))!;
+  final http = name.startsWith('http-');
+  final file = name.substring(name.indexOf('-') + 1);
+  final physical = file == 'output.mkv';
+  final audible = name == 'listen-output.mkv';
+  final multi =
+      physical || file.contains('aac-opus') || file.contains('aac-vorbis');
+  final volume = audible ? 0.25 : 0.0;
+  player = await YlPlayerController.create(
+    options: const YlPlayerOptions(audioPolicy: YlAudioPolicy.appManaged),
+  );
+  runApp(
+    Directionality(
+      textDirection: TextDirection.ltr,
+      child: YlPlayerView(controller: player),
+    ),
+  );
+  final dir = await Directory.systemTemp.createTemp();
+  RangeMediaServer? server;
+  bool passed = false;
+  try {
+    await player.setVolume(volume);
+    clock.start();
+    record({'case': name, 'volume': volume});
+    final YlMediaSource source;
+    if (http) {
+      server = await RangeMediaServer.start(asset: '$assets/$file');
+      source = YlNetworkSource(
+        server.mediaUri.replace(path: '/$file'),
+        intent: YlStreamIntent.onDemand,
+        networkPolicy: const YlNetworkPolicy.managed(),
+      );
+    } else {
+      final data = await rootBundle.load('$assets/$file');
+      final local = await File(
+        '${dir.path}/$file',
+      ).writeAsBytes(Uint8List.sublistView(data));
+      source = YlFileSource(local.path);
+    }
+    final session = await player
+        .load(source)
+        .timeout(const Duration(seconds: 14));
+    await session.ready.timeout(const Duration(seconds: 12));
+    await session.play();
+    await session.firstFrame.timeout(const Duration(seconds: 12));
+    await waitFor(() => audio != null);
+    final ids = player.state.audioTracks.map((t) => t.id).toList();
+    final initial = audio!.id;
+    final other = multi ? ids.where((t) => t != initial).single : null;
+    record({
+      'session': session.id.value,
+      'mode': player.state.decoderMode.name,
+      'decoder': player.state.decoderIdentity,
+      'tracks': player.state.audioTracks
+          .map((t) => [t.codec, t.language, t.isSelected])
+          .toList(),
+    });
+    check(
+      player.state.decoderMode.name == 'hardware' &&
+          player.state.decoderIdentity != null,
+      'decoder evidence',
+    );
+    Future<void> choose(String id) async {
+      await session.selectAudioTrack(id).timeout(const Duration(seconds: 5));
+      await waitFor(() => audio?.id == id);
+      record({'track': ids.indexOf(id), 'pos': pos, 'codec': audio?.codec});
+    }
+
+    if (physical) {
+      for (var i = 0; i < 4; i++) {
+        await waitFor(() => pos >= i * 4000);
+        final target = i.isEven ? initial : other!;
+        if (i > 0) await choose(target);
+        await waitFor(() => pos >= i * 4000 + 1700);
+        await marker([0, 2, 1, 3][i]);
+        check(audio?.id == target && pos < i * 4000 + 3600, 'switch phase');
+      }
+    } else {
+      await waitFor(() => pos >= 350);
+      await marker(0);
+      if (multi) await choose(other!);
+      for (final target in [2250, 1250, 0]) {
+        await session.pause();
+        await session.seekTo(Duration(milliseconds: target));
+        await waitFor(
+          () =>
+              player.state.status == YlPlaybackStatus.paused &&
+              (pos - target).abs() <= 300,
+        );
+        await marker(target ~/ 1000, seek: target);
+        check(
+          (pos - target).abs() <= 300 &&
+              player.state.status == YlPlaybackStatus.paused,
+          'paused seek',
+        );
+        if (multi) {
+          check(
+            audio?.id == (target == 2250 ? other : initial),
+            'selection persisted',
+          );
+          if (target == 2250) await choose(initial);
+        }
+      }
+      await session.play();
+      await waitFor(() => pos >= 3300);
+      await marker(3);
+    }
+    await waitFor(() => player.state.status == YlPlaybackStatus.completed);
+    check(
+      player.state.sessionId == session.id &&
+          player.state.failure == null &&
+          audio != null,
+      'complete',
+    );
+    final codes = server?.requests.map((r) => r.statusCode).toList();
+    if (http) check(codes!.any((c) => c == 200 || c == 206), 'loopback');
+    record({
+      'end': pos,
+      'http': codes,
+      'underruns': player.state.metrics.audioUnderruns,
+    });
+    passed = true;
+  } on Object catch (e) {
+    record({
+      'type': e.runtimeType.toString(),
+      'reason': e is StateError ? e.message : null,
+      'code': e is YlPlayerException
+          ? e.failure.code
+          : player.state.failure?.code,
+      'pos': pos,
+      'status': player.state.status.name,
+    });
+  } finally {
+    await player.dispose();
+    await server?.close();
+    await dir.delete(recursive: true);
+    record({'passed': passed});
+  }
+}

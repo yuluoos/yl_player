@@ -1,0 +1,269 @@
+{
+  "mkv-hevc-main10-aac.mkv": {
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "codec_name": "hevc",
+        "profile": "Main 10",
+        "width": 320,
+        "height": 180,
+        "pix_fmt": "yuv420p10le",
+        "r_frame_rate": "24/1"
+      },
+      {
+        "codec_name": "aac",
+        "profile": "LC",
+        "sample_rate": "48000",
+        "channels": 2,
+        "channel_layout": "stereo",
+        "r_frame_rate": "0/0"
+      }
+    ],
+    "format": {
+      "duration": "4.021000"
+    },
+    "rgb": [
+      "fc0000",
+      "00fd00",
+      "0000fd",
+      "fdfdfd"
+    ],
+    "sha256": "8971c412c033e6b4fafdc2703bd1f4b9c7cb3d01bcedecff8eed3daf150d2245"
+  },
+  "webm-vp9-vorbis.webm": {
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "codec_name": "vp9",
+        "profile": "Profile 0",
+        "width": 320,
+        "height": 180,
+        "pix_fmt": "yuv420p",
+        "r_frame_rate": "24/1"
+      },
+      {
+        "codec_name": "vorbis",
+        "sample_rate": "48000",
+        "channels": 2,
+        "channel_layout": "stereo",
+        "r_frame_rate": "0/0"
+      }
+    ],
+    "format": {
+      "duration": "4.021000"
+    },
+    "rgb": [
+      "fe0000",
+      "00fe00",
+      "0000ff",
+      "ffffff"
+    ],
+    "sha256": "aa572f75c3f615e5d4f6d2a9f35d501c4b4dc0b1b0f086733a2b7f27025a624e"
+  },
+  "mkv-avc-ac3-51.mkv": {
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "codec_name": "h264",
+        "profile": "Constrained Baseline",
+        "width": 320,
+        "height": 180,
+        "pix_fmt": "yuv420p",
+        "r_frame_rate": "24/1"
+      },
+      {
+        "codec_name": "ac3",
+        "sample_rate": "48000",
+        "channels": 6,
+        "channel_layout": "5.1(side)",
+        "r_frame_rate": "0/0"
+      }
+    ],
+    "format": {
+      "duration": "4.000000"
+    },
+    "rgb": [
+      "fe0000",
+      "00fe00",
+      "0000ff",
+      "ffffff"
+    ],
+    "sha256": "18195270c5a74b210131e9b1242ba87ab22de60de185c6443751b1aec39672a3"
+  },
+  "mkv-avc-dts.mkv": {
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "codec_name": "h264",
+        "profile": "Constrained Baseline",
+        "width": 320,
+        "height": 180,
+        "pix_fmt": "yuv420p",
+        "r_frame_rate": "24/1"
+      },
+      {
+        "codec_name": "dts",
+        "profile": "DTS",
+        "sample_rate": "48000",
+        "channels": 2,
+        "channel_layout": "stereo",
+        "r_frame_rate": "0/0"
+      }
+    ],
+    "format": {
+      "duration": "4.000000"
+    },
+    "rgb": [
+      "fe0000",
+      "00fe00",
+      "0000ff",
+      "ffffff"
+    ],
+    "sha256": "8652de28fefeda796833f65618c152f3fdb70fecc51cf6bf7d8d4b5b68a9ed83"
+  },
+  "mkv-avc-aac-opus.mkv": {
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "codec_name": "h264",
+        "profile": "Constrained Baseline",
+        "width": 320,
+        "height": 180,
+        "pix_fmt": "yuv420p",
+        "r_frame_rate": "24/1"
+      },
+      {
+        "codec_name": "aac",
+        "profile": "LC",
+        "sample_rate": "48000",
+        "channels": 2,
+        "channel_layout": "stereo",
+        "r_frame_rate": "0/0"
+      },
+      {
+        "codec_name": "opus",
+        "sample_rate": "48000",
+        "channels": 2,
+        "channel_layout": "stereo",
+        "r_frame_rate": "0/0"
+      }
+    ],
+    "format": {
+      "duration": "4.052000"
+    },
+    "rgb": [
+      "fe0000",
+      "00fe00",
+      "0000ff",
+      "ffffff"
+    ],
+    "sha256": "53bc74fc5d97ea101d04855ff343ad21e64b6a82e74bf206398b5943fcf521ed"
+  },
+  "mkv-avc-aac-vorbis.mkv": {
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "codec_name": "h264",
+        "profile": "Constrained Baseline",
+        "width": 320,
+        "height": 180,
+        "pix_fmt": "yuv420p",
+        "r_frame_rate": "24/1"
+      },
+      {
+        "codec_name": "aac",
+        "profile": "LC",
+        "sample_rate": "48000",
+        "channels": 2,
+        "channel_layout": "stereo",
+        "r_frame_rate": "0/0"
+      },
+      {
+        "codec_name": "vorbis",
+        "sample_rate": "48000",
+        "channels": 2,
+        "channel_layout": "stereo",
+        "r_frame_rate": "0/0"
+      }
+    ],
+    "format": {
+      "duration": "4.025000"
+    },
+    "rgb": [
+      "fe0000",
+      "00fe00",
+      "0000ff",
+      "ffffff"
+    ],
+    "sha256": "48121baff4434e13e90dd369affdd076fe3eef43a0ea641f677747a1f2168f87"
+  },
+  "output.mkv": {
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "codec_name": "h264",
+        "profile": "High",
+        "width": 640,
+        "height": 360,
+        "pix_fmt": "yuv420p",
+        "r_frame_rate": "24/1"
+      },
+      {
+        "codec_name": "aac",
+        "profile": "LC",
+        "sample_rate": "48000",
+        "channels": 1,
+        "channel_layout": "mono",
+        "r_frame_rate": "0/0",
+        "positiveZeroCrossings": [
+          425,
+          424,
+          425,
+          424
+        ]
+      },
+      {
+        "codec_name": "opus",
+        "sample_rate": "48000",
+        "channels": 1,
+        "channel_layout": "mono",
+        "r_frame_rate": "0/0",
+        "positiveZeroCrossings": [
+          1099,
+          1099,
+          1099,
+          1099
+        ]
+      }
+    ],
+    "format": {
+      "duration": "16.021000"
+    },
+    "rgb": [
+      "fe0000",
+      "fe0000",
+      "fe0000",
+      "fe0000",
+      "0000ff",
+      "0000ff",
+      "0000ff",
+      "0000ff",
+      "00ff01",
+      "00ff01",
+      "00ff01",
+      "00ff01",
+      "ffffff",
+      "ffffff",
+      "ffffff",
+      "ffffff"
+    ],
+    "sha256": "607ec1678bb1900af509e3a597c8e0e6e71ece60ba313584582fac7b16c371bf"
+  }
+}

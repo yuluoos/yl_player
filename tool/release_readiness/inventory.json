@@ -5243,11 +5243,6 @@
       "sha256": "ecae036e432e0e149772752406c9f087d022a79246e54f8d4f390e4646201c71",
       "kind": "report"
     },
-    "android-av1-joins-1224": {
-      "path": "docs/superpowers/reports/2026-12-24-android-av1-joins.md",
-      "sha256": "58ece09a512d6017c386c5fbd93e76bb0b003475ad3afe96900eed80b2aad2fa",
-      "kind": "report"
-    },
     "android-cap-abr-unified-1228": {
       "path": "docs/superpowers/reports/evidence/2026-12-28-android-abr-unified/acceptance/android-cap-abr.json",
       "sha256": "53c8e6dd378e4e8519324ac972f59cbf2d65a69f3c590a74993f2d82eb335a45",
@@ -5666,6 +5661,11 @@
     "android-cap-decode-pixel-1228": {
       "path": "docs/superpowers/reports/evidence/2026-12-28-android-pixel-decode/android-cap-decode.json",
       "sha256": "1486f2999c0ae2f2537338a257c5b3fd3366ed1d509b42cb55d7322a68d4fe57",
+      "kind": "acceptance"
+    },
+    "android-cap-format-pixel-1228": {
+      "path": "docs/superpowers/reports/evidence/2026-12-28-android-pixel-format/android-cap-format.json",
+      "sha256": "8f0143cd9976874cfcc91ce96b28bd0a8a41a89ea148c5cbd34eab36f76df030",
       "kind": "acceptance"
     }
   },
@@ -6088,8 +6088,8 @@
     {
       "requirement": "CAP-FORMAT",
       "platform": "android",
-      "implementation": "partial",
-      "verification": "not_run",
+      "implementation": "implemented",
+      "verification": "passed",
       "evidence": [
         "p03",
         "android-mitv-format-matrix-20261122",
@@ -6105,15 +6105,15 @@
         "android-avc-gap-1223",
         "android-av1-end-1224",
         "android-six-1224",
-        "android-av1-joins-1224",
         "android-mitv-format-1225",
         "android-mitv-vod-1226",
         "android-mitv-hlsseek-1226",
         "android-mitv-gop-1226",
-        "android-oppo-refill-tail-1228"
+        "android-oppo-refill-tail-1228",
+        "android-cap-format-pixel-1228"
       ],
-      "acceptance": null,
-      "nextAction": "verify-additional-device-profiles-and-physical-av-output"
+      "acceptance": "android-cap-format-pixel-1228",
+      "nextAction": "retain-source-bound-acceptance"
     },
     {
       "requirement": "CAP-FORMAT",

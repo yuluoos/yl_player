@@ -1,0 +1,93 @@
+{
+  "initialThermal": 0,
+  "records": [
+    {
+      "ms": 0,
+      "case": "listen-output.mkv",
+      "volume": 0.25
+    },
+    {
+      "ms": 248,
+      "session": "a1-s1",
+      "mode": "hardware",
+      "decoder": "c2.exynos.h264.decoder",
+      "tracks": [
+        [
+          "mp4a.40.2",
+          "en",
+          true
+        ],
+        [
+          "audio/opus",
+          "fr",
+          false
+        ]
+      ]
+    },
+    {
+      "ms": 2595,
+      "marker": 0,
+      "rgb": 16711680,
+      "pos": 1802,
+      "seek": null,
+      "codec": "mp4a.40.2",
+      "waitMs": 29
+    },
+    {
+      "ms": 5159,
+      "track": 1,
+      "pos": 4206,
+      "codec": "audio/opus"
+    },
+    {
+      "ms": 7357,
+      "marker": 2,
+      "rgb": 255,
+      "pos": 5915,
+      "seek": null,
+      "codec": "audio/opus",
+      "waitMs": 5
+    },
+    {
+      "ms": 9685,
+      "track": 0,
+      "pos": 8242,
+      "codec": "mp4a.40.2"
+    },
+    {
+      "ms": 11626,
+      "marker": 1,
+      "rgb": 65281,
+      "pos": 9726,
+      "seek": null,
+      "codec": "mp4a.40.2",
+      "waitMs": 5
+    },
+    {
+      "ms": 14194,
+      "track": 1,
+      "pos": 12275,
+      "codec": "audio/opus"
+    },
+    {
+      "ms": 16154,
+      "marker": 3,
+      "rgb": 16777215,
+      "pos": 13731,
+      "seek": null,
+      "codec": "audio/opus",
+      "waitMs": 6
+    },
+    {
+      "ms": 18456,
+      "end": 16024,
+      "http": null,
+      "underruns": 0
+    },
+    {
+      "ms": 18510,
+      "passed": true
+    }
+  ],
+  "routes": []
+}

@@ -1,0 +1,176 @@
+{
+  "file-mkv-avc-aac-opus.mkv": {
+    "passed": true,
+    "decoder": "c2.exynos.h264.decoder",
+    "markers": 5,
+    "switches": [
+      1,
+      0
+    ],
+    "finalMs": 4052,
+    "underruns": 0,
+    "maxMarkerWaitMs": 51
+  },
+  "file-mkv-avc-aac-vorbis.mkv": {
+    "passed": true,
+    "decoder": "c2.exynos.h264.decoder",
+    "markers": 5,
+    "switches": [
+      1,
+      0
+    ],
+    "finalMs": 4037,
+    "underruns": 0,
+    "maxMarkerWaitMs": 50
+  },
+  "file-mkv-avc-ac3-51.mkv": {
+    "passed": true,
+    "decoder": "c2.exynos.h264.decoder",
+    "markers": 5,
+    "switches": [],
+    "finalMs": 4001,
+    "underruns": 0,
+    "maxMarkerWaitMs": 51
+  },
+  "file-mkv-avc-dts.mkv": {
+    "passed": true,
+    "decoder": "c2.exynos.h264.decoder",
+    "markers": 5,
+    "switches": [],
+    "finalMs": 4000,
+    "underruns": null,
+    "maxMarkerWaitMs": 51
+  },
+  "file-mkv-hevc-main10-aac.mkv": {
+    "passed": true,
+    "decoder": "c2.exynos.hevc.decoder",
+    "markers": 5,
+    "switches": [],
+    "finalMs": 4034,
+    "underruns": 0,
+    "maxMarkerWaitMs": 49
+  },
+  "file-webm-vp9-vorbis.webm": {
+    "passed": true,
+    "decoder": "c2.exynos.vp9.decoder",
+    "markers": 5,
+    "switches": [],
+    "finalMs": 4040,
+    "underruns": 0,
+    "maxMarkerWaitMs": 49
+  },
+  "http-mkv-avc-aac-opus.mkv": {
+    "passed": true,
+    "decoder": "c2.exynos.h264.decoder",
+    "markers": 5,
+    "switches": [
+      1,
+      0
+    ],
+    "finalMs": 4055,
+    "underruns": 0,
+    "maxMarkerWaitMs": 94
+  },
+  "http-mkv-avc-aac-vorbis.mkv": {
+    "passed": true,
+    "decoder": "c2.exynos.h264.decoder",
+    "markers": 5,
+    "switches": [
+      1,
+      0
+    ],
+    "finalMs": 4031,
+    "underruns": 0,
+    "maxMarkerWaitMs": 93
+  },
+  "http-mkv-avc-ac3-51.mkv": {
+    "passed": true,
+    "decoder": "c2.exynos.h264.decoder",
+    "markers": 5,
+    "switches": [],
+    "finalMs": 4009,
+    "underruns": 0,
+    "maxMarkerWaitMs": 50
+  },
+  "http-mkv-avc-dts.mkv": {
+    "passed": true,
+    "decoder": "c2.exynos.h264.decoder",
+    "markers": 5,
+    "switches": [],
+    "finalMs": 4000,
+    "underruns": null,
+    "maxMarkerWaitMs": 51
+  },
+  "http-mkv-hevc-main10-aac.mkv": {
+    "passed": true,
+    "decoder": "c2.exynos.hevc.decoder",
+    "markers": 5,
+    "switches": [],
+    "finalMs": 4031,
+    "underruns": 0,
+    "maxMarkerWaitMs": 96
+  },
+  "http-output.mkv": {
+    "passed": true,
+    "decoder": "c2.exynos.h264.decoder",
+    "markers": 4,
+    "switches": [
+      1,
+      0,
+      1
+    ],
+    "finalMs": 16028,
+    "underruns": 0,
+    "systemMediaRoute": "speaker(2)",
+    "maxMarkerWaitMs": 33
+  },
+  "http-webm-vp9-vorbis.webm": {
+    "passed": true,
+    "decoder": "c2.exynos.vp9.decoder",
+    "markers": 5,
+    "switches": [],
+    "finalMs": 4038,
+    "underruns": 0,
+    "maxMarkerWaitMs": 50
+  },
+  "listen-output.mkv": {
+    "passed": true,
+    "decoder": "c2.exynos.h264.decoder",
+    "markers": 4,
+    "switches": [
+      1,
+      0,
+      1
+    ],
+    "finalMs": 16024,
+    "underruns": 0,
+    "systemMediaRoute": "bt_a2dp(80)",
+    "maxMarkerWaitMs": 39
+  },
+  "visual-output.mkv": {
+    "passed": true,
+    "decoder": "c2.exynos.h264.decoder",
+    "markers": 4,
+    "switches": [
+      1,
+      0,
+      1
+    ],
+    "finalMs": 16028,
+    "underruns": 0,
+    "maxMarkerWaitMs": 36
+  },
+  "pitch-output.mkv": {
+    "passed": true,
+    "decoder": "c2.exynos.h264.decoder",
+    "markers": 4,
+    "switches": [
+      1,
+      0,
+      1
+    ],
+    "finalMs": 16024,
+    "underruns": 0,
+    "maxMarkerWaitMs": 29
+  }
+}
