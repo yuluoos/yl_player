@@ -57,6 +57,40 @@ class YlVideoHandoffTest {
         period.selectTracks(arrayOf(adaptive, audio), BooleanArray(2), streams, BooleanArray(2), 0L)
     }
 
+    @Test fun hlsCompletedFinalChunkSkipsOnlyRedundantAdaptation() {
+        val period = YlHlsSwitchPeriod(child, 4_000_000L) { revision }
+        start(period)
+        val video = checkNotNull(child.primary)
+        val high = group.getFormat(1)
+        `when`(adaptive.selectedFormat).thenReturn(high)
+        `when`(adaptive.selectionReason).thenReturn(C.SELECTION_REASON_ADAPTIVE)
+        val source = mock(DataSource::class.java)
+        val spec = mock(DataSpec::class.java)
+        var complete = true
+        fun chunk(end: Long) = object : MediaChunk(source, spec, high, C.SELECTION_REASON_ADAPTIVE, null,
+            end - 1_000_000L, end, 3L, null) {
+            override fun isLoadCompleted() = complete
+            override fun load() = Unit
+            override fun cancelLoad() = Unit
+        }
+        val next = emptyArray<androidx.media3.exoplayer.source.chunk.MediaChunkIterator>()
+        fun update(end: Long) {
+            val queue = listOf(chunk(end))
+            video.updateSelectedTrack(0L, 0L, C.TIME_UNSET, queue, next)
+        }
+        mockStatic(android.os.SystemClock::class.java).use {
+            update(4_000_000L)
+            verify(adaptive, never()).updateSelectedTrack(anyLong(), anyLong(), anyLong(), anyList(), any())
+            update(3_000_000L)
+            complete = false
+            update(4_000_000L)
+            complete = true
+            `when`(adaptive.isTrackExcluded(0, 0L)).thenReturn(true)
+            update(4_000_000L)
+            verify(adaptive, times(3)).updateSelectedTrack(anyLong(), anyLong(), anyLong(), anyList(), any())
+        }
+    }
+
     @Test fun `HLS reuses the primary stream but cannot select the queued high tier`() {
         val period = YlHlsSwitchPeriod(child) { revision }
         start(period)

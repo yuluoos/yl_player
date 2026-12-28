@@ -12,6 +12,21 @@ class YlAdaptiveLoadControlTest {
         targetBufferBytes = 24 * MIB,
     )
 
+    @Test fun coordinatedVodRequiresQualifiedDeviceAndDefaultManagedReserve() {
+        val oppo = YlAndroidDecodeProfiles.FIRMWARE
+        val managed = YlAdaptiveVodReserve.MANAGED_RETRY
+        assertTrue(coordinateManagedVod(false, oppo, managed, false))
+        assertTrue(coordinateManagedVod(true, null, managed, false))
+        assertFalse(coordinateManagedVod(false, null, managed, false))
+        assertFalse(coordinateManagedVod(false, "$oppo-other", managed, false))
+        for (tv in listOf(true, false)) {
+            assertFalse(coordinateManagedVod(tv, oppo, managed, true))
+            for (reserve in YlAdaptiveVodReserve.entries.filterNot { it == managed }) {
+                assertFalse(coordinateManagedVod(tv, oppo, reserve, false))
+            }
+        }
+    }
+
     @Test
     fun `pinned Media3 prepare callback is implemented without changing adaptive profile`() {
         val control = YlAdaptiveLoadControl(profile)

@@ -1,0 +1,108 @@
+{
+  "base": "8c16d53fe9edb38856b19a3618d3ec993780abae",
+  "model": "CPH2065",
+  "sdk": 31,
+  "abi": "arm64-v8a",
+  "packages": {
+    "phonebase": {
+      "apk": "7a52f1c504d3ac64572af24eebd1456eaebec59cb1d8c396c1794a6cb2d99f04",
+      "classes.dex": "aef334c3b50e54b84e23d4477cad80abafad0c35383ddebf079279759fa0d78c",
+      "classes2.dex": "ad6c02193fca6e1382cdd1260530a4356f291653a2331935d2da592c3c177a90",
+      "classes3.dex": "9ca2ade39ec83d6c5c7ca545e0a4493e31fe405dbe4d0374f451891497998ea3",
+      "classes4.dex": "741254591946a3298da90056466e20053b91cd321ae96fe0381a1cc649dc59ea",
+      "classes5.dex": "4bc0394333a7fd6e7c7165fcd0a95d5cc8145f9aacaddf980a560f09971bdad0",
+      "classes6.dex": "3deb8c4c526bd74bdf6e8c52a4c8b93dfbeb2b66046b931a7e7b532b096a5a4d",
+      "classes7.dex": "2fc66b590b8e9aba67d13c62db7dce8e88abf3b07378334384719df824977925",
+      "classes8.dex": "0c07386b2326c614d8589bc54750a45ece843ea8e36c8b9df78d7e53a868d2be",
+      "lib/arm64-v8a/libyl_player_ffmpeg.so": "5b8e095c8cfa5b563885767acbdfc1af1f6059f57ed4ee5de70586b0da43fb2a",
+      "assets/format_matrix/ps-avc-mp3.mpg": "5e5ed0185f7cf102a89aaaad21f2b110342f6268c2fe067619213a9a76de5f26"
+    },
+    "fixed": {
+      "apk": "05ee4f00ee749265be00091269eb010425ecdc3c9d83f01da4deb2a33e728b22",
+      "classes.dex": "aef334c3b50e54b84e23d4477cad80abafad0c35383ddebf079279759fa0d78c",
+      "classes2.dex": "ad6c02193fca6e1382cdd1260530a4356f291653a2331935d2da592c3c177a90",
+      "classes3.dex": "9ca2ade39ec83d6c5c7ca545e0a4493e31fe405dbe4d0374f451891497998ea3",
+      "classes5.dex": "4bc0394333a7fd6e7c7165fcd0a95d5cc8145f9aacaddf980a560f09971bdad0",
+      "classes6.dex": "3deb8c4c526bd74bdf6e8c52a4c8b93dfbeb2b66046b931a7e7b532b096a5a4d",
+      "classes7.dex": "2fc66b590b8e9aba67d13c62db7dce8e88abf3b07378334384719df824977925",
+      "classes8.dex": "0c07386b2326c614d8589bc54750a45ece843ea8e36c8b9df78d7e53a868d2be",
+      "lib/arm64-v8a/libyl_player_ffmpeg.so": "5b8e095c8cfa5b563885767acbdfc1af1f6059f57ed4ee5de70586b0da43fb2a",
+      "assets/format_matrix/ps-avc-mp3.mpg": "5e5ed0185f7cf102a89aaaad21f2b110342f6268c2fe067619213a9a76de5f26",
+      "classes4.dex": "8489314c33dc8ac4fc6832b6e79de45aabcce9ce4ad6bea92e253af8759eba04"
+    },
+    "abr": {
+      "apk": "82672a8f55c93e03ce10451e6bc52a45f1f7111f3e78e09c772c106c8d6715d8",
+      "classes.dex": "2509faace12e223c5b07a976b389fb3eea56f04336695f042f2949249301e2c4",
+      "lib/arm64-v8a/libapp.so": "c750b663134c38fcfff89178f11e90fced13332bdd3060e73b5d0eef88e75653",
+      "lib/arm64-v8a/libflutter.so": "897269cb58e4ae58e67be458235a15180eee37dd8a0fd648bfc095798bf1a005",
+      "lib/arm64-v8a/libyl_player_ffmpeg.so": "5b8e095c8cfa5b563885767acbdfc1af1f6059f57ed4ee5de70586b0da43fb2a"
+    },
+    "paired": {
+      "apk": "d23893ba9b723adccaf2d70316b6c3c5a0dc37321e630c50f4e169109900b0ce",
+      "classes.dex": "f64a13c15d6e983a3b87bdf9744ada42133f84d18f88fdc83eb27c1f5fc7f850",
+      "lib/arm64-v8a/libapp.so": "c750b663134c38fcfff89178f11e90fced13332bdd3060e73b5d0eef88e75653",
+      "lib/arm64-v8a/libflutter.so": "897269cb58e4ae58e67be458235a15180eee37dd8a0fd648bfc095798bf1a005",
+      "lib/arm64-v8a/libyl_player_ffmpeg.so": "5b8e095c8cfa5b563885767acbdfc1af1f6059f57ed4ee5de70586b0da43fb2a"
+    },
+    "finalhls": {
+      "apk": "51cfaf899bdb3e0d9fa1657b51c07b1b32e7655e03ff942eaecdf26983d4c76d",
+      "classes.dex": "a5d9550f77ae94a7b7dded4f150d008fec08da02021317f1e7ff6281e7dccae6",
+      "lib/arm64-v8a/libapp.so": "c750b663134c38fcfff89178f11e90fced13332bdd3060e73b5d0eef88e75653",
+      "lib/arm64-v8a/libflutter.so": "897269cb58e4ae58e67be458235a15180eee37dd8a0fd648bfc095798bf1a005",
+      "lib/arm64-v8a/libyl_player_ffmpeg.so": "5b8e095c8cfa5b563885767acbdfc1af1f6059f57ed4ee5de70586b0da43fb2a"
+    }
+  },
+  "sourceSha256": {
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlHlsVideoHandoff.kt": "30998e4bee018c193173ae2c8e6e08176710cc9bfa91d2a3769fc4ebd68dabea",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3Core.kt": "0e7b6a5f5b2c6735d3a79c27f3079229049f798959cbaf7fd2b8d8b109999bcd",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlNativeFallbackEngine.kt": "5ec76f6ef1ab66360256a33e52e5dbc7d649c20ec93f45aab74bc81223a44859",
+    "packages/yl_player_android/android/src/androidTest/kotlin/dev/ylplayer/yl_player_android/YlFormatDecodeInstrumentedTest.kt": "7b99b8602d4fec34ab4d3d87ecbe5ac536550224ce3c4305272a1f8eece18857",
+    "tool/decoder_probe/android_budget/release_scenarios.dart.template": "8eb3d5b4144ea9f46574c61f9b91f8ea7a419d57f8bf6bb444d87d31432ba58c",
+    "tool/decoder_probe/android_budget/verify_refill.py": "6e43fd17715f4da74d1300c40257befff1ed54d4d2700e85104de271e8b84ac6",
+    "tool/playback_network/android_refill_diagnostics.json": "a2d9eb8b86f82db918e033eb04ba370693893045bf84c921014845490cec2520"
+  },
+  "previousReports": {
+    "2026-12-26-android-mitv-dash-identity.md": "de32e8db9a76f6bbea9475b254a667d75a023920bac3581c98b586088e2fa5ca",
+    "2026-12-26-android-mitv-software-preview.md": "56c79a67b58593c798fcedd2bc32a821376c54a05f6e8cf5062796c35a678c4b"
+  },
+  "controlledSoftware": {
+    "phonebase": {
+      "absentBefore": true,
+      "absentAfter": true,
+      "runner": [
+        "INSTRUMENTATION_STATUS: test=softwarePlayingSeekInsideLastFrame",
+        "INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: end=COMPLETED pts=[] errors=[] expected:<1> but was:<0>",
+        "INSTRUMENTATION_STATUS: test=softwarePlayingSeekInsideLastFrame",
+        "INSTRUMENTATION_STATUS: test=softwarePausedSeekInsideLastFrame",
+        "INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: target=3999 position=3999 status=PAUSED pixel=null pts=[] errors=[]",
+        "INSTRUMENTATION_STATUS: test=softwarePausedSeekInsideLastFrame",
+        "Tests run: 2,  Failures: 2"
+      ],
+      "samples": [
+        "target=250 position=250 status=PAUSED pixel=[239, 13, 14] pts=[273022] errors=[]",
+        "end=COMPLETED pts=[] errors=[]",
+        "target=250 position=250 status=PAUSED pixel=[239, 13, 14] pts=[273022] errors=[]",
+        "target=3999 position=3999 status=PAUSED pixel=null pts=[] errors=[]"
+      ]
+    },
+    "fixed": {
+      "absentBefore": true,
+      "absentAfter": true,
+      "runner": [
+        "INSTRUMENTATION_STATUS: test=softwarePlayingSeekInsideLastFrame",
+        "INSTRUMENTATION_STATUS: test=softwarePlayingSeekInsideLastFrame",
+        "INSTRUMENTATION_STATUS: test=softwarePausedSeekInsideLastFrame",
+        "INSTRUMENTATION_STATUS: test=softwarePausedSeekInsideLastFrame",
+        "OK (2 tests)"
+      ],
+      "samples": [
+        "target=250 position=250 status=PAUSED pixel=[239, 13, 14] pts=[273022] errors=[]",
+        "end=COMPLETED pts=[3981356] errors=[]",
+        "target=250 position=250 status=PAUSED pixel=[239, 13, 14] pts=[273022] errors=[]",
+        "target=3999 position=3999 status=PAUSED pixel=[236, 235, 236] pts=[3981356] errors=[]",
+        "end=COMPLETED pts=[3981356] errors=[]"
+      ]
+    }
+  },
+  "observationsSha256": "f65178f6d82dfaffd4a3e1ea5febb5671c137f6daa440e48118668cb97315a5a"
+}

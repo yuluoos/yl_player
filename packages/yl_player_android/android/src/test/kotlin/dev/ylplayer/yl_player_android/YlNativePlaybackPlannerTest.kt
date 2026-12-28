@@ -319,6 +319,34 @@ class YlNativePlaybackPlannerTest {
         )
     }
 
+    @Test fun softwareTailUsesLastPresentationTimeOnlyOnce() {
+        val seek = YlSoftwareSeekTail(3_999_000)
+        val last = YlNativePacket(0, byteArrayOf(), 3_981_356, 3_900_000, 41_667, false)
+        seek.observe(last)
+        seek.observe(last.copy(presentationTimeUs = 3_939_689))
+        assertFalse(seek.readingVideoOnly)
+        assertEquals(last.presentationTimeUs, seek.takeAtEnd(presented = false, pending = 0))
+        assertTrue(seek.readingVideoOnly)
+        seek.observe(last)
+        assertNull(seek.takeAtEnd(presented = false, pending = 0))
+    }
+
+    @Test fun softwareTailDoesNotReplaceDelayedOutputOrBridgeGaps() {
+        fun candidate(pts: Long, duration: Long = 41_667, pending: Int = 0, presented: Boolean = false): Long? {
+            val seek = YlSoftwareSeekTail(1_000_000)
+            seek.observe(YlNativePacket(0, byteArrayOf(), pts, 900_000, duration, false))
+            return seek.takeAtEnd(presented, pending)
+        }
+        assertNull(candidate(980_000, pending = 1))
+        assertNull(candidate(980_000, presented = true))
+        assertNull(candidate(980_000, duration = 0))
+        assertNull(candidate(Long.MIN_VALUE))
+        assertNull(candidate(1_000_000))
+        assertNull(candidate(1_020_000))
+        assertNull(candidate(958_332))
+        assertEquals(958_333L, candidate(958_333))
+    }
+
     @Test
     fun `software video pacing uses decoded frame time instead of reordered packet time`() {
         val rendered = mutableListOf<Long>()

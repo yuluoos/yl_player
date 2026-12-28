@@ -73,6 +73,7 @@ internal class YlNativeFallbackEngine(
     private var readyAtMs = 0L
     private val selectedAudioIndex get() = audio?.index ?: -1
     private var playbackGeneration = 0L
+    private var softwareTail: YlSoftwareSeekTail? = null
     private var previewDeadlineMs: Long? = null
     private var waitingForResumeKeyFrame = false
     private var initialPositionApplied = false
@@ -401,10 +402,16 @@ internal class YlNativeFallbackEngine(
                     }
                     val packet = if (videoInputEnded) null else requireSession().readPacket()
                     if (packet == null) {
-                        if ((paceAv1Output || preview) && !videoInputEnded) {
+                        if (softwareVideoFrames != null && !videoInputEnded) {
+                            // Check delayed pictures before retrying a seek inside
+                            // the last frame. Never rewind the public or PCM clock.
+                            softwareVideoFrames.finish()
+                            val candidate = softwareTail?.takeAtEnd(firstFrame, softwareVideoFrames.bufferedCount)
+                            if (candidate != null && seekNative(requireSession(), candidate)) continue
                             videoInputEnded = true
-                            // The target can be a delayed frame released only at EOF.
-                            softwareVideoFrames?.finish()
+                            if (preview) continue
+                        } else if ((paceAv1Output || preview) && !videoInputEnded) {
+                            videoInputEnded = true
                             lastProgressMs = SystemClock.elapsedRealtime()
                             continue
                         }
@@ -416,7 +423,6 @@ internal class YlNativeFallbackEngine(
                         if (generation != playbackGeneration || closed) continue
                         if (!paceAv1Output) platformVideo?.let { markFirstFrame(if (it.finish()) 1 else 0) }
                         softwareVideoFrames?.let { frames ->
-                            if (!videoInputEnded) frames.finish()
                             while (frames.bufferedCount > 0 && playing && generation == playbackGeneration) renderSoftwareWhenDue(frames, generation)
                         }
                         while (playing && !closed && generation == playbackGeneration && audioOutput?.hasQueuedPlayback == true) {
@@ -430,6 +436,8 @@ internal class YlNativeFallbackEngine(
                     }
                     try { when (packet.streamIndex) {
                         selectedAudioIndex -> {
+                            // The first pass already supplied all audio through EOF.
+                            if (softwareTail?.readingVideoOnly == true) continue
                             val afterTail = !paceAv1Output && presentation?.tail == true
                             val programmeUs = if (video != null) currentPositionUs() else null
                             // A final old audio packet can be interleaved after a
@@ -483,6 +491,7 @@ internal class YlNativeFallbackEngine(
                                     renderSoftwareWhenDue(softwareVideoFrames, generation)
                                 }
                                 if (generation != playbackGeneration || closed) continue
+                                if (!firstFrame) softwareTail?.observe(packet)
                                 softwareVideoFrames.decode(packet)
                                 if (!preview) markFirstFrame(softwareVideoFrames.renderDue(currentPositionUs()))
                             } else {
@@ -628,6 +637,8 @@ internal class YlNativeFallbackEngine(
     }
     private fun resetOutputTimeline(targetUs: Long, flushHardware: Boolean = true) {
         previewDeadlineMs = null
+        softwareTail = if (targetUs > 0 && videoPath == YlNativeVideoPath.SOFTWARE &&
+            !isLive && requireSession().mediaInfo.seekable) YlSoftwareSeekTail(targetUs) else null
         presentationClock?.reset()
         if (flushHardware) platformVideo?.let { decoder ->
             val info = requireSession().mediaInfo
@@ -797,6 +808,7 @@ internal class YlNativeFallbackEngine(
                 resetOutputTimeline(targetUs)
                 if (!playing) startPausedPreview()
             } else {
+                softwareTail = null
                 playbackGeneration++
                 waitingForResumeKeyFrame = true
                 previewDeadlineMs = null
@@ -904,5 +916,29 @@ internal class YlNativeFallbackEngine(
         private const val MAX_SOFTWARE_VIDEO_FRAMES = 30
         private val supportedAudio = setOf(YlNativeCodec.AAC, YlNativeCodec.MP3, YlNativeCodec.AC3,
             YlNativeCodec.EAC3, YlNativeCodec.DTS, YlNativeCodec.FLAC, YlNativeCodec.OPUS, YlNativeCodec.VORBIS)
+    }
+}
+
+/** Native software decoding suppresses all preroll. Keep only a timestamp,
+ * never a packet, so an empty drain can recover the frame covering the seek. */
+internal class YlSoftwareSeekTail(private val targetUs: Long) {
+    private var lastPtsUs = -1L
+    private var durationUs = 0L
+    var readingVideoOnly = false
+        private set
+
+    fun observe(packet: YlNativePacket) {
+        // Decode order may differ from presentation order.
+        if (!readingVideoOnly && packet.presentationTimeUs > lastPtsUs) {
+            lastPtsUs = packet.presentationTimeUs
+            durationUs = packet.durationUs
+        }
+    }
+
+    fun takeAtEnd(presented: Boolean, pending: Int): Long? {
+        if (readingVideoOnly || presented || pending != 0 || lastPtsUs < 0 ||
+            lastPtsUs >= targetUs || targetUs - lastPtsUs > durationUs) return null
+        readingVideoOnly = true
+        return lastPtsUs
     }
 }

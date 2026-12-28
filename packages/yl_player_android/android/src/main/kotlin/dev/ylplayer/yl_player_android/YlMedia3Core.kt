@@ -32,6 +32,16 @@ private val miTvPausedSeekDecoders = setOf(
     "OMX.MS.AVC.Decoder", "OMX.MS.HEVC.Decoder", "OMX.MS.VP9.Decoder", "OMX.MS.AV1.Decoder",
 )
 
+// Keep the paired loaders and the handoff of already buffered media under
+// one switch. Qualifying a phone here does not enable TV renderer workarounds.
+internal fun coordinateManagedVod(
+    legacyMiTv: Boolean,
+    fingerprint: String?,
+    reserve: YlAdaptiveVodReserve,
+    explicitMinimum: Boolean,
+): Boolean = !explicitMinimum && reserve == YlAdaptiveVodReserve.MANAGED_RETRY &&
+    (legacyMiTv || fingerprint == YlAndroidDecodeProfiles.FIRMWARE)
+
 // On this TV, enabling tunneling when the public Surface arrives can
 // discard the prepared HLS queues and request both first segments again.
 // Keep the existing renderer mode for confirmed adaptive VOD only.
@@ -149,16 +159,17 @@ internal class YlMedia3Core(
     private val reserve = adaptiveVodReserve(
         sourceClass, source.intent, dashAudio, configuration.bufferRequest(), managedNetwork, protectedDrm != null,
     )
-    private val fastTvVod = legacyMiTv && reserve == YlAdaptiveVodReserve.MANAGED_RETRY &&
-        configuration.minBufferMs == null
+    private val coordinatedVod = coordinateManagedVod(
+        legacyMiTv, Build.FINGERPRINT, reserve, configuration.minBufferMs != null,
+    )
     // A stale shared estimate can cost several video
     // segments across a DASH Period boundary. Observe transfers from startup
     // but use the short window for confirmed DASH VOD at 1x or faster.
     private val staticVodMeter = if ((sourceClass == YlSourceClass.HLS_LIVE &&
         source.intent == AndroidStreamIntent.AUTOMATIC && reserve != YlAdaptiveVodReserve.NONE) ||
-        (dashAudio && fastTvVod)) {
+        (dashAudio && coordinatedVod)) {
         val vod = createVodMeter(context)
-        val startup = if (fastTvVod && !dashAudio) {
+        val startup = if (coordinatedVod && !dashAudio) {
             YlHlsStartupBandwidth(vod).also { vod.addEventListener(handler, it) }
         } else null
         YlStaticVodMeter(DefaultBandwidthMeter.getSingletonInstance(context), vod,
@@ -174,13 +185,13 @@ internal class YlMedia3Core(
         backBufferDurationUs = if (useMiTvPlatformRate) 2_000_000L else 0L,
         adaptiveVodReserve = reserve,
         explicitMinBuffer = configuration.minBufferMs != null,
-        fastRetryHeadroom = fastTvVod,
+        fastRetryHeadroom = coordinatedVod,
         hls = sourceClass == YlSourceClass.HLS_LIVE && !dashAudio,
     )
     private val trackSelector = YlFixedVideoTrackSelector(context, loadControl)
     private val sourceFactory = YlMediaSourceFactory(source, configuration.network, protectedDrm, networkBytes, dashDecoderSizing) { retry ->
         val occurredAtMs = SystemClock.elapsedRealtime()
-        if (fastTvVod && retry.failure.kind == YlFailureKind.NETWORK_CONNECTION_LOST) {
+        if (coordinatedVod && retry.failure.kind == YlFailureKind.NETWORK_CONNECTION_LOST) {
             loadControl.onConnectionLost(occurredAtMs)
         }
         handler.post { if (!disposed && !stopped) recordRetry(retry.index, retry.delayMs, occurredAtMs, retry.failure) }
@@ -798,7 +809,7 @@ internal class YlMedia3Core(
                 .setMinPlaybackSpeed(1f).setMaxPlaybackSpeed(1f).build())
             .build()
 
-        val pairedLoaders = if (fastTvVod) YlPairedLoaderFactory(
+        val pairedLoaders = if (coordinatedVod) YlPairedLoaderFactory(
             automaticLow = { if (dashAudio) loadControl.coordinateDashLowest else loadControl.coordinateHlsLowest },
         ) { loadControl.coordinateLowest } else null
         val mediaSource = sourceFactory.create(context, mediaItem, limitProgressiveReadAhead = useMiTvPlatformRate,
@@ -876,8 +887,8 @@ internal class YlMedia3Core(
             ),
         )
         val playbackSource = when {
-            fastTvVod && mediaSource is HlsMediaSource -> YlHlsVideoHandoff(mediaSource, pairedLoaders) { videoLimitRevision }
-            fastTvVod && mediaSource is YlDashProgramMediaSource -> YlDashAudioHandoff(mediaSource) { videoLimitRevision }
+            coordinatedVod && mediaSource is HlsMediaSource -> YlHlsVideoHandoff(mediaSource, pairedLoaders) { videoLimitRevision }
+            coordinatedVod && mediaSource is YlDashProgramMediaSource -> YlDashAudioHandoff(mediaSource) { videoLimitRevision }
             else -> mediaSource
         }
         exoPlayer.setMediaSource(playbackSource, initialPositionMs)

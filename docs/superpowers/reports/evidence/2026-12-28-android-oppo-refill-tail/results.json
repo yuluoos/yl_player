@@ -1,0 +1,760 @@
+{
+  "captureSha256": "548eac789a461b8796ead478fb7d0a6014f693307c69260f33258aaec56c1524",
+  "runs": {
+    "abr/drain/dash": {
+      "entryPassed": false,
+      "stableRecovery": true,
+      "passed": false,
+      "visibleChanges": [
+        {
+          "positionMs": 22466,
+          "width": 640
+        }
+      ],
+      "dropsAfterUpgrade": 0,
+      "highPicturesAtEnd": 26,
+      "stalls": 2,
+      "stallMs": 6234,
+      "waitUntil4Ms": 1515,
+      "lowestAfterHigh": [],
+      "lastPeriodVideo": [
+        {
+          "asset": "network-period-9/chunk-1-00001.m4s",
+          "startMs": 36914,
+          "written": 25431
+        },
+        {
+          "asset": "network-period-9/chunk-1-00002.m4s",
+          "startMs": 37781,
+          "written": 45466
+        },
+        {
+          "asset": "network-period-9/chunk-1-00003.m4s",
+          "startMs": 38749,
+          "written": 60790
+        },
+        {
+          "asset": "network-period-9/chunk-1-00004.m4s",
+          "startMs": 39761,
+          "written": 68293
+        }
+      ],
+      "totalWaitMs": 8018,
+      "recoveryWaitMs": 269,
+      "writtenBytes": 2458206,
+      "repeatedMediaBytes": 68345,
+      "repeatedAudioBytes": 68345,
+      "repeatedLowVideoBytes": 0,
+      "repeatedAudioBeforeRecoveryBytes": 34155,
+      "repeatedMediaDuringWeakBytes": 371,
+      "uniqueMediaDuringWeakBytes": 345820,
+      "uniqueLowVideoBefore7Bytes": 133618,
+      "uniqueLowVideoBefore11Bytes": 205936,
+      "uniqueLowVideoBefore19Bytes": 328872,
+      "uniqueLowVideoBefore24Bytes": 394081
+    },
+    "abr/drain/hls": {
+      "entryPassed": false,
+      "stableRecovery": true,
+      "passed": false,
+      "visibleChanges": [
+        {
+          "positionMs": 22197,
+          "width": 640
+        }
+      ],
+      "dropsAfterUpgrade": 0,
+      "highPicturesAtEnd": 38,
+      "stalls": 2,
+      "stallMs": 4582,
+      "waitUntil4Ms": 1507,
+      "lowestAfterHigh": [],
+      "lastPeriodVideo": [
+        {
+          "asset": "network-period-9/chunk-1-00001.m4s",
+          "startMs": 35875,
+          "written": 25431
+        },
+        {
+          "asset": "network-period-9/chunk-1-00002.m4s",
+          "startMs": 36801,
+          "written": 45466
+        },
+        {
+          "asset": "network-period-9/chunk-1-00003.m4s",
+          "startMs": 37803,
+          "written": 60790
+        },
+        {
+          "asset": "network-period-9/chunk-1-00004.m4s",
+          "startMs": 38791,
+          "written": 68293
+        }
+      ],
+      "totalWaitMs": 6376,
+      "recoveryWaitMs": 287,
+      "writtenBytes": 2439952,
+      "repeatedMediaBytes": 110889,
+      "repeatedAudioBytes": 110889,
+      "repeatedLowVideoBytes": 0,
+      "repeatedAudioBeforeRecoveryBytes": 50962,
+      "repeatedMediaDuringWeakBytes": 0,
+      "uniqueMediaDuringWeakBytes": 362026,
+      "uniqueLowVideoBefore7Bytes": 167352,
+      "uniqueLowVideoBefore11Bytes": 239146,
+      "uniqueLowVideoBefore19Bytes": 372264,
+      "uniqueLowVideoBefore24Bytes": 427232
+    },
+    "abr/recover/dash": {
+      "entryPassed": false,
+      "stableRecovery": true,
+      "passed": false,
+      "visibleChanges": [
+        {
+          "positionMs": 22346,
+          "width": 640
+        }
+      ],
+      "dropsAfterUpgrade": 0,
+      "highPicturesAtEnd": 25,
+      "stalls": 1,
+      "stallMs": 2573,
+      "waitUntil4Ms": 789,
+      "lowestAfterHigh": [],
+      "lastPeriodVideo": [
+        {
+          "asset": "network-period-9/chunk-1-00001.m4s",
+          "startMs": 32528,
+          "written": 25431
+        },
+        {
+          "asset": "network-period-9/chunk-1-00002.m4s",
+          "startMs": 33380,
+          "written": 45466
+        },
+        {
+          "asset": "network-period-9/chunk-1-00003.m4s",
+          "startMs": 34387,
+          "written": 60790
+        },
+        {
+          "asset": "network-period-9/chunk-1-00004.m4s",
+          "startMs": 35385,
+          "written": 68293
+        }
+      ],
+      "totalWaitMs": 3626,
+      "recoveryWaitMs": 264,
+      "writtenBytes": 2413351,
+      "repeatedMediaBytes": 76568,
+      "repeatedAudioBytes": 76568,
+      "repeatedLowVideoBytes": 0,
+      "repeatedAudioBeforeRecoveryBytes": 33784,
+      "repeatedMediaDuringWeakBytes": 0,
+      "uniqueMediaDuringWeakBytes": 352988,
+      "uniqueLowVideoBefore7Bytes": 242218,
+      "uniqueLowVideoBefore11Bytes": 313512,
+      "uniqueLowVideoBefore19Bytes": 440986,
+      "uniqueLowVideoBefore24Bytes": 503705
+    },
+    "abr/recover/hls": {
+      "entryPassed": false,
+      "stableRecovery": true,
+      "passed": false,
+      "visibleChanges": [
+        {
+          "positionMs": 22261,
+          "width": 640
+        }
+      ],
+      "dropsAfterUpgrade": 0,
+      "highPicturesAtEnd": 36,
+      "stalls": 2,
+      "stallMs": 4572,
+      "waitUntil4Ms": 1258,
+      "lowestAfterHigh": [],
+      "lastPeriodVideo": [
+        {
+          "asset": "network-period-9/chunk-1-00001.m4s",
+          "startMs": 35506,
+          "written": 25431
+        },
+        {
+          "asset": "network-period-9/chunk-1-00002.m4s",
+          "startMs": 36433,
+          "written": 45466
+        },
+        {
+          "asset": "network-period-9/chunk-1-00003.m4s",
+          "startMs": 37445,
+          "written": 60790
+        },
+        {
+          "asset": "network-period-9/chunk-1-00004.m4s",
+          "startMs": 38449,
+          "written": 68293
+        }
+      ],
+      "totalWaitMs": 6123,
+      "recoveryWaitMs": 293,
+      "writtenBytes": 2439952,
+      "repeatedMediaBytes": 110889,
+      "repeatedAudioBytes": 110889,
+      "repeatedLowVideoBytes": 0,
+      "repeatedAudioBeforeRecoveryBytes": 50962,
+      "repeatedMediaDuringWeakBytes": 0,
+      "uniqueMediaDuringWeakBytes": 351905,
+      "uniqueLowVideoBefore7Bytes": 183025,
+      "uniqueLowVideoBefore11Bytes": 269808,
+      "uniqueLowVideoBefore19Bytes": 385889,
+      "uniqueLowVideoBefore24Bytes": 446106
+    },
+    "abr/period/dash": {
+      "entryPassed": false,
+      "stableRecovery": true,
+      "passed": false,
+      "visibleChanges": [
+        {
+          "positionMs": 22395,
+          "width": 640
+        }
+      ],
+      "dropsAfterUpgrade": 0,
+      "highPicturesAtEnd": 22,
+      "stalls": 1,
+      "stallMs": 2497,
+      "waitUntil4Ms": 785,
+      "lowestAfterHigh": [],
+      "lastPeriodVideo": [
+        {
+          "asset": "network-period-9/chunk-1-00001.m4s",
+          "startMs": 32484,
+          "written": 25431
+        },
+        {
+          "asset": "network-period-9/chunk-1-00002.m4s",
+          "startMs": 33334,
+          "written": 45466
+        },
+        {
+          "asset": "network-period-9/chunk-1-00003.m4s",
+          "startMs": 34335,
+          "written": 60790
+        },
+        {
+          "asset": "network-period-9/chunk-1-00004.m4s",
+          "startMs": 35345,
+          "written": 68293
+        }
+      ],
+      "totalWaitMs": 3527,
+      "recoveryWaitMs": 245,
+      "writtenBytes": 2413351,
+      "repeatedMediaBytes": 76568,
+      "repeatedAudioBytes": 76568,
+      "repeatedLowVideoBytes": 0,
+      "repeatedAudioBeforeRecoveryBytes": 33784,
+      "repeatedMediaDuringWeakBytes": 0,
+      "uniqueMediaDuringWeakBytes": 348892,
+      "uniqueLowVideoBefore7Bytes": 250410,
+      "uniqueLowVideoBefore11Bytes": 316584,
+      "uniqueLowVideoBefore19Bytes": 442010,
+      "uniqueLowVideoBefore24Bytes": 505753
+    },
+    "abr/period/hls": {
+      "entryPassed": false,
+      "stableRecovery": true,
+      "passed": false,
+      "visibleChanges": [
+        {
+          "positionMs": 22261,
+          "width": 640
+        }
+      ],
+      "dropsAfterUpgrade": 0,
+      "highPicturesAtEnd": 38,
+      "stalls": 1,
+      "stallMs": 2414,
+      "waitUntil4Ms": 1041,
+      "lowestAfterHigh": [],
+      "lastPeriodVideo": [
+        {
+          "asset": "network-period-9/chunk-1-00001.m4s",
+          "startMs": 33192,
+          "written": 25431
+        },
+        {
+          "asset": "network-period-9/chunk-1-00002.m4s",
+          "startMs": 34114,
+          "written": 45466
+        },
+        {
+          "asset": "network-period-9/chunk-1-00003.m4s",
+          "startMs": 35128,
+          "written": 60790
+        },
+        {
+          "asset": "network-period-9/chunk-1-00004.m4s",
+          "startMs": 36124,
+          "written": 68293
+        }
+      ],
+      "totalWaitMs": 3756,
+      "recoveryWaitMs": 301,
+      "writtenBytes": 2439952,
+      "repeatedMediaBytes": 110889,
+      "repeatedAudioBytes": 110889,
+      "repeatedLowVideoBytes": 0,
+      "repeatedAudioBeforeRecoveryBytes": 50962,
+      "repeatedMediaDuringWeakBytes": 0,
+      "uniqueMediaDuringWeakBytes": 347449,
+      "uniqueLowVideoBefore7Bytes": 219248,
+      "uniqueLowVideoBefore11Bytes": 298793,
+      "uniqueLowVideoBefore19Bytes": 416992,
+      "uniqueLowVideoBefore24Bytes": 488345
+    },
+    "paired/drain/dash": {
+      "entryPassed": true,
+      "stableRecovery": true,
+      "passed": true,
+      "visibleChanges": [
+        {
+          "positionMs": 22486,
+          "width": 320
+        },
+        {
+          "positionMs": 34953,
+          "width": 640
+        }
+      ],
+      "dropsAfterUpgrade": 0,
+      "highPicturesAtEnd": 22,
+      "stalls": 0,
+      "stallMs": 0,
+      "waitUntil4Ms": 0,
+      "lowestAfterHigh": [],
+      "lastPeriodVideo": [
+        {
+          "asset": "network-period-9/chunk-1-00001.m4s",
+          "startMs": 30695,
+          "written": 25431
+        },
+        {
+          "asset": "network-period-9/chunk-1-00002.m4s",
+          "startMs": 31607,
+          "written": 45466
+        },
+        {
+          "asset": "network-period-9/chunk-1-00003.m4s",
+          "startMs": 32601,
+          "written": 60790
+        },
+        {
+          "asset": "network-period-9/chunk-1-00004.m4s",
+          "startMs": 33620,
+          "written": 68293
+        }
+      ],
+      "totalWaitMs": 1585,
+      "recoveryWaitMs": 1585,
+      "writtenBytes": 1848167,
+      "repeatedMediaBytes": 213506,
+      "repeatedAudioBytes": 8594,
+      "repeatedLowVideoBytes": 204912,
+      "repeatedAudioBeforeRecoveryBytes": 8594,
+      "repeatedMediaDuringWeakBytes": 24959,
+      "uniqueMediaDuringWeakBytes": 321309,
+      "uniqueLowVideoBefore7Bytes": 265000,
+      "uniqueLowVideoBefore11Bytes": 344928,
+      "uniqueLowVideoBefore19Bytes": 475032,
+      "uniqueLowVideoBefore24Bytes": 512280
+    },
+    "paired/drain/hls": {
+      "entryPassed": true,
+      "stableRecovery": true,
+      "passed": true,
+      "visibleChanges": [
+        {
+          "positionMs": 22500,
+          "width": 320
+        },
+        {
+          "positionMs": 35056,
+          "width": 640
+        }
+      ],
+      "dropsAfterUpgrade": 0,
+      "highPicturesAtEnd": 24,
+      "stalls": 0,
+      "stallMs": 0,
+      "waitUntil4Ms": 0,
+      "lowestAfterHigh": [],
+      "lastPeriodVideo": [
+        {
+          "asset": "network-period-9/chunk-1-00001.m4s",
+          "startMs": 29837,
+          "written": 25431
+        },
+        {
+          "asset": "network-period-9/chunk-1-00002.m4s",
+          "startMs": 30772,
+          "written": 45466
+        },
+        {
+          "asset": "network-period-9/chunk-1-00003.m4s",
+          "startMs": 31759,
+          "written": 60790
+        },
+        {
+          "asset": "network-period-9/chunk-1-00004.m4s",
+          "startMs": 32769,
+          "written": 68293
+        }
+      ],
+      "totalWaitMs": 0,
+      "recoveryWaitMs": 0,
+      "writtenBytes": 1691291,
+      "repeatedMediaBytes": 0,
+      "repeatedAudioBytes": 0,
+      "repeatedLowVideoBytes": 0,
+      "repeatedAudioBeforeRecoveryBytes": 0,
+      "repeatedMediaDuringWeakBytes": 0,
+      "uniqueMediaDuringWeakBytes": 353628,
+      "uniqueLowVideoBefore7Bytes": 345198,
+      "uniqueLowVideoBefore11Bytes": 418016,
+      "uniqueLowVideoBefore19Bytes": 546014,
+      "uniqueLowVideoBefore24Bytes": 604054
+    },
+    "paired/recover/dash": {
+      "entryPassed": true,
+      "stableRecovery": true,
+      "passed": true,
+      "visibleChanges": [
+        {
+          "positionMs": 22367,
+          "width": 320
+        },
+        {
+          "positionMs": 36032,
+          "width": 640
+        }
+      ],
+      "dropsAfterUpgrade": 0,
+      "highPicturesAtEnd": 19,
+      "stalls": 0,
+      "stallMs": 0,
+      "waitUntil4Ms": 0,
+      "lowestAfterHigh": [],
+      "lastPeriodVideo": [
+        {
+          "asset": "network-period-9/chunk-1-00001.m4s",
+          "startMs": 29517,
+          "written": 25431
+        },
+        {
+          "asset": "network-period-9/chunk-1-00002.m4s",
+          "startMs": 30422,
+          "written": 45466
+        },
+        {
+          "asset": "network-period-9/chunk-1-00003.m4s",
+          "startMs": 31433,
+          "written": 60790
+        },
+        {
+          "asset": "network-period-9/chunk-1-00004.m4s",
+          "startMs": 32432,
+          "written": 68293
+        }
+      ],
+      "totalWaitMs": 0,
+      "recoveryWaitMs": 0,
+      "writtenBytes": 1763163,
+      "repeatedMediaBytes": 162235,
+      "repeatedAudioBytes": 8594,
+      "repeatedLowVideoBytes": 153641,
+      "repeatedAudioBeforeRecoveryBytes": 8594,
+      "repeatedMediaDuringWeakBytes": 13625,
+      "uniqueMediaDuringWeakBytes": 322908,
+      "uniqueLowVideoBefore7Bytes": 313512,
+      "uniqueLowVideoBefore11Bytes": 393498,
+      "uniqueLowVideoBefore19Bytes": 512280,
+      "uniqueLowVideoBefore24Bytes": 549840
+    },
+    "paired/recover/hls": {
+      "entryPassed": true,
+      "stableRecovery": true,
+      "passed": true,
+      "visibleChanges": [
+        {
+          "positionMs": 22251,
+          "width": 320
+        },
+        {
+          "positionMs": 35065,
+          "width": 640
+        }
+      ],
+      "dropsAfterUpgrade": 0,
+      "highPicturesAtEnd": 23,
+      "stalls": 0,
+      "stallMs": 0,
+      "waitUntil4Ms": 0,
+      "lowestAfterHigh": [],
+      "lastPeriodVideo": [
+        {
+          "asset": "network-period-9/chunk-1-00001.m4s",
+          "startMs": 29835,
+          "written": 25431
+        },
+        {
+          "asset": "network-period-9/chunk-1-00002.m4s",
+          "startMs": 30753,
+          "written": 45466
+        },
+        {
+          "asset": "network-period-9/chunk-1-00003.m4s",
+          "startMs": 31753,
+          "written": 60790
+        },
+        {
+          "asset": "network-period-9/chunk-1-00004.m4s",
+          "startMs": 32759,
+          "written": 68293
+        }
+      ],
+      "totalWaitMs": 0,
+      "recoveryWaitMs": 0,
+      "writtenBytes": 1691291,
+      "repeatedMediaBytes": 0,
+      "repeatedAudioBytes": 0,
+      "repeatedLowVideoBytes": 0,
+      "repeatedAudioBeforeRecoveryBytes": 0,
+      "repeatedMediaDuringWeakBytes": 0,
+      "uniqueMediaDuringWeakBytes": 354652,
+      "uniqueLowVideoBefore7Bytes": 346222,
+      "uniqueLowVideoBefore11Bytes": 418016,
+      "uniqueLowVideoBefore19Bytes": 546014,
+      "uniqueLowVideoBefore24Bytes": 611222
+    },
+    "paired/period/dash": {
+      "entryPassed": true,
+      "stableRecovery": true,
+      "passed": true,
+      "visibleChanges": [
+        {
+          "positionMs": 22666,
+          "width": 320
+        },
+        {
+          "positionMs": 34947,
+          "width": 640
+        }
+      ],
+      "dropsAfterUpgrade": 0,
+      "highPicturesAtEnd": 23,
+      "stalls": 0,
+      "stallMs": 0,
+      "waitUntil4Ms": 0,
+      "lowestAfterHigh": [],
+      "lastPeriodVideo": [
+        {
+          "asset": "network-period-9/chunk-1-00001.m4s",
+          "startMs": 30639,
+          "written": 25431
+        },
+        {
+          "asset": "network-period-9/chunk-1-00002.m4s",
+          "startMs": 31554,
+          "written": 45466
+        },
+        {
+          "asset": "network-period-9/chunk-1-00003.m4s",
+          "startMs": 32554,
+          "written": 60790
+        },
+        {
+          "asset": "network-period-9/chunk-1-00004.m4s",
+          "startMs": 33561,
+          "written": 68293
+        }
+      ],
+      "totalWaitMs": 1556,
+      "recoveryWaitMs": 1556,
+      "writtenBytes": 1829410,
+      "repeatedMediaBytes": 194749,
+      "repeatedAudioBytes": 8594,
+      "repeatedLowVideoBytes": 186155,
+      "repeatedAudioBeforeRecoveryBytes": 8594,
+      "repeatedMediaDuringWeakBytes": 17408,
+      "uniqueMediaDuringWeakBytes": 256560,
+      "uniqueLowVideoBefore7Bytes": 310440,
+      "uniqueLowVideoBefore11Bytes": 388378,
+      "uniqueLowVideoBefore19Bytes": 466840,
+      "uniqueLowVideoBefore24Bytes": 501074
+    },
+    "paired/period/hls": {
+      "entryPassed": true,
+      "stableRecovery": false,
+      "passed": false,
+      "visibleChanges": [
+        {
+          "positionMs": 22488,
+          "width": 320
+        },
+        {
+          "positionMs": 35056,
+          "width": 640
+        },
+        {
+          "positionMs": 38951,
+          "width": 320
+        }
+      ],
+      "dropsAfterUpgrade": 1,
+      "highPicturesAtEnd": 18,
+      "stalls": 0,
+      "stallMs": 0,
+      "waitUntil4Ms": 0,
+      "lowestAfterHigh": [
+        "network-period-9/chunk-0-00004.m4s"
+      ],
+      "lastPeriodVideo": [
+        {
+          "asset": "network-period-9/chunk-1-00001.m4s",
+          "startMs": 29897,
+          "written": 25431
+        },
+        {
+          "asset": "network-period-9/chunk-1-00002.m4s",
+          "startMs": 30779,
+          "written": 45466
+        },
+        {
+          "asset": "network-period-9/chunk-1-00003.m4s",
+          "startMs": 31766,
+          "written": 60790
+        },
+        {
+          "asset": "network-period-9/chunk-1-00004.m4s",
+          "startMs": 33159,
+          "written": 68293
+        },
+        {
+          "asset": "network-period-9/chunk-0-00004.m4s",
+          "startMs": 34332,
+          "written": 33734
+        }
+      ],
+      "totalWaitMs": 0,
+      "recoveryWaitMs": 0,
+      "writtenBytes": 1725851,
+      "repeatedMediaBytes": 0,
+      "repeatedAudioBytes": 0,
+      "repeatedLowVideoBytes": 0,
+      "repeatedAudioBeforeRecoveryBytes": 0,
+      "repeatedMediaDuringWeakBytes": 0,
+      "uniqueMediaDuringWeakBytes": 342364,
+      "uniqueLowVideoBefore7Bytes": 345198,
+      "uniqueLowVideoBefore11Bytes": 419040,
+      "uniqueLowVideoBefore19Bytes": 543000,
+      "uniqueLowVideoBefore24Bytes": 597910
+    },
+    "finalhls/period/hls": {
+      "entryPassed": true,
+      "stableRecovery": true,
+      "passed": true,
+      "visibleChanges": [
+        {
+          "positionMs": 22391,
+          "width": 320
+        },
+        {
+          "positionMs": 35940,
+          "width": 640
+        }
+      ],
+      "dropsAfterUpgrade": 0,
+      "highPicturesAtEnd": 20,
+      "stalls": 0,
+      "stallMs": 0,
+      "waitUntil4Ms": 0,
+      "lowestAfterHigh": [],
+      "lastPeriodVideo": [
+        {
+          "asset": "network-period-9/chunk-0-00001.m4s",
+          "startMs": 26670,
+          "written": 13625
+        },
+        {
+          "asset": "network-period-9/chunk-1-00001.m4s",
+          "startMs": 27626,
+          "written": 25431
+        },
+        {
+          "asset": "network-period-9/chunk-1-00002.m4s",
+          "startMs": 30821,
+          "written": 45466
+        },
+        {
+          "asset": "network-period-9/chunk-1-00003.m4s",
+          "startMs": 31826,
+          "written": 60790
+        },
+        {
+          "asset": "network-period-9/chunk-1-00004.m4s",
+          "startMs": 32821,
+          "written": 68293
+        }
+      ],
+      "totalWaitMs": 0,
+      "recoveryWaitMs": 0,
+      "writtenBytes": 1635795,
+      "repeatedMediaBytes": 0,
+      "repeatedAudioBytes": 0,
+      "repeatedLowVideoBytes": 0,
+      "repeatedAudioBeforeRecoveryBytes": 0,
+      "repeatedMediaDuringWeakBytes": 0,
+      "uniqueMediaDuringWeakBytes": 293425,
+      "uniqueLowVideoBefore7Bytes": 346222,
+      "uniqueLowVideoBefore11Bytes": 413920,
+      "uniqueLowVideoBefore19Bytes": 512280,
+      "uniqueLowVideoBefore24Bytes": 560663
+    }
+  },
+  "totals": {
+    "abr": {
+      "passed": 0,
+      "stalls": 9,
+      "stallMs": 22872,
+      "waitUntil4Ms": 6895,
+      "recoveryWaitMs": 1659,
+      "totalWaitMs": 31426,
+      "repeatedMediaBytes": 554148,
+      "writtenBytes": 14604764,
+      "dropsAfterUpgrade": 0
+    },
+    "paired": {
+      "passed": 5,
+      "stalls": 0,
+      "stallMs": 0,
+      "waitUntil4Ms": 0,
+      "recoveryWaitMs": 3141,
+      "totalWaitMs": 3141,
+      "repeatedMediaBytes": 570490,
+      "writtenBytes": 10549173,
+      "dropsAfterUpgrade": 1
+    },
+    "latestPerCase": {
+      "passed": 6,
+      "stalls": 0,
+      "stallMs": 0,
+      "waitUntil4Ms": 0,
+      "recoveryWaitMs": 3141,
+      "totalWaitMs": 3141,
+      "repeatedMediaBytes": 570490,
+      "writtenBytes": 10459117,
+      "dropsAfterUpgrade": 0
+    }
+  }
+}

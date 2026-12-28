@@ -5364,12 +5364,12 @@
     },
     "android-cap-dash-mitv-public-1226": {
       "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-public-rtmps/acceptance/android-cap-dash.json",
-      "sha256": "6ad02f35df32e04e43557283ce7001e2044ed30be6dc9325a7877b1470a735b2",
+      "sha256": "7e249eca217c0b7bf214b7e5b159a7d094520ec8c4922b55f741bef3741443db",
       "kind": "acceptance"
     },
     "android-cap-period-mitv-public-1226": {
       "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-public-rtmps/acceptance/android-cap-period.json",
-      "sha256": "ba8316bc03a82d22a5d45647130850ea0ab0a0729700b0c31b7e7dabf10e2677",
+      "sha256": "f28f70adb60ee8755a12f7afb2d4bbd610c5088ea2dea0db9aca4ca34c2a1679",
       "kind": "acceptance"
     },
     "ios-cap-rtmp-mitv-public-1226": {
@@ -5624,7 +5624,7 @@
     },
     "android-cap-rtmp-mitv-public-1226": {
       "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-public-rtmps/acceptance/android-cap-rtmp.json",
-      "sha256": "87742672a110d8ad651f94bbf281451357185d3e73c74346fc533469f0e08c57",
+      "sha256": "78255fec0ed99be9993cba747c42fe7b2799826c41679aa05d4090e636e4d915",
       "kind": "acceptance"
     },
     "android-cap-js-mitv-originals-1226": {
@@ -5647,14 +5647,9 @@
       "sha256": "9d64f58e64d2373c34d8e792ade4b5c84b366296f903afa0e191285bea8a8774",
       "kind": "report"
     },
-    "android-mitv-dash-identity-1226": {
-      "path": "docs/superpowers/reports/2026-12-26-android-mitv-dash-identity.md",
-      "sha256": "de32e8db9a76f6bbea9475b254a667d75a023920bac3581c98b586088e2fa5ca",
-      "kind": "report"
-    },
-    "android-mitv-software-preview-1226": {
-      "path": "docs/superpowers/reports/2026-12-26-android-mitv-software-preview.md",
-      "sha256": "56c79a67b58593c798fcedd2bc32a821376c54a05f6e8cf5062796c35a678c4b",
+    "android-oppo-refill-tail-1228": {
+      "path": "docs/superpowers/reports/2026-12-28-android-oppo-refill-tail.md",
+      "sha256": "fe46b55cf396b2b630c89367c3fb4584c4ad50022004b7c6d42d8c5098aa2325",
       "kind": "report"
     }
   },
@@ -5684,10 +5679,10 @@
         "android-mitv-abr-handoff-1226",
         "android-mitv-abr-drain-1226",
         "android-mitv-abr-reserve-1226",
-        "android-mitv-dash-identity-1226"
+        "android-oppo-refill-tail-1228"
       ],
       "acceptance": null,
-      "nextAction": "verify-other-device-profiles-and-oppo-weak-network-recovery"
+      "nextAction": "verify-other-device-profiles-and-oppo-dash-cap-release-wait"
     },
     {
       "requirement": "CAP-ABR",
@@ -5859,7 +5854,7 @@
         "android-avc-gap-1223",
         "android-av1-end-1224",
         "android-six-1224",
-        "android-mitv-software-preview-1226"
+        "android-oppo-refill-tail-1228"
       ],
       "acceptance": null,
       "nextAction": "qualify-other-firmware-and-software-decoder-profiles"
@@ -6099,7 +6094,7 @@
         "android-mitv-vod-1226",
         "android-mitv-hlsseek-1226",
         "android-mitv-gop-1226",
-        "android-mitv-software-preview-1226"
+        "android-oppo-refill-tail-1228"
       ],
       "acceptance": null,
       "nextAction": "verify-additional-device-profiles-and-physical-av-output"
@@ -7812,7 +7807,7 @@
         "android-av1-end-1224",
         "android-mitv-hlsseek-1226",
         "android-mitv-gop-1226",
-        "android-mitv-software-preview-1226"
+        "android-oppo-refill-tail-1228"
       ],
       "acceptance": null,
       "nextAction": "verify-protected-hdr-subtitles-and-external-video-output"

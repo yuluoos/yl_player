@@ -253,7 +253,11 @@ class YlFormatDecodeInstrumentedTest {
 
     @Test fun softwareActiveRebuildInLastGopPreservesPlayback() = checkSoftwarePreview(PreviewCase.PLAYING_REBUILD)
 
-    private enum class PreviewCase { SEEK, PAUSED_REBUILD, PLAYING_REBUILD }
+    @Test fun softwarePausedSeekInsideLastFrame() = checkSoftwarePreview(PreviewCase.PAUSED_TAIL)
+
+    @Test fun softwarePlayingSeekInsideLastFrame() = checkSoftwarePreview(PreviewCase.PLAYING_TAIL)
+
+    private enum class PreviewCase { SEEK, PAUSED_REBUILD, PLAYING_REBUILD, PAUSED_TAIL, PLAYING_TAIL }
 
     private fun checkSoftwarePreview(scenario: PreviewCase) = kotlinx.coroutines.runBlocking {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
@@ -294,6 +298,7 @@ class YlFormatDecodeInstrumentedTest {
         val errors = java.util.Collections.synchronizedList(mutableListOf<YlFailureKind>())
         val state = java.util.concurrent.atomic.AtomicReference<YlEngineSnapshot>()
         val activeRebuild = scenario == PreviewCase.PLAYING_REBUILD
+        val tail = scenario == PreviewCase.PAUSED_TAIL || scenario == PreviewCase.PLAYING_TAIL
         val restartUs = java.util.concurrent.atomic.AtomicLong(-1)
         val engine = YlNativeFallbackEngine(context, YlSessionIdentity("p03", "software-preview"),
             AndroidSourceMessage(AndroidSourceKind.FILE, file.absolutePath, AndroidStreamIntent.ON_DEMAND, AndroidMediaFormat.MPEG_PS),
@@ -305,7 +310,7 @@ class YlFormatDecodeInstrumentedTest {
             observeVideo = { timestamps.add(it) },
             seekNative = { session, target ->
                 // Split the two sets of timestamps on the decoder worker.
-                if (activeRebuild) {
+                if (activeRebuild || (tail && target == 3_999_000L)) {
                     timestamps.clear()
                     restartUs.set(target)
                 }
@@ -340,9 +345,22 @@ class YlFormatDecodeInstrumentedTest {
                 assertNotNull(message, pixel)
                 assertTrue(message, expected.indices.all { kotlin.math.abs(pixel!![it] - expected[it]) <= 35 })
                 assertEquals(message, 1, timestamps.size)
-                assertTrue(message, timestamps.single() - targetMs * 1000 in 0..50_000L)
+                if (tail && targetMs == 3999L) {
+                    assertTrue(message, timestamps.single() in 3_981_000L..3_982_000L)
+                } else {
+                    assertTrue(message, timestamps.single() - targetMs * 1000 in 0..50_000L)
+                }
             }
-            if (activeRebuild) {
+            if (tail) {
+                // Last video PTS is 3981.356 ms, while the programme lasts 4023 ms.
+                preview(250, listOf(255, 0, 0))
+                if (scenario == PreviewCase.PLAYING_TAIL) {
+                    engine.play()
+                    engine.seekTo(3999)
+                } else {
+                    preview(3999, listOf(255, 255, 255))
+                }
+            } else if (activeRebuild) {
                 engine.play()
                 kotlinx.coroutines.withTimeout(3000) {
                     while (synchronized(timestamps) { (timestamps.lastOrNull() ?: 0L) < 3_350_000L }) {
@@ -377,16 +395,22 @@ class YlFormatDecodeInstrumentedTest {
                 preview(1251, listOf(0, 255, 0))
                 preview(3900, listOf(255, 255, 255))
             }
-            if (!activeRebuild) engine.play()
+            if (!activeRebuild && scenario != PreviewCase.PLAYING_TAIL) engine.play()
             kotlinx.coroutines.withTimeout(5000) {
                 while (state.get().status != AndroidPlaybackStatus.COMPLETED && errors.isEmpty()) kotlinx.coroutines.delay(10)
             }
             val result = "end=${state.get().status} pts=$timestamps errors=$errors"
             android.util.Log.i("YL_SW_PREVIEW", result)
             assertTrue(result, errors.isEmpty())
-            assertTrue(result, timestamps.size > 1)
-            assertTrue(result, timestamps.zipWithNext().all { (a, b) -> b > a })
-            if (scenario != PreviewCase.SEEK) {
+            if (tail) {
+                assertEquals(result, 1, timestamps.size)
+                assertTrue(result, timestamps.single() in 3_981_000L..3_982_000L)
+                assertTrue(result, sample().all { it >= 220 })
+            } else {
+                assertTrue(result, timestamps.size > 1)
+                assertTrue(result, timestamps.zipWithNext().all { (a, b) -> b > a })
+            }
+            if (scenario == PreviewCase.PAUSED_REBUILD || activeRebuild) {
                 val targetUs = if (activeRebuild) restartUs.get() else 3_570_000L
                 assertTrue(result, timestamps.first() - targetUs in 0..50_000L)
                 assertTrue(result, timestamps.last() >= 3_950_000L)
