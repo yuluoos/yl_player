@@ -14,6 +14,17 @@ python3 -B tool/release_readiness/check.py --require-ready
 python3 -B -m unittest discover -s tool/playback_benchmark -p test_release_readiness.py
 ```
 
+## 2026-12-28 Android 解码策略
+
+[Pixel 真机与现有解码准入复核](../../docs/superpowers/reports/2026-12-28-android-pixel-decode.md)
+完成 Android CAP-DECODE。正式软解范围仍限已测 OPPO 配置。Pixel 强制硬解切源与
+定位通过，未获准的配置在硬解不可用时明确拒绝。独立实验的 Pixel 软解十分钟只完成
+126 次回跳，未达到 140 次，未开放。旧版 OPPO 预算原始记录由新声明按摘要直接校验。
+
+产品清单仍为 `9bc29e36`。匹配时 Android 通过 23/33，剩 3 组缺整组验收、7 组缺外部条件。
+全库通过 56/102，仍有 19 组缺整组验收、27 组缺外部条件。下方迁移记录对应
+`43e7b53d` 的历史台账，逐行对比脚本在该提交上运行。
+
 ## 2026-12-28 统一发布源码复核
 
 [Android CAP-ABR 整组验收](../../docs/superpowers/reports/2026-12-28-android-abr-unified.md)

@@ -1,0 +1,130 @@
+{
+  "avc-180p24": {
+    "receipt": "15-android-cph2065/decoder-profiles.json",
+    "case": "avc",
+    "decoder": "ffmpeg-h264",
+    "endMs": 600055,
+    "seeks": 149
+  },
+  "720p24": {
+    "receipt": "15-android-cph2065/decoder-profiles.json",
+    "case": "hdLong",
+    "decoder": "c2.android.av1-dav1d.decoder",
+    "endMs": 600000,
+    "seeks": 53
+  },
+  "1080p24": {
+    "receipt": "15-android-cph2065/decoder-profiles.json",
+    "case": "fullLong",
+    "decoder": "c2.android.av1-dav1d.decoder",
+    "endMs": 600012,
+    "seeks": 50
+  },
+  "180p24": {
+    "receipt": "15-android-cph2065/playback.json",
+    "decoder": "c2.android.av1-dav1d.decoder",
+    "inputs": [
+      "file",
+      "http",
+      "renamed-file"
+    ]
+  },
+  "720p30": {
+    "receipt": "22-android-av1-720p30/results.json",
+    "stage": "timed",
+    "case": "public-720p30-soak",
+    "endMs": 600033,
+    "seeks": 49
+  },
+  "720p25": {
+    "receipt": "23-android-av1-25/results.json",
+    "stage": "pal",
+    "case": "public-720p25-soak",
+    "endMs": 600053,
+    "seeks": 53
+  },
+  "1080p25": {
+    "receipt": "23-android-av1-25/results.json",
+    "stage": "pal",
+    "case": "public-1080p25-soak",
+    "endMs": 600080,
+    "seeks": 53
+  },
+  "1080p23976": {
+    "receipt": "23-android-av1-fps/results.json",
+    "stage": "film-soak",
+    "case": "public-1080p23976-soak",
+    "endMs": 600090,
+    "seeks": 53
+  },
+  "720p23976": {
+    "receipt": "23-android-av1-720-fractional/results.json",
+    "stage": "soak",
+    "case": "public-720p23976-soak",
+    "endMs": 600077,
+    "seeks": 53
+  },
+  "720p2997": {
+    "receipt": "23-android-av1-720-fractional/results.json",
+    "stage": "soak",
+    "case": "public-720p2997-soak",
+    "endMs": 600100,
+    "seeks": 52
+  },
+  "1080p2997": {
+    "receipt": "23-android-av1-cpu/results.json",
+    "stage": "soak",
+    "case": "public-1080p2997-soak",
+    "endMs": 600046,
+    "seeks": 52
+  },
+  "1080p30": {
+    "receipt": "23-android-av1-cpu/results.json",
+    "stage": "soak",
+    "case": "public-1080p30-soak",
+    "endMs": 600060,
+    "seeks": 52
+  },
+  "360p30bt601": {
+    "receipt": "24-android-av1-sd/results.json",
+    "stage": "soak",
+    "case": "managedcap-360p30bt601-soak",
+    "endMs": 600062,
+    "seeks": 53
+  },
+  "480p30bt601": {
+    "receipt": "24-android-av1-sd/results.json",
+    "stage": "soak",
+    "case": "managedcap-480p30bt601-soak",
+    "endMs": 600047,
+    "seeks": 53
+  },
+  "360p24bt709": {
+    "receipt": "24-android-av1-bt709/results.json",
+    "stage": "filmtest",
+    "case": "managedcap-360p24bt709-soak",
+    "endMs": 600056,
+    "seeks": 52
+  },
+  "480p24bt709": {
+    "receipt": "24-android-av1-bt709/results.json",
+    "stage": "filmtest",
+    "case": "managedcap-480p24bt709-soak",
+    "endMs": 600035,
+    "seeks": 52
+  },
+  "360p30bt709": {
+    "receipt": "24-android-av1-sd30/results.json",
+    "stage": "soak",
+    "case": "managedcap-360p30bt709-soak",
+    "endMs": 600005,
+    "seeks": 54
+  },
+  "480p30bt709": {
+    "receipt": "24-android-av1-sd30/results.json",
+    "stage": "soak",
+    "case": "managedcap-480p30bt709-soak",
+    "endMs": 600064,
+    "seeks": 53
+  }
+}

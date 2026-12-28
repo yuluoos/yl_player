@@ -1,0 +1,127 @@
+{
+  "av1-av1": {
+    "outcome": "incorrect RGB reference",
+    "markers": 2,
+    "decoders": [
+      "c2.google.av1.decoder"
+    ],
+    "errors": []
+  },
+  "both-absent": {
+    "outcome": "passed",
+    "markers": 0,
+    "decoders": [],
+    "errors": [
+      "decoder.unavailable"
+    ]
+  },
+  "both-broken": {
+    "outcome": "passed",
+    "markers": 0,
+    "decoders": [],
+    "errors": [
+      "decoder.unavailable"
+    ]
+  },
+  "both-fallback": {
+    "outcome": "passed",
+    "markers": 4,
+    "decoders": [
+      "ffmpeg-h264"
+    ],
+    "errors": []
+  },
+  "both-packet": {
+    "outcome": "passed",
+    "markers": 0,
+    "decoders": [],
+    "errors": [
+      "resource.exhausted"
+    ]
+  },
+  "both-soak": {
+    "outcome": "candidate rejected: seek count",
+    "markers": 380,
+    "decoders": [
+      "ffmpeg-h264"
+    ],
+    "errors": [],
+    "elapsedMs": 600101,
+    "seeks": 126,
+    "cpuPercent": 44.02,
+    "peakSamplePssKiB": 235877,
+    "thermalMax": 0
+  },
+  "both-unlisted": {
+    "outcome": "passed",
+    "markers": 0,
+    "decoders": [],
+    "errors": [
+      "decoder.unavailable"
+    ]
+  },
+  "bt709-av1": {
+    "outcome": "passed",
+    "markers": 14,
+    "decoders": [
+      "c2.google.av1.decoder"
+    ],
+    "errors": []
+  },
+  "first-absent": {
+    "outcome": "incomplete fault injection",
+    "markers": 4,
+    "decoders": [
+      "c2.exynos.h264.decoder"
+    ],
+    "errors": []
+  },
+  "first-broken": {
+    "outcome": "incomplete fault injection",
+    "markers": 4,
+    "decoders": [
+      "c2.exynos.h264.decoder"
+    ],
+    "errors": []
+  },
+  "first-hot": {
+    "outcome": "passed",
+    "markers": 0,
+    "decoders": [],
+    "errors": [
+      "resource.exhausted"
+    ]
+  },
+  "first-preferred": {
+    "outcome": "passed",
+    "markers": 4,
+    "decoders": [
+      "c2.exynos.h264.decoder"
+    ],
+    "errors": []
+  },
+  "first-public": {
+    "outcome": "passed",
+    "markers": 4,
+    "decoders": [
+      "c2.exynos.h264.decoder"
+    ],
+    "errors": []
+  },
+  "first-strict": {
+    "outcome": "passed",
+    "markers": 4,
+    "decoders": [
+      "c2.exynos.h264.decoder"
+    ],
+    "errors": []
+  },
+  "first-unlisted": {
+    "outcome": "incomplete fault injection",
+    "markers": 4,
+    "decoders": [
+      "c2.exynos.h264.decoder"
+    ],
+    "errors": []
+  }
+}

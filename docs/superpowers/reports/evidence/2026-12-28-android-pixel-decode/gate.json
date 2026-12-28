@@ -1,0 +1,39 @@
+{
+  "device": "Google/Pixel 6 Pro",
+  "firmware": "google/raven/raven:16/CP1A.260405.005/15001963:user/release-keys",
+  "sdk": 36,
+  "abi": "arm64-v8a",
+  "fixture": "ps-avc-mp3.mpg",
+  "production": {
+    "public": "systemDefault",
+    "preferred": "hardwarePreferred",
+    "strict": "hardwareRequired"
+  },
+  "discoveryMiss": ["unlisted", "absent", "packet", "hot", "soak"],
+  "initializationFailure": ["broken", "fallback"],
+  "requiredFailures": {
+    "absent": "decoder.unavailable",
+    "broken": "decoder.unavailable",
+    "unlisted": "decoder.unavailable",
+    "packet": "resource.exhausted",
+    "hot": "resource.exhausted"
+  },
+  "candidateOnly": {
+    "codec": "ffmpeg-h264",
+    "profile": 578,
+    "size": [320, 180],
+    "fps": [24, 1],
+    "threads": 2,
+    "maxOwnedBytes": 33554432,
+    "maxFrames": 64,
+    "maxPacketBytes": 1048576,
+    "windowMs": 1000,
+    "maxProcessCpuMs": 600,
+    "maxDecodeWallMs": 1000,
+    "thermal": 0,
+    "soakMs": 600000,
+    "minSeeks": 140
+  },
+  "rgbw": [16711680, 65280, 255, 16777215],
+  "channelTolerance": 24
+}

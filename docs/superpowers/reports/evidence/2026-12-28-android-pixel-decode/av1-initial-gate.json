@@ -1,0 +1,13 @@
+{
+  "policy": "hardwareRequired",
+  "mode": "hardware",
+  "inputs": [
+    {"file":"1280x720.mkv","markers":[0,1,2,3],"completed":false},
+    {"file":"1920x1080-30.mkv","markers":[0,1,2,3,6,7,8,9,10,11],"completed":true}
+  ],
+  "secondSeekMs": 6100,
+  "requireDistinctSessions": true,
+  "requireStableDecoderPerSession": true,
+  "rgbw": [16711680,65280,255,16777215],
+  "channelTolerance": 24
+}

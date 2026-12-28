@@ -2073,11 +2073,6 @@
       "sha256": "ce0edfd24428d0ff2d87ea532877f706cd839dbc344830095f4f02570848c297",
       "kind": "report"
     },
-    "android-cph2065-software-budget-20261203": {
-      "path": "docs/superpowers/reports/evidence/2026-12-03-android-cph2065/software-budget.json",
-      "sha256": "ff3a92454b3d1dc8f0107a4d27c6e84c4d2647601bdd8a7cbf11a1f11203c1b5",
-      "kind": "report"
-    },
     "android-cph2065-subtitle-composition-20261203": {
       "path": "docs/superpowers/reports/evidence/2026-12-03-android-cph2065/subtitle-composition.json",
       "sha256": "43b90ffbe87e48b5c309e44f475d7ff9fd4d5b00eddeef0f70bd7eaa8c3e70dd",
@@ -5667,6 +5662,11 @@
       "path": "docs/superpowers/reports/evidence/2026-12-28-android-pixel-hls-dolby/android-cap-abr.json",
       "sha256": "c2a7e784737d9a9a65d4d071663aed95955e70fa5a01aef4634a8e0da3151f85",
       "kind": "acceptance"
+    },
+    "android-cap-decode-pixel-1228": {
+      "path": "docs/superpowers/reports/evidence/2026-12-28-android-pixel-decode/android-cap-decode.json",
+      "sha256": "1486f2999c0ae2f2537338a257c5b3fd3366ed1d509b42cb55d7322a68d4fe57",
+      "kind": "acceptance"
     }
   },
   "rows": [
@@ -5848,14 +5848,14 @@
     {
       "requirement": "CAP-DECODE",
       "platform": "android",
-      "implementation": "partial",
-      "verification": "not_run",
+      "implementation": "implemented",
+      "verification": "passed",
       "evidence": [
         "p03",
         "remaining-local-acceptance-20261028",
         "android-mitv-output-and-input-scope-20261202",
         "android-cph2065-sweep-20261203",
-        "android-cph2065-software-budget-20261203",
+        "android-cap-decode-pixel-1228",
         "android-cph2065-playback-20261215",
         "android-cph2065-playback-receipt-20261215",
         "android-decoder-profiles-20261215",
@@ -5872,8 +5872,8 @@
         "android-six-1224",
         "android-oppo-refill-tail-1228"
       ],
-      "acceptance": null,
-      "nextAction": "qualify-other-firmware-and-software-decoder-profiles"
+      "acceptance": "android-cap-decode-pixel-1228",
+      "nextAction": "retain-source-bound-acceptance"
     },
     {
       "requirement": "CAP-DECODE",

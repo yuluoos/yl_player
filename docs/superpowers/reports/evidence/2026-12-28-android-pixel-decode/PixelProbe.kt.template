@@ -1,0 +1,55 @@
+package dev.ylplayer.yl_player_android
+
+import android.content.Context
+import android.util.Log
+import java.io.File
+
+// Disposable Pixel 6 Pro probe only. Isolate discovery failure from codec initialization failure.
+internal fun budgetProbeFactory(
+    context: Context, protectedViews: YlProtectedViewRegistry, nativeViews: YlNativeViewRegistry,
+) = YlMedia3SessionFactory(context, protectedViews = protectedViews, nativeViews = nativeViews,
+    // The managed retry must see the same simulated failure as the first attempt.
+    createFallback = { identity, source, load, options ->
+        val name = File(source.locator).nameWithoutExtension
+        check(name in setOf("absent", "broken", "unlisted"))
+        YlNativeFallbackEngine(context, identity, source, load, options, findHardwareDecoder = {
+            Log.i("YlBudgetProbe", "second=$name")
+            if (name == "broken") "yl.absent.device.codec" else null
+        })
+    },
+    createEngine = { identity, source, load, options ->
+        val name = File(source.locator).nameWithoutExtension
+        val device = checkNotNull(YlSoftwareDecodeIdentity.current(context))
+        check(device.model == "Google/Pixel 6 Pro" &&
+            device.osBuild == "google/raven/raven:16/CP1A.260405.005/15001963:user/release-keys" &&
+            device.decoderBuild == "5b8e095c8cfa5b563885767acbdfc1af1f6059f57ed4ee5de70586b0da43fb2a")
+        Log.i("YlBudgetProbe", "identity=matched case=$name")
+        if (name in setOf("public", "strict", "preferred")) {
+            YlMedia3Engine(context, identity, source, load, options)
+        } else {
+            val key = YlSoftwareDecodeKey(device.model, device.osBuild, device.decoderBuild,
+                YlNativeCodec.H264.ordinal, 578, 8, 420, 320, 180, 24, 1, 2, 1)
+            val limits = YlSoftwareDecodeLimits(
+                maxOwnedBytes = 32L * 1024 * 1024, maxFrames = 64,
+                maxPacketBytes = if (name == "packet") 1 else 1024 * 1024,
+                windowNs = 1_000_000_000, maxCpuNs = 600_000_000, maxDecodeWallNs = 1_000_000_000,
+            )
+            val observations = YlSoftwareDecodeServices.observations(context)
+            var first = true
+            val candidate = YlSoftwareDecodeServices(device, YlSoftwareDecodeAdmission(mapOf(key to limits))) { wall ->
+                observations(wall).also {
+                    if (first || it.thermalNominal != true) {
+                        Log.i("YlBudgetProbe", "nominal=${it.thermalNominal}")
+                        first = false
+                    }
+                }
+            }
+            YlNativeFallbackEngine(context, identity, source, load, options,
+                softwareServicesOverride = candidate.takeUnless { name == "unlisted" },
+                findHardwareDecoder = {
+                    val broken = name == "broken" || name == "fallback"
+                    Log.i("YlBudgetProbe", "broken=$broken")
+                    if (broken) "yl.absent.device.codec" else null
+                })
+        }
+    })
