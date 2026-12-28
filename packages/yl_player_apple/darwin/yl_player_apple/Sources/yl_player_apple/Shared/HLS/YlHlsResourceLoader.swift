@@ -234,6 +234,9 @@ final class YlHlsResourceLoader: NSObject, AVAssetResourceLoaderDelegate {
   var canPaceHighVideo: Bool {
     mediaProxy.canPaceHighVideo(at: ProcessInfo.processInfo.systemUptime)
   }
+  var needsHighHeadroom: Bool {
+    mediaProxy.needsHighHeadroom(now: ProcessInfo.processInfo.systemUptime)
+  }
   func noteHighReserve(seconds: TimeInterval) -> Bool {
     mediaProxy.noteHighReserve(seconds: seconds)
   }

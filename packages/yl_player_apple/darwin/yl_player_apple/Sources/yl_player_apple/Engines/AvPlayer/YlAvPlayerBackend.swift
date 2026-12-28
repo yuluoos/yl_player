@@ -56,7 +56,8 @@ enum YlAvPlayerStatePolicy {
   // boundaries. Recovery takes precedence over the steady-state targets.
   static func hlsRefillTarget(high: Double, minimum: Double, current: Double, ahead: Double,
                               recovering: Bool = false, limitAlternateAudio: Bool = false,
-                              highWithAudio: Bool = false, slowHighRead: Bool = false) -> Double {
+                              highWithAudio: Bool = false, slowHighRead: Bool = false,
+                              readWindow: Double = 0) -> Double {
     let low = max(minimum, high * 2 / 3)
     // While recovering at modest playback rates, keep separate audio
     // from prefetching too far ahead of the interrupted video. Keep the
@@ -64,9 +65,6 @@ enum YlAvPlayerStatePolicy {
     if limitAlternateAudio { return min(high, minimum) }
     if recovering { return min(high, low) }
     if highWithAudio {
-      // Drop the extra speed margin for one update while audio
-      // competes with a slow high-rendition response.
-      if slowHighRead, minimum > 0 { return min(high, minimum) }
       let threshold = high * 5 / 6
       // Leave room for both tracks to restart together. With three
       // seconds above the normal low watermark, coast for two, then
@@ -74,8 +72,17 @@ enum YlAvPlayerStatePolicy {
       let wide = threshold - low >= 3
       let coast = threshold - (wide ? 2 : 1)
       let step = threshold + (wide ? 1 : 0)
+      if slowHighRead, minimum > 0 {
+        // Keep audio filling alongside a slow response when the
+        // intermediate target is still backed by enough playable media.
+        if wide, current == step, ahead > coast { return step }
+        return min(high, minimum)
+      }
       if coast >= minimum, step < high {
         let release = max(minimum, coast - 1)
+        // After a slower completion, refill as the normal read window
+        // runs out. Never start a new cycle above the entry threshold.
+        if wide, current == coast, ahead > coast, ahead <= min(readWindow, threshold - 0.5) { return step }
         // A segment already in flight can finish just after the first
         // high frame. Keep coasting through that overshoot, but preserve
         // the normal one-second margin near the full target.
@@ -1111,6 +1118,7 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
             ranges: item.loadedTimeRanges.map { ($0.timeRangeValue.start.seconds, CMTimeRangeGetEnd($0.timeRangeValue).seconds) })
           #if os(iOS)
           let highWithAudio = checkAhead && (publishedHighFrame || canPaceHighVideo(size: item.presentationSize))
+          let protectWindow = highWithAudio && hlsResourceLoader?.needsHighHeadroom == true
           let slowHighRead = checkAhead &&
             hlsResourceLoader?.noteHighReserve(seconds: highWithAudio ? ahead / Double(desiredRate) : 0) == true
           // An audio retry can outlive the video recovery window. Report
@@ -1119,11 +1127,11 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
             loader.noteAudioReserve(seconds: automaticAudio ? ahead / Double(desiredRate) : 0)
           }
           #else
-          let highWithAudio = false, slowHighRead = false
+          let highWithAudio = false, slowHighRead = false, protectWindow = false
           #endif
           target = YlAvPlayerStatePolicy.hlsRefillTarget(high: target, minimum: policy.preferredForwardBufferDuration,
             current: item.preferredForwardBufferDuration, ahead: ahead, recovering: recovering, limitAlternateAudio: limitAudio,
-            highWithAudio: highWithAudio, slowHighRead: slowHighRead)
+            highWithAudio: highWithAudio, slowHighRead: slowHighRead, readWindow: protectWindow ? readWindow : 0)
         }
         if firstFrameSent, !recovering, hlsResourceLoader?.recoveryPeak != nil,
            qualityConstraint == .unconstrained, videoSelection.fixedTrackId == nil {
