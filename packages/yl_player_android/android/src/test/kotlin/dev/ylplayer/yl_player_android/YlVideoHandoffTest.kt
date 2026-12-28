@@ -35,6 +35,14 @@ class YlVideoHandoffTest {
         var buffered = 3_000_000L
         var primary: ExoTrackSelection? = null
         var retained = booleanArrayOf()
+        val seeks = mutableListOf<Long>()
+        var rewindResult = 0L
+        var bufferedAfterSeek: Long? = null
+        override fun seekToUs(positionUs: Long): Long {
+            seeks.add(positionUs)
+            bufferedAfterSeek?.let { buffered = it }
+            return rewindResult
+        }
         var loading = false
         override fun isLoading() = loading
         override fun getBufferedPositionUs() = buffered
@@ -176,6 +184,37 @@ class YlVideoHandoffTest {
         assertSame(adaptive, child.primary)
     }
 
+    @Test fun dashReleaseKeepsLowTailWhileLastChunkIsLoading() {
+        val period = shortPeriod()
+        period.selectTracks(arrayOf(limit, audio), BooleanArray(2), streams, BooleanArray(2), 0L)
+        val before = streams.clone()
+        child.loading = true
+        child.nextUs = 3_000_000L
+        revision++
+        period.selectTracks(arrayOf(adaptive, audio), booleanArrayOf(false, true), streams, BooleanArray(2), 2_100_000L)
+        assertContentEquals(before, streams)
+        assertContentEquals(booleanArrayOf(true, true), child.retained)
+        assertSame(limit, child.primary)
+        start(shortPeriod())
+        assertSame(adaptive, child.primary)
+    }
+
+    @Test fun dashReleaseRejectsLongTailOrDifferentSelection() {
+        child.loading = true
+        child.nextUs = 3_000_000L
+        for (case in listOf("long", "audio", "mapping", "unrelated", "last")) {
+            val period = shortPeriod(if (case == "last") C.TIME_UNSET else 4_000_000L)
+            period.selectTracks(arrayOf(limit, audio), BooleanArray(2), streams, BooleanArray(2), 0L)
+            val before = streams[0]
+            if (case != "unrelated") revision++
+            `when`(adaptive.indexOf(0)).thenReturn(if (case == "mapping") C.INDEX_UNSET else 1)
+            period.selectTracks(arrayOf(adaptive, audio), booleanArrayOf(false, case != "audio"),
+                streams, BooleanArray(2), if (case == "long") 900_000L else 2_000_000L)
+            assertNotSame(before, streams[0], case)
+            assertSame(adaptive, child.primary, case)
+        }
+    }
+
     @Test fun `DASH tail rejects incomplete incompatible or unrelated reselects`() {
         fun checkReset(duration: Long = 4_000_000L, pos: Long = 2_000_000L, change: Boolean = true,
             retainAudio: Boolean = true, reversed: Boolean = false) {
@@ -231,6 +270,135 @@ class YlVideoHandoffTest {
         `when`(adaptive.selectedIndexInTrackGroup).thenReturn(0)
         child.loading = true
         return shortPeriod().also(::start)
+    }
+
+    @Test fun dashQueueRewindsCompletedVideoReadAheadBeforeReattaching() {
+        val period = lowLookahead()
+        val before = streams.clone()
+        streams[0]!!.skipData(100L)
+        child.loading = false
+        child.buffered = C.TIME_END_OF_SOURCE
+        revision++
+        assertTrue(period.detachVideo())
+        assertEquals(listOf(0L), child.seeks)
+        val next = arrayOfNulls<SampleStream>(2)
+        val reset = BooleanArray(2)
+        period.selectTracks(arrayOf(limit, audio), BooleanArray(2), next, reset, 0L)
+        assertContentEquals(before, next)
+        assertContentEquals(booleanArrayOf(true, true), reset)
+    }
+
+    @Test fun dashQueueDeclinesFailedRewindAndPartiallyConsumedVideo() {
+        for (complete in listOf(false, true)) {
+            val period = lowLookahead()
+            streams[0]!!.skipData(100L)
+            child.loading = false
+            child.buffered = if (complete) C.TIME_END_OF_SOURCE else 1_000_000L
+            child.rewindResult = 200L
+            revision++
+            assertTrue(period.detachVideo())
+            assertNull(child.primary)
+            assertEquals(if (complete) 1 else 0, child.seeks.size)
+        }
+    }
+
+    @Test fun dashQueueKeepsCappedLookaheadOnlyForMatchingShortPeriod() {
+        for (case in listOf("same", "long", "audio", "fixedHigh")) {
+            val period = shortPeriod(if (case == "long") 4_000_001L else 4_000_000L)
+            period.selectTracks(arrayOf(limit, audio), BooleanArray(2), streams, BooleanArray(2), 0L)
+            val before = streams.clone()
+            revision++
+            assertTrue(period.detachVideo())
+            val next = arrayOfNulls<SampleStream>(2)
+            val video = if (case == "fixedHigh") FixedTrackSelection(group, 1) else adaptive
+            period.selectTracks(arrayOf(video, audio.takeUnless { case == "audio" }),
+                BooleanArray(2), next, BooleanArray(2), 0L)
+            if (case == "same") {
+                assertContentEquals(before, next)
+                assertSame(limit, child.primary)
+            } else {
+                assertNotSame(before[0], next[0], case)
+                assertSame(video, child.primary, case)
+            }
+        }
+    }
+
+    @Test fun dashPartialChecksSingleTrackReserveAfterRewind() {
+        for (after in listOf(0L, 500_000L, 1_000_000L, 1_500_000L, C.TIME_END_OF_SOURCE)) {
+            val period = shortPeriod()
+            period.selectTracks(arrayOf(limit, audio), BooleanArray(2), streams, BooleanArray(2), 0L)
+            val before = streams.clone()
+            child.loading = true
+            child.buffered = 1_000_000L
+            child.bufferedAfterSeek = after
+            streams[0]!!.skipData(200_000L)
+            revision++
+            assertTrue(period.detachVideo())
+            assertEquals(0L, child.seeks.last())
+            val next = arrayOfNulls<SampleStream>(2)
+            period.selectTracks(arrayOf(adaptive, audio), BooleanArray(2), next, BooleanArray(2), 0L)
+            if (after == C.TIME_END_OF_SOURCE || after >= 1_000_000L) {
+                assertContentEquals(before, next)
+                assertSame(limit, child.primary)
+            } else {
+                assertNotSame(before[0], next[0])
+                assertSame(adaptive, child.primary)
+            }
+        }
+    }
+
+    @Test fun dashResumeChecksAdaptiveLookaheadLoadBoundsBeforeRewind() {
+        for (nextUs in listOf(0L, 3_999_999L, 4_000_001L)) {
+            val period = lowLookahead()
+            streams[0]!!.skipData(100L)
+            child.buffered = 3_708_333L
+            child.nextUs = nextUs
+            revision++
+            assertTrue(period.detachVideo())
+            assertEquals(nextUs == 3_999_999L, period.hasShortLowQueue)
+        }
+        assertEquals(listOf(0L), child.seeks)
+    }
+
+    @Test fun dashResumeUsesEquivalentTwoTrackGroupOnlyWhenItStillIncludesLow() {
+        val high = group.getFormat(1)
+        val equalGroup = mockStatic(android.text.TextUtils::class.java).use { TrackGroup("video", low, high) }
+        val reversed = mockStatic(android.text.TextUtils::class.java).use { TrackGroup("video", high, low) }
+        for (case in listOf("same", "reversed", "missing")) {
+            val period = shortPeriod()
+            period.selectTracks(arrayOf(limit, audio), BooleanArray(2), streams, BooleanArray(2), 0L)
+            val before = streams[0]
+            revision++
+            assertTrue(period.detachVideo())
+            val next = mock(ExoTrackSelection::class.java)
+            `when`(next.trackGroup).thenReturn(if (case == "reversed") reversed else equalGroup)
+            `when`(next.length()).thenReturn(2)
+            `when`(next.indexOf(0)).thenReturn(if (case == "missing") C.INDEX_UNSET else 1)
+            val attached = arrayOfNulls<SampleStream>(2)
+            period.selectTracks(arrayOf(next, audio), BooleanArray(2), attached, BooleanArray(2), 0L)
+            if (case == "same") {
+                assertSame(before, attached[0])
+                assertSame(limit, child.primary)
+            } else {
+                assertNotSame(before, attached[0])
+                assertSame(next, child.primary)
+            }
+        }
+    }
+
+    @Test fun dashQueueExtraSlotRequiresShortLowVideoAndUnreadAudio() {
+        val period = lowLookahead()
+        revision++
+        assertTrue(period.detachVideo(requireShortLow = true))
+        assertTrue(period.hasShortLowQueue)
+        val mixed = lowLookahead()
+        `when`(adaptive.onlyLowestRequested).thenReturn(false)
+        revision++
+        assertFalse(mixed.detachVideo(requireShortLow = true))
+        val consumed = lowLookahead()
+        streams[1]!!.skipData(0L)
+        revision++
+        assertFalse(consumed.detachVideo(requireShortLow = true))
     }
 
     @Test fun `reserve handoff keeps unread low video including the active download exactly once`() {

@@ -1,0 +1,58 @@
+{
+  "base": "6ffb04e5",
+  "model": "CPH2065",
+  "sdk": 31,
+  "abi": "arm64-v8a",
+  "packages": {
+    "dashlow": {
+      "apk": "9d6bc5d45578d0eb61dc176d9fc25f4aa14dcc48dc969b35fc4af6e042b06afa",
+      "handoffSha256": "8413906dacdcdf5ce975dff35a3eb6cc9e83abe22227681a0d88fb4a2f3f191c",
+      "classes.dex": "b76bd6023f863e1e43493f086c4ee5f13ca264e2e9949740545be5c816a6b049",
+      "lib/arm64-v8a/libapp.so": "c750b663134c38fcfff89178f11e90fced13332bdd3060e73b5d0eef88e75653",
+      "lib/arm64-v8a/libflutter.so": "897269cb58e4ae58e67be458235a15180eee37dd8a0fd648bfc095798bf1a005",
+      "lib/arm64-v8a/libyl_player_ffmpeg.so": "5b8e095c8cfa5b563885767acbdfc1af1f6059f57ed4ee5de70586b0da43fb2a"
+    },
+    "dashqueue": {
+      "apk": "a8bc5f27958c06316915ac6d67a692555cc9531cbfc49504b59e0542bc59ae4f",
+      "handoffSha256": "2e6428a58059e9f205ac8b638b450285186de873cd3ac35afa569443138d2e70",
+      "classes.dex": "1df1616d343132c319c50c2f532a666b295c329ba73f0f514d71c5dc634fc97d",
+      "lib/arm64-v8a/libapp.so": "c750b663134c38fcfff89178f11e90fced13332bdd3060e73b5d0eef88e75653",
+      "lib/arm64-v8a/libflutter.so": "897269cb58e4ae58e67be458235a15180eee37dd8a0fd648bfc095798bf1a005",
+      "lib/arm64-v8a/libyl_player_ffmpeg.so": "5b8e095c8cfa5b563885767acbdfc1af1f6059f57ed4ee5de70586b0da43fb2a"
+    },
+    "dashpartial": {
+      "apk": "8d36308d31ea6c1d6d249cd49c394bfd683ecb3c881469cf89b2b6e48c4ee2bc",
+      "handoffSha256": "8d72d499f564f5290fdc77751e65fa1d6bd2fdb4453ee88398064b41d4df67c3",
+      "classes.dex": "a0c0d7159f1b0d559c8955955ca6e164d95e06ccb93f68dd786caa0a09e26f7b",
+      "lib/arm64-v8a/libapp.so": "c750b663134c38fcfff89178f11e90fced13332bdd3060e73b5d0eef88e75653",
+      "lib/arm64-v8a/libflutter.so": "897269cb58e4ae58e67be458235a15180eee37dd8a0fd648bfc095798bf1a005",
+      "lib/arm64-v8a/libyl_player_ffmpeg.so": "5b8e095c8cfa5b563885767acbdfc1af1f6059f57ed4ee5de70586b0da43fb2a"
+    },
+    "dashtrace": {
+      "apk": "a939e26e2c172ee5215eab9d1a1d0f94635460ec863405c765181a8b48294a41",
+      "handoffSha256": "f93195dea2c163b3469f9152f386b1d56830febee3bd8b98b6c9e916675cfa81",
+      "classes.dex": "be6107859ab8290c018e20409774601474cbe71e1caaaff80760fccd49e2a1ff",
+      "lib/arm64-v8a/libapp.so": "c750b663134c38fcfff89178f11e90fced13332bdd3060e73b5d0eef88e75653",
+      "lib/arm64-v8a/libflutter.so": "897269cb58e4ae58e67be458235a15180eee37dd8a0fd648bfc095798bf1a005",
+      "lib/arm64-v8a/libyl_player_ffmpeg.so": "5b8e095c8cfa5b563885767acbdfc1af1f6059f57ed4ee5de70586b0da43fb2a"
+    },
+    "dashresume": {
+      "apk": "c9524110dad346627dc67b591e845721e8a2c49ec1a149988796ce69f647ff29",
+      "handoffSha256": "113022f023e44604a0238795973015805a6b06549e694bebc720b04f3c57f2c1",
+      "classes.dex": "7db190ec12f5fad7e38787062a52c6d77495159e50f7050d92d22b11f19d59f9",
+      "lib/arm64-v8a/libapp.so": "c750b663134c38fcfff89178f11e90fced13332bdd3060e73b5d0eef88e75653",
+      "lib/arm64-v8a/libflutter.so": "897269cb58e4ae58e67be458235a15180eee37dd8a0fd648bfc095798bf1a005",
+      "lib/arm64-v8a/libyl_player_ffmpeg.so": "5b8e095c8cfa5b563885767acbdfc1af1f6059f57ed4ee5de70586b0da43fb2a"
+    }
+  },
+  "sourceSha256": {
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlDashAudioHandoff.kt": "113022f023e44604a0238795973015805a6b06549e694bebc720b04f3c57f2c1",
+    "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlVideoHandoffTest.kt": "b63e160746ea5b04ef97ec9053a698d8895b6e7656a5075316cdb2ab3577c08f",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlFixedVideoTrackSelector.kt": "0268b1bf03e41e36682ddba4ebdf2a742249a136e5f1906aadb590274fc37f9d",
+    "tool/decoder_probe/android_budget/release_scenarios.dart.template": "8eb3d5b4144ea9f46574c61f9b91f8ea7a419d57f8bf6bb444d87d31432ba58c",
+    "tool/decoder_probe/android_budget/verify_refill.py": "6e43fd17715f4da74d1300c40257befff1ed54d4d2700e85104de271e8b84ac6",
+    "tool/playback_network/android_refill_diagnostics.json": "a2d9eb8b86f82db918e033eb04ba370693893045bf84c921014845490cec2520"
+  },
+  "previousCaptureSha256": "548eac789a461b8796ead478fb7d0a6014f693307c69260f33258aaec56c1524",
+  "observationsSha256": "78ce712f913d9e37f9d71ffcadf0e79e719cb4fb0c138f9d20794c5e11693196"
+}

@@ -14,7 +14,7 @@ import androidx.media3.exoplayer.trackselection.ExoTrackSelection
 import androidx.media3.exoplayer.upstream.Allocator
 
 // On a video limit change ExoPlayer releases lookahead Periods and then
-// prepares them again. Keep up to two unread audio queues (and matching
+// prepares them again. Keep bounded unread audio queues (and matching
 // low video when every request was for the same rendition) in the same
 // allocator, never an HTTP response or a cross-session media cache.
 @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
@@ -61,9 +61,11 @@ internal class YlDashAudioHandoff(source: MediaSource, private val revision: () 
         val next = periods.indexOf(period) in 1..2
         periods.remove(period)
         if (periods.isEmpty()) discardPending()
-        // A short-buffer VOD queue can span more than one boundary.
-        // Both streams share the same deadline, even after a second cap.
-        if (next && pending.size < 2 && period.detachVideo()) {
+        // The startup reserve can reach the first chunk of a third short
+        // Period. Retain it only with two other short low-only queues,
+        // sharing their allocator and original four-second deadline.
+        val extra = pending.size == 2 && pending.all { it.hasShortLowQueue }
+        if (next && (pending.size < 2 || extra) && period.detachVideo(extra)) {
             if (pending.isEmpty()) handler.postDelayed(expiry, 4_000)
             pending.add(period)
         } else super.releasePeriod(period.child)
@@ -127,30 +129,54 @@ internal class YlDashSwitchPeriod(
         return child.seekToUs(positionUs)
     }
 
-    fun detachVideo(): Boolean {
+    val hasShortLowQueue get() = savedVideoIndex >= 0 && durationUs in 1L..4_000_000L
+
+    private fun restoreVideoStart(video: UnreadStream): Boolean {
+        if (!video.touched) return true
+        // A renderer can read ahead before the cap changes. Rewind inside
+        // the existing queues only. For a previously adaptive queue require
+        // either a completed Period or a known low load inside its bounds.
+        val before = child.bufferedPositionUs
+        if (durationUs !in 1L..4_000_000L || before != C.TIME_END_OF_SOURCE && before <= 0L) return false
+        if (video.selection.length() != 1 && (before != C.TIME_END_OF_SOURCE || child.isLoading) &&
+            child.nextLoadPositionUs !in 1L..durationUs) return false
+        if (child.seekToUs(0L) != 0L) return false
+        val after = child.bufferedPositionUs
+        if (after != C.TIME_END_OF_SOURCE && (before == C.TIME_END_OF_SOURCE || after < before)) return false
+        video.touched = false
+        return true
+    }
+
+    fun detachVideo(requireShortLow: Boolean = false): Boolean {
         val track = audio ?: return false
         val streams = selectedStreams ?: return false
         val version = revision()
         if (selectedAt == version || track.touched || detached || id.isAd || startUs != 0L ||
             id.windowSequenceNumber < 0) return false
-        val old = videoLoader as? YlPeriodVideo
+        val old = videoLoader
         val videoIndex = streams.indices.singleOrNull { it != audioIndex && streams[it] != null }
         // An in-flight low fragment is safe to finish into its own queue.
-        // Do not let an already read or mixed rendition cross the detach.
+        // For an already capped loader, no other representation was available.
         val video = unreadVideo
         val empty = child.bufferedPositionUs == 0L
-        if ((!empty || child.isLoading) && old?.onlyLowestRequested == true && old.length() == 2 &&
-            videoIndex != null && video != null && !video.touched && video.selection === old &&
-            video.raw === streams[videoIndex] &&
-            old.trackGroup.length == 2 && old.getFormat(1).bitrate > 0 &&
-            old.getFormat(0).bitrate > old.getFormat(1).bitrate) {
+        val short = durationUs in 1L..4_000_000L
+        val lowOnly = when {
+            old is YlPeriodVideo -> old.onlyLowestRequested && old.length() == 2 &&
+                old.getFormat(1).bitrate > 0 && old.getFormat(0).bitrate > old.getFormat(1).bitrate
+            old != null && short && old.length() == 1 -> isLowPairMember(old)
+            else -> false
+        }
+        if (requireShortLow && !short) return false
+        if ((!empty || child.isLoading) && lowOnly && old?.trackGroup?.length == 2 &&
+            videoIndex != null && video != null && video.selection === old &&
+            video.raw === streams[videoIndex] && restoreVideoStart(video)) {
             callback = null
             selectedAt = version
             savedVideoIndex = videoIndex
             detached = true
             return true
         }
-        if (empty) return false
+        if (empty || requireShortLow) return false
         val keep = BooleanArray(streams.size) { it == audioIndex }
         val onlyAudio = arrayOfNulls<ExoTrackSelection>(streams.size)
         onlyAudio[audioIndex] = track.selection
@@ -168,22 +194,42 @@ internal class YlDashSwitchPeriod(
         return true
     }
 
-    // The loader can be ahead of the renderer. Only finish a short,
-    // fully downloaded tail. A new Period always gets the real selection.
-    private fun tailSelection(old: ExoTrackSelection, next: ExoTrackSelection, positionUs: Long): ExoTrackSelection? {
-        val group = old.trackGroup
-        if (group !== next.trackGroup || group.length != 2 || id.isAd ||
-            durationUs !in 1L..5_000_000L || positionUs <= 0 || durationUs - positionUs !in 1L..3_000_000L ||
-            child.isLoading || child.nextLoadPositionUs != C.TIME_END_OF_SOURCE) return null
+    private fun isLowPairMember(track: ExoTrackSelection): Boolean {
+        val group = track.trackGroup
+        if (group.length != 2) return false
         val a = group.getFormat(0)
         val b = group.getFormat(1)
-        if (a.sampleMimeType == null || a.sampleMimeType != b.sampleMimeType || a.drmInitData != null ||
-            b.drmInitData != null || a.bitrate <= 0 || b.bitrate <= 0 || a.bitrate == b.bitrate) return null
-        // A source created with just the low representation cannot accept
-        // an adaptive index. Keep that low tail until the next Period.
-        if (old.length() == 1 && next is YlPeriodVideo &&
-            next.indexOf(old.selectedIndexInTrackGroup) >= 0) return old
-        if (old.length() != 2 || next.length() != 1 || next.selectedFormat.bitrate != minOf(a.bitrate, b.bitrate)) return null
+        return a.sampleMimeType != null && a.sampleMimeType == b.sampleMimeType &&
+            a.drmInitData == null && b.drmInitData == null && a.bitrate > 0 && b.bitrate > 0 &&
+            a.bitrate != b.bitrate && track.selectedFormat.bitrate == minOf(a.bitrate, b.bitrate)
+    }
+
+    // On cap removal Media3 can recreate an equal group and provide its
+    // standard adaptive selection. Only the allowed tracks matter here:
+    // the retained single-track loader never indexes the incoming holders.
+    private fun permitsLow(old: ExoTrackSelection, next: ExoTrackSelection): Boolean =
+        old.length() == 1 && next.length() == 2 && old.trackGroup == next.trackGroup &&
+            isLowPairMember(old) && next.indexOf(old.selectedIndexInTrackGroup) >= 0
+
+    private fun resumeSelection(old: ExoTrackSelection, next: ExoTrackSelection): ExoTrackSelection? {
+        if (permitsLow(old, next)) return old
+        if (old.trackGroup !== next.trackGroup || old.length() != 2 || next.length() != 1 ||
+            next.selectedIndexInTrackGroup != old.selectedIndexInTrackGroup) return null
+        val pinned = YlPinnedVideoPair(next)
+        return pinned.takeIf { (0..1).all { old.getIndexInTrackGroup(it) == pinned.getIndexInTrackGroup(it) } }
+    }
+
+    private fun tailSelection(old: ExoTrackSelection, next: ExoTrackSelection, positionUs: Long): ExoTrackSelection? {
+        if (id.isAd || durationUs !in 1L..5_000_000L ||
+            positionUs <= 0 || durationUs - positionUs !in 1L..3_000_000L) return null
+        // Removing the cap still permits the low representation. Let its
+        // existing loader finish even an in-flight chunk without widening
+        // the single representation holder or discarding queued samples.
+        if (permitsLow(old, next)) return old
+        // A tighter cap must not initiate any more high requests.
+        if (child.isLoading || child.nextLoadPositionUs != C.TIME_END_OF_SOURCE) return null
+        if (old.trackGroup !== next.trackGroup || old.length() != 2 ||
+            next.length() != 1 || !isLowPairMember(next)) return null
         val pinned = YlPinnedVideoPair(next)
         return pinned.takeIf { (0..1).all { old.getIndexInTrackGroup(it) == pinned.getIndexInTrackGroup(it) } }
     }
@@ -208,11 +254,8 @@ internal class YlDashSwitchPeriod(
         }
         val loader = when {
             saved >= 0 && saved == index && keep[audioIndex] && version == selectedAt &&
-                old != null && video != null && old.trackGroup === video.trackGroup &&
-                video.length() == 1 && video.selectedIndexInTrackGroup == old.selectedIndexInTrackGroup &&
-                local[index] != null -> YlPinnedVideoPair(video).takeIf { pinned ->
-                    (0..1).all { old.getIndexInTrackGroup(it) == pinned.getIndexInTrackGroup(it) }
-                }?.also { keep[index] = true } ?: video
+                old != null && video != null && local[index] != null ->
+                resumeSelection(old, video)?.also { keep[index] = true } ?: video
             video == null || old == null || local[index] == null -> video
             keep[index] && (old is YlPinnedVideoPair || old.length() != video.length()) -> old
             version != selectedAt && previous != null && keep[audioIndex] &&
@@ -242,7 +285,8 @@ internal class YlDashSwitchPeriod(
         unreadVideo = when {
             primary == null || video == null -> null
             unreadVideo?.raw === primary -> unreadVideo
-            actual == 0L && loader is YlPeriodVideo && loader.length() == 2 && audio != null ->
+            actual == 0L && audio != null && loader != null &&
+                (loader is YlPeriodVideo && loader.length() == 2 || loader.length() == 1 && isLowPairMember(loader)) ->
                 UnreadStream(primary, loader)
             else -> null
         }

@@ -5651,6 +5651,11 @@
       "path": "docs/superpowers/reports/2026-12-28-android-oppo-refill-tail.md",
       "sha256": "fe46b55cf396b2b630c89367c3fb4584c4ad50022004b7c6d42d8c5098aa2325",
       "kind": "report"
+    },
+    "android-oppo-dash-handoff-1228": {
+      "path": "docs/superpowers/reports/2026-12-28-android-oppo-dash-handoff.md",
+      "sha256": "c1d4a4260ea8d0a849d27629642ccff507a9634cbcb5e70b4479921f7664da37",
+      "kind": "report"
     }
   },
   "rows": [
@@ -5679,10 +5684,10 @@
         "android-mitv-abr-handoff-1226",
         "android-mitv-abr-drain-1226",
         "android-mitv-abr-reserve-1226",
-        "android-oppo-refill-tail-1228"
+        "android-oppo-dash-handoff-1228"
       ],
       "acceptance": null,
-      "nextAction": "verify-other-device-profiles-and-oppo-dash-cap-release-wait"
+      "nextAction": "verify-other-device-profiles-and-oppo-automatic-bitrate-oscillation"
     },
     {
       "requirement": "CAP-ABR",
