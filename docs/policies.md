@@ -47,6 +47,22 @@ stack.
 
 ### Managed request budgets
 
+The general managed schedule allows three retries starting at 500 ms.
+For Android low-latency HLS without DRM, omitting all three retry arguments
+selects four retries starting at 550 ms. The waits are 550, 1100, 2200 and
+4400 ms, totalling 8.25 seconds before request time. This gives buffered
+playback a chance to bridge an eight-second outage. A persistent fault can
+take longer to surface, including during startup.
+
+Android resolves this schedule during assessment and load, before fetching
+the playlist. It applies to an HLS format hint or an automatically detected
+`.m3u8` path, with automatic or on-demand intent. Set `YlStreamIntent.live`
+to keep the general schedule for a known live source. Supplying any of
+`maxRetries`, `baseRetryDelay` or `maxRetryDelay` pins the retry settings to
+the policy's numeric values. For example, `YlNetworkPolicy.managed(maxRetries: 3)`
+keeps the three waits of 500, 1000 and 2000 ms. A timeout or redirect setting
+alone does not pin the retry schedule.
+
 The connect timeout applies to each attempt or redirect hop through final
 response headers, including DNS, connection, TLS, and server wait. The read
 timeout measures body inactivity after headers and restarts on progress. Time

@@ -1,5 +1,6 @@
 ## 0.3.0-dev.9
 
+- Track whether a managed retry schedule was omitted so Android can adjust its HLS defaults while respecting explicit limits. This distinction participates in policy equality and hashing.
 - Update the package for the coordinated 0.3.0-dev.9 release.
 
 ## 0.3.0-dev.8

@@ -105,7 +105,37 @@ abstract final class AndroidCodec {
     );
   }
 
-  static AndroidSourceMessage source(YlMediaSource value) {
+  static AndroidNetworkPolicyMessage _networkRequestPolicy(
+    YlNetworkSource source,
+    YlLoadOptions options,
+  ) {
+    final policy = source.networkPolicy;
+    // The four exponential waits total 8250ms, leaving transfer time
+    // inside the ten-second low-tier reserve. Never infer omission from
+    // numeric equality: an explicit three retries is a hard limit.
+    final extend =
+        policy.usesDefaultRetrySchedule &&
+        options.bufferStrategy.kind == YlBufferStrategyKind.lowLatency &&
+        source.intent != YlStreamIntent.live &&
+        source.drm == null &&
+        (source.format == YlMediaFormat.hls ||
+            (source.format == YlMediaFormat.automatic &&
+                source.uri.path.toLowerCase().endsWith('.m3u8')));
+    return AndroidNetworkPolicyMessage(
+      kind: _networkPolicy(policy.kind),
+      connectTimeoutMs: policy.connectTimeout?.inMilliseconds,
+      readTimeoutMs: policy.readTimeout?.inMilliseconds,
+      maxRetries: extend ? 4 : policy.maxRetries,
+      baseRetryDelayMs: extend ? 550 : policy.baseRetryDelay?.inMilliseconds,
+      maxRetryDelayMs: policy.maxRetryDelay?.inMilliseconds,
+      maxRedirects: policy.maxRedirects,
+    );
+  }
+
+  static AndroidSourceMessage source(
+    YlMediaSource value, {
+    YlLoadOptions options = const YlLoadOptions(),
+  }) {
     validateYlSource(value);
     if (value is YlNetworkSource &&
         value.drm != null &&
@@ -144,15 +174,7 @@ abstract final class AndroidCodec {
           headers: Map.of(value.request.headers),
           credentials: Map.of(value.request.credentials),
         ),
-        networkPolicy: AndroidNetworkPolicyMessage(
-          kind: _networkPolicy(value.networkPolicy.kind),
-          connectTimeoutMs: value.networkPolicy.connectTimeout?.inMilliseconds,
-          readTimeoutMs: value.networkPolicy.readTimeout?.inMilliseconds,
-          maxRetries: value.networkPolicy.maxRetries,
-          baseRetryDelayMs: value.networkPolicy.baseRetryDelay?.inMilliseconds,
-          maxRetryDelayMs: value.networkPolicy.maxRetryDelay?.inMilliseconds,
-          maxRedirects: value.networkPolicy.maxRedirects,
-        ),
+        networkPolicy: _networkRequestPolicy(value, options),
       ),
     };
   }

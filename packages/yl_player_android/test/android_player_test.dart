@@ -10,6 +10,42 @@ Matcher failsWith(String code) => throwsA(
   isA<YlPlayerException>().having((e) => e.failure.code, 'code', code),
 );
 void main() {
+  test('HLS outage budget matches across assessment and playback', () async {
+    final t = FakeTransport();
+    final p = await createFake(t);
+    addTearDown(p.dispose);
+    final media = YlNetworkSource(
+      Uri.parse('https://media.test/video.M3U8?session=1'),
+      networkPolicy: const YlNetworkPolicy.managed(
+        readTimeout: Duration(seconds: 15),
+      ),
+    );
+    const options = YlLoadOptions(
+      bufferStrategy: YlBufferStrategy.lowLatency(),
+    );
+    await p.assess(media, options: options);
+    final loading = p.load(media, options: options);
+    await flush();
+    t.loads.single.complete(
+      AndroidLoadReply(
+        loadRequestId: t.requests.single.loadRequestId,
+        sessionId: 's1',
+      ),
+    );
+    t.callbacks!.onState(wireState(session: 's1', revision: 1, sequence: 1));
+    await loading;
+    expect(t.assessments, hasLength(2));
+    for (final source in [
+      ...t.assessments.map((r) => r.source),
+      t.requests.single.source,
+    ]) {
+      final policy = source.networkPolicy!;
+      expect(policy.maxRetries, 4);
+      expect(policy.baseRetryDelayMs, 550);
+      expect(policy.maxRetryDelayMs, 8000);
+    }
+  });
+
   test('late cancelled reply cannot invalidate the active session', () async {
     final t = FakeTransport();
     final p = await createFake(t);

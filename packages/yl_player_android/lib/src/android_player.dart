@@ -367,7 +367,7 @@ final class AndroidPlayer
     _checkAlive();
     validateDrmSource(source);
     final request = AndroidAssessRequest(
-      source: AndroidCodec.source(source),
+      source: AndroidCodec.source(source, options: options),
       options: AndroidCodec.loadOptions(options),
     );
     return _assess(request);
@@ -397,7 +397,7 @@ final class AndroidPlayer
       validateDrmSource(source);
       final request = AndroidLoadRequest(
         loadRequestId: 'load-${++_requestCounter}',
-        source: AndroidCodec.source(source),
+        source: AndroidCodec.source(source, options: options),
         options: AndroidCodec.loadOptions(options),
       );
       _liveModes.cancelAll(_cancelled);

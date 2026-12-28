@@ -1,0 +1,29 @@
+{
+  "captureSha256": "0c46db91771d890ea0c79db4120319f540f027c2168290b1a8b8ad3f3e55b27e",
+  "case": "hls-outage",
+  "passed": true,
+  "sampleMs": 13945,
+  "reserveMs": 9776,
+  "retryDelaysMs": [
+    550,
+    1100,
+    2200,
+    4400
+  ],
+  "resumed": {
+    "network-period-5/chunk-2-00004.m4s": {
+      "offset": 8192,
+      "endMs": 22348
+    },
+    "network-period-5/chunk-0-00004.m4s": {
+      "offset": 8192,
+      "endMs": 22415
+    }
+  },
+  "videoSeconds": 40,
+  "audioChunks": 50,
+  "visible": 157,
+  "highPictureMs": 35946,
+  "endMs": 40104,
+  "rebufferMs": 0
+}

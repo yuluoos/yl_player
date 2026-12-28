@@ -1,0 +1,48 @@
+{
+  "base": "84f0b469c9b2b28485875a4f0b1b67e24e8bc5ff",
+  "observationsSha256": "cff947e1085ac78da0392dd20c7ac069b2aecdc3c927ec6f262310bc6ec9c6ff",
+  "sourceSha256": {
+    "packages/yl_player_android/lib/src/android_player.dart": "78fe5aabd5e77b166a1adb7ea6411ff8cdd9445a84bd4590393e3409c6f36055",
+    "packages/yl_player_android/lib/src/android_codec.dart": "1e350d87be3c65c7c2e58fed707dcfdd68af9efb1a550ef269397920d0d550c2",
+    "packages/yl_player_android/test/android_player_test.dart": "8204b3ee6744f1ed96a4cfac32c7bf68b48b221e1705f27dfa6639a37d044eb9",
+    "packages/yl_player_android/test/android_codec_test.dart": "e4e6ce5fc1f19917384e66fc968c88dd2a3fda9b6e9d4e5ba155565ee54d4329",
+    "packages/yl_player_android/test/support/android_fakes.dart": "4c7abbd14503872c6b0b3fef0a040cdcf9da3bf2dfe14d47f105fce845dfdab6",
+    "packages/yl_player_platform_interface/lib/src/options/policies.dart": "4929a13df0fb5562bd694b7e66276d8ba54fc552713acae063e1456319551bbb",
+    "tool/playback_network/network_profile.py": "3705700d22ab7484d180f6bcd22f30e7429ff9de6ec5e8fc9394d946d49fe639",
+    "docs/superpowers/reports/evidence/2026-12-26-android-mitv-abr-oscillation/media.sha256": "3d3e61983e28c6d661589138654708b3130eac1cf87ea4896bcf916940bf274e",
+    "docs/superpowers/reports/evidence/2026-12-26-android-mitv-abr-oscillation/oscillation.dart.template": "1ca5452d77090d439a917704eafbb87523fc7b59f5fcb1296ce2d4eae3d751ec",
+    "docs/superpowers/reports/evidence/2026-12-28-android-oppo-hls-outage/profiles.json": "bf5687efa309f8e7ba7764d74cfdc159ee1f6def027b4f2c3dea86c9ae4991cc",
+    "docs/superpowers/reports/evidence/2026-12-28-android-oppo-hls-outage/results.json": "cd858a82c726363ab67c03036fa115e5722158b22433844d189808ba62d112d0",
+    "docs/superpowers/reports/evidence/2026-12-28-android-oppo-hls-outage/capture.json": "358e1f83cae2b6db00dd7bfa4b6ead418ed7174ba144c7e379681f43cbabea98",
+    "docs/superpowers/reports/evidence/2026-12-28-android-oppo-hls-default-retry/verify.py": "8144fb6382452ba2d4dc76807718794b314e002e82850e651165c0586c8fa07d"
+  },
+  "packages": {
+    "retrydefault": {
+      "receipt": {
+        "sha": "f5448dd120e606fd55f1e12a7a7c7ea54b332bf101606abf0717e2ff15547555",
+        "absentBefore": true,
+        "model": "CPH2065",
+        "firmware": "CPH2065_11_F.69",
+        "api": "31",
+        "cases": {
+          "hls-outage": {
+            "elapsedMs": 41166,
+            "passed": true,
+            "retryEvents": 8
+          }
+        },
+        "abr-hls-60617-outage": true,
+        "absentAfter": true
+      },
+      "apk": "f5448dd120e606fd55f1e12a7a7c7ea54b332bf101606abf0717e2ff15547555",
+      "dex": {
+        "classes.dex": "dc037f8f3cab06935a8878f024c5133830348454ba413a43f9666c8e97039e0f"
+      },
+      "libraries": {
+        "lib/arm64-v8a/libapp.so": "27105af912c8178bedfa809423f29e9fc8ab2a9f54ef103c09944fe653b46485",
+        "lib/arm64-v8a/libflutter.so": "897269cb58e4ae58e67be458235a15180eee37dd8a0fd648bfc095798bf1a005",
+        "lib/arm64-v8a/libyl_player_ffmpeg.so": "5b8e095c8cfa5b563885767acbdfc1af1f6059f57ed4ee5de70586b0da43fb2a"
+      }
+    }
+  }
+}

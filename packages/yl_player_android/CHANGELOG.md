@@ -1,5 +1,6 @@
 ## 0.3.0-dev.9
 
+- Allow four managed retries starting at 550 ms for low-latency HLS without DRM when retry settings are omitted and the source is not marked live. Explicit retry settings still take precedence.
 - Improve Mi TV HLS and DASH bitrate switching and restore FFmpeg decoding after surface changes.
 - Keep the selected audio programme when Android falls back from Media3 to FFmpeg and apply track changes made in the background on resume. Missing or ambiguous selections report a track error.
 - Resume seekable Android videos at the interrupted position when playback switches from Media3 to FFmpeg. A seek during recovery waits for the new decoder and is discarded if playback stops.

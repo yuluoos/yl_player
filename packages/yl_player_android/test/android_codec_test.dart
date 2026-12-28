@@ -392,6 +392,58 @@ void main() {
       throwsArgumentError,
     );
   });
+  test('HLS outage defaults respect explicit budgets and route boundaries', () {
+    const managed = YlNetworkPolicy.managed();
+    const lowLatency = YlLoadOptions(
+      bufferStrategy: YlBufferStrategy.lowLatency(),
+    );
+    AndroidNetworkPolicyMessage encode({
+      YlNetworkPolicy policy = managed,
+      YlMediaFormat format = YlMediaFormat.hls,
+      YlStreamIntent intent = YlStreamIntent.onDemand,
+      YlLoadOptions options = lowLatency,
+    }) => AndroidCodec.source(
+      YlNetworkSource(
+        Uri.parse('https://media.test/stream?name=ignored.m3u8'),
+        networkPolicy: policy,
+        format: format,
+        intent: intent,
+      ),
+      options: options,
+    ).networkPolicy!;
+
+    final defaults = encode();
+    expect(defaults.maxRetries, 4);
+    expect(defaults.baseRetryDelayMs, 550);
+    expect(managed.maxRetries, 3);
+    for (final policy in [
+      const YlNetworkPolicy.managed(maxRetries: 3),
+      const YlNetworkPolicy.managed(
+        baseRetryDelay: Duration(milliseconds: 500),
+      ),
+      const YlNetworkPolicy.managed(maxRetryDelay: Duration(seconds: 8)),
+      const YlNetworkPolicy.managed(maxRetries: 0),
+      const YlNetworkPolicy.managed(baseRetryDelay: Duration.zero),
+      const YlNetworkPolicy.managed(maxRetryDelay: Duration(milliseconds: 520)),
+      const YlNetworkPolicy.platformDefault(),
+    ]) {
+      expect(policy, isNot(managed));
+      final actual = encode(policy: policy);
+      expect(actual.maxRetries, policy.maxRetries);
+      expect(actual.baseRetryDelayMs, policy.baseRetryDelay?.inMilliseconds);
+      expect(actual.maxRetryDelayMs, policy.maxRetryDelay?.inMilliseconds);
+    }
+    for (final actual in [
+      encode(intent: YlStreamIntent.live),
+      encode(format: YlMediaFormat.automatic),
+      encode(format: YlMediaFormat.dash),
+      encode(options: const YlLoadOptions()),
+    ]) {
+      expect(actual.maxRetries, 3);
+      expect(actual.baseRetryDelayMs, 500);
+    }
+  });
+
   test('source metadata and load choices retain values across encoding', () {
     final encoded = AndroidCodec.source(
       YlNetworkSource(

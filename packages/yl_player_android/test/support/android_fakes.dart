@@ -121,6 +121,7 @@ final class FakeTransport implements AndroidPlayerTransport {
   final calls = <String>[];
   final loads = <Completer<AndroidLoadReply>>[];
   final requests = <AndroidLoadRequest>[];
+  final assessments = <AndroidAssessRequest>[];
   Future<AndroidAssessmentReply> Function()? assessment;
   Future<void> Function()? attaching;
   Future<void> Function()? stopping;
@@ -135,6 +136,7 @@ final class FakeTransport implements AndroidPlayerTransport {
   @override
   Future<AndroidAssessmentReply> assess(AndroidAssessRequest request) async {
     calls.add('assess');
+    assessments.add(request);
     return await assessment?.call() ??
         AndroidAssessmentReply(
           outcome: AndroidAssessmentOutcome.compatible,

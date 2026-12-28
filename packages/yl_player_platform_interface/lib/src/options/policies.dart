@@ -36,6 +36,7 @@ final class YlNetworkPolicy {
     : kind = YlNetworkPolicyKind.platformDefault,
       connectTimeout = null,
       readTimeout = null,
+      usesDefaultRetrySchedule = false,
       maxRetries = null,
       baseRetryDelay = null,
       maxRetryDelay = null,
@@ -43,18 +44,32 @@ final class YlNetworkPolicy {
 
   /// Explicitly requests managed transport. Defaults are 10s to headers, 15s
   /// body inactivity, 3 retries, 500ms base / 8s maximum delay and 5 redirects.
+  /// When all three retry arguments are omitted, Android can use 4 retries
+  /// with a 550ms base for low-latency HLS. See [usesDefaultRetrySchedule].
   const YlNetworkPolicy.managed({
     Duration this.connectTimeout = const Duration(seconds: 10),
     Duration this.readTimeout = const Duration(seconds: 15),
-    int this.maxRetries = 3,
-    Duration this.baseRetryDelay = const Duration(milliseconds: 500),
-    Duration this.maxRetryDelay = const Duration(seconds: 8),
+    int? maxRetries,
+    Duration? baseRetryDelay,
+    Duration? maxRetryDelay,
     int this.maxRedirects = 5,
-  }) : kind = YlNetworkPolicyKind.managed;
+  }) : kind = YlNetworkPolicyKind.managed,
+       usesDefaultRetrySchedule =
+           maxRetries == null &&
+           baseRetryDelay == null &&
+           maxRetryDelay == null,
+       maxRetries = maxRetries ?? 3,
+       baseRetryDelay = baseRetryDelay ?? const Duration(milliseconds: 500),
+       maxRetryDelay = maxRetryDelay ?? const Duration(seconds: 8);
 
   final YlNetworkPolicyKind kind;
   final Duration? connectTimeout;
   final Duration? readTimeout;
+
+  /// Whether the platform may select a route-specific managed retry schedule.
+  /// Supplying any retry argument fixes the schedule to the values below,
+  /// including when the supplied value equals the general default.
+  final bool usesDefaultRetrySchedule;
   final int? maxRetries;
   final Duration? baseRetryDelay;
   final Duration? maxRetryDelay;
@@ -68,6 +83,7 @@ final class YlNetworkPolicy {
         kind == other.kind &&
         connectTimeout == other.connectTimeout &&
         readTimeout == other.readTimeout &&
+        usesDefaultRetrySchedule == other.usesDefaultRetrySchedule &&
         maxRetries == other.maxRetries &&
         baseRetryDelay == other.baseRetryDelay &&
         maxRetryDelay == other.maxRetryDelay &&
@@ -79,6 +95,7 @@ final class YlNetworkPolicy {
     kind,
     connectTimeout,
     readTimeout,
+    usesDefaultRetrySchedule,
     maxRetries,
     baseRetryDelay,
     maxRetryDelay,
@@ -89,6 +106,7 @@ final class YlNetworkPolicy {
   String toString() =>
       'YlNetworkPolicy(kind: ${kind.name}, '
       'connectTimeout: $connectTimeout, readTimeout: $readTimeout, '
+      'usesDefaultRetrySchedule: $usesDefaultRetrySchedule, '
       'maxRetries: $maxRetries, baseRetryDelay: $baseRetryDelay, '
       'maxRetryDelay: $maxRetryDelay, maxRedirects: $maxRedirects)';
 }
