@@ -1,0 +1,3293 @@
+{
+ "rows": {
+  "before-offsetx46000-421": {
+   "highRepeat": 25431,
+   "lowRepeat": 0,
+   "afterFull": 25431,
+   "afterPartial": 0,
+   "masters": [
+    0
+   ],
+   "suffixes": [
+    "network-period-6/chunk-1-00002.m4s",
+    "network-period-7/chunk-2-00003.m4s",
+    "network-period-6/chunk-1-00004.m4s",
+    "network-period-16/chunk-1-00002.m4s",
+    "network-period-17/chunk-1-00001.m4s"
+   ],
+   "overlaps": [
+    {
+     "asset": "network-period-6/chunk-1-00001.m4s",
+     "repeated": 25431,
+     "intervals": [
+      [
+       0,
+       25431
+      ],
+      [
+       0,
+       25431
+      ]
+     ]
+    }
+   ],
+   "highRequestAfterWeak": 24042,
+   "reopened": [],
+   "pauses": [],
+   "lowSurplus": 3072,
+   "highSurplus": 0,
+   "profile": "offset",
+   "headerless": [],
+   "gaps": {},
+   "gapBytes": 0,
+   "pendingBytes": 3072,
+   "total": 4567708,
+   "videoRepeat": 25431,
+   "audioRepeat": 0,
+   "videoInitRepeat": 0,
+   "audioInitRepeat": 0,
+   "cross": 1,
+   "overlapSlots": [
+    24
+   ],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     8014,
+     640
+    ]
+   ],
+   "first": 680,
+   "firstHighRequest": 3919,
+   "highMs": 72001,
+   "secondHighMs": 40015,
+   "highWallMs": 57603,
+   "n": 0,
+   "ms": 0,
+   "cuts": [
+    9500,
+    17250,
+    41500,
+    49250
+   ],
+   "hits": [
+    13,
+    8,
+    7,
+    10
+   ]
+  },
+  "after-offsetx46000-421": {
+   "highRepeat": 26829,
+   "lowRepeat": 0,
+   "afterFull": 25431,
+   "afterPartial": 1398,
+   "masters": [
+    0
+   ],
+   "suffixes": [
+    "network-period-6/chunk-1-00002.m4s",
+    "network-period-6/chunk-1-00004.m4s",
+    "network-period-7/chunk-1-00003.m4s",
+    "network-period-16/chunk-1-00002.m4s",
+    "network-period-17/chunk-1-00001.m4s"
+   ],
+   "overlaps": [
+    {
+     "asset": "network-period-6/chunk-1-00001.m4s",
+     "repeated": 25431,
+     "intervals": [
+      [
+       0,
+       25431
+      ],
+      [
+       0,
+       25431
+      ]
+     ]
+    },
+    {
+     "asset": "network-period-7/chunk-1-00003.m4s",
+     "repeated": 1398,
+     "intervals": [
+      [
+       0,
+       60790
+      ],
+      [
+       59392,
+       60790
+      ]
+     ]
+    }
+   ],
+   "highRequestAfterWeak": 24456,
+   "reopened": [],
+   "pauses": [],
+   "lowSurplus": 3072,
+   "highSurplus": 0,
+   "profile": "offset",
+   "headerless": [],
+   "gaps": {},
+   "gapBytes": 0,
+   "pendingBytes": 63862,
+   "total": 4569106,
+   "videoRepeat": 26829,
+   "audioRepeat": 0,
+   "videoInitRepeat": 0,
+   "audioInitRepeat": 0,
+   "cross": 1,
+   "overlapSlots": [
+    24
+   ],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     8008,
+     640
+    ]
+   ],
+   "first": 708,
+   "firstHighRequest": 3931,
+   "highMs": 72006,
+   "secondHighMs": 40014,
+   "highWallMs": 57609,
+   "n": 0,
+   "ms": 0,
+   "cuts": [
+    9500,
+    17250,
+    41500,
+    49250
+   ],
+   "hits": [
+    13,
+    10,
+    7,
+    10
+   ]
+  },
+  "hold-offsetx46000-421": {
+   "highRepeat": 0,
+   "lowRepeat": 0,
+   "afterFull": 0,
+   "afterPartial": 0,
+   "masters": [
+    0
+   ],
+   "suffixes": [
+    "network-period-7/chunk-2-00001.m4s",
+    "network-period-9/chunk-2-00003.m4s",
+    "network-period-15/chunk-2-00004.m4s",
+    "network-period-15/chunk-0-00004.m4s",
+    "network-period-18/chunk-2-00004.m4s",
+    "network-period-16/chunk-0-00004.m4s",
+    "network-period-6/chunk-1-00002.m4s"
+   ],
+   "overlaps": [],
+   "highRequestAfterWeak": null,
+   "reopened": [],
+   "pauses": [],
+   "lowSurplus": 0,
+   "highSurplus": 41815,
+   "profile": "offset",
+   "headerless": [],
+   "gaps": {},
+   "gapBytes": 0,
+   "pendingBytes": 3072,
+   "total": 3215658,
+   "videoRepeat": 0,
+   "audioRepeat": 0,
+   "videoInitRepeat": 0,
+   "audioInitRepeat": 0,
+   "cross": 2,
+   "overlapSlots": [
+    24,
+    25
+   ],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     8018,
+     640
+    ],
+    [
+     24016,
+     320
+    ]
+   ],
+   "first": 654,
+   "firstHighRequest": 3942,
+   "highMs": 15998,
+   "secondHighMs": 0,
+   "highWallMs": 12798,
+   "n": 0,
+   "ms": 0,
+   "cuts": [
+    9500,
+    17250,
+    41500,
+    49250
+   ],
+   "hits": [
+    8,
+    7,
+    8,
+    8
+   ]
+  },
+  "refill-offsetx46000-421": {
+   "highRepeat": 27479,
+   "lowRepeat": 0,
+   "afterFull": 25431,
+   "afterPartial": 2048,
+   "masters": [
+    0
+   ],
+   "suffixes": [
+    "network-period-6/chunk-1-00002.m4s",
+    "network-period-6/chunk-1-00004.m4s",
+    "network-period-7/chunk-2-00003.m4s",
+    "network-period-7/chunk-1-00003.m4s",
+    "network-period-16/chunk-1-00002.m4s",
+    "network-period-17/chunk-2-00003.m4s",
+    "network-period-17/chunk-1-00001.m4s"
+   ],
+   "overlaps": [
+    {
+     "asset": "network-period-6/chunk-1-00001.m4s",
+     "repeated": 25431,
+     "intervals": [
+      [
+       0,
+       25431
+      ],
+      [
+       0,
+       25431
+      ]
+     ]
+    },
+    {
+     "asset": "network-period-7/chunk-1-00003.m4s",
+     "repeated": 2048,
+     "intervals": [
+      [
+       0,
+       59392
+      ],
+      [
+       57344,
+       60790
+      ]
+     ]
+    }
+   ],
+   "highRequestAfterWeak": 24542,
+   "reopened": [],
+   "pauses": [],
+   "lowSurplus": 3072,
+   "highSurplus": 0,
+   "profile": "offset",
+   "headerless": [],
+   "gaps": {},
+   "gapBytes": 0,
+   "pendingBytes": 62464,
+   "total": 4569756,
+   "videoRepeat": 27479,
+   "audioRepeat": 0,
+   "videoInitRepeat": 0,
+   "audioInitRepeat": 0,
+   "cross": 1,
+   "overlapSlots": [
+    24
+   ],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     8021,
+     640
+    ]
+   ],
+   "first": 678,
+   "firstHighRequest": 3915,
+   "highMs": 71993,
+   "secondHighMs": 40014,
+   "highWallMs": 57599,
+   "n": 0,
+   "ms": 0,
+   "cuts": [
+    9500,
+    17250,
+    41500,
+    49250
+   ],
+   "hits": [
+    19,
+    8,
+    7,
+    8
+   ]
+  },
+  "guard-offsetx46000-421": {
+   "highRepeat": 27479,
+   "lowRepeat": 0,
+   "afterFull": 25431,
+   "afterPartial": 2048,
+   "masters": [
+    0
+   ],
+   "suffixes": [
+    "network-period-7/chunk-2-00001.m4s",
+    "network-period-6/chunk-1-00002.m4s",
+    "network-period-6/chunk-1-00004.m4s",
+    "network-period-7/chunk-2-00003.m4s",
+    "network-period-7/chunk-1-00003.m4s",
+    "network-period-16/chunk-1-00002.m4s",
+    "network-period-16/chunk-2-00003.m4s",
+    "network-period-16/chunk-1-00004.m4s"
+   ],
+   "overlaps": [
+    {
+     "asset": "network-period-6/chunk-1-00001.m4s",
+     "repeated": 25431,
+     "intervals": [
+      [
+       0,
+       25431
+      ],
+      [
+       0,
+       25431
+      ]
+     ]
+    },
+    {
+     "asset": "network-period-7/chunk-1-00003.m4s",
+     "repeated": 2048,
+     "intervals": [
+      [
+       0,
+       59392
+      ],
+      [
+       57344,
+       60790
+      ]
+     ]
+    }
+   ],
+   "highRequestAfterWeak": 24765,
+   "reopened": [],
+   "pauses": [],
+   "lowSurplus": 3072,
+   "highSurplus": 0,
+   "profile": "offset",
+   "headerless": [],
+   "gaps": {},
+   "gapBytes": 0,
+   "pendingBytes": 62464,
+   "total": 4569756,
+   "videoRepeat": 27479,
+   "audioRepeat": 0,
+   "videoInitRepeat": 0,
+   "audioInitRepeat": 0,
+   "cross": 1,
+   "overlapSlots": [
+    24
+   ],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     8020,
+     640
+    ]
+   ],
+   "first": 732,
+   "firstHighRequest": 3951,
+   "highMs": 72019,
+   "secondHighMs": 40039,
+   "highWallMs": 57647,
+   "n": 1,
+   "ms": 251,
+   "cuts": [
+    9500,
+    17250,
+    41500,
+    49250
+   ],
+   "hits": [
+    20,
+    8,
+    2,
+    10
+   ]
+  },
+  "hold-burstx46000-422": {
+   "highRepeat": 0,
+   "lowRepeat": 0,
+   "afterFull": 0,
+   "afterPartial": 0,
+   "masters": [
+    0
+   ],
+   "suffixes": [],
+   "overlaps": [],
+   "highRequestAfterWeak": null,
+   "reopened": [],
+   "pauses": [],
+   "lowSurplus": 0,
+   "highSurplus": 0,
+   "profile": "burst",
+   "headerless": [
+    6248,
+    6250,
+    6251
+   ],
+   "gaps": {},
+   "gapBytes": 0,
+   "pendingBytes": 0,
+   "total": 4538379,
+   "videoRepeat": 0,
+   "audioRepeat": 0,
+   "videoInitRepeat": 0,
+   "audioInitRepeat": 0,
+   "cross": 0,
+   "overlapSlots": [],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     8007,
+     640
+    ]
+   ],
+   "first": 643,
+   "firstHighRequest": 3908,
+   "highMs": 72008,
+   "secondHighMs": 40015,
+   "highWallMs": 57609,
+   "n": 0,
+   "ms": 0,
+   "cuts": [],
+   "hits": []
+  },
+  "after-burstx46000-422": {
+   "highRepeat": 0,
+   "lowRepeat": 0,
+   "afterFull": 0,
+   "afterPartial": 0,
+   "masters": [
+    0
+   ],
+   "suffixes": [],
+   "overlaps": [],
+   "highRequestAfterWeak": null,
+   "reopened": [],
+   "pauses": [],
+   "lowSurplus": 0,
+   "highSurplus": 0,
+   "profile": "burst",
+   "headerless": [
+    6254,
+    6256,
+    6258
+   ],
+   "gaps": {},
+   "gapBytes": 0,
+   "pendingBytes": 0,
+   "total": 4538379,
+   "videoRepeat": 0,
+   "audioRepeat": 0,
+   "videoInitRepeat": 0,
+   "audioInitRepeat": 0,
+   "cross": 0,
+   "overlapSlots": [],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     8009,
+     640
+    ]
+   ],
+   "first": 648,
+   "firstHighRequest": 3911,
+   "highMs": 72006,
+   "secondHighMs": 40015,
+   "highWallMs": 57608,
+   "n": 0,
+   "ms": 0,
+   "cuts": [],
+   "hits": []
+  },
+  "before-burstx46000-422": {
+   "highRepeat": 0,
+   "lowRepeat": 2048,
+   "afterFull": 0,
+   "afterPartial": 0,
+   "masters": [
+    0
+   ],
+   "suffixes": [
+    "network-period-13/chunk-2-00001.m4s",
+    "network-period-11/chunk-0-00003.m4s",
+    "network-period-14/chunk-2-00004.m4s",
+    "network-period-12/chunk-0-00001.m4s",
+    "network-period-12/chunk-0-00001.m4s"
+   ],
+   "overlaps": [
+    {
+     "asset": "network-period-12/chunk-0-00001.m4s",
+     "repeated": 2048,
+     "intervals": [
+      [
+       0,
+       1024
+      ],
+      [
+       1024,
+       7168
+      ],
+      [
+       5120,
+       13625
+      ]
+     ]
+    }
+   ],
+   "highRequestAfterWeak": null,
+   "reopened": [],
+   "pauses": [],
+   "lowSurplus": 0,
+   "highSurplus": 165648,
+   "profile": "burst",
+   "headerless": [
+    6331,
+    6333,
+    6334
+   ],
+   "gaps": {},
+   "gapBytes": 0,
+   "pendingBytes": 65536,
+   "total": 3840975,
+   "videoRepeat": 2048,
+   "audioRepeat": 0,
+   "videoInitRepeat": 0,
+   "audioInitRepeat": 0,
+   "cross": 3,
+   "overlapSlots": [
+    45,
+    46,
+    47
+   ],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     8013,
+     640
+    ],
+    [
+     45014,
+     320
+    ]
+   ],
+   "first": 718,
+   "firstHighRequest": 3994,
+   "highMs": 37001,
+   "secondHighMs": 5014,
+   "highWallMs": 29605,
+   "n": 0,
+   "ms": 0,
+   "cuts": [
+    29641,
+    34443
+   ],
+   "hits": [
+    8,
+    8
+   ]
+  },
+  "guard-burstx46000-422": {
+   "highRepeat": 0,
+   "lowRepeat": 0,
+   "afterFull": 0,
+   "afterPartial": 0,
+   "masters": [
+    0
+   ],
+   "suffixes": [
+    "network-period-11/chunk-0-00003.m4s",
+    "network-period-12/chunk-0-00001.m4s",
+    "network-period-12/chunk-2-00003.m4s"
+   ],
+   "overlaps": [],
+   "highRequestAfterWeak": null,
+   "reopened": [],
+   "pauses": [],
+   "lowSurplus": 0,
+   "highSurplus": 127350,
+   "profile": "burst",
+   "headerless": [
+    6307,
+    6308,
+    6310
+   ],
+   "gaps": {},
+   "gapBytes": 0,
+   "pendingBytes": 66560,
+   "total": 3822160,
+   "videoRepeat": 0,
+   "audioRepeat": 0,
+   "videoInitRepeat": 0,
+   "audioInitRepeat": 0,
+   "cross": 2,
+   "overlapSlots": [
+    46,
+    47
+   ],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     8015,
+     640
+    ],
+    [
+     46020,
+     320
+    ]
+   ],
+   "first": 687,
+   "firstHighRequest": 3962,
+   "highMs": 38005,
+   "secondHighMs": 6020,
+   "highWallMs": 30407,
+   "n": 0,
+   "ms": 0,
+   "cuts": [
+    28332,
+    31619
+   ],
+   "hits": [
+    7,
+    5
+   ]
+  },
+  "refill-burstx46000-422": {
+   "highRepeat": 0,
+   "lowRepeat": 0,
+   "afterFull": 0,
+   "afterPartial": 0,
+   "masters": [
+    0
+   ],
+   "suffixes": [],
+   "overlaps": [],
+   "highRequestAfterWeak": null,
+   "reopened": [],
+   "pauses": [],
+   "lowSurplus": 0,
+   "highSurplus": 0,
+   "profile": "burst",
+   "headerless": [
+    6324,
+    6325,
+    6327
+   ],
+   "gaps": {},
+   "gapBytes": 0,
+   "pendingBytes": 0,
+   "total": 4538379,
+   "videoRepeat": 0,
+   "audioRepeat": 0,
+   "videoInitRepeat": 0,
+   "audioInitRepeat": 0,
+   "cross": 0,
+   "overlapSlots": [],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     8009,
+     640
+    ]
+   ],
+   "first": 653,
+   "firstHighRequest": 3916,
+   "highMs": 72006,
+   "secondHighMs": 40015,
+   "highWallMs": 57605,
+   "n": 0,
+   "ms": 0,
+   "cuts": [],
+   "hits": []
+  },
+  "after-cyclex46000-423": {
+   "highRepeat": 0,
+   "lowRepeat": 28672,
+   "afterFull": 0,
+   "afterPartial": 0,
+   "masters": [
+    0
+   ],
+   "suffixes": [
+    "network-period-7/chunk-2-00002.m4s",
+    "network-period-8/chunk-2-00001.m4s",
+    "network-period-17/chunk-0-00004.m4s",
+    "network-period-18/chunk-2-00001.m4s"
+   ],
+   "overlaps": [
+    {
+     "asset": "network-period-7/chunk-0-00003.m4s",
+     "repeated": 28672,
+     "intervals": [
+      [
+       0,
+       28672
+      ],
+      [
+       0,
+       31162
+      ]
+     ]
+    }
+   ],
+   "highRequestAfterWeak": null,
+   "reopened": [],
+   "pauses": [],
+   "lowSurplus": 0,
+   "highSurplus": 99738,
+   "profile": "cycle",
+   "headerless": [],
+   "gaps": {},
+   "gapBytes": 0,
+   "pendingBytes": 54272,
+   "total": 3314059,
+   "videoRepeat": 28672,
+   "audioRepeat": 0,
+   "videoInitRepeat": 0,
+   "audioInitRepeat": 0,
+   "cross": 2,
+   "overlapSlots": [
+    25,
+    26
+   ],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     8010,
+     640
+    ],
+    [
+     25004,
+     320
+    ]
+   ],
+   "first": 679,
+   "firstHighRequest": 3951,
+   "highMs": 16994,
+   "secondHighMs": 0,
+   "highWallMs": 13593,
+   "n": 0,
+   "ms": 0,
+   "cuts": [
+    11000,
+    19000,
+    43000,
+    51000
+   ],
+   "hits": [
+    8,
+    8,
+    6,
+    8
+   ]
+  },
+  "hold-cyclex46000-423": {
+   "highRepeat": 0,
+   "lowRepeat": 0,
+   "afterFull": 0,
+   "afterPartial": 0,
+   "masters": [
+    0
+   ],
+   "suffixes": [
+    "network-period-7/chunk-2-00003.m4s",
+    "network-period-10/chunk-2-00001.m4s",
+    "network-period-7/chunk-0-00004.m4s",
+    "network-period-16/chunk-2-00002.m4s",
+    "network-period-16/chunk-0-00002.m4s",
+    "network-period-6/chunk-1-00003.m4s"
+   ],
+   "overlaps": [],
+   "highRequestAfterWeak": null,
+   "reopened": [],
+   "pauses": [],
+   "lowSurplus": 0,
+   "highSurplus": 64922,
+   "profile": "cycle",
+   "headerless": [],
+   "gaps": {},
+   "gapBytes": 0,
+   "pendingBytes": 3072,
+   "total": 3250571,
+   "videoRepeat": 0,
+   "audioRepeat": 0,
+   "videoInitRepeat": 0,
+   "audioInitRepeat": 0,
+   "cross": 2,
+   "overlapSlots": [
+    25,
+    26
+   ],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     8014,
+     640
+    ],
+    [
+     25011,
+     320
+    ]
+   ],
+   "first": 677,
+   "firstHighRequest": 3966,
+   "highMs": 16997,
+   "secondHighMs": 0,
+   "highWallMs": 13600,
+   "n": 0,
+   "ms": 0,
+   "cuts": [
+    11000,
+    19000,
+    43000,
+    51000
+   ],
+   "hits": [
+    8,
+    8,
+    8,
+    12
+   ]
+  },
+  "before-cyclex46000-423": {
+   "highRepeat": 70897,
+   "lowRepeat": 0,
+   "afterFull": 70897,
+   "afterPartial": 0,
+   "masters": [
+    0
+   ],
+   "suffixes": [
+    "network-period-7/chunk-2-00001.m4s",
+    "network-period-6/chunk-1-00003.m4s",
+    "network-period-8/chunk-2-00001.m4s",
+    "network-period-7/chunk-1-00001.m4s",
+    "network-period-17/chunk-2-00001.m4s",
+    "network-period-16/chunk-1-00003.m4s",
+    "network-period-18/chunk-2-00001.m4s",
+    "network-period-17/chunk-1-00003.m4s"
+   ],
+   "overlaps": [
+    {
+     "asset": "network-period-6/chunk-1-00001.m4s",
+     "repeated": 25431,
+     "intervals": [
+      [
+       0,
+       25431
+      ],
+      [
+       0,
+       25431
+      ]
+     ]
+    },
+    {
+     "asset": "network-period-6/chunk-1-00002.m4s",
+     "repeated": 45466,
+     "intervals": [
+      [
+       0,
+       45466
+      ],
+      [
+       0,
+       45466
+      ]
+     ]
+    }
+   ],
+   "highRequestAfterWeak": 24096,
+   "reopened": [],
+   "pauses": [],
+   "lowSurplus": 3072,
+   "highSurplus": 0,
+   "profile": "cycle",
+   "headerless": [],
+   "gaps": {},
+   "gapBytes": 0,
+   "pendingBytes": 3072,
+   "total": 4613174,
+   "videoRepeat": 70897,
+   "audioRepeat": 0,
+   "videoInitRepeat": 0,
+   "audioInitRepeat": 0,
+   "cross": 1,
+   "overlapSlots": [
+    24
+   ],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     8011,
+     640
+    ]
+   ],
+   "first": 656,
+   "firstHighRequest": 3920,
+   "highMs": 72004,
+   "secondHighMs": 40015,
+   "highWallMs": 57608,
+   "n": 0,
+   "ms": 0,
+   "cuts": [
+    11000,
+    19000,
+    43000,
+    51000
+   ],
+   "hits": [
+    17,
+    8,
+    8,
+    8
+   ]
+  },
+  "guard-cyclex46000-423": {
+   "highRepeat": 207483,
+   "lowRepeat": 0,
+   "afterFull": 207483,
+   "afterPartial": 0,
+   "masters": [
+    0
+   ],
+   "suffixes": [
+    "network-period-6/chunk-1-00003.m4s",
+    "network-period-7/chunk-2-00003.m4s",
+    "network-period-8/chunk-2-00001.m4s",
+    "network-period-6/chunk-1-00004.m4s",
+    "network-period-15/chunk-1-00003.m4s",
+    "network-period-16/chunk-1-00003.m4s"
+   ],
+   "overlaps": [
+    {
+     "asset": "network-period-6/chunk-1-00001.m4s",
+     "repeated": 25431,
+     "intervals": [
+      [
+       0,
+       25431
+      ],
+      [
+       0,
+       25431
+      ]
+     ]
+    },
+    {
+     "asset": "network-period-6/chunk-1-00002.m4s",
+     "repeated": 45466,
+     "intervals": [
+      [
+       0,
+       45466
+      ],
+      [
+       0,
+       45466
+      ]
+     ]
+    },
+    {
+     "asset": "network-period-6/chunk-1-00004.m4s",
+     "repeated": 136586,
+     "intervals": [
+      [
+       0,
+       6144
+      ],
+      [
+       0,
+       68293
+      ],
+      [
+       0,
+       68293
+      ],
+      [
+       6144,
+       68293
+      ]
+     ]
+    },
+    {
+     "asset": "network-period-16/chunk-2-00001.m4s",
+     "repeated": 8591,
+     "intervals": [
+      [
+       0,
+       8591
+      ],
+      [
+       0,
+       8591
+      ]
+     ]
+    }
+   ],
+   "highRequestAfterWeak": 25069,
+   "reopened": [
+    "network-period-6/chunk-1-00004.m4s"
+   ],
+   "pauses": [],
+   "lowSurplus": 3072,
+   "highSurplus": 0,
+   "profile": "cycle",
+   "headerless": [],
+   "gaps": {},
+   "gapBytes": 0,
+   "pendingBytes": 3072,
+   "total": 4758351,
+   "videoRepeat": 207483,
+   "audioRepeat": 8591,
+   "videoInitRepeat": 0,
+   "audioInitRepeat": 0,
+   "cross": 1,
+   "overlapSlots": [
+    24
+   ],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     8007,
+     640
+    ]
+   ],
+   "first": 660,
+   "firstHighRequest": 3926,
+   "highMs": 72081,
+   "secondHighMs": 40088,
+   "highWallMs": 57671,
+   "n": 1,
+   "ms": 3024,
+   "cuts": [
+    11000,
+    19000,
+    43000,
+    51000
+   ],
+   "hits": [
+    14,
+    8,
+    10,
+    10
+   ]
+  },
+  "refill-cyclex46000-423": {
+   "highRepeat": 70897,
+   "lowRepeat": 0,
+   "afterFull": 70897,
+   "afterPartial": 0,
+   "masters": [
+    0
+   ],
+   "suffixes": [
+    "network-period-6/chunk-1-00003.m4s",
+    "network-period-8/chunk-2-00001.m4s",
+    "network-period-7/chunk-1-00001.m4s",
+    "network-period-16/chunk-1-00003.m4s",
+    "network-period-17/chunk-1-00003.m4s"
+   ],
+   "overlaps": [
+    {
+     "asset": "network-period-6/chunk-1-00001.m4s",
+     "repeated": 25431,
+     "intervals": [
+      [
+       0,
+       25431
+      ],
+      [
+       0,
+       25431
+      ]
+     ]
+    },
+    {
+     "asset": "network-period-6/chunk-1-00002.m4s",
+     "repeated": 45466,
+     "intervals": [
+      [
+       0,
+       45466
+      ],
+      [
+       0,
+       45466
+      ]
+     ]
+    }
+   ],
+   "highRequestAfterWeak": 24163,
+   "reopened": [],
+   "pauses": [],
+   "lowSurplus": 3072,
+   "highSurplus": 0,
+   "profile": "cycle",
+   "headerless": [],
+   "gaps": {},
+   "gapBytes": 0,
+   "pendingBytes": 3072,
+   "total": 4613174,
+   "videoRepeat": 70897,
+   "audioRepeat": 0,
+   "videoInitRepeat": 0,
+   "audioInitRepeat": 0,
+   "cross": 1,
+   "overlapSlots": [
+    24
+   ],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     8017,
+     640
+    ]
+   ],
+   "first": 646,
+   "firstHighRequest": 3915,
+   "highMs": 71999,
+   "secondHighMs": 40016,
+   "highWallMs": 57603,
+   "n": 0,
+   "ms": 0,
+   "cuts": [
+    11000,
+    19000,
+    43000,
+    51000
+   ],
+   "hits": [
+    19,
+    8,
+    10,
+    10
+   ]
+  },
+  "refill-offsetx46000-424": {
+   "highRepeat": 88978,
+   "lowRepeat": 0,
+   "afterFull": 86930,
+   "afterPartial": 2048,
+   "masters": [
+    0
+   ],
+   "suffixes": [
+    "network-period-7/chunk-2-00001.m4s",
+    "network-period-6/chunk-1-00002.m4s",
+    "network-period-7/chunk-1-00003.m4s",
+    "network-period-16/chunk-1-00002.m4s",
+    "network-period-16/chunk-1-00004.m4s",
+    "network-period-17/chunk-2-00003.m4s",
+    "network-period-17/chunk-1-00001.m4s"
+   ],
+   "overlaps": [
+    {
+     "asset": "network-period-6/chunk-1-00001.m4s",
+     "repeated": 25431,
+     "intervals": [
+      [
+       0,
+       25431
+      ],
+      [
+       0,
+       25431
+      ]
+     ]
+    },
+    {
+     "asset": "network-period-7/chunk-1-00003.m4s",
+     "repeated": 2048,
+     "intervals": [
+      [
+       0,
+       55296
+      ],
+      [
+       53248,
+       60790
+      ]
+     ]
+    },
+    {
+     "asset": "network-period-16/chunk-1-00004.m4s",
+     "repeated": 709,
+     "intervals": [
+      [
+       0,
+       68293
+      ],
+      [
+       67584,
+       68293
+      ]
+     ]
+    },
+    {
+     "asset": "network-period-17/chunk-1-00003.m4s",
+     "repeated": 60790,
+     "intervals": [
+      [
+       0,
+       60790
+      ],
+      [
+       0,
+       60790
+      ]
+     ]
+    }
+   ],
+   "highRequestAfterWeak": 24200,
+   "reopened": [],
+   "pauses": [],
+   "lowSurplus": 3072,
+   "highSurplus": 0,
+   "profile": "offset",
+   "headerless": [],
+   "gaps": {},
+   "gapBytes": 0,
+   "pendingBytes": 58368,
+   "total": 4631255,
+   "videoRepeat": 88978,
+   "audioRepeat": 0,
+   "videoInitRepeat": 0,
+   "audioInitRepeat": 0,
+   "cross": 1,
+   "overlapSlots": [
+    24
+   ],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     8020,
+     640
+    ]
+   ],
+   "first": 660,
+   "firstHighRequest": 3950,
+   "highMs": 71995,
+   "secondHighMs": 40015,
+   "highWallMs": 57600,
+   "n": 0,
+   "ms": 0,
+   "cuts": [
+    9500,
+    17250,
+    41500,
+    49250
+   ],
+   "hits": [
+    20,
+    18,
+    7,
+    8
+   ]
+  },
+  "hold-offsetx46000-424": {
+   "highRepeat": 0,
+   "lowRepeat": 0,
+   "afterFull": 0,
+   "afterPartial": 0,
+   "masters": [
+    0
+   ],
+   "suffixes": [
+    "network-period-15/chunk-2-00004.m4s",
+    "network-period-15/chunk-0-00004.m4s",
+    "network-period-18/chunk-2-00004.m4s",
+    "network-period-16/chunk-0-00004.m4s",
+    "network-period-6/chunk-1-00002.m4s"
+   ],
+   "overlaps": [],
+   "highRequestAfterWeak": null,
+   "reopened": [],
+   "pauses": [],
+   "lowSurplus": 0,
+   "highSurplus": 48983,
+   "profile": "offset",
+   "headerless": [],
+   "gaps": {},
+   "gapBytes": 0,
+   "pendingBytes": 3072,
+   "total": 3222826,
+   "videoRepeat": 0,
+   "audioRepeat": 0,
+   "videoInitRepeat": 0,
+   "audioInitRepeat": 0,
+   "cross": 2,
+   "overlapSlots": [
+    24,
+    25
+   ],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     8016,
+     640
+    ],
+    [
+     24015,
+     320
+    ]
+   ],
+   "first": 665,
+   "firstHighRequest": 3953,
+   "highMs": 15999,
+   "secondHighMs": 0,
+   "highWallMs": 12799,
+   "n": 0,
+   "ms": 0,
+   "cuts": [
+    9500,
+    17250,
+    41500,
+    49250
+   ],
+   "hits": [
+    10,
+    12,
+    8,
+    8
+   ]
+  },
+  "before-offsetx46000-424": {
+   "highRepeat": 25431,
+   "lowRepeat": 0,
+   "afterFull": 25431,
+   "afterPartial": 0,
+   "masters": [
+    0
+   ],
+   "suffixes": [
+    "network-period-6/chunk-1-00002.m4s",
+    "network-period-7/chunk-2-00003.m4s",
+    "network-period-6/chunk-1-00004.m4s",
+    "network-period-16/chunk-1-00002.m4s",
+    "network-period-17/chunk-2-00003.m4s",
+    "network-period-17/chunk-1-00001.m4s"
+   ],
+   "overlaps": [
+    {
+     "asset": "network-period-6/chunk-1-00001.m4s",
+     "repeated": 25431,
+     "intervals": [
+      [
+       0,
+       25431
+      ],
+      [
+       0,
+       25431
+      ]
+     ]
+    }
+   ],
+   "highRequestAfterWeak": 24051,
+   "reopened": [],
+   "pauses": [],
+   "lowSurplus": 3072,
+   "highSurplus": 0,
+   "profile": "offset",
+   "headerless": [],
+   "gaps": {},
+   "gapBytes": 0,
+   "pendingBytes": 3072,
+   "total": 4567708,
+   "videoRepeat": 25431,
+   "audioRepeat": 0,
+   "videoInitRepeat": 0,
+   "audioInitRepeat": 0,
+   "cross": 1,
+   "overlapSlots": [
+    24
+   ],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     8003,
+     640
+    ]
+   ],
+   "first": 651,
+   "firstHighRequest": 3914,
+   "highMs": 72012,
+   "secondHighMs": 40015,
+   "highWallMs": 57609,
+   "n": 0,
+   "ms": 0,
+   "cuts": [
+    9500,
+    17250,
+    41500,
+    49250
+   ],
+   "hits": [
+    13,
+    8,
+    7,
+    8
+   ]
+  },
+  "after-offsetx46000-424": {
+   "highRepeat": 29527,
+   "lowRepeat": 0,
+   "afterFull": 25431,
+   "afterPartial": 4096,
+   "masters": [
+    0
+   ],
+   "suffixes": [
+    "network-period-6/chunk-1-00002.m4s",
+    "network-period-7/chunk-1-00001.m4s",
+    "network-period-7/chunk-1-00003.m4s",
+    "network-period-16/chunk-1-00002.m4s",
+    "network-period-17/chunk-1-00001.m4s"
+   ],
+   "overlaps": [
+    {
+     "asset": "network-period-6/chunk-1-00001.m4s",
+     "repeated": 25431,
+     "intervals": [
+      [
+       0,
+       25431
+      ],
+      [
+       0,
+       25431
+      ]
+     ]
+    },
+    {
+     "asset": "network-period-7/chunk-1-00001.m4s",
+     "repeated": 2048,
+     "intervals": [
+      [
+       0,
+       7168
+      ],
+      [
+       5120,
+       25431
+      ]
+     ]
+    },
+    {
+     "asset": "network-period-7/chunk-1-00003.m4s",
+     "repeated": 2048,
+     "intervals": [
+      [
+       0,
+       57344
+      ],
+      [
+       55296,
+       60790
+      ]
+     ]
+    }
+   ],
+   "highRequestAfterWeak": 24544,
+   "reopened": [],
+   "pauses": [],
+   "lowSurplus": 3072,
+   "highSurplus": 0,
+   "profile": "offset",
+   "headerless": [],
+   "gaps": {},
+   "gapBytes": 0,
+   "pendingBytes": 67584,
+   "total": 4571804,
+   "videoRepeat": 29527,
+   "audioRepeat": 0,
+   "videoInitRepeat": 0,
+   "audioInitRepeat": 0,
+   "cross": 1,
+   "overlapSlots": [
+    24
+   ],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     8003,
+     640
+    ]
+   ],
+   "first": 659,
+   "firstHighRequest": 3922,
+   "highMs": 72012,
+   "secondHighMs": 40015,
+   "highWallMs": 57613,
+   "n": 0,
+   "ms": 0,
+   "cuts": [
+    9500,
+    17250,
+    41500,
+    49250
+   ],
+   "hits": [
+    13,
+    24,
+    7,
+    10
+   ]
+  },
+  "after-burstx46000-425": {
+   "highRepeat": 0,
+   "lowRepeat": 0,
+   "afterFull": 0,
+   "afterPartial": 0,
+   "masters": [
+    0
+   ],
+   "suffixes": [],
+   "overlaps": [],
+   "highRequestAfterWeak": null,
+   "reopened": [],
+   "pauses": [],
+   "lowSurplus": 0,
+   "highSurplus": 0,
+   "profile": "burst",
+   "headerless": [
+    6352,
+    6354,
+    6355
+   ],
+   "gaps": {},
+   "gapBytes": 0,
+   "pendingBytes": 0,
+   "total": 4538379,
+   "videoRepeat": 0,
+   "audioRepeat": 0,
+   "videoInitRepeat": 0,
+   "audioInitRepeat": 0,
+   "cross": 0,
+   "overlapSlots": [],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     8020,
+     640
+    ]
+   ],
+   "first": 664,
+   "firstHighRequest": 3987,
+   "highMs": 72019,
+   "secondHighMs": 40039,
+   "highWallMs": 57632,
+   "n": 0,
+   "ms": 0,
+   "cuts": [],
+   "hits": []
+  },
+  "before-burstx46000-425": {
+   "highRepeat": 0,
+   "lowRepeat": 0,
+   "afterFull": 0,
+   "afterPartial": 0,
+   "masters": [
+    0
+   ],
+   "suffixes": [
+    "network-period-11/chunk-0-00003.m4s",
+    "network-period-12/chunk-0-00001.m4s"
+   ],
+   "overlaps": [],
+   "highRequestAfterWeak": null,
+   "reopened": [],
+   "pauses": [],
+   "lowSurplus": 0,
+   "highSurplus": 167696,
+   "profile": "burst",
+   "headerless": [
+    6274,
+    6276,
+    6277
+   ],
+   "gaps": {},
+   "gapBytes": 0,
+   "pendingBytes": 61440,
+   "total": 3840975,
+   "videoRepeat": 0,
+   "audioRepeat": 0,
+   "videoInitRepeat": 0,
+   "audioInitRepeat": 0,
+   "cross": 3,
+   "overlapSlots": [
+    45,
+    46,
+    47
+   ],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     8019,
+     640
+    ],
+    [
+     45004,
+     320
+    ]
+   ],
+   "first": 661,
+   "firstHighRequest": 3927,
+   "highMs": 36985,
+   "secondHighMs": 5004,
+   "highWallMs": 29589,
+   "n": 0,
+   "ms": 0,
+   "cuts": [
+    29068,
+    33761
+   ],
+   "hits": [
+    10,
+    10
+   ]
+  },
+  "refill-burstx46000-425": {
+   "highRepeat": 0,
+   "lowRepeat": 0,
+   "afterFull": 0,
+   "afterPartial": 0,
+   "masters": [
+    0
+   ],
+   "suffixes": [
+    "network-period-11/chunk-0-00003.m4s",
+    "network-period-12/chunk-0-00001.m4s",
+    "network-period-12/chunk-2-00002.m4s"
+   ],
+   "overlaps": [],
+   "highRequestAfterWeak": null,
+   "reopened": [],
+   "pauses": [],
+   "lowSurplus": 0,
+   "highSurplus": 129083,
+   "profile": "burst",
+   "headerless": [
+    6357,
+    6358,
+    6359
+   ],
+   "gaps": {},
+   "gapBytes": 0,
+   "pendingBytes": 0,
+   "total": 3823893,
+   "videoRepeat": 0,
+   "audioRepeat": 0,
+   "videoInitRepeat": 0,
+   "audioInitRepeat": 0,
+   "cross": 2,
+   "overlapSlots": [
+    46,
+    47
+   ],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     8020,
+     640
+    ],
+    [
+     46005,
+     320
+    ]
+   ],
+   "first": 714,
+   "firstHighRequest": 3991,
+   "highMs": 37985,
+   "secondHighMs": 6005,
+   "highWallMs": 30391,
+   "n": 0,
+   "ms": 0,
+   "cuts": [
+    28500,
+    31631
+   ],
+   "hits": [
+    2,
+    10
+   ]
+  },
+  "before-cyclex46000-426": {
+   "highRepeat": 0,
+   "lowRepeat": 0,
+   "afterFull": 0,
+   "afterPartial": 0,
+   "masters": [
+    0
+   ],
+   "suffixes": [
+    "network-period-8/chunk-2-00001.m4s",
+    "network-period-7/chunk-0-00004.m4s",
+    "network-period-16/chunk-0-00002.m4s"
+   ],
+   "overlaps": [],
+   "highRequestAfterWeak": null,
+   "reopened": [],
+   "pauses": [],
+   "lowSurplus": 0,
+   "highSurplus": 48538,
+   "profile": "cycle",
+   "headerless": [],
+   "gaps": {},
+   "gapBytes": 0,
+   "pendingBytes": 3072,
+   "total": 3234187,
+   "videoRepeat": 0,
+   "audioRepeat": 0,
+   "videoInitRepeat": 0,
+   "audioInitRepeat": 0,
+   "cross": 2,
+   "overlapSlots": [
+    25,
+    26
+   ],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     8020,
+     640
+    ],
+    [
+     25014,
+     320
+    ]
+   ],
+   "first": 660,
+   "firstHighRequest": 3923,
+   "highMs": 16994,
+   "secondHighMs": 0,
+   "highWallMs": 13599,
+   "n": 0,
+   "ms": 0,
+   "cuts": [
+    11000,
+    19000,
+    43000,
+    51000
+   ],
+   "hits": [
+    18,
+    8,
+    8,
+    12
+   ]
+  },
+  "refill-cyclex46000-426": {
+   "highRepeat": 70897,
+   "lowRepeat": 0,
+   "afterFull": 70897,
+   "afterPartial": 0,
+   "masters": [
+    0
+   ],
+   "suffixes": [
+    "network-period-7/chunk-2-00002.m4s",
+    "network-period-6/chunk-1-00003.m4s",
+    "network-period-8/chunk-2-00001.m4s",
+    "network-period-7/chunk-1-00001.m4s",
+    "network-period-16/chunk-1-00003.m4s",
+    "network-period-17/chunk-1-00003.m4s"
+   ],
+   "overlaps": [
+    {
+     "asset": "network-period-6/chunk-1-00001.m4s",
+     "repeated": 25431,
+     "intervals": [
+      [
+       0,
+       25431
+      ],
+      [
+       0,
+       25431
+      ]
+     ]
+    },
+    {
+     "asset": "network-period-6/chunk-1-00002.m4s",
+     "repeated": 45466,
+     "intervals": [
+      [
+       0,
+       45466
+      ],
+      [
+       0,
+       45466
+      ]
+     ]
+    }
+   ],
+   "highRequestAfterWeak": 24142,
+   "reopened": [],
+   "pauses": [],
+   "lowSurplus": 3072,
+   "highSurplus": 0,
+   "profile": "cycle",
+   "headerless": [],
+   "gaps": {},
+   "gapBytes": 0,
+   "pendingBytes": 3072,
+   "total": 4613174,
+   "videoRepeat": 70897,
+   "audioRepeat": 0,
+   "videoInitRepeat": 0,
+   "audioInitRepeat": 0,
+   "cross": 1,
+   "overlapSlots": [
+    24
+   ],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     8015,
+     640
+    ]
+   ],
+   "first": 724,
+   "firstHighRequest": 4004,
+   "highMs": 72000,
+   "secondHighMs": 40015,
+   "highWallMs": 57604,
+   "n": 0,
+   "ms": 0,
+   "cuts": [
+    11000,
+    19000,
+    43000,
+    51000
+   ],
+   "hits": [
+    14,
+    8,
+    10,
+    10
+   ]
+  },
+  "after-cyclex46000-426": {
+   "highRepeat": 70897,
+   "lowRepeat": 0,
+   "afterFull": 70897,
+   "afterPartial": 0,
+   "masters": [
+    0
+   ],
+   "suffixes": [
+    "network-period-7/chunk-2-00001.m4s",
+    "network-period-6/chunk-1-00003.m4s",
+    "network-period-7/chunk-2-00004.m4s",
+    "network-period-7/chunk-1-00001.m4s",
+    "network-period-16/chunk-1-00003.m4s",
+    "network-period-17/chunk-1-00003.m4s"
+   ],
+   "overlaps": [
+    {
+     "asset": "network-period-6/chunk-1-00001.m4s",
+     "repeated": 25431,
+     "intervals": [
+      [
+       0,
+       25431
+      ],
+      [
+       0,
+       25431
+      ]
+     ]
+    },
+    {
+     "asset": "network-period-6/chunk-1-00002.m4s",
+     "repeated": 45466,
+     "intervals": [
+      [
+       0,
+       45466
+      ],
+      [
+       0,
+       45466
+      ]
+     ]
+    }
+   ],
+   "highRequestAfterWeak": 24162,
+   "reopened": [],
+   "pauses": [],
+   "lowSurplus": 3072,
+   "highSurplus": 0,
+   "profile": "cycle",
+   "headerless": [],
+   "gaps": {},
+   "gapBytes": 0,
+   "pendingBytes": 3072,
+   "total": 4613174,
+   "videoRepeat": 70897,
+   "audioRepeat": 0,
+   "videoInitRepeat": 0,
+   "audioInitRepeat": 0,
+   "cross": 1,
+   "overlapSlots": [
+    24
+   ],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     8019,
+     640
+    ]
+   ],
+   "first": 682,
+   "firstHighRequest": 3953,
+   "highMs": 71996,
+   "secondHighMs": 40015,
+   "highWallMs": 57601,
+   "n": 0,
+   "ms": 0,
+   "cuts": [
+    11000,
+    19000,
+    43000,
+    51000
+   ],
+   "hits": [
+    20,
+    8,
+    10,
+    10
+   ]
+  },
+  "trial-offsetx46000-427": {
+   "highRepeat": 0,
+   "lowRepeat": 3072,
+   "afterFull": 0,
+   "afterPartial": 0,
+   "masters": [
+    0
+   ],
+   "suffixes": [
+    "network-period-6/chunk-1-00001.m4s",
+    "network-period-7/chunk-2-00003.m4s",
+    "network-period-17/chunk-2-00003.m4s"
+   ],
+   "overlaps": [
+    {
+     "asset": "network-period-7/chunk-0-00003.m4s",
+     "repeated": 3072,
+     "intervals": [
+      [
+       0,
+       3072
+      ],
+      [
+       0,
+       31162
+      ]
+     ]
+    }
+   ],
+   "highRequestAfterWeak": null,
+   "reopened": [],
+   "pauses": [],
+   "lowSurplus": 0,
+   "highSurplus": 25431,
+   "profile": "offset",
+   "headerless": [],
+   "gaps": {},
+   "gapBytes": 0,
+   "pendingBytes": 0,
+   "total": 3202346,
+   "videoRepeat": 3072,
+   "audioRepeat": 0,
+   "videoInitRepeat": 0,
+   "audioInitRepeat": 0,
+   "cross": 1,
+   "overlapSlots": [
+    24
+   ],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     8016,
+     640
+    ],
+    [
+     24012,
+     320
+    ]
+   ],
+   "first": 697,
+   "firstHighRequest": 3970,
+   "highMs": 15996,
+   "secondHighMs": 0,
+   "highWallMs": 12798,
+   "n": 0,
+   "ms": 0,
+   "cuts": [
+    9500,
+    17250,
+    41500,
+    49250
+   ],
+   "hits": [
+    10,
+    8,
+    18,
+    16
+   ]
+  },
+  "trial-burstx46000-428": {
+   "highRepeat": 0,
+   "lowRepeat": 0,
+   "afterFull": 0,
+   "afterPartial": 0,
+   "masters": [
+    0
+   ],
+   "suffixes": [],
+   "overlaps": [],
+   "highRequestAfterWeak": null,
+   "reopened": [],
+   "pauses": [],
+   "lowSurplus": 0,
+   "highSurplus": 0,
+   "profile": "burst",
+   "headerless": [
+    6271,
+    6273,
+    6274
+   ],
+   "gaps": {},
+   "gapBytes": 0,
+   "pendingBytes": 0,
+   "total": 4538379,
+   "videoRepeat": 0,
+   "audioRepeat": 0,
+   "videoInitRepeat": 0,
+   "audioInitRepeat": 0,
+   "cross": 0,
+   "overlapSlots": [],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     8006,
+     640
+    ]
+   ],
+   "first": 666,
+   "firstHighRequest": 3937,
+   "highMs": 72009,
+   "secondHighMs": 40015,
+   "highWallMs": 57610,
+   "n": 0,
+   "ms": 0,
+   "cuts": [],
+   "hits": []
+  },
+  "trial-cyclex46000-429": {
+   "highRepeat": 0,
+   "lowRepeat": 0,
+   "afterFull": 0,
+   "afterPartial": 0,
+   "masters": [
+    0
+   ],
+   "suffixes": [
+    "network-period-8/chunk-2-00001.m4s",
+    "network-period-7/chunk-0-00004.m4s",
+    "network-period-16/chunk-0-00002.m4s",
+    "network-period-19/chunk-2-00003.m4s"
+   ],
+   "overlaps": [],
+   "highRequestAfterWeak": null,
+   "reopened": [],
+   "pauses": [],
+   "lowSurplus": 0,
+   "highSurplus": 48538,
+   "profile": "cycle",
+   "headerless": [],
+   "gaps": {},
+   "gapBytes": 0,
+   "pendingBytes": 3072,
+   "total": 3234187,
+   "videoRepeat": 0,
+   "audioRepeat": 0,
+   "videoInitRepeat": 0,
+   "audioInitRepeat": 0,
+   "cross": 2,
+   "overlapSlots": [
+    25,
+    26
+   ],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     8003,
+     640
+    ],
+    [
+     25019,
+     320
+    ]
+   ],
+   "first": 651,
+   "firstHighRequest": 3915,
+   "highMs": 17016,
+   "secondHighMs": 0,
+   "highWallMs": 13613,
+   "n": 0,
+   "ms": 0,
+   "cuts": [
+    11000,
+    19000,
+    43000,
+    51000
+   ],
+   "hits": [
+    18,
+    8,
+    8,
+    8
+   ]
+  },
+  "after-pulsex46000-430": {
+   "highRepeat": 25431,
+   "lowRepeat": 0,
+   "afterFull": 25431,
+   "afterPartial": 0,
+   "masters": [
+    0
+   ],
+   "suffixes": [
+    "network-period-12/chunk-2-00002.m4s",
+    "network-period-12/chunk-1-00002.m4s",
+    "network-period-12/chunk-1-00004.m4s"
+   ],
+   "overlaps": [
+    {
+     "asset": "network-period-12/chunk-1-00001.m4s",
+     "repeated": 25431,
+     "intervals": [
+      [
+       0,
+       25431
+      ],
+      [
+       0,
+       25431
+      ]
+     ]
+    }
+   ],
+   "highRequestAfterWeak": null,
+   "reopened": [],
+   "pauses": [],
+   "lowSurplus": 3072,
+   "highSurplus": 0,
+   "profile": "pulse",
+   "headerless": [
+    6317,
+    6319,
+    6320
+   ],
+   "gaps": {},
+   "gapBytes": 0,
+   "pendingBytes": 3072,
+   "total": 4567708,
+   "videoRepeat": 25431,
+   "audioRepeat": 0,
+   "videoInitRepeat": 0,
+   "audioInitRepeat": 0,
+   "cross": 1,
+   "overlapSlots": [
+    48
+   ],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     8017,
+     640
+    ]
+   ],
+   "first": 692,
+   "firstHighRequest": 3968,
+   "highMs": 71999,
+   "secondHighMs": 40016,
+   "highWallMs": 57603,
+   "n": 0,
+   "ms": 0,
+   "cuts": [
+    29000,
+    37000
+   ],
+   "hits": [
+    14,
+    10
+   ]
+  },
+  "before-pulsex46000-430": {
+   "highRepeat": 0,
+   "lowRepeat": 0,
+   "afterFull": 0,
+   "afterPartial": 0,
+   "masters": [
+    0
+   ],
+   "suffixes": [
+    "network-period-12/chunk-2-00004.m4s",
+    "network-period-11/chunk-0-00003.m4s",
+    "network-period-15/chunk-2-00004.m4s",
+    "network-period-12/chunk-0-00004.m4s"
+   ],
+   "overlaps": [],
+   "highRequestAfterWeak": null,
+   "reopened": [],
+   "pauses": [],
+   "lowSurplus": 0,
+   "highSurplus": 167696,
+   "profile": "pulse",
+   "headerless": [
+    6292,
+    6294,
+    6296
+   ],
+   "gaps": {},
+   "gapBytes": 0,
+   "pendingBytes": 61440,
+   "total": 3840975,
+   "videoRepeat": 0,
+   "audioRepeat": 0,
+   "videoInitRepeat": 0,
+   "audioInitRepeat": 0,
+   "cross": 3,
+   "overlapSlots": [
+    45,
+    46,
+    47
+   ],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     8021,
+     640
+    ],
+    [
+     45007,
+     320
+    ]
+   ],
+   "first": 682,
+   "firstHighRequest": 3916,
+   "highMs": 36986,
+   "secondHighMs": 5007,
+   "highWallMs": 29589,
+   "n": 0,
+   "ms": 0,
+   "cuts": [
+    29000,
+    37000
+   ],
+   "hits": [
+    8,
+    8
+   ]
+  },
+  "refill-pulsex46000-430": {
+   "highRepeat": 2048,
+   "lowRepeat": 0,
+   "afterFull": 0,
+   "afterPartial": 2048,
+   "masters": [
+    0
+   ],
+   "suffixes": [
+    "network-period-12/chunk-2-00003.m4s",
+    "network-period-12/chunk-1-00004.m4s"
+   ],
+   "overlaps": [
+    {
+     "asset": "network-period-12/chunk-1-00004.m4s",
+     "repeated": 2048,
+     "intervals": [
+      [
+       0,
+       65536
+      ],
+      [
+       63488,
+       68293
+      ]
+     ]
+    }
+   ],
+   "highRequestAfterWeak": null,
+   "reopened": [],
+   "pauses": [],
+   "lowSurplus": 0,
+   "highSurplus": 0,
+   "profile": "pulse",
+   "headerless": [
+    6336,
+    6339,
+    6341
+   ],
+   "gaps": {},
+   "gapBytes": 0,
+   "pendingBytes": 65536,
+   "total": 4540427,
+   "videoRepeat": 2048,
+   "audioRepeat": 0,
+   "videoInitRepeat": 0,
+   "audioInitRepeat": 0,
+   "cross": 0,
+   "overlapSlots": [],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     8022,
+     640
+    ]
+   ],
+   "first": 684,
+   "firstHighRequest": 3957,
+   "highMs": 71993,
+   "secondHighMs": 40015,
+   "highWallMs": 57595,
+   "n": 0,
+   "ms": 0,
+   "cuts": [
+    29000,
+    37000
+   ],
+   "hits": [
+    7,
+    10
+   ]
+  },
+  "after-skewx46000-431": {
+   "highRepeat": 108304,
+   "lowRepeat": 0,
+   "afterFull": 106256,
+   "afterPartial": 2048,
+   "masters": [
+    0
+   ],
+   "suffixes": [
+    "network-period-11/chunk-1-00004.m4s",
+    "network-period-12/chunk-1-00002.m4s",
+    "network-period-12/chunk-1-00004.m4s"
+   ],
+   "overlaps": [
+    {
+     "asset": "network-period-11/chunk-1-00002.m4s",
+     "repeated": 45466,
+     "intervals": [
+      [
+       0,
+       45466
+      ],
+      [
+       0,
+       45466
+      ]
+     ]
+    },
+    {
+     "asset": "network-period-11/chunk-1-00003.m4s",
+     "repeated": 60790,
+     "intervals": [
+      [
+       0,
+       60790
+      ],
+      [
+       0,
+       60790
+      ]
+     ]
+    },
+    {
+     "asset": "network-period-12/chunk-1-00004.m4s",
+     "repeated": 2048,
+     "intervals": [
+      [
+       0,
+       59392
+      ],
+      [
+       57344,
+       68293
+      ]
+     ]
+    }
+   ],
+   "highRequestAfterWeak": null,
+   "reopened": [],
+   "pauses": [],
+   "lowSurplus": 3072,
+   "highSurplus": 0,
+   "profile": "skew",
+   "headerless": [
+    6315,
+    6317,
+    6320
+   ],
+   "gaps": {},
+   "gapBytes": 0,
+   "pendingBytes": 62464,
+   "total": 4650581,
+   "videoRepeat": 108304,
+   "audioRepeat": 0,
+   "videoInitRepeat": 0,
+   "audioInitRepeat": 0,
+   "cross": 1,
+   "overlapSlots": [
+    45
+   ],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     8017,
+     640
+    ]
+   ],
+   "first": 669,
+   "firstHighRequest": 3953,
+   "highMs": 71999,
+   "secondHighMs": 40016,
+   "highWallMs": 57625,
+   "n": 1,
+   "ms": 723,
+   "cuts": [
+    27500,
+    35250
+   ],
+   "hits": [
+    19,
+    10
+   ]
+  },
+  "before-skewx46000-431": {
+   "highRepeat": 162576,
+   "lowRepeat": 0,
+   "afterFull": 106256,
+   "afterPartial": 56320,
+   "masters": [
+    0
+   ],
+   "suffixes": [
+    "network-period-12/chunk-2-00002.m4s",
+    "network-period-11/chunk-1-00004.m4s",
+    "network-period-12/chunk-1-00002.m4s"
+   ],
+   "overlaps": [
+    {
+     "asset": "network-period-11/chunk-1-00002.m4s",
+     "repeated": 45466,
+     "intervals": [
+      [
+       0,
+       45466
+      ],
+      [
+       0,
+       45466
+      ]
+     ]
+    },
+    {
+     "asset": "network-period-11/chunk-1-00003.m4s",
+     "repeated": 60790,
+     "intervals": [
+      [
+       0,
+       60790
+      ],
+      [
+       0,
+       60790
+      ]
+     ]
+    },
+    {
+     "asset": "network-period-12/chunk-1-00003.m4s",
+     "repeated": 56320,
+     "intervals": [
+      [
+       0,
+       56320
+      ],
+      [
+       0,
+       60790
+      ]
+     ]
+    }
+   ],
+   "highRequestAfterWeak": null,
+   "reopened": [],
+   "pauses": [],
+   "lowSurplus": 3072,
+   "highSurplus": 0,
+   "profile": "skew",
+   "headerless": [
+    6358,
+    6360,
+    6362
+   ],
+   "gaps": {},
+   "gapBytes": 0,
+   "pendingBytes": 59392,
+   "total": 4704853,
+   "videoRepeat": 162576,
+   "audioRepeat": 0,
+   "videoInitRepeat": 0,
+   "audioInitRepeat": 0,
+   "cross": 1,
+   "overlapSlots": [
+    45
+   ],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     8016,
+     640
+    ]
+   ],
+   "first": 725,
+   "firstHighRequest": 4002,
+   "highMs": 72023,
+   "secondHighMs": 40039,
+   "highWallMs": 57646,
+   "n": 1,
+   "ms": 1448,
+   "cuts": [
+    27500,
+    35250
+   ],
+   "hits": [
+    14,
+    10
+   ]
+  },
+  "refill-skewx46000-431": {
+   "highRepeat": 108304,
+   "lowRepeat": 0,
+   "afterFull": 106256,
+   "afterPartial": 2048,
+   "masters": [
+    0
+   ],
+   "suffixes": [
+    "network-period-11/chunk-1-00004.m4s",
+    "network-period-12/chunk-1-00002.m4s",
+    "network-period-12/chunk-1-00004.m4s"
+   ],
+   "overlaps": [
+    {
+     "asset": "network-period-11/chunk-1-00002.m4s",
+     "repeated": 45466,
+     "intervals": [
+      [
+       0,
+       45466
+      ],
+      [
+       0,
+       45466
+      ]
+     ]
+    },
+    {
+     "asset": "network-period-11/chunk-1-00003.m4s",
+     "repeated": 60790,
+     "intervals": [
+      [
+       0,
+       60790
+      ],
+      [
+       0,
+       60790
+      ]
+     ]
+    },
+    {
+     "asset": "network-period-12/chunk-1-00004.m4s",
+     "repeated": 2048,
+     "intervals": [
+      [
+       0,
+       56320
+      ],
+      [
+       54272,
+       68293
+      ]
+     ]
+    }
+   ],
+   "highRequestAfterWeak": null,
+   "reopened": [],
+   "pauses": [],
+   "lowSurplus": 3072,
+   "highSurplus": 0,
+   "profile": "skew",
+   "headerless": [
+    6340,
+    6342,
+    6343
+   ],
+   "gaps": {},
+   "gapBytes": 0,
+   "pendingBytes": 59392,
+   "total": 4650581,
+   "videoRepeat": 108304,
+   "audioRepeat": 0,
+   "videoInitRepeat": 0,
+   "audioInitRepeat": 0,
+   "cross": 1,
+   "overlapSlots": [
+    45
+   ],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     8021,
+     640
+    ]
+   ],
+   "first": 688,
+   "firstHighRequest": 3960,
+   "highMs": 72045,
+   "secondHighMs": 40066,
+   "highWallMs": 57654,
+   "n": 1,
+   "ms": 679,
+   "cuts": [
+    27500,
+    35250
+   ],
+   "hits": [
+    19,
+    16
+   ]
+  }
+ },
+ "groups": {
+  "all": {
+   "keys": [
+    "offsetx46000-421",
+    "burstx46000-422",
+    "cyclex46000-423",
+    "offsetx46000-424",
+    "burstx46000-425",
+    "cyclex46000-426",
+    "pulsex46000-430",
+    "skewx46000-431"
+   ],
+   "before": {
+    "total": 33210555,
+    "pendingBytes": 260096,
+    "gapBytes": 0,
+    "audioInitRepeat": 0,
+    "videoInitRepeat": 0,
+    "lowSurplus": 12288,
+    "highSurplus": 549578,
+    "videoRepeat": 286383,
+    "highRepeat": 284335,
+    "lowRepeat": 2048,
+    "afterFull": 228015,
+    "afterPartial": 56320,
+    "audioRepeat": 0,
+    "cross": 15,
+    "highMs": 416006,
+    "secondHighMs": 175109,
+    "highWallMs": 332848,
+    "n": 1,
+    "ms": 1448,
+    "runs": 8,
+    "first": 670.5,
+    "firstHighRequest": 3921.5
+   },
+   "after": {
+    "total": 35363190,
+    "pendingBytes": 254326,
+    "gapBytes": 0,
+    "audioInitRepeat": 0,
+    "videoInitRepeat": 0,
+    "lowSurplus": 15360,
+    "highSurplus": 99738,
+    "videoRepeat": 289660,
+    "highRepeat": 260988,
+    "lowRepeat": 28672,
+    "afterFull": 253446,
+    "afterPartial": 7542,
+    "audioRepeat": 0,
+    "cross": 7,
+    "highMs": 521031,
+    "secondHighMs": 280130,
+    "highWallMs": 416884,
+    "n": 1,
+    "ms": 723,
+    "runs": 8,
+    "first": 674.0,
+    "firstHighRequest": 3952.0
+   }
+  },
+  "offset": {
+   "keys": [
+    "offsetx46000-421",
+    "offsetx46000-424"
+   ],
+   "before": {
+    "total": 9135416,
+    "pendingBytes": 6144,
+    "gapBytes": 0,
+    "audioInitRepeat": 0,
+    "videoInitRepeat": 0,
+    "lowSurplus": 6144,
+    "highSurplus": 0,
+    "videoRepeat": 50862,
+    "highRepeat": 50862,
+    "lowRepeat": 0,
+    "afterFull": 50862,
+    "afterPartial": 0,
+    "audioRepeat": 0,
+    "cross": 2,
+    "highMs": 144013,
+    "secondHighMs": 80030,
+    "highWallMs": 115212,
+    "n": 0,
+    "ms": 0,
+    "runs": 2,
+    "first": 665.5,
+    "firstHighRequest": 3916.5
+   },
+   "after": {
+    "total": 9140910,
+    "pendingBytes": 131446,
+    "gapBytes": 0,
+    "audioInitRepeat": 0,
+    "videoInitRepeat": 0,
+    "lowSurplus": 6144,
+    "highSurplus": 0,
+    "videoRepeat": 56356,
+    "highRepeat": 56356,
+    "lowRepeat": 0,
+    "afterFull": 50862,
+    "afterPartial": 5494,
+    "audioRepeat": 0,
+    "cross": 2,
+    "highMs": 144018,
+    "secondHighMs": 80029,
+    "highWallMs": 115222,
+    "n": 0,
+    "ms": 0,
+    "runs": 2,
+    "first": 683.5,
+    "firstHighRequest": 3926.5
+   }
+  },
+  "burst": {
+   "keys": [
+    "burstx46000-422",
+    "burstx46000-425"
+   ],
+   "before": {
+    "total": 7681950,
+    "pendingBytes": 126976,
+    "gapBytes": 0,
+    "audioInitRepeat": 0,
+    "videoInitRepeat": 0,
+    "lowSurplus": 0,
+    "highSurplus": 333344,
+    "videoRepeat": 2048,
+    "highRepeat": 0,
+    "lowRepeat": 2048,
+    "afterFull": 0,
+    "afterPartial": 0,
+    "audioRepeat": 0,
+    "cross": 6,
+    "highMs": 73986,
+    "secondHighMs": 10018,
+    "highWallMs": 59194,
+    "n": 0,
+    "ms": 0,
+    "runs": 2,
+    "first": 689.5,
+    "firstHighRequest": 3960.5
+   },
+   "after": {
+    "total": 9076758,
+    "pendingBytes": 0,
+    "gapBytes": 0,
+    "audioInitRepeat": 0,
+    "videoInitRepeat": 0,
+    "lowSurplus": 0,
+    "highSurplus": 0,
+    "videoRepeat": 0,
+    "highRepeat": 0,
+    "lowRepeat": 0,
+    "afterFull": 0,
+    "afterPartial": 0,
+    "audioRepeat": 0,
+    "cross": 0,
+    "highMs": 144025,
+    "secondHighMs": 80054,
+    "highWallMs": 115240,
+    "n": 0,
+    "ms": 0,
+    "runs": 2,
+    "first": 656.0,
+    "firstHighRequest": 3949.0
+   }
+  },
+  "cycle": {
+   "keys": [
+    "cyclex46000-423",
+    "cyclex46000-426"
+   ],
+   "before": {
+    "total": 7847361,
+    "pendingBytes": 6144,
+    "gapBytes": 0,
+    "audioInitRepeat": 0,
+    "videoInitRepeat": 0,
+    "lowSurplus": 3072,
+    "highSurplus": 48538,
+    "videoRepeat": 70897,
+    "highRepeat": 70897,
+    "lowRepeat": 0,
+    "afterFull": 70897,
+    "afterPartial": 0,
+    "audioRepeat": 0,
+    "cross": 3,
+    "highMs": 88998,
+    "secondHighMs": 40015,
+    "highWallMs": 71207,
+    "n": 0,
+    "ms": 0,
+    "runs": 2,
+    "first": 658.0,
+    "firstHighRequest": 3921.5
+   },
+   "after": {
+    "total": 7927233,
+    "pendingBytes": 57344,
+    "gapBytes": 0,
+    "audioInitRepeat": 0,
+    "videoInitRepeat": 0,
+    "lowSurplus": 3072,
+    "highSurplus": 99738,
+    "videoRepeat": 99569,
+    "highRepeat": 70897,
+    "lowRepeat": 28672,
+    "afterFull": 70897,
+    "afterPartial": 0,
+    "audioRepeat": 0,
+    "cross": 3,
+    "highMs": 88990,
+    "secondHighMs": 40015,
+    "highWallMs": 71194,
+    "n": 0,
+    "ms": 0,
+    "runs": 2,
+    "first": 680.5,
+    "firstHighRequest": 3952.0
+   }
+  },
+  "fixed": {
+   "keys": [
+    "pulsex46000-430",
+    "skewx46000-431"
+   ],
+   "before": {
+    "total": 8545828,
+    "pendingBytes": 120832,
+    "gapBytes": 0,
+    "audioInitRepeat": 0,
+    "videoInitRepeat": 0,
+    "lowSurplus": 3072,
+    "highSurplus": 167696,
+    "videoRepeat": 162576,
+    "highRepeat": 162576,
+    "lowRepeat": 0,
+    "afterFull": 106256,
+    "afterPartial": 56320,
+    "audioRepeat": 0,
+    "cross": 4,
+    "highMs": 109009,
+    "secondHighMs": 45046,
+    "highWallMs": 87235,
+    "n": 1,
+    "ms": 1448,
+    "runs": 2,
+    "first": 703.5,
+    "firstHighRequest": 3959.0
+   },
+   "after": {
+    "total": 9218289,
+    "pendingBytes": 65536,
+    "gapBytes": 0,
+    "audioInitRepeat": 0,
+    "videoInitRepeat": 0,
+    "lowSurplus": 6144,
+    "highSurplus": 0,
+    "videoRepeat": 133735,
+    "highRepeat": 133735,
+    "lowRepeat": 0,
+    "afterFull": 131687,
+    "afterPartial": 2048,
+    "audioRepeat": 0,
+    "cross": 2,
+    "highMs": 143998,
+    "secondHighMs": 80032,
+    "highWallMs": 115228,
+    "n": 1,
+    "ms": 723,
+    "runs": 2,
+    "first": 680.5,
+    "firstHighRequest": 3960.5
+   }
+  },
+  "allCuts": {
+   "keys": [
+    "offsetx46000-421",
+    "cyclex46000-423",
+    "offsetx46000-424",
+    "cyclex46000-426",
+    "pulsex46000-430",
+    "skewx46000-431"
+   ],
+   "before": {
+    "total": 25528605,
+    "pendingBytes": 133120,
+    "gapBytes": 0,
+    "audioInitRepeat": 0,
+    "videoInitRepeat": 0,
+    "lowSurplus": 12288,
+    "highSurplus": 216234,
+    "videoRepeat": 284335,
+    "highRepeat": 284335,
+    "lowRepeat": 0,
+    "afterFull": 228015,
+    "afterPartial": 56320,
+    "audioRepeat": 0,
+    "cross": 9,
+    "highMs": 342020,
+    "secondHighMs": 165091,
+    "highWallMs": 273654,
+    "n": 1,
+    "ms": 1448,
+    "runs": 6,
+    "first": 670.0,
+    "firstHighRequest": 3919.5
+   },
+   "after": {
+    "total": 26286432,
+    "pendingBytes": 254326,
+    "gapBytes": 0,
+    "audioInitRepeat": 0,
+    "videoInitRepeat": 0,
+    "lowSurplus": 15360,
+    "highSurplus": 99738,
+    "videoRepeat": 289660,
+    "highRepeat": 260988,
+    "lowRepeat": 28672,
+    "afterFull": 253446,
+    "afterPartial": 7542,
+    "audioRepeat": 0,
+    "cross": 7,
+    "highMs": 377006,
+    "secondHighMs": 200076,
+    "highWallMs": 301644,
+    "n": 1,
+    "ms": 723,
+    "runs": 6,
+    "first": 680.5,
+    "firstHighRequest": 3952.0
+   }
+  },
+  "sameQuality": {
+   "keys": [
+    "offsetx46000-421",
+    "offsetx46000-424",
+    "skewx46000-431"
+   ],
+   "before": {
+    "total": 13840269,
+    "pendingBytes": 65536,
+    "gapBytes": 0,
+    "audioInitRepeat": 0,
+    "videoInitRepeat": 0,
+    "lowSurplus": 9216,
+    "highSurplus": 0,
+    "videoRepeat": 213438,
+    "highRepeat": 213438,
+    "lowRepeat": 0,
+    "afterFull": 157118,
+    "afterPartial": 56320,
+    "audioRepeat": 0,
+    "cross": 3,
+    "highMs": 216036,
+    "secondHighMs": 120069,
+    "highWallMs": 172858,
+    "n": 1,
+    "ms": 1448,
+    "runs": 3,
+    "first": 680,
+    "firstHighRequest": 3919
+   },
+   "after": {
+    "total": 13791491,
+    "pendingBytes": 193910,
+    "gapBytes": 0,
+    "audioInitRepeat": 0,
+    "videoInitRepeat": 0,
+    "lowSurplus": 9216,
+    "highSurplus": 0,
+    "videoRepeat": 164660,
+    "highRepeat": 164660,
+    "lowRepeat": 0,
+    "afterFull": 157118,
+    "afterPartial": 7542,
+    "audioRepeat": 0,
+    "cross": 3,
+    "highMs": 216017,
+    "secondHighMs": 120045,
+    "highWallMs": 172847,
+    "n": 1,
+    "ms": 723,
+    "runs": 3,
+    "first": 669,
+    "firstHighRequest": 3931
+   }
+  }
+ },
+ "intermediate": {
+  "trial": {
+   "total": 10974912,
+   "pendingBytes": 3072,
+   "gapBytes": 0,
+   "audioInitRepeat": 0,
+   "videoInitRepeat": 0,
+   "lowSurplus": 0,
+   "highSurplus": 73969,
+   "videoRepeat": 3072,
+   "highRepeat": 0,
+   "lowRepeat": 3072,
+   "afterFull": 0,
+   "afterPartial": 0,
+   "audioRepeat": 0,
+   "cross": 3,
+   "highMs": 105021,
+   "secondHighMs": 40015,
+   "highWallMs": 84021,
+   "n": 0,
+   "ms": 0,
+   "runs": 3,
+   "first": 666,
+   "firstHighRequest": 3937
+  },
+  "hold": {
+   "total": 14227434,
+   "pendingBytes": 9216,
+   "gapBytes": 0,
+   "audioInitRepeat": 0,
+   "videoInitRepeat": 0,
+   "lowSurplus": 0,
+   "highSurplus": 155720,
+   "videoRepeat": 0,
+   "highRepeat": 0,
+   "lowRepeat": 0,
+   "afterFull": 0,
+   "afterPartial": 0,
+   "audioRepeat": 0,
+   "cross": 6,
+   "highMs": 121002,
+   "secondHighMs": 40015,
+   "highWallMs": 96806,
+   "n": 0,
+   "ms": 0,
+   "runs": 4,
+   "first": 659.5,
+   "firstHighRequest": 3947.5
+  },
+  "guard": {
+   "total": 13150267,
+   "pendingBytes": 132096,
+   "gapBytes": 0,
+   "audioInitRepeat": 0,
+   "videoInitRepeat": 0,
+   "lowSurplus": 6144,
+   "highSurplus": 127350,
+   "videoRepeat": 234962,
+   "highRepeat": 234962,
+   "lowRepeat": 0,
+   "afterFull": 232914,
+   "afterPartial": 2048,
+   "audioRepeat": 8591,
+   "cross": 4,
+   "highMs": 182105,
+   "secondHighMs": 86147,
+   "highWallMs": 145725,
+   "n": 2,
+   "ms": 3275,
+   "runs": 3,
+   "first": 687,
+   "firstHighRequest": 3951
+  },
+  "refill": {
+   "total": 35980639,
+   "pendingBytes": 251904,
+   "gapBytes": 0,
+   "audioInitRepeat": 0,
+   "videoInitRepeat": 0,
+   "lowSurplus": 15360,
+   "highSurplus": 129083,
+   "videoRepeat": 368603,
+   "highRepeat": 368603,
+   "lowRepeat": 0,
+   "afterFull": 360411,
+   "afterPartial": 8192,
+   "audioRepeat": 0,
+   "cross": 7,
+   "highMs": 542016,
+   "secondHighMs": 286161,
+   "highWallMs": 433651,
+   "n": 1,
+   "ms": 679,
+   "runs": 8,
+   "first": 681.0,
+   "firstHighRequest": 3953.5
+  }
+ }
+}

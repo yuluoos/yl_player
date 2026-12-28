@@ -840,14 +840,14 @@ final class YlDashResourceLoaderTests: XCTestCase {
   }
 
   func testVodImmutableLowVideoKeepsReaderThroughSuffixAndJoinsReopen() async throws {
-    try await checkLowVideoContinuation(accepted: true)
+    try await checkVideoContinuation(accepted: true)
   }
 
   func testVodImmutableLowVideoNeverAppendsFullReplacementToPublishedPrefix() async throws {
-    try await checkLowVideoContinuation(accepted: false)
+    try await checkVideoContinuation(accepted: false)
   }
 
-  private func checkLowVideoContinuation(accepted: Bool) async throws {
+  private func checkVideoContinuation(accepted: Bool, high: Bool = false) async throws {
     let origin = URL(string: "https://example.test/")!
     let prefix = Data(repeating: 0x11, count: 4096)
     let suffix = Data(repeating: 0x22, count: 4096)
@@ -882,9 +882,10 @@ final class YlDashResourceLoaderTests: XCTestCase {
       immutableVideoOrigins: [origin.absoluteString],
       sessionFactory: { _, delegate, queue in URLSession(configuration: config, delegate: delegate, delegateQueue: queue) })
     defer { proxy.cancelAll() }
-    let url = try proxy.proxyURL(for: origin.appendingPathComponent("video.m4s"), lowVideo: true)
+    let url = try proxy.proxyURL(for: origin.appendingPathComponent("video.m4s"), highVideo: high, lowVideo: !high)
     let client = URLSession(configuration: .ephemeral)
     defer { client.invalidateAndCancel() }
+    if high { proxy.noteHighReserve(seconds: 9) }
     let (bytes, _) = try await client.bytes(from: url)
     var body = Data()
     var iterator = bytes.makeAsyncIterator()
@@ -1079,6 +1080,128 @@ final class YlDashResourceLoaderTests: XCTestCase {
     }
     XCTAssertEqual(DashLoaderProtocol.captured.count, 4)
     XCTAssertEqual(scope.networkBytesReceived, 3 * 49152 + 81920)
+  }
+
+  func testVodHighVideoContinuesThroughLossAndSharesValidatedSuffix() async throws {
+    try await checkVideoContinuation(accepted: true, high: true)
+  }
+
+  func testVodHighVideoRejectsReplacementAfterPublishingPrefix() async throws {
+    try await checkVideoContinuation(accepted: false, high: true)
+  }
+
+  func testVodAbandonedFirstHighReadKeepsOnlyUnfinishedBytesForNextReopen() async throws {
+    try await checkAbandonedHighRead(switchToLow: false)
+  }
+
+  func testVodAbandonedHighReadYieldsItsReservationToAnotherRendition() async throws {
+    try await checkAbandonedHighRead(switchToLow: true)
+  }
+
+  private func checkAbandonedHighRead(switchToLow: Bool) async throws {
+    let origin = URL(string: "https://example.test/")!
+    let scope = try YlManagedBufferLedger(maxBytes: 1024 * 1024).makeScope(maxBytes: nil)
+    let data = Data((0..<65536).map { UInt8(truncatingIfNeeded: $0 / 239) })
+    let headers = ["Content-Type": "video/mp4", "Content-Length": "65536",
+                   "Accept-Ranges": "bytes", "Cache-Control": "no-store"]
+    let lock = NSLock()
+    var held: DashLoaderProtocol?
+    let config = DashLoaderProtocol.configuration { task in
+      if DashLoaderProtocol.captured.count == 1 {
+        lock.withLock { held = task }
+        task.respond(data.prefix(4096), headers: headers, finish: false)
+      } else if let range = task.request.value(forHTTPHeaderField: "Range"),
+                let start = Int(range.dropFirst(6).prefix(while: { $0.isNumber })), (4096..<65536).contains(start) {
+        task.respond(Data(data.dropFirst(start)), status: 206, headers: [
+          "Content-Length": String(data.count - start), "Content-Type": "video/mp4",
+          "Content-Range": "bytes \(start)-65535/65536"])
+      } else {
+        task.respond(data, headers: headers)
+      }
+    }
+    let proxy = try YlHlsMediaProxy(originURL: origin, headers: [:], configuration: .init(map: [:]),
+      trafficScope: scope, resumeVod: true, immutableVideoOrigins: [origin.absoluteString],
+      sessionFactory: { _, delegate, queue in URLSession(configuration: config, delegate: delegate, delegateQueue: queue) })
+    defer { proxy.cancelAll() }
+    let high = try proxy.proxyURL(for: origin.appendingPathComponent("high.m4s"), highVideo: true)
+    let low = try proxy.proxyURL(for: origin.appendingPathComponent("low.m4s"), lowVideo: true)
+    let client = URLSession(configuration: .ephemeral)
+    let (stream, _) = try await client.bytes(from: high)
+    var iterator = stream.makeAsyncIterator()
+    let byte = try await iterator.next()
+    XCTAssertEqual(byte, data.first)
+    client.invalidateAndCancel()
+    let pending = try XCTUnwrap(lock.withLock { held })
+    // The proxy notices a closed socket on the next downstream send.
+    // Advance the origin in small steps without completing the body.
+    for i in 1...6 {
+      try await Task.sleep(nanoseconds: 50_000_000)
+      if proxy.diagnosticSnapshot["activeTasks"] == 0 { break }
+      pending.client?.urlProtocol(pending, didLoad: data.subdata(in: (4096 * i)..<(4096 * (i + 1))))
+    }
+    let deadline = Date().addingTimeInterval(3)
+    while proxy.diagnosticSnapshot["activeTasks"] != 0 && Date() < deadline {
+      try await Task.sleep(nanoseconds: 10_000_000)
+    }
+    XCTAssertEqual(proxy.diagnosticSnapshot["activeTasks"], 0)
+    XCTAssertEqual(scope.ledger.snapshot.currentBytes, 65536)
+    let offset = try XCTUnwrap(scope.networkBytesReceived)
+    XCTAssertTrue((4096..<65536).contains(offset))
+    if switchToLow {
+      _ = try await URLSession.shared.data(from: low)
+      XCTAssertNil(DashLoaderProtocol.captured.last?.value(forHTTPHeaderField: "Range"))
+    }
+    let (body, _) = try await URLSession.shared.data(from: high)
+    XCTAssertEqual(body, data)
+    XCTAssertEqual(DashLoaderProtocol.captured.last?.value(forHTTPHeaderField: "Range"),
+                   switchToLow ? nil : "bytes=\(offset)-65535")
+    XCTAssertEqual(DashLoaderProtocol.captured.count, switchToLow ? 3 : 2)
+    if !switchToLow { XCTAssertEqual(scope.networkBytesReceived, 65536) }
+  }
+
+  func testVodAudioOnlyYieldsToAnActiveSlowHighRead() {
+    func eligible(_ elapsed: TimeInterval, _ last: TimeInterval?) -> Bool {
+      YlHlsMediaProxy.canYieldToHigh(elapsed: elapsed, lastByte: last, now: 10)
+    }
+    XCTAssertFalse(eligible(0.49, 10))
+    XCTAssertTrue(eligible(0.5, 10))
+    XCTAssertTrue(eligible(1.74, 9.76))
+    XCTAssertFalse(eligible(1.75, 10))
+    XCTAssertFalse(eligible(1, nil))
+    XCTAssertFalse(eligible(1, 9.75))
+    XCTAssertFalse(eligible(1, 10.1))
+  }
+
+  func testVodHighContinuationAccountsForTransferAndTransportBackoff() {
+    func allowed(_ elapsed: TimeInterval, _ delivered: Int64, retries: Int = 3) -> Bool {
+      YlHlsMediaProxy.canContinueHigh(elapsed: elapsed, delivered: delivered, length: 8192,
+                                     configuration: .init(map: ["maxRetries": retries]))
+    }
+    XCTAssertTrue(allowed(0.24, 4096))
+    XCTAssertFalse(allowed(0.25, 4096))
+    XCTAssertFalse(allowed(0.1, 1024))
+    XCTAssertTrue(allowed(0.25, 4096, retries: 1))
+    XCTAssertFalse(allowed(0.1, 4096, retries: 0))
+    XCTAssertFalse(allowed(0.1, 0))
+    XCTAssertFalse(allowed(0.1, 8192))
+  }
+
+  func testVodRecoveryYieldPreservesTwoPlayableSeconds() {
+    func delay(_ reserve: Double, _ age: Double, base: Int = 500, recovering: Bool = true) -> Double {
+      YlHlsMediaProxy.audioYield(configuration: .init(map: ["baseRetryDelayMs": base]),
+                                 reserve: reserve, age: age, recovering: recovering)
+    }
+    XCTAssertEqual(delay(2.75, 0.25), 0.5)
+    XCTAssertEqual(delay(2.74, 0.25), 0)
+    XCTAssertEqual(delay(10, 0.6), 0)
+    XCTAssertEqual(delay(10, -0.01), 0)
+    XCTAssertEqual(delay(.infinity, 0), 0)
+    XCTAssertEqual(delay(10, 0, base: 100), 0.25)
+    XCTAssertEqual(delay(3, 0), 1)
+    XCTAssertEqual(delay(4, 0), 1.25)
+    XCTAssertEqual(delay(5.9, 0, recovering: false), 0)
+    XCTAssertEqual(delay(6, 0, recovering: false), 1)
+    XCTAssertEqual(delay(7, 0, recovering: false), 1.25)
   }
 
   func testVodHighPacingResumesAfterUnansweredVideoRetryAndRenewsOnNextLoss() async throws {
