@@ -1,0 +1,691 @@
+{
+  "base": "78da8a7ad7311d1a94a736f3e63f177f525b48fa",
+  "previousCaptureSha256": "1a3baf4a67c744c79b3f689111dac83fa2bdc3badb49756cd78510919c3fcf3b",
+  "observationsSha256": "331b714cac59068995892f41218bae12bc363e4eb71536c836992b29d5be23d2",
+  "sourceSha256": {
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlAdaptiveLoadControl.kt": "fd8dc96dfc34d1e38a96c36743430f03d14c78e872af224ffdd64ebd25ec385f",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlFixedVideoTrackSelector.kt": "3fde9f366b599920b993fac4997406fc358d244a91e0385b3407f3c89acbf8cd",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlHlsSwitchTracker.kt": "66f11393d0baf6dd0263892e4e59cd0250debebc04b701cd7889ab61a2719de1",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlHlsVideoHandoff.kt": "c07de7d90d87f3c248ed06dca881f126eec36efea788223c4760f151ce6a26f5",
+    "tool/playback_network/android_abr_oscillation.py": "a3c7c3c4133c1dd7cf54f247444307eb3531abd1c940ca85812d3ed414782570",
+    "tool/playback_network/network_profile.py": "3705700d22ab7484d180f6bcd22f30e7429ff9de6ec5e8fc9394d946d49fe639",
+    "tool/playback_network/android_abr_oscillation.json": "37b0d2642a509c892da0bacd3193bc8fa9a4f90966460da9823f1ca52fd93981",
+    "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlSpeedLoadControlTest.kt": "cc6510195ab95f892e2f54b5829377ea4a707e2fdc39136357fb85815b601d56",
+    "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlHlsSwitchTrackerTest.kt": "086bf86fb92790a26d609bd24502295915db4af61de10b7d94da268322d47118",
+    "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlVideoSelectionPolicyTest.kt": "6ce09579c0d8de4babdd06a3970bd389e02e0518031a9f6718b7746e9e4aa5f0",
+    "docs/superpowers/reports/evidence/2026-12-28-android-oppo-abr-oscillation/gate.json": "a30c0bf8bc504d33b5fa951020acf599753013e9da1f272c1f5640b50da346ea",
+    "docs/superpowers/reports/evidence/2026-12-28-android-oppo-hls-recovery/verify.py": "5dfcdfe017c6ae0e70937dbcdcde281f6fd9937252bee820065508a9e5b78be0",
+    "docs/superpowers/reports/evidence/2026-12-26-android-mitv-abr-oscillation/oscillation.dart.template": "1ca5452d77090d439a917704eafbb87523fc7b59f5fcb1296ce2d4eae3d751ec"
+  },
+  "packages": {
+    "hlsrate": {
+      "code": {
+        "YlAdaptiveLoadControl.kt": "c907a8e6e712778bcc7ff148a803cead37d8cb32aea8d47d5f06e5a1882c0e42",
+        "YlFixedVideoTrackSelector.kt": "e8069a97351a9421e1cc12a52323de1b13972c0801ed9839256bdab80886beed"
+      },
+      "receipt": {
+        "sha": "9b15cd43349b423d2472397fff5908daea865b2fb03517fc9884a877af7fadf5",
+        "absentBefore": true,
+        "model": "CPH2065",
+        "firmware": "CPH2065_11_F.69",
+        "api": "31",
+        "cases": {
+          "hls-rebounds": {
+            "passed": true,
+            "failed": [],
+            "requestStartMs": [
+              [
+                343,
+                1
+              ],
+              [
+                1425,
+                0
+              ],
+              [
+                26735,
+                1
+              ]
+            ],
+            "notificationPositionMs": [
+              [
+                0,
+                1
+              ],
+              [
+                3984,
+                0
+              ],
+              [
+                31950,
+                1
+              ]
+            ],
+            "samplePositionMs": [
+              [
+                0,
+                1
+              ],
+              [
+                3984,
+                0
+              ],
+              [
+                31999,
+                1
+              ]
+            ],
+            "pulseVideoBytes": [
+              0,
+              14649,
+              50560,
+              44416
+            ],
+            "visible": 157,
+            "mismatches": 0,
+            "audio": true,
+            "pictures": 126,
+            "rebuffers": 0,
+            "waitMs": 0,
+            "endMs": 40101,
+            "videoBodies": 41,
+            "repeatedSeconds": {
+              "32": [
+                [
+                  0,
+                  13625
+                ],
+                [
+                  1,
+                  25431
+                ]
+              ]
+            },
+            "videoBytes": 1330757,
+            "overlapPassed": false,
+            "firstHighSegmentMs": 32000,
+            "highPictureMs": 31999,
+            "recoveryPassed": false
+          },
+          "hls-dips": {
+            "passed": true,
+            "failed": [],
+            "requestStartMs": [
+              [
+                297,
+                1
+              ],
+              [
+                1527,
+                0
+              ],
+              [
+                18802,
+                1
+              ]
+            ],
+            "notificationPositionMs": [
+              [
+                0,
+                1
+              ],
+              [
+                3957,
+                0
+              ],
+              [
+                23935,
+                1
+              ]
+            ],
+            "samplePositionMs": [
+              [
+                0,
+                1
+              ],
+              [
+                4042,
+                0
+              ],
+              [
+                23935,
+                1
+              ]
+            ],
+            "pulseVideoBytes": [
+              3072,
+              33792,
+              36864,
+              26624
+            ],
+            "visible": 157,
+            "mismatches": 0,
+            "audio": true,
+            "pictures": 127,
+            "rebuffers": 0,
+            "waitMs": 0,
+            "endMs": 40082,
+            "videoBodies": 41,
+            "repeatedSeconds": {
+              "24": [
+                [
+                  0,
+                  13625
+                ],
+                [
+                  1,
+                  25431
+                ]
+              ]
+            },
+            "videoBytes": 1525805,
+            "overlapPassed": false,
+            "firstHighSegmentMs": 24000,
+            "highPictureMs": 23935,
+            "recoveryPassed": false
+          }
+        },
+        "abr-hls-58635-rebounds": true,
+        "abr-hls-59080-dips": true,
+        "absentAfter": true
+      },
+      "apk": "9b15cd43349b423d2472397fff5908daea865b2fb03517fc9884a877af7fadf5",
+      "dex": {
+        "classes.dex": "602ed8fb8643f240b947d3a5c98cf944afa56634a671e46a74e2eb1b2e0fcbc4"
+      },
+      "libraries": {
+        "lib/arm64-v8a/libapp.so": "5edbd251f16e19ba6b8c528bdd765e89decebda08be73b53bd3fd0306b8f7db8",
+        "lib/arm64-v8a/libflutter.so": "897269cb58e4ae58e67be458235a15180eee37dd8a0fd648bfc095798bf1a005",
+        "lib/arm64-v8a/libyl_player_ffmpeg.so": "5b8e095c8cfa5b563885767acbdfc1af1f6059f57ed4ee5de70586b0da43fb2a"
+      }
+    },
+    "hlslead": {
+      "code": {
+        "YlAdaptiveLoadControl.kt": "fd8dc96dfc34d1e38a96c36743430f03d14c78e872af224ffdd64ebd25ec385f",
+        "YlFixedVideoTrackSelector.kt": "1bb9ec4994d90f9fd92ea363dfb3471ec97bea2697b5fab8d7343f2ab50c873c",
+        "YlHlsSwitchTracker.kt": "66f11393d0baf6dd0263892e4e59cd0250debebc04b701cd7889ab61a2719de1",
+        "YlHlsVideoHandoff.kt": "c07de7d90d87f3c248ed06dca881f126eec36efea788223c4760f151ce6a26f5"
+      },
+      "receipt": {
+        "sha": "7e13bee7035af5b347a4190c273babd6154a90fde8278e910d6d9a97402a8553",
+        "absentBefore": true,
+        "model": "CPH2065",
+        "firmware": "CPH2065_11_F.69",
+        "api": "31",
+        "cases": {
+          "hls-rebounds": {
+            "passed": true,
+            "failed": [],
+            "requestStartMs": [
+              [
+                304,
+                1
+              ],
+              [
+                1548,
+                0
+              ],
+              [
+                26813,
+                1
+              ]
+            ],
+            "notificationPositionMs": [
+              [
+                0,
+                1
+              ],
+              [
+                3940,
+                0
+              ],
+              [
+                31954,
+                1
+              ]
+            ],
+            "samplePositionMs": [
+              [
+                0,
+                1
+              ],
+              [
+                3940,
+                0
+              ],
+              [
+                32035,
+                1
+              ]
+            ],
+            "pulseVideoBytes": [
+              0,
+              13625,
+              33734,
+              31162
+            ],
+            "visible": 157,
+            "mismatches": 0,
+            "audio": true,
+            "pictures": 121,
+            "rebuffers": 0,
+            "waitMs": 0,
+            "endMs": 40101,
+            "videoBodies": 40,
+            "repeatedSeconds": {},
+            "videoBytes": 1317132,
+            "overlapPassed": true,
+            "firstHighSegmentMs": 32000,
+            "highPictureMs": 32035,
+            "recoveryPassed": true
+          },
+          "hls-dips": {
+            "passed": true,
+            "failed": [],
+            "requestStartMs": [
+              [
+                538,
+                1
+              ],
+              [
+                1664,
+                0
+              ],
+              [
+                33188,
+                1
+              ]
+            ],
+            "notificationPositionMs": [
+              [
+                0,
+                1
+              ],
+              [
+                3944,
+                0
+              ],
+              [
+                36943,
+                1
+              ]
+            ],
+            "samplePositionMs": [
+              [
+                0,
+                1
+              ],
+              [
+                3944,
+                0
+              ],
+              [
+                36943,
+                1
+              ]
+            ],
+            "pulseVideoBytes": [
+              27066,
+              12288,
+              17791,
+              10240
+            ],
+            "visible": 157,
+            "mismatches": 0,
+            "audio": true,
+            "pictures": 90,
+            "rebuffers": 0,
+            "waitMs": 0,
+            "endMs": 40076,
+            "videoBodies": 41,
+            "repeatedSeconds": {
+              "37": [
+                [
+                  0,
+                  23935
+                ],
+                [
+                  1,
+                  45466
+                ]
+              ]
+            },
+            "videoBytes": 1231737,
+            "overlapPassed": false,
+            "firstHighSegmentMs": 37000,
+            "highPictureMs": 36943,
+            "recoveryPassed": false
+          }
+        },
+        "abr-hls-60491-rebounds": true,
+        "abr-hls-61010-dips": true,
+        "absentAfter": true
+      },
+      "apk": "7e13bee7035af5b347a4190c273babd6154a90fde8278e910d6d9a97402a8553",
+      "dex": {
+        "classes.dex": "6d752fe9f110fc7e89bb85c4a91ed8c88a9a2c26c9f7212aeab5faec1a530372"
+      },
+      "libraries": {
+        "lib/arm64-v8a/libapp.so": "5edbd251f16e19ba6b8c528bdd765e89decebda08be73b53bd3fd0306b8f7db8",
+        "lib/arm64-v8a/libflutter.so": "897269cb58e4ae58e67be458235a15180eee37dd8a0fd648bfc095798bf1a005",
+        "lib/arm64-v8a/libyl_player_ffmpeg.so": "5b8e095c8cfa5b563885767acbdfc1af1f6059f57ed4ee5de70586b0da43fb2a"
+      }
+    },
+    "hlsquiet": {
+      "code": {
+        "YlAdaptiveLoadControl.kt": "fd8dc96dfc34d1e38a96c36743430f03d14c78e872af224ffdd64ebd25ec385f",
+        "YlFixedVideoTrackSelector.kt": "1bb9ec4994d90f9fd92ea363dfb3471ec97bea2697b5fab8d7343f2ab50c873c",
+        "YlHlsSwitchTracker.kt": "66f11393d0baf6dd0263892e4e59cd0250debebc04b701cd7889ab61a2719de1",
+        "YlHlsVideoHandoff.kt": "c07de7d90d87f3c248ed06dca881f126eec36efea788223c4760f151ce6a26f5"
+      },
+      "receipt": {
+        "sha": "7e13bee7035af5b347a4190c273babd6154a90fde8278e910d6d9a97402a8553",
+        "absentBefore": true,
+        "model": "CPH2065",
+        "firmware": "CPH2065_11_F.69",
+        "api": "31",
+        "cases": {
+          "hls-dips": {
+            "passed": false,
+            "failed": [
+              "probe",
+              "requests",
+              "notifications",
+              "samples"
+            ],
+            "requestStartMs": [
+              [
+                326,
+                1
+              ],
+              [
+                1523,
+                0
+              ],
+              [
+                18664,
+                1
+              ],
+              [
+                21889,
+                0
+              ],
+              [
+                33274,
+                1
+              ]
+            ],
+            "notificationPositionMs": [
+              [
+                0,
+                1
+              ],
+              [
+                3965,
+                0
+              ],
+              [
+                23950,
+                1
+              ],
+              [
+                27973,
+                0
+              ],
+              [
+                36946,
+                1
+              ]
+            ],
+            "samplePositionMs": [
+              [
+                0,
+                1
+              ],
+              [
+                3965,
+                0
+              ],
+              [
+                23950,
+                1
+              ],
+              [
+                28192,
+                0
+              ],
+              [
+                36946,
+                1
+              ]
+            ],
+            "pulseVideoBytes": [
+              7168,
+              24576,
+              0,
+              23935
+            ],
+            "visible": 157,
+            "mismatches": 0,
+            "audio": true,
+            "pictures": 128,
+            "rebuffers": 0,
+            "waitMs": 0,
+            "endMs": 40099,
+            "videoBodies": 41,
+            "repeatedSeconds": {
+              "37": [
+                [
+                  0,
+                  23935
+                ],
+                [
+                  1,
+                  45466
+                ]
+              ]
+            },
+            "videoBytes": 1329261,
+            "overlapPassed": false,
+            "firstHighSegmentMs": 24000,
+            "highPictureMs": 23950,
+            "recoveryPassed": false
+          }
+        },
+        "abr-hls-62577-dips": false,
+        "absentAfter": true
+      },
+      "apk": "7e13bee7035af5b347a4190c273babd6154a90fde8278e910d6d9a97402a8553",
+      "dex": {
+        "classes.dex": "6d752fe9f110fc7e89bb85c4a91ed8c88a9a2c26c9f7212aeab5faec1a530372"
+      },
+      "libraries": {
+        "lib/arm64-v8a/libapp.so": "5edbd251f16e19ba6b8c528bdd765e89decebda08be73b53bd3fd0306b8f7db8",
+        "lib/arm64-v8a/libflutter.so": "897269cb58e4ae58e67be458235a15180eee37dd8a0fd648bfc095798bf1a005",
+        "lib/arm64-v8a/libyl_player_ffmpeg.so": "5b8e095c8cfa5b563885767acbdfc1af1f6059f57ed4ee5de70586b0da43fb2a"
+      }
+    },
+    "hlsbridge": {
+      "code": {
+        "YlAdaptiveLoadControl.kt": "fd8dc96dfc34d1e38a96c36743430f03d14c78e872af224ffdd64ebd25ec385f",
+        "YlFixedVideoTrackSelector.kt": "3fde9f366b599920b993fac4997406fc358d244a91e0385b3407f3c89acbf8cd",
+        "YlHlsSwitchTracker.kt": "66f11393d0baf6dd0263892e4e59cd0250debebc04b701cd7889ab61a2719de1",
+        "YlHlsVideoHandoff.kt": "c07de7d90d87f3c248ed06dca881f126eec36efea788223c4760f151ce6a26f5"
+      },
+      "receipt": {
+        "sha": "231dc5ebb423aa638e7779b410b3de14226a847e2ffe0dcb944ec4c10aed15bd",
+        "absentBefore": true,
+        "model": "CPH2065",
+        "firmware": "CPH2065_11_F.69",
+        "api": "31",
+        "cases": {
+          "hls-dips": {
+            "passed": false,
+            "failed": [
+              "probe",
+              "response",
+              "requests",
+              "notifications",
+              "samples"
+            ],
+            "requestStartMs": [
+              [
+                320,
+                1
+              ],
+              [
+                1709,
+                0
+              ]
+            ],
+            "notificationPositionMs": [
+              [
+                0,
+                1
+              ],
+              [
+                3962,
+                0
+              ]
+            ],
+            "samplePositionMs": [
+              [
+                0,
+                1
+              ],
+              [
+                3962,
+                0
+              ]
+            ],
+            "pulseVideoBytes": [
+              21504,
+              28672,
+              2048,
+              11577
+            ],
+            "visible": 157,
+            "mismatches": 0,
+            "audio": true,
+            "pictures": 93,
+            "rebuffers": 0,
+            "waitMs": 0,
+            "endMs": 40076,
+            "videoBodies": 40,
+            "repeatedSeconds": {},
+            "videoBytes": 1122084,
+            "overlapPassed": false,
+            "firstHighSegmentMs": null,
+            "highPictureMs": null,
+            "recoveryPassed": false
+          }
+        },
+        "abr-hls-65112-dips": false,
+        "absentAfter": true
+      },
+      "apk": "231dc5ebb423aa638e7779b410b3de14226a847e2ffe0dcb944ec4c10aed15bd",
+      "dex": {
+        "classes.dex": "48ac1fa6dbf7b583f5fb0012f4706f1eb714990911c3aba36d9c7c62d6100c4e"
+      },
+      "libraries": {
+        "lib/arm64-v8a/libapp.so": "5edbd251f16e19ba6b8c528bdd765e89decebda08be73b53bd3fd0306b8f7db8",
+        "lib/arm64-v8a/libflutter.so": "897269cb58e4ae58e67be458235a15180eee37dd8a0fd648bfc095798bf1a005",
+        "lib/arm64-v8a/libyl_player_ffmpeg.so": "5b8e095c8cfa5b563885767acbdfc1af1f6059f57ed4ee5de70586b0da43fb2a"
+      }
+    },
+    "hlsverify": {
+      "code": {
+        "YlAdaptiveLoadControl.kt": "fd8dc96dfc34d1e38a96c36743430f03d14c78e872af224ffdd64ebd25ec385f",
+        "YlFixedVideoTrackSelector.kt": "3fde9f366b599920b993fac4997406fc358d244a91e0385b3407f3c89acbf8cd",
+        "YlHlsSwitchTracker.kt": "66f11393d0baf6dd0263892e4e59cd0250debebc04b701cd7889ab61a2719de1",
+        "YlHlsVideoHandoff.kt": "c07de7d90d87f3c248ed06dca881f126eec36efea788223c4760f151ce6a26f5"
+      },
+      "receipt": {
+        "sha": "231dc5ebb423aa638e7779b410b3de14226a847e2ffe0dcb944ec4c10aed15bd",
+        "absentBefore": true,
+        "model": "CPH2065",
+        "firmware": "CPH2065_11_F.69",
+        "api": "31",
+        "cases": {
+          "hls-dips": {
+            "passed": true,
+            "failed": [],
+            "requestStartMs": [
+              [
+                267,
+                1
+              ],
+              [
+                1156,
+                0
+              ],
+              [
+                18607,
+                1
+              ]
+            ],
+            "notificationPositionMs": [
+              [
+                0,
+                1
+              ],
+              [
+                3976,
+                0
+              ],
+              [
+                23964,
+                1
+              ]
+            ],
+            "samplePositionMs": [
+              [
+                0,
+                1
+              ],
+              [
+                3976,
+                0
+              ],
+              [
+                24001,
+                1
+              ]
+            ],
+            "pulseVideoBytes": [
+              9216,
+              41984,
+              18806,
+              31744
+            ],
+            "visible": 157,
+            "mismatches": 0,
+            "audio": true,
+            "pictures": 136,
+            "rebuffers": 0,
+            "waitMs": 0,
+            "endMs": 40101,
+            "videoBodies": 40,
+            "repeatedSeconds": {},
+            "videoBytes": 1512180,
+            "overlapPassed": true,
+            "firstHighSegmentMs": 24000,
+            "highPictureMs": 24001,
+            "recoveryPassed": true
+          }
+        },
+        "abr-hls-51067-dips": true,
+        "absentAfter": true
+      },
+      "apk": "231dc5ebb423aa638e7779b410b3de14226a847e2ffe0dcb944ec4c10aed15bd",
+      "dex": {
+        "classes.dex": "48ac1fa6dbf7b583f5fb0012f4706f1eb714990911c3aba36d9c7c62d6100c4e"
+      },
+      "libraries": {
+        "lib/arm64-v8a/libapp.so": "5edbd251f16e19ba6b8c528bdd765e89decebda08be73b53bd3fd0306b8f7db8",
+        "lib/arm64-v8a/libflutter.so": "897269cb58e4ae58e67be458235a15180eee37dd8a0fd648bfc095798bf1a005",
+        "lib/arm64-v8a/libyl_player_ffmpeg.so": "5b8e095c8cfa5b563885767acbdfc1af1f6059f57ed4ee5de70586b0da43fb2a"
+      }
+    }
+  }
+}

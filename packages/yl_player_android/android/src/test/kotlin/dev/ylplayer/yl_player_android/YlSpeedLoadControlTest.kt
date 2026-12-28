@@ -146,6 +146,64 @@ class YlSpeedLoadControlTest {
         }
     }
 
+    @Test fun hlsRecoveryKeepsStartupProtectionAndDoesNotCreditIdleTime() {
+        var now = 0L
+        val window = YlUpgradeWindow { now }
+        window.deferHlsUpgrade = true
+        window.observeHlsTail(14_000_000)
+        window.deferHlsUpgrade = false
+        assertFalse(window.paceHls(4_500_000, 10_000, 5_000, false))
+        assertTrue(window.paceHls(5_000_000, 10_000, 5_000, false))
+        assertFalse(window.allows(true))
+        now += 4_000
+        assertFalse(window.allows(true))
+        assertFalse(window.allows(false))
+        assertTrue(window.pacingHls)
+        window.reset()
+        assertFalse(window.pacingHls)
+        assertFalse(window.paceHls(5_000_000, 10_000, 5_000, false))
+    }
+
+    @Test fun hlsRecoveryPacesOnlyAlignedAutomaticLowAfterFullReserve() {
+        val group = videoSelection().trackGroup
+        val video = mock(YlPeriodVideo::class.java)
+        val window = YlUpgradeWindow()
+        `when`(video.trackGroup).thenReturn(group)
+        `when`(video.length()).thenReturn(2)
+        `when`(video.getFormat(0)).thenReturn(group.getFormat(1))
+        `when`(video.getFormat(1)).thenReturn(group.getFormat(0))
+        `when`(video.selectedIndex).thenReturn(1)
+        `when`(video.selectionReason).thenReturn(C.SELECTION_REASON_ADAPTIVE)
+        `when`(video.upgradeWindow).thenReturn(window)
+        val control = YlAdaptiveLoadControl(YlBufferProfile(1_000, 5_000, C.DEFAULT_BUFFER_SEGMENT_SIZE),
+            adaptiveVodReserve = YlAdaptiveVodReserve.MANAGED_RETRY, fastRetryHeadroom = true, hls = true)
+        control.onTracksSelected(parameters(0, 1f), TrackGroupArray.EMPTY, arrayOf(video))
+        fun load(ms: Long, positionMs: Long, stall: Boolean = false) =
+            control.shouldContinueLoading(parameters(ms, 1f, positionUs = positionMs * 1_000, rebuffering = stall))
+        window.observeHlsTail(16_000_000)
+        assertFalse(load(10_000, 6_000))
+        assertTrue(load(9_999, 6_001))
+        window.deferHlsUpgrade = true
+        window.observeHlsTail(16_000_000)
+        window.deferHlsUpgrade = false
+        assertTrue(load(9_999, 6_001))
+        assertFalse(load(10_000, 6_100))
+        assertFalse(window.allows(false))
+        assertFalse(load(6_000, 9_000))
+        assertTrue(load(5_999, 9_001))
+        assertTrue(load(7_500, 9_500, stall = true))
+        assertTrue(load(8_000, 9_600))
+        assertFalse(load(10_000, 10_000))
+        assertFalse(load(8_000, 12_000))
+        assertTrue(load(4_999, 15_100))
+        assertTrue(load(8_000, 15_200))
+        assertFalse(load(10_000, 15_300))
+        assertTrue(load(8_000, 16_000))
+        window.reset()
+        assertFalse(load(10_000, 6_000))
+        assertTrue(load(9_999, 6_001))
+    }
+
     @Test fun `HLS automatic reserve tracks the selected tier after startup and stops on upgrade`() {
         val group = videoSelection().trackGroup
         val video = mock(YlPeriodVideo::class.java)

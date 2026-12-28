@@ -21,6 +21,9 @@ internal enum class YlAdaptiveVodReserve(val ms: Int) {
     SWITCH(2_000),
     // The first two managed retries plus transfer time.
     MANAGED_RETRY(2_000),
+    // Leave one short HLS chunk beyond the normal playout target so
+    // recovery can be confirmed before fetching a restart at low quality.
+    HLS_RESTART(1_000),
     // At the bottom of the ladder there is no cheaper rendition to switch to.
     // Cover two managed retry windows and a second for the next segment.
     MANAGED_LOWEST(5_000),
@@ -345,8 +348,11 @@ internal class YlAdaptiveLoadControl(
             resetLowestRecovery()
             when {
                 !vod || adaptiveVideo != true -> YlAdaptiveVodReserve.NONE
-                parameters.playbackSpeed == 1f && parameters.playWhenReady && coordinateHlsLowest ->
-                    YlAdaptiveVodReserve.MANAGED_LOWEST
+                parameters.playbackSpeed == 1f && parameters.playWhenReady && coordinateHlsLowest -> {
+                    val pace = video?.upgradeWindow?.paceHls(parameters.playbackPositionUs, bufferedMs,
+                        profile.maxBufferMs, parameters.rebuffering)
+                    if (pace == true) YlAdaptiveVodReserve.HLS_RESTART else YlAdaptiveVodReserve.MANAGED_LOWEST
+                }
                 // The queue still contains both ABR candidates, but every
                 // request in this Period is already at the bottom tier.
                 // Use the bounded low reserve for loading only, never for

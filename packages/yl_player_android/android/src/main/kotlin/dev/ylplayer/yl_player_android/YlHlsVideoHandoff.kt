@@ -123,7 +123,7 @@ internal class YlHlsSwitchPeriod(
                 !isTrackExcluded(selectedIndex, SystemClock.elapsedRealtime())) return
             val window = (intent as? YlPeriodVideo)?.upgradeWindow
             if (window != null && endUs > 0 && last != null && switches != null) {
-                window.deferHlsUpgrade = switches.deferUpgrade(last)
+                window.deferHlsUpgrade = switches.deferUpgrade(last, window.pacingHls)
             }
             try {
                 super.updateSelectedTrack(playbackPositionUs, bufferedDurationUs, availableDurationUs, queue, mediaChunkIterators)

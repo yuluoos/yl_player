@@ -44,6 +44,31 @@ internal class YlUpgradeWindow(
     private var confirmedMs = 0L
     private var dipAvailable = true
     var deferHlsUpgrade = false
+    var recoveredHls = false
+        private set
+    private var lastAlignedTailUs = C.TIME_UNSET
+    var pacingHls = false
+        private set
+
+    fun observeHlsTail(endUs: Long) {
+        recoveredHls = false
+        if (!dash && deferHlsUpgrade) lastAlignedTailUs = endUs
+    }
+
+    // A long low-tier queue can pass the next restart while bandwidth
+    // is still being confirmed. Keep startup and weak-link protection
+    // until the extra reserve fills, then leave room for one more short chunk.
+    fun paceHls(positionUs: Long, bufferedMs: Long, normalMs: Int, rebuffering: Boolean): Boolean {
+        val aheadUs = lastAlignedTailUs - positionUs
+        if (lastAlignedTailUs == C.TIME_UNSET || rebuffering || bufferedMs < normalMs ||
+            aheadUs !in 1L..(normalMs + YlAdaptiveVodReserve.MANAGED_LOWEST.ms) * 1_000L) {
+            pacingHls = false
+        } else if (positionUs >= normalMs * 1_000L &&
+            bufferedMs >= normalMs + YlAdaptiveVodReserve.MANAGED_LOWEST.ms) {
+            pacingHls = true
+        }
+        return pacingHls
+    }
 
     // A new Period or a queue-size evaluation is not evidence of recovery.
     // Rearm only on an actual high-tier decision at full bandwidth.
@@ -57,7 +82,23 @@ internal class YlUpgradeWindow(
         return true
     }
 
+    fun selectedHigher() {
+        recoveredHls = recoveredHls || pacingHls
+        clearLookahead()
+    }
+
     fun reset() {
+        recoveredHls = false
+        clearLookahead()
+    }
+
+    private fun clearLookahead() {
+        lastAlignedTailUs = C.TIME_UNSET
+        pacingHls = false
+        resetConfirmation()
+    }
+
+    private fun resetConfirmation() {
         lastMs = null
         confirmedMs = 0
     }
@@ -67,7 +108,7 @@ internal class YlUpgradeWindow(
 
     fun allows(enough: Boolean): Boolean {
         if (!enough) {
-            reset()
+            resetConfirmation()
             return false
         }
         val time = now()
@@ -155,8 +196,11 @@ private class YlVodAdaptiveFactory(
             // Keep at least four short chunks in reserve. At half the
             // declared throughput one more chunk can cost two playout
             // durations, consuming one of the five buffered durations.
-            private fun coveredBudget(bitrate: Long, durationUs: Long, bufferedUs: Long): Long {
-                canBridgeDip = upgradeWindow?.dash == true && speed == 1f &&
+            private fun coveredBudget(bitrate: Long, durationUs: Long, bufferedUs: Long, overlap: Boolean = false): Long {
+                // Only after an aligned HLS recovery. The buffer here
+                // already excludes the overlap chunk discounted by Media3.
+                val window = upgradeWindow
+                canBridgeDip = (window?.dash == true || (overlap && window?.recoveredHls == true)) && speed == 1f &&
                     durationUs in 1..minOf(1_000_000L, bufferedUs / 5)
                 return (bitrate + 1) / 2
             }
@@ -270,7 +314,7 @@ private class YlVodAdaptiveFactory(
                             last.durationUs in 1..bufferedDurationUs / 3
                         if (speed == 1f || covered) retained = current
                         requiredBitrate = when {
-                            covered && last != null -> coveredBudget(bitrate, last.durationUs, bufferedDurationUs)
+                            covered && last != null -> coveredBudget(bitrate, last.durationUs, bufferedDurationUs, overlap)
                             lookahead != null -> lookahead
                             initialTail -> (bitrate * 7 + 9) / 10
                             overlap && last != null -> {
@@ -302,7 +346,9 @@ private class YlVodAdaptiveFactory(
                     requested = true
                     if (selectedIndex != length() - 1) {
                         higher = true
-                        upgradeWindow?.reset()
+                        upgradeWindow?.selectedHigher()
+                    } else if (speed == 1f && queue.isNotEmpty()) {
+                        upgradeWindow?.observeHlsTail(queue.last().endTimeUs)
                     }
                 } finally {
                     canBridgeDip = false

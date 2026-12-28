@@ -186,6 +186,47 @@ class YlVideoSelectionPolicyTest {
         assertEquals("low", run(buffer = 4_999_999).first())
     }
 
+    @Test fun hlsRecoveryBridgesOnlyOneCoveredMarginalChunk() = android {
+        val meter = mock(androidx.media3.exoplayer.upstream.BandwidthMeter::class.java)
+        `when`(meter.timeToFirstByteEstimateUs).thenReturn(C.TIME_UNSET)
+        val high = format("high", 764_000)
+        val group = TrackGroup("video", format("low", 414_000), high)
+        val source = mock(DataSource::class.java)
+        val spec = mock(DataSpec::class.java)
+        fun run(rate: Long = 448_000, buffer: Long = 5_600_000, reset: Boolean = false): List<String?> {
+            val video = ylAdaptiveFactory(5_000, true).createTrackSelections(
+                arrayOf(ExoTrackSelection.Definition(group, 0, 1)), meter, MediaPeriodId("hls"), Timeline.EMPTY,
+            ).single() as YlPeriodVideo
+            val window = YlUpgradeWindow { 0L }
+            video.upgradeWindow = window
+            window.deferHlsUpgrade = true
+            window.observeHlsTail(16_000_000)
+            window.deferHlsUpgrade = false
+            assertTrue(window.paceHls(6_000_000, 10_000, 5_000, false))
+            `when`(meter.bitrateEstimate).thenReturn(2_000_000L)
+            video.updateSelectedTrack(0, 0, C.TIME_UNSET, emptyList(), emptyArray())
+            assertTrue(window.recoveredHls)
+            if (reset) video.onDiscontinuity()
+            `when`(meter.bitrateEstimate).thenReturn(rate)
+            return List(2) { i ->
+                val start = (27 + i) * 1_000_000L
+                val chunk = object : MediaChunk(source, spec, high, C.SELECTION_REASON_ADAPTIVE, null,
+                    start, start + 1_000_000, i.toLong(), null) {
+                    override fun isLoadCompleted() = true
+                    override fun load() = Unit
+                    override fun cancelLoad() = Unit
+                }
+                // Non-independent HLS discounts the completed last chunk.
+                video.updateSelectedTrack(start - buffer, buffer, C.TIME_UNSET, listOf(chunk), emptyArray())
+                video.selectedFormat.id
+            }
+        }
+        assertEquals(listOf("high", "low"), run())
+        assertEquals("low", run(rate = 350_000).first())
+        assertEquals("low", run(buffer = 4_999_999).first())
+        assertEquals("low", run(reset = true).first())
+    }
+
     @Test fun dashInitAndFirstMediaShareOneMarginalDecision() = android {
         val meter = mock(androidx.media3.exoplayer.upstream.BandwidthMeter::class.java)
         `when`(meter.timeToFirstByteEstimateUs).thenReturn(C.TIME_UNSET)

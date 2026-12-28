@@ -80,6 +80,18 @@ class YlHlsSwitchTrackerTest {
         assertSame(target, tracker.getPlaylistSnapshot(high.url, true))
     }
 
+    @Test fun hlsRecoveryExtraLookaheadStillRequiresAnAlignedUpgrade() {
+        val target = vod()
+        install(target)
+        assertTrue(tracker.deferUpgrade(tail(low, 1), pacing = true))
+        assertSame(target, tracker.getPlaylistSnapshot(high.url, true))
+        assertFalse(tracker.deferUpgrade(tail(high, 1), pacing = true))
+        assertFalse(tracker.deferUpgrade(tail(low, 4), pacing = true))
+        assertTrue(assertNotNull(tracker.getPlaylistSnapshot(high.url, true)).hasIndependentSegments)
+        install(vod(boundary = 5))
+        assertFalse(tracker.deferUpgrade(tail(low, 1), pacing = true))
+    }
+
     @Test fun hlsRestartDefersOnlyNearbyUpgradesAndCanBeCancelled() {
         val target = vod()
         install(target)

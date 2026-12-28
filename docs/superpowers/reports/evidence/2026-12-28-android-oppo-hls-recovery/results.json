@@ -1,0 +1,683 @@
+{
+  "captureSha256": "3fd7b02fb4b74993ee4319bb0f6fd38aed441c4a96fd1e4f24853d4b9dfe0c86",
+  "runs": {
+    "hlscut": {
+      "hls-rebounds": {
+        "passed": true,
+        "failed": [],
+        "requestStartMs": [
+          [
+            298,
+            1
+          ],
+          [
+            1161,
+            0
+          ],
+          [
+            26624,
+            1
+          ]
+        ],
+        "notificationPositionMs": [
+          [
+            0,
+            1
+          ],
+          [
+            3942,
+            0
+          ],
+          [
+            35940,
+            1
+          ]
+        ],
+        "samplePositionMs": [
+          [
+            0,
+            1
+          ],
+          [
+            3942,
+            0
+          ],
+          [
+            35940,
+            1
+          ]
+        ],
+        "pulseVideoBytes": [
+          23935,
+          15615,
+          33734,
+          31162
+        ],
+        "visible": 157,
+        "mismatches": 0,
+        "audio": true,
+        "pictures": 109,
+        "rebuffers": 0,
+        "waitMs": 0,
+        "endMs": 40079,
+        "videoBodies": 40,
+        "repeatedSeconds": {},
+        "videoBytes": 1219608,
+        "overlapPassed": true,
+        "firstHighSegmentMs": 36000,
+        "highPictureMs": 35940,
+        "recoveryPassed": false
+      },
+      "hls-dips": {
+        "passed": true,
+        "failed": [],
+        "requestStartMs": [
+          [
+            267,
+            1
+          ],
+          [
+            1100,
+            0
+          ],
+          [
+            18603,
+            1
+          ]
+        ],
+        "notificationPositionMs": [
+          [
+            0,
+            1
+          ],
+          [
+            3953,
+            0
+          ],
+          [
+            27933,
+            1
+          ]
+        ],
+        "samplePositionMs": [
+          [
+            0,
+            1
+          ],
+          [
+            3953,
+            0
+          ],
+          [
+            28007,
+            1
+          ]
+        ],
+        "pulseVideoBytes": [
+          9216,
+          0,
+          9216,
+          34816
+        ],
+        "visible": 158,
+        "mismatches": 0,
+        "audio": true,
+        "pictures": 114,
+        "rebuffers": 0,
+        "waitMs": 0,
+        "endMs": 40075,
+        "videoBodies": 40,
+        "repeatedSeconds": {},
+        "videoBytes": 1414656,
+        "overlapPassed": true,
+        "firstHighSegmentMs": 28000,
+        "highPictureMs": 28007,
+        "recoveryPassed": false
+      }
+    },
+    "hlsrate": {
+      "hls-rebounds": {
+        "passed": true,
+        "failed": [],
+        "requestStartMs": [
+          [
+            343,
+            1
+          ],
+          [
+            1425,
+            0
+          ],
+          [
+            26735,
+            1
+          ]
+        ],
+        "notificationPositionMs": [
+          [
+            0,
+            1
+          ],
+          [
+            3984,
+            0
+          ],
+          [
+            31950,
+            1
+          ]
+        ],
+        "samplePositionMs": [
+          [
+            0,
+            1
+          ],
+          [
+            3984,
+            0
+          ],
+          [
+            31999,
+            1
+          ]
+        ],
+        "pulseVideoBytes": [
+          0,
+          14649,
+          50560,
+          44416
+        ],
+        "visible": 157,
+        "mismatches": 0,
+        "audio": true,
+        "pictures": 126,
+        "rebuffers": 0,
+        "waitMs": 0,
+        "endMs": 40101,
+        "videoBodies": 41,
+        "repeatedSeconds": {
+          "32": [
+            [
+              0,
+              13625
+            ],
+            [
+              1,
+              25431
+            ]
+          ]
+        },
+        "videoBytes": 1330757,
+        "overlapPassed": false,
+        "firstHighSegmentMs": 32000,
+        "highPictureMs": 31999,
+        "recoveryPassed": false
+      },
+      "hls-dips": {
+        "passed": true,
+        "failed": [],
+        "requestStartMs": [
+          [
+            297,
+            1
+          ],
+          [
+            1527,
+            0
+          ],
+          [
+            18802,
+            1
+          ]
+        ],
+        "notificationPositionMs": [
+          [
+            0,
+            1
+          ],
+          [
+            3957,
+            0
+          ],
+          [
+            23935,
+            1
+          ]
+        ],
+        "samplePositionMs": [
+          [
+            0,
+            1
+          ],
+          [
+            4042,
+            0
+          ],
+          [
+            23935,
+            1
+          ]
+        ],
+        "pulseVideoBytes": [
+          3072,
+          33792,
+          36864,
+          26624
+        ],
+        "visible": 157,
+        "mismatches": 0,
+        "audio": true,
+        "pictures": 127,
+        "rebuffers": 0,
+        "waitMs": 0,
+        "endMs": 40082,
+        "videoBodies": 41,
+        "repeatedSeconds": {
+          "24": [
+            [
+              0,
+              13625
+            ],
+            [
+              1,
+              25431
+            ]
+          ]
+        },
+        "videoBytes": 1525805,
+        "overlapPassed": false,
+        "firstHighSegmentMs": 24000,
+        "highPictureMs": 23935,
+        "recoveryPassed": false
+      }
+    },
+    "hlslead": {
+      "hls-rebounds": {
+        "passed": true,
+        "failed": [],
+        "requestStartMs": [
+          [
+            304,
+            1
+          ],
+          [
+            1548,
+            0
+          ],
+          [
+            26813,
+            1
+          ]
+        ],
+        "notificationPositionMs": [
+          [
+            0,
+            1
+          ],
+          [
+            3940,
+            0
+          ],
+          [
+            31954,
+            1
+          ]
+        ],
+        "samplePositionMs": [
+          [
+            0,
+            1
+          ],
+          [
+            3940,
+            0
+          ],
+          [
+            32035,
+            1
+          ]
+        ],
+        "pulseVideoBytes": [
+          0,
+          13625,
+          33734,
+          31162
+        ],
+        "visible": 157,
+        "mismatches": 0,
+        "audio": true,
+        "pictures": 121,
+        "rebuffers": 0,
+        "waitMs": 0,
+        "endMs": 40101,
+        "videoBodies": 40,
+        "repeatedSeconds": {},
+        "videoBytes": 1317132,
+        "overlapPassed": true,
+        "firstHighSegmentMs": 32000,
+        "highPictureMs": 32035,
+        "recoveryPassed": true
+      },
+      "hls-dips": {
+        "passed": true,
+        "failed": [],
+        "requestStartMs": [
+          [
+            538,
+            1
+          ],
+          [
+            1664,
+            0
+          ],
+          [
+            33188,
+            1
+          ]
+        ],
+        "notificationPositionMs": [
+          [
+            0,
+            1
+          ],
+          [
+            3944,
+            0
+          ],
+          [
+            36943,
+            1
+          ]
+        ],
+        "samplePositionMs": [
+          [
+            0,
+            1
+          ],
+          [
+            3944,
+            0
+          ],
+          [
+            36943,
+            1
+          ]
+        ],
+        "pulseVideoBytes": [
+          27066,
+          12288,
+          17791,
+          10240
+        ],
+        "visible": 157,
+        "mismatches": 0,
+        "audio": true,
+        "pictures": 90,
+        "rebuffers": 0,
+        "waitMs": 0,
+        "endMs": 40076,
+        "videoBodies": 41,
+        "repeatedSeconds": {
+          "37": [
+            [
+              0,
+              23935
+            ],
+            [
+              1,
+              45466
+            ]
+          ]
+        },
+        "videoBytes": 1231737,
+        "overlapPassed": false,
+        "firstHighSegmentMs": 37000,
+        "highPictureMs": 36943,
+        "recoveryPassed": false
+      }
+    },
+    "hlsquiet": {
+      "hls-dips": {
+        "passed": false,
+        "failed": [
+          "probe",
+          "requests",
+          "notifications",
+          "samples"
+        ],
+        "requestStartMs": [
+          [
+            326,
+            1
+          ],
+          [
+            1523,
+            0
+          ],
+          [
+            18664,
+            1
+          ],
+          [
+            21889,
+            0
+          ],
+          [
+            33274,
+            1
+          ]
+        ],
+        "notificationPositionMs": [
+          [
+            0,
+            1
+          ],
+          [
+            3965,
+            0
+          ],
+          [
+            23950,
+            1
+          ],
+          [
+            27973,
+            0
+          ],
+          [
+            36946,
+            1
+          ]
+        ],
+        "samplePositionMs": [
+          [
+            0,
+            1
+          ],
+          [
+            3965,
+            0
+          ],
+          [
+            23950,
+            1
+          ],
+          [
+            28192,
+            0
+          ],
+          [
+            36946,
+            1
+          ]
+        ],
+        "pulseVideoBytes": [
+          7168,
+          24576,
+          0,
+          23935
+        ],
+        "visible": 157,
+        "mismatches": 0,
+        "audio": true,
+        "pictures": 128,
+        "rebuffers": 0,
+        "waitMs": 0,
+        "endMs": 40099,
+        "videoBodies": 41,
+        "repeatedSeconds": {
+          "37": [
+            [
+              0,
+              23935
+            ],
+            [
+              1,
+              45466
+            ]
+          ]
+        },
+        "videoBytes": 1329261,
+        "overlapPassed": false,
+        "firstHighSegmentMs": 24000,
+        "highPictureMs": 23950,
+        "recoveryPassed": false
+      }
+    },
+    "hlsbridge": {
+      "hls-dips": {
+        "passed": false,
+        "failed": [
+          "probe",
+          "response",
+          "requests",
+          "notifications",
+          "samples"
+        ],
+        "requestStartMs": [
+          [
+            320,
+            1
+          ],
+          [
+            1709,
+            0
+          ]
+        ],
+        "notificationPositionMs": [
+          [
+            0,
+            1
+          ],
+          [
+            3962,
+            0
+          ]
+        ],
+        "samplePositionMs": [
+          [
+            0,
+            1
+          ],
+          [
+            3962,
+            0
+          ]
+        ],
+        "pulseVideoBytes": [
+          21504,
+          28672,
+          2048,
+          11577
+        ],
+        "visible": 157,
+        "mismatches": 0,
+        "audio": true,
+        "pictures": 93,
+        "rebuffers": 0,
+        "waitMs": 0,
+        "endMs": 40076,
+        "videoBodies": 40,
+        "repeatedSeconds": {},
+        "videoBytes": 1122084,
+        "overlapPassed": false,
+        "firstHighSegmentMs": null,
+        "highPictureMs": null,
+        "recoveryPassed": false
+      }
+    },
+    "hlsverify": {
+      "hls-dips": {
+        "passed": true,
+        "failed": [],
+        "requestStartMs": [
+          [
+            267,
+            1
+          ],
+          [
+            1156,
+            0
+          ],
+          [
+            18607,
+            1
+          ]
+        ],
+        "notificationPositionMs": [
+          [
+            0,
+            1
+          ],
+          [
+            3976,
+            0
+          ],
+          [
+            23964,
+            1
+          ]
+        ],
+        "samplePositionMs": [
+          [
+            0,
+            1
+          ],
+          [
+            3976,
+            0
+          ],
+          [
+            24001,
+            1
+          ]
+        ],
+        "pulseVideoBytes": [
+          9216,
+          41984,
+          18806,
+          31744
+        ],
+        "visible": 157,
+        "mismatches": 0,
+        "audio": true,
+        "pictures": 136,
+        "rebuffers": 0,
+        "waitMs": 0,
+        "endMs": 40101,
+        "videoBodies": 40,
+        "repeatedSeconds": {},
+        "videoBytes": 1512180,
+        "overlapPassed": true,
+        "firstHighSegmentMs": 24000,
+        "highPictureMs": 24001,
+        "recoveryPassed": true
+      }
+    }
+  },
+  "selected": {
+    "hls-rebounds": "hlslead",
+    "hls-dips": "hlsverify"
+  },
+  "pending": []
+}

@@ -34,7 +34,7 @@ internal class YlHlsSwitchTracker(private val delegate: HlsPlaylistTracker) : Hl
 
     // Calls are on the playback thread. Never delay a downgrade. For an
     // upgrade keep collecting estimates until a nearby aligned restart.
-    fun deferUpgrade(last: MediaChunk): Boolean {
+    fun deferUpgrade(last: MediaChunk, pacing: Boolean = false): Boolean {
         val variants = multivariantPlaylist?.variants ?: return false
         if (variants.size != 2 || !last.isLoadCompleted || last.durationUs !in 1..1_000_000L) return false
         val from = variants.singleOrNull { it.format.matches(last.trackFormat) } ?: return false
@@ -45,9 +45,12 @@ internal class YlHlsSwitchTracker(private val delegate: HlsPlaylistTracker) : Hl
         val index = source.segments.binarySearchBy(last.endTimeUs) { it.relativeStartTimeUs }
         if (index <= 0 || source.segments[index - 1].relativeStartTimeUs != last.startTimeUs) return false
         val upgrading = to.format.bitrate > from.format.bitrate
-        for (i in index..minOf(index + 2, source.segments.lastIndex)) {
+        // Pacing leaves one fewer short chunk in the queue. Cover that
+        // extra decision too if confirmation just missed a restart.
+        val lookahead = if (pacing) 3 else 2
+        for (i in index..minOf(index + lookahead, source.segments.lastIndex)) {
             val start = source.segments[i].relativeStartTimeUs
-            if (start - last.endTimeUs > 2_000_000L || (i != index && !upgrading)) break
+            if (start - last.endTimeUs > lookahead * 1_000_000L || (i != index && !upgrading)) break
             val sequence = source.restart(i) ?: continue
             val j = target.segments.binarySearchBy(start) { it.relativeStartTimeUs }
             if (j <= 0 || target.restart(j) != sequence) continue
