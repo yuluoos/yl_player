@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "profiles": [
+    {
+      "id": "hls-outage-v1",
+      "steps": [
+        {"atMs": 0, "bytesPerSecond": 500000, "latencyMs": 40},
+        {"atMs": 3500, "bytesPerSecond": 60000, "latencyMs": 90},
+        {"atMs": 14000, "bytesPerSecond": 0, "latencyMs": 0, "disconnect": true},
+        {"atMs": 22000, "bytesPerSecond": 500000, "latencyMs": 40}
+      ]
+    },
+    {
+      "id": "hls-silence-v1",
+      "steps": [
+        {"atMs": 0, "bytesPerSecond": 500000, "latencyMs": 40},
+        {"atMs": 3500, "bytesPerSecond": 60000, "latencyMs": 90},
+        {"atMs": 14000, "bytesPerSecond": 0, "latencyMs": 0},
+        {"atMs": 22000, "bytesPerSecond": 500000, "latencyMs": 40}
+      ]
+    }
+  ]
+}

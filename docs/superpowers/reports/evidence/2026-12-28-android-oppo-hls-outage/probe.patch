@@ -1,0 +1,19 @@
+--- oscillation.dart.template
++++ outage.dart
+@@ -81,3 +81,3 @@
+
+-Future<void> abr(String proto, int port, bool fast) async {
++Future<void> abr(String proto, int port, bool fast, bool extended) async {
+   final dash = proto == 'dash';
+@@ -109,3 +109,5 @@
+       format: dash ? YlMediaFormat.dash : YlMediaFormat.automatic,
+-      networkPolicy: const YlNetworkPolicy.managed(
++      networkPolicy: YlNetworkPolicy.managed(
++        maxRetries: extended ? 4 : 3,
++        baseRetryDelay: Duration(milliseconds: extended ? 550 : 500),
+         readTimeout: Duration(seconds: 15),
+@@ -192,3 +194,3 @@
+
+-    await abr(pieces[1], int.parse(pieces[2]), false);
++    await abr(pieces[1], int.parse(pieces[2]), false, pieces.last == "extended");
+     passed = true;

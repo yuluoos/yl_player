@@ -186,6 +186,51 @@ class YlVideoSelectionPolicyTest {
         assertEquals("low", run(buffer = 4_999_999).first())
     }
 
+    @Test fun hlsOutageKeepsReserveUntilTheLowestTierFits() = android {
+        val meter = mock(androidx.media3.exoplayer.upstream.BandwidthMeter::class.java)
+        `when`(meter.timeToFirstByteEstimateUs).thenReturn(C.TIME_UNSET)
+        val low = format("low", 414_000)
+        val group = TrackGroup("video", low, format("high", 764_000))
+        val video = ylAdaptiveFactory(5_000, true).createTrackSelections(
+            arrayOf(ExoTrackSelection.Definition(group, 0, 1)), meter, MediaPeriodId("hls"), Timeline.EMPTY,
+        ).single() as YlPeriodVideo
+        var now = 0L
+        val window = YlUpgradeWindow { now }
+        video.upgradeWindow = window
+        `when`(meter.bitrateEstimate).thenReturn(480_000L)
+        video.updateSelectedTrack(0, 0, C.TIME_UNSET, emptyList(), emptyArray())
+        val source = mock(DataSource::class.java)
+        val spec = mock(DataSpec::class.java)
+        fun decide(second: Long, bps: Long, defer: Boolean = true): String? {
+            now = second * 1_000
+            val end = (second + 10) * 1_000_000
+            val last = object : MediaChunk(source, spec, low, C.SELECTION_REASON_ADAPTIVE, null,
+                end - 1_000_000, end, second, null) {
+                override fun isLoadCompleted() = true
+                override fun load() = Unit
+                override fun cancelLoad() = Unit
+            }
+            `when`(meter.bitrateEstimate).thenReturn(bps)
+            window.deferHlsUpgrade = defer
+            video.updateSelectedTrack(end - 10_000_000, 9_000_000, C.TIME_UNSET, listOf(last), emptyArray())
+            window.deferHlsUpgrade = false
+            return video.selectedFormat.id
+        }
+        fun pace(second: Long) = window.paceHls(second * 1_000_000, 10_000, 5_000, false)
+        // Media3's discounted budget is below the floor even though the raw rate is above it.
+        assertEquals("low", decide(6, 480_000))
+        assertFalse(pace(6))
+        assertEquals("low", decide(7, 900_000))
+        assertTrue(pace(7))
+        assertEquals("low", decide(8, 480_000))
+        assertFalse(pace(8))
+        // A direct jump to high must not insert a four-second idle gap in confirmation.
+        assertEquals("low", decide(9, 2_000_000))
+        assertFalse(pace(9))
+        assertEquals("low", decide(10, 2_000_000))
+        assertEquals("high", decide(11, 2_000_000, defer = false))
+    }
+
     @Test fun hlsRecoveryBridgesOnlyOneCoveredMarginalChunk() = android {
         val meter = mock(androidx.media3.exoplayer.upstream.BandwidthMeter::class.java)
         `when`(meter.timeToFirstByteEstimateUs).thenReturn(C.TIME_UNSET)

@@ -1,0 +1,142 @@
+{
+  "captureSha256": "358e1f83cae2b6db00dd7bfa4b6ead418ed7174ba144c7e379681f43cbabea98",
+  "runs": {
+    "outbase": {
+      "hls-outage": {
+        "passed": false,
+        "sampleMs": 13945,
+        "reserveMs": 7020,
+        "rebufferCount": 0,
+        "rebufferMs": 0,
+        "endMs": 19930,
+        "failure": "network.connection_lost",
+        "disconnected": 12,
+        "retries": 9,
+        "videoSeconds": 20,
+        "audioChunks": 24,
+        "overlapSeconds": 0,
+        "continuousRanges": true,
+        "visible": [
+          640,
+          320
+        ],
+        "highPictureMs": null
+      },
+      "hls-silence": {
+        "passed": false,
+        "sampleMs": 13862,
+        "reserveMs": 5759,
+        "rebufferCount": 1,
+        "rebufferMs": 2669,
+        "endMs": 40081,
+        "failure": "rebuffer",
+        "disconnected": 0,
+        "retries": 0,
+        "videoSeconds": 40,
+        "audioChunks": 50,
+        "overlapSeconds": 0,
+        "continuousRanges": true,
+        "visible": [
+          640,
+          320,
+          640
+        ],
+        "highPictureMs": 35951
+      }
+    },
+    "outbudget": {
+      "hls-extended": {
+        "passed": false,
+        "sampleMs": 13807,
+        "reserveMs": 5976,
+        "rebufferCount": 1,
+        "rebufferMs": 2953,
+        "endMs": 40105,
+        "failure": "rebuffer",
+        "disconnected": 8,
+        "retries": 8,
+        "videoSeconds": 40,
+        "audioChunks": 50,
+        "overlapSeconds": 0,
+        "continuousRanges": true,
+        "visible": [
+          640,
+          320,
+          640
+        ],
+        "highPictureMs": 35984
+      }
+    },
+    "outfix": {
+      "hls-extended": {
+        "passed": true,
+        "sampleMs": 13757,
+        "reserveMs": 10072,
+        "rebufferCount": 0,
+        "rebufferMs": 0,
+        "endMs": 40111,
+        "failure": null,
+        "disconnected": 8,
+        "retries": 8,
+        "videoSeconds": 40,
+        "audioChunks": 50,
+        "overlapSeconds": 0,
+        "continuousRanges": true,
+        "visible": [
+          640,
+          320,
+          640
+        ],
+        "highPictureMs": 35943
+      },
+      "hls-silence": {
+        "passed": true,
+        "sampleMs": 13892,
+        "reserveMs": 9767,
+        "rebufferCount": 0,
+        "rebufferMs": 0,
+        "endMs": 40117,
+        "failure": null,
+        "disconnected": 0,
+        "retries": 0,
+        "videoSeconds": 40,
+        "audioChunks": 50,
+        "overlapSeconds": 0,
+        "continuousRanges": true,
+        "visible": [
+          640,
+          320,
+          640
+        ],
+        "highPictureMs": 35938
+      },
+      "hls-outage": {
+        "passed": false,
+        "sampleMs": 13884,
+        "reserveMs": 9761,
+        "rebufferCount": 0,
+        "rebufferMs": 0,
+        "endMs": 23059,
+        "failure": "network.connection_lost",
+        "disconnected": 16,
+        "retries": 12,
+        "videoSeconds": 24,
+        "audioChunks": 29,
+        "overlapSeconds": 0,
+        "continuousRanges": false,
+        "visible": [
+          640,
+          320
+        ],
+        "highPictureMs": null
+      }
+    }
+  },
+  "selected": {
+    "hls-extended": "outfix",
+    "hls-silence": "outfix"
+  },
+  "pending": [
+    "hls-outage"
+  ]
+}

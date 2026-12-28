@@ -1,0 +1,130 @@
+{
+  "base": "0a5c2600d045092f8fe65e915bfd07a9adb88cf2",
+  "previousCaptureSha256": "3fd7b02fb4b74993ee4319bb0f6fd38aed441c4a96fd1e4f24853d4b9dfe0c86",
+  "observationsSha256": "bc79be0ba9f8604722fd68960931d9b7b284db21124cc129a53f5778bde27132",
+  "probeSha256": "81d1920e2c7aa08eb4a039b8c7ec450c01a64d7a6493b68329cc875540d4385c",
+  "sourceSha256": {
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlAdaptiveLoadControl.kt": "fd8dc96dfc34d1e38a96c36743430f03d14c78e872af224ffdd64ebd25ec385f",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlFixedVideoTrackSelector.kt": "8a888b1ec35de14ef27838ccf0753f09d49141543f79f51062f54437ee316ba5",
+    "tool/playback_network/network_profile.py": "3705700d22ab7484d180f6bcd22f30e7429ff9de6ec5e8fc9394d946d49fe639",
+    "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlVideoSelectionPolicyTest.kt": "e1a8a99915c3b08e76fe688196b00df965793ffe4b038afb9505a9e8060a2942",
+    "docs/superpowers/reports/evidence/2026-12-28-android-oppo-hls-outage/profiles.json": "bf5687efa309f8e7ba7764d74cfdc159ee1f6def027b4f2c3dea86c9ae4991cc",
+    "docs/superpowers/reports/evidence/2026-12-28-android-oppo-hls-outage/verify.py": "18e33bf54be0f9d422d1bba28d4cc495e7f27badc18be6088c602ff0e71075fe",
+    "docs/superpowers/reports/evidence/2026-12-28-android-oppo-hls-outage/probe.patch": "fc7e3ff425f02c2c0407ee007b4d9de286393229258dfbbad07525542d27d07d",
+    "docs/superpowers/reports/evidence/2026-12-26-android-mitv-abr-oscillation/media.sha256": "3d3e61983e28c6d661589138654708b3130eac1cf87ea4896bcf916940bf274e",
+    "docs/superpowers/reports/evidence/2026-12-26-android-mitv-abr-oscillation/oscillation.dart.template": "1ca5452d77090d439a917704eafbb87523fc7b59f5fcb1296ce2d4eae3d751ec"
+  },
+  "packages": {
+    "outbase": {
+      "code": {
+        "YlAdaptiveLoadControl.kt": "fd8dc96dfc34d1e38a96c36743430f03d14c78e872af224ffdd64ebd25ec385f",
+        "YlFixedVideoTrackSelector.kt": "3fde9f366b599920b993fac4997406fc358d244a91e0385b3407f3c89acbf8cd"
+      },
+      "receipt": {
+        "sha": "231dc5ebb423aa638e7779b410b3de14226a847e2ffe0dcb944ec4c10aed15bd",
+        "absentBefore": true,
+        "model": "CPH2065",
+        "firmware": "CPH2065_11_F.69",
+        "api": "31",
+        "cases": {
+          "hls-outage": {
+            "elapsedMs": 20926,
+            "passed": false,
+            "retryEvents": 9
+          },
+          "hls-silence": {
+            "elapsedMs": 43457,
+            "passed": false,
+            "retryEvents": 0
+          }
+        },
+        "abr-hls-52495-outage": false,
+        "abr-hls-52679-silence": false,
+        "absentAfter": true
+      },
+      "apk": "231dc5ebb423aa638e7779b410b3de14226a847e2ffe0dcb944ec4c10aed15bd",
+      "dex": {
+        "classes.dex": "48ac1fa6dbf7b583f5fb0012f4706f1eb714990911c3aba36d9c7c62d6100c4e"
+      },
+      "libraries": {
+        "lib/arm64-v8a/libapp.so": "5edbd251f16e19ba6b8c528bdd765e89decebda08be73b53bd3fd0306b8f7db8",
+        "lib/arm64-v8a/libflutter.so": "897269cb58e4ae58e67be458235a15180eee37dd8a0fd648bfc095798bf1a005",
+        "lib/arm64-v8a/libyl_player_ffmpeg.so": "5b8e095c8cfa5b563885767acbdfc1af1f6059f57ed4ee5de70586b0da43fb2a"
+      }
+    },
+    "outbudget": {
+      "code": {
+        "YlAdaptiveLoadControl.kt": "fd8dc96dfc34d1e38a96c36743430f03d14c78e872af224ffdd64ebd25ec385f",
+        "YlFixedVideoTrackSelector.kt": "3fde9f366b599920b993fac4997406fc358d244a91e0385b3407f3c89acbf8cd"
+      },
+      "receipt": {
+        "sha": "862ad28f9d46ebd554aa2ee1b8330c31d900dde4a243cab39b197f2fac958f0b",
+        "absentBefore": true,
+        "model": "CPH2065",
+        "firmware": "CPH2065_11_F.69",
+        "api": "31",
+        "cases": {
+          "hls-extended": {
+            "elapsedMs": 43851,
+            "passed": false,
+            "retryEvents": 8
+          }
+        },
+        "abr-hls-54984-extended": false,
+        "absentAfter": true
+      },
+      "apk": "862ad28f9d46ebd554aa2ee1b8330c31d900dde4a243cab39b197f2fac958f0b",
+      "dex": {
+        "classes.dex": "48ac1fa6dbf7b583f5fb0012f4706f1eb714990911c3aba36d9c7c62d6100c4e"
+      },
+      "libraries": {
+        "lib/arm64-v8a/libapp.so": "102bdfe21251a90288123cbcce9e13f353cb91222cdb227362c378f04e838253",
+        "lib/arm64-v8a/libflutter.so": "897269cb58e4ae58e67be458235a15180eee37dd8a0fd648bfc095798bf1a005",
+        "lib/arm64-v8a/libyl_player_ffmpeg.so": "5b8e095c8cfa5b563885767acbdfc1af1f6059f57ed4ee5de70586b0da43fb2a"
+      }
+    },
+    "outfix": {
+      "code": {
+        "YlAdaptiveLoadControl.kt": "fd8dc96dfc34d1e38a96c36743430f03d14c78e872af224ffdd64ebd25ec385f",
+        "YlFixedVideoTrackSelector.kt": "8a888b1ec35de14ef27838ccf0753f09d49141543f79f51062f54437ee316ba5"
+      },
+      "receipt": {
+        "sha": "98750ef24ecb7b5ec0d43bd961ea740be87a12beb1564e897ffbe1298f181f25",
+        "absentBefore": true,
+        "model": "CPH2065",
+        "firmware": "CPH2065_11_F.69",
+        "api": "31",
+        "cases": {
+          "hls-extended": {
+            "elapsedMs": 41198,
+            "passed": true,
+            "retryEvents": 8
+          },
+          "hls-silence": {
+            "elapsedMs": 41050,
+            "passed": true,
+            "retryEvents": 0
+          },
+          "hls-outage": {
+            "elapsedMs": 23890,
+            "passed": false,
+            "retryEvents": 12
+          }
+        },
+        "abr-hls-56038-extended": true,
+        "abr-hls-56418-silence": true,
+        "abr-hls-56771-outage": false,
+        "absentAfter": true
+      },
+      "apk": "98750ef24ecb7b5ec0d43bd961ea740be87a12beb1564e897ffbe1298f181f25",
+      "dex": {
+        "classes.dex": "dc037f8f3cab06935a8878f024c5133830348454ba413a43f9666c8e97039e0f"
+      },
+      "libraries": {
+        "lib/arm64-v8a/libapp.so": "102bdfe21251a90288123cbcce9e13f353cb91222cdb227362c378f04e838253",
+        "lib/arm64-v8a/libflutter.so": "897269cb58e4ae58e67be458235a15180eee37dd8a0fd648bfc095798bf1a005",
+        "lib/arm64-v8a/libyl_player_ffmpeg.so": "5b8e095c8cfa5b563885767acbdfc1af1f6059f57ed4ee5de70586b0da43fb2a"
+      }
+    }
+  }
+}

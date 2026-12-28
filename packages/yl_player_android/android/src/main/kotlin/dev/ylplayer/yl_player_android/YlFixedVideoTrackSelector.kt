@@ -46,6 +46,7 @@ internal class YlUpgradeWindow(
     var deferHlsUpgrade = false
     var recoveredHls = false
         private set
+    private var protectHlsReserve = false
     private var lastAlignedTailUs = C.TIME_UNSET
     var pacingHls = false
         private set
@@ -60,7 +61,7 @@ internal class YlUpgradeWindow(
     // until the extra reserve fills, then leave room for one more short chunk.
     fun paceHls(positionUs: Long, bufferedMs: Long, normalMs: Int, rebuffering: Boolean): Boolean {
         val aheadUs = lastAlignedTailUs - positionUs
-        if (lastAlignedTailUs == C.TIME_UNSET || rebuffering || bufferedMs < normalMs ||
+        if (protectHlsReserve || lastAlignedTailUs == C.TIME_UNSET || rebuffering || bufferedMs < normalMs ||
             aheadUs !in 1L..(normalMs + YlAdaptiveVodReserve.MANAGED_LOWEST.ms) * 1_000L) {
             pacingHls = false
         } else if (positionUs >= normalMs * 1_000L &&
@@ -93,6 +94,7 @@ internal class YlUpgradeWindow(
     }
 
     private fun clearLookahead() {
+        protectHlsReserve = false
         lastAlignedTailUs = C.TIME_UNSET
         pacingHls = false
         resetConfirmation()
@@ -106,8 +108,12 @@ internal class YlUpgradeWindow(
     val confirmingDashUpgrade: Boolean
         get() = dash && lastMs?.let { now() - it in 0L..windowMs } == true
 
-    fun allows(enough: Boolean): Boolean {
+    fun allows(enough: Boolean, lowestFits: Boolean = true): Boolean {
         if (!enough) {
+            // A full queue is not evidence that the link can sustain the lowest
+            // rendition. Keep the reserve through a direct jump to the high tier:
+            // draining it during confirmation would leave a gap between samples.
+            if (!dash) protectHlsReserve = !lowestFits
             resetConfirmation()
             return false
         }
@@ -366,7 +372,8 @@ private class YlVodAdaptiveFactory(
                 val fits = super.canSelectFormat(format, trackBitrate, budget)
                 if (upgrading && format === getFormat(0)) {
                     val window = checkNotNull(upgradeWindow)
-                    return window.allows(fits) && !window.deferHlsUpgrade
+                    return window.allows(fits, lowestFits = effectiveBitrate >= getFormat(1).bitrate) &&
+                        !window.deferHlsUpgrade
                 }
                 val keep = !reserve && format === retained && effectiveBitrate >= requiredBitrate
                 if (canBridgeDip && !reserve && format === retained && format === getFormat(0)) {
