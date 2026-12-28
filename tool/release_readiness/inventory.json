@@ -5652,9 +5652,9 @@
       "sha256": "fe46b55cf396b2b630c89367c3fb4584c4ad50022004b7c6d42d8c5098aa2325",
       "kind": "report"
     },
-    "android-oppo-dash-upgrade-1228": {
-      "path": "docs/superpowers/reports/2026-12-28-android-oppo-dash-upgrade.md",
-      "sha256": "5f8aa34313671dd1114ab3ef84b6d08e6f0397def77eb5f15b0be54cffdd8225",
+    "android-oppo-abr-oscillation-1228": {
+      "path": "docs/superpowers/reports/2026-12-28-android-oppo-abr-oscillation.md",
+      "sha256": "424763a2c59679244ff8ddefb16feb27c0baf942544defb1e9bd22496d5702bf",
       "kind": "report"
     }
   },
@@ -5684,10 +5684,10 @@
         "android-mitv-abr-handoff-1226",
         "android-mitv-abr-drain-1226",
         "android-mitv-abr-reserve-1226",
-        "android-oppo-dash-upgrade-1228"
+        "android-oppo-abr-oscillation-1228"
       ],
       "acceptance": null,
-      "nextAction": "verify-other-device-profiles-and-oppo-automatic-bitrate-oscillation"
+      "nextAction": "verify-remaining-android-device-profiles"
     },
     {
       "requirement": "CAP-ABR",

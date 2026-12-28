@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "scope": "OPPO CPH2065 API31 CPH2065_11_F.69, managed low-latency VOD, 1x automatic, release, cold application process",
+  "baseline": "3a542abb6b5dd7d46e1dba7fcbc66617945cc341",
+  "cases": [
+    "hls-rebounds",
+    "dash-rebounds",
+    "dash-dips",
+    "hls-dips"
+  ],
+  "runsPerCase": 1,
+  "warmups": 0,
+  "allowedFailures": 0,
+  "firstSustainedRecoveryMs": {
+    "rebounds": 20000,
+    "dips": 13500
+  },
+  "pulsePhaseIndices": {
+    "rebounds": [
+      2,
+      4,
+      6,
+      8
+    ],
+    "dips": [
+      3,
+      5,
+      7,
+      9
+    ]
+  },
+  "minimumPulsesWithVideoBytes": 2,
+  "expectedTiers": [
+    1,
+    0,
+    1
+  ],
+  "trackBps": {
+    "hls": [
+      414000,
+      764000
+    ],
+    "dash": [
+      350000,
+      700000
+    ]
+  },
+  "widths": [
+    320,
+    640
+  ],
+  "decision": "Require exactly high-low-high on playing track notifications, matched visible samples and completed video GETs by start time. Require low delivery during constrained bandwidth and a high GET starting at or after sustained recovery. Ignore same-tier Period changes. Do not infer output from requests alone.",
+  "minimumVisibleSamples": 41,
+  "minimumEndPositionMs": 39500,
+  "maxRebuffers": 0,
+  "maxRebufferMs": 0,
+  "maxSelectionMismatches": 0,
+  "profiles": {
+    "abr-brief-rebounds-v1": "f2a07bf9d1a0936c250a960e7b45d0bebcef8b4dff8b9f7da7b073cb5f771668",
+    "abr-brief-dips-v1": "2ab6e3af461ff1b82841f6abfac306f0ae0ad52b5b4e25001fcab6ad58f1784a"
+  },
+  "media.sha256": "3d3e61983e28c6d661589138654708b3130eac1cf87ea4896bcf916940bf274e",
+  "oscillation.dart.template": "1ca5452d77090d439a917704eafbb87523fc7b59f5fcb1296ce2d4eae3d751ec"
+}

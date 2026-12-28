@@ -122,6 +122,7 @@ private class YlVodAdaptiveFactory(
             override var upgradeWindow: YlUpgradeWindow? = null
             private var upgrading = false
             private var canBridgeDip = false
+            private var bridgedFirstChunk: YlUpgradeWindow? = null
             override var buildRetryReserve = false
             override var startupWindowUs = C.TIME_UNSET
             // A later downgrade cannot prove earlier requests were low.
@@ -136,13 +137,17 @@ private class YlVodAdaptiveFactory(
             private var requiredBitrate = 0L
 
             override fun onPlaybackSpeed(playbackSpeed: Float) {
-                if (speed != playbackSpeed) upgradeWindow?.reset()
+                if (speed != playbackSpeed) {
+                    upgradeWindow?.reset()
+                    bridgedFirstChunk = null
+                }
                 speed = playbackSpeed
                 super.onPlaybackSpeed(playbackSpeed)
             }
 
             override fun onDiscontinuity() {
                 super<AdaptiveTrackSelection>.onDiscontinuity()
+                bridgedFirstChunk = null
                 upgradeWindow?.reset()
             }
 
@@ -215,7 +220,10 @@ private class YlVodAdaptiveFactory(
                 val boundary = if (precedingQuality != null && speed == 1f && bufferedDurationUs > 0 &&
                     queue.isEmpty() && playbackPositionUs == -bufferedDurationUs
                 ) adjacentTier(bufferedDurationUs, full, mediaChunkIterators) else null
-                if (boundary == null) precedingQuality = null
+                if (boundary == null) {
+                    precedingQuality = null
+                    bridgedFirstChunk = null
+                }
                 if (boundary != null) {
                     retained = boundary
                 } else if ((speed == 1f || (speed > 1f && full)) &&
@@ -314,7 +322,16 @@ private class YlVodAdaptiveFactory(
                 if (canBridgeDip && !reserve && format === retained && format === getFormat(0)) {
                     // Media3 already discounts bandwidth by 30%.
                     val marginal = !fits && !keep && effectiveBitrate * 20 >= trackBitrate.toLong() * 7
-                    if (checkNotNull(upgradeWindow).allowDip(fits, marginal)) return true
+                    val window = checkNotNull(upgradeWindow)
+                    // A DASH init request and its first media request can
+                    // evaluate the same empty-queue boundary twice. Charge
+                    // the dip once, still checking bandwidth and cover.
+                    if (marginal && bridgedFirstChunk === window) return true
+                    if (window.allowDip(fits, marginal)) {
+                        if (precedingQuality != null) bridgedFirstChunk = window
+                        return true
+                    }
+                    bridgedFirstChunk = null
                 }
                 return fits || keep
             }

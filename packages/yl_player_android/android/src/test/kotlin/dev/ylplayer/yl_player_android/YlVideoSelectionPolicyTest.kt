@@ -186,6 +186,47 @@ class YlVideoSelectionPolicyTest {
         assertEquals("low", run(buffer = 4_999_999).first())
     }
 
+    @Test fun dashInitAndFirstMediaShareOneMarginalDecision() = android {
+        val meter = mock(androidx.media3.exoplayer.upstream.BandwidthMeter::class.java)
+        `when`(meter.timeToFirstByteEstimateUs).thenReturn(C.TIME_UNSET)
+        val high = format("high", 700_000)
+        val group = TrackGroup("next", format("low", 350_000), high)
+        val source = mock(DataSource::class.java)
+        val spec = mock(DataSpec::class.java)
+        fun run(rate: Long = 460_000, buffer: Long = 6_700_000): List<String?> {
+            val video = ylAdaptiveFactory(5_000, true).createTrackSelections(
+                arrayOf(ExoTrackSelection.Definition(group, 0, 1)), meter, MediaPeriodId("next"), Timeline.EMPTY,
+            ).single() as YlPeriodVideo
+            video.upgradeWindow = YlUpgradeWindow(dash = true) { 0L }
+            video.precedingQuality = YlVideoSelectionPolicy.renditionIdentity(high)
+            fun firstChunk(bufferUs: Long, bandwidth: Long): String? {
+                `when`(meter.bitrateEstimate).thenReturn(bandwidth)
+                val chunks = Array(2) {
+                    mock(MediaChunkIterator::class.java).also {
+                        `when`(it.next()).thenReturn(true)
+                        `when`(it.chunkStartTimeUs).thenReturn(0L)
+                        `when`(it.chunkEndTimeUs).thenReturn(1_000_000L)
+                    }
+                }
+                video.updateSelectedTrack(-bufferUs, bufferUs, C.TIME_UNSET, emptyList(), chunks)
+                return video.selectedFormat.id
+            }
+            val init = firstChunk(6_750_000, 460_000)
+            val media = firstChunk(buffer, rate)
+            val first = object : MediaChunk(source, spec, high, C.SELECTION_REASON_INITIAL, null,
+                0, 1_000_000, 0, null) {
+                override fun isLoadCompleted() = true
+                override fun load() = Unit
+                override fun cancelLoad() = Unit
+            }
+            video.updateSelectedTrack(-5_700_000, 6_700_000, C.TIME_UNSET, listOf(first), emptyArray())
+            return listOf(init, media, video.selectedFormat.id)
+        }
+        assertEquals(listOf("high", "high", "low"), run())
+        assertEquals("low", run(rate = 250_000)[1])
+        assertEquals("low", run(buffer = 4_999_999)[1])
+    }
+
     @Test fun `adjacent static periods can retain the same video on short buffered lookahead only`() = android {
         val meter = mock(androidx.media3.exoplayer.upstream.BandwidthMeter::class.java)
         `when`(meter.timeToFirstByteEstimateUs).thenReturn(C.TIME_UNSET)
