@@ -1,0 +1,978 @@
+{
+  "commit": "6852b96c395a64f281df8f5ca8e3cf7b90a43d23",
+  "previousInventory": "5ad62a76779cf63dbe68c040e5e519d41c6643213930f1963e8cd581b46d63bf",
+  "previousSource": "a1078e89de9128445452c1a3e9b08cdeb197bd0beada5fb0d276947907c68774",
+  "source": "9bc29e36e81ed7f0fc3c9f8beb23eb04a01b10b7aa03d8cdbe9be9b2847014a4",
+  "requirements": {
+    "path": "docs/superpowers/specs/2026-09-20-playback-expansion-requirements.md",
+    "sha256": "5bb5963e63a8330f80c72a7351aee478ecd912b2f85cd4162f5526b4ed99c1d3"
+  },
+  "files": [
+    {
+      "path": "packages/yl_player/CHANGELOG.md",
+      "previous": "831a1bd5f8ab1e7cde4d46267c43c76854c022113177505ba24386fe65f94bbc",
+      "current": "561932f4b87ea19e335855d0f35b793b7a95df0e9e5e9d2d40574be05ca0c417"
+    },
+    {
+      "path": "packages/yl_player/lib/src/player_controller.dart",
+      "previous": "d32397f88563f7d2a66346bd24886c5dfa7daec634d0113246ada60e91ee6f3f",
+      "current": "59ff58d94ea807d0d229293e7bc141afb53f32e7111e0f0416dfe314286b357b"
+    },
+    {
+      "path": "packages/yl_player/pubspec.yaml",
+      "previous": "32e62fbf536d33fd17f80bb73bccd59ad0a037f03b11df02b16f659845a70462",
+      "current": "95b9cc65b87656f4f371582268ab3743cb5a0a84253e38d0c32ee6d736d3ad2c"
+    },
+    {
+      "path": "packages/yl_player_android/CHANGELOG.md",
+      "previous": "960503b3989e5f5aaec0e6a6ff5152cdebc9a56b649ed97b4c8d511e21368080",
+      "current": "125aaca8f3c99c6a7f3d87671de99272820e27263db5f626e8ff3a7392b3663c"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/androidTest/kotlin/dev/ylplayer/yl_player_android/YlFormatDecodeInstrumentedTest.kt",
+      "previous": "5dcac0ddd40d3143b0190ddcea29a84d9abedf2537bad09b0375989101428611",
+      "current": "7b99b8602d4fec34ab4d3d87ecbe5ac536550224ce3c4305272a1f8eece18857"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/androidTest/kotlin/dev/ylplayer/yl_player_android/YlHlsDolbyInstrumentedTest.kt",
+      "previous": null,
+      "current": "2d19a23963501bb9e8e4100098045e4197fb72362b90cbbaad64ace319c791fd"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlAdaptiveLoadControl.kt",
+      "previous": "15324f878157ae551c5b9d005b026d105a69a070e9a6d583ccc4695b2f14f0fc",
+      "current": "fd8dc96dfc34d1e38a96c36743430f03d14c78e872af224ffdd64ebd25ec385f"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlDashAudioHandoff.kt",
+      "previous": null,
+      "current": "113022f023e44604a0238795973015805a6b06549e694bebc720b04f3c57f2c1"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlDashPairPlan.kt",
+      "previous": null,
+      "current": "9235ac62c984b4059ec28a0a8ccbae23601d49b01630a48152a13201698d6f0e"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlDashProgramMediaSource.kt",
+      "previous": "fa459d49e9dd489c74f2f67f7218d159db302ecaf9c87630d37fe5da478957a2",
+      "current": "2583c514f6bed9bd9f91781b67b6daa5095f7dab59a587bcac66790e847ccabd"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlFixedVideoTrackSelector.kt",
+      "previous": "27764d1103f33ee05aa155f5d51421b8a611432bbc4ac319db45b680984fc479",
+      "current": "8a888b1ec35de14ef27838ccf0753f09d49141543f79f51062f54437ee316ba5"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlHlsInitPlan.kt",
+      "previous": null,
+      "current": "4ab6a264db7d89515fced47eda1b44c784879e9793eacbd75dd4d67b0bf86349"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlHlsSwitchTracker.kt",
+      "previous": null,
+      "current": "66f11393d0baf6dd0263892e4e59cd0250debebc04b701cd7889ab61a2719de1"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlHlsVideoHandoff.kt",
+      "previous": null,
+      "current": "c07de7d90d87f3c248ed06dca881f126eec36efea788223c4760f151ce6a26f5"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlHlsVideoRange.kt",
+      "previous": null,
+      "current": "4451197696b7ca777fb62796244f6b08cf977892241845d8ade69f77abfeec6c"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlInitCalls.kt",
+      "previous": null,
+      "current": "9d153e5104824f44e541ef879ba81a23dee12e7029d51fb8176b712e3ad44712"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3Core.kt",
+      "previous": "1dbcc381f02bd2130948a4bd942250430180a3498d541798c342dd8c4d189778",
+      "current": "e278bec523c5c6267f74d4cf6c30c7f16053333b92ba6f5ab00b20cc81dfe4ee"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMediaSourceFactory.kt",
+      "previous": "eaa75000a39b4cd77bf1a68b3d043bd4f93738e5c8ac2f1e5d3868c68f91ed7a",
+      "current": "7f0a34a4b01aba3890a7356abe3e9e81cbc3239e211b35295154e8e3d92c3cc7"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlNativeFallbackEngine.kt",
+      "previous": "bfe9e4d8e7a30140a393411b71c3c9578552a4f634fbc876e6d0deb2b1d43d00",
+      "current": "5ec76f6ef1ab66360256a33e52e5dbc7d649c20ec93f45aab74bc81223a44859"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlPairedLoaderFactory.kt",
+      "previous": null,
+      "current": "5cf20e206d501db8f00091583c896232621fd6ac78c5ab8c85fbd50f27615242"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlPinnedVideoPair.kt",
+      "previous": null,
+      "current": "69a07874376706221c6a2c4245cd862e4229d9c402585377b2f57c84fafdafc6"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlPlayerRegistry.kt",
+      "previous": "a62189d617fc9b4b0a94eec926c6c82767f2b0ad6a3f06404cff2d82ad4952b8",
+      "current": "b09f64b75ce1aa0293bc37fae2091c38ebd1eafdb510a5c714ddc69b4b5980f3"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlVideoSelectionPolicy.kt",
+      "previous": "db3ae0fb4c8724b7c17d6d4ebfe67a4df626982a8c2ef0ac737fb23ae3185523",
+      "current": "4aee72709c5d092dc25ed80a20603a5c1714f3539c51e0b43e54f0cb9f2676d2"
+    },
+    {
+      "path": "packages/yl_player_android/lib/src/android_codec.dart",
+      "previous": "de44bbdd1a24628a89b5001c1a3f30f695d43f78e8237ef19bbe42630f035b02",
+      "current": "1e350d87be3c65c7c2e58fed707dcfdd68af9efb1a550ef269397920d0d550c2"
+    },
+    {
+      "path": "packages/yl_player_android/lib/src/android_player.dart",
+      "previous": "c63fbf6c02947b230494b000901157847cf9c651be56858d0f7b3f17b5e00000",
+      "current": "78fe5aabd5e77b166a1adb7ea6411ff8cdd9445a84bd4590393e3409c6f36055"
+    },
+    {
+      "path": "packages/yl_player_android/pubspec.yaml",
+      "previous": "84edce8c859453161124eee98ec33a66f41a4fd03a5202784145ee2c3ca83f66",
+      "current": "113aac9999a7a2151653bbd467769f21f1eda1b8a67366a8922f7175146a519b"
+    },
+    {
+      "path": "packages/yl_player_apple/CHANGELOG.md",
+      "previous": "4109fd7b7f7186abe1f3a0837ad3af6d5a3838b36f5b22b25dd1993e37a0fd91",
+      "current": "cb332bea186d4596c9825b4c392e4889c0c02a7ce01d794aa481ba32aa86667f"
+    },
+    {
+      "path": "packages/yl_player_apple/README.md",
+      "previous": "6110afb4b5c274a450038f225fc4a8fe4167447acfb02952d6fc8ec0ee9e6a5c",
+      "current": "ef7eb1fc98f18d290750dbd71b30a6277cfaf03be234edc2d902085bcb9516bf"
+    },
+    {
+      "path": "packages/yl_player_apple/darwin/yl_player_apple.podspec",
+      "previous": "936847dbac0505cb1afd7b51ae3af243565062f512f06e20aeef47ce30286ca1",
+      "current": "3ba4758aac6e3b73cfbe6af8ded78e2b48c43ae86e32b8d66564098f641e08fd"
+    },
+    {
+      "path": "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Engines/AvPlayer/YlAvPlayerBackend.swift",
+      "previous": "42cda9114fc09f89ae506fd4f8acaa4cb99e7676afae4d20e73807563dbe5fed",
+      "current": "d67dba043bac2816cc2a4a14586dd31aa686defeef8e794c23cac37aab3381e0"
+    },
+    {
+      "path": "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Engines/DashProgram/YlDashProgramBackend.swift",
+      "previous": "ec7bb994016874e615bd63bdaf52e960a15bf85f5b006d3387fc358bf045c3a0",
+      "current": "34004a4b50da0872c6aa5eb2e90974e34a608aad9ebcb6bba4266ca35f8b98c6"
+    },
+    {
+      "path": "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/DASH/YlDashProgramResources.swift",
+      "previous": "38598e5bf842626776906a761d46e931f906f0167f4ed583eae60d8089f77013",
+      "current": "d3e23d8152b49575625ff9802ffa6f7e66773de74da6efea995b762f9494d390"
+    },
+    {
+      "path": "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/DASH/YlDashTrackCursor.swift",
+      "previous": "1a0ac7d0a3eaa8a556093a398ecbf1385178fe9262f201b788fe4c50a605f996",
+      "current": "37ac021c435d350914aaf4ed4d64a299ece6f4265af3b921e4de8baf239330fa"
+    },
+    {
+      "path": "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/FFmpeg/YlPreparedFallback.swift",
+      "previous": "a2c095ebc3dcd2be76e9aee65fac42f57935bebcb18a714e8cdb66287f2735d3",
+      "current": "b26c4ab08a7fb6a4bceb4358cd8219d256d9093d11bf074d78f798140ccb5b2d"
+    },
+    {
+      "path": "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/HLS/YlHlsMediaProxy.swift",
+      "previous": "0d045febbbf2127932bb852b4a30c963b24ef9293a54378791d8131f4c0aec1d",
+      "current": "19606dff2c645de3fd930e362707341c966cc501d72ba7218fce01f93c3ca527"
+    },
+    {
+      "path": "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/HLS/YlHlsResourceLoader.swift",
+      "previous": "7e84160c49a8a19ee79b0c48210daac06122704672baa75dbf3f3cab02e651d3",
+      "current": "99ad9747b02b74cd974a80b5c1e578fb0c1e11708b4f41f38858845f84a5f113"
+    },
+    {
+      "path": "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/Network/YlFragmentResume.swift",
+      "previous": null,
+      "current": "ce379e94bc03a3d524e1e69ec399738cdbb1761abb104e78df1063c5542fceea"
+    },
+    {
+      "path": "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/Session/YlApplePlayerHost.swift",
+      "previous": "31b6910fc55861079804a0dd1209a8d59dad8ef09754b08fec334ba76ce35227",
+      "current": "ce5ee2a319f8b2c173ce7a02808363a4b0fd29a349e41d299e22712501a2913e"
+    },
+    {
+      "path": "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/Session/YlApplePlayerRegistry.swift",
+      "previous": "bcef2cbc532522ef73805b0e945cb2d48b2bff5665f51f87426fff2a73232f21",
+      "current": "751b7af5acfafcac5229dc61ddaf40b6cd2d2b9848bdca311bccf3375ec6e1ac"
+    },
+    {
+      "path": "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/Session/YlAppleSessionCoordinator.swift",
+      "previous": "e32abf4544721bab53b029e99a4af00acafb5416a02152a816747e0cb6034bb7",
+      "current": "ba9915351316678900204e6ac2e3f18024389a966a0e23e3903232a3f6f082b6"
+    },
+    {
+      "path": "packages/yl_player_apple/pubspec.yaml",
+      "previous": "44bbb23a7a53d85d374c3d392c9c25f76fecd2821deda67b21eb279107be58f2",
+      "current": "bb1f0024cc92094af5788dd3b19cbbaee0b64fb34f45c3b030c4759b3de6b191"
+    },
+    {
+      "path": "packages/yl_player_cast/CHANGELOG.md",
+      "previous": "441465b7b91a612407d92d8b4e007c20e464590a46c4adf4120c08edb67310f3",
+      "current": "60429a2aea7542b182051712e7b3b73a9ea87b581360d3bc2e955be181d05f57"
+    },
+    {
+      "path": "packages/yl_player_cast/pubspec.yaml",
+      "previous": "81bd53077972a8b6cd412eb31ae79802e879336ea939891be04fa68f224893ee",
+      "current": "fe93214ec26b89fc4dd32cae5c5f881595523d1c6eb3322569e63cfb114f8937"
+    },
+    {
+      "path": "packages/yl_player_cast/tool/check_standalone_dependencies.py",
+      "previous": "aa6edc9cccc355a705da5f39c25500cf405ad182489047458c682a0d6b1dd191",
+      "current": "d7a65facb454a27aaa519fa9a503cef3dbee2c7e5f1c470cb7fc4203d53fcc41"
+    },
+    {
+      "path": "packages/yl_player_cast_player_adapter/CHANGELOG.md",
+      "previous": "077749c49bb04d73a06bd908962c6055ff015b0395c31fe344451874d75ada34",
+      "current": "f300bab436f3e13abce5a9387bcbe5940c9489acb5213544dccf1d414158d1b3"
+    },
+    {
+      "path": "packages/yl_player_cast_player_adapter/pubspec.yaml",
+      "previous": "f96cf1c93ddfcdde97c54f5464bda927af9e48b906b80f5a566c0a07f2ecb42f",
+      "current": "cb7f8383523c326c4b2c567a6e9adee4806fb99e0514afdf1479e9fae825b6fb"
+    },
+    {
+      "path": "packages/yl_player_media_core/CHANGELOG.md",
+      "previous": "14d96552104786c49ffe93cff588803fd222cfabf787dcdbf190be8be980d22d",
+      "current": "599c6c3e18b11ab9b4701c0a2416e1946ca6f00324c178ba34d9aee102ec3045"
+    },
+    {
+      "path": "packages/yl_player_media_core/darwin/yl_player_media_core.podspec",
+      "previous": "798dca880596a81660234bd4ad897c5a77e3efe83c36706357791d52ded08cab",
+      "current": "7559798f386c5621552d512a1354e32e6e34a9568ea9f6d8b170b1ebbcd4ac4c"
+    },
+    {
+      "path": "packages/yl_player_media_core/darwin/yl_player_media_core/Sources/yl_player_media_core/FFmpeg/YlOpenedMedia.swift",
+      "previous": "a11e55f01c29261eb021098e05003212375fd145ce56521cd658028b82e81152",
+      "current": "cd917b6478e153c59684d546e70060353c9aa57c3fb0c46ab8fa0178bfc1467b"
+    },
+    {
+      "path": "packages/yl_player_media_core/darwin/yl_player_media_core/Sources/yl_player_media_core/HLS/YlHlsSegmentByteSource.swift",
+      "previous": "5d655aef0b4b88d65677a3f6580726e374f2b53aa4100e389bdb9e78789ae371",
+      "current": "abfd093b4a681d1293ba94cc59ff80915f1114c65d96387ed36f9f67e3625871"
+    },
+    {
+      "path": "packages/yl_player_media_core/darwin/yl_player_media_core/Sources/yl_player_media_core/Network/YlNetworkByteSource.swift",
+      "previous": "a19009768d3afe1fd2f87bda8a4a5d8289da16d28c670802fd26a9e4bb243691",
+      "current": "d3271afd75eca41a2e6538de3a75130538d2e82d032c7a8ca5e6233f5def213a"
+    },
+    {
+      "path": "packages/yl_player_media_core/pubspec.yaml",
+      "previous": "1ab7b2006edb7bbd1131023f7be0c240d111aadc8b1d1f12d1a5e23f3d3202d1",
+      "current": "63c173f42fadee8ce2e460a3e9c8e3ff457f2612f531adcfcb277aef5138aa0a"
+    },
+    {
+      "path": "packages/yl_player_media_delivery/CHANGELOG.md",
+      "previous": "7b960aef3f053fb53312196e34a7a980a7a0293e75fc290f133abf29b6a1793a",
+      "current": "de2b217ebd5199d069df64c1d4ab88b998f8ebffc4917bb18105fb27d067ff3e"
+    },
+    {
+      "path": "packages/yl_player_media_delivery/darwin/yl_player_media_delivery.podspec",
+      "previous": "64d39f5f0d90dbca49a9be59bc0d49685e54e566b2fb364a8820b8473419e085",
+      "current": "8f3ec353281a84997552696e46f8750e2287223cfb5e44cc58226ca1e4d2d842"
+    },
+    {
+      "path": "packages/yl_player_media_delivery/pubspec.yaml",
+      "previous": "93d1edb43d1c6f4861e14f3d37e980516259532ab067446738849ebdabc833f3",
+      "current": "6046d2b7b3a913a22714cb808e2f25502059281c4b381b2a36ad70bc17e08749"
+    },
+    {
+      "path": "packages/yl_player_platform_interface/CHANGELOG.md",
+      "previous": "516b0be237f4e26a4c7732c1a10693da5c1f65318c39f22b218591142e61083c",
+      "current": "eef634456ecdaf3159d54a05925d2ddfa35490b90e197577ef2677628a0f71e8"
+    },
+    {
+      "path": "packages/yl_player_platform_interface/lib/src/options/policies.dart",
+      "previous": "d7f15c669518f8557332978790cb4670fa9f32d3970b8a1b908261d4c242badb",
+      "current": "4929a13df0fb5562bd694b7e66276d8ba54fc552713acae063e1456319551bbb"
+    },
+    {
+      "path": "packages/yl_player_platform_interface/lib/src/platform/platform_player.dart",
+      "previous": "31d47057b1fc4f9968c53a125131908b8ebe7a59da5e9a54aace5f002f44e7ab",
+      "current": "5851705e6ae65e5c1dc947c0b92b39ca47e52cf4e317a13711351fc660fe8dec"
+    },
+    {
+      "path": "packages/yl_player_platform_interface/pubspec.yaml",
+      "previous": "381a2f0cd2ce134d23a53757f86144c1733aef994bb98640605c1fdc95a83950",
+      "current": "4b76f621a5f0dfa33230e85cb68d39ebe0b4754ad49e593a404f68329cdf7575"
+    },
+    {
+      "path": "packages/yl_player_source_resolver/CHANGELOG.md",
+      "previous": "b9d8be3dfedfd829f4ffffabd79a3e0a6b0a0d8080b75bc52a9d72a5ecd40bb2",
+      "current": "d50a1fe78f9bfdab8a59cfc14f83927e0df8bd45372cd03b7c7b34375b4a1acb"
+    },
+    {
+      "path": "packages/yl_player_source_resolver/pubspec.yaml",
+      "previous": "4adf810993db446e71f41db1b24fbc23bbba3de1d7e497bf719d613f0c56ab01",
+      "current": "49118e700c1939326a0a75981b47b4dbd6d7a3739f277f926a556d05b8a12f00"
+    },
+    {
+      "path": "pubspec.yaml",
+      "previous": "652590faa81a0cb1e952c7f877ed3c87b02be9982fd3f803cf4d865a96366df1",
+      "current": "b59179a17d67bf8ceabfb8f2cbbdf3e0f7b4c82a5c6d546e407579522b41fec5"
+    }
+  ],
+  "additionalReports": [
+    {
+      "path": "docs/superpowers/reports/2026-12-26-android-mitv-drm-admission.md",
+      "sha256": "673bdbb8b7d703a772018854b23faba40415cd1a14ae01a788944f813de28e5d"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-26-android-mitv-software-preview.md",
+      "sha256": "56c79a67b58593c798fcedd2bc32a821376c54a05f6e8cf5062796c35a678c4b"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-26-android-mitv-abr-audio.md",
+      "sha256": "1c891c9701ce620c0eb4943f3484418e0d344752212affc09795dad193d994c4"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-26-android-mitv-abr-init.md",
+      "sha256": "c9553a882c30c684612b1437ada240ae63e1c5c5dccbc889416aaf55f91eb324"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-26-apple-weak-network.md",
+      "sha256": "55cf2fd5bece1f595df4843a66f00ed92c2f32cccd526e03945e039e888c8136"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-26-apple-vod-followup.md",
+      "sha256": "e8769bc41bd44c40382abda1add805126ed2e399c655f7be61cc97a301bb16bd"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-28-apple-hls-reuse.md",
+      "sha256": "b3c3ce0e91f2e53dfb0668e56bbc2492ba268e6f266b71f6b5f0e6648048fac2"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-28-apple-hls-quality.md",
+      "sha256": "4151d0a02462aabb67d3b45ca5c2c573c6df1953f7e444150294bf1798c7c883"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-28-apple-hls-rearm.md",
+      "sha256": "009b1648319b6a025c2c0166b4bbef5cf7d35fc5e230ec14913258e80bfeb542"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-28-apple-hls-high.md",
+      "sha256": "f5371f7be08342ff75cef6a6ef35b9f429002b0e13646e9afe46543b5afcc73c"
+    }
+  ],
+  "retainedThroughArtifact": {
+    "android-abr-caps-1225": {
+      "path": "docs/superpowers/reports/2026-12-25-android-abr-caps.md",
+      "sha256": "1a8e0c3b3155ddc60215eb982ecd8edda56d418ea16873cb0940d013843605e8",
+      "kind": "report"
+    }
+  },
+  "reviewed": [
+    {
+      "platform": "android",
+      "requirement": "CAP-ABR",
+      "previous": "android-cap-abr-pixel-dolby-1228",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-28-android-pixel-hls-dolby/android-cap-abr.json",
+        "sha256": "c2a7e784737d9a9a65d4d071663aed95955e70fa5a01aef4634a8e0da3151f85",
+        "kind": "acceptance"
+      },
+      "impact": "候选 10 条判据及 75 个直接引用逐一核对。源码与候选完全相同。保留四台设备原始轨迹的适用范围和已知的高档恢复延迟。"
+    },
+    {
+      "platform": "android",
+      "requirement": "CAP-DASH",
+      "previous": "android-cap-dash-mitv-public-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-public-rtmps/acceptance/android-cap-dash.json",
+        "sha256": "7e249eca217c0b7bf214b7e5b159a7d094520ec8c4922b55f741bef3741443db",
+        "kind": "acceptance"
+      },
+      "impact": "静态 MPD 增加配对加载和初始化交接。保留时间线与清单解析，结合电视同尺寸多编码、OPPO 解除上限及跨段恢复记录复核。"
+    },
+    {
+      "platform": "android",
+      "requirement": "CAP-JS",
+      "previous": "android-cap-js-mitv-originals-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-original-scripts/android-cap-js.json",
+        "sha256": "9e3485b07549e6bc2f0826c59c850e22d7bd2a9f946104e657467b835660e0ff",
+        "kind": "acceptance"
+      },
+      "impact": "九份原始脚本及其桥接、沙箱和宿主实现没有变化。同步 DRM 准入只对已解析的媒体源生效。"
+    },
+    {
+      "platform": "android",
+      "requirement": "CAP-PERIOD",
+      "previous": "android-cap-period-mitv-public-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-public-rtmps/acceptance/android-cap-period.json",
+        "sha256": "f28f70adb60ee8755a12f7afb2d4bbd610c5088ea2dea0db9aca4ca34c2a1679",
+        "kind": "acceptance"
+      },
+      "impact": "交接检查相邻表示的编码和码率等属性。缺档仍按身份回退，画质上限独立。以电视档位缺失、同尺寸不同编码及 OPPO 段间记录核对。"
+    },
+    {
+      "platform": "android",
+      "requirement": "CAP-RTMP",
+      "previous": "android-cap-rtmp-mitv-public-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-public-rtmps/acceptance/android-cap-rtmp.json",
+        "sha256": "78255fec0ed99be9993cba747c42fe7b2799826c41679aa05d4090e636e4d915",
+        "kind": "acceptance"
+      },
+      "impact": "YlMediaSourceFactory 中 RTMP 在构造 HTTP 预读前返回，仍走 FLV 提取器。低延迟 HLS 退避调整未改 RTMP 传输、TLS 或重连逻辑。"
+    },
+    {
+      "platform": "ios",
+      "requirement": "CAP-RTMP",
+      "previous": "ios-cap-rtmp-mitv-public-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-public-rtmps/acceptance/ios-cap-rtmp.json",
+        "sha256": "90619be4e3817a9d2e844586fe8230aedb21abdffdceff7087e5f3ed68139684",
+        "kind": "acceptance"
+      },
+      "impact": "iOS 短时后台暂停仅保留符合条件的 AVPlayer 点播，RTMP 仍走原传输和解码路径。HLS 与 DASH 的 HTTP 续传未用于 RTMP。"
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-01",
+      "previous": "android-err-01-mitv-public-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-public-rtmps/acceptance/android-err-01.json",
+        "sha256": "bfea9336b21c9365449beb4fe975b42d8cc183bc4c578771306b688c8312b024",
+        "kind": "acceptance"
+      },
+      "impact": "订阅入口及 HTML 识别未变。HLS 新过滤器处理的是 Media3 已解析的主清单，不处理频道列表。"
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-01",
+      "previous": "ios-err-01-mitv-public-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-public-rtmps/acceptance/ios-err-01.json",
+        "sha256": "68d2aeecfa58a333db044ff09ba95071a4cc547081c16e4403fd1b14d9325ca2",
+        "kind": "acceptance"
+      },
+      "impact": "订阅入口及 HTML 识别未变。HLS 新过滤器处理的是 Media3 已解析的主清单，不处理频道列表。"
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-01",
+      "previous": "macos-err-01-mitv-public-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-public-rtmps/acceptance/macos-err-01.json",
+        "sha256": "889e57d19929c368c39ed687d4d3da6b208332962c41a8430f5e2c8fb1a2460f",
+        "kind": "acceptance"
+      },
+      "impact": "订阅入口及 HTML 识别未变。HLS 新过滤器处理的是 Media3 已解析的主清单，不处理频道列表。"
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-02",
+      "previous": "android-err-02-mitv-public-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-public-rtmps/acceptance/android-err-02.json",
+        "sha256": "1d95cd490aa5995b75b57f76214b1ee77f4a76ae7188cd40c93eebcc2fab5d60",
+        "kind": "acceptance"
+      },
+      "impact": "托管 HLS 默认退避变化只调整重试预算。DNS 分类仍来自既有网络错误映射，未用断流事件推断 DNS 失败。"
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-02",
+      "previous": "ios-err-02-mitv-public-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-public-rtmps/acceptance/ios-err-02.json",
+        "sha256": "626edb5f997023f88e377c8c80b86131594b775a44bf71d4dff2a63240f2d7ec",
+        "kind": "acceptance"
+      },
+      "impact": "网络耗时与传输成本用于起播决策。未更改域名解析失败的映射，分片续传不以计时结果诊断 DNS。"
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-02",
+      "previous": "macos-err-02-mitv-public-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-public-rtmps/acceptance/macos-err-02.json",
+        "sha256": "7fa865e69b2cef50b4bed52590b5be3600babd8942e3f89a9efb048931566677",
+        "kind": "acceptance"
+      },
+      "impact": "网络耗时与传输成本用于起播决策。未更改域名解析失败的映射，分片续传不以计时结果诊断 DNS。"
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-03",
+      "previous": "android-err-03-mitv-public-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-public-rtmps/acceptance/android-err-03.json",
+        "sha256": "298527579111be2fbe0100c19c4791bd4e4cf7a761a899013dd6e788025e482a",
+        "kind": "acceptance"
+      },
+      "impact": "托管重试次数变化不改 403 的不可重试分类。预读沿用同一 HTTP 客户端，不另行发起鉴权重试。"
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-03",
+      "previous": "ios-err-03-mitv-public-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-public-rtmps/acceptance/ios-err-03.json",
+        "sha256": "034efe2e1cd13241dc5737a424355ff3f13a76362b9b77f40ff3279a9eb2423c",
+        "kind": "acceptance"
+      },
+      "impact": "续传前缀需成功响应，拼接要求匹配的 206。未调整拒绝访问的错误映射及可重试性。"
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-03",
+      "previous": "macos-err-03-mitv-public-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-public-rtmps/acceptance/macos-err-03.json",
+        "sha256": "90b3573b91c26ec3c12139af9f64e1793b8d615c024edd20157049dbadad8c85",
+        "kind": "acceptance"
+      },
+      "impact": "续传前缀需成功响应，拼接要求匹配的 206。未调整拒绝访问的错误映射及可重试性。"
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-04",
+      "previous": "android-err-04-mitv-public-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-public-rtmps/acceptance/android-err-04.json",
+        "sha256": "7dc4bee29361ce1ce552309adec5b553f572083bb971bfe4bb69fcda7bd3e1a1",
+        "kind": "acceptance"
+      },
+      "impact": "脚本引擎、执行期限和终止任务的路径未变。媒体预读发生在脚本返回来源之后。"
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-04",
+      "previous": "ios-err-04-mitv-public-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-public-rtmps/acceptance/ios-err-04.json",
+        "sha256": "bf27a5180fc65ea50fa2cf73f45286501cfa21ee153903de5da4ada223bebd25",
+        "kind": "acceptance"
+      },
+      "impact": "脚本引擎、执行期限和终止任务的路径未变。媒体预读发生在脚本返回来源之后。"
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-04",
+      "previous": "macos-err-04-mitv-public-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-public-rtmps/acceptance/macos-err-04.json",
+        "sha256": "8d5229956c2e0c1840a447b688e2d41da5c592e0e08a89d1a6524d8c9635bbd3",
+        "kind": "acceptance"
+      },
+      "impact": "脚本引擎、执行期限和终止任务的路径未变。媒体预读发生在脚本返回来源之后。"
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-05",
+      "previous": "android-err-05-mitv-public-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-public-rtmps/acceptance/android-err-05.json",
+        "sha256": "e055071fc78e4f850739720c0d72df45779208f78ab32dcf8f30f555a81cc81c",
+        "kind": "acceptance"
+      },
+      "impact": "宿主接口协商、结果校验未变。新增的 DRM 准入接口属于播放器适配器，未加入脚本宿主表。"
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-05",
+      "previous": "ios-err-05-mitv-public-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-public-rtmps/acceptance/ios-err-05.json",
+        "sha256": "48fde694de1356aaeb5d85d886cccd3a72fee27663ca55c57c6f18ebc2019375",
+        "kind": "acceptance"
+      },
+      "impact": "宿主接口协商、结果校验未变。新增的 DRM 准入接口属于播放器适配器，未加入脚本宿主表。"
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-05",
+      "previous": "macos-err-05-mitv-public-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-public-rtmps/acceptance/macos-err-05.json",
+        "sha256": "276830f3f2a84dfc0c59ce2115a552e1fb59034bbb2c6cf3dd937a3452de8b5c",
+        "kind": "acceptance"
+      },
+      "impact": "宿主接口协商、结果校验未变。新增的 DRM 准入接口属于播放器适配器，未加入脚本宿主表。"
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-06",
+      "previous": "android-err-06-mitv-public-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-public-rtmps/acceptance/android-err-06.json",
+        "sha256": "1f9ac62e72fa9ff5976a2a721e8748540378930e765389b7a279cca5dab427cd",
+        "kind": "acceptance"
+      },
+      "impact": "RTMP 握手与断连的传输层、分类及恢复策略未改。HTTP 分片恢复不参与 RTMP 连接。"
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-06",
+      "previous": "ios-err-06-mitv-public-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-public-rtmps/acceptance/ios-err-06.json",
+        "sha256": "754ee3152a701a2c3e91f378ea7897c507cc8e30c5fcd52ce9ba1826a6f25b5f",
+        "kind": "acceptance"
+      },
+      "impact": "RTMP 握手与断连的传输层、分类及恢复策略未改。HTTP 分片恢复不参与 RTMP 连接。"
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-06",
+      "previous": "macos-err-06-mitv-public-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-public-rtmps/acceptance/macos-err-06.json",
+        "sha256": "22a8dee1c3680e6dd8a3a53373cbad5bdbcfb432f8a3d4d2921ccbf86fe37b95",
+        "kind": "acceptance"
+      },
+      "impact": "RTMP 握手与断连的传输层、分类及恢复策略未改。HTTP 分片恢复不参与 RTMP 连接。"
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-08",
+      "previous": "android-err-08-mitv-public-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-public-rtmps/acceptance/android-err-08.json",
+        "sha256": "3616ae0e0e581b01d9d1507762cd8e3e312c49d077b0b0f76c15ebefffb2bfea",
+        "kind": "acceptance"
+      },
+      "impact": "YlVideoSelectionPolicy 分离宿主上限判断但不更改 hardwareRequired 或软解资源失败语义，预览不会创建额外解码路径。"
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-08",
+      "previous": "ios-err-08-mitv-public-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-public-rtmps/acceptance/ios-err-08.json",
+        "sha256": "cbdb694c5b5ecfcda77f63c70a4dd6a7e6f838bd96cde600dcbdc2919fc1d170",
+        "kind": "acceptance"
+      },
+      "impact": "起播清单和分片读取没有增加解码器回退通道，硬件证据不足及软件预算超限仍按原路径上报。"
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-08",
+      "previous": "macos-err-08-mitv-public-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-public-rtmps/acceptance/macos-err-08.json",
+        "sha256": "c02d7ec9d2ed4b2cf29bdf7fc02af2196fea309d21f430d858ffeff657b202a8",
+        "kind": "acceptance"
+      },
+      "impact": "起播清单和分片读取没有增加解码器回退通道，硬件证据不足及软件预算超限仍按原路径上报。"
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-09",
+      "previous": "android-err-09-mitv-public-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-public-rtmps/acceptance/android-err-09.json",
+        "sha256": "e4af242fd4658b4eb29e32462e1e4eca35d11fdad1fc2b5489ec67e7eab9224b",
+        "kind": "acceptance"
+      },
+      "impact": "主档 Dolby 路径不明确时抛出 DOLBY_VISION_UNSUPPORTED。其余不兼容变体在预读前剔除，保留原显示和解码限制。"
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-09",
+      "previous": "ios-err-09-mitv-public-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-public-rtmps/acceptance/ios-err-09.json",
+        "sha256": "81133ffb88ecb3a547e155cf03b844af596a03f190626a31b1cebc6cfe4b1c7f",
+        "kind": "acceptance"
+      },
+      "impact": "HLS 起播调整不改变 Apple Dolby Profile 与显示能力错误分类，未将 Android 的选档记录用于证明 Apple 输出。"
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-09",
+      "previous": "macos-err-09-mitv-public-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-public-rtmps/acceptance/macos-err-09.json",
+        "sha256": "b152beb973b3c3fc890ea6e4e71f78e37c3b485e41363d4c861e46e428455156",
+        "kind": "acceptance"
+      },
+      "impact": "HLS 起播调整不改变 Apple Dolby Profile 与显示能力错误分类，未将 Android 的选档记录用于证明 Apple 输出。"
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-10",
+      "previous": "android-err-10-mitv-public-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-public-rtmps/acceptance/android-err-10.json",
+        "sha256": "c81c8988bbecf32add31d808245b2dfe6575fbb138680a487ff70f439c0df92b",
+        "kind": "acceptance"
+      },
+      "impact": "字幕解析、字体和图形资源错误未改。音视频选档不接管字幕失败处理。"
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-10",
+      "previous": "ios-err-10-mitv-public-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-public-rtmps/acceptance/ios-err-10.json",
+        "sha256": "21feb74cd6f0189c6d531544193e2e831c2692f743c3b4f994ddb28dca51ed16",
+        "kind": "acceptance"
+      },
+      "impact": "字幕解析、字体和图形资源错误未改。音视频选档不接管字幕失败处理。"
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-10",
+      "previous": "macos-err-10-mitv-public-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-public-rtmps/acceptance/macos-err-10.json",
+        "sha256": "5510c95104032035c620e393cda96c19f1b9ef0262f409e0fea3df60f72c63ab",
+        "kind": "acceptance"
+      },
+      "impact": "字幕解析、字体和图形资源错误未改。音视频选档不接管字幕失败处理。"
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-11",
+      "previous": "android-err-11-mitv-public-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-public-rtmps/acceptance/android-err-11.json",
+        "sha256": "ce26c7f0128a4db7eaec3c8365a13a7498940901433949a7970676ea227a91d7",
+        "kind": "acceptance"
+      },
+      "impact": "业务端按尝试顺序汇总的接口及安全类别未改。单源内部重试未增加频道级的来源尝试。"
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-11",
+      "previous": "ios-err-11-mitv-public-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-public-rtmps/acceptance/ios-err-11.json",
+        "sha256": "35f4d5e3ae087c370543cc973eabad791743abdbe507e40bb78d889a531cfbb3",
+        "kind": "acceptance"
+      },
+      "impact": "业务端按尝试顺序汇总的接口及安全类别未改。单源内部重试未增加频道级的来源尝试。"
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-11",
+      "previous": "macos-err-11-mitv-public-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-public-rtmps/acceptance/macos-err-11.json",
+        "sha256": "bf02522c16e24d62d56a6133bcb69e7d067ae3256e0d458d98c80a1be97f3d08",
+        "kind": "acceptance"
+      },
+      "impact": "业务端按尝试顺序汇总的接口及安全类别未改。单源内部重试未增加频道级的来源尝试。"
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-12",
+      "previous": "android-err-12-mitv-public-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-public-rtmps/acceptance/android-err-12.json",
+        "sha256": "a9658034400ff5468ab409cb51a86d1091cf9c6e7d40a0bbdd68f0c0933f60dc",
+        "kind": "acceptance"
+      },
+      "impact": "可选准入在替换前拒绝无效请求，旧加载仍可完成。新预读的取消不替代会话身份检查，未改未知异常的兜底映射。"
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-12",
+      "previous": "ios-err-12-mitv-public-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-public-rtmps/acceptance/ios-err-12.json",
+        "sha256": "9481d32eab6b35829947cf3882b74b56e6fecba33eb22729dc97da6960a09cc0",
+        "kind": "acceptance"
+      },
+      "impact": "预备打开回退时检查取消令牌，读任务仍绑定各自会话。旧任务失效和未知异常分类未改。 短时后台保留前取消在途工作，延迟释放检查 suspended、disposed 和原暂停时间，内存告警仍触发清理。"
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-12",
+      "previous": "macos-err-12-mitv-public-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-public-rtmps/acceptance/macos-err-12.json",
+        "sha256": "e83447e8923b5f94aa79b19dd53d72fb899a843156e29ff3ee564e51dbabb78e",
+        "kind": "acceptance"
+      },
+      "impact": "预备打开回退时检查取消令牌，读任务仍绑定各自会话。旧任务失效和未知异常分类未改。"
+    },
+    {
+      "platform": "android",
+      "requirement": "REG-API",
+      "previous": "android-reg-api-mitv-public-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-public-rtmps/acceptance/android-reg-api.json",
+        "sha256": "2f1338ae1232ff39b09b4a06d709fd8f971c6d27907e6d59f5f02bf670eae6c3",
+        "kind": "acceptance"
+      },
+      "impact": "新增准入为可选 SPI，旧适配器无需实现。托管重试区分省略和显式配置，保留通用默认值并更新包版本及变更记录。通道仍为 schema 9、SPI 2。"
+    },
+    {
+      "platform": "ios",
+      "requirement": "REG-API",
+      "previous": "ios-reg-api-mitv-public-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-public-rtmps/acceptance/ios-reg-api.json",
+        "sha256": "94b074eea11e69ebdbef6765453585ee8b46cf1bb2e387a1fbaf524eaa4976dc",
+        "kind": "acceptance"
+      },
+      "impact": "Apple 未启用可选 DRM 准入。通道和 SPI 主版本不变，托管策略仍使用原有数值字段。同步核对包版本、podspec 与依赖变更。"
+    },
+    {
+      "platform": "macos",
+      "requirement": "REG-API",
+      "previous": "macos-reg-api-mitv-public-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-public-rtmps/acceptance/macos-reg-api.json",
+        "sha256": "d5b54a3c5029055da6c67620d31c710c7c2aa9379ed8eecbf3d0f05b02d33be4",
+        "kind": "acceptance"
+      },
+      "impact": "Apple 未启用可选 DRM 准入。通道和 SPI 主版本不变，托管策略仍使用原有数值字段。同步核对包版本、podspec 与依赖变更。"
+    },
+    {
+      "platform": "android",
+      "requirement": "REG-AUDIO",
+      "previous": "android-reg-audio-mitv-public-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-public-rtmps/acceptance/android-reg-audio.json",
+        "sha256": "c2cc2dd79ee229f0a11e425b025b23c3108dbde25d89537843cc84d1e0470af5",
+        "kind": "acceptance"
+      },
+      "impact": "配对加载和音频交接影响媒体队列，未改音频焦点、静音、路由或播放器所有权。既有焦点与耳机验证仍限原设备。"
+    },
+    {
+      "platform": "android",
+      "requirement": "REG-BUF",
+      "previous": "android-reg-buf-mitv-public-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-public-rtmps/acceptance/android-reg-buf.json",
+        "sha256": "e64dd08c27c9100f4c3e403e80dd5c16a00ca0c3b69fe89d7cc03c5654e55afd",
+        "kind": "acceptance"
+      },
+      "impact": "协调加载要求 MANAGED_RETRY 且未设置显式最小缓冲。增加点播时间储备不改变 bounded 的准入拒绝和字节约束。初始化请求移交同一调用。"
+    },
+    {
+      "platform": "ios",
+      "requirement": "REG-BUF",
+      "previous": "ios-reg-buf-mitv-public-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-public-rtmps/acceptance/ios-reg-buf.json",
+        "sha256": "f48879703c0bd74f7d04db77b475ab8214871a84c6c76105e9f3efd5d2972a5c",
+        "kind": "acceptance"
+      },
+      "impact": "DASH 续传在单次读取的最大字节限制内保留前缀。HLS 共享前缀有 scope 时必须取得预留，未取消 bounded 请求的原有限制。"
+    },
+    {
+      "platform": "macos",
+      "requirement": "REG-BUF",
+      "previous": "macos-reg-buf-mitv-public-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-public-rtmps/acceptance/macos-reg-buf.json",
+        "sha256": "fa45600f66606664610cc40d0e7616cd5bf7cdc728c733b720b96df8d3df34ec",
+        "kind": "acceptance"
+      },
+      "impact": "DASH 续传在单次读取的最大字节限制内保留前缀。HLS 共享前缀有 scope 时必须取得预留，未取消 bounded 请求的原有限制。 iOS 的短时后台保留及低档起播分支不在 macOS 启用。"
+    },
+    {
+      "platform": "android",
+      "requirement": "REG-DEC",
+      "previous": "android-reg-dec-mitv-public-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-public-rtmps/acceptance/android-reg-dec.json",
+        "sha256": "7612f9f26bc1ce28dd81af73c2129522a1767ccf65e7d3c2f64ff12bfe9aa040",
+        "kind": "acceptance"
+      },
+      "impact": "选档先过滤不兼容范围，未放宽渲染器能力、硬解证据及软解预算。软件暂停预览和尾帧恢复仅在已选的软件路径处理。"
+    },
+    {
+      "platform": "ios",
+      "requirement": "REG-DEC",
+      "previous": "ios-reg-dec-mitv-public-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-public-rtmps/acceptance/ios-reg-dec.json",
+        "sha256": "d5964513f2993325b1d5c8eb3063cdd24048b17f3dda108ae7f6d0b3aebbe8db",
+        "kind": "acceptance"
+      },
+      "impact": "调整起播、分片读取和前向缓冲不改变硬件解码器判定。DASH 游标不修改解码资格，保留原硬解证据与拒绝边界。"
+    },
+    {
+      "platform": "macos",
+      "requirement": "REG-DEC",
+      "previous": "macos-reg-dec-mitv-public-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-public-rtmps/acceptance/macos-reg-dec.json",
+        "sha256": "5c1bdd6e898ddda81b3c5a21a4ca94921097ff2e6e4f74f21569c1d9f7699ee0",
+        "kind": "acceptance"
+      },
+      "impact": "调整起播、分片读取和前向缓冲不改变硬件解码器判定。DASH 游标不修改解码资格，保留原硬解证据与拒绝边界。"
+    },
+    {
+      "platform": "android",
+      "requirement": "REG-LIFE",
+      "previous": "android-reg-life-mitv-public-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-public-rtmps/acceptance/android-reg-life.json",
+        "sha256": "ba16965240b339d7e5900e0400257084e683f7b16cb890703879d8c9c0427fca",
+        "kind": "acceptance"
+      },
+      "impact": "同步拒绝受保护替换发生在原加载失效之前。核对电视在途 HLS 保留、软解预览和重建记录。初始化调用会取消过期或未接管的请求。"
+    },
+    {
+      "platform": "ios",
+      "requirement": "REG-LIFE",
+      "previous": "ios-reg-life-mitv-public-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-public-rtmps/acceptance/ios-reg-life.json",
+        "sha256": "56dcce116d1137fa424782b8a428a14eafa098e315a137bb8b3f799f829d40e3",
+        "kind": "acceptance"
+      },
+      "impact": "分片续传状态限定在读取与加载器内。预备打开和回退仍检查取消，未改会话提交身份检查。 短时后台保留前取消在途工作，延迟释放检查 suspended、disposed 和原暂停时间，内存告警仍触发清理。"
+    },
+    {
+      "platform": "macos",
+      "requirement": "REG-LIFE",
+      "previous": "macos-reg-life-mitv-public-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-public-rtmps/acceptance/macos-reg-life.json",
+        "sha256": "9788cb4bc0ab46c06f8a79484f7439a97f5588c124921bc765a79bde6d8fcfe3",
+        "kind": "acceptance"
+      },
+      "impact": "分片续传状态限定在读取与加载器内。预备打开和回退仍检查取消，未改会话提交身份检查。 iOS 的短时后台保留及低档起播分支不在 macOS 启用。"
+    },
+    {
+      "platform": "android",
+      "requirement": "REG-NET",
+      "previous": "android-reg-net-mitv-public-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-public-rtmps/acceptance/android-reg-net.json",
+        "sha256": "3306d755244445dd7b19eac32b15cbc8bc017cf0c911462c1e1f3f9c8182b53e",
+        "kind": "acceptance"
+      },
+      "impact": "仅省略全部重试参数的托管低延迟非明确直播、无 DRM 的 HLS 走 4 次、550 ms 起退避。显式参数保留。预取要求无凭据、无请求头、同源并沿用原请求预算，许可证路径未变。"
+    },
+    {
+      "platform": "ios",
+      "requirement": "REG-NET",
+      "previous": "ios-reg-net-mitv-public-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-public-rtmps/acceptance/ios-reg-net.json",
+        "sha256": "6af261024495859ff621bfb0df7bf838591fbe2a4577a8124bb1671830c4d3e0",
+        "kind": "acceptance"
+      },
+      "impact": "DASH 仅对单一候选、无范围的分片在原预算内续传，重定向停用。HLS 检查范围、验证器或显式不可变来源，限制无凭据续传，不改变许可证 POST 策略。"
+    },
+    {
+      "platform": "macos",
+      "requirement": "REG-NET",
+      "previous": "macos-reg-net-mitv-public-1226",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-public-rtmps/acceptance/macos-reg-net.json",
+        "sha256": "c6e15952a403e78d38f10de9af0350abce0bed46c280386762bd81cad1f641a5",
+        "kind": "acceptance"
+      },
+      "impact": "DASH 仅对单一候选、无范围的分片在原预算内续传，重定向停用。HLS 检查范围、验证器或显式不可变来源，限制无凭据续传，不改变许可证 POST 策略。"
+    }
+  ]
+}

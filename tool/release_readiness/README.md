@@ -14,6 +14,15 @@ python3 -B tool/release_readiness/check.py --require-ready
 python3 -B -m unittest discover -s tool/playback_benchmark -p test_release_readiness.py
 ```
 
+## 2026-12-28 统一发布源码复核
+
+[Android CAP-ABR 整组验收](../../docs/superpowers/reports/2026-12-28-android-abr-unified.md)
+通过。提交 `6852b96c` 的 657 个产品文件与候选清单 `9bc29e36` 完全一致。
+复核保留原 54 份声明的判据和文件引用，仅新增 Android CAP-ABR 一组通过。
+匹配该清单时，Android 通过 22/33，仍有 4 组缺整组验收、7 组缺外部条件。
+全库通过 55/102，另有 20 组缺整组验收、27 组缺外部条件，尚不能发布。
+工作区产品源码偏离该清单时，全部 55 组仍按 `source_changed` 阻塞。
+
 ## 2026-12-26 发布复核
 
 [小米电视限档音频交接](../../docs/superpowers/reports/2026-12-26-android-mitv-abr-audio.md)。只复测 HLS 和 DASH 两条仍失败的极弱网限档曲线。最终包两场重复音频合计从 188,196 字节降到 0。HLS 在设置和解除上限时保留了可播数据，画面延后切换，中途仍停 3 次。DASH 保留了后续段音频，当前段视频仍需重载，中途停 2 次。CAP-ABR 未通过。该组直接引用已满 20 份，[旧版 DASH 断网报告](../../docs/superpowers/reports/2026-12-22-android-dash-repeat.md)仍由 CAP-DASH 和 CAP-PERIOD 验收声明按摘要引用。
