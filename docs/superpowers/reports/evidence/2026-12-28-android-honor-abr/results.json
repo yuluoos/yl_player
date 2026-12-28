@@ -1,0 +1,300 @@
+{
+  "captureSha256": "ae60b208c78e9693035edf6a1ca97f9c3142dbb63a6942a4b5b0450dafdef60b",
+  "runs": {
+    "stfbase": {
+      "hls-outage": {
+        "passed": false,
+        "reserveMs": 6705,
+        "rebuffers": 1,
+        "waitMs": 1863,
+        "retries": 8,
+        "visible": 157,
+        "highPictureMs": 24969,
+        "endMs": 40080,
+        "overlapSeconds": [
+          8,
+          25
+        ],
+        "videoSeconds": 40,
+        "audioChunks": 50,
+        "continuousRanges": true
+      }
+    },
+    "stffix": {
+      "hls-outage": {
+        "passed": true,
+        "reserveMs": 10016,
+        "rebuffers": 0,
+        "waitMs": 0,
+        "retries": 8,
+        "visible": 155,
+        "highPictureMs": 35973,
+        "endMs": 40078,
+        "overlapSeconds": [],
+        "videoSeconds": 40,
+        "audioChunks": 50,
+        "continuousRanges": true
+      },
+      "hls-rebounds": {
+        "passed": true,
+        "failed": [],
+        "requestStartMs": [
+          [
+            333,
+            1
+          ],
+          [
+            1257,
+            0
+          ],
+          [
+            26807,
+            1
+          ]
+        ],
+        "notificationPositionMs": [
+          [
+            0,
+            1
+          ],
+          [
+            3985,
+            0
+          ],
+          [
+            31987,
+            1
+          ]
+        ],
+        "samplePositionMs": [
+          [
+            0,
+            1
+          ],
+          [
+            4089,
+            0
+          ],
+          [
+            32044,
+            1
+          ]
+        ],
+        "pulseVideoBytes": [
+          23935,
+          0,
+          47359,
+          76414
+        ],
+        "visible": 155,
+        "mismatches": 0,
+        "audio": true,
+        "pictures": 124,
+        "rebuffers": 0,
+        "waitMs": 0,
+        "endMs": 40081,
+        "overlapSeconds": [],
+        "videoSeconds": 40,
+        "audioChunks": 50,
+        "continuousRanges": true
+      },
+      "dash-rebounds": {
+        "passed": true,
+        "failed": [],
+        "requestStartMs": [
+          [
+            342,
+            1
+          ],
+          [
+            1344,
+            0
+          ],
+          [
+            23749,
+            1
+          ]
+        ],
+        "notificationPositionMs": [
+          [
+            0,
+            1
+          ],
+          [
+            4016,
+            0
+          ],
+          [
+            29979,
+            1
+          ]
+        ],
+        "samplePositionMs": [
+          [
+            0,
+            1
+          ],
+          [
+            4016,
+            0
+          ],
+          [
+            29979,
+            1
+          ]
+        ],
+        "pulseVideoBytes": [
+          23935,
+          33734,
+          3385,
+          42368
+        ],
+        "visible": 149,
+        "mismatches": 0,
+        "audio": true,
+        "pictures": 120,
+        "rebuffers": 0,
+        "waitMs": 0,
+        "endMs": 40000,
+        "overlapSeconds": [],
+        "videoSeconds": 40,
+        "audioChunks": 50,
+        "continuousRanges": true
+      },
+      "dash-dips": {
+        "passed": true,
+        "failed": [],
+        "requestStartMs": [
+          [
+            345,
+            1
+          ],
+          [
+            1284,
+            0
+          ],
+          [
+            19745,
+            1
+          ]
+        ],
+        "notificationPositionMs": [
+          [
+            0,
+            1
+          ],
+          [
+            4018,
+            0
+          ],
+          [
+            25987,
+            1
+          ]
+        ],
+        "samplePositionMs": [
+          [
+            0,
+            1
+          ],
+          [
+            4018,
+            0
+          ],
+          [
+            26092,
+            1
+          ]
+        ],
+        "pulseVideoBytes": [
+          5120,
+          28672,
+          14710,
+          26624
+        ],
+        "visible": 149,
+        "mismatches": 0,
+        "audio": true,
+        "pictures": 123,
+        "rebuffers": 0,
+        "waitMs": 0,
+        "endMs": 40000,
+        "overlapSeconds": [],
+        "videoSeconds": 40,
+        "audioChunks": 50,
+        "continuousRanges": true
+      },
+      "hls-dips": {
+        "passed": true,
+        "failed": [],
+        "requestStartMs": [
+          [
+            322,
+            1
+          ],
+          [
+            1247,
+            0
+          ],
+          [
+            18793,
+            1
+          ]
+        ],
+        "notificationPositionMs": [
+          [
+            0,
+            1
+          ],
+          [
+            3969,
+            0
+          ],
+          [
+            27982,
+            1
+          ]
+        ],
+        "samplePositionMs": [
+          [
+            0,
+            1
+          ],
+          [
+            4074,
+            0
+          ],
+          [
+            28197,
+            1
+          ]
+        ],
+        "pulseVideoBytes": [
+          4096,
+          0,
+          26998,
+          19456
+        ],
+        "visible": 154,
+        "mismatches": 0,
+        "audio": true,
+        "pictures": 122,
+        "rebuffers": 0,
+        "waitMs": 0,
+        "endMs": 40078,
+        "overlapSeconds": [],
+        "videoSeconds": 40,
+        "audioChunks": 50,
+        "continuousRanges": true
+      }
+    }
+  },
+  "selected": {
+    "hls-outage": "stffix",
+    "hls-rebounds": "stffix",
+    "dash-rebounds": "stffix",
+    "dash-dips": "stffix",
+    "hls-dips": "stffix"
+  },
+  "pending": []
+}

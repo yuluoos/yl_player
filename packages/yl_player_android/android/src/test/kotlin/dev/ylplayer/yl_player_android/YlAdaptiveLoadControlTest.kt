@@ -12,6 +12,17 @@ class YlAdaptiveLoadControlTest {
         targetBufferBytes = 24 * MIB,
     )
 
+    @Test fun honorVodReserveRequiresMeasuredFirmwareAndAutomaticLimits() {
+        val honor = "HONOR/STF-AL00/HWSTF:9/HUAWEISTF-AL00/9.1.0.225C00:user/release-keys"
+        val managed = YlAdaptiveVodReserve.MANAGED_RETRY
+        assertTrue(coordinateManagedVod(false, honor, managed, false))
+        assertFalse(coordinateManagedVod(false, honor.replace("225C00", "226C00"), managed, false))
+        assertFalse(coordinateManagedVod(false, honor, managed, true))
+        for (reserve in YlAdaptiveVodReserve.entries.filterNot { it == managed }) {
+            assertFalse(coordinateManagedVod(false, honor, reserve, false))
+        }
+    }
+
     @Test fun coordinatedVodRequiresQualifiedDeviceAndDefaultManagedReserve() {
         val oppo = YlAndroidDecodeProfiles.FIRMWARE
         val managed = YlAdaptiveVodReserve.MANAGED_RETRY

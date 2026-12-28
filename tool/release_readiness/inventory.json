@@ -5652,9 +5652,9 @@
       "sha256": "fe46b55cf396b2b630c89367c3fb4584c4ad50022004b7c6d42d8c5098aa2325",
       "kind": "report"
     },
-    "android-oppo-hls-default-retry-1228": {
-      "path": "docs/superpowers/reports/2026-12-28-android-oppo-hls-default-retry.md",
-      "sha256": "2cd9f67421d086f678898175cdbf0e2140aa47b1fbd86cd6cb4a2884f2c8be71",
+    "android-honor-abr-1228": {
+      "path": "docs/superpowers/reports/2026-12-28-android-honor-abr.md",
+      "sha256": "0755484faf0998d1ddb04f5347c6be57e808d6b0f17e633eb294721ab0bf29f1",
       "kind": "report"
     }
   },
@@ -5684,10 +5684,10 @@
         "android-mitv-abr-handoff-1226",
         "android-mitv-abr-drain-1226",
         "android-mitv-abr-reserve-1226",
-        "android-oppo-hls-default-retry-1228"
+        "android-honor-abr-1228"
       ],
       "acceptance": null,
-      "nextAction": "verify-remaining-android-device-profiles"
+      "nextAction": "verify-android-abr-capable-tier-coverage"
     },
     {
       "requirement": "CAP-ABR",
