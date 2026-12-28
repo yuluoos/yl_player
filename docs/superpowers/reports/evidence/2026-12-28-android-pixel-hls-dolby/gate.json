@@ -1,0 +1,12 @@
+{
+  "case": "hls-rebounds",
+  "reference": "c8932f4610e1047de514cf463e9450e9d10ae7a2137132f81c00e6cda1b1f53e",
+  "media": "2e1659eb044a13c794f59371f477fb9bd7dedce4d7d8e908e0b3413381e9f999",
+  "master": "564c9019acd76d1231faa452478d978fe66adfe122729608f4c6d06ea022647c",
+  "forbidden": [
+    "dv5.m3u8",
+    "dv8.m3u8"
+  ],
+  "baseline": "17fde56743f9ff32bb0feb2c4d16f90d2fd6e306e9360db8a9a66f1edfce8d65",
+  "rule": "Existing automatic oscillation criteria plus no Dolby playlist requests. HEVC Main10 PQ high-low-high. No Dolby decoding claim."
+}

@@ -1,0 +1,170 @@
+{
+  "captureSha256": "e56e7e2fb6fa7c6b92e99071c5a45d96e0c30e677f2ebedb4b35957ccdc838d8",
+  "playback": {
+    "dvbase": {
+      "passed": false,
+      "failed": [
+        "probe",
+        "selection",
+        "requests",
+        "notifications",
+        "samples",
+        "incompatibleVariant"
+      ],
+      "requestStartMs": [
+        [
+          280,
+          1
+        ],
+        [
+          5504,
+          0
+        ],
+        [
+          11567,
+          1
+        ],
+        [
+          13076,
+          0
+        ],
+        [
+          17026,
+          1
+        ],
+        [
+          19521,
+          0
+        ],
+        [
+          20487,
+          1
+        ]
+      ],
+      "notificationPositionMs": [
+        [
+          0,
+          1
+        ],
+        [
+          5953,
+          null
+        ],
+        [
+          20966,
+          1
+        ],
+        [
+          21966,
+          null
+        ],
+        [
+          23966,
+          1
+        ]
+      ],
+      "samplePositionMs": [
+        [
+          0,
+          1
+        ],
+        [
+          6086,
+          null
+        ],
+        [
+          21188,
+          1
+        ],
+        [
+          21966,
+          null
+        ],
+        [
+          23966,
+          1
+        ]
+      ],
+      "pulseVideoBytes": [
+        74225,
+        89132,
+        79041,
+        87537
+      ],
+      "visible": 156,
+      "mismatches": 68,
+      "audio": true,
+      "pictures": 123,
+      "rebuffers": 0,
+      "waitMs": 0,
+      "endMs": 40099,
+      "dolbyRequests": 1,
+      "dolbyPlaylists": [
+        "dv8.m3u8"
+      ]
+    },
+    "dvrelease": {
+      "passed": true,
+      "failed": [],
+      "requestStartMs": [
+        [
+          299,
+          1
+        ],
+        [
+          1337,
+          0
+        ],
+        [
+          26743,
+          1
+        ]
+      ],
+      "notificationPositionMs": [
+        [
+          0,
+          1
+        ],
+        [
+          3929,
+          0
+        ],
+        [
+          35942,
+          1
+        ]
+      ],
+      "samplePositionMs": [
+        [
+          0,
+          1
+        ],
+        [
+          3929,
+          0
+        ],
+        [
+          35942,
+          1
+        ]
+      ],
+      "pulseVideoBytes": [
+        42481,
+        38174,
+        38155,
+        36318
+      ],
+      "visible": 156,
+      "mismatches": 0,
+      "audio": true,
+      "pictures": 119,
+      "rebuffers": 0,
+      "waitMs": 0,
+      "endMs": 40076,
+      "dolbyRequests": 0,
+      "dolbyPlaylists": []
+    }
+  },
+  "nativePassed": 3,
+  "unitPassed": 4
+}

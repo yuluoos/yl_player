@@ -1,0 +1,311 @@
+{
+  "base": "64620cbbcc61b27d653f7704dbed0b36d92a55e1",
+  "observationsSha256": "ffb1ed9b7edfb818b1107cf703dfba9a3c3ded0fccca0c5bf037cd8c4aa60316",
+  "sourceSha256": {
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlHlsVideoRange.kt": "4451197696b7ca777fb62796244f6b08cf977892241845d8ade69f77abfeec6c",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMediaSourceFactory.kt": "7f0a34a4b01aba3890a7356abe3e9e81cbc3239e211b35295154e8e3d92c3cc7",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlOutputRenderersFactory.kt": "3ab166b9bd2c8381a76d48612728e2254bf19a836ee2fc14d5a2f6aacf31557b",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlFixedVideoTrackSelector.kt": "8a888b1ec35de14ef27838ccf0753f09d49141543f79f51062f54437ee316ba5",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3Core.kt": "e278bec523c5c6267f74d4cf6c30c7f16053333b92ba6f5ab00b20cc81dfe4ee",
+    "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlHlsVideoRangeTest.kt": "13833e8991ace210ae7a56b3ce630a55961bbf518c729586f8de27eb0504568c",
+    "packages/yl_player_android/android/src/androidTest/kotlin/dev/ylplayer/yl_player_android/YlHlsDolbyInstrumentedTest.kt": "2d19a23963501bb9e8e4100098045e4197fb72362b90cbbaad64ace319c791fd",
+    "tool/playback_network/android_abr_oscillation.py": "a3c7c3c4133c1dd7cf54f247444307eb3531abd1c940ca85812d3ed414782570",
+    "tool/playback_network/network_profile.py": "3705700d22ab7484d180f6bcd22f30e7429ff9de6ec5e8fc9394d946d49fe639",
+    "tool/playback_network/android_abr_oscillation.json": "37b0d2642a509c892da0bacd3193bc8fa9a4f90966460da9823f1ca52fd93981",
+    "docs/superpowers/reports/evidence/2026-12-28-android-pixel-hls-dolby/gate.json": "fd4e780ed9358abbf6eb302ab1580d250d44c475370cb72882958f8c5a2b1643",
+    "docs/superpowers/reports/evidence/2026-12-28-android-pixel-hls-dolby/verify.py": "9f2afcf08201c179ad14bdbe0b5986f7bffbb16c35b6921d63a86c8114bd82c7",
+    "docs/superpowers/reports/evidence/2026-12-28-android-pixel-hls-dolby/fixture.py": "fdd8b74292246d935a42cc8d5a781f3379203f8fb2930c465d851d77d282a4b1",
+    "docs/superpowers/reports/evidence/2026-12-28-android-pixel-hls-dolby/media.sha256": "2e1659eb044a13c794f59371f477fb9bd7dedce4d7d8e908e0b3413381e9f999",
+    "docs/superpowers/reports/evidence/2026-12-28-android-pixel-hls-dolby/master.m3u8": "564c9019acd76d1231faa452478d978fe66adfe122729608f4c6d06ea022647c",
+    "docs/superpowers/reports/evidence/2026-12-28-android-pixel-abr/capture.json": "acd4abbf90ac8488778cdcac0bec9f49e7ae158bdba8da2e6f1604a3fe4f2e8a",
+    "docs/superpowers/reports/evidence/2026-12-26-android-mitv-abr-oscillation/oscillation.dart.template": "1ca5452d77090d439a917704eafbb87523fc7b59f5fcb1296ce2d4eae3d751ec"
+  },
+  "unitTests": [
+    "dolbyUnsupportedSupplementNeverFallsBackToBaseCodec()",
+    "dolbyVariableAndCodecFamilyAreResolvedWithoutExplicitRange()",
+    "dolbyMalformedAndAmbiguousAlternatesAreExcludedWithoutLosingClearVideo()",
+    "dolbyBrandsAndSignallingRemainSeparateWithinOneProfile()"
+  ],
+  "native": {
+    "dvred": {
+      "apk": "a7c131ed66491b98dcc4b874289e17f59c64109b8532c1c53bf18123788d63b5",
+      "source": "69230fd37ffefbc477c55cf539fc591f2e3b4c3e738e895dd553d943ae361f0c",
+      "absentBefore": true,
+      "absentAfter": true,
+      "tests": [
+        "plainPqExcludesDirectAndSupplementalDolby",
+        "supplementalProfileEightDoesNotAdmitPlainPqOrAnotherBaseLayer",
+        "profileFiveKeepsOtherLevelsButNotProfileEightOrSeven"
+      ],
+      "codes": [
+        1,
+        -2,
+        1,
+        -2,
+        1,
+        -2
+      ],
+      "errors": [
+        "java.lang.AssertionError: expected:<[v0.m3u8, v3.m3u8]> but was:<[v0.m3u8, v1.m3u8, v2.m3u8, v3.m3u8]>",
+        "java.lang.AssertionError: expected:<[v0.m3u8, v3.m3u8]> but was:<[v0.m3u8, v1.m3u8, v2.m3u8, v3.m3u8, v4.m3u8]>",
+        "java.lang.AssertionError: expected:<[v0.m3u8, v2.m3u8]> but was:<[v0.m3u8, v1.m3u8, v2.m3u8, v3.m3u8, v4.m3u8]>"
+      ]
+    },
+    "dvgreen": {
+      "apk": "f7cd300a5617935e86c27d0c25fa93f56dc89c29e9b59e6aa1503fba482aaf2f",
+      "source": "9acc4727e5ac202ad191f2aec6305bd6ea5bfb88c81659fa7a26d5a47a43440c",
+      "absentBefore": true,
+      "absentAfter": true,
+      "tests": [
+        "plainPqExcludesDirectAndSupplementalDolby",
+        "supplementalProfileEightDoesNotAdmitPlainPqOrAnotherBaseLayer",
+        "profileFiveKeepsOtherLevelsButNotProfileEightOrSeven"
+      ],
+      "codes": [
+        1,
+        -2,
+        1,
+        -2,
+        1,
+        -2
+      ],
+      "errors": [
+        "java.lang.ExceptionInInitializerError",
+        "java.lang.NoClassDefFoundError: dev.ylplayer.yl_player_android.YlHlsVideoRangeKt",
+        "java.lang.NoClassDefFoundError: dev.ylplayer.yl_player_android.YlHlsVideoRangeKt"
+      ],
+      "cause": "java.util.regex.PatternSyntaxException: Syntax error in regexp pattern near index 21"
+    },
+    "dvparsed": {
+      "apk": "afd4d072c6bd1d205cb8b7a71db765cabdfd7e88713ca4010018648e19622fa9",
+      "source": "4451197696b7ca777fb62796244f6b08cf977892241845d8ade69f77abfeec6c",
+      "absentBefore": true,
+      "absentAfter": true,
+      "tests": [
+        "plainPqExcludesDirectAndSupplementalDolby",
+        "supplementalProfileEightDoesNotAdmitPlainPqOrAnotherBaseLayer",
+        "profileFiveKeepsOtherLevelsButNotProfileEightOrSeven"
+      ],
+      "codes": [
+        1,
+        0,
+        1,
+        0,
+        1,
+        0
+      ],
+      "errors": []
+    }
+  },
+  "packages": {
+    "dvbase": {
+      "receipt": {
+        "sha": "17fde56743f9ff32bb0feb2c4d16f90d2fd6e306e9360db8a9a66f1edfce8d65",
+        "absentBefore": true,
+        "model": "Pixel 6 Pro",
+        "firmware": "CP1A.260405.005",
+        "api": "36",
+        "cases": {
+          "hls-rebounds": {
+            "passed": false,
+            "failed": [
+              "probe",
+              "selection",
+              "requests",
+              "notifications",
+              "samples",
+              "incompatibleVariant"
+            ],
+            "requestStartMs": [
+              [
+                280,
+                1
+              ],
+              [
+                5504,
+                0
+              ],
+              [
+                11567,
+                1
+              ],
+              [
+                13076,
+                0
+              ],
+              [
+                17026,
+                1
+              ],
+              [
+                19521,
+                0
+              ],
+              [
+                20487,
+                1
+              ]
+            ],
+            "notificationPositionMs": [
+              [
+                0,
+                1
+              ],
+              [
+                5953,
+                null
+              ],
+              [
+                20966,
+                1
+              ],
+              [
+                21966,
+                null
+              ],
+              [
+                23966,
+                1
+              ]
+            ],
+            "samplePositionMs": [
+              [
+                0,
+                1
+              ],
+              [
+                6086,
+                null
+              ],
+              [
+                21188,
+                1
+              ],
+              [
+                21966,
+                null
+              ],
+              [
+                23966,
+                1
+              ]
+            ],
+            "pulseVideoBytes": [
+              74225,
+              89132,
+              79041,
+              87537
+            ],
+            "visible": 156,
+            "mismatches": 68,
+            "audio": true,
+            "pictures": 123,
+            "rebuffers": 0,
+            "waitMs": 0,
+            "endMs": 40099,
+            "dolbyRequests": 1
+          }
+        },
+        "memTotalKiB": 11827592,
+        "fingerprint": "google/raven/raven:16/CP1A.260405.005/15001963:user/release-keys",
+        "abi": "arm64-v8a",
+        "abr-hls-65405-rebounds": false,
+        "absentAfter": true
+      },
+      "apk": "17fde56743f9ff32bb0feb2c4d16f90d2fd6e306e9360db8a9a66f1edfce8d65",
+      "dex": {
+        "classes.dex": "a80378df5ed19468ddd8397333ab62f271782049ec5e1bfaab01cec839456864"
+      },
+      "libraries": {
+        "lib/arm64-v8a/libapp.so": "27105af912c8178bedfa809423f29e9fc8ab2a9f54ef103c09944fe653b46485",
+        "lib/arm64-v8a/libflutter.so": "897269cb58e4ae58e67be458235a15180eee37dd8a0fd648bfc095798bf1a005",
+        "lib/arm64-v8a/libyl_player_ffmpeg.so": "5b8e095c8cfa5b563885767acbdfc1af1f6059f57ed4ee5de70586b0da43fb2a"
+      }
+    },
+    "dvrelease": {
+      "receipt": {
+        "sha": "8a4b4c89dc4c874dae1307ccd7e008e049e3075de9be4eb25cf5a39b76c85e13",
+        "absentBefore": true,
+        "model": "Pixel 6 Pro",
+        "firmware": "CP1A.260405.005",
+        "api": "36",
+        "cases": {
+          "hls-rebounds": {
+            "passed": true,
+            "failed": [],
+            "requestStartMs": [
+              [
+                299,
+                1
+              ],
+              [
+                1337,
+                0
+              ],
+              [
+                26743,
+                1
+              ]
+            ],
+            "notificationPositionMs": [
+              [
+                0,
+                1
+              ],
+              [
+                3929,
+                0
+              ],
+              [
+                35942,
+                1
+              ]
+            ],
+            "samplePositionMs": [
+              [
+                0,
+                1
+              ],
+              [
+                3929,
+                0
+              ],
+              [
+                35942,
+                1
+              ]
+            ],
+            "pulseVideoBytes": [
+              42481,
+              38174,
+              38155,
+              36318
+            ],
+            "visible": 156,
+            "mismatches": 0,
+            "audio": true,
+            "pictures": 119,
+            "rebuffers": 0,
+            "waitMs": 0,
+            "endMs": 40076,
+            "dolbyRequests": 0
+          }
+        },
+        "memTotalKiB": 11827592,
+        "fingerprint": "google/raven/raven:16/CP1A.260405.005/15001963:user/release-keys",
+        "abi": "arm64-v8a",
+        "abr-hls-50241-rebounds": true,
+        "absentAfter": true
+      },
+      "apk": "8a4b4c89dc4c874dae1307ccd7e008e049e3075de9be4eb25cf5a39b76c85e13",
+      "dex": {
+        "classes.dex": "acbef9197f2422d418d2538ef93aaac55162f6c6a4bac36c029eb39744a2b4e1"
+      },
+      "libraries": {
+        "lib/arm64-v8a/libapp.so": "27105af912c8178bedfa809423f29e9fc8ab2a9f54ef103c09944fe653b46485",
+        "lib/arm64-v8a/libflutter.so": "897269cb58e4ae58e67be458235a15180eee37dd8a0fd648bfc095798bf1a005",
+        "lib/arm64-v8a/libyl_player_ffmpeg.so": "5b8e095c8cfa5b563885767acbdfc1af1f6059f57ed4ee5de70586b0da43fb2a"
+      }
+    }
+  }
+}
