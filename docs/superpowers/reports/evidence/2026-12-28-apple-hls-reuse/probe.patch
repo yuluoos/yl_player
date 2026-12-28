@@ -1,0 +1,22 @@
+--- a/packages/yl_player/example/ios/Runner/AppDelegate.swift
++++ b/packages/yl_player/example/ios/Runner/AppDelegate.swift
+@@ -9,2 +9,3 @@
+   ) -> Bool {
++    UIApplication.shared.isIdleTimerDisabled = true
+     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
+@@ -14,2 +15,15 @@
+     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
++    if let registrar = engineBridge.pluginRegistry.registrar(forPlugin: "VodInterruptionProbe") {
++      let channel = FlutterMethodChannel(name: "vod/interruption", binaryMessenger: registrar.messenger())
++      channel.setMethodCallHandler { call, result in
++        let name = call.method == "suspend" ? UIApplication.didEnterBackgroundNotification : UIApplication.willEnterForegroundNotification
++        NotificationCenter.default.post(name: name, object: UIApplication.shared)
++        result(nil)
++      }
++    }
++    for name in [UIApplication.didEnterBackgroundNotification, UIApplication.willEnterForegroundNotification, UIApplication.didReceiveMemoryWarningNotification] {
++      _ = NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { event in
++        print("LIFE " + event.name.rawValue)
++      }
++    }
+ #if DEBUG

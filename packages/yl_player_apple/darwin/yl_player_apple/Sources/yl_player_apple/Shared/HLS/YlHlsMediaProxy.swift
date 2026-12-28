@@ -82,12 +82,11 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
     // join and the remaining connections belong to finishProxyResponse.
     var readers: [NWConnection]
     var joinable = false
-    // Only the live, bounded prefix of an opted-in audio GET can catch
-    // up a second reader after headers. Called under the proxy lock.
+    // A second reader can only catch up while a bounded, immutable
+    // prefix is still in flight. Called under the proxy lock.
     var canJoin: Bool {
       #if os(iOS)
-      if alternateAudio, responseStarted, !upstreamFinished, readers.count == 1,
-         streamingPrefix != nil { return true }
+      if responseStarted, !upstreamFinished, readers.count == 1, streamingPrefix != nil { return true }
       #endif
       return joinable
     }
@@ -107,6 +106,8 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
     #if os(iOS)
     var streamingPrefix: FragmentPrefix?
     var awaitingAudioReader = false
+    var lowVideo = false
+    var continuingLowVideo = false
     var highStarted: TimeInterval?
     var pacedRefill = false
 
@@ -271,7 +272,8 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
 
   // Called under lock before the downstream connection is closed.
   private func savePrefix(_ record: TaskRecord, now: TimeInterval) {
-    guard let prefix = record.streamingPrefix, prefix.fragment.data.count == record.delivered else { return }
+    guard let prefix = record.streamingPrefix, !prefix.fragment.data.isEmpty,
+          prefix.fragment.data.count < prefix.fragment.length else { return }
     let track: Track = record.alternateAudio ? .audio : .video
     // AVPlayer can wait almost six seconds before reopening alternate
     // audio across a rendition switch. This bounds retention, not retries.
@@ -288,6 +290,16 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
   }
 
   private var interruptedVideoKey: String?
+  private var slowLowRecoveryAt: TimeInterval?
+
+  // If two suffix retries already failed on the preceding outage, give
+  // the second retry of a nearby interruption one more base interval.
+  // Keep this independent of the loss signals used for rendition choice.
+  static func lowSuffixGrace(configuration: YlNetworkConfiguration, delay: Int64,
+                             lastRecovery: TimeInterval?, now: TimeInterval) -> Int64 {
+    guard let lastRecovery, (0..<audioRecoveryWindow).contains(now - lastRecovery) else { return 0 }
+    return min(500, configuration.baseRetryDelayMs, max(0, configuration.maxRetryDelayMs - delay))
+  }
   private var highReserve: (time: TimeInterval, seconds: TimeInterval)?
   private var slowHighEnd: TimeInterval?
   private var lastAudioEnd: TimeInterval?
@@ -524,7 +536,7 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
   }
 
   func proxyURL(for destination: URL, credentialsStripped: Bool = false, alternateAudio: Bool = false,
-                highVideo: Bool = false) throws -> URL {
+                highVideo: Bool = false, lowVideo: Bool = false) throws -> URL {
     guard let scheme = destination.scheme?.lowercased(),
           (scheme == "http" || scheme == "https"),
           destination.host?.isEmpty == false else {
@@ -552,8 +564,9 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
     if credentialsStripped { flags.append(URLQueryItem(name: "credentialsStripped", value: "1")) }
     if resumeVod && alternateAudio { flags.append(URLQueryItem(name: "audio", value: "1")) }
     #if os(iOS)
-    if resumeVod, highVideo, !alternateAudio, destination.pathExtension.lowercased() == "m4s" {
-      flags.append(URLQueryItem(name: "high", value: "1"))
+    if resumeVod, !alternateAudio, destination.pathExtension.lowercased() == "m4s" {
+      if highVideo { flags.append(URLQueryItem(name: "high", value: "1")) }
+      else if lowVideo, immutableVideo { flags.append(URLQueryItem(name: "low", value: "1")) }
     }
     #endif
     if !flags.isEmpty { components.queryItems = flags }
@@ -740,6 +753,8 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
       )
       record.alternateAudio = audio
       #if os(iOS)
+      record.lowVideo = fullRead && !audio && !stripped && immutableVideo &&
+        flags?.contains(URLQueryItem(name: "low", value: "1")) == true
       record.restartingVideo = fullRead && !audio && interruptedVideoKey == resourceKey &&
         Self.recoveringVideo(lastLoss: lastVodLoss, now: ProcessInfo.processInfo.systemUptime)
       let track: Track = audio ? .audio : .video
@@ -835,12 +850,17 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
         // completed response. A new reader ends this extra wait immediately.
         let now = ProcessInfo.processInfo.systemUptime
         if record.canAwaitAudioReader,
-           let origin = task.originalRequest?.url.flatMap({ YlRequestOrigin(url: $0) }),
-           let loss = self.videoRecoveryTimeLocked(for: origin), (0..<3).contains(now - loss),
+           let url = task.originalRequest?.url, let origin = YlRequestOrigin(url: url),
            let reserve = self.audioReserve, let scheduled = Int64(exactly: (delay * 1_000).rounded()) {
+          // A simultaneous video suffix retry need not publish a video
+          // loss. Let the second unanswered audio retry join independently
+          // only for an opted-in origin with a deep playback reserve.
+          let recentLoss = self.videoRecoveryTimeLocked(for: origin).map { (0..<3).contains(now - $0) } ?? false
+          let audioOnly = self.immutableAudio && !record.credentialsStripped && record.redirectCount == 0 &&
+            self.headerPolicy.isSourceOrigin(url) && reserve.seconds - (now - reserve.time) >= 6
           let wait = Self.audioJoinMs(configuration: self.configuration, scheduledMs: scheduled,
             reserve: reserve.seconds, age: now - reserve.time)
-          if wait > 0 {
+          if wait > 0, recentLoss || audioOnly {
             record.awaitingAudioReader = true
             #if DEBUG
             self.diagnosticCounters["audioJoinWaits", default: 0] += 1
@@ -942,6 +962,13 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
       if let task, let record = taskRecords[task.taskIdentifier] {
         record.readers.removeAll { $0 === connection }
         guard record.readers.isEmpty else { return nil }
+        #if os(iOS)
+        // The player can retire its last reader during suffix backoff.
+        // Keep the bounded partial prefix for a matching full reopen.
+        if record.continuingLowVideo, record.attempts > 0 {
+          savePrefix(record, now: ProcessInfo.processInfo.systemUptime)
+        }
+        #endif
         #if DEBUG
         diagnosticCounters["closedWithActiveTask", default: 0] += 1
         #endif
@@ -987,6 +1014,14 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
     if record.responseStarted || record.pendingFragment != nil {
       // Check the exact remaining interval before appending or forwarding.
       guard record.resume?.accepts(response, offset: record.resumeOffset) == true else {
+        #if os(iOS)
+        lock.withLock {
+          if record.lowVideo, record.streamingPrefix != nil {
+            record.streamingPrefix = nil
+            releaseTransfer(record)
+          }
+        }
+        #endif
         record.resume = nil
         completionHandler(.cancel)
         return
@@ -1009,14 +1044,25 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
       #endif
       record.resume = YlFragmentResume(initial: response, immutableTrack: track)
       #if os(iOS)
-      // Stream normally. Starting a suffix retry here races AVPlayer's
-      // own full reopen, so let that reopen drive the upstream request.
+      // Keep an interrupted low rendition on its original connection.
+      // Closing it while switching down makes AVPlayer discard the first
+      // completed suffix and reopen the same segment again. High video
+      // and audio still let the player choose whether to reopen.
       if let resume = record.resume, resume.ifRange == nil {
         record.resume = nil
         if configuration.maxRetries > 0,
            let fragment = PendingFragment(response: response, audio: record.alternateAudio, scope: trafficScope) {
           lock.withLock {
             guard !cancelled, taskRecords[dataTask.taskIdentifier] === record, claimTransfer(record) else { return }
+            // During an existing video outage the player may already be
+            // switching renditions. Preserve its reopen and ABR signal.
+            if record.lowVideo, let url = response.url, let origin = YlRequestOrigin(url: url) {
+              let loss = videoRecoveryTimeLocked(for: origin)
+              if loss.map({ ProcessInfo.processInfo.systemUptime - $0 >= Self.audioRecoveryWindow }) ?? true {
+                record.continuingLowVideo = true
+                record.resume = resume
+              }
+            }
             record.streamingPrefix = FragmentPrefix(key: record.resourceKey, fragment: fragment,
                                                     resume: resume, range: record.range)
           }
@@ -1255,6 +1301,10 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
         slowHighEnd = error == nil && record.attempts == 0 && record.redirectCount == 0 &&
           record.httpStatus == 200 && now - start >= 1 ? now : nil
       }
+      if error == nil, record.continuingLowVideo, record.attempts > 0,
+         let resume = record.resume, resume.length == record.delivered {
+        slowLowRecoveryAt = record.attempts >= 3 ? ProcessInfo.processInfo.systemUptime : nil
+      }
       if error == nil, record.restartingVideo, record.httpStatus == 200,
          interruptedVideoKey == record.resourceKey {
         interruptedVideoKey = nil
@@ -1271,7 +1321,9 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
            record.delivered > 0, record.resume == nil, YlManagedRequestPolicy.isTransient(error) {
           let now = ProcessInfo.processInfo.systemUptime
           #if os(iOS)
-          savePrefix(record, now: now)
+          if let prefix = record.streamingPrefix, prefix.fragment.data.count == record.delivered {
+            savePrefix(record, now: now)
+          }
           #endif
           if record.alternateAudio {
             noteAudioInterruption(record, now: now)
@@ -1373,8 +1425,14 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
     }
     // Video has already waited through both backoffs. An audio reopen
     // can still arrive at the switch, so keep its bounded join window.
-    let grace = record.joinable && record.attempts == 2
+    var grace = record.joinable && record.attempts == 2
       ? Self.reopenGrace(configuration: configuration, delay: delay, audio: record.alternateAudio) : 0
+    #if os(iOS)
+    if record.continuingLowVideo, record.attempts == 2 {
+      grace = Self.lowSuffixGrace(configuration: configuration, delay: delay,
+        lastRecovery: slowLowRecoveryAt, now: ProcessInfo.processInfo.systemUptime)
+    }
+    #endif
     schedule(next, after: TimeInterval(delay + grace) / 1_000)
     return true
   }

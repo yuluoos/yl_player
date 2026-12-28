@@ -755,18 +755,27 @@ final class YlAppleSessionCoordinator: NSObject {
     try slot.current.activate()
   }
 
+  #if os(iOS)
+  var canKeepPausedVod: Bool { slot.current === avBackend && avBackend.canKeepPausedVod }
+
+  func pauseForBriefBackground() -> Bool {
+    guard canKeepPausedVod, avBackend.playbackIntent else { return false }
+    cancelForDeactivation()
+    do {
+      try avBackend.pause()
+      return true
+    } catch {
+      return false
+    }
+  }
+  #endif
+
   func deactivate() {
-    invalidateDashRecovery()
-    capsCoordinator.cancelCurrent()
-    restorationGeneration &+= 1
-    activeRestorationGeneration = nil
-    cancelDeferredRestorationCommands()
-    commandCoordinator.cancelCurrent()
-    openCoordinator.cancelCurrent()
+    cancelForDeactivation()
     slot.current.deactivate()
   }
 
-  func handleMemoryWarning() {
+  private func cancelForDeactivation() {
     invalidateDashRecovery()
     capsCoordinator.cancelCurrent()
     restorationGeneration &+= 1
@@ -774,6 +783,10 @@ final class YlAppleSessionCoordinator: NSObject {
     cancelDeferredRestorationCommands()
     commandCoordinator.cancelCurrent()
     openCoordinator.cancelCurrent()
+  }
+
+  func handleMemoryWarning() {
+    cancelForDeactivation()
     if let fallback = slot.current as? YlFallbackBackend {
       fallback.handleMemoryWarning()
     } else {

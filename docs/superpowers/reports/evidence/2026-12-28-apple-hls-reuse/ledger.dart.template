@@ -1,0 +1,221 @@
+import 'dart:io';
+import 'dart:convert';
+import 'package:flutter/widgets.dart';
+import 'package:yl_player/yl_player.dart';
+
+import 'dart:async';
+import 'package:flutter/services.dart' show MethodChannel, rootBundle;
+
+final writes = <Map<String, Object?>>[];
+int bytesWritten = 0;
+
+Future<Uri> localOrigin(String mode, int speed) async {
+  final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 49381);
+  final clock = Stopwatch();
+  const modified = 'Mon, 15 Jun 2026 12:00:00 GMT';
+  final pulse = mode == 'long' || mode == 'burst' || mode == 'pulse' || mode == 'skew';
+  final repeat = !['tail','weak','shift','clock','clean'].contains(mode);
+  final weak = mode != 'clean';
+  final breaks = switch (mode) {
+    'early' || 'offset' => [9500, 17250, 41500, 49250],
+    'cycle' || 'late' => [11000, 19000, 43000, 51000],
+    'long' || 'burst' => <int>[],
+    'pulse' => [29000, 37000],
+    'skew' => [27500, 35250],
+    'tail' || 'clean' => <int>[],
+    'clock' => [12350,19350],
+    'shift' => [9500,17250],
+    _ => [11000,19000],
+  };
+  int? firstFailure;
+  int now() => clock.elapsedMilliseconds;
+  bool offline() => breaks.any((t) => now() >= t && now() < t + (mode == 'long' ? 1900 : 1200));
+  bool slow() => pulse ? now() >= 25000 && now() < 42000 : weak &&
+      ((now() >= 7000 && now() < 24000) || (repeat && mode != 'steady' && now() >= 39000 && now() < 56000));
+  var next = 0;
+  server.listen((req) async {
+    if (!clock.isRunning) clock.start();
+    final start = now();
+    final name = req.uri.path.substring(1);
+    if (mode == 'tail' && breaks.isEmpty && name == 'network-period-7/chunk-2-00005.m4s') {
+      breaks.addAll([now(), now() + 7000]);
+    }
+    var outcome = 'complete';
+    var sent = 0, offset = 0, status = 0;
+    final response = req.response;
+    final condition = req.headers.value('if-range');
+    final range = req.headers.value('range');
+    final row = <String, Object?>{
+      "asset":name,"startMs":start,"endMs":start,"status":0,"outcome":"pending",
+      "rangeStart":0,"ifRange":condition,"bodyBytesWritten":0,"profile":mode,
+    };
+    writes.add(row);
+    Socket? sock;
+    try {
+      if (offline()) { outcome = 'disconnected'; return; }
+      if (pulse && name == 'network-period-5/chunk-1-00001.m4s') {
+        firstFailure ??= now();
+        if (now() - firstFailure! < 180) { outcome = 'headerless'; return; }
+      }
+      final path = name.replaceFirstMapped(RegExp(r'^network-period-1([0-9])/'), (m) => 'network-period-${m[1]}/');
+      final buf = await rootBundle.load('assets/vod/$path');
+      var data = buf.buffer.asUint8List(buf.offsetInBytes, buf.lengthInBytes);
+      if (repeat && name.startsWith('direct-') && name != 'direct-master.m3u8') {
+        final list = utf8.decode(data);
+        final body = list.substring(list.indexOf('#EXT-X-MAP'), list.indexOf('#EXT-X-ENDLIST'));
+        final copy = body.replaceAll('network-period-', 'network-period-1');
+        data = utf8.encode(list.replaceFirst('#EXT-X-ENDLIST',
+            '#EXT-X-DISCONTINUITY\n${copy}#EXT-X-ENDLIST'));
+      }
+      final match = RegExp(r'^bytes=(\d+)-(\d*)$').firstMatch(range ?? '');
+      final ranged = match != null && (condition == null || condition == modified);
+      if (ranged) offset = int.parse(match[1]!);
+      final end = ranged && match[2]!.isNotEmpty ? int.parse(match[2]!) + 1 : data.length;
+      await Future<void>.delayed(Duration(milliseconds: name == 'direct-master.m3u8' ? 300 : (slow() ? 120 : 40)));
+      if (offline()) { outcome = 'disconnected'; return; }
+      status = ranged ? 206 : 200;
+      final type = name.endsWith('.m3u8') ? 'application/vnd.apple.mpegurl' : 'video/mp4';
+      sock = await response.detachSocket(writeHeaders: false);
+      sock.setOption(SocketOption.tcpNoDelay, true);
+      sock.write('HTTP/1.1 $status ${ranged ? "Partial Content" : "OK"}\r\n'
+          'Content-Type: $type\r\nContent-Length: ${end-offset}\r\n'
+          'Date: ${HttpDate.format(DateTime.now().toUtc())}\r\n'
+          'Cache-Control: no-store\r\nAccept-Ranges: bytes\r\nConnection: close\r\n');
+      if (mode == 'dated') sock.write('Last-Modified: $modified\r\n');
+      if (ranged) sock.write('Content-Range: bytes $offset-${end-1}/${data.length}\r\n');
+      sock.write('\r\n');
+      await sock.flush();
+      while (offset + sent < end && req.method == 'GET') {
+        if ((mode == 'long' || mode == 'burst') && ((breaks.isEmpty && name == 'network-period-11/chunk-0-00003.m4s' && sent >= 10240) ||
+            (breaks.length == 1 && name == 'network-period-12/chunk-0-00001.m4s' && sent >= 1024))) {
+          breaks.add(now());
+          outcome = 'disconnected';
+          break;
+        }
+        final size = (end - offset - sent).clamp(0, slow() ? 1024 : 4096);
+        final us = clock.elapsedMicroseconds;
+        next = (next > us ? next : us) + (size * 1000000 ~/ (slow() ? speed : 500000));
+        await Future<void>.delayed(Duration(microseconds: next - us));
+        if (offline()) { outcome = 'disconnected'; break; }
+        sock.add(data.sublist(offset + sent, offset + sent + size));
+        bytesWritten += size;
+        sent += size;
+        row['status'] = status;
+        row['rangeStart'] = offset;
+        row['bodyBytesWritten'] = sent;
+        row['endMs'] = now();
+        await sock.flush();
+      }
+    } catch (e) {
+      outcome = 'client_io_error';
+    } finally {
+      row['outcome'] = outcome;
+      stdout.writeln('REQ ${jsonEncode({"asset":name,"startMs":start,"endMs":now(),"status":status,"outcome":outcome,"rangeStart":offset,"ifRange":condition,"bodyBytesWritten":sent,"profile":mode})}');
+      try {
+        sock ??= await response.detachSocket(writeHeaders: false);
+        await sock.close();
+      } catch (_) { sock?.destroy(); }
+    }
+  });
+  return Uri.parse('http://127.0.0.1:${server.port}/direct-master.m3u8');
+}
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final env = Platform.environment;
+  final profile = File('${Directory.systemTemp.path}/ylprofile.txt');
+  final settings = (await profile.readAsString()).trim().split('x');
+  final url = await localOrigin(settings.first, int.parse(settings.last));
+  final player = await YlPlayerController.create(
+    options: const YlPlayerOptions(audioPolicy: YlAudioPolicy.appManaged),
+  );
+  await player.setVolume(0);
+  runApp(
+    Directionality(
+      textDirection: TextDirection.ltr,
+      child: YlPlayerView(controller: player),
+    ),
+  );
+  await WidgetsBinding.instance.endOfFrame;
+  final timer = Stopwatch()..start();
+  void log(String event) {
+    final s = player.state;
+    stdout.writeln(
+      jsonEncode({
+        'event': event, 'wall': DateTime.now().microsecondsSinceEpoch,
+        't': timer.elapsedMilliseconds,
+        's': s.status.name,
+        'p': s.timeline.position.inMilliseconds,
+        'b': s.timeline.bufferedPosition.inMilliseconds,
+        'w': s.videoGeometry?.encodedSize.width,
+        'n': s.metrics.rebufferCount,
+        'ms': s.metrics.rebufferDuration?.inMilliseconds,
+        'frame': player.isCurrentFramePresented,
+        'error': s.failure?.code,
+      }),
+    );
+  }
+
+  if (settings.first == 'early' || settings.first == 'late') {
+    final early = settings.first == 'early';
+    const channel = MethodChannel('vod/interruption');
+    Timer(Duration(milliseconds: early ? 5004 : 31928), () async {
+      log('suspend');
+      await channel.invokeMethod<void>('suspend');
+      await Future<void>.delayed(Duration(milliseconds: early ? 360 : 680));
+      log('resume');
+      await channel.invokeMethod<void>('resume');
+    });
+  }
+  final sub = player.states.listen((_) => log('state'));
+  int code = 1;
+  try {
+    final session = await player.load(
+      YlNetworkSource(
+        url,
+        format: url.path.endsWith('.mpd')
+            ? YlMediaFormat.dash
+            : YlMediaFormat.hls,
+        intent: YlStreamIntent.onDemand,
+        networkPolicy: true
+            ? const YlNetworkPolicy.platformDefault()
+            : const YlNetworkPolicy.managed(),
+      ),
+      options: YlLoadOptions(
+        bufferStrategy: env['BUF'] == 'low'
+            ? const YlBufferStrategy.lowLatency()
+            : const YlBufferStrategy.automatic(),
+      ),
+    );
+    log('loaded');
+    await session.ready.timeout(const Duration(seconds: 15));
+    log('ready');
+    await session.setPlaybackSpeed(1.25);
+    await session.play();
+    await session.firstFrame.timeout(const Duration(seconds: 15));
+    log('first');
+    final end = timer.elapsedMilliseconds + 95000;
+    while (timer.elapsedMilliseconds < end &&
+        player.state.failure == null &&
+        player.state.status != YlPlaybackStatus.completed) {
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      log('point');
+    }
+    log('end');
+    if (player.state.failure == null) code = 0;
+  } catch (e) {
+    log(e.runtimeType.toString());
+  } finally {
+    await sub.cancel();
+    await player.dispose();
+    for (final row in writes) {
+      if (row["outcome"] == "pending" && row["bodyBytesWritten"] != 0) {
+        stdout.writeln('REQ ${jsonEncode(row)}');
+      }
+    }
+    stdout.writeln('TOTAL $bytesWritten');
+    await stdout.flush();
+    await Future<void>.delayed(const Duration(milliseconds: 120));
+    exit(code);
+  }
+}

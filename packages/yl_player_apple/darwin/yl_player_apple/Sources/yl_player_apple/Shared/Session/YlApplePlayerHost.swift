@@ -394,6 +394,9 @@ final class YlApplePlayerHost: ApplePlayerHostApi {
         self.resumePlayback = false
         self.interruptedAirPlayRoute = nil
         self.reducer.stop()
+        #if os(iOS)
+        self.pausedVodAt = nil
+        #endif
         self.coordinator.stop()
         self.refreshAirPlayState()
         completion(.success(()))
@@ -421,7 +424,18 @@ final class YlApplePlayerHost: ApplePlayerHostApi {
   func setExternalPlaybackActive(_ active: Bool) {
     coordinator.setExternalPlaybackActive(active)
   }
-  func suspend() {
+  #if os(iOS)
+  private static let backgroundGrace: TimeInterval = 1
+  private var pausedVodAt: Date?
+
+  private func releasePausedVod() {
+    guard pausedVodAt != nil else { return }
+    pausedVodAt = nil
+    coordinator.deactivate()
+  }
+  #endif
+
+  func suspend(briefBackground: Bool = false) {
     guard !disposed, !suspended else { return }
     restoreOnResume = coordinator.isActive
     cancelLiveModeCommands()
@@ -430,7 +444,20 @@ final class YlApplePlayerHost: ApplePlayerHostApi {
     restoring = false
     stagedSnapshot = nil
     resumePlayback = coordinator.currentPlaybackIntent
+    #if os(iOS)
+    if briefBackground, resumePlayback, coordinator.pauseForBriefBackground() {
+      let start = Date()
+      pausedVodAt = start
+      DispatchQueue.main.asyncAfter(deadline: .now() + Self.backgroundGrace) { [weak self] in
+        guard let self, !self.disposed, self.suspended, self.pausedVodAt == start else { return }
+        self.releasePausedVod()
+      }
+    } else {
+      coordinator.deactivate()
+    }
+    #else
     coordinator.deactivate()
+    #endif
     reducer.projectPaused()
     refreshAirPlayState()
   }
@@ -440,6 +467,9 @@ final class YlApplePlayerHost: ApplePlayerHostApi {
     restorationVersion &+= 1
     restoring = false
     stagedSnapshot = nil
+    #if os(iOS)
+    pausedVodAt = nil
+    #endif
     coordinator.handleMemoryWarning()
     reducer.projectPaused()
   }
@@ -450,6 +480,16 @@ final class YlApplePlayerHost: ApplePlayerHostApi {
   }
   func resume() {
     guard suspended, !disposed else { return }
+    #if os(iOS)
+    // The OS may have frozen our timer in the background. Check elapsed
+    // time and item health before taking the ordinary active-play path.
+    if let start = pausedVodAt {
+      if !(0..<Self.backgroundGrace).contains(Date().timeIntervalSince(start)) || !coordinator.canKeepPausedVod {
+        releasePausedVod()
+      }
+      pausedVodAt = nil
+    }
+    #endif
     suspended = false
     let shouldRestore = restoreOnResume
     restoreOnResume = false

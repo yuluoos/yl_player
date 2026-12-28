@@ -205,6 +205,7 @@ final class YlHlsResourceLoader: NSObject, AVAssetResourceLoaderDelegate {
 
   private let opaqueRetention: YlManagedBufferLedger.OpaqueHlsRetention?
   private let isDash: Bool
+  let isDirectVod: Bool
   let videoConstraints: YlAppleVideoConstraints
   let fixedTrackId: String?
   private let virtualNamespace = UUID().uuidString.lowercased()
@@ -228,7 +229,7 @@ final class YlHlsResourceLoader: NSObject, AVAssetResourceLoaderDelegate {
   #if os(iOS)
   // Keep the high size after the first variant request clears the
   // opening hint. The refill policy follows the displayed picture.
-  private var refillVideo: (url: URL, size: CGSize)?
+  private var refillVideo: (url: URL, size: CGSize, low: URL)?
   var refillVideoSize: CGSize? { stateLock.withLock { refillVideo?.size } }
   var canPaceHighVideo: Bool {
     mediaProxy.canPaceHighVideo(at: ProcessInfo.processInfo.systemUptime)
@@ -278,6 +279,7 @@ final class YlHlsResourceLoader: NSObject, AVAssetResourceLoaderDelegate {
     self.trafficScope = trafficScope
     trafficScope?.recordNetworkBytes(0)
     self.isDash = isDash
+    self.isDirectVod = resumeVod
     self.videoConstraints = videoConstraints
     self.fixedTrackId = fixedTrackId
     self.opaqueRetention = opaqueRetention
@@ -652,7 +654,7 @@ final class YlHlsResourceLoader: NSObject, AVAssetResourceLoaderDelegate {
              let url = URL(string: pair.lowURI, relativeTo: originURL)?.absoluteURL {
             openingVideo = (url, pair.lowSize)
             if !audio.isEmpty, let high = URL(string: pair.highURI, relativeTo: originURL)?.absoluteURL, high != url {
-              refillVideo = (high, pair.highSize)
+              refillVideo = (high, pair.highSize, url)
             }
           }
           #endif
@@ -1101,9 +1103,11 @@ extension YlHlsResourceLoader: URLSessionDataDelegate, URLSessionTaskDelegate {
       }
       let audio = stateLock.withLock { alternateAudioPlaylists.contains(record.cacheKey) }
       #if os(iOS)
-      let high = !audio && stateLock.withLock { refillVideo?.url.absoluteString == record.cacheKey }
+      let pair = stateLock.withLock { refillVideo }
+      let high = !audio && pair?.url.absoluteString == record.cacheKey
+      let low = !audio && pair?.low.absoluteString == record.cacheKey
       #else
-      let high = false
+      let high = false, low = false
       #endif
       let rewritten = try YlHlsManifestRewriter.rewrite(
         data: record.manifestData,
@@ -1111,7 +1115,7 @@ extension YlHlsResourceLoader: URLSessionDataDelegate, URLSessionTaskDelegate {
         credentialsStripped: record.credentialsStripped,
         mediaURL: { [mediaProxy] in
           try mediaProxy.proxyURL(for: $0, credentialsStripped: record.credentialsStripped,
-            alternateAudio: audio, highVideo: high)
+            alternateAudio: audio, highVideo: high, lowVideo: low)
         }
       )
       let response = record.response

@@ -887,6 +887,21 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
     retained.loader.cancelAll()
   }
 
+  #if os(iOS)
+  // A short interruption can keep the current decoder and loaded ranges.
+  // Only the direct, clear VOD route may skip a new manifest preflight.
+  var canKeepPausedVod: Bool {
+    guard active, !stopped, !disposed, firstFrameSent, currentError == nil,
+          pendingUserSeek == nil, pendingRuntimeResume == nil,
+          let source = lastSource, source.intent == .onDemand, source.kind == .network,
+          !source.hasHeaders, !source.airPlay, source.drm == nil, !sourceIsLive,
+          isAdaptiveHls, hlsResourceLoader?.isDirectVod == true, dashVideoCatalog == nil,
+          let item = player.currentItem, item.status == .readyToPlay, item.duration.isNumeric,
+          item.duration.seconds > 0, status != "completed", status != "error" else { return false }
+    return true
+  }
+  #endif
+
   func deactivate() {
     deactivate(retainingHlsForReplacement: false)
   }
@@ -1082,8 +1097,10 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
         target = min(PlayerConfiguration.smoothBufferSeconds,
           max(target, readWindow) * max(1, Double(desiredRate)))
         #if os(iOS)
-        let limitAudio = hlsResourceLoader?.recoveryPeak != nil && qualityConstraint == .unconstrained &&
-          videoSelection.fixedTrackId == nil && YlAvPlayerStatePolicy.limitAudioRefill(rate: desiredRate,
+        let automaticAudio = hlsResourceLoader?.recoveryPeak != nil && qualityConstraint == .unconstrained &&
+          videoSelection.fixedTrackId == nil && desiredRate > 1 && desiredRate <= 1.5 &&
+          hlsResourceLoader?.hasAlternateAudio == true
+        let limitAudio = automaticAudio && YlAvPlayerStatePolicy.limitAudioRefill(rate: desiredRate,
             lastLoss: hlsResourceLoader?.alternateAudioRecoveryTime, now: ProcessInfo.processInfo.systemUptime)
         #else
         let limitAudio = false
@@ -1096,8 +1113,10 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
           let highWithAudio = checkAhead && (publishedHighFrame || canPaceHighVideo(size: item.presentationSize))
           let slowHighRead = checkAhead &&
             hlsResourceLoader?.noteHighReserve(seconds: highWithAudio ? ahead / Double(desiredRate) : 0) == true
-          if checkAhead, limitAudio {
-            hlsResourceLoader?.noteAudioReserve(seconds: ahead / Double(desiredRate))
+          // An audio retry can outlive the video recovery window. Report
+          // playable time independently, without changing the refill target.
+          if checkAhead, let loader = hlsResourceLoader, loader.hasAlternateAudio {
+            loader.noteAudioReserve(seconds: automaticAudio ? ahead / Double(desiredRate) : 0)
           }
           #else
           let highWithAudio = false, slowHighRead = false

@@ -208,6 +208,16 @@ selection, constrained selection, or the managed DASH program backend. Publicati
 of new video frames is measured separately from physical audio/video continuity;
 release acceptance remains subject to the release ledger.
 
+## iOS HLS VOD and brief background transitions
+
+When the app enters the background during playback, the player pauses.
+For a ready, finite, direct HLS VOD item that has presented a frame, iOS can
+reuse the item on return in under one second. This preserves buffered media
+and avoids fetching the master playlist again. Pending seeks, custom request
+headers, DRM, AirPlay, live streams and DASH are excluded. Expiry, memory
+pressure or an unhealthy item trigger normal teardown and restoration.
+A user pause during the interruption still takes precedence.
+
 ## iOS HLS video recovery on immutable origins
 
 By default, the HLS proxy only creates a suffix request for an interrupted
@@ -244,11 +254,18 @@ The video limit is 64 KiB for up to six seconds after interruption. Alternate
 audio has a separate limit of 16 KiB for up to eight seconds because AVPlayer
 can reopen audio later during a switch.
 
-The proxy requests the missing bytes only when the player reopens the same
-segment for a full read. Client offsets take precedence. The server must
-advertise byte ranges and return an exact 206 suffix with its length. If the
-server sends a full 200 response, the proxy discards the prefix. Completed
-responses are never cached by this mechanism.
+The proxy normally requests the missing bytes when the player reopens the
+same segment for a full read. On compatible small two-rendition AVC playlists
+with separate audio, an interrupted low rendition can also finish on the
+original connection within the retry budget. This applies when no recent
+video recovery was in progress at the start of the response. If a low
+segment needed three or more retries to finish, the second suffix retry of
+another interruption in the next 12 seconds can wait up to one additional
+base interval (at most 500 ms within the configured retry delay cap).
+Client offsets take precedence. The server must advertise byte ranges
+and return an exact 206 suffix with its length. A full 200 response cannot
+be appended to a published prefix. Completed responses are never cached
+by this mechanism.
 
 ## iOS HLS alternate audio retries
 
@@ -261,16 +278,20 @@ recent measurement of at least three seconds of continuous playback buffer.
 It releases the retry when a matching reader arrives, the buffer runs low,
 or the measurement expires. This can delay audio prefetch if no reader joins.
 Sharing an unanswered full GET works independently of the immutable origin
-lists. For an opted-in immutable audio origin, the same wait can apply to
-a pending suffix retry on a full reopen. The proxy needs an unpublished
-prefix and one reader. A matching full GET can then receive the prefix and
-the validated suffix together. A later GET after completion goes upstream.
+lists during video recovery. For an opted-in immutable audio origin with
+at least six seconds of continuous playback reserve, a second unanswered
+retry may wait even without a recent video loss. On these origins, the
+same wait can apply to a pending suffix retry on a full reopen. The proxy
+needs an unpublished prefix and one reader. A matching full GET can then
+receive the prefix and the validated suffix together. A later GET after
+completion goes upstream.
 
-For an opted-in immutable audio origin, one additional reader can also join
-a running full GET after headers. The proxy sends that reader the in-flight
-prefix already held for recovery (at most 16 KiB), then forwards the remaining
-chunks to both readers. URL, range and credential handling must match. The
-last chunk closes this join window before delivery.
+For an opted-in immutable audio or video origin, one additional reader can
+also join a running full GET after headers. The proxy sends that reader the
+in-flight prefix already held for recovery (up to the per-track limits
+above), then forwards the remaining chunks to both readers. URL, range and
+credential handling must match. The last chunk closes this join window
+before delivery.
 
 On compatible small two-rendition AVC playlists with separate audio, automatic
 playback above 1× and up to 1.5× can reduce speculative downloads once the high

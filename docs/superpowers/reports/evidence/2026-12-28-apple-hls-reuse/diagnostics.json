@@ -1,0 +1,1896 @@
+{
+ "diag24-i-earlyx46000-368": [
+  {
+   "ms": 0,
+   "action": "AUDIO",
+   "asset": "network-period-0/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 2422,
+   "action": "AUDIO",
+   "asset": "network-period-1/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 2847,
+   "action": "AUDIO",
+   "asset": "network-period-2/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 3243,
+   "action": "AUDIO",
+   "asset": "network-period-3/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 3693,
+   "action": "AUDIO",
+   "asset": "network-period-4/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 4382,
+   "action": "AUDIO",
+   "asset": "network-period-5/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 9341,
+   "action": "RETRY",
+   "asset": "network-period-6/chunk-1-00002.m4s",
+   "attempt": 1,
+   "readers": 1,
+   "eligible": false,
+   "reserveAgeMs": 158,
+   "reserveMs": 10400
+  },
+  {
+   "ms": 9341,
+   "action": "RETRY",
+   "asset": "network-period-6/chunk-2-00004.m4s",
+   "attempt": 1,
+   "readers": 1,
+   "eligible": false,
+   "reserveAgeMs": 159,
+   "reserveMs": 10400
+  },
+  {
+   "ms": 13979,
+   "action": "AUDIO",
+   "asset": "network-period-6/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 16231,
+   "action": "RETRY",
+   "asset": "network-period-7/chunk-2-00003.m4s",
+   "attempt": 1,
+   "readers": 1,
+   "eligible": false,
+   "reserveAgeMs": 48,
+   "reserveMs": 5000
+  },
+  {
+   "ms": 16338,
+   "action": "RETRY",
+   "asset": "network-period-6/init-0.m4s",
+   "attempt": 1,
+   "readers": 1,
+   "eligible": false,
+   "reserveAgeMs": 155,
+   "reserveMs": 5000
+  },
+  {
+   "ms": 16338,
+   "action": "RETRY",
+   "asset": "network-period-6/chunk-0-00002.m4s",
+   "attempt": 1,
+   "readers": 1,
+   "eligible": false,
+   "reserveAgeMs": 155,
+   "reserveMs": 5000
+  },
+  {
+   "ms": 17358,
+   "action": "RETRY",
+   "asset": "network-period-6/init-0.m4s",
+   "attempt": 2,
+   "readers": 1,
+   "eligible": false,
+   "reserveAgeMs": 175,
+   "reserveMs": 4000
+  },
+  {
+   "ms": 17358,
+   "action": "RETRY",
+   "asset": "network-period-6/chunk-0-00002.m4s",
+   "attempt": 2,
+   "readers": 1,
+   "eligible": false,
+   "reserveAgeMs": 175,
+   "reserveMs": 4000
+  },
+  {
+   "ms": 17581,
+   "action": "JOIN",
+   "asset": "network-period-7/chunk-2-00003.m4s",
+   "attempt": 2,
+   "wasWaiting": false
+  },
+  {
+   "ms": 17783,
+   "action": "RETRY",
+   "asset": "network-period-7/chunk-2-00003.m4s",
+   "attempt": 2,
+   "readers": 2,
+   "eligible": false,
+   "reserveAgeMs": 200,
+   "reserveMs": 3600
+  },
+  {
+   "ms": 18771,
+   "action": "AUDIO",
+   "asset": "network-period-7/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 20913,
+   "action": "AUDIO",
+   "asset": "network-period-8/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 23579,
+   "action": "AUDIO",
+   "asset": "network-period-9/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 26781,
+   "action": "AUDIO",
+   "asset": "network-period-10/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 28170,
+   "action": "AUDIO",
+   "asset": "network-period-11/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 28581,
+   "action": "AUDIO",
+   "asset": "network-period-12/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 34396,
+   "action": "AUDIO",
+   "asset": "network-period-13/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 34807,
+   "action": "AUDIO",
+   "asset": "network-period-14/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 40798,
+   "action": "AUDIO",
+   "asset": "network-period-15/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 41331,
+   "action": "RETRY",
+   "asset": "network-period-16/init-1.m4s",
+   "attempt": 1,
+   "readers": 1,
+   "eligible": false,
+   "reserveAgeMs": 148,
+   "reserveMs": 9591
+  },
+  {
+   "ms": 41332,
+   "action": "RETRY",
+   "asset": "network-period-16/chunk-1-00001.m4s",
+   "attempt": 1,
+   "readers": 1,
+   "eligible": false,
+   "reserveAgeMs": 149,
+   "reserveMs": 9591
+  },
+  {
+   "ms": 41332,
+   "action": "RETRY",
+   "asset": "network-period-15/chunk-2-00005.m4s",
+   "attempt": 1,
+   "readers": 1,
+   "eligible": false,
+   "reserveAgeMs": 149,
+   "reserveMs": 9591
+  },
+  {
+   "ms": 45526,
+   "action": "JOIN",
+   "asset": "network-period-16/chunk-1-00003.m4s",
+   "attempt": 0,
+   "wasWaiting": false
+  },
+  {
+   "ms": 45980,
+   "action": "AUDIO",
+   "asset": "network-period-16/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 48235,
+   "action": "RETRY",
+   "asset": "network-period-16/chunk-1-00004.m4s",
+   "attempt": 1,
+   "readers": 1,
+   "eligible": false,
+   "reserveAgeMs": 52,
+   "reserveMs": 5000
+  },
+  {
+   "ms": 48235,
+   "action": "RETRY",
+   "asset": "network-period-17/chunk-2-00003.m4s",
+   "attempt": 1,
+   "readers": 1,
+   "eligible": false,
+   "reserveAgeMs": 52,
+   "reserveMs": 5000
+  },
+  {
+   "ms": 49316,
+   "action": "RETRY",
+   "asset": "network-period-16/chunk-1-00004.m4s",
+   "attempt": 2,
+   "readers": 1,
+   "eligible": false,
+   "reserveAgeMs": 132,
+   "reserveMs": 4000
+  },
+  {
+   "ms": 49589,
+   "action": "JOIN",
+   "asset": "network-period-17/chunk-2-00003.m4s",
+   "attempt": 2,
+   "wasWaiting": false
+  },
+  {
+   "ms": 49783,
+   "action": "RETRY",
+   "asset": "network-period-17/chunk-2-00003.m4s",
+   "attempt": 2,
+   "readers": 2,
+   "eligible": false,
+   "reserveAgeMs": 200,
+   "reserveMs": 3600
+  },
+  {
+   "ms": 50823,
+   "action": "AUDIO",
+   "asset": "network-period-17/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 52891,
+   "action": "AUDIO",
+   "asset": "network-period-18/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 56942,
+   "action": "AUDIO",
+   "asset": "network-period-19/chunk-2-00005.m4s"
+  }
+ ],
+ "diag24-i-offsetx46000-369": [
+  {
+   "ms": 0,
+   "action": "AUDIO",
+   "asset": "network-period-0/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 2419,
+   "action": "AUDIO",
+   "asset": "network-period-1/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 2833,
+   "action": "AUDIO",
+   "asset": "network-period-2/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 3217,
+   "action": "AUDIO",
+   "asset": "network-period-3/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 3632,
+   "action": "AUDIO",
+   "asset": "network-period-4/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 4067,
+   "action": "AUDIO",
+   "asset": "network-period-5/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 8947,
+   "action": "RETRY",
+   "asset": "network-period-6/chunk-2-00003.m4s",
+   "attempt": 1,
+   "readers": 1,
+   "eligible": false,
+   "reserveAgeMs": 141,
+   "reserveMs": 10400
+  },
+  {
+   "ms": 8947,
+   "action": "RETRY",
+   "asset": "network-period-6/chunk-1-00002.m4s",
+   "attempt": 1,
+   "readers": 1,
+   "eligible": false,
+   "reserveAgeMs": 142,
+   "reserveMs": 10400
+  },
+  {
+   "ms": 9966,
+   "action": "RETRY",
+   "asset": "network-period-6/chunk-1-00002.m4s",
+   "attempt": 2,
+   "readers": 1,
+   "eligible": false,
+   "reserveAgeMs": 160,
+   "reserveMs": 9400
+  },
+  {
+   "ms": 10416,
+   "action": "JOIN",
+   "asset": "network-period-6/chunk-2-00003.m4s",
+   "attempt": 2,
+   "wasWaiting": false
+  },
+  {
+   "ms": 10545,
+   "action": "RETRY",
+   "asset": "network-period-6/chunk-2-00003.m4s",
+   "attempt": 2,
+   "readers": 2,
+   "eligible": false,
+   "reserveAgeMs": 140,
+   "reserveMs": 8800
+  },
+  {
+   "ms": 13599,
+   "action": "AUDIO",
+   "asset": "network-period-6/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 16532,
+   "action": "RETRY",
+   "asset": "network-period-7/chunk-2-00004.m4s",
+   "attempt": 1,
+   "readers": 1,
+   "eligible": false,
+   "reserveAgeMs": 126,
+   "reserveMs": 6800
+  },
+  {
+   "ms": 17187,
+   "action": "RETRY",
+   "asset": "network-period-7/chunk-0-00003.m4s",
+   "attempt": 1,
+   "readers": 1,
+   "eligible": false,
+   "reserveAgeMs": 182,
+   "reserveMs": 6200
+  },
+  {
+   "ms": 18007,
+   "action": "JOIN",
+   "asset": "network-period-7/chunk-2-00004.m4s",
+   "attempt": 2,
+   "wasWaiting": false
+  },
+  {
+   "ms": 18077,
+   "action": "RETRY",
+   "asset": "network-period-7/chunk-2-00004.m4s",
+   "attempt": 2,
+   "readers": 2,
+   "eligible": false,
+   "reserveAgeMs": 71,
+   "reserveMs": 5989
+  },
+  {
+   "ms": 18592,
+   "action": "AUDIO",
+   "asset": "network-period-7/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 20657,
+   "action": "AUDIO",
+   "asset": "network-period-8/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 23203,
+   "action": "AUDIO",
+   "asset": "network-period-9/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 26405,
+   "action": "AUDIO",
+   "asset": "network-period-10/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 27979,
+   "action": "AUDIO",
+   "asset": "network-period-11/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 28366,
+   "action": "AUDIO",
+   "asset": "network-period-12/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 34014,
+   "action": "AUDIO",
+   "asset": "network-period-13/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 34426,
+   "action": "AUDIO",
+   "asset": "network-period-14/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 40406,
+   "action": "RETRY",
+   "asset": "network-period-15/chunk-0-00004.m4s",
+   "attempt": 1,
+   "readers": 1,
+   "eligible": false,
+   "reserveAgeMs": 200,
+   "reserveMs": 9389
+  },
+  {
+   "ms": 41406,
+   "action": "RETRY",
+   "asset": "network-period-15/chunk-2-00004.m4s",
+   "attempt": 1,
+   "readers": 1,
+   "eligible": false,
+   "reserveAgeMs": 200,
+   "reserveMs": 8389
+  },
+  {
+   "ms": 41480,
+   "action": "RETRY",
+   "asset": "network-period-15/chunk-0-00004.m4s",
+   "attempt": 2,
+   "readers": 1,
+   "eligible": false,
+   "reserveAgeMs": 74,
+   "reserveMs": 8189
+  },
+  {
+   "ms": 41759,
+   "action": "AUDIO",
+   "asset": "network-period-15/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 43621,
+   "action": "AUDIO",
+   "asset": "network-period-16/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 45593,
+   "action": "AUDIO",
+   "asset": "network-period-17/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 48150,
+   "action": "RETRY",
+   "asset": "network-period-16/chunk-0-00004.m4s",
+   "attempt": 1,
+   "readers": 1,
+   "eligible": false,
+   "reserveAgeMs": 144,
+   "reserveMs": 4800
+  },
+  {
+   "ms": 48581,
+   "action": "JOIN",
+   "asset": "network-period-16/chunk-0-00004.m4s",
+   "attempt": 2,
+   "wasWaiting": false
+  },
+  {
+   "ms": 49206,
+   "action": "RETRY",
+   "asset": "network-period-16/chunk-0-00004.m4s",
+   "attempt": 2,
+   "readers": 2,
+   "eligible": false,
+   "reserveAgeMs": 200,
+   "reserveMs": 3800
+  },
+  {
+   "ms": 49206,
+   "action": "RETRY",
+   "asset": "network-period-18/chunk-2-00004.m4s",
+   "attempt": 1,
+   "readers": 1,
+   "eligible": false,
+   "reserveAgeMs": 200,
+   "reserveMs": 3800
+  },
+  {
+   "ms": 49416,
+   "action": "AUDIO",
+   "asset": "network-period-18/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 51449,
+   "action": "AUDIO",
+   "asset": "network-period-19/chunk-2-00005.m4s"
+  }
+ ],
+ "diag24-i-tailx46000-370": [
+  {
+   "ms": 0,
+   "action": "AUDIO",
+   "asset": "network-period-0/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 2419,
+   "action": "AUDIO",
+   "asset": "network-period-1/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 2849,
+   "action": "AUDIO",
+   "asset": "network-period-2/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 3240,
+   "action": "AUDIO",
+   "asset": "network-period-3/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 3652,
+   "action": "AUDIO",
+   "asset": "network-period-4/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 4116,
+   "action": "AUDIO",
+   "asset": "network-period-5/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 8935,
+   "action": "AUDIO",
+   "asset": "network-period-6/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 10792,
+   "action": "AUDIO",
+   "asset": "network-period-7/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 11336,
+   "action": "RETRY",
+   "asset": "network-period-7/chunk-2-00005.m4s",
+   "attempt": 1,
+   "readers": 1,
+   "eligible": false,
+   "reserveAgeMs": 133,
+   "reserveMs": 8800
+  },
+  {
+   "ms": 11402,
+   "action": "RETRY",
+   "asset": "network-period-6/chunk-1-00003.m4s",
+   "attempt": 1,
+   "readers": 1,
+   "eligible": false,
+   "reserveAgeMs": 200,
+   "reserveMs": 8800
+  },
+  {
+   "ms": 12475,
+   "action": "RETRY",
+   "asset": "network-period-6/chunk-1-00003.m4s",
+   "attempt": 2,
+   "readers": 1,
+   "eligible": false,
+   "reserveAgeMs": 73,
+   "reserveMs": 7600
+  },
+  {
+   "ms": 12946,
+   "action": "RETRY",
+   "asset": "network-period-7/chunk-2-00005.m4s",
+   "attempt": 2,
+   "readers": 1,
+   "eligible": true,
+   "reserveAgeMs": 144,
+   "reserveMs": 7200
+  },
+  {
+   "ms": 12946,
+   "action": "HOLD",
+   "asset": "network-period-7/chunk-2-00005.m4s",
+   "budgetMs": 5000
+  },
+  {
+   "ms": 13809,
+   "action": "JOIN",
+   "asset": "network-period-7/chunk-2-00005.m4s",
+   "attempt": 2,
+   "wasWaiting": true
+  },
+  {
+   "ms": 19350,
+   "action": "RETRY",
+   "asset": "network-period-8/chunk-2-00002.m4s",
+   "attempt": 1,
+   "readers": 1,
+   "eligible": false,
+   "reserveAgeMs": 147,
+   "reserveMs": 4800
+  },
+  {
+   "ms": 19350,
+   "action": "RETRY",
+   "asset": "network-period-7/chunk-0-00004.m4s",
+   "attempt": 1,
+   "readers": 1,
+   "eligible": false,
+   "reserveAgeMs": 148,
+   "reserveMs": 4800
+  },
+  {
+   "ms": 20656,
+   "action": "AUDIO",
+   "asset": "network-period-8/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 23200,
+   "action": "AUDIO",
+   "asset": "network-period-9/chunk-2-00005.m4s"
+  }
+ ],
+ "second24-i-burstx46000-365": [
+  {
+   "ms": 0,
+   "action": "AUDIO",
+   "asset": "network-period-0/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 2416,
+   "action": "AUDIO",
+   "asset": "network-period-1/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 2847,
+   "action": "AUDIO",
+   "asset": "network-period-2/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 3262,
+   "action": "AUDIO",
+   "asset": "network-period-3/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 3670,
+   "action": "AUDIO",
+   "asset": "network-period-4/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 4154,
+   "action": "AUDIO",
+   "asset": "network-period-5/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 5241,
+   "action": "RETRY",
+   "asset": "network-period-5/chunk-1-00001.m4s",
+   "attempt": 1,
+   "readers": 1,
+   "eligible": false,
+   "reserveAgeMs": 41,
+   "reserveMs": 10000
+  },
+  {
+   "ms": 13599,
+   "action": "AUDIO",
+   "asset": "network-period-6/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 16797,
+   "action": "AUDIO",
+   "asset": "network-period-7/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 17227,
+   "action": "AUDIO",
+   "asset": "network-period-8/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 17627,
+   "action": "AUDIO",
+   "asset": "network-period-9/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 21598,
+   "action": "AUDIO",
+   "asset": "network-period-10/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 24797,
+   "action": "AUDIO",
+   "asset": "network-period-11/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 27249,
+   "action": "AUDIO",
+   "asset": "network-period-12/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 27918,
+   "action": "RETRY",
+   "asset": "network-period-11/chunk-0-00003.m4s",
+   "attempt": 1,
+   "readers": 1,
+   "eligible": false,
+   "reserveAgeMs": 11319,
+   "reserveMs": 8191
+  },
+  {
+   "ms": 28407,
+   "action": "AUDIO",
+   "asset": "network-period-12/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 28921,
+   "action": "RETRY",
+   "asset": "network-period-12/chunk-2-00005.m4s",
+   "attempt": 1,
+   "readers": 1,
+   "eligible": false,
+   "reserveAgeMs": 12322,
+   "reserveMs": 8191
+  },
+  {
+   "ms": 28993,
+   "action": "RETRY",
+   "asset": "network-period-11/chunk-0-00003.m4s",
+   "attempt": 2,
+   "readers": 1,
+   "eligible": false,
+   "reserveAgeMs": 12394,
+   "reserveMs": 8191
+  },
+  {
+   "ms": 30633,
+   "action": "AUDIO",
+   "asset": "network-period-13/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 33090,
+   "action": "RETRY",
+   "asset": "network-period-12/chunk-0-00001.m4s",
+   "attempt": 1,
+   "readers": 1,
+   "eligible": false,
+   "reserveAgeMs": 16491,
+   "reserveMs": 8191
+  },
+  {
+   "ms": 34129,
+   "action": "RETRY",
+   "asset": "network-period-12/chunk-0-00001.m4s",
+   "attempt": 2,
+   "readers": 1,
+   "eligible": false,
+   "reserveAgeMs": 17530,
+   "reserveMs": 8191
+  },
+  {
+   "ms": 34130,
+   "action": "RETRY",
+   "asset": "network-period-14/chunk-2-00004.m4s",
+   "attempt": 1,
+   "readers": 1,
+   "eligible": false,
+   "reserveAgeMs": 17530,
+   "reserveMs": 8191
+  },
+  {
+   "ms": 34396,
+   "action": "JOIN",
+   "asset": "network-period-12/chunk-0-00001.m4s",
+   "attempt": 2,
+   "wasWaiting": false
+  },
+  {
+   "ms": 34639,
+   "action": "AUDIO",
+   "asset": "network-period-14/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 36751,
+   "action": "AUDIO",
+   "asset": "network-period-15/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 39197,
+   "action": "AUDIO",
+   "asset": "network-period-16/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 42397,
+   "action": "AUDIO",
+   "asset": "network-period-17/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 47878,
+   "action": "AUDIO",
+   "asset": "network-period-18/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 53208,
+   "action": "AUDIO",
+   "asset": "network-period-19/chunk-2-00005.m4s"
+  }
+ ],
+ "second24-i-offsetx46000-364": [
+  {
+   "ms": 0,
+   "action": "AUDIO",
+   "asset": "network-period-0/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 2422,
+   "action": "AUDIO",
+   "asset": "network-period-1/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 2843,
+   "action": "AUDIO",
+   "asset": "network-period-2/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 3237,
+   "action": "AUDIO",
+   "asset": "network-period-3/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 3645,
+   "action": "AUDIO",
+   "asset": "network-period-4/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 4096,
+   "action": "AUDIO",
+   "asset": "network-period-5/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 8963,
+   "action": "RETRY",
+   "asset": "network-period-6/chunk-1-00002.m4s",
+   "attempt": 1,
+   "readers": 1,
+   "eligible": false,
+   "reserveAgeMs": 158,
+   "reserveMs": 10400
+  },
+  {
+   "ms": 8963,
+   "action": "RETRY",
+   "asset": "network-period-6/chunk-2-00004.m4s",
+   "attempt": 1,
+   "readers": 1,
+   "eligible": false,
+   "reserveAgeMs": 159,
+   "reserveMs": 10400
+  },
+  {
+   "ms": 10005,
+   "action": "RETRY",
+   "asset": "network-period-6/chunk-1-00002.m4s",
+   "attempt": 2,
+   "readers": 1,
+   "eligible": false,
+   "reserveAgeMs": 200,
+   "reserveMs": 9400
+  },
+  {
+   "ms": 10428,
+   "action": "JOIN",
+   "asset": "network-period-6/chunk-2-00004.m4s",
+   "attempt": 2,
+   "wasWaiting": false
+  },
+  {
+   "ms": 10562,
+   "action": "RETRY",
+   "asset": "network-period-6/chunk-2-00004.m4s",
+   "attempt": 2,
+   "readers": 2,
+   "eligible": false,
+   "reserveAgeMs": 157,
+   "reserveMs": 8800
+  },
+  {
+   "ms": 13603,
+   "action": "AUDIO",
+   "asset": "network-period-6/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 16542,
+   "action": "RETRY",
+   "asset": "network-period-7/chunk-2-00004.m4s",
+   "attempt": 1,
+   "readers": 1,
+   "eligible": false,
+   "reserveAgeMs": 137,
+   "reserveMs": 6800
+  },
+  {
+   "ms": 17183,
+   "action": "RETRY",
+   "asset": "network-period-7/chunk-0-00003.m4s",
+   "attempt": 1,
+   "readers": 1,
+   "eligible": false,
+   "reserveAgeMs": 178,
+   "reserveMs": 6200
+  },
+  {
+   "ms": 18014,
+   "action": "JOIN",
+   "asset": "network-period-7/chunk-2-00004.m4s",
+   "attempt": 2,
+   "wasWaiting": false
+  },
+  {
+   "ms": 18077,
+   "action": "RETRY",
+   "asset": "network-period-7/chunk-2-00004.m4s",
+   "attempt": 2,
+   "readers": 2,
+   "eligible": false,
+   "reserveAgeMs": 72,
+   "reserveMs": 5989
+  },
+  {
+   "ms": 18591,
+   "action": "AUDIO",
+   "asset": "network-period-7/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 20734,
+   "action": "AUDIO",
+   "asset": "network-period-8/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 23204,
+   "action": "AUDIO",
+   "asset": "network-period-9/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 26404,
+   "action": "AUDIO",
+   "asset": "network-period-10/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 27986,
+   "action": "AUDIO",
+   "asset": "network-period-11/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 28388,
+   "action": "AUDIO",
+   "asset": "network-period-12/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 34017,
+   "action": "AUDIO",
+   "asset": "network-period-13/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 34423,
+   "action": "AUDIO",
+   "asset": "network-period-14/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 40405,
+   "action": "RETRY",
+   "asset": "network-period-15/chunk-0-00004.m4s",
+   "attempt": 1,
+   "readers": 1,
+   "eligible": false,
+   "reserveAgeMs": 12800,
+   "reserveMs": 8387
+  },
+  {
+   "ms": 41469,
+   "action": "RETRY",
+   "asset": "network-period-15/chunk-0-00004.m4s",
+   "attempt": 2,
+   "readers": 1,
+   "eligible": false,
+   "reserveAgeMs": 13864,
+   "reserveMs": 8387
+  },
+  {
+   "ms": 41469,
+   "action": "RETRY",
+   "asset": "network-period-15/chunk-2-00004.m4s",
+   "attempt": 1,
+   "readers": 1,
+   "eligible": false,
+   "reserveAgeMs": 13864,
+   "reserveMs": 8387
+  },
+  {
+   "ms": 41800,
+   "action": "AUDIO",
+   "asset": "network-period-15/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 43655,
+   "action": "AUDIO",
+   "asset": "network-period-16/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 45630,
+   "action": "AUDIO",
+   "asset": "network-period-17/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 48184,
+   "action": "RETRY",
+   "asset": "network-period-16/chunk-0-00004.m4s",
+   "attempt": 1,
+   "readers": 1,
+   "eligible": false,
+   "reserveAgeMs": 20578,
+   "reserveMs": 8387
+  },
+  {
+   "ms": 48763,
+   "action": "JOIN",
+   "asset": "network-period-16/chunk-0-00004.m4s",
+   "attempt": 2,
+   "wasWaiting": false
+  },
+  {
+   "ms": 49187,
+   "action": "RETRY",
+   "asset": "network-period-18/chunk-2-00004.m4s",
+   "attempt": 1,
+   "readers": 1,
+   "eligible": false,
+   "reserveAgeMs": 21581,
+   "reserveMs": 8387
+  },
+  {
+   "ms": 49206,
+   "action": "RETRY",
+   "asset": "network-period-16/chunk-0-00004.m4s",
+   "attempt": 2,
+   "readers": 2,
+   "eligible": false,
+   "reserveAgeMs": 21600,
+   "reserveMs": 8387
+  },
+  {
+   "ms": 49511,
+   "action": "AUDIO",
+   "asset": "network-period-18/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 51446,
+   "action": "AUDIO",
+   "asset": "network-period-19/chunk-2-00005.m4s"
+  }
+ ],
+ "trial24-i-earlyx46000-363": [
+  {
+   "ms": 0,
+   "action": "AUDIO",
+   "asset": "network-period-0/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 2420,
+   "action": "AUDIO",
+   "asset": "network-period-1/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 2845,
+   "action": "AUDIO",
+   "asset": "network-period-2/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 3250,
+   "action": "AUDIO",
+   "asset": "network-period-3/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 3685,
+   "action": "AUDIO",
+   "asset": "network-period-4/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 4380,
+   "action": "AUDIO",
+   "asset": "network-period-5/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 9335,
+   "action": "RETRY",
+   "asset": "network-period-6/chunk-1-00002.m4s",
+   "attempt": 1,
+   "readers": 1,
+   "eligible": false,
+   "reserveAgeMs": 154,
+   "reserveMs": 10400
+  },
+  {
+   "ms": 9335,
+   "action": "RETRY",
+   "asset": "network-period-6/chunk-2-00003.m4s",
+   "attempt": 1,
+   "readers": 1,
+   "eligible": false,
+   "reserveAgeMs": 155,
+   "reserveMs": 10400
+  },
+  {
+   "ms": 13978,
+   "action": "AUDIO",
+   "asset": "network-period-6/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 16238,
+   "action": "RETRY",
+   "asset": "network-period-7/chunk-2-00003.m4s",
+   "attempt": 1,
+   "readers": 1,
+   "eligible": false,
+   "reserveAgeMs": 58,
+   "reserveMs": 5000
+  },
+  {
+   "ms": 16335,
+   "action": "RETRY",
+   "asset": "network-period-6/init-0.m4s",
+   "attempt": 1,
+   "readers": 1,
+   "eligible": false,
+   "reserveAgeMs": 154,
+   "reserveMs": 5000
+  },
+  {
+   "ms": 16335,
+   "action": "RETRY",
+   "asset": "network-period-6/chunk-0-00002.m4s",
+   "attempt": 1,
+   "readers": 1,
+   "eligible": false,
+   "reserveAgeMs": 154,
+   "reserveMs": 5000
+  },
+  {
+   "ms": 17366,
+   "action": "RETRY",
+   "asset": "network-period-6/chunk-0-00002.m4s",
+   "attempt": 2,
+   "readers": 1,
+   "eligible": false,
+   "reserveAgeMs": 185,
+   "reserveMs": 4000
+  },
+  {
+   "ms": 17366,
+   "action": "RETRY",
+   "asset": "network-period-6/init-0.m4s",
+   "attempt": 2,
+   "readers": 1,
+   "eligible": false,
+   "reserveAgeMs": 185,
+   "reserveMs": 4000
+  },
+  {
+   "ms": 17576,
+   "action": "JOIN",
+   "asset": "network-period-7/chunk-2-00003.m4s",
+   "attempt": 2,
+   "wasWaiting": false
+  },
+  {
+   "ms": 17781,
+   "action": "RETRY",
+   "asset": "network-period-7/chunk-2-00003.m4s",
+   "attempt": 2,
+   "readers": 2,
+   "eligible": false,
+   "reserveAgeMs": 0,
+   "reserveMs": 3400
+  },
+  {
+   "ms": 18785,
+   "action": "AUDIO",
+   "asset": "network-period-7/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 20916,
+   "action": "AUDIO",
+   "asset": "network-period-8/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 23576,
+   "action": "AUDIO",
+   "asset": "network-period-9/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 26778,
+   "action": "AUDIO",
+   "asset": "network-period-10/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 28160,
+   "action": "AUDIO",
+   "asset": "network-period-11/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 28608,
+   "action": "AUDIO",
+   "asset": "network-period-12/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 34394,
+   "action": "AUDIO",
+   "asset": "network-period-13/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 34805,
+   "action": "AUDIO",
+   "asset": "network-period-14/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 40793,
+   "action": "AUDIO",
+   "asset": "network-period-15/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 41338,
+   "action": "RETRY",
+   "asset": "network-period-16/chunk-1-00001.m4s",
+   "attempt": 1,
+   "readers": 1,
+   "eligible": false,
+   "reserveAgeMs": 157,
+   "reserveMs": 9591
+  },
+  {
+   "ms": 41338,
+   "action": "RETRY",
+   "asset": "network-period-16/init-1.m4s",
+   "attempt": 1,
+   "readers": 1,
+   "eligible": false,
+   "reserveAgeMs": 157,
+   "reserveMs": 9591
+  },
+  {
+   "ms": 41338,
+   "action": "RETRY",
+   "asset": "network-period-15/chunk-2-00005.m4s",
+   "attempt": 1,
+   "readers": 1,
+   "eligible": false,
+   "reserveAgeMs": 157,
+   "reserveMs": 9591
+  },
+  {
+   "ms": 45979,
+   "action": "AUDIO",
+   "asset": "network-period-16/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 48234,
+   "action": "RETRY",
+   "asset": "network-period-17/chunk-2-00003.m4s",
+   "attempt": 1,
+   "readers": 1,
+   "eligible": false,
+   "reserveAgeMs": 53,
+   "reserveMs": 5000
+  },
+  {
+   "ms": 48339,
+   "action": "RETRY",
+   "asset": "network-period-16/init-0.m4s",
+   "attempt": 1,
+   "readers": 1,
+   "eligible": false,
+   "reserveAgeMs": 158,
+   "reserveMs": 5000
+  },
+  {
+   "ms": 48339,
+   "action": "RETRY",
+   "asset": "network-period-16/chunk-0-00002.m4s",
+   "attempt": 1,
+   "readers": 1,
+   "eligible": false,
+   "reserveAgeMs": 158,
+   "reserveMs": 5000
+  },
+  {
+   "ms": 49365,
+   "action": "RETRY",
+   "asset": "network-period-16/init-0.m4s",
+   "attempt": 2,
+   "readers": 1,
+   "eligible": false,
+   "reserveAgeMs": 184,
+   "reserveMs": 4000
+  },
+  {
+   "ms": 49366,
+   "action": "RETRY",
+   "asset": "network-period-16/chunk-0-00002.m4s",
+   "attempt": 2,
+   "readers": 1,
+   "eligible": false,
+   "reserveAgeMs": 185,
+   "reserveMs": 4000
+  },
+  {
+   "ms": 49583,
+   "action": "JOIN",
+   "asset": "network-period-17/chunk-2-00003.m4s",
+   "attempt": 2,
+   "wasWaiting": false
+  },
+  {
+   "ms": 49781,
+   "action": "RETRY",
+   "asset": "network-period-17/chunk-2-00003.m4s",
+   "attempt": 2,
+   "readers": 2,
+   "eligible": false,
+   "reserveAgeMs": 200,
+   "reserveMs": 3600
+  },
+  {
+   "ms": 50778,
+   "action": "AUDIO",
+   "asset": "network-period-17/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 52917,
+   "action": "AUDIO",
+   "asset": "network-period-18/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 55579,
+   "action": "AUDIO",
+   "asset": "network-period-19/chunk-2-00005.m4s"
+  }
+ ],
+ "trial24-i-offsetx46000-361": [
+  {
+   "ms": 0,
+   "action": "AUDIO",
+   "asset": "network-period-0/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 2420,
+   "action": "AUDIO",
+   "asset": "network-period-1/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 2862,
+   "action": "AUDIO",
+   "asset": "network-period-2/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 3255,
+   "action": "AUDIO",
+   "asset": "network-period-3/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 3661,
+   "action": "AUDIO",
+   "asset": "network-period-4/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 4105,
+   "action": "AUDIO",
+   "asset": "network-period-5/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 8959,
+   "action": "RETRY",
+   "asset": "network-period-6/chunk-2-00004.m4s",
+   "attempt": 1,
+   "readers": 1,
+   "eligible": false,
+   "reserveAgeMs": 156,
+   "reserveMs": 10400
+  },
+  {
+   "ms": 8960,
+   "action": "RETRY",
+   "asset": "network-period-6/chunk-1-00002.m4s",
+   "attempt": 1,
+   "readers": 1,
+   "eligible": false,
+   "reserveAgeMs": 157,
+   "reserveMs": 10400
+  },
+  {
+   "ms": 9973,
+   "action": "RETRY",
+   "asset": "network-period-6/chunk-1-00002.m4s",
+   "attempt": 2,
+   "readers": 1,
+   "eligible": false,
+   "reserveAgeMs": 170,
+   "reserveMs": 9400
+  },
+  {
+   "ms": 10549,
+   "action": "RETRY",
+   "asset": "network-period-6/chunk-2-00004.m4s",
+   "attempt": 2,
+   "readers": 1,
+   "eligible": true,
+   "reserveAgeMs": 146,
+   "reserveMs": 8800
+  },
+  {
+   "ms": 10549,
+   "action": "HOLD",
+   "asset": "network-period-6/chunk-2-00004.m4s",
+   "budgetMs": 5000
+  },
+  {
+   "ms": 11431,
+   "action": "JOIN",
+   "asset": "network-period-6/chunk-2-00004.m4s",
+   "attempt": 2,
+   "wasWaiting": true
+  },
+  {
+   "ms": 11930,
+   "action": "AUDIO",
+   "asset": "network-period-6/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 16149,
+   "action": "RETRY",
+   "asset": "network-period-7/chunk-0-00003.m4s",
+   "attempt": 1,
+   "readers": 1,
+   "eligible": false,
+   "reserveAgeMs": 146,
+   "reserveMs": 7200
+  },
+  {
+   "ms": 16534,
+   "action": "RETRY",
+   "asset": "network-period-7/chunk-2-00004.m4s",
+   "attempt": 1,
+   "readers": 1,
+   "eligible": false,
+   "reserveAgeMs": 131,
+   "reserveMs": 6800
+  },
+  {
+   "ms": 17203,
+   "action": "RETRY",
+   "asset": "network-period-7/chunk-0-00003.m4s",
+   "attempt": 2,
+   "readers": 1,
+   "eligible": false,
+   "reserveAgeMs": 200,
+   "reserveMs": 6200
+  },
+  {
+   "ms": 17468,
+   "action": "JOIN",
+   "asset": "network-period-7/chunk-0-00003.m4s",
+   "attempt": 2,
+   "wasWaiting": false
+  },
+  {
+   "ms": 18010,
+   "action": "JOIN",
+   "asset": "network-period-7/chunk-2-00004.m4s",
+   "attempt": 2,
+   "wasWaiting": false
+  },
+  {
+   "ms": 18070,
+   "action": "RETRY",
+   "asset": "network-period-7/chunk-2-00004.m4s",
+   "attempt": 2,
+   "readers": 2,
+   "eligible": false,
+   "reserveAgeMs": 67,
+   "reserveMs": 5200
+  },
+  {
+   "ms": 18564,
+   "action": "AUDIO",
+   "asset": "network-period-7/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 20597,
+   "action": "AUDIO",
+   "asset": "network-period-8/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 22450,
+   "action": "AUDIO",
+   "asset": "network-period-9/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 22879,
+   "action": "AUDIO",
+   "asset": "network-period-10/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 23310,
+   "action": "AUDIO",
+   "asset": "network-period-11/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 29385,
+   "action": "AUDIO",
+   "asset": "network-period-12/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 29790,
+   "action": "AUDIO",
+   "asset": "network-period-13/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 35081,
+   "action": "AUDIO",
+   "asset": "network-period-14/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 40417,
+   "action": "AUDIO",
+   "asset": "network-period-15/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 40963,
+   "action": "RETRY",
+   "asset": "network-period-16/chunk-0-00001.m4s",
+   "attempt": 1,
+   "readers": 1,
+   "eligible": false,
+   "reserveAgeMs": 160,
+   "reserveMs": 9591
+  },
+  {
+   "ms": 40964,
+   "action": "RETRY",
+   "asset": "network-period-16/init-0.m4s",
+   "attempt": 1,
+   "readers": 1,
+   "eligible": false,
+   "reserveAgeMs": 160,
+   "reserveMs": 9591
+  },
+  {
+   "ms": 40964,
+   "action": "RETRY",
+   "asset": "network-period-15/chunk-2-00005.m4s",
+   "attempt": 1,
+   "readers": 1,
+   "eligible": false,
+   "reserveAgeMs": 160,
+   "reserveMs": 9591
+  },
+  {
+   "ms": 42003,
+   "action": "RETRY",
+   "asset": "network-period-16/chunk-0-00001.m4s",
+   "attempt": 2,
+   "readers": 1,
+   "eligible": false,
+   "reserveAgeMs": 200,
+   "reserveMs": 8591
+  },
+  {
+   "ms": 42004,
+   "action": "RETRY",
+   "asset": "network-period-16/init-0.m4s",
+   "attempt": 2,
+   "readers": 1,
+   "eligible": false,
+   "reserveAgeMs": 200,
+   "reserveMs": 8591
+  },
+  {
+   "ms": 42577,
+   "action": "RETRY",
+   "asset": "network-period-15/chunk-2-00005.m4s",
+   "attempt": 2,
+   "readers": 1,
+   "eligible": true,
+   "reserveAgeMs": 174,
+   "reserveMs": 7991
+  },
+  {
+   "ms": 42577,
+   "action": "HOLD",
+   "asset": "network-period-15/chunk-2-00005.m4s",
+   "budgetMs": 5000
+  },
+  {
+   "ms": 43417,
+   "action": "JOIN",
+   "asset": "network-period-15/chunk-2-00005.m4s",
+   "attempt": 2,
+   "wasWaiting": true
+  },
+  {
+   "ms": 45599,
+   "action": "AUDIO",
+   "asset": "network-period-16/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 48149,
+   "action": "RETRY",
+   "asset": "network-period-17/chunk-0-00001.m4s",
+   "attempt": 1,
+   "readers": 1,
+   "eligible": false,
+   "reserveAgeMs": 146,
+   "reserveMs": 5600
+  },
+  {
+   "ms": 48535,
+   "action": "RETRY",
+   "asset": "network-period-17/chunk-2-00004.m4s",
+   "attempt": 1,
+   "readers": 1,
+   "eligible": false,
+   "reserveAgeMs": 131,
+   "reserveMs": 5200
+  },
+  {
+   "ms": 49204,
+   "action": "RETRY",
+   "asset": "network-period-17/chunk-0-00001.m4s",
+   "attempt": 2,
+   "readers": 1,
+   "eligible": false,
+   "reserveAgeMs": 200,
+   "reserveMs": 4600
+  },
+  {
+   "ms": 49455,
+   "action": "JOIN",
+   "asset": "network-period-17/chunk-0-00001.m4s",
+   "attempt": 2,
+   "wasWaiting": false
+  },
+  {
+   "ms": 50011,
+   "action": "JOIN",
+   "asset": "network-period-17/chunk-2-00004.m4s",
+   "attempt": 2,
+   "wasWaiting": false
+  },
+  {
+   "ms": 50137,
+   "action": "RETRY",
+   "asset": "network-period-17/chunk-2-00004.m4s",
+   "attempt": 2,
+   "readers": 2,
+   "eligible": false,
+   "reserveAgeMs": 134,
+   "reserveMs": 4400
+  },
+  {
+   "ms": 50563,
+   "action": "AUDIO",
+   "asset": "network-period-17/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 52735,
+   "action": "AUDIO",
+   "asset": "network-period-18/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 54436,
+   "action": "AUDIO",
+   "asset": "network-period-19/chunk-2-00005.m4s"
+  }
+ ],
+ "trial24-i-pulsex46000-362": [
+  {
+   "ms": 0,
+   "action": "AUDIO",
+   "asset": "network-period-0/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 2418,
+   "action": "AUDIO",
+   "asset": "network-period-1/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 2837,
+   "action": "AUDIO",
+   "asset": "network-period-2/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 3249,
+   "action": "AUDIO",
+   "asset": "network-period-3/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 3660,
+   "action": "AUDIO",
+   "asset": "network-period-4/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 4125,
+   "action": "AUDIO",
+   "asset": "network-period-5/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 5202,
+   "action": "RETRY",
+   "asset": "network-period-5/chunk-1-00001.m4s",
+   "attempt": 1,
+   "readers": 1,
+   "eligible": false,
+   "reserveAgeMs": 200,
+   "reserveMs": 10200
+  },
+  {
+   "ms": 13601,
+   "action": "AUDIO",
+   "asset": "network-period-6/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 16800,
+   "action": "AUDIO",
+   "asset": "network-period-7/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 17226,
+   "action": "AUDIO",
+   "asset": "network-period-8/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 17631,
+   "action": "AUDIO",
+   "asset": "network-period-9/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 21601,
+   "action": "AUDIO",
+   "asset": "network-period-10/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 24800,
+   "action": "AUDIO",
+   "asset": "network-period-11/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 27231,
+   "action": "AUDIO",
+   "asset": "network-period-12/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 27892,
+   "action": "RETRY",
+   "asset": "network-period-11/chunk-0-00003.m4s",
+   "attempt": 1,
+   "readers": 1,
+   "eligible": false,
+   "reserveAgeMs": 11290,
+   "reserveMs": 8191
+  },
+  {
+   "ms": 28386,
+   "action": "AUDIO",
+   "asset": "network-period-12/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 28922,
+   "action": "RETRY",
+   "asset": "network-period-12/chunk-2-00005.m4s",
+   "attempt": 1,
+   "readers": 1,
+   "eligible": false,
+   "reserveAgeMs": 12320,
+   "reserveMs": 8191
+  },
+  {
+   "ms": 28923,
+   "action": "RETRY",
+   "asset": "network-period-11/chunk-0-00003.m4s",
+   "attempt": 2,
+   "readers": 1,
+   "eligible": false,
+   "reserveAgeMs": 12320,
+   "reserveMs": 8191
+  },
+  {
+   "ms": 30705,
+   "action": "AUDIO",
+   "asset": "network-period-13/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 32981,
+   "action": "AUDIO",
+   "asset": "network-period-14/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 35912,
+   "action": "RETRY",
+   "asset": "network-period-12/chunk-0-00004.m4s",
+   "attempt": 1,
+   "readers": 1,
+   "eligible": false,
+   "reserveAgeMs": 19310,
+   "reserveMs": 8191
+  },
+  {
+   "ms": 36944,
+   "action": "RETRY",
+   "asset": "network-period-12/chunk-0-00004.m4s",
+   "attempt": 2,
+   "readers": 1,
+   "eligible": false,
+   "reserveAgeMs": 20341,
+   "reserveMs": 8191
+  },
+  {
+   "ms": 36944,
+   "action": "RETRY",
+   "asset": "network-period-15/chunk-2-00004.m4s",
+   "attempt": 1,
+   "readers": 1,
+   "eligible": false,
+   "reserveAgeMs": 20342,
+   "reserveMs": 8191
+  },
+  {
+   "ms": 37017,
+   "action": "JOIN",
+   "asset": "network-period-12/chunk-0-00004.m4s",
+   "attempt": 2,
+   "wasWaiting": false
+  },
+  {
+   "ms": 37402,
+   "action": "AUDIO",
+   "asset": "network-period-15/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 39651,
+   "action": "AUDIO",
+   "asset": "network-period-16/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 42400,
+   "action": "AUDIO",
+   "asset": "network-period-17/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 47886,
+   "action": "AUDIO",
+   "asset": "network-period-18/chunk-2-00005.m4s"
+  },
+  {
+   "ms": 53211,
+   "action": "AUDIO",
+   "asset": "network-period-19/chunk-2-00005.m4s"
+  }
+ ]
+}

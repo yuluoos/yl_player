@@ -796,6 +796,154 @@ final class YlDashResourceLoaderTests: XCTestCase {
   }
 
   #if os(iOS)
+  @MainActor
+  func testVodBriefBackgroundKeepsReadyItemAndHonorsPauseAndExpiry() async throws {
+    let frameworks = try XCTUnwrap(Bundle.main.privateFrameworksURL)
+    let app = try XCTUnwrap(Bundle(url: frameworks.appendingPathComponent("App.framework")))
+    let root = try XCTUnwrap(app.resourceURL).appendingPathComponent("flutter_assets/assets/test_media/dash_timeline")
+    let server = try DashHTTPServer()
+    defer { server.close() }
+    server.handler = { request in
+      let name = String(request.path.dropFirst())
+      guard !name.contains(".."), name.hasSuffix(".m3u8") || name.hasSuffix(".m4s"),
+            let body = try? Data(contentsOf: root.appendingPathComponent(name)) else { return (404, [:], Data()) }
+      let type = name.hasSuffix(".m3u8") ? "application/vnd.apple.mpegurl" : "video/mp4"
+      return (200, ["Content-Type": type, "Cache-Control": "no-store"], body)
+    }
+    let fixture = AppleHostFixture()
+    defer { fixture.host.close() }
+    try fixture.host.attach()
+    let loaded = try await fixture.load(AppleHostFixture.request("fast-return",
+      url: server.url("/baseline.m3u8").absoluteString, format: .hls, autoplay: true))
+    try await AppleHostCharacterizations.waitFor({
+      !fixture.output.frames.isEmpty && fixture.av.rate > 0
+    }, timeout: 10)
+    let item = try XCTUnwrap(fixture.av.currentItem)
+    fixture.host.suspend(briefBackground: true)
+    XCTAssertEqual(fixture.av.rate, 0)
+    XCTAssertTrue(fixture.av.currentItem === item)
+    fixture.host.resume()
+    try await AppleHostCharacterizations.waitFor { fixture.av.rate > 0 }
+    XCTAssertTrue(fixture.av.currentItem === item)
+    XCTAssertEqual(server.requests.filter { $0.path == "/baseline.m3u8" }.count, 1)
+    fixture.host.suspend(briefBackground: true)
+    try fixture.host.pause(command: .init(sessionId: loaded.sessionId))
+    fixture.host.resume()
+    await fixture.settle()
+    XCTAssertEqual(fixture.av.rate, 0)
+    XCTAssertTrue(fixture.av.currentItem === item)
+    try await fixture.host.play(command: .init(sessionId: loaded.sessionId))
+    fixture.host.suspend(briefBackground: true)
+    XCTAssertTrue(fixture.av.currentItem === item)
+    try await AppleHostCharacterizations.waitFor { fixture.av.currentItem == nil }
+    XCTAssertFalse(fixture.host.isActive)
+  }
+
+  func testVodImmutableLowVideoKeepsReaderThroughSuffixAndJoinsReopen() async throws {
+    try await checkLowVideoContinuation(accepted: true)
+  }
+
+  func testVodImmutableLowVideoNeverAppendsFullReplacementToPublishedPrefix() async throws {
+    try await checkLowVideoContinuation(accepted: false)
+  }
+
+  private func checkLowVideoContinuation(accepted: Bool) async throws {
+    let origin = URL(string: "https://example.test/")!
+    let prefix = Data(repeating: 0x11, count: 4096)
+    let suffix = Data(repeating: 0x22, count: 4096)
+    let fresh = Data(repeating: 0x33, count: 8192)
+    let headers = ["Content-Length": "8192", "Accept-Ranges": "bytes",
+                   "Content-Type": "video/mp4", "Cache-Control": "no-store"]
+    let gate = DispatchSemaphore(value: 0)
+    defer { gate.signal() }
+    let config = DashLoaderProtocol.configuration { task in
+      switch DashLoaderProtocol.captured.count {
+      case 1:
+        task.respond(prefix, headers: headers, finish: false)
+        DispatchQueue.global().asyncAfter(deadline: .now() + 0.05) {
+          task.client?.urlProtocol(task, didFailWithError: URLError(.networkConnectionLost))
+        }
+      case 2:
+        DispatchQueue.global().async {
+          _ = gate.wait(timeout: .now() + 5)
+          if accepted {
+            task.respond(suffix, status: 206, headers: ["Content-Length": "4096",
+              "Content-Range": "bytes 4096-8191/8192", "Content-Type": "video/mp4"])
+          } else {
+            task.respond(fresh, headers: headers)
+          }
+        }
+      default:
+        task.respond(fresh, headers: headers)
+      }
+    }
+    let proxy = try YlHlsMediaProxy(originURL: origin, headers: [:],
+      configuration: .init(map: ["baseRetryDelayMs": 20]), resumeVod: true,
+      immutableVideoOrigins: [origin.absoluteString],
+      sessionFactory: { _, delegate, queue in URLSession(configuration: config, delegate: delegate, delegateQueue: queue) })
+    defer { proxy.cancelAll() }
+    let url = try proxy.proxyURL(for: origin.appendingPathComponent("video.m4s"), lowVideo: true)
+    let client = URLSession(configuration: .ephemeral)
+    defer { client.invalidateAndCancel() }
+    let (bytes, _) = try await client.bytes(from: url)
+    var body = Data()
+    var iterator = bytes.makeAsyncIterator()
+    while body.count < prefix.count, let byte = try await iterator.next() { body.append(byte) }
+    XCTAssertEqual(body, prefix)
+    let deadline = Date().addingTimeInterval(3)
+    while DashLoaderProtocol.captured.count < 2 && Date() < deadline {
+      try await Task.sleep(nanoseconds: 10_000_000)
+    }
+    XCTAssertEqual(DashLoaderProtocol.captured.count, 2)
+    XCTAssertEqual(DashLoaderProtocol.captured.last?.value(forHTTPHeaderField: "Range"), "bytes=4096-8191")
+    XCTAssertTrue(DashLoaderProtocol.captured.allSatisfy { $0.url?.query == nil })
+    if accepted {
+      async let peer = URLSession.shared.data(from: url)
+      while proxy.diagnosticSnapshot["joinedRequests"] == nil && Date() < deadline {
+        try await Task.sleep(nanoseconds: 10_000_000)
+      }
+      XCTAssertEqual(proxy.diagnosticSnapshot["joinedRequests"], 1)
+      gate.signal()
+      while let byte = try await iterator.next() { body.append(byte) }
+      let (copy, _) = try await peer
+      XCTAssertEqual(body, prefix + suffix)
+      XCTAssertEqual(copy, body)
+    } else {
+      gate.signal()
+      do {
+        while let byte = try await iterator.next() { body.append(byte) }
+      } catch {
+        XCTAssertEqual((error as NSError).domain, NSURLErrorDomain)
+      }
+      XCTAssertEqual(body, prefix)
+    }
+    XCTAssertEqual(DashLoaderProtocol.captured.count, 2)
+    let (replacement, _) = try await client.data(from: url)
+    XCTAssertEqual(replacement, fresh)
+    XCTAssertEqual(DashLoaderProtocol.captured.count, 3)
+    XCTAssertNil(DashLoaderProtocol.captured.last?.value(forHTTPHeaderField: "Range"))
+  }
+
+  func testVodImmutableAudioTailRetryCanJoinWithoutVideoLoss() async throws {
+    try await checkAudioRetry(join: true, audioOnly: true)
+  }
+
+  func testVodSlowLowSuffixRecoveryGraceIsShortLivedAndCapped() {
+    func grace(_ recovery: TimeInterval?, _ now: TimeInterval, cap: Int = 8_000, base: Int = 500) -> Int64 {
+      YlHlsMediaProxy.lowSuffixGrace(
+        configuration: .init(map: ["maxRetryDelayMs": cap, "baseRetryDelayMs": base]),
+        delay: 1_000, lastRecovery: recovery, now: now)
+    }
+    XCTAssertEqual(grace(nil, 7), 0)
+    XCTAssertEqual(grace(7, 6), 0)
+    XCTAssertEqual(grace(7, 7), 500)
+    XCTAssertEqual(grace(7, 18.999), 500)
+    XCTAssertEqual(grace(7, 19), 0)
+    XCTAssertEqual(grace(7, 8, base: 100), 100)
+    XCTAssertEqual(grace(7, 8, cap: 1_100), 100)
+    XCTAssertEqual(grace(7, 8, cap: 1_000), 0)
+  }
+
   func testVodHighPacingResumesAfterUnansweredVideoRetryAndRenewsOnNextLoss() async throws {
     let origin = URL(string: "https://example.test/")!
     let gate = DispatchSemaphore(value: 0)
@@ -1110,6 +1258,14 @@ final class YlDashResourceLoaderTests: XCTestCase {
   }
 
   func testVodSecondAudioReaderGetsStreamingPrefixAndRemainingBodyOnce() async throws {
+    try await checkJoinedStreamingPrefix(audio: true)
+  }
+
+  func testVodSecondVideoReaderSharesOnlyTheLiveImmutablePrefix() async throws {
+    try await checkJoinedStreamingPrefix(audio: false)
+  }
+
+  private func checkJoinedStreamingPrefix(audio: Bool) async throws {
     let origin = URL(string: "https://example.test/")!
     let prefix = Data(repeating: 0x15, count: 4096)
     let suffix = Data(repeating: 0x31, count: 4096)
@@ -1117,7 +1273,7 @@ final class YlDashResourceLoaderTests: XCTestCase {
     let gate = DispatchSemaphore(value: 0)
     defer { gate.signal() }
     let configuration = DashLoaderProtocol.configuration { task in
-      let headers = ["Content-Type": "audio/mp4", "Accept-Ranges": "bytes",
+      let headers = ["Content-Type": audio ? "audio/mp4" : "video/mp4", "Accept-Ranges": "bytes",
                      "Content-Length": "8192", "Cache-Control": "no-store"]
       if DashLoaderProtocol.captured.count > 1 {
         task.respond(fresh, headers: headers)
@@ -1131,10 +1287,11 @@ final class YlDashResourceLoaderTests: XCTestCase {
       }
     }
     let proxy = try YlHlsMediaProxy(originURL: origin, headers: [:],
-      configuration: .init(map: [:]), resumeVod: true, immutableAudioOrigins: [origin.absoluteString],
+      configuration: .init(map: [:]), resumeVod: true,
+      immutableVideoOrigins: audio ? [] : [origin.absoluteString], immutableAudioOrigins: audio ? [origin.absoluteString] : [],
       sessionFactory: { _, delegate, queue in URLSession(configuration: configuration, delegate: delegate, delegateQueue: queue) })
     defer { proxy.cancelAll() }
-    let url = try proxy.proxyURL(for: origin.appendingPathComponent("audio.m4s"), alternateAudio: true)
+    let url = try proxy.proxyURL(for: origin.appendingPathComponent("stream.m4s"), alternateAudio: audio)
     let first = URLSession(configuration: .ephemeral)
     defer { first.invalidateAndCancel() }
     let (stream, _) = try await first.bytes(from: url)
@@ -1269,12 +1426,12 @@ final class YlDashResourceLoaderTests: XCTestCase {
     try await checkAudioRetry(join: false)
   }
 
-  private func checkAudioRetry(join: Bool) async throws {
+  private func checkAudioRetry(join: Bool, audioOnly: Bool = false) async throws {
     let origin = URL(string: "https://example.test/")!
     let payload = Data(repeating: 0x21, count: 371)
     let fresh = Data(repeating: 0x33, count: 371)
     let configuration = DashLoaderProtocol.configuration { task in
-      let count = DashLoaderProtocol.captured.count
+      let count = DashLoaderProtocol.captured.count + (audioOnly ? 2 : 0)
       if [1, 3, 4].contains(count) {
         task.client?.urlProtocol(task, didFailWithError: URLError(.networkConnectionLost))
       } else {
@@ -1283,22 +1440,28 @@ final class YlDashResourceLoaderTests: XCTestCase {
     }
     let proxy = try YlHlsMediaProxy(originURL: origin, headers: [:],
       configuration: .init(map: ["maxRetries": 2, "baseRetryDelayMs": 150]), resumeVod: true,
+      immutableAudioOrigins: audioOnly ? [origin.absoluteString] : [],
       sessionFactory: { _, delegate, queue in URLSession(configuration: configuration, delegate: delegate, delegateQueue: queue) })
     defer { proxy.cancelAll() }
     let video = try proxy.proxyURL(for: origin.appendingPathComponent("video.m4s"))
     let audio = try proxy.proxyURL(for: origin.appendingPathComponent("audio.m4s"), alternateAudio: true)
     let client = URLSession(configuration: .ephemeral)
     defer { client.invalidateAndCancel() }
-    _ = try await client.data(from: video)
-    XCTAssertNotNil(proxy.videoRecoveryTime(for: origin))
+    if audioOnly {
+      XCTAssertNil(proxy.videoRecoveryTime(for: origin))
+    } else {
+      _ = try await client.data(from: video)
+      XCTAssertNotNil(proxy.videoRecoveryTime(for: origin))
+    }
+    let retries = audioOnly ? 2 : 4
     async let first = client.data(from: audio)
     let deadline = Date().addingTimeInterval(3)
     while proxy.diagnosticSnapshot["audioJoinWaits"] == nil && Date() < deadline {
-      proxy.noteAudioReserve(seconds: 6)
+      proxy.noteAudioReserve(seconds: 7)
       try await Task.sleep(nanoseconds: 10_000_000)
     }
     XCTAssertEqual(proxy.diagnosticSnapshot["audioJoinWaits"], 1)
-    XCTAssertEqual(DashLoaderProtocol.captured.count, 4)
+    XCTAssertEqual(DashLoaderProtocol.captured.count, retries)
     let start = ProcessInfo.processInfo.systemUptime
     if join {
       let (second, _) = try await URLSession.shared.data(from: audio)
@@ -1311,10 +1474,10 @@ final class YlDashResourceLoaderTests: XCTestCase {
     // The full extra wait at this retry budget is 1.5 seconds.
     XCTAssertLessThan(ProcessInfo.processInfo.systemUptime - start, 1.25)
     XCTAssertEqual(one, payload)
-    XCTAssertEqual(DashLoaderProtocol.captured.count, 5)
+    XCTAssertEqual(DashLoaderProtocol.captured.count, retries + 1)
     let (next, _) = try await client.data(from: audio)
     XCTAssertEqual(next, fresh)
-    XCTAssertEqual(DashLoaderProtocol.captured.count, 6)
+    XCTAssertEqual(DashLoaderProtocol.captured.count, retries + 2)
   }
 
   func testVodUnansweredAudioRetryStreamsBeforeCompletion() async throws {

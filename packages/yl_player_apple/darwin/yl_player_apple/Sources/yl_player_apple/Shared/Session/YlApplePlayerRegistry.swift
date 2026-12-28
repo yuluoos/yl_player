@@ -156,7 +156,7 @@ final class YlApplePlayerRegistry: ApplePlayerFactoryHostApi {
     // macOS preserves playback when the app resigns active, as before consolidation.
     guard YlApplePlatform.current == .ios else { return }
     backgrounded = true
-    players.values.filter { !externalPlaybackActive && !$0.keepsAirPlayInBackground }.forEach { $0.suspend() }
+    players.values.filter { !externalPlaybackActive && !$0.keepsAirPlayInBackground }.forEach { $0.suspend(briefBackground: true) }
   }
   private func resume() {
     if YlApplePlatform.current == .ios {

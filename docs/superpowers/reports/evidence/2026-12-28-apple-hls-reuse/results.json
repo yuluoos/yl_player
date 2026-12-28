@@ -1,0 +1,4496 @@
+{
+ "rows": {
+  "base-earlyx46000-351": {
+   "suspension": [
+    5005,
+    5379
+   ],
+   "notifications": [
+    "UIApplicationWillEnterForegroundNotification",
+    "UIApplicationDidEnterBackgroundNotification",
+    "UIApplicationWillEnterForegroundNotification"
+   ],
+   "masters": [
+    0,
+    5375
+   ],
+   "suffixes": [],
+   "reopened": [],
+   "pauses": [
+    5019,
+    5119,
+    5221,
+    5324,
+    5379
+   ],
+   "lowSurplus": 208484,
+   "highSurplus": 264866,
+   "profile": "early",
+   "headerless": [],
+   "gaps": {},
+   "gapBytes": 0,
+   "pendingBytes": 0,
+   "total": 3818572,
+   "videoRepeat": 151594,
+   "audioRepeat": 111314,
+   "videoInitRepeat": 1654,
+   "audioInitRepeat": 2292,
+   "cross": 13,
+   "overlapSlots": [
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    40,
+    41,
+    42,
+    49,
+    50,
+    51
+   ],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     6006,
+     640
+    ],
+    [
+     10004,
+     320
+    ],
+    [
+     40017,
+     640
+    ],
+    [
+     49015,
+     320
+    ]
+   ],
+   "first": 724,
+   "firstHighRequest": 3961,
+   "highMs": 12996,
+   "secondHighMs": 8998,
+   "highWallMs": 10442,
+   "n": 3,
+   "ms": 12130,
+   "cuts": [
+    9500,
+    17250,
+    41500,
+    49250
+   ],
+   "hits": [
+    8,
+    8,
+    10,
+    8
+   ]
+  },
+  "base-latex46000-352": {
+   "suspension": [
+    31929,
+    32620
+   ],
+   "notifications": [
+    "UIApplicationWillEnterForegroundNotification",
+    "UIApplicationDidEnterBackgroundNotification",
+    "UIApplicationWillEnterForegroundNotification"
+   ],
+   "masters": [
+    0,
+    32644
+   ],
+   "suffixes": [
+    "network-period-8/chunk-0-00001.m4s"
+   ],
+   "reopened": [],
+   "pauses": [
+    31945,
+    32027,
+    32129,
+    32232,
+    32334,
+    32437,
+    32539,
+    32620,
+    32648
+   ],
+   "lowSurplus": 444812,
+   "highSurplus": 69018,
+   "profile": "late",
+   "headerless": [],
+   "gaps": {},
+   "gapBytes": 0,
+   "pendingBytes": 0,
+   "total": 4511606,
+   "videoRepeat": 78521,
+   "audioRepeat": 162025,
+   "videoInitRepeat": 1652,
+   "audioInitRepeat": 4584,
+   "cross": 19,
+   "overlapSlots": [
+    25,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    61,
+    62,
+    63
+   ],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     8019,
+     640
+    ],
+    [
+     25014,
+     320
+    ],
+    [
+     40053,
+     640
+    ],
+    [
+     63006,
+     320
+    ]
+   ],
+   "first": 647,
+   "firstHighRequest": 3917,
+   "highMs": 39948,
+   "secondHighMs": 22953,
+   "highWallMs": 32001,
+   "n": 2,
+   "ms": 4047,
+   "cuts": [
+    11000,
+    19000,
+    43000,
+    51000
+   ],
+   "hits": [
+    12,
+    10,
+    8,
+    7
+   ]
+  },
+  "base-pulsex46000-353": {
+   "suspension": [],
+   "notifications": [
+    "UIApplicationWillEnterForegroundNotification"
+   ],
+   "masters": [
+    0
+   ],
+   "suffixes": [
+    "network-period-12/chunk-2-00004.m4s",
+    "network-period-13/chunk-2-00004.m4s",
+    "network-period-13/chunk-0-00002.m4s"
+   ],
+   "reopened": [],
+   "pauses": [],
+   "lowSurplus": 0,
+   "highSurplus": 106256,
+   "profile": "pulse",
+   "headerless": [
+    6259,
+    6261,
+    6263
+   ],
+   "gaps": {},
+   "gapBytes": 0,
+   "pendingBytes": 0,
+   "total": 3779535,
+   "videoRepeat": 0,
+   "audioRepeat": 0,
+   "videoInitRepeat": 0,
+   "audioInitRepeat": 0,
+   "cross": 2,
+   "overlapSlots": [
+    45,
+    46
+   ],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     8019,
+     640
+    ],
+    [
+     45023,
+     320
+    ]
+   ],
+   "first": 646,
+   "firstHighRequest": 3915,
+   "highMs": 37004,
+   "secondHighMs": 5023,
+   "highWallMs": 29602,
+   "n": 0,
+   "ms": 0,
+   "cuts": [
+    29000,
+    37000
+   ],
+   "hits": [
+    8,
+    8
+   ]
+  },
+  "base-offsetx46000-354": {
+   "suspension": [],
+   "notifications": [
+    "UIApplicationWillEnterForegroundNotification"
+   ],
+   "masters": [
+    0
+   ],
+   "suffixes": [
+    "network-period-7/chunk-2-00001.m4s",
+    "network-period-7/chunk-2-00003.m4s",
+    "network-period-7/chunk-0-00003.m4s",
+    "network-period-16/chunk-2-00004.m4s",
+    "network-period-17/chunk-0-00003.m4s"
+   ],
+   "reopened": [],
+   "pauses": [],
+   "lowSurplus": 37560,
+   "highSurplus": 37719,
+   "profile": "offset",
+   "headerless": [],
+   "gaps": {},
+   "gapBytes": 0,
+   "pendingBytes": 0,
+   "total": 3446199,
+   "videoRepeat": 0,
+   "audioRepeat": 371,
+   "videoInitRepeat": 0,
+   "audioInitRepeat": 0,
+   "cross": 4,
+   "overlapSlots": [
+    24,
+    25,
+    56,
+    57
+   ],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     8013,
+     640
+    ],
+    [
+     24009,
+     320
+    ],
+    [
+     56021,
+     640
+    ],
+    [
+     64014,
+     320
+    ]
+   ],
+   "first": 660,
+   "firstHighRequest": 3944,
+   "highMs": 23989,
+   "secondHighMs": 7993,
+   "highWallMs": 19192,
+   "n": 0,
+   "ms": 0,
+   "cuts": [
+    9500,
+    17250,
+    41500,
+    49250
+   ],
+   "hits": [
+    20,
+    8,
+    18,
+    8
+   ]
+  },
+  "base-cyclex46000-355": {
+   "suspension": [],
+   "notifications": [
+    "UIApplicationWillEnterForegroundNotification"
+   ],
+   "masters": [
+    0
+   ],
+   "suffixes": [
+    "network-period-7/chunk-2-00001.m4s",
+    "network-period-8/chunk-2-00001.m4s",
+    "network-period-7/chunk-0-00004.m4s",
+    "network-period-18/chunk-2-00001.m4s",
+    "network-period-18/chunk-0-00001.m4s"
+   ],
+   "reopened": [],
+   "pauses": [],
+   "lowSurplus": 31162,
+   "highSurplus": 120904,
+   "profile": "cycle",
+   "headerless": [],
+   "gaps": {},
+   "gapBytes": 0,
+   "pendingBytes": 0,
+   "total": 3684330,
+   "videoRepeat": 0,
+   "audioRepeat": 0,
+   "videoInitRepeat": 0,
+   "audioInitRepeat": 0,
+   "cross": 5,
+   "overlapSlots": [
+    24,
+    25,
+    50,
+    64,
+    65
+   ],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     8014,
+     640
+    ],
+    [
+     24016,
+     320
+    ],
+    [
+     50008,
+     640
+    ],
+    [
+     64007,
+     320
+    ]
+   ],
+   "first": 647,
+   "firstHighRequest": 3920,
+   "highMs": 30001,
+   "secondHighMs": 13999,
+   "highWallMs": 24002,
+   "n": 0,
+   "ms": 0,
+   "cuts": [
+    11000,
+    19000,
+    43000,
+    51000
+   ],
+   "hits": [
+    20,
+    8,
+    6,
+    8
+   ]
+  },
+  "base-tailx46000-356": {
+   "suspension": [],
+   "notifications": [
+    "UIApplicationWillEnterForegroundNotification"
+   ],
+   "masters": [
+    0
+   ],
+   "suffixes": [
+    "network-period-8/chunk-2-00002.m4s",
+    "network-period-7/chunk-0-00004.m4s"
+   ],
+   "reopened": [],
+   "pauses": [],
+   "lowSurplus": 0,
+   "highSurplus": 45466,
+   "profile": "tail",
+   "headerless": [],
+   "gaps": {},
+   "gapBytes": 0,
+   "pendingBytes": 0,
+   "total": 1839900,
+   "videoRepeat": 0,
+   "audioRepeat": 0,
+   "videoInitRepeat": 0,
+   "audioInitRepeat": 0,
+   "cross": 1,
+   "overlapSlots": [
+    25
+   ],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     8006,
+     640
+    ],
+    [
+     25020,
+     320
+    ]
+   ],
+   "first": 630,
+   "firstHighRequest": 3888,
+   "highMs": 17014,
+   "secondHighMs": 0,
+   "highWallMs": 13612,
+   "n": 0,
+   "ms": 0,
+   "cuts": [
+    12401,
+    19401
+   ],
+   "hits": [
+    12,
+    8
+   ]
+  },
+  "base-weakx46000-357": {
+   "suspension": [],
+   "notifications": [
+    "UIApplicationWillEnterForegroundNotification"
+   ],
+   "masters": [
+    0
+   ],
+   "suffixes": [
+    "network-period-7/chunk-2-00001.m4s",
+    "network-period-8/chunk-2-00001.m4s",
+    "network-period-7/chunk-0-00004.m4s"
+   ],
+   "reopened": [],
+   "pauses": [],
+   "lowSurplus": 0,
+   "highSurplus": 50007,
+   "profile": "weak",
+   "headerless": [],
+   "gaps": {},
+   "gapBytes": 0,
+   "pendingBytes": 0,
+   "total": 1832635,
+   "videoRepeat": 0,
+   "audioRepeat": 0,
+   "videoInitRepeat": 0,
+   "audioInitRepeat": 0,
+   "cross": 2,
+   "overlapSlots": [
+    24,
+    25
+   ],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     8007,
+     640
+    ],
+    [
+     24003,
+     320
+    ]
+   ],
+   "first": 629,
+   "firstHighRequest": 3887,
+   "highMs": 15996,
+   "secondHighMs": 0,
+   "highWallMs": 12802,
+   "n": 0,
+   "ms": 0,
+   "cuts": [
+    11000,
+    19000
+   ],
+   "hits": [
+    20,
+    8
+   ]
+  },
+  "base-skewx46000-358": {
+   "suspension": [],
+   "notifications": [
+    "UIApplicationWillEnterForegroundNotification"
+   ],
+   "masters": [
+    0
+   ],
+   "suffixes": [
+    "network-period-12/chunk-2-00002.m4s",
+    "network-period-12/chunk-0-00004.m4s"
+   ],
+   "reopened": [],
+   "pauses": [],
+   "lowSurplus": 13625,
+   "highSurplus": 162576,
+   "profile": "skew",
+   "headerless": [
+    6279,
+    6280,
+    6282
+   ],
+   "gaps": {},
+   "gapBytes": 0,
+   "pendingBytes": 0,
+   "total": 3947832,
+   "videoRepeat": 0,
+   "audioRepeat": 0,
+   "videoInitRepeat": 0,
+   "audioInitRepeat": 0,
+   "cross": 4,
+   "overlapSlots": [
+    45,
+    46,
+    47,
+    76
+   ],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     8015,
+     640
+    ],
+    [
+     45016,
+     320
+    ],
+    [
+     76011,
+     640
+    ]
+   ],
+   "first": 642,
+   "firstHighRequest": 3900,
+   "highMs": 41005,
+   "secondHighMs": 9020,
+   "highWallMs": 32809,
+   "n": 0,
+   "ms": 0,
+   "cuts": [
+    27500,
+    35250
+   ],
+   "hits": [
+    14,
+    10
+   ]
+  },
+  "base-burstx46000-359": {
+   "suspension": [],
+   "notifications": [
+    "UIApplicationWillEnterForegroundNotification"
+   ],
+   "masters": [
+    0
+   ],
+   "suffixes": [
+    "network-period-13/chunk-2-00001.m4s",
+    "network-period-11/chunk-0-00003.m4s",
+    "network-period-12/chunk-0-00001.m4s"
+   ],
+   "reopened": [],
+   "pauses": [],
+   "lowSurplus": 0,
+   "highSurplus": 106256,
+   "profile": "burst",
+   "headerless": [
+    6336,
+    6339,
+    6341
+   ],
+   "gaps": {},
+   "gapBytes": 0,
+   "pendingBytes": 0,
+   "total": 3779535,
+   "videoRepeat": 0,
+   "audioRepeat": 0,
+   "videoInitRepeat": 0,
+   "audioInitRepeat": 0,
+   "cross": 2,
+   "overlapSlots": [
+    45,
+    46
+   ],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     8016,
+     640
+    ],
+    [
+     45020,
+     320
+    ]
+   ],
+   "first": 722,
+   "firstHighRequest": 3979,
+   "highMs": 37004,
+   "secondHighMs": 5020,
+   "highWallMs": 29604,
+   "n": 0,
+   "ms": 0,
+   "cuts": [
+    29670,
+    33197
+   ],
+   "hits": [
+    8,
+    4
+   ]
+  },
+  "base-burstx46000-360": {
+   "suspension": [],
+   "notifications": [
+    "UIApplicationWillEnterForegroundNotification"
+   ],
+   "masters": [
+    0
+   ],
+   "suffixes": [
+    "network-period-11/chunk-0-00003.m4s",
+    "network-period-12/chunk-2-00004.m4s",
+    "network-period-12/chunk-0-00001.m4s"
+   ],
+   "reopened": [],
+   "pauses": [],
+   "lowSurplus": 0,
+   "highSurplus": 60790,
+   "profile": "burst",
+   "headerless": [
+    6292,
+    6294,
+    6295
+   ],
+   "gaps": {},
+   "gapBytes": 0,
+   "pendingBytes": 0,
+   "total": 3755600,
+   "videoRepeat": 0,
+   "audioRepeat": 0,
+   "videoInitRepeat": 0,
+   "audioInitRepeat": 0,
+   "cross": 1,
+   "overlapSlots": [
+    46
+   ],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     8010,
+     640
+    ],
+    [
+     46012,
+     320
+    ]
+   ],
+   "first": 667,
+   "firstHighRequest": 3931,
+   "highMs": 38002,
+   "secondHighMs": 6012,
+   "highWallMs": 30403,
+   "n": 0,
+   "ms": 0,
+   "cuts": [
+    28062,
+    31732
+   ],
+   "hits": [
+    7,
+    8
+   ]
+  },
+  "base-longx46000-366": {
+   "suspension": [],
+   "notifications": [
+    "UIApplicationWillEnterForegroundNotification"
+   ],
+   "masters": [
+    0
+   ],
+   "suffixes": [
+    "network-period-11/chunk-0-00003.m4s",
+    "network-period-12/chunk-0-00001.m4s",
+    "network-period-13/chunk-2-00004.m4s"
+   ],
+   "reopened": [
+    "network-period-11/chunk-0-00003.m4s",
+    "network-period-13/chunk-2-00004.m4s"
+   ],
+   "pauses": [],
+   "lowSurplus": 0,
+   "highSurplus": 106256,
+   "profile": "long",
+   "headerless": [
+    6298,
+    6300,
+    6302
+   ],
+   "gaps": {},
+   "gapBytes": 0,
+   "pendingBytes": 0,
+   "total": 3819082,
+   "videoRepeat": 31162,
+   "audioRepeat": 8385,
+   "videoInitRepeat": 0,
+   "audioInitRepeat": 0,
+   "cross": 2,
+   "overlapSlots": [
+    45,
+    46
+   ],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     8006,
+     640
+    ],
+    [
+     45009,
+     320
+    ]
+   ],
+   "first": 683,
+   "firstHighRequest": 3940,
+   "highMs": 37003,
+   "secondHighMs": 5009,
+   "highWallMs": 29606,
+   "n": 1,
+   "ms": 2914,
+   "cuts": [
+    29002,
+    37141
+   ],
+   "hits": [
+    8,
+    14
+   ]
+  },
+  "base-longx46000-367": {
+   "suspension": [],
+   "notifications": [
+    "UIApplicationWillEnterForegroundNotification"
+   ],
+   "masters": [
+    0
+   ],
+   "suffixes": [
+    "network-period-11/chunk-0-00003.m4s",
+    "network-period-12/chunk-0-00001.m4s"
+   ],
+   "reopened": [
+    "network-period-11/chunk-0-00003.m4s",
+    "network-period-12/chunk-0-00001.m4s"
+   ],
+   "pauses": [],
+   "lowSurplus": 0,
+   "highSurplus": 106256,
+   "profile": "long",
+   "headerless": [
+    6315,
+    6317,
+    6320
+   ],
+   "gaps": {},
+   "gapBytes": 0,
+   "pendingBytes": 0,
+   "total": 3824322,
+   "videoRepeat": 44787,
+   "audioRepeat": 0,
+   "videoInitRepeat": 0,
+   "audioInitRepeat": 0,
+   "cross": 2,
+   "overlapSlots": [
+    45,
+    46
+   ],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     8006,
+     640
+    ],
+    [
+     45012,
+     320
+    ]
+   ],
+   "first": 670,
+   "firstHighRequest": 3933,
+   "highMs": 37006,
+   "secondHighMs": 5012,
+   "highWallMs": 29603,
+   "n": 1,
+   "ms": 2861,
+   "cuts": [
+    29014,
+    36963
+   ],
+   "hits": [
+    13,
+    13
+   ]
+  },
+  "final-earlyx46000-351": {
+   "suspension": [
+    5006,
+    5375
+   ],
+   "notifications": [
+    "UIApplicationWillEnterForegroundNotification",
+    "UIApplicationDidEnterBackgroundNotification",
+    "UIApplicationWillEnterForegroundNotification"
+   ],
+   "masters": [
+    0
+   ],
+   "suffixes": [
+    "network-period-16/chunk-2-00004.m4s",
+    "network-period-17/chunk-0-00002.m4s"
+   ],
+   "reopened": [],
+   "pauses": [
+    5014,
+    5100,
+    5202,
+    5303,
+    5375
+   ],
+   "lowSurplus": 33734,
+   "highSurplus": 154384,
+   "profile": "early",
+   "headerless": [],
+   "gaps": {},
+   "gapBytes": 0,
+   "pendingBytes": 0,
+   "total": 3702931,
+   "videoRepeat": 0,
+   "audioRepeat": 371,
+   "videoInitRepeat": 0,
+   "audioInitRepeat": 0,
+   "cross": 4,
+   "overlapSlots": [
+    25,
+    26,
+    27,
+    51
+   ],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     8004,
+     640
+    ],
+    [
+     25020,
+     320
+    ],
+    [
+     51021,
+     640
+    ],
+    [
+     64022,
+     320
+    ]
+   ],
+   "first": 704,
+   "firstHighRequest": 3952,
+   "highMs": 30017,
+   "secondHighMs": 13001,
+   "highWallMs": 24020,
+   "n": 1,
+   "ms": 29,
+   "cuts": [
+    9500,
+    17250,
+    41500,
+    49250
+   ],
+   "hits": [
+    6,
+    19,
+    18,
+    8
+   ]
+  },
+  "final-latex46000-352": {
+   "suspension": [
+    31930,
+    32618
+   ],
+   "notifications": [
+    "UIApplicationWillEnterForegroundNotification",
+    "UIApplicationDidEnterBackgroundNotification",
+    "UIApplicationWillEnterForegroundNotification"
+   ],
+   "masters": [
+    0
+   ],
+   "suffixes": [
+    "network-period-6/chunk-2-00004.m4s",
+    "network-period-8/chunk-2-00001.m4s",
+    "network-period-7/chunk-0-00004.m4s",
+    "network-period-17/chunk-0-00003.m4s"
+   ],
+   "reopened": [],
+   "pauses": [
+    31937,
+    31999,
+    32100,
+    32203,
+    32304,
+    32406,
+    32507,
+    32608,
+    32618
+   ],
+   "lowSurplus": 13625,
+   "highSurplus": 72366,
+   "profile": "late",
+   "headerless": [],
+   "gaps": {},
+   "gapBytes": 0,
+   "pendingBytes": 0,
+   "total": 3554066,
+   "videoRepeat": 0,
+   "audioRepeat": 0,
+   "videoInitRepeat": 0,
+   "audioInitRepeat": 0,
+   "cross": 4,
+   "overlapSlots": [
+    24,
+    25,
+    52,
+    64
+   ],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     8007,
+     640
+    ],
+    [
+     24004,
+     320
+    ],
+    [
+     52008,
+     640
+    ],
+    [
+     64011,
+     320
+    ]
+   ],
+   "first": 657,
+   "firstHighRequest": 3924,
+   "highMs": 28000,
+   "secondHighMs": 12003,
+   "highWallMs": 22401,
+   "n": 1,
+   "ms": 40,
+   "cuts": [
+    11000,
+    19000,
+    43000,
+    51000
+   ],
+   "hits": [
+    17,
+    8,
+    12,
+    10
+   ]
+  },
+  "final-pulsex46000-353": {
+   "suspension": [],
+   "notifications": [
+    "UIApplicationWillEnterForegroundNotification"
+   ],
+   "masters": [
+    0
+   ],
+   "suffixes": [
+    "network-period-11/chunk-0-00003.m4s",
+    "network-period-12/chunk-0-00004.m4s"
+   ],
+   "reopened": [],
+   "pauses": [],
+   "lowSurplus": 0,
+   "highSurplus": 106256,
+   "profile": "pulse",
+   "headerless": [
+    6331,
+    6333,
+    6334
+   ],
+   "gaps": {
+    "network-period-11/chunk-0-00003.m4s": 1024
+   },
+   "gapBytes": 1024,
+   "pendingBytes": 0,
+   "total": 3778511,
+   "videoRepeat": 0,
+   "audioRepeat": 0,
+   "videoInitRepeat": 0,
+   "audioInitRepeat": 0,
+   "cross": 2,
+   "overlapSlots": [
+    45,
+    46
+   ],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     8013,
+     640
+    ],
+    [
+     45022,
+     320
+    ]
+   ],
+   "first": 662,
+   "firstHighRequest": 3932,
+   "highMs": 37009,
+   "secondHighMs": 5022,
+   "highWallMs": 29609,
+   "n": 0,
+   "ms": 0,
+   "cuts": [
+    29000,
+    37000
+   ],
+   "hits": [
+    8,
+    8
+   ]
+  },
+  "final-offsetx46000-354": {
+   "suspension": [],
+   "notifications": [
+    "UIApplicationWillEnterForegroundNotification"
+   ],
+   "masters": [
+    0
+   ],
+   "suffixes": [
+    "network-period-7/chunk-2-00003.m4s",
+    "network-period-7/chunk-0-00003.m4s",
+    "network-period-15/chunk-2-00004.m4s",
+    "network-period-15/chunk-0-00004.m4s",
+    "network-period-18/chunk-2-00004.m4s",
+    "network-period-16/chunk-0-00004.m4s"
+   ],
+   "reopened": [],
+   "pauses": [],
+   "lowSurplus": 0,
+   "highSurplus": 25431,
+   "profile": "offset",
+   "headerless": [],
+   "gaps": {
+    "network-period-15/chunk-0-00004.m4s": 1024
+   },
+   "gapBytes": 1024,
+   "pendingBytes": 0,
+   "total": 3198250,
+   "videoRepeat": 0,
+   "audioRepeat": 0,
+   "videoInitRepeat": 0,
+   "audioInitRepeat": 0,
+   "cross": 1,
+   "overlapSlots": [
+    24
+   ],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     8021,
+     640
+    ],
+    [
+     24018,
+     320
+    ]
+   ],
+   "first": 654,
+   "firstHighRequest": 3919,
+   "highMs": 15997,
+   "secondHighMs": 0,
+   "highWallMs": 12800,
+   "n": 0,
+   "ms": 0,
+   "cuts": [
+    9500,
+    17250,
+    41500,
+    49250
+   ],
+   "hits": [
+    12,
+    8,
+    8,
+    8
+   ]
+  },
+  "final-cyclex46000-355": {
+   "suspension": [],
+   "notifications": [
+    "UIApplicationWillEnterForegroundNotification"
+   ],
+   "masters": [
+    0
+   ],
+   "suffixes": [
+    "network-period-7/chunk-2-00001.m4s",
+    "network-period-8/chunk-2-00001.m4s",
+    "network-period-7/chunk-0-00004.m4s",
+    "network-period-17/chunk-2-00003.m4s",
+    "network-period-17/chunk-0-00004.m4s",
+    "network-period-18/chunk-2-00001.m4s"
+   ],
+   "reopened": [],
+   "pauses": [],
+   "lowSurplus": 31162,
+   "highSurplus": 114350,
+   "profile": "cycle",
+   "headerless": [],
+   "gaps": {},
+   "gapBytes": 0,
+   "pendingBytes": 0,
+   "total": 3580250,
+   "videoRepeat": 0,
+   "audioRepeat": 0,
+   "videoInitRepeat": 0,
+   "audioInitRepeat": 0,
+   "cross": 5,
+   "overlapSlots": [
+    24,
+    25,
+    54,
+    64,
+    65
+   ],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     8018,
+     640
+    ],
+    [
+     24014,
+     320
+    ],
+    [
+     54010,
+     640
+    ],
+    [
+     64015,
+     320
+    ]
+   ],
+   "first": 651,
+   "firstHighRequest": 3926,
+   "highMs": 26001,
+   "secondHighMs": 10005,
+   "highWallMs": 20804,
+   "n": 0,
+   "ms": 0,
+   "cuts": [
+    11000,
+    19000,
+    43000,
+    51000
+   ],
+   "hits": [
+    20,
+    8,
+    14,
+    8
+   ]
+  },
+  "final-tailx46000-356": {
+   "suspension": [],
+   "notifications": [
+    "UIApplicationWillEnterForegroundNotification"
+   ],
+   "masters": [
+    0
+   ],
+   "suffixes": [
+    "network-period-8/chunk-2-00001.m4s",
+    "network-period-7/chunk-0-00003.m4s"
+   ],
+   "reopened": [],
+   "pauses": [],
+   "lowSurplus": 0,
+   "highSurplus": 105713,
+   "profile": "tail",
+   "headerless": [],
+   "gaps": {},
+   "gapBytes": 0,
+   "pendingBytes": 0,
+   "total": 1888341,
+   "videoRepeat": 0,
+   "audioRepeat": 0,
+   "videoInitRepeat": 0,
+   "audioInitRepeat": 0,
+   "cross": 3,
+   "overlapSlots": [
+    24,
+    25,
+    26
+   ],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     8004,
+     640
+    ],
+    [
+     24018,
+     320
+    ]
+   ],
+   "first": 631,
+   "firstHighRequest": 3890,
+   "highMs": 16014,
+   "secondHighMs": 0,
+   "highWallMs": 12810,
+   "n": 0,
+   "ms": 0,
+   "cuts": [
+    12006,
+    19006
+   ],
+   "hits": [
+    19,
+    8
+   ]
+  },
+  "final-weakx46000-357": {
+   "suspension": [],
+   "notifications": [
+    "UIApplicationWillEnterForegroundNotification"
+   ],
+   "masters": [
+    0
+   ],
+   "suffixes": [
+    "network-period-7/chunk-2-00001.m4s",
+    "network-period-8/chunk-2-00001.m4s",
+    "network-period-7/chunk-0-00004.m4s"
+   ],
+   "reopened": [],
+   "pauses": [],
+   "lowSurplus": 0,
+   "highSurplus": 50007,
+   "profile": "weak",
+   "headerless": [],
+   "gaps": {},
+   "gapBytes": 0,
+   "pendingBytes": 0,
+   "total": 1832635,
+   "videoRepeat": 0,
+   "audioRepeat": 0,
+   "videoInitRepeat": 0,
+   "audioInitRepeat": 0,
+   "cross": 2,
+   "overlapSlots": [
+    24,
+    25
+   ],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     8007,
+     640
+    ],
+    [
+     24004,
+     320
+    ]
+   ],
+   "first": 631,
+   "firstHighRequest": 3892,
+   "highMs": 15997,
+   "secondHighMs": 0,
+   "highWallMs": 12801,
+   "n": 0,
+   "ms": 0,
+   "cuts": [
+    11000,
+    19000
+   ],
+   "hits": [
+    20,
+    8
+   ]
+  },
+  "final-skewx46000-358": {
+   "suspension": [],
+   "notifications": [
+    "UIApplicationWillEnterForegroundNotification"
+   ],
+   "masters": [
+    0
+   ],
+   "suffixes": [
+    "network-period-12/chunk-2-00002.m4s",
+    "network-period-12/chunk-0-00004.m4s"
+   ],
+   "reopened": [],
+   "pauses": [],
+   "lowSurplus": 13625,
+   "highSurplus": 159504,
+   "profile": "skew",
+   "headerless": [
+    6331,
+    6332,
+    6334
+   ],
+   "gaps": {},
+   "gapBytes": 0,
+   "pendingBytes": 0,
+   "total": 3944760,
+   "videoRepeat": 0,
+   "audioRepeat": 0,
+   "videoInitRepeat": 0,
+   "audioInitRepeat": 0,
+   "cross": 4,
+   "overlapSlots": [
+    45,
+    46,
+    47,
+    76
+   ],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     8021,
+     640
+    ],
+    [
+     45006,
+     320
+    ],
+    [
+     76020,
+     640
+    ]
+   ],
+   "first": 700,
+   "firstHighRequest": 3966,
+   "highMs": 40981,
+   "secondHighMs": 9002,
+   "highWallMs": 32788,
+   "n": 0,
+   "ms": 0,
+   "cuts": [
+    27500,
+    35250
+   ],
+   "hits": [
+    14,
+    10
+   ]
+  },
+  "final-burstx46000-359": {
+   "suspension": [],
+   "notifications": [
+    "UIApplicationWillEnterForegroundNotification"
+   ],
+   "masters": [
+    0
+   ],
+   "suffixes": [
+    "network-period-11/chunk-0-00003.m4s",
+    "network-period-12/chunk-0-00001.m4s"
+   ],
+   "reopened": [],
+   "pauses": [],
+   "lowSurplus": 0,
+   "highSurplus": 106256,
+   "profile": "burst",
+   "headerless": [
+    6287,
+    6289,
+    6290
+   ],
+   "gaps": {
+    "network-period-11/chunk-0-00003.m4s": 1024
+   },
+   "gapBytes": 1024,
+   "pendingBytes": 0,
+   "total": 3778511,
+   "videoRepeat": 0,
+   "audioRepeat": 0,
+   "videoInitRepeat": 0,
+   "audioInitRepeat": 0,
+   "cross": 2,
+   "overlapSlots": [
+    45,
+    46
+   ],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     8019,
+     640
+    ],
+    [
+     45005,
+     320
+    ]
+   ],
+   "first": 673,
+   "firstHighRequest": 3941,
+   "highMs": 36986,
+   "secondHighMs": 5005,
+   "highWallMs": 29594,
+   "n": 0,
+   "ms": 0,
+   "cuts": [
+    29012,
+    33712
+   ],
+   "hits": [
+    10,
+    8
+   ]
+  },
+  "final-burstx46000-360": {
+   "suspension": [],
+   "notifications": [
+    "UIApplicationWillEnterForegroundNotification"
+   ],
+   "masters": [
+    0
+   ],
+   "suffixes": [
+    "network-period-11/chunk-0-00003.m4s",
+    "network-period-14/chunk-2-00003.m4s",
+    "network-period-12/chunk-0-00001.m4s"
+   ],
+   "reopened": [],
+   "pauses": [],
+   "lowSurplus": 0,
+   "highSurplus": 106256,
+   "profile": "burst",
+   "headerless": [
+    6350,
+    6352,
+    6353
+   ],
+   "gaps": {
+    "network-period-11/chunk-0-00003.m4s": 1024
+   },
+   "gapBytes": 1024,
+   "pendingBytes": 0,
+   "total": 3778511,
+   "videoRepeat": 0,
+   "audioRepeat": 0,
+   "videoInitRepeat": 0,
+   "audioInitRepeat": 0,
+   "cross": 2,
+   "overlapSlots": [
+    45,
+    46
+   ],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     8017,
+     640
+    ],
+    [
+     45023,
+     320
+    ]
+   ],
+   "first": 651,
+   "firstHighRequest": 3904,
+   "highMs": 37006,
+   "secondHighMs": 5023,
+   "highWallMs": 29609,
+   "n": 0,
+   "ms": 0,
+   "cuts": [
+    28981,
+    33844
+   ],
+   "hits": [
+    8,
+    8
+   ]
+  },
+  "final-longx46000-366": {
+   "suspension": [],
+   "notifications": [
+    "UIApplicationWillEnterForegroundNotification"
+   ],
+   "masters": [
+    0
+   ],
+   "suffixes": [
+    "network-period-11/chunk-0-00003.m4s",
+    "network-period-12/chunk-0-00001.m4s"
+   ],
+   "reopened": [],
+   "pauses": [],
+   "lowSurplus": 0,
+   "highSurplus": 60790,
+   "profile": "long",
+   "headerless": [
+    6300,
+    6302,
+    6304
+   ],
+   "gaps": {},
+   "gapBytes": 0,
+   "pendingBytes": 0,
+   "total": 3756364,
+   "videoRepeat": 0,
+   "audioRepeat": 0,
+   "videoInitRepeat": 0,
+   "audioInitRepeat": 764,
+   "cross": 1,
+   "overlapSlots": [
+    46
+   ],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     8017,
+     640
+    ],
+    [
+     46004,
+     320
+    ]
+   ],
+   "first": 654,
+   "firstHighRequest": 3927,
+   "highMs": 37987,
+   "secondHighMs": 6004,
+   "highWallMs": 30391,
+   "n": 0,
+   "ms": 0,
+   "cuts": [
+    28039,
+    33971
+   ],
+   "hits": [
+    13,
+    19
+   ]
+  },
+  "final-longx46000-367": {
+   "suspension": [],
+   "notifications": [
+    "UIApplicationWillEnterForegroundNotification"
+   ],
+   "masters": [
+    0
+   ],
+   "suffixes": [
+    "network-period-11/chunk-0-00003.m4s"
+   ],
+   "reopened": [],
+   "pauses": [],
+   "lowSurplus": 0,
+   "highSurplus": 106256,
+   "profile": "long",
+   "headerless": [
+    6293,
+    6296,
+    6298
+   ],
+   "gaps": {},
+   "gapBytes": 0,
+   "pendingBytes": 0,
+   "total": 3780559,
+   "videoRepeat": 1024,
+   "audioRepeat": 0,
+   "videoInitRepeat": 0,
+   "audioInitRepeat": 0,
+   "cross": 2,
+   "overlapSlots": [
+    45,
+    46
+   ],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     8021,
+     640
+    ],
+    [
+     45008,
+     320
+    ]
+   ],
+   "first": 648,
+   "firstHighRequest": 3914,
+   "highMs": 36987,
+   "secondHighMs": 5008,
+   "highWallMs": 29593,
+   "n": 1,
+   "ms": 465,
+   "cuts": [
+    28974,
+    34329
+   ],
+   "hits": [
+    14,
+    17
+   ]
+  },
+  "trial-offsetx46000-361": {
+   "suspension": [],
+   "notifications": [
+    "UIApplicationWillEnterForegroundNotification"
+   ],
+   "masters": [
+    0
+   ],
+   "suffixes": [
+    "network-period-7/chunk-0-00003.m4s",
+    "network-period-17/chunk-0-00001.m4s"
+   ],
+   "reopened": [],
+   "pauses": [],
+   "lowSurplus": 0,
+   "highSurplus": 25431,
+   "profile": "offset",
+   "headerless": [],
+   "gaps": {},
+   "gapBytes": 0,
+   "pendingBytes": 0,
+   "total": 3199274,
+   "videoRepeat": 0,
+   "audioRepeat": 0,
+   "videoInitRepeat": 0,
+   "audioInitRepeat": 0,
+   "cross": 1,
+   "overlapSlots": [
+    24
+   ],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     8016,
+     640
+    ],
+    [
+     24012,
+     320
+    ]
+   ],
+   "first": 655,
+   "firstHighRequest": 3913,
+   "highMs": 15996,
+   "secondHighMs": 0,
+   "highWallMs": 12797,
+   "n": 0,
+   "ms": 0,
+   "cuts": [
+    9500,
+    17250,
+    41500,
+    49250
+   ],
+   "hits": [
+    12,
+    10,
+    18,
+    10
+   ]
+  },
+  "trial-pulsex46000-362": {
+   "suspension": [],
+   "notifications": [
+    "UIApplicationWillEnterForegroundNotification"
+   ],
+   "masters": [
+    0
+   ],
+   "suffixes": [
+    "network-period-15/chunk-2-00004.m4s",
+    "network-period-12/chunk-0-00004.m4s"
+   ],
+   "reopened": [],
+   "pauses": [],
+   "lowSurplus": 0,
+   "highSurplus": 106256,
+   "profile": "pulse",
+   "headerless": [
+    6303,
+    6305,
+    6306
+   ],
+   "gaps": {},
+   "gapBytes": 0,
+   "pendingBytes": 0,
+   "total": 3788751,
+   "videoRepeat": 9216,
+   "audioRepeat": 0,
+   "videoInitRepeat": 0,
+   "audioInitRepeat": 0,
+   "cross": 2,
+   "overlapSlots": [
+    45,
+    46
+   ],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     8006,
+     640
+    ],
+    [
+     45011,
+     320
+    ]
+   ],
+   "first": 659,
+   "firstHighRequest": 3937,
+   "highMs": 37005,
+   "secondHighMs": 5011,
+   "highWallMs": 29605,
+   "n": 0,
+   "ms": 0,
+   "cuts": [
+    29000,
+    37000
+   ],
+   "hits": [
+    8,
+    8
+   ]
+  },
+  "trial-earlyx46000-363": {
+   "suspension": [
+    5005,
+    5373
+   ],
+   "notifications": [
+    "UIApplicationWillEnterForegroundNotification",
+    "UIApplicationDidEnterBackgroundNotification",
+    "UIApplicationWillEnterForegroundNotification"
+   ],
+   "masters": [
+    0
+   ],
+   "suffixes": [],
+   "reopened": [],
+   "pauses": [
+    5012,
+    5047,
+    5148,
+    5249,
+    5352,
+    5373
+   ],
+   "lowSurplus": 13625,
+   "highSurplus": 316310,
+   "profile": "early",
+   "headerless": [],
+   "gaps": {},
+   "gapBytes": 0,
+   "pendingBytes": 0,
+   "total": 3821622,
+   "videoRepeat": 60790,
+   "audioRepeat": 0,
+   "videoInitRepeat": 0,
+   "audioInitRepeat": 0,
+   "cross": 7,
+   "overlapSlots": [
+    25,
+    26,
+    27,
+    52,
+    65,
+    66,
+    67
+   ],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     8020,
+     640
+    ],
+    [
+     25016,
+     320
+    ],
+    [
+     52015,
+     640
+    ],
+    [
+     65016,
+     320
+    ]
+   ],
+   "first": 649,
+   "firstHighRequest": 3921,
+   "highMs": 29997,
+   "secondHighMs": 13001,
+   "highWallMs": 23997,
+   "n": 1,
+   "ms": 38,
+   "cuts": [
+    9500,
+    17250,
+    41500,
+    49250
+   ],
+   "hits": [
+    6,
+    19,
+    9,
+    19
+   ]
+  },
+  "second-offsetx46000-364": {
+   "suspension": [],
+   "notifications": [
+    "UIApplicationWillEnterForegroundNotification"
+   ],
+   "masters": [
+    0
+   ],
+   "suffixes": [
+    "network-period-7/chunk-0-00003.m4s",
+    "network-period-15/chunk-2-00004.m4s",
+    "network-period-18/chunk-2-00004.m4s",
+    "network-period-16/chunk-0-00004.m4s"
+   ],
+   "reopened": [],
+   "pauses": [],
+   "lowSurplus": 0,
+   "highSurplus": 25431,
+   "profile": "offset",
+   "headerless": [],
+   "gaps": {},
+   "gapBytes": 0,
+   "pendingBytes": 0,
+   "total": 3202346,
+   "videoRepeat": 3072,
+   "audioRepeat": 0,
+   "videoInitRepeat": 0,
+   "audioInitRepeat": 0,
+   "cross": 1,
+   "overlapSlots": [
+    24
+   ],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     8007,
+     640
+    ],
+    [
+     24004,
+     320
+    ]
+   ],
+   "first": 659,
+   "firstHighRequest": 3914,
+   "highMs": 15997,
+   "secondHighMs": 0,
+   "highWallMs": 12802,
+   "n": 0,
+   "ms": 0,
+   "cuts": [
+    9500,
+    17250,
+    41500,
+    49250
+   ],
+   "hits": [
+    12,
+    10,
+    8,
+    8
+   ]
+  },
+  "second-burstx46000-365": {
+   "suspension": [],
+   "notifications": [
+    "UIApplicationWillEnterForegroundNotification"
+   ],
+   "masters": [
+    0
+   ],
+   "suffixes": [
+    "network-period-14/chunk-2-00004.m4s",
+    "network-period-12/chunk-0-00001.m4s"
+   ],
+   "reopened": [],
+   "pauses": [],
+   "lowSurplus": 0,
+   "highSurplus": 106256,
+   "profile": "burst",
+   "headerless": [
+    6363,
+    6365,
+    6368
+   ],
+   "gaps": {},
+   "gapBytes": 0,
+   "pendingBytes": 0,
+   "total": 3789775,
+   "videoRepeat": 10240,
+   "audioRepeat": 0,
+   "videoInitRepeat": 0,
+   "audioInitRepeat": 0,
+   "cross": 2,
+   "overlapSlots": [
+    45,
+    46
+   ],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     8003,
+     640
+    ],
+    [
+     45007,
+     320
+    ]
+   ],
+   "first": 658,
+   "firstHighRequest": 3948,
+   "highMs": 37004,
+   "secondHighMs": 5007,
+   "highWallMs": 29599,
+   "n": 0,
+   "ms": 0,
+   "cuts": [
+    29043,
+    34213
+   ],
+   "hits": [
+    8,
+    8
+   ]
+  },
+  "diag-earlyx46000-368": {
+   "suspension": [
+    5005,
+    5372
+   ],
+   "notifications": [
+    "UIApplicationWillEnterForegroundNotification",
+    "UIApplicationDidEnterBackgroundNotification",
+    "UIApplicationWillEnterForegroundNotification"
+   ],
+   "masters": [
+    0
+   ],
+   "suffixes": [],
+   "reopened": [],
+   "pauses": [
+    5012,
+    5057,
+    5158,
+    5260,
+    5362,
+    5372
+   ],
+   "lowSurplus": 92657,
+   "highSurplus": 216848,
+   "profile": "early",
+   "headerless": [],
+   "gaps": {},
+   "gapBytes": 0,
+   "pendingBytes": 0,
+   "total": 3754825,
+   "videoRepeat": 0,
+   "audioRepeat": 0,
+   "videoInitRepeat": 0,
+   "audioInitRepeat": 0,
+   "cross": 8,
+   "overlapSlots": [
+    25,
+    26,
+    27,
+    56,
+    57,
+    65,
+    66,
+    67
+   ],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     8014,
+     640
+    ],
+    [
+     25010,
+     320
+    ],
+    [
+     56006,
+     640
+    ],
+    [
+     67006,
+     320
+    ]
+   ],
+   "first": 660,
+   "firstHighRequest": 3930,
+   "highMs": 27996,
+   "secondHighMs": 11000,
+   "highWallMs": 22440,
+   "n": 2,
+   "ms": 1408,
+   "cuts": [
+    9500,
+    17250,
+    41500,
+    49250
+   ],
+   "hits": [
+    6,
+    19,
+    9,
+    13
+   ]
+  },
+  "diag-offsetx46000-369": {
+   "suspension": [],
+   "notifications": [
+    "UIApplicationWillEnterForegroundNotification"
+   ],
+   "masters": [
+    0
+   ],
+   "suffixes": [
+    "network-period-7/chunk-0-00003.m4s",
+    "network-period-15/chunk-2-00004.m4s",
+    "network-period-15/chunk-0-00004.m4s",
+    "network-period-18/chunk-2-00004.m4s",
+    "network-period-16/chunk-0-00004.m4s"
+   ],
+   "reopened": [],
+   "pauses": [],
+   "lowSurplus": 0,
+   "highSurplus": 25431,
+   "profile": "offset",
+   "headerless": [],
+   "gaps": {
+    "network-period-15/chunk-0-00004.m4s": 1024
+   },
+   "gapBytes": 1024,
+   "pendingBytes": 0,
+   "total": 3198250,
+   "videoRepeat": 0,
+   "audioRepeat": 0,
+   "videoInitRepeat": 0,
+   "audioInitRepeat": 0,
+   "cross": 1,
+   "overlapSlots": [
+    24
+   ],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     8014,
+     640
+    ],
+    [
+     24011,
+     320
+    ]
+   ],
+   "first": 717,
+   "firstHighRequest": 3912,
+   "highMs": 15997,
+   "secondHighMs": 0,
+   "highWallMs": 12798,
+   "n": 0,
+   "ms": 0,
+   "cuts": [
+    9500,
+    17250,
+    41500,
+    49250
+   ],
+   "hits": [
+    12,
+    10,
+    8,
+    8
+   ]
+  },
+  "diag-tailx46000-370": {
+   "suspension": [],
+   "notifications": [
+    "UIApplicationWillEnterForegroundNotification"
+   ],
+   "masters": [
+    0
+   ],
+   "suffixes": [
+    "network-period-8/chunk-2-00002.m4s",
+    "network-period-7/chunk-0-00004.m4s"
+   ],
+   "reopened": [],
+   "pauses": [],
+   "lowSurplus": 0,
+   "highSurplus": 45466,
+   "profile": "tail",
+   "headerless": [],
+   "gaps": {},
+   "gapBytes": 0,
+   "pendingBytes": 0,
+   "total": 1839900,
+   "videoRepeat": 0,
+   "audioRepeat": 0,
+   "videoInitRepeat": 0,
+   "audioInitRepeat": 0,
+   "cross": 1,
+   "overlapSlots": [
+    25
+   ],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     8018,
+     640
+    ],
+    [
+     25014,
+     320
+    ]
+   ],
+   "first": 630,
+   "firstHighRequest": 3885,
+   "highMs": 16996,
+   "secondHighMs": 0,
+   "highWallMs": 13599,
+   "n": 0,
+   "ms": 0,
+   "cuts": [
+    12397,
+    19397
+   ],
+   "hits": [
+    12,
+    8
+   ]
+  },
+  "countedBase-burstx46000-371": {
+   "suspension": [],
+   "notifications": [
+    "UIApplicationWillEnterForegroundNotification"
+   ],
+   "masters": [
+    0
+   ],
+   "suffixes": [
+    "network-period-11/chunk-0-00003.m4s",
+    "network-period-12/chunk-0-00001.m4s"
+   ],
+   "reopened": [],
+   "pauses": [],
+   "lowSurplus": 0,
+   "highSurplus": 106256,
+   "profile": "burst",
+   "headerless": [
+    6283,
+    6285,
+    6287
+   ],
+   "gaps": {},
+   "gapBytes": 0,
+   "pendingBytes": 0,
+   "total": 3779535,
+   "videoRepeat": 0,
+   "audioRepeat": 0,
+   "videoInitRepeat": 0,
+   "audioInitRepeat": 0,
+   "cross": 2,
+   "overlapSlots": [
+    45,
+    46
+   ],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     8021,
+     640
+    ],
+    [
+     45006,
+     320
+    ]
+   ],
+   "first": 655,
+   "firstHighRequest": 3918,
+   "highMs": 36985,
+   "secondHighMs": 5006,
+   "highWallMs": 29587,
+   "n": 0,
+   "ms": 0,
+   "cuts": [
+    28980,
+    31922
+   ],
+   "hits": [
+    5,
+    4
+   ]
+  },
+  "countedBase-longx46000-372": {
+   "suspension": [],
+   "notifications": [
+    "UIApplicationWillEnterForegroundNotification"
+   ],
+   "masters": [
+    0
+   ],
+   "suffixes": [
+    "network-period-11/chunk-0-00003.m4s"
+   ],
+   "reopened": [],
+   "pauses": [],
+   "lowSurplus": 0,
+   "highSurplus": 60790,
+   "profile": "long",
+   "headerless": [
+    6306,
+    6308,
+    6310
+   ],
+   "gaps": {},
+   "gapBytes": 0,
+   "pendingBytes": 0,
+   "total": 3756624,
+   "videoRepeat": 1024,
+   "audioRepeat": 0,
+   "videoInitRepeat": 0,
+   "audioInitRepeat": 0,
+   "cross": 1,
+   "overlapSlots": [
+    46
+   ],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     8006,
+     640
+    ],
+    [
+     46010,
+     320
+    ]
+   ],
+   "first": 658,
+   "firstHighRequest": 3922,
+   "highMs": 38004,
+   "secondHighMs": 6010,
+   "highWallMs": 30403,
+   "n": 0,
+   "ms": 0,
+   "cuts": [
+    28038,
+    32418
+   ],
+   "hits": [
+    10,
+    7
+   ]
+  },
+  "counted-burstx46000-371": {
+   "suspension": [],
+   "notifications": [
+    "UIApplicationWillEnterForegroundNotification"
+   ],
+   "masters": [
+    0
+   ],
+   "suffixes": [
+    "network-period-11/chunk-0-00003.m4s",
+    "network-period-14/chunk-2-00003.m4s",
+    "network-period-12/chunk-0-00001.m4s"
+   ],
+   "reopened": [],
+   "pauses": [],
+   "lowSurplus": 0,
+   "highSurplus": 106256,
+   "profile": "burst",
+   "headerless": [
+    6274,
+    6276,
+    6277
+   ],
+   "gaps": {
+    "network-period-11/chunk-0-00003.m4s": 1024
+   },
+   "gapBytes": 1024,
+   "pendingBytes": 0,
+   "total": 3778511,
+   "videoRepeat": 0,
+   "audioRepeat": 0,
+   "videoInitRepeat": 0,
+   "audioInitRepeat": 0,
+   "cross": 2,
+   "overlapSlots": [
+    45,
+    46
+   ],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     8012,
+     640
+    ],
+    [
+     45017,
+     320
+    ]
+   ],
+   "first": 666,
+   "firstHighRequest": 3930,
+   "highMs": 37005,
+   "secondHighMs": 5017,
+   "highWallMs": 29606,
+   "n": 0,
+   "ms": 0,
+   "cuts": [
+    29010,
+    33907
+   ],
+   "hits": [
+    8,
+    8
+   ]
+  },
+  "counted-longx46000-372": {
+   "suspension": [],
+   "notifications": [
+    "UIApplicationWillEnterForegroundNotification"
+   ],
+   "masters": [
+    0
+   ],
+   "suffixes": [
+    "network-period-11/chunk-0-00003.m4s",
+    "network-period-12/chunk-0-00001.m4s"
+   ],
+   "reopened": [],
+   "pauses": [],
+   "lowSurplus": 0,
+   "highSurplus": 106256,
+   "profile": "long",
+   "headerless": [
+    6298,
+    6300,
+    6302
+   ],
+   "gaps": {
+    "network-period-12/chunk-0-00001.m4s": 2048
+   },
+   "gapBytes": 2048,
+   "pendingBytes": 0,
+   "total": 3777487,
+   "videoRepeat": 0,
+   "audioRepeat": 0,
+   "videoInitRepeat": 0,
+   "audioInitRepeat": 0,
+   "cross": 2,
+   "overlapSlots": [
+    45,
+    46
+   ],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     8022,
+     640
+    ],
+    [
+     45007,
+     320
+    ]
+   ],
+   "first": 650,
+   "firstHighRequest": 3916,
+   "highMs": 36985,
+   "secondHighMs": 5007,
+   "highWallMs": 29588,
+   "n": 1,
+   "ms": 1550,
+   "cuts": [
+    28968,
+    34340
+   ],
+   "hits": [
+    14,
+    10
+   ]
+  },
+  "ledgerBase-burstx46000-373": {
+   "suspension": [],
+   "notifications": [
+    "UIApplicationWillEnterForegroundNotification"
+   ],
+   "masters": [
+    0
+   ],
+   "suffixes": [
+    "network-period-11/chunk-0-00003.m4s",
+    "network-period-12/chunk-2-00004.m4s",
+    "network-period-12/chunk-0-00001.m4s"
+   ],
+   "reopened": [],
+   "pauses": [],
+   "lowSurplus": 0,
+   "highSurplus": 122230,
+   "profile": "burst",
+   "headerless": [
+    6284,
+    6286,
+    6288
+   ],
+   "gaps": {},
+   "gapBytes": 0,
+   "pendingBytes": 61440,
+   "total": 3817040,
+   "videoRepeat": 0,
+   "audioRepeat": 0,
+   "videoInitRepeat": 0,
+   "audioInitRepeat": 0,
+   "cross": 2,
+   "overlapSlots": [
+    46,
+    47
+   ],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     8004,
+     640
+    ],
+    [
+     46008,
+     320
+    ]
+   ],
+   "first": 677,
+   "firstHighRequest": 3930,
+   "highMs": 38004,
+   "secondHighMs": 6008,
+   "highWallMs": 30399,
+   "n": 0,
+   "ms": 0,
+   "cuts": [
+    28054,
+    31754
+   ],
+   "hits": [
+    7,
+    8
+   ]
+  },
+  "ledgerBase-earlyx46000-374": {
+   "suspension": [
+    5005,
+    5376
+   ],
+   "notifications": [
+    "UIApplicationWillEnterForegroundNotification",
+    "UIApplicationDidEnterBackgroundNotification",
+    "UIApplicationWillEnterForegroundNotification"
+   ],
+   "masters": [
+    0,
+    5399
+   ],
+   "suffixes": [],
+   "reopened": [],
+   "pauses": [
+    5019,
+    5041,
+    5143,
+    5245,
+    5348,
+    5376
+   ],
+   "lowSurplus": 178405,
+   "highSurplus": 387168,
+   "profile": "early",
+   "headerless": [],
+   "gaps": {},
+   "gapBytes": 0,
+   "pendingBytes": 96256,
+   "total": 3851105,
+   "videoRepeat": 156304,
+   "audioRepeat": 102497,
+   "videoInitRepeat": 1654,
+   "audioInitRepeat": 3056,
+   "cross": 13,
+   "overlapSlots": [
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    40,
+    41,
+    42,
+    49,
+    50
+   ],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     6103,
+     640
+    ],
+    [
+     8766,
+     320
+    ],
+    [
+     40035,
+     640
+    ],
+    [
+     49007,
+     320
+    ]
+   ],
+   "first": 650,
+   "firstHighRequest": 3915,
+   "highMs": 11635,
+   "secondHighMs": 8972,
+   "highWallMs": 9306,
+   "n": 3,
+   "ms": 11982,
+   "cuts": [
+    9500,
+    17250,
+    41500,
+    49250
+   ],
+   "hits": [
+    10,
+    7,
+    0,
+    4
+   ]
+  },
+  "ledgerBase-latex46000-375": {
+   "suspension": [
+    31929,
+    32620
+   ],
+   "notifications": [
+    "UIApplicationWillEnterForegroundNotification",
+    "UIApplicationDidEnterBackgroundNotification",
+    "UIApplicationWillEnterForegroundNotification"
+   ],
+   "masters": [
+    0,
+    32643
+   ],
+   "suffixes": [],
+   "reopened": [],
+   "pauses": [
+    31945,
+    31953,
+    32055,
+    32156,
+    32259,
+    32361,
+    32463,
+    32565,
+    32620
+   ],
+   "lowSurplus": 444812,
+   "highSurplus": 182682,
+   "profile": "late",
+   "headerless": [],
+   "gaps": {},
+   "gapBytes": 0,
+   "pendingBytes": 124928,
+   "total": 4625530,
+   "videoRepeat": 163513,
+   "audioRepeat": 153833,
+   "videoInitRepeat": 1652,
+   "audioInitRepeat": 3820,
+   "cross": 20,
+   "overlapSlots": [
+    25,
+    26,
+    40,
+    41,
+    42,
+    43,
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    61,
+    62,
+    63
+   ],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     8012,
+     640
+    ],
+    [
+     25007,
+     320
+    ],
+    [
+     40041,
+     640
+    ],
+    [
+     63006,
+     320
+    ]
+   ],
+   "first": 677,
+   "firstHighRequest": 3940,
+   "highMs": 39960,
+   "secondHighMs": 22965,
+   "highWallMs": 32006,
+   "n": 2,
+   "ms": 4048,
+   "cuts": [
+    11000,
+    19000,
+    43000,
+    51000
+   ],
+   "hits": [
+    12,
+    18,
+    12,
+    7
+   ]
+  },
+  "ledgerBase-longx46000-376": {
+   "suspension": [],
+   "notifications": [
+    "UIApplicationWillEnterForegroundNotification"
+   ],
+   "masters": [
+    0
+   ],
+   "suffixes": [
+    "network-period-11/chunk-0-00003.m4s",
+    "network-period-12/chunk-0-00001.m4s"
+   ],
+   "reopened": [],
+   "pauses": [],
+   "lowSurplus": 0,
+   "highSurplus": 123254,
+   "profile": "long",
+   "headerless": [
+    6331,
+    6334,
+    6336
+   ],
+   "gaps": {},
+   "gapBytes": 0,
+   "pendingBytes": 62464,
+   "total": 3818064,
+   "videoRepeat": 0,
+   "audioRepeat": 0,
+   "videoInitRepeat": 0,
+   "audioInitRepeat": 0,
+   "cross": 2,
+   "overlapSlots": [
+    46,
+    47
+   ],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     8006,
+     640
+    ],
+    [
+     46012,
+     320
+    ]
+   ],
+   "first": 691,
+   "firstHighRequest": 3953,
+   "highMs": 38006,
+   "secondHighMs": 6012,
+   "highWallMs": 30404,
+   "n": 0,
+   "ms": 0,
+   "cuts": [
+    28070,
+    32458
+   ],
+   "hits": [
+    10,
+    7
+   ]
+  },
+  "ledgerBase-offsetx46000-377": {
+   "suspension": [],
+   "notifications": [
+    "UIApplicationWillEnterForegroundNotification"
+   ],
+   "masters": [
+    0
+   ],
+   "suffixes": [
+    "network-period-7/chunk-2-00001.m4s",
+    "network-period-7/chunk-2-00003.m4s",
+    "network-period-7/chunk-0-00003.m4s",
+    "network-period-17/chunk-2-00003.m4s",
+    "network-period-17/chunk-0-00002.m4s"
+   ],
+   "reopened": [],
+   "pauses": [],
+   "lowSurplus": 37560,
+   "highSurplus": 48983,
+   "profile": "offset",
+   "headerless": [],
+   "gaps": {},
+   "gapBytes": 0,
+   "pendingBytes": 13312,
+   "total": 3457092,
+   "videoRepeat": 0,
+   "audioRepeat": 0,
+   "videoInitRepeat": 0,
+   "audioInitRepeat": 0,
+   "cross": 5,
+   "overlapSlots": [
+    24,
+    25,
+    56,
+    57,
+    64
+   ],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     8010,
+     640
+    ],
+    [
+     24007,
+     320
+    ],
+    [
+     56019,
+     640
+    ],
+    [
+     64012,
+     320
+    ]
+   ],
+   "first": 647,
+   "firstHighRequest": 3942,
+   "highMs": 23990,
+   "secondHighMs": 7993,
+   "highWallMs": 19198,
+   "n": 0,
+   "ms": 0,
+   "cuts": [
+    9500,
+    17250,
+    41500,
+    49250
+   ],
+   "hits": [
+    20,
+    8,
+    18,
+    8
+   ]
+  },
+  "ledgerBase-tailx46000-378": {
+   "suspension": [],
+   "notifications": [
+    "UIApplicationWillEnterForegroundNotification"
+   ],
+   "masters": [
+    0
+   ],
+   "suffixes": [
+    "network-period-8/chunk-2-00001.m4s",
+    "network-period-7/chunk-0-00003.m4s"
+   ],
+   "reopened": [],
+   "pauses": [],
+   "lowSurplus": 0,
+   "highSurplus": 98545,
+   "profile": "tail",
+   "headerless": [],
+   "gaps": {},
+   "gapBytes": 0,
+   "pendingBytes": 0,
+   "total": 1881173,
+   "videoRepeat": 0,
+   "audioRepeat": 0,
+   "videoInitRepeat": 0,
+   "audioInitRepeat": 0,
+   "cross": 3,
+   "overlapSlots": [
+    24,
+    25,
+    26
+   ],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     8019,
+     640
+    ],
+    [
+     24016,
+     320
+    ]
+   ],
+   "first": 697,
+   "firstHighRequest": 3951,
+   "highMs": 15997,
+   "secondHighMs": 0,
+   "highWallMs": 12799,
+   "n": 0,
+   "ms": 0,
+   "cuts": [
+    12071,
+    19071
+   ],
+   "hits": [
+    19,
+    8
+   ]
+  },
+  "ledger-burstx46000-373": {
+   "suspension": [],
+   "notifications": [
+    "UIApplicationWillEnterForegroundNotification"
+   ],
+   "masters": [
+    0
+   ],
+   "suffixes": [
+    "network-period-11/chunk-0-00003.m4s",
+    "network-period-14/chunk-2-00003.m4s",
+    "network-period-12/chunk-0-00001.m4s",
+    "network-period-11/chunk-0-00003.m4s"
+   ],
+   "reopened": [],
+   "pauses": [],
+   "lowSurplus": 0,
+   "highSurplus": 167696,
+   "profile": "burst",
+   "headerless": [
+    6300,
+    6303,
+    6305
+   ],
+   "gaps": {},
+   "gapBytes": 0,
+   "pendingBytes": 64512,
+   "total": 3843023,
+   "videoRepeat": 2048,
+   "audioRepeat": 0,
+   "videoInitRepeat": 0,
+   "audioInitRepeat": 0,
+   "cross": 3,
+   "overlapSlots": [
+    45,
+    46,
+    47
+   ],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     8014,
+     640
+    ],
+    [
+     45020,
+     320
+    ]
+   ],
+   "first": 651,
+   "firstHighRequest": 3911,
+   "highMs": 37006,
+   "secondHighMs": 5020,
+   "highWallMs": 29608,
+   "n": 0,
+   "ms": 0,
+   "cuts": [
+    28976,
+    33857
+   ],
+   "hits": [
+    8,
+    8
+   ]
+  },
+  "ledger-earlyx46000-374": {
+   "suspension": [
+    5005,
+    5374
+   ],
+   "notifications": [
+    "UIApplicationWillEnterForegroundNotification",
+    "UIApplicationDidEnterBackgroundNotification",
+    "UIApplicationWillEnterForegroundNotification"
+   ],
+   "masters": [
+    0
+   ],
+   "suffixes": [],
+   "reopened": [],
+   "pauses": [
+    5012,
+    5072,
+    5173,
+    5275,
+    5374,
+    5381
+   ],
+   "lowSurplus": 88831,
+   "highSurplus": 286480,
+   "profile": "early",
+   "headerless": [],
+   "gaps": {},
+   "gapBytes": 0,
+   "pendingBytes": 70656,
+   "total": 3855192,
+   "videoRepeat": 70656,
+   "audioRepeat": 0,
+   "videoInitRepeat": 0,
+   "audioInitRepeat": 0,
+   "cross": 7,
+   "overlapSlots": [
+    25,
+    26,
+    27,
+    55,
+    65,
+    66,
+    67
+   ],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     8017,
+     640
+    ],
+    [
+     25013,
+     320
+    ],
+    [
+     55009,
+     640
+    ],
+    [
+     67006,
+     320
+    ]
+   ],
+   "first": 681,
+   "firstHighRequest": 3939,
+   "highMs": 28993,
+   "secondHighMs": 11997,
+   "highWallMs": 23238,
+   "n": 2,
+   "ms": 1375,
+   "cuts": [
+    9500,
+    17250,
+    41500,
+    49250
+   ],
+   "hits": [
+    6,
+    19,
+    9,
+    13
+   ]
+  },
+  "ledger-latex46000-375": {
+   "suspension": [
+    31929,
+    32618
+   ],
+   "notifications": [
+    "UIApplicationWillEnterForegroundNotification",
+    "UIApplicationDidEnterBackgroundNotification",
+    "UIApplicationWillEnterForegroundNotification"
+   ],
+   "masters": [
+    0
+   ],
+   "suffixes": [
+    "network-period-17/chunk-0-00002.m4s"
+   ],
+   "reopened": [],
+   "pauses": [
+    31937,
+    31943,
+    32045,
+    32147,
+    32248,
+    32350,
+    32452,
+    32554,
+    32618
+   ],
+   "lowSurplus": 0,
+   "highSurplus": 48538,
+   "profile": "late",
+   "headerless": [],
+   "gaps": {},
+   "gapBytes": 0,
+   "pendingBytes": 17408,
+   "total": 3248523,
+   "videoRepeat": 14336,
+   "audioRepeat": 0,
+   "videoInitRepeat": 0,
+   "audioInitRepeat": 0,
+   "cross": 2,
+   "overlapSlots": [
+    25,
+    26
+   ],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     8021,
+     640
+    ],
+    [
+     25016,
+     320
+    ]
+   ],
+   "first": 658,
+   "firstHighRequest": 3927,
+   "highMs": 16995,
+   "secondHighMs": 0,
+   "highWallMs": 13600,
+   "n": 1,
+   "ms": 36,
+   "cuts": [
+    11000,
+    19000,
+    43000,
+    51000
+   ],
+   "hits": [
+    12,
+    18,
+    12,
+    10
+   ]
+  },
+  "ledger-longx46000-376": {
+   "suspension": [],
+   "notifications": [
+    "UIApplicationWillEnterForegroundNotification"
+   ],
+   "masters": [
+    0
+   ],
+   "suffixes": [
+    "network-period-11/chunk-0-00003.m4s",
+    "network-period-12/chunk-0-00001.m4s",
+    "network-period-12/chunk-0-00001.m4s"
+   ],
+   "reopened": [],
+   "pauses": [],
+   "lowSurplus": 0,
+   "highSurplus": 167696,
+   "profile": "long",
+   "headerless": [
+    6283,
+    6285,
+    6286
+   ],
+   "gaps": {},
+   "gapBytes": 0,
+   "pendingBytes": 65536,
+   "total": 3843023,
+   "videoRepeat": 2048,
+   "audioRepeat": 0,
+   "videoInitRepeat": 0,
+   "audioInitRepeat": 0,
+   "cross": 3,
+   "overlapSlots": [
+    45,
+    46,
+    47
+   ],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     8019,
+     640
+    ],
+    [
+     45004,
+     320
+    ]
+   ],
+   "first": 654,
+   "firstHighRequest": 3920,
+   "highMs": 36985,
+   "secondHighMs": 5004,
+   "highWallMs": 29589,
+   "n": 1,
+   "ms": 2026,
+   "cuts": [
+    28980,
+    34338
+   ],
+   "hits": [
+    14,
+    10
+   ]
+  },
+  "ledger-offsetx46000-377": {
+   "suspension": [],
+   "notifications": [
+    "UIApplicationWillEnterForegroundNotification"
+   ],
+   "masters": [
+    0
+   ],
+   "suffixes": [
+    "network-period-7/chunk-0-00003.m4s",
+    "network-period-15/chunk-2-00004.m4s",
+    "network-period-15/chunk-0-00004.m4s",
+    "network-period-17/chunk-0-00002.m4s"
+   ],
+   "reopened": [],
+   "pauses": [],
+   "lowSurplus": 0,
+   "highSurplus": 39767,
+   "profile": "offset",
+   "headerless": [],
+   "gaps": {},
+   "gapBytes": 0,
+   "pendingBytes": 14336,
+   "total": 3213610,
+   "videoRepeat": 0,
+   "audioRepeat": 0,
+   "videoInitRepeat": 0,
+   "audioInitRepeat": 0,
+   "cross": 2,
+   "overlapSlots": [
+    24,
+    25
+   ],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     8007,
+     640
+    ],
+    [
+     24003,
+     320
+    ]
+   ],
+   "first": 652,
+   "firstHighRequest": 3922,
+   "highMs": 15996,
+   "secondHighMs": 0,
+   "highWallMs": 12796,
+   "n": 0,
+   "ms": 0,
+   "cuts": [
+    9500,
+    17250,
+    41500,
+    49250
+   ],
+   "hits": [
+    12,
+    10,
+    8,
+    8
+   ]
+  },
+  "ledger-tailx46000-378": {
+   "suspension": [],
+   "notifications": [
+    "UIApplicationWillEnterForegroundNotification"
+   ],
+   "masters": [
+    0
+   ],
+   "suffixes": [
+    "network-period-8/chunk-2-00002.m4s",
+    "network-period-7/chunk-0-00004.m4s"
+   ],
+   "reopened": [],
+   "pauses": [],
+   "lowSurplus": 0,
+   "highSurplus": 48538,
+   "profile": "tail",
+   "headerless": [],
+   "gaps": {},
+   "gapBytes": 0,
+   "pendingBytes": 3072,
+   "total": 1842972,
+   "videoRepeat": 0,
+   "audioRepeat": 0,
+   "videoInitRepeat": 0,
+   "audioInitRepeat": 0,
+   "cross": 2,
+   "overlapSlots": [
+    25,
+    26
+   ],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     8010,
+     640
+    ],
+    [
+     25005,
+     320
+    ]
+   ],
+   "first": 644,
+   "firstHighRequest": 3905,
+   "highMs": 16995,
+   "secondHighMs": 0,
+   "highWallMs": 13598,
+   "n": 0,
+   "ms": 0,
+   "cuts": [
+    12426,
+    19426
+   ],
+   "hits": [
+    12,
+    8
+   ]
+  },
+  "grace-longx46000-379": {
+   "suspension": [],
+   "notifications": [
+    "UIApplicationWillEnterForegroundNotification"
+   ],
+   "masters": [
+    0
+   ],
+   "suffixes": [
+    "network-period-11/chunk-0-00003.m4s",
+    "network-period-12/chunk-0-00001.m4s"
+   ],
+   "reopened": [],
+   "pauses": [],
+   "lowSurplus": 0,
+   "highSurplus": 122230,
+   "profile": "long",
+   "headerless": [
+    6281,
+    6283,
+    6285
+   ],
+   "gaps": {},
+   "gapBytes": 0,
+   "pendingBytes": 61440,
+   "total": 3817040,
+   "videoRepeat": 0,
+   "audioRepeat": 0,
+   "videoInitRepeat": 0,
+   "audioInitRepeat": 0,
+   "cross": 2,
+   "overlapSlots": [
+    46,
+    47
+   ],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     8014,
+     640
+    ],
+    [
+     46015,
+     320
+    ]
+   ],
+   "first": 657,
+   "firstHighRequest": 3915,
+   "highMs": 38001,
+   "secondHighMs": 6015,
+   "highWallMs": 30403,
+   "n": 0,
+   "ms": 0,
+   "cuts": [
+    28042,
+    33994
+   ],
+   "hits": [
+    13,
+    11
+   ]
+  },
+  "grace-longx46000-380": {
+   "suspension": [],
+   "notifications": [
+    "UIApplicationWillEnterForegroundNotification"
+   ],
+   "masters": [
+    0
+   ],
+   "suffixes": [
+    "network-period-11/chunk-0-00003.m4s",
+    "network-period-12/chunk-0-00001.m4s"
+   ],
+   "reopened": [],
+   "pauses": [],
+   "lowSurplus": 0,
+   "highSurplus": 168720,
+   "profile": "long",
+   "headerless": [
+    6286,
+    6288,
+    6289
+   ],
+   "gaps": {},
+   "gapBytes": 0,
+   "pendingBytes": 62464,
+   "total": 3841999,
+   "videoRepeat": 0,
+   "audioRepeat": 0,
+   "videoInitRepeat": 0,
+   "audioInitRepeat": 0,
+   "cross": 3,
+   "overlapSlots": [
+    45,
+    46,
+    47
+   ],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     8010,
+     640
+    ],
+    [
+     45012,
+     320
+    ]
+   ],
+   "first": 655,
+   "firstHighRequest": 3923,
+   "highMs": 37002,
+   "secondHighMs": 5012,
+   "highWallMs": 29602,
+   "n": 0,
+   "ms": 0,
+   "cuts": [
+    28986,
+    34331
+   ],
+   "hits": [
+    14,
+    7
+   ]
+  },
+  "grace-burstx46000-381": {
+   "suspension": [],
+   "notifications": [
+    "UIApplicationWillEnterForegroundNotification"
+   ],
+   "masters": [
+    0
+   ],
+   "suffixes": [
+    "network-period-11/chunk-0-00003.m4s",
+    "network-period-14/chunk-2-00003.m4s",
+    "network-period-12/chunk-0-00001.m4s",
+    "network-period-11/chunk-0-00003.m4s"
+   ],
+   "reopened": [],
+   "pauses": [],
+   "lowSurplus": 0,
+   "highSurplus": 167696,
+   "profile": "burst",
+   "headerless": [
+    6298,
+    6300,
+    6302
+   ],
+   "gaps": {},
+   "gapBytes": 0,
+   "pendingBytes": 64512,
+   "total": 3843023,
+   "videoRepeat": 2048,
+   "audioRepeat": 0,
+   "videoInitRepeat": 0,
+   "audioInitRepeat": 0,
+   "cross": 3,
+   "overlapSlots": [
+    45,
+    46,
+    47
+   ],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     8017,
+     640
+    ],
+    [
+     45020,
+     320
+    ]
+   ],
+   "first": 656,
+   "firstHighRequest": 3937,
+   "highMs": 37003,
+   "secondHighMs": 5020,
+   "highWallMs": 29606,
+   "n": 0,
+   "ms": 0,
+   "cuts": [
+    29001,
+    33889
+   ],
+   "hits": [
+    8,
+    8
+   ]
+  },
+  "grace-earlyx46000-382": {
+   "suspension": [
+    5005,
+    5373
+   ],
+   "notifications": [
+    "UIApplicationWillEnterForegroundNotification",
+    "UIApplicationDidEnterBackgroundNotification",
+    "UIApplicationWillEnterForegroundNotification"
+   ],
+   "masters": [
+    0
+   ],
+   "suffixes": [],
+   "reopened": [],
+   "pauses": [
+    5015,
+    5056,
+    5157,
+    5259,
+    5362,
+    5373
+   ],
+   "lowSurplus": 92657,
+   "highSurplus": 287504,
+   "profile": "early",
+   "headerless": [],
+   "gaps": {},
+   "gapBytes": 0,
+   "pendingBytes": 68608,
+   "total": 3825481,
+   "videoRepeat": 68608,
+   "audioRepeat": 0,
+   "videoInitRepeat": 0,
+   "audioInitRepeat": 0,
+   "cross": 8,
+   "overlapSlots": [
+    25,
+    26,
+    27,
+    56,
+    57,
+    65,
+    66,
+    67
+   ],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     8012,
+     640
+    ],
+    [
+     25006,
+     320
+    ],
+    [
+     56021,
+     640
+    ],
+    [
+     67007,
+     320
+    ]
+   ],
+   "first": 654,
+   "firstHighRequest": 3923,
+   "highMs": 27980,
+   "secondHighMs": 10986,
+   "highWallMs": 22423,
+   "n": 2,
+   "ms": 1395,
+   "cuts": [
+    9500,
+    17250,
+    41500,
+    49250
+   ],
+   "hits": [
+    6,
+    19,
+    9,
+    13
+   ]
+  },
+  "grace-latex46000-383": {
+   "suspension": [
+    31929,
+    32616
+   ],
+   "notifications": [
+    "UIApplicationWillEnterForegroundNotification",
+    "UIApplicationDidEnterBackgroundNotification",
+    "UIApplicationWillEnterForegroundNotification"
+   ],
+   "masters": [
+    0
+   ],
+   "suffixes": [
+    "network-period-7/chunk-2-00001.m4s",
+    "network-period-8/chunk-2-00001.m4s",
+    "network-period-7/chunk-0-00004.m4s"
+   ],
+   "reopened": [],
+   "pauses": [
+    31935,
+    32026,
+    32127,
+    32229,
+    32330,
+    32432,
+    32535,
+    32616
+   ],
+   "lowSurplus": 23935,
+   "highSurplus": 89774,
+   "profile": "late",
+   "headerless": [],
+   "gaps": {},
+   "gapBytes": 0,
+   "pendingBytes": 14336,
+   "total": 3569978,
+   "videoRepeat": 0,
+   "audioRepeat": 0,
+   "videoInitRepeat": 0,
+   "audioInitRepeat": 0,
+   "cross": 5,
+   "overlapSlots": [
+    24,
+    25,
+    53,
+    64,
+    65
+   ],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     8006,
+     640
+    ],
+    [
+     24003,
+     320
+    ],
+    [
+     53004,
+     640
+    ],
+    [
+     64007,
+     320
+    ]
+   ],
+   "first": 652,
+   "firstHighRequest": 3918,
+   "highMs": 27000,
+   "secondHighMs": 11003,
+   "highWallMs": 21603,
+   "n": 1,
+   "ms": 35,
+   "cuts": [
+    11000,
+    19000,
+    43000,
+    51000
+   ],
+   "hits": [
+    20,
+    8,
+    12,
+    10
+   ]
+  },
+  "grace-offsetx46000-384": {
+   "suspension": [],
+   "notifications": [
+    "UIApplicationWillEnterForegroundNotification"
+   ],
+   "masters": [
+    0
+   ],
+   "suffixes": [
+    "network-period-7/chunk-0-00003.m4s",
+    "network-period-15/chunk-2-00004.m4s",
+    "network-period-15/chunk-0-00004.m4s",
+    "network-period-18/chunk-2-00004.m4s",
+    "network-period-16/chunk-0-00004.m4s",
+    "network-period-15/chunk-0-00004.m4s"
+   ],
+   "reopened": [],
+   "pauses": [],
+   "lowSurplus": 0,
+   "highSurplus": 39767,
+   "profile": "offset",
+   "headerless": [],
+   "gaps": {},
+   "gapBytes": 0,
+   "pendingBytes": 17408,
+   "total": 3215658,
+   "videoRepeat": 2048,
+   "audioRepeat": 0,
+   "videoInitRepeat": 0,
+   "audioInitRepeat": 0,
+   "cross": 2,
+   "overlapSlots": [
+    24,
+    25
+   ],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     8010,
+     640
+    ],
+    [
+     24006,
+     320
+    ]
+   ],
+   "first": 655,
+   "firstHighRequest": 3921,
+   "highMs": 15996,
+   "secondHighMs": 0,
+   "highWallMs": 12797,
+   "n": 0,
+   "ms": 0,
+   "cuts": [
+    9500,
+    17250,
+    41500,
+    49250
+   ],
+   "hits": [
+    12,
+    10,
+    8,
+    8
+   ]
+  },
+  "grace-tailx46000-385": {
+   "suspension": [],
+   "notifications": [
+    "UIApplicationWillEnterForegroundNotification"
+   ],
+   "masters": [
+    0
+   ],
+   "suffixes": [
+    "network-period-8/chunk-2-00002.m4s",
+    "network-period-7/chunk-0-00004.m4s"
+   ],
+   "reopened": [],
+   "pauses": [],
+   "lowSurplus": 0,
+   "highSurplus": 73969,
+   "profile": "tail",
+   "headerless": [],
+   "gaps": {},
+   "gapBytes": 0,
+   "pendingBytes": 3072,
+   "total": 1856597,
+   "videoRepeat": 0,
+   "audioRepeat": 0,
+   "videoInitRepeat": 0,
+   "audioInitRepeat": 0,
+   "cross": 3,
+   "overlapSlots": [
+    24,
+    25,
+    26
+   ],
+   "switches": [
+    [
+     0,
+     320
+    ],
+    [
+     8015,
+     640
+    ],
+    [
+     24015,
+     320
+    ]
+   ],
+   "first": 652,
+   "firstHighRequest": 3908,
+   "highMs": 16000,
+   "secondHighMs": 0,
+   "highWallMs": 12797,
+   "n": 0,
+   "ms": 0,
+   "cuts": [
+    12417,
+    19417
+   ],
+   "hits": [
+    12,
+    8
+   ]
+  }
+ },
+ "groups": {
+  "base-all": {
+   "total": 42039148,
+   "pendingBytes": 0,
+   "gapBytes": 0,
+   "audioInitRepeat": 6876,
+   "videoInitRepeat": 3306,
+   "lowSurplus": 735643,
+   "highSurplus": 1236370,
+   "videoRepeat": 306064,
+   "audioRepeat": 282095,
+   "cross": 57,
+   "highMs": 366968,
+   "secondHighMs": 89039,
+   "highWallMs": 293678,
+   "n": 7,
+   "ms": 21952,
+   "runs": 12,
+   "first": 653.5,
+   "firstHighRequest": 3925.5
+  },
+  "final-all": {
+   "total": 40573689,
+   "pendingBytes": 0,
+   "gapBytes": 4096,
+   "audioInitRepeat": 764,
+   "videoInitRepeat": 0,
+   "lowSurplus": 92146,
+   "highSurplus": 1167569,
+   "videoRepeat": 1024,
+   "audioRepeat": 371,
+   "cross": 32,
+   "highMs": 358982,
+   "secondHighMs": 70073,
+   "highWallMs": 287220,
+   "n": 3,
+   "ms": 534,
+   "runs": 12,
+   "first": 654.0,
+   "firstHighRequest": 3925.0
+  },
+  "base-interrupt": {
+   "total": 8330178,
+   "pendingBytes": 0,
+   "gapBytes": 0,
+   "audioInitRepeat": 6876,
+   "videoInitRepeat": 3306,
+   "lowSurplus": 653296,
+   "highSurplus": 333884,
+   "videoRepeat": 230115,
+   "audioRepeat": 273339,
+   "cross": 32,
+   "highMs": 52944,
+   "secondHighMs": 31951,
+   "highWallMs": 42443,
+   "n": 5,
+   "ms": 16177,
+   "runs": 2,
+   "first": 685.5,
+   "firstHighRequest": 3939.0
+  },
+  "final-interrupt": {
+   "total": 7256997,
+   "pendingBytes": 0,
+   "gapBytes": 0,
+   "audioInitRepeat": 0,
+   "videoInitRepeat": 0,
+   "lowSurplus": 47359,
+   "highSurplus": 226750,
+   "videoRepeat": 0,
+   "audioRepeat": 371,
+   "cross": 8,
+   "highMs": 58017,
+   "secondHighMs": 25004,
+   "highWallMs": 46421,
+   "n": 2,
+   "ms": 69,
+   "runs": 2,
+   "first": 680.5,
+   "firstHighRequest": 3938.0
+  },
+  "base-network": {
+   "total": 18530431,
+   "pendingBytes": 0,
+   "gapBytes": 0,
+   "audioInitRepeat": 0,
+   "videoInitRepeat": 0,
+   "lowSurplus": 82347,
+   "highSurplus": 522928,
+   "videoRepeat": 0,
+   "audioRepeat": 371,
+   "cross": 18,
+   "highMs": 165009,
+   "secondHighMs": 36035,
+   "highWallMs": 132019,
+   "n": 0,
+   "ms": 0,
+   "runs": 6,
+   "first": 644.0,
+   "firstHighRequest": 3907.5
+  },
+  "final-network": {
+   "total": 18222747,
+   "pendingBytes": 0,
+   "gapBytes": 2048,
+   "audioInitRepeat": 0,
+   "videoInitRepeat": 0,
+   "lowSurplus": 44787,
+   "highSurplus": 561261,
+   "videoRepeat": 0,
+   "audioRepeat": 0,
+   "cross": 17,
+   "highMs": 151999,
+   "secondHighMs": 24029,
+   "highWallMs": 121612,
+   "n": 0,
+   "ms": 0,
+   "runs": 6,
+   "first": 652.5,
+   "firstHighRequest": 3922.5
+  },
+  "base-burst": {
+   "total": 15178539,
+   "pendingBytes": 0,
+   "gapBytes": 0,
+   "audioInitRepeat": 0,
+   "videoInitRepeat": 0,
+   "lowSurplus": 0,
+   "highSurplus": 379558,
+   "videoRepeat": 75949,
+   "audioRepeat": 8385,
+   "cross": 7,
+   "highMs": 149015,
+   "secondHighMs": 21053,
+   "highWallMs": 119216,
+   "n": 2,
+   "ms": 5775,
+   "runs": 4,
+   "first": 676.5,
+   "firstHighRequest": 3936.5
+  },
+  "final-burst": {
+   "total": 15093945,
+   "pendingBytes": 0,
+   "gapBytes": 2048,
+   "audioInitRepeat": 764,
+   "videoInitRepeat": 0,
+   "lowSurplus": 0,
+   "highSurplus": 379558,
+   "videoRepeat": 1024,
+   "audioRepeat": 0,
+   "cross": 7,
+   "highMs": 148966,
+   "secondHighMs": 21040,
+   "highWallMs": 119187,
+   "n": 1,
+   "ms": 465,
+   "runs": 4,
+   "first": 652.5,
+   "firstHighRequest": 3920.5
+  },
+  "base-sameQuality": {
+   "total": 17163859,
+   "pendingBytes": 0,
+   "gapBytes": 0,
+   "audioInitRepeat": 0,
+   "videoInitRepeat": 0,
+   "lowSurplus": 13625,
+   "highSurplus": 531351,
+   "videoRepeat": 44787,
+   "audioRepeat": 0,
+   "cross": 12,
+   "highMs": 168015,
+   "secondHighMs": 24075,
+   "highWallMs": 134420,
+   "n": 1,
+   "ms": 2861,
+   "runs": 5,
+   "first": 646,
+   "firstHighRequest": 3915
+  },
+  "final-sameQuality": {
+   "total": 17114976,
+   "pendingBytes": 0,
+   "gapBytes": 2048,
+   "audioInitRepeat": 0,
+   "videoInitRepeat": 0,
+   "lowSurplus": 13625,
+   "highSurplus": 528279,
+   "videoRepeat": 1024,
+   "audioRepeat": 0,
+   "cross": 12,
+   "highMs": 167960,
+   "secondHighMs": 24037,
+   "highWallMs": 134385,
+   "n": 1,
+   "ms": 465,
+   "runs": 5,
+   "first": 662,
+   "firstHighRequest": 3932
+  },
+  "countedBase": {
+   "total": 7536159,
+   "pendingBytes": 0,
+   "gapBytes": 0,
+   "audioInitRepeat": 0,
+   "videoInitRepeat": 0,
+   "lowSurplus": 0,
+   "highSurplus": 167046,
+   "videoRepeat": 1024,
+   "audioRepeat": 0,
+   "cross": 3,
+   "highMs": 74989,
+   "secondHighMs": 11016,
+   "highWallMs": 59990,
+   "n": 0,
+   "ms": 0,
+   "runs": 2,
+   "first": 656.5,
+   "firstHighRequest": 3920.0
+  },
+  "counted": {
+   "total": 7555998,
+   "pendingBytes": 0,
+   "gapBytes": 3072,
+   "audioInitRepeat": 0,
+   "videoInitRepeat": 0,
+   "lowSurplus": 0,
+   "highSurplus": 212512,
+   "videoRepeat": 0,
+   "audioRepeat": 0,
+   "cross": 4,
+   "highMs": 73990,
+   "secondHighMs": 10024,
+   "highWallMs": 59194,
+   "n": 1,
+   "ms": 1550,
+   "runs": 2,
+   "first": 658.0,
+   "firstHighRequest": 3923.0
+  },
+  "ledgerBase-all": {
+   "total": 21450004,
+   "pendingBytes": 358400,
+   "gapBytes": 0,
+   "audioInitRepeat": 6876,
+   "videoInitRepeat": 3306,
+   "lowSurplus": 660777,
+   "highSurplus": 962862,
+   "videoRepeat": 319817,
+   "audioRepeat": 256330,
+   "cross": 45,
+   "highMs": 167592,
+   "secondHighMs": 51950,
+   "highWallMs": 134112,
+   "n": 5,
+   "ms": 16030,
+   "runs": 6,
+   "first": 677.0,
+   "firstHighRequest": 3941.0
+  },
+  "ledger-all": {
+   "total": 19846343,
+   "pendingBytes": 235520,
+   "gapBytes": 0,
+   "audioInitRepeat": 0,
+   "videoInitRepeat": 0,
+   "lowSurplus": 88831,
+   "highSurplus": 758715,
+   "videoRepeat": 89088,
+   "audioRepeat": 0,
+   "cross": 19,
+   "highMs": 152970,
+   "secondHighMs": 22021,
+   "highWallMs": 122429,
+   "n": 4,
+   "ms": 3437,
+   "runs": 6,
+   "first": 653.0,
+   "firstHighRequest": 3921.0
+  },
+  "ledgerBase-interrupt": {
+   "total": 8476635,
+   "pendingBytes": 221184,
+   "gapBytes": 0,
+   "audioInitRepeat": 6876,
+   "videoInitRepeat": 3306,
+   "lowSurplus": 623217,
+   "highSurplus": 569850,
+   "videoRepeat": 319817,
+   "audioRepeat": 256330,
+   "cross": 33,
+   "highMs": 51595,
+   "secondHighMs": 31937,
+   "highWallMs": 41312,
+   "n": 5,
+   "ms": 16030,
+   "runs": 2,
+   "first": 663.5,
+   "firstHighRequest": 3927.5
+  },
+  "ledger-interrupt": {
+   "total": 7103715,
+   "pendingBytes": 88064,
+   "gapBytes": 0,
+   "audioInitRepeat": 0,
+   "videoInitRepeat": 0,
+   "lowSurplus": 88831,
+   "highSurplus": 335018,
+   "videoRepeat": 84992,
+   "audioRepeat": 0,
+   "cross": 9,
+   "highMs": 45988,
+   "secondHighMs": 11997,
+   "highWallMs": 36838,
+   "n": 3,
+   "ms": 1411,
+   "runs": 2,
+   "first": 669.5,
+   "firstHighRequest": 3933.0
+  },
+  "ledgerBase-network": {
+   "total": 12973369,
+   "pendingBytes": 137216,
+   "gapBytes": 0,
+   "audioInitRepeat": 0,
+   "videoInitRepeat": 0,
+   "lowSurplus": 37560,
+   "highSurplus": 393012,
+   "videoRepeat": 0,
+   "audioRepeat": 0,
+   "cross": 12,
+   "highMs": 115997,
+   "secondHighMs": 20013,
+   "highWallMs": 92800,
+   "n": 0,
+   "ms": 0,
+   "runs": 4,
+   "first": 684.0,
+   "firstHighRequest": 3946.5
+  },
+  "ledger-network": {
+   "total": 12742628,
+   "pendingBytes": 147456,
+   "gapBytes": 0,
+   "audioInitRepeat": 0,
+   "videoInitRepeat": 0,
+   "lowSurplus": 0,
+   "highSurplus": 423697,
+   "videoRepeat": 4096,
+   "audioRepeat": 0,
+   "cross": 10,
+   "highMs": 106982,
+   "secondHighMs": 10024,
+   "highWallMs": 85591,
+   "n": 1,
+   "ms": 2026,
+   "runs": 4,
+   "first": 651.5,
+   "firstHighRequest": 3915.5
+  },
+  "original-all": {
+   "total": 21450004,
+   "pendingBytes": 358400,
+   "gapBytes": 0,
+   "audioInitRepeat": 6876,
+   "videoInitRepeat": 3306,
+   "lowSurplus": 660777,
+   "highSurplus": 962862,
+   "videoRepeat": 319817,
+   "audioRepeat": 256330,
+   "cross": 45,
+   "highMs": 167592,
+   "secondHighMs": 51950,
+   "highWallMs": 134112,
+   "n": 5,
+   "ms": 16030,
+   "runs": 6,
+   "first": 677.0,
+   "firstHighRequest": 3941.0
+  },
+  "grace-all": {
+   "total": 20127777,
+   "pendingBytes": 229376,
+   "gapBytes": 0,
+   "audioInitRepeat": 0,
+   "videoInitRepeat": 0,
+   "lowSurplus": 116592,
+   "highSurplus": 780940,
+   "videoRepeat": 72704,
+   "audioRepeat": 0,
+   "cross": 23,
+   "highMs": 161980,
+   "secondHighMs": 33024,
+   "highWallMs": 129629,
+   "n": 3,
+   "ms": 1430,
+   "runs": 6,
+   "first": 654.5,
+   "firstHighRequest": 3919.5
+  },
+  "original-interrupt": {
+   "total": 8476635,
+   "pendingBytes": 221184,
+   "gapBytes": 0,
+   "audioInitRepeat": 6876,
+   "videoInitRepeat": 3306,
+   "lowSurplus": 623217,
+   "highSurplus": 569850,
+   "videoRepeat": 319817,
+   "audioRepeat": 256330,
+   "cross": 33,
+   "highMs": 51595,
+   "secondHighMs": 31937,
+   "highWallMs": 41312,
+   "n": 5,
+   "ms": 16030,
+   "runs": 2,
+   "first": 663.5,
+   "firstHighRequest": 3927.5
+  },
+  "grace-interrupt": {
+   "total": 7395459,
+   "pendingBytes": 82944,
+   "gapBytes": 0,
+   "audioInitRepeat": 0,
+   "videoInitRepeat": 0,
+   "lowSurplus": 116592,
+   "highSurplus": 377278,
+   "videoRepeat": 68608,
+   "audioRepeat": 0,
+   "cross": 13,
+   "highMs": 54980,
+   "secondHighMs": 21989,
+   "highWallMs": 44026,
+   "n": 3,
+   "ms": 1430,
+   "runs": 2,
+   "first": 653.0,
+   "firstHighRequest": 3920.5
+  },
+  "original-network": {
+   "total": 12973369,
+   "pendingBytes": 137216,
+   "gapBytes": 0,
+   "audioInitRepeat": 0,
+   "videoInitRepeat": 0,
+   "lowSurplus": 37560,
+   "highSurplus": 393012,
+   "videoRepeat": 0,
+   "audioRepeat": 0,
+   "cross": 12,
+   "highMs": 115997,
+   "secondHighMs": 20013,
+   "highWallMs": 92800,
+   "n": 0,
+   "ms": 0,
+   "runs": 4,
+   "first": 684.0,
+   "firstHighRequest": 3946.5
+  },
+  "grace-network": {
+   "total": 12732318,
+   "pendingBytes": 146432,
+   "gapBytes": 0,
+   "audioInitRepeat": 0,
+   "videoInitRepeat": 0,
+   "lowSurplus": 0,
+   "highSurplus": 403662,
+   "videoRepeat": 4096,
+   "audioRepeat": 0,
+   "cross": 10,
+   "highMs": 107000,
+   "secondHighMs": 11035,
+   "highWallMs": 85603,
+   "n": 0,
+   "ms": 0,
+   "runs": 4,
+   "first": 655.5,
+   "firstHighRequest": 3918.0
+  },
+  "original-sameQuality": {
+   "total": 5699237,
+   "pendingBytes": 62464,
+   "gapBytes": 0,
+   "audioInitRepeat": 0,
+   "videoInitRepeat": 0,
+   "lowSurplus": 0,
+   "highSurplus": 221799,
+   "videoRepeat": 0,
+   "audioRepeat": 0,
+   "cross": 5,
+   "highMs": 54003,
+   "secondHighMs": 6012,
+   "highWallMs": 43203,
+   "n": 0,
+   "ms": 0,
+   "runs": 2,
+   "first": 694.0,
+   "firstHighRequest": 3952.0
+  },
+  "grace-sameQuality": {
+   "total": 5673637,
+   "pendingBytes": 64512,
+   "gapBytes": 0,
+   "audioInitRepeat": 0,
+   "videoInitRepeat": 0,
+   "lowSurplus": 0,
+   "highSurplus": 196199,
+   "videoRepeat": 0,
+   "audioRepeat": 0,
+   "cross": 5,
+   "highMs": 54001,
+   "secondHighMs": 6015,
+   "highWallMs": 43200,
+   "n": 0,
+   "ms": 0,
+   "runs": 2,
+   "first": 654.5,
+   "firstHighRequest": 3911.5
+  }
+ }
+}
