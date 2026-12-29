@@ -21,34 +21,38 @@ internal class YlNativeViewFactory(private var registry: YlNativeViewRegistry) :
             is Long -> value
             else -> null
         }
-        val binding = textureId?.let(registry::get)?.takeIf { it.claim(viewId) }
+        val binding = textureId?.let(registry::get)
         if (binding == null) return object : PlatformView {
             override fun getView(): View = root
             override fun dispose() {}
         }
-        val video = SurfaceView(context)
-        binding.onSize = { video.holder.setFixedSize(it.width, it.height) }
-        binding.bufferSize?.let { binding.onSize?.invoke(it) }
-        val cover = View(context).apply { setBackgroundColor(Color.BLACK) }
-        root.addView(video, FrameLayout.LayoutParams(-1, -1))
-        root.addView(cover, FrameLayout.LayoutParams(-1, -1))
-        binding.onHidden = { cover.visibility = View.VISIBLE }
-        binding.onFrame = { cover.visibility = View.INVISIBLE }
-        val callback = object : SurfaceHolder.Callback {
-            override fun surfaceCreated(holder: SurfaceHolder) { binding.available(viewId, holder.surface) }
-            override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) {
-                YlVideoSurfaceSize.update(holder.surface, width, height)
+        var detachCallback: (() -> Unit)? = null
+        binding.claimWhenAvailable(viewId) {
+            val video = SurfaceView(context)
+            binding.onSize = { video.holder.setFixedSize(it.width, it.height) }
+            binding.bufferSize?.let { binding.onSize?.invoke(it) }
+            val cover = View(context).apply { setBackgroundColor(Color.BLACK) }
+            binding.onHidden = { cover.visibility = View.VISIBLE }
+            binding.onFrame = { cover.visibility = View.INVISIBLE }
+            val callback = object : SurfaceHolder.Callback {
+                override fun surfaceCreated(holder: SurfaceHolder) { binding.available(viewId, holder.surface) }
+                override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) {
+                    YlVideoSurfaceSize.update(holder.surface, width, height)
+                }
+                override fun surfaceDestroyed(holder: SurfaceHolder) { binding.destroyed(viewId) }
             }
-            override fun surfaceDestroyed(holder: SurfaceHolder) { binding.destroyed(viewId) }
+            video.holder.addCallback(callback)
+            detachCallback = { video.holder.removeCallback(callback) }
+            root.addView(video, FrameLayout.LayoutParams(-1, -1))
+            root.addView(cover, FrameLayout.LayoutParams(-1, -1))
         }
-        video.holder.addCallback(callback)
         return object : PlatformView {
             private var disposed = false
             override fun getView(): View = root
             override fun dispose() {
                 if (disposed) return
                 disposed = true
-                video.holder.removeCallback(callback)
+                detachCallback?.invoke()
                 binding.disposeView(viewId) // Surface belongs to the holder.
             }
         }

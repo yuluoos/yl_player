@@ -35,14 +35,30 @@ final class YlPlayerController implements Listenable {
   /// Discover them through [YlPlaybackSession.discoverEmbeddedSubtitles].
   /// The historical option name includes bitmap subtitles; the default uses
   /// the native subtitle SPI and cannot be combined with a second owner.
+  /// On Android, enabling text subtitles changes the standard 250 ms position
+  /// interval to 50 ms. Other configured intervals are preserved.
   static Future<YlPlayerController> create({
     YlPlayerOptions options = const YlPlayerOptions(),
     YlPlayerPlatform? platform,
     bool enableTextSubtitles = false,
   }) async {
     validateYlPlayerOptions(options);
+    // Short cues can begin and end between two ordinary position updates.
+    // Keep using the media clock, including through pauses and buffering.
+    final useSubtitleCadence =
+        enableTextSubtitles &&
+        !kIsWeb &&
+        defaultTargetPlatform == TargetPlatform.android &&
+        options.positionUpdateInterval ==
+            const YlPlayerOptions().positionUpdateInterval;
     final backend = await (platform ?? YlPlayerPlatform.instance).createPlayer(
-      options,
+      useSubtitleCadence
+          ? YlPlayerOptions(
+              audioPolicy: options.audioPolicy,
+              decoderPolicy: options.decoderPolicy,
+              positionUpdateInterval: const Duration(milliseconds: 50),
+            )
+          : options,
     );
     YlPlayerController? player;
     try {

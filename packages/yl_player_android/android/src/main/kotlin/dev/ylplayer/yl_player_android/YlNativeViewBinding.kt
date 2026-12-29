@@ -16,6 +16,7 @@ internal class YlNativeViewBinding(dispatcher: CoroutineDispatcher = Dispatchers
     private val scope = CoroutineScope(SupervisorJob() + dispatcher)
     private val epoch = AtomicLong()
     private var viewId: Int? = null
+    private val waitingViews = linkedMapOf<Int, () -> Unit>()
     private var surface: Surface? = null
     private var owner: YlNativeOutputPort? = null
     private var released = false
@@ -26,6 +27,12 @@ internal class YlNativeViewBinding(dispatcher: CoroutineDispatcher = Dispatchers
     fun claim(id: Int): Boolean {
         if (released || viewId != null) return false
         viewId = id; return true
+    }
+    // Flutter can create a replacement before disposing the previous view in
+    // the same frame. Keep its root black until the old holder is detached.
+    fun claimWhenAvailable(id: Int, mount: () -> Unit) {
+        if (released || id == viewId || id in waitingViews) return
+        if (claim(id)) mount() else waitingViews[id] = mount
     }
     // Main owns holder availability. Use the same epoch fence as a queued
     // attachment and wait for the worker before committing the session.
@@ -80,14 +87,18 @@ internal class YlNativeViewBinding(dispatcher: CoroutineDispatcher = Dispatchers
         surface = null
     }
     fun disposeView(id: Int) {
+        waitingViews.remove(id)
         if (id != viewId) return
         destroyed(id); viewId = null; onHidden = null; onFrame = null; onSize = null
+        val next = waitingViews.keys.firstOrNull() ?: return
+        val mount = waitingViews.remove(next) ?: return
+        if (claim(next)) mount()
     }
     fun frame(port: YlNativeOutputPort) { if (owner === port && surface != null) onFrame?.invoke() }
     fun release() {
         if (released) return
         viewId?.let(::destroyed)
-        released = true; epoch.incrementAndGet(); owner = null; surface = null
+        released = true; waitingViews.clear(); epoch.incrementAndGet(); owner = null; surface = null
         onHidden = null; onFrame = null; onSize = null; scope.cancel()
     }
 }

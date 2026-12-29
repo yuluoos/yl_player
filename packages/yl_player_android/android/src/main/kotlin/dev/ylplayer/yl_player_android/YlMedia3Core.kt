@@ -599,7 +599,12 @@ internal class YlMedia3Core(
         // updateTunneling sees them. Preserve the pre-attachment decision.
         val keepHevcMode = !tunnelingEnabled && decoderName == "OMX.MS.HEVC.Decoder" &&
             keepPreparedMiTvHlsRenderers()
-        switchOutput(surface, output)
+        // A paused codec can send the next queued pictures to the parking
+        // surface and then the new holder, advancing video past the frozen
+        // subtitle clock. Re-prime local seekable video at the retained time.
+        val pausedPreview = active && firstFrameRendered && !exoPlayer.playWhenReady &&
+            source.kind == AndroidSourceKind.FILE && exoPlayer.playbackState == Player.STATE_READY
+        switchClearOutput(surface, output, pausedPreview)
         nativePresentation = true
         if (!keepHevcMode) updateTunneling()
     }
@@ -608,12 +613,14 @@ internal class YlMedia3Core(
         nativePresentation = false; updateTunneling()
         videoOutput.parkNative(::attachSurface)
     }
-    fun switchOutput(surface: Surface, output: YlOutputIdentity) {
+    fun switchOutput(surface: Surface, output: YlOutputIdentity) =
+        switchClearOutput(surface, output, false)
+    private fun switchClearOutput(surface: Surface, output: YlOutputIdentity, pausedPreview: Boolean) {
         if (protectedDrm != null) throw YlBoundaryException(YlFailureKind.DRM_PROTECTION_INSUFFICIENT)
         // The legacy MStar HEVC codec must be recreated on a Surface change.
         // Its private decoder may already have consumed the first GOP. Restart the
         // seekable item at its retained position so the public decoder gets that GOP.
-        val replay = decoderName?.let { needsLegacyHevcSurfaceRestart(it) } == true &&
+        val replay = (pausedPreview || decoderName?.let { needsLegacyHevcSurfaceRestart(it) } == true) &&
             videoOutput.renderedIdentity(surface) == null &&
             exoPlayer.playbackState in listOf(Player.STATE_BUFFERING, Player.STATE_READY) &&
             exoPlayer.isCurrentMediaItemSeekable && !exoPlayer.isCurrentMediaItemLive &&

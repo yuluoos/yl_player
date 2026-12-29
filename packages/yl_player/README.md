@@ -252,9 +252,13 @@ updates content while preserving current selection. Positive offsets delay cues.
 
 SRT/WebVTT rendering supports plain UTF-8 text, balanced `b`/`i`/`u` markup, common entities,
 and horizontal WebVTT position/align settings. Unsupported markup is rejected.
-Cue timing follows published media positions, so precision depends on
-`YlPlayerOptions.positionUpdateInterval`; no independent timer advances captions
-while paused or buffering. Seek hides text until a post-ACK position snapshot.
+Cue timing follows published media positions. On Android, creating a controller
+with `enableTextSubtitles: true` maps the standard 250 ms position interval to
+50 ms, including an explicitly supplied 250 ms value. This increases position
+updates even when no track is selected. Other configured intervals are honored.
+Very short cues can still fall between updates, especially at higher speeds.
+No independent timer advances captions while paused or buffering.
+Seek hides text until a post-ACK position snapshot.
 Text stays upright in the visible video aperture after fit, crop, PAR and rotation.
 
 For TTML, set `format: YlSubtitleFormat.ttml` with a file or network source.

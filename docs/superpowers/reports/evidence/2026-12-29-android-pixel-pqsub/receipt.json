@@ -1,0 +1,42 @@
+{
+  "base": "14b4894424bf18d2396d4b6a8533ac7acc679d7e",
+  "device": "Pixel 6 Pro / Android 16 API 36, portrait 1440x3120",
+  "mode": "arm64 Release, debug signing, offline local clear fixture",
+  "input": "a4ca761a7fee87465bf2b59127bd8c430010a960e82b9fea57e4afaa270bb279",
+  "apk": {
+    "baseline": "ccbae602a9059afbc38c528837b65056fffb5d86ed4d91fa4756830736dd346f",
+    "fixed": "d2dc87fe35cb8c0154c13a858a16b2c84ae8e0d536dfdf98aba325fc8238889e",
+    "pixels": "15c26a9554d4a04fdeb1666e8747569efe1eb6b31e44613c3538a4e80945ae44",
+    "original": "db3c89b3faf7fc93d50d09166a83b759e034d8bd7826b4527c7c79d502a73ff3"
+  },
+  "originals": {
+    "packages/yl_player/lib/src/player_controller.dart": "59ff58d94ea807d0d229293e7bc141afb53f32e7111e0f0416dfe314286b357b",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3Core.kt": "df312c86f9eea23fdbb7e69c2a90f820d6a1e67f18d71e0c87088eb7e3f4f470",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlNativeViewBinding.kt": "e12ea3aff835978fa728affee478b271ff9575bf56bb1f97223cfb72446e141b",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlNativeViewFactory.kt": "3c94e5111c0daf137b7a53e9c64dc5a675b35b70c2dbdf52d1ea9eeb91fa5a60"
+  },
+  "current": {
+    "packages/yl_player/lib/src/player_controller.dart": "dc7d2c455bb9f9e8bb3e52a18761406c46cf9557a104dc0d456a02df7e20923a",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3Core.kt": "dd4cfe6782ee70cc2894310b4dc188480389daf76237eb500345666c422d2c9c",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlNativeViewBinding.kt": "7b34c2618d403760aa24b773f13ef22f5be6902a6ca0da7ce7fed9e2f7b31d72",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlNativeViewFactory.kt": "cf2858567c2170b6887b9140142f59d8d2ae90fa81d59c675e49a5367b0b38d6",
+    "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlSubtitleViewRebuildTest.kt": "c61c20fd8ade33a18821ba39c657b212daf0a653069a433e4d79815d015b205e",
+    "packages/yl_player/test/android_subtitle_cadence_test.dart": "5b13a3948f34af6161dae47615262417ed89498da73965faf48ac726854aff77"
+  },
+  "evidence": {
+    "MainActivity.kt.template": "cb362978ae5bb682e733fa4883e668c31f68f8f0ac0a352813484edb178fc066",
+    "PixelActivity.kt.template": "d22ceb342f961e0c14868a5abac4701dfcfe650c3e595cd2a8bd8ab9667851dc",
+    "baseline-layout.json.gz": "d6a0077f2a6dcb57ebb9e5fef582236a12ac8f61138cec3b4b98b008f209c9b0",
+    "baseline-pace.json.gz": "5b2b445f0b6c450d671b2642bc5d1b979a094a473fe3ee31bba1b4f63eb04147",
+    "baseline.dart.template": "0097f7379e034e6c8399201b7f2e73c33f8ca7576a50c6de496ff6af33b9be97",
+    "composite.py": "19fa4ff573b8be391aab82d2e6e4460fbad34b8883ec94d5c7024e38544f7ef8",
+    "fixed-layout.json.gz": "b763170687fcf51c8cbb6c71ae4f383ab3c5bfd8f2f2206030aab0599ad67fa4",
+    "fixed-pace.json.gz": "7161fd537568b2e6b4ff6c1c5e548ddf15866531b365336d9946f3deb9c8aefc",
+    "fixed.dart.template": "b50c88c8972612e25b61cf12dc1c3acd58663bdb2f08b5e8ef5a5d3f00ecc050",
+    "original-pace.json.gz": "69b55f93bcbc5efe330c9c5eca61a5d0039da7c4ab58aff3602b8d86fa468504",
+    "pixels-pace.json.gz": "5bc62986da8d24ef7308d08b552b5e40fd581c36c37699a863656e42d51ea67f",
+    "pixels.dart.template": "dcbad2facb1377fee2a3ccf816b40338effe0c97cebbe20b05692eb20d5bde0f",
+    "route.diff": "84d183e7e08dd773ad57322fbafdea4d9c30753666f6a2e88ee6695593a6abd1",
+    "sample.py": "94636aa5ef475f0b1600aa85607c383de0a6bc936645e161e42841bdb90dcb78"
+  }
+}

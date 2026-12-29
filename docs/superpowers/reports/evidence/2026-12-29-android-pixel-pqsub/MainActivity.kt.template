@@ -1,0 +1,59 @@
+package dev.ylplayer.acceptance.pqsub
+
+import android.graphics.Bitmap
+import android.view.PixelCopy
+import android.view.SurfaceView
+import android.view.View
+import android.view.ViewGroup
+import android.view.WindowManager
+import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.MethodChannel
+
+class MainActivity : FlutterActivity() {
+    private fun find(view: View, native: Boolean): SurfaceView? {
+        if (view is SurfaceView && (view.javaClass == SurfaceView::class.java) == native &&
+            view.holder.surface.isValid) return view
+        if (view is ViewGroup) for (i in 0 until view.childCount)
+            find(view.getChildAt(i), native)?.let { return it }
+        return null
+    }
+
+    override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        System.setProperty("pqsub.test.native", (intent.getStringExtra("profile") != "pace").toString())
+        super.configureFlutterEngine(flutterEngine)
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "yl/liveclock")
+            .setMethodCallHandler { call, result ->
+                if (call.method == "case") result.success(intent.getStringExtra("profile"))
+                else if (call.method == "mark") {
+                    val start = System.nanoTime()
+                    val surface = find(window.decorView, call.arguments == true)
+                    if (surface == null) result.success(listOf(-1, start, System.nanoTime()))
+                    else {
+                        val image = Bitmap.createBitmap(160, 24, Bitmap.Config.ARGB_8888)
+                        PixelCopy.request(surface, image, { status ->
+                            val mark = if (status == PixelCopy.SUCCESS) read(image) else -2
+                            image.recycle()
+                            val xy = IntArray(2)
+                            surface.getLocationOnScreen(xy)
+                            val frame = surface.parent as? android.widget.FrameLayout
+                            val cover = frame?.getChildAt(1)?.visibility ?: -9
+                            result.success(listOf(mark, start, System.nanoTime(), xy[0], xy[1], surface.width, surface.height, cover, System.identityHashCode(surface)))
+                        }, android.os.Handler(mainLooper))
+                    }
+                } else result.notImplemented()
+            }
+    }
+
+    private fun read(image: Bitmap): Int {
+        var value = 0
+        for (i in 0 until 16) {
+            val a = image.getPixel(i * 5 + 2, 12) and 255
+            val b = image.getPixel(80 + i * 5 + 2, 12) and 255
+            if (kotlin.math.abs(a - b) < 22) return -3
+            value = value * 2 + if (a > b) 1 else 0
+        }
+        return if (value shr 12 == 10) value and 4095 else -4
+    }
+}
