@@ -21,7 +21,7 @@ HISTORICAL_MANIFESTS = {
     "engine-tests-manifest.json": PINNED_REVISION,
     "resources-manifest.json": PINNED_REVISION,
 }
-EXPECTED_CASES = {'ios': 1005, 'macos': 1058}
+EXPECTED_CASES = {'ios': 1007, 'macos': 1060}
 
 
 def digest(data):

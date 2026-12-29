@@ -283,6 +283,7 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
     let fragment: PendingFragment
     let resume: YlFragmentResume
     let range: String?
+    let high: Bool
   }
   private var interrupted: [Track: (prefix: FragmentPrefix, deadline: TimeInterval, disposable: Bool)] = [:]
 
@@ -356,6 +357,7 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
     }
   }
 
+  private weak var resumePrefix: PendingFragment?
   private var interruptedVideoKey: String?
 
   private var slowLowRecoveryAt: TimeInterval?
@@ -379,7 +381,24 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
         now: ProcessInfo.processInfo.systemUptime)
     }
   }
-  var lossForPeak: TimeInterval? { lock.withLock { highLossWithReserve ? nil : lastVodLoss } }
+  // A timed-out GET on the retired item can report failure as the
+  // suspended process wakes up. Keep its transport history for suffix
+  // validation and pacing, without capping the replacement's bitrate.
+  private var lastVideoTimedOut = false
+  private var retiredTimeout: TimeInterval?
+  var lossForPeak: TimeInterval? {
+    lock.withLock { highLossWithReserve || lastVodLoss == retiredTimeout ? nil : lastVodLoss }
+  }
+
+  func playbackRecoveryTime(for url: URL) -> TimeInterval? {
+    guard let origin = YlRequestOrigin(url: url) else { return nil }
+    return lock.withLock {
+      guard let retiredTimeout, retiredTimeout == lastVodLoss, origin == lossOrigin else {
+        return videoRecoveryTimeLocked(for: origin)
+      }
+      return unansweredVideo?.origin == origin ? unansweredVideo?.time : nil
+    }
+  }
 
   static func canReopenHigh(configuration: YlNetworkConfiguration, reserve: TimeInterval,
                             age: TimeInterval) -> Bool {
@@ -418,6 +437,63 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
       return lastHighRead.duration >= 0.5 && (0..<2).contains(now - lastHighRead.end)
     }
   }
+
+  // An old high read from before a fallback says nothing about the
+  // selection at suspension. Exclude only the actual pause from its age.
+  static func recentFastHigh(duration: TimeInterval, age: TimeInterval, pausedFor: TimeInterval) -> Bool {
+    (0..<0.5).contains(duration) && pausedFor.isFinite && pausedFor >= 0 &&
+      age >= 0 && age - pausedFor < 2
+  }
+
+  // Only trim speculative reads after a fast, successful high segment.
+  // Once this session encounters loss, keep the normal reserve for
+  // subsequent interruptions, even between recovery windows.
+  func canLimitFastRefill(at now: TimeInterval, coasting: Bool = false) -> Bool {
+    lock.withLock {
+      guard lastVodLoss == nil, unansweredVideo == nil, let read = lastHighRead,
+            canPaceHighVideoLocked(at: now) else { return false }
+      // An intentional gap between GETs is not evidence of slowdown.
+      // Keep the current limit while its entire reserve is playable.
+      guard Self.recentFastHigh(duration: read.duration, age: now - read.end, pausedFor: 0) ||
+            (coasting && read.duration < 0.5 && now >= read.end) else { return false }
+      return !taskRecords.values.contains {
+        !$0.upstreamFinished && $0.highStarted.map { now - $0 >= 0.5 } == true
+      }
+    }
+  }
+
+  // A new AVPlayerItem gets new media URLs. The old item can still issue
+  // full reads while its decoder is being released. Fence those reads at
+  // admission, including sockets opened before the timeline was replaced.
+  func retireVodTimeline(pausedFor: TimeInterval) -> Bool {
+    let (old, fast) = lock.withLock { () -> ([NWConnection], Bool) in
+      guard resumeVod, !cancelled else { return ([], false) }
+      let now = ProcessInfo.processInfo.systemUptime
+      let fast = lastHighRead.map {
+        Self.recentFastHigh(duration: $0.duration, age: now - $0.end, pausedFor: pausedFor)
+      } ?? false
+      if lastVideoTimedOut, let loss = lastVodLoss,
+         pausedFor >= Double(configuration.readTimeoutMs) / 1_000,
+         now >= loss, now - loss <= pausedFor {
+        retiredTimeout = loss
+      }
+      accessToken = UUID().uuidString.lowercased()
+      highReserve = nil
+      audioReserve = nil
+      lastHighRead = nil
+      return (Array(connections.values), fast)
+    }
+    old.forEach { close($0) }
+    lock.withLock {
+      // The seek can reopen earlier segments first. Keep the same
+      // single reservation and deadline even if AVPlayer first picks
+      // the fallback for the seek. Normal switches retain no such prefix.
+      expireHandoff(.video)
+      resumePrefix = interrupted[.video]?.prefix.fragment
+    }
+    return fast
+  }
+
   private var lastAudioEnd: TimeInterval?
 
   func canPaceHighVideo(at now: TimeInterval) -> Bool {
@@ -664,14 +740,15 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
   var lastVodLossTime: TimeInterval? { lock.withLock { lastVodLoss } }
 
   static let audioRecoveryWindow: TimeInterval = 12
+  static let videoRecoveryWindow: TimeInterval = 6
 
   static func recoveringVideo(lastLoss: TimeInterval?, now: TimeInterval) -> Bool {
     guard let lastLoss else { return false }
-    return now >= lastLoss && now - lastLoss < 6
+    return now >= lastLoss && now - lastLoss < videoRecoveryWindow
   }
 
   private let listener: NWListener
-  private let accessToken = UUID().uuidString.lowercased()
+  private var accessToken = UUID().uuidString.lowercased()
   private var session: URLSession!
   private var connections: [ObjectIdentifier: NWConnection] = [:]
   private let trafficScope: YlManagedBufferScope?
@@ -782,7 +859,7 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
         message: "HLS media resources must use HTTP or HTTPS URLs."
       )
     }
-    let port = try lock.withLock { () -> NWEndpoint.Port in
+    let (port, token) = try lock.withLock { () -> (NWEndpoint.Port, String) in
       guard !cancelled, let listeningPort else {
         throw NativePlayerError(
           category: "cancelled",
@@ -790,7 +867,7 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
           message: "The HLS media proxy is no longer active."
         )
       }
-      return listeningPort
+      return (listeningPort, accessToken)
     }
     var components = URLComponents()
     components.scheme = "http"
@@ -806,7 +883,7 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
     }
     #endif
     if !flags.isEmpty { components.queryItems = flags }
-    components.path = "/\(accessToken)/\(Self.encode(destination))/\(resourceName(for: destination))"
+    components.path = "/\(token)/\(Self.encode(destination))/\(resourceName(for: destination))"
     guard let url = components.url else {
       throw NativePlayerError(
         category: "internal",
@@ -940,6 +1017,7 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
       send(status: 404, body: Data(), headers: [:], to: connection)
       return false
     }
+    let requestToken = path.split(separator: "/").first
     let incomingHeaders = Self.headers(from: lines.dropFirst())
     let range = incomingHeaders["range"]
     let method = String(requestParts[0])
@@ -953,7 +1031,8 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
       // Cancellation and disconnect remove ownership under this same lock.
       // Creating a task after URLSession invalidation raises an ObjC exception;
       // even the task factory and resume must belong to this admission fence.
-      guard !cancelled, connections[ObjectIdentifier(connection)] === connection else { return false }
+      guard !cancelled, requestToken == Substring(accessToken),
+            connections[ObjectIdentifier(connection)] === connection else { return false }
       // A single in-flight GET can serve identical readers before its
       // downstream response starts, including during backoff.
       let fullRead = resumeVod && method == "GET" && (range == nil || range == "bytes=0-")
@@ -1011,7 +1090,9 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
         flags?.contains(URLQueryItem(name: "low", value: "1")) == true
       record.restartingVideo = fullRead && !audio && interruptedVideoKey == resourceKey &&
         Self.recoveringVideo(lastLoss: lastVodLoss, now: ProcessInfo.processInfo.systemUptime)
-      if fullRead, let saved = interrupted[track], saved.disposable, saved.prefix.key != resourceKey {
+      if fullRead, let saved = interrupted[track], saved.disposable, saved.prefix.key != resourceKey,
+         !((record.highVideo || record.lowVideo) && saved.prefix.high && resumePrefix === saved.prefix.fragment &&
+           ProcessInfo.processInfo.systemUptime < saved.deadline) {
         interrupted[track] = nil
       }
       if method == "GET", let saved = interrupted[track], saved.prefix.key == resourceKey {
@@ -1363,7 +1444,7 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
               }
             }
             record.streamingPrefix = FragmentPrefix(key: record.resourceKey, fragment: fragment,
-                                                    resume: resume, range: record.range)
+                                                    resume: resume, range: record.range, high: record.highVideo)
           }
         }
       }
@@ -1694,6 +1775,9 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
             let origin = record.redirectCount == 0
               ? task.originalRequest?.url.flatMap { YlRequestOrigin(url: $0) } : nil
             #if os(iOS)
+            let failure = error as NSError
+            lastVideoTimedOut = failure.domain == NSURLErrorDomain && failure.code == NSURLErrorTimedOut
+            retiredTimeout = nil
             highLossWithReserve = record.highVideo && record.attempts == 0 &&
               interrupted[.video]?.prefix.key == record.resourceKey &&
               highReserve.map { Self.canReopenHigh(configuration: configuration,
@@ -1991,7 +2075,7 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
 
   private func destination(forRequestPath path: String) -> URL? {
     let components = path.split(separator: "/", omittingEmptySubsequences: true)
-    guard components.count >= 2, components[0] == Substring(accessToken) else {
+    guard components.count >= 2, components[0] == Substring(lock.withLock { accessToken }) else {
       return nil
     }
     var payload = String(components[1])

@@ -906,8 +906,13 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
           !playbackIntent, elapsed >= 1 else { return false }
     let readWindow = TimeInterval(effectiveConfiguration.network.readTimeoutMs) / 1_000
     guard desiredRate > 1, desiredRate <= 1.5, configuration.positionEventIntervalMs <= 250,
-          let highSize = loader.refillVideoSize,
-          reserveLost || (recovering ? item.presentationSize == highSize : elapsed >= readWindow) else { return false }
+          let highSize = loader.refillVideoSize else { return false }
+    // A short loss can leave the item on the fallback even after the
+    // advice expires. Re-evaluate only if high was already requested.
+    let expiredFallback = recovering && loader.openingVideoSize == nil &&
+      elapsed >= YlHlsMediaProxy.videoRecoveryWindow
+    guard reserveLost || expiredFallback ||
+          (recovering ? item.presentationSize == highSize : elapsed >= readWindow) else { return false }
     let position = currentPositionUs()
     guard position > 0 else { return false }
     // A new item on the old AVURLAsset can start reading at zero before
@@ -915,6 +920,7 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
     // prepared master, network policy and existing accounting scope.
     let resumedAsset = AVURLAsset(url: asset.url)
     resumedAsset.resourceLoader.setDelegate(loader, queue: loader.resourceLoaderQueue)
+    let preferHigh = item.presentationSize == highSize
     // Flutter removes the platform view if geometry disappears. Keep the
     // last frame and its layout together until this same source updates it.
     let displayedGeometry = videoGeometry
@@ -924,8 +930,9 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
     savedPositionUs = position
     savedPositionMs = position / 1_000
     hlsResourceLoader = loader
+    let highFirst = loader.prepareVodResume(preferHigh: preferHigh, pausedFor: elapsed)
     installItem(asset: resumedAsset, positionMs: savedPositionMs,
-                resumePositionUs: position, anchorRuntimeResume: true)
+                resumePositionUs: position, anchorRuntimeResume: true, preferFirstOnResume: highFirst)
     return true
   }
 
@@ -1179,6 +1186,15 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
             current: item.preferredForwardBufferDuration, ahead: ahead, recovering: recovering || recoveringHigh,
             limitAlternateAudio: limitAudio && !recoveringHigh,
             highWithAudio: highWithAudio, slowHighRead: slowHighRead, readWindow: protectWindow ? readWindow : 0)
+          #if os(iOS)
+          // Do not shrink reserve while high is only being prefetched.
+          if highWithAudio, !slowHighRead, !protectWindow, !recovering, !limitAudio,
+             let loader = hlsResourceLoader, loader.isDirectVod {
+            let limit = policy.preferredForwardBufferDuration * Double(desiredRate)
+            let coasting = item.preferredForwardBufferDuration == limit && ahead >= limit
+            if loader.canLimitFastRefill(coasting: coasting) { target = min(target, limit) }
+          }
+          #endif
         }
         if firstFrameSent, !recovering, hlsResourceLoader?.recoveryPeak != nil,
            qualityConstraint == .unconstrained, videoSelection.fixedTrackId == nil {
@@ -1214,7 +1230,7 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
     }
   }
 
-  private func installItem(asset: AVURLAsset, positionMs: Int64, resumePositionUs: Int64? = nil, anchorRuntimeResume: Bool = false, forceResumeSeek: Bool = false) {
+  private func installItem(asset: AVURLAsset, positionMs: Int64, resumePositionUs: Int64? = nil, anchorRuntimeResume: Bool = false, forceResumeSeek: Bool = false, preferFirstOnResume: Bool = false) {
     dashVideoCatalog = hlsResourceLoader?.videoCatalog
     // Empty explicit catalog retains the legacy AV asset-audio path (including
     // in-band audio). Only declared alternate renditions require NAME matching.
@@ -1227,8 +1243,8 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
     }
     let generation = itemGeneration
     let item = makePlayerItem(asset)
-    if hlsResourceLoader?.prefersFirstVariant == true, qualityConstraint == .unconstrained,
-       videoSelection.fixedTrackId == nil, positionMs == 0, resumePositionUs == nil {
+    if qualityConstraint == .unconstrained, videoSelection.fixedTrackId == nil,
+       preferFirstOnResume || (hlsResourceLoader?.prefersFirstVariant == true && positionMs == 0 && resumePositionUs == nil) {
       item.startsOnFirstEligibleVariant = true
     }
     #if DEBUG && YL_BOUND_AV

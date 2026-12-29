@@ -241,10 +241,41 @@ final class YlHlsResourceLoader: NSObject, AVAssetResourceLoaderDelegate {
   func noteHighReserve(seconds: TimeInterval) -> Bool {
     mediaProxy.noteHighReserve(seconds: seconds)
   }
+
+  private var highFirstMaster: CachedResponse?
+
+  // Background time alone cannot establish that throughput recovered.
+  static func lossNearPause(lastLoss: TimeInterval?, now: TimeInterval, pausedFor: TimeInterval) -> Bool {
+    guard let lastLoss else { return false }
+    return now - lastLoss - pausedFor < YlHlsMediaProxy.videoRecoveryWindow
+  }
+
+  func canLimitFastRefill(coasting: Bool) -> Bool {
+    mediaProxy.canLimitFastRefill(at: ProcessInfo.processInfo.systemUptime, coasting: coasting)
+  }
+
+  // Apply the preference only to the next timeline, never the initial
+  // load. Keep both variants in the master so AVPlayer can still adapt.
+  func prepareVodResume(preferHigh: Bool, pausedFor: TimeInterval) -> Bool {
+    guard isDirectVod else { return false }
+    let hadFastHigh = mediaProxy.retireVodTimeline(pausedFor: pausedFor)
+    let now = ProcessInfo.processInfo.systemUptime
+    let recentLoss = Self.lossNearPause(lastLoss: mediaProxy.videoRecoveryTime(for: originURL),
+      now: now, pausedFor: pausedFor)
+    return stateLock.withLock {
+      highFirstMaster = nil
+      guard preferHigh || hadFastHigh, !recentLoss, !cancelled, refillVideo != nil, openingVideo == nil,
+            let master = cachedResponses["false:\(originURL.absoluteString)"],
+            let high = Self.startupMaster(master.data) else { return false }
+      highFirstMaster = Self.virtualResponse(high)
+      return true
+    }
+  }
+
   private var openingVideo: (url: URL, size: CGSize)?
   var hasAlternateAudio: Bool { stateLock.withLock { !alternateAudioPlaylists.isEmpty } }
   var alternateAudioRecoveryTime: TimeInterval? {
-    hasAlternateAudio ? mediaProxy.videoRecoveryTime(for: originURL) : nil
+    hasAlternateAudio ? mediaProxy.playbackRecoveryTime(for: originURL) : nil
   }
   func noteAudioReserve(seconds: TimeInterval) {
     mediaProxy.noteAudioReserve(seconds: seconds)
@@ -382,8 +413,13 @@ final class YlHlsResourceLoader: NSObject, AVAssetResourceLoaderDelegate {
     }
     let cacheKey = destination.absoluteString
     let credentialsStripped = YlHlsURLCodec.credentialsStripped(loadingRequest.url) || !headerPolicy.isSourceOrigin(destination) || credentialContext.isStripped(cacheKey)
-    let loaderState = stateLock.withLock {
-      (cancelled: cancelled, cached: cachedResponses["\(credentialsStripped):\(cacheKey)"])
+    let loaderState = stateLock.withLock { () -> (cancelled: Bool, cached: CachedResponse?) in
+      #if os(iOS)
+      if !credentialsStripped, destination == originURL, let highFirstMaster {
+        return (cancelled, highFirstMaster)
+      }
+      #endif
+      return (cancelled, cachedResponses["\(credentialsStripped):\(cacheKey)"])
     }
     if loaderState.cancelled {
       loadingRequest.finishLoading(with: Self.cancelledError())
@@ -692,6 +728,9 @@ final class YlHlsResourceLoader: NSObject, AVAssetResourceLoaderDelegate {
       let pending = Array(records.values)
       records.removeAll()
       cachedResponses.removeAll()
+      #if os(iOS)
+      highFirstMaster = nil
+      #endif
       dashPresentation = nil
       acceptedDashSnapshot = nil
       return pending

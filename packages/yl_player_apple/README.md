@@ -216,7 +216,7 @@ reuse the same item for up to two minutes when the loaded media covers
 the playhead both at suspension and on return. Without contiguous media
 ahead, only the original one-second grace applies. Reuse avoids reloading
 the master playlist and can preserve buffered media. It does not enable
-background playback or change the bitrate policy.
+background playback.
 
 While paused with buffered media, a forward buffer target above one
 second can temporarily drop to one second to reduce speculative reads
@@ -238,6 +238,35 @@ apart. If a previously buffered item loses its loaded ranges while paused,
 the same eligible session can still reuse its prepared master for the new
 timeline within the original deadline. An explicit pause or a fixed video
 choice prevents this reset.
+
+On this reset the proxy retires the previous item's local media URLs and
+closes its readers. If the player had selected the higher variant and
+either displayed it or just completed a fast high read, the new item can
+start with that variant first in the prepared master. This hint requires
+a recognized small two-variant AVC pair with separate audio and no
+same-origin video loss during the pause or in the preceding six seconds.
+It leaves both variants available to AVPlayer. Its choice can change
+before the first frame. When the pause began during recovery, a fallback
+item that already requested high can also restart selection after six
+seconds of suspension. This does not change the bitrate advice deadline.
+
+When the pause spans the configured read timeout, an old partial video
+GET may time out as the app wakes. On replacement, the proxy preserves
+that loss for transfer recovery, but the timeout during suspension does
+not impose a bitrate ceiling or an audio refill limit on the new item.
+Other connection errors, failed requests before headers and subsequent
+losses retain their existing handling.
+
+In automatic buffering mode without a byte cap, a fast high read while
+displaying the higher variant can limit speculative prefetch to the
+normal target scaled by speed (12.5 media seconds at 1.25x). This applies
+to the same rendition pair, speed and update interval. The read must take
+under half a second and have finished in the last two seconds when the
+limit takes effect.
+While the entire target remains playable, an intentional gap between
+requests can retain that limit. A slow high transfer in progress, a
+video retry or a recorded video loss disables this extra limit. Startup
+selection and the existing bitrate recovery window are unchanged.
 
 Pending seeks, custom request headers, DRM, AirPlay, live streams and
 DASH are excluded. Memory pressure releases the stored item. The player
@@ -290,7 +319,14 @@ The video limit is 64 KiB, or 128 KiB for a recognized high rendition, for
 up to six seconds after interruption. Alternate audio has a separate limit
 of 16 KiB for up to eight seconds because AVPlayer can reopen audio later
 during a switch. When AVPlayer abandons a high read, even after a retry,
-a full read of a different video segment releases the abandoned prefix.
+a full read of a different video segment normally releases the abandoned
+prefix. When rebuilding a timeline after suspension, the seek can first
+request earlier segments of either variant. These reads can preserve
+the previous item's unfinished high prefix until the matching request
+or the existing deadline. The prefix occupies the single video slot
+during that interval, so a competing read cannot reserve a second
+prefix. Normal rendition switches still release abandoned prefixes.
+The proxy never stores a completed segment for reuse.
 
 If the last reader leaves during the final quarter of an initial high
 video transfer, the proxy can suspend that GET once for up to 125 ms
@@ -308,7 +344,7 @@ less than 250 ms old. The handoff lasts at most 125 ms for high video
 and 600 ms for alternate audio, capped at a tenth of the read timeout.
 Each track has its own slot. A matching request takes over immediately.
 A different GET on that track cancels the suspended transfer, and a
-different full segment read releases its abandoned prefix. Neither
+different full segment read normally releases its abandoned prefix. Neither
 track can take over the other's data or extend the original retry budget.
 
 The proxy normally requests the missing bytes when the player reopens the
