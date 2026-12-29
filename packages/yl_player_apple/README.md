@@ -271,6 +271,17 @@ identical full high request during this interval can take over the
 live transfer. A different video GET ends the wait immediately. If
 the interval expires, only the existing incomplete prefix is retained.
 
+If a full GET had to retry before receiving headers, AVPlayer can
+replace the reader even near the beginning of the body. For these
+retries the same handoff works throughout an incomplete immutable
+high video or alternate audio response. The last bytes must still be
+less than 250 ms old. The handoff lasts at most 125 ms for high video
+and 600 ms for alternate audio, capped at a tenth of the read timeout.
+Each track has its own slot. A matching request takes over immediately.
+A different GET on that track cancels the suspended transfer, and a
+different full segment read releases its abandoned prefix. Neither
+track can take over the other's data or extend the original retry budget.
+
 The proxy normally requests the missing bytes when the player reopens the
 same segment for a full read. On compatible small two-rendition AVC playlists
 with separate audio, an interrupted low rendition can also finish on the
@@ -396,7 +407,9 @@ rate projects at least 1.75 seconds for the whole segment, audio has
 yet to refill and at least six seconds of playback remain buffered.
 If another full audio segment already arrived during this video read,
 the early check requires at least four seconds of buffer and a projected
-transfer time of at least two seconds.
+transfer time of at least two seconds. From 400 to just under 500 ms,
+the required buffer is 3.25 seconds, enough for the maximum 1.25 second
+yield plus two seconds of playback. The projection still applies.
 It normally reserves two seconds of playable media and can use a
 one-second floor once a fresh full audio `.m4s` GET completes during this read.
 After that refill, if at least six seconds of playable media remain, the

@@ -1,0 +1,10 @@
+    func ports(_ route: AVAudioSessionRouteDescription?) -> String {
+      route?.outputs.map { $0.portType.rawValue }.joined(separator: ",") ?? "-"
+    }
+    print("ROUTE start " + ports(AVAudioSession.sharedInstance().currentRoute))
+    _ = NotificationCenter.default.addObserver(forName: AVAudioSession.routeChangeNotification,
+        object: nil, queue: .main) { n in
+      let reason = n.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt ?? 0
+      let previous = n.userInfo?[AVAudioSessionRouteChangePreviousRouteKey] as? AVAudioSessionRouteDescription
+      print("ROUTE change", reason, ports(previous), ports(AVAudioSession.sharedInstance().currentRoute))
+    }

@@ -1,0 +1,32 @@
+--- probe.dart.template
++++ route.dart.template
+@@ -194,12 +194,28 @@
+     await session.play();
+     await session.firstFrame.timeout(const Duration(seconds: 15));
+     log('first');
+-    final end = timer.elapsedMilliseconds + 95000;
++    final end = timer.elapsedMilliseconds + 125000;
++    bool resumed = false;
++    int lastSeek = 0;
+     while (timer.elapsedMilliseconds < end &&
+         player.state.failure == null &&
+         player.state.status != YlPlaybackStatus.completed) {
+       await Future<void>.delayed(const Duration(milliseconds: 100));
+       log('point');
++      if (player.state.status == YlPlaybackStatus.paused && !resumed) {
++        log('pauseObserved');
++        await Future<void>.delayed(const Duration(seconds: 17));
++        log('beforeExplicitPlay');
++        if (player.state.status != YlPlaybackStatus.paused) break;
++        await session.play();
++        resumed = true;
++        log('explicitPlay');
++      }
++      if (!resumed && player.state.timeline.position.inSeconds >= 32 &&
++          timer.elapsedMilliseconds - lastSeek > 5000) {
++        lastSeek = timer.elapsedMilliseconds;
++        await session.seekTo(const Duration(seconds: 2));
++      }
+     }
+     log('end');
+     if (player.state.failure == null) code = 0;
