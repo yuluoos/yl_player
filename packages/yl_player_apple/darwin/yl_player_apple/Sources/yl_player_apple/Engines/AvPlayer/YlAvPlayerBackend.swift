@@ -895,17 +895,55 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
   }
 
   #if os(iOS)
-  // A short interruption can keep the current decoder and loaded ranges.
-  // Only the direct, clear VOD route may skip a new manifest preflight.
-  var canKeepPausedVod: Bool {
+  // After a read timeout AVPlayer can backtrack through several seconds
+  // of already played media. An interrupted high rendition can also stay
+  // pinned to the fallback after a shorter pause. Seek on a fresh timeline
+  // in those cases without repeating the master preflight.
+  func refreshPausedVod(elapsed: TimeInterval, recovering: Bool, reserveLost: Bool) -> Bool {
+    guard let item = reusableVodItem, let asset = item.asset as? AVURLAsset,
+          let loader = hlsResourceLoader, let source = lastSource,
+          qualityConstraint == .unconstrained, videoSelection.fixedTrackId == nil,
+          !playbackIntent, elapsed >= 1 else { return false }
+    let readWindow = TimeInterval(effectiveConfiguration.network.readTimeoutMs) / 1_000
+    guard desiredRate > 1, desiredRate <= 1.5, configuration.positionEventIntervalMs <= 250,
+          let highSize = loader.refillVideoSize,
+          reserveLost || (recovering ? item.presentationSize == highSize : elapsed >= readWindow) else { return false }
+    let position = currentPositionUs()
+    guard position > 0 else { return false }
+    // A new item on the old AVURLAsset can start reading at zero before
+    // the seek lands. Give it a fresh timeline, reusing the loader's
+    // prepared master, network policy and existing accounting scope.
+    let resumedAsset = AVURLAsset(url: asset.url)
+    resumedAsset.resourceLoader.setDelegate(loader, queue: loader.resourceLoaderQueue)
+    // Flutter removes the platform view if geometry disappears. Keep the
+    // last frame and its layout together until this same source updates it.
+    let displayedGeometry = videoGeometry
+    hlsResourceLoader = nil
+    resetOpenState(source, resume: true, clearOutput: false)
+    videoGeometry = displayedGeometry
+    savedPositionUs = position
+    savedPositionMs = position / 1_000
+    hlsResourceLoader = loader
+    installItem(asset: resumedAsset, positionMs: savedPositionMs,
+                resumePositionUs: position, anchorRuntimeResume: true)
+    return true
+  }
+
+  // Keep AVPlayer's existing refill target while recovering from a loss.
+  // Trimming it here can discard the selected high rendition on return.
+  var canLimitBackgroundPrefetch: Bool {
+    hlsResourceLoader?.canPaceHighVideo == true
+  }
+
+  var reusableVodItem: AVPlayerItem? {
     guard active, !stopped, !disposed, firstFrameSent, currentError == nil,
           pendingUserSeek == nil, pendingRuntimeResume == nil,
           let source = lastSource, source.intent == .onDemand, source.kind == .network,
           !source.hasHeaders, !source.airPlay, source.drm == nil, !sourceIsLive,
           isAdaptiveHls, hlsResourceLoader?.isDirectVod == true, dashVideoCatalog == nil,
-          let item = player.currentItem, item.status == .readyToPlay, item.duration.isNumeric,
-          item.duration.seconds > 0, status != "completed", status != "error" else { return false }
-    return true
+          let item = player.currentItem, item.status == .readyToPlay, item.error == nil, item.duration.isNumeric,
+          item.duration.seconds > 0, status != "completed", status != "error" else { return nil }
+    return item
   }
   #endif
 

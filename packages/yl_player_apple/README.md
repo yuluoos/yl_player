@@ -208,20 +208,49 @@ selection, constrained selection, or the managed DASH program backend. Publicati
 of new video frames is measured separately from physical audio/video continuity;
 release acceptance remains subject to the release ledger.
 
-## iOS HLS VOD and brief background transitions
+## iOS HLS VOD and background transitions
 
 When the app enters the background during playback, the player pauses.
 For a ready, finite, direct HLS VOD item that has presented a frame, iOS can
-reuse the item on return in under one second. This preserves buffered media
-and avoids fetching the master playlist again. Pending seeks, custom request
-headers, DRM, AirPlay, live streams and DASH are excluded. Expiry, memory
-pressure or an unhealthy item trigger normal teardown and restoration.
+reuse the same item for up to two minutes when the loaded media covers
+the playhead both at suspension and on return. Without contiguous media
+ahead, only the original one-second grace applies. Reuse avoids reloading
+the master playlist and can preserve buffered media. It does not enable
+background playback or change the bitrate policy.
+
+While paused with buffered media, a forward buffer target above one
+second can temporarily drop to one second to reduce speculative reads
+that might time out during suspension. During HLS outage recovery or
+a pending video retry, the existing target is preserved. On return
+the player restores the saved target if the temporary value is still
+in place. AVPlayer may still discard loaded ranges and request media
+again after system suspension, even when it reuses the item.
+
+If an outage interrupted automatic high-rendition playback, returning
+after a second or more can restart adaptive selection using a fresh
+AVURLAsset at the same URL, reusing the prepared HLS loader and master.
+The surface keeps the last image and its geometry while the new item
+seeks to the saved position. Outside outage recovery, the same reset
+can avoid backtracking when the pause reaches the configured read timeout
+and lasts at least one second. Both paths require an identified rendition
+pair, speeds above 1x through 1.5x, and position updates at most 250 ms
+apart. If a previously buffered item loses its loaded ranges while paused,
+the same eligible session can still reuse its prepared master for the new
+timeline within the original deadline. An explicit pause or a fixed video
+choice prevents this reset.
+
+Pending seeks, custom request headers, DRM, AirPlay, live streams and
+DASH are excluded. Memory pressure releases the stored item. The player
+also checks elapsed time, item identity and health on return, even if the
+OS suspended its timer. Expired or invalid items use normal restoration.
 A user pause during the interruption still takes precedence.
 
 The iOS sample buffer surface stops enqueueing frames in the background.
 It retains the latest frame and submits it again on return. A failed
 display layer or one that requires a decoder flush is replaced on return.
 An ordinary foreground notification leaves a healthy layer attached.
+If replaying the retained image reveals a delayed decoder failure, the
+original layer can be replaced once before the next fresh frame arrives.
 Losing the active audio output pauses playback even with app-managed
 audio. Reconnecting a device requires an explicit play request.
 

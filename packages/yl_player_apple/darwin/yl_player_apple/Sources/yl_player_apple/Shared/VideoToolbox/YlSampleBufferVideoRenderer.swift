@@ -23,6 +23,7 @@ final class YlSampleBufferVideoRenderer {
   private let center: NotificationCenter
   private var observers: [NSObjectProtocol] = []
   private var suspended = false
+  private weak var replayingLayer: AVSampleBufferDisplayLayer?
   private let requiresFlush: (AVSampleBufferDisplayLayer) -> Bool
 
   init(center: NotificationCenter = .default,
@@ -47,10 +48,25 @@ final class YlSampleBufferVideoRenderer {
         if layer.status == .failed || self.requiresFlush(layer) {
           self.retireLayer()
           self.makeLayer()
+        } else if self.latestFrame != nil {
+          self.replayingLayer = layer
         }
         if let frame = self.latestFrame { self.display(frame) }
       }
     ]
+  }
+
+  // A still-healthy layer may report decoder loss asynchronously when
+  // replaying the retained image. Only that layer gets one replacement.
+  // Fresh media, detach and clear all disarm this recovery.
+  @discardableResult
+  func recoverFailedReplay(_ candidate: AVSampleBufferDisplayLayer) -> Bool {
+    guard !disposed, !suspended, !failed, candidate === layer,
+          candidate === replayingLayer, let frame = latestFrame, container != nil else { return false }
+    retireLayer()
+    makeLayer()
+    display(frame)
+    return true
   }
 
   deinit { observers.forEach(center.removeObserver) }
@@ -94,7 +110,7 @@ final class YlSampleBufferVideoRenderer {
         #if os(iOS)
         // Foreground restoration handles this generation. A delayed
         // callback for a retired layer is fenced by the identity above.
-        guard !self.suspended else { return }
+        guard !self.suspended, !self.recoverFailedReplay(layer) else { return }
         #endif
         self.fail(layer.error ?? NSError(domain: "YLVideoSurface", code: -1))
       }
@@ -102,6 +118,9 @@ final class YlSampleBufferVideoRenderer {
   }
 
   private func retireLayer() {
+    #if os(iOS)
+    replayingLayer = nil
+    #endif
     statusObservation = nil
     layer?.stopRequestingMediaData()
     layer?.flushAndRemoveImage()
@@ -113,6 +132,9 @@ final class YlSampleBufferVideoRenderer {
   func publish(_ pixelBuffer: CVPixelBuffer, retaining reservation: AnyObject? = nil) {
     guard !failed, !disposed else { return }
     let frame = YlVideoSurfaceMailbox.Frame(pixelBuffer: pixelBuffer, reservation: reservation)
+    #if os(iOS)
+    replayingLayer = nil
+    #endif
     latestFrame = frame
     display(frame)
   }
@@ -123,6 +145,9 @@ final class YlSampleBufferVideoRenderer {
     #endif
     guard let layer, !failed else { return }
     guard layer.status != .failed else {
+      #if os(iOS)
+      if recoverFailedReplay(layer) { return }
+      #endif
       fail(layer.error ?? NSError(domain: "YLVideoSurface", code: -1)); return
     }
     guard layer.isReadyForMoreMediaData else {

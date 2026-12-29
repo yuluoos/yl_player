@@ -1,0 +1,158 @@
+import UIKit
+import CoreImage
+import AVFoundation
+import CoreVideo
+
+private final class PixelProbe: NSObject {
+  static let shared = PixelProbe()
+  private var link: CADisplayLink?
+  private weak var display: AVSampleBufferDisplayLayer?
+  private var readback: YlBoundDisplayReadback?
+  private var samples = [String]()
+  func start() {
+    guard ProcessInfo.processInfo.environment["PIXELS"] == "1" else { return }
+    let l = CADisplayLink(target: self, selector: #selector(tick))
+    l.preferredFramesPerSecond = 60
+    l.add(to: .main, forMode: .common)
+    link = l
+  }
+  func locate(_ layer: CALayer) -> AVSampleBufferDisplayLayer? {
+    if let d = layer as? AVSampleBufferDisplayLayer { return d }
+    for child in layer.sublayers ?? [] {
+      if let l = locate(child) { return l }
+    }
+    return nil
+  }
+  @objc func tick() {
+    let app = UIApplication.shared
+    guard let w = app.connectedScenes.compactMap({ $0 as? UIWindowScene }).flatMap({ $0.windows }).first(where: { $0.isKeyWindow }) else { return }
+    var code = -1, peak = -1
+    if let d = locate(w.layer) {
+      if d !== display { display = d; readback = nil }
+      code = 0
+      var node: CALayer? = d
+      while let n = node {
+        if n.isHidden || n.opacity < 0.05 || n.bounds.isEmpty { code = -2 }
+        node = n.superlayer
+      }
+      if #available(iOS 17.4, *), d.isReadyForDisplay && code == 0 {
+        code = 1
+        if #available(iOS 17.4, *) {
+          if readback == nil { readback = try? YlBoundDisplayReadback(layer: d) }
+          if let r = readback {
+            let buf = try? r.pixelBuffer()
+            if !r.restore() { code = -3 }
+            if let buf = buf { peak = peakValue(buf) }
+          }
+        }
+      }
+    }
+    let time = Int(Date().timeIntervalSince1970 * 1000)
+    samples.append("\(time),\(app.applicationState.rawValue),\(code),\(peak)")
+    if samples.count == 12 { print("PIX " + samples.joined(separator: ";")); samples.removeAll(keepingCapacity: true) }
+  }
+  private let context = CIContext(options: [.cacheIntermediates: false])
+  private let space = CGColorSpaceCreateDeviceRGB()
+  func peakValue(_ b: CVPixelBuffer) -> Int {
+    let frame = CIImage(cvPixelBuffer: b)
+    let small = frame.transformed(by: CGAffineTransform(scaleX: 16 / frame.extent.width, y: 9 / frame.extent.height))
+    var bytes = [UInt8](repeating: 0, count: 16*9*4)
+    bytes.withUnsafeMutableBytes { storage in
+      context.render(small, toBitmap: storage.baseAddress!, rowBytes: 64,
+                     bounds: CGRect(x: 0, y: 0, width: 16, height: 9), format: .RGBA8, colorSpace: space)
+    }
+    var peak: UInt8 = 0
+    for i in stride(from: 0, to: bytes.count, by: 4) {
+      peak = max(peak, max(bytes[i],bytes[i+1],bytes[i+2]))
+    }
+    return Int(peak)
+  }
+}
+final class YlBoundDisplayReadback {
+  let layer: AVSampleBufferDisplayLayer
+  private let original: CMTimebase?
+  private let frozen: CMTimebase
+  private var active = true
+  init(layer: AVSampleBufferDisplayLayer) throws {
+    precondition(Thread.isMainThread)
+    guard #available(macOS 14.4, iOS 17.4, *) else {
+      throw NSError(domain: "P03BoundAV", code: 3,
+        userInfo: [NSLocalizedDescriptionKey: "Renderer clock readback is unavailable"])
+    }
+    guard layer.isReadyForDisplay else {
+      throw NSError(domain: "P03BoundAV", code: 3,
+        userInfo: [NSLocalizedDescriptionKey: "Wait for the first displayed frame before freezing"])
+    }
+    self.layer = layer
+    original = layer.controlTimebase
+    if let original, CMTimebaseGetEffectiveRate(original) != 0 {
+      throw NSError(domain: "P03BoundAV", code: 3,
+        userInfo: [NSLocalizedDescriptionKey: "Readback requires a paused presentation timeline"])
+    }
+    var created: CMTimebase?
+    let result = CMTimebaseCreateWithSourceClock(allocator: kCFAllocatorDefault,
+      sourceClock: CMClockGetHostTimeClock(), timebaseOut: &created)
+    guard result == noErr, let created else { throw NSError(domain: NSOSStatusErrorDomain, code: Int(result)) }
+    frozen = created
+    let time = CMTimebaseGetTime(original ?? layer.sampleBufferRenderer.timebase)
+    let status = CMTimebaseSetTime(frozen, time: time)
+    guard status == noErr else { throw NSError(domain: NSOSStatusErrorDomain, code: Int(status)) }
+    layer.controlTimebase = frozen // A new timebase starts stopped, at the same time.
+  }
+  /// Freezes the owned host clock again after the next public pause.
+  func freeze() throws {
+    precondition(Thread.isMainThread)
+    if active { return }
+    guard layer.controlTimebase === (original ?? frozen) else {
+      throw NSError(domain: "P03BoundAV", code: 3,
+        userInfo: [NSLocalizedDescriptionKey: "Display clock ownership changed"])
+    }
+    if let original, CMTimebaseGetEffectiveRate(original) != 0 {
+      throw NSError(domain: "P03BoundAV", code: 3,
+        userInfo: [NSLocalizedDescriptionKey: "Readback requires a paused presentation timeline"])
+    }
+    guard CMTimebaseSetRate(frozen, rate: 0) == noErr,
+      CMTimebaseSetTime(frozen, time: original.map(CMTimebaseGetTime)
+        ?? CMClockGetTime(CMClockGetHostTimeClock())) == noErr else {
+      throw NSError(domain: "P03BoundAV", code: 3)
+    }
+    layer.controlTimebase = frozen
+    active = true
+  }
+  /// Reads the owned surface only at actual rate zero. An unavailable image lets
+  /// queued presentation progress between retries, without resuming player/audio.
+  /// Readiness alone does not prove the first image has reached the display target.
+  @available(macOS 14.4, iOS 17.4, *)
+  func pixelBuffer() throws -> CVPixelBuffer? {
+    var pixel: CVPixelBuffer?
+    if layer.isReadyForDisplay {
+      try freeze()
+      // Allow an asynchronous stop to settle before attempting a read.
+      guard CMTimebaseGetEffectiveRate(layer.sampleBufferRenderer.timebase) == 0 else { return nil }
+      pixel = layer.sampleBufferRenderer.displayedPixelBuffer()
+    }
+    if pixel == nil && !restore() {
+      throw NSError(domain: "P03BoundAV", code: 3,
+        userInfo: [NSLocalizedDescriptionKey: "Display clock ownership changed during recovery"])
+    }
+    return pixel
+  }
+  /// Returns the original custom clock, or restores explicit host-clock semantics.
+  /// Clearing a temporary clock to nil leaves AVFoundation's renderer stopped.
+  /// For an originally implicit host clock, retain the owned clock at rate one
+  /// until this acceptance surface is disposed. Never replace another owner's clock.
+  @discardableResult func restore() -> Bool {
+    precondition(Thread.isMainThread)
+    if !active { return layer.controlTimebase === (original ?? frozen) }
+    guard layer.controlTimebase === frozen else { return false }
+    if let original {
+      layer.controlTimebase = original
+    } else {
+      guard CMTimebaseSetTime(frozen, time: CMClockGetTime(CMClockGetHostTimeClock())) == noErr,
+        CMTimebaseSetRate(frozen, rate: 1) == noErr else { return false }
+    }
+    active = false
+    return true
+  }
+  deinit { restore() }
+}

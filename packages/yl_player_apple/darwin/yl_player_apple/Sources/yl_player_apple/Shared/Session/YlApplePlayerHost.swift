@@ -395,7 +395,7 @@ final class YlApplePlayerHost: ApplePlayerHostApi {
         self.interruptedAirPlayRoute = nil
         self.reducer.stop()
         #if os(iOS)
-        self.pausedVodAt = nil
+        self.pausedVod = nil
         #endif
         self.coordinator.stop()
         self.refreshAirPlayState()
@@ -425,12 +425,68 @@ final class YlApplePlayerHost: ApplePlayerHostApi {
     coordinator.setExternalPlaybackActive(active)
   }
   #if os(iOS)
-  private static let backgroundGrace: TimeInterval = 1
-  private var pausedVodAt: Date?
+  // An eligible item stays paused, with no background playback entitlement.
+  // Recheck its actual contiguous reserve when the app returns. A timer
+  // alone cannot enforce expiry while the process is frozen.
+  struct PausedVod {
+    private weak var item: AVPlayerItem?
+    let start: Date
+    let lifetime: TimeInterval
+    private let forwardBuffer: TimeInterval
+    private let recovering: Bool
+
+    init(item: AVPlayerItem, start: Date, limitPrefetch: Bool) {
+      self.item = item
+      self.start = start
+      lifetime = Self.lifetime(for: item)
+      recovering = !limitPrefetch
+      forwardBuffer = limitPrefetch ? item.preferredForwardBufferDuration : 0
+    }
+
+    private static func lifetime(for item: AVPlayerItem) -> TimeInterval {
+      let ahead = YlDashAutoRecoveryPolicy.contiguousAhead(position: item.currentTime().seconds,
+        ranges: item.loadedTimeRanges.map {
+          ($0.timeRangeValue.start.seconds, CMTimeRangeGetEnd($0.timeRangeValue).seconds)
+        })
+      return ahead > 0 ? 120 : 1
+    }
+
+    // A speculative read left open when iOS freezes the process can
+    // time out on return, discarding an otherwise healthy high buffer.
+    // Leave the existing media in place and stop asking for more.
+    func limitPrefetch() {
+      guard lifetime > 1, let item, forwardBuffer > 1,
+            item.preferredForwardBufferDuration == forwardBuffer else { return }
+      item.preferredForwardBufferDuration = 1
+    }
+
+    func restorePrefetch() {
+      guard lifetime > 1, let item, forwardBuffer > 1,
+            item.preferredForwardBufferDuration == 1 else { return }
+      item.preferredForwardBufferDuration = forwardBuffer
+    }
+
+    func needsFreshSelection(at now: Date) -> Bool {
+      recovering && now.timeIntervalSince(start) >= 1
+    }
+
+    // iOS can discard the decoder's loaded ranges without invalidating
+    // this session's prepared master. Never extend the original deadline.
+    func canReuseSession(_ current: AVPlayerItem?, at now: Date) -> Bool {
+      guard let item, current === item else { return false }
+      return (0..<lifetime).contains(now.timeIntervalSince(start))
+    }
+
+    func canResume(_ current: AVPlayerItem?, at now: Date) -> Bool {
+      guard let current, canReuseSession(current, at: now) else { return false }
+      return now.timeIntervalSince(start) < Self.lifetime(for: current)
+    }
+  }
+  private var pausedVod: PausedVod?
 
   private func releasePausedVod() {
-    guard pausedVodAt != nil else { return }
-    pausedVodAt = nil
+    guard pausedVod != nil else { return }
+    pausedVod = nil
     coordinator.deactivate()
   }
   #endif
@@ -445,11 +501,13 @@ final class YlApplePlayerHost: ApplePlayerHostApi {
     stagedSnapshot = nil
     resumePlayback = coordinator.currentPlaybackIntent
     #if os(iOS)
-    if briefBackground, resumePlayback, coordinator.pauseForBriefBackground() {
+    if briefBackground, resumePlayback, let playback = coordinator.pauseForBackground() {
       let start = Date()
-      pausedVodAt = start
-      DispatchQueue.main.asyncAfter(deadline: .now() + Self.backgroundGrace) { [weak self] in
-        guard let self, !self.disposed, self.suspended, self.pausedVodAt == start else { return }
+      let paused = PausedVod(item: playback.item, start: start, limitPrefetch: playback.limitPrefetch)
+      pausedVod = paused
+      paused.limitPrefetch()
+      DispatchQueue.main.asyncAfter(deadline: .now() + paused.lifetime) { [weak self] in
+        guard let self, !self.disposed, self.suspended, self.pausedVod?.start == start else { return }
         self.releasePausedVod()
       }
     } else {
@@ -468,7 +526,7 @@ final class YlApplePlayerHost: ApplePlayerHostApi {
     restoring = false
     stagedSnapshot = nil
     #if os(iOS)
-    pausedVodAt = nil
+    pausedVod = nil
     #endif
     coordinator.handleMemoryWarning()
     reducer.projectPaused()
@@ -481,13 +539,16 @@ final class YlApplePlayerHost: ApplePlayerHostApi {
   func resume() {
     guard suspended, !disposed else { return }
     #if os(iOS)
-    // The OS may have frozen our timer in the background. Check elapsed
-    // time and item health before taking the ordinary active-play path.
-    if let start = pausedVodAt {
-      if !(0..<Self.backgroundGrace).contains(Date().timeIntervalSince(start)) || !coordinator.canKeepPausedVod {
-        releasePausedVod()
-      }
-      pausedVodAt = nil
+    if let paused = pausedVod {
+      let now = Date()
+      let item = coordinator.reusableVodItem
+      let canContinue = paused.canResume(item, at: now)
+      if canContinue { paused.restorePrefetch() }
+      let refreshed = resumePlayback && paused.canReuseSession(item, at: now) &&
+        coordinator.refreshPausedVod(elapsed: now.timeIntervalSince(paused.start),
+          recovering: paused.needsFreshSelection(at: now), reserveLost: !canContinue)
+      if canContinue || refreshed { pausedVod = nil }
+      else { releasePausedVod() }
     }
     #endif
     suspended = false

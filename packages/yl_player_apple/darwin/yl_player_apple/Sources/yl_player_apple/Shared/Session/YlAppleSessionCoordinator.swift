@@ -756,16 +756,23 @@ final class YlAppleSessionCoordinator: NSObject {
   }
 
   #if os(iOS)
-  var canKeepPausedVod: Bool { slot.current === avBackend && avBackend.canKeepPausedVod }
+  var reusableVodItem: AVPlayerItem? {
+    slot.current === avBackend ? avBackend.reusableVodItem : nil
+  }
 
-  func pauseForBriefBackground() -> Bool {
-    guard canKeepPausedVod, avBackend.playbackIntent else { return false }
+  func refreshPausedVod(elapsed: TimeInterval, recovering: Bool, reserveLost: Bool) -> Bool {
+    slot.current === avBackend &&
+      avBackend.refreshPausedVod(elapsed: elapsed, recovering: recovering, reserveLost: reserveLost)
+  }
+
+  func pauseForBackground() -> (item: AVPlayerItem, limitPrefetch: Bool)? {
+    guard let item = reusableVodItem, avBackend.playbackIntent else { return nil }
     cancelForDeactivation()
     do {
       try avBackend.pause()
-      return true
+      return (item, avBackend.canLimitBackgroundPrefetch)
     } catch {
-      return false
+      return nil
     }
   }
   #endif

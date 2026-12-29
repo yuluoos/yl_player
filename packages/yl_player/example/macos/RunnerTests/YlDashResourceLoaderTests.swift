@@ -798,6 +798,24 @@ final class YlDashResourceLoaderTests: XCTestCase {
 
   #if os(iOS)
   @MainActor
+  func testVodBackgroundWithoutReserveKeepsOnlyBriefGraceAndOriginalItem() {
+    let url = URL(string: "https://example.test/empty.m3u8")!
+    let item = AVPlayerItem(url: url)
+    let start = Date()
+    item.preferredForwardBufferDuration = 10
+    let paused = YlApplePlayerHost.PausedVod(item: item, start: start, limitPrefetch: true)
+    XCTAssertEqual(paused.lifetime, 1)
+    paused.limitPrefetch()
+    XCTAssertEqual(item.preferredForwardBufferDuration, 10)
+    XCTAssertTrue(paused.canResume(item, at: start.addingTimeInterval(0.9)))
+    XCTAssertFalse(paused.canReuseSession(item, at: start.addingTimeInterval(1)))
+    XCTAssertFalse(paused.canResume(item, at: start.addingTimeInterval(1)))
+    XCTAssertFalse(paused.canResume(item, at: start.addingTimeInterval(-1)))
+    XCTAssertFalse(paused.canResume(AVPlayerItem(url: url), at: start))
+    XCTAssertFalse(paused.canResume(nil, at: start))
+  }
+
+  @MainActor
   func testVodBriefBackgroundKeepsReadyItemAndHonorsPauseAndExpiry() async throws {
     let frameworks = try XCTUnwrap(Bundle.main.privateFrameworksURL)
     let app = try XCTUnwrap(Bundle(url: frameworks.appendingPathComponent("App.framework")))
@@ -820,10 +838,18 @@ final class YlDashResourceLoaderTests: XCTestCase {
       !fixture.output.frames.isEmpty && fixture.av.rate > 0
     }, timeout: 10)
     let item = try XCTUnwrap(fixture.av.currentItem)
+    item.preferredForwardBufferDuration = 15
+    let recoveringItem = YlApplePlayerHost.PausedVod(item: item, start: Date(), limitPrefetch: false)
+    XCTAssertFalse(recoveringItem.needsFreshSelection(at: recoveringItem.start.addingTimeInterval(0.99)))
+    XCTAssertTrue(recoveringItem.needsFreshSelection(at: recoveringItem.start.addingTimeInterval(1)))
+    recoveringItem.limitPrefetch()
+    XCTAssertEqual(item.preferredForwardBufferDuration, 15)
     fixture.host.suspend(briefBackground: true)
+    XCTAssertEqual(item.preferredForwardBufferDuration, 1)
     XCTAssertEqual(fixture.av.rate, 0)
     XCTAssertTrue(fixture.av.currentItem === item)
     fixture.host.resume()
+    XCTAssertEqual(item.preferredForwardBufferDuration, 15)
     try await AppleHostCharacterizations.waitFor { fixture.av.rate > 0 }
     XCTAssertTrue(fixture.av.currentItem === item)
     XCTAssertEqual(server.requests.filter { $0.path == "/baseline.m3u8" }.count, 1)
@@ -836,6 +862,25 @@ final class YlDashResourceLoaderTests: XCTestCase {
     try await fixture.host.play(command: .init(sessionId: loaded.sessionId))
     fixture.host.suspend(briefBackground: true)
     XCTAssertTrue(fixture.av.currentItem === item)
+    let start = Date()
+    let paused = YlApplePlayerHost.PausedVod(item: item, start: start, limitPrefetch: true)
+    XCTAssertEqual(paused.lifetime, 120)
+    XCTAssertFalse(paused.needsFreshSelection(at: start.addingTimeInterval(30)))
+    XCTAssertTrue(paused.canReuseSession(item, at: start.addingTimeInterval(119)))
+    XCTAssertFalse(paused.canReuseSession(nil, at: start))
+    XCTAssertFalse(paused.canReuseSession(item, at: start.addingTimeInterval(120)))
+    XCTAssertTrue(paused.canResume(item, at: start.addingTimeInterval(119)))
+    XCTAssertFalse(paused.canResume(item, at: start.addingTimeInterval(120)))
+    // Cross the old one-second teardown while the item is buffered.
+    try await Task.sleep(nanoseconds: 1_350_000_000)
+    XCTAssertTrue(fixture.av.currentItem === item)
+    XCTAssertEqual(fixture.av.rate, 0)
+    fixture.host.resume()
+    try await AppleHostCharacterizations.waitFor { fixture.av.rate > 0 }
+    XCTAssertTrue(fixture.av.currentItem === item)
+    XCTAssertEqual(server.requests.filter { $0.path == "/baseline.m3u8" }.count, 1)
+    fixture.host.suspend(briefBackground: true)
+    fixture.host.handleMemoryWarning()
     try await AppleHostCharacterizations.waitFor { fixture.av.currentItem == nil }
     XCTAssertFalse(fixture.host.isActive)
   }
@@ -1326,8 +1371,23 @@ final class YlDashResourceLoaderTests: XCTestCase {
     center.post(name: UIApplication.willEnterForegroundNotification, object: nil)
     XCTAssertTrue(container.sublayers?.first === replacement)
     center.post(name: UIApplication.didEnterBackgroundNotification, object: nil)
+    invalid = false
+    XCTAssertFalse(renderer.recoverFailedReplay(replacement))
+    center.post(name: UIApplication.willEnterForegroundNotification, object: nil)
+    XCTAssertFalse(renderer.recoverFailedReplay(initial))
+    XCTAssertTrue(renderer.recoverFailedReplay(replacement))
+    let replay = try XCTUnwrap(container.sublayers?.first as? AVSampleBufferDisplayLayer)
+    XCTAssertFalse(renderer.recoverFailedReplay(replacement))
+    XCTAssertFalse(renderer.recoverFailedReplay(replay))
+    XCTAssertNotNil(latest)
+    center.post(name: UIApplication.didEnterBackgroundNotification, object: nil)
+    center.post(name: UIApplication.willEnterForegroundNotification, object: nil)
+    renderer.publish(pixel)
+    XCTAssertFalse(renderer.recoverFailedReplay(replay))
+    center.post(name: UIApplication.didEnterBackgroundNotification, object: nil)
     renderer.detach(container)
     center.post(name: UIApplication.willEnterForegroundNotification, object: nil)
+    XCTAssertNil(replay.superlayer)
     XCTAssertNil(replacement.superlayer)
     XCTAssertTrue(container.sublayers?.isEmpty ?? true)
   }
