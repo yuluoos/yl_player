@@ -1,0 +1,112 @@
+{
+  "records": [
+    {
+      "ms": 0,
+      "case": "invalid"
+    },
+    {
+      "ms": 65,
+      "step": "load"
+    },
+    {
+      "ms": 241,
+      "command": {
+        "code": "decoder.unsupported",
+        "scope": "command",
+        "retryable": false,
+        "category": "decoder",
+        "id": "a5e7ff1e-a027-4a6d-8974-1b94e33d947d",
+        "redacted": true
+      }
+    },
+    {
+      "ms": 241,
+      "step": "failed",
+      "session": null,
+      "status": "idle",
+      "pos": 0,
+      "protected": false,
+      "decoder": null,
+      "mode": "unknown",
+      "error": null
+    },
+    {
+      "ms": 744,
+      "step": "stopped",
+      "session": null,
+      "status": "idle",
+      "pos": 0,
+      "protected": false,
+      "decoder": null,
+      "mode": "unknown",
+      "error": null
+    },
+    {
+      "ms": 748,
+      "events": 0
+    },
+    {
+      "ms": 748,
+      "incomplete": false,
+      "omitted": 0
+    },
+    {
+      "ms": 748,
+      "passed": true
+    }
+  ],
+  "diagnostics": [
+    [
+      "a5e7ff1e-a027-4a6d-8974-1b94e33d947d",
+      "decoder.unsupported"
+    ]
+  ],
+  "logs": {
+    "bridge": 1,
+    "playback": 1,
+    "unknown": 0,
+    "all": {
+      "lines": 63,
+      "markers": 0,
+      "credentials": 0,
+      "origin": 0,
+      "buffer": 0,
+      "wire": 0,
+      "exception": 0,
+      "stack": 0
+    },
+    "player": {
+      "lines": 11,
+      "markers": 0,
+      "credentials": 0,
+      "origin": 0,
+      "buffer": 0,
+      "wire": 0,
+      "exception": 0,
+      "stack": 0
+    },
+    "exo": {
+      "lines": 0,
+      "markers": 0,
+      "credentials": 0,
+      "origin": 0,
+      "buffer": 0,
+      "wire": 0,
+      "exception": 0,
+      "stack": 0
+    },
+    "start": true,
+    "end": true,
+    "diagnosticLines": 1
+  },
+  "media": {
+    "marked": 2,
+    "query": 2,
+    "segments": 0,
+    "errors": [],
+    "ts": "7394e3b4599eb3746c8442d41e142b8b43c899c41783aefaa15a028ea428d2f5"
+  },
+  "status": 200,
+  "markedLicense": false,
+  "posts": 0
+}

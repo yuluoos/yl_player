@@ -178,3 +178,20 @@ load or license renewal. No media URL, license credentials or app headers
 are needed. On `PROVISIONED` or `ALREADY_READY`, retry the original load once.
 Surface other results to the host and avoid automatic provisioning loops.
 Session readiness alone does not establish licensed playback.
+
+### Android diagnostics and Media3 logging
+
+Use the public failure code, scope, retryable flag and diagnostic ID to correlate
+a failure with the `YlPlayer` entry. A retry event has its own ID. The terminal
+event and failed state share the terminal ID. Individual HTTP responses can
+also have transport diagnostics. Count retries using the scheduled events.
+
+Media3 1.11.0 uses a process-wide logger. On first creation of a Media3 playback
+engine this plugin calls `Log.setLogger` once, replacing any earlier Media3
+logger in the process. This also affects other Media3 users in the same app.
+Debug and info messages are omitted. Warnings and errors retain severity and
+a fixed component marker under `YlMedia3`. Original tags, messages and throwable
+objects are never forwarded. The log level stays unchanged. Releasing a player
+leaves this protection in place for late callbacks and other sessions. A host
+that replaces the logger later takes responsibility for redacting those logs.
+The plugin cannot filter independent Android system or vendor codec logs.

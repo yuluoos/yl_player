@@ -1,0 +1,164 @@
+{
+  "records": [
+    {
+      "ms": 36,
+      "case": "budget"
+    },
+    {
+      "ms": 86,
+      "step": "load"
+    },
+    {
+      "ms": 1332,
+      "step": "ready",
+      "session": "a1-s1",
+      "status": "ready",
+      "pos": 0,
+      "protected": false,
+      "decoder": "c2.exynos.h264.decoder",
+      "mode": "hardware",
+      "error": null
+    },
+    {
+      "ms": 1333,
+      "frame": "a1-s1"
+    },
+    {
+      "ms": 4363,
+      "retry": {
+        "code": "network.http_status.504",
+        "scope": "session",
+        "retryable": true,
+        "category": "network",
+        "id": "deb6df61-4be3-452b-be46-cee5af83d036",
+        "redacted": true
+      },
+      "index": 1,
+      "delay": 350,
+      "session": "a1-s1"
+    },
+    {
+      "ms": 9213,
+      "event": {
+        "code": "network.http_status.504",
+        "scope": "session",
+        "retryable": true,
+        "category": "network",
+        "id": "f60b77ca-db42-41d6-b90f-eee96e6dfdf8",
+        "redacted": true
+      },
+      "session": "a1-s1"
+    },
+    {
+      "ms": 9916,
+      "step": "terminal",
+      "session": "a1-s1",
+      "status": "failed",
+      "pos": 7619,
+      "protected": false,
+      "decoder": "c2.exynos.h264.decoder",
+      "mode": "hardware",
+      "error": {
+        "code": "network.http_status.504",
+        "scope": "session",
+        "retryable": true,
+        "category": "network",
+        "id": "f60b77ca-db42-41d6-b90f-eee96e6dfdf8",
+        "redacted": true
+      }
+    },
+    {
+      "ms": 10427,
+      "step": "stopped",
+      "session": null,
+      "status": "idle",
+      "pos": 0,
+      "protected": false,
+      "decoder": null,
+      "mode": "unknown",
+      "error": null
+    },
+    {
+      "ms": 10447,
+      "events": 1
+    },
+    {
+      "ms": 10447,
+      "incomplete": false,
+      "omitted": 0
+    },
+    {
+      "ms": 10447,
+      "passed": true
+    }
+  ],
+  "diagnostics": [
+    [
+      "2e9b57ec-e8e3-497d-ad56-013062eac3e4",
+      "network.http_status.504"
+    ],
+    [
+      "deb6df61-4be3-452b-be46-cee5af83d036",
+      "network.http_status.504"
+    ],
+    [
+      "aeb90591-1b7c-40bb-82c7-e98382c437e1",
+      "network.http_status.504"
+    ],
+    [
+      "f60b77ca-db42-41d6-b90f-eee96e6dfdf8",
+      "network.http_status.504"
+    ]
+  ],
+  "logs": {
+    "bridge": 2,
+    "playback": 1,
+    "unknown": 0,
+    "all": {
+      "lines": 250,
+      "markers": 0,
+      "credentials": 0,
+      "origin": 0,
+      "buffer": 0,
+      "wire": 0,
+      "exception": 0,
+      "stack": 0
+    },
+    "player": {
+      "lines": 17,
+      "markers": 0,
+      "credentials": 0,
+      "origin": 0,
+      "buffer": 0,
+      "wire": 0,
+      "exception": 0,
+      "stack": 0
+    },
+    "exo": {
+      "lines": 0,
+      "markers": 0,
+      "credentials": 0,
+      "origin": 0,
+      "buffer": 0,
+      "wire": 0,
+      "exception": 0,
+      "stack": 0
+    },
+    "start": true,
+    "end": true,
+    "diagnosticLines": 4
+  },
+  "media": {
+    "marked": 4,
+    "query": 1,
+    "segments": 1,
+    "errors": [
+      7569,
+      8046
+    ],
+    "ts": "7394e3b4599eb3746c8442d41e142b8b43c899c41783aefaa15a028ea428d2f5"
+  },
+  "status": 504,
+  "markedLicense": false,
+  "posts": 0
+}

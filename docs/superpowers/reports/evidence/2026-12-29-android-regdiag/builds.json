@@ -1,0 +1,45 @@
+{
+  "base": "a523b40a4ce3f333c4ad52a2f1902dbbe5b0aff1",
+  "candidate": "210f3b8f95c51b8a821d094389bbdebed41365475b00e95226da3cf558a733da",
+  "device": "Pixel 6 Pro Android 16",
+  "abi": "arm64-v8a",
+  "mode": "Flutter Release, local debug signing",
+  "tests": [
+    "YlMedia3DiagnosticsTest > loggingFailureDoesNotEscapeTheMedia3Callback() PASSED",
+    "YlMedia3DiagnosticsTest > media3DispatchPreservesSeverityAndLogLevel() PASSED",
+    "YlMedia3DiagnosticsTest > arbitraryTagsMessagesAndExceptionsNeverReachTheSink() PASSED",
+    "YlHlsManifestFailureTest > malformedHlsIsNotADecoderFallbackCandidate() PASSED",
+    "YlHlsManifestFailureTest > explicitFailuresAndOtherParsingErrorsKeepTheirClassification() PASSED"
+  ],
+  "builds": [
+    {
+      "runs": [
+        "local",
+        "budget",
+        "before-invalid"
+      ],
+      "apk": "4af509938ca06d88651494820fe3b2a5dc1f01f19f1a17a47a6fe20530fed98c",
+      "binary": {
+        "classes.dex": "af6997cc1689b5ab96e70f96e31b2ae66a9596a140e7112da5c86b348db91b6f",
+        "lib/arm64-v8a/libapp.so": "01b5914bace78caab0a74656ff5cc893d035779666cb78c92cf4cc47f620aab4"
+      },
+      "core": "70e65a760f286b6df804d90e6c94a12fa8cfc353d68aad03ff35928235dd7abe"
+    },
+    {
+      "runs": [
+        "invalid"
+      ],
+      "apk": "41f096311b1ce5db82a4a3cabd50bc4955c4aa7670469d058b1bc98c2e437b8f",
+      "binary": {
+        "classes.dex": "a5de0d9822066164333d1a23e546133b86728856b32d15e03b2cfabc641c45a2",
+        "lib/arm64-v8a/libapp.so": "01b5914bace78caab0a74656ff5cc893d035779666cb78c92cf4cc47f620aab4"
+      },
+      "core": "df312c86f9eea23fdbb7e69c2a90f820d6a1e67f18d71e0c87088eb7e3f4f470"
+    }
+  ],
+  "pluginFiles": 162,
+  "playerLibFiles": 59,
+  "externalLicenseRequests": 0,
+  "temporaryPackageRemoved": true,
+  "reverseCleared": true
+}

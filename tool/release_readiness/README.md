@@ -14,6 +14,23 @@ python3 -B tool/release_readiness/check.py --require-ready
 python3 -B -m unittest discover -s tool/playback_benchmark -p test_release_readiness.py
 ```
 
+## 2026-12-29 Android REG-DIAG 整组验收
+
+[Pixel 6 Pro 诊断与日志验收](../../docs/superpowers/reports/2026-12-29-android-regdiag.md)
+复核 ERR-01 至 ERR-12，新增许可 502、HLS 分片 504 重试与无效清单记录。
+Media3 日志改用进程共享的固定标记，接入影响见
+[Android 说明](../../packages/yl_player_android/README.md#android-diagnostics-and-media3-logging)。
+清单格式错误只请求一次并报告 `source.invalid`。
+
+候选源码摘要 `210f3b8f` 对应 `a523b40a` 加本轮 Android 变更。
+Android 通过 26/33，CAP-LIVE 尚未完成整组验收，另 6 组缺外部条件。
+全库候选通过 59/102，17 项未完成整组验收，26 项缺外部条件。
+实际工作区产品源码不同仍会按 `source_changed` 阻塞已有通过项。
+
+```sh
+python3 -B docs/superpowers/reports/evidence/2026-12-29-android-regdiag/verify.py --isolated
+```
+
 ## 2026-12-29 Android ERR-07 许可错误整组验收
 
 [Pixel 6 Pro 许可错误验收](../../docs/superpowers/reports/2026-12-29-android-err07-unified.md)

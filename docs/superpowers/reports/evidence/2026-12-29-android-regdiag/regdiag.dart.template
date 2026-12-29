@@ -1,0 +1,163 @@
+import 'dart:async';
+import 'package:yl_player/src/drm/license_timing.dart';
+import 'dart:convert';
+import 'dart:io';
+import 'package:flutter/foundation.dart' show debugPrintSynchronously;
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:yl_player/yl_player.dart';
+
+const channel = MethodChannel('yl/decoder-profiles');
+final clock = Stopwatch()..start();
+late YlPlayerController player;
+int get pos => player.state.timeline.position.inMilliseconds;
+Map<String, Object?> failure(YlFailure f) => {
+  'code': f.code,
+  'scope': f.scope.name,
+  'retryable': f.retryable,
+  'category': f.category.name,
+  'id': RegExp(r'^[a-zA-Z0-9._-]{1,128}$').hasMatch(f.diagnosticId)
+      ? f.diagnosticId
+      : null,
+  'redacted': !RegExp(
+    r'127\.0\.0\.1|https?://|proxy\.uat|video_id|tears|license-sentinel|Exception|YLROT|sintel|llama|Authorization|Cookie|Bearer|\.mp[4d]|\.m4s',
+    caseSensitive: false,
+  ).hasMatch('$f ${f.message} ${f.diagnosticId}'),
+};
+void log(Map<String, Object?> v) => debugPrintSynchronously(
+  'YL_WVT=${jsonEncode({'ms': clock.elapsedMilliseconds, ...v})}',
+);
+void check(bool ok, String stage) {
+  if (!ok) throw StateError(stage);
+}
+
+void state(String step) {
+  final s = player.state;
+  log({
+    'step': step,
+    'session': s.sessionId?.value,
+    'status': s.status.name,
+    'pos': pos,
+    'protected': player.protectedVideoSurface != null,
+    'decoder': s.decoderIdentity,
+    'mode': s.decoderMode.name,
+    'error': s.failure == null ? null : failure(s.failure!),
+  });
+}
+
+Future<void> main() async {
+  final trace = LicenseTimingTrace();
+  await withLicenseTimingTrace(trace, runTest);
+  for (final row in trace.rows) {
+    log({'timing': row});
+  }
+  log({'incomplete': trace.incomplete, 'omitted': trace.omitted});
+  log({'passed': passed});
+}
+
+bool passed = false;
+
+Future<void> runTest() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  clock.start();
+  final test = (await channel.invokeMethod<String>('case'))!;
+
+  if (!{'local', 'budget', 'invalid'}.contains(test)) return;
+  final drm = test == 'local';
+  log({'case': test});
+  player = await YlPlayerController.create(
+    options: const YlPlayerOptions(audioPolicy: YlAudioPolicy.appManaged),
+  );
+  runApp(
+    MaterialApp(
+      home: Scaffold(body: YlPlayerView(controller: player)),
+    ),
+  );
+  await WidgetsBinding.instance.endOfFrame;
+  await player.setVolume(0);
+  final failed = Completer<void>();
+  final events = <YlFailure>[];
+  final sub = player.events.listen((e) {
+    if (e is YlPlaybackFailedEvent) {
+      events.add(e.failure);
+      if (!failed.isCompleted) failed.complete();
+      log({'event': failure(e.failure), 'session': e.sessionId.value});
+    }
+    if (e is YlRetryScheduledEvent) {
+      log({
+        'retry': failure(e.failure),
+        'index': e.retryIndex,
+        'delay': e.delay.inMilliseconds,
+        'session': e.sessionId.value,
+      });
+    }
+    if (e is YlFirstFrameEvent) log({'frame': e.sessionId.value});
+  });
+
+  final uri = Uri.parse(
+    drm
+        ? 'http://127.0.0.1:48932/YLROTpath.mpd?ticket=YLROTquery'
+        : 'http://127.0.0.1:48932/YLROTplay.m3u8?ticket=YLROTquery',
+  );
+  final endpoint = YlDrmLicenseEndpoint(
+    Uri.parse('http://127.0.0.1:48934/YLROTlicense?token=YLROTprivate'),
+    request: YlHttpRequest(
+      credentials: {'Authorization': 'Bearer YLROTlicauth'},
+    ),
+    allowInsecureLoopback: true,
+  );
+  try {
+    final source = YlNetworkSource(
+      uri,
+      format: drm ? YlMediaFormat.dash : YlMediaFormat.hls,
+      networkPolicy: drm
+          ? const YlNetworkPolicy.platformDefault()
+          : const YlNetworkPolicy.managed(
+              maxRetries: 1,
+              baseRetryDelay: Duration(milliseconds: 350),
+            ),
+      request: YlHttpRequest(
+        headers: {'X-Trace': 'YLROTheader'},
+        credentials: {
+          'Authorization': 'Bearer YLROTauth',
+          'Cookie': 'probe=YLROTcookie',
+        },
+      ),
+      drm: drm
+          ? YlWidevineDrm(license: endpoint, encryption: YlDrmEncryption.cenc)
+          : null,
+    );
+    check(!source.toString().contains('YLROT'), 'source redaction');
+    log({'step': 'load'});
+    await player
+        .load(source, options: YlLoadOptions(autoplay: !drm))
+        .timeout(const Duration(seconds: 22));
+    state('ready');
+    await failed.future.timeout(const Duration(seconds: 34));
+    await Future<void>.delayed(const Duration(milliseconds: 700));
+    state('terminal');
+    passed =
+        test == 'budget' &&
+        events.length == 1 &&
+        player.state.failure?.diagnosticId == events.single.diagnosticId;
+  } on Object catch (e) {
+    log({'command': e is YlPlayerException ? failure(e.failure) : null});
+    state('failed');
+    passed =
+        e is YlPlayerException &&
+        test != 'budget' &&
+        events.isEmpty &&
+        player.state.sessionId == null;
+  } finally {
+    await player.stop();
+    await Future<void>.delayed(const Duration(milliseconds: 500));
+    state('stopped');
+    await sub.cancel();
+    await player.dispose();
+    log({'events': events.length});
+    passed =
+        passed &&
+        player.state.sessionId == null &&
+        player.protectedVideoSurface == null;
+  }
+}

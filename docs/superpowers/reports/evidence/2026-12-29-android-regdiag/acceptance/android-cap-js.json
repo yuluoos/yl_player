@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "requirement": "CAP-JS",
+  "platform": "android",
+  "sourceHash": "210f3b8f95c51b8a821d094389bbdebed41365475b00e95226da3cf558a733da",
+  "requirementsHash": "5bb5963e63a8330f80c72a7351aee478ecd912b2f85cd4162f5526b4ed99c1d3",
+  "coverage": "full",
+  "outcome": "passed",
+  "checks": [
+    {
+      "id": "frozen-nine-original-byte-hashes",
+      "outcome": "passed"
+    },
+    {
+      "id": "quickjs-controlled-resolve-refresh-and-headers",
+      "outcome": "passed"
+    },
+    {
+      "id": "malformed-input-timeout-and-cancellation",
+      "outcome": "passed"
+    },
+    {
+      "id": "missing-parameters-and-late-cancelled-response",
+      "outcome": "passed"
+    },
+    {
+      "id": "media3-first-frame-progress-and-stop",
+      "outcome": "passed"
+    },
+    {
+      "id": "unified-source-review-f1a686a08fe81acdebb1400e4d1943fd8f11091465b7fa5e47559ffdb4e0611a",
+      "outcome": "passed"
+    },
+    {
+      "id": "unified-source-review-5f3fe12d6d1c8ed704b5e529d98687ceb8df4760caa43b59245d20cae399aee6",
+      "outcome": "passed"
+    },
+    {
+      "id": "unified-source-review-fdc8b75c461c1a72b748c7821c680b6d72292d85bcc46fe299daa90b1d023b1b",
+      "outcome": "passed"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "docs/superpowers/reports/2026-12-26-android-mitv-original-scripts.md",
+      "sha256": "1640cc1012770b7e48267d075fb41afe80b1cb8284d29741013dee0358198e4f"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-original-scripts/archive.json",
+      "sha256": "bb08a33d663b16e53b4c82330f05a4c9e2113c054af71b9cd32342d3345257d5"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-original-scripts/results.json",
+      "sha256": "5ccbe3078bc0fcd80b8fb21d3eda53b816ae98cc687cfcbb72d652a90fe988bc"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-09-22-script-resolver.md",
+      "sha256": "c214a3c7170926eacee611f7624f9e8fa4d13ea9493bddcbf41aec627946d096"
+    },
+    {
+      "path": "docs/superpowers/specs/2026-09-20-playback-expansion-intake.md",
+      "sha256": "6706dbb53f3ab72441826a4bc1e31f9f6c3dc205f53bd0b772f9a0bfbdc1ed54"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-20-resolver-release-gate.md",
+      "sha256": "452bf3a2bd2d6e7283138ab6c579b417b54a861fe5f850a9eaba4c6ab280522d"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-resolver-release-gate/verification.json",
+      "sha256": "c911358fa3009eb11e7078bd43dd3f138433eee2959a4eecdf58b605fae29390"
+    }
+  ]
+}

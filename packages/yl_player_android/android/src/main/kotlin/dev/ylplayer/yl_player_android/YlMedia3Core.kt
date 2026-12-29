@@ -1380,7 +1380,7 @@ internal class YlMedia3Core(
         if (tryDecoderRecovery(error)) return
         status = "error"
         lastFailureCause = error
-        lastFailure = mediaFailure(error, decoderPolicy)
+        lastFailure = mediaFailure(error, decoderPolicy, isHls)
         currentError = lastFailure
         emit(YlEngineEvent.Failed(lastFailure!!, error))
         emitState()
@@ -1935,10 +1935,10 @@ internal class YlMedia3Core(
 }
 
 private fun Int.valueOrNull(): Int? = takeUnless { it == C.LENGTH_UNSET }
-internal fun mediaFailure(error: PlaybackException, decoderPolicy: AndroidDecoderPolicy): YlFailureKind {
-    return mediaFailure(error.errorCode, error.cause, decoderPolicy)
+internal fun mediaFailure(error: PlaybackException, decoderPolicy: AndroidDecoderPolicy, isHls: Boolean = false): YlFailureKind {
+    return mediaFailure(error.errorCode, error.cause, decoderPolicy, isHls)
 }
-internal fun mediaFailure(errorCode: Int, cause: Throwable?, decoderPolicy: AndroidDecoderPolicy): YlFailureKind {
+internal fun mediaFailure(errorCode: Int, cause: Throwable?, decoderPolicy: AndroidDecoderPolicy, isHls: Boolean = false): YlFailureKind {
     cause?.boundedCauses()?.filterIsInstance<YlRtmpException>()?.firstOrNull()?.let { return it.kind }
     cause?.boundedCauses()?.firstOrNull { it is YlBoundaryException }?.let {
         return (it as YlBoundaryException).kind
@@ -1955,6 +1955,10 @@ internal fun mediaFailure(errorCode: Int, cause: Throwable?, decoderPolicy: Andr
     PlaybackException.ERROR_CODE_DECODER_INIT_FAILED, PlaybackException.ERROR_CODE_DECODING_FAILED -> YlFailureKind.DECODER_UNAVAILABLE
     PlaybackException.ERROR_CODE_IO_FILE_NOT_FOUND -> YlFailureKind.SOURCE_MISSING
     in 2000..2999 -> YlFailureKind.NETWORK_FAILED
+    // The native HLS fallback would fetch the same malformed playlist again
+    // and could misreport an invalid variant as an unavailable decoder.
+    PlaybackException.ERROR_CODE_PARSING_MANIFEST_MALFORMED ->
+        if (isHls) YlFailureKind.SOURCE_INVALID else YlFailureKind.CONTAINER_UNSUPPORTED
     in 3000..3999 -> YlFailureKind.CONTAINER_UNSUPPORTED
     else -> YlFailureKind.PLATFORM_FAILURE
     }

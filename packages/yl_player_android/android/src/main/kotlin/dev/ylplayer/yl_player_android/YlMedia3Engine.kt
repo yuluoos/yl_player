@@ -35,6 +35,7 @@ internal class YlMedia3Engine(
         require(protectedPlayback == null || (renderersFactory == null && surfaceForOutput == null)) {
             "Clear-output observation is unavailable for protected playback"
         }
+        YlMedia3Diagnostics.install()
     }
     private val main = CoroutineScope(SupervisorJob() + dispatcher)
     private val cleanup = CoroutineScope(SupervisorJob() + dispatcher)
