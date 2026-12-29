@@ -1,0 +1,9 @@
+--- a/renew.dart
++++ b/renew.dart
+@@ -78,0 +79 @@
++    'shaka': '',
+@@ -104 +105,3 @@
+-  final license = Uri.https('proxy.uat.widevine.com', '/proxy', {
++  final license = test == 'shaka'
++    ? Uri.https('cwip-shaka-proxy.appspot.com', '/header_auth')
++    : Uri.https('proxy.uat.widevine.com', '/proxy', {

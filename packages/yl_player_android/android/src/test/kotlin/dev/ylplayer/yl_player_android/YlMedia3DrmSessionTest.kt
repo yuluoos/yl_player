@@ -139,6 +139,43 @@ class YlMedia3DrmSessionTest {
         }
     }
 
+    @Test fun overlappingPeriodsKeepIndependentLicensesAndReleaseOldKeys() = runTest {
+        val f = Fixture(this)
+        val factory = DrmSessionEventListener.EventDispatcher()
+        fun dispatch(uid: String) = factory.withParameters(
+            0, androidx.media3.exoplayer.source.MediaSource.MediaPeriodId(uid, 4L),
+        )
+        val first = dispatch("first")
+        val samePeriod = dispatch("first")
+        val second = dispatch("second")
+        val a = f.manager.acquireSession(first, format())!!
+        assertSame(a, f.manager.acquireSession(samePeriod, format()))
+        val b = f.manager.acquireSession(second, format())!!
+        assertNotSame(a, b)
+        runCurrent()
+        assertEquals(2, f.requests.size)
+        assertNotEquals(f.requests.first().exchangeId, f.requests.last().exchangeId)
+        f.replies.forEach { it.complete(byteArrayOf(7)) }
+        runCurrent()
+        f.drivers.first().event(YlDrmSystemEvent.USABLE)
+        runCurrent()
+        assertEquals(DrmSession.STATE_OPENED_WITH_KEYS, a.state)
+        assertEquals(DrmSession.STATE_OPENED, b.state)
+        f.drivers.last().event(YlDrmSystemEvent.USABLE)
+        runCurrent()
+        a.release(first)
+        assertEquals(0, f.drivers.first().closes)
+        a.release(samePeriod)
+        assertEquals(1, f.drivers.first().closes)
+        f.drivers.first().event(YlDrmSystemEvent.EXPIRED)
+        runCurrent()
+        assertEquals(DrmSession.STATE_OPENED_WITH_KEYS, b.state)
+        b.release(second)
+        f.manager.release()
+        runCurrent()
+        assertEquals(1, f.drivers.last().closes)
+    }
+
     @Test fun `reference counts retain decoder borrowed keys through manager release and system failure`() = runTest {
         val f = Fixture(this)
         val session = f.manager.acquireSession(null, format())!!

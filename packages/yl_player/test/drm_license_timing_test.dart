@@ -29,6 +29,60 @@ void main() {
     expect(trace.rows, isEmpty);
   });
 
+  for (final cancel in [true, false]) {
+    test(
+      'stalled renewal handshake settles trace on ${cancel ? "cancel" : "timeout"}',
+      () async {
+        final server = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+        addTearDown(server.close);
+        final hello = Completer<void>();
+        final closed = Completer<void>();
+        server.listen((peer) {
+          addTearDown(peer.destroy);
+          peer.listen((_) {
+            if (!hello.isCompleted) hello.complete();
+          }, onDone: closed.complete);
+        });
+        final trace = LicenseTimingTrace();
+        final token = YlDrmCancellationToken();
+        final client = YlDrmLicenseClient();
+        addTearDown(client.close);
+        await withLicenseTimingTrace(trace, () async {
+          final result = expectLater(
+            client.send(
+              YlDrmLicenseEndpoint(
+                Uri.parse('https://127.0.0.1:${server.port}/SECRET'),
+                timeout: Duration(milliseconds: cancel ? 5000 : 500),
+              ),
+              YlDrmBytes([1]),
+              cancellation: token,
+            ),
+            throwsA(
+              isA<YlPlayerException>().having(
+                (e) => e.failure.code,
+                'code',
+                cancel
+                    ? YlFailureCodes.loadCancelled
+                    : YlFailureCodes.drmLicenseTimeout,
+              ),
+            ),
+          );
+          await hello.future.timeout(const Duration(seconds: 2));
+          if (cancel) token.cancel();
+          await result;
+          await closed.future.timeout(const Duration(seconds: 2));
+          await Future<void>.delayed(Duration.zero);
+        });
+        expect(trace.incomplete, isFalse);
+        expect(
+          trace.rows.map((r) => r['phase']),
+          unorderedEquals(['connect', 'transport']),
+        );
+        expect(trace.rows.every((r) => r['outcome'] == 'failed'), isTrue);
+        expect(trace.rows.toString(), isNot(contains('SECRET')));
+      },
+    );
+  }
   for (final status in [200, 403]) {
     test(
       'real license transport $status emits safe bounded wall timing',

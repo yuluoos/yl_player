@@ -5198,11 +5198,6 @@
       "sha256": "df3683f95899608525d338ac75dde8e26c4c4216fdce91dc2cbee765f47a686e",
       "kind": "report"
     },
-    "android-av1-709-1224": {
-      "path": "docs/superpowers/reports/2026-12-24-android-av1-bt709.md",
-      "sha256": "7645307b7db5fb64ad40786e75cb5d41d692e32752c6a3671d7b0392b1bbb40f",
-      "kind": "report"
-    },
     "android-av1-paused-1224": {
       "path": "docs/superpowers/reports/2026-12-24-android-av1-paused-seek.md",
       "sha256": "37b38467b417d9d166695daf1ec749dc74f3d7cb2f44307bd05686af83ef004d",
@@ -5667,6 +5662,11 @@
       "path": "docs/superpowers/reports/2026-12-29-android-pixel-provision.md",
       "sha256": "8098fdecbaba28b2277a610289b40d2f81caa969b9a631a9df504920293248e5",
       "kind": "report"
+    },
+    "android-pixel-renewal-faults-1229": {
+      "path": "docs/superpowers/reports/2026-12-29-android-pixel-renewal-faults.md",
+      "sha256": "0b800ed36fd1750d26c6b1e84984e1680df001a15fd18004a5c58959e9be0766",
+      "kind": "report"
     }
   },
   "rows": [
@@ -5926,10 +5926,11 @@
         "android-cph2065-sweep-20261203",
         "android-cph2065-external-inputs-20261203",
         "android-pixel-widevine-1228",
-        "android-pixel-provision-1229"
+        "android-pixel-provision-1229",
+        "android-pixel-renewal-faults-1229"
       ],
       "acceptance": null,
-      "nextAction": "verify-widevine-rotation-periods-tracks-resume-and-protected-output"
+      "nextAction": "verify-rotation-track-changes-protected-output-and-period-switch-wait"
     },
     {
       "requirement": "CAP-DRM",
@@ -6908,10 +6909,11 @@
         "android-cph2065-sweep-20261203",
         "android-cph2065-external-inputs-20261203",
         "android-pixel-widevine-1228",
-        "android-pixel-provision-1229"
+        "android-pixel-provision-1229",
+        "android-pixel-renewal-faults-1229"
       ],
       "acceptance": null,
-      "nextAction": "verify-provider-denial-timeout-and-key-rotation-after-pixel-expiry"
+      "nextAction": "review-denial-timeout-expiry-on-release-source-and-rotation-errors"
     },
     {
       "requirement": "ERR-07",
@@ -7554,10 +7556,10 @@
         "android-memory-decoder-1222",
         "android-six-1224",
         "android-mitv-playback-1225",
-        "android-pixel-provision-1229"
+        "android-pixel-renewal-faults-1229"
       ],
       "acceptance": null,
-      "nextAction": "verify-provider-fault-correlation-and-end-to-end-log-redaction"
+      "nextAction": "finish-log-redaction-audit-and-correlate-rotation-errors"
     },
     {
       "requirement": "REG-DIAG",

@@ -14,6 +14,13 @@ python3 -B tool/release_readiness/check.py --require-ready
 python3 -B -m unittest discover -s tool/playback_benchmark -p test_release_readiness.py
 ```
 
+## 2026-12-29 Android 跨段续期与真实拒绝
+
+[Pixel 真机记录](../../docs/superpowers/reports/2026-12-29-android-pixel-renewal-faults.md)
+确认后台返回、Shaka 官方 401 和受控续期断网。修复停滞握手未收尾及跨段共享会话导致的播放终止。
+原 12 秒分界样例已播放至 44.542 秒，跨段仍有一次缓冲采样。真实轮换和输出保护尚待验收。
+台账索引移除重复的 AV1 BT.709 报告条目，该报告仍由 CAP-DECODE 声明直接核验。
+
 ## 2026-12-29 Android Widevine 设备预配与续期
 
 [Pixel 6 Pro 真机记录](../../docs/superpowers/reports/2026-12-29-android-pixel-provision.md)

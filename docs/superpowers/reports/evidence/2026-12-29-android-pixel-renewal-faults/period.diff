@@ -1,0 +1,21 @@
+--- a/YlMedia3DrmSessionManager.kt
++++ b/YlMedia3DrmSessionManager.kt
+@@ -89 +89,7 @@
+-        val existing = sessions.firstOrNull { it.cycle == cycle && it.reusable && it.init.same(init) }
++        // Different DASH Periods can overlap in the load queue and reset the
++        // media timeline even when they declare identical initialization data.
++        // Share track references only within the same Media3 period.
++        val period = eventDispatcher?.mediaPeriodId
++        val existing = sessions.firstOrNull {
++            it.cycle == cycle && it.period == period && it.reusable && it.init.same(init)
++        }
+@@ -93 +99 @@
+-        val session = Session(cycle, init)
++        val session = Session(cycle, period, init)
+@@ -134 +140,5 @@
+-    private inner class Session(val cycle: Long, val init: Initialization) : DrmSession {
++    private inner class Session(
++        val cycle: Long,
++        val period: androidx.media3.exoplayer.source.MediaSource.MediaPeriodId?,
++        val init: Initialization,
++    ) : DrmSession {

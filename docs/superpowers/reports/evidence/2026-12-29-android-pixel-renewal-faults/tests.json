@@ -1,0 +1,20 @@
+{
+  "kotlin": {
+    "systemLicenseErrorsBeforeApi31NeverReadNewFields": "PASSED",
+    "systemLicenseErrorsUsePublicCodesOnly": "PASSED"
+  },
+  "before": {
+    "failed": 2,
+    "passed": false
+  },
+  "after": {
+    "failed": 0,
+    "passed": true
+  },
+  "overlap": true,
+  "hashes": {
+    "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlMedia3DrmSessionTest.kt": "26204854aaf986795580e806f931794989befca8aedb0f10e5e6ce7348682a2f",
+    "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlWidevineDriverTest.kt": "0a7fe7d869bfcb0e42dbefd6830aaa8c1813ad358c90b6611f0db268f50ed15e",
+    "packages/yl_player/test/drm_license_timing_test.dart": "af13975206c19d9ec2186a9ee2e548af09056bfdd0c89bb591cec9802e8a8a2c"
+  }
+}

@@ -1,0 +1,11 @@
+--- a/license_io.dart
++++ b/license_io.dart
+@@ -24 +24,3 @@
+-    final task = await RawSocket.startConnect(uri.host, uri.port);
++    final task = const {'proxy.uat.widevine.com', 'cwip-shaka-proxy.appspot.com'}.contains(uri.host) && uri.port == 443
++        ? await RawSocket.startConnect(InternetAddress.loopbackIPv4, 48934)
++        : await RawSocket.startConnect(uri.host, uri.port);
+@@ -129,0 +132,3 @@
++        if (uri.host == 'cwip-shaka-proxy.appspot.com') {
++          print('YL_WVT={"httpStatus":$status}');
++        }

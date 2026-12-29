@@ -98,6 +98,16 @@ internal class YlWidevineDriver(
     private fun sanitized(error: Exception) = if (error is YlBoundaryException) error else YlBoundaryException(when (error) {
         is NotProvisionedException -> YlFailureKind.DRM_PROVISIONING_REQUIRED
         is DeniedByServerException -> YlFailureKind.DRM_LICENSE_DENIED
+        // API 31 added structured errors. Vendor messages can contain private
+        // data and are not reliable evidence of expiry, refusal or key status.
+        is MediaDrm.MediaDrmStateException -> if (api >= 31) when (error.errorCode) {
+            MediaDrm.ErrorCodes.ERROR_LICENSE_PARSE -> YlFailureKind.DRM_LICENSE_RESPONSE_INVALID
+            MediaDrm.ErrorCodes.ERROR_LICENSE_REQUEST_REJECTED -> YlFailureKind.DRM_LICENSE_DENIED
+            MediaDrm.ErrorCodes.ERROR_KEY_EXPIRED -> YlFailureKind.DRM_LICENSE_EXPIRED
+            MediaDrm.ErrorCodes.ERROR_INSUFFICIENT_SECURITY,
+            MediaDrm.ErrorCodes.ERROR_INSUFFICIENT_OUTPUT_PROTECTION -> YlFailureKind.DRM_PROTECTION_INSUFFICIENT
+            else -> YlFailureKind.DRM_SESSION_FAILED
+        } else YlFailureKind.DRM_SESSION_FAILED
         is ResourceBusyException -> YlFailureKind.RESOURCE_EXHAUSTED
         is UnsupportedSchemeException -> YlFailureKind.DRM_UNSUPPORTED
         else -> YlFailureKind.DRM_SESSION_FAILED

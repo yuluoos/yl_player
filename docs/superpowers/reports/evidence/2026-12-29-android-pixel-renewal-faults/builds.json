@@ -1,0 +1,49 @@
+{
+  "base": "c5779013",
+  "oldApk": "3b2bfebfbdd15a534d4ec8f7f02e3682b8b9cacc238914afa4d4ba7a97df4a0c",
+  "newApk": "86e5deecf74a62dc6ce05def7300afc3a5192e71a58bba47b1725f58bdc8f0b1",
+  "binary": {
+    "classes.dex": "9e2f8668a5f377aea243e171dfec0a41f83a2041b753fda57190b7d6f908015b",
+    "lib/arm64-v8a/libapp.so": "d2372c3b107c0cdd921895c42c626b835eebaf97bfebc65d0441518afd298893",
+    "lib/arm64-v8a/libyl_player_ffmpeg.so": "5b8e095c8cfa5b563885767acbdfc1af1f6059f57ed4ee5de70586b0da43fb2a",
+    "lib/armeabi-v7a/libyl_player_ffmpeg.so": "3594a2f03016e0acc5065575234aef70c9521938ccc171203fd564e18b4d142a",
+    "lib/x86_64/libyl_player_ffmpeg.so": "32c049eb9340d398a74357e2701776d5bdc902c70afa41cbca43d22a6a5cd71e"
+  },
+  "initial": "6960d6499d819d93f236ca83095ef0a1587bd5c61686eba5b4a529e5189f410e",
+  "intermediate": "c29debed228492eee5730c7310cdc6e0ba750b0bfb5acd38f1599303c075669a",
+  "isolatedApk": "99dd0f5e0d93d4812ebcdcbb93c6e5e61d9cb4a0949026e191369edc2524dcc7",
+  "isolatedBinary": {
+    "classes.dex": "a9d9245440625fd80522cc1c64f8618c756e522ea9f1441262a613c638e93b4f",
+    "lib/arm64-v8a/libapp.so": "d2372c3b107c0cdd921895c42c626b835eebaf97bfebc65d0441518afd298893",
+    "lib/arm64-v8a/libyl_player_ffmpeg.so": "5b8e095c8cfa5b563885767acbdfc1af1f6059f57ed4ee5de70586b0da43fb2a",
+    "lib/armeabi-v7a/libyl_player_ffmpeg.so": "3594a2f03016e0acc5065575234aef70c9521938ccc171203fd564e18b4d142a",
+    "lib/x86_64/libyl_player_ffmpeg.so": "32c049eb9340d398a74357e2701776d5bdc902c70afa41cbca43d22a6a5cd71e"
+  },
+  "candidate": "9af6fef2c6fa25e449bbca51037694b117a3956bc0bd4f7fd8ccc2649935b6f3",
+  "changes": {
+    "packages/yl_player/lib/src/drm/license_io.dart": "b84d1886f9f0f41feade5a1f7531e5aa9dd8c712036fd20aaf682c30ef43a3fa",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3DrmSessionManager.kt": "1ad46ae1ce2b4be6ecaff3344914fdbe29812e30498d544efdbaf4e524c7fbd5",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlWidevineDriver.kt": "c9c4169fcb87ef54c82fbcc92ad2a7f4cfc3ff93fa9061f2f6f25724c2d85e04"
+  },
+  "transportCopy": "4d57c6887942b36196bbafa18f26831cb66bd36d31dff41a67b2756d0ed45f1c",
+  "entry": "5099ae55ffb89abf6ed497f2a973d7e081e4acbd6e723b4a55a97840281d45b8",
+  "sources": {
+    "prun.py": "b883c7ccc6b72450564b3a6b545bc0db75cce06fbcb7bddf58a49e52b4fc3a3b",
+    "license_relay.py": "5544d42b7f3ccd24b3248fd3c25ad7cef7f35f877c2ef86a224903d33bccd52e",
+    "builds.json": "7fa55f2cc496ce8e99caf2400d59b974e4a30eda59d47f82203879133b56276b",
+    "renew.diff": "82a9a4b081817a1bf4ea3728ee11513929711c1a9a5602a10ddbc35498c189b3",
+    "media.py": "b50abd4cfe5dace50b70bd645412f215ae5370d7b5f5ac5cfd3fc13d67aedf8d"
+  },
+  "evidence": {
+    "correlate.py": "2cfa4c27c2b888e77a11658f3646ebf31d44ec59647c754077b401cce682acd6",
+    "observations.json": "395f56096a54f71c24a477c722175466371855cbc0de754ad8fd91f8640adfe1",
+    "period.diff": "b21532445c7a3ea8492cca533aa52db7ec4f96985ca32f600e8a08d09a59cae5",
+    "period.py": "a1e0064c0abe7bb5cb29c233f16df3a07d166f9024f65f859d8506268a576682",
+    "probe.diff": "724ce1e80876052294442d2272d1f1c8b3525cda87f823fc201362e846d5b373",
+    "probe.py": "e0cc8dbdaa04f7aedecfbde9200db8adfc65a273f8cdf0148e7e964dac67906f",
+    "shaka.py": "0943d391dc93d49fa5963110df33062bb51baf71b7509ab25ff54c676a4990a3",
+    "tests.json": "c9680e979b10f30a7c27250a0ea85f4b62b09908bbca1528562d19bffd4558ef",
+    "transport.diff": "48e33835867d9704ddb5f61ae9a7f074f1771ba9716054207fba8a5f3e82bbdd",
+    "verify.py": "a774689412e9d21eca3ed8690e9fd784b52b7834eea45a47f09f16b1963b95a6"
+  }
+}

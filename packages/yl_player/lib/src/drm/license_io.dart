@@ -23,10 +23,10 @@ Future<YlDrmBytes> sendLicense(
     // cannot cancel a stalled handshake once its TCP task has completed.
     final task = await RawSocket.startConnect(uri.host, uri.port);
     RawSocket? raw;
-    var cancelled = false;
+    final cancelled = Completer<void>();
     void cancel() {
-      if (cancelled) return;
-      cancelled = true;
+      if (cancelled.isCompleted) return;
+      cancelled.complete();
       task.cancel();
       raw?.close();
     }
@@ -34,21 +34,32 @@ Future<YlDrmBytes> sendLicense(
     shutdowns.add(cancel);
     final future = task.socket.then<Socket>((socket) async {
       raw = socket;
-      if (cancelled || result.isCompleted) {
+      if (cancelled.isCompleted || result.isCompleted) {
         socket.close();
         throw const SocketException('Cancelled');
       }
       try {
-        final secure = await RawSecureSocket.secure(
-          socket,
-          host: uri.host,
-          context: securityContext,
-        );
-        if (cancelled || result.isCompleted) {
-          secure.close();
-          throw const SocketException('Cancelled');
-        }
-        return YlLicenseSecureSocket(secure);
+        // Closing the TCP socket can leave RawSecureSocket.secure pending
+        // indefinitely. Settle HttpClient's connection task as well, and
+        // dispose any TLS socket that arrives after cancellation.
+        final handshake =
+            RawSecureSocket.secure(
+              socket,
+              host: uri.host,
+              context: securityContext,
+            ).then<Socket>((secure) {
+              if (cancelled.isCompleted || result.isCompleted) {
+                secure.close();
+                throw const SocketException('Cancelled');
+              }
+              return YlLicenseSecureSocket(secure);
+            });
+        return await Future.any<Socket>([
+          handshake,
+          cancelled.future.then<Socket>(
+            (_) => throw const SocketException('Cancelled'),
+          ),
+        ]);
       } catch (_) {
         socket.close();
         rethrow;

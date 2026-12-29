@@ -86,11 +86,17 @@ internal class YlMedia3DrmSessionManager(
         if (prepares == 0) return rejected(YlFailureKind.SESSION_STALE, eventDispatcher)
         val init = try { initialization(format) }
         catch (error: YlBoundaryException) { return rejected(error.kind, eventDispatcher) }
-        val existing = sessions.firstOrNull { it.cycle == cycle && it.reusable && it.init.same(init) }
+        // Different DASH Periods can overlap in the load queue and reset the
+        // media timeline even when they declare identical initialization data.
+        // Share track references only within the same Media3 period.
+        val period = eventDispatcher?.mediaPeriodId
+        val existing = sessions.firstOrNull {
+            it.cycle == cycle && it.period == period && it.reusable && it.init.same(init)
+        }
         if (existing != null) { init.clear(); existing.acquire(eventDispatcher); return existing }
         // Include sessions awaiting cleanup, failed sessions and prior prepare cycles.
         if (sessions.size >= 4) { init.clear(); return rejected(YlFailureKind.RESOURCE_EXHAUSTED, eventDispatcher) }
-        val session = Session(cycle, init)
+        val session = Session(cycle, period, init)
         sessions += session
         publishReadiness()
         session.acquire(eventDispatcher)
@@ -131,7 +137,11 @@ internal class YlMedia3DrmSessionManager(
         fun clear() = bytes.fill(0)
     }
 
-    private inner class Session(val cycle: Long, val init: Initialization) : DrmSession {
+    private inner class Session(
+        val cycle: Long,
+        val period: androidx.media3.exoplayer.source.MediaSource.MediaPeriodId?,
+        val init: Initialization,
+    ) : DrmSession {
         private val owner = owned()
         private val scope = CoroutineScope(SupervisorJob() + owner.dispatcher)
         private val consumers = IdentityHashMap<DrmSessionEventListener.EventDispatcher?, Int>()
@@ -261,6 +271,7 @@ private fun sessionError(kind: YlFailureKind) = DrmSession.DrmSessionException(
         YlFailureKind.DRM_PROTECTION_INSUFFICIENT -> PlaybackException.ERROR_CODE_DRM_DISALLOWED_OPERATION
         YlFailureKind.DRM_PROVISIONING_REQUIRED -> PlaybackException.ERROR_CODE_DRM_PROVISIONING_FAILED
         YlFailureKind.DRM_LICENSE_DENIED, YlFailureKind.DRM_LICENSE_FAILED,
-        YlFailureKind.DRM_LICENSE_TIMEOUT -> PlaybackException.ERROR_CODE_DRM_LICENSE_ACQUISITION_FAILED
+        YlFailureKind.DRM_LICENSE_RESPONSE_INVALID, YlFailureKind.DRM_LICENSE_TIMEOUT ->
+            PlaybackException.ERROR_CODE_DRM_LICENSE_ACQUISITION_FAILED
         else -> PlaybackException.ERROR_CODE_DRM_SYSTEM_ERROR
     })

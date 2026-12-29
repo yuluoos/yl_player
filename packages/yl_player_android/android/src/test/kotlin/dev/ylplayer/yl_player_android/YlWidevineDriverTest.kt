@@ -85,4 +85,43 @@ class YlWidevineDriverTest {
         assertFailsWith<YlBoundaryException> { driver.cryptoConfig() }
     }
 
+    @Test fun systemLicenseErrorsUsePublicCodesOnly() {
+        for ((code, expected) in listOf(
+            MediaDrm.ErrorCodes.ERROR_LICENSE_PARSE to YlFailureKind.DRM_LICENSE_RESPONSE_INVALID,
+            MediaDrm.ErrorCodes.ERROR_LICENSE_REQUEST_REJECTED to YlFailureKind.DRM_LICENSE_DENIED,
+            MediaDrm.ErrorCodes.ERROR_KEY_EXPIRED to YlFailureKind.DRM_LICENSE_EXPIRED,
+            MediaDrm.ErrorCodes.ERROR_INSUFFICIENT_OUTPUT_PROTECTION to YlFailureKind.DRM_PROTECTION_INSUFFICIENT,
+            MediaDrm.ErrorCodes.ERROR_INSUFFICIENT_SECURITY to YlFailureKind.DRM_PROTECTION_INSUFFICIENT,
+            MediaDrm.ErrorCodes.ERROR_LICENSE_POLICY to YlFailureKind.DRM_SESSION_FAILED,
+            MediaDrm.ErrorCodes.ERROR_UNKNOWN to YlFailureKind.DRM_SESSION_FAILED,
+        )) {
+            val media = media()
+            val driver = YlWidevineDriver(36, false, null) { media }
+            val error = mock(MediaDrm.MediaDrmStateException::class.java)
+            `when`(error.errorCode).thenReturn(code)
+            val response = byteArrayOf(8)
+            doThrow(error).`when`(media).provideKeyResponse(id, response)
+            driver.open {}
+            val failure = assertFailsWith<YlBoundaryException> { driver.install(response) }
+            assertEquals(expected, failure.kind)
+            assertNull(failure.cause)
+            verify(error, never()).diagnosticInfo
+            driver.close()
+        }
+    }
+
+    @Test fun systemLicenseErrorsBeforeApi31NeverReadNewFields() {
+        val media = media()
+        val driver = YlWidevineDriver(30, false, null) { media }
+        val error = mock(MediaDrm.MediaDrmStateException::class.java)
+        val response = byteArrayOf(5)
+        doThrow(error).`when`(media).provideKeyResponse(id, response)
+        driver.open {}
+        val failure = assertFailsWith<YlBoundaryException> { driver.install(response) }
+        assertEquals(YlFailureKind.DRM_SESSION_FAILED, failure.kind)
+        verify(error, never()).errorCode
+        verify(error, never()).diagnosticInfo
+        driver.close()
+    }
+
 }
