@@ -427,6 +427,9 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
   }
 
   private var highReserve: (time: TimeInterval, seconds: TimeInterval)?
+  // A validated suffix can hide a dropped connection from the bitrate
+  // policy. It still rules out shrinking the buffer on the next fast GET.
+  private var retriedHighSuffix = false
   private var lastHighRead: (end: TimeInterval, duration: TimeInterval)?
 
   // While coasting, allow enough time to refill if the last segment
@@ -450,7 +453,7 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
   // subsequent interruptions, even between recovery windows.
   func canLimitFastRefill(at now: TimeInterval, coasting: Bool = false) -> Bool {
     lock.withLock {
-      guard lastVodLoss == nil, unansweredVideo == nil, let read = lastHighRead,
+      guard !retriedHighSuffix, lastVodLoss == nil, unansweredVideo == nil, let read = lastHighRead,
             canPaceHighVideoLocked(at: now) else { return false }
       // An intentional gap between GETs is not evidence of slowdown.
       // Keep the current limit while its entire reserve is playable.
@@ -610,7 +613,8 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
   // one position update beyond the usual yield. Reserve five seconds
   // in steady state and two during recovery, or one after audio refilled.
   static func audioYield(configuration: YlNetworkConfiguration, reserve: TimeInterval,
-                         age: TimeInterval, recovering: Bool, refilled: Bool = false) -> TimeInterval {
+                         age: TimeInterval, recovering: Bool, refilled: Bool = false,
+                         slowRefill: Bool = false) -> TimeInterval {
     guard reserve.isFinite, (0..<0.6).contains(age) else { return 0 }
     let remaining = reserve - age
     let floor: TimeInterval = recovering ? (refilled ? 1 : 2) : 5
@@ -619,7 +623,8 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
     // With ample reserve, give the next audio segment a chance to
     // finish before another outage. A long yield after a successful
     // audio read can strand the tail of the current audio group.
-    let limit = recovering && refilled && remaining >= 6 ? min(0.25, normal * 1.25) : normal * 1.25
+    let limit = recovering && refilled && remaining >= 6
+      ? min(slowRefill ? 0.75 : 0.25, normal * 1.25) : normal * 1.25
     return min(limit, Double(configuration.maxRetryDelayMs) / 1_000,
                remaining - floor)
   }
@@ -631,12 +636,20 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
       guard let sample = highReserve else { return 0 }
       return Self.videoYield(configuration: configuration, reserve: sample.seconds, age: now - sample.time)
     }
-    if video.recoveringHighStarted != nil {
+    if let start = video.recoveringHighStarted {
       // Eligibility was checked on admission. Rechecking the age of
       // the previous outage here can cut off an in-flight recovery.
       guard let sample = audioReserve else { return 0 }
+      // If the video is already on course to exceed two seconds,
+      // another audio burst can make AVPlayer reopen the entire segment.
+      // Only extend the short post-refill yield with measured progress.
+      let slow = video.streamingPrefix.map { prefix in
+        let sent = prefix.fragment.data.count
+        return sent > 0 && (now - start) * Double(prefix.fragment.length) >= 2 * Double(sent)
+      } ?? false
       return Self.audioYield(configuration: configuration, reserve: sample.seconds,
-                             age: now - sample.time, recovering: true, refilled: video.audioRefilled)
+                             age: now - sample.time, recovering: true, refilled: video.audioRefilled,
+                             slowRefill: slow)
     }
     guard let sample = highReserve, canPaceHighVideoLocked(at: now) else { return 0 }
     let age = now - sample.time
@@ -1864,6 +1877,7 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
     // cancellation and new readers attached to the same attempt budget.
     record.attempts += 1
     #if os(iOS)
+    if record.highVideo, record.resume != nil { retriedHighSuffix = true }
     record.lastMediaByte = nil
     record.fillingHighSuffix = false
     record.recoveringHighStarted = nil

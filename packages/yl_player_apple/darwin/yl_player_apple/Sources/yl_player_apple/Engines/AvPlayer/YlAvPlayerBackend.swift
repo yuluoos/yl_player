@@ -45,6 +45,19 @@ enum YlAvPlayerStatePolicy {
     return position < 4.125 ? .finishLowRead : .selectVariant
   }
 
+  #if os(iOS)
+  // An app can remain inactive under Control Center or return to the
+  // foreground without becoming active immediately. Only coast on the
+  // way out, for one second, with a full recovery window in reserve.
+  static func leavingForegroundTarget(_ target: Double, ahead: Double, rate: Float,
+                                      sinceActive: TimeInterval) -> Double {
+    let window = YlHlsMediaProxy.videoRecoveryWindow
+    guard (0..<1).contains(sinceActive), rate > 1, rate <= 1.5, ahead.isFinite,
+          ahead >= window * Double(rate) else { return target }
+    return min(target, (window - 1) * Double(rate))
+  }
+  #endif
+
   // Let quality recover on the normal schedule. With separate audio,
   // avoid a simultaneous refill burst for one more recovery window.
   static func limitAudioRefill(rate: Float, lastLoss: TimeInterval?, now: TimeInterval) -> Bool {
@@ -354,6 +367,9 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
   private var stopped = false
   private var resetting = false
   private var disposed = false
+  #if os(iOS)
+  private var lastActiveRefill: TimeInterval?
+  #endif
   private var firstFrameSent = false
   private var recoveryOutputWindow = YlDashPublishedOutputWindow()
   private var recoveryOutputIntent: UInt64?
@@ -575,6 +591,7 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
     playRequested = false
     #if os(iOS)
     liveRefillObservation = nil
+    lastActiveRefill = nil
     #endif
     videoProgressProbe.reset()
     stallWatchdog.cancel()
@@ -1187,12 +1204,35 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
             limitAlternateAudio: limitAudio && !recoveringHigh,
             highWithAudio: highWithAudio, slowHighRead: slowHighRead, readWindow: protectWindow ? readWindow : 0)
           #if os(iOS)
-          // Do not shrink reserve while high is only being prefetched.
-          if highWithAudio, !slowHighRead, !protectWindow, !recovering, !limitAudio,
-             let loader = hlsResourceLoader, loader.isDirectVod {
-            let limit = policy.preferredForwardBufferDuration * Double(desiredRate)
-            let coasting = item.preferredForwardBufferDuration == limit && ahead >= limit
-            if loader.canLimitFastRefill(coasting: coasting) { target = min(target, limit) }
+          // A fast high segment can arrive several seconds before its
+          // first frame. Avoid filling an entire timeout window twice if
+          // suspension interrupts that burst. Keep the usual recovery
+          // target on any slowdown or loss.
+          if checkAhead, automaticAudio, configuration.positionEventIntervalMs <= 250,
+             !slowHighRead, !protectWindow, !recovering, !limitAudio,
+             let loader = hlsResourceLoader, loader.isDirectVod,
+             loader.refillVideoSize != nil, loader.openingVideoSize == nil {
+            // Before the first high frame, leave at least one read
+            // window of media for a possible slowdown during the switch.
+            let normal = policy.preferredForwardBufferDuration * Double(desiredRate)
+            let limit = displayingHigh ? normal : max(normal, readWindow)
+            // Let a segment restart at the watermark. A full refill
+            // on the same tick can outrun the next speed observation.
+            let coasting = item.preferredForwardBufferDuration == limit &&
+              ahead >= max(policy.preferredForwardBufferDuration, limit - 1)
+            if loader.canLimitFastRefill(coasting: coasting) {
+              target = min(target, limit)
+              let now = ProcessInfo.processInfo.systemUptime
+              let state = UIApplication.shared.applicationState
+              if state == .active {
+                lastActiveRefill = now
+              } else if state == .inactive, let lastActiveRefill,
+                        player.audiovisualBackgroundPlaybackPolicy == .automatic,
+                        !player.isExternalPlaybackActive {
+                target = YlAvPlayerStatePolicy.leavingForegroundTarget(target, ahead: ahead,
+                  rate: desiredRate, sinceActive: now - lastActiveRefill)
+              }
+            }
           }
           #endif
         }
@@ -2378,6 +2418,9 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
   }
 
   private func removeCurrentItem(releaseReplacement: Bool = true, clearOutput: Bool = true, preserveDashCatalog: Bool = false, preserveAudioIdentity: Bool = false) {
+    #if os(iOS)
+    lastActiveRefill = nil
+    #endif
     _ = networkBytesReceived
     automaticDashCandidate?.discard(); automaticDashCandidate = nil
     fixedRecoveryDeadline?.cancel(); fixedRecoveryDeadline = nil

@@ -222,9 +222,10 @@ While paused with buffered media, a forward buffer target above one
 second can temporarily drop to one second to reduce speculative reads
 that might time out during suspension. During HLS outage recovery or
 a pending video retry, the existing target is preserved. On return
-the player restores the saved target if the temporary value is still
-in place. AVPlayer may still discard loaded ranges and request media
-again after system suspension, even when it reuses the item.
+the player restores the saved target only if it continues with the same
+item and the temporary value is still in place. This avoids starting
+another refill just before replacing an item. AVPlayer may still discard
+loaded ranges and request media again after system suspension, even when it reuses the item.
 
 If an outage interrupted automatic high-rendition playback, returning
 after a second or more can restart adaptive selection using a fresh
@@ -257,16 +258,34 @@ not impose a bitrate ceiling or an audio refill limit on the new item.
 Other connection errors, failed requests before headers and subsequent
 losses retain their existing handling.
 
-In automatic buffering mode without a byte cap, a fast high read while
-displaying the higher variant can limit speculative prefetch to the
-normal target scaled by speed (12.5 media seconds at 1.25x). This applies
-to the same rendition pair, speed and update interval. The read must take
-under half a second and have finished in the last two seconds when the
-limit takes effect.
-While the entire target remains playable, an intentional gap between
-requests can retain that limit. A slow high transfer in progress, a
-video retry or a recorded video loss disables this extra limit. Startup
-selection and the existing bitrate recovery window are unchanged.
+In automatic buffering mode without a byte cap, a fast high segment can
+limit the first refill as soon as it completes. The higher playlist must
+have been requested for the same recognized pair, speed and update
+interval. Before the high picture is displayed, the limit is the larger
+of the configured read window and the normal target scaled by playback
+speed. With the defaults at 1.25x this is 15 media seconds. While high
+is displayed the limit is 12.5 media seconds. These are ceilings on the
+existing refill policy. The read must take under half a second and have
+finished within the last two seconds when the limit takes effect.
+During an intentional gap between requests, the target can remain in
+effect until the playable reserve drops more than one media second
+below it or falls below the unscaled target. This leaves room to start
+the next segment before committing to a full refill.
+
+When the app goes inactive during this fast refill, the player can
+temporarily lower the target to five seconds of playback if at least
+six seconds are already playable. This applies for less than one second
+from the last active check and excludes external playback and the
+background playback override. A pause or item replacement clears that
+observation. The player can continue playing through a transient change
+such as opening Control Center.
+
+A slow high transfer in progress or a video retry disables the extra
+limit. A recorded video loss, including a high GET that continued on
+a validated suffix, disables the limit for the rest of this loader's
+lifetime. The suffix retry alone does not lower the bitrate ceiling.
+The initial variant preference and the bitrate recovery window are
+unchanged. Completed media responses are never replayed by this proxy.
 
 Pending seeks, custom request headers, DRM, AirPlay, live streams and
 DASH are excluded. Memory pressure releases the stored item. The player
@@ -478,6 +497,9 @@ yield plus two seconds of playback. The projection still applies.
 It normally reserves two seconds of playable media and can use a
 one-second floor once a fresh full audio `.m4s` GET completes during this read.
 After that refill, if at least six seconds of playable media remain, the
-next audio wait is capped at 250 ms to avoid holding up the audio tail.
+next audio wait is normally capped at 250 ms. If the measured progress
+of an immutable video segment projects a total transfer time of at
+least two seconds, that cap rises to 750 ms. The network retry budget
+can shorten both waits.
 A stale buffer sample, 250 ms without video bytes, or termination of
 the video read releases audio at the next check.

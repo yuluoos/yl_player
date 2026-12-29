@@ -543,10 +543,12 @@ final class YlApplePlayerHost: ApplePlayerHostApi {
       let now = Date()
       let item = coordinator.reusableVodItem
       let canContinue = paused.canResume(item, at: now)
-      if canContinue { paused.restorePrefetch() }
       let refreshed = resumePlayback && paused.canReuseSession(item, at: now) &&
         coordinator.refreshPausedVod(elapsed: now.timeIntervalSince(paused.start),
           recovering: paused.needsFreshSelection(at: now), reserveLost: !canContinue)
+      // Restoring the target on the retiring item can start a new
+      // batch of requests immediately before its media URLs expire.
+      if canContinue && !refreshed { paused.restorePrefetch() }
       if canContinue || refreshed { pausedVod = nil }
       else { releasePausedVod() }
     }

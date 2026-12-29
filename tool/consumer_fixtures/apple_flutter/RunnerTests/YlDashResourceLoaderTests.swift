@@ -986,6 +986,10 @@ final class YlDashResourceLoaderTests: XCTestCase {
     XCTAssertEqual(replacement, fresh)
     XCTAssertEqual(DashLoaderProtocol.captured.count, 3)
     XCTAssertNil(DashLoaderProtocol.captured.last?.value(forHTTPHeaderField: "Range"))
+    if high && accepted {
+      XCTAssertNil(proxy.lossForPeak)
+      XCTAssertFalse(proxy.canLimitFastRefill(at: ProcessInfo.processInfo.systemUptime, coasting: true))
+    }
   }
 
   func testVodImmutableAudioTailRetryCanJoinWithoutVideoLoss() async throws {
@@ -1610,6 +1614,56 @@ final class YlDashResourceLoaderTests: XCTestCase {
     XCTAssertFalse(proxy.canLimitFastRefill(at: ProcessInfo.processInfo.systemUptime + 3))
   }
 
+  func testVodInactivityOnlyCoastsOnDepartureWithEnoughPlayableTime() {
+    func target(_ ahead: Double, age: Double = 0.25, rate: Float = 1.25, limit: Double = 12.5) -> Double {
+      YlAvPlayerStatePolicy.leavingForegroundTarget(limit, ahead: ahead, rate: rate, sinceActive: age)
+    }
+    XCTAssertEqual(target(7.5), 6.25)
+    XCTAssertEqual(target(7.49), 12.5)
+    XCTAssertEqual(target(9, rate: 1.5), 7.5)
+    XCTAssertEqual(target(8, rate: 1.5), 12.5)
+    XCTAssertEqual(target(10, rate: 1), 12.5)
+    XCTAssertEqual(target(15, rate: 2), 12.5)
+    XCTAssertEqual(target(8, age: 0.99), 6.25)
+    XCTAssertEqual(target(8, age: 1), 12.5)
+    XCTAssertEqual(target(8, age: -1), 12.5)
+    XCTAssertEqual(target(.infinity), 12.5)
+    XCTAssertEqual(target(8, limit: 3), 3)
+  }
+
+  func testVodFastRefillRequiresCompletedHighAndExpiresOnRetirement() async throws {
+    let source = URL(string: "https://example.test/")!
+    let body = Data(repeating: 0x35, count: 4096)
+    let session = DashLoaderProtocol.configuration { task in
+      task.respond(body, headers: ["Content-Type": "video/mp4", "Cache-Control": "no-store"])
+    }
+    let proxy = try YlHlsMediaProxy(originURL: source, headers: [:], configuration: .init(map: [:]),
+      resumeVod: true, sessionFactory: { _, delegate, queue in
+        URLSession(configuration: session, delegate: delegate, delegateQueue: queue)
+      })
+    defer { proxy.cancelAll() }
+    let client = URLSession(configuration: .ephemeral)
+    defer { client.invalidateAndCancel() }
+    func canLimit(_ extra: Double = 0, coasting: Bool = false) -> Bool {
+      proxy.canLimitFastRefill(at: ProcessInfo.processInfo.systemUptime + extra, coasting: coasting)
+    }
+
+    let low = try proxy.proxyURL(for: source.appendingPathComponent("low.m4s"), lowVideo: true)
+    let high = try proxy.proxyURL(for: source.appendingPathComponent("high.m4s"), highVideo: true)
+    _ = try await client.data(from: low)
+    XCTAssertFalse(canLimit(coasting: true))
+    _ = try await client.data(from: high)
+    // No high frame or playback headroom has been reported to the proxy yet.
+    XCTAssertTrue(canLimit())
+    XCTAssertFalse(canLimit(3))
+    XCTAssertTrue(canLimit(3, coasting: true))
+    _ = proxy.retireVodTimeline(pausedFor: 20)
+    XCTAssertFalse(canLimit(coasting: true))
+    let newHigh = try proxy.proxyURL(for: source.appendingPathComponent("high.m4s"), highVideo: true)
+    _ = try await client.data(from: newHigh)
+    XCTAssertEqual(DashLoaderProtocol.captured.count, 3)
+  }
+
   func testVodResumeHighObservationExcludesOnlyTimePaused() {
     func fast(_ age: Double, duration: Double = 0.2, paused: Double = 20) -> Bool {
       YlHlsMediaProxy.recentFastHigh(duration: duration, age: age, pausedFor: paused)
@@ -1715,6 +1769,10 @@ final class YlDashResourceLoaderTests: XCTestCase {
     }
     XCTAssertEqual(wait(6, refilled: false), 1.25)
     XCTAssertEqual(wait(6), 0.25)
+    XCTAssertEqual(YlHlsMediaProxy.audioYield(configuration: .init(map: [:]), reserve: 6,
+      age: 0, recovering: true, refilled: true, slowRefill: true), 0.75)
+    XCTAssertEqual(YlHlsMediaProxy.audioYield(configuration: .init(map: ["baseRetryDelayMs": 100]),
+      reserve: 6, age: 0, recovering: true, refilled: true, slowRefill: true), 0.25)
     XCTAssertEqual(wait(2, refilled: false), 0)
     XCTAssertEqual(wait(2), 1)
     XCTAssertEqual(wait(1.5), 0.5)
