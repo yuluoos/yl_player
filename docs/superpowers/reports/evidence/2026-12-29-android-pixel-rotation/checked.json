@@ -1,0 +1,134 @@
+{
+  "records": [
+    {
+      "ms": 1,
+      "case": "local"
+    },
+    {
+      "ms": 122,
+      "step": "load"
+    },
+    {
+      "ms": 431,
+      "command": {
+        "code": "drm.license_denied",
+        "scope": "command",
+        "retryable": false,
+        "category": "network",
+        "id": "b137a585-4aa8-4c2b-ac88-10cfb8cc8c1f",
+        "fixedText": true,
+        "redacted": true
+      }
+    },
+    {
+      "ms": 431,
+      "step": "failed",
+      "session": null,
+      "status": "idle",
+      "pos": 0,
+      "protected": false,
+      "decoder": null,
+      "mode": "unknown",
+      "error": null
+    },
+    {
+      "ms": 934,
+      "step": "stopped",
+      "session": null,
+      "status": "idle",
+      "pos": 0,
+      "protected": false,
+      "decoder": null,
+      "mode": "unknown",
+      "error": null
+    },
+    {
+      "ms": 940,
+      "events": 0
+    },
+    {
+      "ms": 940,
+      "timing": {
+        "phase": "connect",
+        "startedUs": 402237,
+        "endedUs": 403622,
+        "outcome": "returned"
+      }
+    },
+    {
+      "ms": 940,
+      "timing": {
+        "phase": "responseHeaders",
+        "startedUs": 403841,
+        "endedUs": 405422,
+        "outcome": "returned"
+      }
+    },
+    {
+      "ms": 940,
+      "timing": {
+        "phase": "transport",
+        "startedUs": 402161,
+        "endedUs": 405575,
+        "outcome": "failed"
+      }
+    },
+    {
+      "ms": 940,
+      "incomplete": false,
+      "omitted": 0
+    },
+    {
+      "ms": 940,
+      "passed": true
+    }
+  ],
+  "diagnostics": [
+    [
+      "b137a585-4aa8-4c2b-ac88-10cfb8cc8c1f",
+      "drm.license_denied"
+    ]
+  ],
+  "logs": {
+    "all": {
+      "lines": 268,
+      "markers": 0,
+      "credentials": 0,
+      "origin": 0,
+      "buffer": 0,
+      "wire": 0,
+      "stack": 9
+    },
+    "player": {
+      "lines": 14,
+      "markers": 0,
+      "credentials": 0,
+      "origin": 0,
+      "buffer": 0,
+      "wire": 0,
+      "stack": 0
+    },
+    "exo": {
+      "lines": 27,
+      "markers": 0,
+      "credentials": 0,
+      "origin": 0,
+      "buffer": 0,
+      "wire": 0,
+      "stack": 9
+    },
+    "start": true,
+    "end": true,
+    "diagnosticLines": 1
+  },
+  "media": {
+    "marked": 4,
+    "query": 1,
+    "second": 0,
+    "manifest": "51d75f5267525cbec0b5cdea9c640eabaa3e18cc89b4f4819cdc4e42302a1c47"
+  },
+  "upstream": 0,
+  "blocked": 0,
+  "markedLicense": true,
+  "denials": 1
+}

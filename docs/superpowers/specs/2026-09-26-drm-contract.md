@@ -144,6 +144,8 @@ Android 系统 driver 使用 Widevine UUID、streaming key type、系统 L1 会�
 
 原生 `yl_player_android/protected_video` 工厂使用安全 SurfaceView；创建时先 setSecure(true)，再添加到容器和注册 holder callback。四元组必须完全匹配已经 commit 的注册记录，且同一记录只能被一个 viewId 占用；未知、旧代际、候选未提交、重复占用均返回空黑视图。插件 detach 清空注册，原生 view 的销毁不释放 player；同一 Flutter engine 重新 attach（包括新的插件实例）时复用已注册工厂并绑定新的 registry；未知工厂占用相同类型时停止接入，不假装注册成功。
 
+Android Pigeon 的媒体源、HTTP 请求、DRM 交换标识、许可请求及许可响应在 Dart 与 Kotlin 端只输出类型和 `<redacted>`。生成脚本在保留兼容标签后执行 `tool/redact_pigeon.py`，只替换这些类型的字符串表示。两端消息字段、编码、相等性及实际许可传输不变。生成器格式变化导致无法唯一匹配时，生成检查必须失败。该规则不授权输出原始字节、请求或响应。
+
 Android 的 Flutter 组件可能在 stop、切源或重新挂载完成后才执行 dispose。Dart 端只为当前受保护输出身份和当前 viewId 发送一次解绑。发送前先清除本次挂载及首帧确认，避免重复解绑和迟到的挂载回包改变新视图。已失效的组件销毁不再向原生层发命令。旧身份的挂载请求仍返回 `session.stale`，原生层仍校验收到的解绑身份和 viewId。
 
 `YlProtectedPlayback` 是内部显式路由，连接 3B1 manager、Media3 DASH source factory、安全候选 PlaceholderSurface 和安全 inspection output。与旧输出共用 worker ACK、decoder lease 和会话协调器；受保护 route 不调用 Flutter texture、不进入 native/FFmpeg fallback。实际初始化 codec 必须属于已核查 secure 且 hardware 的候选；激活和恢复还需等待当前系统 keys usable，HTTP/Media3 READY 不能替代。声明 DRM 的已选视频不得转为 clear 成功。

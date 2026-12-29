@@ -14,6 +14,12 @@ python3 -B tool/release_readiness/check.py --require-ready
 python3 -B -m unittest discover -s tool/playback_benchmark -p test_release_readiness.py
 ```
 
+## 2026-12-29 Android Widevine 日志与跨密钥错误
+
+[Pixel 6 Pro 真机记录](../../docs/superpowers/reports/2026-12-29-android-pixel-rotation.md)
+确认跨密钥超时的原生诊断、失败事件和状态编号一致。修复两端桥接对象字符串泄漏风险。
+7497 行测试进程日志未命中受测敏感特征，Media3 仍输出异常栈。官方双保护描述轮换播放仍未通过。
+
 ## 2026-12-29 Android Widevine 停止清理
 
 [Pixel 6 Pro 停止对照](../../docs/superpowers/reports/2026-12-29-android-pixel-renewal-faults.md#停止时的-sessionstale-复核)

@@ -1,0 +1,9 @@
+--- a/public.dart
++++ b/public.dart
+@@ -22,4 +22,5 @@
+       : null,
++  'fixedText': f.message == 'The license server refused the request. Check authorization and license request configuration.',
+   'redacted': !RegExp(
+-    r'127\.0\.0\.1|https?://|proxy\.uat|video_id|tears|license-sentinel|Exception|YLROT|sintel|llama|Authorization|Cookie|Bearer|\.mp[4d]|\.m4s',
++    r'127\.0\.0\.1|https?://|proxy\.uat|video_id|tears|license-sentinel|Exception|YLROT|sintel|llama|(?:Authorization|Cookie)\s*[:=]|Bearer\s+|\.mp[4d]|\.m4s',
+     caseSensitive: false,

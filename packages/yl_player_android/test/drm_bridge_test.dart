@@ -32,6 +32,40 @@ void main() {
     ),
     challenge: Uint8List.fromList([7]),
   );
+  test(
+    'Widevine wire diagnostics redact payloads without changing codec data',
+    () {
+      final challenge = request();
+      final reply = AndroidDrmLicenseReply(
+        id: challenge.id,
+        response: Uint8List.fromList([41, 42, 43]),
+      );
+      final http = AndroidHttpRequestMessage(
+        headers: {'X-Trace': 'header-marker'},
+        credentials: {'Authorization': 'credential-marker'},
+      );
+      final media = AndroidSourceMessage(
+        kind: AndroidSourceKind.network,
+        locator: 'https://example.test/hidden.mpd?secret=marker',
+        intent: AndroidStreamIntent.onDemand,
+        format: AndroidMediaFormat.dash,
+        request: http,
+      );
+      const codec = AndroidDrmFlutterApi.pigeonChannelCodec;
+      for (final entry in <String, Object>{
+        'AndroidDrmExchangeId': challenge.id,
+        'AndroidDrmLicenseRequest': challenge,
+        'AndroidDrmLicenseReply': reply,
+        'AndroidHttpRequestMessage': http,
+        'AndroidSourceMessage': media,
+      }.entries) {
+        final copy = codec.decodeMessage(codec.encodeMessage(entry.value));
+        expect(copy, entry.value);
+        expect('$copy', '${entry.key}(<redacted>)');
+      }
+    },
+  );
+
   group('protected detach ownership', () {
     late _RetryHost host;
     late AndroidDrmChannel bridge;

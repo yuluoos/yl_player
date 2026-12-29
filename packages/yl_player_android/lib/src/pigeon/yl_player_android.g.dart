@@ -554,7 +554,7 @@ class AndroidHttpRequestMessage {
 
   @override
   String toString() {
-    return 'AndroidHttpRequestMessage(headers: $headers, credentials: $credentials)';
+    return 'AndroidHttpRequestMessage(<redacted>)';
   }
 }
 
@@ -704,7 +704,7 @@ class AndroidSourceMessage {
 
   @override
   String toString() {
-    return 'AndroidSourceMessage(kind: $kind, locator: $locator, intent: $intent, format: $format, request: $request, networkPolicy: $networkPolicy, drm: $drm)';
+    return 'AndroidSourceMessage(<redacted>)';
   }
 }
 
@@ -2959,7 +2959,7 @@ class AndroidDrmExchangeId {
 
   @override
   String toString() {
-    return 'AndroidDrmExchangeId(surface: $surface, loadRequestId: $loadRequestId, epoch: $epoch, requestId: $requestId, exchangeId: $exchangeId)';
+    return 'AndroidDrmExchangeId(<redacted>)';
   }
 }
 
@@ -3009,7 +3009,7 @@ class AndroidDrmLicenseRequest {
 
   @override
   String toString() {
-    return 'AndroidDrmLicenseRequest(id: $id, challenge: $challenge)';
+    return 'AndroidDrmLicenseRequest(<redacted>)';
   }
 }
 
@@ -3064,7 +3064,7 @@ class AndroidDrmLicenseReply {
 
   @override
   String toString() {
-    return 'AndroidDrmLicenseReply(id: $id, response: $response, failureCode: $failureCode)';
+    return 'AndroidDrmLicenseReply(<redacted>)';
   }
 }
 

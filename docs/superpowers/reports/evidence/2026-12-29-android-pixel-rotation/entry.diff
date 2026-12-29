@@ -1,0 +1,210 @@
+--- a/public.dart
++++ b/public.dart
+@@ -9 +9 @@
+-import 'drm_fault_server.dart';
++
+@@ -24 +24 @@
+-    r'127\.0\.0\.1|https?://|proxy\.uat|video_id|tears|license-sentinel|Exception',
++    r'127\.0\.0\.1|https?://|proxy\.uat|video_id|tears|license-sentinel|Exception|YLROT|sintel|llama|Authorization|Cookie|Bearer|\.mp[4d]|\.m4s',
+@@ -74,10 +74,2 @@
+-  const policies = {
+-    'cenc': '2015_tears',
+-    'cbcs': '2015_tears',
+-    'expire': 'GTS_CAN_RENEW_FALSE_LICENSE_30S_PLAYBACK_30S',
+-    'renew': 'GTS_CAN_RENEW',
+-    'shaka': '',
+-  };
+-  if (!policies.containsKey(test) &&
+-      !['denied', 'timeout', 'cancel', 'faults', 'connect'].contains(test))
+-    return;
++
++  if (!['rotate','entitlement','local'].contains(test)) return;
+@@ -102,17 +94,12 @@
+-  final uri = Uri.parse(
+-    'http://127.0.0.1:48932/${test == "cbcs" ? "cbcs" : "cenc"}.mpd',
+-  );
+-  final license = test == 'shaka'
+-    ? Uri.https('cwip-shaka-proxy.appspot.com', '/header_auth')
+-    : Uri.https('proxy.uat.widevine.com', '/proxy', {
+-    'video_id': policies[test] ?? '2015_tears',
+-    'provider': 'widevine_test',
+-  });
+-  YlNetworkSource source(YlDrmLicenseEndpoint endpoint) => YlNetworkSource(
+-    uri,
+-    format: YlMediaFormat.dash,
+-    drm: YlWidevineDrm(
+-      license: endpoint,
+-      encryption: test == 'cbcs' ? YlDrmEncryption.cbcs : YlDrmEncryption.cenc,
+-    ),
+-  );
++
++  final uri = Uri.parse('http://127.0.0.1:48932/YLROTpath.mpd?ticket=YLROTquery');
++  final endpoint = test == 'local'
++      ? YlDrmLicenseEndpoint(
++          Uri.parse('http://127.0.0.1:48934/YLROTlicense?token=YLROTprivate'),
++          request: YlHttpRequest(credentials: {'Authorization': 'Bearer YLROTlicauth'}),
++          allowInsecureLoopback: true,
++        )
++      : YlDrmLicenseEndpoint(
++          test == 'entitlement' ? Uri.https('proxy.uat.widevine.com','/proxy')
++          : Uri.https('proxy.uat.widevine.com','/proxy',{'video_id':'2015_tears','provider':'widevine_test'}),
++        );
+@@ -120,123 +107,15 @@
+-    if (test == 'connect') {
+-      final sock = await SecureSocket.connect(
+-        license.host,
+-        443,
+-        timeout: const Duration(seconds: 7),
+-      );
+-      sock.destroy();
+-      log({'tls': true});
+-    } else {
+-      YlPlaybackSession? base;
+-      if (!['denied', 'timeout', 'cancel'].contains(test)) {
+-        log({'step': 'load'});
+-        final session = await player
+-            .load(source(YlDrmLicenseEndpoint(license)))
+-            .timeout(const Duration(seconds: 25));
+-        base = session;
+-        await session.ready.timeout(const Duration(seconds: 12));
+-        await session.play();
+-        await session.firstFrame.timeout(const Duration(seconds: 12));
+-        await until(() => pos > 1000, 8);
+-        state('playing');
+-        check(
+-          player.protectedVideoSurface != null &&
+-              player.state.sessionId == session.id,
+-          'protected',
+-        );
+-      }
+-      if (test == 'faults' || base == null) {
+-        for (final fault
+-            in (test == 'faults' ? DrmFault.values : [DrmFault.parse(test)])) {
+-          final server = await DrmFaultServer.start(fault);
+-          final surface = player.protectedVideoSurface;
+-          final previous = pos;
+-          try {
+-            final started = clock.elapsedMilliseconds;
+-            final candidate = player
+-                .load(
+-                  source(
+-                    server.endpoint(
+-                      timeout: Duration(
+-                        seconds: fault == DrmFault.cancel ? 30 : 2,
+-                      ),
+-                    ),
+-                  ),
+-                )
+-                .then<YlFailure?>(
+-                  (_) => null,
+-                  onError: (Object e) {
+-                    if (e is YlPlayerException) return e.failure;
+-                    throw e;
+-                  },
+-                );
+-            if (fault == DrmFault.cancel) {
+-              await Future.any([
+-                server.firstChallenge,
+-                candidate.then<void>((_) => throw StateError('early')),
+-              ]).timeout(const Duration(seconds: 10));
+-              await player.stop();
+-            }
+-            final error = await candidate.timeout(const Duration(seconds: 15));
+-            log({
+-              ...server.report,
+-              'elapsed': clock.elapsedMilliseconds - started,
+-              'command': error == null ? null : failure(error),
+-            });
+-            state('after-fault');
+-            check(
+-              server.challengeCount == 1 &&
+-                  server.requestCount == 1 &&
+-                  error?.code == fault.expectedCode,
+-              'fault outcome',
+-            );
+-            if (base != null && fault != DrmFault.cancel) {
+-              await until(() => pos > previous + 600, 6);
+-              check(
+-                player.protectedVideoSurface == surface &&
+-                    player.state.sessionId == base.id,
+-                'rollback',
+-              );
+-              state('retained');
+-            } else {
+-              check(
+-                player.protectedVideoSurface == null &&
+-                    player.state.sessionId == null,
+-                'candidate exposed',
+-              );
+-            }
+-          } finally {
+-            await server.close();
+-          }
+-        }
+-      } else if (test == 'expire' || test == 'renew') {
+-        for (int n = 0; n < 44 && player.state.failure == null; n++) {
+-          await Future<void>.delayed(const Duration(seconds: 1));
+-          state('observe');
+-        }
+-        await Future<void>.delayed(const Duration(milliseconds: 400));
+-        state('end');
+-        if (test == 'expire') {
+-          final f = player.state.failure;
+-          check(
+-            f?.code == YlFailureCodes.drmLicenseExpired &&
+-                events.length == 1 &&
+-                events.single.diagnosticId == f?.diagnosticId,
+-            'expiry',
+-          );
+-        } else {
+-          check(pos >= 40000 && player.state.failure == null, 'renew');
+-        }
+-      } else {
+-        await base.pause();
+-        await base.seekTo(const Duration(seconds: 8));
+-        await base.play();
+-        await until(() => pos >= 9000, 10);
+-        state('seek');
+-        check(player.protectedVideoSurface != null, 'seek surface');
+-      }
+-      await player.stop();
+-      state('stopped');
+-      check(
+-        player.protectedVideoSurface == null && player.state.sessionId == null,
+-        'stop',
+-      );
++    final source = YlNetworkSource(uri, format:YlMediaFormat.dash,
++        request:YlHttpRequest(headers:{'X-Trace':'YLROTheader'},credentials:{
++          'Authorization':'Bearer YLROTauth','Cookie':'probe=YLROTcookie',
++        }), drm:YlWidevineDrm(license:endpoint,encryption:YlDrmEncryption.cenc));
++    check(!source.toString().contains('YLROT'), 'source redaction');
++    log({'step':'load'});
++    final session = await player.load(source).timeout(const Duration(seconds:25));
++    await session.ready.timeout(const Duration(seconds:12));
++    await session.play();
++    await session.firstFrame.timeout(const Duration(seconds:12));
++    await until(() => pos > 1000, 8);
++    state('playing');
++    for(int i=0;i<65 && player.state.failure==null;i++) {
++      await Future<void>.delayed(const Duration(milliseconds:500));
++      if (i.isOdd) state('observe');
+@@ -244 +123,2 @@
+-    passed = true;
++    await Future<void>.delayed(const Duration(milliseconds:500));
++    state('end');
+@@ -246,7 +126 @@
+-    log({
+-      'errorType': e.runtimeType.toString(),
+-      'command': e is YlPlayerException ? failure(e.failure) : null,
+-      'io': e is SocketException,
+-      'tlsError': e is HandshakeException,
+-      'timeout': e is TimeoutException,
+-    });
++    log({'command': e is YlPlayerException ? failure(e.failure) : null});
+@@ -254,0 +129,3 @@
++    await player.stop();
++    await Future<void>.delayed(const Duration(milliseconds:500));
++    state('stopped');
+@@ -256,0 +134,2 @@
++    log({'events':events.length});
++    passed = true;

@@ -690,7 +690,7 @@ data class AndroidHttpRequestMessage (
     return result
   }
   override fun toString(): String {
-    return "AndroidHttpRequestMessage(headers=$headers, credentials=$credentials)"
+    return "AndroidHttpRequestMessage(<redacted>)"
   }
 }
 
@@ -812,7 +812,7 @@ data class AndroidSourceMessage (
     return result
   }
   override fun toString(): String {
-    return "AndroidSourceMessage(kind=$kind, locator=$locator, intent=$intent, format=$format, request=$request, networkPolicy=$networkPolicy, drm=$drm)"
+    return "AndroidSourceMessage(<redacted>)"
   }
 }
 
@@ -2650,7 +2650,7 @@ data class AndroidDrmExchangeId (
     return result
   }
   override fun toString(): String {
-    return "AndroidDrmExchangeId(surface=$surface, loadRequestId=$loadRequestId, epoch=$epoch, requestId=$requestId, exchangeId=$exchangeId)"
+    return "AndroidDrmExchangeId(<redacted>)"
   }
 }
 
@@ -2691,7 +2691,7 @@ data class AndroidDrmLicenseRequest (
     return result
   }
   override fun toString(): String {
-    return "AndroidDrmLicenseRequest(id=$id, challenge=${challenge.contentToString()})"
+    return "AndroidDrmLicenseRequest(<redacted>)"
   }
 }
 
@@ -2736,7 +2736,7 @@ data class AndroidDrmLicenseReply (
     return result
   }
   override fun toString(): String {
-    return "AndroidDrmLicenseReply(id=$id, response=${response?.contentToString()}, failureCode=$failureCode)"
+    return "AndroidDrmLicenseReply(<redacted>)"
   }
 }
 

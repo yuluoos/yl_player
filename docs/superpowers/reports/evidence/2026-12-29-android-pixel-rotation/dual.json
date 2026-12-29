@@ -1,0 +1,108 @@
+{
+  "records": [
+    {
+      "ms": 45,
+      "case": "entitlement"
+    },
+    {
+      "ms": 100,
+      "step": "load"
+    },
+    {
+      "ms": 316,
+      "command": {
+        "code": "drm.unsupported",
+        "scope": "command",
+        "retryable": false,
+        "category": "unsupported",
+        "id": "e1efe4a4-9abb-4033-b455-f40971b055a2",
+        "redacted": true
+      }
+    },
+    {
+      "ms": 316,
+      "step": "failed",
+      "session": null,
+      "status": "idle",
+      "pos": 0,
+      "protected": false,
+      "decoder": null,
+      "mode": "unknown",
+      "error": null
+    },
+    {
+      "ms": 819,
+      "step": "stopped",
+      "session": null,
+      "status": "idle",
+      "pos": 0,
+      "protected": false,
+      "decoder": null,
+      "mode": "unknown",
+      "error": null
+    },
+    {
+      "ms": 822,
+      "events": 0
+    },
+    {
+      "ms": 823,
+      "incomplete": false,
+      "omitted": 0
+    },
+    {
+      "ms": 823,
+      "passed": true
+    }
+  ],
+  "diagnostics": [
+    [
+      "e1efe4a4-9abb-4033-b455-f40971b055a2",
+      "drm.unsupported"
+    ]
+  ],
+  "logs": {
+    "all": {
+      "lines": 399,
+      "markers": 0,
+      "credentials": 0,
+      "origin": 0,
+      "buffer": 0,
+      "wire": 0,
+      "stack": 7
+    },
+    "player": {
+      "lines": 11,
+      "markers": 0,
+      "credentials": 0,
+      "origin": 0,
+      "buffer": 0,
+      "wire": 0,
+      "stack": 0
+    },
+    "exo": {
+      "lines": 28,
+      "markers": 0,
+      "credentials": 0,
+      "origin": 0,
+      "buffer": 0,
+      "wire": 0,
+      "stack": 7
+    },
+    "start": true,
+    "end": true,
+    "diagnosticLines": 1
+  },
+  "media": {
+    "marked": 3,
+    "query": 1,
+    "second": 0,
+    "distinctWidevineDescriptions": true,
+    "sampleGroups": 5,
+    "manifest": "fbc1bbaf54a8ffc201acf0dacb7e0e0e328a2d771ef6ec0e14192e361660ed13"
+  },
+  "upstream": 0,
+  "blocked": 0,
+  "markedLicense": false,
+  "denials": 0
+}

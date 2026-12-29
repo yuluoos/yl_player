@@ -1,0 +1,78 @@
+{
+  "base": "9593499e",
+  "initial": "b4a4ddcd0eae9b348f499bd7f0c0e89122d5a16d8509f02a603ec73ebdcfe88e",
+  "changes": {
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/pigeon/YlPlayerAndroid.g.kt": "9e813c4670d1cbefe5aff4f4b01e0b273affa657043c7a416764ec40c4e7fa9b",
+    "packages/yl_player_android/lib/src/pigeon/yl_player_android.g.dart": "4b352e25a57866b6ef3af5d7d7b4c18d91b4a81878ea8723f3cfef070088c7c8"
+  },
+  "candidate": "e8ba6db6e7ed74311418884727ab488252b66e5988ba17edc90a586b3ee51933",
+  "entry": "a8710d28707bd9c3a2abb5862722a2e4e14b3e7df62b21c6e677026bc52968bf",
+  "checkedEntry": "81f5c65f63bc68af9dc5b0424d35423211439a72a609f5e952b7463bcb905230",
+  "unit": {
+    "before": [
+      "FAILED",
+      "FAILED"
+    ],
+    "after": [
+      "PASSED",
+      "PASSED"
+    ]
+  },
+  "tests": {
+    "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlDrmBridgeTest.kt": "d72cda4bc5f93730bf32a09e418cee04837c6bedf25ac6c4d14031f16fabe608",
+    "packages/yl_player_android/test/drm_bridge_test.dart": "111863ea0f615cd41a380983a5698774695424a9d5f5b26a98f4a620140b45f7"
+  },
+  "apks": {
+    "rotation.apk": {
+      "sha256": "3eb688b96130ef40e95360553e703bf54f22208faa2fee50f200ab06d6068122",
+      "binary": {
+        "classes.dex": "be88ee08c7733a1eb308256689cd7e98e1b744c05af3c2e547bf5c107a9605bf",
+        "lib/arm64-v8a/libapp.so": "aac2746c469d3c06f38ce85009d44b9770a49a3db208fc6e2bb5ce8b8f7dd5d6",
+        "lib/arm64-v8a/libyl_player_ffmpeg.so": "5b8e095c8cfa5b563885767acbdfc1af1f6059f57ed4ee5de70586b0da43fb2a",
+        "lib/armeabi-v7a/libyl_player_ffmpeg.so": "3594a2f03016e0acc5065575234aef70c9521938ccc171203fd564e18b4d142a",
+        "lib/x86_64/libyl_player_ffmpeg.so": "32c049eb9340d398a74357e2701776d5bdc902c70afa41cbca43d22a6a5cd71e"
+      }
+    },
+    "rotationcheck.apk": {
+      "sha256": "456161bb0f2f80b2126073961d3c926bae16c7bc2d5e721822e79e8ea77b9291",
+      "binary": {
+        "classes.dex": "be88ee08c7733a1eb308256689cd7e98e1b744c05af3c2e547bf5c107a9605bf",
+        "lib/arm64-v8a/libapp.so": "a58ac3839afb4fe2f6750550e474157af3367c0e8fc465a7a759572167e01e19",
+        "lib/arm64-v8a/libyl_player_ffmpeg.so": "5b8e095c8cfa5b563885767acbdfc1af1f6059f57ed4ee5de70586b0da43fb2a",
+        "lib/armeabi-v7a/libyl_player_ffmpeg.so": "3594a2f03016e0acc5065575234aef70c9521938ccc171203fd564e18b4d142a",
+        "lib/x86_64/libyl_player_ffmpeg.so": "32c049eb9340d398a74357e2701776d5bdc902c70afa41cbca43d22a6a5cd71e"
+      }
+    }
+  },
+  "inputs": {
+    "2026-12-29-android-pixel-stop/builds.json": "8e1df6ac9a1fea518382fda0a83de818832d9db4c34b36eabee0d963479eb41d",
+    "2026-12-29-android-pixel-renewal-faults/builds.json": "be597447bb5d30203cec91ad4bf9b5972eb8629ebd0bc8ac5237963e3643004d",
+    "2026-12-29-android-pixel-renewal-faults/probe.py": "e0cc8dbdaa04f7aedecfbde9200db8adfc65a273f8cdf0148e7e964dac67906f",
+    "2026-12-29-android-pixel-renewal-faults/shaka.py": "0943d391dc93d49fa5963110df33062bb51baf71b7509ab25ff54c676a4990a3",
+    "2026-12-28-android-pixel-widevine/media.py": "b50abd4cfe5dace50b70bd645412f215ae5370d7b5f5ac5cfd3fc13d67aedf8d",
+    "2026-12-29-android-pixel-provision/prun.py": "b883c7ccc6b72450564b3a6b545bc0db75cce06fbcb7bddf58a49e52b4fc3a3b",
+    "2026-12-29-android-pixel-provision/license_relay.py": "5544d42b7f3ccd24b3248fd3c25ad7cef7f35f877c2ef86a224903d33bccd52e"
+  },
+  "media": {
+    "llama.mpd": "2f2f4b10381d5265b7477faa561bd552cb4f0cab98adb2362ab3294b8f3bd441",
+    "video/init.mp4": "3b28ebb7d5bdd27d9afdb739d42efb32e72b488a3b52884f27c57a64dd412b05",
+    "video/llama_h264_baseline_240p_800-1.m4s": "fe47b9fd03ed933822becaab7b28fa082690bb0d173df720ffdeb01d55de5b99",
+    "video/llama_h264_baseline_240p_800-2.m4s": "84b5cf38b2b0b6df200d6c00e70bdab18a58d65c4b23f0cc28b11392c00670b9",
+    "video/llama_h264_baseline_240p_800-3.m4s": "d93e2c0e57bdfbe023ee90228a89d0919b61aaf953222b0f95ae27308acacc7f",
+    "video/llama_h264_baseline_240p_800-4.m4s": "56ad26addded65c7539acce054c7e18c25a69175641bdf26274d76705fd43ff2",
+    "video/llama_h264_baseline_240p_800-5.m4s": "8a4aae86770188c976d34baa7d86f521d1bbba0c74ba87b5db41074b9a9da94c",
+    "video/llama_h264_baseline_240p_800-6.m4s": "34f1e610daf28ee489c7813110ff9eea78ccba916a54cb15801e522ebd5c2483",
+    "video/llama_h264_baseline_240p_800-7.m4s": "56cc057838258a74721611731a738550e3f0bd95cd3dbc818e4d82044324b147"
+  },
+  "evidence": {
+    "canary.diff": "769b17e8ce81a1cf931af59b669ce5c2f017c767d6d5994503b3d13e26f55c7e",
+    "canary.json": "d287fb47dfecd3a75e49f660223d27aacb380ca7f935c64c3dfdb4f682ddefed",
+    "checked.json": "fd90340ede9527b7d429d4d7798f262af7fc28694114928bb774c4b2778a082d",
+    "dual.json": "43af60e7b06efc720641f373970aac6663f3a2276265a7232587eb516fbb33c1",
+    "entry.diff": "9b613859d54ba3bd49e92b5ce57b602f4ce2be8440d1fdd5ab9be663b218dfac",
+    "fixtures.py": "6afea620945558de2da1a335234299ecda581a2ec8d8df14082a6e2cc0518640",
+    "observe.py": "8b04a04395f829a283c487f767468db85214a23798747d231aa5b19483b5f6a6",
+    "rotation.json": "e32458aec9c38bc4a355d4288cf791e20aa20db63438a4dd26d35e7a25a2822d",
+    "verify.py": "863469a29667f9fc0ea25525008a624c9f80512c530f0cc4311db3d7f50834de"
+  }
+}

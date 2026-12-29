@@ -80,3 +80,7 @@ ERR-07 的拒绝、超时与[上轮到期](2026-12-29-android-pixel-provision.md
 ```sh
 python3 -B docs/superpowers/reports/evidence/2026-12-29-android-pixel-stop/verify.py
 ```
+
+## 跨密钥超时与日志脱敏复核
+
+[Pixel 日志与错误关联报告](2026-12-29-android-pixel-rotation.md)确认切换到不同密钥标识后，许可超时的原生诊断、事件及状态编号一致。两端已修复桥接对象的字符串泄漏风险。官方双保护描述轮换样片仍返回 `drm.unsupported`。后续报告 SHA-256 为 `6f114b5dc951d552db97c55d5327fd612aa5518e06de794013d8b51fabd34775`。

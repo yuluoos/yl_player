@@ -7,6 +7,20 @@ import kotlin.test.*
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class YlDrmBridgeTest {
+    @Test fun widevineWireDiagnosticsRedactPayloadsWithoutChangingCodecData() {
+        val id = AndroidDrmExchangeId(AndroidProtectedSurfaceMessage(1, 2, "s1", 3), "load", 4, 5, "opaque")
+        val request = AndroidDrmLicenseRequest(id, byteArrayOf(11, 12, 13))
+        val reply = AndroidDrmLicenseReply(id, byteArrayOf(41, 42, 43), null)
+        val http = AndroidHttpRequestMessage(mapOf("X-Trace" to "header-marker"), mapOf("Authorization" to "credential-marker"))
+        val media = source().copy(locator = "https://example.test/hidden.mpd?secret=marker", request = http)
+        for (wire in listOf(id, request, reply, http, media)) {
+            assertEquals("${wire.javaClass.simpleName}(<redacted>)", wire.toString())
+        }
+        assertContentEquals(byteArrayOf(11, 12, 13), request.challenge)
+        assertContentEquals(byteArrayOf(41, 42, 43), reply.response)
+        assertEquals("credential-marker", media.request?.credentials?.get("Authorization"))
+    }
+
     @Test fun `redirect rejection retains its actionable failure code`() = runTest {
         val dispatcher = StandardTestDispatcher(testScheduler)
         val views = YlProtectedViewRegistry(dispatcher, {})

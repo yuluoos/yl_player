@@ -5660,7 +5660,7 @@
     },
     "android-pixel-renewal-faults-1229": {
       "path": "docs/superpowers/reports/2026-12-29-android-pixel-renewal-faults.md",
-      "sha256": "481189f5ba838e785e1427036b579b2ac72801f5525f89c1c36d844b2316897d",
+      "sha256": "b657113a773cbad50c975fcca96c0035b1e88c3efa9e795f9491a856f54155c5",
       "kind": "report"
     },
     "android-pixel-period-lookahead-1229": {
@@ -5931,7 +5931,7 @@
         "android-pixel-period-lookahead-1229"
       ],
       "acceptance": null,
-      "nextAction": "verify-real-rotation-track-changes-protected-output-and-subtitles"
+      "nextAction": "verify-entitlement-rotation-playback-tracks-protected-output-and-subtitles"
     },
     {
       "requirement": "CAP-DRM",
@@ -6914,7 +6914,7 @@
         "android-pixel-renewal-faults-1229"
       ],
       "acceptance": null,
-      "nextAction": "review-denial-timeout-expiry-on-release-source-and-rotation-errors"
+      "nextAction": "review-denial-expiry-and-cross-key-timeout-on-release-source"
     },
     {
       "requirement": "ERR-07",
@@ -7560,7 +7560,7 @@
         "android-pixel-renewal-faults-1229"
       ],
       "acceptance": null,
-      "nextAction": "finish-log-redaction-audit-and-correlate-rotation-errors"
+      "nextAction": "review-media3-stack-output-and-cross-error-diagnostics-on-release-source"
     },
     {
       "requirement": "REG-DIAG",
