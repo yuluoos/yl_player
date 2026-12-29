@@ -1,0 +1,116 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+import 'package:flutter/foundation.dart' show debugPrintSynchronously;
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:yl_player/yl_player.dart';
+
+const channel = MethodChannel('yl/liveclock');
+final clock = Stopwatch()..start();
+final http = HttpClient()..findProxy = (_) => 'DIRECT';
+void record(Map<String, Object?> v) => debugPrintSynchronously(
+  'YL_CLOCK=${jsonEncode({'ms': clock.elapsedMilliseconds, ...v})}',
+);
+Future<int> stamp(String path) async {
+  final req = await http.getUrl(Uri.parse('http://127.0.0.1:48943/$path'));
+  final res = await req.close();
+  return int.parse(await res.transform(utf8.decoder).join());
+}
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final profile = (await channel.invokeMethod<String>('case'))!;
+  final parts = profile.split('-');
+  final name = parts.first;
+  final low = parts.last == 'low';
+  final url = switch (name) {
+    'rtmp' => 'rtmp://127.0.0.1:48944/live/test',
+    'flv' => 'http://127.0.0.1:48944/test.flv',
+    'hls' => 'http://127.0.0.1:48944/test.m3u8',
+    _ => throw StateError('unsupported'),
+  };
+  final player = await YlPlayerController.create(
+    options: const YlPlayerOptions(audioPolicy: YlAudioPolicy.appManaged),
+  );
+  runApp(
+    Directionality(
+      textDirection: TextDirection.ltr,
+      child: Center(
+        child: AspectRatio(
+          aspectRatio: 16 / 9,
+          child: YlPlayerView(controller: player),
+        ),
+      ),
+    ),
+  );
+  var passed = false;
+  try {
+    await player.setVolume(0);
+    record({'case': profile});
+    final source = YlNetworkSource(
+      Uri.parse(url),
+      format: name == 'hls' ? YlMediaFormat.hls : YlMediaFormat.flv,
+      intent: YlStreamIntent.live,
+    );
+    final loadAt = await stamp('load');
+    final session = await player
+        .load(
+          source,
+          options: YlLoadOptions(
+            bufferStrategy: low
+                ? const YlBufferStrategy.lowLatency()
+                : const YlBufferStrategy.smoothPlayback(),
+          ),
+        )
+        .timeout(const Duration(seconds: 20));
+    await session.ready.timeout(const Duration(seconds: 15));
+    await session.play();
+    await session.firstFrame.timeout(const Duration(seconds: 15));
+    final first = await stamp('first');
+    record({
+      'loadUs': loadAt,
+      'firstUs': first,
+      'session': session.id.value,
+      'low': low,
+    });
+    final start = await stamp('steady');
+    final timer = Stopwatch()..start();
+    while (timer.elapsedMilliseconds < 10500) {
+      final a = await stamp('a');
+      final mark = (await channel.invokeListMethod<int>(
+        'mark',
+        player.nativeVideoSurface != null,
+      ))!;
+      final b = await stamp('b');
+      final state = player.state;
+      if (state.failure != null || state.sessionId != session.id) {
+        throw StateError('session');
+      }
+      record({
+        'a': a,
+        'b': b,
+        'mark': mark,
+        'session': state.sessionId?.value,
+        'mode': state.livePlayback?.mode.name,
+        'wait': state.metrics.rebufferDuration?.inMilliseconds,
+        'start': start,
+      });
+      await Future<void>.delayed(const Duration(milliseconds: 26));
+    }
+    await player.stop();
+    record({'stopped': player.state.sessionId == null});
+    passed = player.state.sessionId == null;
+  } on Object catch (e) {
+    record({
+      'type': e.runtimeType.toString(),
+      'code': e is YlPlayerException
+          ? e.failure.code
+          : player.state.failure?.code,
+    });
+  } finally {
+    http.close(force: true);
+    await player.dispose();
+    record({'passed': passed});
+  }
+}

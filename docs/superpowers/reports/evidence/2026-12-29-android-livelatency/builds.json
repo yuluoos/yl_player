@@ -1,0 +1,34 @@
+{
+  "base": "64fcb349f7c9a928dca0899abe8ecd470605f77b",
+  "checkout": "5cbe11666d69e40ac940ccf9655cab9223bbe9f4",
+  "sourceHash": "210f3b8f95c51b8a821d094389bbdebed41365475b00e95226da3cf558a733da",
+  "pluginFiles": 162,
+  "pluginHash": "4c31ee468fb8bd2f43548fedcf73fa67c2b7e3cb7426a035ee167e9cae126d41",
+  "name": "dev.ylplayer.acceptance.pixelliveclock",
+  "mode": "Flutter Release arm64, debug signing key, offline dependency resolution",
+  "lock": "148f516e274a2ac4ae546be7286c81719fcab08a4f3f016c9e2686f48c1a0147",
+  "device": "Pixel 6 Pro Android 16 CP1A.260405.005/15001963",
+  "profile": "Internal display, portrait, AC powered, silent synthetic AAC, 320x180 H.264 10 fps, USB loopback",
+  "tooling": {
+    "ffmpeg": "ffmpeg version 9.0.2 Copyright (c) 2000-2026 the FFmpeg developers",
+    "mediamtxArchive": "25e20ed41611f1f3103b8359585210b29b11b69fa0d9e11bd11b92f7bbcb42ef"
+  },
+  "builds": [
+    {
+      "label": "live",
+      "sha256": "5e54faf2c3b5e517eab5894829d61ad305804c4fbd88827b1b6e5283557c4c65",
+      "payloads": {
+        "classes.dex": "93abf99d15df7c900f11b56be2010e6d72964ceb6c86692170159773d8e3579d",
+        "lib/arm64-v8a/libapp.so": "148786db957c5d4725fa261646bd8e97b0a5837a9a0f3f466425da4144ca7e83"
+      }
+    },
+    {
+      "label": "display",
+      "sha256": "9af1dc9c871628900205823d78f1de64b2228631f3265b1a9bdb8514ed8ac90d",
+      "payloads": {
+        "classes.dex": "7df5c772eb7584b36903e107bd6909133722d274f10e2491b42b7c2a7c30e89b",
+        "lib/arm64-v8a/libapp.so": "abf6ab80bfa7abc7ebe5ec5399b4809a508da1e1fc7c87c8993e6c8a5b9c3ce0"
+      }
+    }
+  ]
+}

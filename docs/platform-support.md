@@ -120,6 +120,17 @@ public session, recovered 640-pixel-wide output, and reached EOF within the
 140-second deadline. The observed frame publication gaps were 11.5–11.6 seconds.
 [Device results and capture commands](superpowers/reports/2026-11-03-ios-dash-rebuffer.md)
 
+## Android live latency
+
+The [Pixel 6 Pro live latency qualification](superpowers/reports/2026-12-29-android-livelatency.md)
+uses Android system presentation on the internal display as the endpoint.
+With controlled 10 fps H.264 and silent AAC, the two modes recorded median
+source-to-presentation upper bounds of 3.72–3.84 s for one-second HLS,
+1.20–1.21 s for HTTP-FLV and about 1.20 s for RTMP. Each of 12 eligible
+paired playback runs had one rebuffer during a four-second delivery pause.
+Low latency mode showed no consistent reduction on these sources. Physical
+panel response remains unmeasured. Results apply to the tested configuration.
+
 ## RTMP foundation scope
 
 RTMP accepts automatic/FLV format and automatic/live intent. It is live,

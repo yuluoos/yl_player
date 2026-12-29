@@ -713,7 +713,7 @@
     },
     "platform": {
       "path": "docs/platform-support.md",
-      "sha256": "7e3be545e4fc12501f7b9774317f47a0bcc158c30e5b51335caacc9cfbdbe605",
+      "sha256": "4d2bf4d7c6effa932c99630b0653580b2a2efe7a99424d2d614ed0268ff013fd",
       "kind": "report"
     },
     "remaining-engineering": {
@@ -5181,11 +5181,6 @@
       "sha256": "bf8548697d0e74e1e21339516c5464da19f9437fb08c8b602b0416a9aaa6381b",
       "kind": "report"
     },
-    "android-av1-sd-1224": {
-      "path": "docs/superpowers/reports/2026-12-24-android-av1-sd.md",
-      "sha256": "df3683f95899608525d338ac75dde8e26c4c4216fdce91dc2cbee765f47a686e",
-      "kind": "report"
-    },
     "android-av1-paused-1224": {
       "path": "docs/superpowers/reports/2026-12-24-android-av1-paused-seek.md",
       "sha256": "37b38467b417d9d166695daf1ec749dc74f3d7cb2f44307bd05686af83ef004d",
@@ -5669,6 +5664,11 @@
     "macos-reg-net-diag-1229": {
       "path": "docs/superpowers/reports/evidence/2026-12-29-android-regdiag/acceptance/macos-reg-net.json",
       "sha256": "d5861376522c5d3ad30d8a741d51fb68c0e7ec2aa4873e28fd44fa2137ae8328",
+      "kind": "acceptance"
+    },
+    "android-cap-live-pixel-1229": {
+      "path": "docs/superpowers/reports/evidence/2026-12-29-android-livelatency/acceptance/android-cap-live.json",
+      "sha256": "db8753f838d1c7b47177325bdd1aa1b4a1590ed17c9e41f94924137e1abd8df0",
       "kind": "acceptance"
     }
   },
@@ -6242,9 +6242,8 @@
       "requirement": "CAP-LIVE",
       "platform": "android",
       "implementation": "implemented",
-      "verification": "not_run",
+      "verification": "passed",
       "evidence": [
-        "p04",
         "p05",
         "android-mitv-remaining-acceptance-20261122",
         "android-mitv-decoder-playback-retest-20261122",
@@ -6263,10 +6262,11 @@
         "android-mitv-platform-1226",
         "android-mitv-hevc-live-1226",
         "android-mitv-livewait-1226",
-        "android-pixel-liveclock-1228"
+        "android-pixel-liveclock-1228",
+        "android-cap-live-pixel-1229"
       ],
-      "acceptance": null,
-      "nextAction": "freeze-live-targets-and-verify-optical-delay-after-surface-clock-baseline"
+      "acceptance": "android-cap-live-pixel-1229",
+      "nextAction": "retain-source-bound-acceptance"
     },
     {
       "requirement": "CAP-LIVE",

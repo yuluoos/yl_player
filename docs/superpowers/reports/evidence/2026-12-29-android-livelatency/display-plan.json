@@ -1,0 +1,18 @@
+{
+  "version":"pixel-compositor-1",
+  "boundary":"Internal display SurfaceFlinger layer present timestamps cross-checked against Android screen composition. Not panel emission, no camera.",
+  "coldCases":["hls-smooth","hls-low","flv-smooth","flv-low","rtmp-smooth","rtmp-low"],
+  "periodMs":10500,
+  "firstAnalyzedMs":2000,
+  "maxSourceGapMs":250,
+  "maxCalibrationWidthUs":15000,
+  "clockDriftPpm":150,
+  "stableMarginUs":2000,
+  "minimumMatchedPresentations":30,
+  "minimumScreenMatches":4,
+  "minimumSpanMs":4000,
+  "qualifyingReplicates":1,
+  "allowedFailures":0,
+  "limits":"same steadyP50 and steadyP95 by protocol as pixel-live-paired-1, no steady wait; nearest rank on the upper clock bound of each uniquely matched layer presentation, no cross-run percentile",
+  "controls":"require target app and BLAST layer, screen centre row only, prefix and bit complements, ten fps source, compare composition IDs to the time envelope of an independently identified presentation; count unmatched, ambiguous and missing samples separately"
+}

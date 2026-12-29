@@ -14,6 +14,18 @@ python3 -B tool/release_readiness/check.py --require-ready
 python3 -B -m unittest discover -s tool/playback_benchmark -p test_release_readiness.py
 ```
 
+## 2026-12-29 Android CAP-LIVE 系统显示验收
+
+[Pixel 6 Pro 直播延迟](../../docs/superpowers/reports/2026-12-29-android-livelatency.md)
+按本轮确认的源到系统显示口径通过。三协议两模式共 12 场有效断流对照和 6 场显示测量。
+面板发光延迟单列为未测。候选源码 `210f3b8f` 保持不变，Android 通过 27/33，
+剩余 6 组缺外部条件。全库候选通过 60/102，16 项未完成整组验收，26 项缺外部条件。
+工作区产品源码不匹配时，原检查器仍阻塞已有通过项。
+
+```sh
+python3 -B docs/superpowers/reports/evidence/2026-12-29-android-livelatency/inventory.py --isolated
+```
+
 ## 2026-12-29 Android REG-DIAG 整组验收
 
 [Pixel 6 Pro 诊断与日志验收](../../docs/superpowers/reports/2026-12-29-android-regdiag.md)

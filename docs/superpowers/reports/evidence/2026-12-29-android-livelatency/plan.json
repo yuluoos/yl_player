@@ -1,0 +1,31 @@
+{
+  "version": "pixel-live-paired-1",
+  "scope": "Source to Flutter video surface, not optical scanout. Independent app and source per attempt. Same generator and delivery trace as 12-28. Explicit mode at load replaces midstream switching. No credential, audio capture, external endpoint or screen recording.",
+  "baseline": "2026-12-28-android-pixel-liveclock",
+  "device": "Pixel 6 Pro Android 16 CP1A.260405.005/15001963, internal display, powered, thermal status 0 at admission, battery temperature <= 38 C",
+  "build": "Flutter Release arm64, isolated app, muted, test-only loopback over USB, empty live media cache",
+  "order": ["hls-smooth", "hls-low", "flv-smooth", "flv-low", "rtmp-smooth", "rtmp-low", "rtmp-low", "rtmp-smooth", "flv-low", "flv-smooth", "hls-low", "hls-smooth"],
+  "trialsPerCell": 2,
+  "allowedFailures": 0,
+  "steadyMs": 8000,
+  "warmupMs": 2000,
+  "outageMs": 4000,
+  "afterOutageMs": 12000,
+  "recoveredWindowMs": 4000,
+  "framePeriodMs": 100,
+  "maxSourceGapMs": 250,
+  "maxReadBracketP95Ms": 120,
+  "minReadableFraction": 0.95,
+  "minimumSamples": {"steady":16,"recovered":11},
+  "maxWaitEvents": 1,
+  "maxSteadyWaitMs": 0,
+  "maxLowVsSmoothAgeDeltaMs": 500,
+  "maxSmoothVsLowWaitDeltaMs": 600,
+  "maxBufferedMs": {"smooth": 51000, "low": 6000},
+  "upperMs": {
+    "hls": {"steadyP50": 4600, "steadyP95": 5000, "recoveredP95": 6300, "firstFresh": 6500, "wait": 2400},
+    "flv": {"steadyP50": 1700, "steadyP95": 2000, "recoveredP95": 5000, "firstFresh": 5400, "wait": 3800},
+    "rtmp": {"steadyP50": 1800, "steadyP95": 2200, "recoveredP95": 5000, "firstFresh": 5400, "wait": 3800}
+  },
+  "statistics": "Nearest-rank within each run, all readable samples including repeated frames. Upper time bound minus actual source time. FirstFresh uses a source frame generated after delivery resumes. Compare modes by paired round. No across-run p95 claim. Keep failed or interrupted runs, repeat only missing or failed trials with new identities."
+}
