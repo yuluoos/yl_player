@@ -144,6 +144,8 @@ Android 系统 driver 使用 Widevine UUID、streaming key type、系统 L1 会�
 
 原生 `yl_player_android/protected_video` 工厂使用安全 SurfaceView；创建时先 setSecure(true)，再添加到容器和注册 holder callback。四元组必须完全匹配已经 commit 的注册记录，且同一记录只能被一个 viewId 占用；未知、旧代际、候选未提交、重复占用均返回空黑视图。插件 detach 清空注册，原生 view 的销毁不释放 player；同一 Flutter engine 重新 attach（包括新的插件实例）时复用已注册工厂并绑定新的 registry；未知工厂占用相同类型时停止接入，不假装注册成功。
 
+Android 的 Flutter 组件可能在 stop、切源或重新挂载完成后才执行 dispose。Dart 端只为当前受保护输出身份和当前 viewId 发送一次解绑。发送前先清除本次挂载及首帧确认，避免重复解绑和迟到的挂载回包改变新视图。已失效的组件销毁不再向原生层发命令。旧身份的挂载请求仍返回 `session.stale`，原生层仍校验收到的解绑身份和 viewId。
+
 `YlProtectedPlayback` 是内部显式路由，连接 3B1 manager、Media3 DASH source factory、安全候选 PlaceholderSurface 和安全 inspection output。与旧输出共用 worker ACK、decoder lease 和会话协调器；受保护 route 不调用 Flutter texture、不进入 native/FFmpeg fallback。实际初始化 codec 必须属于已核查 secure 且 hardware 的候选；激活和恢复还需等待当前系统 keys usable，HTTP/Media3 READY 不能替代。声明 DRM 的已选视频不得转为 clear 成功。
 
 候选独立准备且静音，安全/密钥失败走原有 lease 回滚；成功提交才激活 registry 身份并撤销前一呈现。首帧使用 engine 自己的输出身份，不能复用 texture generation。每次 holder attach/destroy 和 mount/unmount 都推进输出 revision；首帧必须同时匹配当前身份和成功的 worker attach ACK。先于 ACK 的帧暂存，旧 ACK/旧帧不显示。同一 Surface 重用时先同步停车到安全候选，记录 elapsedRealtime 边界，在 worker 等待 1ms 跨过时间戳精度后再绑定；只有 renderTimeMs 严格晚于边界的帧才属于当前输出，不以回调抵达时的 Surface 身份推断代次。后台或 view 消失时遮黑并停车到保留的安全候选 surface；恢复重新等待 decoder/key 证据后重绑仍存活的 holder。

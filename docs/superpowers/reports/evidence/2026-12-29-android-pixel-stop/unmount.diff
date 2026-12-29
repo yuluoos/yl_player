@@ -1,0 +1,6 @@
+--- a/android_player.dart
++++ b/android_player.dart
+@@ -203,2 +203,3 @@
+     try {
++      print(_drm?.surface == null ? 'YL_STOP=unmount-empty' : 'YL_STOP=unmount-bound');
+       await _drm?.detach(surface, viewId);

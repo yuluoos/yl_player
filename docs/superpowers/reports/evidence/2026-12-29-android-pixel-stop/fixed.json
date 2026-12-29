@@ -1,0 +1,144 @@
+{
+  "records": [
+    {
+      "ms": 36,
+      "case": "renew"
+    },
+    {
+      "ms": 106,
+      "step": "load"
+    },
+    {
+      "ms": 3056,
+      "step": "playing",
+      "session": "a1-s1",
+      "status": "playing",
+      "pos": 1066,
+      "protected": true,
+      "decoder": "c2.exynos.h264.decoder.secure",
+      "mode": "hardware",
+      "error": null
+    },
+    {
+      "ms": 3056,
+      "step": "stop-request",
+      "session": "a1-s1",
+      "status": "playing",
+      "pos": 1066,
+      "protected": true,
+      "decoder": "c2.exynos.h264.decoder.secure",
+      "mode": "hardware",
+      "error": null
+    },
+    {
+      "ms": 3161,
+      "step": "stopped",
+      "session": null,
+      "status": "idle",
+      "pos": 0,
+      "protected": false,
+      "decoder": null,
+      "mode": "unknown",
+      "error": null
+    },
+    {
+      "ms": 4418,
+      "step": "settled",
+      "session": null,
+      "status": "idle",
+      "pos": 0,
+      "protected": false,
+      "decoder": null,
+      "mode": "unknown",
+      "error": null
+    },
+    {
+      "ms": 4453,
+      "timing": {
+        "phase": "connect",
+        "startedUs": 420793,
+        "endedUs": 1287861,
+        "outcome": "returned"
+      }
+    },
+    {
+      "ms": 4454,
+      "timing": {
+        "phase": "responseHeaders",
+        "startedUs": 1288507,
+        "endedUs": 1754006,
+        "outcome": "returned"
+      }
+    },
+    {
+      "ms": 4454,
+      "timing": {
+        "phase": "body",
+        "startedUs": 1754333,
+        "endedUs": 1756690,
+        "outcome": "returned"
+      }
+    },
+    {
+      "ms": 4454,
+      "timing": {
+        "phase": "transport",
+        "startedUs": 420702,
+        "endedUs": 1757573,
+        "outcome": "returned"
+      }
+    },
+    {
+      "ms": 4454,
+      "incomplete": false,
+      "omitted": 0
+    },
+    {
+      "ms": 4454,
+      "passed": true
+    }
+  ],
+  "order": [
+    "load",
+    "playing",
+    "stop-request",
+    "unmount-empty",
+    "retired",
+    "stopped",
+    "settled",
+    "finished"
+  ],
+  "diagnostics": [],
+  "findings": {
+    "uri": 1,
+    "credential": 0,
+    "payload": 0
+  },
+  "upstream": 1,
+  "media": [
+    [
+      "mpd",
+      200,
+      0,
+      1261
+    ],
+    [
+      "mp4",
+      206,
+      0,
+      1902
+    ],
+    [
+      "mp4",
+      206,
+      1903,
+      395669
+    ],
+    [
+      "mp4",
+      206,
+      395670,
+      1522326
+    ]
+  ]
+}

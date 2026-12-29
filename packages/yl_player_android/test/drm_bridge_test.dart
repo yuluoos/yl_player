@@ -32,6 +32,129 @@ void main() {
     ),
     challenge: Uint8List.fromList([7]),
   );
+  group('protected detach ownership', () {
+    late _RetryHost host;
+    late AndroidDrmChannel bridge;
+    late YlProtectedVideoSurface surface;
+
+    Future<void> mount(int id) {
+      final result = bridge.attach(bridge.surface!, id);
+      final current = bridge.surface!;
+      final ack = AndroidProtectedViewAck(
+        surface: AndroidProtectedSurfaceMessage(
+          playerId: current.playerId,
+          surfaceId: current.surfaceId,
+          sessionId: current.sessionId,
+          generation: current.generation,
+        ),
+        viewId: id,
+        revision: 1,
+        attached: true,
+      );
+      host.attempts.last.complete(ack);
+      bridge.onProtectedFrame(ack);
+      return result;
+    }
+
+    setUp(() async {
+      host = _RetryHost();
+      bridge = AndroidDrmChannel(
+        'test',
+        AndroidDrmSupportMessage(
+          contractVersion: 1,
+          playerId: 1,
+          androidApi: 35,
+          schemeAvailable: true,
+        ),
+        host: host,
+      );
+      bridge.exchange = (_, _, _) async => YlDrmBytes([8]);
+      bridge.begin('l1', source);
+      bridge.checkReply('l1', 's1', request().id.surface);
+      bridge.commit('l1');
+      surface = bridge.surface!;
+      await mount(10);
+      expect(bridge.frameReady('s1'), isTrue);
+    });
+    tearDown(() => bridge.close());
+
+    test('stop fences widget disposal but rejects a stale attach', () async {
+      bridge.stop();
+      await bridge.detach(surface, 10);
+      expect(bridge.surface, isNull);
+      expect(bridge.frameReady('s1'), isFalse);
+      await expectLater(
+        bridge.attach(surface, 10),
+        throwsA(
+          isA<YlPlayerException>().having(
+            (e) => e.failure.code,
+            'code',
+            YlFailureCodes.sessionStale,
+          ),
+        ),
+      );
+      expect(host.attempts, hasLength(1));
+      expect(host.detachments, isEmpty);
+    });
+
+    test(
+      'old surface cannot detach a replacement reusing the view id',
+      () async {
+        bridge.begin('l2', source);
+        bridge.checkReply(
+          'l2',
+          's2',
+          AndroidProtectedSurfaceMessage(
+            playerId: 1,
+            surfaceId: 4,
+            sessionId: 's2',
+            generation: 4,
+          ),
+        );
+        bridge.commit('l2');
+        await mount(10);
+        await bridge.detach(surface, 10);
+        expect(bridge.frameReady('s2'), isTrue);
+        expect(host.detachments, isEmpty);
+      },
+    );
+
+    test('old view cannot detach a remount on the same surface', () async {
+      await mount(11);
+      await bridge.detach(surface, 10);
+      expect(bridge.frameReady('s1'), isTrue);
+      expect(host.detachments, isEmpty);
+    });
+
+    test('only the first matching detach reaches the host', () async {
+      final first = bridge.detach(surface, 10);
+      final duplicate = bridge.detach(surface, 10);
+      expect(bridge.frameReady('s1'), isFalse);
+      await Future.wait([first, duplicate]);
+      expect(host.detachments.single.viewId, 10);
+    });
+
+    test(
+      'unmount during attach sends one detach and fences late ack',
+      () async {
+        final pending = bridge.attach(surface, 11);
+        await bridge.detach(surface, 11);
+        host.attempts.last.complete(
+          AndroidProtectedViewAck(
+            surface: request().id.surface,
+            viewId: 11,
+            revision: 2,
+            attached: true,
+          ),
+        );
+        await pending;
+        await bridge.detach(surface, 11);
+        expect(bridge.frameReady('s1'), isFalse);
+        expect(host.detachments.single.viewId, 11);
+      },
+    );
+  });
+
   for (final unmount in [false, true]) {
     for (final timeout in [false, true]) {
       testWidgets(
@@ -217,6 +340,15 @@ class _HeldHost extends AndroidDrmHostApi {
 }
 
 class _RetryHost extends _HeldHost {
+  final detachments = <AndroidProtectedViewCommand>[];
+  @override
+  Future<AndroidProtectedViewAck> detachProtectedView(
+    AndroidProtectedViewCommand command,
+  ) {
+    detachments.add(command);
+    return super.detachProtectedView(command);
+  }
+
   final attempts = <Completer<AndroidProtectedViewAck>>[];
   @override
   Future<AndroidProtectedViewAck> attachProtectedView(

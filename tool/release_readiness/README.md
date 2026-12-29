@@ -14,6 +14,12 @@ python3 -B tool/release_readiness/check.py --require-ready
 python3 -B -m unittest discover -s tool/playback_benchmark -p test_release_readiness.py
 ```
 
+## 2026-12-29 Android Widevine 停止清理
+
+[Pixel 6 Pro 停止对照](../../docs/superpowers/reports/2026-12-29-android-pixel-renewal-faults.md#停止时的-sessionstale-复核)
+确认修复后组件仍正常销毁，原生登记释放一次，迟到解绑和 `session.stale` 均从 1 次降至 0 次。
+REG-DIAG 的完整脱敏和轮换错误关联仍待验收。
+
 ## 2026-12-29 Android Widevine DASH 跨段等待
 
 [Pixel 6 Pro 双段复测](../../docs/superpowers/reports/2026-12-29-android-pixel-period-lookahead.md)

@@ -1,0 +1,151 @@
+{
+  "records": [
+    {
+      "ms": 1,
+      "case": "renew"
+    },
+    {
+      "ms": 95,
+      "step": "load"
+    },
+    {
+      "ms": 3476,
+      "step": "playing",
+      "session": "a1-s1",
+      "status": "playing",
+      "pos": 1119,
+      "protected": true,
+      "decoder": "c2.exynos.h264.decoder.secure",
+      "mode": "hardware",
+      "error": null
+    },
+    {
+      "ms": 3477,
+      "step": "stop-request",
+      "session": "a1-s1",
+      "status": "playing",
+      "pos": 1119,
+      "protected": true,
+      "decoder": "c2.exynos.h264.decoder.secure",
+      "mode": "hardware",
+      "error": null
+    },
+    {
+      "ms": 3548,
+      "step": "stopped",
+      "session": null,
+      "status": "idle",
+      "pos": 0,
+      "protected": false,
+      "decoder": null,
+      "mode": "unknown",
+      "error": null
+    },
+    {
+      "ms": 4806,
+      "step": "settled",
+      "session": null,
+      "status": "idle",
+      "pos": 0,
+      "protected": false,
+      "decoder": null,
+      "mode": "unknown",
+      "error": null
+    },
+    {
+      "ms": 4840,
+      "timing": {
+        "phase": "connect",
+        "startedUs": 441798,
+        "endedUs": 1495608,
+        "outcome": "returned"
+      }
+    },
+    {
+      "ms": 4840,
+      "timing": {
+        "phase": "responseHeaders",
+        "startedUs": 1496204,
+        "endedUs": 2238300,
+        "outcome": "returned"
+      }
+    },
+    {
+      "ms": 4840,
+      "timing": {
+        "phase": "body",
+        "startedUs": 2238351,
+        "endedUs": 2238989,
+        "outcome": "returned"
+      }
+    },
+    {
+      "ms": 4840,
+      "timing": {
+        "phase": "transport",
+        "startedUs": 441707,
+        "endedUs": 2239258,
+        "outcome": "returned"
+      }
+    },
+    {
+      "ms": 4840,
+      "incomplete": false,
+      "omitted": 0
+    },
+    {
+      "ms": 4840,
+      "passed": true
+    }
+  ],
+  "order": [
+    "load",
+    "playing",
+    "stop-request",
+    "unmount-empty",
+    "detach-present",
+    "session.stale",
+    "retired",
+    "stopped",
+    "settled",
+    "finished"
+  ],
+  "diagnostics": [
+    [
+      "3511c168-a665-4cdc-91b3-091cceab2789",
+      "session.stale"
+    ]
+  ],
+  "findings": {
+    "uri": 1,
+    "credential": 0,
+    "payload": 0
+  },
+  "upstream": 1,
+  "media": [
+    [
+      "mpd",
+      200,
+      0,
+      1261
+    ],
+    [
+      "mp4",
+      206,
+      0,
+      1902
+    ],
+    [
+      "mp4",
+      206,
+      1903,
+      395669
+    ],
+    [
+      "mp4",
+      206,
+      395670,
+      1522326
+    ]
+  ]
+}

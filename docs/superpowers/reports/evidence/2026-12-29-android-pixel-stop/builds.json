@@ -1,0 +1,67 @@
+{
+  "base": "43bd91f6",
+  "initial": "3ba46e2feecc3fc03a9a913e774a27d9c287bfed65703a15cceeb20c52c1c644",
+  "changes": {
+    "packages/yl_player_android/lib/src/android_drm.dart": "b60122979155921fe5b00ad4d61ddfc5517782d8df2ad914a94731fffaf47fcf"
+  },
+  "candidate": "b4a4ddcd0eae9b348f499bd7f0c0e89122d5a16d8509f02a603ec73ebdcfe88e",
+  "markers": {
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlProtectedViewRegistry.kt": "2ebced14343952cf3b3390e6f1216ac40336e240fb933bd6e1dc3906661b925b",
+    "packages/yl_player_android/lib/src/android_player.dart": "46e9f108c54bd738e5e1f7607994839f562a72d806cb7809a9115a2364f8f519"
+  },
+  "entry": "602071e0d2650f408db61b61bb47331346598b03b7ca96f8e6e0943e2b0efa5a",
+  "test": "e81dbb2840e4a541538a18eaa18a9b4d22dc949069b320ab312b579f8a849add",
+  "failedBefore": [
+    "stop fences widget disposal but rejects a stale attach",
+    "old surface cannot detach a replacement reusing the view id",
+    "old view cannot detach a remount on the same surface",
+    "only the first matching detach reaches the host",
+    "unmount during attach sends one detach and fences late ack"
+  ],
+  "passedAfter": [
+    "stop fences widget disposal but rejects a stale attach",
+    "old surface cannot detach a replacement reusing the view id",
+    "old view cannot detach a remount on the same surface",
+    "only the first matching detach reaches the host",
+    "unmount during attach sends one detach and fences late ack"
+  ],
+  "apks": {
+    "before": {
+      "sha256": "1245e62f3ba9544303c4c7ea6b7436f7f03ddefb3845dca6c2ff52ff9cc283b9",
+      "binary": {
+        "classes.dex": "050d4fd7735e03c2ca1379e70d6355ab587216cb2b93f95b6406c9e662959eba",
+        "lib/arm64-v8a/libapp.so": "2e061d4d684fc4c935726034d22e73291401bff161668549424c01037d3f933e",
+        "lib/arm64-v8a/libyl_player_ffmpeg.so": "5b8e095c8cfa5b563885767acbdfc1af1f6059f57ed4ee5de70586b0da43fb2a",
+        "lib/armeabi-v7a/libyl_player_ffmpeg.so": "3594a2f03016e0acc5065575234aef70c9521938ccc171203fd564e18b4d142a",
+        "lib/x86_64/libyl_player_ffmpeg.so": "32c049eb9340d398a74357e2701776d5bdc902c70afa41cbca43d22a6a5cd71e"
+      }
+    },
+    "fixed": {
+      "sha256": "f66590274ecf13508b28bf7f716a68af410be6390e6cda56cf761460aff425f8",
+      "binary": {
+        "classes.dex": "050d4fd7735e03c2ca1379e70d6355ab587216cb2b93f95b6406c9e662959eba",
+        "lib/arm64-v8a/libapp.so": "e29b8ef865ec71c2dd5928a0db49fc95e4bf1cf98bbd757f09cf59bca099cd34",
+        "lib/arm64-v8a/libyl_player_ffmpeg.so": "5b8e095c8cfa5b563885767acbdfc1af1f6059f57ed4ee5de70586b0da43fb2a",
+        "lib/armeabi-v7a/libyl_player_ffmpeg.so": "3594a2f03016e0acc5065575234aef70c9521938ccc171203fd564e18b4d142a",
+        "lib/x86_64/libyl_player_ffmpeg.so": "32c049eb9340d398a74357e2701776d5bdc902c70afa41cbca43d22a6a5cd71e"
+      }
+    }
+  },
+  "inputs": {
+    "2026-12-29-android-pixel-period-lookahead/builds.json": "abf1b333bd14bdb17c99e3d241c079c7378718de643fcc38b67a09ff5b57e9d7",
+    "2026-12-29-android-pixel-renewal-faults/builds.json": "be597447bb5d30203cec91ad4bf9b5972eb8629ebd0bc8ac5237963e3643004d",
+    "2026-12-29-android-pixel-renewal-faults/probe.py": "e0cc8dbdaa04f7aedecfbde9200db8adfc65a273f8cdf0148e7e964dac67906f",
+    "2026-12-28-android-pixel-widevine/media.py": "b50abd4cfe5dace50b70bd645412f215ae5370d7b5f5ac5cfd3fc13d67aedf8d",
+    "2026-12-29-android-pixel-provision/prun.py": "b883c7ccc6b72450564b3a6b545bc0db75cce06fbcb7bddf58a49e52b4fc3a3b",
+    "2026-12-29-android-pixel-provision/license_relay.py": "5544d42b7f3ccd24b3248fd3c25ad7cef7f35f877c2ef86a224903d33bccd52e"
+  },
+  "evidence": {
+    "before.json": "cd8b2b18c627afe000d5cb9a04e218c289c0c391116fe7592d4ed23fa4bba7fe",
+    "fixed.json": "9342948e15552c04f7122050ad244ed162475e9cddb030ee688b51c05a856136",
+    "observe.py": "341fa44fe6a999979bfb05b01fce4a07ee07bbf6c598ba974b2b690a75455798",
+    "registry.diff": "2528c4a063818671bf5e157d94b9fbbe4c7dc32f5e8ebec9dff155ba45e9e10c",
+    "stop.diff": "fd392c1574b7c57ac73ec4302c2a5d0da14ebea8e583b3fe4fea15a202333a87",
+    "unmount.diff": "6545a568a3ce2a639efd41bb14eb6b85df2b3a7eddec661695b9f114cd3a718c",
+    "verify.py": "d6b1f60bb81289516a56f0ef26092dfcc206a2dc0d1961488c11792d28a94b83"
+  }
+}

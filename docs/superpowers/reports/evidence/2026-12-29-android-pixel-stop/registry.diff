@@ -1,0 +1,14 @@
+--- a/YlProtectedViewRegistry.kt
++++ b/YlProtectedViewRegistry.kt
+@@ -36,2 +36,3 @@
+         checkMain()
++        android.util.Log.i("YlStop", if (records.containsKey(command.surface.identity())) "detach-present" else "detach-absent")
+         val binding = records[command.surface.identity()] ?: throw YlBoundaryException(YlFailureKind.SESSION_STALE)
+@@ -39,2 +40,3 @@
+         binding.claim?.dispose()
++        android.util.Log.i("YlStop", "detached")
+         return AndroidProtectedViewAck(command.surface, command.viewId, binding.outputIdentity.generation, false)
+@@ -136,2 +138,3 @@
+             retired = true; committed = false; records.remove(identity)
++            android.util.Log.i("YlStop", "retired")
+             ++revision; acknowledged = null; pendingFrame = null

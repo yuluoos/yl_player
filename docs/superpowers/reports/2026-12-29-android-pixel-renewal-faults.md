@@ -52,3 +52,31 @@ python3 -B docs/superpowers/reports/evidence/2026-12-29-android-pixel-renewal-fa
 ```
 
 ERR-07 的拒绝、超时与[上轮到期](2026-12-29-android-pixel-provision.md)现有分项证据。断网由本地测试服务控制。正式源码复核、轮换期间的失败处理和完整诊断脱敏仍有缺口。CAP-DRM 还须补真实密钥轮换、切轨、外接保护及字幕。冻结台账维持原整组结论。
+
+## 停止时的 session.stale 复核
+
+从 `43bd91f6` 继续。前述后台恢复、主动停止以及[跨段复测](2026-12-29-android-pixel-period-lookahead.md)中曾看到停止附近的一条 `session.stale`。本轮只隔离停止路径。在同一台 Pixel 6 Pro 上分别安装两个 arm64 Release 临时包。使用相同的官方 Widevine 纯视频样片、Google 测试许可、USB 加密转发和安全硬解。首帧后进度超过 1 秒即停止，等待下一帧 Flutter 清理，再延迟 1250 ms 读取状态。每包只产生一次许可传输。没有再次预配或复跑跨段、续期故障及后台场景。
+
+| 观察项 | [原实现](evidence/2026-12-29-android-pixel-stop/before.json) | [修复版](evidence/2026-12-29-android-pixel-stop/fixed.json) |
+| --- | --- | --- |
+| 停止前进度 | 1119 ms | 1066 ms |
+| Flutter 在输出清空后销毁组件 | 1 次 | 1 次 |
+| 原生收到迟到解绑 | 1 次 | 0 次 |
+| 原生移除登记 | 1 次 | 1 次 |
+| session.stale | 1 次 | 0 次 |
+| 停止命令耗时 | 71 ms | 105 ms |
+| 返回后再次确认空闲 | 1258 ms 后 | 1257 ms 后 |
+
+原实现清空 Dart 输出后仍将旧组件的解绑发给原生。当时注册记录还在，解绑未通过当前视图校验，随后才移除记录。两包公开状态均无播放错误，所以仅检查 stop 成功无法发现这条诊断。以上为单次对照，不能据此判断停止性能变化或推断历史上所有同名诊断的来源。
+
+`AndroidDrmChannel.detach` 现在只为仍归当前组件持有的输出身份和 viewId 发送解绑，并在等待回包之前同步清除挂载及首帧确认。原生身份校验、错误映射和日志未改。两包的 classes.dex 摘要相同，测试副本仅增加[原生登记标记](evidence/2026-12-29-android-pixel-stop/registry.diff)和[组件销毁标记](evidence/2026-12-29-android-pixel-stop/unmount.diff)。测试结束后均确认卸载及转发清空。未采集画面、请求体或许可。
+
+新增 5 条 Dart 单测在旧版均失败，修复后均通过。覆盖停止后销毁及旧身份挂载拒绝、切源复用 viewId、同一输出重新挂载、重复解绑和挂载回包迟到。格式检查、定向静态分析通过。只覆盖停止时的诊断，REG-DIAG 仍需完整日志脱敏和轮换错误关联。
+
+[构建与测试记录](evidence/2026-12-29-android-pixel-stop/builds.json) · [测试入口差异](evidence/2026-12-29-android-pixel-stop/stop.diff) · [观察脚本](evidence/2026-12-29-android-pixel-stop/observe.py)
+
+候选 `b4a4ddcd` 相对 `3ba46e2f` 仅变更 Android 插件的 `android_drm.dart`。构建记录 SHA-256 为 `8e1df6ac9a1fea518382fda0a83de818832d9db4c34b36eabee0d963479eb41d`。
+
+```sh
+python3 -B docs/superpowers/reports/evidence/2026-12-29-android-pixel-stop/verify.py
+```

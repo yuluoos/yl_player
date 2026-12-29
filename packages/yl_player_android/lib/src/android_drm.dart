@@ -270,13 +270,13 @@ final class AndroidDrmChannel implements AndroidDrmFlutterApi {
   }
 
   Future<void> detach(YlProtectedVideoSurface value, int viewId) async {
-    if (value == surface && _viewId == viewId) {
-      _attachAttempt = null;
-      _viewId = null;
-      _ackRevision = null;
-      _frameRevision = null;
-    }
-    if (_closed) return;
+    // Flutter can dispose the old widget after stop or replacement has
+    // retired its native binding. Only the current view owns a detach.
+    if (_closed || value != surface || viewId != _viewId) return;
+    _attachAttempt = null;
+    _viewId = null;
+    _ackRevision = null;
+    _frameRevision = null;
     final ack = await _host.detachProtectedView(
       AndroidProtectedViewCommand(surface: _wire(value), viewId: viewId),
     );
