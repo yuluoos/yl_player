@@ -1064,10 +1064,10 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
   }
 
   #if os(iOS)
-  private func canPaceHighVideo(size: CGSize) -> Bool {
+  private func automaticHighVideo(size: CGSize) -> Bool {
     desiredRate > 1 && desiredRate <= 1.5 && configuration.positionEventIntervalMs <= 250 &&
       qualityConstraint == .unconstrained && videoSelection.fixedTrackId == nil &&
-      hlsResourceLoader?.refillVideoSize == size && hlsResourceLoader?.canPaceHighVideo == true
+      hlsResourceLoader?.refillVideoSize == size
   }
   #endif
 
@@ -1079,7 +1079,7 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
     // An interrupted high rendition can otherwise be requested repeatedly
     // across a switch. Let AVPlayer pick freely again once the loss expires.
     let peak = YlAvPlayerStatePolicy.hlsRecoveryPeak(rate: desiredRate, minimum: minimum,
-      lastLoss: loader.lastVodLossTime, now: ProcessInfo.processInfo.systemUptime)
+      lastLoss: loader.lossForPeak, now: ProcessInfo.processInfo.systemUptime)
     if item.preferredPeakBitRate != peak { item.preferredPeakBitRate = peak }
     return peak > 0
   }
@@ -1117,20 +1117,29 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
           let ahead = !measureAhead ? 0 : YlDashAutoRecoveryPolicy.contiguousAhead(position: item.currentTime().seconds,
             ranges: item.loadedTimeRanges.map { ($0.timeRangeValue.start.seconds, CMTimeRangeGetEnd($0.timeRangeValue).seconds) })
           #if os(iOS)
-          let highWithAudio = checkAhead && (publishedHighFrame || canPaceHighVideo(size: item.presentationSize))
+          // A second loss can arrive while refill pacing is disabled.
+          // Keep tracking the displayed rendition and its playable reserve.
+          let displayingHigh = checkAhead && (publishedHighFrame || automaticHighVideo(size: item.presentationSize))
+          let highWithAudio = displayingHigh && hlsResourceLoader?.canPaceHighVideo == true
+          // Keep the recovery target through the first refill after
+          // the suffix. Dropping to the minimum as soon as the GET
+          // reopens can stall the next high read for several seconds.
+          let recoveringHigh = displayingHigh && limitAudio && !recovering &&
+            hlsResourceLoader?.recoveringHigh == true
           let protectWindow = highWithAudio && hlsResourceLoader?.needsHighHeadroom == true
           let slowHighRead = checkAhead &&
-            hlsResourceLoader?.noteHighReserve(seconds: highWithAudio ? ahead / Double(desiredRate) : 0) == true
+            hlsResourceLoader?.noteHighReserve(seconds: displayingHigh ? ahead / Double(desiredRate) : 0) == true
           // An audio retry can outlive the video recovery window. Report
           // playable time independently, without changing the refill target.
           if checkAhead, let loader = hlsResourceLoader, loader.hasAlternateAudio {
             loader.noteAudioReserve(seconds: automaticAudio ? ahead / Double(desiredRate) : 0)
           }
           #else
-          let highWithAudio = false, slowHighRead = false, protectWindow = false
+          let highWithAudio = false, slowHighRead = false, protectWindow = false, recoveringHigh = false
           #endif
           target = YlAvPlayerStatePolicy.hlsRefillTarget(high: target, minimum: policy.preferredForwardBufferDuration,
-            current: item.preferredForwardBufferDuration, ahead: ahead, recovering: recovering, limitAlternateAudio: limitAudio,
+            current: item.preferredForwardBufferDuration, ahead: ahead, recovering: recovering || recoveringHigh,
+            limitAlternateAudio: limitAudio && !recoveringHigh,
             highWithAudio: highWithAudio, slowHighRead: slowHighRead, readWindow: protectWindow ? readWindow : 0)
         }
         if firstFrameSent, !recovering, hlsResourceLoader?.recoveryPeak != nil,
@@ -1622,7 +1631,7 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
     if geometryChanged, firstFrameSent, active, playRequested, pendingUserSeek == nil,
        pendingRuntimeResume == nil, player.timeControlStatus == .playing, isAdaptiveHls,
        let item = player.currentItem, let size = frameGeometry?.encodedSize,
-       canPaceHighVideo(size: size) {
+       automaticHighVideo(size: size), hlsResourceLoader?.canPaceHighVideo == true {
       updateForwardBuffer(item, checkAhead: true, publishedHighFrame: true)
     }
     #endif

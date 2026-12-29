@@ -230,6 +230,7 @@ final class YlHlsResourceLoader: NSObject, AVAssetResourceLoaderDelegate {
   // Keep the high size after the first variant request clears the
   // opening hint. The refill policy follows the displayed picture.
   private var refillVideo: (url: URL, size: CGSize, low: URL)?
+  var recoveringHigh: Bool { mediaProxy.recoveringHigh }
   var refillVideoSize: CGSize? { stateLock.withLock { refillVideo?.size } }
   var canPaceHighVideo: Bool {
     mediaProxy.canPaceHighVideo(at: ProcessInfo.processInfo.systemUptime)
@@ -253,6 +254,13 @@ final class YlHlsResourceLoader: NSObject, AVAssetResourceLoaderDelegate {
   // Set only while staging the asset, before AVPlayer can read its master.
   var prefersFirstVariant = false
   var recoveryPeak: Double? { stateLock.withLock { lowestVideoPeak } }
+  var lossForPeak: TimeInterval? {
+    #if os(iOS)
+    return mediaProxy.lossForPeak
+    #else
+    return mediaProxy.lastVodLossTime
+    #endif
+  }
   var lastVodLossTime: TimeInterval? { mediaProxy.lastVodLossTime }
   var upstreamFailure: NativePlayerError? { upstreamDiagnostics.latestFailure }
   let trafficScope: YlManagedBufferScope?

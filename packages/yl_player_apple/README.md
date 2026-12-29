@@ -250,9 +250,11 @@ This opt-in applies to the iOS proxy for clear HLS VOD without request headers
 or credentials. It covers same-origin, unredirected full MP4 segment reads
 (`.m4s`) without ETag or Last-Modified. The proxy streams the initial response
 and can retain one incomplete segment per track within the memory budget.
-The video limit is 64 KiB for up to six seconds after interruption. Alternate
-audio has a separate limit of 16 KiB for up to eight seconds because AVPlayer
-can reopen audio later during a switch.
+The video limit is 64 KiB, or 128 KiB for a recognized high rendition, for
+up to six seconds after interruption. Alternate audio has a separate limit
+of 16 KiB for up to eight seconds because AVPlayer can reopen audio later
+during a switch. When AVPlayer abandons a high read, even after a retry,
+a full read of a different video segment releases the abandoned prefix.
 
 The proxy normally requests the missing bytes when the player reopens the
 same segment for a full read. On compatible small two-rendition AVC playlists
@@ -266,6 +268,16 @@ Client offsets take precedence. The server must advertise byte ranges
 and return an exact 206 suffix with its length. A full 200 response cannot
 be appended to a published prefix. Completed responses are never cached
 by this mechanism.
+
+During automatic playback on the two-rendition playlists described below,
+the player can leave bitrate selection to AVPlayer after a partial high
+read if the proxy has the matching immutable prefix. The current high
+picture must have enough continuous buffer at playback speed for two
+configured backoffs plus 2.5 seconds. The estimate must be less than
+600 ms old. The interruption still counts for playlist and media retries.
+This also applies to a second loss while normal prefetch pacing is suspended.
+While the high picture is still displayed, reopening the segment keeps
+the recovery buffer target for the rest of the six-second recovery window.
 
 ## iOS HLS alternate audio retries
 
@@ -319,8 +331,9 @@ over the next same-origin high-rendition `.m4s` read. The next read must
 arrive within 300 ms while audio is active or finished less than 250 ms
 ago, with at least six seconds of continuous playback at the current
 speed. This gives the next audio request a chance to arrive in the same
-position update. The proxy waits at most one second, subject to the
-network policy. Every 50 ms it checks for ongoing audio or an audio
+position update. The proxy waits at most 250 ms for immutable video
+and one second otherwise, subject to the network policy. Every 50 ms
+it checks for ongoing audio or an audio
 completion in the last 100 ms. It releases video when audio clears, the
 reserve falls to five seconds, the sample expires, another reader joins
 or video recovery begins. Startup, low-rendition requests and byte-range
@@ -340,3 +353,13 @@ headers suspends this pacing for 12 seconds. Once that window has
 elapsed and no video retry is in progress, subsequent high-rendition
 reads can yield to audio again. The proxy retains the interruption
 history for range recovery. A new interruption starts a new window.
+
+During recovery a slow immutable high video response can instead defer
+one new audio request by up to 1.25 seconds. The proxy checks for recent
+video progress even after an initial attempt failed before headers.
+It normally reserves two seconds of playable media and can use a
+one-second floor once a fresh full audio `.m4s` GET completes during this read.
+After that refill, if at least six seconds of playable media remain, the
+next audio wait is capped at 250 ms to avoid holding up the audio tail.
+A stale buffer sample, 250 ms without video bytes, or termination of
+the video read releases audio at the next check.

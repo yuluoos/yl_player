@@ -1098,7 +1098,140 @@ final class YlDashResourceLoaderTests: XCTestCase {
     try await checkAbandonedHighRead(switchToLow: true)
   }
 
-  private func checkAbandonedHighRead(switchToLow: Bool) async throws {
+  func testVodRetiredHighRetryLeavesRoomForLowSuffix() async throws {
+    try await checkAbandonedHighRead(switchToLow: true, afterRetry: true)
+  }
+
+  func testVodHighReopenRequiresFreshReserveBeyondTwoBackoffs() {
+    func eligible(_ seconds: Double, age: Double = 0, retries: Int = 3, base: Int = 500) -> Bool {
+      YlHlsMediaProxy.canReopenHigh(configuration: .init(map: ["maxRetries": retries, "baseRetryDelayMs": base]),
+                                   reserve: seconds, age: age)
+    }
+    XCTAssertTrue(eligible(4.25, age: 0.25))
+    XCTAssertFalse(eligible(4.24, age: 0.25))
+    XCTAssertFalse(eligible(8, age: 0.6))
+    XCTAssertFalse(eligible(8, age: -0.01))
+    XCTAssertFalse(eligible(.infinity))
+    XCTAssertFalse(eligible(8, retries: 1))
+    XCTAssertFalse(eligible(5, base: 1000))
+    XCTAssertTrue(eligible(5.5, base: 1000))
+  }
+
+  func testVodHighReopenKeepsTransportLossSeparateFromBitrateAdvice() async throws {
+    let origin = URL(string: "https://example.test/")!
+    let body = Data(repeating: 0x24, count: 8192)
+    let lock = NSLock()
+    var held: DashLoaderProtocol?
+    let config = DashLoaderProtocol.configuration { task in
+      if let range = task.request.value(forHTTPHeaderField: "Range") {
+        XCTAssertEqual(range, "bytes=4096-8191")
+        task.respond(Data(body.suffix(4096)), status: 206, headers: ["Content-Length": "4096",
+          "Content-Range": "bytes 4096-8191/8192", "Content-Type": "video/mp4"])
+      } else {
+        lock.withLock { held = task }
+        task.respond(body.prefix(4096), headers: ["Content-Length": "8192", "Content-Type": "video/mp4",
+          "Accept-Ranges": "bytes", "Cache-Control": "no-store"], finish: false)
+      }
+    }
+    // Two backoffs alone exceed the original GET's continuation budget.
+    let proxy = try YlHlsMediaProxy(originURL: origin, headers: [:],
+      configuration: .init(map: ["baseRetryDelayMs": 1000]), resumeVod: true,
+      immutableVideoOrigins: [origin.absoluteString],
+      sessionFactory: { _, delegate, queue in URLSession(configuration: config, delegate: delegate, delegateQueue: queue) })
+    defer { proxy.cancelAll() }
+    let client = URLSession(configuration: .ephemeral)
+    defer { client.invalidateAndCancel() }
+    for (index, reserve) in [9.0, 6.0, 2.0].enumerated() {
+      let url = try proxy.proxyURL(for: origin.appendingPathComponent("video-\(index).m4s"), highVideo: true)
+      let (stream, _) = try await client.bytes(from: url)
+      var iterator = stream.makeAsyncIterator()
+      let first = try await iterator.next()
+      XCTAssertEqual(first, body.first)
+      let task = try XCTUnwrap(lock.withLock { held })
+      proxy.noteHighReserve(seconds: reserve)
+      task.client?.urlProtocol(task, didFailWithError: URLError(.networkConnectionLost))
+      do {
+        while try await iterator.next() != nil {}
+        XCTFail("The original response must end with a transport error")
+      } catch {
+        XCTAssertEqual((error as NSError).domain, NSURLErrorDomain)
+      }
+      let loss = try XCTUnwrap(proxy.lastVodLossTime)
+      XCTAssertEqual(proxy.lastVideoLoss(for: origin), loss)
+      XCTAssertFalse(proxy.canPaceHighVideo(at: loss))
+      XCTAssertEqual(proxy.lossForPeak, index == 2 ? loss : nil)
+      XCTAssertEqual(proxy.recoveringHigh, index != 2)
+      let (reopened, _) = try await client.data(from: url)
+      XCTAssertEqual(proxy.recoveringHigh, index != 2)
+      XCTAssertEqual(reopened, body)
+    }
+    XCTAssertEqual(DashLoaderProtocol.captured.count, 6)
+  }
+
+  func testVodAudioRefillOnlyRelaxesTheRecoveryFloor() {
+    func wait(_ reserve: Double, refilled: Bool = true, recovering: Bool = true) -> TimeInterval {
+      YlHlsMediaProxy.audioYield(configuration: .init(map: [:]), reserve: reserve,
+                                 age: 0, recovering: recovering, refilled: refilled)
+    }
+    XCTAssertEqual(wait(6, refilled: false), 1.25)
+    XCTAssertEqual(wait(6), 0.25)
+    XCTAssertEqual(wait(2, refilled: false), 0)
+    XCTAssertEqual(wait(2), 1)
+    XCTAssertEqual(wait(1.5), 0.5)
+    XCTAssertEqual(wait(1.49), 0)
+    XCTAssertEqual(wait(2, recovering: false), 0)
+    XCTAssertEqual(wait(6, recovering: false), 1)
+  }
+
+  func testVodHighBodyAfterHeaderlessLossOnlyPacesAudioWhileProgressing() async throws {
+    let origin = URL(string: "https://example.test/")!
+    let lock = NSLock()
+    var held: DashLoaderProtocol?
+    let config = DashLoaderProtocol.configuration { task in
+      if DashLoaderProtocol.captured.count == 1 {
+        task.client?.urlProtocol(task, didFailWithError: URLError(.networkConnectionLost))
+      } else if task.request.url?.lastPathComponent == "video.m4s" {
+        lock.withLock { held = task }
+        task.respond(Data([1]), headers: ["Content-Length": "3", "Content-Type": "video/mp4",
+          "Accept-Ranges": "bytes", "Cache-Control": "no-store"], finish: false)
+      } else {
+        task.respond(Data([4]), headers: ["Content-Length": "1", "Content-Type": "video/mp4"])
+      }
+    }
+    let proxy = try YlHlsMediaProxy(originURL: origin, headers: [:],
+      configuration: .init(map: ["baseRetryDelayMs": 100]), resumeVod: true,
+      immutableVideoOrigins: [origin.absoluteString],
+      sessionFactory: { _, delegate, queue in URLSession(configuration: config, delegate: delegate, delegateQueue: queue) })
+    defer { proxy.cancelAll() }
+    let client = URLSession(configuration: .ephemeral)
+    defer { client.invalidateAndCancel() }
+    let video = try proxy.proxyURL(for: origin.appendingPathComponent("video.m4s"), highVideo: true)
+    let audio = try proxy.proxyURL(for: origin.appendingPathComponent("audio.m4s"), alternateAudio: true)
+    let (stream, _) = try await client.bytes(from: video)
+    var iterator = stream.makeAsyncIterator()
+    let first = try await iterator.next()
+    XCTAssertEqual(first, 1)
+    XCTAssertNotNil(proxy.videoRecoveryTime(for: origin))
+    XCTAssertNil(proxy.lossForPeak)
+    let task = try XCTUnwrap(lock.withLock { held })
+    try await Task.sleep(nanoseconds: 550_000_000)
+    task.client?.urlProtocol(task, didLoad: Data([2]))
+    let next = try await iterator.next()
+    XCTAssertEqual(next, 2)
+    proxy.noteAudioReserve(seconds: 5)
+    // The video stays open and stops making progress. Audio must
+    // get through without waiting for the video to finish.
+    let (sound, _) = try await client.data(from: audio)
+    XCTAssertEqual(sound, Data([4]))
+    XCTAssertEqual(proxy.diagnosticSnapshot["audioYields"], 1)
+    task.client?.urlProtocol(task, didLoad: Data([3]))
+    task.client?.urlProtocolDidFinishLoading(task)
+    let last = try await iterator.next()
+    XCTAssertEqual(last, 3)
+    XCTAssertEqual(DashLoaderProtocol.captured.count, 3)
+  }
+
+  private func checkAbandonedHighRead(switchToLow: Bool, afterRetry: Bool = false) async throws {
     let origin = URL(string: "https://example.test/")!
     let scope = try YlManagedBufferLedger(maxBytes: 1024 * 1024).makeScope(maxBytes: nil)
     let data = Data((0..<65536).map { UInt8(truncatingIfNeeded: $0 / 239) })
@@ -1107,9 +1240,17 @@ final class YlDashResourceLoaderTests: XCTestCase {
     let lock = NSLock()
     var held: DashLoaderProtocol?
     let config = DashLoaderProtocol.configuration { task in
-      if DashLoaderProtocol.captured.count == 1 {
+      let count = DashLoaderProtocol.captured.count
+      if afterRetry && count == 1 {
+        task.client?.urlProtocol(task, didFailWithError: URLError(.networkConnectionLost))
+      } else if count == (afterRetry ? 2 : 1) {
         lock.withLock { held = task }
         task.respond(data.prefix(4096), headers: headers, finish: false)
+      } else if afterRetry && count == 3 {
+        task.respond(data.prefix(4096), headers: headers, finish: false)
+        DispatchQueue.global().asyncAfter(deadline: .now() + 0.05) {
+          task.client?.urlProtocol(task, didFailWithError: URLError(.networkConnectionLost))
+        }
       } else if let range = task.request.value(forHTTPHeaderField: "Range"),
                 let start = Int(range.dropFirst(6).prefix(while: { $0.isNumber })), (4096..<65536).contains(start) {
         task.respond(Data(data.dropFirst(start)), status: 206, headers: [
@@ -1119,7 +1260,7 @@ final class YlDashResourceLoaderTests: XCTestCase {
         task.respond(data, headers: headers)
       }
     }
-    let proxy = try YlHlsMediaProxy(originURL: origin, headers: [:], configuration: .init(map: [:]),
+    let proxy = try YlHlsMediaProxy(originURL: origin, headers: [:], configuration: .init(map: ["baseRetryDelayMs": 20]),
       trafficScope: scope, resumeVod: true, immutableVideoOrigins: [origin.absoluteString],
       sessionFactory: { _, delegate, queue in URLSession(configuration: config, delegate: delegate, delegateQueue: queue) })
     defer { proxy.cancelAll() }
@@ -1147,6 +1288,21 @@ final class YlDashResourceLoaderTests: XCTestCase {
     XCTAssertEqual(scope.ledger.snapshot.currentBytes, 65536)
     let offset = try XCTUnwrap(scope.networkBytesReceived)
     XCTAssertTrue((4096..<65536).contains(offset))
+    if afterRetry {
+      // The high GET had no headers until its retry. After switching,
+      // another interruption must resume the low segment, not restart it.
+      do {
+        _ = try await URLSession.shared.data(from: low)
+        XCTFail("The interrupted low response should close during video recovery")
+      } catch {}
+      XCTAssertEqual(scope.networkBytesReceived, offset + 4096)
+      XCTAssertEqual(DashLoaderProtocol.captured.count, 3)
+      let (body, _) = try await URLSession.shared.data(from: low)
+      XCTAssertEqual(body, data)
+      XCTAssertEqual(DashLoaderProtocol.captured.last?.value(forHTTPHeaderField: "Range"), "bytes=4096-65535")
+      XCTAssertEqual(scope.networkBytesReceived, offset + 65536)
+      return
+    }
     if switchToLow {
       _ = try await URLSession.shared.data(from: low)
       XCTAssertNil(DashLoaderProtocol.captured.last?.value(forHTTPHeaderField: "Range"))
