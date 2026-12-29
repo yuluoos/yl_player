@@ -25,11 +25,17 @@ internal class YlProtectedViewRegistry(
     suspend fun acknowledge(command: AndroidProtectedViewCommand): AndroidProtectedViewAck {
         checkMain()
         val binding = records[command.surface.identity()] ?: throw YlBoundaryException(YlFailureKind.SESSION_STALE)
-        if (binding.claim?.viewId?.toLong() != command.viewId) throw YlBoundaryException(YlFailureKind.SESSION_STALE)
+        val claim = binding.claim?.takeIf { it.viewId.toLong() == command.viewId }
+            ?: throw YlBoundaryException(YlFailureKind.SESSION_STALE)
         val output = try { withTimeout(5000) { binding.ackFlow.first { it != null }!! } }
-        catch (_: TimeoutCancellationException) { throw YlBoundaryException(YlFailureKind.DRM_PROTECTION_INSUFFICIENT) }
-        if (binding.retired || binding.claim?.viewId?.toLong() != command.viewId || output != binding.outputIdentity)
+        catch (_: TimeoutCancellationException) {
+            if (binding.claim !== claim) throw YlBoundaryException(YlFailureKind.SESSION_STALE)
+            claim.dispose() // A late display negotiation must not attach after a failed ACK.
+            throw YlBoundaryException(YlFailureKind.DRM_PROTECTION_INSUFFICIENT)
+        }
+        if (binding.retired || binding.claim !== claim || output != binding.outputIdentity)
             throw YlBoundaryException(YlFailureKind.SESSION_STALE)
+        claim.published = true
         return AndroidProtectedViewAck(command.surface, command.viewId, output.generation, true)
     }
     fun detachView(command: AndroidProtectedViewCommand): AndroidProtectedViewAck {
@@ -107,7 +113,10 @@ internal class YlProtectedViewRegistry(
                 }
             } }
         }
-        internal fun detachBorrowedSurface() {
+        internal fun protectionLost() {
+            failure(YlFailureKind.DRM_PROTECTION_INSUFFICIENT)
+        }
+        internal fun detachBorrowedSurface(): Boolean {
             checkMain(); ++revision; acknowledged = null; pendingFrame = null
             claim?.onHidden?.invoke()
             // Do not acquire serial: an attach may be awaiting its main-thread continuation.
@@ -117,7 +126,9 @@ internal class YlProtectedViewRegistry(
             catch (error: Exception) {
                 enabled = false
                 failure((error as? YlBoundaryException)?.kind ?: YlFailureKind.DRM_PROTECTION_INSUFFICIENT)
+                return false
             }
+            return true
         }
         fun frame(output: YlOutputIdentity, accepted: () -> Unit = {}) {
             checkMain()
@@ -147,14 +158,33 @@ internal class YlProtectedViewRegistry(
         private var surface: Surface? = null
         private var disposed = false
         private var hasSurface = false
+        internal var published = false
+        fun updateDisplay(surface: Surface, supported: Boolean) {
+            checkMain(); if (disposed || record.retired || record.claim !== this) return
+            if (supported) {
+                if (!hasSurface) available(surface)
+                return
+            }
+            // External displays may acquire both flags only after negotiation.
+            // Before the first ACK stay covered within its existing deadline.
+            val detached = releaseHolder()
+            if (published && !disposed) {
+                dispose()
+                if (detached) record.protectionLost()
+            }
+        }
         fun available(surface: Surface) {
             checkMain(); if (disposed || record.retired || record.claim !== this) return
             hasSurface = true; this.surface = surface
             if (record.enabled) record.change(surface)
         }
         fun destroyed() {
-            checkMain(); if (disposed || !hasSurface) return
-            hasSurface = false; surface = null; record.detachBorrowedSurface()
+            checkMain(); releaseHolder()
+        }
+        private fun releaseHolder(): Boolean {
+            if (disposed || !hasSurface) return true
+            hasSurface = false; surface = null
+            return record.detachBorrowedSurface()
         }
         internal fun rebind() { surface?.let(::available) }
         internal fun invalidate() { onHidden?.invoke(); disposed = true; onFrame = null; onHidden = null; onGeometry = null; hasSurface = false; surface = null }

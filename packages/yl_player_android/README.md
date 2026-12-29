@@ -158,7 +158,13 @@ The schema5 Widevine DASH route consumes `YlWidevineDrm` explicitly. Protected
 playback requires API29+ for hardware codec evidence, system Widevine/L1,
 secure output and usable keys. It uses a secure native SurfaceView with explicit
 hybrid composition; it cannot fall back to FFmpeg, software video or a texture.
-The current protected view supports contain/center layout. License POST runs
+The protected view supports contain/center layout. It checks the display hosting
+the view for both secure output and protected buffer support. The initial
+attachment can wait up to five seconds for both flags. Losing either flag after
+acknowledgement hides the video and detaches the holder. The
+[Pixel virtual display test](../../docs/superpowers/reports/2026-12-29-android-pixel-display.md)
+covers rejection. Physical HDCP negotiation still requires a qualified chain.
+License POST runs
 through the controller's separate bounded Dart client; credentials are not
 copied to native media requests. Upgrade Dart/native packages together and
 rebuild the app. A Pixel 6 Pro played CENC and CBCS test video through its secure

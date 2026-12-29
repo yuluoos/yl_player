@@ -2,6 +2,8 @@ package dev.ylplayer.yl_player_android
 
 import android.content.Context
 import android.graphics.Color
+import android.hardware.display.DisplayManager
+import android.view.Display
 import android.view.SurfaceHolder
 import android.view.SurfaceView
 import android.view.View
@@ -41,10 +43,33 @@ internal class YlProtectedViewFactory(private var registry: YlProtectedViewRegis
         claim.onGeometry = ::resize
         claim.onHidden = { cover.visibility = View.VISIBLE }
         claim.onFrame = { cover.visibility = View.INVISIBLE }
-        val callback = object : SurfaceHolder.Callback {
-            override fun surfaceCreated(holder: SurfaceHolder) { claim.available(holder.surface) }
-            override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) {}
-            override fun surfaceDestroyed(holder: SurfaceHolder) { claim.destroyed() }
+        val callback = object : SurfaceHolder.Callback, DisplayManager.DisplayListener {
+            private var displays: DisplayManager? = null
+            private fun refresh() {
+                if (displays == null) return
+                // Check the holder's display, which can differ from the default display.
+                val display = surface.display
+                val required = Display.FLAG_SECURE or Display.FLAG_SUPPORTS_PROTECTED_BUFFERS
+                val supported = display != null && display.isValid && display.flags and required == required
+                claim.updateDisplay(surface.holder.surface, supported)
+            }
+            override fun surfaceCreated(holder: SurfaceHolder) {
+                displays = context.getSystemService(DisplayManager::class.java)
+                displays?.registerDisplayListener(this, null)
+                refresh()
+            }
+            override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) = refresh()
+            override fun surfaceDestroyed(holder: SurfaceHolder) {
+                stopListening()
+                claim.destroyed()
+            }
+            override fun onDisplayAdded(id: Int) = refresh()
+            override fun onDisplayChanged(id: Int) = refresh()
+            override fun onDisplayRemoved(id: Int) = refresh()
+            fun stopListening() {
+                displays?.unregisterDisplayListener(this)
+                displays = null
+            }
         }
         surface.holder.addCallback(callback)
         return object : PlatformView {
@@ -54,6 +79,7 @@ internal class YlProtectedViewFactory(private var registry: YlProtectedViewRegis
                 if (disposed) return
                 disposed = true
                 root.removeOnLayoutChangeListener(layout)
+                callback.stopListening()
                 surface.holder.removeCallback(callback)
                 claim.dispose() // Holder owns its Surface; never call Surface.release().
             }

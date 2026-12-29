@@ -1,0 +1,99 @@
+package dev.ylplayer.yl_player_android
+
+import android.app.Activity
+import android.app.Presentation
+import android.graphics.SurfaceTexture
+import android.hardware.display.DisplayManager
+import android.os.Bundle
+import android.os.SystemClock
+import android.util.Log
+import android.view.Display
+import android.view.Surface
+import android.widget.FrameLayout
+import dev.ylplayer.yl_player_android.pigeon.AndroidProtectedViewCommand
+import kotlinx.coroutines.*
+
+class DisplayProbe : Activity() {
+    private val owner = MainScope()
+    private val registry = YlProtectedViewRegistry()
+    private val factory = YlProtectedViewFactory(registry)
+
+    override fun onCreate(saved: Bundle?) {
+        super.onCreate(saved)
+        val root = FrameLayout(this)
+        setContentView(root)
+        root.post {
+            owner.launch {
+                try {
+                    val sink = SurfaceTexture(false)
+                    val target = Surface(sink)
+                    try {
+                        val manager = getSystemService(DisplayManager::class.java)
+                        val output = checkNotNull(manager.createVirtualDisplay(
+                            "LocalProbe", 640, 360, 160, target,
+                            DisplayManager.VIRTUAL_DISPLAY_FLAG_OWN_CONTENT_ONLY or
+                                DisplayManager.VIRTUAL_DISPLAY_FLAG_PRESENTATION
+                        ))
+                        try {
+                            val second = Presentation(this@DisplayProbe, output.display)
+                            val container = FrameLayout(second.context)
+                            second.setContentView(container)
+                            second.show()
+                            try { checkRoute(1, container) } finally { second.dismiss() }
+                        } finally { output.release() }
+                    } finally { target.release(); sink.release() }
+                    checkRoute(2, root)
+                    Log.i("YlDisplayProbe", "DONE")
+                } catch (e: Exception) {
+                    Log.e("YlDisplayProbe", "ERROR " + e.javaClass.simpleName)
+                } finally { registry.detach() }
+            }
+        }
+    }
+
+    private suspend fun checkRoute(index: Int, root: FrameLayout) {
+        val id = registry.nextIdentity(1, "local$index")
+        var attaches = 0
+        var detaches = 0
+        var failures = 0
+        var correctKind = false
+        val binding = registry.register(id, object : YlProtectedOutputPort {
+            override suspend fun attach(surface: Surface, identity: YlOutputIdentity, isCurrent: () -> Boolean) {
+                check(surface.isValid && isCurrent())
+                attaches++
+            }
+            override suspend fun park() {}
+            override fun detachBeforeDestroy() { detaches++ }
+        }) { failures++; correctKind = it == YlFailureKind.DRM_PROTECTION_INSUFFICIENT }
+        binding.commit()
+        val view = factory.create(root.context, index, mapOf("playerId" to id.playerId, "surfaceId" to id.surfaceId,
+            "sessionId" to id.sessionId, "generation" to id.generation))
+        root.addView(view.view, FrameLayout.LayoutParams(-1, -1))
+        try {
+            val start = SystemClock.elapsedRealtime()
+            val result = try {
+                registry.acknowledge(AndroidProtectedViewCommand(id.wire(), index.toLong()))
+                "ack"
+            } catch (e: YlBoundaryException) {
+                if (e.kind == YlFailureKind.DRM_PROTECTION_INSUFFICIENT) "rejected" else "other"
+            }
+            val elapsed = SystemClock.elapsedRealtime() - start
+            delay(200)
+            val display = checkNotNull(view.view?.display)
+            val secure = display.flags and Display.FLAG_SECURE != 0
+            val buffers = display.flags and Display.FLAG_SUPPORTS_PROTECTED_BUFFERS != 0
+            root.removeView(view.view)
+            Log.i("YlDisplayProbe", "case=$index internal=${display.displayId == Display.DEFAULT_DISPLAY} " +
+                "secure=$secure buffers=$buffers result=$result elapsed=$elapsed attaches=$attaches " +
+                "detaches=$detaches failures=$failures correctKind=$correctKind")
+        } finally {
+            view.dispose()
+            binding.retire()
+        }
+    }
+
+    override fun onDestroy() {
+        owner.cancel()
+        super.onDestroy()
+    }
+}

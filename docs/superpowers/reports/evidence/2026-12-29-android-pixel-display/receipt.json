@@ -1,0 +1,38 @@
+{
+  "base": "f8465c851a2d0a801f58a1bb4c5ed73654a7c659",
+  "device": "Pixel 6 Pro, Android 16 API 36",
+  "build": "arm64 Release, debug signature",
+  "package": "dev.ylplayer.acceptance.displayprobe",
+  "probe": "real SurfaceView + DisplayManager, counting port without Media3 or protected media",
+  "pluginFiles": 162,
+  "changed": {
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlProtectedViewFactory.kt": {
+      "before": "957514685a9fc15c3a46cc35fe0cb92ac9934907261b3304ab2dbf14fb467b97",
+      "after": "ead5064e3cf2220ea2f6a6c1990bea5b3de8b1415c616cf63d11e13eeb989f13"
+    },
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlProtectedViewRegistry.kt": {
+      "before": "1a5babde9c63c40895bbb2ba15e1b2fa63f2d990839f8f9401d1df06a2d6b1e2",
+      "after": "36eed04761589981d8f3f4d4be29c0ceb461d3b4cd60a34c3156ab61b4df65e1"
+    }
+  },
+  "jvm": {
+    "path": "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlProtectedDisplayTest.kt",
+    "sha256": "c17bdfb93890f53ba2684b8955aea413bacc65f8dec1e4c01d5e838818cdebbb",
+    "passed": [
+      "unqualified display times out and cannot attach on a late signal()",
+      "loss during worker attach fences old revision until protection returns()",
+      "display negotiation needs both flags and revocation hides and detaches once()",
+      "display removal while suspended prevents a resume from using the old holder()",
+      "old timeout cannot dispose a replacement with the same view id()"
+    ]
+  },
+  "apk": {
+    "before": "c62ab2bebdf2d54dc0a742e46f7edfac2ded15025262fb45b8c04963fbb012e0",
+    "after": "a04763b8dc5bca2d7734561e1e2cd14071e7d270158259f2988f55a580338bfe"
+  },
+  "observations": {
+    "before.txt": "243c28eee04a6dacb5cf41dc263bd0de831b78b68f4cd0a9ca77362cb61833fd",
+    "after.txt": "9e145ca33b1d56a56c40593d743cdc54d370a2cee97ebc0834a1d002cb3cc15f",
+    "DisplayProbe.kt.template": "ec9e5491166c189a69b420e29ea04c0f061f7807b8a78d39da773762fd57cad4"
+  }
+}
