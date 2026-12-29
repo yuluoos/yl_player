@@ -118,6 +118,7 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
     var lastHighByte: TimeInterval?
     var recoveringHighStarted: TimeInterval?
     var audioRefilled = false
+    var handedOffTail = false
 
     var canAwaitLowVideoReader: Bool {
       guard lowVideo, attempts == 2, readers.count == 1, canJoin else { return false }
@@ -284,6 +285,48 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
   }
   private var interrupted: [Track: (prefix: FragmentPrefix, deadline: TimeInterval, disposable: Bool)] = [:]
 
+  // AVPlayer can replace its reader at the two-second mark even when
+  // the origin is still sending the last packets. Keep that one GET
+  // suspended across the socket change, never a completed response.
+  private var highTail: (task: URLSessionDataTask, deadline: TimeInterval)?
+
+  static func canHandOffTail(received: Int, length: Int, idle: TimeInterval) -> Bool {
+    guard length > 0, received > 0, received < length, (0..<0.25).contains(idle) else { return false }
+    return length - received <= min(length / 4, 16 * 1024)
+  }
+
+  // Called under lock only when the last reader has left.
+  private func holdHighTail(_ task: URLSessionDataTask, record: TaskRecord, now: TimeInterval) -> Bool {
+    guard highTail == nil, record.highVideo, !record.handedOffTail,
+          record.attempts == 0, !record.upstreamFinished, record.responseStarted,
+          let fragment = record.streamingPrefix?.fragment, let last = record.lastHighByte,
+          Self.canHandOffTail(received: fragment.data.count, length: fragment.length, idle: now - last)
+    else { return false }
+    let window = min(0.125, Double(configuration.readTimeoutMs) / 10_000)
+    guard window > 0 else { return false }
+    task.suspend()
+    record.handedOffTail = true
+    highTail = (task, now + window)
+    queue.asyncAfter(deadline: .now() + window) { [weak self, weak task] in
+      guard let self, let task else { return }
+      self.lock.withLock {
+        if self.highTail?.task === task { self.expireHighTail() }
+      }
+    }
+    return true
+  }
+
+  // Fall back to the existing exact suffix path. Another rendition
+  // immediately releases this disposable prefix during admission.
+  private func expireHighTail() {
+    guard let task = highTail?.task else { return }
+    highTail = nil
+    if let record = taskRecords.removeValue(forKey: task.taskIdentifier) {
+      savePrefix(record, now: ProcessInfo.processInfo.systemUptime, disposable: true)
+    }
+    task.cancel()
+  }
+
   // Called under lock before the downstream connection is closed.
   private func savePrefix(_ record: TaskRecord, now: TimeInterval, disposable: Bool = false) {
     guard let prefix = record.streamingPrefix, !prefix.fragment.data.isEmpty,
@@ -430,6 +473,26 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
   static func canYieldToHigh(elapsed: TimeInterval, lastByte: TimeInterval?, now: TimeInterval) -> Bool {
     guard let lastByte else { return false }
     return (0.5..<1.75).contains(elapsed) && (0..<0.25).contains(now - lastByte)
+  }
+
+  // After an outage, the next audio GET can consume the last of a
+  // slow video's two-second read window before the usual 500 ms check.
+  // Only advance that check for a measured, progressing immutable GET.
+  static func earlyHighYield(elapsed: TimeInterval, received: Int, length: Int,
+                             reserve: TimeInterval, age: TimeInterval) -> Bool {
+    guard (0.25..<0.5).contains(elapsed), received > 0, received < length,
+          (0..<0.6).contains(age), reserve.isFinite, reserve - age >= 6 else { return false }
+    return elapsed * Double(length) >= 1.75 * Double(received)
+  }
+
+  private func canPrioritizeHigh(_ video: TaskRecord, start: TimeInterval, now: TimeInterval) -> Bool {
+    guard !video.readers.isEmpty else { return false }
+    if Self.canYieldToHigh(elapsed: now - start, lastByte: video.lastHighByte, now: now) { return true }
+    guard video.recoveringHighStarted != nil, !video.audioRefilled, let sample = audioReserve,
+          let fragment = video.streamingPrefix?.fragment, let last = video.lastHighByte,
+          (0..<0.25).contains(now - last) else { return false }
+    return Self.earlyHighYield(elapsed: now - start, received: fragment.data.count, length: fragment.length,
+                               reserve: sample.seconds, age: now - sample.time)
   }
 
   // If a slow video GET is still making progress, give it at most
@@ -719,6 +782,7 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
       }
       #endif
       #if os(iOS)
+      highTail = nil
       interrupted.removeAll()
       #endif
       taskRecords.removeAll()
@@ -845,10 +909,24 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
       // A single in-flight GET can serve identical readers before its
       // downstream response starts, including during backoff.
       let fullRead = resumeVod && method == "GET" && (range == nil || range == "bytes=0-")
-      if fullRead, let record = taskRecords.values.first(where: {
+      var handoff: URLSessionDataTask?
+      #if os(iOS)
+      if !audio, method == "GET", let tail = highTail {
+        if fullRead, !stripped, flags?.contains(URLQueryItem(name: "high", value: "1")) == true,
+           ProcessInfo.processInfo.systemUptime < tail.deadline,
+           let record = taskRecords[tail.task.taskIdentifier], record.streamingPrefix != nil,
+           record.resourceKey == resourceKey, record.range == range {
+          handoff = tail.task
+          highTail = nil
+        } else {
+          expireHighTail()
+        }
+      }
+      #endif
+      if fullRead, let record = handoff.flatMap({ taskRecords[$0.taskIdentifier] }) ?? taskRecords.values.first(where: {
         $0.canJoin && $0.resourceKey == resourceKey && $0.range == range &&
           $0.alternateAudio == audio && $0.strippedAtAdmission == stripped
-      }), let owner = record.readers.first, let task = connectionTasks[ObjectIdentifier(owner)] {
+      }), let task = handoff ?? record.readers.first.flatMap({ connectionTasks[ObjectIdentifier($0)] }) {
         record.readers.append(connection)
         connectionTasks[ObjectIdentifier(connection)] = task
         #if os(iOS)
@@ -863,7 +941,7 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
             connection.send(content: fragment.data, completion: .contentProcessed(retainingPayloadCompletion(failed)))
           }
         }
-        if record.awaitingReader {
+        if handoff != nil || record.awaitingReader {
           record.awaitingReader = false
           task.resume()
         }
@@ -953,7 +1031,7 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
            return !other.yieldedAudio && (other.attempts == 0 || other.recoveringHighStarted != nil) &&
              !other.upstreamFinished &&
              other.responseStarted && other.httpStatus == 200 && other.redirectCount == 0 &&
-             Self.canYieldToHigh(elapsed: now - start, lastByte: other.lastHighByte, now: now)
+             canPrioritizeHigh(other, start: start, now: now)
          }) {
         let budget = audioBudget(at: now, video: slow)
         if budget > 0 {
@@ -1132,6 +1210,7 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
         record.readers.removeAll { $0 === connection }
         guard record.readers.isEmpty else { return nil }
         #if os(iOS)
+        if holdHighTail(task, record: record, now: ProcessInfo.processInfo.systemUptime) { return nil }
         // A high GET that began returning bytes after a headerless
         // retry can also lose its last reader during a switch. Its
         // speculative prefix must not exclude the next rendition.
@@ -1371,6 +1450,9 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
       guard let self, let task else { return }
       self.responseSendDidComplete(task: task, record: record, resumeTask: bodyBytes != nil)
     }
+    // A data callback already queued before suspension can still
+    // extend the prefix. Balance only that callback's backpressure.
+    if readers.isEmpty { complete(); return }
     let group = readers.count > 1 ? DispatchGroup() : nil
     for reader in readers {
       group?.enter()
@@ -1462,6 +1544,14 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
       guard let record = taskRecords[task.taskIdentifier] else { return nil }
       #if DEBUG
       record.trace?.point("upstreamComplete")
+      #endif
+      #if os(iOS)
+      if highTail?.task === task {
+        highTail = nil
+        taskRecords.removeValue(forKey: task.taskIdentifier)
+        if error != nil { savePrefix(record, now: ProcessInfo.processInfo.systemUptime, disposable: true) }
+        return nil
+      }
       #endif
       if let fragment = record.pendingFragment, error != nil || fragment.data.count != fragment.length {
         if error == nil { error = URLError(.networkConnectionLost) }

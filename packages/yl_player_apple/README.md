@@ -256,6 +256,14 @@ of 16 KiB for up to eight seconds because AVPlayer can reopen audio later
 during a switch. When AVPlayer abandons a high read, even after a retry,
 a full read of a different video segment releases the abandoned prefix.
 
+If the last reader leaves during the final quarter of an initial high
+video transfer, the proxy can suspend that GET once for up to 125 ms
+or a tenth of the read timeout, whichever is shorter. At most 16 KiB
+may remain and the last bytes must have arrived within 250 ms. An
+identical full high request during this interval can take over the
+live transfer. A different video GET ends the wait immediately. If
+the interval expires, only the existing incomplete prefix is retained.
+
 The proxy normally requests the missing bytes when the player reopens the
 same segment for a full read. On compatible small two-rendition AVC playlists
 with separate audio, an interrupted low rendition can also finish on the
@@ -357,6 +365,9 @@ history for range recovery. A new interruption starts a new window.
 During recovery a slow immutable high video response can instead defer
 one new audio request by up to 1.25 seconds. The proxy checks for recent
 video progress even after an initial attempt failed before headers.
+The usual 500 ms check can start at 250 ms if the current transfer
+rate projects at least 1.75 seconds for the whole segment, audio has
+yet to refill and at least six seconds of playback remain buffered.
 It normally reserves two seconds of playable media and can use a
 one-second floor once a fresh full audio `.m4s` GET completes during this read.
 After that refill, if at least six seconds of playable media remain, the
