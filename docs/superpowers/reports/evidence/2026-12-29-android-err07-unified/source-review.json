@@ -1,0 +1,763 @@
+{
+  "commit": "8a8a5b618727a383ba50b0ade742555a1ce18cd5",
+  "previousInventory": "070bf87005da86166d53071d8df649950f39ba031144ee9c2d2410e9821a9830",
+  "previousSource": "9bc29e36e81ed7f0fc3c9f8beb23eb04a01b10b7aa03d8cdbe9be9b2847014a4",
+  "source": "5d5605b7d1d3a94aa78e1648765a0b4c02204ffa6664aba7a656d17e5fe24aec",
+  "requirements": {
+    "path": "docs/superpowers/specs/2026-09-20-playback-expansion-requirements.md",
+    "sha256": "5bb5963e63a8330f80c72a7351aee478ecd912b2f85cd4162f5526b4ed99c1d3"
+  },
+  "files": [
+    {
+      "path": "packages/yl_player/lib/src/drm/license_io.dart",
+      "previous": "a274da2fce508ad6a93eb526a22c9152c8fa68cc876bc3fc867591eb9a9c79cc",
+      "current": "b84d1886f9f0f41feade5a1f7531e5aa9dd8c712036fd20aaf682c30ef43a3fa"
+    },
+    {
+      "path": "packages/yl_player_android/README.md",
+      "previous": "7f19d761f531e27b7cb738fe128f2535da32aa91ab10e9000ba9459a8235ce35",
+      "current": "3fb5bd49f59ebf9193b1df6900824a95faeab197beb91c03a5babed265a366cf"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlDashManifestParser.kt",
+      "previous": "b75843de53a63c7ffa81df13ca72dc6baf48ae66f15dfd3c51803b41b3de3def",
+      "current": "4b30bd7c1672fcc10b4f3aa541530e1af8b554f7aca0a031e72d7c32ac9c42f5"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlDrmKeySession.kt",
+      "previous": "d9a0457e0d9ef6ea37c1b02e27d877753416f7bd08f0c82ff5f2a60378f95c8d",
+      "current": "5c76fb615c86f14ca185cefcddd955ab4dd0968538dc7400cdd08b47e3badcac"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3Core.kt",
+      "previous": "e278bec523c5c6267f74d4cf6c30c7f16053333b92ba6f5ab00b20cc81dfe4ee",
+      "current": "70e65a760f286b6df804d90e6c94a12fa8cfc353d68aad03ff35928235dd7abe"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3DrmSessionManager.kt",
+      "previous": "fce63143c5ec1417b2ca8510f3aa8570210fdfbd081d773e3d2daed2471b5879",
+      "current": "8fb6440d7974ce1326fc404d45ef70c66ba5d73988387308515a68b57bcad010"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMediaSourceFactory.kt",
+      "previous": "7f0a34a4b01aba3890a7356abe3e9e81cbc3239e211b35295154e8e3d92c3cc7",
+      "current": "af6cc92eba1f2694f289b4e4f02264e5305f16807150519bca97c38ae9bd6942"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlProtectedCodecSelector.kt",
+      "previous": "9cd18b916702f491fdb41e8e801fddb8e6aac16545d289467fe927e200156396",
+      "current": "761059162729274b52acaf1979caed2012f8f2737269fe1bb1ddc3b51a0f9893"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlWidevineDriver.kt",
+      "previous": "62a8d13d3b17366b4ddb1d97439fb7e70ff5c8324bf38941302aea05f43fc918",
+      "current": "c9c4169fcb87ef54c82fbcc92ad2a7f4cfc3ff93fa9061f2f6f25724c2d85e04"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlWidevineProvisioning.kt",
+      "previous": null,
+      "current": "8fbeb338e92fa74fa8112e3787ca14e50745110ee6c490de4260260e87466381"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/pigeon/YlPlayerAndroid.g.kt",
+      "previous": "d8dce98e11f92b4e85299f4db32c0e2ff2aabdbe4240fcf840d45ccc9133fc44",
+      "current": "9e813c4670d1cbefe5aff4f4b01e0b273affa657043c7a416764ec40c4e7fa9b"
+    },
+    {
+      "path": "packages/yl_player_android/lib/src/android_drm.dart",
+      "previous": "f2e877da9325c2f88b2f3c77ccbb51e3bfc9f318fcd55198ea2771cac4650e4c",
+      "current": "b60122979155921fe5b00ad4d61ddfc5517782d8df2ad914a94731fffaf47fcf"
+    },
+    {
+      "path": "packages/yl_player_android/lib/src/pigeon/yl_player_android.g.dart",
+      "previous": "84562731a549e5da2cbd7f9a4234ac21e50aaf6b713bd41cb48536eebd62021e",
+      "current": "4b352e25a57866b6ef3af5d7d7b4c18d91b4a81878ea8723f3cfef070088c7c8"
+    },
+    {
+      "path": "packages/yl_player_android/tool/generate_pigeon.sh",
+      "previous": "390f4b36b1139242c1ed4a298f402d8ce18e51e06c7fe575ab75950aee8e9b15",
+      "current": "fbfbd16059930106a86f55eb69fab0abb44ba244f7c22a89912af1fe373ae934"
+    },
+    {
+      "path": "packages/yl_player_android/tool/redact_pigeon.py",
+      "previous": null,
+      "current": "c96b95eb2505cc8948f878316a77bac26f625d57be20e756205da02d743aced5"
+    },
+    {
+      "path": "packages/yl_player_apple/README.md",
+      "previous": "ef7eb1fc98f18d290750dbd71b30a6277cfaf03be234edc2d902085bcb9516bf",
+      "current": "bdc11e1945f7a2bf1ca5eec8881c1bb24ee6367fad4daceb00f2487ceeeaf532"
+    },
+    {
+      "path": "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Engines/AvPlayer/YlAvPlayerBackend.swift",
+      "previous": "d67dba043bac2816cc2a4a14586dd31aa686defeef8e794c23cac37aab3381e0",
+      "current": "04ca199574f19cfdc991fb40ed11f000c9c1564d1c48bf30704727a5a954405f"
+    },
+    {
+      "path": "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/HLS/YlHlsMediaProxy.swift",
+      "previous": "19606dff2c645de3fd930e362707341c966cc501d72ba7218fce01f93c3ca527",
+      "current": "2e3176a080f897e658226143dd87f259a43823c42fecb04c21a3ccd4e7f270b8"
+    },
+    {
+      "path": "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/HLS/YlHlsResourceLoader.swift",
+      "previous": "99ad9747b02b74cd974a80b5c1e578fb0c1e11708b4f41f38858845f84a5f113",
+      "current": "ab2da2edce1826607597c89232c2e7456b47a99c669877f81ded6ea3fb8f0c2a"
+    },
+    {
+      "path": "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/Session/YlApplePlayerHost.swift",
+      "previous": "ce5ee2a319f8b2c173ce7a02808363a4b0fd29a349e41d299e22712501a2913e",
+      "current": "b4268d025d3d404b6ab16a48bc9eb710c8b6cab35580454b60132538a5df4263"
+    },
+    {
+      "path": "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/Session/YlAppleSessionCoordinator.swift",
+      "previous": "ba9915351316678900204e6ac2e3f18024389a966a0e23e3903232a3f6f082b6",
+      "current": "9f1693da10d1235cf4c18d163a6dce213511ed16603a97cb4dd2501a5273a04d"
+    },
+    {
+      "path": "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/VideoToolbox/YlSampleBufferVideoRenderer.swift",
+      "previous": "a6009db072b8b2d955e856718880a88dc48f290a2e957718b30449679ceb80c2",
+      "current": "b8e45e04c24972216da15a4aa1fe3161ea84abbc5d23427ae3bea7477b7be189"
+    },
+    {
+      "path": "packages/yl_player_platform_interface/lib/src/diagnostics/safe_diagnostics.dart",
+      "previous": "6bf492de1e013760e0dec605f0e6054fea88fbdb2daeb20c006816c78ee100ea",
+      "current": "41873ee24b2f8cd8c910158b6337bd6c2a3bb6c5402590188ee972624d274ac5"
+    }
+  ],
+  "reviewed": [
+    {
+      "platform": "android",
+      "requirement": "CAP-ABR",
+      "previous": "android-cap-abr-unified-1228",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-28-android-abr-unified/acceptance/android-cap-abr.json",
+        "sha256": "53c8e6dd378e4e8519324ac972f59cbf2d65a69f3c590a74993f2d82eb335a45",
+        "kind": "acceptance"
+      },
+      "impact": "Protected lookahead is separate from the clear representation catalog, device policies and bandwidth estimator"
+    },
+    {
+      "platform": "android",
+      "requirement": "CAP-DASH",
+      "previous": "android-cap-dash-unified-1228",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-28-android-abr-unified/acceptance/android-cap-dash.json",
+        "sha256": "047df0123677afbd246aa7b87309f74e6d821295015ab6980809d8f7cd4e72b1",
+        "kind": "acceptance"
+      },
+      "impact": "Without a DRM manager the same ContentProtection rejection, timeline metadata and source path remain"
+    },
+    {
+      "platform": "android",
+      "requirement": "CAP-DECODE",
+      "previous": "android-cap-decode-pixel-1228",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-28-android-pixel-decode/android-cap-decode.json",
+        "sha256": "1486f2999c0ae2f2537338a257c5b3fd3366ed1d509b42cb55d7322a68d4fe57",
+        "kind": "acceptance"
+      },
+      "impact": "Secure selector and provisioning are protected-only. No change to the approved software profile or thermal budget"
+    },
+    {
+      "platform": "android",
+      "requirement": "CAP-FORMAT",
+      "previous": "android-cap-format-pixel-1228",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-28-android-pixel-format/android-cap-format.json",
+        "sha256": "8f0143cd9976874cfcc91ce96b28bd0a8a41a89ea148c5cbd34eab36f76df030",
+        "kind": "acceptance"
+      },
+      "impact": "Ordinary track parser and selection rules unchanged. Secure video switch also confirmed on Pixel"
+    },
+    {
+      "platform": "android",
+      "requirement": "CAP-JS",
+      "previous": "android-cap-js-unified-1228",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-28-android-abr-unified/acceptance/android-cap-js.json",
+        "sha256": "48e434314d5988782c16daa8a757abd2ba4027d54564db71929b68dec249abc8",
+        "kind": "acceptance"
+      },
+      "impact": "No change to engine, resolver handoff or script request permissions"
+    },
+    {
+      "platform": "android",
+      "requirement": "CAP-PERIOD",
+      "previous": "android-cap-period-unified-1228",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-28-android-abr-unified/acceptance/android-cap-period.json",
+        "sha256": "a1bbdcf069a5cf8e21a1941fd8e628ed438551dc749e7d5869d8420aca8c02f4",
+        "kind": "acceptance"
+      },
+      "impact": "New key acquisition is bounded to protected playback. No change to clear DASH gap and timeline ownership"
+    },
+    {
+      "platform": "android",
+      "requirement": "CAP-RTMP",
+      "previous": "android-cap-rtmp-unified-1228",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-28-android-abr-unified/acceptance/android-cap-rtmp.json",
+        "sha256": "fee416615edc04338a181c411c8020ee115457f8a0f4c6c32b1066a206b6cdc8",
+        "kind": "acceptance"
+      },
+      "impact": "Changes target DASH DRM and HLS VOD. RTMP playback, media handshake and recovery excluded"
+    },
+    {
+      "platform": "ios",
+      "requirement": "CAP-RTMP",
+      "previous": "ios-cap-rtmp-unified-1228",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-28-android-abr-unified/acceptance/ios-cap-rtmp.json",
+        "sha256": "ee2e7797bfeb53cb776c705b7ced29293bee2be3ab4669274fbf81f6ad0b3e7f",
+        "kind": "acceptance"
+      },
+      "impact": "Changes target DASH DRM and HLS VOD. RTMP playback, media handshake and recovery excluded"
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-01",
+      "previous": "android-err-01-unified-1228",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-28-android-abr-unified/acceptance/android-err-01.json",
+        "sha256": "0fb0d0982bcee7d11c79599b3c7d6667e52253f1b3c42659c8bf134c3a2ff2d0",
+        "kind": "acceptance"
+      },
+      "impact": "TVS subscription ingestion and HTML classification unchanged"
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-01",
+      "previous": "ios-err-01-unified-1228",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-28-android-abr-unified/acceptance/ios-err-01.json",
+        "sha256": "ea2937683a9f7e67263118371647114657bd6b9b68574e92c3d3b0bba2ce01fa",
+        "kind": "acceptance"
+      },
+      "impact": "TVS subscription ingestion and HTML classification unchanged"
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-01",
+      "previous": "macos-err-01-unified-1228",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-28-android-abr-unified/acceptance/macos-err-01.json",
+        "sha256": "cd5291398952f2e126caa1a8a39e724bbe2ee69511aa0512276e0a040a3db783",
+        "kind": "acceptance"
+      },
+      "impact": "TVS subscription ingestion and HTML classification unchanged"
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-02",
+      "previous": "android-err-02-unified-1228",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-28-android-abr-unified/acceptance/android-err-02.json",
+        "sha256": "0632063913ed8ddba397374dcd714b878982ef38840e3694a622bdecf9a7c9d0",
+        "kind": "acceptance"
+      },
+      "impact": "DNS error identity and cause classification unchanged. DRM connect errors use the separate license path"
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-02",
+      "previous": "ios-err-02-unified-1228",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-28-android-abr-unified/acceptance/ios-err-02.json",
+        "sha256": "0794cd3fed6d1199cce10f2ea1cb79d08d7042f0a7a1c133440256a58c4b63df",
+        "kind": "acceptance"
+      },
+      "impact": "DNS error identity and cause classification unchanged. DRM connect errors use the separate license path"
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-02",
+      "previous": "macos-err-02-unified-1228",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-28-android-abr-unified/acceptance/macos-err-02.json",
+        "sha256": "0da7253e69ef161afc8c1a79254295b74bc605dd544f776990a79313eac929b9",
+        "kind": "acceptance"
+      },
+      "impact": "DNS error identity and cause classification unchanged. DRM connect errors use the separate license path"
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-03",
+      "previous": "android-err-03-unified-1228",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-28-android-abr-unified/acceptance/android-err-03.json",
+        "sha256": "6f8da2caa514b431f512dabee4e08ac28274d9e51c74a3e67178b120c9f8527c",
+        "kind": "acceptance"
+      },
+      "impact": "Media 403 handling unchanged. 401/403 on license POST remain isolated from media retry policy"
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-03",
+      "previous": "ios-err-03-unified-1228",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-28-android-abr-unified/acceptance/ios-err-03.json",
+        "sha256": "3687da5f1c35bd94ff634a77f7ca8a602afb8292cc6d230626a493b99f7b7af2",
+        "kind": "acceptance"
+      },
+      "impact": "Media 403 handling unchanged. 401/403 on license POST remain isolated from media retry policy"
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-03",
+      "previous": "macos-err-03-unified-1228",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-28-android-abr-unified/acceptance/macos-err-03.json",
+        "sha256": "bdbad461383fdbfd18882c2bfa521b7bdbdc8c0e11c2a738a6562faa13a5ada2",
+        "kind": "acceptance"
+      },
+      "impact": "Media 403 handling unchanged. 401/403 on license POST remain isolated from media retry policy"
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-04",
+      "previous": "android-err-04-unified-1228",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-28-android-abr-unified/acceptance/android-err-04.json",
+        "sha256": "155e7656ed36c1a05ffdd0a64f5eaa2c694519a561d9013ab4b00c58b8c0d2d4",
+        "kind": "acceptance"
+      },
+      "impact": "Script deadlines, interruption and release unchanged"
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-04",
+      "previous": "ios-err-04-unified-1228",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-28-android-abr-unified/acceptance/ios-err-04.json",
+        "sha256": "7eafdb1becdb4087b20d7faf5a87e2eb8cba5ff1cc26223384ccb96c97564d01",
+        "kind": "acceptance"
+      },
+      "impact": "Script deadlines, interruption and release unchanged"
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-04",
+      "previous": "macos-err-04-unified-1228",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-28-android-abr-unified/acceptance/macos-err-04.json",
+        "sha256": "d9d377a893bd9711f2c85c19e5a7c69f3240db678bb825968ddac3398eb9a3f6",
+        "kind": "acceptance"
+      },
+      "impact": "Script deadlines, interruption and release unchanged"
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-05",
+      "previous": "android-err-05-unified-1228",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-28-android-abr-unified/acceptance/android-err-05.json",
+        "sha256": "a4af0f678b6ef436e958047280081f5fcdf639d586ac863e316bb96d2ea2b28d",
+        "kind": "acceptance"
+      },
+      "impact": "Resolver host policy and invalid-result checks unchanged"
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-05",
+      "previous": "ios-err-05-unified-1228",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-28-android-abr-unified/acceptance/ios-err-05.json",
+        "sha256": "bc8f9defc28ba52523ffa16f0b233f3560cac9eba18cbfeeddd5c119498c9304",
+        "kind": "acceptance"
+      },
+      "impact": "Resolver host policy and invalid-result checks unchanged"
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-05",
+      "previous": "macos-err-05-unified-1228",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-28-android-abr-unified/acceptance/macos-err-05.json",
+        "sha256": "57f6b326ae78f400e1399a67b7705d3341edec87b5dfd9487e4b20e7e8b09fad",
+        "kind": "acceptance"
+      },
+      "impact": "Resolver host policy and invalid-result checks unchanged"
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-06",
+      "previous": "android-err-06-unified-1228",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-28-android-abr-unified/acceptance/android-err-06.json",
+        "sha256": "3248c95785a4bd65cc637c23facace037c98970c93463e4d059af16470c56dfc",
+        "kind": "acceptance"
+      },
+      "impact": "RTMP connection and recovery handlers unchanged. No DASH or HLS resource handoff for this route"
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-06",
+      "previous": "ios-err-06-unified-1228",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-28-android-abr-unified/acceptance/ios-err-06.json",
+        "sha256": "1bc877075074c0dd4a0ea66782066cfd293f6d6238df3921b98a87df679c7f15",
+        "kind": "acceptance"
+      },
+      "impact": "RTMP connection and recovery handlers unchanged. No DASH or HLS resource handoff for this route"
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-06",
+      "previous": "macos-err-06-unified-1228",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-28-android-abr-unified/acceptance/macos-err-06.json",
+        "sha256": "b63354f39daeafd97899a031592632d28391115c41c290968e6f92c69214741d",
+        "kind": "acceptance"
+      },
+      "impact": "RTMP connection and recovery handlers unchanged. No DASH or HLS resource handoff for this route"
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-08",
+      "previous": "android-err-08-unified-1228",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-28-android-abr-unified/acceptance/android-err-08.json",
+        "sha256": "2d1ae675cc953922df6ebd20d613dbe694c9c6535f82b2fad0541e98a95de2ae",
+        "kind": "acceptance"
+      },
+      "impact": "Clear hardware and fallback admission unchanged. Protected playback still requires a proven secure codec"
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-08",
+      "previous": "ios-err-08-unified-1228",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-28-android-abr-unified/acceptance/ios-err-08.json",
+        "sha256": "ca9bf2fe67501d6d1ebd1ec788ce799188413c359357a2dc5a3c28e477ca5ec5",
+        "kind": "acceptance"
+      },
+      "impact": "Display layer replacement does not change hardware admission or fallback errors"
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-08",
+      "previous": "macos-err-08-unified-1228",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-28-android-abr-unified/acceptance/macos-err-08.json",
+        "sha256": "c14857d943daaf3baab5226f66ed91b8b5970ebbb8102cb15d6eb4930fefb15d",
+        "kind": "acceptance"
+      },
+      "impact": "Display layer replacement does not change hardware admission or fallback errors"
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-09",
+      "previous": "android-err-09-unified-1228",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-28-android-abr-unified/acceptance/android-err-09.json",
+        "sha256": "85158cc78baf4d0da2859a3151bfc9cac1a86db1f345830627cf8f60a4aa29d2",
+        "kind": "acceptance"
+      },
+      "impact": "Dolby admission, failure codes and unsupported-profile handling unchanged"
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-09",
+      "previous": "ios-err-09-unified-1228",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-28-android-abr-unified/acceptance/ios-err-09.json",
+        "sha256": "33518a6690d23c30d07aef923a9e59472c3f209704c7e4b1d462dd584d4f9b6d",
+        "kind": "acceptance"
+      },
+      "impact": "Dolby admission, failure codes and unsupported-profile handling unchanged"
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-09",
+      "previous": "macos-err-09-unified-1228",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-28-android-abr-unified/acceptance/macos-err-09.json",
+        "sha256": "4f5a928d23e52b79c00081e0b19d700bbc7a9b0ac6619fe25d499e135f46fea2",
+        "kind": "acceptance"
+      },
+      "impact": "Dolby admission, failure codes and unsupported-profile handling unchanged"
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-10",
+      "previous": "android-err-10-unified-1228",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-28-android-abr-unified/acceptance/android-err-10.json",
+        "sha256": "9eee6f2ca3eb23d82ee7effd65fe29ff6ce7ec8f313cf15a943221a87b2eef92",
+        "kind": "acceptance"
+      },
+      "impact": "Subtitle error classification and recovery unchanged. No protected video readback added"
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-10",
+      "previous": "ios-err-10-unified-1228",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-28-android-abr-unified/acceptance/ios-err-10.json",
+        "sha256": "3740c0b5a2486c9d37e294eb779ff24726b6df858dc0b7cdd7fb8f812df8c877",
+        "kind": "acceptance"
+      },
+      "impact": "Subtitle error classification and recovery unchanged. No protected video readback added"
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-10",
+      "previous": "macos-err-10-unified-1228",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-28-android-abr-unified/acceptance/macos-err-10.json",
+        "sha256": "02913f9db2c4cf583e4f8229f0288bdb7d863f86e994de172c88176d54eed59f",
+        "kind": "acceptance"
+      },
+      "impact": "Subtitle error classification and recovery unchanged. No protected video readback added"
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-11",
+      "previous": "android-err-11-unified-1228",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-28-android-abr-unified/acceptance/android-err-11.json",
+        "sha256": "4227d59f978db2431dc9c9b86478d5913793fe469dec61a71713313646b17a29",
+        "kind": "acceptance"
+      },
+      "impact": "Consumer aggregation and ordered correlation unchanged. The timeout message does not change the code"
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-11",
+      "previous": "ios-err-11-unified-1228",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-28-android-abr-unified/acceptance/ios-err-11.json",
+        "sha256": "a1fa3c331c3b7844f95df585200be387d6a1302e2e8b7d0bad4d0b70a99404e0",
+        "kind": "acceptance"
+      },
+      "impact": "Consumer aggregation and ordered correlation unchanged. The timeout message does not change the code"
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-11",
+      "previous": "macos-err-11-unified-1228",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-28-android-abr-unified/acceptance/macos-err-11.json",
+        "sha256": "07cc9e475a9bd83da41f956b6e0596a71edd6e9e0fccf3c36f4221a59d691a19",
+        "kind": "acceptance"
+      },
+      "impact": "Consumer aggregation and ordered correlation unchanged. The timeout message does not change the code"
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-12",
+      "previous": "android-err-12-unified-1228",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-28-android-abr-unified/acceptance/android-err-12.json",
+        "sha256": "e74af99ad381241c6c2e77064e76a56365fe4d103176bb9bfcafea955532c3fd",
+        "kind": "acceptance"
+      },
+      "impact": "Cancellation still terminates transport and fences callbacks. Unknown causes keep sanitized fallback diagnostics"
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-12",
+      "previous": "ios-err-12-unified-1228",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-28-android-abr-unified/acceptance/ios-err-12.json",
+        "sha256": "183e7adf4f4e976bf854ae374b92740d6350916765011b4589e2e36961988d9a",
+        "kind": "acceptance"
+      },
+      "impact": "Temporary HLS handoff ends with expiry or cancellation. Source replacement still fences obsolete presentation"
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-12",
+      "previous": "macos-err-12-unified-1228",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-28-android-abr-unified/acceptance/macos-err-12.json",
+        "sha256": "598808ef3cb9a9271220ab005984c06a3d2b8202d21bdeacfdd5295d98318106",
+        "kind": "acceptance"
+      },
+      "impact": "Temporary HLS handoff ends with expiry or cancellation. Source replacement still fences obsolete presentation"
+    },
+    {
+      "platform": "android",
+      "requirement": "REG-API",
+      "previous": "android-reg-api-unified-1228",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-28-android-abr-unified/acceptance/android-reg-api.json",
+        "sha256": "f2334c8f71e82b6ebe763efe3a224fffdbd471ecd44b3508afc2a52ea1c6d2fa",
+        "kind": "acceptance"
+      },
+      "impact": "Platform interface changes only a fixed message. Android wire string redaction leaves serialization intact"
+    },
+    {
+      "platform": "ios",
+      "requirement": "REG-API",
+      "previous": "ios-reg-api-unified-1228",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-28-android-abr-unified/acceptance/ios-reg-api.json",
+        "sha256": "02a7aac6e31014428d8963b5c8acc2ca687b969d96ad7acd4266912d741c75b0",
+        "kind": "acceptance"
+      },
+      "impact": "HLS pause and resume changes are internal. Shared message update leaves public types and codes unchanged"
+    },
+    {
+      "platform": "macos",
+      "requirement": "REG-API",
+      "previous": "macos-reg-api-unified-1228",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-28-android-abr-unified/acceptance/macos-reg-api.json",
+        "sha256": "c8f5f6cf7f34e6f15a81afac29e5209c3b8d5e10b67682c64665e9463d5910b3",
+        "kind": "acceptance"
+      },
+      "impact": "HLS pause and resume changes are internal. Shared message update leaves public types and codes unchanged"
+    },
+    {
+      "platform": "android",
+      "requirement": "REG-AUDIO",
+      "previous": "android-reg-audio-unified-1228",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-28-android-abr-unified/acceptance/android-reg-audio.json",
+        "sha256": "703e7eb2dd08edc22361ccb7aba61503bc84d4281e192db22fc649ce78c2f543",
+        "kind": "acceptance"
+      },
+      "impact": "Audio ownership, focus and route changes unaffected by the DRM and video scheduling paths"
+    },
+    {
+      "platform": "android",
+      "requirement": "REG-BUF",
+      "previous": "android-reg-buf-unified-1228",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-28-android-abr-unified/acceptance/android-reg-buf.json",
+        "sha256": "a7a75503a1f6b7658b833e7380084e801af7e35ccbbc7e7d61c85de4c22c556d",
+        "kind": "acceptance"
+      },
+      "impact": "No change to bounded memory admission. Protected speculation stays within the four-session limit"
+    },
+    {
+      "platform": "ios",
+      "requirement": "REG-BUF",
+      "previous": "ios-reg-buf-unified-1228",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-28-android-abr-unified/acceptance/ios-reg-buf.json",
+        "sha256": "4efdd4631a565ce828fd9fc16e0df504a51fbee1a237a7d096bd1d8fa172d2b7",
+        "kind": "acceptance"
+      },
+      "impact": "Prepared item reuse and temporary prefetch limits do not grant bounded admission. No expansion of bounded support"
+    },
+    {
+      "platform": "macos",
+      "requirement": "REG-BUF",
+      "previous": "macos-reg-buf-unified-1228",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-28-android-abr-unified/acceptance/macos-reg-buf.json",
+        "sha256": "3179906be30a5893ebe0a5cfcc338bb9a76ef748956166f3aa55090b11b1a5b2",
+        "kind": "acceptance"
+      },
+      "impact": "Prepared item reuse and temporary prefetch limits do not grant bounded admission. No expansion of bounded support"
+    },
+    {
+      "platform": "android",
+      "requirement": "REG-DEC",
+      "previous": "android-reg-dec-unified-1228",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-28-android-abr-unified/acceptance/android-reg-dec.json",
+        "sha256": "60a020200858ec9e7522f11926a2cdd8c2b1ad2ce9ea85541b1b1c45c81e9b3c",
+        "kind": "acceptance"
+      },
+      "impact": "Hardware evidence still comes from initialized codecs. No protected fallback to nonsecure output"
+    },
+    {
+      "platform": "ios",
+      "requirement": "REG-DEC",
+      "previous": "ios-reg-dec-unified-1228",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-28-android-abr-unified/acceptance/ios-reg-dec.json",
+        "sha256": "4f694c2524efa2677aa11853ea2d34bfd8ff4edc7c095766c24b6e9442870f0f",
+        "kind": "acceptance"
+      },
+      "impact": "Display-layer recovery does not change decoder eligibility or hardware evidence"
+    },
+    {
+      "platform": "macos",
+      "requirement": "REG-DEC",
+      "previous": "macos-reg-dec-unified-1228",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-28-android-abr-unified/acceptance/macos-reg-dec.json",
+        "sha256": "015b13470b2390f33e5f36fea0ca056a9af6c53b490a7e4dd07c6675c452acc6",
+        "kind": "acceptance"
+      },
+      "impact": "Display-layer recovery does not change decoder eligibility or hardware evidence"
+    },
+    {
+      "platform": "android",
+      "requirement": "REG-LIFE",
+      "previous": "android-reg-life-unified-1228",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-28-android-abr-unified/acceptance/android-reg-life.json",
+        "sha256": "12a63669353af57f6a34397f1712af4c18b2eebf6ec9c4283a3c5195c192b973",
+        "kind": "acceptance"
+      },
+      "impact": "Managers fence old generations and speculative ownership. Stop and late detach verified on Pixel"
+    },
+    {
+      "platform": "ios",
+      "requirement": "REG-LIFE",
+      "previous": "ios-reg-life-unified-1228",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-28-android-abr-unified/acceptance/ios-reg-life.json",
+        "sha256": "dd5ffa31bd2a3c1f93c0e97bc8678e0846d6e73f30ca17fb090d44dbe10c07ad",
+        "kind": "acceptance"
+      },
+      "impact": "Reuse checks item identity, suspension and elapsed time. Expired or replaced items restore normally. Display recovery remains scoped to the owned layer"
+    },
+    {
+      "platform": "macos",
+      "requirement": "REG-LIFE",
+      "previous": "macos-reg-life-unified-1228",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-28-android-abr-unified/acceptance/macos-reg-life.json",
+        "sha256": "af1a6c7b49b4601c4f713d29140a9b3a2ab17d7ded4d955024efbefcb9cf5dfc",
+        "kind": "acceptance"
+      },
+      "impact": "Reuse checks item identity, suspension and elapsed time. Expired or replaced items restore normally. Display recovery remains scoped to the owned layer"
+    },
+    {
+      "platform": "android",
+      "requirement": "REG-NET",
+      "previous": "android-reg-net-unified-1228",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-28-android-abr-unified/acceptance/android-reg-net.json",
+        "sha256": "475cfd0cc6fcb146aac062026c7d23a8839c882143473e79cca297cb40c5c72a",
+        "kind": "acceptance"
+      },
+      "impact": "License handshake cleanup does not change trust, same-origin credential policy or POST admission. No ordinary 503 replay"
+    },
+    {
+      "platform": "ios",
+      "requirement": "REG-NET",
+      "previous": "ios-reg-net-unified-1228",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-28-android-abr-unified/acceptance/ios-reg-net.json",
+        "sha256": "1bc396203d33bb54a1a1c33be3acd0619cbfa32c0a28e44288dc62727601f32e",
+        "kind": "acceptance"
+      },
+      "impact": "HLS reader handoff remains bounded by track, origin and retry controls. Separate license POST deadline cleanup does not alter replay policy"
+    },
+    {
+      "platform": "macos",
+      "requirement": "REG-NET",
+      "previous": "macos-reg-net-unified-1228",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-28-android-abr-unified/acceptance/macos-reg-net.json",
+        "sha256": "a477d4537f3cde4cb4ec1f72b919736af1b08d973deddcb661bf362ecd0779c6",
+        "kind": "acceptance"
+      },
+      "impact": "HLS reader handoff remains bounded by track, origin and retry controls. Separate license POST deadline cleanup does not alter replay policy"
+    }
+  ],
+  "retainedThroughArtifact": {
+    "android-av1-720-fractional-1223": {
+      "path": "docs/superpowers/reports/2026-12-23-android-av1-720-fractional.md",
+      "sha256": "42d3fd3184602b1dc88e005ad1c534a794c4038e50e580036f83245142c8e231",
+      "kind": "report"
+    }
+  }
+}

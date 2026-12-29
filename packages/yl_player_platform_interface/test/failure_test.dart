@@ -2,6 +2,35 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:yl_player_platform_interface/yl_player_platform_interface.dart';
 
 void main() {
+  test(
+    'license failures give distinct recovery guidance without guessing expiry',
+    () {
+      const guidance = {
+        YlFailureCodes.drmLicenseDenied: 'Check authorization',
+        YlFailureCodes.drmLicenseExpired: 'Renew authorization',
+        YlFailureCodes.drmLicenseTimeout:
+            'Check the connection and license service',
+        YlFailureCodes.drmLicenseFailed:
+            'Check the connection and license service',
+      };
+      final messages = <String>{};
+      for (final entry in guidance.entries) {
+        final message = YlSafeDiagnostics.messageForCode(entry.key);
+        expect(message, contains(entry.value), reason: entry.key);
+        expect(YlSafeDiagnostics.publicMessage(message), message);
+        expect(
+          message.contains('expired'),
+          entry.key == YlFailureCodes.drmLicenseExpired,
+        );
+        messages.add(message);
+      }
+      expect(messages, hasLength(guidance.length));
+      expect(
+        YlSafeDiagnostics.messageForCode(YlFailureCodes.drmLicenseTimeout),
+        contains('deadline'),
+      );
+    },
+  );
   test('known command failures retain safe, distinct guidance', () {
     for (final entry in {
       YlFailureCodes.playerDisposed: 'new player',

@@ -96,7 +96,7 @@ abstract final class YlSafeDiagnostics {
     YlFailureCodes.drmLicenseExpired =>
       'The license has expired according to explicit DRM evidence. Renew authorization.',
     YlFailureCodes.drmLicenseTimeout =>
-      'The license request exceeded its deadline.',
+      'The license request exceeded its deadline. Check the connection and license service.',
     YlFailureCodes.drmLicenseFailed =>
       'The license request failed. Check the connection and license service.',
     YlFailureCodes.drmLicenseRedirectRejected =>

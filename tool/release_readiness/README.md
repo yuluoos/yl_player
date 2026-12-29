@@ -14,6 +14,22 @@ python3 -B tool/release_readiness/check.py --require-ready
 python3 -B -m unittest discover -s tool/playback_benchmark -p test_release_readiness.py
 ```
 
+## 2026-12-29 Android ERR-07 许可错误整组验收
+
+[Pixel 6 Pro 许可错误验收](../../docs/superpowers/reports/2026-12-29-android-err07-unified.md)
+复用拒绝、明确过期、续期及跨密钥超时记录，只补测回环许可服务返回 410 和 503。
+两者均报告普通许可失败。共享 Dart 提示补充了超时后的排查建议。
+
+候选源码摘要 `5d5605b7` 对应提交 `8a8a5b61` 加上述提示修改。
+Android 通过 25/33，CAP-LIVE 和 REG-DIAG 尚未完成整组验收，另 6 组缺外部条件。
+全库候选通过 58/102，18 项未完成整组验收，26 项缺外部条件。
+工作区产品源码与候选不一致时，检查器仍按 `source_changed` 阻塞已有通过项。
+可离线还原候选并复核原有 57 份声明和新增的 ERR-07 声明。
+
+```sh
+python3 -B docs/superpowers/reports/evidence/2026-12-29-android-err07-unified/verify.py --isolated
+```
+
 ## 2026-12-29 Android Widevine 受保护切轨与字幕
 
 [Pixel 6 Pro 内屏验收](../../docs/superpowers/reports/2026-12-29-android-pixel-tracks.md)
