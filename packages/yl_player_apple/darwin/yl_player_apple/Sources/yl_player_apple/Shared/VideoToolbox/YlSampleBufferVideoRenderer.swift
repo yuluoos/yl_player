@@ -1,6 +1,9 @@
 import AVFoundation
 import CoreVideo
 import ObjectiveC
+#if os(iOS)
+import UIKit
+#endif
 
 private var ylDisplayReservationKey: UInt8 = 0
 
@@ -15,6 +18,43 @@ final class YlSampleBufferVideoRenderer {
   private var disposed = false
   private var requesting = false
   var onFailure: ((Error) -> Void)?
+
+  #if os(iOS)
+  private let center: NotificationCenter
+  private var observers: [NSObjectProtocol] = []
+  private var suspended = false
+  private let requiresFlush: (AVSampleBufferDisplayLayer) -> Bool
+
+  init(center: NotificationCenter = .default,
+       requiresFlush: @escaping (AVSampleBufferDisplayLayer) -> Bool = { $0.requiresFlushToResumeDecoding }) {
+    self.center = center
+    self.requiresFlush = requiresFlush
+    observers = [
+      center.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil,
+                         queue: .main) { [weak self] _ in
+        guard let self, !self.disposed else { return }
+        self.suspended = true
+        self.layer?.stopRequestingMediaData()
+        self.requesting = false
+      },
+      center.addObserver(forName: UIApplication.willEnterForegroundNotification, object: nil,
+                         queue: .main) { [weak self] _ in
+        guard let self, self.suspended, !self.disposed else { return }
+        self.suspended = false
+        guard let layer = self.layer, !self.failed else { return }
+        // The decoder can lose its resources while suspended. Retire
+        // only that invalid layer, keeping the last image and reservation.
+        if layer.status == .failed || self.requiresFlush(layer) {
+          self.retireLayer()
+          self.makeLayer()
+        }
+        if let frame = self.latestFrame { self.display(frame) }
+      }
+    ]
+  }
+
+  deinit { observers.forEach(center.removeObserver) }
+  #endif
 
   func attach(_ container: CALayer) {
     guard !disposed else { return }
@@ -51,6 +91,11 @@ final class YlSampleBufferVideoRenderer {
     statusObservation = layer.observe(\.status, options: [.new]) { [weak self] layer, _ in
       DispatchQueue.main.async { [weak self, weak layer] in
         guard let self, let layer, self.layer === layer, layer.status == .failed else { return }
+        #if os(iOS)
+        // Foreground restoration handles this generation. A delayed
+        // callback for a retired layer is fenced by the identity above.
+        guard !self.suspended else { return }
+        #endif
         self.fail(layer.error ?? NSError(domain: "YLVideoSurface", code: -1))
       }
     }
@@ -73,6 +118,9 @@ final class YlSampleBufferVideoRenderer {
   }
 
   private func display(_ frame: YlVideoSurfaceMailbox.Frame) {
+    #if os(iOS)
+    guard !suspended else { return }
+    #endif
     guard let layer, !failed else { return }
     guard layer.status != .failed else {
       fail(layer.error ?? NSError(domain: "YLVideoSurface", code: -1)); return
@@ -103,6 +151,10 @@ final class YlSampleBufferVideoRenderer {
 
   func dispose() {
     disposed = true
+    #if os(iOS)
+    observers.forEach(center.removeObserver)
+    observers.removeAll()
+    #endif
     clear()
     container = nil
     onFailure = nil

@@ -218,6 +218,13 @@ headers, DRM, AirPlay, live streams and DASH are excluded. Expiry, memory
 pressure or an unhealthy item trigger normal teardown and restoration.
 A user pause during the interruption still takes precedence.
 
+The iOS sample buffer surface stops enqueueing frames in the background.
+It retains the latest frame and submits it again on return. A failed
+display layer or one that requires a decoder flush is replaced on return.
+An ordinary foreground notification leaves a healthy layer attached.
+Losing the active audio output pauses playback even with app-managed
+audio. Reconnecting a device requires an explicit play request.
+
 ## iOS HLS video recovery on immutable origins
 
 By default, the HLS proxy only creates a suffix request for an interrupted
@@ -306,6 +313,22 @@ needs an unpublished prefix and one reader. A matching full GET can then
 receive the prefix and the validated suffix together. A later GET after
 completion goes upstream.
 
+An unanswered audio GET can also block AVPlayer from reopening a
+truncated high video segment. For the first three seconds after a loss
+with sufficient high playback reserve, the proxy checks for a pending
+video prefix after the normal backoffs and short reopen grace. It skips
+the extended wait for a second audio reader only if that prefix still
+needs reopening. Both tracks must be opted in on the same source origin.
+Audio suffix retries keep their existing wait.
+
+The proxy also tracks progress on a validated immutable high video
+suffix while it assembles the response. With at least six seconds of
+high playback reserve, one speculative audio read may yield for up to
+one second, capped by the retry policy. The proxy checks every 50 ms
+and releases audio when reserve falls to five seconds, observations
+expire, video stops progressing for 250 ms or the read ends. Audio
+retries and suffix requests bypass this wait.
+
 For an opted-in immutable audio or video origin, one additional reader can
 also join a running full GET after headers. The proxy sends that reader the
 in-flight prefix already held for recovery (up to the per-track limits
@@ -346,6 +369,9 @@ completion in the last 100 ms. It releases video when audio clears, the
 reserve falls to five seconds, the sample expires, another reader joins
 or video recovery begins. Startup, low-rendition requests and byte-range
 resumes bypass this wait.
+For opted-in immutable video, the proxy starts measuring the delayed
+transfer when it actually resumes. That lets a slow read protect its
+last bytes from the next audio burst without counting time in the queue.
 
 While that high rendition is on screen, the player also checks whether
 a full high-rendition response is still competing with audio 1.25 seconds
@@ -368,6 +394,9 @@ video progress even after an initial attempt failed before headers.
 The usual 500 ms check can start at 250 ms if the current transfer
 rate projects at least 1.75 seconds for the whole segment, audio has
 yet to refill and at least six seconds of playback remain buffered.
+If another full audio segment already arrived during this video read,
+the early check requires at least four seconds of buffer and a projected
+transfer time of at least two seconds.
 It normally reserves two seconds of playable media and can use a
 one-second floor once a fresh full audio `.m4s` GET completes during this read.
 After that refill, if at least six seconds of playable media remain, the

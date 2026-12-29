@@ -1205,6 +1205,177 @@ final class YlDashResourceLoaderTests: XCTestCase {
     XCTAssertEqual(DashLoaderProtocol.captured.count, 2)
   }
 
+  func testVodAudioRetryDoesNotHoldUpInterruptedHighReopen() async throws {
+    try await checkAudioDuringHighReopen(suffix: false)
+  }
+
+  func testVodProgressingHighSuffixGetsPriorityUntilReserveFalls() async throws {
+    try await checkAudioDuringHighReopen(suffix: true)
+  }
+
+  private func checkAudioDuringHighReopen(suffix: Bool) async throws {
+    let origin = URL(string: "https://example.test/")!
+    let lock = NSLock()
+    var held: DashLoaderProtocol?
+    let config = DashLoaderProtocol.configuration { task in
+      if let range = task.request.value(forHTTPHeaderField: "Range") {
+        XCTAssertEqual(range, "bytes=1-8191")
+        lock.withLock { held = task }
+        task.respond(Data([3]), status: 206, headers: ["Content-Length": "8191",
+          "Content-Range": "bytes 1-8191/8192", "Content-Type": "video/mp4"], finish: false)
+      } else if task.request.url?.lastPathComponent == "high.m4s" {
+        lock.withLock { held = task }
+        task.respond(Data([1]), headers: ["Content-Length": "8192", "Content-Type": "video/mp4",
+          "Accept-Ranges": "bytes", "Cache-Control": "no-store"], finish: false)
+      } else if !suffix && DashLoaderProtocol.captured.count < 4 {
+        task.client?.urlProtocol(task, didFailWithError: URLError(.networkConnectionLost))
+      } else {
+        task.respond(Data([2]), headers: ["Content-Length": "1", "Content-Type": "audio/mp4"])
+      }
+    }
+    let proxy = try YlHlsMediaProxy(originURL: origin, headers: [:],
+      configuration: .init(map: ["baseRetryDelayMs": 50]), resumeVod: true,
+      immutableVideoOrigins: [origin.absoluteString], immutableAudioOrigins: [origin.absoluteString],
+      sessionFactory: { _, delegate, queue in URLSession(configuration: config, delegate: delegate, delegateQueue: queue) })
+    defer { proxy.cancelAll() }
+    let client = URLSession(configuration: .ephemeral)
+    defer { client.invalidateAndCancel() }
+    let high = try proxy.proxyURL(for: origin.appendingPathComponent("high.m4s"), highVideo: true)
+    let audio = try proxy.proxyURL(for: origin.appendingPathComponent("audio.m4s"), alternateAudio: true)
+    let (stream, _) = try await client.bytes(from: high)
+    var iterator = stream.makeAsyncIterator()
+    let first = try await iterator.next()
+    XCTAssertEqual(first, 1)
+    let task = try XCTUnwrap(lock.withLock { held })
+    proxy.noteHighReserve(seconds: 9)
+    task.client?.urlProtocol(task, didFailWithError: URLError(.networkConnectionLost))
+    do {
+      while try await iterator.next() != nil {}
+      XCTFail("Truncated high response must close")
+    } catch {
+      XCTAssertEqual((error as NSError).domain, NSURLErrorDomain)
+    }
+    XCTAssertTrue(proxy.recoveringHigh)
+    proxy.noteAudioReserve(seconds: 9)
+    if suffix {
+      async let video = client.data(from: high)
+      let deadline = Date().addingTimeInterval(2)
+      while proxy.diagnosticSnapshot["receivedBodyBytes"] != 2 && Date() < deadline {
+        try await Task.sleep(nanoseconds: 5_000_000)
+      }
+      let pending = try XCTUnwrap(lock.withLock { held })
+      proxy.noteHighReserve(seconds: 9)
+      async let sound = client.data(from: audio)
+      while proxy.diagnosticSnapshot["audioYields"] == nil && Date() < deadline {
+        try await Task.sleep(nanoseconds: 5_000_000)
+      }
+      XCTAssertEqual(proxy.diagnosticSnapshot["audioYields"], 1)
+      XCTAssertEqual(DashLoaderProtocol.captured.count, 2)
+      proxy.noteHighReserve(seconds: 1)
+      let (audioData, _) = try await sound
+      XCTAssertEqual(audioData, Data([2]))
+      let tail = Data(repeating: 4, count: 8190)
+      pending.client?.urlProtocol(pending, didLoad: tail)
+      pending.client?.urlProtocolDidFinishLoading(pending)
+      let (videoData, _) = try await video
+      XCTAssertEqual(videoData, Data([1, 3]) + tail)
+      XCTAssertEqual(DashLoaderProtocol.captured.count, 3)
+      return
+    }
+    let (body, _) = try await client.data(from: audio)
+    XCTAssertEqual(body, Data([2]))
+    XCTAssertEqual(DashLoaderProtocol.captured.count, 4)
+    XCTAssertEqual(proxy.diagnosticSnapshot["audioJoinWaits"] ?? 0, 0)
+  }
+
+  @MainActor func testVodSurfaceRebuildsOnlyInvalidLayerAfterBackground() throws {
+    let center = NotificationCenter()
+    var invalid = false
+    let renderer = YlSampleBufferVideoRenderer(center: center, requiresFlush: { _ in invalid })
+    defer { renderer.dispose() }
+    let container = CALayer()
+    renderer.attach(container)
+    let initial = try XCTUnwrap(container.sublayers?.first as? AVSampleBufferDisplayLayer)
+    center.post(name: UIApplication.didEnterBackgroundNotification, object: nil)
+    center.post(name: UIApplication.willEnterForegroundNotification, object: nil)
+    XCTAssertTrue(container.sublayers?.first === initial)
+
+    center.post(name: UIApplication.didEnterBackgroundNotification, object: nil)
+    invalid = true
+    var buffer: CVPixelBuffer?
+    XCTAssertEqual(CVPixelBufferCreate(kCFAllocatorDefault, 16, 16, kCVPixelFormatType_32BGRA,
+      [kCVPixelBufferIOSurfacePropertiesKey: [:]] as CFDictionary, &buffer), kCVReturnSuccess)
+    let pixel = try XCTUnwrap(buffer)
+    weak var previous: NSObject?
+    weak var latest: NSObject?
+    autoreleasepool {
+      let first = NSObject(), second = NSObject()
+      previous = first
+      latest = second
+      renderer.publish(pixel, retaining: first)
+      renderer.publish(pixel, retaining: second)
+    }
+    XCTAssertNil(previous)
+    XCTAssertNotNil(latest)
+    XCTAssertTrue(container.sublayers?.first === initial)
+    center.post(name: UIApplication.willEnterForegroundNotification, object: nil)
+    let replacement = try XCTUnwrap(container.sublayers?.first as? AVSampleBufferDisplayLayer)
+    XCTAssertNil(initial.superlayer)
+    XCTAssertFalse(initial === replacement)
+    XCTAssertNotNil(latest)
+    center.post(name: UIApplication.willEnterForegroundNotification, object: nil)
+    XCTAssertTrue(container.sublayers?.first === replacement)
+    center.post(name: UIApplication.didEnterBackgroundNotification, object: nil)
+    renderer.detach(container)
+    center.post(name: UIApplication.willEnterForegroundNotification, object: nil)
+    XCTAssertNil(replacement.superlayer)
+    XCTAssertTrue(container.sublayers?.isEmpty ?? true)
+  }
+
+  func testVodDelayedHighReadMeasuresTransferAfterYieldToAudio() async throws {
+    let origin = URL(string: "https://example.test/")!
+    let config = DashLoaderProtocol.configuration { task in
+      let delays = ["first.m4s": 1.05, "second.m4s": 0.6]
+      let delay = delays[task.request.url?.lastPathComponent ?? ""] ?? 0
+      DispatchQueue.global().asyncAfter(deadline: .now() + delay) {
+        task.respond(Data([1]), headers: ["Content-Length": "1"])
+      }
+    }
+    let proxy = try YlHlsMediaProxy(originURL: origin, headers: [:],
+      configuration: .init(map: [:]), resumeVod: true, immutableVideoOrigins: [origin.absoluteString],
+      sessionFactory: { _, delegate, queue in URLSession(configuration: config, delegate: delegate, delegateQueue: queue) })
+    defer { proxy.cancelAll() }
+    let client = URLSession(configuration: .ephemeral)
+    defer { client.invalidateAndCancel() }
+    let first = try proxy.proxyURL(for: origin.appendingPathComponent("first.m4s"), highVideo: true)
+    let audio = try proxy.proxyURL(for: origin.appendingPathComponent("audio.m4s"), alternateAudio: true)
+    let second = try proxy.proxyURL(for: origin.appendingPathComponent("second.m4s"), highVideo: true)
+    _ = try await client.data(from: first)
+    _ = try await client.data(from: audio)
+    proxy.noteHighReserve(seconds: 9)
+    _ = try await client.data(from: second)
+    let deadline = Date().addingTimeInterval(1)
+    while proxy.diagnosticSnapshot["activeTasks"] != 0 && Date() < deadline {
+      try await Task.sleep(nanoseconds: 10_000_000)
+    }
+    XCTAssertEqual(proxy.diagnosticSnapshot["videoYields"], 1)
+    XCTAssertTrue(proxy.needsHighHeadroom(now: ProcessInfo.processInfo.systemUptime))
+    XCTAssertEqual(DashLoaderProtocol.captured.count, 3)
+  }
+
+  func testVodRefilledAudioProtectsOnlyHighReadsAtRiskOfTimeout() {
+    func eligible(_ bytes: Int, reserve: Double = 4.25, age: Double = 0.25) -> Bool {
+      YlHlsMediaProxy.earlyHighYield(elapsed: 0.25, received: bytes, length: 65536,
+                                     reserve: reserve, age: age, refilled: true)
+    }
+    XCTAssertTrue(eligible(8192))
+    XCTAssertFalse(eligible(8193))
+    XCTAssertFalse(eligible(8192, reserve: 4.249))
+    XCTAssertFalse(eligible(8192, reserve: 8, age: 0.6))
+    XCTAssertFalse(eligible(0))
+    XCTAssertFalse(eligible(65536))
+  }
+
   func testVodAbandonedFirstHighReadKeepsOnlyUnfinishedBytesForNextReopen() async throws {
     try await checkAbandonedHighRead(switchToLow: false)
   }
@@ -2136,6 +2307,12 @@ final class YlDashResourceLoaderTests: XCTestCase {
     let (body, _) = try await next
     XCTAssertEqual(body, payload)
     XCTAssertEqual(DashLoaderProtocol.captured.count, 2)
+    // Content-Length can satisfy the client before Network delivers
+    // the proxy's final send completion. Wait within the original deadline.
+    while proxy.diagnosticSnapshot["activeTasks"] != 0 && Date() < deadline {
+      try await Task.sleep(nanoseconds: 10_000_000)
+    }
+    XCTAssertEqual(proxy.diagnosticSnapshot["pendingSends"], 0)
     XCTAssertEqual(proxy.diagnosticSnapshot["activeTasks"], 0)
   }
 
