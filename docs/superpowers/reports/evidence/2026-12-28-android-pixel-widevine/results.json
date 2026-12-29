@@ -1,0 +1,30 @@
+{
+  "base-cenc": {
+    "code": "container.unsupported",
+    "videoRanges": 0,
+    "playback": false
+  },
+  "parser-cenc": {
+    "code": "drm.protection_insufficient",
+    "videoRanges": 0,
+    "playback": false
+  },
+  "trace-cenc": {
+    "code": "drm.protection_insufficient",
+    "videoRanges": 0,
+    "playback": false
+  },
+  "tunnel-cenc": {
+    "code": "drm.provisioning_required",
+    "videoRanges": 2,
+    "playback": false
+  },
+  "tunnel-cbcs": {
+    "code": "drm.provisioning_required",
+    "videoRanges": 2,
+    "playback": false
+  },
+  "tunnel-connect": {
+    "tls": true
+  }
+}

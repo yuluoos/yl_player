@@ -11,17 +11,22 @@ import androidx.media3.exoplayer.dash.manifest.Representation
 import androidx.media3.exoplayer.dash.manifest.Period
 import androidx.media3.exoplayer.dash.manifest.YlSegmentClockAccess
 import androidx.media3.exoplayer.dash.manifest.SegmentBase
+import androidx.media3.exoplayer.drm.DrmSessionManager
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import org.xmlpull.v1.XmlPullParser
 import org.xmlpull.v1.XmlPullParserFactory
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
 
-/** Static, clear DASH only. Media3 owns syntax, inheritance and segment URL expansion.
+/** Static DASH. Only the protected route supplies a DRM manager. Media3 owns syntax, inheritance and segment URL expansion.
  * Every request URL inherits its exact BaseURL path before the manifest is exposed.
  * Limits bound parsing/graph allocation; they do not claim bounded media buffering. */
 @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
-internal class YlDashManifestParser(private val credentials: YlOriginCredentialPolicy?, private val dashCandidates: YlDashCandidateRegistry? = null) : DashManifestParser() {
+internal class YlDashManifestParser(
+    private val credentials: YlOriginCredentialPolicy?,
+    private val dashCandidates: YlDashCandidateRegistry? = null,
+    private val drmManager: DrmSessionManager? = null,
+) : DashManifestParser() {
     private var timelineElements = 0
     private var registeredEdges = 0
     private var uriCharacters = 0L
@@ -65,7 +70,18 @@ internal class YlDashManifestParser(private val credentials: YlOriginCredentialP
             if (durationUs <= 0 || durationUs == C.TIME_UNSET) unsupported()
             for (adaptation in manifest.getPeriod(periodIndex).adaptationSets) {
                 for (representation in adaptation.representations) {
-                    if (++representations > MAX_REPRESENTATIONS || representation.format.drmInitData != null) unsupported()
+                    if (++representations > MAX_REPRESENTATIONS) unsupported()
+                    val format = representation.format
+                    if (drmManager == null) {
+                        if (format.drmInitData != null) unsupported()
+                    } else if (adaptation.type != C.TRACK_TYPE_TEXT || format.drmInitData != null) {
+                        // Never admit a clear A/V fallback on a protected request. The same
+                        // manager checks scheme and mode again against the initialization segment.
+                        if (format.drmInitData == null || drmManager.getCryptoType(format) != C.CRYPTO_TYPE_FRAMEWORK) {
+                            throw ParserException.createForMalformedManifest(
+                                "Unsupported DASH protection.", YlBoundaryException(YlFailureKind.DRM_UNSUPPORTED))
+                        }
+                    }
                     val index = representation.index
                     val count = index?.getSegmentCount(durationUs)
                     if (index != null && (count == null || count < 0 || count > MAX_GRAPH_EDGES)) unsupported()
@@ -124,6 +140,8 @@ internal class YlDashManifestParser(private val credentials: YlOriginCredentialP
     override fun buildRepresentation(info: RepresentationInfo, label: String?, labels: MutableList<androidx.media3.common.Label>,
         extraDrmSchemeType: String?, extraDrmSchemeDatas: ArrayList<androidx.media3.common.DrmInitData.SchemeData>,
         extraInbandEventStreams: ArrayList<androidx.media3.exoplayer.dash.manifest.Descriptor>): Representation {
+        if (drmManager != null) return super.buildRepresentation(info, label, labels, extraDrmSchemeType,
+            extraDrmSchemeDatas, extraInbandEventStreams)
         val bounds = timing.windows[periodCursor - 1]
         val entry: androidx.media3.common.Metadata.Entry = when (androidx.media3.common.MimeTypes.getTrackType(info.format.sampleMimeType)) {
             C.TRACK_TYPE_AUDIO -> YlDashPcmWindow(bounds.start, bounds.end)
@@ -231,7 +249,8 @@ internal class YlDashManifestParser(private val credentials: YlOriginCredentialP
                 if (++elements > MAX_GRAPH_EDGES || parser.depth > 64) unsupported()
                 when (parser.name) {
                     "MPD" -> if (parser.getAttributeValue(null, "type")?.let { it != "static" } == true) unsupported()
-                    "ContentProtection", "ContentSteering", "UTCTiming", "Location" -> unsupported()
+                    "ContentProtection" -> if (drmManager == null) unsupported()
+                    "ContentSteering", "UTCTiming", "Location" -> unsupported()
                     "Representation" -> {
                         if (++representations > MAX_REPRESENTATIONS) unsupported()
                         longestRepresentationId = maxOf(longestRepresentationId, parser.getAttributeValue(null, "id")?.length ?: 4)

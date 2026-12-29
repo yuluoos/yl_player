@@ -5088,16 +5088,6 @@
       "sha256": "d37ee6a22e53c98cb98580ff028c317f4d2f7e332d243074d437ff106d0942af",
       "kind": "report"
     },
-    "android-dash-timeout-1221": {
-      "path": "docs/superpowers/reports/2026-12-21-android-dash-timeout.md",
-      "sha256": "802bbfcd2ab332e7940070952d37ad884659d45ccffa6d421116568b797d0a12",
-      "kind": "report"
-    },
-    "android-live-catch-up-1221": {
-      "path": "docs/superpowers/reports/2026-12-21-android-live-catch-up.md",
-      "sha256": "f30a73a433c54922d77f9f0db43822ce6c8982dc29c9d01740e794082122cfac",
-      "kind": "report"
-    },
     "android-rtmp-recovery-1221": {
       "path": "docs/superpowers/reports/2026-12-21-android-rtmp-recovery.md",
       "sha256": "dfa6839eeb6042119ea3be51f0c7ba6f4bf766d02f1dc76f5ca3368b97e9f588",
@@ -5667,6 +5657,16 @@
       "path": "docs/superpowers/reports/evidence/2026-12-28-android-pixel-format/android-cap-format.json",
       "sha256": "8f0143cd9976874cfcc91ce96b28bd0a8a41a89ea148c5cbd34eab36f76df030",
       "kind": "acceptance"
+    },
+    "android-pixel-widevine-1228": {
+      "path": "docs/superpowers/reports/2026-12-28-android-pixel-widevine.md",
+      "sha256": "32a44c571b24128b87c98c9e5c11f9a2caafefec5a93291c01cf87dd4b92df6a",
+      "kind": "report"
+    },
+    "android-pixel-liveclock-1228": {
+      "path": "docs/superpowers/reports/2026-12-28-android-pixel-liveclock.md",
+      "sha256": "0ff7c6e3e187fac684e8314cd9ca3d0caf36841d962fbd0b534e23631d2c180f",
+      "kind": "report"
     }
   },
   "rows": [
@@ -5924,10 +5924,11 @@
         "remaining-local-acceptance-20261028",
         "android-mitv-output-and-input-scope-20261202",
         "android-cph2065-sweep-20261203",
-        "android-cph2065-external-inputs-20261203"
+        "android-cph2065-external-inputs-20261203",
+        "android-pixel-widevine-1228"
       ],
       "acceptance": null,
-      "nextAction": "supply-licensed-media-and-physical-protection-chain"
+      "nextAction": "verify-provisioned-widevine-playback-rotation-and-output-chain"
     },
     {
       "requirement": "CAP-DRM",
@@ -6245,7 +6246,6 @@
         "android-cph2065-sweep-20261203",
         "android-cph2065-live-clock-20261203",
         "android-live-rollback-20261218",
-        "android-live-catch-up-1221",
         "android-rtmp-recovery-1221",
         "android-network-recovery-1222",
         "android-auto-hls-1223",
@@ -6256,10 +6256,11 @@
         "android-mitv-start-1226",
         "android-mitv-platform-1226",
         "android-mitv-hevc-live-1226",
-        "android-mitv-livewait-1226"
+        "android-mitv-livewait-1226",
+        "android-pixel-liveclock-1228"
       ],
       "acceptance": null,
-      "nextAction": "verify-frozen-latency-targets-with-physical-optical-output"
+      "nextAction": "freeze-live-targets-and-verify-optical-delay-after-surface-clock-baseline"
     },
     {
       "requirement": "CAP-LIVE",
@@ -6904,7 +6905,8 @@
         "remaining-main-merge-20261027",
         "remaining-local-acceptance-20261028",
         "android-cph2065-sweep-20261203",
-        "android-cph2065-external-inputs-20261203"
+        "android-cph2065-external-inputs-20261203",
+        "android-pixel-widevine-1228"
       ],
       "acceptance": null,
       "nextAction": "supply-authorized-provider-denied-expired-timeout-and-key-rotation"
@@ -7547,13 +7549,13 @@
         "android-cph2065-dolby-release-20261203",
         "dolby-rejection-1220",
         "android-avc-focus-1221",
-        "android-dash-timeout-1221",
         "android-memory-decoder-1222",
         "android-six-1224",
-        "android-mitv-playback-1225"
+        "android-mitv-playback-1225",
+        "android-pixel-widevine-1228"
       ],
       "acceptance": null,
-      "nextAction": "correlate-authorized-drm-errors-after-decoder-and-resource-budget-verification"
+      "nextAction": "correlate-provisioned-widevine-denial-expiry-timeout-and-redaction"
     },
     {
       "requirement": "REG-DIAG",

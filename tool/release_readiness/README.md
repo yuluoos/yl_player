@@ -14,6 +14,17 @@ python3 -B tool/release_readiness/check.py --require-ready
 python3 -B -m unittest discover -s tool/playback_benchmark -p test_release_readiness.py
 ```
 
+## 2026-12-28 Android 公开 Widevine 样片与直播直接取帧
+
+[Widevine 真机复测](../../docs/superpowers/reports/2026-12-28-android-pixel-widevine.md)
+修复受保护清单被拒绝和可选隧道探测误判。CENC、CBCS 均已读到视频数据，设备还需预配。
+[三协议直播取帧](../../docs/superpowers/reports/2026-12-28-android-pixel-liveclock.md)
+记录了源到视频表面的画面年龄和暂停交付后的等待。物理光学延迟和发布目标仍待验收。
+
+冻结清单 `9bc29e36` 下 Android 仍有 9 组开放。本轮 Android 候选 `18cba1a7` 改动 3 个产品文件，
+未迁移已有 57 份通过声明。旧索引中的 [DASH 超时](../../docs/superpowers/reports/2026-12-21-android-dash-timeout.md)
+与[直播追赶](../../docs/superpowers/reports/2026-12-21-android-live-catch-up.md)继续由 Android CAP-DASH 声明按摘要校验。
+
 ## 2026-12-28 Android 多格式播放
 
 [Pixel 6 Pro 真机与历史矩阵复核](../../docs/superpowers/reports/2026-12-28-android-pixel-format.md)

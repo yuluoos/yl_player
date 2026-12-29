@@ -1,0 +1,12 @@
+{
+  "device": "Pixel 6 Pro",
+  "build": "CP1A.260405.005/15001963",
+  "profiles": ["hls", "flv", "rtmp"],
+  "repeats": 1,
+  "frameMs": 100,
+  "holdMs": 4000,
+  "phasesMs": {"smooth":8000, "low":8000, "hold":12000, "restore":8000, "reopen":4300},
+  "marker": "16 MSB-first vertical stripes, prefix 0xa and 12 bit source id followed by complement, grayscale 76 and 166",
+  "capture": "Video surface PixelCopy within host-monotonic stamps, no optical claims",
+  "analysis": "First and last observed age intervals, median and maximum upper bounds over readable markers, repeated ids retained. A fresh id after the hold must originate after delivery resumed. No release latency threshold inferred."
+}

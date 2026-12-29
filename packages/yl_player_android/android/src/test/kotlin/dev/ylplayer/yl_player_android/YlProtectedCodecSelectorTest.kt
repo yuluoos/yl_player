@@ -23,6 +23,21 @@ class YlProtectedCodecSelectorTest {
         assertEquals(listOf(protected), selector.getDecoderInfos("video/avc", false, false))
         assertEquals(listOf(true, true), queries)
     }
+    @Test fun `optional tunneling probe does not veto secure non tunneled playback`() {
+        val protected = codec("protected", true)
+        val ordinary = codec("ordinary", false)
+        val selector = YlProtectedCodecSelector(MediaCodecSelector { _, secure, tunneled ->
+            assertTrue(secure)
+            if (tunneled) listOf(ordinary) else listOf(protected)
+        }, YlDecoderEvidenceProvider(36, listOf(
+            YlCodecDescriptor("protected", true, false), YlCodecDescriptor("ordinary", true, false))))
+        assertEquals(listOf(protected), selector.getDecoderInfos("video/avc", true, false))
+        assertTrue(selector.getDecoderInfos("video/avc", true, true).isEmpty())
+        assertTrue(selector.getDecoderInfos("video/avc", false, true).isEmpty())
+        assertTrue(selector.provesInitialized("protected"))
+        assertFalse(selector.provesInitialized("ordinary"))
+    }
+
     @Test fun `missing secure or actual hardware evidence fails closed`() {
         val codec = codec("protected", true)
         for (api in listOf(24, 28, 29)) {

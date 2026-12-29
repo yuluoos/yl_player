@@ -1,0 +1,301 @@
+{
+  "base-cenc": {
+    "records": [
+      {
+        "ms": 0,
+        "case": "cenc"
+      },
+      {
+        "ms": 47,
+        "step": "load"
+      },
+      {
+        "ms": 217,
+        "errorType": "YlPlayerException",
+        "command": {
+          "code": "container.unsupported",
+          "scope": "command",
+          "retryable": false,
+          "category": "container",
+          "id": "57ede2c4-4300-4cc9-b7f9-5bccbd40dcbd",
+          "redacted": true
+        },
+        "io": false,
+        "tlsError": false,
+        "timeout": false
+      },
+      {
+        "ms": 217,
+        "step": "failed",
+        "session": null,
+        "status": "idle",
+        "pos": 0,
+        "protected": false,
+        "decoder": null,
+        "mode": "unknown",
+        "error": null
+      },
+      {
+        "ms": 219,
+        "passed": false
+      }
+    ],
+    "media": [
+      [
+        "mpd",
+        200,
+        0,
+        1261
+      ]
+    ]
+  },
+  "parser-cenc": {
+    "records": [
+      {
+        "ms": 0,
+        "case": "cenc"
+      },
+      {
+        "ms": 49,
+        "step": "load"
+      },
+      {
+        "ms": 200,
+        "errorType": "YlPlayerException",
+        "command": {
+          "code": "drm.protection_insufficient",
+          "scope": "command",
+          "retryable": false,
+          "category": "unsupported",
+          "id": "3867c9e2-71ea-4eeb-bb01-6184acc121d8",
+          "redacted": true
+        },
+        "io": false,
+        "tlsError": false,
+        "timeout": false
+      },
+      {
+        "ms": 200,
+        "step": "failed",
+        "session": null,
+        "status": "idle",
+        "pos": 0,
+        "protected": false,
+        "decoder": null,
+        "mode": "unknown",
+        "error": null
+      },
+      {
+        "ms": 201,
+        "passed": false
+      }
+    ],
+    "media": [
+      [
+        "mpd",
+        200,
+        0,
+        1261
+      ]
+    ]
+  },
+  "trace-cenc": {
+    "records": [
+      {
+        "ms": 0,
+        "case": "cenc"
+      },
+      {
+        "ms": 50,
+        "step": "load"
+      },
+      {
+        "ms": 176,
+        "errorType": "YlPlayerException",
+        "command": {
+          "code": "drm.protection_insufficient",
+          "scope": "command",
+          "retryable": false,
+          "category": "unsupported",
+          "id": "3f93a2a8-fdb2-4447-b01c-faeadf49e712",
+          "redacted": true
+        },
+        "io": false,
+        "tlsError": false,
+        "timeout": false
+      },
+      {
+        "ms": 176,
+        "step": "failed",
+        "session": null,
+        "status": "idle",
+        "pos": 0,
+        "protected": false,
+        "decoder": null,
+        "mode": "unknown",
+        "error": null
+      },
+      {
+        "ms": 178,
+        "passed": false
+      }
+    ],
+    "media": [
+      [
+        "mpd",
+        200,
+        0,
+        1261
+      ]
+    ],
+    "trace": [
+      "query video=true secure=true tunnel=false all=1 secureCount=1",
+      "query video=true secure=true tunnel=true all=0 secureCount=0",
+      "reject YlProtectedCodecSelector"
+    ]
+  },
+  "tunnel-cbcs": {
+    "records": [
+      {
+        "ms": 0,
+        "case": "cbcs"
+      },
+      {
+        "ms": 38,
+        "step": "load"
+      },
+      {
+        "ms": 322,
+        "errorType": "YlPlayerException",
+        "command": {
+          "code": "drm.provisioning_required",
+          "scope": "command",
+          "retryable": false,
+          "category": "unsupported",
+          "id": "af06d139-ff71-4dce-9988-b14467c2bc73",
+          "redacted": true
+        },
+        "io": false,
+        "tlsError": false,
+        "timeout": false
+      },
+      {
+        "ms": 322,
+        "step": "failed",
+        "session": null,
+        "status": "idle",
+        "pos": 0,
+        "protected": false,
+        "decoder": null,
+        "mode": "unknown",
+        "error": null
+      },
+      {
+        "ms": 325,
+        "passed": false
+      }
+    ],
+    "media": [
+      [
+        "mpd",
+        200,
+        0,
+        1282
+      ],
+      [
+        "mp4",
+        206,
+        0,
+        1934
+      ],
+      [
+        "mp4",
+        206,
+        1935,
+        400269
+      ]
+    ],
+    "trace": []
+  },
+  "tunnel-cenc": {
+    "records": [
+      {
+        "ms": 0,
+        "case": "cenc"
+      },
+      {
+        "ms": 49,
+        "step": "load"
+      },
+      {
+        "ms": 306,
+        "errorType": "YlPlayerException",
+        "command": {
+          "code": "drm.provisioning_required",
+          "scope": "command",
+          "retryable": false,
+          "category": "unsupported",
+          "id": "52ee54b3-c77c-44b3-a96f-159d4e4ef7e8",
+          "redacted": true
+        },
+        "io": false,
+        "tlsError": false,
+        "timeout": false
+      },
+      {
+        "ms": 306,
+        "step": "failed",
+        "session": null,
+        "status": "idle",
+        "pos": 0,
+        "protected": false,
+        "decoder": null,
+        "mode": "unknown",
+        "error": null
+      },
+      {
+        "ms": 308,
+        "passed": false
+      }
+    ],
+    "media": [
+      [
+        "mpd",
+        200,
+        0,
+        1261
+      ],
+      [
+        "mp4",
+        206,
+        0,
+        1902
+      ],
+      [
+        "mp4",
+        206,
+        1903,
+        395669
+      ]
+    ],
+    "trace": []
+  },
+  "tunnel-connect": {
+    "records": [
+      {
+        "ms": 0,
+        "case": "connect"
+      },
+      {
+        "ms": 812,
+        "tls": true
+      },
+      {
+        "ms": 819,
+        "passed": true
+      }
+    ],
+    "media": [],
+    "trace": []
+  }
+}

@@ -83,7 +83,7 @@ internal class YlMediaSourceFactory(source: AndroidSourceMessage, network: Netwo
         // are for clear sources and must not replace its supplied DRM manager.
         return if (dash && drmManager != null) DashMediaSource.Factory(dataSources)
             .setDrmSessionManagerProvider { drmManager }
-            .setManifestParser(YlDashManifestParser(credentials))
+            .setManifestParser(YlDashManifestParser(credentials, drmManager = drmManager))
             .setLoadErrorHandlingPolicy(loaderPolicy)
             .createMediaSource(item)
         else if (dash) YlDashProgramMediaSource(item, dataSources, YlDashManifestParser(credentials, dashCandidates), loaderPolicy, dashGapGroups, dashDecoderSizing, pairedLoaders, initCalls)

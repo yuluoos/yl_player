@@ -25,7 +25,11 @@ internal class YlProtectedCodecSelector(
         val allowed = delegate.getDecoderInfos(mimeType, true, requiresTunnelingDecoder).filter {
             it.secure && (!MimeTypes.isVideo(mimeType) || evidence.mode(it.name) == AndroidDecoderMode.HARDWARE)
         }
-        if (allowed.isEmpty()) throw YlBoundaryException(YlFailureKind.DRM_PROTECTION_INSUFFICIENT)
+        // Media3 also probes optional tunneling after finding a secure decoder.
+        // An empty tunneled list must not invalidate the non-tunneled secure path.
+        if (allowed.isEmpty() && !requiresTunnelingDecoder) {
+            throw YlBoundaryException(YlFailureKind.DRM_PROTECTION_INSUFFICIENT)
+        }
         if (MimeTypes.isVideo(mimeType)) selected.addAll(allowed.map { it.name })
         return allowed
     }

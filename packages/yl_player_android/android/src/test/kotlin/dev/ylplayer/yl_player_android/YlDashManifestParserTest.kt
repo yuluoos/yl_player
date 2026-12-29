@@ -1,8 +1,13 @@
 package dev.ylplayer.yl_player_android
 
+import android.content.Context
 import android.net.Uri
 import android.text.TextUtils
+import androidx.media3.common.MediaItem
 import androidx.media3.common.ParserException
+import androidx.media3.exoplayer.dash.DashMediaSource
+import dev.ylplayer.yl_player_android.pigeon.AndroidMediaFormat
+import org.mockito.ArgumentCaptor
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.Request
 import org.mockito.Mockito.*
@@ -136,6 +141,56 @@ class YlDashManifestParserTest {
             assertEquals(YlFailureKind.CONTAINER_UNSUPPORTED, assertIs<YlBoundaryException>(error.cause).kind)
         }
     }
+    @Test fun `only the matching protected route can admit static Widevine video`() = android {
+        fun manager(cbcs: Boolean) = YlMedia3DrmSessionManager(
+            YlDrmSessionIdentity(1, 2, "test", 3), cbcs, 1000, { error("no license during manifest parsing") })
+        fun protection(mode: String, uuid: String = YL_WIDEVINE_UUID.toString()) = """
+            <ContentProtection schemeIdUri="urn:mpeg:dash:mp4protection:2011" value="$mode"/>
+            <ContentProtection schemeIdUri="urn:uuid:$uuid"/>
+        """
+        mockStatic(android.util.Log::class.java).use {
+            for (mode in listOf("cenc", "cbcs")) {
+                val policy = policy()
+                val parser = YlDashManifestParser(policy, drmManager = manager(mode == "cbcs"))
+                val xml = manifest(extra = protection(mode), representationBase = "<BaseURL>video.mp4</BaseURL>",
+                    segment = """<SegmentBase indexRange="100-199"><Initialization range="0-99"/></SegmentBase>""")
+                assertFailsWith<ParserException> { parse(xml, policy()) }
+                val parsed = parser.parse(Uri.parse(root.toString()), xml.byteInputStream())
+                val format = parsed.getPeriod(0).adaptationSets.single().representations.single().format
+                assertEquals(mode, format.drmInitData?.schemeType)
+                assertSecret(policy, "https://media.test/video.mp4", "secret")
+                val other = if (mode == "cenc") "cbcs" else "cenc"
+                for (invalid in listOf(manifest(), manifest(extra = protection(other)),
+                    manifest(extra = protection(mode, "9a04f079-9840-4286-ab92-e65be0885f95")))) {
+                    val error = assertFailsWith<ParserException> { parser.parse(Uri.parse(root.toString()), invalid.byteInputStream()) }
+                    assertEquals(YlFailureKind.DRM_UNSUPPORTED, assertIs<YlBoundaryException>(error.cause).kind)
+                }
+                val dynamic = manifest(type = "dynamic", extra = protection(mode))
+                assertFailsWith<ParserException> { parser.parse(Uri.parse(root.toString()), dynamic.byteInputStream()) }
+            }
+        }
+    }
+
+    @Test fun `protected factory passes its DRM capability check into the actual DASH parser`() = android {
+        val drm = YlMedia3DrmSessionManager(YlDrmSessionIdentity(1, 2, "test", 3),
+            false, 1000, { error("manifest inspection cannot request a license") })
+        val factory = YlMediaSourceFactory(source().copy(format = AndroidMediaFormat.DASH, locator = root.toString()),
+            NetworkConfiguration(2000, 2000, 0, 0, 0, 3), drm) {}
+        val uri = Uri.parse(root.toString())
+        val item = MediaItem.Builder().setUri(uri).setMimeType("application/dash+xml").build()
+        val expected = mock(DashMediaSource::class.java)
+        mockConstruction(DashMediaSource.Factory::class.java, withSettings().defaultAnswer(RETURNS_SELF)) { source, _ ->
+            `when`(source.createMediaSource(any(MediaItem::class.java))).thenReturn(expected)
+        }.use { factories ->
+            assertSame(expected, factory.create(mock(Context::class.java), item))
+            val parser = ArgumentCaptor.forClass(YlDashManifestParser::class.java)
+            verify(factories.constructed().single()).setManifestParser(parser.capture())
+            val protection = """<ContentProtection schemeIdUri="urn:uuid:$YL_WIDEVINE_UUID"/>"""
+            val parsed = parser.value.parse(uri, manifest(extra = protection).byteInputStream())
+            assertTrue(parsed.getPeriod(0).adaptationSets.single().representations.single().format.drmInitData != null)
+        }
+    }
+
     @Test fun `manifest byte and representation admission bounds reject before exposure`() = android {
         for (xml in listOf(
             manifest(base = "<!--" + "x".repeat(2 * 1024 * 1024) + "-->"),

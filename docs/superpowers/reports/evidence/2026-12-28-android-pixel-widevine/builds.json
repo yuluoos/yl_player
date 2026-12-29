@@ -1,0 +1,64 @@
+{
+  "base": "0065a20d",
+  "baseline": "9bc29e36e81ed7f0fc3c9f8beb23eb04a01b10b7aa03d8cdbe9be9b2847014a4",
+  "candidate": "18cba1a7d4fed8b7e5ec14e31733490febfc71e7b433154269d79319904b8b57",
+  "changes": {
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlDashManifestParser.kt": "4b30bd7c1672fcc10b4f3aa541530e1af8b554f7aca0a031e72d7c32ac9c42f5",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMediaSourceFactory.kt": "af6cc92eba1f2694f289b4e4f02264e5305f16807150519bca97c38ae9bd6942",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlProtectedCodecSelector.kt": "761059162729274b52acaf1979caed2012f8f2737269fe1bb1ddc3b51a0f9893"
+  },
+  "pluginFiles": 160,
+  "pluginHash": "57325004eb46420804b425571c3924c93f7fe6970ea1d00eab64b8439269fe1f",
+  "apks": {
+    "base": {
+      "sha256": "1f71924eb94acec494881cc15fe434dc1f28e7d94253d5f00b4494f46cbfe807",
+      "binary": {
+        "classes.dex": "ba0c18dadf91fe8756a8c2ad1d1ac0081d47798069501e04d3d869e2780a4801",
+        "lib/arm64-v8a/libapp.so": "8b81ad1da92ff7b0274f157b7db1d1714dc5c533655a44f4efa77ed6ad6ee184",
+        "lib/arm64-v8a/libyl_player_ffmpeg.so": "5b8e095c8cfa5b563885767acbdfc1af1f6059f57ed4ee5de70586b0da43fb2a",
+        "lib/armeabi-v7a/libyl_player_ffmpeg.so": "3594a2f03016e0acc5065575234aef70c9521938ccc171203fd564e18b4d142a",
+        "lib/x86_64/libyl_player_ffmpeg.so": "32c049eb9340d398a74357e2701776d5bdc902c70afa41cbca43d22a6a5cd71e"
+      }
+    },
+    "parser": {
+      "sha256": "31190a71befc7750b01b009b4838622ced72f2c4457594b136c7a77908843e1d",
+      "binary": {
+        "classes.dex": "f8f0b986bf5bb0ad29c4c23f50750bafd59f341c8599f14132eaec726d9d705c",
+        "lib/arm64-v8a/libapp.so": "8b81ad1da92ff7b0274f157b7db1d1714dc5c533655a44f4efa77ed6ad6ee184",
+        "lib/arm64-v8a/libyl_player_ffmpeg.so": "5b8e095c8cfa5b563885767acbdfc1af1f6059f57ed4ee5de70586b0da43fb2a",
+        "lib/armeabi-v7a/libyl_player_ffmpeg.so": "3594a2f03016e0acc5065575234aef70c9521938ccc171203fd564e18b4d142a",
+        "lib/x86_64/libyl_player_ffmpeg.so": "32c049eb9340d398a74357e2701776d5bdc902c70afa41cbca43d22a6a5cd71e"
+      }
+    },
+    "trace": {
+      "sha256": "5186cd6ed6d6a858876fc3d8ee60c8b5a67c8fad8fabc18da02d4864b5b32bd2",
+      "binary": {
+        "classes.dex": "93d7bd6988cc7bd343cf5beb344c6abe7ab3c38949632bc8f26e273327fefa8d",
+        "lib/arm64-v8a/libapp.so": "8b81ad1da92ff7b0274f157b7db1d1714dc5c533655a44f4efa77ed6ad6ee184",
+        "lib/arm64-v8a/libyl_player_ffmpeg.so": "5b8e095c8cfa5b563885767acbdfc1af1f6059f57ed4ee5de70586b0da43fb2a",
+        "lib/armeabi-v7a/libyl_player_ffmpeg.so": "3594a2f03016e0acc5065575234aef70c9521938ccc171203fd564e18b4d142a",
+        "lib/x86_64/libyl_player_ffmpeg.so": "32c049eb9340d398a74357e2701776d5bdc902c70afa41cbca43d22a6a5cd71e"
+      }
+    },
+    "tunnel": {
+      "sha256": "4c4b0b31ae6d6a5cf3579ab6828b3fa476bf8c1ec23cd3f2b8f0fefe6b0355c0",
+      "binary": {
+        "classes.dex": "e74059ac55c747dfbf5d374195ec6ddf6a1e6ff4f469561f160fb9c1cc4e4e3a",
+        "lib/arm64-v8a/libapp.so": "8b81ad1da92ff7b0274f157b7db1d1714dc5c533655a44f4efa77ed6ad6ee184",
+        "lib/arm64-v8a/libyl_player_ffmpeg.so": "5b8e095c8cfa5b563885767acbdfc1af1f6059f57ed4ee5de70586b0da43fb2a",
+        "lib/armeabi-v7a/libyl_player_ffmpeg.so": "3594a2f03016e0acc5065575234aef70c9521938ccc171203fd564e18b4d142a",
+        "lib/x86_64/libyl_player_ffmpeg.so": "32c049eb9340d398a74357e2701776d5bdc902c70afa41cbca43d22a6a5cd71e"
+      }
+    }
+  },
+  "scripts": {
+    "Activity.kt.template": "d9c1648ae2ae2ccd180e3949b2f069ceb8cf86b03d4784e7d256952f3e93149d",
+    "media.json": "63cd6fd3e5de79c2138567c16590a848663a2c8d5a9ace10cf54798656713fda",
+    "media.py": "b50abd4cfe5dace50b70bd645412f215ae5370d7b5f5ac5cfd3fc13d67aedf8d",
+    "observations.json": "64771bafad5fb8734e386e436165366c728bec9ea5897b99a7b43900ba97367a",
+    "plan.json": "7fff7ebae44dbbb26bd9ce3bc623fb30abf467537ef729528bd6b36bb2ec4eb0",
+    "public.dart.template": "ad208efba6c423b98778c16a443bce466f1f115cef144522e77088a02a6b4253",
+    "tests.json": "0ab0392e8f1a814b8073d298b6d637136a345908df70dea6c9fedd45522f3bd5",
+    "verify.py": "4329d0f5f587c9e2f6ea02fa4ae6ca4c691e95542d82a3d79cf2754cc09b48e6"
+  }
+}

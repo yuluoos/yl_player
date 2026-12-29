@@ -1,0 +1,287 @@
+{
+  "hls": {
+    "smooth": {
+      "samples": 33,
+      "readable": 32,
+      "firstMs": [
+        3941.1,
+        3949.6
+      ],
+      "lastMs": [
+        4038.8,
+        4055.6
+      ],
+      "medianUpperMs": 4023.1,
+      "maxUpperMs": 4076.6,
+      "maxBracketMs": 26.3,
+      "cumulativeRebuffers": 0,
+      "cumulativeWaitMs": 0,
+      "reconnects": null
+    },
+    "low": {
+      "samples": 33,
+      "readable": 33,
+      "firstMs": [
+        4006.5,
+        4025.1
+      ],
+      "lastMs": [
+        4035.3,
+        4050.1
+      ],
+      "medianUpperMs": 4033.1,
+      "maxUpperMs": 4081.4,
+      "maxBracketMs": 23.1,
+      "cumulativeRebuffers": 0,
+      "cumulativeWaitMs": 0,
+      "reconnects": null
+    },
+    "hold": {
+      "samples": 49,
+      "readable": 49,
+      "firstMs": [
+        3992.2,
+        4004.1
+      ],
+      "lastMs": [
+        5442.8,
+        5454.8
+      ],
+      "medianUpperMs": 5416.6,
+      "maxUpperMs": 5504.8,
+      "maxBracketMs": 32.7,
+      "cumulativeRebuffers": 1,
+      "cumulativeWaitMs": 1409,
+      "reconnects": null
+    },
+    "restore": {
+      "samples": 33,
+      "readable": 33,
+      "firstMs": [
+        5395.1,
+        5403.5
+      ],
+      "lastMs": [
+        5434.1,
+        5450.4
+      ],
+      "medianUpperMs": 5450.7,
+      "maxUpperMs": 5499.9,
+      "maxBracketMs": 21.2,
+      "cumulativeRebuffers": 1,
+      "cumulativeWaitMs": 1409,
+      "reconnects": null
+    },
+    "reopen": {
+      "samples": 18,
+      "readable": 18,
+      "firstMs": [
+        3367.6,
+        3376.0
+      ],
+      "lastMs": [
+        3615.6,
+        3632.8
+      ],
+      "medianUpperMs": 3641.6,
+      "maxUpperMs": 3696.4,
+      "maxBracketMs": 20.1,
+      "cumulativeRebuffers": 0,
+      "cumulativeWaitMs": 0,
+      "reconnects": null
+    },
+    "firstPostHoldSourceFrameObservedAfterMs": 5439.8,
+    "sourceMaxSpacingMs": 150.7,
+    "opticalLatencyMs": null
+  },
+  "flv": {
+    "smooth": {
+      "samples": 33,
+      "readable": 33,
+      "firstMs": [
+        958.0,
+        987.8
+      ],
+      "lastMs": [
+        1205.2,
+        1222.1
+      ],
+      "medianUpperMs": 1187.8,
+      "maxUpperMs": 1234.1,
+      "maxBracketMs": 29.8,
+      "cumulativeRebuffers": 0,
+      "cumulativeWaitMs": 0,
+      "reconnects": null
+    },
+    "low": {
+      "samples": 33,
+      "readable": 33,
+      "firstMs": [
+        1170.3,
+        1182.7
+      ],
+      "lastMs": [
+        1155.4,
+        1176.6
+      ],
+      "medianUpperMs": 1185.0,
+      "maxUpperMs": 1238.9,
+      "maxBracketMs": 26.0,
+      "cumulativeRebuffers": 0,
+      "cumulativeWaitMs": 0,
+      "reconnects": null
+    },
+    "hold": {
+      "samples": 49,
+      "readable": 49,
+      "firstMs": [
+        1117.4,
+        1127.9
+      ],
+      "lastMs": [
+        4302.0,
+        4319.3
+      ],
+      "medianUpperMs": 4300.8,
+      "maxUpperMs": 4372.9,
+      "maxBracketMs": 30.0,
+      "cumulativeRebuffers": 1,
+      "cumulativeWaitMs": 3013,
+      "reconnects": null
+    },
+    "restore": {
+      "samples": 33,
+      "readable": 33,
+      "firstMs": [
+        4266.5,
+        4279.2
+      ],
+      "lastMs": [
+        4300.6,
+        4313.6
+      ],
+      "medianUpperMs": 4317.7,
+      "maxUpperMs": 4367.1,
+      "maxBracketMs": 26.1,
+      "cumulativeRebuffers": 1,
+      "cumulativeWaitMs": 3013,
+      "reconnects": null
+    },
+    "reopen": {
+      "samples": 18,
+      "readable": 18,
+      "firstMs": [
+        1861.0,
+        1877.1
+      ],
+      "lastMs": [
+        1202.1,
+        1230.0
+      ],
+      "medianUpperMs": 1254.2,
+      "maxUpperMs": 2131.0,
+      "maxBracketMs": 27.9,
+      "cumulativeRebuffers": 0,
+      "cumulativeWaitMs": 0,
+      "reconnects": null
+    },
+    "firstPostHoldSourceFrameObservedAfterMs": 4554.1,
+    "sourceMaxSpacingMs": 202.3,
+    "opticalLatencyMs": null
+  },
+  "rtmp": {
+    "smooth": {
+      "samples": 33,
+      "readable": 33,
+      "firstMs": [
+        1055.4,
+        1101.7
+      ],
+      "lastMs": [
+        1219.9,
+        1243.0
+      ],
+      "medianUpperMs": 1238.9,
+      "maxUpperMs": 1290.4,
+      "maxBracketMs": 46.3,
+      "cumulativeRebuffers": 0,
+      "cumulativeWaitMs": 0,
+      "reconnects": 0
+    },
+    "low": {
+      "samples": 33,
+      "readable": 33,
+      "firstMs": [
+        1196.8,
+        1207.1
+      ],
+      "lastMs": [
+        1206.8,
+        1223.9
+      ],
+      "medianUpperMs": 1266.7,
+      "maxUpperMs": 1968.0,
+      "maxBracketMs": 24.1,
+      "cumulativeRebuffers": 1,
+      "cumulativeWaitMs": 1853,
+      "reconnects": 1
+    },
+    "hold": {
+      "samples": 49,
+      "readable": 49,
+      "firstMs": [
+        1270.9,
+        1287.0
+      ],
+      "lastMs": [
+        4274.2,
+        4284.8
+      ],
+      "medianUpperMs": 4297.0,
+      "maxUpperMs": 4369.5,
+      "maxBracketMs": 33.2,
+      "cumulativeRebuffers": 2,
+      "cumulativeWaitMs": 4803,
+      "reconnects": 1
+    },
+    "restore": {
+      "samples": 33,
+      "readable": 33,
+      "firstMs": [
+        4323.9,
+        4337.6
+      ],
+      "lastMs": [
+        4336.7,
+        4351.3
+      ],
+      "medianUpperMs": 4323.4,
+      "maxUpperMs": 4372.8,
+      "maxBracketMs": 26.3,
+      "cumulativeRebuffers": 2,
+      "cumulativeWaitMs": 4803,
+      "reconnects": 1
+    },
+    "reopen": {
+      "samples": 18,
+      "readable": 18,
+      "firstMs": [
+        1047.0,
+        1060.2
+      ],
+      "lastMs": [
+        1245.8,
+        1256.2
+      ],
+      "medianUpperMs": 1301.2,
+      "maxUpperMs": 1356.2,
+      "maxBracketMs": 24.8,
+      "cumulativeRebuffers": 0,
+      "cumulativeWaitMs": 0,
+      "reconnects": 0
+    },
+    "firstPostHoldSourceFrameObservedAfterMs": 4504.5,
+    "sourceMaxSpacingMs": 120.8,
+    "opticalLatencyMs": null
+  }
+}

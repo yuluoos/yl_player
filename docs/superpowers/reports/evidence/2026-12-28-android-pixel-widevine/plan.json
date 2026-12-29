@@ -1,0 +1,25 @@
+{
+  "base": "0065a20d",
+  "model": "Pixel 6 Pro",
+  "api": 36,
+  "firmware": "google/raven/raven:16/CP1A.260405.005/15001963:user/release-keys",
+  "purpose": "Public video-only test vector. No customer DRM media or credentials.",
+  "catalog": "https://github.com/androidx/media/blob/release/demos/main/src/main/assets/media.exolist.json",
+  "manifests": {
+    "tears.mpd": "https://storage.googleapis.com/wvmedia/cenc/h264/tears/tears.mpd",
+    "tears_aes_cbcs.mpd": "https://storage.googleapis.com/wvmedia/cbcs/h264/tears/tears_aes_cbcs.mpd",
+    "tears_enc_clear_enc.mpd": "https://storage.googleapis.com/exoplayer-test-media-1/widevine/tears_enc_clear_enc.mpd",
+    "dash.mpd": "https://storage.googleapis.com/shaka-demo-assets/sintel-widevine/dash.mpd"
+  },
+  "cases": {
+    "cenc": "protected output and progress, seek to 8s and advance beyond 9s, release",
+    "cbcs": "same lifecycle with CBCS",
+    "faults": "preserve active protected playback after local denial and timeout, stop in-flight cancellation",
+    "denied": "if baseline unavailable, local 403 after real challenge, command failure and no active session",
+    "timeout": "if baseline unavailable, local response withheld after real challenge, 2s deadline",
+    "cancel": "if baseline unavailable, stop after receiving real challenge, no active session",
+    "expire": "30s provider policy, explicit expiry evidence and matching diagnostic event/state",
+    "renew": "20s renewable policy, progress beyond 40s"
+  },
+  "constraints": ["hardware secure all", "system TLS", "no output capture", "no audio track", "no license replay", "no stored CDM data"]
+}
