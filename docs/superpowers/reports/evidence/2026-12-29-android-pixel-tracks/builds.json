@@ -1,0 +1,41 @@
+{
+  "base": "188a56d4",
+  "candidate": "79633afb74edb5fc5e07692ed2533c6f02e6da6c07491ba5b98db9e0de3f10be",
+  "changes": {},
+  "pluginFiles": 161,
+  "dartFiles": 59,
+  "dartHash": "a8e1dd19b2ceed06585c5cc363943f6701266c9a356668d15a41178ce1db009e",
+  "apk": "91836a26c46325658e48a27f01587a6637d48f23cbd1cfc08965d42d42f996d5",
+  "binary": {
+    "classes.dex": "6b78cda71b10cda2af90c41f9fab4d179ece5ccadda2938d2e24133289527829",
+    "lib/arm64-v8a/libapp.so": "bec98135e28f910ec2f169f15b18962d046cf8ab61a46e08bf14f019bdccea4c",
+    "lib/arm64-v8a/libyl_player_ffmpeg.so": "5b8e095c8cfa5b563885767acbdfc1af1f6059f57ed4ee5de70586b0da43fb2a",
+    "lib/armeabi-v7a/libyl_player_ffmpeg.so": "3594a2f03016e0acc5065575234aef70c9521938ccc171203fd564e18b4d142a",
+    "lib/x86_64/libyl_player_ffmpeg.so": "32c049eb9340d398a74357e2701776d5bdc902c70afa41cbca43d22a6a5cd71e"
+  },
+  "transportCopy": "4d57c6887942b36196bbafa18f26831cb66bd36d31dff41a67b2756d0ed45f1c",
+  "inputs": {
+    "2026-12-29-android-pixel-entitlement/builds.json": "71e5e7ba61b55fd0fc1879168941bc4f23c4ecd2de431d5005c0e068689efd8e",
+    "2026-12-29-android-pixel-renewal-faults/builds.json": "be597447bb5d30203cec91ad4bf9b5972eb8629ebd0bc8ac5237963e3643004d",
+    "2026-12-29-android-pixel-renewal-faults/probe.py": "e0cc8dbdaa04f7aedecfbde9200db8adfc65a273f8cdf0148e7e964dac67906f",
+    "2026-12-29-android-pixel-renewal-faults/transport.diff": "48e33835867d9704ddb5f61ae9a7f074f1771ba9716054207fba8a5f3e82bbdd",
+    "2026-12-28-android-pixel-widevine/media.py": "b50abd4cfe5dace50b70bd645412f215ae5370d7b5f5ac5cfd3fc13d67aedf8d",
+    "2026-12-28-android-pixel-widevine/plan.json": "7fff7ebae44dbbb26bd9ce3bc623fb30abf467537ef729528bd6b36bb2ec4eb0",
+    "2026-12-29-android-pixel-provision/prun.py": "b883c7ccc6b72450564b3a6b545bc0db75cce06fbcb7bddf58a49e52b4fc3a3b",
+    "2026-12-29-android-pixel-provision/license_relay.py": "5544d42b7f3ccd24b3248fd3c25ad7cef7f35f877c2ef86a224903d33bccd52e"
+  },
+  "media": {
+    "480.part": "7b788c0ce47f50fada0cd419cbb2452c4f041e7f0cd555a4c276af9532d92b30",
+    "tears.mpd": "3f918458385c098854372c13593c36bd2b1538cc0033bac1dc186a9a9abeb84f",
+    "tears_h264_baseline_240p_800.mp4": "72ce42d22bc784953154e3b994836d25c63719d0206d124df9650d6e62b75122"
+  },
+  "evidence": {
+    "auto.json": "16c8c317ba6dc428b30bdf777f2e327ba5117023d350a3173adcbee0c0a5283b",
+    "observe.py": "2f8c1dc490913b00555a9201647a6ca1c6d88f7696daf0aebb745807074e7469",
+    "observer.json": "30b6675874bc650a886720c0ff9eb6de4d8f9d99ab1825b9e357982bd0f05772",
+    "trace.diff": "92aafe0916b7a40eedc26d4d911e5a02dc675534ad92a6fca5ac8106d0f6eec8",
+    "tracks.dart.template": "18701d1f947802568420c4c1b557a53574db088fd82f0c525240c5c7a29656b3",
+    "verify.py": "57e0e8c626a681d768f834006748f882928f085578a3ce32011ddecb2c1b1137",
+    "watch.json": "3ffe78ba1c828dfca653325b6ee17dec3bcd570bdcfc36d4b212b5e3fc732332"
+  }
+}

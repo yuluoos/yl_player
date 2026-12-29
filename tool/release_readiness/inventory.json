@@ -5660,7 +5660,7 @@
     },
     "android-pixel-renewal-faults-1229": {
       "path": "docs/superpowers/reports/2026-12-29-android-pixel-renewal-faults.md",
-      "sha256": "05b19cedc060ee08a01b95da4811476846181e4fb0cf5593b00d2d532ddd09bf",
+      "sha256": "29431a265d8d9721f87b758e6d3e7cb2be3ad9ffdfccd6cedd448020f3b168e8",
       "kind": "report"
     },
     "android-pixel-period-lookahead-1229": {
@@ -5931,7 +5931,7 @@
         "android-pixel-period-lookahead-1229"
       ],
       "acceptance": null,
-      "nextAction": "verify-protected-track-switching-external-output-and-subtitles"
+      "nextAction": "verify-widevine-external-output-protection-on-qualified-display"
     },
     {
       "requirement": "CAP-DRM",
@@ -6484,7 +6484,8 @@
         "android-cph2065-subtitle-composition-20261203",
         "dash-subtitle-recovery-1220",
         "dash-subtitle-recovery-checks-1220",
-        "android-dash-replay-1221"
+        "android-dash-replay-1221",
+        "android-pixel-renewal-faults-1229"
       ],
       "acceptance": null,
       "nextAction": "verify-protected-hdr-composition-and-physical-sync-on-qualified-output"

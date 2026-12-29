@@ -14,12 +14,19 @@ python3 -B tool/release_readiness/check.py --require-ready
 python3 -B -m unittest discover -s tool/playback_benchmark -p test_release_readiness.py
 ```
 
+## 2026-12-29 Android Widevine 受保护切轨与字幕
+
+[Pixel 6 Pro 内屏验收](../../docs/superpowers/reports/2026-12-29-android-pixel-tracks.md)
+通过双向受保护视频切轨、恢复自动选档、外置 WebVTT 和 SRT 切换、定位、偏移、隐藏和触控。
+现场确认文字清楚、无可见残留，隐藏后视频继续。文字顺序由程序核对。
+CAP-DRM 仍需外接保护证据。CAP-SUB 仍需受保护 HDR 合成与物理同步证据。
+
 ## 2026-12-29 Android Widevine 双保护描述与轮换
 
 [Pixel 6 Pro 真机记录](../../docs/superpowers/reports/2026-12-29-android-pixel-entitlement.md)
 覆盖双 PSSH 视频的 5 个密钥变化点。针对 17.915 秒的缓冲，最终版本只复测片尾 9 秒，
 最后一次许可等待 3.101 秒，渲染 216 帧，起播后未采到再缓冲。
-CAP-DRM 仍需受保护切轨、字幕及外接输出保护证据。
+受保护视频切轨与 SDR 字幕的后续结果见上方记录。
 
 ## 2026-12-29 Android Widevine 日志与跨密钥错误
 

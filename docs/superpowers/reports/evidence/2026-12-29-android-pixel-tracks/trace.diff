@@ -1,0 +1,4 @@
+--- YlMedia3Core.kt
++++ YlMedia3Core.kt
+@@ -373,0 +374 @@
++                android.util.Log.i("YlTrack", "frame ${exoPlayer.currentPosition} ${exoPlayer.videoFormat?.width ?: 0} ${videoFrameCounter.snapshot().rendered} ${exoPlayer.playbackState} ${if (exoPlayer.videoFormat?.drmInitData != null) 1 else 0}")

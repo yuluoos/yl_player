@@ -1,0 +1,576 @@
+{
+  "records": [
+    {
+      "ms": 1,
+      "case": "matrix"
+    },
+    {
+      "ms": 93,
+      "step": "load"
+    },
+    {
+      "ms": 2727,
+      "step": "playing",
+      "session": "a1-s1",
+      "status": "playing",
+      "pos": 1096,
+      "protected": true,
+      "decoder": "c2.exynos.h264.decoder.secure",
+      "mode": "hardware",
+      "error": null
+    },
+    {
+      "ms": 2780,
+      "step": "first",
+      "session": "a1-s1",
+      "status": "playing",
+      "pos": 1096,
+      "protected": true,
+      "decoder": "c2.exynos.h264.decoder.secure",
+      "mode": "hardware",
+      "error": null
+    },
+    {
+      "ms": 2780,
+      "sample": "first",
+      "pos": 1096,
+      "width": 320,
+      "tracks": [
+        320,
+        854
+      ],
+      "selected": [
+        320
+      ],
+      "fixed": [],
+      "automatic": true,
+      "texture": true,
+      "presented": true,
+      "cue": [
+        1
+      ],
+      "layout": 1,
+      "inside": true,
+      "visible": true,
+      "hits": 0
+    },
+    {
+      "ms": 2780,
+      "target": 854,
+      "pos": 1096
+    },
+    {
+      "ms": 4277,
+      "step": "fixed854",
+      "session": "a1-s1",
+      "status": "playing",
+      "pos": 2506,
+      "protected": true,
+      "decoder": "c2.exynos.h264.decoder.secure",
+      "mode": "hardware",
+      "error": null
+    },
+    {
+      "ms": 4277,
+      "sample": "fixed854",
+      "pos": 2506,
+      "width": 854,
+      "tracks": [
+        320,
+        854
+      ],
+      "selected": [
+        854
+      ],
+      "fixed": [
+        854
+      ],
+      "automatic": false,
+      "texture": true,
+      "presented": true,
+      "cue": [
+        1
+      ],
+      "layout": 1,
+      "inside": true,
+      "visible": true,
+      "hits": 0
+    },
+    {
+      "ms": 4277,
+      "target": 320,
+      "pos": 2506
+    },
+    {
+      "ms": 5810,
+      "step": "fixed320",
+      "session": "a1-s1",
+      "status": "playing",
+      "pos": 3895,
+      "protected": true,
+      "decoder": "c2.exynos.h264.decoder.secure",
+      "mode": "hardware",
+      "error": null
+    },
+    {
+      "ms": 5810,
+      "sample": "fixed320",
+      "pos": 3895,
+      "width": 320,
+      "tracks": [
+        320,
+        854
+      ],
+      "selected": [
+        320
+      ],
+      "fixed": [
+        320
+      ],
+      "automatic": false,
+      "texture": true,
+      "presented": true,
+      "cue": [
+        1
+      ],
+      "layout": 1,
+      "inside": true,
+      "visible": true,
+      "hits": 0
+    },
+    {
+      "ms": 5827,
+      "step": "auto",
+      "session": "a1-s1",
+      "status": "playing",
+      "pos": 4007,
+      "protected": true,
+      "decoder": "c2.exynos.h264.decoder.secure",
+      "mode": "hardware",
+      "error": null
+    },
+    {
+      "ms": 5827,
+      "sample": "auto",
+      "pos": 4007,
+      "width": 320,
+      "tracks": [
+        320,
+        854
+      ],
+      "selected": [
+        320
+      ],
+      "fixed": [],
+      "automatic": true,
+      "texture": true,
+      "presented": true,
+      "cue": [
+        1
+      ],
+      "layout": 1,
+      "inside": true,
+      "visible": true,
+      "hits": 0
+    },
+    {
+      "ms": 5827,
+      "denied": true
+    },
+    {
+      "ms": 5933,
+      "step": "pause",
+      "session": "a1-s1",
+      "status": "paused",
+      "pos": 4026,
+      "protected": true,
+      "decoder": "c2.exynos.h264.decoder.secure",
+      "mode": "hardware",
+      "error": null
+    },
+    {
+      "ms": 5933,
+      "sample": "pause",
+      "pos": 4026,
+      "width": 854,
+      "tracks": [
+        320,
+        854
+      ],
+      "selected": [
+        854
+      ],
+      "fixed": [],
+      "automatic": true,
+      "texture": true,
+      "presented": true,
+      "cue": [
+        1
+      ],
+      "layout": 1,
+      "inside": true,
+      "visible": true,
+      "hits": 0
+    },
+    {
+      "ms": 5947,
+      "step": "second",
+      "session": "a1-s1",
+      "status": "paused",
+      "pos": 4026,
+      "protected": true,
+      "decoder": "c2.exynos.h264.decoder.secure",
+      "mode": "hardware",
+      "error": null
+    },
+    {
+      "ms": 5947,
+      "sample": "second",
+      "pos": 4026,
+      "width": 854,
+      "tracks": [
+        320,
+        854
+      ],
+      "selected": [
+        854
+      ],
+      "fixed": [],
+      "automatic": true,
+      "texture": true,
+      "presented": true,
+      "cue": [
+        3
+      ],
+      "layout": 3,
+      "inside": true,
+      "visible": true,
+      "hits": 0
+    },
+    {
+      "ms": 6056,
+      "step": "sought",
+      "session": "a1-s1",
+      "status": "paused",
+      "pos": 26000,
+      "protected": true,
+      "decoder": "c2.exynos.h264.decoder.secure",
+      "mode": "hardware",
+      "error": null
+    },
+    {
+      "ms": 6056,
+      "sample": "sought",
+      "pos": 26000,
+      "width": 854,
+      "tracks": [
+        320,
+        854
+      ],
+      "selected": [
+        854
+      ],
+      "fixed": [],
+      "automatic": true,
+      "texture": true,
+      "presented": true,
+      "cue": [
+        4
+      ],
+      "layout": 4,
+      "inside": true,
+      "visible": true,
+      "hits": 0
+    },
+    {
+      "ms": 6060,
+      "step": "offset",
+      "session": "a1-s1",
+      "status": "paused",
+      "pos": 26000,
+      "protected": true,
+      "decoder": "c2.exynos.h264.decoder.secure",
+      "mode": "hardware",
+      "error": null
+    },
+    {
+      "ms": 6060,
+      "sample": "offset",
+      "pos": 26000,
+      "width": 854,
+      "tracks": [
+        320,
+        854
+      ],
+      "selected": [
+        854
+      ],
+      "fixed": [],
+      "automatic": true,
+      "texture": true,
+      "presented": true,
+      "cue": [
+        3
+      ],
+      "layout": 3,
+      "inside": true,
+      "visible": true,
+      "hits": 0
+    },
+    {
+      "ms": 6068,
+      "step": "reset",
+      "session": "a1-s1",
+      "status": "paused",
+      "pos": 26000,
+      "protected": true,
+      "decoder": "c2.exynos.h264.decoder.secure",
+      "mode": "hardware",
+      "error": null
+    },
+    {
+      "ms": 6068,
+      "sample": "reset",
+      "pos": 26000,
+      "width": 854,
+      "tracks": [
+        320,
+        854
+      ],
+      "selected": [
+        854
+      ],
+      "fixed": [],
+      "automatic": true,
+      "texture": true,
+      "presented": true,
+      "cue": [
+        4
+      ],
+      "layout": 4,
+      "inside": true,
+      "visible": true,
+      "hits": 0
+    },
+    {
+      "ms": 6075,
+      "step": "off",
+      "session": "a1-s1",
+      "status": "paused",
+      "pos": 26000,
+      "protected": true,
+      "decoder": "c2.exynos.h264.decoder.secure",
+      "mode": "hardware",
+      "error": null
+    },
+    {
+      "ms": 6076,
+      "sample": "off",
+      "pos": 26000,
+      "width": 854,
+      "tracks": [
+        320,
+        854
+      ],
+      "selected": [
+        854
+      ],
+      "fixed": [],
+      "automatic": true,
+      "texture": true,
+      "presented": true,
+      "cue": [],
+      "layout": 0,
+      "inside": false,
+      "visible": true,
+      "hits": 0
+    },
+    {
+      "ms": 7820,
+      "step": "resume",
+      "session": "a1-s1",
+      "status": "playing",
+      "pos": 27626,
+      "protected": true,
+      "decoder": "c2.exynos.h264.decoder.secure",
+      "mode": "hardware",
+      "error": null
+    },
+    {
+      "ms": 7820,
+      "sample": "resume",
+      "pos": 27626,
+      "width": 854,
+      "tracks": [
+        320,
+        854
+      ],
+      "selected": [
+        854
+      ],
+      "fixed": [],
+      "automatic": true,
+      "texture": true,
+      "presented": true,
+      "cue": [],
+      "layout": 0,
+      "inside": false,
+      "visible": true,
+      "hits": 0
+    },
+    {
+      "ms": 7825,
+      "step": "end",
+      "session": "a1-s1",
+      "status": "playing",
+      "pos": 27626,
+      "protected": true,
+      "decoder": "c2.exynos.h264.decoder.secure",
+      "mode": "hardware",
+      "error": null
+    },
+    {
+      "ms": 8425,
+      "step": "stopped",
+      "session": null,
+      "status": "idle",
+      "pos": 0,
+      "protected": false,
+      "decoder": null,
+      "mode": "unknown",
+      "error": null
+    },
+    {
+      "ms": 8443,
+      "events": 0
+    },
+    {
+      "ms": 8443,
+      "timing": {
+        "phase": "connect",
+        "startedUs": 408108,
+        "endedUs": 935806,
+        "outcome": "returned"
+      }
+    },
+    {
+      "ms": 8443,
+      "timing": {
+        "phase": "responseHeaders",
+        "startedUs": 936177,
+        "endedUs": 1441557,
+        "outcome": "returned"
+      }
+    },
+    {
+      "ms": 8443,
+      "timing": {
+        "phase": "body",
+        "startedUs": 1441757,
+        "endedUs": 1443037,
+        "outcome": "returned"
+      }
+    },
+    {
+      "ms": 8443,
+      "timing": {
+        "phase": "transport",
+        "startedUs": 408022,
+        "endedUs": 1443846,
+        "outcome": "returned"
+      }
+    },
+    {
+      "ms": 8443,
+      "incomplete": false,
+      "omitted": 0
+    },
+    {
+      "ms": 8443,
+      "passed": true
+    }
+  ],
+  "diagnostics": [],
+  "logs": {
+    "all": {
+      "lines": 2393,
+      "markers": 0,
+      "credentials": 0,
+      "origin": 0,
+      "buffer": 0,
+      "wire": 0,
+      "stack": 0
+    },
+    "player": {
+      "lines": 39,
+      "markers": 0,
+      "credentials": 0,
+      "origin": 0,
+      "buffer": 0,
+      "wire": 0,
+      "stack": 0
+    },
+    "exo": {
+      "lines": 0,
+      "markers": 0,
+      "credentials": 0,
+      "origin": 0,
+      "buffer": 0,
+      "wire": 0,
+      "stack": 0
+    },
+    "start": true,
+    "end": true,
+    "diagnosticLines": 0
+  },
+  "media": {
+    "marked": 15,
+    "query": 1,
+    "get320": 6,
+    "get854": 8,
+    "verifiedTracks": 2,
+    "matchesDefault320": true,
+    "matchesDefault854": false,
+    "distinctKids": 2,
+    "hashes": {
+      "320": "67f88bc7f78e2dbcbcbb04fe21e1c2032c088eb7e122882d04ccf254ecbbce2a",
+      "854": "694503e1cba0500219f9c30e0d531cf25d95a26482fb1c5477654845ad89ac69",
+      "mpd": "5fbf03f64662a286dc55c6e871205a1f1c4767910154995d42481e7b16bcb12f"
+    }
+  },
+  "upstream": 1,
+  "gets": 15,
+  "counters": [
+    "frame 0 0 0 1 0",
+    "frame 0 320 0 2 1",
+    "frame 0 320 0 2 1",
+    "frame 0 320 0 2 1",
+    "frame 0 320 0 2 1",
+    "frame 0 320 0 2 1",
+    "frame 89 320 4 3 1",
+    "frame 337 320 10 3 1",
+    "frame 593 320 16 3 1",
+    "frame 846 320 22 3 1",
+    "frame 1096 320 28 3 1",
+    "frame 1258 854 32 2 1",
+    "frame 1499 854 40 3 1",
+    "frame 1748 854 46 3 1",
+    "frame 2006 854 52 3 1",
+    "frame 2250 854 58 3 1",
+    "frame 2506 854 64 3 1",
+    "frame 2631 320 69 3 1",
+    "frame 2889 320 75 3 1",
+    "frame 3130 320 81 3 1",
+    "frame 3390 320 87 3 1",
+    "frame 3644 320 93 3 1",
+    "frame 3895 320 99 3 1",
+    "frame 26000 854 103 2 1",
+    "frame 26126 854 108 3 1",
+    "frame 26375 854 114 3 1",
+    "frame 26625 854 120 3 1",
+    "frame 26876 854 126 3 1",
+    "frame 27126 854 132 3 1",
+    "frame 27378 854 138 3 1",
+    "frame 27626 854 144 3 1"
+  ]
+}

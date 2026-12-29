@@ -88,3 +88,7 @@ python3 -B docs/superpowers/reports/evidence/2026-12-29-android-pixel-stop/verif
 ## 双保护描述与轮换播放复核
 
 [Pixel 双保护描述及慢许可复测](2026-12-29-android-pixel-entitlement.md)已覆盖 5 个密钥变化点。最后一次许可慢于单片时长的卡顿在片尾定向复测中已消除。后续报告 SHA-256 为 `5a28978ecce2cdadf49eee696698faa71b63e833e53a310b0565fff06715015d`。
+
+## 受保护切轨与字幕复核
+
+[Pixel 受保护切轨与字幕](2026-12-29-android-pixel-tracks.md)确认两个不同密钥标识的视频轨双向切换、恢复自动选档、内屏 SDR 外置字幕时钟及触控。外接保护和 HDR 字幕仍待验收。报告 SHA-256 为 `b1a42c0ea6a8782c41ba8cbd3d7c8a07b5797d98fbd24381eb59b56caa93dd9b`。
