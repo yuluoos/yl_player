@@ -342,18 +342,29 @@ internal class YlMedia3Core(
             val manager = protectedDrm as? YlMedia3DrmSessionManager ?: return
             if (disposed || !active || stopped || !exoPlayer.isPlaying || exoPlayer.isPlayingAd) return
             val timeline = exoPlayer.currentTimeline
-            val next = exoPlayer.currentPeriodIndex + 1
-            if (next !in 1 until timeline.periodCount) return
+            val current = exoPlayer.currentPeriodIndex
+            if (current !in 0 until timeline.periodCount) return
+            fun periodUid(index: Int): Any {
+                val uid = timeline.getUidOfPeriod(index)
+                return if (timeline is AbstractConcatenatedTimeline)
+                    AbstractConcatenatedTimeline.getChildPeriodUidFromConcatenatedUid(uid) else uid
+            }
+            val rotation = manager.hasRotationVideo
+            if (rotation) {
+                val positionMs = exoPlayer.currentPosition - timeline.getPeriod(current, Timeline.Period()).positionInWindowMs
+                val uid = if (timeline.periodCount == 1) null else periodUid(current)
+                manager.prepareNextRotation(uid, positionMs, exoPlayer.playbackParameters.speed)
+                handler.postDelayed(this, 500)
+            }
+            val next = current + 1
+            if (next >= timeline.periodCount) return
             val period = timeline.getPeriod(next, Timeline.Period())
             if (period.windowIndex != exoPlayer.currentMediaItemIndex) return
             val remainingMs = (period.positionInWindowMs - exoPlayer.currentPosition) / exoPlayer.playbackParameters.speed
             if (remainingMs > 0 && remainingMs <= 4_000) {
-                // ExoPlayer's playlist wraps the DASH UID used by SampleQueue.
-                val uid = timeline.getUidOfPeriod(next)
-                manager.prepareNextPeriod(if (timeline is AbstractConcatenatedTimeline)
-                    AbstractConcatenatedTimeline.getChildPeriodUidFromConcatenatedUid(uid) else uid)
+                manager.prepareNextPeriod(periodUid(next))
             }
-            handler.postDelayed(this, (remainingMs.toLong() - 4_000).coerceIn(250, 1_000))
+            if (!rotation) handler.postDelayed(this, (remainingMs.toLong() - 4_000).coerceIn(250, 1_000))
         }
     }
 
@@ -847,6 +858,9 @@ internal class YlMedia3Core(
         val mediaSource = sourceFactory.create(context, mediaItem, limitProgressiveReadAhead = useMiTvPlatformRate,
             vodTransferListener = staticVodMeter?.vod,
             pairedLoaders = pairedLoaders)
+        if (protectedDrm is YlMedia3DrmSessionManager) {
+            mediaSource.addEventListener(Handler(exoPlayer.playbackLooper), protectedDrm)
+        }
         cancelFocusGrace()
         stallWatchdog.cancel()
         stopped = false

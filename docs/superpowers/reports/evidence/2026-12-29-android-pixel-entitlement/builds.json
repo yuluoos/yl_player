@@ -1,0 +1,102 @@
+{
+  "base": "926bb371",
+  "initial": "e8ba6db6e7ed74311418884727ab488252b66e5988ba17edc90a586b3ee51933",
+  "changes": {
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3Core.kt": "70e65a760f286b6df804d90e6c94a12fa8cfc353d68aad03ff35928235dd7abe",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3DrmSessionManager.kt": "8fb6440d7974ce1326fc404d45ef70c66ba5d73988387308515a68b57bcad010"
+  },
+  "candidate": "79633afb74edb5fc5e07692ed2533c6f02e6da6c07491ba5b98db9e0de3f10be",
+  "interimManager": "17ada6aa01cc42c5246a1d703eb5ccada51511c3cf085669eb91c2948b71f22d",
+  "interimCore": "afae59ffbc5fc146e5522ece475f093b9f606614c46a9e24f9fe688deef8f9cc",
+  "fixedManager": "8284c2db30e8313a5eeecf5834d5e764240cb78aaf177613ba73704766acba7d",
+  "fullEntry": "7607033346a4d9b167f88ce785692d517e1c4943d06c0e82e27ed691880e6b52",
+  "firstManager": "ad786fffb525d3a5f4f49d488c2cab6426318f55d5bbd4200d8dddd6045941d9",
+  "entry": "dce4caaaf90ddc3a9da0e65b76586a981f7aa3ca5bb626996a69acce7f3a72df",
+  "unit": {
+    "dualbefore": [
+      "entitlementRejectsMismatchedOrMalformedBoxesBeforeRequest() PASSED",
+      "entitlementRotationPreservesOrderAndRequiresFreshUsableStatus() FAILED"
+    ],
+    "dualafter": [
+      "entitlementRejectsMismatchedOrMalformedBoxesBeforeRequest() PASSED",
+      "entitlementRotationPreservesOrderAndRequiresFreshUsableStatus() PASSED"
+    ],
+    "rotwindow": [
+      "rotationWindowCancellationAndRefusalDoNotBreakCurrentVideo() PASSED",
+      "rotationWindowUsesMediaTimeAndOnlyPreparesNextMatchingVideo() PASSED"
+    ],
+    "boxvalid": [
+      "rotationBoxVersionOneValidatesKeyCountAndAggregateBoundary() PASSED"
+    ],
+    "maskmatch": [
+      "maskedSinglePeriodRotationRequiresOneVideoAndExactQueueIdentity() PASSED"
+    ],
+    "slowwindow": [
+      "slowRotationLooksPastOnlyOneReadySuccessorWithinFourSeconds() PASSED"
+    ]
+  },
+  "tests": {
+    "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlMedia3DrmSessionTest.kt": "ad4de3bfdfdb9547e07b94a0ad1025e67e7258b2c1ca598ca8c78a02c0a3f576"
+  },
+  "apks": {
+    "entitlement.apk": {
+      "sha256": "0621925151fcc3c973ec0b29a7d9ca7ac8fb51626ca42f509ac41c1a947031eb",
+      "binary": {
+        "classes.dex": "1619d8c23ea039c85a19ebf5e4c8fe19e68ec49f537d8fe85e203f5e7117a8e0",
+        "lib/arm64-v8a/libapp.so": "1a85e90ac52a2d4555c7d96a285ba6095c9de993331be5600dc4e37611ffd688",
+        "lib/arm64-v8a/libyl_player_ffmpeg.so": "5b8e095c8cfa5b563885767acbdfc1af1f6059f57ed4ee5de70586b0da43fb2a",
+        "lib/armeabi-v7a/libyl_player_ffmpeg.so": "3594a2f03016e0acc5065575234aef70c9521938ccc171203fd564e18b4d142a",
+        "lib/x86_64/libyl_player_ffmpeg.so": "32c049eb9340d398a74357e2701776d5bdc902c70afa41cbca43d22a6a5cd71e"
+      }
+    },
+    "entnext.apk": {
+      "sha256": "aa8a6e9f04371bbe7b404eae0f6a6c372d4b088c313797c1a3df76a8981de57d",
+      "binary": {
+        "classes.dex": "52e31819cbf0712704015902a821afff783d859df7f2670253f55f53d56c4a3e",
+        "lib/arm64-v8a/libapp.so": "1a85e90ac52a2d4555c7d96a285ba6095c9de993331be5600dc4e37611ffd688",
+        "lib/arm64-v8a/libyl_player_ffmpeg.so": "5b8e095c8cfa5b563885767acbdfc1af1f6059f57ed4ee5de70586b0da43fb2a",
+        "lib/armeabi-v7a/libyl_player_ffmpeg.so": "3594a2f03016e0acc5065575234aef70c9521938ccc171203fd564e18b4d142a",
+        "lib/x86_64/libyl_player_ffmpeg.so": "32c049eb9340d398a74357e2701776d5bdc902c70afa41cbca43d22a6a5cd71e"
+      }
+    },
+    "entfixed.apk": {
+      "sha256": "e865b468eea421ef4e51d3f1be0e325af0ddea94d084c68ad9802c2e6c993bd5",
+      "binary": {
+        "classes.dex": "fcef57f876e74849484a95ebcf524f14c6891d6827db90018eb53518d6106775",
+        "lib/arm64-v8a/libapp.so": "1a85e90ac52a2d4555c7d96a285ba6095c9de993331be5600dc4e37611ffd688",
+        "lib/arm64-v8a/libyl_player_ffmpeg.so": "5b8e095c8cfa5b563885767acbdfc1af1f6059f57ed4ee5de70586b0da43fb2a",
+        "lib/armeabi-v7a/libyl_player_ffmpeg.so": "3594a2f03016e0acc5065575234aef70c9521938ccc171203fd564e18b4d142a",
+        "lib/x86_64/libyl_player_ffmpeg.so": "32c049eb9340d398a74357e2701776d5bdc902c70afa41cbca43d22a6a5cd71e"
+      }
+    },
+    "enttail.apk": {
+      "sha256": "88b81b236f6e2235b0dbf8cf25f82558c01d48292fc178e3a4a4150545a06d78",
+      "binary": {
+        "classes.dex": "bf8e5a62729fdafd795a57f0380c2912909ebeca40514de8564537fa1bcb82f1",
+        "lib/arm64-v8a/libapp.so": "d33ef42f00e86027232b6eff2ec4bfb82ef75cd276320223baa4a354a9bae5a6",
+        "lib/arm64-v8a/libyl_player_ffmpeg.so": "5b8e095c8cfa5b563885767acbdfc1af1f6059f57ed4ee5de70586b0da43fb2a",
+        "lib/armeabi-v7a/libyl_player_ffmpeg.so": "3594a2f03016e0acc5065575234aef70c9521938ccc171203fd564e18b4d142a",
+        "lib/x86_64/libyl_player_ffmpeg.so": "32c049eb9340d398a74357e2701776d5bdc902c70afa41cbca43d22a6a5cd71e"
+      }
+    }
+  },
+  "inputs": {
+    "2026-12-29-android-pixel-rotation/builds.json": "c0c6a8289f2da76834f3a4488f0faaeb97ff24bdd4ca279a2791666ccfdac559",
+    "2026-12-29-android-pixel-rotation/fixtures.py": "6afea620945558de2da1a335234299ecda581a2ec8d8df14082a6e2cc0518640",
+    "2026-12-29-android-pixel-renewal-faults/builds.json": "be597447bb5d30203cec91ad4bf9b5972eb8629ebd0bc8ac5237963e3643004d",
+    "2026-12-29-android-pixel-renewal-faults/probe.py": "e0cc8dbdaa04f7aedecfbde9200db8adfc65a273f8cdf0148e7e964dac67906f",
+    "2026-12-29-android-pixel-renewal-faults/shaka.py": "0943d391dc93d49fa5963110df33062bb51baf71b7509ab25ff54c676a4990a3",
+    "2026-12-28-android-pixel-widevine/media.py": "b50abd4cfe5dace50b70bd645412f215ae5370d7b5f5ac5cfd3fc13d67aedf8d",
+    "2026-12-29-android-pixel-provision/prun.py": "b883c7ccc6b72450564b3a6b545bc0db75cce06fbcb7bddf58a49e52b4fc3a3b",
+    "2026-12-29-android-pixel-provision/license_relay.py": "5544d42b7f3ccd24b3248fd3c25ad7cef7f35f877c2ef86a224903d33bccd52e"
+  },
+  "evidence": {
+    "fixed.json": "7907b7ff0711ceac61c35755f53fec0cc190cecff55ac8891b77ce0bab73ceef",
+    "next.json": "a89dd65e754928a035e34e4097850ea6e45cda0cd5be6bef20d4575e1783b1f4",
+    "observe.py": "11e2f634dd589a1984369b1f80d51e468a28ee7af67ab922cc018dc51ac2ab6d",
+    "tail.json": "c17f7c0acebd3ba865e6e2fcdda8321727b5948126f1263c22274d9824c17841",
+    "trace.diff": "3fbc721a9c992d4c87b783b64709666aceca5b3e22270d16e85a126927e92a50",
+    "trial.json": "2acf5c3e2a0f1edad0fc6c514707bcae94495915f297acef3085d02eab555975",
+    "verify.py": "633f5a1674f4f330b7e5ec0967aefe27f35d938c7301ddca6609e726104eb66d"
+  }
+}

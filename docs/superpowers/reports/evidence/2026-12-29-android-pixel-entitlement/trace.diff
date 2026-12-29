@@ -1,0 +1,32 @@
+--- first.dart
++++ full.dart
+@@ -119 +119 @@
+-    for(int i=0;i<65 && player.state.failure==null;i++) {
++    for(int i=0;i<65 && pos < 20950 && player.state.failure==null;i++) {
+--- full.dart
++++ public.dart
+@@ -113 +113 @@
+-    final session = await player.load(source).timeout(const Duration(seconds:25));
++    final session = await player.load(source, options: const YlLoadOptions(startPosition: Duration(seconds: 12))).timeout(const Duration(seconds:25));
+@@ -117 +117 @@
+-    await until(() => pos > 1000, 8);
++    await until(() => pos > 13000, 8);
+--- license_timing.dart
++++ license_timing.dart
+@@ -37,0 +38 @@
++int transfers = 0;
+@@ -49,0 +51,4 @@
++    if (phase == LicenseTimingPhase.transport && ++transfers == 3) {
++      final left = 3100000 - (trace._clock.elapsedMicroseconds - start);
++      if (left > 0) await Future<void>.delayed(Duration(microseconds: left));
++    }
+--- YlMedia3Core.kt
++++ YlMedia3Core.kt
+@@ -373,0 +374 @@
++                android.util.Log.i("YlEnt", "clock ${exoPlayer.currentPosition} ${videoFrameCounter.snapshot().rendered} ${exoPlayer.playbackState}")
+--- YlWidevineDriver.kt
++++ YlWidevineDriver.kt
+@@ -39,0 +40 @@
++                if (current(value)) android.util.Log.i("YlEnt", "keys ${statuses.size} ${statuses.count { it.statusCode == 0 }}")
+@@ -70,0 +72 @@
++        android.util.Log.i("YlEnt", "request ${initData?.size ?: 0} ${request.requestType} ${request.data.size}")

@@ -5660,7 +5660,7 @@
     },
     "android-pixel-renewal-faults-1229": {
       "path": "docs/superpowers/reports/2026-12-29-android-pixel-renewal-faults.md",
-      "sha256": "b657113a773cbad50c975fcca96c0035b1e88c3efa9e795f9491a856f54155c5",
+      "sha256": "05b19cedc060ee08a01b95da4811476846181e4fb0cf5593b00d2d532ddd09bf",
       "kind": "report"
     },
     "android-pixel-period-lookahead-1229": {
@@ -5931,7 +5931,7 @@
         "android-pixel-period-lookahead-1229"
       ],
       "acceptance": null,
-      "nextAction": "verify-entitlement-rotation-playback-tracks-protected-output-and-subtitles"
+      "nextAction": "verify-protected-track-switching-external-output-and-subtitles"
     },
     {
       "requirement": "CAP-DRM",

@@ -162,8 +162,10 @@ The current protected view supports contain/center layout. License POST runs
 through the controller's separate bounded Dart client; credentials are not
 copied to native media requests. Upgrade Dart/native packages together and
 rebuild the app. A Pixel 6 Pro played CENC and CBCS test video through its secure
-hardware decoder with the test service reached over USB. Key rotation,
-physical display protection and broader device support remain unverified. See the [DRM contract](../../docs/superpowers/specs/2026-09-26-drm-contract.md).
+hardware decoder with the test service reached over USB. On that device a
+[Widevine rotation sample](../../docs/superpowers/reports/2026-12-29-android-pixel-entitlement.md)
+played through five key changes. External display protection and broader
+device support remain unverified. See the [DRM contract](../../docs/superpowers/specs/2026-09-26-drm-contract.md).
 
 If a load returns `drm.provisioning_required`, the Android host can ask the
 user to initialize Widevine. Explain that Google will receive a device request

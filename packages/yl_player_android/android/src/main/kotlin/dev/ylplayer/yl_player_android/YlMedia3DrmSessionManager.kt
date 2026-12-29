@@ -10,7 +10,10 @@ import androidx.media3.common.PlaybackException
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.analytics.PlayerId
 import androidx.media3.exoplayer.drm.*
+import androidx.media3.exoplayer.source.LoadEventInfo
+import androidx.media3.exoplayer.source.MediaLoadData
 import androidx.media3.exoplayer.source.MediaSource.MediaPeriodId
+import androidx.media3.exoplayer.source.MediaSourceEventListener
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
@@ -45,8 +48,10 @@ internal class YlMedia3DrmSessionManager(
             { check(Looper.myLooper() === looper) },
             { YlWidevineDriver(Build.VERSION.SDK_INT, cbcs, handler) })
     },
-) : DrmSessionManager {
+) : DrmSessionManager, MediaSourceEventListener {
     private companion object { const val MAX_SESSIONS = 4 }
+    @Volatile var hasRotationVideo = false
+        private set
     @Volatile private var queueScope: CoroutineScope? = null
     private val queued = mutableListOf<Queued>()
     private var looper: Looper? = null
@@ -76,6 +81,7 @@ internal class YlMedia3DrmSessionManager(
         owned().checkThread()
         if (prepares++ == 0) {
             cycle++
+            hasRotationVideo = false
             queueScope = CoroutineScope(SupervisorJob() + owned().dispatcher)
         }
     }
@@ -100,6 +106,7 @@ internal class YlMedia3DrmSessionManager(
     // must not start a short-lived streaming license many seconds too early.
     private inner class Queued(val period: MediaPeriodId, val format: Format) {
         @Volatile var discarded = false
+        var startMs = C.TIME_UNSET
         var warm: Session? = null
         fun drop() {
             warm?.release(null)
@@ -146,12 +153,63 @@ internal class YlMedia3DrmSessionManager(
                     init.clear()
                     continue
                 }
-                val session = Session(cycle, ref.period, init)
-                session.speculative = true
-                sessions += session
-                ref.warm = session
-                session.acquire(null) // No readiness or renderer events until claimed.
+                warm(ref, init)
             }
+        }
+    }
+
+    private fun warm(ref: Queued, init: Initialization) {
+        val session = Session(cycle, ref.period, init, ref.format.id)
+        session.speculative = true
+        sessions += session
+        ref.warm = session
+        session.acquire(null) // No readiness or renderer events until claimed.
+    }
+
+    // Delivered on the playback Looper after the extractor queued this chunk's
+    // format. Never guess a timestamp from buffered duration or segment count.
+    override fun onLoadCompleted(windowIndex: Int, mediaPeriodId: MediaPeriodId?,
+        loadEventInfo: LoadEventInfo, mediaLoadData: MediaLoadData) {
+        if (mediaPeriodId == null || mediaPeriodId.isAd || mediaLoadData.dataType != C.DATA_TYPE_MEDIA ||
+            mediaLoadData.trackType != C.TRACK_TYPE_VIDEO || mediaLoadData.mediaStartTimeMs < 0) return
+        val track = mediaLoadData.trackFormat?.id ?: return
+        val ref = queued.lastOrNull { !it.discarded && it.period == mediaPeriodId &&
+            it.format.id == track && it.format.sampleMimeType?.startsWith("video/") == true } ?: return
+        if (ref.startMs == C.TIME_UNSET) ref.startMs = mediaLoadData.mediaStartTimeMs
+    }
+
+    fun prepareNextRotation(uid: Any?, positionMs: Long, speed: Float) {
+        queueScope?.launch {
+            if (sessions.size >= MAX_SESSIONS) return@launch
+            // The sole Period can be masked by Media3's placeholder UID. In
+            // that case require one unambiguous active video, then match its
+            // full internal MediaPeriodId (including window sequence) below.
+            val active = sessions.singleOrNull { !it.speculative && it.cycle == cycle && it.period != null && !it.period.isAd &&
+                (uid == null || it.period.periodUid == uid) && it.init.mime == "video/mp4" } ?: return@launch
+            if (active.track == null || !active.init.multiple) return@launch
+            if (active.state != DrmSession.STATE_OPENED_WITH_KEYS) return@launch
+            // A short segment can be shorter than the license round trip.
+            // Only look past a ready successor on this exact track. Never
+            // overlap exchanges or skip a refusal to request a later license.
+            val prepared = sessions.filter { it.speculative }
+            if (prepared.size > 1) return@launch
+            val next = prepared.singleOrNull()
+            if (next != null && (next.period != active.period || next.track != active.track ||
+                    next.state != DrmSession.STATE_OPENED_WITH_KEYS || !next.init.multiple)) return@launch
+            val afterMs = if (next == null) positionMs else {
+                val first = queued.firstOrNull { !it.discarded && it.warm === next } ?: return@launch
+                maxOf(positionMs, first.startMs)
+            }
+            val ref = queued.firstOrNull { !it.discarded && it.period == active.period &&
+                it.format.id == active.track && it.startMs > afterMs &&
+                (it.startMs - positionMs) / speed <= 4_000 } ?: return@launch
+            val init = try { initialization(ref.format) } catch (_: YlBoundaryException) { return@launch }
+            if (!init.multiple || init.mime != active.init.mime ||
+                sessions.any { it.cycle == cycle && it.period == ref.period && it.init.same(init) }) {
+                init.clear()
+                return@launch
+            }
+            warm(ref, init)
         }
     }
 
@@ -165,6 +223,7 @@ internal class YlMedia3DrmSessionManager(
         // media timeline even when they declare identical initialization data.
         // Share track references only within the same Media3 period.
         val period = eventDispatcher?.mediaPeriodId
+        if (init.multiple && init.mime == "video/mp4") hasRotationVideo = true
         // Transfer even a failed preparation. A provider denial must not cause
         // a second POST, nor fail the preceding Period while still speculative.
         val pending = queued.firstOrNull { it.period == period && it.warm?.init?.same(init) == true }
@@ -187,7 +246,7 @@ internal class YlMedia3DrmSessionManager(
         // Include sessions awaiting cleanup, failed sessions and prior prepare cycles.
         if (sessions.size >= MAX_SESSIONS) queued.firstOrNull { it.warm != null }?.drop()
         if (sessions.size >= MAX_SESSIONS) { init.clear(); return rejected(YlFailureKind.RESOURCE_EXHAUSTED, eventDispatcher) }
-        val session = Session(cycle, period, init)
+        val session = Session(cycle, period, init, format.id)
         sessions += session
         publishReadiness()
         session.acquire(eventDispatcher)
@@ -204,26 +263,63 @@ internal class YlMedia3DrmSessionManager(
         val mode = data.schemeType ?: "cenc"
         if (mode != if (cbcs) "cbcs" else "cenc") throw YlBoundaryException(YlFailureKind.DRM_ENCRYPTION_MODE_UNSUPPORTED)
         var selected: androidx.media3.common.DrmInitData.SchemeData? = null
+        val parts = mutableListOf<ByteArray>()
+        var total = 0
         for (index in 0 until data.schemeDataCount) {
             val item = data[index]
             if (item.uuid != YL_WIDEVINE_UUID) continue
-            // DASH probes the manifest before it loads the initialization segment.
-            // Missing PSSH is a capability unknown, never an acquisition allowance.
+            // DASH can probe the manifest before loading the initialization segment.
             val bytes = item.data
             if (bytes == null && !allowMissingData) continue
-            if (bytes != null && bytes.isEmpty()) throw YlBoundaryException(YlFailureKind.DRM_CONFIG_INVALID)
-            if (bytes != null && bytes.size > 1024 * 1024) throw YlBoundaryException(YlFailureKind.DRM_PAYLOAD_TOO_LARGE)
-            if (item.mimeType !in setOf("video/mp4", "audio/mp4")) throw YlBoundaryException(YlFailureKind.DRM_UNSUPPORTED)
-            if (selected?.data != null && bytes != null && (selected.mimeType != item.mimeType || !selected.data.contentEquals(bytes))) {
-                // Never guess between multiple distinct initialization payloads.
-                throw YlBoundaryException(YlFailureKind.DRM_UNSUPPORTED)
+            if (item.mimeType != "video/mp4" && item.mimeType != "audio/mp4") throw YlBoundaryException(YlFailureKind.DRM_UNSUPPORTED)
+            if (bytes == null) {
+                if (selected == null) selected = item
+                continue
             }
-            if (selected == null || bytes != null) selected = item
+            if (bytes.isEmpty()) throw YlBoundaryException(YlFailureKind.DRM_CONFIG_INVALID)
+            if (parts.isNotEmpty()) {
+                if (selected?.mimeType != item.mimeType || selected.licenseServerUrl != item.licenseServerUrl) {
+                    throw YlBoundaryException(YlFailureKind.DRM_UNSUPPORTED)
+                }
+                if (parts.last().contentEquals(bytes)) continue
+            }
+            if (bytes.size > 1024 * 1024 - total) throw YlBoundaryException(YlFailureKind.DRM_PAYLOAD_TOO_LARGE)
+            total += bytes.size
+            parts += bytes
+            selected = item
         }
         val item = selected ?: throw YlBoundaryException(YlFailureKind.DRM_UNSUPPORTED)
-        return Initialization(item.mimeType, item.data?.copyOf() ?: byteArrayOf())
+        // API 28+ accepts an ordered sequence of full PSSH boxes. Keep single
+        // opaque inputs compatible, but never concatenate ambiguous raw data.
+        if (parts.size > 1 && !parts.all(::isWidevineBox)) throw YlBoundaryException(YlFailureKind.DRM_UNSUPPORTED)
+        val joined = ByteArray(total)
+        var offset = 0
+        for (part in parts) {
+            part.copyInto(joined, offset)
+            offset += part.size
+        }
+        return Initialization(item.mimeType, joined, parts.size > 1)
     }
-    private class Initialization(val mime: String, val bytes: ByteArray) {
+
+    private fun isWidevineBox(bytes: ByteArray): Boolean {
+        if (bytes.size < 32) return false
+        val box = java.nio.ByteBuffer.wrap(bytes)
+        if (box.int != bytes.size || box.int != 0x70737368) return false // pssh
+        val versionAndFlags = box.int
+        if (box.long != YL_WIDEVINE_UUID.mostSignificantBits || box.long != YL_WIDEVINE_UUID.leastSignificantBits) return false
+        when (versionAndFlags) {
+            0 -> Unit
+            0x01000000 -> {
+                val count = box.int
+                if (box.remaining() < 4 || count !in 0..((box.remaining() - 4) / 16)) return false
+                box.position(box.position() + count * 16)
+            }
+            else -> return false
+        }
+        return box.int == box.remaining()
+    }
+
+    private class Initialization(val mime: String, val bytes: ByteArray, val multiple: Boolean) {
         fun same(other: Initialization) = mime == other.mime && bytes.contentEquals(other.bytes)
         fun clear() = bytes.fill(0)
     }
@@ -232,6 +328,7 @@ internal class YlMedia3DrmSessionManager(
         val cycle: Long,
         val period: MediaPeriodId?,
         val init: Initialization,
+        val track: String?,
     ) : DrmSession {
         private val owner = owned()
         private val scope = CoroutineScope(SupervisorJob() + owner.dispatcher)

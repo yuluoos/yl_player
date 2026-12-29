@@ -14,11 +14,18 @@ python3 -B tool/release_readiness/check.py --require-ready
 python3 -B -m unittest discover -s tool/playback_benchmark -p test_release_readiness.py
 ```
 
+## 2026-12-29 Android Widevine 双保护描述与轮换
+
+[Pixel 6 Pro 真机记录](../../docs/superpowers/reports/2026-12-29-android-pixel-entitlement.md)
+覆盖双 PSSH 视频的 5 个密钥变化点。针对 17.915 秒的缓冲，最终版本只复测片尾 9 秒，
+最后一次许可等待 3.101 秒，渲染 216 帧，起播后未采到再缓冲。
+CAP-DRM 仍需受保护切轨、字幕及外接输出保护证据。
+
 ## 2026-12-29 Android Widevine 日志与跨密钥错误
 
 [Pixel 6 Pro 真机记录](../../docs/superpowers/reports/2026-12-29-android-pixel-rotation.md)
 确认跨密钥超时的原生诊断、失败事件和状态编号一致。修复两端桥接对象字符串泄漏风险。
-7497 行测试进程日志未命中受测敏感特征，Media3 仍输出异常栈。官方双保护描述轮换播放仍未通过。
+7497 行测试进程日志未命中受测敏感特征，Media3 仍输出异常栈。当时未通过的双保护描述样片见上方后续复测。
 
 ## 2026-12-29 Android Widevine 停止清理
 

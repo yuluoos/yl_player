@@ -84,3 +84,7 @@ python3 -B docs/superpowers/reports/evidence/2026-12-29-android-pixel-stop/verif
 ## 跨密钥超时与日志脱敏复核
 
 [Pixel 日志与错误关联报告](2026-12-29-android-pixel-rotation.md)确认切换到不同密钥标识后，许可超时的原生诊断、事件及状态编号一致。两端已修复桥接对象的字符串泄漏风险。官方双保护描述轮换样片仍返回 `drm.unsupported`。后续报告 SHA-256 为 `6f114b5dc951d552db97c55d5327fd612aa5518e06de794013d8b51fabd34775`。
+
+## 双保护描述与轮换播放复核
+
+[Pixel 双保护描述及慢许可复测](2026-12-29-android-pixel-entitlement.md)已覆盖 5 个密钥变化点。最后一次许可慢于单片时长的卡顿在片尾定向复测中已消除。后续报告 SHA-256 为 `5a28978ecce2cdadf49eee696698faa71b63e833e53a310b0565fff06715015d`。

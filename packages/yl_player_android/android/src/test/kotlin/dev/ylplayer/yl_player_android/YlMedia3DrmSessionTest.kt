@@ -410,6 +410,203 @@ class YlMedia3DrmSessionTest {
         assertNull(live.cryptoConfig); assertContentEquals(byteArrayOf(0, 0), crypto.sessionId)
         assertEquals(1, f.drivers[0].closes)
     }
+    private fun box(value: Int, size: Int = 1, uuid: java.util.UUID = C.WIDEVINE_UUID) =
+        androidx.media3.extractor.mp4.PsshAtomUtil.buildPsshAtom(uuid, ByteArray(size) { value.toByte() })
+
+    private fun pair(first: ByteArray, second: ByteArray, mime: String = "video/mp4", url: String? = null) =
+        Format.Builder().setSampleMimeType("video/avc").setDrmInitData(DrmInitData("cenc",
+            DrmInitData.SchemeData(C.WIDEVINE_UUID, "video/mp4", first),
+            DrmInitData.SchemeData(C.WIDEVINE_UUID, url, mime, second))).build()
+
+    @Test fun entitlementRotationPreservesOrderAndRequiresFreshUsableStatus() = runTest {
+        val f = Fixture(this)
+        val first = box(1)
+        val second = box(2)
+        val initial = f.manager.acquireSession(null, pair(first, second))!!
+        first.fill(0); second.fill(0); runCurrent()
+        assertEquals(DrmSession.STATE_OPENED, initial.state)
+        assertContentEquals(box(1) + box(2), f.drivers.single().initializations.single())
+        f.replies.single().complete(byteArrayOf(7)); runCurrent()
+        f.drivers.single().event(YlDrmSystemEvent.USABLE); runCurrent()
+        val next = f.manager.acquireSession(null, pair(box(1), box(3)))!!
+        runCurrent()
+        assertContentEquals(box(1) + box(3), f.drivers[1].initializations.single())
+        f.replies[1].complete(byteArrayOf(8)); runCurrent()
+        assertEquals(DrmSession.STATE_OPENED_WITH_KEYS, initial.state)
+        assertEquals(DrmSession.STATE_OPENED, next.state)
+        initial.release(null); runCurrent()
+        f.drivers[1].event(YlDrmSystemEvent.USABLE); runCurrent()
+        assertEquals(DrmSession.STATE_OPENED_WITH_KEYS, next.state)
+        next.release(null); f.manager.release(); runCurrent()
+    }
+
+    @Test fun entitlementRejectsMismatchedOrMalformedBoxesBeforeRequest() = runTest {
+        val f = Fixture(this)
+        for (bad in listOf(
+            pair(box(1), box(2), "audio/mp4"),
+            pair(box(1), box(2), url = "https://ignored.invalid"),
+            pair(box(1), box(2, uuid = C.PLAYREADY_UUID)),
+            pair(box(1).copyOf(31), box(2)),
+            pair(box(1), box(2).apply { this[8] = 1 }),
+            pair(box(1), box(2, 1024 * 1024 - 64)),
+        )) {
+            assertEquals(C.CRYPTO_TYPE_UNSUPPORTED, f.manager.getCryptoType(bad))
+            assertEquals(DrmSession.STATE_ERROR, f.manager.acquireSession(null, bad)!!.state)
+        }
+        runCurrent()
+        assertTrue(f.drivers.isEmpty()); assertTrue(f.requests.isEmpty())
+        f.manager.release()
+    }
+
+    @Test fun rotationBoxVersionOneValidatesKeyCountAndAggregateBoundary() = runTest {
+        val f = Fixture(this)
+        val v1 = androidx.media3.extractor.mp4.PsshAtomUtil.buildPsshAtom(
+            C.WIDEVINE_UUID, arrayOf(java.util.UUID(0, 1)), byteArrayOf(1))
+        val rest = box(2, 1024 * 1024 - v1.size - 32)
+        assertEquals(C.CRYPTO_TYPE_FRAMEWORK, f.manager.getCryptoType(pair(v1, rest)))
+        for (index in listOf(3, 4, 8, 11, 24, 27, 28, 31, 48, 51)) {
+            val malformed = v1.copyOf().apply { this[index] = 127 }
+            assertEquals(DrmSession.STATE_ERROR, f.manager.acquireSession(null, pair(malformed, rest))!!.state, "offset $index of ${v1.size}")
+        }
+        val oversized = f.manager.acquireSession(null, pair(v1, rest.copyOf(rest.size + 1)))!!
+        assertEquals(YlFailureKind.DRM_PAYLOAD_TOO_LARGE, (oversized.error!!.cause as YlBoundaryException).kind)
+        runCurrent()
+        assertTrue(f.drivers.isEmpty())
+        f.manager.release()
+    }
+
+    private fun rotation(value: Int, track: String = "v") =
+        pair(box(1), box(value)).buildUpon().setId(track).build()
+
+    private fun Fixture.loaded(events: DrmSessionEventListener.EventDispatcher, sample: Format, start: Long) {
+        manager.onLoadCompleted(0, events.mediaPeriodId,
+            mock(androidx.media3.exoplayer.source.LoadEventInfo::class.java),
+            androidx.media3.exoplayer.source.MediaLoadData(C.DATA_TYPE_MEDIA, C.TRACK_TYPE_VIDEO,
+                sample, C.SELECTION_REASON_INITIAL, null, start, start + 3000))
+    }
+
+    private fun TestScope.playingRotation(): Fixture {
+        val f = Fixture(this)
+        f.playingEvents = period("p")
+        f.playing = f.manager.acquireSession(f.playingEvents, rotation(2))!!
+        runCurrent()
+        f.replies.single().complete(byteArrayOf(7)); runCurrent()
+        f.drivers.single().event(YlDrmSystemEvent.USABLE); runCurrent()
+        return f
+    }
+
+    @Test fun rotationWindowUsesMediaTimeAndOnlyPreparesNextMatchingVideo() = runTest {
+        val f = playingRotation()
+        val events = f.playingEvents
+        val other = period("p", 5)
+        for ((target, sample) in listOf(other to rotation(3), events to rotation(4, "other"))) {
+            f.manager.preacquireSession(target, sample); runCurrent()
+            f.loaded(target, sample, 1000)
+        }
+        val next = rotation(5)
+        f.manager.preacquireSession(events, next); runCurrent()
+        f.manager.prepareNextRotation("p", 0, 1f); runCurrent()
+        assertEquals(1, f.requests.size)
+        f.loaded(events, next, 8000)
+        f.manager.preacquireSession(events, rotation(6)); runCurrent()
+        f.loaded(events, rotation(6), 9000)
+        f.manager.prepareNextRotation("p", 3999, 1f)
+        f.manager.prepareNextRotation("different", 4000, 1f)
+        runCurrent()
+        assertEquals(1, f.requests.size)
+        repeat(2) { f.manager.prepareNextRotation("p", 5000, 1f) }
+        runCurrent()
+        assertEquals(2, f.requests.size)
+        assertContentEquals(box(1) + box(5), f.drivers.last().initializations.single())
+        f.manager.awaitUsableKeys()
+        f.replies.last().complete(byteArrayOf(8)); runCurrent()
+        f.drivers.last().event(YlDrmSystemEvent.USABLE); runCurrent()
+        val acquired = f.manager.acquireSession(events, next)!!
+        assertEquals(DrmSession.STATE_OPENED_WITH_KEYS, acquired.state)
+        assertEquals(2, f.requests.size)
+        acquired.release(events); f.releasePlaying(); f.manager.release()
+    }
+
+    @Test fun rotationWindowCancellationAndRefusalDoNotBreakCurrentVideo() = runTest {
+        val f = playingRotation()
+        val events = f.playingEvents
+        val next = rotation(3)
+        f.manager.preacquireSession(events, next); runCurrent()
+        f.loaded(events, next, 6000)
+        f.manager.prepareNextRotation("p", 0, 2f); runCurrent()
+        assertEquals(2, f.requests.size)
+        f.manager.cancelLookahead(); runCurrent()
+        assertEquals(1, f.drivers.last().closes)
+        f.manager.prepareNextRotation("p", 3000, 1f); runCurrent()
+        f.replies.last().completeExceptionally(YlBoundaryException(YlFailureKind.DRM_LICENSE_DENIED))
+        runCurrent()
+        f.manager.awaitUsableKeys()
+        val refused = f.manager.acquireSession(events, next)!!
+        assertEquals(YlFailureKind.DRM_LICENSE_DENIED, (refused.error!!.cause as YlBoundaryException).kind)
+        assertEquals(3, f.requests.size)
+        refused.release(events); f.releasePlaying(); f.manager.release()
+    }
+
+    @Test fun maskedSinglePeriodRotationRequiresOneVideoAndExactQueueIdentity() = runTest {
+        val f = playingRotation()
+        assertTrue(f.manager.hasRotationVideo)
+        val events = f.playingEvents
+        val other = period("p", 5)
+        val next = rotation(3)
+        f.manager.preacquireSession(other, next); runCurrent()
+        f.loaded(other, next, 3000)
+        f.manager.prepareNextRotation(null, 0, 1f); runCurrent()
+        assertEquals(1, f.requests.size)
+        val extra = f.manager.acquireSession(other, rotation(4))!!
+        f.manager.preacquireSession(events, next); runCurrent()
+        f.loaded(events, next, 3000)
+        f.manager.prepareNextRotation(null, 0, 1f); runCurrent()
+        assertEquals(2, f.requests.size)
+        extra.release(other)
+        f.manager.prepareNextRotation(null, 0, 1f); runCurrent()
+        assertEquals(3, f.requests.size)
+        val pending = f.manager.acquireSession(events, next)!!
+        runCurrent()
+        assertEquals(3, f.requests.size)
+        f.replies.last().complete(byteArrayOf(8)); runCurrent()
+        f.drivers.last().event(YlDrmSystemEvent.USABLE); runCurrent()
+        assertEquals(DrmSession.STATE_OPENED_WITH_KEYS, pending.state)
+        pending.release(events); f.releasePlaying(); f.manager.release()
+    }
+
+    @Test fun slowRotationLooksPastOnlyOneReadySuccessorWithinFourSeconds() = runTest {
+        val f = playingRotation()
+        val events = f.playingEvents
+        for ((id, start) in listOf(3 to 3000L, 4 to 6000L, 5 to 6500L)) {
+            f.manager.preacquireSession(events, rotation(id)); runCurrent()
+            f.loaded(events, rotation(id), start)
+        }
+        fun tick(positionMs: Long) {
+            f.manager.prepareNextRotation(null, positionMs, 1f)
+            runCurrent()
+        }
+        tick(0)
+        tick(2000)
+        assertEquals(2, f.requests.size)
+        f.replies.last().complete(byteArrayOf(8)); runCurrent()
+        tick(2000)
+        assertEquals(2, f.requests.size)
+        f.drivers.last().event(YlDrmSystemEvent.USABLE); runCurrent()
+        tick(1999)
+        assertEquals(2, f.requests.size)
+        tick(2000)
+        assertEquals(3, f.requests.size)
+        assertContentEquals(box(1) + box(4), f.drivers.last().initializations.single())
+        f.replies.last().complete(byteArrayOf(9)); runCurrent()
+        f.drivers.last().event(YlDrmSystemEvent.USABLE); runCurrent()
+        tick(2500)
+        assertEquals(3, f.requests.size)
+        f.manager.cancelLookahead(); runCurrent()
+        assertEquals(listOf(0, 1, 1), f.drivers.map { it.closes })
+        f.manager.awaitUsableKeys()
+        f.releasePlaying(); f.manager.release()
+    }
+
     @Test fun `format bytes copied and ambiguous or oversized init never creates session`() = runTest {
         val f = Fixture(this)
         val bytes = byteArrayOf(1, 2)

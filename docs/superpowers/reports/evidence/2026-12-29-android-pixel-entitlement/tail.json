@@ -1,0 +1,360 @@
+{
+  "records": [
+    {
+      "ms": 0,
+      "case": "entitlement"
+    },
+    {
+      "ms": 126,
+      "step": "load"
+    },
+    {
+      "ms": 3294,
+      "step": "playing",
+      "session": "a1-s1",
+      "status": "playing",
+      "pos": 13112,
+      "protected": true,
+      "decoder": "c2.exynos.h264.decoder.secure",
+      "mode": "hardware",
+      "error": null
+    },
+    {
+      "ms": 4296,
+      "step": "observe",
+      "session": "a1-s1",
+      "status": "playing",
+      "pos": 14123,
+      "protected": true,
+      "decoder": "c2.exynos.h264.decoder.secure",
+      "mode": "hardware",
+      "error": null
+    },
+    {
+      "ms": 5300,
+      "step": "observe",
+      "session": "a1-s1",
+      "status": "playing",
+      "pos": 15134,
+      "protected": true,
+      "decoder": "c2.exynos.h264.decoder.secure",
+      "mode": "hardware",
+      "error": null
+    },
+    {
+      "ms": 6303,
+      "step": "observe",
+      "session": "a1-s1",
+      "status": "playing",
+      "pos": 16146,
+      "protected": true,
+      "decoder": "c2.exynos.h264.decoder.secure",
+      "mode": "hardware",
+      "error": null
+    },
+    {
+      "ms": 7306,
+      "step": "observe",
+      "session": "a1-s1",
+      "status": "playing",
+      "pos": 17154,
+      "protected": true,
+      "decoder": "c2.exynos.h264.decoder.secure",
+      "mode": "hardware",
+      "error": null
+    },
+    {
+      "ms": 8311,
+      "step": "observe",
+      "session": "a1-s1",
+      "status": "playing",
+      "pos": 18163,
+      "protected": true,
+      "decoder": "c2.exynos.h264.decoder.secure",
+      "mode": "hardware",
+      "error": null
+    },
+    {
+      "ms": 9315,
+      "step": "observe",
+      "session": "a1-s1",
+      "status": "playing",
+      "pos": 19171,
+      "protected": true,
+      "decoder": "c2.exynos.h264.decoder.secure",
+      "mode": "hardware",
+      "error": null
+    },
+    {
+      "ms": 10317,
+      "step": "observe",
+      "session": "a1-s1",
+      "status": "playing",
+      "pos": 20182,
+      "protected": true,
+      "decoder": "c2.exynos.h264.decoder.secure",
+      "mode": "hardware",
+      "error": null
+    },
+    {
+      "ms": 11321,
+      "step": "observe",
+      "session": "a1-s1",
+      "status": "completed",
+      "pos": 21005,
+      "protected": true,
+      "decoder": "c2.exynos.h264.decoder.secure",
+      "mode": "hardware",
+      "error": null
+    },
+    {
+      "ms": 11824,
+      "step": "end",
+      "session": "a1-s1",
+      "status": "completed",
+      "pos": 21005,
+      "protected": true,
+      "decoder": "c2.exynos.h264.decoder.secure",
+      "mode": "hardware",
+      "error": null
+    },
+    {
+      "ms": 12396,
+      "step": "stopped",
+      "session": null,
+      "status": "idle",
+      "pos": 0,
+      "protected": false,
+      "decoder": null,
+      "mode": "unknown",
+      "error": null
+    },
+    {
+      "ms": 12419,
+      "events": 0
+    },
+    {
+      "ms": 12419,
+      "timing": {
+        "phase": "connect",
+        "startedUs": 444052,
+        "endedUs": 1437983,
+        "outcome": "returned"
+      }
+    },
+    {
+      "ms": 12419,
+      "timing": {
+        "phase": "responseHeaders",
+        "startedUs": 1438415,
+        "endedUs": 2027501,
+        "outcome": "returned"
+      }
+    },
+    {
+      "ms": 12420,
+      "timing": {
+        "phase": "body",
+        "startedUs": 2027553,
+        "endedUs": 2028463,
+        "outcome": "returned"
+      }
+    },
+    {
+      "ms": 12420,
+      "timing": {
+        "phase": "transport",
+        "startedUs": 443944,
+        "endedUs": 2029236,
+        "outcome": "returned"
+      }
+    },
+    {
+      "ms": 12420,
+      "timing": {
+        "phase": "connect",
+        "startedUs": 2181296,
+        "endedUs": 3180864,
+        "outcome": "returned"
+      }
+    },
+    {
+      "ms": 12420,
+      "timing": {
+        "phase": "responseHeaders",
+        "startedUs": 3181083,
+        "endedUs": 3974682,
+        "outcome": "returned"
+      }
+    },
+    {
+      "ms": 12420,
+      "timing": {
+        "phase": "body",
+        "startedUs": 3974776,
+        "endedUs": 3975724,
+        "outcome": "returned"
+      }
+    },
+    {
+      "ms": 12420,
+      "timing": {
+        "phase": "transport",
+        "startedUs": 2181271,
+        "endedUs": 3976168,
+        "outcome": "returned"
+      }
+    },
+    {
+      "ms": 12420,
+      "timing": {
+        "phase": "connect",
+        "startedUs": 4237298,
+        "endedUs": 5629063,
+        "outcome": "returned"
+      }
+    },
+    {
+      "ms": 12420,
+      "timing": {
+        "phase": "responseHeaders",
+        "startedUs": 5629264,
+        "endedUs": 6235603,
+        "outcome": "returned"
+      }
+    },
+    {
+      "ms": 12420,
+      "timing": {
+        "phase": "body",
+        "startedUs": 6235693,
+        "endedUs": 6236808,
+        "outcome": "returned"
+      }
+    },
+    {
+      "ms": 12420,
+      "timing": {
+        "phase": "transport",
+        "startedUs": 4237204,
+        "endedUs": 7338078,
+        "outcome": "returned"
+      }
+    },
+    {
+      "ms": 12420,
+      "incomplete": false,
+      "omitted": 0
+    },
+    {
+      "ms": 12420,
+      "passed": true
+    }
+  ],
+  "diagnostics": [],
+  "logs": {
+    "all": {
+      "lines": 2400,
+      "markers": 0,
+      "credentials": 0,
+      "origin": 0,
+      "buffer": 0,
+      "wire": 0,
+      "stack": 0
+    },
+    "player": {
+      "lines": 30,
+      "markers": 0,
+      "credentials": 0,
+      "origin": 0,
+      "buffer": 0,
+      "wire": 0,
+      "stack": 0
+    },
+    "exo": {
+      "lines": 0,
+      "markers": 0,
+      "credentials": 0,
+      "origin": 0,
+      "buffer": 0,
+      "wire": 0,
+      "stack": 0
+    },
+    "start": true,
+    "end": true,
+    "diagnosticLines": 0
+  },
+  "media": {
+    "marked": 5,
+    "query": 1,
+    "second": 0,
+    "distinctWidevineDescriptions": true,
+    "sampleGroups": 5,
+    "manifest": "fbc1bbaf54a8ffc201acf0dacb7e0e0e328a2d771ef6ec0e14192e361660ed13",
+    "distinctKids": 6,
+    "rotatedSamples": [
+      72,
+      72,
+      72,
+      72,
+      72
+    ]
+  },
+  "upstream": 3,
+  "gets": 5,
+  "counters": [
+    "clock 12000 0 1",
+    "request 596 0 3165",
+    "clock 12000 0 2",
+    "clock 12000 0 2",
+    "clock 12000 0 2",
+    "clock 12000 0 2",
+    "clock 12000 0 2",
+    "clock 12000 0 2",
+    "clock 12000 0 2",
+    "keys 4 4",
+    "request 596 0 3165",
+    "clock 12104 4 3",
+    "clock 12360 10 3",
+    "clock 12611 16 3",
+    "clock 12859 22 3",
+    "clock 13112 28 3",
+    "clock 13360 34 3",
+    "clock 13611 40 3",
+    "clock 13862 46 3",
+    "keys 4 4",
+    "request 596 0 3165",
+    "clock 14123 53 3",
+    "clock 14379 59 3",
+    "clock 14623 65 3",
+    "clock 14878 71 3",
+    "clock 15134 77 3",
+    "clock 15386 83 3",
+    "clock 15636 89 3",
+    "clock 15894 95 3",
+    "clock 16146 102 3",
+    "clock 16397 108 3",
+    "clock 16644 114 3",
+    "clock 16895 120 3",
+    "clock 17154 126 3",
+    "keys 4 4",
+    "clock 17402 132 3",
+    "clock 17655 138 3",
+    "clock 17914 144 3",
+    "clock 18163 150 3",
+    "clock 18416 156 3",
+    "clock 18671 162 3",
+    "clock 18923 168 3",
+    "clock 19171 174 3",
+    "clock 19423 180 3",
+    "clock 19675 186 3",
+    "clock 19922 192 3",
+    "clock 20182 198 3",
+    "clock 20431 204 3",
+    "clock 20682 210 3",
+    "clock 20930 216 3",
+    "clock 21005 216 4",
+    "clock 21005 216 4",
+    "clock 21005 216 4"
+  ]
+}
