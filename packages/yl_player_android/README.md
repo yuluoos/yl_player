@@ -161,6 +161,18 @@ hybrid composition; it cannot fall back to FFmpeg, software video or a texture.
 The current protected view supports contain/center layout. License POST runs
 through the controller's separate bounded Dart client; credentials are not
 copied to native media requests. Upgrade Dart/native packages together and
-rebuild the app. These engineering paths have local state-machine, wire, HTTP
-and widget tests; authorized device decryption/display protection is still
-unverified. See the [DRM contract](../../docs/superpowers/specs/2026-09-26-drm-contract.md).
+rebuild the app. A Pixel 6 Pro played CENC and CBCS test video through its secure
+hardware decoder with the test service reached over USB. Key rotation,
+physical display protection and broader device support remain unverified. See the [DRM contract](../../docs/superpowers/specs/2026-09-26-drm-contract.md).
+
+If a load returns `drm.provisioning_required`, the Android host can ask the
+user to initialize Widevine. Explain that Google will receive a device request
+and Android may retain a certificate. After consent, call
+`dev.ylplayer.yl_player_android.YlWidevineProvisioning.provisionIfRequired()`
+on a worker thread in the same application. The call checks a hardware-secure
+session first. Only a system request for provisioning permits a bounded HTTPS
+POST to the Google certificate endpoint. The player never initiates it during
+load or license renewal. No media URL, license credentials or app headers
+are needed. On `PROVISIONED` or `ALREADY_READY`, retry the original load once.
+Surface other results to the host and avoid automatic provisioning loops.
+Session readiness alone does not establish licensed playback.

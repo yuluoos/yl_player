@@ -120,7 +120,7 @@ mount/unmount 只改变呈现，不转移 player/session 所有权。dispose/rep
 
 状态依次为 idle/requesting/awaitingKeys/usable，后台为 suspended，终止为 failed/disposed。许可证 POST/提供响应成功均不直接代表 keys usable；仅当前 MediaDrm 的非空、全部 usable key-status 集合可确认。明确 expired 状态才报告过期；output-not-allowed 报保护不足；普通 HTTP 拒绝保持 license_denied。一次只允许一个请求；系统重复 key-required 事件合并，当前请求完成后最多补一个更新请求，所有等待（包括 key-status）受单次总期限约束。后台恢复重新创建系统会话和请求，不复用旧许可证回调。
 
-Android 系统 driver 使用 Widevine UUID、streaming key type、系统 L1 会话请求和状态回调，不获取或暴露内容密钥。整个包的 API24 下限及 cenc/cbcs 格式门槛保持；此内部 driver 另要求 API28+ 的实际 per-session security-level 查询。API24–27 目前缺该证据，明确返回保护不足；不能将设置 securityLevel 属性当作实际 L1 证明。openSession 后实际安全级别不满足也释放并拒绝，不转 L3。L1 只是一项系统证据，不能替代 secure decoder、SurfaceView、HDCP 或实际播放验收。Provisioning 不与许可证 POST 混用；设备需要 provisioning 时明确拒绝，后续单独实现授权的系统 provision 请求。
+Android 系统 driver 使用 Widevine UUID、streaming key type、系统 L1 会话请求和状态回调，不获取或暴露内容密钥。整个包的 API24 下限及 cenc/cbcs 格式门槛保持；此内部 driver 另要求 API28+ 的实际 per-session security-level 查询。API24–27 目前缺该证据，明确返回保护不足；不能将设置 securityLevel 属性当作实际 L1 证明。openSession 后实际安全级别不满足也释放并拒绝，不转 L3。L1 只是一项系统证据，不能替代 secure decoder、SurfaceView、HDCP 或实际播放验收。Provisioning 不与许可证 POST 混用；设备需要 provisioning 时保持明确拒绝。2026-12-29 起，宿主取得授权后可在工作线程调用独立的 `YlWidevineProvisioning.provisionIfRequired()`。仅系统报告未预配时才向 Google 证书端点提交预配请求，完成后重新核对实际硬件安全级别。播放和重试均不代为启动。
 
 新增正式错误码先冻结为：`drm.session_failed`（系统密钥会话失败）、`drm.protection_insufficient`（所需保护未满足）、`drm.provisioning_required`（设备 DRM 尚需初始化）。消息必须固定且有修复建议。它们沿用现有 category/scope，不改变 enum ordinal。生产受保护 view、Pigeon、Media3 和 Apple key session 仍需后续接入；当前 adapter 不声明 DRM 支持。
 
@@ -132,7 +132,7 @@ Android 系统 driver 使用 Widevine UUID、streaming key type、系统 L1 会�
 
 每个 manager 最多保留 4 个系统会话，包含失败、旧 prepare 周期和待清理对象。回包身份新增不透明 `exchangeId`，避免相同 output 四元组下多个 CDM session 的 epoch/requestId 重合。跨桥接时必须原样保留此值并检查所属会话。manager release 不借机关闭 decoder 仍持有的系统会话；最后一个 consumer release 先同步失效，再取消传输和状态机，关闭系统并清零 handle。系统失败立即终止可用状态和在途请求，但 CDM close 推迟到最后一个 Media3 引用释放。没有 keepalive、离线 license 或 CDM 默认网络请求。
 
-`FrameworkCryptoConfig` 只包含系统会话句柄副本且禁止 insecure decoder components；不是内容密钥。HTTP/安装成功仍只 OPENED，系统 usable 才 OPENED_WITH_KEYS；pending/renewal 撤回可用状态。Media3 事件按 dispatcher 的引用数去重，失败只传固定类型，无 URL/body/vendor 状态字典或原始异常文本。
+`FrameworkCryptoConfig` 只包含系统会话句柄副本且禁止 insecure decoder components；不是内容密钥。HTTP/安装成功仍只 OPENED，系统 usable 才 OPENED_WITH_KEYS；pending 和新密钥请求撤回可用状态。2026-12-29 起，系统明确标识为 `REQUEST_TYPE_RENEWAL` 且原会话仍有 usable 证据时保留原状态。续期响应安装后可能没有重复的状态通知。待定、限制输出、过期、交换失败和超时仍立即撤销旧可用状态。Media3 事件按 dispatcher 的引用数去重，失败只传固定类型，无 URL/body/vendor 状态字典或原始异常文本。
 
 `YlProtectedCodecSelector` 为后续保护 renderer 专用，所有查询强制 secure，拒绝非 secure codec。视频另须精确硬件 metadata 证据；现有证据采集 API29+ 才能满足，API28 的 L1 会话门槛本身不保证这一 decoder 条件。包 minSdk24 不变。Media3 可以在 secure 查询为空时再查询非 secure decoder，因此仅关闭 decoder fallback 或请求 L1 不够。后续 3B2 还需核查实际初始化 decoder 与安全输出；本类的可用候选列表不能代替实际证据。
 

@@ -1,0 +1,26 @@
+{
+  "source": "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlWidevineProvisioningTest.kt",
+  "sha256": "a8688f4c330d4b86adb8e1a54c97e7872f34fcfa70a7a2e0d864bc9aa2e363d3",
+  "attempts": {
+    "provision": {
+      "endpointCannotBeReplacedByContentServerOrCleartext": "FAILED",
+      "explicitExchangeReopensHardwareSessionAndClearsBuffers": "PASSED",
+      "existingHardwareSessionDoesNotSendAnything": "PASSED",
+      "responseBoundEnforcedBeforeSystemInstall": "PASSED",
+      "transportFailureDoesNotLeakOrRetry": "PASSED",
+      "lowerSecurityAfterExchangeIsRejected": "PASSED"
+    },
+    "endpoint": {
+      "endpointCannotBeReplacedByContentServerOrCleartext": "PASSED"
+    }
+  },
+  "renewal": {
+    "source": "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlMedia3DrmSessionTest.kt",
+    "sha256": "54bf4a39a53efd6379b52562b0ad212921e0b48d0b01a5cb05f3fa2cf724b84b",
+    "results": {
+      "renewalPendingOrNewChallengeRequiresFreshUsableStatus": "PASSED",
+      "renewalWithoutStatusChangeKeepsActiveKeys": "PASSED",
+      "renewalRevocationAndTimeoutRejectLateInstallation": "PASSED"
+    }
+  }
+}

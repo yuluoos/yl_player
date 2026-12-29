@@ -14,6 +14,13 @@ python3 -B tool/release_readiness/check.py --require-ready
 python3 -B -m unittest discover -s tool/playback_benchmark -p test_release_readiness.py
 ```
 
+## 2026-12-29 Android Widevine 设备预配与续期
+
+[Pixel 6 Pro 真机记录](../../docs/superpowers/reports/2026-12-29-android-pixel-provision.md)
+确认设备预配、CENC 和 CBCS 受保护播放、定位及官方短期许可到期。修复续期时的停滞，
+20 秒许可持续播放到 45.648 秒。直连超时，成功用例借助 USB 转发加密连接。
+提供方拒绝、轮换、物理保护和完整日志脱敏仍待验收。Android 冻结台账仍有 9 组开放。
+
 ## 2026-12-28 Android 公开 Widevine 样片与直播直接取帧
 
 [Widevine 真机复测](../../docs/superpowers/reports/2026-12-28-android-pixel-widevine.md)

@@ -1,0 +1,2499 @@
+{
+  "init-provision": {
+    "records": [
+      {
+        "ms": 0,
+        "provision": "NETWORK_FAILED",
+        "passed": false
+      }
+    ]
+  },
+  "viausb-cenc": {
+    "records": [
+      {
+        "ms": 0,
+        "case": "cenc"
+      },
+      {
+        "ms": 64,
+        "step": "load"
+      },
+      {
+        "ms": 10602,
+        "errorType": "YlPlayerException",
+        "command": {
+          "code": "drm.license_timeout",
+          "scope": "command",
+          "retryable": false,
+          "category": "network",
+          "id": "5216ad6c-ec00-4bf8-bbec-beb4fa19ddee",
+          "redacted": true
+        },
+        "io": false,
+        "tlsError": false,
+        "timeout": false
+      },
+      {
+        "ms": 10602,
+        "step": "failed",
+        "session": null,
+        "status": "idle",
+        "pos": 0,
+        "protected": false,
+        "decoder": null,
+        "mode": "unknown",
+        "error": null
+      },
+      {
+        "ms": 10605,
+        "passed": false
+      }
+    ],
+    "media": [
+      [
+        "mpd",
+        200,
+        0,
+        1261
+      ],
+      [
+        "mp4",
+        206,
+        0,
+        1902
+      ],
+      [
+        "mp4",
+        206,
+        1903,
+        395669
+      ],
+      [
+        "mp4",
+        206,
+        395670,
+        1522326
+      ]
+    ]
+  },
+  "viausb-provision": {
+    "records": [
+      {
+        "ms": 0,
+        "provision": "PROVISIONED",
+        "passed": true
+      }
+    ]
+  },
+  "play-cbcs": {
+    "records": [
+      {
+        "ms": 37,
+        "case": "cbcs"
+      },
+      {
+        "ms": 95,
+        "step": "load"
+      },
+      {
+        "ms": 2964,
+        "step": "playing",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 1126,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 4291,
+        "step": "seek",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 9124,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 4432,
+        "step": "stopped",
+        "session": null,
+        "status": "idle",
+        "pos": 0,
+        "protected": false,
+        "decoder": null,
+        "mode": "unknown",
+        "error": null
+      },
+      {
+        "ms": 4438,
+        "timings": [
+          {
+            "phase": "connect",
+            "startedUs": 392765,
+            "endedUs": 1123913,
+            "outcome": "returned"
+          },
+          {
+            "phase": "responseHeaders",
+            "startedUs": 1124416,
+            "endedUs": 1685728,
+            "outcome": "returned"
+          },
+          {
+            "phase": "body",
+            "startedUs": 1685775,
+            "endedUs": 1687419,
+            "outcome": "returned"
+          },
+          {
+            "phase": "transport",
+            "startedUs": 392671,
+            "endedUs": 1688142,
+            "outcome": "returned"
+          }
+        ],
+        "incomplete": false,
+        "omitted": 0
+      },
+      {
+        "ms": 4438,
+        "passed": true
+      }
+    ],
+    "media": [
+      [
+        "mpd",
+        200,
+        0,
+        1282
+      ],
+      [
+        "mp4",
+        206,
+        0,
+        1934
+      ],
+      [
+        "mp4",
+        206,
+        1935,
+        400269
+      ],
+      [
+        "mp4",
+        206,
+        400270,
+        1543955
+      ],
+      [
+        "mp4",
+        206,
+        1543956,
+        2798189
+      ]
+    ]
+  },
+  "play-cenc": {
+    "records": [
+      {
+        "ms": 1,
+        "case": "cenc"
+      },
+      {
+        "ms": 99,
+        "step": "load"
+      },
+      {
+        "ms": 2746,
+        "step": "playing",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 1097,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 3981,
+        "step": "seek",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 9081,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 4103,
+        "step": "stopped",
+        "session": null,
+        "status": "idle",
+        "pos": 0,
+        "protected": false,
+        "decoder": null,
+        "mode": "unknown",
+        "error": null
+      },
+      {
+        "ms": 4115,
+        "timings": [
+          {
+            "phase": "connect",
+            "startedUs": 419122,
+            "endedUs": 961949,
+            "outcome": "returned"
+          },
+          {
+            "phase": "responseHeaders",
+            "startedUs": 962318,
+            "endedUs": 1482679,
+            "outcome": "returned"
+          },
+          {
+            "phase": "body",
+            "startedUs": 1482718,
+            "endedUs": 1483379,
+            "outcome": "returned"
+          },
+          {
+            "phase": "transport",
+            "startedUs": 419006,
+            "endedUs": 1483711,
+            "outcome": "returned"
+          }
+        ],
+        "incomplete": false,
+        "omitted": 0
+      },
+      {
+        "ms": 4115,
+        "passed": true
+      }
+    ],
+    "media": [
+      [
+        "mpd",
+        200,
+        0,
+        1261
+      ],
+      [
+        "mp4",
+        206,
+        0,
+        1902
+      ],
+      [
+        "mp4",
+        206,
+        1903,
+        395669
+      ],
+      [
+        "mp4",
+        206,
+        395670,
+        1522326
+      ],
+      [
+        "mp4",
+        206,
+        1522327,
+        2786155
+      ]
+    ]
+  },
+  "play-expire": {
+    "records": [
+      {
+        "ms": 50,
+        "case": "expire"
+      },
+      {
+        "ms": 107,
+        "step": "load"
+      },
+      {
+        "ms": 2749,
+        "step": "playing",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 1138,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 3751,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 2147,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 4752,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 3156,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 5753,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 4156,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 6756,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 5165,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 7758,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 6163,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 8759,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 7175,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 9761,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 8184,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 10763,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 9196,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 11765,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 10207,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 12766,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 11208,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 13770,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 11960,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 14772,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 12967,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 15774,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 13966,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 16775,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 14981,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 17778,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 15990,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 18779,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 16990,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 19781,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 18002,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 20783,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 19008,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 21786,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 20009,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 22789,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 21022,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 23791,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 22022,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 24792,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 23031,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 25795,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 24033,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 26797,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 25042,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 27798,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 26046,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 28800,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 27054,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 29801,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 28055,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 30803,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 29065,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 30948,
+        "event": {
+          "code": "drm.license_expired",
+          "scope": "session",
+          "retryable": false,
+          "category": "platform",
+          "id": "dffa193f-c6ba-4a32-95ab-1f15d1b62a22",
+          "redacted": true
+        },
+        "session": "a1-s1"
+      },
+      {
+        "ms": 31806,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "failed",
+        "pos": 29065,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": {
+          "code": "drm.license_expired",
+          "scope": "session",
+          "retryable": false,
+          "category": "platform",
+          "id": "dffa193f-c6ba-4a32-95ab-1f15d1b62a22",
+          "redacted": true
+        }
+      },
+      {
+        "ms": 32209,
+        "step": "end",
+        "session": "a1-s1",
+        "status": "failed",
+        "pos": 29065,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": {
+          "code": "drm.license_expired",
+          "scope": "session",
+          "retryable": false,
+          "category": "platform",
+          "id": "dffa193f-c6ba-4a32-95ab-1f15d1b62a22",
+          "redacted": true
+        }
+      },
+      {
+        "ms": 32277,
+        "step": "stopped",
+        "session": null,
+        "status": "idle",
+        "pos": 0,
+        "protected": false,
+        "decoder": null,
+        "mode": "unknown",
+        "error": null
+      },
+      {
+        "ms": 32294,
+        "timings": [
+          {
+            "phase": "connect",
+            "startedUs": 387257,
+            "endedUs": 1021286,
+            "outcome": "returned"
+          },
+          {
+            "phase": "responseHeaders",
+            "startedUs": 1021639,
+            "endedUs": 1458970,
+            "outcome": "returned"
+          },
+          {
+            "phase": "body",
+            "startedUs": 1459050,
+            "endedUs": 1460040,
+            "outcome": "returned"
+          },
+          {
+            "phase": "transport",
+            "startedUs": 387176,
+            "endedUs": 1460762,
+            "outcome": "returned"
+          }
+        ],
+        "incomplete": false,
+        "omitted": 0
+      },
+      {
+        "ms": 32295,
+        "passed": true
+      }
+    ],
+    "media": [
+      [
+        "mpd",
+        200,
+        0,
+        1261
+      ],
+      [
+        "mp4",
+        206,
+        0,
+        1902
+      ],
+      [
+        "mp4",
+        206,
+        1903,
+        395669
+      ],
+      [
+        "mp4",
+        206,
+        395670,
+        1522326
+      ],
+      [
+        "mp4",
+        206,
+        1522327,
+        2786155
+      ],
+      [
+        "mp4",
+        206,
+        2786156,
+        3939321
+      ],
+      [
+        "mp4",
+        206,
+        3939322,
+        5114684
+      ]
+    ]
+  },
+  "play-faults": {
+    "records": [
+      {
+        "ms": 33,
+        "case": "faults"
+      },
+      {
+        "ms": 87,
+        "step": "load"
+      },
+      {
+        "ms": 2932,
+        "step": "playing",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 1095,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 4965,
+        "fault": "denied",
+        "faultRequests": 1,
+        "faultChallenges": 1,
+        "faultServerFailed": false,
+        "faultUpstreamRequests": 0,
+        "elapsed": 2029,
+        "command": {
+          "code": "drm.license_denied",
+          "scope": "command",
+          "retryable": false,
+          "category": "network",
+          "id": "70c7d14d-fe10-4bcf-9c59-4d846dd28094",
+          "redacted": true
+        }
+      },
+      {
+        "ms": 4965,
+        "step": "after-fault",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 1148,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 5673,
+        "step": "retained",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 1775,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 10376,
+        "fault": "timeout",
+        "faultRequests": 1,
+        "faultChallenges": 1,
+        "faultServerFailed": false,
+        "faultUpstreamRequests": 0,
+        "elapsed": 4701,
+        "command": {
+          "code": "drm.license_timeout",
+          "scope": "command",
+          "retryable": false,
+          "category": "network",
+          "id": "408fe921-de8f-4e88-8ce1-c7bd19e49aca",
+          "redacted": true
+        }
+      },
+      {
+        "ms": 10376,
+        "step": "after-fault",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 1910,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 11086,
+        "step": "retained",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 2567,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 12476,
+        "fault": "cancel",
+        "faultRequests": 1,
+        "faultChallenges": 1,
+        "faultServerFailed": false,
+        "faultUpstreamRequests": 0,
+        "elapsed": 1389,
+        "command": {
+          "code": "load.cancelled",
+          "scope": "command",
+          "retryable": false,
+          "category": "cancelled",
+          "id": "dart-lifecycle-1",
+          "redacted": true
+        }
+      },
+      {
+        "ms": 12476,
+        "step": "after-fault",
+        "session": null,
+        "status": "idle",
+        "pos": 0,
+        "protected": false,
+        "decoder": null,
+        "mode": "unknown",
+        "error": null
+      },
+      {
+        "ms": 12477,
+        "step": "stopped",
+        "session": null,
+        "status": "idle",
+        "pos": 0,
+        "protected": false,
+        "decoder": null,
+        "mode": "unknown",
+        "error": null
+      },
+      {
+        "timings": [
+          {
+            "phase": "connect",
+            "startedUs": 384366,
+            "endedUs": 993994,
+            "outcome": "returned"
+          },
+          {
+            "phase": "responseHeaders",
+            "startedUs": 994539,
+            "endedUs": 1671968,
+            "outcome": "returned"
+          },
+          {
+            "phase": "body",
+            "startedUs": 1672099,
+            "endedUs": 1675157,
+            "outcome": "returned"
+          },
+          {
+            "phase": "transport",
+            "startedUs": 384271,
+            "endedUs": 1676864,
+            "outcome": "returned"
+          },
+          {
+            "phase": "connect",
+            "startedUs": 3292990,
+            "endedUs": 3295914,
+            "outcome": "returned"
+          },
+          {
+            "phase": "responseHeaders",
+            "startedUs": 3296132,
+            "endedUs": 3297507,
+            "outcome": "returned"
+          },
+          {
+            "phase": "transport",
+            "startedUs": 3292840,
+            "endedUs": 3297638,
+            "outcome": "failed"
+          },
+          {
+            "phase": "connect",
+            "startedUs": 3557448,
+            "endedUs": 4148595,
+            "outcome": "returned"
+          },
+          {
+            "phase": "responseHeaders",
+            "startedUs": 4149168,
+            "endedUs": 4818614,
+            "outcome": "returned"
+          },
+          {
+            "phase": "body",
+            "startedUs": 4818714,
+            "endedUs": 4819186,
+            "outcome": "returned"
+          },
+          {
+            "phase": "transport",
+            "startedUs": 3557357,
+            "endedUs": 4819522,
+            "outcome": "returned"
+          },
+          {
+            "phase": "connect",
+            "startedUs": 5955265,
+            "endedUs": 5956888,
+            "outcome": "returned"
+          }
+        ],
+        "truncated": true
+      },
+      {
+        "ms": 12481,
+        "passed": true
+      }
+    ],
+    "media": [
+      [
+        "mpd",
+        200,
+        0,
+        1261
+      ],
+      [
+        "mp4",
+        206,
+        0,
+        1902
+      ],
+      [
+        "mp4",
+        206,
+        1903,
+        395669
+      ],
+      [
+        "mp4",
+        206,
+        395670,
+        1522326
+      ],
+      [
+        "mpd",
+        200,
+        0,
+        1261
+      ],
+      [
+        "mp4",
+        206,
+        0,
+        1902
+      ],
+      [
+        "mp4",
+        206,
+        1903,
+        395669
+      ],
+      [
+        "mp4",
+        206,
+        395670,
+        1522326
+      ],
+      [
+        "mpd",
+        200,
+        0,
+        1261
+      ],
+      [
+        "mp4",
+        206,
+        0,
+        1902
+      ],
+      [
+        "mp4",
+        206,
+        1903,
+        395669
+      ],
+      [
+        "mp4",
+        206,
+        395670,
+        1522326
+      ],
+      [
+        "mpd",
+        200,
+        0,
+        1261
+      ],
+      [
+        "mp4",
+        206,
+        0,
+        1902
+      ],
+      [
+        "mp4",
+        206,
+        1903,
+        395669
+      ],
+      [
+        "mp4",
+        206,
+        395670,
+        1522326
+      ],
+      [
+        "mpd",
+        200,
+        0,
+        1261
+      ],
+      [
+        "mp4",
+        206,
+        0,
+        1902
+      ],
+      [
+        "mp4",
+        206,
+        1903,
+        395669
+      ],
+      [
+        "mp4",
+        206,
+        395670,
+        1522326
+      ],
+      [
+        "mpd",
+        200,
+        0,
+        1261
+      ],
+      [
+        "mp4",
+        206,
+        0,
+        1902
+      ],
+      [
+        "mp4",
+        206,
+        1903,
+        395669
+      ]
+    ],
+    "mediaPartial": true
+  },
+  "play-renew": {
+    "records": [
+      {
+        "ms": 48,
+        "case": "renew"
+      },
+      {
+        "ms": 106,
+        "step": "load"
+      },
+      {
+        "ms": 2701,
+        "step": "playing",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 1039,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 3703,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 1790,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 4704,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 2799,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 5706,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 3811,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 6708,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "buffering",
+        "pos": 4158,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 7711,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "buffering",
+        "pos": 4158,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 8714,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "buffering",
+        "pos": 4158,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 9717,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "buffering",
+        "pos": 4158,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 10719,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "buffering",
+        "pos": 4158,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 11721,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "buffering",
+        "pos": 4158,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 12723,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "buffering",
+        "pos": 4158,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 13727,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "buffering",
+        "pos": 4158,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 14730,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "buffering",
+        "pos": 4158,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 15734,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "buffering",
+        "pos": 4158,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 16735,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "buffering",
+        "pos": 4158,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 17738,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "buffering",
+        "pos": 4158,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 18742,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "buffering",
+        "pos": 4158,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 19745,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "buffering",
+        "pos": 4158,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 20748,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "buffering",
+        "pos": 4158,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 20921,
+        "event": {
+          "code": "network.failed",
+          "scope": "session",
+          "retryable": true,
+          "category": "network",
+          "id": "ea1fbe2b-23c8-4c90-85e9-4eb3a300495d",
+          "redacted": true
+        },
+        "session": "a1-s1"
+      },
+      {
+        "ms": 21749,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "failed",
+        "pos": 4158,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": {
+          "code": "network.failed",
+          "scope": "session",
+          "retryable": true,
+          "category": "network",
+          "id": "ea1fbe2b-23c8-4c90-85e9-4eb3a300495d",
+          "redacted": true
+        }
+      },
+      {
+        "ms": 22153,
+        "step": "end",
+        "session": "a1-s1",
+        "status": "failed",
+        "pos": 4158,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": {
+          "code": "network.failed",
+          "scope": "session",
+          "retryable": true,
+          "category": "network",
+          "id": "ea1fbe2b-23c8-4c90-85e9-4eb3a300495d",
+          "redacted": true
+        }
+      },
+      {
+        "ms": 22155,
+        "errorType": "StateError",
+        "command": null,
+        "io": false,
+        "tlsError": false,
+        "timeout": false
+      },
+      {
+        "ms": 22155,
+        "step": "failed",
+        "session": "a1-s1",
+        "status": "failed",
+        "pos": 4158,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": {
+          "code": "network.failed",
+          "scope": "session",
+          "retryable": true,
+          "category": "network",
+          "id": "ea1fbe2b-23c8-4c90-85e9-4eb3a300495d",
+          "redacted": true
+        }
+      },
+      {
+        "timings": [
+          {
+            "phase": "connect",
+            "startedUs": 374347,
+            "endedUs": 1079455,
+            "outcome": "returned"
+          },
+          {
+            "phase": "responseHeaders",
+            "startedUs": 1079959,
+            "endedUs": 1583897,
+            "outcome": "returned"
+          },
+          {
+            "phase": "body",
+            "startedUs": 1583953,
+            "endedUs": 1584786,
+            "outcome": "returned"
+          },
+          {
+            "phase": "transport",
+            "startedUs": 374263,
+            "endedUs": 1585541,
+            "outcome": "returned"
+          },
+          {
+            "phase": "connect",
+            "startedUs": 5267786,
+            "endedUs": 5922187,
+            "outcome": "returned"
+          },
+          {
+            "phase": "responseHeaders",
+            "startedUs": 5922385,
+            "endedUs": 6503648,
+            "outcome": "returned"
+          },
+          {
+            "phase": "body",
+            "startedUs": 6503778,
+            "endedUs": 6504236,
+            "outcome": "returned"
+          },
+          {
+            "phase": "transport",
+            "startedUs": 5267588,
+            "endedUs": 6505038,
+            "outcome": "returned"
+          },
+          {
+            "phase": "connect",
+            "startedUs": 10288329,
+            "endedUs": 10886699,
+            "outcome": "returned"
+          },
+          {
+            "phase": "responseHeaders",
+            "startedUs": 10887337,
+            "endedUs": 11555357,
+            "outcome": "returned"
+          },
+          {
+            "phase": "body",
+            "startedUs": 11555479,
+            "endedUs": 11556502,
+            "outcome": "returned"
+          },
+          {
+            "phase": "transport",
+            "startedUs": 10288089,
+            "endedUs": 11557735,
+            "outcome": "returned"
+          }
+        ],
+        "truncated": true
+      },
+      {
+        "ms": 22202,
+        "passed": false
+      }
+    ],
+    "media": [
+      [
+        "mpd",
+        200,
+        0,
+        1261
+      ],
+      [
+        "mp4",
+        206,
+        0,
+        1902
+      ],
+      [
+        "mp4",
+        206,
+        1903,
+        395669
+      ],
+      [
+        "mp4",
+        206,
+        395670,
+        1522326
+      ],
+      [
+        "mp4",
+        206,
+        1522327,
+        2786155
+      ]
+    ]
+  },
+  "renewfix-renew": {
+    "records": [
+      {
+        "ms": 36,
+        "case": "renew"
+      },
+      {
+        "ms": 96,
+        "step": "load"
+      },
+      {
+        "ms": 2985,
+        "step": "playing",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 1133,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 3988,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 2137,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 4990,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 3147,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 5993,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 4154,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 6995,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 5168,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 7998,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 6171,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 8999,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 7179,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 10000,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 8179,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 11001,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 9191,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 12002,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 10191,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 13004,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 10952,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 14005,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 11961,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 15008,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 12956,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 16010,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 13971,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 17011,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 14973,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 18014,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 15981,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 19015,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 16991,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 20017,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 17994,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 21019,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 19005,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 22022,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 20007,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 23023,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 21015,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 24025,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 22017,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 25026,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 23027,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 26028,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 24026,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 27029,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 25037,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 28031,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 26037,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 29033,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 27047,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 30035,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 28057,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 31036,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 29059,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 32038,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 30069,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 33039,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 31069,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 34041,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 32079,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 35043,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 33082,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 36046,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 34091,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 37048,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 35092,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 38049,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 36101,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 39051,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 37104,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 40053,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 38112,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 41071,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 39115,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 42073,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 40122,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 43075,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 41125,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 44076,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 42126,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 45077,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 43128,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 46080,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 44137,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 47085,
+        "step": "observe",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 45148,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 47487,
+        "step": "end",
+        "session": "a1-s1",
+        "status": "playing",
+        "pos": 45648,
+        "protected": true,
+        "decoder": "c2.exynos.h264.decoder.secure",
+        "mode": "hardware",
+        "error": null
+      },
+      {
+        "ms": 47614,
+        "step": "stopped",
+        "session": null,
+        "status": "idle",
+        "pos": 0,
+        "protected": false,
+        "decoder": null,
+        "mode": "unknown",
+        "error": null
+      },
+      {
+        "ms": 47618,
+        "timing": {
+          "phase": "connect",
+          "startedUs": 394380,
+          "endedUs": 1127588,
+          "outcome": "returned"
+        }
+      },
+      {
+        "ms": 47619,
+        "timing": {
+          "phase": "responseHeaders",
+          "startedUs": 1128062,
+          "endedUs": 1616362,
+          "outcome": "returned"
+        }
+      },
+      {
+        "ms": 47619,
+        "timing": {
+          "phase": "body",
+          "startedUs": 1616465,
+          "endedUs": 1618572,
+          "outcome": "returned"
+        }
+      },
+      {
+        "ms": 47619,
+        "timing": {
+          "phase": "transport",
+          "startedUs": 394274,
+          "endedUs": 1619787,
+          "outcome": "returned"
+        }
+      },
+      {
+        "ms": 47619,
+        "timing": {
+          "phase": "connect",
+          "startedUs": 5289678,
+          "endedUs": 6393331,
+          "outcome": "returned"
+        }
+      },
+      {
+        "ms": 47619,
+        "timing": {
+          "phase": "responseHeaders",
+          "startedUs": 6393794,
+          "endedUs": 7017493,
+          "outcome": "returned"
+        }
+      },
+      {
+        "ms": 47619,
+        "timing": {
+          "phase": "body",
+          "startedUs": 7018055,
+          "endedUs": 7018438,
+          "outcome": "returned"
+        }
+      },
+      {
+        "ms": 47619,
+        "timing": {
+          "phase": "transport",
+          "startedUs": 5289543,
+          "endedUs": 7018916,
+          "outcome": "returned"
+        }
+      },
+      {
+        "ms": 47619,
+        "timing": {
+          "phase": "connect",
+          "startedUs": 10286116,
+          "endedUs": 11084963,
+          "outcome": "returned"
+        }
+      },
+      {
+        "ms": 47619,
+        "timing": {
+          "phase": "responseHeaders",
+          "startedUs": 11085298,
+          "endedUs": 11696097,
+          "outcome": "returned"
+        }
+      },
+      {
+        "ms": 47619,
+        "timing": {
+          "phase": "body",
+          "startedUs": 11696126,
+          "endedUs": 11696222,
+          "outcome": "returned"
+        }
+      },
+      {
+        "ms": 47619,
+        "timing": {
+          "phase": "transport",
+          "startedUs": 10286006,
+          "endedUs": 11696364,
+          "outcome": "returned"
+        }
+      },
+      {
+        "ms": 47619,
+        "timing": {
+          "phase": "connect",
+          "startedUs": 15298620,
+          "endedUs": 16148880,
+          "outcome": "returned"
+        }
+      },
+      {
+        "ms": 47619,
+        "timing": {
+          "phase": "responseHeaders",
+          "startedUs": 16149127,
+          "endedUs": 16671695,
+          "outcome": "returned"
+        }
+      },
+      {
+        "ms": 47619,
+        "timing": {
+          "phase": "body",
+          "startedUs": 16671742,
+          "endedUs": 16671924,
+          "outcome": "returned"
+        }
+      },
+      {
+        "ms": 47619,
+        "timing": {
+          "phase": "transport",
+          "startedUs": 15298491,
+          "endedUs": 16672199,
+          "outcome": "returned"
+        }
+      },
+      {
+        "ms": 47619,
+        "timing": {
+          "phase": "connect",
+          "startedUs": 20304035,
+          "endedUs": 21235299,
+          "outcome": "returned"
+        }
+      },
+      {
+        "ms": 47619,
+        "timing": {
+          "phase": "responseHeaders",
+          "startedUs": 21235859,
+          "endedUs": 21905062,
+          "outcome": "returned"
+        }
+      },
+      {
+        "ms": 47619,
+        "timing": {
+          "phase": "body",
+          "startedUs": 21905096,
+          "endedUs": 21905234,
+          "outcome": "returned"
+        }
+      },
+      {
+        "ms": 47619,
+        "timing": {
+          "phase": "transport",
+          "startedUs": 20303985,
+          "endedUs": 21905454,
+          "outcome": "returned"
+        }
+      },
+      {
+        "ms": 47619,
+        "timing": {
+          "phase": "connect",
+          "startedUs": 25316660,
+          "endedUs": 26253807,
+          "outcome": "returned"
+        }
+      },
+      {
+        "ms": 47619,
+        "timing": {
+          "phase": "responseHeaders",
+          "startedUs": 26254015,
+          "endedUs": 26739973,
+          "outcome": "returned"
+        }
+      },
+      {
+        "ms": 47619,
+        "timing": {
+          "phase": "body",
+          "startedUs": 26740008,
+          "endedUs": 26740141,
+          "outcome": "returned"
+        }
+      },
+      {
+        "ms": 47619,
+        "timing": {
+          "phase": "transport",
+          "startedUs": 25316515,
+          "endedUs": 26740407,
+          "outcome": "returned"
+        }
+      },
+      {
+        "ms": 47619,
+        "timing": {
+          "phase": "connect",
+          "startedUs": 30324207,
+          "endedUs": 31350042,
+          "outcome": "returned"
+        }
+      },
+      {
+        "ms": 47619,
+        "timing": {
+          "phase": "responseHeaders",
+          "startedUs": 31350132,
+          "endedUs": 31887894,
+          "outcome": "returned"
+        }
+      },
+      {
+        "ms": 47619,
+        "timing": {
+          "phase": "body",
+          "startedUs": 31887975,
+          "endedUs": 31888264,
+          "outcome": "returned"
+        }
+      },
+      {
+        "ms": 47619,
+        "timing": {
+          "phase": "transport",
+          "startedUs": 30324139,
+          "endedUs": 31889924,
+          "outcome": "returned"
+        }
+      },
+      {
+        "ms": 47619,
+        "timing": {
+          "phase": "connect",
+          "startedUs": 35332441,
+          "endedUs": 36072275,
+          "outcome": "returned"
+        }
+      },
+      {
+        "ms": 47619,
+        "timing": {
+          "phase": "responseHeaders",
+          "startedUs": 36072783,
+          "endedUs": 36590468,
+          "outcome": "returned"
+        }
+      },
+      {
+        "ms": 47619,
+        "timing": {
+          "phase": "body",
+          "startedUs": 36590517,
+          "endedUs": 36590672,
+          "outcome": "returned"
+        }
+      },
+      {
+        "ms": 47619,
+        "timing": {
+          "phase": "transport",
+          "startedUs": 35332407,
+          "endedUs": 36590868,
+          "outcome": "returned"
+        }
+      },
+      {
+        "ms": 47619,
+        "timing": {
+          "phase": "connect",
+          "startedUs": 40340872,
+          "endedUs": 41072865,
+          "outcome": "returned"
+        }
+      },
+      {
+        "ms": 47619,
+        "timing": {
+          "phase": "responseHeaders",
+          "startedUs": 41073205,
+          "endedUs": 41579358,
+          "outcome": "returned"
+        }
+      },
+      {
+        "ms": 47619,
+        "timing": {
+          "phase": "body",
+          "startedUs": 41579409,
+          "endedUs": 41579575,
+          "outcome": "returned"
+        }
+      },
+      {
+        "ms": 47619,
+        "timing": {
+          "phase": "transport",
+          "startedUs": 40340784,
+          "endedUs": 41579754,
+          "outcome": "returned"
+        }
+      },
+      {
+        "ms": 47619,
+        "timing": {
+          "phase": "connect",
+          "startedUs": 45352093,
+          "endedUs": 46378391,
+          "outcome": "returned"
+        }
+      },
+      {
+        "ms": 47619,
+        "timing": {
+          "phase": "responseHeaders",
+          "startedUs": 46378950,
+          "endedUs": 47075755,
+          "outcome": "returned"
+        }
+      },
+      {
+        "ms": 47619,
+        "timing": {
+          "phase": "body",
+          "startedUs": 47075848,
+          "endedUs": 47076185,
+          "outcome": "returned"
+        }
+      },
+      {
+        "ms": 47619,
+        "timing": {
+          "phase": "transport",
+          "startedUs": 45352016,
+          "endedUs": 47076659,
+          "outcome": "returned"
+        }
+      },
+      {
+        "ms": 47619,
+        "incomplete": false,
+        "omitted": 0
+      },
+      {
+        "ms": 47619,
+        "passed": true
+      }
+    ],
+    "media": [
+      [
+        "mpd",
+        200,
+        0,
+        1261
+      ],
+      [
+        "mp4",
+        206,
+        0,
+        1902
+      ],
+      [
+        "mp4",
+        206,
+        1903,
+        395669
+      ],
+      [
+        "mp4",
+        206,
+        395670,
+        1522326
+      ],
+      [
+        "mp4",
+        206,
+        1522327,
+        2786155
+      ],
+      [
+        "mp4",
+        206,
+        2786156,
+        3939321
+      ],
+      [
+        "mp4",
+        206,
+        3939322,
+        5114684
+      ],
+      [
+        "mp4",
+        206,
+        5114685,
+        5941133
+      ]
+    ]
+  }
+}

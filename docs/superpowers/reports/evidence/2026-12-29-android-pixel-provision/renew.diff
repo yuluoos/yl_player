@@ -1,0 +1,23 @@
+--- a/public.dart
++++ b/public.dart
+@@ -1,0 +2 @@
++import 'package:yl_player/src/drm/license_timing.dart';
+@@ -57,0 +59,12 @@
++  final trace = LicenseTimingTrace();
++  await withLicenseTimingTrace(trace, runTest);
++  for (final row in trace.rows) {
++    log({'timing': row});
++  }
++  log({'incomplete': trace.incomplete, 'omitted': trace.omitted});
++  log({'passed': passed});
++}
++
++bool passed = false;
++
++Future<void> runTest() async {
+@@ -58,0 +72 @@
++  clock.start();
+@@ -102 +115,0 @@
+-  bool passed = false;
+@@ -241 +253,0 @@
+-    log({'passed': passed});

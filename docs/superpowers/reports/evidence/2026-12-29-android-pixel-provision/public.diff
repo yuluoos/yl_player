@@ -1,0 +1,8 @@
+--- a/public.dart
++++ b/public.dart
+@@ -59,0 +60,5 @@
++  if (test == 'provision') {
++    final outcome = await channel.invokeMethod<String>('provision');
++    log({'provision': outcome, 'passed': outcome == 'ALREADY_READY' || outcome == 'PROVISIONED'});
++    return;
++  }

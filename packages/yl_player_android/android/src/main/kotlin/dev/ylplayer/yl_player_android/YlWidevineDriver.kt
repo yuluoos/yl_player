@@ -61,10 +61,15 @@ internal class YlWidevineDriver(
     override fun cryptoConfig(): androidx.media3.exoplayer.drm.FrameworkCryptoConfig = checked { _, id ->
         androidx.media3.exoplayer.drm.FrameworkCryptoConfig(YL_WIDEVINE_UUID, id.copyOf(), false)
     }
+    override var isRenewal = false
+        private set
+
     override fun challenge(initData: ByteArray?, mime: String): ByteArray = checked { system, id ->
         // The source's configured license endpoint owns routing; never use the
         // CDM request's defaultUrl or silently invoke a provisioning endpoint.
-        system.getKeyRequest(id, initData, mime, MediaDrm.KEY_TYPE_STREAMING, hashMapOf()).data
+        val request = system.getKeyRequest(id, initData, mime, MediaDrm.KEY_TYPE_STREAMING, hashMapOf())
+        isRenewal = request.requestType == MediaDrm.KeyRequest.REQUEST_TYPE_RENEWAL
+        request.data
     }
     override fun install(response: ByteArray) {
         checked { system, id -> system.provideKeyResponse(id, response)?.fill(0) }

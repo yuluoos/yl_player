@@ -175,6 +175,7 @@ internal class YlMedia3DrmSessionManager(
                                 state = DrmSession.STATE_OPENED
                                 dispatch { it.drmSessionAcquired(state) }
                             }
+                            override val isRenewal get() = system.isRenewal
                             override fun challenge(initData: ByteArray?, mime: String): ByteArray {
                                 if (released) throw YlBoundaryException(YlFailureKind.LOAD_CANCELLED)
                                 return system.challenge(initData, mime)

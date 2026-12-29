@@ -15,6 +15,7 @@ class YlMedia3DrmSessionTest {
         lateinit var event: (YlDrmSystemEvent) -> Unit
         var closes = 0
         var installs = 0
+        override var isRenewal = false
         var throwOnClose = false
         val initializations = mutableListOf<ByteArray?>()
         override fun open(callback: (YlDrmSystemEvent) -> Unit) { event = callback }
@@ -73,6 +74,71 @@ class YlMedia3DrmSessionTest {
         assertNull(session.cryptoConfig); assertContentEquals(byteArrayOf(0, 0), crypto.sessionId)
         assertEquals(1, f.drivers[0].closes)
     }
+    private fun TestScope.activeRenewal(explicit: Boolean = true): Pair<Fixture, DrmSession> {
+        val f = Fixture(this)
+        val session = f.manager.acquireSession(null, format())!!
+        runCurrent()
+        f.replies[0].complete(byteArrayOf(7))
+        runCurrent()
+        val driver = f.drivers.single()
+        driver.event(YlDrmSystemEvent.USABLE)
+        runCurrent()
+        driver.isRenewal = explicit
+        driver.event(YlDrmSystemEvent.KEY_REQUIRED)
+        runCurrent()
+        return f to session
+    }
+
+    @Test fun renewalWithoutStatusChangeKeepsActiveKeys() = runTest {
+        val (f, session) = activeRenewal()
+        assertEquals(DrmSession.STATE_OPENED_WITH_KEYS, session.state)
+        f.replies[1].complete(byteArrayOf(8))
+        runCurrent()
+        advanceTimeBy(1100)
+        runCurrent()
+        assertEquals(2, f.drivers.single().installs)
+        assertEquals(DrmSession.STATE_OPENED_WITH_KEYS, session.state)
+        session.release(null)
+        f.manager.release()
+    }
+
+    @Test fun renewalPendingOrNewChallengeRequiresFreshUsableStatus() = runTest {
+        for (explicit in listOf(true, false)) {
+            val (f, session) = activeRenewal(explicit)
+            val driver = f.drivers.single()
+            if (explicit) driver.event(YlDrmSystemEvent.PENDING)
+            runCurrent()
+            assertEquals(DrmSession.STATE_OPENED, session.state)
+            f.replies[1].complete(byteArrayOf(8))
+            runCurrent()
+            assertEquals(DrmSession.STATE_OPENED, session.state)
+            driver.event(YlDrmSystemEvent.USABLE)
+            runCurrent()
+            assertEquals(DrmSession.STATE_OPENED_WITH_KEYS, session.state)
+            session.release(null)
+            f.manager.release()
+        }
+    }
+
+    @Test fun renewalRevocationAndTimeoutRejectLateInstallation() = runTest {
+        for ((event, expected) in listOf(
+            YlDrmSystemEvent.EXPIRED to YlFailureKind.DRM_LICENSE_EXPIRED,
+            YlDrmSystemEvent.OUTPUT_RESTRICTED to YlFailureKind.DRM_PROTECTION_INSUFFICIENT,
+            null to YlFailureKind.DRM_LICENSE_TIMEOUT,
+        )) {
+            val (f, session) = activeRenewal()
+            if (event == null) advanceTimeBy(1100) else f.drivers.single().event(event)
+            runCurrent()
+            f.replies[1].complete(byteArrayOf(8))
+            runCurrent()
+            assertEquals(1, f.drivers.single().installs)
+            assertEquals(DrmSession.STATE_ERROR, session.state)
+            assertEquals(expected, (session.error!!.cause as YlBoundaryException).kind)
+            session.release(null)
+            f.manager.release()
+        }
+    }
+
     @Test fun `reference counts retain decoder borrowed keys through manager release and system failure`() = runTest {
         val f = Fixture(this)
         val session = f.manager.acquireSession(null, format())!!

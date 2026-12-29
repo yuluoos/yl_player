@@ -7,10 +7,12 @@ import kotlinx.coroutines.sync.withLock
 /** Owner identity is never inferred from a mutable "current session" pointer. */
 internal data class YlDrmSessionIdentity(val playerId: Long, val surfaceId: Long,
     val sessionId: String, val generation: Long)
-internal enum class YlDrmKeyPhase { IDLE, REQUESTING, AWAITING_KEYS, USABLE, SUSPENDED, FAILED, DISPOSED }
+internal enum class YlDrmKeyPhase { IDLE, REQUESTING, RENEWING, AWAITING_KEYS, USABLE, SUSPENDED, FAILED, DISPOSED }
 internal enum class YlDrmSystemEvent { KEY_REQUIRED, USABLE, PENDING, EXPIRED, OUTPUT_RESTRICTED, PROVISION_REQUIRED, FAILED }
 internal interface YlDrmSystemDriver {
     fun open(callback: (YlDrmSystemEvent) -> Unit)
+    // True only for a CDM-classified renewal of the current streaming license.
+    val isRenewal: Boolean get() = false
     fun challenge(initData: ByteArray?, mime: String): ByteArray
     fun install(response: ByteArray)
     fun close()
@@ -85,11 +87,15 @@ internal class YlDrmKeySession(
 
     private fun issue(initial: Boolean) {
         val system = driver ?: return
-        phase = YlDrmKeyPhase.REQUESTING
+        val hadUsableKeys = phase == YlDrmKeyPhase.USABLE
         val current = epoch
         val id = ++serial
         val raw = system.challenge(if (initial) initData.copyOf() else null, mime)
         try {
+            // Widevine may refresh the existing license without another status
+            // change. Only retain a prior positive status for an explicit renewal.
+            phase = if (!initial && hadUsableKeys && system.isRenewal) YlDrmKeyPhase.RENEWING
+                    else YlDrmKeyPhase.REQUESTING
             if (raw.isEmpty()) throw YlBoundaryException(YlFailureKind.DRM_LICENSE_RESPONSE_INVALID)
             if (raw.size > 1024 * 1024) throw YlBoundaryException(YlFailureKind.DRM_PAYLOAD_TOO_LARGE)
             request = YlDrmKeyRequest(identity, current, id, raw)
@@ -113,7 +119,13 @@ internal class YlDrmKeySession(
                     // System callbacks wait on the mutex until installation and this state
                     // transition finish. A thrown install can never publish USABLE first.
                     if (current != epoch || id != serial || driver !== system) return@withLock
-                    phase = YlDrmKeyPhase.AWAITING_KEYS
+                    if (phase == YlDrmKeyPhase.RENEWING) {
+                        deadline?.cancel()
+                        deadline = null
+                        phase = YlDrmKeyPhase.USABLE
+                    } else {
+                        phase = YlDrmKeyPhase.AWAITING_KEYS
+                    }
                     if (renewQueued) {
                         renewQueued = false
                         try { issue(initial = false) } catch (error: Exception) { fail(kind(error)) }
@@ -138,7 +150,7 @@ internal class YlDrmKeySession(
         if (driver == null) return
         when (event) {
             YlDrmSystemEvent.KEY_REQUIRED -> {
-                if (phase != YlDrmKeyPhase.REQUESTING) {
+                if (phase != YlDrmKeyPhase.REQUESTING && phase != YlDrmKeyPhase.RENEWING) {
                     try { issue(initial = false) } catch (error: Exception) { fail(kind(error)) }
                 } else renewQueued = true
             }
@@ -154,7 +166,11 @@ internal class YlDrmKeySession(
             YlDrmSystemEvent.OUTPUT_RESTRICTED -> fail(YlFailureKind.DRM_PROTECTION_INSUFFICIENT)
             YlDrmSystemEvent.PROVISION_REQUIRED -> fail(YlFailureKind.DRM_PROVISIONING_REQUIRED)
             YlDrmSystemEvent.FAILED -> fail(YlFailureKind.DRM_SESSION_FAILED)
-            YlDrmSystemEvent.PENDING -> if (phase == YlDrmKeyPhase.USABLE) {
+            YlDrmSystemEvent.PENDING -> if (phase == YlDrmKeyPhase.RENEWING) {
+                // Immediately revoke previous readiness. Keep the in-flight
+                // deadline and require a fresh usable status after installation.
+                phase = YlDrmKeyPhase.REQUESTING
+            } else if (phase == YlDrmKeyPhase.USABLE) {
                 phase = YlDrmKeyPhase.AWAITING_KEYS
                 val current = epoch
                 val id = ++serial
