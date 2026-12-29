@@ -5188,11 +5188,6 @@
       "sha256": "bf8548697d0e74e1e21339516c5464da19f9437fb08c8b602b0416a9aaa6381b",
       "kind": "report"
     },
-    "android-av1-net-1224": {
-      "path": "docs/superpowers/reports/2026-12-24-android-av1-network-cpu.md",
-      "sha256": "32c370297d5a5b2fa94d0696e58760b9f01434978ea1c129c7f0e3d31955cf49",
-      "kind": "report"
-    },
     "android-av1-sd-1224": {
       "path": "docs/superpowers/reports/2026-12-24-android-av1-sd.md",
       "sha256": "df3683f95899608525d338ac75dde8e26c4c4216fdce91dc2cbee765f47a686e",
@@ -5667,6 +5662,11 @@
       "path": "docs/superpowers/reports/2026-12-29-android-pixel-renewal-faults.md",
       "sha256": "0b800ed36fd1750d26c6b1e84984e1680df001a15fd18004a5c58959e9be0766",
       "kind": "report"
+    },
+    "android-pixel-period-lookahead-1229": {
+      "path": "docs/superpowers/reports/2026-12-29-android-pixel-period-lookahead.md",
+      "sha256": "a53bf00617e54235164d69ff6c2b1ed71fef9b83c387c9caf16abdd89bcf7a6c",
+      "kind": "report"
     }
   },
   "rows": [
@@ -5927,10 +5927,11 @@
         "android-cph2065-external-inputs-20261203",
         "android-pixel-widevine-1228",
         "android-pixel-provision-1229",
-        "android-pixel-renewal-faults-1229"
+        "android-pixel-renewal-faults-1229",
+        "android-pixel-period-lookahead-1229"
       ],
       "acceptance": null,
-      "nextAction": "verify-rotation-track-changes-protected-output-and-period-switch-wait"
+      "nextAction": "verify-real-rotation-track-changes-protected-output-and-subtitles"
     },
     {
       "requirement": "CAP-DRM",

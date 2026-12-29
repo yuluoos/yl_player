@@ -1,0 +1,45 @@
+{
+  "base": "ec2c9c8e",
+  "previous": "9af6fef2c6fa25e449bbca51037694b117a3956bc0bd4f7fd8ccc2649935b6f3",
+  "previousBuilds": "be597447bb5d30203cec91ad4bf9b5972eb8629ebd0bc8ac5237963e3643004d",
+  "changes": {
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3Core.kt": "009b9d67f3c8c4a66671f8c804df5a873701b9a3a2e53a9ce40bcd0924a25a26",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3DrmSessionManager.kt": "aa96b96a055ca106cf731fd588e419050bd639d070d3fc429ee21c5f63243d6f"
+  },
+  "candidate": "3ba46e2feecc3fc03a9a913e774a27d9c287bfed65703a15cceeb20c52c1c644",
+  "trace": {
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3Core.kt": "ece1251e9abd00361a30790ba01548e30bee51d601e2a54123c50ade91c3f044",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3DrmSessionManager.kt": "7900b256ea0ad0afe329cab6509211f865f95dbc8d37d98a1afa5265b5a4af92"
+  },
+  "apk": "289a18e4282186ad8840d3718a46192b34adb65eb5bfc95eb0c5d5d12315f15b",
+  "binary": {
+    "classes.dex": "d5028f0773965e8dc65e0536c69674407221a7679c08bd0ed789800007635143",
+    "lib/arm64-v8a/libapp.so": "d2372c3b107c0cdd921895c42c626b835eebaf97bfebc65d0441518afd298893",
+    "lib/arm64-v8a/libyl_player_ffmpeg.so": "5b8e095c8cfa5b563885767acbdfc1af1f6059f57ed4ee5de70586b0da43fb2a",
+    "lib/armeabi-v7a/libyl_player_ffmpeg.so": "3594a2f03016e0acc5065575234aef70c9521938ccc171203fd564e18b4d142a",
+    "lib/x86_64/libyl_player_ffmpeg.so": "32c049eb9340d398a74357e2701776d5bdc902c70afa41cbca43d22a6a5cd71e"
+  },
+  "tests": {
+    "before": {
+      "aheadSkipsReleasedForeignOrChangedSamplesAndCancelsPendingWork": "FAILED",
+      "aheadDenialWaitsForActualUseWithoutReplayingRequest": "FAILED",
+      "aheadTransfersReadySessionOnlyAtMatchingBoundary": "FAILED"
+    },
+    "final": {
+      "aheadPauseDiscardsOnlyUnclaimedKeys": "PASSED",
+      "aheadSkipsReleasedForeignOrChangedSamplesAndCancelsPendingWork": "PASSED",
+      "aheadYieldsCapacityToRenderersAndReleasesOnManagerShutdown": "PASSED",
+      "aheadDenialWaitsForActualUseWithoutReplayingRequest": "PASSED",
+      "aheadTransfersReadySessionOnlyAtMatchingBoundary": "PASSED"
+    }
+  },
+  "testSource": "33b4968f75aba6deabb9e8357c659e55b060f8505973bc5f1bf9e78ce0b29d5e",
+  "evidence": {
+    "clock.json": "5d65c2b42572f33f40ee6d2df5e42568653d911f1ea423559db40024c957db15",
+    "metrics.json": "8a56242641b1125d341042b94c626711673e2327f431ecac71e1c50678cec3ed",
+    "observations.json": "0641c6894b2f89397d476600a1c6adc88a1a5327c60b772268c2bf43d1c95eee",
+    "observe.py": "b4661868def8ee7257b3920960d3e15237dd809ede94bdfc5cc7b675b5a3b74f",
+    "trace.diff": "3bf530155d243582b8cebd0668b5bf2f59d09f511459ade2a6371a9f3a435070",
+    "verify.py": "920218191c6fbeb4fa727d0ce8b28e54e7741cf554ef783dac2a9e6c257f76f5"
+  }
+}

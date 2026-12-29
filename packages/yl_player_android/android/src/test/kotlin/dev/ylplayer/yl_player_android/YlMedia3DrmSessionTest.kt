@@ -28,6 +28,9 @@ class YlMedia3DrmSessionTest {
         override fun close() { closes++; if (throwOnClose) throw IllegalStateException("private-close-data") }
     }
     private class Fixture(scope: TestScope) {
+        lateinit var playing: DrmSession
+        lateinit var playingEvents: DrmSessionEventListener.EventDispatcher
+        fun releasePlaying() = playing.release(playingEvents)
         val drivers = mutableListOf<Driver>()
         val requests = mutableListOf<YlDrmKeyRequest>()
         val replies = mutableListOf<CompletableDeferred<ByteArray>>()
@@ -137,6 +140,130 @@ class YlMedia3DrmSessionTest {
             session.release(null)
             f.manager.release()
         }
+    }
+
+    private fun period(uid: String, sequence: Long = 4) =
+        DrmSessionEventListener.EventDispatcher().withParameters(
+            0, androidx.media3.exoplayer.source.MediaSource.MediaPeriodId(uid, sequence),
+        )
+
+    private fun TestScope.playingPeriod(): Fixture {
+        val f = Fixture(this)
+        f.playingEvents = period("first")
+        f.playing = f.manager.acquireSession(f.playingEvents, format())!!
+        runCurrent()
+        f.replies.single().complete(byteArrayOf(7))
+        runCurrent()
+        f.drivers.single().event(YlDrmSystemEvent.USABLE)
+        runCurrent()
+        return f
+    }
+
+    @Test fun aheadTransfersReadySessionOnlyAtMatchingBoundary() = runTest {
+        val f = playingPeriod()
+        val next = period("second")
+        val queue = f.manager.preacquireSession(next, format())
+        val duplicate = f.manager.preacquireSession(next, format())
+        runCurrent()
+        assertEquals(1, f.requests.size)
+        repeat(2) { f.manager.prepareNextPeriod("second") }
+        runCurrent()
+        assertEquals(2, f.requests.size)
+        f.manager.awaitUsableKeys() // In-flight preparation cannot delay the playing Period.
+        f.replies.last().complete(byteArrayOf(8))
+        runCurrent()
+        f.drivers.last().event(YlDrmSystemEvent.USABLE)
+        runCurrent()
+        val acquired = f.manager.acquireSession(next, format())!!
+        assertEquals(DrmSession.STATE_OPENED_WITH_KEYS, acquired.state)
+        queue.release()
+        duplicate.release()
+        runCurrent()
+        assertEquals(2, f.requests.size)
+        assertEquals(0, f.drivers.last().closes)
+        acquired.release(next)
+        assertEquals(1, f.drivers.last().closes)
+        f.releasePlaying()
+        f.manager.release()
+    }
+
+    @Test fun aheadDenialWaitsForActualUseWithoutReplayingRequest() = runTest {
+        val f = playingPeriod()
+        val next = period("second")
+        val queue = f.manager.preacquireSession(next, format())
+        f.manager.prepareNextPeriod("second")
+        runCurrent()
+        assertEquals(2, f.requests.size)
+        f.replies.last().completeExceptionally(YlBoundaryException(YlFailureKind.DRM_LICENSE_DENIED))
+        runCurrent()
+        f.manager.cancelLookahead()
+        runCurrent()
+        f.manager.awaitUsableKeys()
+        val acquired = f.manager.acquireSession(next, format())!!
+        assertEquals(YlFailureKind.DRM_LICENSE_DENIED, (acquired.error!!.cause as YlBoundaryException).kind)
+        runCurrent()
+        assertEquals(2, f.requests.size)
+        acquired.release(next)
+        queue.release()
+        f.releasePlaying()
+        f.manager.release()
+    }
+
+    @Test fun aheadSkipsReleasedForeignOrChangedSamplesAndCancelsPendingWork() = runTest {
+        val f = playingPeriod()
+        val next = period("second")
+        f.manager.preacquireSession(next, format()).release()
+        f.manager.preacquireSession(period("second", 5), format())
+        f.manager.preacquireSession(period("third"), format())
+        f.manager.preacquireSession(next, format(byteArrayOf(2)))
+        f.manager.prepareNextPeriod("second")
+        runCurrent()
+        assertEquals(1, f.requests.size)
+        val queue = f.manager.preacquireSession(next, format())
+        f.manager.prepareNextPeriod("second")
+        runCurrent()
+        assertEquals(2, f.requests.size)
+        queue.release()
+        runCurrent()
+        assertEquals(1, f.drivers.last().closes)
+        assertContentEquals(byteArrayOf(0), f.requests.last().bytes)
+        f.releasePlaying()
+        f.manager.release()
+    }
+
+    @Test fun aheadYieldsCapacityToRenderersAndReleasesOnManagerShutdown() = runTest {
+        val f = playingPeriod()
+        val queue = f.manager.preacquireSession(period("next"), format())
+        f.manager.prepareNextPeriod("next")
+        runCurrent()
+        assertEquals(2, f.requests.size)
+        val renderers = (2..4).map { f.manager.acquireSession(null, format(byteArrayOf(it.toByte())))!! }
+        runCurrent()
+        assertEquals(1, f.drivers[1].closes)
+        assertEquals(4, f.drivers.count { it.closes == 0 })
+        renderers.forEach { it.release(null) }
+        f.manager.prepareNextPeriod("next")
+        runCurrent()
+        f.manager.release()
+        assertEquals(1, f.drivers.last().closes)
+        assertEquals(DrmSession.STATE_OPENED_WITH_KEYS, f.playing.state)
+        queue.release()
+        f.releasePlaying()
+        assertTrue(f.drivers.all { it.closes == 1 })
+    }
+
+    @Test fun aheadPauseDiscardsOnlyUnclaimedKeys() = runTest {
+        val f = playingPeriod()
+        val queue = f.manager.preacquireSession(period("next"), format())
+        f.manager.prepareNextPeriod("next")
+        runCurrent()
+        f.manager.cancelLookahead()
+        runCurrent()
+        assertEquals(listOf(0, 1), f.drivers.map { it.closes })
+        assertEquals(DrmSession.STATE_OPENED_WITH_KEYS, f.playing.state)
+        queue.release()
+        f.releasePlaying()
+        f.manager.release()
     }
 
     @Test fun overlappingPeriodsKeepIndependentLicensesAndReleaseOldKeys() = runTest {

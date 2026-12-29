@@ -130,6 +130,8 @@ Android 系统 driver 使用 Widevine UUID、streaming key type、系统 L1 会�
 
 `YlMedia3DrmSessionManager` 实现锁定 Media3 1.11 的实际 `DrmSessionManager`/`DrmSession` 接口，每个候选独立实例，绑定 Media3 提供的 playback Looper。声明的 cenc/cbcs 必须与格式一致；能力探测允许匹配 Widevine 元数据暂缺 PSSH，等初始化分片提供；实际 acquire 仅消费匹配 Widevine UUID、1..1MiB 的 MP4 初始化数据，缺数据仍拒绝。2026-12-29 起，只在同一 prepare 周期、相同 MediaPeriodId 和相同初始化数据下共享引用。不同 Period 各自授权，缺失标识只匹配同样缺失的调用。同一格式若有不同 Widevine 初始化 payload 则明确拒绝，不猜测选取或拼接；不读取其 licenseServerUrl。clear 格式返回空 DRM session，不等于声明为受保护的整个 source 可以按 clear 准入，后续候选还需检查实际轨道。
 
+受保护 DASH 播放时，Media3 SampleQueue 的预申请回调只登记队列引用。在同一窗口内距下一 Period 约 4 秒（按当前倍速换算）时，才为已入队、与当前可用会话窗口序号、MIME 和初始化数据一致的下一段提前申请独立许可。新保护描述、缺少标识、广告及未入队的轨道不走这条路径。预申请使用原许可策略和同一会话上限，不参与当前播放的就绪判断。正式接管按完整 MediaPeriodId 和初始化数据匹配，沿用在途、成功或已拒绝的结果。队列丢弃或 manager 释放时关闭未接管的会话。暂停或定位取消未接管的预申请，已有明确错误保留到队列消费或释放。正式申请优先于预申请。
+
 每个 manager 最多保留 4 个系统会话，包含失败、旧 prepare 周期和待清理对象。回包身份新增不透明 `exchangeId`，避免相同 output 四元组下多个 CDM session 的 epoch/requestId 重合。跨桥接时必须原样保留此值并检查所属会话。manager release 不借机关闭 decoder 仍持有的系统会话；最后一个 consumer release 先同步失效，再取消传输和状态机，关闭系统并清零 handle。系统失败立即终止可用状态和在途请求，但 CDM close 推迟到最后一个 Media3 引用释放。没有 keepalive、离线 license 或 CDM 默认网络请求。
 
 `FrameworkCryptoConfig` 只包含系统会话句柄副本且禁止 insecure decoder components；不是内容密钥。HTTP/安装成功仍只 OPENED，系统 usable 才 OPENED_WITH_KEYS；pending 和新密钥请求撤回可用状态。2026-12-29 起，系统明确标识为 `REQUEST_TYPE_RENEWAL` 且原会话仍有 usable 证据时保留原状态。续期响应安装后可能没有重复的状态通知。待定、限制输出、过期、交换失败和超时仍立即撤销旧可用状态。Media3 事件按 dispatcher 的引用数去重，失败只传固定类型，无 URL/body/vendor 状态字典或原始异常文本。

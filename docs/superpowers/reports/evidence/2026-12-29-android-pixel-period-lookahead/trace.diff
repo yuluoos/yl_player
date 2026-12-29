@@ -1,0 +1,28 @@
+--- a/YlMedia3Core.kt
++++ b/YlMedia3Core.kt
+@@ -363,2 +363,3 @@
+                 maybeEvaluateHealth()
++                android.util.Log.i("YlSwitch", "clock ${exoPlayer.currentPeriodIndex} ${exoPlayer.currentPosition} ${android.os.SystemClock.elapsedRealtime()}")
+                 speedDiagnostics.record(YlPlaybackSpeedSample(
+@@ -1045,2 +1046,3 @@
+     override fun onPlaybackStateChanged(eventTime: AnalyticsListener.EventTime, playbackState: Int) {
++    android.util.Log.i("YlSwitch", "state $playbackState ${eventTime.currentPlaybackPositionMs} ${android.os.SystemClock.elapsedRealtime()}")
+         if (!isCurrentEvent(eventTime)) return
+@@ -1089,2 +1091,3 @@
+     override fun onIsPlayingChanged(eventTime: AnalyticsListener.EventTime, isPlaying: Boolean) {
++    android.util.Log.i("YlSwitch", "play $isPlaying ${eventTime.currentPlaybackPositionMs} ${android.os.SystemClock.elapsedRealtime()}")
+         if (!isCurrentEvent(eventTime)) return
+--- a/YlMedia3DrmSessionManager.kt
++++ b/YlMedia3DrmSessionManager.kt
+@@ -152,2 +152,3 @@
+                 ref.warm = session
++                android.util.Log.i("YlSwitch", "prepare ${android.os.SystemClock.elapsedRealtime()}")
+                 session.acquire(null) // No readiness or renderer events until claimed.
+@@ -175,2 +176,3 @@
+                 session.speculative = false
++                android.util.Log.i("YlSwitch", "claim ${session.state} ${android.os.SystemClock.elapsedRealtime()}")
+                 session.acquire(eventDispatcher)
+@@ -307,2 +309,3 @@
+                     state = DrmSession.STATE_OPENED_WITH_KEYS
++                    android.util.Log.i("YlSwitch", "usable $speculative ${android.os.SystemClock.elapsedRealtime()}")
+                     dispatch { it.drmKeysLoaded(KeyRequestInfo.Builder().build()) }

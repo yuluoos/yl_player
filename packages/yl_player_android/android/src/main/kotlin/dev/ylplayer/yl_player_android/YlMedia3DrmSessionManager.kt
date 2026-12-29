@@ -10,6 +10,7 @@ import androidx.media3.common.PlaybackException
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.analytics.PlayerId
 import androidx.media3.exoplayer.drm.*
+import androidx.media3.exoplayer.source.MediaSource.MediaPeriodId
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
@@ -45,6 +46,9 @@ internal class YlMedia3DrmSessionManager(
             { YlWidevineDriver(Build.VERSION.SDK_INT, cbcs, handler) })
     },
 ) : DrmSessionManager {
+    private companion object { const val MAX_SESSIONS = 4 }
+    @Volatile private var queueScope: CoroutineScope? = null
+    private val queued = mutableListOf<Queued>()
     private var looper: Looper? = null
     private var owner: YlMedia3DrmOwner? = null
     private var prepares = 0
@@ -57,7 +61,7 @@ internal class YlMedia3DrmSessionManager(
         state.second?.let { throw YlBoundaryException(it) }
     }
     private fun publishReadiness() {
-        val active = sessions.filter { it.state != DrmSession.STATE_RELEASED }
+        val active = sessions.filter { !it.speculative && it.state != DrmSession.STATE_RELEASED }
         val error = active.firstNotNullOfOrNull { (it.error?.cause as? YlBoundaryException)?.kind }
         readiness.value = (active.isNotEmpty() && active.all { it.state == DrmSession.STATE_OPENED_WITH_KEYS }) to error
     }
@@ -68,10 +72,21 @@ internal class YlMedia3DrmSessionManager(
         if (looper != null && looper !== playbackLooper) throw YlBoundaryException(YlFailureKind.SESSION_STALE)
         if (owner == null) { looper = playbackLooper; owner = ownerFactory(playbackLooper) }
     }
-    override fun prepare() { owned().checkThread(); if (prepares++ == 0) cycle++ }
+    override fun prepare() {
+        owned().checkThread()
+        if (prepares++ == 0) {
+            cycle++
+            queueScope = CoroutineScope(SupervisorJob() + owned().dispatcher)
+        }
+    }
     override fun release() {
         owned().checkThread()
-        if (prepares > 0) prepares--
+        if (prepares > 0 && --prepares == 0) {
+            queueScope?.cancel()
+            queueScope = null
+            queued.forEach { it.drop() }
+            queued.clear()
+        }
         // This releases manager ownership, not decoder references. Sessions have
         // no keepalive reference and close only after their last consumer releases.
     }
@@ -80,6 +95,66 @@ internal class YlMedia3DrmSessionManager(
         return try { initialization(format, allowMissingData = true).clear(); C.CRYPTO_TYPE_FRAMEWORK }
         catch (_: YlBoundaryException) { C.CRYPTO_TYPE_UNSUPPORTED }
     }
+    // SampleQueue calls this on a loader thread. Keep only a queue reference
+    // until the playing clock approaches the next DASH Period. A long buffer
+    // must not start a short-lived streaming license many seconds too early.
+    private inner class Queued(val period: MediaPeriodId, val format: Format) {
+        @Volatile var discarded = false
+        var warm: Session? = null
+        fun drop() {
+            warm?.release(null)
+            warm = null
+        }
+    }
+
+    override fun preacquireSession(
+        eventDispatcher: DrmSessionEventListener.EventDispatcher?,
+        format: Format,
+    ): DrmSessionManager.DrmSessionReference {
+        val period = eventDispatcher?.mediaPeriodId
+        val scope = queueScope
+        if (period == null || period.isAd || format.drmInitData == null || scope == null)
+            return DrmSessionManager.DrmSessionReference.EMPTY
+        val ref = Queued(period, format)
+        scope.launch { if (!ref.discarded) queued.add(ref) }
+        return DrmSessionManager.DrmSessionReference {
+            ref.discarded = true
+            scope.launch { queued.remove(ref); ref.drop() }
+        }
+    }
+
+    fun cancelLookahead() {
+        queueScope?.launch {
+            // Retain an explicit refusal until the queued sample is discarded
+            // or consumed. Pausing must not silently retry a failed exchange.
+            queued.forEach { if (it.warm?.state != DrmSession.STATE_ERROR) it.drop() }
+        }
+    }
+
+    fun prepareNextPeriod(uid: Any) {
+        queueScope?.launch {
+            for (ref in queued) {
+                if (ref.discarded || ref.period.periodUid != uid || ref.warm != null || sessions.size >= MAX_SESSIONS) continue
+                val init = try { initialization(ref.format) } catch (_: YlBoundaryException) { continue }
+                // Only prepare a continuation of an already authorized track.
+                // A new key description still follows normal acquisition.
+                if (sessions.none { it.cycle == cycle && !it.speculative &&
+                        it.state == DrmSession.STATE_OPENED_WITH_KEYS &&
+                        it.period?.windowSequenceNumber == ref.period.windowSequenceNumber &&
+                        it.period.periodUid != uid && it.init.same(init) } ||
+                    sessions.any { it.cycle == cycle && it.period == ref.period && it.init.same(init) }) {
+                    init.clear()
+                    continue
+                }
+                val session = Session(cycle, ref.period, init)
+                session.speculative = true
+                sessions += session
+                ref.warm = session
+                session.acquire(null) // No readiness or renderer events until claimed.
+            }
+        }
+    }
+
     override fun acquireSession(eventDispatcher: DrmSessionEventListener.EventDispatcher?, format: Format): DrmSession? {
         owned().checkThread()
         if (format.drmInitData == null) return null
@@ -90,12 +165,28 @@ internal class YlMedia3DrmSessionManager(
         // media timeline even when they declare identical initialization data.
         // Share track references only within the same Media3 period.
         val period = eventDispatcher?.mediaPeriodId
+        // Transfer even a failed preparation. A provider denial must not cause
+        // a second POST, nor fail the preceding Period while still speculative.
+        val pending = queued.firstOrNull { it.period == period && it.warm?.init?.same(init) == true }
+        if (pending != null) {
+            val session = checkNotNull(pending.warm)
+            if (!pending.discarded) {
+                init.clear()
+                session.speculative = false
+                session.acquire(eventDispatcher)
+                pending.drop()
+                publishReadiness()
+                return session
+            }
+            pending.drop()
+        }
         val existing = sessions.firstOrNull {
             it.cycle == cycle && it.period == period && it.reusable && it.init.same(init)
         }
         if (existing != null) { init.clear(); existing.acquire(eventDispatcher); return existing }
         // Include sessions awaiting cleanup, failed sessions and prior prepare cycles.
-        if (sessions.size >= 4) { init.clear(); return rejected(YlFailureKind.RESOURCE_EXHAUSTED, eventDispatcher) }
+        if (sessions.size >= MAX_SESSIONS) queued.firstOrNull { it.warm != null }?.drop()
+        if (sessions.size >= MAX_SESSIONS) { init.clear(); return rejected(YlFailureKind.RESOURCE_EXHAUSTED, eventDispatcher) }
         val session = Session(cycle, period, init)
         sessions += session
         publishReadiness()
@@ -139,7 +230,7 @@ internal class YlMedia3DrmSessionManager(
 
     private inner class Session(
         val cycle: Long,
-        val period: androidx.media3.exoplayer.source.MediaSource.MediaPeriodId?,
+        val period: MediaPeriodId?,
         val init: Initialization,
     ) : DrmSession {
         private val owner = owned()
@@ -153,6 +244,7 @@ internal class YlMedia3DrmSessionManager(
         private var keys: YlDrmKeySession? = null
         private var started = false
         private var released = false
+        var speculative = false
         val reusable get() = !released && state != DrmSession.STATE_ERROR
 
         override fun acquire(eventDispatcher: DrmSessionEventListener.EventDispatcher?) {

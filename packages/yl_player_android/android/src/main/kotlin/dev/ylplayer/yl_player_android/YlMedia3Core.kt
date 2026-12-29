@@ -16,6 +16,7 @@ import androidx.media3.common.Tracks
 import androidx.media3.common.Timeline
 import androidx.media3.common.VideoSize
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.exoplayer.AbstractConcatenatedTimeline
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.analytics.AnalyticsListener
 import androidx.media3.exoplayer.hls.HlsManifest
@@ -334,6 +335,28 @@ internal class YlMedia3Core(
     private var adaptiveTracks: List<AndroidTrackMessage>? = null
     private var renderedPeriod: Any? = null
     private var renderedVideo: YlRenderedVideo? = null
+    // The public position event interval can be longer than a DASH Period.
+    // Schedule independently, and only while protected media is playing.
+    private val keyLookahead = object : Runnable {
+        override fun run() {
+            val manager = protectedDrm as? YlMedia3DrmSessionManager ?: return
+            if (disposed || !active || stopped || !exoPlayer.isPlaying || exoPlayer.isPlayingAd) return
+            val timeline = exoPlayer.currentTimeline
+            val next = exoPlayer.currentPeriodIndex + 1
+            if (next !in 1 until timeline.periodCount) return
+            val period = timeline.getPeriod(next, Timeline.Period())
+            if (period.windowIndex != exoPlayer.currentMediaItemIndex) return
+            val remainingMs = (period.positionInWindowMs - exoPlayer.currentPosition) / exoPlayer.playbackParameters.speed
+            if (remainingMs > 0 && remainingMs <= 4_000) {
+                // ExoPlayer's playlist wraps the DASH UID used by SampleQueue.
+                val uid = timeline.getUidOfPeriod(next)
+                manager.prepareNextPeriod(if (timeline is AbstractConcatenatedTimeline)
+                    AbstractConcatenatedTimeline.getChildPeriodUidFromConcatenatedUid(uid) else uid)
+            }
+            handler.postDelayed(this, (remainingMs.toLong() - 4_000).coerceIn(250, 1_000))
+        }
+    }
+
     private val positionTicker = object : Runnable {
         override fun run() {
             if (!disposed && active && !stopped) {
@@ -485,6 +508,7 @@ internal class YlMedia3Core(
         liveCatchUp.absoluteSeek(requestedPlaybackSpeed, exoPlayer::setPlaybackSpeed)
         resumeAtLiveEdge = false
         if (active) {
+            (protectedDrm as? YlMedia3DrmSessionManager)?.cancelLookahead()
             // A cross-Period seek can deliver track callbacks before STATE_BUFFERING.
             // Publishing EOF at the new position would latch completion again.
             if (status == "completed") status = "buffering"
@@ -1065,6 +1089,11 @@ internal class YlMedia3Core(
     override fun onIsPlayingChanged(eventTime: AnalyticsListener.EventTime, isPlaying: Boolean) {
         if (!isCurrentEvent(eventTime)) return
         if (!active) return
+        if (protectedDrm is YlMedia3DrmSessionManager) {
+            handler.removeCallbacks(keyLookahead)
+            if (isPlaying) handler.post(keyLookahead)
+            else if (!exoPlayer.playWhenReady) protectedDrm.cancelLookahead()
+        }
         val sequence = ++playingChangeSequence
         if (isPlaying) hasPlayed = true
         if (isPlaying && lifecycle.state.focusPaused) {

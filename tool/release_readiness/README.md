@@ -14,6 +14,13 @@ python3 -B tool/release_readiness/check.py --require-ready
 python3 -B -m unittest discover -s tool/playback_benchmark -p test_release_readiness.py
 ```
 
+## 2026-12-29 Android Widevine DASH 跨段等待
+
+[Pixel 6 Pro 双段复测](../../docs/superpowers/reports/2026-12-29-android-pixel-period-lookahead.md)
+确认下一段密钥在接管前 1697 ms 就绪，播放至 45.427 秒，起播后再缓冲 0 次。
+真实轮换、受保护切轨、外接保护和字幕仍待验收。台账移除未引用的 AV1 网络 CPU 报告索引，
+原报告及其摘要仍由 CAP-DECODE 声明直接核验。
+
 ## 2026-12-29 Android 跨段续期与真实拒绝
 
 [Pixel 真机记录](../../docs/superpowers/reports/2026-12-29-android-pixel-renewal-faults.md)
