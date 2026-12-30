@@ -48,7 +48,8 @@ internal class YlMedia3Engine(
             val output = publicOutput ?: return
             if (closed || !current()) return
             val generation = output.advanceNativeGeneration()
-            onWorker { if (!closed && current()) requireCore().switchNativeOutput(surface, generation) }
+            val displayId = nativeView?.displayId
+            onWorker { if (!closed && current()) requireCore().switchNativeOutput(surface, generation, displayId) }
         }
         override fun detachBeforeDestroy() {
             runBlocking { onWorker {
@@ -57,15 +58,17 @@ internal class YlMedia3Engine(
             } }
         }
         override fun failed(error: Throwable) {
-            if (!closed) callback?.invoke(identity, YlEngineEvent.Failed(YlFailureKind.PLATFORM_FAILURE, error))
+            val kind = (error as? YlBoundaryException)?.kind ?: YlFailureKind.PLATFORM_FAILURE
+            if (!closed) callback?.invoke(identity, YlEngineEvent.Failed(kind, error))
         }
     }
-    private val protectedOutput = protectedPlayback?.let { route ->
+    private val protectedOutput: YlProtectedViewRegistry.Binding? = protectedPlayback?.let { route ->
         if (route.identity.sessionId != identity.sessionId || source.format != AndroidMediaFormat.DASH) throw YlBoundaryException(YlFailureKind.DRM_CONFIG_INVALID)
         route.registry.register(route.identity, object : YlProtectedOutputPort {
             override suspend fun attach(surface: android.view.Surface, identity: YlOutputIdentity, isCurrent: () -> Boolean) {
                 if (closed) throw YlBoundaryException(YlFailureKind.SESSION_STALE)
-                onWorker { if (isCurrent()) requireCore().switchProtectedOutput(surface, identity) }
+                val displayId = protectedDisplayId()
+                onWorker { if (isCurrent()) requireCore().switchProtectedOutput(surface, identity, displayId) }
             }
             override suspend fun park() { if (!closed) onWorker { core?.parkProtectedOutput() } }
             override fun detachBeforeDestroy() {
@@ -75,6 +78,7 @@ internal class YlMedia3Engine(
             }
         }) { kind -> if (!closed) callback?.invoke(identity, YlEngineEvent.Failed(kind)) }
     }
+    private fun protectedDisplayId() = protectedOutput?.claim?.displayId
     override val protectedSurface get() = protectedPlayback?.identity
     override val presentationIdentity get() = protectedOutput?.outputIdentity
     private var protectedDrm: YlMedia3DrmSessionManager? = null

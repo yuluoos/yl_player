@@ -159,9 +159,13 @@ internal class YlProtectedViewRegistry(
         private var disposed = false
         private var hasSurface = false
         internal var published = false
-        fun updateDisplay(surface: Surface, supported: Boolean) {
+        var displayId: Int? = null
+            private set
+        fun updateDisplay(surface: Surface, supported: Boolean, displayId: Int? = null) {
             checkMain(); if (disposed || record.retired || record.claim !== this) return
             if (supported) {
+                if (hasSurface && this.displayId != displayId && !releaseHolder()) return
+                this.displayId = displayId
                 if (!hasSurface) available(surface)
                 return
             }
@@ -183,7 +187,7 @@ internal class YlProtectedViewRegistry(
         }
         private fun releaseHolder(): Boolean {
             if (disposed || !hasSurface) return true
-            hasSurface = false; surface = null
+            hasSurface = false; surface = null; displayId = null
             return record.detachBorrowedSurface()
         }
         internal fun rebind() { surface?.let(::available) }

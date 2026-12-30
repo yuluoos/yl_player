@@ -18,6 +18,8 @@ internal class YlNativeViewBinding(dispatcher: CoroutineDispatcher = Dispatchers
     private var viewId: Int? = null
     private val waitingViews = linkedMapOf<Int, () -> Unit>()
     private var surface: Surface? = null
+    var displayId: Int? = null
+        private set
     private var owner: YlNativeOutputPort? = null
     private var released = false
     val bufferSize get() = owner?.bufferSize
@@ -64,8 +66,9 @@ internal class YlNativeViewBinding(dispatcher: CoroutineDispatcher = Dispatchers
         port.detachBeforeDestroy()
         owner = null
     }
-    fun available(id: Int, value: Surface) {
+    fun available(id: Int, value: Surface, displayId: Int? = null) {
         if (released || id != viewId) return
+        this.displayId = displayId
         surface = value; epoch.incrementAndGet(); onHidden?.invoke(); scheduleAttach()
     }
     private fun scheduleAttach() {
@@ -85,6 +88,7 @@ internal class YlNativeViewBinding(dispatcher: CoroutineDispatcher = Dispatchers
         // fences an attach already queued before this holder was destroyed.
         owner?.detachBeforeDestroy()
         surface = null
+        displayId = null
     }
     fun disposeView(id: Int) {
         waitingViews.remove(id)

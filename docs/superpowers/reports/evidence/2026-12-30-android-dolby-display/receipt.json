@@ -1,0 +1,50 @@
+{
+  "base": "08b35402bc5517287db13304eb1b56661ce8cbe5",
+  "requirement": "CAP-DV-OUT",
+  "groupPassed": false,
+  "sourceSha256": {
+    "packages/yl_player_android/android/src/androidTest/kotlin/dev/ylplayer/yl_player_android/YlDolbyDisplayInstrumentedTest.kt": "3a1af109bfd7a8152e685e9f9ee7af4c2b70ec1195e043b016f9816baecd9033",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlDolbyDisplay.kt": "77922a6c73a2f872d0631c2327911636f5b4afa631fbaed3dfdd8d2bb7709a33",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3Core.kt": "36cec36be893dd5a54d131d57394db270ef16ec1118f8abf46d99586d0653b2c",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3Engine.kt": "dd7688e0f0d4a3d1951050a629aa7cb528b62421cc77f9d79309ba717d43dcb5",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlNativeViewBinding.kt": "c423f1b267bb62105d1cb90ee0f8e657faa14640b897adb2829a156060ece5ad",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlNativeViewFactory.kt": "ff87133cfd1b8e555cfa5800b152f78a3bb74a584ba0a9334deb28931eb15bc0",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlOutputRenderersFactory.kt": "27d46918a419548e81cf18d822e414fb68c85cbf8259d6b45afd1ae7ae5e0d35",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlProtectedViewFactory.kt": "07b5291a4fd83afb708e9d5cd3aca211cee40635e09f4d54ec6eff7ec14e75d9",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlProtectedViewRegistry.kt": "83151874a6e815e3ed9726e6221bcae36e7533956978e07c0d4511a9f8fd7e51",
+    "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlDolbyDisplayTest.kt": "bf3c2fb19224da505860f0b3f5e6d3d8d6cbb137266cd4af3f80f07247061079",
+    "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlMetricsCollectorTest.kt": "60eb24a231c908aba3d82ad5708152db67da9c89d54b3e44d4535259757da79b",
+    "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlProtectedDisplayTest.kt": "ee90a3dc007a6d7c987c323264ab7bdfe69ecb0fb9d2a22ce63ff261692db35e"
+  },
+  "unitBefore": {
+    "unverifiedHolderMustNotInheritInitialDisplay()": "org.opentest4j.AssertionFailedError: Expected an exception of class dev.ylplayer.yl_player_android.YlBoundaryException to be thrown, but was completed successfully."
+  },
+  "unitAfter": {
+    "reusedDisplayNumberCannotForwardOldRemovalOrParkedEvents()": "pass",
+    "unverifiedHolderMustNotInheritInitialDisplay()": "pass",
+    "lostModePausesCurrentNativeOutputOnlyOnce()": "pass",
+    "currentModeOverridesAggregateCapabilities()": "pass",
+    "protectedOutputRejectsNonDolbyHolderBeforeParkingOrAttaching()": "pass",
+    "secureHolderMovingBetweenDisplaysFencesTheOldFrame()": "pass"
+  },
+  "release": {
+    "aarSha256": "f129c6f53da90e3920e87058765833540e7725aa6575c42bec387a31c2bb94ff",
+    "minSdk": 24,
+    "lint": "0 errors, 7 warnings"
+  },
+  "instrumentation": {
+    "device": "Pixel 6 Pro",
+    "api": 36,
+    "debugApkSha256": "48e80d44ffa780445a57dd08eb38d5c9a62a971ce2d352032e456f06784271c2",
+    "test": "YlDolbyDisplayInstrumentedTest.privatePresentationUsesItsOwnDisplayForDolbyAdmission",
+    "applicationId": "dev.ylplayer.acceptance.dolbydisplay",
+    "result": "OK (1 test)",
+    "removed": true,
+    "privatePresentation": true,
+    "systemDisplayIdMatched": true,
+    "rejection": "decoder.dolby_vision_unsupported",
+    "physicalExternalDisplay": false,
+    "decodedVideo": false,
+    "protectedPlayback": false
+  }
+}

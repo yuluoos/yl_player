@@ -205,6 +205,7 @@ internal fun withCore(policy: AndroidAudioPolicy = AndroidAudioPolicy.APP_MANAGE
     coreDeviceProfile: YlAndroidDeviceProfile? = null,
     factoryObserver: ((YlOutputRenderersFactory) -> Unit)? = null,
     speedDiagnostics: YlPlaybackSpeedDiagnostics = YlPlaybackSpeedDiagnostics(),
+    displays: android.hardware.display.DisplayManager? = null,
     action: (YlMedia3Core, ExoPlayer, MutableList<YlEngineEvent>) -> Unit) {
     val player = mock(ExoPlayer::class.java)
     `when`(player.playbackParameters).thenReturn(PlaybackParameters.DEFAULT)
@@ -236,6 +237,7 @@ internal fun withCore(policy: AndroidAudioPolicy = AndroidAudioPolicy.APP_MANAGE
             override fun releaseAfterAcknowledgedDetach() = Unit
         }
         val context = mock(Context::class.java)
+        if (displays != null) `when`(context.getSystemService(android.hardware.display.DisplayManager::class.java)).thenReturn(displays)
         val resources = mock(android.content.res.Resources::class.java)
         `when`(context.resources).thenReturn(resources)
         `when`(resources.configuration).thenReturn(mock(android.content.res.Configuration::class.java))

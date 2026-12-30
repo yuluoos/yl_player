@@ -35,6 +35,35 @@ class YlProtectedDisplayTest {
         override fun detachBeforeDestroy() { detaches++ }
     }
 
+    @Test fun secureHolderMovingBetweenDisplaysFencesTheOldFrame() = runTest {
+        val route = Route(this)
+        val claim = route.registry.claim(route.id, 7)!!
+        val shown = mutableListOf<YlOutputIdentity>()
+        claim.onFrame = { shown += it }
+        claim.updateDisplay(route.surface, true, 3)
+        runCurrent()
+        val first = route.attachments.single()
+        assertEquals(first.generation, route.registry.acknowledge(route.command).revision)
+        claim.updateDisplay(route.surface, true, 3)
+        runCurrent()
+        assertEquals(1, route.attachments.size)
+
+        claim.updateDisplay(route.surface, true, 9)
+        assertEquals(1, route.detaches)
+        assertEquals(9, claim.displayId)
+        runCurrent()
+        val second = route.attachments.last()
+        assertNotEquals(first, second)
+        route.binding.frame(first) { fail("The old display must not uncover the replacement") }
+        assertTrue(shown.isEmpty())
+        route.binding.frame(second)
+        assertEquals(listOf(second), shown)
+        assertTrue(route.failures.isEmpty())
+        claim.destroyed()
+        assertNull(claim.displayId)
+        route.binding.retire()
+    }
+
     @Test fun `display negotiation needs both flags and revocation hides and detaches once`() = runTest {
         val route = Route(this)
         val context = mock(Context::class.java)

@@ -35,9 +35,11 @@ internal class YlNativeViewFactory(private var registry: YlNativeViewRegistry) :
             binding.onHidden = { cover.visibility = View.VISIBLE }
             binding.onFrame = { cover.visibility = View.INVISIBLE }
             val callback = object : SurfaceHolder.Callback {
-                override fun surfaceCreated(holder: SurfaceHolder) { binding.available(viewId, holder.surface) }
+                override fun surfaceCreated(holder: SurfaceHolder) { binding.available(viewId, holder.surface, video.display?.displayId) }
                 override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) {
                     YlVideoSurfaceSize.update(holder.surface, width, height)
+                    val displayId = video.display?.displayId
+                    if (displayId != binding.displayId) binding.available(viewId, holder.surface, displayId)
                 }
                 override fun surfaceDestroyed(holder: SurfaceHolder) { binding.destroyed(viewId) }
             }

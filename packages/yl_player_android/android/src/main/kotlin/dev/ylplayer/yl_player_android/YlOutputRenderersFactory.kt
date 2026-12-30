@@ -469,7 +469,7 @@ internal open class YlOutputVideoRenderer(private val playbackContext: Context, 
         // Media3 can offer the HEVC/AVC base layer when Dolby output is unavailable.
         // The selected stream needs a decoder for the full profile on this display.
         val display = playbackContext.getSystemService(DisplayManager::class.java).getDisplay(Display.DEFAULT_DISPLAY)
-        val dolbyOutput = display?.hdrCapabilities?.supportedHdrTypes?.contains(Display.HdrCapabilities.HDR_TYPE_DOLBY_VISION) == true
+        val dolbyOutput = supportsDolbyDisplay(display)
         val profile = format.codecs?.split('.')?.getOrNull(1)
         if (!dolbyOutput || profile == "07") throw YlBoundaryException(YlFailureKind.DOLBY_VISION_UNSUPPORTED)
         return candidates.filter {

@@ -12,6 +12,7 @@ import android.os.SystemClock
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
+import androidx.media3.common.MimeTypes
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.Tracks
@@ -700,7 +701,33 @@ internal class YlMedia3Core(
     fun preferDirectHlsOutput() = decoderName == "OMX.MS.HEVC.Decoder" && protectedDrm == null &&
         !hasPlayed && !firstFrameRendered && !exoPlayer.playWhenReady && keepPreparedMiTvHlsRenderers()
 
-    fun switchNativeOutput(surface: Surface, output: YlOutputIdentity) {
+    private val dolbyDisplay = YlDolbyDisplay(context.getSystemService(DisplayManager::class.java), handler) {
+        if (!disposed && !stopped && lastFailure == null) {
+            stallWatchdog.cancel()
+            status = "error"
+            val kind = YlFailureKind.DOLBY_VISION_UNSUPPORTED
+            currentError = kind
+            lastFailure = kind
+            exoPlayer.pause()
+            emit(YlEngineEvent.Failed(kind))
+            emitState()
+        }
+    }
+
+    private fun requiresDolbyDisplay(tracks: Tracks = exoPlayer.currentTracks): Boolean =
+        tracks.groups.any { group ->
+            group.type == C.TRACK_TYPE_VIDEO && (0 until group.length).any {
+                group.isTrackSelected(it) && group.getTrackFormat(it).sampleMimeType == MimeTypes.VIDEO_DOLBY_VISION
+            }
+        }
+
+    private fun checkOutputDisplay(displayId: Int?) {
+        dolbyDisplay.attach(displayId, exoPlayer.videoFormat?.sampleMimeType == MimeTypes.VIDEO_DOLBY_VISION ||
+            requiresDolbyDisplay())
+    }
+
+    fun switchNativeOutput(surface: Surface, output: YlOutputIdentity, displayId: Int? = null) {
+        checkOutputDisplay(displayId)
         // Replaying the HEVC GOP can clear READY and the window before
         // updateTunneling sees them. Preserve the pre-attachment decision.
         val keepHevcMode = !tunnelingEnabled && decoderName == "OMX.MS.HEVC.Decoder" &&
@@ -716,11 +743,14 @@ internal class YlMedia3Core(
     }
     fun parkNativeOutput() {
         if (disposed) return
+        dolbyDisplay.detach()
         nativePresentation = false; updateTunneling()
         videoOutput.parkNative(::attachSurface)
     }
-    fun switchOutput(surface: Surface, output: YlOutputIdentity) =
+    fun switchOutput(surface: Surface, output: YlOutputIdentity) {
+        checkOutputDisplay(Display.DEFAULT_DISPLAY)
         switchClearOutput(surface, output, false)
+    }
     private fun switchClearOutput(surface: Surface, output: YlOutputIdentity, pausedPreview: Boolean) {
         if (protectedDrm != null) throw YlBoundaryException(YlFailureKind.DRM_PROTECTION_INSUFFICIENT)
         // The legacy MStar HEVC codec must be recreated on a Surface change.
@@ -746,12 +776,16 @@ internal class YlMedia3Core(
         ensureHealthy()
         if (restart) exoPlayer.prepare()
     }
-    fun switchProtectedOutput(surface: Surface, output: YlOutputIdentity) {
+    fun switchProtectedOutput(surface: Surface, output: YlOutputIdentity, displayId: Int? = null) {
         if (disposed || stopped) throw YlBoundaryException(YlFailureKind.SESSION_STALE)
         check(protectedDrm != null)
+        checkOutputDisplay(displayId)
         videoOutput.switchTo(surface, output, ::attachSurface, protected = true); ensureHealthy()
     }
-    fun parkProtectedOutput() { if (!disposed) videoOutput.parkProtected(::attachSurface) }
+    fun parkProtectedOutput() {
+        dolbyDisplay.detach()
+        if (!disposed) videoOutput.parkProtected(::attachSurface)
+    }
     fun detachProtectedHolder() {
         try { parkProtectedOutput() }
         catch (error: Exception) {
@@ -877,6 +911,7 @@ internal class YlMedia3Core(
         exoPlayer.pause()
         exoPlayer.stop()
         outputOperation { exoPlayer.setForegroundMode(false) }
+        dolbyDisplay.select(false)
         videoOutput.detach(::clearSurface)
         if (status != "error" && status != "completed" && status != "idle") {
             status = "paused"
@@ -904,6 +939,7 @@ internal class YlMedia3Core(
         exoPlayer.pause()
         exoPlayer.stop()
         exoPlayer.clearMediaItems()
+        dolbyDisplay.detach()
         videoOutput.detach(::clearSurface)
         trackSelector.parameters = trackSelector.buildUponParameters().clearOverrides().build()
         metricsCollector = YlMetricsCollector()
@@ -1409,6 +1445,7 @@ internal class YlMedia3Core(
         val audioCatalog: List<YlAudioCandidate>
         val nextSelection = try {
             if (protectedDrm != null) requireProtectedTracks(tracks)
+            if (tracks.isTypeSelected(C.TRACK_TYPE_VIDEO)) dolbyDisplay.select(requiresDolbyDisplay(tracks))
             audioCatalog = YlAudioSelectionPolicy.candidates(tracks, dashAudio)
             audioIntent?.let { YlAudioSelectionPolicy.resolve(audioCatalog, it.id) }
             YlVideoSelectionPolicy.reconcile(tracks, videoSelection, hostQualityConstraint, deviceProfile.videoEnvelope)
@@ -2013,6 +2050,7 @@ internal class YlMedia3Core(
     /** false quarantines the worker and outputs: release timeout does not prove relinquishment. */
     fun dispose(): Boolean {
         if (disposed) return acknowledgement.isSafe
+        dolbyDisplay.detach()
         lifecycle.reduce(YlLifecycleEvent.DISPOSE)
         stallWatchdog.cancel()
         disposed = true

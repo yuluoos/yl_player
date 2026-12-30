@@ -51,7 +51,7 @@ internal class YlProtectedViewFactory(private var registry: YlProtectedViewRegis
                 val display = surface.display
                 val required = Display.FLAG_SECURE or Display.FLAG_SUPPORTS_PROTECTED_BUFFERS
                 val supported = display != null && display.isValid && display.flags and required == required
-                claim.updateDisplay(surface.holder.surface, supported)
+                claim.updateDisplay(surface.holder.surface, supported, display?.displayId)
             }
             override fun surfaceCreated(holder: SurfaceHolder) {
                 displays = context.getSystemService(DisplayManager::class.java)
