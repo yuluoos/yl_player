@@ -59,7 +59,19 @@ Managed fallback playback identifies AC-3/E-AC-3 and decodes them through
 CoreAudio, preserving explicit speaker layouts in PCM and the output graph.
 Unknown audio codecs report `decoder.audio_unsupported`.
 
-Profile 8 remains unsupported on the managed fallback path.
+Managed playback admits single-layer Dolby Vision 8.1 (PQ) and 8.4 (HLG)
+with compatible BT.2020 signaling and uncompressed metadata. The bridge keeps
+the HEVC samples and adds the `dvvC` configuration. Before decoding, the
+player excludes trailing VPS/SPS/PPS after the RPU only when all three
+exactly match the active configuration. Each output frame must
+retain its Dolby Vision RPU and 10-bit video-range precision. A decoder that
+only produces a base layer reports `decoder.dolby_vision_unsupported`.
+Profile 8.2 remains unsupported.
+
+On macOS 14 and later, managed H.264 and HEVC playback with audio uses
+the native surface's timed video queue for seekable files and progressive
+HTTP VOD with known duration. Live streams, bounded plans and dual-layer
+FEL playback retain their existing scheduling paths.
 
 An experimental Profile 7 path splits single-track BL/EL access units, decodes
 both layers at 10-bit precision, pairs frames by timestamp, and reconstructs FEL

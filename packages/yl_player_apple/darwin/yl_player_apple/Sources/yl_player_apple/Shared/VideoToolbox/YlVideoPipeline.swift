@@ -71,6 +71,7 @@ final class YlVideoPipeline {
   private let softwareServices: YlSoftwareDecodeServices
   private var felConfiguration: YlFELConfiguration?
   private var resource: Resource?
+  private var profile8: Bool
   private var hevcRandomAccess = YlHEVCRandomAccessGate()
   private var vp9PacketGate: YlVP9PacketGate?
   private var decoder: (any YlVideoDecoderResource)? { resource?.decoder }
@@ -89,6 +90,7 @@ final class YlVideoPipeline {
     self.softwareServices = softwareServices
     self.policy = policy
     self.format = format
+    self.profile8 = YlHDRVideoPolicy.requiresProfile8Output(format)
     self.bufferBudget = bufferBudget
     self.factory = factory
     self.felConfiguration = felConfiguration
@@ -171,6 +173,7 @@ final class YlVideoPipeline {
     hevcRandomAccess = YlHEVCRandomAccessGate()
     if let candidate {
       format = candidate.format
+      profile8 = YlHDRVideoPolicy.requiresProfile8Output(format)
       felConfiguration = candidate.felConfiguration
       softwareConfiguration = candidate.softwareConfiguration
       vp9PacketGate = YlVP9Configuration.packetGate(for: candidate.format)
@@ -297,8 +300,7 @@ final class YlVideoPipeline {
         )
         if sampleResult == 0, let unmanagedSample {
           onSubmitted()
-          let sample = unmanagedSample.takeRetainedValue()
-          if shouldDiscardHEVCLeadingPicture(sample) {
+          guard let sample = prepareHEVCSample(unmanagedSample.takeRetainedValue()) else {
             reservation?.release()
             return ()
           }
@@ -348,13 +350,13 @@ final class YlVideoPipeline {
     }
   }
 
-  private func shouldDiscardHEVCLeadingPicture(_ sample: CMSampleBuffer) -> Bool {
+  private func prepareHEVCSample(_ sample: CMSampleBuffer) -> CMSampleBuffer? {
     guard CMFormatDescriptionGetMediaSubType(format) == kCMVideoCodecType_HEVC,
-          let block = CMSampleBufferGetDataBuffer(sample) else { return false }
+          let block = CMSampleBufferGetDataBuffer(sample) else { return sample }
     var lengthBytes: Int32 = 0
     guard CMVideoFormatDescriptionGetHEVCParameterSetAtIndex(format, parameterSetIndex: 0,
       parameterSetPointerOut: nil, parameterSetSizeOut: nil, parameterSetCountOut: nil,
-      nalUnitHeaderLengthOut: &lengthBytes) == noErr else { return false }
+      nalUnitHeaderLengthOut: &lengthBytes) == noErr else { return sample }
     var pointer: UnsafeMutablePointer<Int8>?
     var contiguous = 0
     var total = 0
@@ -362,9 +364,12 @@ final class YlVideoPipeline {
     // or allocate an unaccounted media buffer if another producer differs.
     guard CMBlockBufferGetDataPointer(block, atOffset: 0, lengthAtOffsetOut: &contiguous,
       totalLengthOut: &total, dataPointerOut: &pointer) == noErr,
-      contiguous == total, let pointer else { return false }
-    return hevcRandomAccess.shouldDiscard(UnsafeRawBufferPointer(start: pointer, count: total),
-      nalLengthBytes: Int(lengthBytes))
+      contiguous == total, let pointer else { return sample }
+    let bytes = UnsafeRawBufferPointer(start: pointer, count: total)
+    guard !hevcRandomAccess.shouldDiscard(bytes, nalLengthBytes: Int(lengthBytes)) else { return nil }
+    guard profile8 else { return sample }
+    return YlDolbyHEVCFraming.normalize(sample, block: block, format: format,
+      bytes: bytes, lengthBytes: Int(lengthBytes))
   }
 
   func scheduleVideoDrain(
@@ -385,4 +390,64 @@ final class YlVideoPipeline {
     submissions.waitUntilIdle()
   }
 
+}
+
+/// Some hev1 muxers put the next GOP's identical VPS/SPS/PPS after the
+/// current picture's RPU. VideoToolbox rejects that picture as bad data.
+/// Only remove a complete, byte-identical suffix at a verified NAL boundary.
+enum YlDolbyHEVCFraming {
+  static func pictureLength(_ bytes: UnsafeRawBufferPointer, lengthBytes: Int,
+                            matches: (Int, UnsafeRawBufferPointer) -> Bool) -> Int? {
+    guard (1...4).contains(lengthBytes) else { return nil }
+    var offset = 0, pictureEnd = 0, matched = 0
+    var hasPicture = false
+    while offset < bytes.count {
+      guard bytes.count - offset >= lengthBytes else { return nil }
+      var size = 0
+      for _ in 0..<lengthBytes { size = size * 256 + Int(bytes[offset]); offset += 1 }
+      guard size >= 2, size <= bytes.count - offset else { return nil }
+      let type = Int((bytes[offset] >> 1) & 63)
+      let end = offset + size
+      if pictureEnd != 0 {
+        guard matched < 3, type == 32 + matched,
+              matches(matched, UnsafeRawBufferPointer(rebasing: bytes[offset..<end])) else { return nil }
+        matched += 1
+      } else if type < 32 {
+        hasPicture = true
+      } else if type == 62 && hasPicture {
+        pictureEnd = end
+      }
+      offset = end
+    }
+    return matched == 3 ? pictureEnd : nil
+  }
+
+  static func normalize(_ sample: CMSampleBuffer, block: CMBlockBuffer, format: CMVideoFormatDescription,
+                        bytes: UnsafeRawBufferPointer, lengthBytes: Int) -> CMSampleBuffer {
+    guard var size = pictureLength(bytes, lengthBytes: lengthBytes, matches: { index, nal in
+      var parameter: UnsafePointer<UInt8>?
+      var count = 0
+      guard CMVideoFormatDescriptionGetHEVCParameterSetAtIndex(format, parameterSetIndex: index,
+        parameterSetPointerOut: &parameter, parameterSetSizeOut: &count, parameterSetCountOut: nil,
+        nalUnitHeaderLengthOut: nil) == noErr, let parameter, count == nal.count else { return false }
+      return nal.elementsEqual(UnsafeBufferPointer(start: parameter, count: count))
+    }) else { return sample }
+    // Keep the original AVPacket alive through a block reference, without
+    // copying the picture or allocating another compressed payload.
+    var reference: CMBlockBuffer?
+    var timing = CMSampleTimingInfo()
+    var result: CMSampleBuffer?
+    guard CMBlockBufferCreateWithBufferReference(allocator: kCFAllocatorDefault, referenceBuffer: block,
+      offsetToData: 0, dataLength: size, flags: 0, blockBufferOut: &reference) == noErr, let reference,
+      CMSampleBufferGetSampleTimingInfo(sample, at: 0, timingInfoOut: &timing) == noErr,
+      CMSampleBufferCreateReady(allocator: kCFAllocatorDefault, dataBuffer: reference, formatDescription: format,
+        sampleCount: 1, sampleTimingEntryCount: 1, sampleTimingArray: &timing, sampleSizeEntryCount: 1,
+        sampleSizeArray: &size, sampleBufferOut: &result) == noErr, let result else { return sample }
+    if let source = CMSampleBufferGetSampleAttachmentsArray(sample, createIfNecessary: false) as? [[String: Any]],
+       let values = source.first,
+       let target = CMSampleBufferGetSampleAttachmentsArray(result, createIfNecessary: true) as? [NSMutableDictionary] {
+      target.first?.addEntries(from: values)
+    }
+    return result
+  }
 }

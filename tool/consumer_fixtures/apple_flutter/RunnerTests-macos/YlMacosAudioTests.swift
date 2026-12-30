@@ -12,6 +12,80 @@ import XCTest
 import YlFFmpegBridge
 
 final class YlMacosAudioTests: XCTestCase {
+  func testLegacyPresentationClockDiscountsRenderAhead() throws {
+    let output = TestAudioOutput(), renderer = try clockRenderer(output)
+    defer { renderer.dispose() }
+    XCTAssertFalse(renderer.usesSubmissionAnchor)
+    // The HAL rendered a quantum 50 ms ahead of the current display tick.
+    output.renderedAudioTime = .init(sampleTime: 3840, sampleRate: 48000, hostTimeUs: 1_050_000)
+    XCTAssertEqual(renderer.renderedAudioTime(atHostTimeUs: 1_000_000)?.sampleTime, 1_030_000)
+    XCTAssertEqual(renderer.renderedAudioTime(atHostTimeUs: 1_050_000)?.sampleTime, 1_080_000)
+    XCTAssertEqual(renderer.renderedAudioTime(atHostTimeUs: 1_095_000)?.sampleTime, 1_125_000)
+  }
+
+  @MainActor
+  func testHTTPVideoFollowsAudioWithoutDisplayTicksAndResumesAfterSeek() async throws {
+    guard #available(macOS 14, *) else { throw XCTSkip("Native timed video requires macOS 14") }
+    let fixture = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+      .deletingLastPathComponent().deletingLastPathComponent()
+      .appendingPathComponent("assets/test_media/format_matrix/continuous-avc-aac.mkv")
+    let server = try ReactivationMediaServer(data: Data(contentsOf: fixture),
+      requiredHeaders: ["X-Playback": "test"], onRequest: { _ in Thread.sleep(forTimeInterval: 0.06) })
+    defer { server.close() }
+    let prepared = try YlPreparedFallback(source: .init(uri: server.url.absoluteString,
+      kind: .network, formatHint: .matroska, headers: ["X-Playback": "test"]), requireHardwareProbe: true)
+    let views = YlMacosVideoViewFactory()
+    let native = YlMacosTextureOutput(textures: ApplePublicationRegistry(), nativeViews: views)
+    let view = views.create(withViewIdentifier: 945, arguments: ["textureId": NSNumber(value: native.textureId)])
+    let window = NSWindow(contentRect: NSRect(x: 100, y: 100, width: 320, height: 180),
+      styleMask: [.titled], backing: .buffered, defer: false)
+    window.isReleasedWhenClosed = false
+    window.contentView = view
+    window.orderFront(nil)
+    defer { window.close() }
+    let owner = YlAppleTextureOwner(output: native, onFrame: { _ in })
+    defer { owner.dispose() }
+    let lease = owner.makeLease(identity: .init(sessionId: "network-clock", loadRequestId: "range"))
+    owner.commit(lease)
+    let clock = YlMediaClock()
+    var display: AppleClockDisplay?
+    var errors: [String] = []
+    let session = try YlManagedPlaybackSession(playerId: 945,
+      services: YlPlatformServices(platform: .macos, textureOutput: native, makeDisplayDriver: { tick in
+        let driver = AppleClockDisplay(onTick: tick)
+        display = driver
+        return driver
+      }).borrowing(lease),
+      configuration: .init(map: ["audioPolicy": "appManaged"]), prepared: prepared, generation: 1,
+      mediaClock: clock, emit: { if case let .failure(error) = $0.event { errors.append(error.code) } })
+    defer { session.dispose() }
+    session.setVolume(0)
+    try session.activate()
+    try session.play()
+    XCTAssertNotNil(session.isolatedAudioClockStatistics)
+    func hasSynchronizedOutput(after minimumUs: Int64) -> Bool {
+      guard let layer = view.layer?.sublayers?.compactMap({ $0 as? AVSampleBufferDisplayLayer }).last,
+            let timebase = layer.controlTimebase, CMTimebaseGetRate(timebase) > 0 else { return false }
+      let videoUs = CMTimeGetSeconds(CMTimebaseGetTime(timebase)) * 1_000_000
+      let audioUs = clock.position(atHostTimeUs: YlPresentationCoordinator.hostTimeUs())
+      return audioUs > minimumUs && abs(videoUs - Double(audioUs)) < 50_000
+    }
+    try await AppleHostCharacterizations.waitFor({ (session.timedVideoStatistics?.submitted ?? 0) >= 6 }, timeout: 5)
+    let driver = try XCTUnwrap(display)
+    driver.isPaused = true
+    let before = try XCTUnwrap(session.timedVideoStatistics).submitted
+    try await Task.sleep(nanoseconds: 500_000_000)
+    XCTAssertGreaterThan(try XCTUnwrap(session.timedVideoStatistics).submitted, before + 3)
+    XCTAssertTrue(driver.isPaused)
+    XCTAssertTrue(hasSynchronizedOutput(after: 400_000))
+    try session.pause()
+    try session.seek(toMs: 2000, cancellationToken: nil)
+    try session.play()
+    try await AppleHostCharacterizations.waitFor({
+      (session.timedVideoStatistics?.submitted ?? 0) >= 4 && hasSynchronizedOutput(after: 2_100_000)
+    }, timeout: 5)
+    XCTAssertTrue(errors.isEmpty)
+  }
 
   @MainActor
   func testPausedFirstFrameIsSubmittedOnceAcrossImmediateNoticeAndDisplayTick() async throws {

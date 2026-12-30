@@ -326,6 +326,7 @@ final class YlVideoToolboxDecoder: YlVideoToolboxDecoding {
   private let onFrame: (YlVideoFrame) -> Void
   private let onError: (NativePlayerError) -> Void
   private let outputRelay: YlVTOutputRelay
+  private let requiresProfile8Output: Bool
   private let budget: YlVideoDecodeBudget
   private let bufferScope: YlManagedBufferScope?
   private var lease: YlHardwareDecoderLease?
@@ -352,6 +353,7 @@ final class YlVideoToolboxDecoder: YlVideoToolboxDecoding {
     self.onFrame = onFrame
     self.onError = onError
     self.budget = YlVideoDecodeBudget(maxBytes: maxInFlightBytes)
+    self.requiresProfile8Output = YlHDRVideoPolicy.requiresProfile8Output(formatDescription)
     self.sharedLease = sharedLease
     if YlAppleCompatibility.current.limitsVideoReservations && sharedLease == nil {
       self.lease = try YlHardwareDecoderLeasePool.shared.acquire()
@@ -557,6 +559,13 @@ final class YlVideoToolboxDecoder: YlVideoToolboxDecoding {
       return
     }
     guard let pixelBuffer = image.pixelBuffer else { return }
+    // An HEVC decoder may accept the compatible base layer but discard the RPU.
+    if requiresProfile8Output && !YlHDRVideoPolicy.preservesProfile8(pixelBuffer) {
+      onError(NativePlayerError(category: "decoderUnsupported", code: "decoder.dolby_vision_unsupported",
+        message: "The decoder could not preserve Dolby Vision Profile 8 output.",
+        diagnostic: "Expected a 10-bit video-range frame with Dolby Vision RPU data."))
+      return
+    }
 
     let frameReservation = bufferScope?.reserve(category: .queuedVideoFrames, bytes: CVPixelBufferGetDataSize(pixelBuffer))
     guard bufferScope == nil || frameReservation != nil else { return }

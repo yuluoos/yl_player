@@ -261,8 +261,8 @@ YLF_EXPORT int32_t ylf_copy_video_format_description(
     CMVideoFormatDescriptionRef *out_description);
 // Recovered in-band avcC/hvcC (or Annex B) configuration, combined with the
 // original track's color/HDR/Dolby Vision metadata. Does not mutate the track.
-// Dolby Vision currently accepts only Profile 5, levels 1-9, RPU+BL, no EL,
-// compatibility ID 0 and uncompressed metadata. Recognized unsupported DV
+// Dolby Vision accepts single-layer uncompressed Profile 5 (levels 1-9) and
+// Profile 8.1/8.4 with HDR10/HLG signaling and RPU. Recognized unsupported DV
 // configurations return YLFResultDolbyVisionUnsupported; malformed metadata
 // returns YLFResultVideoConfigurationInvalid. Neither falls back to plain HEVC.
 YLF_EXPORT int32_t ylf_copy_video_format_description_with_codec_config(

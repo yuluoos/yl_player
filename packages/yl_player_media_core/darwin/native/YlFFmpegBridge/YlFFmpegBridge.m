@@ -1462,6 +1462,7 @@ static OSStatus ylf_apply_video_metadata(const AVCodecParameters *parameters,
   NSString *atomsKey = (__bridge NSString *)kCMFormatDescriptionExtension_SampleDescriptionExtensionAtoms;
   NSMutableDictionary *atoms = [extensions[atomsKey] mutableCopy] ?: [NSMutableDictionary dictionary];
   CMVideoCodecType codec = CMFormatDescriptionGetMediaSubType(base);
+  AVCodecParameters hdrParameters;
   const AVPacketSideData *side = ylf_video_side_data(parameters, AV_PKT_DATA_DOVI_CONF);
   if (side) {
     if (!side->data || side->size < sizeof(AVDOVIDecoderConfigurationRecord)) return kCMFormatDescriptionError_InvalidParameter;
@@ -1480,15 +1481,11 @@ static OSStatus ylf_apply_video_metadata(const AVCodecParameters *parameters,
         (dovi.dv_bl_signal_compatibility_id == 1 ||
          dovi.dv_bl_signal_compatibility_id == 2 ||
          dovi.dv_bl_signal_compatibility_id == 4);
-    if (validCommon && (profile7 || profile8)) return YLFResultDolbyVisionUnsupported;
-    // Only the single-layer, uncompressed Profile 5 path is qualified. Never
-    // silently decode unsupported DV as ordinary HEVC (its BL may not be HDR10).
-    if (parameters->codec_id != AV_CODEC_ID_HEVC || dovi.dv_version_major != 1 ||
-        dovi.dv_version_minor != 0 || dovi.dv_profile != 5 ||
-        dovi.dv_level < 1 || dovi.dv_level > 9 ||
-        dovi.rpu_present_flag != 1 || dovi.el_present_flag != 0 ||
-        dovi.bl_present_flag != 1 || dovi.dv_bl_signal_compatibility_id != 0 ||
-        dovi.dv_md_compression != AV_DOVI_COMPRESSION_NONE) return kCMFormatDescriptionError_InvalidParameter;
+    if (validCommon && (profile7 || (profile8 && dovi.dv_bl_signal_compatibility_id == 2)))
+      return YLFResultDolbyVisionUnsupported;
+    bool profile5 = dovi.dv_profile == 5 && dovi.dv_level <= 9 &&
+        dovi.el_present_flag == 0 && dovi.dv_bl_signal_compatibility_id == 0;
+    if (!validCommon || (!profile5 && !profile8)) return kCMFormatDescriptionError_InvalidParameter;
     NSData *hvcc = atoms[@"hvcC"];
     const uint8_t *bytes = hvcc.bytes;
     if (hvcc.length < 23 || (bytes[16] & 3) != 1 ||
@@ -1497,17 +1494,37 @@ static OSStatus ylf_apply_video_metadata(const AVCodecParameters *parameters,
     dvcc[0] = dovi.dv_version_major; dvcc[1] = dovi.dv_version_minor;
     dvcc[2] = (uint8_t)((dovi.dv_profile << 1) | (dovi.dv_level >> 5));
     dvcc[3] = (uint8_t)((dovi.dv_level << 3) | 5); // RPU + BL, no EL.
-    atoms[@"dvcC"] = [NSData dataWithBytes:dvcc length:sizeof(dvcc)];
-    codec = kCMVideoCodecType_DolbyVisionHEVC;
-    // Profile 5 is full-range IPT-PQ, with unspecified CICP values. Ordinary
-    // YCbCr/PQ declarations on this BL would make its colours misleading.
-    const uint8_t colr[] = {'n', 'c', 'l', 'c', 0, 2, 0, 2, 0, 2};
-    atoms[@"colr"] = [NSData dataWithBytes:colr length:sizeof(colr)];
-    ylf_set_color(extensions, kCMFormatDescriptionExtension_ColorPrimaries, NULL);
-    ylf_set_color(extensions, kCMFormatDescriptionExtension_TransferFunction, NULL);
-    ylf_set_color(extensions, kCMFormatDescriptionExtension_YCbCrMatrix, NULL);
-    extensions[(__bridge NSString *)kCMFormatDescriptionExtension_FullRangeVideo] = @YES;
-  } else {
+    dvcc[4] = (uint8_t)(dovi.dv_bl_signal_compatibility_id << 4);
+    if (profile8) {
+      // Profile 8 uses hvc1 + dvvC. Keep the RPU NAL units in each sample
+      // and the HDR signal characteristics in the ordinary HEVC extensions.
+      enum AVColorTransferCharacteristic transfer = dovi.dv_bl_signal_compatibility_id == 1
+          ? AVCOL_TRC_SMPTE2084 : AVCOL_TRC_ARIB_STD_B67;
+      if ((parameters->color_trc != AVCOL_TRC_UNSPECIFIED && parameters->color_trc != transfer) ||
+          (parameters->color_primaries != AVCOL_PRI_UNSPECIFIED && parameters->color_primaries != AVCOL_PRI_BT2020) ||
+          (parameters->color_space != AVCOL_SPC_UNSPECIFIED && parameters->color_space != AVCOL_SPC_BT2020_NCL) ||
+          parameters->color_range == AVCOL_RANGE_JPEG) return kCMFormatDescriptionError_InvalidParameter;
+      atoms[@"dvvC"] = [NSData dataWithBytes:dvcc length:sizeof(dvcc)];
+      hdrParameters = *parameters;
+      hdrParameters.color_trc = transfer;
+      hdrParameters.color_primaries = AVCOL_PRI_BT2020;
+      hdrParameters.color_space = AVCOL_SPC_BT2020_NCL;
+      hdrParameters.color_range = AVCOL_RANGE_MPEG;
+      parameters = &hdrParameters;
+    } else {
+      atoms[@"dvcC"] = [NSData dataWithBytes:dvcc length:sizeof(dvcc)];
+      codec = kCMVideoCodecType_DolbyVisionHEVC;
+      // Profile 5 is full-range IPT-PQ, with unspecified CICP values. Ordinary
+      // YCbCr/PQ declarations on this BL would make its colours misleading.
+      const uint8_t colr[] = {'n', 'c', 'l', 'c', 0, 2, 0, 2, 0, 2};
+      atoms[@"colr"] = [NSData dataWithBytes:colr length:sizeof(colr)];
+      ylf_set_color(extensions, kCMFormatDescriptionExtension_ColorPrimaries, NULL);
+      ylf_set_color(extensions, kCMFormatDescriptionExtension_TransferFunction, NULL);
+      ylf_set_color(extensions, kCMFormatDescriptionExtension_YCbCrMatrix, NULL);
+      extensions[(__bridge NSString *)kCMFormatDescriptionExtension_FullRangeVideo] = @YES;
+    }
+  }
+  if (codec != kCMVideoCodecType_DolbyVisionHEVC) {
     if (parameters->color_primaries != AVCOL_PRI_UNSPECIFIED)
       ylf_set_color(extensions, kCMFormatDescriptionExtension_ColorPrimaries, ylf_color_primaries(parameters->color_primaries));
     if (parameters->color_trc != AVCOL_TRC_UNSPECIFIED)

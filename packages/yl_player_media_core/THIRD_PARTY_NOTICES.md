@@ -92,8 +92,8 @@ pinned release inputs; checksum and signature validation still run.
 the required Xcode, SDK and compiler inputs; full binaries, including signing
 metadata, are compared without exclusions.
 
-The accepted build baseline was renewed with Xcode **27.2 / 27B52** on
-2026-11-11 after an independent clean five-target rebuild matched every byte.
+The accepted build baseline uses Xcode **27.3 / 27C47**.
+An independent clean five-target rebuild matched every byte.
 It uses Meson 1.9.2 and the Ninja executable distributed by the `ninja==1.13.0`
 Python package (reported version `1.13.0.git.kitware.jobserver-pipe-1`).
 `toolchain_identity.py` records explicit compiler target, developer-relative

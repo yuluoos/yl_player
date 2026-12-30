@@ -181,6 +181,45 @@ final class YlPlatformServicesTests: XCTestCase {
     XCTAssertEqual(failures, [b])
   }
 
+  func testDolbyHEVCOnlyTrimsIdenticalParameterSetsAfterPictureAndRPU() {
+    for width in [1, 2, 4] {
+      func nal(_ type: UInt8, _ value: UInt8) -> [UInt8] {
+        Array(repeating: 0, count: width - 1) + [3, type << 1, 1, value]
+      }
+      let picture = nal(1, 9) + nal(40, 7) + nal(62, 8)
+      let sets = nal(32, 1) + nal(33, 2) + nal(34, 3)
+      func length(_ data: [UInt8]) -> Int? {
+        data.withUnsafeBytes { bytes in
+          YlDolbyHEVCFraming.pictureLength(bytes, lengthBytes: width) { index, parameter in
+            parameter.elementsEqual([UInt8(32 + index) << 1, 1, UInt8(index + 1)])
+          }
+        }
+      }
+      XCTAssertEqual(length(picture + sets), picture.count)
+      XCTAssertNil(length(sets + picture))
+      XCTAssertNil(length(nal(1, 9) + sets))
+      XCTAssertNil(length(nal(62, 8) + sets))
+      XCTAssertNil(length(picture + sets.dropLast()))
+      XCTAssertNil(length(picture + sets.dropLast() + [4]))
+      XCTAssertNil(length(picture + sets + nal(62, 8)))
+    }
+  }
+
+  func testProfile8RequiresTenBitVideoRangeAndNonemptyRPU() throws {
+    for format in [kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange,
+                   kCVPixelFormatType_420YpCbCr10BiPlanarVideoRange] {
+      var buffer: CVPixelBuffer?
+      XCTAssertEqual(CVPixelBufferCreate(nil, 16, 16, format,
+        [kCVPixelBufferIOSurfacePropertiesKey: [:]] as CFDictionary, &buffer), kCVReturnSuccess)
+      let frame = try XCTUnwrap(buffer)
+      XCTAssertFalse(YlHDRVideoPolicy.preservesProfile8(frame))
+      CVBufferSetAttachment(frame, "DolbyVisionRPUData" as CFString, Data() as CFData, .shouldPropagate)
+      XCTAssertFalse(YlHDRVideoPolicy.preservesProfile8(frame))
+      CVBufferSetAttachment(frame, "DolbyVisionRPUData" as CFString, Data([1]) as CFData, .shouldPropagate)
+      XCTAssertEqual(YlHDRVideoPolicy.preservesProfile8(frame), format == kCVPixelFormatType_420YpCbCr10BiPlanarVideoRange)
+    }
+  }
+
   func testNativeSampleKeepsHDRPrecisionAndDolbyAttachments() throws {
     var buffer: CVPixelBuffer?
     XCTAssertEqual(CVPixelBufferCreate(kCFAllocatorDefault, 16, 16,

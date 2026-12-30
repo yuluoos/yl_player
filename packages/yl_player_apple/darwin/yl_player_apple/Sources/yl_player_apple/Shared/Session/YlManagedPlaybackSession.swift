@@ -135,7 +135,7 @@ final class YlManagedPlaybackSession: NSObject, YlVideoPipelineOutput, YlAudioPi
     channelIdentity: UInt64? = nil,
     emit: @escaping (YlNativeBackendCallback) -> Void,
     audioTerminalCandidateEnabled: Bool = false,
-    timedVideoCandidateEnabled: Bool = false,
+    timedVideoCandidateEnabled: Bool? = nil,
     timedVideoDiagnosticsEnabled: Bool = false
   ) throws {
     guard !YlHDRVideoPolicy.isHDR(prepared.videoFormat) || services.nativeViewType != nil else {
@@ -201,16 +201,18 @@ final class YlManagedPlaybackSession: NSObject, YlVideoPipelineOutput, YlAudioPi
     do {
       if !video.hasDecoder { try video.initializeDecoder() }
       let softwareAV1 = video.hardwareEvidence == .init(software: .dav1d)
-      let admittedHTTPAV1: Bool
-      if case .network = prepared.sourceRecipe { admittedHTTPAV1 = softwareAV1 && finiteSeekable }
-      else { admittedHTTPAV1 = false }
-      let useTimedVideo = timedVideoCandidateEnabled || softwareAV1
+      // AppKit ticks can stall while audio keeps playing. Schedule finite file
+      // and HTTP video against the output node, including after Range seeks.
+      let progressiveHTTP: Bool
+      if case .network = prepared.sourceRecipe { progressiveHTTP = true } else { progressiveHTTP = false }
+      let codec = Int(prepared.videoStream.codec)
+      let timedAV = (codec == YLFCodecH264 || codec == YLFCodecHEVC)
+        && demux.selectedAudioStream != nil && prepared.felConfiguration == nil
+      let useTimedVideo = softwareAV1 || (timedVideoCandidateEnabled ?? timedAV)
       presentation.configureTimedCandidate(enabled: useTimedVideo && services.platform == .macos
-        && services.nativeViewType != nil && (localSource || admittedHTTPAV1) && !prepared.policy.isLive
-        && demux.isSeekable && demux.mediaInfo.duration_us > 0 && prepared.boundedPlan == nil,
+        && services.nativeViewType != nil && (localSource || progressiveHTTP)
+        && finiteSeekable && prepared.boundedPlan == nil,
         requiresAudioAnchor: demux.selectedAudioStream != nil, diagnosticsEnabled: timedVideoDiagnosticsEnabled)
-      // Admitted finite HTTP AV1 uses the same native timed queue as files;
-      // neither source depends on main-thread display ticks for frame submission.
       let usesIsolatedAudioClock = presentation.configureIsolatedAudioClock(generation: audio.audioGeneration,
         read: { [weak self] generation in
         guard let self, let resource = self.audio.currentResource else { return .waiting }
@@ -225,7 +227,7 @@ final class YlManagedPlaybackSession: NSObject, YlVideoPipelineOutput, YlAudioPi
       // enough for the timed video clock to expire. For eligible streams use
       // rendered callbacks in steady state and keep the played-back EOF fence.
       if softwareAV1 || usesIsolatedAudioClock {
-        audio.enableTerminalCompletion(eligibleFiniteSource: (localSource || admittedHTTPAV1) && finiteSeekable)
+        audio.enableTerminalCompletion(eligibleFiniteSource: (localSource || progressiveHTTP) && finiteSeekable)
       }
       if usesIsolatedAudioClock {
         audio.beforeClockControl = { [weak presentation] in presentation?.invalidateAudioClock() }
@@ -1506,9 +1508,13 @@ final class YlManagedPlaybackSession: NSObject, YlVideoPipelineOutput, YlAudioPi
       ? video.prepareCurrent()
       : video.prepare(context: validContext, streamIndex: demux.videoStream.index,
           rewind: { try demux.seek(reopenedMedia, toMediaTimeUs: 0) })
-    let localSource: Bool
-    if case .local = demux.sourceRecipe { localSource = true } else { localSource = false }
-    audio.updateSourceEligibility(eligibleFiniteSource: localSource && !demux.mediaPolicy.isLive
+    let eligibleSource: Bool
+    switch demux.sourceRecipe {
+    case .local: eligibleSource = true
+    case .network: eligibleSource = audio.beforeClockControl != nil
+    case .hls, .rtmp: eligibleSource = false
+    }
+    audio.updateSourceEligibility(eligibleFiniteSource: eligibleSource && !demux.mediaPolicy.isLive
       && demux.isSeekable && reopenedMedia.supportsRandomAccess && reopenedMedia.info.duration_us > 0)
     let renderer = try audio.prepareRebuild(stream: demux.selectedAudioStream, cookies: demux.audioCookies,
       onCreated: { resource in candidateAudio = resource })

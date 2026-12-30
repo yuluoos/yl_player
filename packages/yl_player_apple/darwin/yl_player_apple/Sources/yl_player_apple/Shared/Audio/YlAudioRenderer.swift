@@ -586,7 +586,8 @@ final class YlAudioRenderer: YlAudioRendering {
     guard playbackRequested, pendingPlaybackLocked,
           let nodeUs, let renderAnchor, let scheduledEndUs else { return }
     var elapsed = nodeUs - renderAnchor.nodeUs
-    if submissionAnchorEnabled, onClockControlBegin == nil, let host = nodeTime?.hostTimeUs {
+    if (submissionAnchorEnabled || YlApplePlatform.current == .macos),
+       onClockControlBegin == nil, let host = nodeTime?.hostTimeUs {
       // The node timestamp belongs to a render quantum, which can lead or lag
       // the display tick. Keep the raw node for refill/exhaustion decisions,
       // but advance the media position at the observer's instant. Submissions

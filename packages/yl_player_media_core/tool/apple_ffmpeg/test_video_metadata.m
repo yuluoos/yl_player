@@ -127,7 +127,29 @@ int main(int argc, const char *argv[]) {
     dovi->bl_present_flag = 1;
     dovi->dv_profile = 8; dovi->el_present_flag = 0;
     dovi->dv_bl_signal_compatibility_id = 1;
-    CHECK(ylf_copy_video_format_description(&context, 0, &format) == YLFResultDolbyVisionUnsupported && !format, "valid Profile 8 reports unsupported Dolby Vision");
+    CHECK(ylf_copy_video_format_description(&context, 0, &format) == YLFResultOK, "Profile 8.1 preserves HDR10 and RPU signaling");
+    atoms = extensions(format)[(__bridge NSString *)kCMFormatDescriptionExtension_SampleDescriptionExtensionAtoms];
+    const uint8_t pqConfig[24] = {1, 0, 16, 53, 0x10};
+    CHECK(format && CMFormatDescriptionGetMediaSubType(format) == kCMVideoCodecType_HEVC &&
+      [atoms[@"dvvC"] isEqual:[NSData dataWithBytes:pqConfig length:24]] && !atoms[@"dvcC"], "Profile 8.1 hvc1 + dvvC");
+    CHECK([extensions(format)[(__bridge NSString *)kCMFormatDescriptionExtension_TransferFunction]
+      isEqual:(__bridge NSString *)kCMFormatDescriptionTransferFunction_SMPTE_ST_2084_PQ], "Profile 8.1 retains PQ");
+    if (format) CFRelease(format);
+    dovi->dv_bl_signal_compatibility_id = 4;
+    CHECK(ylf_copy_video_format_description(&context, 0, &format) == YLFResultVideoConfigurationInvalid &&
+      !format, "conflicting Profile 8.4 and PQ declarations rejected");
+    parameters->color_trc = AVCOL_TRC_ARIB_STD_B67;
+    CHECK(ylf_copy_video_format_description_with_codec_config(&context, 0, config.bytes, config.length,
+      &format) == YLFResultOK, "recovered Profile 8.4 configuration");
+    atoms = extensions(format)[(__bridge NSString *)kCMFormatDescriptionExtension_SampleDescriptionExtensionAtoms];
+    const uint8_t hlgConfig[24] = {1, 0, 16, 53, 0x40};
+    CHECK([atoms[@"dvvC"] isEqual:[NSData dataWithBytes:hlgConfig length:24]] &&
+      [extensions(format)[(__bridge NSString *)kCMFormatDescriptionExtension_TransferFunction]
+      isEqual:(__bridge NSString *)kCMFormatDescriptionTransferFunction_ITU_R_2100_HLG], "Profile 8.4 retains HLG and dvvC");
+    if (format) CFRelease(format);
+    dovi->dv_bl_signal_compatibility_id = 2;
+    CHECK(ylf_copy_video_format_description(&context, 0, &format) == YLFResultDolbyVisionUnsupported && !format,
+      "Profile 8.2 requires its own SDR metadata path");
     dovi->dv_profile = 5; dovi->dv_bl_signal_compatibility_id = 0;
     parameters->coded_side_data[0].size = 1;
     CHECK(ylf_copy_video_format_description(&context, 0, &format) == YLFResultVideoConfigurationInvalid && !format, "truncated parsed Dolby Vision struct rejected");
