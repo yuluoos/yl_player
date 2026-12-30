@@ -307,6 +307,16 @@ effect until the playable reserve drops more than one media second
 below it or falls below six seconds of playback at the current rate.
 This leaves room to start the next segment before a full refill.
 
+For direct VOD with separate audio, AVPlayer can read far beyond the
+playhead before the app goes into the background. Once the first high
+picture has been on screen for half a second, the player can temporarily
+limit the forward target to five seconds of playback if at least ten
+continuous seconds are already playable. This applies only in the first
+twelve seconds at the current speed. The limit ends when the reserve
+drops below 8.5 seconds or six seconds have passed since the first high
+picture. Recovery and explicit buffer settings take precedence. This
+limit is skipped on a high-rendition restart.
+
 The first high picture can arrive just before AVPlayer asks for the
 next high segment. For the first 500 ms after this picture the player
 keeps the normal refill policy without the extra fast-transfer limit.
@@ -321,6 +331,14 @@ On a replacement timeline following a high pause during recovery, a
 variant change or a pause as long as the read timeout, the first high
 picture starts a six-second grace period for the fast-transfer limit.
 This protects the first refill when iOS has discarded buffered media.
+If the initial batch slowed down, a high pause starting within twelve
+seconds of the opening limit and lasting at least six seconds can also
+trigger a seek on a new timeline using the prepared master. In this
+case the high-first hint requires a recent fast high transfer, and both
+renditions remain available. The grace period lasts at least the read
+window so the new timeline can rebuild the reserve. A fast, successful
+high transfer followed by a deliberate break in prefetching preserves
+the usual resume behavior.
 This interval starts after high playback has begun. A later return to
 high on the same timeline does not start a new interval. A seek or a
 new timeline resets the observation.
@@ -479,6 +497,14 @@ This also applies to a second loss while normal prefetch pacing is suspended.
 While the high picture is still displayed, reopening the segment keeps
 the recovery buffer target for the rest of the six-second recovery window.
 
+When an immutable high segment reopens, the proxy checks the exact 206
+range, length and representation before sending the saved prefix. With
+a recent sample covering six seconds of high playback and a positive
+transfer budget, it then streams the remaining bytes as they arrive.
+An identical reader can join the same live transfer. Both use the
+existing video reservation. A completed body marked `no-store` is
+never held for a future request.
+
 ## iOS HLS alternate audio retries
 
 During automatic HLS VOD playback above 1× and up to 1.5×, AVPlayer can
@@ -506,14 +532,15 @@ the extended wait for a second audio reader only if that prefix still
 needs reopening. Both tracks must be opted in on the same source origin.
 Audio suffix retries keep their existing wait.
 
-The proxy also tracks progress on a validated immutable high video
-suffix while it assembles the response. With at least six seconds of
-high playback reserve, one speculative audio read may yield for up to
-1.25 seconds, capped by the retry policy and the reserve above five
-seconds. The proxy checks every 50 ms and releases audio when reserve
-falls to five seconds, observations expire, video stops progressing
-for 250 ms or the read ends. Audio
-retries and suffix requests bypass this wait.
+While a validated immutable high video suffix is arriving, one new
+audio prefetch can yield for up to 1.25 seconds within the retry policy.
+Normally this requires six playable seconds of high video and protects
+the last five. During the six-second video recovery window, if the high
+picture had enough reserve to reopen on this timeline, the same check
+can start at 2.5 playable seconds and protects the last two. The proxy
+checks every 50 ms and releases audio when it reaches that floor, the
+sample expires, video makes no progress for 250 ms or the read ends.
+Audio retries and suffix requests bypass this wait.
 
 For an opted-in immutable audio or video origin, one additional reader can
 also join a running full GET after headers. The proxy sends that reader the

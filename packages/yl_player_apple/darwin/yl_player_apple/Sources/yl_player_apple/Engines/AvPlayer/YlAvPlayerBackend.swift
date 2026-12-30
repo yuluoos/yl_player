@@ -62,17 +62,45 @@ enum YlAvPlayerStatePolicy {
     return (0..<YlHlsMediaProxy.videoRecoveryWindow).contains(elapsed)
   }
 
-  // A reserve measured on the fallback can grow to include the entire
-  // tail of the title before AVPlayer next evaluates the high rendition.
-  // Apply the smaller target only after an actual high-to-low switch.
+  // Keep observations local to the current seek and playback timeline.
   struct FallbackRefill {
     private var firstHighAt: TimeInterval?
     var sawHigh: Bool { firstHighAt != nil }
     private var coasting = false
     private let resumingHigh: Bool
+    private let rebuildWindow: TimeInterval
+    private var openingCoast: TimeInterval?
+    private var openingDrained = false
 
-    init(resumingHigh: Bool = false) {
+    init(resumingHigh: Bool = false, rebuildWindow: TimeInterval = 0) {
       self.resumingHigh = resumingHigh
+      self.rebuildWindow = rebuildWindow
+    }
+
+    // Let the first high picture and its next request through. Only
+    // then can a deep opening batch cover the retry window, another
+    // segment and the audio competing for the same connection.
+    mutating func drainOpening(position: Double, rate: Float, ahead: Double,
+                               now: TimeInterval) -> Bool {
+      let window = YlHlsMediaProxy.videoRecoveryWindow
+      guard !resumingHigh, !openingDrained, let firstHighAt,
+            (0.5..<window).contains(now - firstHighAt), rate > 1, rate <= 1.5,
+            ahead.isFinite, (0..<(2 * window)).contains(position / Double(rate)) else { return false }
+      let seconds = ahead / Double(rate)
+      if openingCoast == nil {
+        guard seconds >= window + 4 else { return false }
+        openingCoast = now
+      } else if seconds < window + 2.5 {
+        openingDrained = true
+        return false
+      }
+      return true
+    }
+
+    func pausedAfterOpening(now: TimeInterval, elapsed: TimeInterval) -> Bool {
+      let window = YlHlsMediaProxy.videoRecoveryWindow
+      guard let openingCoast, elapsed >= window else { return false }
+      return (0..<(2 * window)).contains(now - elapsed - openingCoast)
     }
 
     // The first high picture can precede admission of the next GET
@@ -85,7 +113,10 @@ enum YlAvPlayerStatePolicy {
       // On a fresh timeline, several fast reads are needed to rebuild
       // the lost reserve. A quiet link at suspension says nothing about
       // how much of the previous high batch the new item can play.
-      let grace = resumingHigh ? YlHlsMediaProxy.videoRecoveryWindow : 0.5
+      // After a deep batch was left behind on the retiring item,
+      // cutting the target a second time can idle video through the
+      // next bandwidth change. Preserve the normal read window.
+      let grace = resumingHigh ? max(YlHlsMediaProxy.videoRecoveryWindow, rebuildWindow) : 0.5
       return now - firstHighAt >= grace
     }
 
@@ -1056,7 +1087,13 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
       loader.fallbackNearPause(pausedFor: elapsed)
     let expiredFallback = (recovering || switchingAtPause) && loader.openingVideoSize == nil &&
       elapsed >= YlHlsMediaProxy.videoRecoveryWindow
-    guard reserveLost || expiredFallback ||
+    // A fast, complete high read can look stale purely because we
+    // stopped prefetching. Preserve normal resume and its high-first
+    // hint in that case, even when the app was suspended for a while.
+    let afterOpening = item.presentationSize == highSize &&
+      fallbackRefill.pausedAfterOpening(now: ProcessInfo.processInfo.systemUptime, elapsed: elapsed) &&
+      !loader.canLimitFastRefill(coasting: true)
+    guard reserveLost || expiredFallback || afterOpening ||
           (recovering ? item.presentationSize == highSize : elapsed >= readWindow) else { return false }
     let position = currentPositionUs()
     guard position > 0 else { return false }
@@ -1075,11 +1112,14 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
     savedPositionUs = position
     savedPositionMs = position / 1_000
     hlsResourceLoader = loader
-    if preferHigh && (recovering || switchingAtPause || elapsed >= readWindow) {
-      fallbackRefill = .init(resumingHigh: true)
+    if preferHigh && (recovering || switchingAtPause || afterOpening || elapsed >= readWindow) {
+      fallbackRefill = .init(resumingHigh: true, rebuildWindow: afterOpening ? readWindow : 0)
       resumedHighStart = Double(position) / 1_000_000
     }
-    let highFirst = loader.prepareVodResume(preferHigh: preferHigh, pausedFor: elapsed)
+    // A burst that was fast at startup may already have slowed before
+    // suspension. In that case use the loader's recent transfer evidence
+    // for the startup hint. Both renditions remain available immediately.
+    let highFirst = loader.prepareVodResume(preferHigh: preferHigh && !afterOpening, pausedFor: elapsed)
     installItem(asset: resumedAsset, positionMs: savedPositionMs,
                 resumePositionUs: position, anchorRuntimeResume: true, preferFirstOnResume: highFirst)
     return true
@@ -1361,8 +1401,11 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
               fallbackRefill.allowsFastLimit(high: displayingHigh, now: now) &&
               loader.canLimitFastRefill(coasting: coasting)
             if fast { target = min(target, limit) }
-            if fallbackRefill.canCoastAfterLoss(recoveringHigh: recoveringHigh, now: now,
-                                                rate: desiredRate, ahead: ahead) {
+            let drain = highWithAudio && !recovering && !limitAudio &&
+              fallbackRefill.drainOpening(position: item.currentTime().seconds,
+                rate: desiredRate, ahead: ahead, now: now)
+            if drain || fallbackRefill.canCoastAfterLoss(recoveringHigh: recoveringHigh, now: now,
+                                                         rate: desiredRate, ahead: ahead) {
               target = min(target, (YlHlsMediaProxy.videoRecoveryWindow - 1) * Double(desiredRate))
             }
             // A high GET started on the way out can outlive the reader

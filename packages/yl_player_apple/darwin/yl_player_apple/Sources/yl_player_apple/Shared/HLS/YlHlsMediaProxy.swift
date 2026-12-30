@@ -773,14 +773,21 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
                Double(configuration.maxRetryDelayMs) / 1_000, available - (refilled ? 2 : 5))
   }
 
+  // A second outage can leave less than the steady-state six seconds
+  // by the time the suffix is flowing. The high picture must still be
+  // playing on the same timeline that admitted recovery.
+  private func recoveringSuffix(_ video: TaskRecord, at now: TimeInterval) -> Bool {
+    video.fillingHighSuffix && video.highTimeline == accessToken && highLossWithReserve &&
+      Self.recoveringVideo(lastLoss: lastVodLoss, now: now)
+  }
+
   private func audioBudget(at now: TimeInterval, video: TaskRecord) -> TimeInterval {
     if video.fillingHighSuffix {
-      // A reopened suffix includes retry time in the downstream GET.
-      // Give its tail the same extra position update as a slow full GET.
-      // Only a new audio prefetch can wait, never an audio continuation.
+      // Use the recovery floor before an audio refill. Never spend
+      // the last two seconds of playback or wait on a silent socket.
       guard let sample = highReserve else { return 0 }
       return Self.audioYield(configuration: configuration, reserve: sample.seconds,
-                             age: now - sample.time, recovering: false)
+                             age: now - sample.time, recovering: recoveringSuffix(video, at: now))
     }
     // Recovery admission already checked the age of the last loss.
     // Keep its existing budget even if that window expires mid-read.
@@ -808,8 +815,9 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
       guard leavingForeground, let sample = highReserve else { return false }
       return sample.seconds - (now - sample.time) > 5
     }
-    let recovering = video?.recoveringHighStarted != nil
-    let floor: TimeInterval = recovering ? (video?.audioRefilled == true ? 1 : 2) : 5
+    let recovering = video?.recoveringHighStarted != nil && video?.fillingHighSuffix != true
+    let suffix = video.map { recoveringSuffix($0, at: now) } ?? false
+    let floor: TimeInterval = recovering && video?.audioRefilled == true ? 1 : (recovering || suffix ? 2 : 5)
     guard let sample = recovering ? audioReserve : highReserve,
           (0..<0.6).contains(now - sample.time),
           sample.seconds.isFinite, sample.seconds - (now - sample.time) > floor,
@@ -1572,6 +1580,40 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
     connection.cancel()
   }
 
+  #if os(iOS)
+  // Called only after validating the exact 206 interval. Waiting for
+  // the last byte can make AVPlayer abandon a progressing high GET.
+  // Reuse the same reservation for the live prefix and any late reader.
+  private func streamReopenedHigh(_ record: TaskRecord, task: URLSessionDataTask) {
+    guard record.highVideo, !record.responseStarted, let fragment = record.pendingFragment,
+          let resume = record.resume, resume.ifRange == nil else { return }
+    let readers = lock.withLock { () -> [NWConnection] in
+      guard !cancelled, record.highTimeline == accessToken, taskRecords[task.taskIdentifier] === record,
+            !record.readers.isEmpty, let sample = highReserve,
+            Self.videoYield(configuration: configuration, reserve: sample.seconds,
+              age: ProcessInfo.processInfo.systemUptime - sample.time) > 0 else { return [] }
+      record.streamingPrefix = FragmentPrefix(key: record.resourceKey, fragment: fragment,
+        resume: resume, range: record.range, high: true)
+      record.pendingFragment = nil
+      record.delivered = Int64(fragment.data.count)
+      record.responseStarted = true
+      record.joinable = false
+      // Queue the original 200 headers and prefix before the suffix.
+      // Only completion of the body send balances this suspension.
+      record.pendingSends += 2
+      task.suspend()
+      return record.readers
+    }
+    guard !readers.isEmpty else { return }
+    forward(readers, task: task, record: record, bodyBytes: nil) { reader, done in
+      sendHead(status: 200, headers: fragment.headers, to: reader, completion: done)
+    }
+    forward(readers, task: task, record: record, bodyBytes: fragment.data.count) { reader, done in
+      reader.send(content: fragment.data, completion: .contentProcessed(retainingPayloadCompletion(done)))
+    }
+  }
+  #endif
+
   func urlSession(
     _ session: URLSession,
     dataTask: URLSessionDataTask,
@@ -1616,6 +1658,9 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
         return
       }
       if record.pendingFragment != nil { record.httpStatus = 200 }
+      #if os(iOS)
+      streamReopenedHigh(record, task: dataTask)
+      #endif
       upstreamDiagnostics.succeeded(resource: record.resourceKey)
       completionHandler(.allow)
       return
@@ -1743,9 +1788,7 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
       }
       fragment.data.append(data)
       #if os(iOS)
-      // An exact 206 on a reopened high GET is staged until complete.
-      // It never enters the streaming progress path below. Publish only
-      // the activity signal under the lock, never the staged body.
+      // A staged 206 never enters the streaming progress path below.
       if record.highVideo, let resume = record.resume, resume.ifRange == nil, !data.isEmpty {
         lock.withLock {
           record.fillingHighSuffix = fragment.data.count < fragment.length
@@ -1782,6 +1825,10 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
         record.lastMediaByte = ProcessInfo.processInfo.systemUptime
       }
       if let fragment = record.streamingPrefix?.fragment {
+        if record.highVideo, let resume = record.resume, resume.ifRange == nil {
+          record.fillingHighSuffix = record.delivered < resume.length
+          record.lastMediaByte = ProcessInfo.processInfo.systemUptime
+        }
         if data.count < fragment.length - fragment.data.count {
           fragment.data.append(data)
         } else {

@@ -1383,9 +1383,10 @@ final class YlDashResourceLoaderTests: XCTestCase {
 
   func testVodProgressingHighSuffixGetsPriorityUntilReserveFalls() async throws {
     try await checkAudioDuringHighReopen(suffix: true)
+    try await checkAudioDuringHighReopen(suffix: true, streamPrefix: true)
   }
 
-  private func checkAudioDuringHighReopen(suffix: Bool) async throws {
+  private func checkAudioDuringHighReopen(suffix: Bool, streamPrefix: Bool = false) async throws {
     let origin = URL(string: "https://example.test/")!
     let lock = NSLock()
     var held: DashLoaderProtocol?
@@ -1430,11 +1431,27 @@ final class YlDashResourceLoaderTests: XCTestCase {
     XCTAssertTrue(proxy.recoveringHigh)
     proxy.noteAudioReserve(seconds: 9)
     if suffix {
+      proxy.noteHighReserve(seconds: streamPrefix ? 9 : 3)
+      var live: URLSession.AsyncBytes.AsyncIterator?
+      if streamPrefix {
+        // A validated prefix and the first byte of the 206 must reach
+        // the player before the upstream body finishes.
+        let (reopened, response) = try await client.bytes(for: URLRequest(url: high, timeoutInterval: 3))
+        XCTAssertEqual((response as? HTTPURLResponse)?.statusCode, 200)
+        XCTAssertEqual(response.expectedContentLength, 8192)
+        var bytes = reopened.makeAsyncIterator()
+        let firstTwo = try await [bytes.next(), bytes.next()]
+        XCTAssertEqual(firstTwo, [1, 3])
+        live = bytes
+      }
       async let video = client.data(from: high)
       let deadline = Date().addingTimeInterval(2)
-      while proxy.diagnosticSnapshot["receivedBodyBytes"] != 2 && Date() < deadline {
+      let ready = streamPrefix ? "joinedRequests" : "receivedBodyBytes"
+      while proxy.diagnosticSnapshot[ready] != (streamPrefix ? 1 : 2) && Date() < deadline {
         try await Task.sleep(nanoseconds: 5_000_000)
       }
+      XCTAssertEqual(proxy.diagnosticSnapshot["joinedRequests"] ?? 0, streamPrefix ? 1 : 0)
+      XCTAssertEqual(proxy.diagnosticSnapshot["receivedBodyBytes"], 2)
       let pending = try XCTUnwrap(lock.withLock { held })
       // The audio map and media both have an m4s extension. Only the
       // media should spend the single yield on the in-flight video.
@@ -1446,14 +1463,16 @@ final class YlDashResourceLoaderTests: XCTestCase {
       XCTAssertNil(proxy.diagnosticSnapshot["audioYields"])
       XCTAssertNil(DashLoaderProtocol.captured.last?.url?.query)
       pending.client?.urlProtocol(pending, didLoad: Data([4]))
-      proxy.noteHighReserve(seconds: 9)
+      // The suffix can still finish when less than the ordinary
+      // six-second cushion is left. Audio is released at two seconds.
+      proxy.noteHighReserve(seconds: 3)
       async let sound = client.data(from: audio)
       while proxy.diagnosticSnapshot["audioYields"] == nil && Date() < deadline {
         try await Task.sleep(nanoseconds: 5_000_000)
       }
       XCTAssertEqual(proxy.diagnosticSnapshot["audioYields"], 1)
       XCTAssertEqual(DashLoaderProtocol.captured.count, 3)
-      proxy.noteHighReserve(seconds: 1)
+      proxy.noteHighReserve(seconds: 2)
       let (audioData, _) = try await sound
       XCTAssertEqual(audioData, Data([2]))
       let tail = Data(repeating: 4, count: 8189)
@@ -1461,6 +1480,11 @@ final class YlDashResourceLoaderTests: XCTestCase {
       pending.client?.urlProtocolDidFinishLoading(pending)
       let (videoData, _) = try await video
       XCTAssertEqual(videoData, Data([1, 3, 4]) + tail)
+      if var bytes = live {
+        var rest = Data()
+        while let byte = try await bytes.next() { rest.append(byte) }
+        XCTAssertEqual(rest, Data([4]) + tail)
+      }
       XCTAssertEqual(DashLoaderProtocol.captured.count, 4)
       return
     }
@@ -1815,6 +1839,38 @@ final class YlDashResourceLoaderTests: XCTestCase {
 
   func testVodFallbackRefillRequiresHighPlaybackAndContiguousHeadroom() {
     var refill = YlAvPlayerStatePolicy.FallbackRefill()
+    func drain(_ now: Double, ahead: Double = 12.5, position: Double = 9, rate: Float = 1.25) -> Bool {
+      refill.drainOpening(position: position, rate: rate, ahead: ahead, now: now)
+    }
+    XCTAssertFalse(drain(2), "Never defer the first high request")
+    XCTAssertNil(refill.target(high: true, low: false, rate: 1.25, ahead: 15, now: 2))
+    XCTAssertFalse(drain(2.499))
+    XCTAssertFalse(drain(2.5, ahead: 12.499))
+    XCTAssertFalse(drain(2.5, ahead: .infinity))
+    XCTAssertFalse(drain(2.5, position: 15))
+    XCTAssertFalse(drain(2.5, rate: 1))
+    XCTAssertFalse(drain(2.5, ahead: 30, rate: 2))
+    XCTAssertFalse(refill.pausedAfterOpening(now: 18, elapsed: 12))
+    XCTAssertTrue(drain(2.5))
+    XCTAssertTrue(drain(5, ahead: 10.625))
+    XCTAssertFalse(drain(5, ahead: 10.624))
+    XCTAssertFalse(drain(6))
+    XCTAssertFalse(refill.pausedAfterOpening(now: 10, elapsed: 5.99))
+    XCTAssertTrue(refill.pausedAfterOpening(now: 14, elapsed: 6))
+    XCTAssertFalse(refill.pausedAfterOpening(now: 13, elapsed: 12))
+    XCTAssertFalse(refill.pausedAfterOpening(now: 26.5, elapsed: 12))
+    refill = .init(resumingHigh: true, rebuildWindow: 15)
+    XCTAssertNil(refill.target(high: true, low: false, rate: 1.25, ahead: 15, now: 2))
+    XCTAssertFalse(refill.allowsFastLimit(high: true, now: 8))
+    XCTAssertFalse(refill.allowsFastLimit(high: true, now: 16.999))
+    XCTAssertTrue(refill.allowsFastLimit(high: true, now: 17))
+    XCTAssertTrue(refill.allowsFastLimit(high: false, now: 8))
+    XCTAssertFalse(drain(3))
+    refill = .init()
+    XCTAssertNil(refill.target(high: true, low: false, rate: 1.25, ahead: 15, now: 2))
+    XCTAssertTrue(drain(3))
+    XCTAssertFalse(drain(8))
+    refill = .init()
     func target(_ ahead: Double, high: Bool = false, low: Bool = true, rate: Float = 1.25) -> Double? {
       refill.target(high: high, low: low, rate: rate, ahead: ahead, now: 20)
     }
@@ -1974,6 +2030,9 @@ final class YlDashResourceLoaderTests: XCTestCase {
     XCTAssertTrue(canLimit())
     XCTAssertFalse(canLimit(3))
     XCTAssertTrue(canLimit(3, coasting: true))
+    // Deliberately coasting through suspension is not a slow transfer.
+    XCTAssertFalse(canLimit(30))
+    XCTAssertTrue(canLimit(30, coasting: true))
     _ = proxy.retireVodTimeline(pausedFor: 20)
     XCTAssertFalse(canLimit(coasting: true))
     let newHigh = try proxy.proxyURL(for: source.appendingPathComponent("high.m4s"), highVideo: true)
