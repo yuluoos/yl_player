@@ -234,6 +234,20 @@ loaded ranges and request media again after system suspension, even when
 it reuses the item. A loaded range alone does not prove which variant it
 contains or that it will survive the first frame on return.
 
+An unexpected AVPlayer pause during foreground playback can leave the
+clock stopped despite a ready, buffered item. For direct, clear network
+HLS VOD without headers or AirPlay, the player checks again after 500 ms.
+It restarts the same item at the requested rate only if playback is
+still requested, the app is active, the clock remains paused, no seek or
+restoration is pending, and continuous nonempty media covers at least
+six seconds at the current speed (at least six media seconds). A pause
+command, route removal or an audio interruption cancels the check. An
+interruption requires a new play request. The system may report the end
+of the interruption after that request. This notification neither revokes
+the request nor resumes playback on its own. After a restart, another
+automatic attempt requires a second of media progress. Waiting for data
+alone never triggers this path. The read timeout remains in effect.
+
 If an outage interrupted automatic high-rendition playback, returning
 after a second or more can restart adaptive selection using a fresh
 AVURLAsset at the same URL, reusing the prepared HLS loader and master.
@@ -281,16 +295,35 @@ effect until the playable reserve drops more than one media second
 below it or falls below six seconds of playback at the current rate.
 This leaves room to start the next segment before a full refill.
 
-When the app goes inactive during this fast refill, the player can
-temporarily lower the target to five seconds of playback if at least
-six seconds are already playable. This applies for less than one second
-from the last active check and excludes external playback and the
+The first high picture can arrive just before AVPlayer asks for the
+next high segment. For the first 500 ms after this picture the player
+keeps the normal refill policy without the extra fast-transfer limit.
+This interval starts after high playback has begun. A later return to
+high on the same timeline does not start a new interval. A seek or a
+new timeline resets the observation.
+
+When the app goes inactive during this fast refill or while already
+displaying high, the player can temporarily lower the target to five
+seconds of playback if at least six seconds are already playable.
+This also applies to the high picture after a loss. It avoids starting
+another segment just before suspension. This target applies for less
+than one second from the last active check and excludes external playback and the
 background playback override. A pause or item replacement clears that
 observation. The player can continue playing through a transient change
 such as opening Control Center.
 
-A slow high transfer in progress or a video retry disables the extra
-limit. A recorded video loss, including a high GET that continued on
+During the 12-second recovery window after a video loss, AVPlayer may
+already have queued the next high segment. If the high picture is
+showing and at least six seconds are playable on departure, the proxy
+can defer that new full GET on an immutable origin for up to one second,
+subject to the retry policy. The hold ends on a fresh active sample,
+less reserve or another reader. If the host confirms a background pause
+with enough high media, one queued high GET can stay suspended until
+playback or a seek on the same item. Retirement cancels that reader
+without sending its request. Suffixes and retries bypass this hold.
+
+A slow high transfer in progress or a video retry disables the fast
+refill limit while active. A recorded video loss, including a high GET that continued on
 a validated suffix, disables the limit for the rest of this loader's
 lifetime. The suffix retry alone does not lower the bitrate ceiling.
 The initial variant preference and the bitrate recovery window are
@@ -486,6 +519,34 @@ full target. When starting a new cycle with at least one second above the
 refill threshold, the player still skips the smallest target. Network
 recovery and explicit quality settings take precedence.
 
+When backgrounding interrupts high playback during recovery, the time
+spent paused can outlast the loss timer. On a fresh timeline, the first
+high refill can reach the normal speed-adjusted target before reducing
+prefetch. This applies for at most six seconds of playback after the
+resume position and ends within one media second of the target. A new
+recovery window, a slow read, or a new departure takes precedence.
+
+A switch to low may abandon a high request before the proxy sees any
+network error. For the same automatic two-rendition VOD with separate
+audio and an explicitly immutable video origin, a full low read during
+suspension or in the preceding second can prompt a fresh selection on
+return after at least six seconds away. The item must have displayed
+high, and another high request or retiring the timeline clears the
+signal. This leaves the transport retry and bitrate advice unchanged.
+
+On iOS, after the same item has displayed the higher rendition and
+fallen back to the lower one, a large low-rendition refill can reach the
+end of the title before AVPlayer reconsiders the higher variant. For
+automatic, uncapped direct VOD with a recognized pair, separate audio,
+speed above 1x through 1.5x and position updates at most 250 ms apart,
+eight seconds of continuous playback reserve can cap the forward target
+at five seconds of playback. Releasing the cap below six seconds lets
+AVPlayer request a new group of segments before it starts topping up
+one segment at a time. The cap also ends when the low picture disappears.
+A seek or replacement clears the history. Initial low playback and
+bitrate advice retain their existing schedules. AVPlayer still chooses
+the rendition.
+
 On iOS, when the high rendition above is already visible, a slow full
 high-rendition read (at least one second) can give separate audio priority
 over the next same-origin high-rendition `.m4s` read. The next read must
@@ -518,8 +579,15 @@ elapsed and no video retry is in progress, subsequent high-rendition
 reads can yield to audio again. The proxy retains the interruption
 history for range recovery. A new interruption starts a new window.
 
+For a progressing, immutable high segment, a new audio prefetch
+can compete with the last video bytes even before a connection drops.
+In the 100 ms before the normal 500 ms check, the player can already
+yield to that video if measured progress projects at least 1.75 seconds
+for the whole segment and a fresh high-rendition reserve covers at
+least six seconds. This uses the same single wait and retry budget.
+
 During recovery a slow immutable high video response can instead defer
-one new audio request by up to 1.25 seconds. The proxy checks for recent
+one new audio request, normally for up to 1.25 seconds. The proxy checks for recent
 video progress even after an initial attempt failed before headers.
 The usual 500 ms check can start at 250 ms if the current transfer
 rate projects at least 1.75 seconds for the whole segment, audio has
@@ -536,5 +604,19 @@ next audio wait is normally capped at 250 ms. If the measured progress
 of an immutable video segment projects a total transfer time of at
 least two seconds, that cap rises to 750 ms. The network retry budget
 can shorten both waits.
+
+During normal playback and recovery, the same yield can be extended
+once for an incomplete high segment on an immutable origin. A projection
+of at least 1.75 seconds for the body and a fresh reserve of at least
+six seconds normally apply. The extra allowance is bounded by the
+time left in the first two seconds of the video read, the reserve
+above five seconds and the retry policy, up to 1.5 seconds total.
+During recovery, after a full audio GET completes during this same
+video read, the extra allowance can also use a smaller reserve of at
+least 2.5 seconds while keeping two seconds playable. A new yield
+starting in the last 250 ms requires this audio progress and at most
+one quarter of the high body (no more than 16 KiB) still missing. This does
+not delay a retry or a suffix request for audio. It does not retain a
+completed response or change the origin's cache policy.
 A stale buffer sample, 250 ms without video bytes, or termination of
 the video read releases audio at the next check.

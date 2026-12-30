@@ -1,0 +1,20 @@
+from pathlib import Path
+import sys
+p=Path(sys.argv[1])
+s=p.read_text()
+s=s.replace('  private var lastActiveRefill:', '  private var injectedInternalPause = false\n  private var lastActiveRefill:')
+marker='        self.updateForwardBuffer(item, checkAhead: true)'
+assert s.count(marker)==1
+s=s.replace(marker, marker+'''
+        if !self.injectedInternalPause, self.playRequested,
+           item.currentTime().seconds >= 26, !item.isPlaybackBufferEmpty,
+           UIApplication.shared.applicationState == .active,
+           YlAvPlayerStatePolicy.coversRecoveryWindow(rate: self.desiredRate,
+             position: item.currentTime().seconds, ranges: item.loadedTimeRanges.map {
+               ($0.timeRangeValue.start.seconds, CMTimeRangeGetEnd($0.timeRangeValue).seconds)
+             }) {
+          self.injectedInternalPause = true
+          print("INJECT internalPause", item.currentTime().seconds, item.isPlaybackLikelyToKeepUp)
+          self.player.pause()
+        }''')
+p.write_text(s)

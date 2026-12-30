@@ -834,12 +834,11 @@ final class YlDashResourceLoaderTests: XCTestCase {
   }
 
   @MainActor
-  func testVodBriefBackgroundKeepsReadyItemAndHonorsPauseAndExpiry() async throws {
+  private func bufferedVodServer() throws -> DashHTTPServer {
     let frameworks = try XCTUnwrap(Bundle.main.privateFrameworksURL)
     let app = try XCTUnwrap(Bundle(url: frameworks.appendingPathComponent("App.framework")))
     let root = try XCTUnwrap(app.resourceURL).appendingPathComponent("flutter_assets/assets/test_media/dash_timeline")
     let server = try DashHTTPServer()
-    defer { server.close() }
     server.handler = { request in
       let name = String(request.path.dropFirst())
       guard !name.contains(".."), name.hasSuffix(".m3u8") || name.hasSuffix(".m4s"),
@@ -847,6 +846,77 @@ final class YlDashResourceLoaderTests: XCTestCase {
       let type = name.hasSuffix(".m3u8") ? "application/vnd.apple.mpegurl" : "video/mp4"
       return (200, ["Content-Type": type, "Cache-Control": "no-store"], body)
     }
+    return server
+  }
+
+  @MainActor
+  func testVodBufferedInternalPauseRestartsSameItemOnceAndHonorsExplicitPause() async throws {
+    let server = try bufferedVodServer()
+    defer { server.close() }
+    let fixture = AppleHostFixture()
+    defer { fixture.host.close() }
+    try fixture.host.attach()
+    let loaded = try await fixture.load(AppleHostFixture.request("internal-pause",
+      url: server.url("/baseline.m3u8").absoluteString, format: .hls, autoplay: true))
+    try await AppleHostCharacterizations.waitFor({
+      guard let item = fixture.av.currentItem, !fixture.output.frames.isEmpty,
+            fixture.av.rate > 0, !item.isPlaybackBufferEmpty else { return false }
+      return YlDashAutoRecoveryPolicy.contiguousAhead(position: item.currentTime().seconds,
+        ranges: item.loadedTimeRanges.map {
+          ($0.timeRangeValue.start.seconds, CMTimeRangeGetEnd($0.timeRangeValue).seconds)
+        }) >= 6
+    }, timeout: 10)
+    let item = try XCTUnwrap(fixture.av.currentItem)
+    func interrupt(_ type: AVAudioSession.InterruptionType) {
+      NotificationCenter.default.post(name: AVAudioSession.interruptionNotification, object: nil,
+        userInfo: [AVAudioSessionInterruptionTypeKey: type.rawValue])
+    }
+
+    // The OS may deliver the end only after the host has explicitly
+    // started output on return. It must not veto a later network recovery.
+    try fixture.host.pause(command: .init(sessionId: loaded.sessionId))
+    interrupt(.began)
+    try await fixture.host.play(command: .init(sessionId: loaded.sessionId))
+    try await AppleHostCharacterizations.waitFor { fixture.av.rate > 0 }
+    interrupt(.ended)
+    let position = item.currentTime().seconds
+    fixture.av.pause()
+    XCTAssertTrue(fixture.host.playbackIntent)
+    try await AppleHostCharacterizations.waitFor {
+      fixture.av.rate > 0 && item.currentTime().seconds > position + 0.1
+    }
+    XCTAssertTrue(fixture.av.currentItem === item)
+    XCTAssertEqual(server.requests.filter { $0.path == "/baseline.m3u8" }.count, 1)
+
+    fixture.av.pause()
+    try await Task.sleep(nanoseconds: 700_000_000)
+    XCTAssertEqual(fixture.av.rate, 0, "No second automatic restart at the same position")
+    try fixture.host.pause(command: .init(sessionId: loaded.sessionId))
+    try await fixture.host.play(command: .init(sessionId: loaded.sessionId))
+    try await AppleHostCharacterizations.waitFor { fixture.av.rate > 0 }
+    fixture.av.pause()
+    try await Task.sleep(nanoseconds: 100_000_000)
+    try fixture.host.pause(command: .init(sessionId: loaded.sessionId))
+    try await Task.sleep(nanoseconds: 600_000_000)
+    XCTAssertFalse(fixture.host.playbackIntent)
+    XCTAssertEqual(fixture.av.rate, 0)
+
+    // App-managed audio interruptions can arrive after KVO observed the pause.
+    try await fixture.host.play(command: .init(sessionId: loaded.sessionId))
+    try await AppleHostCharacterizations.waitFor { fixture.av.rate > 0 }
+    fixture.av.pause()
+    try await Task.sleep(nanoseconds: 100_000_000)
+    interrupt(.began)
+    interrupt(.ended)
+    try await Task.sleep(nanoseconds: 600_000_000)
+    XCTAssertEqual(fixture.av.rate, 0)
+    XCTAssertTrue(fixture.av.currentItem === item)
+  }
+
+  @MainActor
+  func testVodBriefBackgroundKeepsReadyItemAndHonorsPauseAndExpiry() async throws {
+    let server = try bufferedVodServer()
+    defer { server.close() }
     let fixture = AppleHostFixture()
     defer { fixture.host.close() }
     try fixture.host.attach()
@@ -1205,6 +1275,17 @@ final class YlDashResourceLoaderTests: XCTestCase {
     XCTAssertFalse(eligible(0.3, 0))
     XCTAssertFalse(eligible(0.3, 5000, reserve: 6.24))
     XCTAssertFalse(eligible(0.3, 5000, reserve: 8, age: 0.6))
+
+    func steady(_ elapsed: Double, _ bytes: Int, reserve: Double = 6.25) -> Bool {
+      YlHlsMediaProxy.earlyHighYield(elapsed: elapsed, received: bytes, length: 70000,
+        reserve: reserve, age: 0.25, refilled: true, recovering: false)
+    }
+    XCTAssertFalse(steady(0.399, 12000))
+    XCTAssertTrue(steady(0.4, 16000))
+    XCTAssertTrue(steady(0.48, 13000))
+    XCTAssertFalse(steady(0.48, 13000, reserve: 6.24))
+    XCTAssertFalse(steady(0.4, 16001))
+    XCTAssertFalse(steady(0.5, 12000))
   }
 
   private enum HighTailReopen { case immediate, expired, switchToLow }
@@ -1697,6 +1778,80 @@ final class YlDashResourceLoaderTests: XCTestCase {
     XCTAssertEqual(scope.ledger.snapshot.currentBytes, 0)
   }
 
+  func testVodFallbackRefillRequiresHighPlaybackAndContiguousHeadroom() {
+    var refill = YlAvPlayerStatePolicy.FallbackRefill()
+    func target(_ ahead: Double, high: Bool = false, low: Bool = true, rate: Float = 1.25) -> Double? {
+      refill.target(high: high, low: low, rate: rate, ahead: ahead, now: 20)
+    }
+    XCTAssertNil(target(20), "No change to initial low playback")
+    XCTAssertFalse(refill.sawHigh)
+    XCTAssertTrue(refill.allowsFastLimit(high: false, now: 20))
+    XCTAssertNil(target(20, high: true, low: false))
+    XCTAssertFalse(refill.allowsFastLimit(high: true, now: 20.49))
+    XCTAssertTrue(refill.allowsFastLimit(high: true, now: 20.5))
+    XCTAssertNil(target(20, low: false))
+    XCTAssertNil(target(9.99))
+    XCTAssertEqual(target(10), 6.25)
+    XCTAssertTrue(refill.sawHigh)
+    XCTAssertEqual(target(7.5), 6.25)
+    XCTAssertNil(target(7.49))
+    XCTAssertNil(target(9))
+    XCTAssertEqual(target(10), 6.25)
+    XCTAssertNil(target(.infinity))
+    XCTAssertNil(target(20, rate: 1))
+    XCTAssertNil(target(20, rate: 2))
+    XCTAssertEqual(target(12, rate: 1.5), 7.5)
+    XCTAssertNil(target(20, high: true))
+    XCTAssertNil(refill.target(high: true, low: false, rate: 1.25, ahead: 12, now: 28))
+    XCTAssertTrue(refill.allowsFastLimit(high: true, now: 28))
+    refill = .init()
+    XCTAssertNil(target(20))
+    XCTAssertFalse(refill.sawHigh)
+
+    func filling(_ position: Double, _ ahead: Double, start: Double? = 15, rate: Float = 1.25) -> Bool {
+      YlAvPlayerStatePolicy.fillingResumedHigh(start: start, position: position, rate: rate,
+        ahead: ahead, target: 18.75)
+    }
+    XCTAssertFalse(filling(16, 15.5, start: nil))
+    XCTAssertFalse(filling(14, 15.5))
+    XCTAssertTrue(filling(21, 15.5))
+    XCTAssertFalse(filling(21, 17.75))
+    XCTAssertFalse(filling(21, 0))
+    XCTAssertFalse(filling(22.5, 15.5))
+    XCTAssertFalse(filling(21, 15.5, rate: 2))
+  }
+
+  func testVodSlowHighTailYieldRequiresAnIncompleteBodyAndFreshReserve() {
+    func budget(_ elapsed: Double, sent: Int = 40, reserve: Double = 8, age: Double = 0) -> Double {
+      YlHlsMediaProxy.tailYield(configuration: .init(map: [:]), elapsed: elapsed,
+        received: sent, length: 100, reserve: reserve, age: age)
+    }
+    XCTAssertEqual(budget(0.75), 1.25)
+    XCTAssertEqual(budget(0.5, sent: 20), 1.5)
+    XCTAssertEqual(budget(0.5, sent: 20, reserve: 6), 1)
+    XCTAssertEqual(budget(1.5, sent: 85), 0.5)
+    XCTAssertEqual(budget(0.75, sent: 50), 0)
+    XCTAssertEqual(budget(0.75, sent: 0), 0)
+    XCTAssertEqual(budget(1.75, sent: 100), 0)
+    XCTAssertEqual(budget(0.75, reserve: 6, age: 0.01), 0)
+    XCTAssertEqual(budget(0.75, reserve: .infinity), 0)
+    XCTAssertEqual(budget(0.75, age: 0.6), 0)
+    XCTAssertEqual(budget(0.24, sent: 1), 0)
+    XCTAssertEqual(budget(1.75), 0)
+    func refilled(_ elapsed: Double, _ sent: Int, _ reserve: Double) -> Double {
+      YlHlsMediaProxy.tailYield(configuration: .init(map: [:]), elapsed: elapsed, received: sent,
+        length: 100, reserve: reserve, age: 0, recoveryRefilled: true)
+    }
+    XCTAssertEqual(refilled(0.5, 20, 3.5), 1.5)
+    XCTAssertEqual(refilled(0.5, 20, 3.25), 1.25)
+    XCTAssertEqual(refilled(1.75, 89, 2.5), 0.25)
+    XCTAssertEqual(refilled(1.75, 89, 2.49), 0)
+    XCTAssertEqual(refilled(2, 99, 9), 0)
+    XCTAssertEqual(refilled(1.75, 100, 9), 0)
+    XCTAssertEqual(YlHlsMediaProxy.tailYield(configuration: .init(map: ["maxRetryDelayMs": 500]),
+      elapsed: 0.75, received: 40, length: 100, reserve: 8, age: 0), 0.5)
+  }
+
   func testVodHighResumeRequiresContiguousReserveAtCurrentRate() {
     func covers(_ ranges: [(Double, Double)], rate: Float = 1.25, position: Double = 10) -> Bool {
       YlAvPlayerStatePolicy.coversRecoveryWindow(rate: rate, position: position, ranges: ranges)
@@ -2111,6 +2266,72 @@ final class YlDashResourceLoaderTests: XCTestCase {
     XCTAssertEqual(DashLoaderProtocol.captured.count, 4)
     proxy.cancelAll()
     XCTAssertFalse(proxy.canPaceHighVideo(at: second + 12))
+  }
+
+  func testVodDepartureCancelsQueuedHighOnRetirementAndReleasesOnReturn() async throws {
+    let origin = URL(string: "https://example.test/")!
+    let config = DashLoaderProtocol.configuration { task in
+      if DashLoaderProtocol.captured.count == 1 {
+        task.client?.urlProtocol(task, didFailWithError: URLError(.networkConnectionLost))
+      } else {
+        task.respond(Data([7]), headers: ["Content-Type": "video/mp4", "Content-Length": "1"])
+      }
+    }
+    let proxy = try YlHlsMediaProxy(originURL: origin, headers: [:],
+      configuration: .init(map: [:]), resumeVod: true, immutableVideoOrigins: [origin.absoluteString],
+      sessionFactory: { _, delegate, queue in URLSession(configuration: config, delegate: delegate, delegateQueue: queue) })
+    defer { proxy.cancelAll() }
+    let client = URLSession(configuration: .ephemeral)
+    defer { client.invalidateAndCancel() }
+    func high(_ name: String) throws -> URL {
+      try proxy.proxyURL(for: origin.appendingPathComponent(name), highVideo: true)
+    }
+    _ = try await client.data(from: high("retry.m4s"))
+    XCTAssertEqual(DashLoaderProtocol.captured.count, 2)
+    XCTAssertNotNil(proxy.videoRecoveryTime(for: origin))
+
+    func waitForQueue() async throws {
+      let deadline = Date().addingTimeInterval(2)
+      while proxy.diagnosticSnapshot["suspendedTasks"] != 1 && Date() < deadline {
+        try await Task.sleep(nanoseconds: 10_000_000)
+      }
+      XCTAssertEqual(proxy.diagnosticSnapshot["suspendedTasks"], 1)
+    }
+    let first = try high("leaving.m4s")
+    proxy.noteHighReserve(seconds: 9, leaving: true)
+    async let leaving = client.data(from: first)
+    try await waitForQueue()
+    proxy.setHighPrefetchPaused(true)
+    try await Task.sleep(nanoseconds: 1_100_000_000)
+    XCTAssertEqual(DashLoaderProtocol.captured.count, 2, "The departure deadline must not open a paused GET")
+    proxy.setHighPrefetchPaused(false)
+    proxy.noteHighReserve(seconds: 9)
+    let (body, _) = try await leaving
+    XCTAssertEqual(body, Data([7]))
+    XCTAssertEqual(DashLoaderProtocol.captured.count, 3)
+
+    let next = try high("retiring.m4s")
+    proxy.setHighPrefetchPaused(true)
+    async let retiring = client.data(from: next)
+    try await waitForQueue()
+    _ = proxy.retireVodTimeline(pausedFor: 12)
+    _ = try? await retiring
+    XCTAssertEqual(DashLoaderProtocol.captured.count, 3, "No speculative GET on the retired timeline")
+    XCTAssertEqual(proxy.diagnosticSnapshot["activeTasks"], 0)
+    _ = try await client.data(from: high("retiring.m4s"))
+    XCTAssertEqual(DashLoaderProtocol.captured.count, 4)
+
+    let low = try proxy.proxyURL(for: origin.appendingPathComponent("low.m4s"), lowVideo: true)
+    _ = try await client.data(from: low)
+    let now = ProcessInfo.processInfo.systemUptime
+    XCTAssertFalse(proxy.fallbackNearPause(pausedFor: 5, now: now + 5))
+    XCTAssertTrue(proxy.fallbackNearPause(pausedFor: 12, now: now + 12))
+    XCTAssertFalse(proxy.fallbackNearPause(pausedFor: 12, now: now + 13))
+    _ = try await client.data(from: high("return.m4s"))
+    XCTAssertFalse(proxy.fallbackNearPause(pausedFor: 12, now: now + 12))
+    _ = try await client.data(from: low)
+    _ = proxy.retireVodTimeline(pausedFor: 12)
+    XCTAssertFalse(proxy.fallbackNearPause(pausedFor: 12, now: now + 12))
   }
 
   func testVodHighPrefetchNeedsFreshPlaybackHeadroom() {

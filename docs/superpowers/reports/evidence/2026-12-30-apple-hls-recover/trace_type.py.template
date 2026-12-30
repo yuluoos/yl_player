@@ -1,0 +1,22 @@
+from pathlib import Path
+import runpy,sys
+runpy.run_path(str(Path(__file__).parent/'inject_pause.py.template'))
+p=Path(sys.argv[1])
+s=p.read_text()
+def add(needle,extra):
+ global s
+ assert s.count(needle)==1,needle
+ s=s.replace(needle,needle+'\n'+extra)
+add('let raw = notification.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt','        print("TRACE interruptType", raw ?? 99, self.playRequested, self.status, self.player.currentTime().seconds)')
+add('private func checkBufferedVodPause() {','''    if playRequested { print("TRACE check", vodPauseCheck != nil, vodInterrupted, status, UIApplication.shared.applicationState.rawValue, reusableVodItem != nil, player.isExternalPlaybackActive, player.currentTime().seconds) }''')
+add('guard let self, self.vodPauseCheck == check else { return }','''      print("TRACE deferred", self.vodInterrupted, self.playRequested, self.status, self.player.timeControlStatus.rawValue, self.player.rate, self.reusableVodItem != nil, UIApplication.shared.applicationState.rawValue, self.player.currentItem?.isPlaybackBufferEmpty ?? true)''')
+s=s.replace('      guard self.vodRestartPosition.map', '''      print("TRACE ahead", position, self.vodRestartPosition ?? -1, ahead)
+      guard self.vodRestartPosition.map''')
+p.write_text(s)
+s=s.replace('if item.preferredPeakBitRate != peak { item.preferredPeakBitRate = peak }', '''if item.preferredPeakBitRate != peak {
+      item.preferredPeakBitRate = peak
+      print("TRACE peak", item.currentTime().seconds, item.preferredPeakBitRate)
+    }''')
+s=s.replace('      item.preferredForwardBufferDuration = target','''      item.preferredForwardBufferDuration = target
+      print("TRACE buffer", item.currentTime().seconds, item.preferredForwardBufferDuration, item.preferredPeakBitRate, item.presentationSize.width)''')
+p.write_text(s)

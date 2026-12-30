@@ -52,6 +52,51 @@ enum YlAvPlayerStatePolicy {
     return ahead >= YlHlsMediaProxy.videoRecoveryWindow * Double(rate)
   }
 
+  // A pause can outlast the network loss timer. Leave space for the
+  // first high refill to finish before coasting on the new timeline.
+  // Never enlarge the normal target or extend it across a new loss.
+  static func fillingResumedHigh(start: Double?, position: Double, rate: Float, ahead: Double,
+                                 target: Double) -> Bool {
+    guard let start, rate > 1, rate <= 1.5, ahead > 0, ahead < target - 1 else { return false }
+    let elapsed = (position - start) / Double(rate)
+    return (0..<YlHlsMediaProxy.videoRecoveryWindow).contains(elapsed)
+  }
+
+  // A reserve measured on the fallback can grow to include the entire
+  // tail of the title before AVPlayer next evaluates the high rendition.
+  // Apply the smaller target only after an actual high-to-low switch.
+  struct FallbackRefill {
+    private var firstHighAt: TimeInterval?
+    var sawHigh: Bool { firstHighAt != nil }
+    private var coasting = false
+
+    // The first high picture can precede admission of the next GET
+    // by one tick. Cutting the target there can leave both tracks idle
+    // for several seconds. Keep normal refill through the first two
+    // position updates, without repeating the grace on later switches.
+    func allowsFastLimit(high: Bool, now: TimeInterval) -> Bool {
+      guard high else { return true }
+      guard let firstHighAt else { return false }
+      return now - firstHighAt >= 0.5
+    }
+
+    mutating func target(high: Bool, low: Bool, rate: Float, ahead: Double,
+                         now: TimeInterval) -> Double? {
+      if high && !sawHigh { firstHighAt = now }
+      guard sawHigh, !high, low, rate > 1, rate <= 1.5, ahead.isFinite else {
+        coasting = false
+        return nil
+      }
+      let seconds = ahead / Double(rate)
+      // Stop a large burst at eight playable seconds. Release *above*
+      // the reduced target, so AVPlayer can measure several consecutive
+      // transfers instead of topping up one segment at a time.
+      let window = YlHlsMediaProxy.videoRecoveryWindow
+      coasting = seconds >= (coasting ? window : window + 2)
+      return coasting ? (window - 1) * Double(rate) : nil
+    }
+  }
+
   // An app can remain inactive under Control Center or return to the
   // foreground without becoming active immediately. Only coast on the
   // way out, for one second, with a full recovery window in reserve.
@@ -375,6 +420,12 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
   private var disposed = false
   #if os(iOS)
   private var lastActiveRefill: TimeInterval?
+  private var resumedHighStart: Double?
+  private var fallbackRefill = YlAvPlayerStatePolicy.FallbackRefill()
+  private var vodInterruptionObserver: NSObjectProtocol?
+  private var vodInterrupted = false
+  private var vodPauseCheck: UUID?
+  private var vodRestartPosition: Double?
   #endif
   private var firstFrameSent = false
   private var recoveryOutputWindow = YlDashPublishedOutputWindow()
@@ -479,6 +530,19 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
   private func installCallbackObservers() {
     let binding = callbackBinding
     #if os(iOS)
+    // App-managed audio can receive an interruption without an explicit
+    // pause command. Only a subsequent play request may lift that veto.
+    vodInterruptionObserver = notificationCenter.addObserver(forName: AVAudioSession.interruptionNotification,
+      object: nil, queue: .main) { [weak self] notification in
+        guard let self, self.callbackBinding === binding else { return }
+        // The end of a background interruption can arrive after play()
+        // has renewed intent. It neither begins an interruption nor
+        // authorizes resuming one that is still awaiting a play command.
+        let raw = notification.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt
+        if raw == AVAudioSession.InterruptionType.ended.rawValue { return }
+        self.vodInterrupted = true
+        self.vodPauseCheck = nil
+      }
     // AVPlayer pauses on route removal even when the app owns AVAudioSession.
     // Mirror that privacy pause into transport intent; it is not a network stall.
     audioRouteObserver = notificationCenter.addObserver(forName: AVAudioSession.routeChangeNotification,
@@ -530,6 +594,9 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
     #if os(iOS)
     if let observer = audioRouteObserver { notificationCenter.removeObserver(observer) }
     audioRouteObserver = nil
+    if let observer = vodInterruptionObserver { notificationCenter.removeObserver(observer) }
+    vodInterruptionObserver = nil
+    vodPauseCheck = nil
     #endif
   }
 
@@ -543,6 +610,9 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
 
   private func startOutput() throws {
     try beforeAudioOutput()
+    #if os(iOS)
+    hlsResourceLoader?.setHighPrefetchPaused(false)
+    #endif
     if let item = player.currentItem { updateHlsRecovery(item) }
     let mode = effectiveConfiguration.bufferMode
     let localAutomatic = services.platform == .ios && lastSource?.kind == .file && mode == "automatic"
@@ -580,6 +650,11 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
       return
     }
     try startOutput()
+    #if os(iOS)
+    vodInterrupted = false
+    vodPauseCheck = nil
+    if !playRequested { vodRestartPosition = nil }
+    #endif
     livePausedAt = nil
     playRequested = true
     status = services.platform == .ios
@@ -597,6 +672,7 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
     playRequested = false
     #if os(iOS)
     liveRefillObservation = nil
+    vodPauseCheck = nil
     lastActiveRefill = nil
     #endif
     videoProgressProbe.reset()
@@ -619,6 +695,13 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
       let seekId = UUID()
       let targetUs = Self.microsecondsFromMilliseconds(milliseconds)
       if videoSelection.fixedTrackId != nil { confirmedDashPositionUs = confirmedPositionUs() }
+      #if os(iOS)
+      vodPauseCheck = nil
+      vodRestartPosition = nil
+      hlsResourceLoader?.setHighPrefetchPaused(false)
+      resumedHighStart = nil
+      fallbackRefill = .init()
+      #endif
       userSeekRevision &+= 1
       pendingUserSeek = (seekId, generation, targetUs)
       unconfirmedFixedLanding = videoSelection.fixedTrackId != nil
@@ -920,15 +1003,17 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
   #if os(iOS)
   // A paused item can still start another high GET before iOS freezes
   // the process. Only trim during recovery with a full window in hand.
-  func hasHighReserve(_ item: AVPlayerItem) -> Bool {
+  func pauseBufferedHighPrefetch(_ item: AVPlayerItem) -> Bool {
     guard effectiveConfiguration.bufferMode == "automatic",
           effectiveConfiguration.maxBufferBytes == nil,
           automaticHighVideo(size: item.presentationSize),
-          hlsResourceLoader?.openingVideoSize == nil else { return false }
-    return YlAvPlayerStatePolicy.coversRecoveryWindow(rate: desiredRate,
-      position: item.currentTime().seconds, ranges: item.loadedTimeRanges.map {
-        ($0.timeRangeValue.start.seconds, CMTimeRangeGetEnd($0.timeRangeValue).seconds)
-      })
+          let loader = hlsResourceLoader, loader.openingVideoSize == nil,
+          YlAvPlayerStatePolicy.coversRecoveryWindow(rate: desiredRate,
+            position: item.currentTime().seconds, ranges: item.loadedTimeRanges.map {
+              ($0.timeRangeValue.start.seconds, CMTimeRangeGetEnd($0.timeRangeValue).seconds)
+            }) else { return false }
+    loader.setHighPrefetchPaused(true)
+    return true
   }
 
   // After a read timeout AVPlayer can backtrack through several seconds
@@ -945,7 +1030,11 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
           let highSize = loader.refillVideoSize else { return false }
     // A short loss can leave the item on the fallback even after the
     // advice expires. Re-evaluate only if high was already requested.
-    let expiredFallback = recovering && loader.openingVideoSize == nil &&
+    // The first low read may arrive while iOS is suspending an item
+    // that still shows high. A fallback is not always a transport error.
+    let switchingAtPause = fallbackRefill.sawHigh && loader.hasAlternateAudio &&
+      loader.fallbackNearPause(pausedFor: elapsed)
+    let expiredFallback = (recovering || switchingAtPause) && loader.openingVideoSize == nil &&
       elapsed >= YlHlsMediaProxy.videoRecoveryWindow
     guard reserveLost || expiredFallback ||
           (recovering ? item.presentationSize == highSize : elapsed >= readWindow) else { return false }
@@ -966,6 +1055,9 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
     savedPositionUs = position
     savedPositionMs = position / 1_000
     hlsResourceLoader = loader
+    if (recovering || switchingAtPause) && preferHigh {
+      resumedHighStart = Double(position) / 1_000_000
+    }
     let highFirst = loader.prepareVodResume(preferHigh: preferHigh, pausedFor: elapsed)
     installItem(asset: resumedAsset, positionMs: savedPositionMs,
                 resumePositionUs: position, anchorRuntimeResume: true, preferFirstOnResume: highFirst)
@@ -1203,9 +1295,19 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
           // reopens can stall the next high read for several seconds.
           let recoveringHigh = displayingHigh && limitAudio && !recovering &&
             hlsResourceLoader?.recoveringHigh == true
+          if recovering || limitAudio { resumedHighStart = nil }
+          let fillingHigh = automaticAudio && highWithAudio && YlAvPlayerStatePolicy.fillingResumedHigh(
+            start: resumedHighStart, position: item.currentTime().seconds, rate: desiredRate, ahead: ahead,
+            target: target)
+          if highWithAudio && ahead >= target - 1 { resumedHighStart = nil }
           let protectWindow = highWithAudio && hlsResourceLoader?.needsHighHeadroom == true
+          let state = UIApplication.shared.applicationState
+          let now = ProcessInfo.processInfo.systemUptime
+          let leaving = state == .inactive && player.audiovisualBackgroundPlaybackPolicy == .automatic &&
+            !player.isExternalPlaybackActive && lastActiveRefill.map { (0..<1).contains(now - $0) } == true
           let slowHighRead = checkAhead &&
-            hlsResourceLoader?.noteHighReserve(seconds: displayingHigh ? ahead / Double(desiredRate) : 0) == true
+            hlsResourceLoader?.noteHighReserve(seconds: displayingHigh ? ahead / Double(desiredRate) : 0,
+              leaving: leaving && automaticAudio && displayingHigh) == true
           // An audio retry can outlive the video recovery window. Report
           // playable time independently, without changing the refill target.
           if checkAhead, let loader = hlsResourceLoader, loader.hasAlternateAudio {
@@ -1213,35 +1315,39 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
           }
           #else
           let highWithAudio = false, slowHighRead = false, protectWindow = false, recoveringHigh = false
+          let fillingHigh = false
           #endif
           target = YlAvPlayerStatePolicy.hlsRefillTarget(high: target, minimum: policy.preferredForwardBufferDuration,
             current: item.preferredForwardBufferDuration, ahead: ahead, recovering: recovering || recoveringHigh,
             limitAlternateAudio: limitAudio && !recoveringHigh,
-            highWithAudio: highWithAudio, slowHighRead: slowHighRead, readWindow: protectWindow ? readWindow : 0)
+            highWithAudio: highWithAudio && (!fillingHigh || slowHighRead || protectWindow),
+            slowHighRead: slowHighRead, readWindow: protectWindow ? readWindow : 0)
           #if os(iOS)
-          // A fast high segment can arrive several seconds before its
-          // first frame. Avoid filling an entire timeout window twice if
-          // suspension interrupts that burst. Keep the usual recovery
-          // target on any slowdown or loss.
           if checkAhead, automaticAudio, configuration.positionEventIntervalMs <= 250,
-             !slowHighRead, !protectWindow, !recovering, !limitAudio,
              let loader = hlsResourceLoader, loader.isDirectVod,
-             loader.refillVideoSize != nil, loader.openingVideoSize == nil {
-            // A slowdown during the first switch can outlast a smaller
-            // reserve. Keep the whole read window until high is visible.
+             let low = loader.fallbackVideoSize, loader.openingVideoSize == nil {
+            if let fallback = fallbackRefill.target(high: displayingHigh,
+                low: item.presentationSize == low, rate: desiredRate, ahead: ahead, now: now) {
+              target = min(target, fallback)
+            }
+            // Low startup retains the existing read window.
+            // During slow reads and recovery keep the normal active target.
             let minimum = policy.preferredForwardBufferDuration
             let limit = displayingHigh ? minimum : max(minimum * Double(desiredRate), readWindow)
             let coasting = item.preferredForwardBufferDuration == limit &&
               ahead >= max(YlHlsMediaProxy.videoRecoveryWindow * Double(desiredRate), limit - 1)
-            if loader.canLimitFastRefill(coasting: coasting) {
-              target = min(target, limit)
-              let now = ProcessInfo.processInfo.systemUptime
-              let state = UIApplication.shared.applicationState
+            let fast = !slowHighRead && !protectWindow && !recovering && !limitAudio &&
+              fallbackRefill.allowsFastLimit(high: displayingHigh, now: now) &&
+              loader.canLimitFastRefill(coasting: coasting)
+            if fast { target = min(target, limit) }
+            // A high GET started on the way out can outlive the reader
+            // and leave bytes in flight when its timeline is retired.
+            // With a full playable window, coast on departure even if
+            // a recent loss prevented the fast-read optimization.
+            if fast || displayingHigh {
               if state == .active {
                 lastActiveRefill = now
-              } else if state == .inactive, let lastActiveRefill,
-                        player.audiovisualBackgroundPlaybackPolicy == .automatic,
-                        !player.isExternalPlaybackActive {
+              } else if leaving, let lastActiveRefill {
                 target = YlAvPlayerStatePolicy.leavingForegroundTarget(target, ahead: ahead,
                   rate: desiredRate, sinceActive: now - lastActiveRefill)
               }
@@ -1569,6 +1675,41 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
     }
   }
 
+  #if os(iOS)
+  // AVPlayer may stop its clock during a transport loss even though the
+  // current item still has playable media. Do not rebuild or seek it.
+  // Give route loss and interruption observers time to revoke intent.
+  private func checkBufferedVodPause() {
+    guard vodPauseCheck == nil, !vodInterrupted, playRequested, status == "buffering",
+          UIApplication.shared.applicationState == .active,
+          let item = reusableVodItem, !player.isExternalPlaybackActive else { return }
+    let check = UUID()
+    vodPauseCheck = check
+    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self, weak item] in
+      guard let self, self.vodPauseCheck == check else { return }
+      self.vodPauseCheck = nil
+      guard let item, self.reusableVodItem === item, !self.vodInterrupted,
+            self.playRequested, self.status == "buffering",
+            self.player.timeControlStatus == .paused, self.player.rate == 0,
+            !self.player.isExternalPlaybackActive, UIApplication.shared.applicationState == .active,
+            !item.isPlaybackBufferEmpty else { return }
+      let position = item.currentTime().seconds
+      // A failed restart must not turn into a retry loop. Require a
+      // second of actual media progress before another attempt.
+      let ahead = YlDashAutoRecoveryPolicy.contiguousAhead(position: position,
+        ranges: item.loadedTimeRanges.map {
+          ($0.timeRangeValue.start.seconds, CMTimeRangeGetEnd($0.timeRangeValue).seconds)
+        })
+      guard self.vodRestartPosition.map({ position >= $0 + 1 }) ?? true,
+            ahead >= YlHlsMediaProxy.videoRecoveryWindow * max(1, Double(self.desiredRate)) else { return }
+      self.vodRestartPosition = position
+      // Keep the original watchdog armed until KVO reports playback.
+      self.recordPlaybackDiagnostic(event: "bufferedVodPause")
+      try? self.startOutput()
+    }
+  }
+  #endif
+
   private func handleTimeControlChange() {
     guard player.currentItem != nil else { return }
     switch player.timeControlStatus {
@@ -1589,6 +1730,10 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
     @unknown default:
       break
     }
+    #if os(iOS)
+    if player.timeControlStatus == .paused { checkBufferedVodPause() }
+    else { vodPauseCheck = nil }
+    #endif
     emitState()
     refreshStallWatchdog()
   }
@@ -2433,6 +2578,10 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
   private func removeCurrentItem(releaseReplacement: Bool = true, clearOutput: Bool = true, preserveDashCatalog: Bool = false, preserveAudioIdentity: Bool = false) {
     #if os(iOS)
     lastActiveRefill = nil
+    vodPauseCheck = nil
+    vodRestartPosition = nil
+    resumedHighStart = nil
+    fallbackRefill = .init()
     #endif
     _ = networkBytesReceived
     automaticDashCandidate?.discard(); automaticDashCandidate = nil

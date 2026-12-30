@@ -229,8 +229,15 @@ final class YlHlsResourceLoader: NSObject, AVAssetResourceLoaderDelegate {
   #if os(iOS)
   // Keep the high size after the first variant request clears the
   // opening hint. The refill policy follows the displayed picture.
-  private var refillVideo: (url: URL, size: CGSize, low: URL)?
+  private var refillVideo: (url: URL, size: CGSize, low: URL, lowSize: CGSize)?
   var recoveringHigh: Bool { mediaProxy.recoveringHigh }
+  func setHighPrefetchPaused(_ paused: Bool) {
+    mediaProxy.setHighPrefetchPaused(paused)
+  }
+  func fallbackNearPause(pausedFor: TimeInterval) -> Bool {
+    mediaProxy.fallbackNearPause(pausedFor: pausedFor, now: ProcessInfo.processInfo.systemUptime)
+  }
+  var fallbackVideoSize: CGSize? { stateLock.withLock { refillVideo?.lowSize } }
   var refillVideoSize: CGSize? { stateLock.withLock { refillVideo?.size } }
   var canPaceHighVideo: Bool {
     mediaProxy.canPaceHighVideo(at: ProcessInfo.processInfo.systemUptime)
@@ -238,8 +245,8 @@ final class YlHlsResourceLoader: NSObject, AVAssetResourceLoaderDelegate {
   var needsHighHeadroom: Bool {
     mediaProxy.needsHighHeadroom(now: ProcessInfo.processInfo.systemUptime)
   }
-  func noteHighReserve(seconds: TimeInterval) -> Bool {
-    mediaProxy.noteHighReserve(seconds: seconds)
+  func noteHighReserve(seconds: TimeInterval, leaving: Bool = false) -> Bool {
+    mediaProxy.noteHighReserve(seconds: seconds, leaving: leaving)
   }
 
   private var highFirstMaster: CachedResponse?
@@ -701,7 +708,7 @@ final class YlHlsResourceLoader: NSObject, AVAssetResourceLoaderDelegate {
              let url = URL(string: pair.lowURI, relativeTo: originURL)?.absoluteURL {
             openingVideo = (url, pair.lowSize)
             if !audio.isEmpty, let high = URL(string: pair.highURI, relativeTo: originURL)?.absoluteURL, high != url {
-              refillVideo = (high, pair.highSize, url)
+              refillVideo = (high, pair.highSize, url, pair.lowSize)
             }
           }
           #endif

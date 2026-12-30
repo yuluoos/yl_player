@@ -492,6 +492,42 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
   }
 
   private var highReserve: (time: TimeInterval, seconds: TimeInterval)?
+  private var leavingForeground = false
+  private var fallbackRead: TimeInterval?
+
+  // A high GET can lose its reader to the fallback before any network
+  // error arrives. Do not count that as loss or change the bitrate cap.
+  func fallbackNearPause(pausedFor: TimeInterval, now: TimeInterval) -> Bool {
+    lock.withLock {
+      guard let fallbackRead, pausedFor >= Self.videoRecoveryWindow else { return false }
+      return (0..<(pausedFor + 1)).contains(now - fallbackRead)
+    }
+  }
+  private var highPrefetchPaused = false
+  private weak var pausedHighTask: URLSessionDataTask?
+
+  // Once the host confirms a background pause with enough high media,
+  // the departure timer must not start another GET on the frozen item.
+  // Only a play or seek on this timeline can release the queued request.
+  func setHighPrefetchPaused(_ paused: Bool) {
+    lock.withLock {
+      highPrefetchPaused = paused
+      guard !paused else { return }
+      leavingForeground = false
+      defer { pausedHighTask = nil }
+      guard !cancelled, let task = pausedHighTask, let record = taskRecords[task.taskIdentifier],
+            record.highTimeline == accessToken, !record.readers.isEmpty else { return }
+      record.recoveringHighStarted = ProcessInfo.processInfo.systemUptime
+      task.resume()
+    }
+  }
+
+  private func holdPausedHigh(_ task: URLSessionDataTask) -> Bool {
+    guard highPrefetchPaused, pausedHighTask == nil else { return false }
+    pausedHighTask = task
+    return true
+  }
+
   // A validated suffix can hide a dropped connection from the bitrate
   // policy. It still rules out shrinking the buffer on the next fast GET.
   private var retriedHighSuffix = false
@@ -548,6 +584,10 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
       bufferedHigh.removeAll { $0.timeline != accessToken || $0.expiry <= Date() }
       accessToken = UUID().uuidString.lowercased()
       highReserve = nil
+      fallbackRead = nil
+      leavingForeground = false
+      highPrefetchPaused = false
+      pausedHighTask = nil
       audioReserve = nil
       lastHighRead = nil
       return (Array(connections.values), fast)
@@ -584,10 +624,11 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
   // Sample both tracks under the same lock as admission. A headerless
   // video request may already be offline and must retain its normal refill.
   @discardableResult
-  func noteHighReserve(seconds: TimeInterval) -> Bool {
+  func noteHighReserve(seconds: TimeInterval, leaving: Bool = false) -> Bool {
     lock.withLock {
       let now = ProcessInfo.processInfo.systemUptime
       highReserve = (now, seconds)
+      leavingForeground = leaving
       guard Self.videoYield(configuration: configuration, reserve: seconds, age: 0) > 0,
             canPaceHighVideoLocked(at: now) else { return false }
       guard let read = taskRecords.values.first(where: { record in
@@ -646,16 +687,18 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
     return (0.5..<1.75).contains(elapsed) && (0..<0.25).contains(now - lastByte)
   }
 
-  // After an outage, the next audio GET can consume the last of a
-  // slow video's two-second read window before the usual 500 ms check.
-  // Only advance that check for a measured, progressing immutable GET.
+  // The next audio GET can consume the last of a slow video's
+  // two-second read window just before the usual 500 ms check. In
+  // steady playback only bridge the final 100 ms before that check.
+  // Only advance it for a measured, progressing immutable GET.
   static func earlyHighYield(elapsed: TimeInterval, received: Int, length: Int,
-                             reserve: TimeInterval, age: TimeInterval, refilled: Bool = false) -> Bool {
-    guard (0.25..<0.5).contains(elapsed), received > 0, received < length,
+                             reserve: TimeInterval, age: TimeInterval, refilled: Bool = false,
+                             recovering: Bool = true) -> Bool {
+    guard ((recovering ? 0.25 : 0.4)..<0.5).contains(elapsed), received > 0, received < length,
           (0..<0.6).contains(age), reserve.isFinite else { return false }
     // Once audio has progressed during this read, a second speculative
     // audio request can push the video past AVPlayer's two-second window.
-    if refilled {
+    if recovering && refilled {
       // A second audio GET often arrives just before the normal
       // 500 ms check. In its last 100 ms, budget the maximum yield
       // (1.25 s) plus two playable seconds.
@@ -668,11 +711,18 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
   private func canPrioritizeHigh(_ video: TaskRecord, start: TimeInterval, now: TimeInterval) -> Bool {
     guard !video.readers.isEmpty else { return false }
     if Self.canYieldToHigh(elapsed: now - start, lastByte: video.lastMediaByte, now: now) { return true }
-    guard video.recoveringHighStarted != nil, let sample = audioReserve,
+    let recovering = video.recoveringHighStarted != nil
+    guard let sample = recovering ? audioReserve : highReserve,
           let fragment = video.streamingPrefix?.fragment, let last = video.lastMediaByte,
           (0..<0.25).contains(now - last) else { return false }
+    // A late second audio GET can race the final few packets. Only
+    // protect a small, live tail after audio has already made progress.
+    if recovering, video.audioRefilled, (1.75..<2).contains(now - start) {
+      return Self.canHandOffTail(received: fragment.data.count, length: fragment.length, idle: now - last)
+    }
     return Self.earlyHighYield(elapsed: now - start, received: fragment.data.count, length: fragment.length,
-                               reserve: sample.seconds, age: now - sample.time, refilled: video.audioRefilled)
+                               reserve: sample.seconds, age: now - sample.time,
+                               refilled: video.audioRefilled, recovering: recovering)
   }
 
   // If a slow video GET is still making progress, give it at most
@@ -695,6 +745,25 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
                remaining - floor)
   }
 
+  // A nearly complete high GET can be reopened from byte zero if a
+  // second track takes the end of its two-second read window. Extend
+  // only the existing, interruptible yield for a measured slow body.
+  static func tailYield(configuration: YlNetworkConfiguration, elapsed: TimeInterval,
+                        received: Int, length: Int, reserve: TimeInterval, age: TimeInterval,
+                        recoveryRefilled: Bool = false) -> TimeInterval {
+    guard (0.25..<2).contains(elapsed), received > 0, received < length,
+          elapsed * Double(length) >= 1.75 * Double(received),
+          (0..<0.6).contains(age), reserve.isFinite else { return 0 }
+    let available = reserve - age
+    // After a full audio segment arrived during this same recovery GET,
+    // the next prefetch can give up the last quarter second even below
+    // the steady-state watermark. Keep two playable seconds in hand.
+    let refilled = recoveryRefilled && available < 6
+    guard available >= (refilled ? 2.5 : 6), elapsed < 1.75 || recoveryRefilled else { return 0 }
+    return min(2 - elapsed, 1.5 * Double(trackYieldMs(configuration: configuration)) / 1_000,
+               Double(configuration.maxRetryDelayMs) / 1_000, available - (refilled ? 2 : 5))
+  }
+
   private func audioBudget(at now: TimeInterval, video: TaskRecord) -> TimeInterval {
     if video.fillingHighSuffix {
       // A reopened suffix includes retry time in the downstream GET.
@@ -704,27 +773,32 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
       return Self.audioYield(configuration: configuration, reserve: sample.seconds,
                              age: now - sample.time, recovering: false)
     }
-    if let start = video.recoveringHighStarted {
-      // Eligibility was checked on admission. Rechecking the age of
-      // the previous outage here can cut off an in-flight recovery.
-      guard let sample = audioReserve else { return 0 }
-      // If the video is already on course to exceed two seconds,
-      // another audio burst can make AVPlayer reopen the entire segment.
-      // Only extend the short post-refill yield with measured progress.
-      let slow = video.streamingPrefix.map { prefix in
-        let sent = prefix.fragment.data.count
-        return sent > 0 && (now - start) * Double(prefix.fragment.length) >= 2 * Double(sent)
-      } ?? false
-      return Self.audioYield(configuration: configuration, reserve: sample.seconds,
-                             age: now - sample.time, recovering: true, refilled: video.audioRefilled,
-                             slowRefill: slow)
-    }
-    guard let sample = highReserve, canPaceHighVideoLocked(at: now) else { return 0 }
+    // Recovery admission already checked the age of the last loss.
+    // Keep its existing budget even if that window expires mid-read.
+    let recovering = video.recoveringHighStarted != nil
+    guard let sample = recovering ? audioReserve : highReserve,
+          recovering || canPaceHighVideoLocked(at: now),
+          let start = video.highStarted ?? video.recoveringHighStarted else { return 0 }
     let age = now - sample.time
-    return Self.audioYield(configuration: configuration, reserve: sample.seconds, age: age, recovering: false)
+    let elapsed = now - start
+    let fragment = video.streamingPrefix?.fragment
+    let sent = fragment?.data.count ?? 0
+    let length = fragment?.length ?? 0
+    let slow = sent > 0 && elapsed * Double(length) >= 2 * Double(sent)
+    let normal = Self.audioYield(configuration: configuration, reserve: sample.seconds, age: age,
+                                 recovering: recovering, refilled: video.audioRefilled, slowRefill: slow)
+    guard normal > 0 else { return 0 }
+    let tail = Self.tailYield(configuration: configuration, elapsed: elapsed, received: sent,
+                               length: length, reserve: sample.seconds, age: age,
+                               recoveryRefilled: recovering && video.audioRefilled)
+    return elapsed >= 1.75 ? tail : max(normal, tail)
   }
 
-  private func canKeepWaiting(for video: TaskRecord?, at now: TimeInterval) -> Bool {
+  private func canKeepWaiting(for video: TaskRecord?, at now: TimeInterval, departing: Bool) -> Bool {
+    if departing {
+      guard leavingForeground, let sample = highReserve else { return false }
+      return sample.seconds - (now - sample.time) > 5
+    }
     let recovering = video?.recoveringHighStarted != nil
     let floor: TimeInterval = recovering ? (video?.audioRefilled == true ? 1 : 2) : 5
     guard let sample = recovering ? audioReserve : highReserve,
@@ -738,21 +812,27 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
     return (0..<0.25).contains(now - lastByte)
   }
 
-  private func yieldToPeer(_ task: URLSessionDataTask, until deadline: TimeInterval, video: TaskRecord? = nil) {
+  private func yieldToPeer(_ task: URLSessionDataTask, until deadline: TimeInterval,
+                           video: TaskRecord? = nil, departing: Bool = false) {
     let remaining = deadline - ProcessInfo.processInfo.systemUptime
     queue.asyncAfter(deadline: .now() + min(0.05, max(0, remaining))) { [weak self, weak task] in
       guard let self, let task else { return }
       self.lock.withLock {
         guard !self.cancelled, let record = self.taskRecords[task.taskIdentifier] else { return }
         let now = ProcessInfo.processInfo.systemUptime
+        if departing {
+          guard record.highTimeline == self.accessToken, !self.holdPausedHigh(task) else { return }
+        }
         if now < deadline, record.readers.count == 1,
-           self.canKeepWaiting(for: video, at: now) {
-          self.yieldToPeer(task, until: deadline, video: video)
+           self.canKeepWaiting(for: video, at: now, departing: departing) {
+          self.yieldToPeer(task, until: deadline, video: video, departing: departing)
         } else {
           // This GET yielded before its admission timestamp was set.
           // Measure its actual transfer so it can still protect its tail
           // from the following audio burst. Never count queue time.
-          if record.highVideo, self.immutableVideo, self.canPaceHighVideoLocked(at: now) {
+          if departing {
+            record.recoveringHighStarted = now
+          } else if record.highVideo, self.immutableVideo, self.canPaceHighVideoLocked(at: now) {
             record.highStarted = now
           }
           task.resume()
@@ -1169,6 +1249,7 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
       record.highVideo = fullRead && !audio && !stripped &&
         flags?.contains(URLQueryItem(name: "high", value: "1")) == true
       if record.highVideo, immutableVideo {
+        fallbackRead = nil
         record.highTimeline = accessToken
         if let index = bufferedHigh.firstIndex(where: { $0.key == resourceKey }) {
           let saved = bufferedHigh.remove(at: index)
@@ -1189,6 +1270,7 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
       }
       record.lowVideo = fullRead && !audio && !stripped && immutableVideo &&
         flags?.contains(URLQueryItem(name: "low", value: "1")) == true
+      if record.lowVideo { fallbackRead = ProcessInfo.processInfo.systemUptime }
       record.restartingVideo = fullRead && !audio && interruptedVideoKey == resourceKey &&
         Self.recoveringVideo(lastLoss: lastVodLoss, now: ProcessInfo.processInfo.systemUptime)
       if fullRead, let saved = interrupted[track], saved.disposable, saved.prefix.key != resourceKey,
@@ -1298,6 +1380,17 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
                 !record.restartingVideo, let origin = YlRequestOrigin(url: destination),
                 let loss = videoRecoveryTimeLocked(for: origin),
                 (0..<Self.audioRecoveryWindow).contains(now - loss) {
+        // AVPlayer may have already queued a GET when its forward
+        // target shrinks on departure. Only a speculative high GET can
+        // wait. Retirement cancels the old reader without a new body.
+        if holdPausedHigh(task) { return true }
+        if leavingForeground, let sample = highReserve {
+          let budget = Self.videoYield(configuration: configuration, reserve: sample.seconds, age: now - sample.time)
+          if budget > 0 {
+            yieldToPeer(task, until: now + budget, departing: true)
+            return true
+          }
+        }
         // Do not feed recovery timings into normal refill or ABR policy.
         record.recoveringHighStarted = now
       }
@@ -1441,6 +1534,7 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
         record.readers.removeAll { $0 === connection }
         guard record.readers.isEmpty else { return nil }
         #if os(iOS)
+        if pausedHighTask === task { pausedHighTask = nil }
         if holdForReopen(task, record: record, now: ProcessInfo.processInfo.systemUptime) { return nil }
         // A high GET that began returning bytes after a headerless
         // retry can also lose its last reader during a switch. Its
