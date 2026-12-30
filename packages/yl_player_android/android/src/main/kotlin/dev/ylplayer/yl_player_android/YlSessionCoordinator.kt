@@ -985,6 +985,13 @@ internal class YlSessionCoordinator(
         job.start()
         return try { job.await() } finally { liveModeCommands -= job }
     }
+    override fun hintSubtitleTiming(sessionId: String, boundaryMs: Long?, continuous: Boolean) {
+        if (closed || stopping || options.positionUpdateIntervalMs != 50L) return
+        val session = active?.takeIf { it.sessionId == sessionId } ?: return
+        if (boundaryMs != null && boundaryMs !in 0L..1_209_600_000L) return
+        session.engine.hintSubtitleTiming(boundaryMs, continuous)
+    }
+
     override fun setVolume(volume: Double) {
         checkOpen()
         YlBoundaryValidation.volume(volume)

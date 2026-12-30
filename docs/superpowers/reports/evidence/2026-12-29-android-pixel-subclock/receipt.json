@@ -1,0 +1,48 @@
+{
+  "base": "ea8bd5a6098a4a249383928010a9533b971d18eb",
+  "device": "Pixel 6 Pro / Android 16 API 36, portrait 1440x3120",
+  "mode": "arm64 Release, debug signing, offline local clear fixture",
+  "input": "a4ca761a7fee87465bf2b59127bd8c430010a960e82b9fea57e4afaa270bb279",
+  "apk": {
+    "base": "0955f2d57d54795f73d3497fecd4553d8dbe4a2e0e92a58c97a17b79646e9c9d",
+    "tuned": "521db36e3c361ecaa03dd69963ecbe7cb48cc83caf2b02de4eb209d5aa0096b2",
+    "jump": "24ea8bc10674d6a6d3943f6056bdc260f4f1e579a4254ae2e674f053f76d7979"
+  },
+  "reviewedFiles": {
+    "packages/yl_player/lib/src/player_controller.dart": "a27e8358e783e9ffbb2d6a4df6269a7b0fa65bd90c55878d473f3df4472b52ef",
+    "packages/yl_player/lib/src/player_view.dart": "40d5465eae622fbb84fa79ad227092e610a535ea64a1ee241fceb6c98c7b6037",
+    "packages/yl_player/lib/src/subtitles/subtitle_document.dart": "6d52b43666dbcf764eb36205b74e0ba07ba452649fbfcfe8d20d40da04c63040",
+    "packages/yl_player/lib/src/subtitles/text_subtitle_runtime.dart": "52788bf888038a4c9a992dc3f4dec060f952f0798ee8bf7bf96d493a21613471",
+    "packages/yl_player/test/android_subtitle_timing_test.dart": "b6c7da7237d6bdd1b19fc466ab29b5023e72d9e7da296545b18fa73e8c245417",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlManagedAndroidEngine.kt": "373b1b4581797d683050acb46c9ad1d52fbd5fdffde7de1bac7481578216eb61",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3Core.kt": "4d47d33a18e4aa6e5023ab84f288479ea71576696fdf90155810c3e4ea8398cb",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3Engine.kt": "5a63f6da4d25177b5e752faea33ed9a3655ae577f93d019eccf521afe2bb1bf8",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlPigeonPlayerHost.kt": "ff32ac865367275ad6f3e2348de533e3eb670163bab8ef97573da2d68e2ec9d2",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlSessionCoordinator.kt": "c2fe5b02df36ed0c3d01ac74563c59bc2f027660de12e4d7fce8448b25b040ba",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlSessionModels.kt": "e555c94addea13d91fc306ffdfff0932a23f8a30d4f14ea3f7ca0cfe9a969586",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlSubtitleTiming.kt": "913ca9cf486821590c272c8ca1966f8b2d61dc956cb5fc313efab54f0a0eed95",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/pigeon/YlPlayerAndroid.g.kt": "6618aaf196c5566aca931548d70fd71c9b527abe6dbb8bf1b81f9ae5111d884e",
+    "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlPlayerRegistryTest.kt": "ab667095ce27d1e1086ed3329c8feed323826cdf79569a1de47753837b063dca",
+    "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlSessionCoordinatorTest.kt": "fdf1b5db15da51ab8f7945c8317511c5de3faac58d7897b376293ded420485d4",
+    "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlSubtitleTimingTest.kt": "c499853679de3a332fa23ef85e0b66feb7f4ea5d1573b2c395d01aa41f7d8cf3",
+    "packages/yl_player_android/lib/src/android_player.dart": "81afd90a8cb11d719cad53bf1eb2063ece391192465630eb85cc03974acb3782",
+    "packages/yl_player_android/lib/src/android_transport.dart": "35c94a25cc4783e4efa08b6cdd6e296da9d55e4ad04d31889c90dff5f83aab7f",
+    "packages/yl_player_android/lib/src/pigeon/yl_player_android.g.dart": "222c21ec41b3ea104efd9a1be308ea3ce4795d5c31b37a16bfea5937e7ac5825",
+    "packages/yl_player_android/pigeons/yl_player_android.dart": "4a4470f64e64793fdf974f75d92a64576f4fef8dbed3f8f1dc7fb59d74de0a71",
+    "packages/yl_player_platform_interface/lib/src/platform/platform_player.dart": "2ec211739b786f65efa9ae0f8d9fb0d3464406ade7a9e1f1a139fddc475648ba"
+  },
+  "evidence": {
+    "Activity.kt.template": "de2f0ccd9ab453e6d72b3bc5b1e43d2855cfe088cb02e1f5a7d59e8f252f5e02",
+    "Jump.dart.template": "e5f107a8ae901e5af19681dfd1435a7a34f6e09d1c078ff0e9af9eb0f91dc466",
+    "Pq.dart.template": "3c5028c27f0186455cc3855c2e9a1f84b1a2bd704c7112b2dd9d92b4f38bfe7f",
+    "base-cpu0.json.gz": "41d01e0833ea18a3fbc7cce1706c39f726fb8879a70fc3a311b0461b69b697e5",
+    "base-cpu1.json.gz": "804ad89d6052a8bd55018ccfcb5ce7974f898d58362768b3f7e2f43b2080598e",
+    "base-plain.json.gz": "d8178811eed71a355f6138660a48f17191e5c8f46b1e6f5bf7ac77f006280adb",
+    "base-sync.json.gz": "457d31c5858d5741ca6015ab880fb16215eb1eee2127ca84a17fceb0fb400ecb",
+    "jump-jump.json.gz": "5b26110ae251ba0a101dde6ec50d9d31fc4e01519e841b8447ab56667457753c",
+    "tuned-cpu0.json.gz": "71ac3404f0926d6abecac662b7622d285e3fbed2c3c271f2dc7eaaaef3072f85",
+    "tuned-cpu1.json.gz": "d5fc131a7df891c4cd2cc49c685060db05cc4a02408791b9b05779c9c4f998e4",
+    "tuned-sync.json.gz": "306168c509130ad559cdee7d3c6f5f9b8513840217e784b307745e3d671c1b62",
+    "verify.py": "0c5f6de2708bf00d6b68fcdb7da8bd7fd9efe1c9e06f2e86b0a7e7661a02c395"
+  }
+}

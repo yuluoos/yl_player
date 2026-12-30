@@ -304,10 +304,21 @@ class _PlayerViewProjectionState extends State<_PlayerViewProjection> {
     widget.controller.addListener(_onChanged);
   }
 
+  bool _sameCues(List<TextSubtitleCue> cues) {
+    for (var i = 0; i < cues.length; i++) {
+      if (!cues[i].samePresentation(_cues[i])) return false;
+    }
+    return true;
+  }
+
   bool _refresh() {
     final projection = _select();
     final cues = widget.controller.textSubtitleCues;
-    if (projection == _projection && listEquals(cues, _cues)) return false;
+    if (projection == _projection &&
+        cues.length == _cues.length &&
+        _sameCues(cues)) {
+      return false;
+    }
     _projection = projection;
     _cues = cues;
     _content = widget.builder();

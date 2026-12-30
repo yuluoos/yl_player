@@ -25,6 +25,20 @@ final class TextSubtitleCue {
   final Duration elapsed;
   final SubtitleCue cue;
   final TextSpan text;
+
+  /// Elapsed time only affects motion and fades. A new render generation
+  /// still replaces the error callback, even for identical text.
+  bool samePresentation(TextSubtitleCue other) =>
+      identical(cue, other.cue) &&
+      identical(text, other.text) &&
+      presentationGeneration == other.presentationGeneration &&
+      (elapsed == other.elapsed || !_animated(cue));
+}
+
+bool _animated(SubtitleCue cue) {
+  final ass = cue.ass;
+  return ass != null &&
+      (ass.motion != null || ass.fadeInMs > 0 || ass.fadeOutMs > 0);
 }
 
 final class _Document {
@@ -525,6 +539,22 @@ final class TextSubtitleRuntime {
     onFailure?.call(
       subtitleFailure(YlFailureCodes.subtitleResourceUnavailable),
     );
+  }
+
+  // Only a complete document can prove the absence of an earlier boundary.
+  // Segmented tracks retain the regular cadence for window prefetch.
+  ({Duration? next, bool continuous}) timingAt(Duration position) {
+    final id = state.selectedTrackId;
+    if (id == null) return (next: null, continuous: false);
+    final doc = _documents[id]?.document;
+    if (doc == null) return (next: null, continuous: true);
+    var next = doc.nextStartAfter(position, offset: state.offset);
+    for (final cue in doc.cuesAt(position, offset: state.offset)) {
+      if (_animated(cue)) return (next: null, continuous: true);
+      final end = cue.end + state.offset;
+      if (next == null || end < next) next = end;
+    }
+    return (next: next, continuous: false);
   }
 
   List<TextSubtitleCue> cuesAt(Duration position) {

@@ -390,6 +390,24 @@ final class SubtitleDocument {
     return SubtitleDocument._(cues, inputBytes);
   }
 
+  /// The start-ordered tree also supports a strict successor lookup. Equal
+  /// starts are already covered by the current half-open cue set.
+  Duration? nextStartAfter(Duration position, {required Duration offset}) {
+    if (position.isNegative || position > const Duration(days: 14)) return null;
+    final time = position - offset;
+    var node = _index;
+    Duration? result;
+    while (node != null) {
+      if (node.cue.start > time) {
+        result = node.cue.start;
+        node = node.left;
+      } else {
+        node = node.right;
+      }
+    }
+    return result == null ? null : result + offset;
+  }
+
   /// Pure media-time query: positive offset delays display. No wall clock,
   /// retained active list or previous seek position participates in selection.
   List<SubtitleCue> cuesAt(

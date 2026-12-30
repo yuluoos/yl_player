@@ -204,7 +204,10 @@ class YlPlayerRegistryTest {
         assertTrue(first.channelSuffix.matches(Regex("p1-[a-zA-Z0-9-]+")))
         assertTrue(second.channelSuffix.startsWith("p2-"))
         assertNotEquals(first.channelSuffix, second.channelSuffix)
-        assertEquals(30, fixture.handlers.size)
+        assertEquals(32, fixture.handlers.size)
+        for (player in listOf(first, second)) {
+            assertTrue(fixture.channel(player.channelSuffix, "hintSubtitleTiming") in fixture.handlers)
+        }
         assertEquals("platform.incompatible", assertFailsWith<FlutterError> {
             fixture.registry.create(createRequest().copy(schemaMajor = 3))
         }.code)
@@ -448,7 +451,8 @@ class YlPlayerRegistryTest {
         runCurrent()
         assertEquals(1, fixture.sessions.first().closes)
         assertEquals(listOf("foreground", "background", "trim:80", "configuration"), fixture.sessions.last().lifecycleCalls)
-        assertEquals(15, fixture.handlers.size)
+        assertEquals(16, fixture.handlers.size)
+        assertEquals(1, fixture.handlers.keys.count { it.contains(".hintSubtitleTiming.") })
         fixture.registry.detach()
     }
 

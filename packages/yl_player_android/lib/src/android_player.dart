@@ -20,6 +20,7 @@ final class AndroidPlayer
         YlPlatformDrmSourceAdmission,
         YlPlatformDrmLicenseTransport,
         YlPlatformProtectedVideoSurfaceProvider,
+        YlSubtitleTimingPlatformPlayer,
         YlPlatformNativeVideoSurfaceProvider {
   AndroidPlayer._(
     this._transport,
@@ -219,6 +220,34 @@ final class AndroidPlayer
       if (_drm == null) throw ylDrmException(YlFailureCodes.drmUnsupported);
       _drm!.validate(source);
     }
+  }
+
+  @override
+  void hintSubtitleTiming(
+    YlPlaybackSessionId sessionId,
+    Duration? nextBoundary, {
+    required bool continuous,
+  }) {
+    final transport = _transport;
+    if (_disposed ||
+        _terminal != null ||
+        state.sessionId != sessionId ||
+        transport is! PigeonAndroidPlayerTransport) {
+      return;
+    }
+    // Older native packages keep the 50 ms fallback. A timing hint never
+    // participates in the command or playback failure path.
+    unawaited(
+      transport
+          .hintSubtitleTiming(
+            sessionId.value,
+            nextBoundary == null
+                ? null
+                : (nextBoundary.inMicroseconds + 999) ~/ 1000,
+            continuous,
+          )
+          .catchError((Object _) {}),
+    );
   }
 
   final AndroidPlayerTransport _transport;

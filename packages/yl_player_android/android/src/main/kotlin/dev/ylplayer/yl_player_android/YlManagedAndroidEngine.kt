@@ -227,6 +227,8 @@ internal class YlManagedAndroidEngine(
     }
     override suspend fun setLivePlaybackMode(mode: AndroidLivePlaybackMode, requestId: Long) =
         current.setLivePlaybackMode(mode, requestId)
+    override fun hintSubtitleTiming(boundaryMs: Long?, continuous: Boolean) =
+        current.hintSubtitleTiming(boundaryMs, continuous)
     override suspend fun setVolume(volume: Double) { this.volume = volume; current.setVolume(volume) }
     private fun cancelRecovery() {
         val active = attachment

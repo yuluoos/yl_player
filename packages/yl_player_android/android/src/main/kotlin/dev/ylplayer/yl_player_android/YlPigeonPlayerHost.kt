@@ -37,6 +37,7 @@ internal interface YlPlayerSession {
     suspend fun setLivePlaybackMode(command: AndroidLivePlaybackModeCommand): AndroidLivePlaybackModeReply {
         throw YlBoundaryException(YlFailureKind.POLICY_UNSUPPORTED)
     }
+    fun hintSubtitleTiming(sessionId: String, boundaryMs: Long?, continuous: Boolean) {}
     fun setVolume(volume: Double)
     suspend fun stop()
     fun close(): Deferred<Unit>
@@ -130,6 +131,9 @@ internal class YlPigeonPlayerHost(
     override suspend fun selectVideoTrack(command: AndroidVideoTrackCommand) = command { session.selectVideoTrack(command) }
     override suspend fun setVideoConstraints(command: AndroidVideoConstraintsCommand) = command { session.setVideoConstraints(command) }
     override suspend fun setLivePlaybackMode(command: AndroidLivePlaybackModeCommand) = command { session.setLivePlaybackMode(command) }
+    override fun hintSubtitleTiming(sessionId: String, boundaryMs: Long?, continuous: Boolean) = safe {
+        session.hintSubtitleTiming(sessionId, boundaryMs, continuous)
+    }
     override fun setVolume(volume: Double) = safe { session.setVolume(volume) }
     override suspend fun stop() = command { session.stop() }
     override suspend fun dispose() {

@@ -368,6 +368,32 @@ internal class YlMedia3Core(
         }
     }
 
+    private var subtitleTiming: YlSubtitleTiming? = null
+    private var nextPositionTickMs = Long.MAX_VALUE
+
+    fun hintSubtitleTiming(boundaryMs: Long?, continuous: Boolean) {
+        if (disposed || stopped || configuration.positionEventIntervalMs != 50L) return
+        subtitleTiming = YlSubtitleTiming(boundaryMs, continuous)
+        advancePositionTick()
+    }
+
+    private fun positionDelayMs(): Long {
+        val hint = subtitleTiming ?: return configuration.positionEventIntervalMs
+        return hint.delayMs(exoPlayer.currentPosition, exoPlayer.playbackParameters.speed, exoPlayer.isPlaying)
+    }
+
+    // A late hint or a speed change can advance the pending sample, never
+    // postpone it. The callback still reads Media3's authoritative position.
+    private fun advancePositionTick() {
+        if (subtitleTiming == null || !active || disposed || stopped) return
+        val delay = positionDelayMs()
+        val due = SystemClock.uptimeMillis() + delay
+        if (due >= nextPositionTickMs) return
+        handler.removeCallbacks(positionTicker)
+        nextPositionTickMs = due
+        handler.postDelayed(positionTicker, delay)
+    }
+
     private val positionTicker = object : Runnable {
         override fun run() {
             if (!disposed && active && !stopped) {
@@ -389,7 +415,9 @@ internal class YlMedia3Core(
                     videoBitrate = selectedVideoBitrate,
                 ))
                 emitPositionDelta()
-                handler.postDelayed(this, configuration.positionEventIntervalMs)
+                val delay = positionDelayMs()
+                nextPositionTickMs = SystemClock.uptimeMillis() + delay
+                handler.postDelayed(this, delay)
             }
         }
     }
@@ -549,6 +577,7 @@ internal class YlMedia3Core(
         staticVodMeter?.playbackSpeed = requestedPlaybackSpeed
         updateTunneling()
         exoPlayer.setPlaybackSpeed(requestedPlaybackSpeed)
+        advancePositionTick()
     }
     fun setVolume(volume: Double) { exoPlayer.volume = volume.toFloat() }
     private var nativePresentation = false
@@ -708,6 +737,7 @@ internal class YlMedia3Core(
         syncRtmpDemand()
         if (lifecycle.state.playbackIntended) exoPlayer.play() else exoPlayer.pause()
         handler.removeCallbacks(positionTicker)
+        nextPositionTickMs = 0L
         handler.post(positionTicker)
         emitState()
         refreshStallWatchdog()
@@ -878,6 +908,7 @@ internal class YlMedia3Core(
             attachSurface(surface)
         }
         handler.removeCallbacks(positionTicker)
+        nextPositionTickMs = 0L
         handler.post(positionTicker)
         firstFrameRendered = false
         preparingPublicDecoder = false
@@ -1116,7 +1147,10 @@ internal class YlMedia3Core(
             else if (!exoPlayer.playWhenReady) protectedDrm.cancelLookahead()
         }
         val sequence = ++playingChangeSequence
-        if (isPlaying) hasPlayed = true
+        if (isPlaying) {
+            hasPlayed = true
+            advancePositionTick()
+        }
         if (isPlaying && lifecycle.state.focusPaused) {
             cancelFocusGrace()
             lifecycle.reduce(YlLifecycleEvent.FOCUS_GAIN)

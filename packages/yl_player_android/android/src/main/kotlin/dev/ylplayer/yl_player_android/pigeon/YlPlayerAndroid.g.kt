@@ -3502,6 +3502,7 @@ interface AndroidPlayerHostApi {
   suspend fun selectVideoTrack(command: AndroidVideoTrackCommand)
   suspend fun setVideoConstraints(command: AndroidVideoConstraintsCommand)
   suspend fun setLivePlaybackMode(command: AndroidLivePlaybackModeCommand): AndroidLivePlaybackModeReply
+  fun hintSubtitleTiming(sessionId: String, boundaryMs: Long?, continuous: Boolean)
   fun setVolume(volume: Double)
   suspend fun stop()
   suspend fun dispose()
@@ -3735,6 +3736,26 @@ interface AndroidPlayerHostApi {
               }
               reply.reply(wrapped)
             }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.yl_player_android.AndroidPlayerHostApi.hintSubtitleTiming$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val sessionIdArg = args[0] as String
+            val boundaryMsArg = args[1] as Long?
+            val continuousArg = args[2] as Boolean
+            val wrapped: List<Any?> = try {
+              api.hintSubtitleTiming(sessionIdArg, boundaryMsArg, continuousArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              YlPlayerAndroidPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
           }
         } else {
           channel.setMessageHandler(null)

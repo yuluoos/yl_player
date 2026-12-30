@@ -35,8 +35,8 @@ final class YlPlayerController implements Listenable {
   /// Discover them through [YlPlaybackSession.discoverEmbeddedSubtitles].
   /// The historical option name includes bitmap subtitles; the default uses
   /// the native subtitle SPI and cannot be combined with a second owner.
-  /// On Android, enabling text subtitles changes the standard 250 ms position
-  /// interval to 50 ms. Other configured intervals are preserved.
+  /// Android text subtitles can sample sooner near cue boundaries with
+  /// the standard 250 ms interval. Other configured intervals are preserved.
   static Future<YlPlayerController> create({
     YlPlayerOptions options = const YlPlayerOptions(),
     YlPlayerPlatform? platform,
@@ -77,6 +77,9 @@ final class YlPlayerController implements Listenable {
         backend,
         enableTextSubtitles ? TextSubtitleRuntime() : null,
       );
+      if (useSubtitleCadence && backend is YlSubtitleTimingPlatformPlayer) {
+        player._subtitleTiming = backend as YlSubtitleTimingPlatformPlayer;
+      }
       player._textSubtitles?.onChanged = player._subtitleWindowChanged;
       player._textSubtitles?.onFailure = player._subtitleWindowFailed;
       if (backend is YlPlatformDrmLicenseTransport) {
@@ -319,15 +322,36 @@ final class YlPlayerController implements Listenable {
     _notifier.notify();
   }
 
+  YlSubtitleTimingPlatformPlayer? _subtitleTiming;
+  (YlPlaybackSessionId, Duration?, bool)? _lastTiming;
+
+  void _updateSubtitlePosition() {
+    final runtime = _textSubtitles;
+    if (runtime == null || !_canLoadSubtitleWindow) return;
+    final position = state.timeline.position;
+    runtime.updatePosition(position);
+    if (_subtitleTiming != null) {
+      _hintSubtitleTiming(runtime.timingAt(position));
+    }
+  }
+
+  void _hintSubtitleTiming(({Duration? next, bool continuous}) hint) {
+    final timing = _subtitleTiming;
+    final id = state.sessionId;
+    if (timing == null || id == null) return;
+    final key = (id, hint.next, hint.continuous);
+    if (_lastTiming == key) return;
+    _lastTiming = key;
+    timing.hintSubtitleTiming(id, hint.next, continuous: hint.continuous);
+  }
+
   void _publishSubtitles() {
     if (_disposed) return;
     _state = state.copyWith(
       revision: state.revision + 1,
       subtitles: _textSubtitles!.state,
     );
-    if (_canLoadSubtitleWindow) {
-      _textSubtitles.updatePosition(state.timeline.position);
-    }
+    _updateSubtitlePosition();
     _notifier.notify();
     _states.add(state);
   }
@@ -336,6 +360,11 @@ final class YlPlayerController implements Listenable {
     if (_textSubtitles == null) {
       await action();
       return;
+    }
+    // The old boundary says nothing about cues at the seek destination.
+    // Keep sampling until the first post-acknowledgement position.
+    if (_textSubtitles.state.selectedTrackId != null) {
+      _hintSubtitleTiming((next: null, continuous: true));
     }
     final serial = ++_subtitleSeekSerial;
     _textSubtitles.suspendWindow();
@@ -351,9 +380,7 @@ final class YlPlayerController implements Listenable {
     } catch (_) {
       if (!_disposed && serial == _subtitleSeekSerial) {
         _subtitleSeeking = false;
-        if (_canLoadSubtitleWindow) {
-          _textSubtitles.updatePosition(state.timeline.position);
-        }
+        _updateSubtitlePosition();
         _notifier.notify();
       }
       rethrow;
@@ -604,9 +631,7 @@ final class YlPlayerController implements Listenable {
     }
     _record(state);
     _updateAirPlay();
-    if (_canLoadSubtitleWindow) {
-      _textSubtitles?.updatePosition(state.timeline.position);
-    }
+    _updateSubtitlePosition();
     _notifier.notify();
     _states.add(state);
   }

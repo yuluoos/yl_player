@@ -252,10 +252,13 @@ updates content while preserving current selection. Positive offsets delay cues.
 
 SRT/WebVTT rendering supports plain UTF-8 text, balanced `b`/`i`/`u` markup, common entities,
 and horizontal WebVTT position/align settings. Unsupported markup is rejected.
-Cue timing follows published media positions. On Android, creating a controller
-with `enableTextSubtitles: true` maps the standard 250 ms position interval to
-50 ms, including an explicitly supplied 250 ms value. This increases position
-updates even when no track is selected. Other configured intervals are honored.
+Cue timing follows published media positions. On Android with
+`enableTextSubtitles: true` and the standard 250 ms position interval (including
+an explicit 250 ms), Media3 can sample sooner at the next cue start or end.
+With no selection or between distant boundaries it uses the ordinary interval.
+Animated cues, segmented subtitles, seeks with a selected track and backends
+without timing hints retain the 50 ms fallback. Other configured intervals
+are honored. A timing hint carries no subtitle text.
 Very short cues can still fall between updates, especially at higher speeds.
 No independent timer advances captions while paused or buffering.
 Seek hides text until a post-ACK position snapshot.

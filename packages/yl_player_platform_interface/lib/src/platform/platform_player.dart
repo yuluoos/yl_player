@@ -53,6 +53,18 @@ abstract interface class YlVideoTrackSelectionPlatformPlayer {
   Future<void> selectVideoTrack(YlPlaybackSessionId sessionId, String? trackId);
 }
 
+/// Optional scheduling hints for backends publishing media positions.
+/// A null boundary means no upcoming change. Continuous updates are needed
+/// for animated cues or when the next window is not yet known. Hints never
+/// authorize a seek or change the source of the media clock.
+abstract interface class YlSubtitleTimingPlatformPlayer {
+  void hintSubtitleTiming(
+    YlPlaybackSessionId sessionId,
+    Duration? nextBoundary, {
+    required bool continuous,
+  });
+}
+
 /// Optional subtitle SPI. Each method requires its matching capability.
 /// Success acknowledges a committed command, not first subtitle presentation.
 /// Implementations own resource cancellation and same-session command ordering.

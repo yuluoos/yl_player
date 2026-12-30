@@ -62,6 +62,7 @@ internal interface YlPlaybackEngineAdapter {
     suspend fun setLivePlaybackMode(mode: AndroidLivePlaybackMode, requestId: Long): AndroidLivePlaybackStateMessage {
         throw YlBoundaryException(YlFailureKind.POLICY_UNSUPPORTED)
     }
+    fun hintSubtitleTiming(boundaryMs: Long?, continuous: Boolean) {}
     suspend fun setVolume(volume: Double)
     /** Terminal stop/close only. Signal blocked reads before waiting for the transaction lock. */
     fun cancelPendingReads() {}

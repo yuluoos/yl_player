@@ -53,6 +53,10 @@ final class PigeonAndroidPlayerTransport implements AndroidPlayerTransport {
   PigeonAndroidPlayerTransport(String suffix)
     : _api = AndroidPlayerHostApi(messageChannelSuffix: suffix);
   final AndroidPlayerHostApi _api;
+
+  Future<void> hintSubtitleTiming(String id, int? nextMs, bool continuous) =>
+      _api.hintSubtitleTiming(id, nextMs, continuous);
+
   @override
   Future<void> attach() => _invoke(() => _api.attach());
   @override
