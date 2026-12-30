@@ -82,6 +82,93 @@ void main() {
   });
 
   test(
+    'HDR adjacent text swaps on the early tick without moving its clear',
+    () async {
+      final file = await File('${dir.path}/adjacent.srt').writeAsString(
+        '1\n00:00:01,000 --> 00:00:01,240\nold\n\n'
+        '2\n00:00:01,240 --> 00:00:01,480\nnew\n',
+      );
+      final backend = _HdrBackend()
+        ..nativeVideoSurface = const YlNativeVideoSurface(
+          viewType: 'test',
+          platform: TargetPlatform.android,
+          subtitlePresentationLead: Duration(milliseconds: 60),
+          subtitleReplacementMargin: Duration(milliseconds: 10),
+        );
+      final player = await YlPlayerController.create(
+        platform: FakePlayerPlatform(backend),
+        enableTextSubtitles: true,
+      );
+      addTearDown(player.dispose);
+      const id = YlPlaybackSessionId('swap');
+      final pending = player.load(const YlFileSource('/pq.mp4'));
+      backend.commit(id);
+      final session = await pending;
+      backend.publish(800, YlPlaybackStatus.playing);
+      await session.replaceExternalSubtitles([
+        YlExternalSubtitle(
+          id: 'a',
+          source: YlFileSource(file.path),
+          format: YlSubtitleFormat.srt,
+        ),
+      ]);
+      await session.selectSubtitleTrack('a');
+      backend.emitFirstFrame(id);
+      void tick(int p, {int buffered = 5000}) =>
+          backend.publish(p, YlPlaybackStatus.playing, buffered: buffered);
+      String current() => player.textSubtitleCues.single.text.toPlainText();
+      tick(900);
+      expect(backend.hints.last, (id, ms(940), false));
+      tick(1169);
+      expect(current(), 'old');
+      expect(backend.hints.last, (id, ms(1170), false));
+      tick(1170, buffered: 1239);
+      expect(current(), 'old');
+      tick(1170);
+      expect(current(), 'new');
+      expect(player.state.timeline.position, ms(1170));
+      expect(backend.hints.last, (id, ms(1420), false));
+      tick(1179);
+      expect(current(), 'new');
+      tick(1419);
+      expect(current(), 'new');
+      tick(1420);
+      expect(player.textSubtitleCues, isEmpty);
+    },
+  );
+
+  test(
+    'replacement margin excludes gaps, short cues and simultaneous text',
+    () async {
+      final file = await File('${dir.path}/edges.srt').writeAsString(
+        '1\n00:00:01,000 --> 00:00:01,100\na\n\n'
+        '2\n00:00:01,101 --> 00:00:01,110\nb\n\n'
+        '3\n00:00:01,110 --> 00:00:01,300\nc\n\n'
+        '4\n00:00:01,300 --> 00:00:01,500\nd\n\n'
+        '5\n00:00:01,500 --> 00:00:02,000\ne\n\n'
+        '6\n00:00:01,500 --> 00:00:01,800\nf\n',
+      );
+      final runtime = TextSubtitleRuntime();
+      await runtime.replace([
+        YlExternalSubtitle(
+          id: 'a',
+          source: YlFileSource(file.path),
+          format: YlSubtitleFormat.srt,
+        ),
+      ]);
+      runtime.select('a');
+      runtime.offset(ms(100));
+      Duration? replacement(int time) =>
+          runtime.nextTextReplacement(ms(time + 100), ms(10));
+      expect(replacement(1099), isNull);
+      expect(replacement(1101), isNull);
+      expect(replacement(1299), ms(1400));
+      expect(replacement(1499), isNull);
+      expect(replacement(1500), isNull);
+    },
+  );
+
+  test(
     'HDR overlay lead is bounded by presentation, playback and buffer',
     () async {
       final backend = _HdrBackend();

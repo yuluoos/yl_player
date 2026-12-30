@@ -260,7 +260,9 @@ Animated cues, segmented subtitles, seeks with a selected track and backends
 without timing hints retain the 50 ms fallback. Other configured intervals
 are honored. A timing hint carries no subtitle text.
 At normal speed the qualified Pixel 6 Pro local PQ HEVC surface can reserve
-up to 60 ms for overlay composition. This advances cue lookup and boundary
+up to 60 ms for overlay composition. For a direct transition between two
+static text cues, it can reserve another 10 ms to reduce late replacements.
+The new cue can appear slightly early. This advances cue lookup and boundary
 sampling only for a selected full subtitle document after the first frame,
 while playing with enough buffered media. The public position and configured
 subtitle offset stay unchanged.

@@ -273,27 +273,51 @@ final class YlPlayerController implements Listenable {
         ].contains(state.status)) {
       return const [];
     }
-    return _textSubtitles?.cuesAt(state.timeline.position + _subtitleLead) ??
-        const [];
+    return _textSubtitles?.cuesAt(_subtitlePresentation.position) ?? const [];
   }
 
   // Compensate for presentation work only. Neither the public timestamp nor
   // the user's offset changes, and no wall-clock timer can advance a cue.
-  Duration get _subtitleLead {
+  ({Duration position, Duration lead, Duration margin})
+  get _subtitlePresentation {
+    final timeline = state.timeline;
+    final unadjusted = (
+      position: timeline.position,
+      lead: Duration.zero,
+      margin: Duration.zero,
+    );
+    final runtime = _textSubtitles;
     if (_subtitleTiming == null ||
         state.status != YlPlaybackStatus.playing ||
-        !_textSubtitles!.hasSelectedDocument ||
+        runtime == null ||
+        !runtime.hasSelectedDocument ||
         !isCurrentFramePresented) {
-      return Duration.zero;
+      return unadjusted;
     }
-    final lead = nativeVideoSurface?.subtitlePresentationLead ?? Duration.zero;
-    final timeline = state.timeline;
+    final surface = nativeVideoSurface;
+    final lead = surface?.subtitlePresentationLead ?? Duration.zero;
+    final buffered = timeline.bufferedPosition - timeline.position;
     if (lead <= Duration.zero ||
         lead > const Duration(milliseconds: 60) ||
-        timeline.bufferedPosition - timeline.position < lead) {
-      return Duration.zero;
+        buffered < lead) {
+      return unadjusted;
     }
-    return lead;
+    final position = timeline.position + lead;
+    final margin = surface!.subtitleReplacementMargin;
+    if (margin <= Duration.zero ||
+        margin > const Duration(milliseconds: 10) ||
+        buffered < lead + margin) {
+      return (position: position, lead: lead, margin: Duration.zero);
+    }
+    final handoff = runtime.nextTextReplacement(position, margin);
+    // Clamp to the start of the new cue. Its end keeps its normal deadline.
+    return (
+      position: handoff != null && handoff - position <= margin
+          ? handoff
+          : position,
+      lead: lead,
+      margin: margin,
+    );
   }
 
   bool get _subtitleOverlayAllowed {
@@ -362,13 +386,17 @@ final class YlPlayerController implements Listenable {
       return;
     }
     if (!_canLoadSubtitleWindow) return;
-    final lead = _subtitleLead;
-    final position = state.timeline.position + lead;
+    final (:position, :lead, :margin) = _subtitlePresentation;
     runtime.updatePosition(position);
     if (_subtitleTiming != null) {
       final hint = runtime.timingAt(position);
+      final next = hint.next;
+      final replacement =
+          next != null && next == runtime.nextTextReplacement(position, margin);
       _hintSubtitleTiming((
-        next: hint.next == null ? null : hint.next! - lead,
+        next: next == null
+            ? null
+            : next - lead - (replacement ? margin : Duration.zero),
         continuous: hint.continuous,
       ));
     }

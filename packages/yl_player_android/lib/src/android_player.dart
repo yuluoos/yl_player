@@ -185,6 +185,8 @@ final class AndroidPlayer
                 viewType: 'yl_player_android/native_video',
                 platform: TargetPlatform.android,
                 subtitlePresentationLead: Duration(milliseconds: 60),
+                // Media3 positions on this route advanced in ~10 ms steps.
+                subtitleReplacementMargin: Duration(milliseconds: 10),
               );
       }
     }

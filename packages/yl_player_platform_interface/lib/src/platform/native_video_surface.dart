@@ -11,11 +11,16 @@ final class YlNativeVideoSurface {
     required this.viewType,
     required this.platform,
     this.subtitlePresentationLead = Duration.zero,
+    this.subtitleReplacementMargin = Duration.zero,
   });
 
   /// Media time reserved for compositing an overlay above this surface.
   /// Only applies to actively playing, buffered video. Zero by default.
   final Duration subtitlePresentationLead;
+
+  /// Extra sampling margin for adjacent static text cues on this surface.
+  /// Does not apply to isolated starts or clears.
+  final Duration subtitleReplacementMargin;
 
   /// Registered platform-view factory name.
   final String viewType;

@@ -547,6 +547,32 @@ final class TextSubtitleRuntime {
 
   bool get hasSelectedDocument => _documents.containsKey(state.selectedTrackId);
 
+  // A handoff must replace the only visible text cue without a gap.
+  // Never cross a second boundary, advance an animation or skip a short cue.
+  Duration? nextTextReplacement(Duration position, Duration margin) {
+    if (margin <= Duration.zero) return null;
+    final doc = _documents[state.selectedTrackId]?.document;
+    if (doc == null) return null;
+    final offset = state.offset;
+    final active = doc.cuesAt(position, offset: offset);
+    if (active.length != 1) return null;
+    final old = active.single;
+    final end = old.end + offset;
+    if (old.pgs != null ||
+        _animated(old) ||
+        old.end - old.start <= margin ||
+        doc.nextStartAfter(position, offset: offset) != end) {
+      return null;
+    }
+    final incoming = doc.cuesAt(end, offset: offset);
+    if (incoming.length != 1 ||
+        incoming.single.pgs != null ||
+        _animated(incoming.single)) {
+      return null;
+    }
+    return end;
+  }
+
   // Only a complete document can prove the absence of an earlier boundary.
   // Segmented tracks retain the regular cadence for window prefetch.
   ({Duration? next, bool continuous}) timingAt(Duration position) {

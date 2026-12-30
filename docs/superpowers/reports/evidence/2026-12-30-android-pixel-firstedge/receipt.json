@@ -1,0 +1,60 @@
+{
+  "baseline": "efc7096c",
+  "builds": {
+    "trace": {
+      "apk": "4e35b42b3af05a94cbb50e7f7f30897a57e31473233ebc2033e067094b4a163e",
+      "dart": "c4588d472db9a52bccf1c99e49954e3ee85f0391aadb34681b12333660bc0c51",
+      "dex": "e83c3607cadfb996644147cc9fd39189f09880f90cb004964dd500d66d54e43d"
+    },
+    "edge": {
+      "apk": "922a616a25cda0c7b6dd26cf821369e5273c34ffc4021a894e29204fbec5d3b7",
+      "dart": "a4eb3244942748a8935afc2037d225881e075399709249a17bd93c456c6df100",
+      "dex": "1dbdf3d38d5d82d4dbabb71d3b172268a6f6a59ac5d27d9f98c088866189232a"
+    },
+    "half": {
+      "apk": "2405e64105e94af401aa9ced4408b2b1fcc1ebb5ca27f6b67958689624744ee3",
+      "dart": "d92b0616372219723f6dc190f68053d9cd7e362b8dbb2db179e8d29d5c2f2a94",
+      "dex": "1dbdf3d38d5d82d4dbabb71d3b172268a6f6a59ac5d27d9f98c088866189232a"
+    },
+    "control": {
+      "apk": "02802141c55f1f21d96d8cdf7224c0608e68c07b19f508cc865f9e42a9713bf8",
+      "dart": "ba94baea51d2559e80b2684eecedbaa8d635b5f25824c913022f485740dd4cc8",
+      "dex": "3a002fb82030d23d05994e4d3e044768b8ee74e8783bc96d0987195c268aed89"
+    },
+    "timing": {
+      "apk": "d28fc7257bd7469503f65cad996adffc4fa48ffd4f9d89926f53eb9af08002b2",
+      "dart": "d92b0616372219723f6dc190f68053d9cd7e362b8dbb2db179e8d29d5c2f2a94",
+      "dex": "3a002fb82030d23d05994e4d3e044768b8ee74e8783bc96d0987195c268aed89"
+    },
+    "ten": {
+      "apk": "32eb1f296dfec920fef132a1fba1512791709c30db087410de31e88c2b983680",
+      "dart": "a4eb3244942748a8935afc2037d225881e075399709249a17bd93c456c6df100",
+      "dex": "3a002fb82030d23d05994e4d3e044768b8ee74e8783bc96d0987195c268aed89"
+    }
+  },
+  "observations": {
+    "trace-sync": "6538b99b2003e1bb1cb22deaf0b7cd6c3d372c3f02576ec7bd1f428f088d3ed7",
+    "trace-output": "edea1d4a36c679485a8ac81edcda25dd25b80f884f6b87c37af037bc245db9d4",
+    "trace-screen": "da3a4ed8a2381536e7d704d80069fe1649a128d2016d12f109f1a2aadce66457",
+    "edge-sync": "20dc0dfa652a59b9141269ff8e1c4f90e9f97766be6f705fe47919bb799093d3",
+    "edge-screen": "304ec0ad10fd4078fc5e30f29ebe23376492ddcd70481c10e3debb9a5080c293",
+    "half-sync": "099ce5acfbf6103abc05fdb1f4bdf00f97414337bb9403a0a939441fa7ed3186",
+    "half-screen": "86cac1fa261c2fff6456a43018fea23779320d3102f5498a3d810b84730e24a2",
+    "control-layers": "3dacfb919cc97a71376969b7be6de9e6739c5e121b22e7707e24927cddafc46c",
+    "control-output": "802fd0a866eed6645553c9932d2947348ca349ca51f810fca23837bbc66a3951",
+    "timing-layers": "fe900a7ae733a9e12e9f28f6f86ae32e072fc129387eed08f7cd94ddeaa85f89",
+    "timing-output": "7314a4489aaf4dd5a58805c007a8f0a482b92086548154d112372ecb15520b81",
+    "ten-layers": "cd9ba5e8f5b723d7a7947d8a8a2e33b1e2a213e845baf80029d3ee4302270635",
+    "ten-output": "af717b6d38102477f08c1181309d4330867b2d696f9e3b6ed6b9218e319cda9e"
+  },
+  "files": {
+    "packages/yl_player/lib/src/player_controller.dart": "badb084fc53c8e4397d4202aae114706eaf235208282c88c058af3147e43d30c",
+    "packages/yl_player/lib/src/subtitles/text_subtitle_runtime.dart": "27176975a9ffb4d2bb84d5107b295b4b0b1d4fb4785f0fee6a597a1b3b6648ac",
+    "packages/yl_player_android/lib/src/android_player.dart": "3db1286f115118727d7ed04282011c03f383ff1d4ca85593a1e38e7aec6c10b0",
+    "packages/yl_player_platform_interface/lib/src/platform/native_video_surface.dart": "165d379e9d25ef2d0697c78b51ffbbbde68d89b98310ef32156cbea3c21f18ce",
+    "packages/yl_player/test/android_subtitle_timing_test.dart": "4eddba5e68a1c1f61df4b35fd78c310772bbda298e92b83faa6e6d4694a00ff0",
+    "tool/decoder_probe/android_budget/pixel_hdr_composition.py": "b1614a28793afbc092511427e3abed46e0ef9e904f8cd4c021e418dc8dae0f36",
+    "tool/decoder_probe/test_pixel_hdr_composition.py": "a4fd0336da9b670e0c67f69221f59c69e2656f546ffeb08367eb100334e9b7bf"
+  },
+  "input": "a4ca761a7fee87465bf2b59127bd8c430010a960e82b9fea57e4afaa270bb279"
+}

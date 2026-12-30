@@ -1,0 +1,86 @@
+package dev.ylplayer.acceptance.hdrload
+
+import android.graphics.Bitmap
+import android.view.PixelCopy
+import android.view.SurfaceView
+import android.view.View
+import android.view.ViewGroup
+import android.view.WindowManager
+import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.MethodChannel
+
+class MainActivity : FlutterActivity() {
+    private fun find(view: View, native: Boolean): SurfaceView? {
+        if (view is SurfaceView && (view.javaClass == SurfaceView::class.java) == native &&
+            view.holder.surface.isValid) return view
+        if (view is ViewGroup) for (i in 0 until view.childCount)
+            find(view.getChildAt(i), native)?.let { return it }
+        return null
+    }
+
+    private val groups = listOf("raster","exoplayer","mediacodec","codec","renderthread","binder","gpu","mali","yl-","flutter","dart","pool","loader","audio","hwui")
+    private fun tasks(): List<Long> {
+        val buckets = LongArray(groups.size + 2)
+        for (f in java.io.File("/proc/self/task").listFiles().orEmpty()) runCatching {
+            val line = java.io.File(f, "stat").readText()
+            val name = line.substringAfter("(").substringBeforeLast(")").lowercase()
+            val fields = line.substringAfterLast(") ").split(" ")
+            val index = if (f.name == android.os.Process.myPid().toString()) 1 else 2 + groups.indexOfFirst { name.contains(it) }.let { if (it == -1) -2 else it }
+            buckets[index] += fields[11].toLong()+fields[12].toLong()
+        }
+        return listOf(android.system.Os.sysconf(android.system.OsConstants._SC_CLK_TCK)) + buckets.toList()
+    }
+
+    override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        super.configureFlutterEngine(flutterEngine)
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "yl/liveclock")
+            .setMethodCallHandler { call, result ->
+                if (call.method == "case") result.success(intent.getStringExtra("profile"))
+                else if (call.method == "meter") {
+                    val times = tasks()
+                    val wall = android.os.SystemClock.elapsedRealtime()
+                    val cpu = android.os.Process.getElapsedCpuTime()
+                    val thermal = getSystemService(android.os.PowerManager::class.java).currentThermalStatus
+                    result.success(listOf(wall, cpu, thermal, android.os.Debug.threadCpuTimeNanos()) + times)
+                } else if (call.method == "mark") {
+                    val start = System.nanoTime()
+                    val surface = find(window.decorView, call.arguments == true)
+                    if (surface == null) result.success(listOf(-1, start, System.nanoTime()))
+                    else {
+                        val image = Bitmap.createBitmap(480, 1040, Bitmap.Config.ARGB_8888)
+                        PixelCopy.request(surface, image, { status ->
+                            val mark = if (status == PixelCopy.SUCCESS) read(image) else -2
+                            var count = 0
+                            var left = 480
+                            var right = -1
+                            for (y in 602..650) for (x in 110..369) {
+                                if (image.getPixel(x,y) and 255 > 140) {
+                                    count++; left = minOf(left,x); right = maxOf(right,x)
+                                }
+                            }
+                            val colors = (0 until 32).map { image.getPixel(it*15+7,480) and 255 }
+                            image.recycle()
+                            val xy = IntArray(2)
+                            surface.getLocationOnScreen(xy)
+                            val frame = surface.parent as? android.widget.FrameLayout
+                            val cover = frame?.getChildAt(1)?.visibility ?: -9
+                            result.success(listOf(mark, start, System.nanoTime(), xy[0], xy[1], surface.width, surface.height, cover, System.identityHashCode(surface), count, left, right)+colors)
+                        }, android.os.Handler(mainLooper))
+                    }
+                } else result.notImplemented()
+            }
+    }
+
+    private fun read(image: Bitmap): Int {
+        var value = 0
+        for (i in 0 until 16) {
+            val a = image.getPixel(i * 15 + 7, 480) and 255
+            val b = image.getPixel(240 + i * 15 + 7, 480) and 255
+            if (kotlin.math.abs(a - b) < 22) return -3
+            value = value * 2 + if (a > b) 1 else 0
+        }
+        return if (value shr 12 == 10) value and 4095 else -4
+    }
+}
