@@ -1,0 +1,13 @@
+--- a/YlMedia3Core.kt
++++ b/YlMedia3Core.kt
+@@ -420,6 +420,10 @@
+                     videoBitrate = selectedVideoBitrate,
+                 ))
+                 val publishedPositionMs = emitPositionDelta()
++                // Test-only worker jitter between publication and the second clock read.
++                if (tracedBoundary?.let { it - tracedPosition in 1L..12L } == true) {
++                    SystemClock.sleep(12L)
++                }
+                 val delay = positionDelayMs(publishedPositionMs)
+                 tracedBoundary?.let { android.util.Log.i("YL_EDGE", "$it,$tracedPosition,${exoPlayer.currentPosition},$delay") }
+                 nextPositionTickMs = SystemClock.uptimeMillis() + delay

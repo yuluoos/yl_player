@@ -84,7 +84,11 @@ final class TextSubtitleRuntime {
   /// Authoritative media positions drive prefetch; rendering remains pure.
   void updatePosition(Duration position) {
     _position = position;
+    // A pending selection still needs the newest position when it commits.
+    // No selected track means no window work or render failures to prune.
+    if (state.selectedTrackId == null) return;
     _pruneFailedCues(position);
+    if (_loader == null) return;
     // Embedded windows include lookahead. Finish the active read, then
     // fetch at the newest clock position. Explicit seeks cancel in suspendWindow.
     if (_selecting != null ||

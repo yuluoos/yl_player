@@ -257,6 +257,7 @@ final class YlPlayerController implements Listenable {
   @internal
   List<TextSubtitleCue> get textSubtitleCues {
     if (_disposed ||
+        _textSubtitles?.state.selectedTrackId == null ||
         _subtitleSeeking ||
         _subtitleAwaitingPosition ||
         !_subtitleOverlayAllowed ||
@@ -327,7 +328,20 @@ final class YlPlayerController implements Listenable {
 
   void _updateSubtitlePosition() {
     final runtime = _textSubtitles;
-    if (runtime == null || !_canLoadSubtitleWindow) return;
+    if (runtime == null) return;
+    // After publishing the idle hint once, avoid overlay checks and hint
+    // construction on every position. Pending window selections must still
+    // see the newest media position while the old selection is empty.
+    final last = _lastTiming;
+    if (runtime.state.selectedTrackId == null &&
+        last != null &&
+        last.$1 == state.sessionId &&
+        last.$2 == null &&
+        !last.$3) {
+      runtime.updatePosition(state.timeline.position);
+      return;
+    }
+    if (!_canLoadSubtitleWindow) return;
     final position = state.timeline.position;
     runtime.updatePosition(position);
     if (_subtitleTiming != null) {

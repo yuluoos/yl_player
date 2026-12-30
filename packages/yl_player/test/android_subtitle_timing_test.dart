@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -50,6 +51,28 @@ void main() {
   });
   tearDown(() async {
     await dir.delete(recursive: true);
+  });
+
+  test('unselected catalog schedules no position microtasks', () async {
+    final runtime = TextSubtitleRuntime();
+    await runtime.replace([track]);
+    var queued = 0;
+    runZoned(
+      () {
+        for (var i = 0; i < 60; i++) {
+          runtime.updatePosition(ms(i * 250));
+        }
+      },
+      zoneSpecification: ZoneSpecification(
+        scheduleMicrotask: (self, parent, zone, task) {
+          queued++;
+          parent.scheduleMicrotask(zone, task);
+        },
+      ),
+    );
+    expect(queued, 0);
+    runtime.select('s');
+    expect(runtime.timingAt(ms(800)).next, ms(1000));
   });
 
   test(

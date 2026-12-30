@@ -1,0 +1,216 @@
+import 'old_runtime.dart' as old;
+import 'package:yl_player/src/subtitles/text_subtitle_runtime.dart' as updated;
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+import 'package:flutter/foundation.dart' show debugPrintSynchronously;
+import 'package:flutter/services.dart';
+import 'package:flutter/material.dart';
+import 'package:yl_player/yl_player.dart';
+
+const channel = MethodChannel('yl/liveclock');
+final clock = Stopwatch()..start();
+late YlPlayerController player;
+final view = ValueNotifier<int>(1);
+int get pos => player.state.timeline.position.inMilliseconds;
+String get cue =>
+    player.textSubtitleCues.map((e) => e.text.toPlainText()).join(',');
+void log(Map<String, Object?> row) => debugPrintSynchronously(
+  'YL_PQ=${jsonEncode({'ms': clock.elapsedMilliseconds, 'pos': pos, 'cue': cue, ...row})}',
+);
+Future<void> wait(int ms) => Future<void>.delayed(Duration(milliseconds: ms));
+String time(int ms) =>
+    '00:00:${(ms ~/ 1000).toString().padLeft(2, '0')},${(ms % 1000).toString().padLeft(3, '0')}';
+// Three prior late edges and new phases straddling 250 ms poll times.
+final starts = List.generate(30, (i) => 800 + 480 * i);
+int updates = 0;
+final ticks = <List<int>>[];
+Future<void> meter(bool selected) async {
+  await wait(2100);
+  final start = await channel.invokeListMethod<int>('meter');
+  final p = pos;
+  final u = updates;
+  await wait(14500);
+  final end = await channel.invokeListMethod<int>('meter');
+  log({
+    'start': start,
+    'end': end,
+    'from': p,
+    'updates': updates - u,
+    'selected': selected,
+    'status': player.state.status.name,
+  });
+}
+
+Future<void> pixels() async {
+  while (clock.elapsedMilliseconds < 15400) {
+    final mark = await channel.invokeListMethod<int>('mark', false);
+    log({
+      'frame': [mark![0], ...mark.skip(9)],
+    });
+    await wait(9);
+  }
+}
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final mode = (await channel.invokeMethod<String>('case'))!;
+  if (mode == 'cost') {
+    runApp(const ColoredBox(color: Colors.black));
+    await WidgetsBinding.instance.endOfFrame;
+    await wait(500);
+    final dir = await Directory.systemTemp.createTemp();
+    final file = await File(
+      '${dir.path}/test.srt',
+    ).writeAsString('1\n00:00:01,000 --> 00:00:10,000\ntext\n');
+    final track = YlExternalSubtitle(
+      id: 's',
+      source: YlFileSource(file.path),
+      format: YlSubtitleFormat.srt,
+    );
+    final before = old.TextSubtitleRuntime(),
+        after = updated.TextSubtitleRuntime();
+    await before.replace([track]);
+    await after.replace([track]);
+    final positions = List.generate(60, (i) => Duration(milliseconds: i * 250));
+    Future<void> batch(void Function(Duration) update, int n) async {
+      for (int j = 0; j < n; j++) {
+        for (final at in positions) {
+          update(at);
+        }
+        await Future<void>.value();
+      }
+    }
+
+    await batch(before.updatePosition, 500);
+    await batch(after.updatePosition, 500);
+    for (final version in [
+      'old',
+      'new',
+      'new',
+      'old',
+      'new',
+      'old',
+      'old',
+      'new',
+    ]) {
+      final fn = version == 'old'
+          ? before.updatePosition
+          : after.updatePosition;
+      final start = await channel.invokeListMethod<int>('meter');
+      await batch(fn, 5000);
+      final end = await channel.invokeListMethod<int>('meter');
+      debugPrintSynchronously(
+        'YL_PQ=${jsonEncode({'version': version, 'count': 5000 * positions.length, 'start': start, 'end': end})}',
+      );
+    }
+    await dir.delete(recursive: true);
+    debugPrintSynchronously('YL_PQ={"done":true}');
+    return;
+  }
+  final dir = await Directory.systemTemp.createTemp();
+  final bytes = await rootBundle.load('assets/test_media/pqsub.mp4');
+  final f = await File('${dir.path}/pq.mp4').writeAsBytes(
+    bytes.buffer.asUint8List(bytes.offsetInBytes, bytes.lengthInBytes),
+  );
+  final subs = StringBuffer();
+  if (mode == 'sync') {
+    for (int i = 0; i < starts.length; i++) {
+      final at = starts[i];
+      final word = i.isEven ? 'MMMMMMMMMM' : 'III';
+      subs.writeln('${i + 1}\n${time(at)} --> ${time(at + 240)}\n$word\n');
+    }
+  } else {
+    subs.writeln(
+      '1\n00:00:00,000 --> 00:00:19,900\nStatic caption 0123456789\nSecond line\n',
+    );
+  }
+  final srt = await File('${dir.path}/test.srt').writeAsString(subs.toString());
+  player = await YlPlayerController.create(
+    enableTextSubtitles: !mode.startsWith("plain"),
+    options: const YlPlayerOptions(audioPolicy: YlAudioPolicy.appManaged),
+  );
+  runApp(
+    MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: ColoredBox(
+        color: Colors.black,
+        child: Center(
+          child: ValueListenableBuilder<int>(
+            valueListenable: view,
+            builder: (context, n, _) => n == 0
+                ? const SizedBox.shrink()
+                : FractionallySizedBox(
+                    widthFactor: n == 3 ? 0.65 : 1,
+                    heightFactor: 0.50,
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        YlPlayerView(
+                          controller: player,
+                          key: ValueKey(n == 3 ? 2 : n),
+                        ),
+                        const Center(
+                          child: Align(
+                            alignment: Alignment(-.8, .05),
+                            child: SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: ColoredBox(color: Color(0xff00ff00)),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+          ),
+        ),
+      ),
+    ),
+  );
+  await WidgetsBinding.instance.endOfFrame;
+  await player.setVolume(0);
+  try {
+    final session = await player.load(YlFileSource(f.path));
+    await session.ready.timeout(const Duration(seconds: 10));
+    final onFirst = mode == 'sync';
+    final plain = mode.startsWith('plain');
+    if (!plain) {
+      await session.replaceExternalSubtitles([
+        YlExternalSubtitle(
+          id: 's',
+          source: YlFileSource(srt.path),
+          format: YlSubtitleFormat.srt,
+        ),
+      ]);
+      if (onFirst) await session.selectSubtitleTrack('s');
+    }
+    player.addListener(() {
+      updates++;
+      if (mode == 'sync')
+        ticks.add([clock.elapsedMilliseconds, pos, cue.isEmpty ? 0 : 1]);
+    });
+    await session.play();
+    await session.firstFrame.timeout(const Duration(seconds: 8));
+    clock.reset();
+    log({
+      'case': mode,
+      'decoder': player.state.decoderIdentity,
+      'native': player.nativeVideoSurface != null,
+    });
+    if (mode == 'sync') {
+      await pixels();
+    } else {
+      await meter(false);
+    }
+    log({'done': true});
+  } catch (e) {
+    log({
+      'error': e.runtimeType.toString(),
+      'failure': player.state.failure?.code,
+    });
+  } finally {
+    await player.dispose();
+    await dir.delete(recursive: true);
+  }
+}

@@ -6,6 +6,26 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class YlSubtitleTimingTest {
+    @Test fun crossingDuringMetricCollectionGetsOneImmediateResample() {
+        for ((target, published, observed) in listOf(
+            Triple(11_600L, 11_598L, 11_608L),
+            Triple(14_800L, 14_793L, 14_803L),
+        )) {
+            val timing = YlSubtitleTiming(target, false)
+            assertEquals(250L, timing.delayMs(observed, 1f, false, published))
+            assertEquals(1L, timing.delayMs(observed, 1f, true, published))
+            // A clamped timeline must not turn one stale publication into a tight loop.
+            assertEquals(50L, timing.delayMs(observed, 1f, true, published))
+            assertEquals(50L, timing.delayMs(observed, 1f, true, target))
+        }
+    }
+
+    @Test fun fixedCadenceNeedsNoExtraClockRead() {
+        assertEquals(250L, YlSubtitleTiming(null, false).fixedDelayMs)
+        assertEquals(50L, YlSubtitleTiming(null, true).fixedDelayMs)
+        assertEquals(null, YlSubtitleTiming(900, false).fixedDelayMs)
+    }
+
     @Test fun samplesAtMediaBoundaryWithoutBusyPolling() {
         val timing = YlSubtitleTiming(1100, false)
         assertEquals(250L, timing.delayMs(100, 1f, true))

@@ -1,0 +1,15 @@
+--- a/Edge.dart.template
++++ b/Edge.dart.template
+@@ -44,10 +44,10 @@
+
+ Future<void> pixels() async {
+-  while (clock.elapsedMilliseconds < 15400) {
++  await wait(4800);
++  while (clock.elapsedMilliseconds < 5560) {
+     final mark = await channel.invokeListMethod<int>('mark', false);
+     log({
+       'frame': [mark![0], ...mark.skip(9)],
+     });
+-    await wait(9);
+   }
+ }

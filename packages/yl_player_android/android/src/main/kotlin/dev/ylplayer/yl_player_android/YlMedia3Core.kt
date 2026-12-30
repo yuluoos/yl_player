@@ -377,9 +377,11 @@ internal class YlMedia3Core(
         advancePositionTick()
     }
 
-    private fun positionDelayMs(): Long {
+    private fun positionDelayMs(publishedPositionMs: Long? = null): Long {
         val hint = subtitleTiming ?: return configuration.positionEventIntervalMs
-        return hint.delayMs(exoPlayer.currentPosition, exoPlayer.playbackParameters.speed, exoPlayer.isPlaying)
+        hint.fixedDelayMs?.let { return it }
+        return hint.delayMs(exoPlayer.currentPosition, exoPlayer.playbackParameters.speed,
+            exoPlayer.isPlaying, publishedPositionMs)
     }
 
     // A late hint or a speed change can advance the pending sample, never
@@ -414,8 +416,8 @@ internal class YlMedia3Core(
                     loading = exoPlayer.isLoading,
                     videoBitrate = selectedVideoBitrate,
                 ))
-                emitPositionDelta()
-                val delay = positionDelayMs()
+                val publishedPositionMs = emitPositionDelta()
+                val delay = positionDelayMs(publishedPositionMs)
                 nextPositionTickMs = SystemClock.uptimeMillis() + delay
                 handler.postDelayed(this, delay)
             }
@@ -1890,11 +1892,12 @@ internal class YlMedia3Core(
         return videoGeometry.takeIf { coverage.contains(positionUs) }
     }
 
-    private fun emitPositionDelta() {
-        if (disposed || stopped || resetting) return
+    private fun emitPositionDelta(): Long? {
+        if (disposed || stopped || resetting) return null
         val timeline = timeline()
         if (visibleVideoGeometry() != publishedVideoGeometry) emitState()
         emit(YlEngineEvent.Tick(timeline, metrics(timeline)))
+        return timeline.positionMs
     }
     private fun mediaClockPositionMs(): Long? {
         if (!active || !hasBeenReady || exoPlayer.currentTimeline.isEmpty) return null

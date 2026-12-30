@@ -1,0 +1,42 @@
+{
+  "base": "eb48c2b91c35987321bd6ed11ff8e979a1abab53",
+  "device": "Pixel 6 Pro / Android 16 API 36, portrait 1440x3120",
+  "mode": "arm64 Release, debug signing, offline local clear fixture",
+  "input": "a4ca761a7fee87465bf2b59127bd8c430010a960e82b9fea57e4afaa270bb279",
+  "apk": {
+    "old": "8c8bc8f164cdfd1bacec6a113b21e1695ffcb4237bafb6817ea426a207e9a42a",
+    "fixed": "491a524aca1f732e2c8808933435d3387b48a4c0a3baf1f5296601e9b0920b4c",
+    "edge": "8ee78467cb4106961a888899378d7ea667fc597eaa41ba9828b4faecfb917f90",
+    "dense": "2ce8e8b7895803f375bc9c61109f183be09313075219d50e5ecdb32015544203"
+  },
+  "firstTiming": "c14b5db7aa2569144ec7c4a46eae233ddad6359d541e27a999164840f504f27c",
+  "finalFiles": {
+    "packages/yl_player/lib/src/player_controller.dart": "292d21ca6d499aa9cf4154f0b89558b80a90cba02d5c07fc252f5adf82ac65d3",
+    "packages/yl_player/lib/src/subtitles/text_subtitle_runtime.dart": "e0a541d7142f6d56ad1167943cf6ee0076869ceedd66afd6a675a1146dd7285a",
+    "packages/yl_player/test/android_subtitle_timing_test.dart": "4ad43475631c67ade3be93993e94f080811f5b5624c8ae48342727ff31d05643",
+    "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlSubtitleTimingTest.kt": "ad7f90899dd77bbf55f99420d345bdaf069c930aec91cad4566eb479acc51a99",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlSubtitleTiming.kt": "39b4557ad16aa4b44ff3d8823b0c5dba093223b8cd87094fb06d64646c29bd3e",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3Core.kt": "d80fccad88c2d0ce44f6c36d0ed07ec5c7c9e7262244d0c39567944e68058d5a"
+  },
+  "evidence": {
+    "Activity.kt.template": "3311a3687c6c839dbf43301c3783b9d5cf73290573a530a34bea9f7400fed92c",
+    "Edge.dart.template": "8094bf82b40056c9a0bcd53e4b6558b3f204d0a778b5b683ccd6444899e259ba",
+    "Pq.dart.template": "476ab0d0a84e2414775b10674839bbf440a99977e48ef01a0678aab21b4a5cbe",
+    "dense-edges.json.gz": "b9cecdd76894d913abbb3ccda05b71f58c3c0a8f3c8043e31f8319367f78f022",
+    "dense-sync.json.gz": "25a463135704cbe40f320667c9b0a49d416644f0e9f3f35a50556a4aad7f6f12",
+    "dense.diff": "3bfeaa4949a0331fa3319189eaddb3311223f4dc2c6705a59cc7864a0c50728e",
+    "edge-cost.json.gz": "b603cff101212ee7598ccc2c3dfc38b9bd03c024fd17dce4d13c96771a29aa05",
+    "edge-edges.json.gz": "c0f81ff0c5cccc6d1b88fffeab11063ae9e2467c20676cf26545cabbc694ec77",
+    "edge-sync.json.gz": "d48137eb8bf4f3fa7f0feb57a9fff224e9da936166649194d3df2a7367edaf5d",
+    "first.diff": "d723757962e8936118fb04c5ebca820601013bc23fad2db824c856f6bed0f69a",
+    "fixed-edges.json.gz": "c06cfdce233cafca626142b88c43cfc67845a6521fe2fc806b08458b4d68b6c2",
+    "fixed-idle.json.gz": "f1e126ab423f6bb762227c6fe47e298ce3909768f491daa9eba4fed2d437306f",
+    "fixed-sync.json.gz": "ce2dc6ab075a7ba78294b5b61f6a1e50bbcce8528e4e5a81c860d1a1c4efd172",
+    "jitter.diff": "b0bfa61bb41519f30814d4588d0dd539cfed3ea8d7838e41b086484edc54e405",
+    "observer.diff": "070b2f4dc3732dba4400d5185237752260a6a9beece34ba35e62bf056f440267",
+    "old-edges.json.gz": "48bfe66dbb7498a4a299a8ed6216145157d06692c4169fb5866a9e649d2cf728",
+    "old-idle.json.gz": "7f77e158eb82262c2a8f04ef9ad56c5e1e606c4ecc3c20bc259f60d475e723f5",
+    "old-sync.json.gz": "474721deec05bfaee6541bdf89c6a97ef8b90ddafd9f36dffb9c3bf47081f618",
+    "verify.py": "310f918292ca196c25377dba14abd2e3daccdae88a234de8ec21fea9f38527a2"
+  }
+}

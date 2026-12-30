@@ -1,0 +1,33 @@
+--- a/YlMedia3Core.kt
++++ b/YlMedia3Core.kt
+@@ -368,11 +368,14 @@
+         }
+     }
+
++    private var tracedBoundary: Long? = null
++    private var tracedPosition = 0L
+     private var subtitleTiming: YlSubtitleTiming? = null
+     private var nextPositionTickMs = Long.MAX_VALUE
+
+     fun hintSubtitleTiming(boundaryMs: Long?, continuous: Boolean) {
+         if (disposed || stopped || configuration.positionEventIntervalMs != 50L) return
++        tracedBoundary = boundaryMs
+         subtitleTiming = YlSubtitleTiming(boundaryMs, continuous)
+         advancePositionTick()
+     }
+@@ -418,6 +421,7 @@
+                 ))
+                 val publishedPositionMs = emitPositionDelta()
+                 val delay = positionDelayMs(publishedPositionMs)
++                tracedBoundary?.let { android.util.Log.i("YL_EDGE", "$it,$tracedPosition,${exoPlayer.currentPosition},$delay") }
+                 nextPositionTickMs = SystemClock.uptimeMillis() + delay
+                 handler.postDelayed(this, delay)
+             }
+@@ -1896,6 +1900,7 @@
+         if (disposed || stopped || resetting) return null
+         val timeline = timeline()
+         if (visibleVideoGeometry() != publishedVideoGeometry) emitState()
++        tracedPosition = timeline.positionMs
+         emit(YlEngineEvent.Tick(timeline, metrics(timeline)))
+         return timeline.positionMs
+     }
