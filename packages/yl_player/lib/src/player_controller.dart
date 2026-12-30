@@ -305,7 +305,7 @@ final class YlPlayerController implements Listenable {
     final position = timeline.position + lead;
     final margin = surface!.subtitleReplacementMargin;
     if (margin <= Duration.zero ||
-        margin > const Duration(milliseconds: 10) ||
+        margin > const Duration(milliseconds: 20) ||
         buffered < lead + margin) {
       return (position: position, lead: lead, margin: Duration.zero);
     }
@@ -368,7 +368,7 @@ final class YlPlayerController implements Listenable {
   }
 
   YlSubtitleTimingPlatformPlayer? _subtitleTiming;
-  (YlPlaybackSessionId, Duration?, bool)? _lastTiming;
+  (YlPlaybackSessionId, Duration?, bool, Duration?)? _lastTiming;
 
   void _updateSubtitlePosition() {
     final runtime = _textSubtitles;
@@ -398,18 +398,28 @@ final class YlPlayerController implements Listenable {
             ? null
             : next - lead - (replacement ? margin : Duration.zero),
         continuous: hint.continuous,
-      ));
+      ), presentation: replacement ? next : null);
     }
   }
 
-  void _hintSubtitleTiming(({Duration? next, bool continuous}) hint) {
+  void _hintSubtitleTiming(
+    ({Duration? next, bool continuous}) hint, {
+    Duration? presentation,
+  }) {
     final timing = _subtitleTiming;
     final id = state.sessionId;
     if (timing == null || id == null) return;
-    final key = (id, hint.next, hint.continuous);
+    final key = (id, hint.next, hint.continuous, presentation);
     if (_lastTiming == key) return;
     _lastTiming = key;
-    timing.hintSubtitleTiming(id, hint.next, continuous: hint.continuous);
+    final sample = hint.next;
+    if (timing is YlSubtitleReplacementPlatformPlayer &&
+        sample != null &&
+        presentation != null) {
+      timing.hintSubtitleReplacement(id, sample, presentation);
+    } else {
+      timing.hintSubtitleTiming(id, sample, continuous: hint.continuous);
+    }
   }
 
   void _publishSubtitles() {

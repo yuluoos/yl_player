@@ -60,6 +60,27 @@ class _HdrBackend extends _Backend
   }
 }
 
+class _RefreshBackend extends _HdrBackend
+    implements YlSubtitleReplacementPlatformPlayer {
+  _RefreshBackend() {
+    nativeVideoSurface = const YlNativeVideoSurface(
+      viewType: 'test',
+      platform: TargetPlatform.android,
+      subtitlePresentationLead: Duration(milliseconds: 60),
+      subtitleReplacementMargin: Duration(milliseconds: 20),
+    );
+  }
+  final swaps = <(YlPlaybackSessionId, Duration, Duration)>[];
+  @override
+  void hintSubtitleReplacement(
+    YlPlaybackSessionId id,
+    Duration sample,
+    Duration presentation,
+  ) {
+    swaps.add((id, sample, presentation));
+  }
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   late Directory dir;
@@ -80,6 +101,50 @@ void main() {
   tearDown(() async {
     await dir.delete(recursive: true);
   });
+
+  test(
+    'HDR refresh hint sends separate sampling and presentation times',
+    () async {
+      final file = await File('${dir.path}/refresh.srt').writeAsString(
+        '1\n00:00:01,000 --> 00:00:01,240\nfirst\n\n'
+        '2\n00:00:01,240 --> 00:00:01,480\nsecond\n',
+      );
+      final backend = _RefreshBackend();
+      final player = await YlPlayerController.create(
+        platform: FakePlayerPlatform(backend),
+        enableTextSubtitles: true,
+      );
+      addTearDown(player.dispose);
+      const id = YlPlaybackSessionId('refresh');
+      final pending = player.load(const YlFileSource('/pq.mp4'));
+      backend.commit(id);
+      final session = await pending;
+      backend.publish(800, YlPlaybackStatus.playing);
+      await session.replaceExternalSubtitles([
+        YlExternalSubtitle(
+          id: 's',
+          source: YlFileSource(file.path),
+          format: YlSubtitleFormat.srt,
+        ),
+      ]);
+      await session.selectSubtitleTrack('s');
+      backend.emitFirstFrame(id);
+      backend.publish(940, YlPlaybackStatus.playing);
+      expect(backend.swaps, [(id, ms(1160), ms(1240))]);
+      backend.publish(950, YlPlaybackStatus.playing);
+      expect(backend.swaps, hasLength(1));
+      // Buffering cancels the handoff. User offsets shift both deadlines.
+      backend.publish(950, YlPlaybackStatus.buffering);
+      expect(backend.hints.last, (id, ms(1000), false));
+      backend.publish(1090, YlPlaybackStatus.playing);
+      await session.setSubtitleOffset(ms(20));
+      expect(backend.swaps.last, (id, ms(1180), ms(1260)));
+      backend.publish(1180, YlPlaybackStatus.playing);
+      expect(player.textSubtitleCues.single.text.toPlainText(), 'second');
+      expect(backend.hints.last, (id, ms(1440), false));
+      expect(player.state.timeline.position, ms(1180));
+    },
+  );
 
   test(
     'HDR adjacent text swaps on the early tick without moving its clear',

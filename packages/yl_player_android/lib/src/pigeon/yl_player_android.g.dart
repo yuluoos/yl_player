@@ -3870,6 +3870,24 @@ class AndroidPlayerHostApi {
     ;
   }
 
+  Future<void> hintSubtitleReplacement(String sessionId, int sampleMs, int presentationMs) async {
+    final pigeonVar_channelName = 'dev.flutter.pigeon.yl_player_android.AndroidPlayerHostApi.hintSubtitleReplacement$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[sessionId, sampleMs, presentationMs]);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+
+    _extractReplyValueOrThrow(
+        pigeonVar_replyList,
+        pigeonVar_channelName,
+        isNullValid: true,
+    )
+    ;
+  }
+
   Future<void> setVolume(double volume) async {
     final pigeonVar_channelName = 'dev.flutter.pigeon.yl_player_android.AndroidPlayerHostApi.setVolume$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(

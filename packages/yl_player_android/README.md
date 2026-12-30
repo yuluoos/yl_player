@@ -16,7 +16,12 @@ Pixel 6 Pro on Android 16 build CP1A.260405.005 (15001963) can also use
 this SurfaceView for local clear, unrotated PQ HEVC files decoded by
 `c2.exynos.hevc.decoder`. The player checks the firmware, format and
 decoder at session activation. This path keeps tunneling off. Switching to
-an ordinary SDR file restores texture output.
+an ordinary SDR file restores texture output. At normal speed, adjacent
+static text cues can provide separate sample and presentation times through
+the optional `hintSubtitleReplacement` channel. A short history of Media3
+release timestamps guides the 25 fps path. Each hint can defer one tick by
+at most 34 ms. The renderer can wake the tick sooner, and the player always
+uses the sampled media position to select text.
 
 On these legacy TVs, clear non-DASH E-AC-3 audio can use the existing FFmpeg
 codec through a bounded Media3 audio renderer when the system renderer does

@@ -985,11 +985,13 @@ internal class YlSessionCoordinator(
         job.start()
         return try { job.await() } finally { liveModeCommands -= job }
     }
-    override fun hintSubtitleTiming(sessionId: String, boundaryMs: Long?, continuous: Boolean) {
+    override fun hintSubtitleTiming(sessionId: String, boundaryMs: Long?, continuous: Boolean, replacementMs: Long?) {
         if (closed || stopping || options.positionUpdateIntervalMs != 50L) return
         val session = active?.takeIf { it.sessionId == sessionId } ?: return
         if (boundaryMs != null && boundaryMs !in 0L..1_209_600_000L) return
-        session.engine.hintSubtitleTiming(boundaryMs, continuous)
+        if (replacementMs != null && (continuous || boundaryMs == null ||
+            replacementMs !in (boundaryMs + 1)..minOf(1_209_600_000L, boundaryMs + 80))) return
+        session.engine.hintSubtitleTiming(boundaryMs, continuous, replacementMs)
     }
 
     override fun setVolume(volume: Double) {

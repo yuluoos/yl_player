@@ -197,10 +197,10 @@ internal class YlMedia3Engine(
     override suspend fun setVideoConstraints(constraints: AndroidVideoConstraintsMessage) = onWorker { requireCore().setVideoConstraints(constraints) }
     override suspend fun setLivePlaybackMode(mode: AndroidLivePlaybackMode, requestId: Long) =
         onWorker { requireCore().setLivePlaybackMode(mode, requestId) }
-    override fun hintSubtitleTiming(boundaryMs: Long?, continuous: Boolean) {
+    override fun hintSubtitleTiming(boundaryMs: Long?, continuous: Boolean, replacementMs: Long?) {
         if (closed) return
         main.launch {
-            onWorker { core?.hintSubtitleTiming(boundaryMs, continuous) }
+            onWorker { core?.hintSubtitleTiming(boundaryMs, continuous, replacementMs) }
         }
     }
     override suspend fun setVolume(volume: Double) = onWorker { requireCore().setVolume(volume) }

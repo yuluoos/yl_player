@@ -57,6 +57,12 @@ final class PigeonAndroidPlayerTransport implements AndroidPlayerTransport {
   Future<void> hintSubtitleTiming(String id, int? nextMs, bool continuous) =>
       _api.hintSubtitleTiming(id, nextMs, continuous);
 
+  Future<void> hintSubtitleReplacement(
+    String id,
+    int sampleMs,
+    int presentationMs,
+  ) => _api.hintSubtitleReplacement(id, sampleMs, presentationMs);
+
   @override
   Future<void> attach() => _invoke(() => _api.attach());
   @override

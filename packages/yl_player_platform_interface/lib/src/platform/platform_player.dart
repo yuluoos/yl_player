@@ -65,6 +65,18 @@ abstract interface class YlSubtitleTimingPlatformPlayer {
   });
 }
 
+/// Optional refinement for a direct swap between two static text cues.
+/// Both times are media times. The backend may align the position sample
+/// to the video frame at [presentation], without moving the media clock.
+abstract interface class YlSubtitleReplacementPlatformPlayer
+    implements YlSubtitleTimingPlatformPlayer {
+  void hintSubtitleReplacement(
+    YlPlaybackSessionId sessionId,
+    Duration sample,
+    Duration presentation,
+  );
+}
+
 /// Optional subtitle SPI. Each method requires its matching capability.
 /// Success acknowledges a committed command, not first subtitle presentation.
 /// Implementations own resource cancellation and same-session command ordering.

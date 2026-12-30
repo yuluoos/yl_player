@@ -1,0 +1,43 @@
+{
+  "baseline": "5542d9ee",
+  "sources": {
+    "packages/yl_player/lib/src/player_controller.dart": "eb043e83ed74b017cf32e338a3ad1ac932ecd1927794ee63a45000035bb00eaf",
+    "packages/yl_player/test/android_subtitle_timing_test.dart": "485fee2e1868ece19d891af11d53d7d230e621826ef7d3e84b25cfee07891b1a",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlManagedAndroidEngine.kt": "174ee3468e6c82f8e482bc84489df65acd3871157ec597d567410f4fa4467b14",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3Core.kt": "17c9cbc2abe7a6697c329296405d54280882e17b8888738d254f3756b4b9d4bb",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3Engine.kt": "16ad0d1e6209b17da73708ee800d4421410c2faf63d0de1443dc53cb00a7f798",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlPigeonPlayerHost.kt": "cb3d374e6d78b2d19052c0f3df4fbff9afc1b486e441d1eb9f4c13be52a3150f",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlSessionCoordinator.kt": "924e5274d6f953f88de2695ed06a59eb263742edbeecb7798b1f5dbe01c139ec",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlSessionModels.kt": "378699c837b56d92b0f51377b3319ad3e6b322b249aeaef6994a26eb6c3079df",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlSubtitleFrameClock.kt": "76f9ded4fe53abb40c077a3eff290df3c2c1326537abc95c65672d1eb92768a9",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/pigeon/YlPlayerAndroid.g.kt": "e3af845d8b9fd188cd5cb8721dbc93520c8543aa5dc1930dad489791333ab631",
+    "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlSessionCoordinatorTest.kt": "a69872dc8df7dd3cad44c48804c5261ce3523431803b71c3f5ad590dc47bbaad",
+    "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlSubtitleFrameClockTest.kt": "6635e11d364362dbc862e169c80b03b0071385f766166a980ce276d8e514bcf6",
+    "packages/yl_player_android/lib/src/android_player.dart": "75be37009e94b9cec590eed689adb927866ed0b9a71510b6a1e276b1ce80e217",
+    "packages/yl_player_android/lib/src/android_transport.dart": "2b884e420805e4a6f5d3f062caa71d10309b122449be766e5d7866c3e453636c",
+    "packages/yl_player_android/lib/src/pigeon/yl_player_android.g.dart": "2aae1280cdccc3f0922cdf7e97047610dd379bbd3260ca27869d57b4cce2d342",
+    "packages/yl_player_android/pigeons/yl_player_android.dart": "16bca810b5829d4c094c4e0d6c4bbb36f97310938fa4ab692fddf8e29f82f660",
+    "packages/yl_player_platform_interface/lib/src/platform/platform_player.dart": "f3b743e272b3f0be52c689c112b20c748aa54ab8e4febf9d6475eafb3073db48"
+  },
+  "sample": "a4ca761a7fee87465bf2b59127bd8c430010a960e82b9fea57e4afaa270bb279",
+  "observations": {
+    "phase": "3cf9dd0c249edd7747864582fdbe6ea2603e973c76fd8dead3d7567973115f85",
+    "clock": "a744b79da812beb4ac3eb93b66fe1ee95e4f372004e8ed3f5384eb3750766d54",
+    "aligned": "181913d07e2d77be75ad79b97084a72bbf1b5d89a0baccb5ef459addd5df65c5",
+    "bounded": "2d4c00255ccb208432307d920b3d8ce140d09c81ce0ca100606406a759e4b0b6",
+    "confirm": "2a1d409e5c0ba11b7fccb1e1deddf3c7c93bd16c4f2251a48603a5410b68b65f",
+    "snapshot": "b14ad451a244c8e80e48f798bdc01b778d181b7d03621e3f52b86a1153704ae8",
+    "transition": "7296ea326a698aa82ae1fa1ecf637fac3d380bf774d36c543e0d1a6524626e44",
+    "ceiling": "4b520d28c57ad754bfb54c2e5dca93dbc831795cf8694795be8c94a18fb73f5c"
+  },
+  "apks": {
+    "phase": "f8f75eca3e27f007be2b01d6b1c32334510b879375b5e67c6b2581ab6c7c6b2d",
+    "clock": "803f875bc49758bf03c14628e4d2b4a6c7460b90774431edf1ca74326511dc8e",
+    "aligned": "744f55a73792e90f68c956ef9ed93f6f099a641c10f4b57f4c913ccf0a10a648",
+    "bounded": "c74eff60dd9060674557e719ca975f4dc1df88a4da07ef9fabea0c9c2a4e8702",
+    "confirm": "da8c48b4861e2caf10f4420c28501112958d0f4bff4cd81263d0f44c73b29a1f",
+    "snapshot": "d6ccbe83d84f7ca1428e0113d473caf6dab10f23708996a02a9d99c7b1d641b1",
+    "transition": "6c056733affbdb6c135d22b3cbd812b0521ce9aed9217d2b862181d30af5e95b",
+    "ceiling": "4d8f4d9ee74ac2360afde1e3d3e7ada2573840095dff32fbdb02c3c277a12918"
+  }
+}

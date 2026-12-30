@@ -23,6 +23,7 @@ import androidx.media3.exoplayer.hls.HlsManifest
 import androidx.media3.exoplayer.hls.HlsMediaSource
 import androidx.media3.exoplayer.source.BehindLiveWindowException
 import androidx.media3.exoplayer.upstream.BandwidthMeter
+import androidx.media3.exoplayer.video.VideoFrameMetadataListener
 import androidx.media3.exoplayer.upstream.DefaultBandwidthMeter
 import dev.ylplayer.yl_player_android.pigeon.*
 import android.view.Surface
@@ -371,8 +372,34 @@ internal class YlMedia3Core(
     private var subtitleTiming: YlSubtitleTiming? = null
     private var nextPositionTickMs = Long.MAX_VALUE
 
-    fun hintSubtitleTiming(boundaryMs: Long?, continuous: Boolean) {
+    private var replacementMs: Long? = null
+    private var heldSample: YlSubtitleTiming? = null
+    private var frameClock: YlSubtitleFrameClock? = null
+    private var metadataListener: VideoFrameMetadataListener? = null
+
+    fun hintSubtitleTiming(boundaryMs: Long?, continuous: Boolean, replacementMs: Long?) {
         if (disposed || stopped || configuration.positionEventIntervalMs != 50L) return
+        heldSample = null
+        this.replacementMs = replacementMs?.takeIf { localHdrView && nativePresentation && requestedPlaybackSpeed == 1f }
+        if (this.replacementMs != null && frameClock == null) {
+            val clock = YlSubtitleFrameClock()
+            val listener = VideoFrameMetadataListener { pts, releaseNs, _, _ ->
+                val ready = clock.frame(pts, releaseNs)
+                if (ready != null) {
+                    // The renderer can announce a picture well before the
+                    // overlay is due. Its callback must respect the lead too.
+                    val delay = YlSubtitleFrameClock.wakeDelayMs(releaseNs, System.nanoTime())
+                    handler.postDelayed({ resumeSubtitleSample(ready) }, delay)
+                }
+            }
+            frameClock = clock
+            metadataListener = listener
+            exoPlayer.setVideoFrameMetadataListener(listener)
+        } else if (this.replacementMs == null) {
+            metadataListener?.let { exoPlayer.clearVideoFrameMetadataListener(it) }
+            frameClock = null
+            metadataListener = null
+        }
         subtitleTiming = YlSubtitleTiming(boundaryMs, continuous)
         advancePositionTick()
     }
@@ -396,9 +423,41 @@ internal class YlMedia3Core(
         handler.postDelayed(positionTicker, delay)
     }
 
+    private fun resumeSubtitleSample(ready: YlSubtitleTiming) {
+        // Renderer and timeout race. Never consume a later cue's sample.
+        if (heldSample !== ready || !active || stopped || disposed) return
+        handler.removeCallbacks(positionTicker)
+        positionTicker.run()
+    }
+
+    private fun replacementDelayMs(positionMs: Long): Long {
+        heldSample = null
+        val hint = subtitleTiming ?: return 0L
+        val target = replacementMs ?: return 0L
+        if (!nativePresentation || requestedPlaybackSpeed != 1f || !exoPlayer.isPlaying) return 0L
+        val remaining = target - positionMs
+        if (remaining !in 40L..80L) return 0L
+        // Consume this deferral even if the media clock stalls. A new hint
+        // is required before we can hold another tick.
+        replacementMs = null
+        val delay = frameClock?.delayMs(target, System.nanoTime(), hint)
+            ?: (remaining - 70L).coerceAtLeast(0L)
+        if (delay > 0) heldSample = hint
+        return delay
+    }
+
     private val positionTicker = object : Runnable {
         override fun run() {
             if (!disposed && active && !stopped) {
+                // Use one media position for both the decision and the tick.
+                // A second clock read after diagnostics can cross the threshold.
+                val sample = if (replacementMs != null) timeline() else null
+                val hold = replacementDelayMs(sample?.positionMs ?: 0L)
+                if (hold > 0L) {
+                    nextPositionTickMs = SystemClock.uptimeMillis() + hold
+                    handler.postDelayed(this, hold)
+                    return
+                }
                 maybeEvaluateHealth()
                 speedDiagnostics.record(YlPlaybackSpeedSample(
                     nowMs = SystemClock.elapsedRealtime(),
@@ -416,7 +475,7 @@ internal class YlMedia3Core(
                     loading = exoPlayer.isLoading,
                     videoBitrate = selectedVideoBitrate,
                 ))
-                val publishedPositionMs = emitPositionDelta()
+                val publishedPositionMs = emitPositionDelta(sample)
                 val delay = positionDelayMs(publishedPositionMs)
                 nextPositionTickMs = SystemClock.uptimeMillis() + delay
                 handler.postDelayed(this, delay)
@@ -1910,9 +1969,9 @@ internal class YlMedia3Core(
         return geometry.takeIf { coverage.contains(positionUs) }
     }
 
-    private fun emitPositionDelta(): Long? {
+    private fun emitPositionDelta(sample: AndroidTimelineMessage?): Long? {
         if (disposed || stopped || resetting) return null
-        val timeline = timeline()
+        val timeline = sample ?: timeline()
         if (visibleVideoGeometry() != publishedVideoGeometry) emitState()
         emit(YlEngineEvent.Tick(timeline, metrics(timeline)))
         return timeline.positionMs

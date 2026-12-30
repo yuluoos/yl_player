@@ -3503,6 +3503,7 @@ interface AndroidPlayerHostApi {
   suspend fun setVideoConstraints(command: AndroidVideoConstraintsCommand)
   suspend fun setLivePlaybackMode(command: AndroidLivePlaybackModeCommand): AndroidLivePlaybackModeReply
   fun hintSubtitleTiming(sessionId: String, boundaryMs: Long?, continuous: Boolean)
+  fun hintSubtitleReplacement(sessionId: String, sampleMs: Long, presentationMs: Long)
   fun setVolume(volume: Double)
   suspend fun stop()
   suspend fun dispose()
@@ -3751,6 +3752,26 @@ interface AndroidPlayerHostApi {
             val continuousArg = args[2] as Boolean
             val wrapped: List<Any?> = try {
               api.hintSubtitleTiming(sessionIdArg, boundaryMsArg, continuousArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              YlPlayerAndroidPigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.yl_player_android.AndroidPlayerHostApi.hintSubtitleReplacement$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val sessionIdArg = args[0] as String
+            val sampleMsArg = args[1] as Long
+            val presentationMsArg = args[2] as Long
+            val wrapped: List<Any?> = try {
+              api.hintSubtitleReplacement(sessionIdArg, sampleMsArg, presentationMsArg)
               listOf(null)
             } catch (exception: Throwable) {
               YlPlayerAndroidPigeonUtils.wrapError(exception)

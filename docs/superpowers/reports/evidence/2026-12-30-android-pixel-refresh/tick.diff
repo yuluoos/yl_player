@@ -1,0 +1,8 @@
+--- a/YlMedia3Core.kt
++++ b/YlMedia3Core.kt
+@@ -477,4 +477,5 @@
+                 ))
+                 val publishedPositionMs = emitPositionDelta(sample)
++                android.util.Log.i("YL_TICK", "$publishedPositionMs,${System.nanoTime()},${System.currentTimeMillis()}")
+                 val delay = positionDelayMs(publishedPositionMs)
+                 nextPositionTickMs = SystemClock.uptimeMillis() + delay

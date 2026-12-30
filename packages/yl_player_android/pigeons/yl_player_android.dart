@@ -421,6 +421,7 @@ abstract class AndroidPlayerHostApi {
     AndroidLivePlaybackModeCommand command,
   );
   void hintSubtitleTiming(String sessionId, int? boundaryMs, bool continuous);
+  void hintSubtitleReplacement(String sessionId, int sampleMs, int presentationMs);
   void setVolume(double volume);
   @async
   void stop();

@@ -1186,7 +1186,11 @@ internal class SessionFixture(dispatcher: CoroutineDispatcher, playerId: Long = 
 }
 internal class FakeSessionEngine : YlPlaybackEngineAdapter {
     val timingHints = mutableListOf<Pair<Long?, Boolean>>()
-    override fun hintSubtitleTiming(boundaryMs: Long?, continuous: Boolean) { timingHints += boundaryMs to continuous }
+    val replacementHints = mutableListOf<Long?>()
+    override fun hintSubtitleTiming(boundaryMs: Long?, continuous: Boolean, replacementMs: Long?) {
+        timingHints += boundaryMs to continuous
+        replacementHints += replacementMs
+    }
     override var presentationIdentity: YlOutputIdentity? = null
     override var needsExclusiveLease = true
     var liveModeAcknowledgement: CompletableDeferred<Unit>? = null

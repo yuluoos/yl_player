@@ -261,11 +261,12 @@ without timing hints retain the 50 ms fallback. Other configured intervals
 are honored. A timing hint carries no subtitle text.
 At normal speed the qualified Pixel 6 Pro local PQ HEVC surface can reserve
 up to 60 ms for overlay composition. For a direct transition between two
-static text cues, it can reserve another 10 ms to reduce late replacements.
-The new cue can appear slightly early. This advances cue lookup and boundary
-sampling only for a selected full subtitle document after the first frame,
-while playing with enough buffered media. The public position and configured
-subtitle offset stay unchanged.
+static text cues, the controller can request a position sample up to 20 ms
+earlier. For 25 fps video the Android backend uses recent Media3 frame release
+times to align this sample with a display refresh. The two layers may still
+present on different refreshes. This only affects a selected full subtitle
+document after the first frame, while playing with enough buffered media.
+The public position and configured subtitle offset stay unchanged.
 Very short cues can still fall between updates, especially at higher speeds.
 No independent timer advances captions while paused or buffering.
 Seek hides text until a post-ACK position snapshot.

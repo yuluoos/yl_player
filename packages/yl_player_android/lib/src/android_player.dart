@@ -20,7 +20,7 @@ final class AndroidPlayer
         YlPlatformDrmSourceAdmission,
         YlPlatformDrmLicenseTransport,
         YlPlatformProtectedVideoSurfaceProvider,
-        YlSubtitleTimingPlatformPlayer,
+        YlSubtitleReplacementPlatformPlayer,
         YlPlatformNativeVideoSurfaceProvider {
   AndroidPlayer._(
     this._transport,
@@ -185,8 +185,8 @@ final class AndroidPlayer
                 viewType: 'yl_player_android/native_video',
                 platform: TargetPlatform.android,
                 subtitlePresentationLead: Duration(milliseconds: 60),
-                // Media3 positions on this route advanced in ~10 ms steps.
-                subtitleReplacementMargin: Duration(milliseconds: 10),
+                // Arm the native sample early enough to wait for the target refresh.
+                subtitleReplacementMargin: Duration(milliseconds: 20),
               );
       }
     }
@@ -243,6 +243,30 @@ final class AndroidPlayer
       if (_drm == null) throw ylDrmException(YlFailureCodes.drmUnsupported);
       _drm!.validate(source);
     }
+  }
+
+  @override
+  void hintSubtitleReplacement(
+    YlPlaybackSessionId sessionId,
+    Duration sample,
+    Duration presentation,
+  ) {
+    final transport = _transport;
+    if (_disposed ||
+        _terminal != null ||
+        state.sessionId != sessionId ||
+        transport is! PigeonAndroidPlayerTransport) {
+      return;
+    }
+    unawaited(
+      transport
+          .hintSubtitleReplacement(
+            sessionId.value,
+            (sample.inMicroseconds + 999) ~/ 1000,
+            (presentation.inMicroseconds + 999) ~/ 1000,
+          )
+          .catchError((Object _) {}),
+    );
   }
 
   @override
