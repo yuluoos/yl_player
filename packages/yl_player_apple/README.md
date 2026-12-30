@@ -221,11 +221,18 @@ background playback.
 While paused with buffered media, a forward buffer target above one
 second can temporarily drop to one second to reduce speculative reads
 that might time out during suspension. During HLS outage recovery or
-a pending video retry, the existing target is preserved. On return
-the player restores the saved target only if it continues with the same
+a pending video retry, the existing target is normally preserved. An
+exception applies to automatic, uncapped playback of a recognized
+two-variant stream with separate audio. If the higher picture is already
+displayed and contiguous media covers six seconds at the current speed,
+prefetch can also shrink while paused. Recovery state is recorded
+separately so this does not suppress adaptive selection on return.
+The player restores the saved target only if it continues with the same
 item and the temporary value is still in place. This avoids starting
 another refill just before replacing an item. AVPlayer may still discard
-loaded ranges and request media again after system suspension, even when it reuses the item.
+loaded ranges and request media again after system suspension, even when
+it reuses the item. A loaded range alone does not prove which variant it
+contains or that it will survive the first frame on return.
 
 If an outage interrupted automatic high-rendition playback, returning
 after a second or more can restart adaptive selection using a fresh
@@ -235,10 +242,11 @@ seeks to the saved position. Outside outage recovery, the same reset
 can avoid backtracking when the pause reaches the configured read timeout
 and lasts at least one second. Both paths require an identified rendition
 pair, speeds above 1x through 1.5x, and position updates at most 250 ms
-apart. If a previously buffered item loses its loaded ranges while paused,
-the same eligible session can still reuse its prepared master for the new
-timeline within the original deadline. An explicit pause or a fixed video
-choice prevents this reset.
+apart. The same speed and update limits apply to the high-buffer
+exception above. If a previously buffered item loses its loaded ranges
+while paused, the same eligible session can still reuse its prepared
+master for the new timeline within the original deadline. An explicit
+pause or a fixed video choice prevents this reset.
 
 On this reset the proxy retires the previous item's local media URLs and
 closes its readers. If the player had selected the higher variant and
@@ -264,13 +272,14 @@ have been requested for the same recognized pair, speed and update
 interval. Before the high picture is displayed, the limit is the larger
 of the configured read window and the normal target scaled by playback
 speed. With the defaults at 1.25x this is 15 media seconds. While high
-is displayed the limit is 12.5 media seconds. These are ceilings on the
-existing refill policy. The read must take under half a second and have
-finished within the last two seconds when the limit takes effect.
+is displayed the limit is the normal unscaled target (10 media seconds).
+These are ceilings on the existing refill policy. The read must take
+under half a second and have finished within the last two seconds when
+the limit takes effect.
 During an intentional gap between requests, the target can remain in
 effect until the playable reserve drops more than one media second
-below it or falls below the unscaled target. This leaves room to start
-the next segment before committing to a full refill.
+below it or falls below six seconds of playback at the current rate.
+This leaves room to start the next segment before a full refill.
 
 When the app goes inactive during this fast refill, the player can
 temporarily lower the target to five seconds of playback if at least
@@ -285,7 +294,7 @@ limit. A recorded video loss, including a high GET that continued on
 a validated suffix, disables the limit for the rest of this loader's
 lifetime. The suffix retry alone does not lower the bitrate ceiling.
 The initial variant preference and the bitrate recovery window are
-unchanged. Completed media responses are never replayed by this proxy.
+unchanged.
 
 Pending seeks, custom request headers, DRM, AirPlay, live streams and
 DASH are excluded. Memory pressure releases the stored item. The player
@@ -301,6 +310,31 @@ If replaying the retained image reveals a delayed decoder failure, the
 original layer can be replaced once before the next fresh frame arrives.
 Losing the active audio output pauses playback even with app-managed
 audio. Reconnecting a device requires an explicit play request.
+
+### Reusing completed high video on a new timeline
+
+The proxy can hand a complete high segment to the next timeline of the
+same player session once. This requires the immutable video opt-in below
+and explicit HTTP freshness. A handoff can avoid an upstream request
+after iOS discards the original item's loaded ranges. It does not change
+the network byte counter or supply a bandwidth observation.
+
+- Only a successful, uninterrupted, full high-video GET that qualified
+  for the existing immutable prefix buffer is eligible. The next request
+  must match its absolute URL and original range and still be eligible
+  for the same high rendition. A hit consumes the entry. The same timeline
+  cannot use it, and unused entries do not survive another replacement.
+- The origin must return a valid HTTP `Date` and a single positive
+  `Cache-Control` lifetime in `max-age`. The proxy accepts `private` or
+  `public` visibility and `immutable`. It rejects unknown directives,
+  `no-store`, `no-cache`, `Vary`, `Set-Cookie`, `Pragma`, nonzero `Age`
+  and transfer encoding.
+  It limits freshness to 120 seconds from the origin date.
+- A session holds at most 16 such high segments in memory (128 KiB each,
+  up to 2 MiB of payload). These keep their original buffer reservations.
+  Expiry, eviction or cancellation releases them. Nothing is written to
+  disk. There is no corresponding replay of audio, other renditions,
+  retries or partial responses.
 
 ## iOS HLS video recovery on immutable origins
 
@@ -345,7 +379,7 @@ the previous item's unfinished high prefix until the matching request
 or the existing deadline. The prefix occupies the single video slot
 during that interval, so a competing read cannot reserve a second
 prefix. Normal rendition switches still release abandoned prefixes.
-The proxy never stores a completed segment for reuse.
+Only explicitly fresh high video is eligible for the one-time handoff above.
 
 If the last reader leaves during the final quarter of an initial high
 video transfer, the proxy can suspend that GET once for up to 125 ms
@@ -419,9 +453,10 @@ Audio suffix retries keep their existing wait.
 The proxy also tracks progress on a validated immutable high video
 suffix while it assembles the response. With at least six seconds of
 high playback reserve, one speculative audio read may yield for up to
-one second, capped by the retry policy. The proxy checks every 50 ms
-and releases audio when reserve falls to five seconds, observations
-expire, video stops progressing for 250 ms or the read ends. Audio
+1.25 seconds, capped by the retry policy and the reserve above five
+seconds. The proxy checks every 50 ms and releases audio when reserve
+falls to five seconds, observations expire, video stops progressing
+for 250 ms or the read ends. Audio
 retries and suffix requests bypass this wait.
 
 For an opted-in immutable audio or video origin, one additional reader can

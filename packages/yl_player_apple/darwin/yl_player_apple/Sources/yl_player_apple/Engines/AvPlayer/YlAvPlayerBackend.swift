@@ -46,6 +46,12 @@ enum YlAvPlayerStatePolicy {
   }
 
   #if os(iOS)
+  static func coversRecoveryWindow(rate: Float, position: Double, ranges: [(Double, Double)]) -> Bool {
+    guard rate > 1, rate <= 1.5 else { return false }
+    let ahead = YlDashAutoRecoveryPolicy.contiguousAhead(position: position, ranges: ranges)
+    return ahead >= YlHlsMediaProxy.videoRecoveryWindow * Double(rate)
+  }
+
   // An app can remain inactive under Control Center or return to the
   // foreground without becoming active immediately. Only coast on the
   // way out, for one second, with a full recovery window in reserve.
@@ -912,6 +918,19 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
   }
 
   #if os(iOS)
+  // A paused item can still start another high GET before iOS freezes
+  // the process. Only trim during recovery with a full window in hand.
+  func hasHighReserve(_ item: AVPlayerItem) -> Bool {
+    guard effectiveConfiguration.bufferMode == "automatic",
+          effectiveConfiguration.maxBufferBytes == nil,
+          automaticHighVideo(size: item.presentationSize),
+          hlsResourceLoader?.openingVideoSize == nil else { return false }
+    return YlAvPlayerStatePolicy.coversRecoveryWindow(rate: desiredRate,
+      position: item.currentTime().seconds, ranges: item.loadedTimeRanges.map {
+        ($0.timeRangeValue.start.seconds, CMTimeRangeGetEnd($0.timeRangeValue).seconds)
+      })
+  }
+
   // After a read timeout AVPlayer can backtrack through several seconds
   // of already played media. An interrupted high rendition can also stay
   // pinned to the fallback after a shorter pause. Seek on a fresh timeline
@@ -953,11 +972,7 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
     return true
   }
 
-  // Keep AVPlayer's existing refill target while recovering from a loss.
-  // Trimming it here can discard the selected high rendition on return.
-  var canLimitBackgroundPrefetch: Bool {
-    hlsResourceLoader?.canPaceHighVideo == true
-  }
+  var recoveringVod: Bool { hlsResourceLoader?.canPaceHighVideo != true }
 
   var reusableVodItem: AVPlayerItem? {
     guard active, !stopped, !disposed, firstFrameSent, currentError == nil,
@@ -1212,14 +1227,12 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
              !slowHighRead, !protectWindow, !recovering, !limitAudio,
              let loader = hlsResourceLoader, loader.isDirectVod,
              loader.refillVideoSize != nil, loader.openingVideoSize == nil {
-            // Before the first high frame, leave at least one read
-            // window of media for a possible slowdown during the switch.
-            let normal = policy.preferredForwardBufferDuration * Double(desiredRate)
-            let limit = displayingHigh ? normal : max(normal, readWindow)
-            // Let a segment restart at the watermark. A full refill
-            // on the same tick can outrun the next speed observation.
+            // A slowdown during the first switch can outlast a smaller
+            // reserve. Keep the whole read window until high is visible.
+            let minimum = policy.preferredForwardBufferDuration
+            let limit = displayingHigh ? minimum : max(minimum * Double(desiredRate), readWindow)
             let coasting = item.preferredForwardBufferDuration == limit &&
-              ahead >= max(policy.preferredForwardBufferDuration, limit - 1)
+              ahead >= max(YlHlsMediaProxy.videoRecoveryWindow * Double(desiredRate), limit - 1)
             if loader.canLimitFastRefill(coasting: coasting) {
               target = min(target, limit)
               let now = ProcessInfo.processInfo.systemUptime

@@ -820,7 +820,7 @@ final class YlDashResourceLoaderTests: XCTestCase {
     let item = AVPlayerItem(url: url)
     let start = Date()
     item.preferredForwardBufferDuration = 10
-    let paused = YlApplePlayerHost.PausedVod(item: item, start: start, limitPrefetch: true)
+    let paused = YlApplePlayerHost.PausedVod(item: item, start: start, recovering: false)
     XCTAssertEqual(paused.lifetime, 1)
     paused.limitPrefetch()
     XCTAssertEqual(item.preferredForwardBufferDuration, 10)
@@ -856,11 +856,22 @@ final class YlDashResourceLoaderTests: XCTestCase {
     }, timeout: 10)
     let item = try XCTUnwrap(fixture.av.currentItem)
     item.preferredForwardBufferDuration = 15
-    let recoveringItem = YlApplePlayerHost.PausedVod(item: item, start: Date(), limitPrefetch: false)
+    let recoveringItem = YlApplePlayerHost.PausedVod(item: item, start: Date(), recovering: true)
     XCTAssertFalse(recoveringItem.needsFreshSelection(at: recoveringItem.start.addingTimeInterval(0.99)))
     XCTAssertTrue(recoveringItem.needsFreshSelection(at: recoveringItem.start.addingTimeInterval(1)))
     recoveringItem.limitPrefetch()
     XCTAssertEqual(item.preferredForwardBufferDuration, 15)
+    let deep = YlApplePlayerHost.PausedVod(item: item, start: Date(), recovering: true, bufferedHigh: true)
+    deep.limitPrefetch()
+    XCTAssertEqual(item.preferredForwardBufferDuration, 1)
+    XCTAssertTrue(deep.needsFreshSelection(at: deep.start.addingTimeInterval(12)))
+    deep.restorePrefetch()
+    XCTAssertEqual(item.preferredForwardBufferDuration, 15)
+    deep.limitPrefetch()
+    item.preferredForwardBufferDuration = 6
+    deep.restorePrefetch()
+    XCTAssertEqual(item.preferredForwardBufferDuration, 6)
+    item.preferredForwardBufferDuration = 15
     fixture.host.suspend(briefBackground: true)
     XCTAssertEqual(item.preferredForwardBufferDuration, 1)
     XCTAssertEqual(fixture.av.rate, 0)
@@ -880,7 +891,7 @@ final class YlDashResourceLoaderTests: XCTestCase {
     fixture.host.suspend(briefBackground: true)
     XCTAssertTrue(fixture.av.currentItem === item)
     let start = Date()
-    let paused = YlApplePlayerHost.PausedVod(item: item, start: start, limitPrefetch: true)
+    let paused = YlApplePlayerHost.PausedVod(item: item, start: start, recovering: false)
     XCTAssertEqual(paused.lifetime, 120)
     XCTAssertFalse(paused.needsFreshSelection(at: start.addingTimeInterval(30)))
     XCTAssertTrue(paused.canReuseSession(item, at: start.addingTimeInterval(119)))
@@ -1614,6 +1625,93 @@ final class YlDashResourceLoaderTests: XCTestCase {
     XCTAssertFalse(proxy.canLimitFastRefill(at: ProcessInfo.processInfo.systemUptime + 3))
   }
 
+  func testVodHighReplayNeedsExplicitFreshness() throws {
+    let url = URL(string: "https://example.test/high.m4s")!
+    let stamp = "Sun, 06 Nov 1994 08:49:37 GMT"
+    let sent = Date(timeIntervalSince1970: 784111777)
+    func expiry(_ policy: String, age: Double = 1, extra: [String: String] = [:]) -> Date? {
+      let fields = ["Date": stamp, "Cache-Control": policy].merging(extra) { _, new in new }
+      let response = HTTPURLResponse(url: url, statusCode: 200, httpVersion: "HTTP/1.1", headerFields: fields)!
+      return YlHlsMediaProxy.highExpiry(response, now: sent.addingTimeInterval(age))
+    }
+    XCTAssertEqual(expiry("PRIVATE, max-age=15"), sent.addingTimeInterval(15))
+    XCTAssertEqual(expiry("max-age=86400, public, immutable"), sent.addingTimeInterval(120))
+    XCTAssertNil(expiry("max-age=5", age: 5))
+    XCTAssertNil(expiry("max-age=30", age: -1))
+    for policy in ["no-store", "max-age=120, no-store", "no-cache, max-age=15", "max-age=0",
+                   "max-age=30,max-age=5", "max-age=+20", "immutable", "public, private, max-age=1"] {
+      XCTAssertNil(expiry(policy, age: 0), policy)
+    }
+    for field in ["Vary", "Set-Cookie", "Pragma", "Age", "Date", "Transfer-Encoding"] {
+      XCTAssertNil(expiry("max-age=120", extra: [field: "1"]), field)
+    }
+  }
+
+  func testVodHighReplayOnlyOnceOnNextTimeline() async throws {
+    let origin = URL(string: "https://example.test/")!
+    let scope = try YlManagedBufferLedger(maxBytes: 1024 * 1024).makeScope(maxBytes: nil)
+    let format = DateFormatter()
+    format.locale = Locale(identifier: "en_US_POSIX")
+    format.timeZone = TimeZone(secondsFromGMT: 0)
+    format.dateFormat = "EEE, dd MMM yyyy HH:mm:ss 'GMT'"
+    let date = format.string(from: Date())
+    let body = Data(repeating: 0x47, count: 4096)
+    let session = DashLoaderProtocol.configuration { task in
+      let policy = task.request.url?.lastPathComponent == "excluded.m4s" ? "no-store" : "private, max-age=120"
+      task.respond(body, headers: ["Content-Type": "video/mp4", "Content-Length": String(body.count),
+        "Accept-Ranges": "bytes", "Cache-Control": policy, "Date": date])
+    }
+    let proxy = try YlHlsMediaProxy(originURL: origin, headers: [:], configuration: .init(map: [:]),
+      trafficScope: scope, resumeVod: true, immutableVideoOrigins: [origin.absoluteString],
+      sessionFactory: { _, delegate, queue in URLSession(configuration: session, delegate: delegate, delegateQueue: queue) })
+    defer { proxy.cancelAll() }
+    let config = URLSessionConfiguration.ephemeral
+    config.urlCache = nil
+    let client = URLSession(configuration: config)
+    defer { client.invalidateAndCancel() }
+    func read(_ name: String, high: Bool = true) async throws {
+      let url = try proxy.proxyURL(for: origin.appendingPathComponent(name + ".m4s"), highVideo: high)
+      let (data, _) = try await client.data(from: url)
+      XCTAssertEqual(data, body)
+    }
+    try await read("excluded")
+    try await read("clip")
+    try await read("clip")
+    try await read("other")
+    XCTAssertEqual(DashLoaderProtocol.captured.count, 4)
+    XCTAssertEqual(scope.ledger.snapshot.currentBytes, 8192)
+    _ = proxy.retireVodTimeline(pausedFor: 30)
+    try await read("clip")
+    XCTAssertEqual(DashLoaderProtocol.captured.count, 4)
+    XCTAssertEqual(scope.networkBytesReceived, 16384)
+    try await read("excluded")
+    try await read("clip")
+    try await read("other", high: false)
+    XCTAssertEqual(DashLoaderProtocol.captured.count, 7)
+    _ = proxy.retireVodTimeline(pausedFor: 10)
+    _ = proxy.retireVodTimeline(pausedFor: 10)
+    try await read("clip")
+    XCTAssertEqual(DashLoaderProtocol.captured.count, 8)
+    proxy.cancelAll()
+    XCTAssertEqual(scope.ledger.snapshot.currentBytes, 0)
+  }
+
+  func testVodHighResumeRequiresContiguousReserveAtCurrentRate() {
+    func covers(_ ranges: [(Double, Double)], rate: Float = 1.25, position: Double = 10) -> Bool {
+      YlAvPlayerStatePolicy.coversRecoveryWindow(rate: rate, position: position, ranges: ranges)
+    }
+    XCTAssertTrue(covers([(14, 17.5), (9, 14)]))
+    XCTAssertFalse(covers([(9, 17.49)]))
+    XCTAssertFalse(covers([(9, 14), (14.01, 40)]))
+    XCTAssertFalse(covers([(9, 17.5)], rate: 1.5))
+    XCTAssertTrue(covers([(9, 19)], rate: 1.5))
+    XCTAssertFalse(covers([(9, 40)], rate: 1))
+    XCTAssertFalse(covers([(9, 40)], rate: 2))
+    XCTAssertFalse(covers([(9, 40)], position: .nan))
+    XCTAssertFalse(covers([(9, .infinity)]))
+    XCTAssertFalse(covers([]))
+  }
+
   func testVodInactivityOnlyCoastsOnDepartureWithEnoughPlayableTime() {
     func target(_ ahead: Double, age: Double = 0.25, rate: Float = 1.25, limit: Double = 12.5) -> Double {
       YlAvPlayerStatePolicy.leavingForegroundTarget(limit, ahead: ahead, rate: rate, sinceActive: age)
@@ -1955,7 +2053,14 @@ final class YlDashResourceLoaderTests: XCTestCase {
     XCTAssertEqual(delay(4, 0), 1.25)
     XCTAssertEqual(delay(5.9, 0, recovering: false), 0)
     XCTAssertEqual(delay(6, 0, recovering: false), 1)
+    // A progressing suffix can borrow only the part of the extra
+    // position interval that still leaves five seconds of playback.
+    XCTAssertEqual(delay(6.25, 0.125, recovering: false), 1.125)
+    XCTAssertEqual(delay(6.25, 0.251, recovering: false), 0)
     XCTAssertEqual(delay(7, 0, recovering: false), 1.25)
+    XCTAssertEqual(delay(7, 0.6, recovering: false), 0)
+    XCTAssertEqual(YlHlsMediaProxy.audioYield(configuration: .init(map: ["maxRetryDelayMs": 600]),
+      reserve: 7, age: 0, recovering: false), 0.6)
   }
 
   func testVodHighPacingResumesAfterUnansweredVideoRetryAndRenewsOnNextLoss() async throws {

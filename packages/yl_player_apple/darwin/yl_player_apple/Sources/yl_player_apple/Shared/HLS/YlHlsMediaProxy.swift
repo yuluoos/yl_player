@@ -108,6 +108,9 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
     var upstreamError: Error?
     #if os(iOS)
     var streamingPrefix: FragmentPrefix?
+    var highTimeline: String?
+    var highExpiry: Date?
+    var completedHigh: PendingFragment?
     var awaitingReader = false
     var highVideo = false
     var lowVideo = false
@@ -285,6 +288,68 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
     let range: String?
     let high: Bool
   }
+  // A short, private handoff to the next timeline of this loader.
+  // The bytes already have a managed reservation for prefix recovery.
+  // Never promote an unfinished read, a suffix, or a no-store response.
+  private struct BufferedHigh {
+    let key: String
+    let range: String?
+    let fragment: PendingFragment
+    let expiry: Date
+    let timeline: String
+  }
+  private var bufferedHigh: [BufferedHigh] = []
+
+  static func highExpiry(_ response: HTTPURLResponse, now: Date) -> Date? {
+    guard let policy = response.value(forHTTPHeaderField: "Cache-Control"),
+          policy.utf8.count <= 256,
+          response.value(forHTTPHeaderField: "Vary") == nil,
+          response.value(forHTTPHeaderField: "Set-Cookie") == nil,
+          response.value(forHTTPHeaderField: "Pragma") == nil,
+          response.value(forHTTPHeaderField: "Transfer-Encoding") == nil,
+          let date = response.value(forHTTPHeaderField: "Date"), date.utf8.count == 29 else { return nil }
+    // Only an explicit, unambiguous freshness lifetime permits reuse.
+    var lifetime: Int?
+    var visibilitySpecified = false
+    for part in policy.lowercased().split(separator: ",", omittingEmptySubsequences: false) {
+      let field = part.trimmingCharacters(in: .whitespaces)
+      if field == "immutable" { continue }
+      if field == "private" || field == "public" {
+        guard !visibilitySpecified else { return nil }
+        visibilitySpecified = true
+        continue
+      }
+      guard field.hasPrefix("max-age="), lifetime == nil else { return nil }
+      let digits = field.dropFirst(8)
+      guard digits.utf8.allSatisfy({ (48...57).contains($0) }),
+            let seconds = Int(digits), seconds > 0 else { return nil }
+      lifetime = seconds
+    }
+    guard let lifetime, (response.value(forHTTPHeaderField: "Age") ?? "0") == "0" else { return nil }
+    let format = DateFormatter()
+    format.locale = Locale(identifier: "en_US_POSIX")
+    format.timeZone = TimeZone(secondsFromGMT: 0)
+    format.dateFormat = "EEE, dd MMM yyyy HH:mm:ss 'GMT'"
+    guard let sent = format.date(from: date), format.string(from: sent) == date, sent <= now else { return nil }
+    let expiry = sent.addingTimeInterval(Double(min(lifetime, 120)))
+    return expiry > now ? expiry : nil
+  }
+
+  // Called under lock. Bound the retained payload to 16 × 128 KiB
+  // across both generations and release the reservation on eviction.
+  private func retainHigh(_ record: TaskRecord, fragment: PendingFragment, expiry: Date) {
+    let now = Date()
+    guard record.highTimeline == accessToken, expiry > now, !cancelled else { return }
+    bufferedHigh.removeAll { $0.expiry <= now || $0.key == record.resourceKey }
+    if bufferedHigh.count == 16 { bufferedHigh.removeFirst() }
+    bufferedHigh.append(BufferedHigh(key: record.resourceKey, range: record.range,
+      fragment: fragment, expiry: expiry, timeline: accessToken))
+    queue.asyncAfter(deadline: .now() + expiry.timeIntervalSince(now)) { [weak self, weak fragment] in
+      guard let self, let fragment else { return }
+      self.lock.withLock { self.bufferedHigh.removeAll { $0.fragment === fragment } }
+    }
+  }
+
   private var interrupted: [Track: (prefix: FragmentPrefix, deadline: TimeInterval, disposable: Bool)] = [:]
 
   // A reader can leave just after a headerless retry starts sending
@@ -480,6 +545,7 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
          now >= loss, now - loss <= pausedFor {
         retiredTimeout = loss
       }
+      bufferedHigh.removeAll { $0.timeline != accessToken || $0.expiry <= Date() }
       accessToken = UUID().uuidString.lowercased()
       highReserve = nil
       audioReserve = nil
@@ -631,10 +697,12 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
 
   private func audioBudget(at now: TimeInterval, video: TaskRecord) -> TimeInterval {
     if video.fillingHighSuffix {
-      // Protect only a progressing high suffix with deep reserve.
-      // Never hold the audio suffix or its retry behind video.
+      // A reopened suffix includes retry time in the downstream GET.
+      // Give its tail the same extra position update as a slow full GET.
+      // Only a new audio prefetch can wait, never an audio continuation.
       guard let sample = highReserve else { return 0 }
-      return Self.videoYield(configuration: configuration, reserve: sample.seconds, age: now - sample.time)
+      return Self.audioYield(configuration: configuration, reserve: sample.seconds,
+                             age: now - sample.time, recovering: false)
     }
     if let start = video.recoveringHighStarted {
       // Eligibility was checked on admission. Rechecking the age of
@@ -922,6 +990,7 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
       #if os(iOS)
       handoffs.removeAll()
       interrupted.removeAll()
+      bufferedHigh.removeAll()
       #endif
       taskRecords.removeAll()
       connectionTasks.removeAll()
@@ -1099,6 +1168,25 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
       #if os(iOS)
       record.highVideo = fullRead && !audio && !stripped &&
         flags?.contains(URLQueryItem(name: "high", value: "1")) == true
+      if record.highVideo, immutableVideo {
+        record.highTimeline = accessToken
+        if let index = bufferedHigh.firstIndex(where: { $0.key == resourceKey }) {
+          let saved = bufferedHigh.remove(at: index)
+          if saved.timeline != accessToken, saved.range == range, saved.expiry > Date(),
+             interrupted[.video]?.prefix.key != resourceKey {
+            // A hit is neither network traffic nor a speed observation.
+            let fragment = saved.fragment
+            var headers = fragment.headers
+            headers["Cache-Control"] = "no-store"
+            sendHead(status: 200, headers: headers, to: connection) { _ in }
+            connection.send(content: fragment.data, completion: .contentProcessed(
+              retainingPayloadCompletion { [weak self, fragment] _ in
+                withExtendedLifetime(fragment) { self?.close(connection) }
+              }))
+            return true
+          }
+        }
+      }
       record.lowVideo = fullRead && !audio && !stripped && immutableVideo &&
         flags?.contains(URLQueryItem(name: "low", value: "1")) == true
       record.restartingVideo = fullRead && !audio && interruptedVideoKey == resourceKey &&
@@ -1445,6 +1533,7 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
         if configuration.maxRetries > 0,
            let fragment = PendingFragment(response: response, audio: record.alternateAudio,
              scope: trafficScope, immutableHigh: record.highVideo) {
+          let expiry = record.highTimeline == nil ? nil : Self.highExpiry(response, now: Date())
           lock.withLock {
             guard !cancelled, taskRecords[dataTask.taskIdentifier] === record, claimTransfer(record) else { return }
             // During an existing video outage the player may already be
@@ -1455,6 +1544,9 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
                 record.continuingLowVideo = true
                 record.resume = resume
               }
+            }
+            if record.highTimeline != nil, record.attempts == 0 {
+              record.highExpiry = expiry
             }
             record.streamingPrefix = FragmentPrefix(key: record.resourceKey, fragment: fragment,
                                                     resume: resume, range: record.range, high: record.highVideo)
@@ -1584,6 +1676,11 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
         if data.count < fragment.length - fragment.data.count {
           fragment.data.append(data)
         } else {
+          if record.highExpiry != nil, record.attempts == 0,
+             data.count == fragment.length - fragment.data.count {
+            fragment.data.append(data)
+            record.completedHigh = fragment
+          }
           record.streamingPrefix = nil
           releaseTransfer(record)
         }
@@ -1722,6 +1819,13 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
       record.upstreamFinished = true
       record.upstreamError = error
       #if os(iOS)
+      if let fragment = record.completedHigh {
+        record.completedHigh = nil
+        if error == nil, record.delivered == fragment.length, record.httpStatus == 200,
+           record.redirectCount == 0, record.reportedFailure == nil, let expiry = record.highExpiry {
+          retainHigh(record, fragment: fragment, expiry: expiry)
+        }
+      }
       if record.alternateAudio, !record.strippedAtAdmission, error == nil {
         lastAudioEnd = ProcessInfo.processInfo.systemUptime
         // Only count successful full audio GETs, never an init, error

@@ -435,12 +435,15 @@ final class YlApplePlayerHost: ApplePlayerHostApi {
     private let forwardBuffer: TimeInterval
     private let recovering: Bool
 
-    init(item: AVPlayerItem, start: Date, limitPrefetch: Bool) {
+    init(item: AVPlayerItem, start: Date, recovering: Bool, bufferedHigh: Bool = false) {
       self.item = item
       self.start = start
       lifetime = Self.lifetime(for: item)
-      recovering = !limitPrefetch
-      forwardBuffer = limitPrefetch ? item.preferredForwardBufferDuration : 0
+      // Avoid starting a speculative transfer just as iOS freezes the app.
+      // Trimming prefetch must not erase the need to recheck selection if
+      // the high buffer disappears during suspension.
+      self.recovering = recovering
+      forwardBuffer = !recovering || bufferedHigh ? item.preferredForwardBufferDuration : 0
     }
 
     private static func lifetime(for item: AVPlayerItem) -> TimeInterval {
@@ -503,7 +506,8 @@ final class YlApplePlayerHost: ApplePlayerHostApi {
     #if os(iOS)
     if briefBackground, resumePlayback, let playback = coordinator.pauseForBackground() {
       let start = Date()
-      let paused = PausedVod(item: playback.item, start: start, limitPrefetch: playback.limitPrefetch)
+      let paused = PausedVod(item: playback.item, start: start,
+        recovering: playback.recovering, bufferedHigh: playback.bufferedHigh)
       pausedVod = paused
       paused.limitPrefetch()
       DispatchQueue.main.asyncAfter(deadline: .now() + paused.lifetime) { [weak self] in
