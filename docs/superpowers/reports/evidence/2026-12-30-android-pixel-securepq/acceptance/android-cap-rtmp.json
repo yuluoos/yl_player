@@ -1,0 +1,169 @@
+{
+  "schemaVersion": 1,
+  "requirement": "CAP-RTMP",
+  "platform": "android",
+  "sourceHash": "38babaf8fe9a17361b6439e880cb7f1f627ae40fb5334dc516525970139f37e6",
+  "requirementsHash": "5bb5963e63a8330f80c72a7351aee478ecd912b2f85cd4162f5526b4ed99c1d3",
+  "coverage": "full",
+  "outcome": "passed",
+  "checks": [
+    {
+      "id": "classic-avc-optional-aac-and-independent-peer-handshake",
+      "outcome": "passed"
+    },
+    {
+      "id": "business-subscription-playback-selection",
+      "outcome": "passed"
+    },
+    {
+      "id": "timestamp-reset-wrap-and-reconnect",
+      "outcome": "passed"
+    },
+    {
+      "id": "enhanced-and-unsupported-codec-boundaries",
+      "outcome": "passed"
+    },
+    {
+      "id": "interruption-backoff-cancellation-and-stop",
+      "outcome": "passed"
+    },
+    {
+      "id": "sustained-rtmp-tv-and-phone-output-switch",
+      "outcome": "passed"
+    },
+    {
+      "id": "tls-chain-hostname-negative-controls-and-recovery",
+      "outcome": "passed"
+    },
+    {
+      "id": "mitv-public-rtmps-handoff-moving-output-and-reader-close",
+      "outcome": "passed"
+    },
+    {
+      "id": "unified-source-review-f1a686a08fe81acdebb1400e4d1943fd8f11091465b7fa5e47559ffdb4e0611a",
+      "outcome": "passed"
+    },
+    {
+      "id": "unified-source-review-5f3fe12d6d1c8ed704b5e529d98687ceb8df4760caa43b59245d20cae399aee6",
+      "outcome": "passed"
+    },
+    {
+      "id": "unified-source-review-fdc8b75c461c1a72b748c7821c680b6d72292d85bcc46fe299daa90b1d023b1b",
+      "outcome": "passed"
+    },
+    {
+      "id": "unified-source-review-de3846ba3f1b1c045264ff3d2762a43102262a712d5ac9368d67a90b3c5a0e65",
+      "outcome": "passed"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "docs/superpowers/reports/2026-09-26-remaining-05-live-business.md",
+      "sha256": "9165ccfc9455ee788eb66459395ac643197b0bd713b6f611c9c3887714bcac2a"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-11-22-android-mitv-decoder-and-playback-retest.md",
+      "sha256": "ec33dc0258d66ffd7b64e6eae87d7548d3e9a5c40dfa65f2ae50f79ca26b03d9"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-distribution-dns-rtmp/rtmp.json",
+      "sha256": "0810990ebcbdea914eca3e40d6d957f068ac145b9b7d15e5c6b967fb738803a7"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-rtmp-timestamps/results.json",
+      "sha256": "52581b7eac50907bc77294c6691499b53aa5d31030c2cf982b3d89e03d537f3e"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-remaining-sweep/device-scope.json",
+      "sha256": "8a0d1d96959d465e84a3026d46c12a3270e56356a1604616927cb6e31b166bcd"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-remaining-sweep/rtmp-profiles.json",
+      "sha256": "4c47592feec90c3776678a5348b3576afccdbf9ad87b827c3c98fdb3cc6662b7"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-03-android-cph2065/rtmp.json",
+      "sha256": "ce0edfd24428d0ff2d87ea532877f706cd839dbc344830095f4f02570848c297"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-15-android-cph2065/playback.json",
+      "sha256": "9961895b8cf7eb6399dbf8b780544ac757e678280fb78fbd32e0bcb43b7eec4b"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-17-android-rtmp-a2dp.md",
+      "sha256": "a3324bac7a36230f990d14b7cc6f52883dad4edadc3a7278a5a4d2451b696b22"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-17-android-rtmp-route-switch.md",
+      "sha256": "2d4f921bac155cf38912440f986857325f495caa9d33c222360a1e120f042034"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-17-android-rtmps-system.md",
+      "sha256": "0ac445f7195bd5b3c17895a923b5ee185c4624f2ed4bcb01896d8e2c1b4876bb"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-17-android-cph2065/rtmps-system.json",
+      "sha256": "1602b57339dabecd692c2dbad341a74102abfaa8b130863cce1d26ae8b60e4e7"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-17-android-rtmps-recovery.md",
+      "sha256": "87e9c32bd8e39bdf6af6e25c21e9997d53c148e1a755aed1aca667246d6c09ff"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-17-android-cph2065/rtmps-recovery.json",
+      "sha256": "64d8a0c95c29063465f4826ea53462fcd16e7655317e7f06212a7be30af012b1"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-21-android-rtmp-recovery.md",
+      "sha256": "dfa6839eeb6042119ea3be51f0c7ba6f4bf766d02f1dc76f5ca3368b97e9f588"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-22-android-route-abr.md",
+      "sha256": "a78a810e36908a77e133cb70cedee8dceea9440c32b72847e3109385e2bfa2f1"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-22-android-network-recovery.md",
+      "sha256": "5d46ac57d34249eae3e8941acb622b6db95a38f798dc164214912c68ec18a2b6"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-22-android-route-soak.md",
+      "sha256": "49f63766d6db2eb790839e66674a1114e2a917f71b696305d3d1f49a59e32b13"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-24-android-six-groups.md",
+      "sha256": "ecae036e432e0e149772752406c9f087d022a79246e54f8d4f390e4646201c71"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-25-android-mitv-playback.md",
+      "sha256": "0711ff81a0296d798055a0a7c545cb0360c56782a2c6ddd8a439d79dd4226113"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-26-android-mitv-public-rtmps.md",
+      "sha256": "cdb0bce2b7c6f186d6c99718fb937a01d6f52f75b47532474a307448715cd4d2"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-public-rtmps/source-review.json",
+      "sha256": "e342b4aeba40804979e548ff41f109b1247aadf302983c9bbda8bc2effcca906"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-public-rtmps/results.json",
+      "sha256": "2690bcfe0eea0d0874a030ec802f6526bec1e96f9986f404510fc2e2e5713237"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-public-rtmps/observations.jsonl.gz",
+      "sha256": "df95fdccf22cc6896ee848f32e35f0f5b3f1f2b55f6909e5108528fd59244df3"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-26-android-mitv-public-rtmps/platform-support-dev8.md",
+      "sha256": "d8a621d206ac8d2558c68b41909105c42f60bef31732a98aa48bfc0737d8fe42"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-15-android-playback-stability.md",
+      "sha256": "ae987899ced968920ce58b7e09e0642bb58cb87b49bc6a5a35199c2aba61ef52"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-02-android-mitv-remaining-sweep.md",
+      "sha256": "af0af17ee5267e77126dc6970aea09db7e08f9b354306497aa876a28e7f502d5"
+    }
+  ]
+}

@@ -1,0 +1,272 @@
+import 'dart:async';
+import 'package:yl_player/src/drm/license_timing.dart';
+import 'dart:convert';
+import 'dart:io';
+import 'package:flutter/foundation.dart' show debugPrintSynchronously;
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:yl_player/yl_player.dart';
+
+const channel = MethodChannel('yl/decoder-profiles');
+final clock = Stopwatch()..start();
+late YlPlayerController player;
+int get pos => player.state.timeline.position.inMilliseconds;
+Map<String, Object?> failure(YlFailure f) => {
+  'code': f.code,
+  'scope': f.scope.name,
+  'retryable': f.retryable,
+  'category': f.category.name,
+  'id': RegExp(r'^[a-zA-Z0-9._-]{1,128}$').hasMatch(f.diagnosticId)
+      ? f.diagnosticId
+      : null,
+  'redacted': !RegExp(
+    r'127\.0\.0\.1|https?://|proxy\.uat|video_id|tears|license-sentinel|Exception|YLROT|sintel|llama|Authorization|Cookie|Bearer|\.mp[4d]|\.m4s',
+    caseSensitive: false,
+  ).hasMatch('$f ${f.message} ${f.diagnosticId}'),
+};
+void log(Map<String, Object?> v) => debugPrintSynchronously(
+  'YL_WVT=${jsonEncode({'ms': clock.elapsedMilliseconds, ...v})}',
+);
+void check(bool ok, String stage) {
+  if (!ok) throw StateError(stage);
+}
+
+Future<void> until(bool Function() valid, int seconds) async {
+  final limit = clock.elapsedMilliseconds + seconds * 1000;
+  while (!valid()) {
+    if (player.state.failure != null) throw StateError('state failure');
+    check(clock.elapsedMilliseconds < limit, 'progress');
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+  }
+}
+
+void state(String step) {
+  final s = player.state;
+  log({
+    'step': step,
+    'session': s.sessionId?.value,
+    'status': s.status.name,
+    'pos': pos,
+    'protected': player.protectedVideoSurface != null,
+    'decoder': s.decoderIdentity,
+    'mode': s.decoderMode.name,
+    'error': s.failure == null ? null : failure(s.failure!),
+  });
+}
+
+Future<void> main() async {
+  final trace = LicenseTimingTrace();
+  await withLicenseTimingTrace(trace, runTest);
+  for (final row in trace.rows) {
+    log({'timing': row});
+  }
+  log({'incomplete': trace.incomplete, 'omitted': trace.omitted});
+  log({'passed': passed});
+}
+
+bool passed = false;
+
+Future<void> runTest() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  clock.start();
+  final test = (await channel.invokeMethod<String>('case'))!;
+
+  if (!['sync', 'watch'].contains(test)) return;
+  log({'case': test});
+  player = await YlPlayerController.create(
+    enableTextSubtitles: true,
+    options: const YlPlayerOptions(audioPolicy: YlAudioPolicy.appManaged),
+  );
+  runApp(
+    MaterialApp(
+      home: Scaffold(
+        body: Listener(
+          behavior: HitTestBehavior.translucent,
+          onPointerDown: contact,
+          child: SizedBox.expand(
+            key: view,
+            child: YlPlayerView(controller: player),
+          ),
+        ),
+      ),
+    ),
+  );
+  await WidgetsBinding.instance.endOfFrame;
+  await player.setVolume(0);
+  final events = <YlFailure>[];
+  final sub = player.events.listen((e) {
+    if (e is YlPlaybackFailedEvent) {
+      events.add(e.failure);
+      log({'event': failure(e.failure), 'session': e.sessionId.value});
+    }
+  });
+
+  final uri = Uri.parse('http://127.0.0.1:48932/pq.mpd');
+  final endpoint = YlDrmLicenseEndpoint(
+    Uri.https('proxy.uat.widevine.com', '/proxy', {
+      'video_id': 'test content id',
+      'provider': 'widevine_test',
+    }),
+  );
+  try {
+    final source = YlNetworkSource(
+      uri,
+      format: YlMediaFormat.dash,
+      drm: YlWidevineDrm(license: endpoint, encryption: YlDrmEncryption.cenc),
+    );
+    check(!source.toString().contains('YLROT'), 'source redaction');
+    log({'step': 'load'});
+    final session = await player
+        .load(source)
+        .timeout(const Duration(seconds: 25));
+    await session.ready.timeout(const Duration(seconds: 12));
+    await session.play();
+    await session.firstFrame.timeout(const Duration(seconds: 12));
+    await until(() => pos > 1000, 8);
+    state('playing');
+    await exercise(session, test);
+    state('end');
+  } on Object catch (e) {
+    log({
+      'stage': stage,
+      'command': e is YlPlayerException ? failure(e.failure) : null,
+    });
+    state('failed');
+  } finally {
+    await player.stop();
+    await Future<void>.delayed(const Duration(milliseconds: 500));
+    state('stopped');
+    await sub.cancel();
+    await player.dispose();
+    log({'events': events.length});
+    passed = true;
+  }
+}
+
+final view = GlobalKey();
+Rect? label;
+int hits = 0;
+String stage = 'start';
+int get width => player.state.videoGeometry?.encodedSize.width.round() ?? 0;
+const words = ['月亮', '小船', '森林', '山峰'];
+int token(String text) => words.indexWhere((v) => text.trim() == v) + 1;
+void contact(PointerDownEvent e) {
+  final match = label?.inflate(5).contains(e.position) == true;
+  if (match) hits++;
+  log({'contact': match, 'pos': pos});
+}
+
+Future<void> capture(String step) async {
+  stage = step;
+  final s = player.state;
+  final geometry = s.videoGeometry;
+  final box = view.currentContext!.findRenderObject() as RenderBox;
+  final top = box.localToGlobal(Offset.zero);
+  final area = geometry == null
+      ? Rect.zero
+      : Alignment.center.inscribe(
+          applyBoxFit(
+            BoxFit.contain,
+            Size(
+              geometry.displaySize.width * geometry.pixelAspectRatio,
+              geometry.displaySize.height,
+            ),
+            box.size,
+          ).destination,
+          top & box.size,
+        );
+  label = null;
+  int rendered = 0;
+  void visit(Element element) {
+    final w = element.widget;
+    if (w is RichText && token(w.text.toPlainText()) != 0) {
+      final r = element.findRenderObject() as RenderBox;
+      label = r.localToGlobal(Offset.zero) & r.size;
+      rendered = token(w.text.toPlainText());
+    }
+    element.visitChildren(visit);
+  }
+
+  view.currentContext!.visitChildElements(visit);
+  state(step);
+  log({
+    'sample': step,
+    'pos': pos,
+    'width': width,
+    'tracks': [for (final t in s.videoTracks) t.width],
+    'selected': [
+      for (final t in s.videoTracks)
+        if (t.isSelected) t.width,
+    ],
+    'fixed': [
+      for (final t in s.videoTracks)
+        if (t.id == s.videoSelection.fixedTrackId) t.width,
+    ],
+    'automatic': s.videoSelection.isAutomatic,
+    'texture': player.textureId.value != null,
+    'presented': player.isCurrentFramePresented,
+    'cue': [
+      for (final cue in player.textSubtitleCues) token(cue.text.toPlainText()),
+    ],
+    'layout': rendered,
+    'inside':
+        label != null &&
+        !label!.isEmpty &&
+        area.inflate(1).contains(label!.topLeft) &&
+        area.inflate(1).contains(label!.bottomRight),
+    'visible': player.protectedVideoSurface?.supportsSubtitleOverlay == true,
+    'hits': hits,
+  });
+}
+
+Future<void> exercise(YlPlaybackSession session, String test) async {
+  stage = 'pq';
+  final watching = test == 'watch';
+  final starts = watching ? [3000, 7000, 11000] : [3000];
+  final ends = watching ? [7000, 11000, 15000] : [6500];
+  final dir = await Directory.systemTemp.createTemp('caption');
+  String stamp(int t) =>
+      '00:00:${(t ~/ 1000).toString().padLeft(2, "0")},${(t % 1000).toString().padLeft(3, "0")}';
+  final subs = StringBuffer();
+  for (int i = 0; i < starts.length; i++) {
+    subs.writeln(
+      '${i + 1}\n${stamp(starts[i])} --> ${stamp(ends[i])}\n${words[i % words.length]}\n',
+    );
+  }
+  final file = await File('${dir.path}/sub.srt').writeAsString(subs.toString());
+  await session.replaceExternalSubtitles([
+    YlExternalSubtitle(
+      id: 'pq',
+      source: YlFileSource(file.path),
+      format: YlSubtitleFormat.srt,
+    ),
+  ]);
+  await session.selectSubtitleTrack('pq');
+  int last = 0;
+  void observe() {
+    final active = player.textSubtitleCues;
+    final which = active.isEmpty ? 0 : token(active.single.text.toPlainText());
+    if (which == last) return;
+    last = which;
+    final pts = pos;
+    final when = DateTime.now().microsecondsSinceEpoch;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      log({
+        'change': which,
+        'pos': pts,
+        'when': when,
+        'vsync':
+            WidgetsBinding.instance.currentSystemFrameTimeStamp.inMicroseconds,
+      });
+    });
+  }
+
+  player.addListener(observe);
+  for (final ms in watching ? [4600, 8600, 12600, 16400] : [3500]) {
+    await until(() => pos >= ms, 8);
+    await capture('at$ms');
+  }
+  await until(() => pos > (watching ? 18100 : 4600), 6);
+  player.removeListener(observe);
+  await dir.delete(recursive: true);
+}

@@ -14,6 +14,21 @@ python3 -B tool/release_readiness/check.py --require-ready
 python3 -B -m unittest discover -s tool/playback_benchmark -p test_release_readiness.py
 ```
 
+## 2026-12-30 Android CAP-SUB 受保护 HDR 字幕验收
+
+[Pixel 6 Pro 系统呈现和现场观察](../../docs/superpowers/reports/2026-12-30-android-pixel-securepq.md)
+补齐已约定字幕范围的最后一项。首句提前 16.636 ms，两次换句和清除均同次刷新。
+光学延迟另列未测。受保护输出的可选合成时间提示不改变播放进度、用户偏移或安全表面。
+旧适配器无需实现新增接口，继续用原有时钟。
+
+候选 `38babaf8` 保留前一版 Apple 实现，复核了 28 个变化文件与 60 份既有通过记录。
+隔离候选通过 61/102，其中 Android 28/33。余下 CAP-DRM、CAP-DV-MAP、CAP-DV-OUT、
+REG-OS、REG-VIEW 仍缺外部条件。实际工作区源码摘要不同仍会阻塞发布。
+
+```sh
+python3 -B docs/superpowers/reports/evidence/2026-12-30-android-pixel-securepq/inventory.py
+```
+
 ## 2026-12-29 Android CAP-LIVE 系统显示验收
 
 [Pixel 6 Pro 直播延迟](../../docs/superpowers/reports/2026-12-29-android-livelatency.md)

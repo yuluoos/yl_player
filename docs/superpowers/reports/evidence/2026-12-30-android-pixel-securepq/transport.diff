@@ -1,0 +1,11 @@
+--- a/lib/src/drm/license_io.dart
++++ b/lib/src/drm/license_io.dart
+@@ -22,5 +22,7 @@
+     // Own TCP through the TLS handshake. SecureSocket.startConnect in Dart 3.12
+     // cannot cancel a stalled handshake once its TCP task has completed.
+-    final task = await RawSocket.startConnect(uri.host, uri.port);
++    final task = uri.host == 'proxy.uat.widevine.com' && uri.port == 443
++        ? await RawSocket.startConnect(InternetAddress.loopbackIPv4, 48934)
++        : await RawSocket.startConnect(uri.host, uri.port);
+     RawSocket? raw;
+     final cancelled = Completer<void>();

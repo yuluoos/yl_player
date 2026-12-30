@@ -1,0 +1,273 @@
+{
+  "schemaVersion": 1,
+  "platform": "android",
+  "requirement": "CAP-SUB",
+  "coverage": "full",
+  "outcome": "passed",
+  "requirementsHash": "5bb5963e63a8330f80c72a7351aee478ecd912b2f85cd4162f5526b4ed99c1d3",
+  "artifacts": [
+    {
+      "path": "docs/superpowers/reports/2026-09-26-remaining-02-tracks-subtitles.md",
+      "sha256": "1fbd2de3267b07bdf8d09217398c08b7187d868c00fb973976b8086dab2d67f1"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-10-26-remaining-acceptance.md",
+      "sha256": "28a76a37397cf440998f13c6189dcad9a144ed66576bd13124974fd679939bb1"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-10-27-remaining-main-merge.md",
+      "sha256": "51177cfea07362d4429fcfe982f3e766ccbd23dea2d420eaa4ff551c21b4a17e"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-10-28-remaining-local-acceptance.md",
+      "sha256": "9c68fe50ace545eb074585156eae48fc758ec929f66215117213bbb0b6120763"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-11-21-android-oppo-playback-regressions.md",
+      "sha256": "40db644fc137547fa934b9398c892fafd33da3fcd2fc6dea01659ed6ac7d5045"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-11-21-android-oppo-dash-network-and-resolver.md",
+      "sha256": "1b2d1dc091acc5d8ce87ff179e0244cc3bb4711c92e087bc6683e13a94e5e9c8"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-11-22-android-mitv-remaining-acceptance.md",
+      "sha256": "bf87997222af50d042c64079ea26b68df6ac449ea2bdd7f822067e5108ee0193"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-11-22-android-mitv-track-and-subtitle.md",
+      "sha256": "1c5cd66a4f09fad196936878af64abc45d462cb1620fefdfdc07c379012662e6"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-11-25-current-candidate.md",
+      "sha256": "b1e9ddca04e836ae8d3587b6f4c8800beb742d18d55aeadd34fcde89ea6faeeb"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-remaining-sweep/subtitles.json",
+      "sha256": "5fb8f8bdd7201da39bd6b15102e680eef1a97341577c14e4cff46bc6bfc525a2"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-remaining-sweep/subtitle-window.json",
+      "sha256": "ca153b13a628fc21c0ddb6086cddd1cab129265294fb75e9a9153aef511a235b"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-02-android-mitv-remaining-sweep/final-manual-subtitles.json",
+      "sha256": "f86a84442efee9c3c2bbb20fafb6eb2987852df1d75903c741a2672095b8eaa1"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-03-android-cph2065.md",
+      "sha256": "b98fe0ff00fd0a0357a7f355303125786532acea71d99c108329663951e5f947"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-03-android-cph2065/subtitle-composition.json",
+      "sha256": "43b90ffbe87e48b5c309e44f475d7ff9fd4d5b00eddeef0f70bd7eaa8c3e70dd"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-20-dash-subtitle-recovery.md",
+      "sha256": "45a165c06f3f344006185ec1c6de9bac7e0d0f8c9fc828e22a2da49ca018ddd0"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-20-dash-subtitle-recovery/checks.json",
+      "sha256": "c5c28d8719c9bfb31f347a2d7982795c9cfe8dd757edf10c7006f8568856c1e6"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-21-android-dash-replay.md",
+      "sha256": "d37ee6a22e53c98cb98580ff028c317f4d2f7e332d243074d437ff106d0942af"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-29-android-pixel-renewal-faults.md",
+      "sha256": "29431a265d8d9721f87b758e6d3e7cb2be3ad9ffdfccd6cedd448020f3b168e8"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-30-android-pixel-securepq.md",
+      "sha256": "725d2b8b958fa8009c65bebd70747c2ee3deb4e8cafc45838e140f60ebc8eff0"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-30-android-pixel-securepq/MainActivity.kt.template",
+      "sha256": "90787ab5e9a4cf2fc7c39656e64bd3d8b1e3cfcc570cc69abaa1a9e202016ce2"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-30-android-pixel-securepq/builds.json",
+      "sha256": "7916e9f068afee47d72e54c5edc6932916ccf36c38b13469ba1e78e8bfee8492"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-30-android-pixel-securepq/cold.json.gz",
+      "sha256": "11c4aef993168e0adddc87ae2d236f469c40bf8d15e85309ce74082ca2acdc8c"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-30-android-pixel-securepq/inventory.py",
+      "sha256": "a7304c23355e7ed54b2bd5babdc349c661d79ea578c45a4a7eac96ac2a275515"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-30-android-pixel-securepq/lead.json.gz",
+      "sha256": "db11cdd7fdc3b5372b8346460865858116cdb07fc20627d0024f9b45ae807cb6"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-30-android-pixel-securepq/observer.json",
+      "sha256": "31b8a7a53161e6e167a616d628f3e3daf72ea649b91ccf21aba139cfea32efbe"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-30-android-pixel-securepq/onset.json.gz",
+      "sha256": "ef8dbb53bd6e90766ad08f98f2f543198151aadc1582580a40aa246762f2cdb3"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-30-android-pixel-securepq/opening.json.gz",
+      "sha256": "62b048a87f322895a97c43580300bfca094e9f8c4337aac1c8f6f69000c4dd72"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-30-android-pixel-securepq/probe.py",
+      "sha256": "2f034929d373092be7915bdc9109c08d612fe093606b90719d5bd84588e435bf"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-30-android-pixel-securepq/secure.dart.template",
+      "sha256": "65a89b60712163d217d0b900e5beddbc63d2f438347090ef775afadda6aa38b6"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-30-android-pixel-securepq/source-review.json",
+      "sha256": "de3846ba3f1b1c045264ff3d2762a43102262a712d5ac9368d67a90b3c5a0e65"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-30-android-pixel-securepq/source.py",
+      "sha256": "739b3c30549a822c77544d7d9af4668bcaeb9ccb1d6a091c6289ad87c0feaa47"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-30-android-pixel-securepq/timing.diff",
+      "sha256": "828e30f4e1ef3642c1e51df83a148f8de63d78acd89a2ce5826f796b81932074"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-30-android-pixel-securepq/timing.json.gz",
+      "sha256": "cf9b11f0d02450f12af4135c832f646063e833ebe883ecb62c82aefa6e386490"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-30-android-pixel-securepq/transport.diff",
+      "sha256": "73175b000c0c4274663bfb72f96c916b4d7e0fb09b5f8616c3bfb46a007f2aef"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-30-android-pixel-securepq/verify.py",
+      "sha256": "7a3bb9d98c0ed89b034a9bc3cc22cc393f8d3192ca8a0692b36508bb403d2aab"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-30-android-pixel-securepq/watch.json.gz",
+      "sha256": "366e985a7f73217a3140aac5c1a58b08295dc5128a718baa8b7e03aff699078f"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-29-android-pixel-tracks.md",
+      "sha256": "b1a42c0ea6a8782c41ba8cbd3d7c8a07b5797d98fbd24381eb59b56caa93dd9b"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-29-android-pixel-display.md",
+      "sha256": "8678f1a2ab2e21ff7220b7812426a962ecd4063e82cfe0f2240b4688ac7709da"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-29-android-pixel-pqsub.md",
+      "sha256": "c07579942d401a46e93b2c5945bea62804019cf5b44e1835336930bfe385e4c4"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-29-android-pixel-subclock.md",
+      "sha256": "0aab5b034d5be49ae6121cec74cbf230710e7ed60457dc834f3a2ded79b407f6"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-30-android-pixel-cuepeak.md",
+      "sha256": "957f90e9857666540a70f5983485c01c81e219168f074f232cc93ddc06a51aa4"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-30-android-pixel-hdrload.md",
+      "sha256": "efb546e8dadb0b5e213b386db7676819e2dc2e3d6205164bc29476f5e4942d26"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-30-android-pixel-firstedge.md",
+      "sha256": "1a03766b37a3a5c102ba403b4d47769a5ff021b43a33da35e10fb2e0132cec32"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-30-android-pixel-refresh.md",
+      "sha256": "6538f8f9407590f233422fdd0eaddaca8c66a628c7782dfc4e69f8f1a51a2467"
+    },
+    {
+      "path": "docs/superpowers/reports/2026-12-30-android-pixel-cadence.md",
+      "sha256": "2d979bf6d46bd2c46e0682f3bb495813062ec66d98fe3bab14e2f7eb61cb379f"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-29-android-pixel-tracks/auto.json",
+      "sha256": "16c8c317ba6dc428b30bdf777f2e327ba5117023d350a3173adcbee0c0a5283b"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-29-android-pixel-tracks/watch.json",
+      "sha256": "3ffe78ba1c828dfca653325b6ee17dec3bcd570bdcfc36d4b212b5e3fc732332"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-29-android-pixel-tracks/observer.json",
+      "sha256": "30b6675874bc650a886720c0ff9eb6de4d8f9d99ab1825b9e357982bd0f05772"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-29-android-pixel-tracks/builds.json",
+      "sha256": "9b944c71444368dc8da5f1e4128b3781abfd814a55fc91d9c562ab744468d15e"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-29-android-pixel-tracks/verify.py",
+      "sha256": "57e0e8c626a681d768f834006748f882928f085578a3ce32011ddecb2c1b1137"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-30-android-pixel-cadence/shift.json.gz",
+      "sha256": "b664f8fd6d66a52d84c41cc8f88f54df33ec59f92bdca2e95896049988341abf"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-29-android-pixel-provision/license_relay.py",
+      "sha256": "5544d42b7f3ccd24b3248fd3c25ad7cef7f35f877c2ef86a224903d33bccd52e"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-28-android-pixel-widevine/media.py",
+      "sha256": "b50abd4cfe5dace50b70bd645412f215ae5370d7b5f5ac5cfd3fc13d67aedf8d"
+    },
+    {
+      "path": "docs/superpowers/reports/evidence/2026-12-29-android-pixel-pqsub/sample.py",
+      "sha256": "94636aa5ef475f0b1600aa85607c383de0a6bc936645e161e42841bdb90dcb78"
+    }
+  ],
+  "checks": [
+    {
+      "id": "p02-bounded-seven-formats-and-reference-evidence",
+      "outcome": "passed"
+    },
+    {
+      "id": "embedded-external-and-subtitle-failure-isolation",
+      "outcome": "passed"
+    },
+    {
+      "id": "selection-offset-seek-lifecycle-and-dash-window-recovery",
+      "outcome": "passed"
+    },
+    {
+      "id": "clear-pq-hevc-presentation-and-reconstruction",
+      "outcome": "passed"
+    },
+    {
+      "id": "protected-sdr-selection-overlay-and-touch",
+      "outcome": "passed"
+    },
+    {
+      "id": "secure-hevc-pq-hardware-and-system-color",
+      "outcome": "passed"
+    },
+    {
+      "id": "protected-hdr-overlay-geometry-and-cue-order",
+      "outcome": "passed"
+    },
+    {
+      "id": "protected-hdr-system-presentation-within-one-source-frame",
+      "outcome": "passed"
+    },
+    {
+      "id": "protected-hdr-human-visibility-color-clear-and-progress",
+      "outcome": "passed"
+    },
+    {
+      "id": "isolated-android-source-and-sanitized-traces",
+      "outcome": "passed"
+    },
+    {
+      "id": "unified-source-review-de3846ba3f1b1c045264ff3d2762a43102262a712d5ac9368d67a90b3c5a0e65",
+      "outcome": "passed"
+    }
+  ],
+  "sourceHash": "38babaf8fe9a17361b6439e880cb7f1f627ae40fb5334dc516525970139f37e6"
+}

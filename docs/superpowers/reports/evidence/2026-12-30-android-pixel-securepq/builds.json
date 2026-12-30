@@ -1,0 +1,29 @@
+{
+  "candidate": "38babaf8fe9a17361b6439e880cb7f1f627ae40fb5334dc516525970139f37e6",
+  "comparedFiles": 191,
+  "probeFiles": {
+    "packages/yl_player/lib/src/drm/license_io.dart": "8f68baeb53aebe5e2a644aee5a0fa985ff240a44738326cfa33f28286843d06f",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3Core.kt": "a00c46c474cfe59af74371fb8aab5392a227658f6c2ddc8ebd2c02142363ae13",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlOutputRenderersFactory.kt": "0dcb204e4b1360b1668ac789fe159ada3d97eddc10b96fc8782cc1eb5aaa4075"
+  },
+  "apk": {
+    "prior": "19e1e3cf097f3d921cb74100cf0923c2642a928f6842a11bfd3c79e0a6db4162",
+    "lead": "652338761c54bcef507d3a1b2f60cf93e09292cb60adf0dbe7733a6e3cd5aa09",
+    "cold": "98d12631f0339c16ad24153dee52d3fe7570eb6355517037a320b1645c5133f3",
+    "opening": "73e08d3b3b6b04e3b6e0d3ff1c79bcc557a1535187135c3077f944740b6efb24"
+  },
+  "samples": {
+    "pq.mpd": "d9c77cec60d1b2903d5c90bf21e4be92a5c1aa9ee7165046268b280a491b9856",
+    "pq.mp4": "97ff40e9ac47ec7d04de9764bea6fd569fa867711fc31d2e0388bc3109a81dcc",
+    "source": "a4ca761a7fee87465bf2b59127bd8c430010a960e82b9fea57e4afaa270bb279"
+  },
+  "traces": {
+    "timing": "cf9b11f0d02450f12af4135c832f646063e833ebe883ecb62c82aefa6e386490",
+    "lead": "db11cdd7fdc3b5372b8346460865858116cdb07fc20627d0024f9b45ae807cb6",
+    "cold": "11c4aef993168e0adddc87ae2d236f469c40bf8d15e85309ce74082ca2acdc8c",
+    "opening": "62b048a87f322895a97c43580300bfca094e9f8c4337aac1c8f6f69000c4dd72",
+    "onset": "ef8dbb53bd6e90766ad08f98f2f543198151aadc1582580a40aa246762f2cdb3",
+    "watch": "366e985a7f73217a3140aac5c1a58b08295dc5128a718baa8b7e03aff699078f"
+  },
+  "packager": "b3049e743451aab5c2cd7b1316a4ce055682c41effe06a49e2e6c95a9243d351"
+}

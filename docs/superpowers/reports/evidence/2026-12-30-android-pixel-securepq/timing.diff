@@ -1,0 +1,17 @@
+--- a/YlMedia3Core.kt
++++ b/YlMedia3Core.kt
+@@ -481,4 +481,6 @@
+                 ))
+                 val publishedPositionMs = emitPositionDelta(sample)
++                val f = exoPlayer.videoFormat
++                android.util.Log.i("YL_TICK", "$publishedPositionMs,${System.nanoTime()},${f?.colorInfo?.colorTransfer ?: 0},${if(f?.drmInitData != null) 1 else 0},${videoFrameCounter.snapshot().rendered}")
+                 val delay = positionDelayMs(publishedPositionMs)
+                 nextPositionTickMs = SystemClock.uptimeMillis() + delay
+--- a/YlOutputRenderersFactory.kt
++++ b/YlOutputRenderersFactory.kt
+@@ -513,4 +513,5 @@
+         observer.verifyFormatBeforeRelease()
+         super.renderOutputBufferV21(codec, index, presentationTimeUs, releaseTimeNs)
++        android.util.Log.i("YL_RELEASE", "$presentationTimeUs,${System.nanoTime()},$releaseTimeNs")
+         observer.rendered(outputStreamStartPositionUs, outputStreamOffsetUs, codecInfo?.name)
+     }

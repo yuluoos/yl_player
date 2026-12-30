@@ -1,0 +1,809 @@
+{
+  "base": "8b50d220",
+  "previousSource": "210f3b8f95c51b8a821d094389bbdebed41365475b00e95226da3cf558a733da",
+  "source": "38babaf8fe9a17361b6439e880cb7f1f627ae40fb5334dc516525970139f37e6",
+  "files": [
+    {
+      "path": "packages/yl_player/README.md",
+      "previous": "d783dc01b965f2cf08209eab864efc99eb003ae705a5656fbc8202185d0aafee",
+      "current": "236cc718993029d26568515649bced01a4f016165b47de3f13d2eea164e9a5b5"
+    },
+    {
+      "path": "packages/yl_player/lib/src/player_controller.dart",
+      "previous": "59ff58d94ea807d0d229293e7bc141afb53f32e7111e0f0416dfe314286b357b",
+      "current": "c17fda26e0898c97ec8344a59e4d0ea383c5c8a5348868d14019b860b2336de1"
+    },
+    {
+      "path": "packages/yl_player/lib/src/player_view.dart",
+      "previous": "41ec8edce6bf79ed4dd2076ce438e1678b35446567beeb8a4bd43aec54626b05",
+      "current": "40d5465eae622fbb84fa79ad227092e610a535ea64a1ee241fceb6c98c7b6037"
+    },
+    {
+      "path": "packages/yl_player/lib/src/subtitles/subtitle_document.dart",
+      "previous": "710864854f7dafdcb427be5f3625bb24b5ef78f938eca803ef4f69112ee7b086",
+      "current": "6d52b43666dbcf764eb36205b74e0ba07ba452649fbfcfe8d20d40da04c63040"
+    },
+    {
+      "path": "packages/yl_player/lib/src/subtitles/text_subtitle_runtime.dart",
+      "previous": "13d9291c95ef30f2e4be8935ad0761d771ebae6e2e7b7275c23308288d71fbaf",
+      "current": "578d03565c0c847659df5f077fba06755b500e05fb8b18dba7d10be9455cf2b9"
+    },
+    {
+      "path": "packages/yl_player_android/README.md",
+      "previous": "29eb11d92886707dfac166e0e4e2e389eaf6f6a962af9a0388b09a9421ea331e",
+      "current": "c0649e635bb77ebcf75f084842d5c74a73306c1dfdadaffc82e62beab5dbc367"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlCandidateVideoOutput.kt",
+      "previous": "fe1df6c29c7f8a5a2ad4f873b1506dd28c1adffca9fdf25fafe189354314a208",
+      "current": "813db2dcfff6b1f132bd5aeac7daa53b6dd7e2c8bb673e8c2d10bb876abb8479"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlManagedAndroidEngine.kt",
+      "previous": "9fd009ef633a126e9248331a1abbd92908d0dda7f3d70d3f1dcc88aa80fb8123",
+      "current": "174ee3468e6c82f8e482bc84489df65acd3871157ec597d567410f4fa4467b14"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3Core.kt",
+      "previous": "df312c86f9eea23fdbb7e69c2a90f820d6a1e67f18d71e0c87088eb7e3f4f470",
+      "current": "54ff05315b143ecadd0ea33eef86e42057bab65430889e2cb84e2682a49ed5df"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3Engine.kt",
+      "previous": "8d874931a9e5ded74ee08e863b17e9b14c36b9a4645204008a6fabf92f297980",
+      "current": "16ad0d1e6209b17da73708ee800d4421410c2faf63d0de1443dc53cb00a7f798"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlNativeFallbackEngine.kt",
+      "previous": "5ec76f6ef1ab66360256a33e52e5dbc7d649c20ec93f45aab74bc81223a44859",
+      "current": "a2905c96044e019473b7d7dd25daf297343b979d95059a46749ca147a902beed"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlNativeViewBinding.kt",
+      "previous": "e12ea3aff835978fa728affee478b271ff9575bf56bb1f97223cfb72446e141b",
+      "current": "7b34c2618d403760aa24b773f13ef22f5be6902a6ca0da7ce7fed9e2f7b31d72"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlNativeViewFactory.kt",
+      "previous": "3c94e5111c0daf137b7a53e9c64dc5a675b35b70c2dbdf52d1ea9eeb91fa5a60",
+      "current": "cf2858567c2170b6887b9140142f59d8d2ae90fa81d59c675e49a5367b0b38d6"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlPigeonPlayerHost.kt",
+      "previous": "436fd35e7260aedc10a03cb846de17ca1b77ef78ef99f00b5e63117dc01f4b31",
+      "current": "cb3d374e6d78b2d19052c0f3df4fbff9afc1b486e441d1eb9f4c13be52a3150f"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlProtectedViewFactory.kt",
+      "previous": "957514685a9fc15c3a46cc35fe0cb92ac9934907261b3304ab2dbf14fb467b97",
+      "current": "ead5064e3cf2220ea2f6a6c1990bea5b3de8b1415c616cf63d11e13eeb989f13"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlProtectedViewRegistry.kt",
+      "previous": "1a5babde9c63c40895bbb2ba15e1b2fa63f2d990839f8f9401d1df06a2d6b1e2",
+      "current": "36eed04761589981d8f3f4d4be29c0ceb461d3b4cd60a34c3156ab61b4df65e1"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlSessionCoordinator.kt",
+      "previous": "8245bb304dd17f0ec3edf1e42a7bd16471306fb8d106563a721451550affaddd",
+      "current": "924e5274d6f953f88de2695ed06a59eb263742edbeecb7798b1f5dbe01c139ec"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlSessionModels.kt",
+      "previous": "78300c6c5c58bd0f3cb615ce13b60baa7f2ddba7d6f43d2410c6558edd78e145",
+      "current": "378699c837b56d92b0f51377b3319ad3e6b322b249aeaef6994a26eb6c3079df"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlSubtitleFrameClock.kt",
+      "previous": null,
+      "current": "2bd4276eb7308b7c642ed432aaefe5ca43bab9aae9011282732f6821b1108703"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlSubtitleTiming.kt",
+      "previous": null,
+      "current": "39b4557ad16aa4b44ff3d8823b0c5dba093223b8cd87094fb06d64646c29bd3e"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlVideoOutput.kt",
+      "previous": "5089a06061b6a71e39a29b0f181d4cf6260e6ae5f25c3820e54601aaf110efd3",
+      "current": "7a105eba6ea72daa2290223b42105c80cb24df76442d23cdeea8c6f906065716"
+    },
+    {
+      "path": "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/pigeon/YlPlayerAndroid.g.kt",
+      "previous": "9e813c4670d1cbefe5aff4f4b01e0b273affa657043c7a416764ec40c4e7fa9b",
+      "current": "e3af845d8b9fd188cd5cb8721dbc93520c8543aa5dc1930dad489791333ab631"
+    },
+    {
+      "path": "packages/yl_player_android/lib/src/android_player.dart",
+      "previous": "78fe5aabd5e77b166a1adb7ea6411ff8cdd9445a84bd4590393e3409c6f36055",
+      "current": "eb2a6a61ae20de2581326d3953deff3007f1a5915a4974558a06223f393bb4cd"
+    },
+    {
+      "path": "packages/yl_player_android/lib/src/android_transport.dart",
+      "previous": "6c17f9aa81ebdf9bc7fb2c0124a50f4b7d03e13fc0a5d99c786d04d2fa9871b9",
+      "current": "2b884e420805e4a6f5d3f062caa71d10309b122449be766e5d7866c3e453636c"
+    },
+    {
+      "path": "packages/yl_player_android/lib/src/pigeon/yl_player_android.g.dart",
+      "previous": "4b352e25a57866b6ef3af5d7d7b4c18d91b4a81878ea8723f3cfef070088c7c8",
+      "current": "2aae1280cdccc3f0922cdf7e97047610dd379bbd3260ca27869d57b4cce2d342"
+    },
+    {
+      "path": "packages/yl_player_android/pigeons/yl_player_android.dart",
+      "previous": "7c15f07bda6b0d4c12cdd3dbfad5d42332f06e3be48164c7abdff24c1d6d85cc",
+      "current": "16bca810b5829d4c094c4e0d6c4bbb36f97310938fa4ab692fddf8e29f82f660"
+    },
+    {
+      "path": "packages/yl_player_platform_interface/lib/src/platform/native_video_surface.dart",
+      "previous": "46517c89dc1e835b2d03679642333c979f1776d1c4164ba0c8f3d37947b68741",
+      "current": "165d379e9d25ef2d0697c78b51ffbbbde68d89b98310ef32156cbea3c21f18ce"
+    },
+    {
+      "path": "packages/yl_player_platform_interface/lib/src/platform/platform_player.dart",
+      "previous": "5851705e6ae65e5c1dc947c0b92b39ca47e52cf4e317a13711351fc660fe8dec",
+      "current": "6a19d32f55b1d94625c7d79b10d2649b1ce3eb952a907d8be07ddff29b4e7af1"
+    }
+  ],
+  "reviewed": [
+    {
+      "platform": "android",
+      "requirement": "CAP-ABR",
+      "previous": "android-cap-abr-diag-1229",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-29-android-regdiag/acceptance/android-cap-abr.json",
+        "sha256": "4743d3061c1c9703a24f2d3fa16b509f8b29cfa4768c3d681db9bd649812d21c",
+        "kind": "acceptance"
+      },
+      "impact": "Adaptive tracks, segment loads and throughput estimation unchanged. The session-specific HDR surface requires local file input and does not alter HLS/DASH ladder constraints."
+    },
+    {
+      "platform": "android",
+      "requirement": "CAP-DASH",
+      "previous": "android-cap-dash-diag-1229",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-29-android-regdiag/acceptance/android-cap-dash.json",
+        "sha256": "4fc084dc2aae4a1b210ed9caf45290e279aa6211a06929ee0c1048128d263889",
+        "kind": "acceptance"
+      },
+      "impact": "No change to MPD, license configuration, period mapping or seek policy. Segmented subtitle windows retain cadence and loading; the new protected sample exercises the composition path separately."
+    },
+    {
+      "platform": "android",
+      "requirement": "CAP-DECODE",
+      "previous": "android-cap-decode-diag-1229",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-29-android-regdiag/acceptance/android-cap-decode.json",
+        "sha256": "42bba7c6384d3f2df51435c811c41ffa0ca2116d8c29214d80698fb71ede1590",
+        "kind": "acceptance"
+      },
+      "impact": "No decoder or admission policy change. Native output now waits for the previous holder to detach and may reprepare paused local video. Decoder identification and fallback requirements remain in force."
+    },
+    {
+      "platform": "android",
+      "requirement": "CAP-FORMAT",
+      "previous": "android-cap-format-diag-1229",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-29-android-regdiag/acceptance/android-cap-format.json",
+        "sha256": "354040a51f8b1e26ea2a37821e09a58574e1d182ca20031c8095349cc6b08d95",
+        "kind": "acceptance"
+      },
+      "impact": "No demux, extractor or codec selection changes. Local PQ HEVC may present via a native surface on the qualified Pixel. Its rendering evidence is reviewed with subtitle composition."
+    },
+    {
+      "platform": "android",
+      "requirement": "CAP-JS",
+      "previous": "android-cap-js-diag-1229",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-29-android-regdiag/acceptance/android-cap-js.json",
+        "sha256": "1ded658c2ef58fe00f891478ba4e088d48e5b0de555238e2bf4c63f68842aa81",
+        "kind": "acceptance"
+      },
+      "impact": "No resolver, script execution or host policy changes. Cue scheduling is downstream of media selection."
+    },
+    {
+      "platform": "android",
+      "requirement": "CAP-LIVE",
+      "previous": "android-cap-live-pixel-1229",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-29-android-livelatency/acceptance/android-cap-live.json",
+        "sha256": "db8753f838d1c7b47177325bdd1aa1b4a1590ed17c9e41f94924137e1abd8df0",
+        "kind": "acceptance"
+      },
+      "impact": "The measured live latency fixtures do not select subtitles or local files. Live mode switching and frame delivery algorithms remain unchanged."
+    },
+    {
+      "platform": "android",
+      "requirement": "CAP-PERIOD",
+      "previous": "android-cap-period-diag-1229",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-29-android-regdiag/acceptance/android-cap-period.json",
+        "sha256": "e12d1a51e7ed1e2030f26f549631cca6fedb650b7a55113a4571419c42a00452",
+        "kind": "acceptance"
+      },
+      "impact": "Media periods, discontinuity mapping and decoder prewarming unchanged. External static subtitle timing hints do not control DASH seek or source selection."
+    },
+    {
+      "platform": "android",
+      "requirement": "CAP-RTMP",
+      "previous": "android-cap-rtmp-diag-1229",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-29-android-regdiag/acceptance/android-cap-rtmp.json",
+        "sha256": "3dacf24d4d7d854c0e7cd5824808bcb43244f42f0a0da2f02e1fb38326885fcc",
+        "kind": "acceptance"
+      },
+      "impact": "FLV transport, network progress, EOS and reconnect timers are unchanged. No presentation lead on this path."
+    },
+    {
+      "platform": "ios",
+      "requirement": "CAP-RTMP",
+      "previous": "ios-cap-rtmp-diag-1229",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-29-android-regdiag/acceptance/ios-cap-rtmp.json",
+        "sha256": "ac2ef5242802d75dc877ec8629fabc09f0d178dee438f8a618c86063b1964550",
+        "kind": "acceptance"
+      },
+      "impact": "Apple engine files kept byte-for-byte at the previous inventory. Shared view compares static presentation and the optional hint SPI has no Apple implementation. No change to this group’s native or shared decision path."
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-01",
+      "previous": "android-err-01-diag-1229",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-29-android-regdiag/acceptance/android-err-01.json",
+        "sha256": "7319e4f12a127c2e7b950414da52d5646dd8384c046cfe8fd315ef5e3931a64c",
+        "kind": "acceptance"
+      },
+      "impact": "Subscription response validation precedes playback and remains outside the player view."
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-01",
+      "previous": "ios-err-01-diag-1229",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-29-android-regdiag/acceptance/ios-err-01.json",
+        "sha256": "cb246991188d57cc2d985712dd56c9f939eb17b8698c2091547177e5c28227db",
+        "kind": "acceptance"
+      },
+      "impact": "Apple engine files kept byte-for-byte at the previous inventory. Shared view compares static presentation and the optional hint SPI has no Apple implementation. No change to this group’s native or shared decision path."
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-01",
+      "previous": "macos-err-01-diag-1229",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-29-android-regdiag/acceptance/macos-err-01.json",
+        "sha256": "4720a5c763e3ed229632080a0f2dc3669b74245229887940402cbcc4f3f66eda",
+        "kind": "acceptance"
+      },
+      "impact": "Apple engine files kept byte-for-byte at the previous inventory. Shared view compares static presentation and the optional hint SPI has no Apple implementation. No change to this group’s native or shared decision path."
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-02",
+      "previous": "android-err-02-diag-1229",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-29-android-regdiag/acceptance/android-err-02.json",
+        "sha256": "6679eccd038f0fb99da29cb8a6e1c5668dd5e9134416ac845767bbe588ea4f18",
+        "kind": "acceptance"
+      },
+      "impact": "Resolver and network error mapping have no input from the subtitle clock."
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-02",
+      "previous": "ios-err-02-diag-1229",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-29-android-regdiag/acceptance/ios-err-02.json",
+        "sha256": "187c60d57d98d0b611a3d0691ec0d62f6d68e592b4f6153a9c855ea82ef6f082",
+        "kind": "acceptance"
+      },
+      "impact": "Apple engine files kept byte-for-byte at the previous inventory. Shared view compares static presentation and the optional hint SPI has no Apple implementation. No change to this group’s native or shared decision path."
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-02",
+      "previous": "macos-err-02-diag-1229",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-29-android-regdiag/acceptance/macos-err-02.json",
+        "sha256": "36aff5cd745c9a6eb1ad5884ba7e2ad670e4f9e5d3ef4c7b7fa64f466bdc6da1",
+        "kind": "acceptance"
+      },
+      "impact": "Apple engine files kept byte-for-byte at the previous inventory. Shared view compares static presentation and the optional hint SPI has no Apple implementation. No change to this group’s native or shared decision path."
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-03",
+      "previous": "android-err-03-diag-1229",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-29-android-regdiag/acceptance/android-err-03.json",
+        "sha256": "a84d402766bfb97f5ffeb21c6489559b30a0ec9eecd13505aad93ee473a41bf0",
+        "kind": "acceptance"
+      },
+      "impact": "HTTP status precedence, access policy and retry accounting unchanged."
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-03",
+      "previous": "ios-err-03-diag-1229",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-29-android-regdiag/acceptance/ios-err-03.json",
+        "sha256": "ae986f4f3fa426d775f5c460175a8eed32d7de4302910d01c708ae5bb7a65a30",
+        "kind": "acceptance"
+      },
+      "impact": "Apple engine files kept byte-for-byte at the previous inventory. Shared view compares static presentation and the optional hint SPI has no Apple implementation. No change to this group’s native or shared decision path."
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-03",
+      "previous": "macos-err-03-diag-1229",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-29-android-regdiag/acceptance/macos-err-03.json",
+        "sha256": "46238c8584bdb91dfcf311fa378678d51850af118113c43b86179edbbda75783",
+        "kind": "acceptance"
+      },
+      "impact": "Apple engine files kept byte-for-byte at the previous inventory. Shared view compares static presentation and the optional hint SPI has no Apple implementation. No change to this group’s native or shared decision path."
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-04",
+      "previous": "android-err-04-diag-1229",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-29-android-regdiag/acceptance/android-err-04.json",
+        "sha256": "670f429a151aa41cc7d13ae4717018843477f4e353818aeaf4df078f55c4caf2",
+        "kind": "acceptance"
+      },
+      "impact": "Script timeout, cancellation and execution budget are independent of presentation callbacks."
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-04",
+      "previous": "ios-err-04-diag-1229",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-29-android-regdiag/acceptance/ios-err-04.json",
+        "sha256": "9cd36522c00cf5cc4c3ca9f0096845afb905563c7d94788be0351b84f564c6c4",
+        "kind": "acceptance"
+      },
+      "impact": "Apple engine files kept byte-for-byte at the previous inventory. Shared view compares static presentation and the optional hint SPI has no Apple implementation. No change to this group’s native or shared decision path."
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-04",
+      "previous": "macos-err-04-diag-1229",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-29-android-regdiag/acceptance/macos-err-04.json",
+        "sha256": "60d7a1a708cadfeb3c0ca1756af86712badfbb8dec4f22ac04e4e2532463b85d",
+        "kind": "acceptance"
+      },
+      "impact": "Apple engine files kept byte-for-byte at the previous inventory. Shared view compares static presentation and the optional hint SPI has no Apple implementation. No change to this group’s native or shared decision path."
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-05",
+      "previous": "android-err-05-diag-1229",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-29-android-regdiag/acceptance/android-err-05.json",
+        "sha256": "e252f049d38bf39de96eeaa4ca9057bf7d37d64019740a886ea912f25c23fe88",
+        "kind": "acceptance"
+      },
+      "impact": "Script validation and host capability errors are unchanged."
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-05",
+      "previous": "ios-err-05-diag-1229",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-29-android-regdiag/acceptance/ios-err-05.json",
+        "sha256": "1ab159713880a0e63822b638694ae606fae187b6c0e4e19469ff2bc2ca33510f",
+        "kind": "acceptance"
+      },
+      "impact": "Apple engine files kept byte-for-byte at the previous inventory. Shared view compares static presentation and the optional hint SPI has no Apple implementation. No change to this group’s native or shared decision path."
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-05",
+      "previous": "macos-err-05-diag-1229",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-29-android-regdiag/acceptance/macos-err-05.json",
+        "sha256": "3f680faa8dc9021e4ac15d1e5316a4beb8f31ea348518034b6a84278166b17ac",
+        "kind": "acceptance"
+      },
+      "impact": "Apple engine files kept byte-for-byte at the previous inventory. Shared view compares static presentation and the optional hint SPI has no Apple implementation. No change to this group’s native or shared decision path."
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-06",
+      "previous": "android-err-06-diag-1229",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-29-android-regdiag/acceptance/android-err-06.json",
+        "sha256": "6eafb2433996287ec09068a6ae0ae0f60ca84ce75357d9e72cdc9c55796d86ba",
+        "kind": "acceptance"
+      },
+      "impact": "RTMP handshake and disconnect failure classification remains independent of the presentation clock."
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-06",
+      "previous": "ios-err-06-diag-1229",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-29-android-regdiag/acceptance/ios-err-06.json",
+        "sha256": "45443dd2210365e922828ce08490893bdbe01464f67bc1440f94f276efc5f611",
+        "kind": "acceptance"
+      },
+      "impact": "Apple engine files kept byte-for-byte at the previous inventory. Shared view compares static presentation and the optional hint SPI has no Apple implementation. No change to this group’s native or shared decision path."
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-06",
+      "previous": "macos-err-06-diag-1229",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-29-android-regdiag/acceptance/macos-err-06.json",
+        "sha256": "f9e72882dd61d5bb3678d4c2c81ca1c6ad69353f0de2cda853a25c1d3b28e947",
+        "kind": "acceptance"
+      },
+      "impact": "Apple engine files kept byte-for-byte at the previous inventory. Shared view compares static presentation and the optional hint SPI has no Apple implementation. No change to this group’s native or shared decision path."
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-07",
+      "previous": "android-err-07-diag-1229",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-29-android-regdiag/acceptance/android-err-07.json",
+        "sha256": "f3ef6d35b957612fb88857c277d0d24bc8d22e6434093347000aedf3511d4c0a",
+        "kind": "acceptance"
+      },
+      "impact": "License transport, cancellation and error mapping unchanged in product code. Test routing is confined to the isolated app; output protection errors have their own code."
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-08",
+      "previous": "android-err-08-diag-1229",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-29-android-regdiag/acceptance/android-err-08.json",
+        "sha256": "ec86c9ddf2ccd9d260093b73946fdfe9c9ab83f43ef19d4deecc21e50aa5dd3a",
+        "kind": "acceptance"
+      },
+      "impact": "Hardware admission and unsupported decoder failure reporting still require decoder evidence. Paused output handoff does not relax these checks."
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-08",
+      "previous": "ios-err-08-diag-1229",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-29-android-regdiag/acceptance/ios-err-08.json",
+        "sha256": "bca4431efbb966a538e6207f15acdbc18172741003e7c457a7b9e813f3926bbb",
+        "kind": "acceptance"
+      },
+      "impact": "Apple engine files kept byte-for-byte at the previous inventory. Shared view compares static presentation and the optional hint SPI has no Apple implementation. No change to this group’s native or shared decision path."
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-08",
+      "previous": "macos-err-08-diag-1229",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-29-android-regdiag/acceptance/macos-err-08.json",
+        "sha256": "269aad47f6da9c96227e2d26a3951f48acd6e4cd781d2bf20899000ecaeb88c4",
+        "kind": "acceptance"
+      },
+      "impact": "Apple engine files kept byte-for-byte at the previous inventory. Shared view compares static presentation and the optional hint SPI has no Apple implementation. No change to this group’s native or shared decision path."
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-09",
+      "previous": "android-err-09-diag-1229",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-29-android-regdiag/acceptance/android-err-09.json",
+        "sha256": "18a1d3110fbf2587e540e9902385204641d6df4f63da69d21d26cfe4f22f0f08",
+        "kind": "acceptance"
+      },
+      "impact": "No change to Dolby metadata validation, fallback policy or display mapping. Local PQ composition is not Dolby output evidence."
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-09",
+      "previous": "ios-err-09-diag-1229",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-29-android-regdiag/acceptance/ios-err-09.json",
+        "sha256": "b84dc244c221ea039f713548a5c80299ad16beceb90898c77de3bcab6de4dfe1",
+        "kind": "acceptance"
+      },
+      "impact": "Apple engine files kept byte-for-byte at the previous inventory. Shared view compares static presentation and the optional hint SPI has no Apple implementation. No change to this group’s native or shared decision path."
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-09",
+      "previous": "macos-err-09-diag-1229",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-29-android-regdiag/acceptance/macos-err-09.json",
+        "sha256": "a64a82ea6f9b73e008499da6db0430c4c1bbbf4c9728ff07d6e8c9a21ec50089",
+        "kind": "acceptance"
+      },
+      "impact": "Apple engine files kept byte-for-byte at the previous inventory. Shared view compares static presentation and the optional hint SPI has no Apple implementation. No change to this group’s native or shared decision path."
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-10",
+      "previous": "android-err-10-diag-1229",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-29-android-regdiag/acceptance/android-err-10.json",
+        "sha256": "153b56124433bb9c2e298ff02d13a50a5c9217a62e83d01cdaa08e5e4ae211fb",
+        "kind": "acceptance"
+      },
+      "impact": "Subtitle failures still pass through the original parser and resource handling. Idle updates prune failed cues before returning, segmented loading retains its loader. Optional timing hints are independent of command errors."
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-10",
+      "previous": "ios-err-10-diag-1229",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-29-android-regdiag/acceptance/ios-err-10.json",
+        "sha256": "b7a8a73369f05a188092189408ad9bdbf80365d167ed747efd22f45dd623f4f4",
+        "kind": "acceptance"
+      },
+      "impact": "Apple engine files kept byte-for-byte at the previous inventory. Shared view compares static presentation and the optional hint SPI has no Apple implementation. Existing parser, resource error and command failure paths remain intact. Active segmented reads still use the subtitle window loader."
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-10",
+      "previous": "macos-err-10-diag-1229",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-29-android-regdiag/acceptance/macos-err-10.json",
+        "sha256": "f92fcfe99bf04734818ea7d659b157f44fdecfb9ea487b03d31307c9f46d56a9",
+        "kind": "acceptance"
+      },
+      "impact": "Apple engine files kept byte-for-byte at the previous inventory. Shared view compares static presentation and the optional hint SPI has no Apple implementation. Existing parser, resource error and command failure paths remain intact. Active segmented reads still use the subtitle window loader."
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-11",
+      "previous": "android-err-11-diag-1229",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-29-android-regdiag/acceptance/android-err-11.json",
+        "sha256": "44eda25ac2df772a544ccb8a29ae6d56dbb88403a1c6758e549f2004873115fc",
+        "kind": "acceptance"
+      },
+      "impact": "Subscription attempt aggregation and per-source error identities unchanged."
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-11",
+      "previous": "ios-err-11-diag-1229",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-29-android-regdiag/acceptance/ios-err-11.json",
+        "sha256": "d86dea5ab25898c1e86f596a8fc1c7ccfeaac343f8bd89e5d4da0cd1aa3d78f3",
+        "kind": "acceptance"
+      },
+      "impact": "Apple engine files kept byte-for-byte at the previous inventory. Shared view compares static presentation and the optional hint SPI has no Apple implementation. No change to this group’s native or shared decision path."
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-11",
+      "previous": "macos-err-11-diag-1229",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-29-android-regdiag/acceptance/macos-err-11.json",
+        "sha256": "d28d43c38d6b0963689877862aac5730a1933f38b43be49882c100291a0e5ec1",
+        "kind": "acceptance"
+      },
+      "impact": "Apple engine files kept byte-for-byte at the previous inventory. Shared view compares static presentation and the optional hint SPI has no Apple implementation. No change to this group’s native or shared decision path."
+    },
+    {
+      "platform": "android",
+      "requirement": "ERR-12",
+      "previous": "android-err-12-diag-1229",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-29-android-regdiag/acceptance/android-err-12.json",
+        "sha256": "e428ea92ab27a0d016caf1fc1fbb54bb1cac0288957f2cf322ba6266a1a149e7",
+        "kind": "acceptance"
+      },
+      "impact": "Optional hint dispatch checks session and terminal state. Timing callbacks cannot consume another hint, and replacement surfaces wait for stale output detachment."
+    },
+    {
+      "platform": "ios",
+      "requirement": "ERR-12",
+      "previous": "ios-err-12-diag-1229",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-29-android-regdiag/acceptance/ios-err-12.json",
+        "sha256": "0cc8d7211efd5b47eba98f1d714df63d2ab57e177ea576f619465d83bc478fc7",
+        "kind": "acceptance"
+      },
+      "impact": "Apple engine files kept byte-for-byte at the previous inventory. Shared view compares static presentation and the optional hint SPI has no Apple implementation. No change to this group’s native or shared decision path."
+    },
+    {
+      "platform": "macos",
+      "requirement": "ERR-12",
+      "previous": "macos-err-12-diag-1229",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-29-android-regdiag/acceptance/macos-err-12.json",
+        "sha256": "23dd51c9f92e2c49163e228862140b8d89bca51f80315d30ab9175d80c55c392",
+        "kind": "acceptance"
+      },
+      "impact": "Apple engine files kept byte-for-byte at the previous inventory. Shared view compares static presentation and the optional hint SPI has no Apple implementation. No change to this group’s native or shared decision path."
+    },
+    {
+      "platform": "android",
+      "requirement": "REG-API",
+      "previous": "android-reg-api-diag-1229",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-29-android-regdiag/acceptance/android-reg-api.json",
+        "sha256": "ebe867921d9943a24372ffabf66e3b3411372b99f7dfc7a8e647194370f08b90",
+        "kind": "acceptance"
+      },
+      "impact": "Timing SPI additions are optional. Existing public commands and events keep their signatures. Legacy Android channels can ignore hints; timing calls absorb unsupported-channel errors and surface timing defaults to zero."
+    },
+    {
+      "platform": "ios",
+      "requirement": "REG-API",
+      "previous": "ios-reg-api-diag-1229",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-29-android-regdiag/acceptance/ios-reg-api.json",
+        "sha256": "ababdd455d72e0ae9f7327bc895914b907337978df82c43d1c9c19dd28ec59a7",
+        "kind": "acceptance"
+      },
+      "impact": "Apple engine files kept byte-for-byte at the previous inventory. Shared view compares static presentation and the optional hint SPI has no Apple implementation. Surface timing has defaults, platform SPI is additive and existing adapters need no additional methods."
+    },
+    {
+      "platform": "macos",
+      "requirement": "REG-API",
+      "previous": "macos-reg-api-diag-1229",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-29-android-regdiag/acceptance/macos-reg-api.json",
+        "sha256": "e3f7e46a03ae3add1947f6383d030f125d7c52521dc8f5e99db67ea1ef338964",
+        "kind": "acceptance"
+      },
+      "impact": "Apple engine files kept byte-for-byte at the previous inventory. Shared view compares static presentation and the optional hint SPI has no Apple implementation. Surface timing has defaults, platform SPI is additive and existing adapters need no additional methods."
+    },
+    {
+      "platform": "android",
+      "requirement": "REG-AUDIO",
+      "previous": "android-reg-audio-diag-1229",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-29-android-regdiag/acceptance/android-reg-audio.json",
+        "sha256": "60785ee469bb22eb076e4524628ce510aaab59070d98dca60ad9a1a72a9e3bb1",
+        "kind": "acceptance"
+      },
+      "impact": "No changes to focus, noisy handling or audio ownership. Repreparing local video preserves pause intent and does not request playback."
+    },
+    {
+      "platform": "android",
+      "requirement": "REG-BUF",
+      "previous": "android-reg-buf-diag-1229",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-29-android-regdiag/acceptance/android-reg-buf.json",
+        "sha256": "2263ee0cce593ff04b0fc729e7a9cb04d1c33976075c81feae9ccc4cfe84cab3",
+        "kind": "acceptance"
+      },
+      "impact": "Cue timing stores only a bounded frame history. No changes to player load controls or media allocation budgets. Subtitle documents remain separately bounded."
+    },
+    {
+      "platform": "ios",
+      "requirement": "REG-BUF",
+      "previous": "ios-reg-buf-diag-1229",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-29-android-regdiag/acceptance/ios-reg-buf.json",
+        "sha256": "b59ccf924fc42f9cb24ea425acab6d4fd8d131729da022e677a0667aab4a119c",
+        "kind": "acceptance"
+      },
+      "impact": "Apple engine files kept byte-for-byte at the previous inventory. Shared view compares static presentation and the optional hint SPI has no Apple implementation. No change to this group’s native or shared decision path."
+    },
+    {
+      "platform": "macos",
+      "requirement": "REG-BUF",
+      "previous": "macos-reg-buf-diag-1229",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-29-android-regdiag/acceptance/macos-reg-buf.json",
+        "sha256": "f9e7d5bc2ffb6b10916e09652573c9b51ad1bc6386b69aa4feff333789410daf",
+        "kind": "acceptance"
+      },
+      "impact": "Apple engine files kept byte-for-byte at the previous inventory. Shared view compares static presentation and the optional hint SPI has no Apple implementation. No change to this group’s native or shared decision path."
+    },
+    {
+      "platform": "android",
+      "requirement": "REG-DEC",
+      "previous": "android-reg-dec-diag-1229",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-29-android-regdiag/acceptance/android-reg-dec.json",
+        "sha256": "a2fca847a65764c0c36acb552804f77c7cc8bc6b14b1bf0691a0c1ce616ddaf7",
+        "kind": "acceptance"
+      },
+      "impact": "Display eligibility is checked separately from decoder capability. Hardware identity and decoder accounting still apply to new holders."
+    },
+    {
+      "platform": "ios",
+      "requirement": "REG-DEC",
+      "previous": "ios-reg-dec-diag-1229",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-29-android-regdiag/acceptance/ios-reg-dec.json",
+        "sha256": "006262c8624add243bc043ff2bb38951f0cc5f913982e77919ff4acd812a33fe",
+        "kind": "acceptance"
+      },
+      "impact": "Apple engine files kept byte-for-byte at the previous inventory. Shared view compares static presentation and the optional hint SPI has no Apple implementation. No change to this group’s native or shared decision path."
+    },
+    {
+      "platform": "macos",
+      "requirement": "REG-DEC",
+      "previous": "macos-reg-dec-diag-1229",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-29-android-regdiag/acceptance/macos-reg-dec.json",
+        "sha256": "e8007772c5fc8818740bb91c5b5ce3884a05165ed1813773435574d39fd0d612",
+        "kind": "acceptance"
+      },
+      "impact": "Apple engine files kept byte-for-byte at the previous inventory. Shared view compares static presentation and the optional hint SPI has no Apple implementation. No change to this group’s native or shared decision path."
+    },
+    {
+      "platform": "android",
+      "requirement": "REG-DIAG",
+      "previous": "android-reg-diag-diag-1229",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-29-android-regdiag/acceptance/android-reg-diag.json",
+        "sha256": "04b080faed3963037af94e934f0e022d72eebd2abf56fae02c868435fc4e6bf8",
+        "kind": "acceptance"
+      },
+      "impact": "No release logging added for timing or view changes. New wire messages carry session, times and a continuous flag only. Counting logs in the test copy are excluded."
+    },
+    {
+      "platform": "android",
+      "requirement": "REG-LIFE",
+      "previous": "android-reg-life-diag-1229",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-29-android-regdiag/acceptance/android-reg-life.json",
+        "sha256": "6c8169ee8fdb6cf5529cd85c2af5ab360905af4101d9d47dfe4c58934f7f895a",
+        "kind": "acceptance"
+      },
+      "impact": "Hint identity guards delayed callbacks. Holder disposal unregisters display listeners. The Pixel display and paused-view records cover invalidation and reattachment. Command cancellation ownership unchanged."
+    },
+    {
+      "platform": "ios",
+      "requirement": "REG-LIFE",
+      "previous": "ios-reg-life-diag-1229",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-29-android-regdiag/acceptance/ios-reg-life.json",
+        "sha256": "26e5f2cfe9f8c3ffe7de94bf2f1db0ceb684d99f404324562178aeee734757c8",
+        "kind": "acceptance"
+      },
+      "impact": "Apple engine files kept byte-for-byte at the previous inventory. Shared view compares static presentation and the optional hint SPI has no Apple implementation. View projection equality does not own session cancellation, output binding, or controller disposal."
+    },
+    {
+      "platform": "macos",
+      "requirement": "REG-LIFE",
+      "previous": "macos-reg-life-diag-1229",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-29-android-regdiag/acceptance/macos-reg-life.json",
+        "sha256": "e2620d91fe050e7e7d28320b344e688685d6d51c844fcb82289d5fb0e7249cbe",
+        "kind": "acceptance"
+      },
+      "impact": "Apple engine files kept byte-for-byte at the previous inventory. Shared view compares static presentation and the optional hint SPI has no Apple implementation. View projection equality does not own session cancellation, output binding, or controller disposal."
+    },
+    {
+      "platform": "android",
+      "requirement": "REG-NET",
+      "previous": "android-reg-net-diag-1229",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-29-android-regdiag/acceptance/android-reg-net.json",
+        "sha256": "00799edb404dc06118c2d31f4d78ef71c8c92d7b402304048656aa6489a728fb",
+        "kind": "acceptance"
+      },
+      "impact": "The production transport, redirect handling and request budgets have no dependency on the new timing signals. Only the test copy forwards the official license TCP connection."
+    },
+    {
+      "platform": "ios",
+      "requirement": "REG-NET",
+      "previous": "ios-reg-net-diag-1229",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-29-android-regdiag/acceptance/ios-reg-net.json",
+        "sha256": "168ed328d29f776d7fea674a9f1a2bb66f44e6707fcc83c27243a1e00ee49d40",
+        "kind": "acceptance"
+      },
+      "impact": "Apple engine files kept byte-for-byte at the previous inventory. Shared view compares static presentation and the optional hint SPI has no Apple implementation. No change to this group’s native or shared decision path."
+    },
+    {
+      "platform": "macos",
+      "requirement": "REG-NET",
+      "previous": "macos-reg-net-diag-1229",
+      "receipt": {
+        "path": "docs/superpowers/reports/evidence/2026-12-29-android-regdiag/acceptance/macos-reg-net.json",
+        "sha256": "d5861376522c5d3ad30d8a741d51fb68c0e7ec2aa4873e28fd44fa2137ae8328",
+        "kind": "acceptance"
+      },
+      "impact": "Apple engine files kept byte-for-byte at the previous inventory. Shared view compares static presentation and the optional hint SPI has no Apple implementation. No change to this group’s native or shared decision path."
+    }
+  ]
+}

@@ -60,6 +60,35 @@ class _HdrBackend extends _Backend
   }
 }
 
+class _SecureBackend extends _HdrBackend
+    implements
+        YlProtectedSubtitleTimingPlatformPlayer,
+        YlPlatformProtectedVideoSurfaceProvider {
+  @override
+  Duration protectedSubtitlePresentationLead = ms(60);
+  @override
+  YlProtectedVideoSurface? protectedVideoSurface =
+      const YlProtectedVideoSurface(
+        playerId: 1,
+        surfaceId: 2,
+        generation: 1,
+        sessionId: 'secure',
+        supportsSubtitleOverlay: true,
+        viewType: 'protected',
+        platform: TargetPlatform.android,
+      );
+  @override
+  Future<void> attachProtectedView(
+    YlProtectedVideoSurface surface,
+    int viewId,
+  ) async {}
+  @override
+  Future<void> detachProtectedView(
+    YlProtectedVideoSurface surface,
+    int viewId,
+  ) async {}
+}
+
 class _RefreshBackend extends _HdrBackend
     implements YlSubtitleReplacementPlatformPlayer {
   _RefreshBackend() {
@@ -101,6 +130,106 @@ void main() {
   tearDown(() async {
     await dir.delete(recursive: true);
   });
+
+  test(
+    'cold secure composition advances only the first isolated opening',
+    () async {
+      final file = await File('${dir.path}/secure.srt').writeAsString(
+        '1\n00:00:01,000 --> 00:00:02,000\nfirst\n\n'
+        '2\n00:00:02,500 --> 00:00:04,000\nsecond\n',
+      );
+      final backend = _SecureBackend();
+      final player = await YlPlayerController.create(
+        platform: FakePlayerPlatform(backend),
+        enableTextSubtitles: true,
+      );
+      addTearDown(player.dispose);
+      const id = YlPlaybackSessionId('secure');
+      final pending = player.load(const YlFileSource('/pq.mp4'));
+      backend.commit(id);
+      final session = await pending;
+      backend.publish(500, YlPlaybackStatus.playing);
+      await session.replaceExternalSubtitles([
+        YlExternalSubtitle(
+          id: 'pq',
+          source: YlFileSource(file.path),
+          format: YlSubtitleFormat.srt,
+        ),
+      ]);
+      await session.selectSubtitleTrack('pq');
+      backend.emitFirstFrame(id);
+      void tick(int value, {int buffered = 5000}) =>
+          backend.publish(value, YlPlaybackStatus.playing, buffered: buffered);
+      tick(860);
+      expect(backend.hints.last, (id, ms(873), false));
+      tick(873, buffered: 999);
+      expect(player.textSubtitleCues, isEmpty);
+      tick(873);
+      expect(player.textSubtitleCues.single.text.toPlainText(), 'first');
+      expect(backend.hints.last, (id, ms(1940), false));
+      tick(939);
+      expect(player.textSubtitleCues.single.text.toPlainText(), 'first');
+      tick(940);
+      tick(1939);
+      expect(player.textSubtitleCues.single.text.toPlainText(), 'first');
+      tick(1940);
+      expect(player.textSubtitleCues, isEmpty);
+      expect(backend.hints.last, (id, ms(2440), false));
+      tick(2390);
+      expect(player.textSubtitleCues, isEmpty);
+      tick(2440);
+      expect(player.textSubtitleCues.single.text.toPlainText(), 'second');
+    },
+  );
+
+  test(
+    'secure overlay uses only its bounded lead on a current buffered frame',
+    () async {
+      final backend = _SecureBackend();
+      final player = await YlPlayerController.create(
+        platform: FakePlayerPlatform(backend),
+        enableTextSubtitles: true,
+      );
+      addTearDown(player.dispose);
+      const id = YlPlaybackSessionId('secure');
+      final pending = player.load(const YlFileSource('/pq.mp4'));
+      backend.commit(id);
+      final session = await pending;
+      backend.publish(800, YlPlaybackStatus.playing);
+      await session.replaceExternalSubtitles([track]);
+      await session.selectSubtitleTrack('s');
+      void tick(int value, {int buffered = 5000}) =>
+          backend.publish(value, YlPlaybackStatus.playing, buffered: buffered);
+      tick(950);
+      expect(player.textSubtitleCues, isEmpty);
+      backend.emitFirstFrame(id);
+      tick(940, buffered: 999);
+      expect(player.textSubtitleCues, isEmpty);
+      tick(940);
+      expect(player.textSubtitleCues, hasLength(2));
+      expect(backend.hints.last, (id, ms(1440), false));
+      expect(player.state.timeline.position, ms(940));
+      backend.publish(940, YlPlaybackStatus.paused);
+      expect(player.textSubtitleCues, isEmpty);
+      backend.protectedSubtitlePresentationLead = ms(61);
+      tick(970);
+      expect(player.textSubtitleCues, isEmpty);
+      backend.protectedSubtitlePresentationLead = ms(60);
+      tick(2940);
+      expect(player.textSubtitleCues, isEmpty);
+      backend.protectedVideoSurface = const YlProtectedVideoSurface(
+        playerId: 1,
+        surfaceId: 3,
+        generation: 2,
+        sessionId: 'other',
+        supportsSubtitleOverlay: true,
+        viewType: 'protected',
+        platform: TargetPlatform.android,
+      );
+      tick(1600);
+      expect(player.textSubtitleCues, isEmpty);
+    },
+  );
 
   test(
     'HDR refresh hint sends separate sampling and presentation times',

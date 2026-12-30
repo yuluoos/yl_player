@@ -547,6 +547,26 @@ final class TextSubtitleRuntime {
 
   bool get hasSelectedDocument => _documents.containsKey(state.selectedTrackId);
 
+  // A cold overlay can prepare one plain subtitle, never skip an active cue
+  // or advance a bitmap, styled animation, or simultaneous group.
+  Duration? nextPlainTextAfterGap(Duration position) {
+    final doc = _documents[state.selectedTrackId]?.document;
+    if (doc == null || _activeCues(position).isNotEmpty) return null;
+    final offset = state.offset;
+    final start = doc.nextStartAfter(position, offset: offset);
+    if (start == null) return null;
+    final next = doc.cuesAt(start, offset: offset);
+    if (next.length != 1) return null;
+    final cue = next.single;
+    if (cue.pgs != null ||
+        cue.ass != null ||
+        cue.region != null ||
+        cue.end - cue.start < const Duration(milliseconds: 250)) {
+      return null;
+    }
+    return start;
+  }
+
   // A handoff must replace the only visible text cue without a gap.
   // Never cross a second boundary, advance an animation or skip a short cue.
   Duration? nextTextReplacement(Duration position, Duration margin) {

@@ -65,6 +65,13 @@ abstract interface class YlSubtitleTimingPlatformPlayer {
   });
 }
 
+/// Optional composition allowance for an authorized overlay above a
+/// protected view. This does not grant access to decoded frames.
+abstract interface class YlProtectedSubtitleTimingPlatformPlayer
+    implements YlSubtitleTimingPlatformPlayer {
+  Duration get protectedSubtitlePresentationLead;
+}
+
 /// Optional refinement for a direct swap between two static text cues.
 /// Both times are media times. The backend may align the position sample
 /// to the video frame at [presentation], without moving the media clock.

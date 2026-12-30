@@ -21,6 +21,7 @@ final class AndroidPlayer
         YlPlatformDrmLicenseTransport,
         YlPlatformProtectedVideoSurfaceProvider,
         YlSubtitleReplacementPlatformPlayer,
+        YlProtectedSubtitleTimingPlatformPlayer,
         YlPlatformNativeVideoSurfaceProvider {
   AndroidPlayer._(
     this._transport,
@@ -206,6 +207,20 @@ final class AndroidPlayer
 
   @override
   YlProtectedVideoSurface? get protectedVideoSurface => _drm?.surface;
+
+  @override
+  Duration get protectedSubtitlePresentationLead {
+    final surface = protectedVideoSurface;
+    if (surface == null ||
+        !surface.supportsSubtitleOverlay ||
+        surface.sessionId != state.sessionId?.value ||
+        _adjustedSpeedSession == state.sessionId ||
+        state.decoderIdentity != 'c2.exynos.hevc.decoder.secure') {
+      return Duration.zero;
+    }
+    // The secure SurfaceView and Flutter overlay are composed separately.
+    return const Duration(milliseconds: 60);
+  }
   @override
   Future<void> attachProtectedView(
     YlProtectedVideoSurface surface,

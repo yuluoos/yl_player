@@ -207,6 +207,7 @@ final class YlPlayerController implements Listenable {
   bool _subtitleSeeking = false;
   bool _subtitleAwaitingPosition = false;
   bool _subtitleProtectedSource = false;
+  bool _protectedOverlayWarm = false;
   YlMediaSource? _subtitleSource;
   final _notifier = _PlayerNotifier();
   final ValueNotifier<int?> _texture;
@@ -294,9 +295,41 @@ final class YlPlayerController implements Listenable {
         !isCurrentFramePresented) {
       return unadjusted;
     }
+    final buffered = timeline.bufferedPosition - timeline.position;
+    if (_subtitleProtectedSource || protectedVideoSurface != null) {
+      final timing = _subtitleTiming;
+      if (timing is! YlProtectedSubtitleTimingPlatformPlayer ||
+          !_subtitleOverlayAllowed ||
+          state.videoGeometry == null) {
+        return unadjusted;
+      }
+      final lead = timing.protectedSubtitlePresentationLead;
+      if (lead <= Duration.zero ||
+          lead > const Duration(milliseconds: 60) ||
+          buffered < lead) {
+        return unadjusted;
+      }
+      final position = timeline.position + lead;
+      // Reserve up to four additional 60 Hz periods for the first overlay
+      // above a secure view. Only advance its opening, not its end or a second cue.
+      const startup = Duration(milliseconds: 67);
+      if (!_protectedOverlayWarm && buffered >= lead + startup) {
+        final start = runtime.nextPlainTextAfterGap(position);
+        if (start != null) {
+          if (start > position + startup) {
+            return (
+              position: position,
+              lead: lead + startup,
+              margin: Duration.zero,
+            );
+          }
+          return (position: start, lead: lead, margin: Duration.zero);
+        }
+      }
+      return (position: position, lead: lead, margin: Duration.zero);
+    }
     final surface = nativeVideoSurface;
     final lead = surface?.subtitlePresentationLead ?? Duration.zero;
-    final buffered = timeline.bufferedPosition - timeline.position;
     if (lead <= Duration.zero ||
         lead > const Duration(milliseconds: 60) ||
         buffered < lead) {
@@ -388,6 +421,13 @@ final class YlPlayerController implements Listenable {
     if (!_canLoadSubtitleWindow) return;
     final (:position, :lead, :margin) = _subtitlePresentation;
     runtime.updatePosition(position);
+    if (!_protectedOverlayWarm &&
+        protectedVideoSurface != null &&
+        runtime.hasSelectedDocument &&
+        isCurrentFramePresented &&
+        runtime.cuesAt(state.timeline.position + lead).isNotEmpty) {
+      _protectedOverlayWarm = true;
+    }
     if (_subtitleTiming != null) {
       final hint = runtime.timingAt(position);
       final next = hint.next;
@@ -693,6 +733,7 @@ final class YlPlayerController implements Listenable {
         _subtitleSeekSerial++;
         _subtitleSeeking = false;
         _subtitleProtectedSource = false;
+        _protectedOverlayWarm = false;
       }
       if (next.status == YlPlaybackStatus.failed ||
           next.status == YlPlaybackStatus.completed) {
