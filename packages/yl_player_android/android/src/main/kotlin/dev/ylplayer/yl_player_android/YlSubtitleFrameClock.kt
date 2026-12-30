@@ -59,7 +59,7 @@ internal class YlSubtitleFrameClock {
 
     // Worker thread. Only predict the next frame, or use its known release.
     @Synchronized
-    fun delayMs(targetMs: Long, nowNs: Long, hint: YlSubtitleTiming): Long? {
+    fun delayMs(targetMs: Long, nowNs: Long, hint: YlSubtitleTiming, displayHz: Float? = null): Long? {
         pending = null
         // A display mode change may break the release cadence. Two fresh
         // intervals can arm the renderer callback, but cannot predict phase.
@@ -82,7 +82,13 @@ internal class YlSubtitleFrameClock {
             else -> predicted ?: return null
         }
         // Native notification, Flutter build and window composition on raven.
-        val lead = if (fastRefreshFrames > 0) FAST_LEAD_NS else 48_000_000L
+        // On a 120 -> 60 Hz switch the window already has fewer composition
+        // slots while Media3 can still be releasing on the previous grid.
+        val lead = when {
+            fastRefreshFrames == 0 -> 48_000_000L
+            displayHz != null && displayHz in 58f..62f -> FAST_LEAD_NS + period
+            else -> FAST_LEAD_NS
+        }
         val wait = release - lead - nowNs
         if (wait !in -25_000_000L..34_000_000L) return null
         val delay = ((wait + 500_000L) / 1_000_000L).coerceAtLeast(0L)

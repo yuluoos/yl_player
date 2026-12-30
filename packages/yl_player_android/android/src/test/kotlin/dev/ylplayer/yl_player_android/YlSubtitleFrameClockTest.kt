@@ -28,6 +28,18 @@ class YlSubtitleFrameClockTest {
         assertNull(long.delayMs(1000, release + 100_000_000, hint))
     }
 
+    @Test fun reservesOneExtraFastSlotOnlyWhileTheWindowHasSlowedDown() {
+        // Pixel frame 44. Media3 still uses 120 Hz steps after the display
+        // switches to 60 Hz. Replay with 60 ms remaining until release.
+        fun duringSwitch() = clock(-199827005, -158333327, -116666662, -74999997, -41666665)
+        val now = release - 60_000_000L
+        assertEquals(8L, duringSwitch().delayMs(1000, now, hint, 59.94f))
+        assertEquals(16L, duringSwitch().delayMs(1000, now, hint, 120f))
+        assertEquals(16L, duringSwitch().delayMs(1000, now, hint, null))
+        val settled = clock(-200000004, -166666670, -116666669, -83333335, -33333334)
+        assertEquals(12L, settled.delayMs(1000, now, hint, 60f))
+    }
+
     @Test fun usesKnownReleaseInsteadOfUncertainPrediction() {
         val clock = clock(-216503412, -166503411, -133170077, -83170076, -49836742)
         assertEquals(16L, clock.delayMs(1000, release - 64_000_000, hint))

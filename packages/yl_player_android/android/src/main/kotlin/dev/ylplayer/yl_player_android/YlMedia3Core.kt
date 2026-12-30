@@ -1,6 +1,7 @@
 package dev.ylplayer.yl_player_android
 
 import android.content.Context
+import android.hardware.display.DisplayManager
 import android.net.Uri
 import android.os.Build
 import android.os.Handler
@@ -26,6 +27,7 @@ import androidx.media3.exoplayer.upstream.BandwidthMeter
 import androidx.media3.exoplayer.video.VideoFrameMetadataListener
 import androidx.media3.exoplayer.upstream.DefaultBandwidthMeter
 import dev.ylplayer.yl_player_android.pigeon.*
+import android.view.Display
 import android.view.Surface
 import kotlin.math.max
 import kotlin.math.roundToInt
@@ -440,7 +442,9 @@ internal class YlMedia3Core(
         // Consume this deferral even if the media clock stalls. A new hint
         // is required before we can hold another tick.
         replacementMs = null
-        val delay = frameClock?.delayMs(target, System.nanoTime(), hint)
+        val displayHz = context.getSystemService(DisplayManager::class.java)
+            ?.getDisplay(Display.DEFAULT_DISPLAY)?.refreshRate
+        val delay = frameClock?.delayMs(target, System.nanoTime(), hint, displayHz)
             ?: (remaining - 70L).coerceAtLeast(0L)
         if (delay > 0) heldSample = hint
         return delay

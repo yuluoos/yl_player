@@ -1,0 +1,15 @@
+--- a/Refresh.dart.template
++++ b/Refresh.dart.template
+@@ -144,5 +144,5 @@
+       'native': player.nativeVideoSurface != null,
+     });
+-    await wait(19400);
++    await wait(2900);
+     for (int i = 0; i < ticks.length; i += 10) {
+       log({'events': ticks.skip(i).take(10).toList()});
+@@ -150,4 +150,5 @@
+     log({'status': player.state.status.name, 'updates': updates});
+     log({'done': true});
++    await wait(3500);
+   } catch (e) {
+     log({

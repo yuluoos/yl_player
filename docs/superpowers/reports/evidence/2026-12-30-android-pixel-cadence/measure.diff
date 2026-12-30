@@ -1,0 +1,14 @@
+--- a/YlMedia3Core.kt
++++ b/YlMedia3Core.kt
+@@ -447,4 +447,5 @@
+         val delay = frameClock?.delayMs(target, System.nanoTime(), hint, displayHz)
+             ?: (remaining - 70L).coerceAtLeast(0L)
++        android.util.Log.i("YL_SWAP", "$target,$positionMs,$displayHz,$delay,${System.nanoTime()}")
+         if (delay > 0) heldSample = hint
+         return delay
+@@ -481,4 +482,5 @@
+                 ))
+                 val publishedPositionMs = emitPositionDelta(sample)
++                android.util.Log.i("YL_TICK", "$publishedPositionMs,${System.nanoTime()},${System.currentTimeMillis()}")
+                 val delay = positionDelayMs(publishedPositionMs)
+                 nextPositionTickMs = SystemClock.uptimeMillis() + delay
