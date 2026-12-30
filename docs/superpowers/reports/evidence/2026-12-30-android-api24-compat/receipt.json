@@ -1,0 +1,102 @@
+{
+  "base": "46eb10adcc424124bbe7f70cafb611f52fad5814",
+  "changedAndroidSources": {
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlAndroidDeviceProfile.kt": "b3f41f7680b6ec1f2a583bf535e9ecdb952933bb1d9ab3fa022ca9ae00de7ea1",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlAudioFocusCoordinator.kt": "277d75d80491c42caf9881fce221f8d63c988c725f5f796420e6a3753ee0ebca",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlAudioSelectionPolicy.kt": "3110337460a37b21db13f7caacf9fcaf22f8e2cabcb6457990d540f8265ac2f0",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlAv1Bt709Renderer.kt": "960fc97151f0ca0eb8b0379fd091dad55ab42ef3db8f0a46283069381e8a0b96",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlDashDecoderSizing.kt": "466e91bd4a558edbc5593649ce2e0a89328bb49cd424c721b5b324acd257e133",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlDashPcmAudioSink.kt": "cd28e41bb248f83889e04da225620047afd1bb4573171d335b980de2cbe4a439",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlDashPrewarmedCodecs.kt": "31ce9b5c96232ba5f2bfbfdd7cc7e6c6e4de52ac421ac95d33dab734eedd7c6a",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlDashStartupFrameGate.kt": "ce248275928422465d0ab1b5d49d161c10c935ea65b121b12ca3aca76b63fa37",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlDashTransitionRenderer.kt": "400839ca828df6c2cebc3a43f401ec28cb0dc5db58c8369e89c3a4dac2e929c2",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlDashVideoFamilyPolicy.kt": "6b8893411ab8d3cf8e35d377168f5039422af8f9f7e08ea3a119997098c53d73",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlEac3AudioRenderer.kt": "70707ffbd4548f16216fee8e67257ca07e5d2c040ef6cbe480202070ed6d8882",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlHardwareCodecSelector.kt": "da9cfd6e31b6fcb81a67058f9a1c37d27ab03e4f685347104bd8c74c9eed2201",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3Core.kt": "2cbe9db41e1c313a8d35140a75125c86983a700d419d949a4cb1b696824fb21f",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3DrmSessionManager.kt": "8266cc0989b1a8862f6b5cdf22cbcfce6a9de4f38663ac5ba62970bd38c3e81c",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMiTvAudioOutputProvider.kt": "bfa4fcfcc645b4d8c1aac36395c863c8410fb2d07650dabe388625d3e1686d41",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMiTvSpeedVideoRenderer.kt": "b40be6a391cdc4680bfd7c783ea80fc29d332fec87e4c1c40934ad9932f16508",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlNativeCodecs.kt": "1b127cbb42490968ee62c9df1481a5ce57c92ac54986b620059bb9d3fa6af9fc",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlOutputRenderersFactory.kt": "9dc007681f837efa65f720751bf33b3cb8ad8b4b3b93ff012e77f055c28f376f",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlProgressiveExtractors.kt": "6321465e76abd4bf625d0d45c2c813145e59014991b014c78cea060e47f08870",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlRtmpPcmClock.kt": "8a22e79e19552ed099a9fbc9e3b7d6e9f6458eceb3553f8db7a331562d118195",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlTvAudioBufferSizeProvider.kt": "2fe5c6b6249b7c98dfd6655cdaaa963f33d1d4fcdb4b62f98ee24353bc9af5f9",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlVideoFrameCounter.kt": "6cb2949e6322867758b2a96a93fd6c76b58d9f4811a2a5b370342a48c9e89380",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlVideoSelectionPolicy.kt": "721779006faf9aafefb4812444d6ae92308b17ccdd9ac4e7b41c12cd44d9d149",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlVideoSurfaceSize.kt": "feac8dcb42c168f3e40316d8750714de63e76e279bed24afbc25a7d784497bf2",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlWidevineDriver.kt": "45444a1d2f6602f3bef4b78c36153068d6e6ae1a0e632ed44e890a94e7e92ec2",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlWidevineProvisioning.kt": "e14cb4a6bf8904122e7773752fdb327fb9f31760993f9b1950a637d4fc6a2b2f",
+    "packages/yl_player_android/android/src/androidTest/kotlin/dev/ylplayer/yl_player_android/YlAndroidApiBoundaryInstrumentedTest.kt": "9569f4f28823fd89d17ae6d38f754b0161ece996f2a225b99e015552d752a2c8"
+  },
+  "minimumApi": 24,
+  "releaseAarSha256": "ac494a622455538305e27f6a331a7992d8371dd172cb5a06bb2d5c78b28c1291",
+  "lint": {
+    "before": {
+      "summary": "23 errors, 3 warnings",
+      "counts": {
+        "InlinedApi": 3,
+        "NewApi": 23
+      }
+    },
+    "full": {
+      "summary": "789 errors, 7 warnings",
+      "counts": {
+        "GradleDependency": 2,
+        "RestrictedApi": 6,
+        "UnsafeOptInUsageError": 783,
+        "UseKtx": 5
+      }
+    },
+    "optin": {
+      "summary": "6 errors, 7 warnings",
+      "counts": {
+        "GradleDependency": 2,
+        "RestrictedApi": 6,
+        "UseKtx": 5
+      }
+    },
+    "final": {
+      "summary": "0 errors, 7 warnings",
+      "counts": {
+        "GradleDependency": 2,
+        "UseKtx": 5
+      }
+    }
+  },
+  "api24SdkImage": {
+    "archive": "arm64-v8a-24_r29.zip",
+    "sha1": "d264adca13330b5e50665ab44726e4fecc1ddd1f"
+  },
+  "instrumentation": {
+    "apkSha256": "766dbaca1f750af30fcf501b642e719b6930841e4c573fff3c4bcbc7a3c9584f",
+    "applicationId": "dev.ylplayer.acceptance.apiboundary",
+    "results": {
+      "24": {
+        "device": "Android 7.0 arm64 Google APIs rev 29 emulator",
+        "passed": [
+          "codecInventoryAndNativeProbeAgreeOnSystemEvidence",
+          "dashGraphLifecycleWithPinnedMedia3",
+          "legacySystemRejectsUnavailableDrmBeforeCreatingDriver",
+          "missingConverterMetadataNeverDefaultsToBt709",
+          "noisyReceiverRoundTripWithoutRequestingFocus"
+        ],
+        "removed": true
+      },
+      "36": {
+        "device": "Pixel 6 Pro",
+        "passed": [
+          "codecInventoryAndNativeProbeAgreeOnSystemEvidence",
+          "noisyReceiverRoundTripWithoutRequestingFocus"
+        ],
+        "removed": true
+      }
+    }
+  },
+  "scope": {
+    "requirement": "REG-OS",
+    "qualifiedApi24Hardware": false,
+    "positivePlaybackCasesRemaining": 9,
+    "groupPassed": false
+  }
+}

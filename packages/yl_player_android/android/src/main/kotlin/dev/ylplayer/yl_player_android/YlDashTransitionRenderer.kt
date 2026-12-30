@@ -1,3 +1,5 @@
+@file:androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
+
 package dev.ylplayer.yl_player_android
 
 import android.content.Context
@@ -63,6 +65,11 @@ internal class YlDashTransitionRenderer(
         super.onEnabled(joining, mayRenderStartOfStream)
     }
 
+    // Media3 1.11.0 exposes this protected hook but restricts its return type to
+    // the library group. The TV startup gate needs the graph listener before
+    // the first frame. Recheck this override and the graph lifecycle test on upgrades.
+    @android.annotation.SuppressLint("RestrictedApi")
+    @androidx.annotation.OptIn(androidx.media3.common.util.ExperimentalApi::class)
     override fun createPlaybackVideoGraphWrapper(context: Context, control: VideoFrameReleaseControl): PlaybackVideoGraphWrapper {
         control.setEarlySchedulingThresholdUs(10_000L)
         val factory = object : VideoGraph.Factory {

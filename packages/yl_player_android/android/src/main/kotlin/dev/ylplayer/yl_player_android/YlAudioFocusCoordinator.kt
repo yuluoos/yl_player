@@ -90,22 +90,27 @@ internal class YlAndroidAudioFocusDriver(
                 AudioManager.AUDIOFOCUS_GAIN -> YlAudioFocusChange.GAIN
                 AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> YlAudioFocusChange.LOSS_TRANSIENT
                 AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK ->
-                    if (apiLevel >= 26) YlAudioFocusChange.LOSS_TRANSIENT else YlAudioFocusChange.DUCK
+                    if (supportsAndroidApi(26, apiLevel)) YlAudioFocusChange.LOSS_TRANSIENT else YlAudioFocusChange.DUCK
                 AudioManager.AUDIOFOCUS_LOSS -> YlAudioFocusChange.LOSS
                 else -> null
             }
             typed?.let { handler.post { listener(it) } }
         }
-        val request = if (apiLevel >= 26) AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
-            .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA)
-                .setContentType(AudioAttributes.CONTENT_TYPE_MOVIE).build())
-            // Modern convenience mode promises pause on CAN_DUCK; legacy devices use manual ducking.
-            .setWillPauseWhenDucked(true)
-            .setAcceptsDelayedFocusGain(false)
-            .setOnAudioFocusChangeListener(callback, handler)
-            .build() else null
-        val granted = if (request != null) audio.requestAudioFocus(request)
-            else audio.requestAudioFocus(callback, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN)
+        val request: AudioFocusRequest?
+        val granted = if (supportsAndroidApi(26, apiLevel)) {
+            request = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
+                .setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_MOVIE).build())
+                // Modern convenience mode promises pause on CAN_DUCK; legacy devices use manual ducking.
+                .setWillPauseWhenDucked(true)
+                .setAcceptsDelayedFocusGain(false)
+                .setOnAudioFocusChangeListener(callback, handler)
+                .build()
+            audio.requestAudioFocus(request)
+        } else {
+            request = null
+            audio.requestAudioFocus(callback, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN)
+        }
         if (granted != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) return false
         manager = audio; focusRequest = request; focusListener = callback
         return true
@@ -115,7 +120,7 @@ internal class YlAndroidAudioFocusDriver(
         val request = focusRequest
         focusListener = null; focusRequest = null
         val audio = manager; manager = null
-        if (apiLevel >= 26 && request != null) audio?.abandonAudioFocusRequest(request)
+        if (supportsAndroidApi(26, apiLevel) && request != null) audio?.abandonAudioFocusRequest(request)
         else audio?.abandonAudioFocus(listener)
     }
     override fun registerNoisy(listener: () -> Unit) {
@@ -126,7 +131,7 @@ internal class YlAndroidAudioFocusDriver(
             }
         }
         val filter = IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY)
-        if (apiLevel >= 33) context.registerReceiver(next, filter, null, handler, Context.RECEIVER_NOT_EXPORTED)
+        if (supportsAndroidApi(33, apiLevel)) context.registerReceiver(next, filter, null, handler, Context.RECEIVER_NOT_EXPORTED)
         else context.registerReceiver(next, filter, null, handler)
         receiver = next
     }

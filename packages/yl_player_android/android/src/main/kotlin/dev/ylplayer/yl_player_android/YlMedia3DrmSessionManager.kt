@@ -1,13 +1,13 @@
+@file:androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
+
 package dev.ylplayer.yl_player_android
 
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
-import androidx.annotation.OptIn
 import androidx.media3.common.C
 import androidx.media3.common.Format
 import androidx.media3.common.PlaybackException
-import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.analytics.PlayerId
 import androidx.media3.exoplayer.drm.*
 import androidx.media3.exoplayer.source.LoadEventInfo
@@ -24,7 +24,6 @@ import java.util.UUID
 internal val YL_WIDEVINE_UUID: UUID = UUID.fromString("edef8ba9-79d6-4ace-a3c8-27dcd51d21ed")
 
 /** Only a CDM session handle crosses into Media3; content keys never do. */
-@OptIn(UnstableApi::class)
 internal interface YlDrmCryptoDriver : YlDrmSystemDriver {
     fun cryptoConfig(): FrameworkCryptoConfig
 }
@@ -36,7 +35,6 @@ internal class YlMedia3DrmOwner(val dispatcher: CoroutineDispatcher,
  * admission are available. No default license URL, HttpMediaDrmCallback or clear
  * fallback exists here. Media3 owns each returned session reference.
  */
-@OptIn(UnstableApi::class)
 internal class YlMedia3DrmSessionManager(
     private val identity: YlDrmSessionIdentity,
     private val cbcs: Boolean,

@@ -45,6 +45,7 @@ object YlWidevineProvisioning {
     private const val LIMIT = 1024 * 1024
     private class Failure(val result: Result) : Exception()
 
+    @androidx.annotation.RequiresApi(28)
     private fun ready(drm: MediaDrm): Boolean {
         val level = MediaDrm.SECURITY_LEVEL_HW_SECURE_ALL
         val session = try {
@@ -60,6 +61,7 @@ object YlWidevineProvisioning {
         }
     }
 
+    @androidx.annotation.RequiresApi(28)
     internal fun provision(drm: MediaDrm, exchange: (HttpUrl, ByteArray) -> ByteArray): Result {
         try {
             if (ready(drm)) return Result.ALREADY_READY

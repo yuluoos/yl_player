@@ -1,3 +1,5 @@
+@file:androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
+
 package dev.ylplayer.yl_player_android
 
 import android.media.MediaDrm
@@ -28,7 +30,7 @@ internal class YlWidevineDriver(
         if (cbcs && api < 25) throw YlBoundaryException(YlFailureKind.DRM_ENCRYPTION_MODE_UNSUPPORTED)
         // API24–27 cannot query the actual per-session security level through the
         // public API. A requested Widevine property alone isn't proof of L1.
-        if (api < 28) throw YlBoundaryException(YlFailureKind.DRM_PROTECTION_INSUFFICIENT)
+        if (!supportsAndroidApi(28, api)) throw YlBoundaryException(YlFailureKind.DRM_PROTECTION_INSUFFICIENT)
         try {
             val system = create().also { media = it }
             val id = system.openSession(MediaDrm.SECURITY_LEVEL_HW_SECURE_ALL).also { session = it }
@@ -100,7 +102,7 @@ internal class YlWidevineDriver(
         is DeniedByServerException -> YlFailureKind.DRM_LICENSE_DENIED
         // API 31 added structured errors. Vendor messages can contain private
         // data and are not reliable evidence of expiry, refusal or key status.
-        is MediaDrm.MediaDrmStateException -> if (api >= 31) systemDrmFailure(error.errorCode) else YlFailureKind.DRM_SESSION_FAILED
+        is MediaDrm.MediaDrmStateException -> if (supportsAndroidApi(31, api)) systemDrmFailure(error.errorCode) else YlFailureKind.DRM_SESSION_FAILED
         is ResourceBusyException -> YlFailureKind.RESOURCE_EXHAUSTED
         is UnsupportedSchemeException -> YlFailureKind.DRM_UNSUPPORTED
         else -> YlFailureKind.DRM_SESSION_FAILED

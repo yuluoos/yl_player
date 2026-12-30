@@ -1,3 +1,5 @@
+@file:androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
+
 package dev.ylplayer.yl_player_android
 
 import android.media.AudioDeviceInfo

@@ -1,3 +1,5 @@
+@file:androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
+
 package dev.ylplayer.yl_player_android
 
 import android.content.Context
@@ -7,7 +9,6 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
-import androidx.annotation.OptIn
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
@@ -16,7 +17,6 @@ import androidx.media3.common.Player
 import androidx.media3.common.Tracks
 import androidx.media3.common.Timeline
 import androidx.media3.common.VideoSize
-import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.AbstractConcatenatedTimeline
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.analytics.AnalyticsListener
@@ -57,7 +57,6 @@ internal fun coordinateManagedVod(
 // On this TV, enabling tunneling when the public Surface arrives can
 // discard the prepared HLS queues and request both first segments again.
 // Keep the existing renderer mode for confirmed adaptive VOD only.
-@OptIn(UnstableApi::class)
 internal fun keepPreparedHlsRenderers(
     profile: YlAndroidDeviceProfile,
     model: String?,
@@ -69,7 +68,6 @@ internal fun keepPreparedHlsRenderers(
     profile.isTelevision && profile.signals.apiLevel == 28 && model == "MiTV-MTTP0" &&
     variants > 1 && timeline.windowCount == 1 && timeline.getWindow(0, Timeline.Window(), 0L).isStaticVod
 
-@OptIn(UnstableApi::class)
 internal class YlStaticVodMeter(
     private val shared: BandwidthMeter,
     val vod: DefaultBandwidthMeter,
@@ -96,7 +94,6 @@ internal class YlStaticVodMeter(
     override fun getBitrateEstimate(): Long = estimate(shared.bitrateEstimate)
 }
 
-@OptIn(UnstableApi::class)
 internal fun lowLatencyHlsMeter(
     context: Context,
     sourceClass: YlSourceClass,
@@ -109,7 +106,6 @@ internal fun lowLatencyHlsMeter(
     return createVodMeter(context)
 }
 
-@OptIn(UnstableApi::class)
 private fun createVodMeter(context: Context): DefaultBandwidthMeter {
     // Media3 weights a transfer by sqrt(bytes). With a short buffer,
     // let a slow 64 KiB sample reach the median before several more segments
@@ -117,7 +113,6 @@ private fun createVodMeter(context: Context): DefaultBandwidthMeter {
     return DefaultBandwidthMeter.Builder(context).setSlidingWindowMaxWeight(512).build()
 }
 
-@OptIn(UnstableApi::class)
 internal class YlMedia3Core(
     private val context: Context,
     private val identity: YlSessionIdentity,

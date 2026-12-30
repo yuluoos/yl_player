@@ -8,6 +8,11 @@ import android.os.Process
 import android.util.DisplayMetrics
 import android.view.WindowManager
 
+// Drivers inject the SDK level in JVM tests. Production callers supply Build.VERSION.SDK_INT.
+// Keep the threshold at the framework call site so Lint can check it against each API.
+@androidx.annotation.ChecksSdkIntAtLeast(parameter = 0)
+internal fun supportsAndroidApi(minimum: Int, deviceApi: Int): Boolean = deviceApi >= minimum
+
 internal data class YlAndroidDeviceProfile(
     val signals: YlDeviceSignals,
     val tier: YlDeviceTier,

@@ -1,3 +1,5 @@
+@file:androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
+
 package dev.ylplayer.yl_player_android
 
 import dev.ylplayer.yl_player_android.pigeon.AndroidDecoderMode
@@ -14,6 +16,13 @@ import android.os.Build
 import android.view.Surface
 import java.nio.ByteBuffer
 import kotlin.math.max
+
+// Use the single-argument getter available at minSdk. Missing colour metadata
+// must fail closed before passing a frame to the limited-range RGB converter.
+internal fun MediaFormat.isLimitedBt709Sdr(): Boolean =
+    containsKey(MediaFormat.KEY_COLOR_STANDARD) && getInteger(MediaFormat.KEY_COLOR_STANDARD) == MediaFormat.COLOR_STANDARD_BT709 &&
+    containsKey(MediaFormat.KEY_COLOR_RANGE) && getInteger(MediaFormat.KEY_COLOR_RANGE) == MediaFormat.COLOR_RANGE_LIMITED &&
+    containsKey(MediaFormat.KEY_COLOR_TRANSFER) && getInteger(MediaFormat.KEY_COLOR_TRANSFER) == MediaFormat.COLOR_TRANSFER_SDR_VIDEO
 
 internal object YlHardwareCodecProbe {
     fun findVideoDecoder(stream: YlNativeStreamInfo,
@@ -35,13 +44,14 @@ internal object YlHardwareCodecProbe {
     }
 
     // Selection permission and positive hardware evidence are separate on API < 29.
-    internal fun evidence(info: MediaCodecInfo, apiLevel: Int = Build.VERSION.SDK_INT) =
-        YlDecoderEvidenceProvider(apiLevel, listOf(YlCodecDescriptor(
-            info.name,
-            apiLevel >= 29 && info.isHardwareAccelerated,
-            apiLevel >= 29 && info.isSoftwareOnly,
-            if (apiLevel >= 29) info.canonicalName else info.name,
-        )))
+    internal fun evidence(info: MediaCodecInfo, apiLevel: Int = Build.VERSION.SDK_INT): YlDecoderEvidenceProvider {
+        val descriptor = if (supportsAndroidApi(29, apiLevel)) {
+            YlCodecDescriptor(info.name, info.isHardwareAccelerated, info.isSoftwareOnly, info.canonicalName)
+        } else {
+            YlCodecDescriptor(info.name, hardwareAccelerated = false, softwareOnly = false)
+        }
+        return YlDecoderEvidenceProvider(apiLevel, listOf(descriptor))
+    }
 
     private fun supportsProfile(capabilities: MediaCodecInfo.CodecCapabilities, stream: YlNativeStreamInfo): Boolean {
         val profile = when (stream.codec) {
@@ -333,9 +343,7 @@ internal class YlPlatformVideoDecoder(
                 MediaCodec.INFO_OUTPUT_FORMAT_CHANGED -> {
                     if (av1 != null) {
                         val format = codec.outputFormat
-                        if (converter != null && (format.getInteger(MediaFormat.KEY_COLOR_STANDARD, -1) != MediaFormat.COLOR_STANDARD_BT709 ||
-                            format.getInteger(MediaFormat.KEY_COLOR_RANGE, -1) != MediaFormat.COLOR_RANGE_LIMITED ||
-                            format.getInteger(MediaFormat.KEY_COLOR_TRANSFER, -1) != MediaFormat.COLOR_TRANSFER_SDR_VIDEO)) {
+                        if (converter != null && !format.isLimitedBt709Sdr()) {
                             throw YlBoundaryException(YlFailureKind.DECODER_UNSUPPORTED)
                         }
                         if (format.getInteger(MediaFormat.KEY_WIDTH) != stream.width ||

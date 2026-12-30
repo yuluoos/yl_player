@@ -1,8 +1,8 @@
+@file:androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
+
 package dev.ylplayer.yl_player_android
 
-import androidx.annotation.OptIn
 import androidx.media3.common.MimeTypes
-import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.mediacodec.MediaCodecInfo
 import androidx.media3.exoplayer.mediacodec.MediaCodecSelector
 import dev.ylplayer.yl_player_android.pigeon.AndroidPlaybackStatus
@@ -73,7 +73,6 @@ internal fun hasExplicitHardwareDecoder(
     apiLevel: Int = android.os.Build.VERSION.SDK_INT,
 ): Boolean = !MimeTypes.isVideo(mimeType) || YlDecoderEvidenceProvider(apiLevel, candidates).hardwareAttainable
 
-@OptIn(UnstableApi::class)
 internal class YlHardwareCodecSelector(
     delegate: MediaCodecSelector = MediaCodecSelector.DEFAULT,
     evidence: YlDecoderEvidenceProvider = YlDecoderEvidenceProvider.collect(),
@@ -103,7 +102,6 @@ private fun minimum(first: Double?, second: Double?): Double? = when {
 }
 
 /** v2 selection preference, deliberately separate from positive hardware evidence. */
-@OptIn(UnstableApi::class)
 internal class YlPolicyCodecSelector(
     private val policy: dev.ylplayer.yl_player_android.pigeon.AndroidDecoderPolicy,
     private val delegate: MediaCodecSelector = MediaCodecSelector.DEFAULT,
@@ -149,7 +147,7 @@ internal class YlDecoderEvidenceProvider(val apiLevel: Int, private val records:
         fun collect(api: Int = android.os.Build.VERSION.SDK_INT,
             codecInfos: () -> Array<android.media.MediaCodecInfo> = { android.media.MediaCodecList(android.media.MediaCodecList.ALL_CODECS).codecInfos },
         ): YlDecoderEvidenceProvider {
-            val records = if (api >= 29) runCatching {
+            val records = if (supportsAndroidApi(29, api)) runCatching {
                 codecInfos()
                     .filter { !it.isEncoder && it.supportedTypes.any { type -> type.lowercase().startsWith("video/") } }
                     .map { YlCodecDescriptor(it.name, it.isHardwareAccelerated, it.isSoftwareOnly, it.canonicalName, it.supportedTypes.toList()) }
