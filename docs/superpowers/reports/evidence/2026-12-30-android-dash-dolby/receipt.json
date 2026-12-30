@@ -1,0 +1,53 @@
+{
+  "base": "c012cf833211c7572b3917e9c95461e2584d717e",
+  "requirement": "CAP-DV-OUT",
+  "groupPassed": false,
+  "sourceSha256": {
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlDashVideoFamilyPolicy.kt": "d90a6c411453e2df47cf412fb62a5153d5664e084983e11634af8a03a1789fac",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlSessionModels.kt": "c0ce459a807a02a6188da3323a5693a136f21cf9d5388e61f487396da4836eba",
+    "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlVideoSelectionPolicyTest.kt": "e450a85271c1d1a5e8c671bb914c0133aaa10a86eabe1c90d4852c3433318005",
+    "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlMedia3FixedVideoTest.kt": "9476ebe4ffa960267d45766ee17981e84ceeb1fc171f31d273ef7118abe54961",
+    "packages/yl_player_android/android/src/androidTest/kotlin/dev/ylplayer/yl_player_android/YlDashDolbyInstrumentedTest.kt": "dd932862db36efb3480a25aad258084bdf48e21a9e33fa6a83345dd9382c1b39"
+  },
+  "jvm": {
+    "before": {
+      "dashDolbyMissingTransferCannotOverrideConfirmedFamily()": "org.opentest4j.AssertionFailedError: Expected value to be false.",
+      "dashDolbyLookaheadKeepsProfileWithoutManifestTransfer()": "org.opentest4j.AssertionFailedError: expected: <compatible> but was: <other>",
+      "dashDolbyCannotReplacePlainVideoBeforeDecoderReportsTransfer()": "org.opentest4j.AssertionFailedError: Expected value to be false.",
+      "dashDolbyRestoreRefinesOnlyMissingTransfer()": "org.opentest4j.AssertionFailedError: Expected value to be false."
+    },
+    "after": {
+      "dashDolbyMissingTransferCannotOverrideConfirmedFamily()": "pass",
+      "dashDolbyLookaheadKeepsProfileWithoutManifestTransfer()": "pass",
+      "dashDolbyCannotReplacePlainVideoBeforeDecoderReportsTransfer()": "pass",
+      "dashDolbyRestoreRefinesOnlyMissingTransfer()": "pass"
+    }
+  },
+  "instrumentation": {
+    "device": "Pixel 6 Pro",
+    "api": 36,
+    "apkSha256": "5ad0d6a49a785447c94080c17a90c8b64159325f0532eed109e5fb77fcb9d117",
+    "applicationId": "dev.ylplayer.acceptance.dashdolby",
+    "runner": "YlDashDolbyInstrumentedTest.unlabelledHevcCannotDisplaceDolbyAcrossParsedPeriods",
+    "testRendererCapabilities": "FORMAT_HANDLED",
+    "result": "OK (1 test)",
+    "selected": [
+      "v1",
+      "v4"
+    ],
+    "decoderUsed": false,
+    "externalDisplay": false,
+    "uninstalled": true
+  },
+  "release": {
+    "aarSha256": "0b04b4ee3d68c63c54d9d007ed72a06eb53c6cecb3102dfabf6890743796178a",
+    "lint": "0 errors, 7 warnings"
+  },
+  "historicalSourceHash": "38babaf8fe9a17361b6439e880cb7f1f627ae40fb5334dc516525970139f37e6",
+  "androidExternalMissing": [
+    "CAP-DRM",
+    "CAP-DV-MAP",
+    "CAP-DV-OUT",
+    "REG-OS"
+  ]
+}

@@ -1024,7 +1024,57 @@ class YlVideoSelectionPolicyTest {
         assertFalse(policy.compatible(dolby("08", C.COLOR_TRANSFER_HLG)))
         assertFalse(policy.compatible(dolby("05", C.COLOR_TRANSFER_ST2084)))
         assertFailsWith<YlBoundaryException> { YlDashVideoFamilyPolicy().accept(dolby("07", C.COLOR_TRANSFER_ST2084)) }
-        assertFailsWith<YlBoundaryException> { policy.restore("sdr") }
+        assertFailsWith<YlBoundaryException> { policy.restore(YlDashVideoFamily(null, C.COLOR_TRANSFER_SDR)) }
     }
 
+    private fun dashDv(id: String, codec: String, bitrate: Int = 900000) =
+        format(id, bitrate, codec).buildUpon().setSampleMimeType(MimeTypes.VIDEO_DOLBY_VISION).build()
+
+    @Test fun dashDolbyLookaheadKeepsProfileWithoutManifestTransfer() = android {
+        val selector = YlFixedVideoTrackSelector(mock(android.content.Context::class.java),
+            DefaultTrackSelector.Parameters.Builder().setConstrainAudioChannelCountToDeviceCapabilities(false).build())
+        selector.dashVideoFamily = YlDashVideoFamilyPolicy()
+        selector.init(mock(androidx.media3.exoplayer.trackselection.TrackSelector.InvalidationListener::class.java),
+            mock(androidx.media3.exoplayer.upstream.BandwidthMeter::class.java))
+        choose(selector, TrackGroup("opening", dashDv("first", "dvhe.08.06")))
+        val wrong = dashDv("other", "dvhe.05.06", 2400000)
+        val same = dashDv("compatible", "dvh1.08.04", 350000)
+        val selected = choose(selector, TrackGroup("higher", wrong), TrackGroup("lower", same))
+        assertEquals("compatible", selected.selectedFormat.id)
+        val error = assertFailsWith<java.lang.reflect.InvocationTargetException> {
+            choose(selector, TrackGroup("incompatible", wrong))
+        }
+        assertIs<YlBoundaryException>(error.cause?.cause)
+    }
+
+    @Test fun dashDolbyRestoreRefinesOnlyMissingTransfer() = android {
+        val family = YlDashVideoFamilyPolicy()
+        val first = dashDv("opening", "dvhe.08.06")
+        family.accept(first)
+        val beforeDecode = family.accepted
+        val restored = YlDashVideoFamilyPolicy(beforeDecode)
+        assertFalse(restored.compatible(dashDv("different", "dvhe.05.06")))
+        restored.verifyOutput(first, C.COLOR_TRANSFER_ST2084)
+        restored.restore(beforeDecode)
+        assertTrue(restored.compatible(dashDv("alias", "dvh1.08.04")))
+        assertFailsWith<YlBoundaryException> { restored.verifyOutput(first, C.COLOR_TRANSFER_HLG) }
+        assertFalse(restored.compatible(format("avc")))
+    }
+
+    @Test fun dashDolbyMissingTransferCannotOverrideConfirmedFamily() = android {
+        val family = YlDashVideoFamilyPolicy()
+        family.verifyOutput(dashDv("opening", "dvhe.08.06"), C.COLOR_TRANSFER_ST2084)
+        assertFalse(family.compatible(dashDv("other", "dvhe.05.06")))
+        assertFalse(family.compatible(dashDv("avc", "dva1.08.06")))
+        assertFailsWith<YlBoundaryException> { family.accept(dashDv("forced", "dvhe.05.06")) }
+        assertTrue(family.compatible(dashDv("same", "dvhe.08.04")))
+    }
+
+    @Test fun dashDolbyCannotReplacePlainVideoBeforeDecoderReportsTransfer() = android {
+        val family = YlDashVideoFamilyPolicy()
+        family.accept(format("opening"))
+        assertFalse(family.compatible(dashDv("different", "dvhe.05.06")))
+        family.verifyOutput(format("opening"), C.COLOR_TRANSFER_SDR)
+        assertTrue(family.compatible(format("same")))
+    }
 }

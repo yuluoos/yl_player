@@ -582,7 +582,7 @@ class YlMedia3FixedVideoTest {
             val ladder = Tracks(listOf(Tracks.Group(TrackGroup("video", high, pq), true,
                 intArrayOf(C.FORMAT_HANDLED, C.FORMAT_HANDLED), booleanArrayOf(true, false))))
             `when`(player.currentTracks).thenReturn(ladder)
-            core.field("dashVideoFamily", YlDashVideoFamilyPolicy("sdr"))
+            core.field("dashVideoFamily", YlDashVideoFamilyPolicy(YlDashVideoFamily(null, C.COLOR_TRANSFER_SDR)))
             assertFailsWith<YlBoundaryException> { core.setVideoConstraints(AndroidVideoConstraintsMessage(maxWidth = 640)) }
         }
 
