@@ -14,6 +14,19 @@ python3 -B tool/release_readiness/check.py --require-ready
 python3 -B -m unittest discover -s tool/playback_benchmark -p test_release_readiness.py
 ```
 
+## 2026-12-30 Android REG-VIEW 系统副屏验收
+
+[Pixel 6 Pro 独立副屏重建](../../docs/superpowers/reports/2026-12-30-android-pixel-screenview.md)
+补齐普通视频副屏输出。结合既有内屏受保护 HDR 和不安全副屏拒绝挂载记录，
+按系统副屏范围通过。**物理外接重建单列未测**，HDCP 与 Dolby Vision 仍需真实链路。
+
+沿用候选 `38babaf8`，Android 29/33，整体 62/102。Android 余下 CAP-DRM、
+CAP-DV-MAP、CAP-DV-OUT 和 REG-OS。整仓源码匹配与其他发布门槛仍须单独通过。
+
+```sh
+python3 -B docs/superpowers/reports/evidence/2026-12-30-android-pixel-screenview/inventory.py --isolated
+```
+
 ## 2026-12-30 Android CAP-SUB 受保护 HDR 字幕验收
 
 [Pixel 6 Pro 系统呈现和现场观察](../../docs/superpowers/reports/2026-12-30-android-pixel-securepq.md)

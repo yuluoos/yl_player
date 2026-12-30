@@ -1,0 +1,654 @@
+{
+  "device": "Pixel 6 Pro",
+  "api": "36",
+  "sha256": "71718cd21f71e5fd01696b12be889a795ad846a6a76ac3a4cdabdf976af58ac2",
+  "output": [
+    "OUTPUT 6 flags=12",
+    "OUTPUT 7 flags=12",
+    "OUTPUT 8 flags=12"
+  ],
+  "rows": [
+    {
+      "generation": 1,
+      "session": "a1-s1",
+      "h": 540,
+      "i": 0,
+      "control": [
+        1536,
+        456,
+        254,
+        503,
+        285
+      ],
+      "decoder": "c2.exynos.h264.decoder",
+      "video": [
+        516776,
+        0,
+        0,
+        959,
+        539
+      ],
+      "colors": [
+        128506,
+        128506,
+        128191,
+        128191
+      ],
+      "points": [
+        16711680,
+        65280,
+        255,
+        16776960
+      ],
+      "cue": "A",
+      "size": [
+        960,
+        540
+      ],
+      "pos": 280,
+      "native": false,
+      "outside": 0,
+      "w": 960,
+      "step": "start",
+      "state": "playing",
+      "text": [
+        88,
+        472,
+        486,
+        487,
+        505
+      ],
+      "ts": 171515372763393
+    },
+    {
+      "generation": 1,
+      "session": "a1-s1",
+      "h": 540,
+      "i": 1,
+      "control": [
+        1536,
+        456,
+        254,
+        503,
+        285
+      ],
+      "decoder": "c2.exynos.h264.decoder",
+      "video": [
+        516776,
+        0,
+        0,
+        959,
+        539
+      ],
+      "colors": [
+        128506,
+        128506,
+        128191,
+        128191
+      ],
+      "points": [
+        16711680,
+        65280,
+        255,
+        16776960
+      ],
+      "cue": "A",
+      "size": [
+        960,
+        540
+      ],
+      "pos": 788,
+      "native": false,
+      "outside": 0,
+      "w": 960,
+      "step": "start",
+      "state": "playing",
+      "text": [
+        88,
+        472,
+        486,
+        487,
+        505
+      ],
+      "ts": 171515796623175
+    },
+    {
+      "generation": 1,
+      "session": "a1-s1",
+      "h": 540,
+      "i": 0,
+      "control": [
+        0,
+        960,
+        540,
+        -1,
+        -1
+      ],
+      "decoder": "c2.exynos.h264.decoder",
+      "video": [
+        0,
+        960,
+        540,
+        -1,
+        -1
+      ],
+      "colors": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "points": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "cue": "A",
+      "size": [
+        960,
+        540
+      ],
+      "pos": 1276,
+      "native": false,
+      "outside": 0,
+      "w": 960,
+      "step": "blank",
+      "state": "paused",
+      "text": [
+        0,
+        960,
+        540,
+        -1,
+        -1
+      ],
+      "ts": 171516663470709
+    },
+    {
+      "generation": 1,
+      "session": "a1-s1",
+      "h": 540,
+      "i": 1,
+      "control": [
+        0,
+        960,
+        540,
+        -1,
+        -1
+      ],
+      "decoder": "c2.exynos.h264.decoder",
+      "video": [
+        0,
+        960,
+        540,
+        -1,
+        -1
+      ],
+      "colors": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "points": [
+        65793,
+        65793,
+        65793,
+        65793
+      ],
+      "cue": "A",
+      "size": [
+        960,
+        540
+      ],
+      "pos": 1276,
+      "native": false,
+      "outside": 0,
+      "w": 960,
+      "step": "blank",
+      "state": "paused",
+      "text": [
+        0,
+        960,
+        540,
+        -1,
+        -1
+      ],
+      "ts": 171517005269782
+    },
+    {
+      "requested": [
+        768,
+        768
+      ],
+      "display": 7
+    },
+    {
+      "generation": 2,
+      "session": "a1-s1",
+      "h": 768,
+      "i": 0,
+      "control": [
+        1536,
+        360,
+        368,
+        407,
+        399
+      ],
+      "decoder": "c2.exynos.h264.decoder",
+      "video": [
+        329712,
+        0,
+        168,
+        767,
+        599
+      ],
+      "colors": [
+        82000,
+        82000,
+        79644,
+        79644
+      ],
+      "points": [
+        65280,
+        16711680,
+        16776960,
+        255
+      ],
+      "cue": "SECOND VIEW",
+      "size": [
+        768,
+        768
+      ],
+      "pos": 22000,
+      "native": false,
+      "outside": 0,
+      "w": 768,
+      "step": "paused",
+      "state": "paused",
+      "text": [
+        528,
+        308,
+        555,
+        459,
+        571
+      ],
+      "ts": 171518420662117
+    },
+    {
+      "generation": 2,
+      "session": "a1-s1",
+      "h": 768,
+      "i": 1,
+      "control": [
+        1536,
+        360,
+        368,
+        407,
+        399
+      ],
+      "decoder": "c2.exynos.h264.decoder",
+      "video": [
+        329712,
+        0,
+        168,
+        767,
+        599
+      ],
+      "colors": [
+        82000,
+        82000,
+        79644,
+        79644
+      ],
+      "points": [
+        65280,
+        16711680,
+        16776960,
+        255
+      ],
+      "cue": "SECOND VIEW",
+      "size": [
+        768,
+        768
+      ],
+      "pos": 22000,
+      "native": false,
+      "outside": 0,
+      "w": 768,
+      "step": "paused",
+      "state": "paused",
+      "text": [
+        528,
+        308,
+        555,
+        459,
+        571
+      ],
+      "ts": 171518813005094
+    },
+    {
+      "generation": 2,
+      "session": "a1-s1",
+      "h": 768,
+      "i": 0,
+      "control": [
+        1536,
+        360,
+        368,
+        407,
+        399
+      ],
+      "decoder": "c2.exynos.h264.decoder",
+      "video": [
+        329712,
+        0,
+        168,
+        767,
+        599
+      ],
+      "colors": [
+        82000,
+        82000,
+        79644,
+        79644
+      ],
+      "points": [
+        65280,
+        16711680,
+        16776960,
+        255
+      ],
+      "cue": "SECOND VIEW",
+      "size": [
+        768,
+        768
+      ],
+      "pos": 22310,
+      "native": false,
+      "outside": 0,
+      "w": 768,
+      "step": "resumed",
+      "state": "playing",
+      "text": [
+        528,
+        308,
+        555,
+        459,
+        571
+      ],
+      "ts": 171519629013761
+    },
+    {
+      "generation": 2,
+      "session": "a1-s1",
+      "h": 768,
+      "i": 1,
+      "control": [
+        1536,
+        360,
+        368,
+        407,
+        399
+      ],
+      "decoder": "c2.exynos.h264.decoder",
+      "video": [
+        329712,
+        0,
+        168,
+        767,
+        599
+      ],
+      "colors": [
+        82000,
+        82000,
+        79644,
+        79644
+      ],
+      "points": [
+        65280,
+        16711680,
+        16776960,
+        255
+      ],
+      "cue": "SECOND VIEW",
+      "size": [
+        768,
+        768
+      ],
+      "pos": 22805,
+      "native": false,
+      "outside": 0,
+      "w": 768,
+      "step": "resumed",
+      "state": "playing",
+      "text": [
+        528,
+        308,
+        555,
+        459,
+        571
+      ],
+      "ts": 171519996435758
+    },
+    {
+      "requested": [
+        896,
+        600
+      ],
+      "display": 8
+    },
+    {
+      "generation": 3,
+      "session": "a1-s1",
+      "h": 600,
+      "i": 0,
+      "control": [
+        1536,
+        424,
+        284,
+        471,
+        315
+      ],
+      "decoder": "c2.exynos.h264.decoder",
+      "video": [
+        449197,
+        0,
+        48,
+        895,
+        551
+      ],
+      "colors": [
+        111852,
+        111852,
+        108737,
+        108737
+      ],
+      "points": [
+        65280,
+        16711680,
+        16776960,
+        255
+      ],
+      "cue": "SECOND VIEW",
+      "size": [
+        896,
+        600
+      ],
+      "pos": 24068,
+      "native": false,
+      "outside": 0,
+      "w": 896,
+      "step": "live",
+      "state": "playing",
+      "text": [
+        851,
+        360,
+        499,
+        536,
+        518
+      ],
+      "ts": 171521420955534
+    },
+    {
+      "generation": 3,
+      "session": "a1-s1",
+      "h": 600,
+      "i": 1,
+      "control": [
+        1536,
+        424,
+        284,
+        471,
+        315
+      ],
+      "decoder": "c2.exynos.h264.decoder",
+      "video": [
+        449197,
+        0,
+        48,
+        895,
+        551
+      ],
+      "colors": [
+        111852,
+        111852,
+        108737,
+        108737
+      ],
+      "points": [
+        65280,
+        16711680,
+        16776960,
+        255
+      ],
+      "cue": "SECOND VIEW",
+      "size": [
+        896,
+        600
+      ],
+      "pos": 24564,
+      "native": false,
+      "outside": 0,
+      "w": 896,
+      "step": "live",
+      "state": "playing",
+      "text": [
+        851,
+        360,
+        499,
+        536,
+        518
+      ],
+      "ts": 171521761416106
+    },
+    {
+      "generation": 3,
+      "session": "a1-s1",
+      "h": 600,
+      "i": 0,
+      "control": [
+        1536,
+        424,
+        284,
+        471,
+        315
+      ],
+      "decoder": "c2.exynos.h264.decoder",
+      "video": [
+        450048,
+        0,
+        48,
+        895,
+        551
+      ],
+      "colors": [
+        111852,
+        111852,
+        111852,
+        111852
+      ],
+      "points": [
+        65280,
+        16711680,
+        16776960,
+        255
+      ],
+      "cue": "",
+      "size": [
+        896,
+        600
+      ],
+      "pos": 25320,
+      "native": false,
+      "outside": 0,
+      "w": 896,
+      "step": "off",
+      "state": "playing",
+      "text": [
+        0,
+        896,
+        600,
+        -1,
+        -1
+      ],
+      "ts": 171522587709645
+    },
+    {
+      "generation": 3,
+      "session": "a1-s1",
+      "h": 600,
+      "i": 1,
+      "control": [
+        1536,
+        424,
+        284,
+        471,
+        315
+      ],
+      "decoder": "c2.exynos.h264.decoder",
+      "video": [
+        450048,
+        0,
+        48,
+        895,
+        551
+      ],
+      "colors": [
+        111852,
+        111852,
+        111852,
+        111852
+      ],
+      "points": [
+        65280,
+        16711680,
+        16776960,
+        255
+      ],
+      "cue": "",
+      "size": [
+        896,
+        600
+      ],
+      "pos": 25821,
+      "native": false,
+      "outside": 0,
+      "w": 896,
+      "step": "off",
+      "state": "playing",
+      "text": [
+        0,
+        896,
+        600,
+        -1,
+        -1
+      ],
+      "ts": 171522962143401
+    },
+    {
+      "done": true
+    }
+  ],
+  "removed": true
+}

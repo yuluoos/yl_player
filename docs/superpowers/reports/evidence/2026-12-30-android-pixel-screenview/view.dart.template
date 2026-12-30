@@ -1,0 +1,145 @@
+import 'dart:async';
+import 'dart:io';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:yl_player/yl_player.dart';
+
+const c = MethodChannel('view');
+final frame = ValueNotifier<int>(0);
+late YlPlayerController player;
+bool visible = true;
+int generation = 1;
+int get ms => player.state.timeline.position.inMilliseconds;
+Future<void> row(Map<String, Object?> data) => c.invokeMethod('row', data);
+Future<void> wait(int n) => Future.delayed(Duration(milliseconds: n));
+Future<void> sample(String name) async {
+  await wait(500);
+  for (int i = 0; i < 2; i++) {
+    final f = c
+        .invokeMapMethod<String, dynamic>('sample')
+        .timeout(const Duration(seconds: 3));
+    frame.value++;
+    final data = await f;
+    final v = WidgetsBinding.instance.platformDispatcher.views.first;
+    await row({
+      'step': name,
+      'i': i,
+      'pos': ms,
+      'state': player.state.status.name,
+      'session': player.state.sessionId?.value,
+      'native': player.nativeVideoSurface != null,
+      'decoder': player.state.decoderIdentity,
+      'cue': player.textSubtitleCues.map((s) => s.text.toPlainText()).join(),
+      'size': [v.physicalSize.width, v.physicalSize.height],
+      ...?data,
+    });
+    await wait(250);
+  }
+}
+
+Future<void> resize(int w, int h) async {
+  final id = await c.invokeMethod<int>('resize', {'w': w, 'h': h});
+  await row({
+    'display': id,
+    'requested': [w, h],
+  });
+  await wait(500);
+}
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final dir = await Directory.systemTemp.createTemp();
+  final b = await rootBundle.load('assets/test_media/view.mp4');
+  final f = await File(
+    '${dir.path}/view.mp4',
+  ).writeAsBytes(b.buffer.asUint8List(b.offsetInBytes, b.lengthInBytes));
+  final sub = await File('${dir.path}/view.srt').writeAsString(
+    '1\n00:00:00,000 --> 00:00:19,900\nA\n\n2\n00:00:20,000 --> 00:00:39,900\nSECOND VIEW\n\n',
+  );
+  player = await YlPlayerController.create(
+    enableTextSubtitles: true,
+    options: const YlPlayerOptions(audioPolicy: YlAudioPolicy.appManaged),
+  );
+  runApp(
+    MaterialApp(
+      home: ColoredBox(
+        color: Colors.black,
+        child: ValueListenableBuilder<int>(
+          valueListenable: frame,
+          builder: (_, n, __) => Stack(
+            fit: StackFit.expand,
+            children: [
+              if (visible)
+                YlPlayerView(key: ValueKey(generation), controller: player),
+              if (visible)
+                Center(
+                  child: Container(
+                    width: 48,
+                    height: 32,
+                    color: n.isEven
+                        ? const Color(0xffff00ff)
+                        : const Color(0xfff000f0),
+                  ),
+                ),
+              if (!visible)
+                ColoredBox(
+                  color: n.isEven ? Colors.black : const Color(0xff010101),
+                ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+  await WidgetsBinding.instance.endOfFrame;
+  await player.setVolume(0);
+  String phase = 'open';
+  try {
+    final s = await player.load(YlFileSource(f.path));
+    await s.ready.timeout(const Duration(seconds: 10));
+    await s.replaceExternalSubtitles([
+      YlExternalSubtitle(
+        id: 's',
+        source: YlFileSource(sub.path),
+        format: YlSubtitleFormat.srt,
+      ),
+    ]);
+    await s.selectSubtitleTrack('s');
+    await s.play();
+    await s.firstFrame.timeout(const Duration(seconds: 8));
+    phase = 'start';
+    await sample('start');
+    await s.pause();
+    visible = false;
+    frame.value++;
+    phase = 'blank';
+    await sample('blank');
+    await resize(768, 768);
+    phase = 'seek';
+    await s.seekTo(const Duration(seconds: 22));
+    generation++;
+    visible = true;
+    frame.value++;
+    await sample('paused');
+    phase = 'resume';
+    await s.play();
+    await sample('resumed');
+    phase = 'rebuild';
+    await resize(896, 600);
+    generation++;
+    frame.value++;
+    await sample('live');
+    await s.selectSubtitleTrack(null);
+    await sample('off');
+    await row({'done': true});
+  } catch (e) {
+    await row({
+      'error': e.runtimeType.toString(),
+      'phase': phase,
+      'code': player.state.failure?.code,
+    });
+  } finally {
+    await player.dispose();
+    await dir.delete(recursive: true);
+  }
+}

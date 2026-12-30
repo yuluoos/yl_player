@@ -3908,11 +3908,6 @@
       "sha256": "c5558e9cedc275e35f15754cec85c975490676954069c92e986814ca8dbffd61",
       "kind": "acceptance"
     },
-    "android-err-04-hls-cycle-1221": {
-      "path": "docs/superpowers/reports/evidence/2026-12-21-ios-hls-recovery/acceptance/android-err-04.json",
-      "sha256": "43c6a909c2a5c6b874fd13d01fca75e32b045b107a8c22124b73dda23c1292ba",
-      "kind": "acceptance"
-    },
     "ios-err-04-hls-cycle-1221": {
       "path": "docs/superpowers/reports/evidence/2026-12-21-ios-hls-recovery/acceptance/ios-err-04.json",
       "sha256": "5b69c11fc3c53613ef7f3994ea57c381069598930112feb8675e91fe653953bb",
@@ -5671,6 +5666,11 @@
     "macos-reg-net-securepq-1230": {
       "path": "docs/superpowers/reports/evidence/2026-12-30-android-pixel-securepq/acceptance/macos-reg-net.json",
       "sha256": "b148e10231f5823d288180513ad1bf12faf130a96a5695cdbac1b71cab319efd",
+      "kind": "acceptance"
+    },
+    "android-reg-view-pixel-1230": {
+      "path": "docs/superpowers/reports/evidence/2026-12-30-android-pixel-screenview/acceptance/android-reg-view.json",
+      "sha256": "c8eaaca268f1d617bc03deaadd43b02611ec31015af73c9fb6a4fa3555c85978",
       "kind": "acceptance"
     }
   },
@@ -7816,10 +7816,9 @@
     {
       "requirement": "REG-VIEW",
       "platform": "android",
-      "implementation": "partial",
-      "verification": "external_missing",
+      "implementation": "implemented",
+      "verification": "passed",
       "evidence": [
-        "p02",
         "p06",
         "p07",
         "remaining-acceptance-20261026",
@@ -7838,10 +7837,11 @@
         "android-av1-end-1224",
         "android-mitv-hlsseek-1226",
         "android-mitv-gop-1226",
-        "android-oppo-refill-tail-1228"
+        "android-oppo-refill-tail-1228",
+        "android-reg-view-pixel-1230"
       ],
-      "acceptance": null,
-      "nextAction": "verify-protected-hdr-subtitles-and-external-video-output"
+      "acceptance": "android-reg-view-pixel-1230",
+      "nextAction": "retain-source-bound-acceptance"
     },
     {
       "requirement": "REG-VIEW",

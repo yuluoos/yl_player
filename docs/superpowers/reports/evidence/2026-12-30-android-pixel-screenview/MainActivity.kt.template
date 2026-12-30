@@ -1,0 +1,152 @@
+package dev.ylplayer.acceptance.screenview
+
+import android.app.*
+
+import android.graphics.PixelFormat
+import android.hardware.display.*
+import android.media.Image
+import android.media.ImageReader
+import android.os.*
+import android.util.Log
+import android.view.*
+import android.widget.FrameLayout
+import io.flutter.embedding.android.FlutterView
+import io.flutter.embedding.engine.dart.DartExecutor
+import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.MethodChannel
+import org.json.JSONObject
+
+private const val TAG = "YlScreen"
+private var output: VirtualDisplay? = null
+private var sink: ImageReader? = null
+private var pending: MethodChannel.Result? = null
+private var generation = 0
+
+private fun reader(w: Int,h: Int): ImageReader {
+    generation++
+    return ImageReader.newInstance(w,h,PixelFormat.RGBA_8888,4).also { reader ->
+        reader.setOnImageAvailableListener({ r ->
+            if (r === sink) r.acquireLatestImage()?.use { im ->
+                pending?.let { reply ->
+                    pending = null
+                    reply.success(measure(im))
+                }
+            }
+        }, Handler(Looper.getMainLooper()))
+    }
+}
+
+private fun measure(im: Image): Map<String,Any> {
+    val w = im.width
+    val h = im.height
+    val p = im.planes.single()
+    val b = p.buffer
+    fun rgb(x:Int,y:Int):Int {
+        val i = y * p.rowStride + x * p.pixelStride
+        return ((b.get(i).toInt() and 255) shl 16) or ((b.get(i+1).toInt() and 255) shl 8) or (b.get(i+2).toInt() and 255)
+    }
+    val boxes = Array(3){intArrayOf(0,w,h,-1,-1)}
+    val colors = IntArray(4)
+    val top = (h-w*9/16)/2
+    val bottom = h-top
+    var outside = 0
+    for(y in 0 until h) for(x in 0 until w) {
+        val c = rgb(x,y)
+        val r = c shr 16
+        val g = (c shr 8) and 255
+        val blue = c and 255
+        if (maxOf(r,g,blue)<35) continue
+        if (y<top || y>=bottom) outside++
+        val bucket = when {
+            minOf(r,g,blue)>205 -> 1
+            r>220 && blue>220 && g<35 -> 2
+            else -> 0
+        }
+        val box=boxes[bucket]
+        box[0]++
+        box[1]=minOf(box[1],x)
+        box[2]=minOf(box[2],y)
+        box[3]=maxOf(box[3],x)
+        box[4]=maxOf(box[4],y)
+        if (bucket==0) {
+            when {
+                r>220 && g<35 && blue<35 -> colors[0]++
+                g>220 && r<35 && blue<35 -> colors[1]++
+                blue>220 && g<35 && r<35 -> colors[2]++
+                r>220 && g>220 && blue<35 -> colors[3]++
+            }
+        }
+    }
+    return mapOf("generation" to generation, "w" to w,"h" to h,"ts" to im.timestamp,
+        "video" to boxes[0].toList(),"text" to boxes[1].toList(),"control" to boxes[2].toList(),
+        "outside" to outside, "colors" to colors.toList(),
+        "points" to listOf(top+w*9/64,bottom-w*9/64).flatMap{ y -> listOf(w/4,3*w/4).map{x ->rgb(x,y)}})
+}
+
+class MainActivity: Activity() {
+    private lateinit var engine: FlutterEngine
+    private var dialog: Presentation? = null
+    private var view: FlutterView? = null
+
+    private fun releaseView() {
+        view?.detachFromFlutterEngine()
+        dialog?.dismiss()
+        output?.release()
+        output=null
+        sink?.close()
+        sink=null
+    }
+
+    private fun createView(w:Int, h:Int):Int {
+        releaseView()
+        sink=reader(w,h)
+        val vd=checkNotNull(getSystemService(DisplayManager::class.java).createVirtualDisplay(
+            "ViewOnly",w,h,160,sink!!.surface,
+            DisplayManager.VIRTUAL_DISPLAY_FLAG_OWN_CONTENT_ONLY or DisplayManager.VIRTUAL_DISPLAY_FLAG_PRESENTATION))
+        output=vd
+        val id=vd.display.displayId
+        check(id!=0 && vd.display.flags and Display.FLAG_PRIVATE != 0)
+        val panel=Presentation(this,vd.display)
+        dialog=panel
+        val child=FlutterView(panel.context)
+        view=child
+        panel.setContentView(child)
+        panel.show()
+        Log.i(TAG,"OUTPUT $id flags=${vd.display.flags}")
+        child.attachToFlutterEngine(engine)
+        return id
+    }
+
+    override fun onCreate(state: Bundle?) {
+        super.onCreate(state)
+        val holder=FrameLayout(this)
+        setContentView(holder)
+        engine=FlutterEngine(this)
+        configure(engine)
+        holder.post {
+            try {
+                createView(960,540)
+                engine.dartExecutor.executeDartEntrypoint(DartExecutor.DartEntrypoint.createDefault())
+                engine.lifecycleChannel.appIsResumed()
+            } catch(e:Exception) {Log.e(TAG,"ERROR "+e.javaClass.simpleName,e)}
+        }
+    }
+    override fun onDestroy() {
+        releaseView()
+        engine.destroy()
+        super.onDestroy()
+    }
+    private fun configure(engine:FlutterEngine) {
+        MethodChannel(engine.dartExecutor.binaryMessenger,"view").setMethodCallHandler { call, result ->
+            val vd=checkNotNull(output)
+            when(call.method) {
+                "resize" -> {
+                    result.success(createView(call.argument<Int>("w")!!,call.argument<Int>("h")!!))
+                }
+                "sample" -> { check(view?.display?.displayId==vd.display.displayId); check(pending==null); pending=result }
+                "row" -> { Log.i(TAG,JSONObject(call.arguments as Map<*,*>).toString()); result.success(true) }
+                else -> result.notImplemented()
+            }
+        }
+    }
+}
