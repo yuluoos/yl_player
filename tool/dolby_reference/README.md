@@ -1,5 +1,29 @@
 # P07 Dolby 参考调查台账
 
+## 2026-12-30 公开目标候选的时序核验
+
+[Android 调查报告](../../docs/superpowers/reports/2026-12-30-android-dv-reference.md)
+记录 Sol Levante 逐帧 L1/L2 比对及两部作品的转场对照。检查仅覆盖候选素材的
+时间和部分元数据。完整目标映射仍缺独立参考、预定容差及真实输出。
+
+从仓库根目录检查已归档结果，无需媒体、设备或联网。
+
+```sh
+e=docs/superpowers/reports/evidence/2026-12-30-android-dv-reference
+python3 -B "$e/verify.py"
+python3 -B -m unittest discover -s tool/dolby_reference -p 'test_cm29_alignment.py'
+```
+
+如需从源材料重算，按 `sources.json` 中的文件名放入本地目录，带 `range` 的项目仅取
+指定起止字节（含两端）。同一 MOV 的多个区间分别存放，保持原始字节不变。
+以下命令均离线运行。第一项只依赖原版 XML 和仓库内已解码轨迹，第二项需完整清单和 FFmpeg。
+
+```sh
+d=build/android-dv-reference-1230
+python3 -B tool/dolby_reference/cm29_alignment.py "$d/sol.xml"
+python3 -B "$e/compare_cuts.py" "$d"
+```
+
 ## ERR-09 离线错误处理复测
 
 在临时副本的 `packages/yl_player/example/assets/test_media/format_matrix/`

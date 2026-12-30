@@ -1,0 +1,276 @@
+{
+  "attribution": "Sparks and Sol Levante by Netflix, Inc. Sol Levante P5, P8.1 and P8.4 modifications by Dolby, Inc. Derived metadata and frame comparisons. CC BY 4.0.",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "files": {
+    "sol.xml": {
+      "url": "https://s3.amazonaws.com/download.opencontent.netflix.com/SolLevante/vdm/sollevante_lp_16b_hdr_p3d65pq_dolbyvision29.xml",
+      "bytes": 203263,
+      "sha256": "ed782c213d158dad8204d3a4bde8d72e5956649696bb39ae6d9a0162d58c4ceb"
+    },
+    "mdf.xml": {
+      "url": "https://s3.amazonaws.com/download.opencontent.netflix.com/sparks/SPARKS_4K_P3_PQ_4000nits_EXR_DoVi_metadata/20161103_SPARKS_DOVI_METADATA_AR_CORRECT.xml",
+      "bytes": 311836,
+      "sha256": "a18f5960f61f868932416000c35f08bb39d9966b1dc35a8b6778e9718bb16c0f"
+    },
+    "checksum.txt": {
+      "url": "https://s3.amazonaws.com/download.opencontent.netflix.com/TechblogAssets/Sparks/sparks_vdm_hdr_p3d65_pq_20161026_01_4096x2160/vdm/hdr/p3d65_pq/20161026_01/4096x2160/checksum.txt",
+      "bytes": 1611909,
+      "sha256": "b5cdc1d6274fe5ae2696e04c00942f7024d6c2c9e36d7cdf19854acd6ccab493"
+    },
+    "p5.mp4": {
+      "url": "https://media.githubusercontent.com/media/DolbyLaboratories/dolby-vision-contents/957c53ac160e11ae581aa1f4fe811a8ad6cf27df/SolLevante_Netflix/BL_RPU_dvhe-05_1920x1080%4024fps_0_6313.mp4",
+      "bytes": 141871521,
+      "sha256": "87fe0115f3002a621d2380a9f91852ef91a15854a446efe26de8744f77ef5346"
+    },
+    "p81.mp4": {
+      "url": "https://media.githubusercontent.com/media/DolbyLaboratories/dolby-vision-contents/957c53ac160e11ae581aa1f4fe811a8ad6cf27df/SolLevante_Netflix/BL_RPU_dvhe-08-mapDynamic1000-81_1920x1080%4024fps_0_6313.mp4",
+      "bytes": 139976302,
+      "sha256": "5f9e9b1a6892853f95cad06a0c104bd0d857580ea0ea52bca2ef2034c1e11334"
+    },
+    "p84.mp4": {
+      "url": "https://media.githubusercontent.com/media/DolbyLaboratories/dolby-vision-contents/957c53ac160e11ae581aa1f4fe811a8ad6cf27df/SolLevante_Netflix/BL_RPU_dvhe-08-84_1920x1080%4024fps_0_6313.mp4",
+      "bytes": 143530356,
+      "sha256": "d81d4c17958946796f30ca28a57776cee187a421649058767c8496cbc1e469bf"
+    },
+    "sdr.header": {
+      "url": "https://s3.amazonaws.com/download.opencontent.netflix.com/sparks/sdr/Sparks_SDR_UHD_4096x2160_5994fps.mov",
+      "bytes": 36,
+      "sha256": "6e7c3baf47799c27d571c911d48b0f8a0d9b1435e15382a53d56c08834e80eba",
+      "range": [
+        0,
+        35
+      ],
+      "total": 45994570385
+    },
+    "sdr.tail": {
+      "url": "https://s3.amazonaws.com/download.opencontent.netflix.com/sparks/sdr/Sparks_SDR_UHD_4096x2160_5994fps.mov",
+      "bytes": 153641,
+      "sha256": "94c1c4154de719be50dbcdb2ecab0de763c119a86461406b6bed95a450e1e2b5",
+      "range": [
+        45994416744,
+        45994570384
+      ],
+      "total": 45994570385
+    },
+    "sdr-00915.prores": {
+      "url": "https://s3.amazonaws.com/download.opencontent.netflix.com/sparks/sdr/Sparks_SDR_UHD_4096x2160_5994fps.mov",
+      "bytes": 3979008,
+      "sha256": "ab62ad7eb6a8a6b7ada9b6026c7b97104e4f2d69cbb30797bdd68b0853409dfb",
+      "range": [
+        2650840148,
+        2654819155
+      ],
+      "total": 45994570385
+    },
+    "sdr-00916.prores": {
+      "url": "https://s3.amazonaws.com/download.opencontent.netflix.com/sparks/sdr/Sparks_SDR_UHD_4096x2160_5994fps.mov",
+      "bytes": 3961888,
+      "sha256": "e6740201c5b56df221f86911cb7be7e3d1ec4695cb8ec626310878504b06b38a",
+      "range": [
+        2654819156,
+        2658781043
+      ],
+      "total": 45994570385
+    },
+    "sdr-00917.prores": {
+      "url": "https://s3.amazonaws.com/download.opencontent.netflix.com/sparks/sdr/Sparks_SDR_UHD_4096x2160_5994fps.mov",
+      "bytes": 3976096,
+      "sha256": "95fe53296036cb26c310a56c08485f5c3bc20aa1a57f1d5cd9d1640335f934dc",
+      "range": [
+        2658781044,
+        2662757139
+      ],
+      "total": 45994570385
+    },
+    "sdr-00918.prores": {
+      "url": "https://s3.amazonaws.com/download.opencontent.netflix.com/sparks/sdr/Sparks_SDR_UHD_4096x2160_5994fps.mov",
+      "bytes": 3967920,
+      "sha256": "624dc638cf4f2bd8d1cc9b1329d4bf73bdfdb3a7e23d4a67099ac425a8d01cf9",
+      "range": [
+        2662757140,
+        2666725059
+      ],
+      "total": 45994570385
+    },
+    "sdr-01482.prores": {
+      "url": "https://s3.amazonaws.com/download.opencontent.netflix.com/sparks/sdr/Sparks_SDR_UHD_4096x2160_5994fps.mov",
+      "bytes": 4031376,
+      "sha256": "f4900617c7d95d4b9a5ef2e38177e002127734113a07e73b868a7fee341bbfdd",
+      "range": [
+        4950153492,
+        4954184867
+      ],
+      "total": 45994570385
+    },
+    "sdr-01483.prores": {
+      "url": "https://s3.amazonaws.com/download.opencontent.netflix.com/sparks/sdr/Sparks_SDR_UHD_4096x2160_5994fps.mov",
+      "bytes": 4038768,
+      "sha256": "bf99304fe21eab70c6050b1e3dad1cbd37f222a71d2ba390274a6f80bc8117ef",
+      "range": [
+        4954184868,
+        4958223635
+      ],
+      "total": 45994570385
+    },
+    "sdr-01484.prores": {
+      "url": "https://s3.amazonaws.com/download.opencontent.netflix.com/sparks/sdr/Sparks_SDR_UHD_4096x2160_5994fps.mov",
+      "bytes": 4106656,
+      "sha256": "05698b28b9fb34e522cbffdd0bd7ca8f8bdbb39d6dfe6634f6db1adcadcf8230",
+      "range": [
+        4958223636,
+        4962330291
+      ],
+      "total": 45994570385
+    },
+    "sdr-01485.prores": {
+      "url": "https://s3.amazonaws.com/download.opencontent.netflix.com/sparks/sdr/Sparks_SDR_UHD_4096x2160_5994fps.mov",
+      "bytes": 4105056,
+      "sha256": "8b1a4380c79da8013cb9e0031f9eef6c6b8e60f0a876b5b3644b790d468fe0f7",
+      "range": [
+        4962330292,
+        4966435347
+      ],
+      "total": 45994570385
+    },
+    "sol.header": {
+      "url": "https://s3.amazonaws.com/download.opencontent.netflix.com/SolLevante/sdr/SolLevante_SDR_UHD_24fps.mov",
+      "bytes": 36,
+      "sha256": "de8d2dbd838764a1f825d220fec942d45d18b0a0c6bf7b44bab2c7633a8b650e",
+      "range": [
+        0,
+        35
+      ],
+      "total": 16136968701
+    },
+    "sol.tail": {
+      "url": "https://s3.amazonaws.com/download.opencontent.netflix.com/SolLevante/sdr/SolLevante_SDR_UHD_24fps.mov",
+      "bytes": 64229,
+      "sha256": "84e6940e7264845b9772f09b956eb31d5ef2c74a0f862a29a41d931ff1f13b63",
+      "range": [
+        16136904472,
+        16136968700
+      ],
+      "total": 16136968701
+    },
+    "sol-00717.prores": {
+      "url": "https://s3.amazonaws.com/download.opencontent.netflix.com/SolLevante/sdr/SolLevante_SDR_UHD_24fps.mov",
+      "bytes": 3459088,
+      "sha256": "1c2d28682f205c7fef3e696eea5d69bc6a82e8106d5c6aa441c1779d2b067822",
+      "range": [
+        1972906628,
+        1976365715
+      ],
+      "total": 16136968701
+    },
+    "sol-00718.prores": {
+      "url": "https://s3.amazonaws.com/download.opencontent.netflix.com/SolLevante/sdr/SolLevante_SDR_UHD_24fps.mov",
+      "bytes": 3470688,
+      "sha256": "58a4b0170611f1356a518717a7bd6b85aab0de68784df7fb6ec68974db704d21",
+      "range": [
+        1976365716,
+        1979836403
+      ],
+      "total": 16136968701
+    },
+    "sol-00719.prores": {
+      "url": "https://s3.amazonaws.com/download.opencontent.netflix.com/SolLevante/sdr/SolLevante_SDR_UHD_24fps.mov",
+      "bytes": 3575168,
+      "sha256": "e4cf6185ec6d07f951940a68f802f35e4872245b4d7022d73f1d6560352a75b3",
+      "range": [
+        1979836404,
+        1983411571
+      ],
+      "total": 16136968701
+    },
+    "sol-00720.prores": {
+      "url": "https://s3.amazonaws.com/download.opencontent.netflix.com/SolLevante/sdr/SolLevante_SDR_UHD_24fps.mov",
+      "bytes": 3583312,
+      "sha256": "7e28f6346a2882ec97e594e6f8d8205551baa9cf80bf809548248d2b13f4644e",
+      "range": [
+        1983411576,
+        1986994887
+      ],
+      "total": 16136968701
+    },
+    "sol-01068.prores": {
+      "url": "https://s3.amazonaws.com/download.opencontent.netflix.com/SolLevante/sdr/SolLevante_SDR_UHD_24fps.mov",
+      "bytes": 3475360,
+      "sha256": "c5736c69463455c7361d118d1b4c3f241e92cb56021724e09209fe1d74dd98c7",
+      "range": [
+        3245984520,
+        3249459879
+      ],
+      "total": 16136968701
+    },
+    "sol-01069.prores": {
+      "url": "https://s3.amazonaws.com/download.opencontent.netflix.com/SolLevante/sdr/SolLevante_SDR_UHD_24fps.mov",
+      "bytes": 3474672,
+      "sha256": "70572b1d0232e90d5c108d6b47498db7265cc830f66915cba59d0e890c49e160",
+      "range": [
+        3249459880,
+        3252934551
+      ],
+      "total": 16136968701
+    },
+    "sol-01070.prores": {
+      "url": "https://s3.amazonaws.com/download.opencontent.netflix.com/SolLevante/sdr/SolLevante_SDR_UHD_24fps.mov",
+      "bytes": 3673808,
+      "sha256": "f3b47732839ff8197d12d8b90b00fd95241abc73afcf9ba74115ea15f3b652c2",
+      "range": [
+        3252934552,
+        3256608359
+      ],
+      "total": 16136968701
+    },
+    "sol-01071.prores": {
+      "url": "https://s3.amazonaws.com/download.opencontent.netflix.com/SolLevante/sdr/SolLevante_SDR_UHD_24fps.mov",
+      "bytes": 3492736,
+      "sha256": "215d1c7b0aea3dbf065d022c0aba3fcd5bdcfbec8e9a9bb999cfc3c1299a685d",
+      "range": [
+        3256608360,
+        3260101095
+      ],
+      "total": 16136968701
+    },
+    "sparks-input-00916.exr": {
+      "url": "https://s3.amazonaws.com/download.opencontent.netflix.com/sparks/SPARKS_4K_P3_PQ_4000nits_EXR/SPARKS_P3_PQ_4000nit_00916.exr",
+      "bytes": 53119100,
+      "sha256": "42f038ebdd40da6273a284f9e6750bdb15ad2d540f5ccedb430fc7ae4abf071e"
+    },
+    "sparks-target-00916.tif": {
+      "url": "https://s3.amazonaws.com/download.opencontent.netflix.com/sparks/HDR10_1000nit_PQ_2020_image_sequence/SPARKS_HDR10_4K_2020_PQ_1000nits_00916.tif",
+      "bytes": 53084342,
+      "sha256": "ce5be74fc7e4d11932b39b72744fdabc1965bf2a7965841ef19fbaef3611ab51"
+    },
+    "sparks-input-00917.exr": {
+      "url": "https://s3.amazonaws.com/download.opencontent.netflix.com/sparks/SPARKS_4K_P3_PQ_4000nits_EXR/SPARKS_P3_PQ_4000nit_00917.exr",
+      "bytes": 53119100,
+      "sha256": "1a4aba439ef08a0df5f9cc004eb9f3535fe5926125d9dc5b449ea35208221f9c"
+    },
+    "sparks-target-00917.tif": {
+      "url": "https://s3.amazonaws.com/download.opencontent.netflix.com/sparks/HDR10_1000nit_PQ_2020_image_sequence/SPARKS_HDR10_4K_2020_PQ_1000nits_00917.tif",
+      "bytes": 53084342,
+      "sha256": "4cf18f1211e51748b09a2d5db240493b0904d31f2cb68aec6e018fcf6f0e7aa6"
+    },
+    "sparks-input-01483.exr": {
+      "url": "https://s3.amazonaws.com/download.opencontent.netflix.com/sparks/SPARKS_4K_P3_PQ_4000nits_EXR/SPARKS_P3_PQ_4000nit_01483.exr",
+      "bytes": 53119100,
+      "sha256": "b4582c6054da90c20c8c7e7415612b11fcf68c21be5386dffbbe85dc25b3d9c1"
+    },
+    "sparks-target-01483.tif": {
+      "url": "https://s3.amazonaws.com/download.opencontent.netflix.com/sparks/HDR10_1000nit_PQ_2020_image_sequence/SPARKS_HDR10_4K_2020_PQ_1000nits_01483.tif",
+      "bytes": 53084342,
+      "sha256": "a6cd2b4c98e5e0e875dbb215ceb8f87d5f9549abb4af94baab6715c4dcb63ecf"
+    },
+    "sparks-input-01484.exr": {
+      "url": "https://s3.amazonaws.com/download.opencontent.netflix.com/sparks/SPARKS_4K_P3_PQ_4000nits_EXR/SPARKS_P3_PQ_4000nit_01484.exr",
+      "bytes": 53119100,
+      "sha256": "c03ab0a6e7e540c8791261a7edcbb13b4659599f08f5a231bfe8dfaf5ace5f20"
+    },
+    "sparks-target-01484.tif": {
+      "url": "https://s3.amazonaws.com/download.opencontent.netflix.com/sparks/HDR10_1000nit_PQ_2020_image_sequence/SPARKS_HDR10_4K_2020_PQ_1000nits_01484.tif",
+      "bytes": 53084342,
+      "sha256": "17a5c816cf298de267fe11e6cb00bfedfd2a3cc0ac2bc1bcf66e068e07363254"
+    }
+  }
+}
