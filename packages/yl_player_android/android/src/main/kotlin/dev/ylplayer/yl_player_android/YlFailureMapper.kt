@@ -79,7 +79,12 @@ internal data class YlFailureDescription(
     val retryable: Boolean = kind.retryable,
 )
 
-/** Derives public data only from exception types and numeric HTTP evidence. */
+internal fun Throwable.cryptoFailure(): YlFailureKind? = when (this) {
+    is android.media.MediaCodec.CryptoException -> systemDrmFailure(errorCode)
+    else -> null
+}
+
+/** Derives public data only from exception types and numeric evidence. */
 internal object YlFailureDescriptions {
     private val generic = setOf(YlFailureKind.NETWORK_FAILED, YlFailureKind.PLATFORM_FAILURE, YlFailureKind.INTERNAL)
     fun describe(error: Throwable): YlFailureDescription = describe(error.boundedCauses().toList())
@@ -99,6 +104,7 @@ internal object YlFailureDescriptions {
             else YlFailureDescription(explicit, httpStatus = status)
         if (causes.any { it is CancellationException || it is YlRequestCancelledException })
             return YlFailureDescription(YlFailureKind.LOAD_CANCELLED)
+        causes.firstNotNullOfOrNull { it.cryptoFailure() }?.let { return YlFailureDescription(it) }
         if (causes.any { it is YlRedirectException }) return YlFailureDescription(YlFailureKind.NETWORK_REDIRECT_LIMIT, httpStatus = status)
         if (status != null) return http(status)
         val kind = when {

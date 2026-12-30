@@ -100,16 +100,20 @@ internal class YlWidevineDriver(
         is DeniedByServerException -> YlFailureKind.DRM_LICENSE_DENIED
         // API 31 added structured errors. Vendor messages can contain private
         // data and are not reliable evidence of expiry, refusal or key status.
-        is MediaDrm.MediaDrmStateException -> if (api >= 31) when (error.errorCode) {
-            MediaDrm.ErrorCodes.ERROR_LICENSE_PARSE -> YlFailureKind.DRM_LICENSE_RESPONSE_INVALID
-            MediaDrm.ErrorCodes.ERROR_LICENSE_REQUEST_REJECTED -> YlFailureKind.DRM_LICENSE_DENIED
-            MediaDrm.ErrorCodes.ERROR_KEY_EXPIRED -> YlFailureKind.DRM_LICENSE_EXPIRED
-            MediaDrm.ErrorCodes.ERROR_INSUFFICIENT_SECURITY,
-            MediaDrm.ErrorCodes.ERROR_INSUFFICIENT_OUTPUT_PROTECTION -> YlFailureKind.DRM_PROTECTION_INSUFFICIENT
-            else -> YlFailureKind.DRM_SESSION_FAILED
-        } else YlFailureKind.DRM_SESSION_FAILED
+        is MediaDrm.MediaDrmStateException -> if (api >= 31) systemDrmFailure(error.errorCode) else YlFailureKind.DRM_SESSION_FAILED
         is ResourceBusyException -> YlFailureKind.RESOURCE_EXHAUSTED
         is UnsupportedSchemeException -> YlFailureKind.DRM_UNSUPPORTED
         else -> YlFailureKind.DRM_SESSION_FAILED
     })
+}
+
+// MediaCodec.CryptoException exposes these same numeric codes even on older
+// devices where MediaDrmStateException does not yet have an errorCode.
+internal fun systemDrmFailure(code: Int): YlFailureKind = when (code) {
+    MediaDrm.ErrorCodes.ERROR_LICENSE_PARSE -> YlFailureKind.DRM_LICENSE_RESPONSE_INVALID
+    MediaDrm.ErrorCodes.ERROR_LICENSE_REQUEST_REJECTED -> YlFailureKind.DRM_LICENSE_DENIED
+    MediaDrm.ErrorCodes.ERROR_KEY_EXPIRED -> YlFailureKind.DRM_LICENSE_EXPIRED
+    MediaDrm.ErrorCodes.ERROR_INSUFFICIENT_SECURITY,
+    MediaDrm.ErrorCodes.ERROR_INSUFFICIENT_OUTPUT_PROTECTION -> YlFailureKind.DRM_PROTECTION_INSUFFICIENT
+    else -> YlFailureKind.DRM_SESSION_FAILED
 }

@@ -1500,12 +1500,13 @@ internal class YlMedia3Core(
             prepareDecoder()
             return
         }
-        if (tryDecoderRecovery(error)) return
+        val failure = mediaFailure(error, decoderPolicy, isHls)
+        if (canRetryDecoderInit(error.errorCode, failure) && tryDecoderRecovery(error)) return
         status = "error"
         lastFailureCause = error
-        lastFailure = mediaFailure(error, decoderPolicy, isHls)
-        currentError = lastFailure
-        emit(YlEngineEvent.Failed(lastFailure!!, error))
+        lastFailure = failure
+        currentError = failure
+        emit(YlEngineEvent.Failed(failure, error))
         emitState()
     }
 
@@ -1632,7 +1633,7 @@ internal class YlMedia3Core(
     }
 
     private fun tryDecoderRecovery(error: PlaybackException): Boolean {
-        if (videoSelection.quality != null || !active || managedNetwork || rtmp || error.errorCode != PlaybackException.ERROR_CODE_DECODER_INIT_FAILED) return false
+        if (videoSelection.quality != null || !active || managedNetwork || rtmp) return false
         val failedFormat = (error as? androidx.media3.exoplayer.ExoPlaybackException)?.rendererFormat
         val selected = if (adaptiveTracks != null && failedFormat != null) {
             val failedBitrate = if (isHls) with(failedFormat) {
@@ -2060,6 +2061,9 @@ internal class YlMedia3Core(
 }
 
 private fun Int.valueOrNull(): Int? = takeUnless { it == C.LENGTH_UNSET }
+internal fun canRetryDecoderInit(errorCode: Int, failure: YlFailureKind): Boolean =
+    errorCode == PlaybackException.ERROR_CODE_DECODER_INIT_FAILED && failure == YlFailureKind.DECODER_UNAVAILABLE
+
 internal fun mediaFailure(error: PlaybackException, decoderPolicy: AndroidDecoderPolicy, isHls: Boolean = false): YlFailureKind {
     return mediaFailure(error.errorCode, error.cause, decoderPolicy, isHls)
 }
@@ -2071,11 +2075,17 @@ internal fun mediaFailure(errorCode: Int, cause: Throwable?, decoderPolicy: Andr
     if (cause?.boundedCauses()?.any { it is java.util.concurrent.CancellationException } == true) {
         return YlFailureKind.LOAD_CANCELLED
     }
+    // Media3 groups protection, expiry and other policies under 6005. The
+    // renderer cause can be more specific, even under a decoder error code.
+    cause?.boundedCauses()?.firstNotNullOfOrNull { it.cryptoFailure() }?.let { return it }
     if (cause?.boundedCauses()?.any { it is java.net.UnknownHostException } == true) return YlFailureKind.NETWORK_DNS_FAILED
     if (cause?.boundedCauses()?.any { it is androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException && it.responseCode == 403 } == true) {
         return YlFailureKind.NETWORK_HTTP_FORBIDDEN
     }
     return when (errorCode) {
+    PlaybackException.ERROR_CODE_DRM_LICENSE_EXPIRED -> YlFailureKind.DRM_LICENSE_EXPIRED
+    PlaybackException.ERROR_CODE_DRM_DISALLOWED_OPERATION,
+    PlaybackException.ERROR_CODE_DRM_SYSTEM_ERROR -> YlFailureKind.DRM_SESSION_FAILED
     PlaybackException.ERROR_CODE_DECODING_FORMAT_UNSUPPORTED -> if (decoderPolicy == AndroidDecoderPolicy.HARDWARE_REQUIRED) YlFailureKind.DECODER_UNAVAILABLE else YlFailureKind.DECODER_UNSUPPORTED
     PlaybackException.ERROR_CODE_DECODER_INIT_FAILED, PlaybackException.ERROR_CODE_DECODING_FAILED -> YlFailureKind.DECODER_UNAVAILABLE
     PlaybackException.ERROR_CODE_IO_FILE_NOT_FOUND -> YlFailureKind.SOURCE_MISSING

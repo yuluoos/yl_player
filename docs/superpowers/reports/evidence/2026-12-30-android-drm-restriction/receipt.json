@@ -1,0 +1,57 @@
+{
+  "date": "2026-12-30",
+  "requirement": "CAP-DRM",
+  "scope": "renderer exception injection",
+  "physicalHdcpTested": false,
+  "groupPassed": false,
+  "priorCandidate": "38babaf8fe9a17361b6439e880cb7f1f627ae40fb5334dc516525970139f37e6",
+  "androidDelta": {
+    "packages/yl_player_android/android/src/androidTest/kotlin/dev/ylplayer/yl_player_android/YlDrmRestrictionInstrumentedTest.kt": {
+      "before": null,
+      "after": "777755a4f857496c36bdd28f02128a952ee3f9d7fe32a3c68b7ee088a0eb5a47"
+    },
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlFailureMapper.kt": {
+      "before": "6ea5584c12324d6634c6d32b6fd7b5459c7f03dd9285e09bb127c6839fb855c0",
+      "after": "1848ee8a9d4d946c844556973c38097122d660ddc998aca1081e4c4c424f7300"
+    },
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3Core.kt": {
+      "before": "54ff05315b143ecadd0ea33eef86e42057bab65430889e2cb84e2682a49ed5df",
+      "after": "b3f700df504b2a93af9815fc152aa6979506b87f0832b207538f581d85ccb691"
+    },
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlWidevineDriver.kt": {
+      "before": "c9c4169fcb87ef54c82fbcc92ad2a7f4cfc3ff93fa9061f2f6f25724c2d85e04",
+      "after": "c98a581927f9c3dec092b7f6e36211537c8a871aa3b183853683918c5693973f"
+    }
+  },
+  "unitTest": {
+    "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlMedia3CryptoFailureTest.kt": "ecc74d130a4a4f5c16c82a584117030a1d96bfbe09f6ad94a75ec2f8afe8d197"
+  },
+  "jvmBefore": {
+    "typedSessionErrorWinsEvenWhenMedia3OnlyReportsPolicyFailure()": "pass",
+    "policyErrorWithNoSystemEvidenceDoesNotAssertHdcpOrExpiry()": "org.opentest4j.AssertionFailedError: expected: <DRM_SESSION_FAILED> but was: <PLATFORM_FAILURE>",
+    "rendererRestrictionKeepsSpecificSystemCause()": "org.opentest4j.AssertionFailedError: expected: <DRM_PROTECTION_INSUFFICIENT> but was: <PLATFORM_FAILURE>",
+    "decoderWrapperCannotTurnAProtectionFailureIntoFallback()": "org.opentest4j.AssertionFailedError: expected: <DRM_PROTECTION_INSUFFICIENT> but was: <DECODER_UNAVAILABLE>"
+  },
+  "jvmAfter": {
+    "policyErrorWithNoSystemEvidenceDoesNotAssertHdcpOrExpiry()": "pass",
+    "decoderInitWithoutDrmEvidenceStillAllowsRecovery()": "pass",
+    "rendererRestrictionKeepsSpecificSystemCause()": "pass",
+    "decoderWrapperCannotTurnAProtectionFailureIntoFallback()": "pass"
+  },
+  "releaseAarSha256": "65b21995e85800ea299fb8537a5d73d74d95326036dfc6a0355b4c8e2281cbfb",
+  "instrumentation": {
+    "device": "Pixel 6 Pro",
+    "api": 36,
+    "applicationId": "dev.ylplayer.acceptance.drmrestriction",
+    "debugApkSha256": "113f996d4d6d9abf10776a70ff0803797286ff696cf2ade6530a7ba9e2606e5c",
+    "runnerOutput": [
+      "dev.ylplayer.yl_player_android.YlDrmRestrictionInstrumentedTest:.",
+      "",
+      "Time: 0.038",
+      "",
+      "OK (1 test)"
+    ],
+    "injectedSystemErrors": 5,
+    "uninstalled": true
+  }
+}
