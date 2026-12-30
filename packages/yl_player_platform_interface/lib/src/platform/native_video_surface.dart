@@ -7,7 +7,15 @@ import 'package:flutter/foundation.dart';
 /// or unmounting a surface never transfers ownership of the underlying player.
 @immutable
 final class YlNativeVideoSurface {
-  const YlNativeVideoSurface({required this.viewType, required this.platform});
+  const YlNativeVideoSurface({
+    required this.viewType,
+    required this.platform,
+    this.subtitlePresentationLead = Duration.zero,
+  });
+
+  /// Media time reserved for compositing an overlay above this surface.
+  /// Only applies to actively playing, buffered video. Zero by default.
+  final Duration subtitlePresentationLead;
 
   /// Registered platform-view factory name.
   final String viewType;

@@ -11,6 +11,13 @@ mounted. On these TVs the managed fallback continues to use its texture.
 On the phone below, two AV1 profiles use the same SurfaceView SPI after
 session activation. Rebuild the Dart and native packages together for
 internal Android schema 9.
+
+Pixel 6 Pro on Android 16 build CP1A.260405.005 (15001963) can also use
+this SurfaceView for local clear, unrotated PQ HEVC files decoded by
+`c2.exynos.hevc.decoder`. The player checks the firmware, format and
+decoder at session activation. This path keeps tunneling off. Switching to
+an ordinary SDR file restores texture output.
+
 On these legacy TVs, clear non-DASH E-AC-3 audio can use the existing FFmpeg
 codec through a bounded Media3 audio renderer when the system renderer does
 not support it. Video stays in Media3, retaining its clock and supported

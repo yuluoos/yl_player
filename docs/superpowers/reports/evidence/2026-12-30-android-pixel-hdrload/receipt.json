@@ -1,0 +1,45 @@
+{
+  "base": "90dba412130ad752de36167dc75a3a96a0caef1e",
+  "finalFiles": {
+    "packages/yl_player/lib/src/player_controller.dart": "0625755723c8e1d716ac4aa9eb39c8f89af17fa4d386cf3eaf6a67d800426316",
+    "packages/yl_player/lib/src/subtitles/text_subtitle_runtime.dart": "5a2213b0865ff5a97ec2c1fab77217bbc04514a6715ce81c55af92f6e7309636",
+    "packages/yl_player/test/android_subtitle_timing_test.dart": "8ff195a3eec4662ff88ce9bc38ecc234169536491c19d64bc0afb3eba0550ba4",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlCandidateVideoOutput.kt": "813db2dcfff6b1f132bd5aeac7daa53b6dd7e2c8bb673e8c2d10bb876abb8479",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3Core.kt": "69b5a7dabd598fe7c21db2fdd5bd3cfb229bea5ece32562c2dc219f23c505c19",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3Engine.kt": "a9e5cbe17eaed6a248fd22cbfb570d3325793763c9c664acac3a9d3cd4fe59bb",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlNativeFallbackEngine.kt": "a2905c96044e019473b7d7dd25daf297343b979d95059a46749ca147a902beed",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlVideoOutput.kt": "7a105eba6ea72daa2290223b42105c80cb24df76442d23cdeea8c6f906065716",
+    "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlCandidateVideoOutputTest.kt": "72c2fa20dd98adbec1bf25ff906617c7caac49d7373a139ab1fe9e9d71318a4f",
+    "packages/yl_player_android/lib/src/android_player.dart": "e8b27c6184afce66ffe73a8b2441ad25b1982c8e597401a284e1725780482a02",
+    "packages/yl_player_android/test/android_player_test.dart": "f78e96cd3312fc385fda28d7d36d6805ce50465d8d6712fa8d525a68cd1a6d80",
+    "packages/yl_player_platform_interface/lib/src/platform/native_video_surface.dart": "94ade86b1da6dc39e1337077ba5f7c9900435b7dbebefb080850040b8a67acfc"
+  },
+  "observations": {
+    "compare-texture.json.gz": "311906887810f6b38269a7fa6151286b8848b8d5dc2318342b0b8b1818d11e55",
+    "compare-native.json.gz": "2c58f9a01ef40d45c80a43be4593444237f8000f221e7f9124b7d6666f9fcf3d",
+    "route-file.json.gz": "4eef1f36fef89904a6f6d672e4377e3f37e1c47a61f5e0c88295a14e5c17a2b2",
+    "stress-sync.json.gz": "c6d0e3e46725a5f17cf62eb09ad7d7062acc0e7891d7d8cab954cc0f7043f98d",
+    "stress-edges.json.gz": "73e5c81e904bb566cd9b02a2b12ea2a501a0c868b24ac9552e43a68e590a4351",
+    "lead-sync.json.gz": "60d2545bd14d3cc089a679b12613da0517b02e82ba88a44728cf7ecdf2fe363f",
+    "lead-edges.json.gz": "5c1f91bf7f1471a41180f7727a48a21e75b960eaa3e8221b94dde2ab9085bb39",
+    "tuned-sync.json.gz": "67a80e5cc69bdc0335965f64cb93728df5a3e16d57daad3371b7c36e008e6eeb",
+    "tuned-edges.json.gz": "b8cfc822c99492dff59b9ad831f03b067f42858a916e5fb52bca31881367b294",
+    "switch-transition.json.gz": "2e55de0fa531886ff4f7b2b1291858a14c1ed22f9180dfb1f4115449d2aea2fd",
+    "switch-screen.json.gz": "3e2750299343850c3b67a6445a7cad8c49650e6176c67d15fd0391516d39f94a",
+    "phase-sync.json.gz": "817ed3344a0a4c86d3c88c660271a64b4f456381645722770dbf6accbebdb6de",
+    "phase-screen.json.gz": "e1a64730bbc43c2764a3c0f3d84bfc0ce8034e3419527a039a26909bd01b2d37"
+  },
+  "apks": {
+    "compare": "acd3f2190207203c13f0e9c51959150db1258700b2d523fdb96c90df816589ea",
+    "route": "746dc1698faf4f11d4eec05234d91bf8b191179be88acda9208ae39343cd1942",
+    "stress": "d0cd75aeb36abfe1ae03152f42d3af371cbf99eab5acc2d0209a592aef8a209b",
+    "lead": "7d72561613e6c83177949996936cc141810f722471bfeca4f7fa063b251a7c2f",
+    "tuned": "8fddd130776293e27332b8302bf2985cd430aef1c7f24cf52d4bae1110d98210",
+    "switch": "aee621fea0b7af019cdbf55b2cbf2c64c143e2d90411afdd579e49b8133bcfec",
+    "phase": "290b501f4955bfa0d4290e6e9d99addf75ae53d161c7b18023f03b88096a9e71"
+  },
+  "inputs": {
+    "pqsub.mp4": "a4ca761a7fee87465bf2b59127bd8c430010a960e82b9fea57e4afaa270bb279",
+    "sdr.mp4": "1bff60abac8bf6c073164b175f172e7ca21ac2fa176b1b6794629680cd9886b1"
+  }
+}

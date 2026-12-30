@@ -273,7 +273,27 @@ final class YlPlayerController implements Listenable {
         ].contains(state.status)) {
       return const [];
     }
-    return _textSubtitles?.cuesAt(state.timeline.position) ?? const [];
+    return _textSubtitles?.cuesAt(state.timeline.position + _subtitleLead) ??
+        const [];
+  }
+
+  // Compensate for presentation work only. Neither the public timestamp nor
+  // the user's offset changes, and no wall-clock timer can advance a cue.
+  Duration get _subtitleLead {
+    if (_subtitleTiming == null ||
+        state.status != YlPlaybackStatus.playing ||
+        !_textSubtitles!.hasSelectedDocument ||
+        !isCurrentFramePresented) {
+      return Duration.zero;
+    }
+    final lead = nativeVideoSurface?.subtitlePresentationLead ?? Duration.zero;
+    final timeline = state.timeline;
+    if (lead <= Duration.zero ||
+        lead > const Duration(milliseconds: 60) ||
+        timeline.bufferedPosition - timeline.position < lead) {
+      return Duration.zero;
+    }
+    return lead;
   }
 
   bool get _subtitleOverlayAllowed {
@@ -342,10 +362,15 @@ final class YlPlayerController implements Listenable {
       return;
     }
     if (!_canLoadSubtitleWindow) return;
-    final position = state.timeline.position;
+    final lead = _subtitleLead;
+    final position = state.timeline.position + lead;
     runtime.updatePosition(position);
     if (_subtitleTiming != null) {
-      _hintSubtitleTiming(runtime.timingAt(position));
+      final hint = runtime.timingAt(position);
+      _hintSubtitleTiming((
+        next: hint.next == null ? null : hint.next! - lead,
+        continuous: hint.continuous,
+      ));
     }
   }
 

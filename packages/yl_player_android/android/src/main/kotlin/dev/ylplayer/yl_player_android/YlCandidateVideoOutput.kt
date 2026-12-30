@@ -33,7 +33,13 @@ internal class YlCandidateVideoOutput(context: Context, override val isProtected
 }
 
 /** Worker-side borrow bookkeeping. A failed/timeout detach leaves both resources retained. */
-internal class YlEngineVideoOutput(private val candidate: YlPrivateVideoOutput, private val retainCandidate: Boolean = false) {
+internal class YlEngineVideoOutput(private val candidate: YlPrivateVideoOutput, private var retainCandidate: Boolean = false) {
+    // Called before the first public handoff, once the decoder and transfer
+    // function have been observed. A detached holder needs a parking surface.
+    fun retainForNativeView() {
+        check(!candidate.isProtected && candidateAttached)
+        retainCandidate = true
+    }
     val isProtected get() = candidate.isProtected
     private var surface: Surface? = candidate.surface
     private var identity = candidate.identity

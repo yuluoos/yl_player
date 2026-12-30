@@ -545,6 +545,8 @@ final class TextSubtitleRuntime {
     );
   }
 
+  bool get hasSelectedDocument => _documents.containsKey(state.selectedTrackId);
+
   // Only a complete document can prove the absence of an earlier boundary.
   // Segmented tracks retain the regular cadence for window prefetch.
   ({Duration? next, bool continuous}) timingAt(Duration position) {

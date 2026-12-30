@@ -1,0 +1,10 @@
+--- a/YlMedia3Engine.kt
++++ b/YlMedia3Engine.kt
+@@ -302,6 +302,5 @@
+         val playerId = ++nextPlayerId
+         return { texture ->
+-            val native = if (nativeViews != null && android.os.Build.VERSION.SDK_INT in 24..28 &&
+-                (context.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_TYPE_MASK) == android.content.res.Configuration.UI_MODE_TYPE_TELEVISION) nativeViews?.register(texture.id()) else null
++            val native = if (java.lang.Boolean.getBoolean("hdrload.native")) nativeViews?.register(texture.id()) else null
+             YlSessionCoordinator(playerId, options, YlVideoOutput(texture, ownsTexture = false, nativeView = native,
+                 acquireAv1View = nativeViews?.let { views ->

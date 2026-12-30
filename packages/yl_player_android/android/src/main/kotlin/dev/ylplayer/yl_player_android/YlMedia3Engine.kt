@@ -41,6 +41,7 @@ internal class YlMedia3Engine(
     private val cleanup = CoroutineScope(SupervisorJob() + dispatcher)
     private var callback: ((YlSessionIdentity, YlEngineEvent) -> Unit)? = null
     private var publicOutput: YlVideoOutput? = null
+    private var nativeView: YlNativeViewBinding? = null
     private var closed = false
     private val nativePort = object : YlNativeOutputPort {
         override suspend fun attach(surface: android.view.Surface, current: () -> Boolean) {
@@ -125,7 +126,7 @@ internal class YlMedia3Engine(
         main.launch {
             if (!closed && (!YlRtmpSourcePolicy.isRtmp(source) || core?.mediaEpoch == epoch)) {
                 if (event is YlEngineEvent.Snapshot) { publicOutput?.updateGeometry(event.value.geometry); protectedOutput?.updateGeometry(event.value.geometry) }
-                if (event is YlEngineEvent.FirstFrame && event.output == publicOutput?.identity) publicOutput?.nativeView?.frame(nativePort)
+                if (event is YlEngineEvent.FirstFrame && event.output == publicOutput?.identity) nativeView?.frame(nativePort)
                 if (event is YlEngineEvent.FirstFrame && protectedOutput != null) {
                     protectedOutput.frame(event.output) { if (!closed) callback?.invoke(identity, event) }
                 } else callback?.invoke(identity, event)
@@ -145,20 +146,30 @@ internal class YlMedia3Engine(
         if (protectedOutput != null) { protectedOutput.resumePresentation(); return }
         val video = output as YlVideoOutput
         publicOutput = video
+        if (nativeView == null) {
+            val acquire = video.acquireSessionView
+            nativeView = video.nativeView
+            if (nativeView == null && acquire != null && source.kind == AndroidSourceKind.FILE &&
+                android.os.Build.FINGERPRINT == LOCAL_HDR_FIRMWARE &&
+                onWorker { requireCore().prefersLocalHdrView() }) {
+                nativeView = acquire()
+                onWorker { requireCore().enableLocalHdrView() }
+            }
+        }
         // Avoid rebuilding the legacy HLS HEVC codec twice if the host
         // already mounted its holder. A late holder still needs the texture.
-        val binding = video.nativeView
-        if (binding != null && onWorker { requireCore().preferDirectHlsOutput() } &&
-            binding.bindAvailable(nativePort)) return
+        val binding = nativeView
+        if (video.nativeView != null && onWorker { requireCore().preferDirectHlsOutput() } &&
+            video.nativeView.bindAvailable(nativePort)) return
         val surface = surfaceForOutput?.invoke(video) ?: video.borrowSurface() // Main-owned texture access.
         val outputIdentity = video.identity
         // A host may mount its view only after load/FirstFrame. Keep that existing
         // texture startup contract, then negotiate the holder when it is mounted.
         onWorker { requireCore().switchOutput(surface, outputIdentity) }
-        video.nativeView?.bind(nativePort)
+        binding?.bind(nativePort)
     }
     override suspend fun quiesce(): YlEngineRestorePoint {
-        publicOutput?.nativeView?.unbind(nativePort)
+        nativeView?.unbind(nativePort)
         protectedOutput?.suspendPresentation()
         return onWorker { requireCore().snapshotRestorePoint().also { requireCore().deactivate() } }
     }
@@ -204,7 +215,7 @@ internal class YlMedia3Engine(
     }
     override suspend fun onConfigurationChanged() {
         val output = publicOutput ?: return
-        if (output.nativeView != null) return
+        if (nativeView != null) return
         replacePublicVideoOutput(output,
             canRebuild = { onWorker { requireCore().canRebuildOutput() } },
             detach = { onWorker { requireCore().detachOutput() } },
@@ -225,10 +236,11 @@ internal class YlMedia3Engine(
                     else engine.dispose()
                 }
                 if (safe) {
-                    publicOutput?.nativeView?.unbind(nativePort)
+                    nativeView?.unbind(nativePort)
                     val owner = worker.await()
                     owner.handler.quitAfterMedia3Release()
                     withContext(Dispatchers.IO) { owner.thread.join() }
+                    nativeView = null
                     publicOutput = null
                     result.complete(Unit)
                 }
@@ -304,7 +316,7 @@ internal class YlMedia3SessionFactory(
             val native = if (nativeViews != null && android.os.Build.VERSION.SDK_INT in 24..28 &&
                 (context.resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_TYPE_MASK) == android.content.res.Configuration.UI_MODE_TYPE_TELEVISION) nativeViews?.register(texture.id()) else null
             YlSessionCoordinator(playerId, options, YlVideoOutput(texture, ownsTexture = false, nativeView = native,
-                acquireAv1View = nativeViews?.let { views ->
+                acquireSessionView = nativeViews?.let { views ->
                     { views.get(texture.id()) ?: views.register(texture.id()) }
                 },
                 releaseNativeView = { nativeViews?.remove(texture.id()) }),

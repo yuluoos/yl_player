@@ -159,19 +159,40 @@ final class AndroidPlayer
 
   YlNativeVideoSurface? _nativeSurface;
   bool _useNativeSurface = false;
+  YlPlaybackSessionId? _adjustedSpeedSession;
+
   @override
-  YlNativeVideoSurface? get nativeVideoSurface =>
-      _useNativeSurface &&
-          state.sessionId != null &&
-          state.videoGeometry != null &&
-          state.decoderIdentity == 'c2.android.av1-dav1d.decoder'
-      ? const YlNativeVideoSurface(
+  YlNativeVideoSurface? get nativeVideoSurface {
+    if (_useNativeSurface &&
+        state.sessionId != null &&
+        state.videoGeometry != null) {
+      if (state.decoderIdentity == 'c2.android.av1-dav1d.decoder') {
+        return const YlNativeVideoSurface(
           viewType: 'yl_player_android/native_video',
           platform: TargetPlatform.android,
-        )
-      : state.engine == YlPlaybackEngine.managedFallback
-      ? null
-      : _nativeSurface;
+        );
+      }
+      if (state.engine == YlPlaybackEngine.media3 &&
+          state.decoderIdentity == 'c2.exynos.hevc.decoder') {
+        // The measured overlay path needed at least 63 ms under load.
+        // Keep the allowance bounded and disable it at unqualified speeds.
+        return _adjustedSpeedSession == state.sessionId
+            ? const YlNativeVideoSurface(
+                viewType: 'yl_player_android/native_video',
+                platform: TargetPlatform.android,
+              )
+            : const YlNativeVideoSurface(
+                viewType: 'yl_player_android/native_video',
+                platform: TargetPlatform.android,
+                subtitlePresentationLead: Duration(milliseconds: 60),
+              );
+      }
+    }
+    return state.engine == YlPlaybackEngine.managedFallback
+        ? null
+        : _nativeSurface;
+  }
+
   AndroidDrmChannel? _drm;
   (YlPlayerEvent, int)? _protectedFrame;
   @override
@@ -770,6 +791,9 @@ final class AndroidPlayer
         AndroidSpeedCommand(sessionId: sessionId.value, speed: speed),
       ),
     );
+    if (state.sessionId == sessionId) {
+      _adjustedSpeedSession = speed == 1.0 ? null : sessionId;
+    }
   }
 
   @override

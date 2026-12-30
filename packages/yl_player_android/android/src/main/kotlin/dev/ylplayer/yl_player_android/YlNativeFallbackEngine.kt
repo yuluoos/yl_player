@@ -182,7 +182,7 @@ internal class YlNativeFallbackEngine(
         val converter = platformVideo?.converter
         if (stream != null && converter != null && YlPlatformAv1.needsNativeSurface(stream)) {
             withContext(dispatcher) {
-                val binding = public.acquireAv1View?.invoke() ?: throw YlBoundaryException(YlFailureKind.DECODER_UNAVAILABLE)
+                val binding = public.acquireSessionView?.invoke() ?: throw YlBoundaryException(YlFailureKind.DECODER_UNAVAILABLE)
                 val port = Av1Port(binding, converter, android.util.Size(stream.width, stream.height))
                 av1Port = port
                 binding.bind(port)

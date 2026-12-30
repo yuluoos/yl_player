@@ -1,0 +1,26 @@
+--- a/YlMedia3Core.kt
++++ b/YlMedia3Core.kt
+@@ -369,4 +369,5 @@
+     }
+
++    private var tracedBoundary: Long? = null
+     private var subtitleTiming: YlSubtitleTiming? = null
+     private var nextPositionTickMs = Long.MAX_VALUE
+@@ -374,4 +375,5 @@
+     fun hintSubtitleTiming(boundaryMs: Long?, continuous: Boolean) {
+         if (disposed || stopped || configuration.positionEventIntervalMs != 50L) return
++        tracedBoundary = boundaryMs
+         subtitleTiming = YlSubtitleTiming(boundaryMs, continuous)
+         advancePositionTick()
+@@ -418,5 +420,11 @@
+                 ))
+                 val publishedPositionMs = emitPositionDelta()
++                val trace = tracedBoundary
++                if (trace != null && publishedPositionMs != null && trace-publishedPositionMs in 1L..12L) {
++                    SystemClock.sleep(12)
++                }
+                 val delay = positionDelayMs(publishedPositionMs)
++                if (trace != null && publishedPositionMs != null)
++                    android.util.Log.i("YL_EDGE","$trace,$publishedPositionMs,${exoPlayer.currentPosition},$delay")
+                 nextPositionTickMs = SystemClock.uptimeMillis() + delay
+                 handler.postDelayed(this, delay)

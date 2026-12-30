@@ -9,6 +9,37 @@ import io.flutter.view.TextureRegistry
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class YlCandidateVideoOutputTest {
+    @Test fun hdrSurfaceRequiresQualifiedFirmwareAndUprightPqHevc() {
+        val pixel = "google/raven/raven:16/CP1A.260405.005/15001963:user/release-keys"
+        fun matches(build: String = pixel, codec: String? = "c2.exynos.hevc.decoder",
+                    mime: String = "video/hevc", transfer: Int? = androidx.media3.common.C.COLOR_TRANSFER_ST2084,
+                    rotation: Int = 0) = prefersHdrSurface(build, codec, mime, transfer, rotation)
+        assertTrue(matches())
+        assertFalse(matches(build = "other"))
+        assertFalse(matches(codec = null))
+        assertFalse(matches(codec = "c2.exynos.hevc.decoder.secure"))
+        assertFalse(matches(mime = "video/avc"))
+        assertFalse(matches(transfer = null))
+        assertFalse(matches(transfer = androidx.media3.common.C.COLOR_TRANSFER_SDR))
+        assertFalse(matches(rotation = 90))
+    }
+
+    @Test fun localHdrKeepsParkingSurfaceOnlyWhenRequestedBeforePublicHandoff() {
+        val candidate = FakePrivateOutput()
+        val video = YlEngineVideoOutput(candidate)
+        video.retainForNativeView()
+        video.switchTo(mock(Surface::class.java), YlOutputIdentity(1, true)) {}
+        video.parkNative { assertSame(candidate.surface, it) }
+        assertEquals(0, candidate.releases)
+        video.dispose {}
+        assertEquals(1, candidate.releases)
+
+        val texture = YlEngineVideoOutput(FakePrivateOutput())
+        texture.switchTo(mock(Surface::class.java), YlOutputIdentity(1, true)) {}
+        assertFailsWith<IllegalStateException> { texture.retainForNativeView() }
+        texture.dispose {}
+    }
+
     @Test fun `legacy HEVC replays seekable samples only when moving to a different surface`() = withCore { core, player, _ ->
         core.field("decoderName", "OMX.MS.HEVC.Decoder")
         `when`(player.playbackState).thenReturn(androidx.media3.common.Player.STATE_READY)

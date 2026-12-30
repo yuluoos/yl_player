@@ -250,6 +250,75 @@ void main() {
       expect(player.nativeVideoSurface, isNull);
     },
   );
+  test('local HDR surface follows the committed Media3 session only', () async {
+    final t = FakeTransport();
+    final p = await createFake(t);
+    addTearDown(p.dispose);
+    final pending = p.load(const YlFileSource('/video.mp4'));
+    await flush();
+    final video = wireState(session: 's1', revision: 4, sequence: 10)
+      ..decoderMode = AndroidDecoderMode.hardware
+      ..decoderIdentity = 'c2.exynos.hevc.decoder'
+      ..geometry = AndroidVideoGeometryMessage(
+        encodedSize: AndroidSizeMessage(width: 640, height: 360),
+        displaySize: AndroidSizeMessage(width: 640, height: 360),
+        pixelAspectRatio: 1,
+        rotationDegrees: 0,
+        useNativeSurface: true,
+      );
+    t.callbacks!.onState(video);
+    expect(p.nativeVideoSurface, isNull);
+    t.loads.single.complete(
+      AndroidLoadReply(loadRequestId: 'load-1', sessionId: 's1'),
+    );
+    await pending;
+    expect(p.nativeVideoSurface?.viewType, 'yl_player_android/native_video');
+    t.callbacks!.onStateDelta(wireDelta());
+    expect(p.nativeVideoSurface, isNotNull);
+    video.geometry!.useNativeSurface = false;
+    t.callbacks!.onState(
+      video
+        ..revision = 6
+        ..sequence = 12,
+    );
+    expect(p.nativeVideoSurface, isNull);
+    await commit(t, p, session: 's2', revision: 7, sequence: 13);
+    expect(p.nativeVideoSurface, isNull);
+  });
+
+  test(
+    'HDR presentation allowance is limited to normal playback speed',
+    () async {
+      final t = FakeTransport();
+      final p = await createFake(t);
+      addTearDown(p.dispose);
+      final pending = p.load(const YlFileSource('/pq.mp4'));
+      await flush();
+      final video = wireState(session: 's1', revision: 4, sequence: 10)
+        ..decoderMode = AndroidDecoderMode.hardware
+        ..decoderIdentity = 'c2.exynos.hevc.decoder'
+        ..geometry = AndroidVideoGeometryMessage(
+          encodedSize: AndroidSizeMessage(width: 640, height: 360),
+          displaySize: AndroidSizeMessage(width: 640, height: 360),
+          pixelAspectRatio: 1,
+          rotationDegrees: 0,
+          useNativeSurface: true,
+        );
+      t.callbacks!.onState(video);
+      t.loads.single.complete(
+        AndroidLoadReply(loadRequestId: 'load-1', sessionId: 's1'),
+      );
+      await pending;
+      final id = p.state.sessionId!;
+      const normal = Duration(milliseconds: 60);
+      expect(p.nativeVideoSurface!.subtitlePresentationLead, normal);
+      await p.setPlaybackSpeed(id, 1.5);
+      expect(p.nativeVideoSurface!.subtitlePresentationLead, Duration.zero);
+      await p.setPlaybackSpeed(id, 1);
+      expect(p.nativeVideoSurface!.subtitlePresentationLead, normal);
+    },
+  );
+
   test(
     'AV1 surface follows the paired session through deltas and replacement',
     () async {

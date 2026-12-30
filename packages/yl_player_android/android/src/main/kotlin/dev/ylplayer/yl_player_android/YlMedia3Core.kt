@@ -38,7 +38,7 @@ private val miTvPausedSeekDecoders = setOf(
 private val coordinatedVodFirmwares = setOf(
     YlAndroidDecodeProfiles.FIRMWARE,
     "HONOR/STF-AL00/HWSTF:9/HUAWEISTF-AL00/9.1.0.225C00:user/release-keys",
-    "google/raven/raven:16/CP1A.260405.005/15001963:user/release-keys",
+    LOCAL_HDR_FIRMWARE,
 )
 
 // Keep the paired loaders and the handoff of already buffered media under
@@ -582,10 +582,27 @@ internal class YlMedia3Core(
         advancePositionTick()
     }
     fun setVolume(volume: Double) { exoPlayer.volume = volume.toFloat() }
+    private var localHdrView = false
+    fun prefersLocalHdrView(): Boolean {
+        if (localHdrView) return true
+        if (protectedDrm != null || source.kind != AndroidSourceKind.FILE || sourceIsLive ||
+            isHls || dashVideoFamily != null || exoPlayer.isCurrentMediaItemLive) return false
+        val format = exoPlayer.videoFormat ?: return false
+        return prefersHdrSurface(Build.FINGERPRINT, decoderName, format.sampleMimeType,
+            format.colorInfo?.colorTransfer, format.rotationDegrees)
+    }
+
+    fun enableLocalHdrView() {
+        if (localHdrView) return
+        videoOutput.retainForNativeView()
+        localHdrView = true
+        emitState()
+    }
+
     private var nativePresentation = false
     private var tunnelingEnabled = false
     private fun updateTunneling() {
-        val enabled = nativePresentation && requestedPlaybackSpeed == 1f && dashVideoFamily == null && protectedDrm == null
+        val enabled = nativePresentation && !localHdrView && requestedPlaybackSpeed == 1f && dashVideoFamily == null && protectedDrm == null
         if (tunnelingEnabled == enabled) return
         // On MStar the late tunnel switch discards both ready queues and
         // reopens the live FLV connection. Keep the buffered AVC renderer.
@@ -1884,12 +1901,13 @@ internal class YlMedia3Core(
     }
     private fun visibleVideoGeometry(): AndroidVideoGeometryMessage? {
         if (isDashGap(exoPlayer.currentTracks)) return null
-        val coverage = videoCoverage ?: return videoGeometry
+        val geometry = if (localHdrView) videoGeometry?.copy(useNativeSurface = true) else videoGeometry
+        val coverage = videoCoverage ?: return geometry
         val timeline = exoPlayer.currentTimeline
         if (timeline.isEmpty) return null
         val period = timeline.getPeriod(exoPlayer.currentPeriodIndex, Timeline.Period())
         val positionUs = Math.multiplyExact(exoPlayer.currentPosition, 1000L) - period.positionInWindowUs
-        return videoGeometry.takeIf { coverage.contains(positionUs) }
+        return geometry.takeIf { coverage.contains(positionUs) }
     }
 
     private fun emitPositionDelta(): Long? {
@@ -2049,3 +2067,13 @@ internal fun requireProtectedTracks(tracks: Tracks) {
         (0 until drm.schemeDataCount).none { drm[it].uuid == YL_WIDEVINE_UUID }
     } != false }) throw YlBoundaryException(YlFailureKind.DRM_CONFIG_INVALID)
 }
+
+// Qualified independently from TV tunneling and adaptive loading. This path
+// does not apply to protected video or to a phone's ordinary SDR playback.
+internal const val LOCAL_HDR_FIRMWARE = "google/raven/raven:16/CP1A.260405.005/15001963:user/release-keys"
+
+internal fun prefersHdrSurface(
+    fingerprint: String?, decoder: String?, mime: String?, transfer: Int?, rotation: Int,
+): Boolean = fingerprint == LOCAL_HDR_FIRMWARE &&
+    decoder == "c2.exynos.hevc.decoder" && mime == "video/hevc" &&
+    transfer == C.COLOR_TRANSFER_ST2084 && rotation == 0

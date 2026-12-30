@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yl_player/src/subtitles/text_subtitle_runtime.dart';
 import 'package:yl_player/yl_player.dart';
@@ -32,6 +33,33 @@ class _Backend extends FakePlatformPlayer
   );
 }
 
+class _HdrBackend extends _Backend
+    implements YlPlatformNativeVideoSurfaceProvider {
+  @override
+  YlNativeVideoSurface? nativeVideoSurface = const YlNativeVideoSurface(
+    viewType: 'test',
+    platform: TargetPlatform.android,
+    subtitlePresentationLead: Duration(milliseconds: 40),
+  );
+
+  void publish(int position, YlPlaybackStatus status, {int buffered = 5000}) {
+    emitState(
+      state.copyWith(
+        revision: state.revision + 1,
+        status: status,
+        videoGeometry: const YlVideoGeometry(
+          encodedSize: YlPixelSize(640, 360),
+          displaySize: YlPixelSize(640, 360),
+        ),
+        timeline: YlTimeline(
+          position: ms(position),
+          bufferedPosition: ms(buffered),
+        ),
+      ),
+    );
+  }
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   late Directory dir;
@@ -52,6 +80,53 @@ void main() {
   tearDown(() async {
     await dir.delete(recursive: true);
   });
+
+  test(
+    'HDR overlay lead is bounded by presentation, playback and buffer',
+    () async {
+      final backend = _HdrBackend();
+      final player = await YlPlayerController.create(
+        platform: FakePlayerPlatform(backend),
+        enableTextSubtitles: true,
+      );
+      addTearDown(player.dispose);
+      const id = YlPlaybackSessionId('hdr');
+      final pending = player.load(const YlFileSource('/video.mp4'));
+      backend.commit(id);
+      final session = await pending;
+      backend.publish(800, YlPlaybackStatus.playing);
+      await session.replaceExternalSubtitles([track]);
+      await session.selectSubtitleTrack('s');
+      expect(backend.hints.last, (id, ms(1000), false));
+      backend.emitFirstFrame(id);
+      backend.publish(900, YlPlaybackStatus.playing);
+      expect(backend.hints.last, (id, ms(960), false));
+      backend.publish(960, YlPlaybackStatus.playing);
+      expect(player.state.timeline.position, ms(960));
+      expect(player.textSubtitleCues, hasLength(2));
+      expect(backend.hints.last, (id, ms(1460), false));
+      for (final status in [
+        YlPlaybackStatus.paused,
+        YlPlaybackStatus.buffering,
+      ]) {
+        backend.publish(960, status);
+        expect(player.textSubtitleCues, isEmpty);
+        expect(backend.hints.last, (id, ms(1000), false));
+      }
+      backend.publish(960, YlPlaybackStatus.playing, buffered: 999);
+      expect(player.textSubtitleCues, isEmpty);
+      backend.publish(960, YlPlaybackStatus.playing);
+      await session.setSubtitleOffset(ms(100));
+      expect(player.textSubtitleCues, isEmpty);
+      expect(backend.hints.last, (id, ms(1060), false));
+      backend.publish(1060, YlPlaybackStatus.playing);
+      expect(player.textSubtitleCues, hasLength(2));
+      expect(player.state.subtitles.offset, ms(100));
+      backend.nativeVideoSurface = null;
+      backend.publish(1060, YlPlaybackStatus.playing);
+      expect(player.textSubtitleCues, isEmpty);
+    },
+  );
 
   test('unselected catalog schedules no position microtasks', () async {
     final runtime = TextSubtitleRuntime();
