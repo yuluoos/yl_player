@@ -298,18 +298,17 @@ final class AndroidDrmChannel implements AndroidDrmFlutterApi {
     } catch (_) {
       return;
     }
+    // The frame and attach reply travel on separate channels. A replacement
+    // holder can present before Flutter receives the initial attach reply.
+    if (frame.revision <= (_frameRevision ?? 0)) return;
     _frameRevision = frame.revision;
-    // Holder recreation/background resume advances native revision without remounting Flutter.
-    if (_ackRevision != null && frame.revision >= _ackRevision!) {
-      _ackRevision = frame.revision;
-    }
     if (surface != null && frameReady(surface!.sessionId)) onFrameReady?.call();
   }
 
   bool frameReady(String sessionId) =>
       surface?.sessionId == sessionId &&
       _ackRevision != null &&
-      _frameRevision == _ackRevision;
+      (_frameRevision ?? 0) >= _ackRevision!;
   static const _licenseFailures = {
     YlFailureCodes.loadCancelled,
     YlFailureCodes.resourceExhausted,

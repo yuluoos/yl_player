@@ -27,8 +27,9 @@ internal class YlProtectedViewRegistry(
         val binding = records[command.surface.identity()] ?: throw YlBoundaryException(YlFailureKind.SESSION_STALE)
         val claim = binding.claim?.takeIf { it.viewId.toLong() == command.viewId }
             ?: throw YlBoundaryException(YlFailureKind.SESSION_STALE)
-        val output = try { withTimeout(5000) { binding.ackFlow.first { it != null }!! } }
-        catch (_: TimeoutCancellationException) {
+        val output = try {
+            withTimeout(5000) { claim.awaitOutput() }
+        } catch (_: TimeoutCancellationException) {
             if (binding.claim !== claim) throw YlBoundaryException(YlFailureKind.SESSION_STALE)
             claim.dispose() // A late display negotiation must not attach after a failed ACK.
             throw YlBoundaryException(YlFailureKind.DRM_PROTECTION_INSUFFICIENT)
@@ -75,9 +76,6 @@ internal class YlProtectedViewRegistry(
         private val scope = CoroutineScope(SupervisorJob() + dispatcher)
         private val serial = Mutex()
         @Volatile private var revision = 0L
-        internal val ackFlow = MutableStateFlow<YlOutputIdentity?>(null)
-        private var acknowledged: YlOutputIdentity? = null
-            set(value) { field = value; ackFlow.value = value }
         private var pendingFrame: Pair<YlOutputIdentity, () -> Unit>? = null
         internal var enabled = true
         internal var geometry: dev.ylplayer.yl_player_android.pigeon.AndroidVideoGeometryMessage? = null
@@ -92,7 +90,7 @@ internal class YlProtectedViewRegistry(
             committed = true
         }
         internal fun change(surface: Surface?) {
-            checkMain(); val ticket = ++revision; acknowledged = null; pendingFrame = null
+            checkMain(); val ticket = ++revision; claim?.acknowledged = null; pendingFrame = null
             claim?.onHidden?.invoke()
             scope.launch { serial.withLock {
                 if (surface != null && (retired || ticket != revision)) return@withLock
@@ -101,23 +99,30 @@ internal class YlProtectedViewRegistry(
                         val output = YlOutputIdentity(ticket, true)
                         port.attach(surface, output) { ticket == revision }
                         if (!retired && ticket == revision) {
-                            acknowledged = output
+                            claim?.acknowledged = output
                             pendingFrame?.takeIf { it.first == output }?.let { frame(it.first, it.second) }
                         }
                     }
                 } catch (error: Exception) {
                     if (!retired && ticket == revision) {
-                        acknowledged = null
-                        failure((error as? YlBoundaryException)?.kind ?: YlFailureKind.DRM_PROTECTION_INSUFFICIENT)
+                        outputFailed(error)
                     }
                 }
             } }
+        }
+        private fun outputFailed(error: Exception) {
+            val kind = (error as? YlBoundaryException)?.kind ?: YlFailureKind.DRM_PROTECTION_INSUFFICIENT
+            pendingFrame = null
+            // Failure handling can synchronously retire the binding. Settle its
+            // waiter with the original public code before dispatching the event.
+            claim?.reject(kind)
+            failure(kind)
         }
         internal fun protectionLost() {
             failure(YlFailureKind.DRM_PROTECTION_INSUFFICIENT)
         }
         internal fun detachBorrowedSurface(): Boolean {
-            checkMain(); ++revision; acknowledged = null; pendingFrame = null
+            checkMain(); ++revision; claim?.acknowledged = null; pendingFrame = null
             claim?.onHidden?.invoke()
             // Do not acquire serial: an attach may be awaiting its main-thread continuation.
             // The worker checks the volatile revision before attaching, and this worker barrier
@@ -125,18 +130,19 @@ internal class YlProtectedViewRegistry(
             try { port.detachBeforeDestroy() }
             catch (error: Exception) {
                 enabled = false
-                failure((error as? YlBoundaryException)?.kind ?: YlFailureKind.DRM_PROTECTION_INSUFFICIENT)
+                outputFailed(error)
                 return false
             }
             return true
         }
         fun frame(output: YlOutputIdentity, accepted: () -> Unit = {}) {
             checkMain()
-            if (retired || !committed || !enabled || output != outputIdentity) return
-            if (output != acknowledged) { pendingFrame = output to accepted; return }
+            val current = claim ?: return
+            if (retired || !committed || !enabled || output != outputIdentity || current.rejected) return
+            if (output != current.acknowledged) { pendingFrame = output to accepted; return }
             pendingFrame = null
-            claim?.onFrame?.invoke(output)
-            claim?.let { frameSinks[identity.playerId]?.invoke(AndroidProtectedViewAck(identity.wire(), it.viewId.toLong(), output.generation, true)) }
+            current.onFrame?.invoke(output)
+            frameSinks[identity.playerId]?.invoke(AndroidProtectedViewAck(identity.wire(), current.viewId.toLong(), output.generation, true))
             accepted()
         }
         fun suspendPresentation() { checkMain(); enabled = false; change(null) }
@@ -145,7 +151,7 @@ internal class YlProtectedViewRegistry(
             checkMain(); if (retired) return
             claim?.destroyed()
             retired = true; committed = false; records.remove(identity)
-            ++revision; acknowledged = null; pendingFrame = null
+            ++revision; claim?.acknowledged = null; pendingFrame = null
             claim?.invalidate(); claim = null
             scope.cancel()
         }
@@ -158,6 +164,19 @@ internal class YlProtectedViewRegistry(
         private var surface: Surface? = null
         private var disposed = false
         private var hasSurface = false
+        // An attach belongs to one claim, even if a replacement reuses the
+        // same view ID. Only a definitive failure or disposal ends the wait.
+        private val ackFlow = MutableStateFlow<Result<YlOutputIdentity>?>(null)
+        internal val rejected get() = ackFlow.value?.isFailure == true
+        internal var acknowledged: YlOutputIdentity?
+            get() = ackFlow.value?.getOrNull()
+            set(value) {
+                if (!rejected) ackFlow.value = value?.let { Result.success(it) }
+            }
+        internal suspend fun awaitOutput() = ackFlow.first { it != null }!!.getOrThrow()
+        internal fun reject(kind: YlFailureKind) {
+            if (!rejected) ackFlow.value = Result.failure(YlBoundaryException(kind))
+        }
         internal var published = false
         var displayId: Int? = null
             private set
@@ -178,7 +197,7 @@ internal class YlProtectedViewRegistry(
             }
         }
         fun available(surface: Surface) {
-            checkMain(); if (disposed || record.retired || record.claim !== this) return
+            checkMain(); if (disposed || rejected || record.retired || record.claim !== this) return
             hasSurface = true; this.surface = surface
             if (record.enabled) record.change(surface)
         }
@@ -191,7 +210,12 @@ internal class YlProtectedViewRegistry(
             return record.detachBorrowedSurface()
         }
         internal fun rebind() { surface?.let(::available) }
-        internal fun invalidate() { onHidden?.invoke(); disposed = true; onFrame = null; onHidden = null; onGeometry = null; hasSurface = false; surface = null }
+        internal fun invalidate() {
+            reject(YlFailureKind.SESSION_STALE)
+            onHidden?.invoke()
+            disposed = true; onFrame = null; onHidden = null; onGeometry = null
+            hasSurface = false; surface = null; displayId = null
+        }
         fun dispose() {
             checkMain(); if (disposed) return
             destroyed(); invalidate()

@@ -1,0 +1,56 @@
+{
+  "base": "483e636211c5220902c0aa3943842c3a5f623bcc",
+  "requirement": "CAP-DRM",
+  "groupPassed": false,
+  "sourceSha256": {
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlProtectedViewRegistry.kt": "cc22c89548e6b863290ed5eacbf17562b1bf4be71cc94757cb20249bccc2e789",
+    "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlProtectedAckTest.kt": "e9be18bc0bb99ffff3aff43d67e0933924432e3924265446aec24f2edbb5c84d",
+    "packages/yl_player_android/android/src/androidTest/kotlin/dev/ylplayer/yl_player_android/YlProtectedAckInstrumentedTest.kt": "0cc09062f7e0142318d5de4ff35aef6782bdeb4bce4ab5238ceb931f9dc424e0",
+    "packages/yl_player_android/lib/src/android_drm.dart": "0dc5079a0de100cce7ac58edca8fbd2adafdae65ae783bcc18073128ba1155fe",
+    "packages/yl_player_android/test/drm_bridge_test.dart": "877bf67277ff3636d10724d33926aa73e9b075be0e323dacb9017f85f469f8e5"
+  },
+  "flutter": {
+    "beforeFailed": [
+      "replacement frame before initial reply becomes ready",
+      "old frame cannot revoke a newer ready frame",
+      "only the newest pre-ack frame counts against the reply"
+    ],
+    "afterPassed": [
+      "replacement frame before initial reply becomes ready",
+      "old frame cannot revoke a newer ready frame",
+      "a newer reply still requires a matching or later frame",
+      "only the newest pre-ack frame counts against the reply"
+    ]
+  },
+  "jvm": {
+    "before": {
+      "rejectionBeforeHostRequestPreservesCauseWithoutWaiting()": "org.opentest4j.AssertionFailedError: expected: <DOLBY_VISION_UNSUPPORTED> but was: <DRM_PROTECTION_INSUFFICIENT>",
+      "retiredWaiterSettlesBeforeFlutterDeadlineEvenWithoutReplacement()": "org.opentest4j.AssertionFailedError: expected: <0> but was: <5000>",
+      "workerFailureSurvivesImmediateSessionRetirement()": "org.opentest4j.AssertionFailedError: expected: <RESOURCE_EXHAUSTED> but was: <SESSION_STALE>"
+    },
+    "after": {
+      "rejectionBeforeHostRequestPreservesCauseWithoutWaiting()": "pass",
+      "retiredWaiterSettlesBeforeFlutterDeadlineEvenWithoutReplacement()": "pass",
+      "workerFailureSurvivesImmediateSessionRetirement()": "pass"
+    }
+  },
+  "instrumentation": {
+    "device": "Pixel 6 Pro",
+    "api": 36,
+    "apkSha256": "4526c841dafdbf888a88cc137904883ba5d661581573687c6ddb0e2c6cc2aefb",
+    "applicationId": "dev.ylplayer.acceptance.protectedack",
+    "runner": "YlProtectedAckInstrumentedTest.rejectedAttachSettlesBeforeTimeoutAndDropsPendingFrame",
+    "result": "OK (1 test)",
+    "timeoutMs": 2000,
+    "observedError": "decoder.dolby_vision_unsupported",
+    "pendingFrameAccepted": false,
+    "frameNotifications": 0,
+    "uninstalled": true,
+    "physicalHdcp": false,
+    "licenseRequested": false
+  },
+  "release": {
+    "aarSha256": "3c409d00311a91dad72d13e27581d6569a33a0026b0fac3f2950c56a71375fc2",
+    "lint": "0 errors, 7 warnings"
+  }
+}

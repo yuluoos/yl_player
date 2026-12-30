@@ -66,6 +66,83 @@ void main() {
     },
   );
 
+  group('protected revision ordering', () {
+    late _RetryHost host;
+    late AndroidDrmChannel bridge;
+    late Future<void> mounting;
+    late int notifications;
+
+    AndroidProtectedViewAck reply(int revision) => AndroidProtectedViewAck(
+      surface: request().id.surface,
+      viewId: 10,
+      revision: revision,
+      attached: true,
+    );
+
+    setUp(() {
+      host = _RetryHost();
+      bridge = AndroidDrmChannel(
+        'test',
+        AndroidDrmSupportMessage(
+          contractVersion: 1,
+          playerId: 1,
+          androidApi: 35,
+          schemeAvailable: true,
+        ),
+        host: host,
+      );
+      notifications = 0;
+      bridge.onFrameReady = () => notifications++;
+      bridge.exchange = (_, _, _) async => YlDrmBytes([8]);
+      bridge.begin('l1', source);
+      bridge.checkReply('l1', 's1', request().id.surface);
+      bridge.commit('l1');
+      mounting = bridge.attach(bridge.surface!, 10);
+    });
+    tearDown(() => bridge.close());
+
+    test('replacement frame before initial reply becomes ready', () async {
+      bridge.onProtectedFrame(reply(3));
+      expect(bridge.frameReady('s1'), isFalse);
+      expect(notifications, 0);
+      host.attempts.single.complete(reply(1));
+      await mounting;
+      expect(bridge.frameReady('s1'), isTrue);
+      expect(notifications, 1);
+    });
+
+    test('old frame cannot revoke a newer ready frame', () async {
+      host.attempts.single.complete(reply(1));
+      await mounting;
+      bridge.onProtectedFrame(reply(3));
+      bridge.onProtectedFrame(reply(1));
+      expect(bridge.frameReady('s1'), isTrue);
+      bridge.onProtectedFrame(reply(3));
+      expect(notifications, 1);
+    });
+
+    test('a newer reply still requires a matching or later frame', () async {
+      bridge.onProtectedFrame(reply(2));
+      host.attempts.single.complete(reply(4));
+      await mounting;
+      bridge.onProtectedFrame(reply(3));
+      expect(bridge.frameReady('s1'), isFalse);
+      expect(notifications, 0);
+      bridge.onProtectedFrame(reply(4));
+      expect(bridge.frameReady('s1'), isTrue);
+      expect(notifications, 1);
+    });
+
+    test('only the newest pre-ack frame counts against the reply', () async {
+      bridge.onProtectedFrame(reply(5));
+      bridge.onProtectedFrame(reply(1));
+      host.attempts.single.complete(reply(4));
+      await mounting;
+      expect(bridge.frameReady('s1'), isTrue);
+      expect(notifications, 1);
+    });
+  });
+
   group('protected detach ownership', () {
     late _RetryHost host;
     late AndroidDrmChannel bridge;
