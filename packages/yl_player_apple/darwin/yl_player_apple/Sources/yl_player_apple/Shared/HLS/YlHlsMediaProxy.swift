@@ -121,6 +121,7 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
     var lastMediaByte: TimeInterval?
     var recoveringHighStarted: TimeInterval?
     var fillingHighSuffix = false
+    var audioInitialization = false
     var audioRefilled = false
     var handedOff = false
 
@@ -694,7 +695,11 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
   static func earlyHighYield(elapsed: TimeInterval, received: Int, length: Int,
                              reserve: TimeInterval, age: TimeInterval, refilled: Bool = false,
                              recovering: Bool = true) -> Bool {
-    guard ((recovering ? 0.25 : 0.4)..<0.5).contains(elapsed), received > 0, received < length,
+    // A short audio fragment at a group boundary can complete in
+    // the very first position update. Its successor competes for the
+    // same link before the normal recovery check.
+    let earliest = recovering ? 0.125 : 0.4
+    guard (earliest..<0.5).contains(elapsed), received > 0, received < length,
           (0..<0.6).contains(age), reserve.isFinite else { return false }
     // Once audio has progressed during this read, a second speculative
     // audio request can push the video past AVPlayer's two-second window.
@@ -705,7 +710,11 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
       let minimum = elapsed >= 0.4 ? 3.25 : 4
       return reserve - age >= minimum && elapsed * Double(length) >= 2 * Double(received)
     }
-    return reserve - age >= 6 && elapsed * Double(length) >= 1.75 * Double(received)
+    // Without a confirmed audio refill, require both a deep buffer
+    // and a projection of at least twice the usual two-second window
+    // before acting on less than one position update of data.
+    let projection = elapsed < 0.25 ? 4.0 : 1.75
+    return reserve - age >= 6 && elapsed * Double(length) >= projection * Double(received)
   }
 
   private func canPrioritizeHigh(_ video: TaskRecord, start: TimeInterval, now: TimeInterval) -> Bool {
@@ -751,7 +760,7 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
   static func tailYield(configuration: YlNetworkConfiguration, elapsed: TimeInterval,
                         received: Int, length: Int, reserve: TimeInterval, age: TimeInterval,
                         recoveryRefilled: Bool = false) -> TimeInterval {
-    guard (0.25..<2).contains(elapsed), received > 0, received < length,
+    guard ((recoveryRefilled ? 0.125 : 0.25)..<2).contains(elapsed), received > 0, received < length,
           elapsed * Double(length) >= 1.75 * Double(received),
           (0..<0.6).contains(age), reserve.isFinite else { return 0 }
     let available = reserve - age
@@ -1010,7 +1019,7 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
   }
 
   func proxyURL(for destination: URL, credentialsStripped: Bool = false, alternateAudio: Bool = false,
-                highVideo: Bool = false, lowVideo: Bool = false) throws -> URL {
+                highVideo: Bool = false, lowVideo: Bool = false, audioInitialization: Bool = false) throws -> URL {
     guard let scheme = destination.scheme?.lowercased(),
           (scheme == "http" || scheme == "https"),
           destination.host?.isEmpty == false else {
@@ -1038,6 +1047,9 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
     if credentialsStripped { flags.append(URLQueryItem(name: "credentialsStripped", value: "1")) }
     if resumeVod && alternateAudio { flags.append(URLQueryItem(name: "audio", value: "1")) }
     #if os(iOS)
+    if resumeVod && alternateAudio && audioInitialization {
+      flags.append(URLQueryItem(name: "map", value: "1"))
+    }
     if resumeVod, !alternateAudio, destination.pathExtension.lowercased() == "m4s" {
       if highVideo { flags.append(URLQueryItem(name: "high", value: "1")) }
       else if lowVideo, immutableVideo { flags.append(URLQueryItem(name: "low", value: "1")) }
@@ -1246,6 +1258,7 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
       )
       record.alternateAudio = audio
       #if os(iOS)
+      record.audioInitialization = audio && flags?.contains(URLQueryItem(name: "map", value: "1")) == true
       record.highVideo = fullRead && !audio && !stripped &&
         flags?.contains(URLQueryItem(name: "high", value: "1")) == true
       if record.highVideo, immutableVideo {
@@ -1334,7 +1347,9 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
       // Do not pace initial playback, reopens or retries. The reserve
       // sample is only positive during automatic high playback.
       let now = ProcessInfo.processInfo.systemUptime
-      if fullRead, audio, !stripped, !record.reopeningAudio, record.pendingFragment == nil,
+      // A map and its first segment can arrive in the same tick. Do
+      // not spend the video's single yield on the initialization data.
+      if fullRead, audio, !stripped, !record.audioInitialization, !record.reopeningAudio, record.pendingFragment == nil,
          let slow = taskRecords.values.first(where: { other in
            if other.fillingHighSuffix, let last = other.lastMediaByte {
              return !other.yieldedAudio && !other.upstreamFinished && !other.readers.isEmpty &&
@@ -1925,9 +1940,11 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
         // Only count successful full audio GETs, never an init, error
         // or retry. A stalled or failed video won't defer audio.
         if record.method == "GET", record.httpStatus == 200, record.delivered > 0,
-           record.attempts == 0, record.redirectCount == 0, !record.reopeningAudio,
+           record.attempts == 0, record.redirectCount == 0, !record.reopeningAudio, !record.audioInitialization,
            let url = URL(string: record.resourceKey), url.pathExtension.lowercased() == "m4s" {
-          for peer in taskRecords.values where peer.recoveringHighStarted != nil && peer.lastMediaByte != nil {
+          // Audio can finish between video headers and the first byte.
+          // The actual yield still requires fresh, progressing video data.
+          for peer in taskRecords.values where peer.recoveringHighStarted != nil && peer.responseStarted {
             peer.audioRefilled = true
           }
         }

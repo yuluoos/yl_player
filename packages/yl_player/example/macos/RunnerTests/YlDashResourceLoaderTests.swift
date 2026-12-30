@@ -567,7 +567,13 @@ final class YlDashResourceLoaderTests: XCTestCase {
     XCTAssertEqual(YlHlsResourceLoader.alternateAudioURLs(master, baseURL: origin),
       ["https://origin.test/root/play.m3u8?id=a,b"])
     let config = DashLoaderProtocol.configuration {
-      $0.respond(Data("#EXTM3U\n#EXTINF:1,\nclip.m4s\n#EXT-X-ENDLIST".utf8))
+      $0.respond(Data("""
+        #EXTM3U
+        #EXT-X-MAP:URI="part.m4s?id=0"
+        #EXTINF:1,
+        part.m4s?id=1
+        #EXT-X-ENDLIST
+        """.utf8))
     }
     let loader = try YlHlsResourceLoader(originURL: origin, headers: [:],
       configuration: .init(map: [:]), sessionConfiguration: config, resumeVod: true)
@@ -590,6 +596,14 @@ final class YlDashResourceLoaderTests: XCTestCase {
       let segment = try XCTUnwrap(String(decoding: request.received, as: UTF8.self)
         .split(separator: "\n").first { $0.hasPrefix("http://") })
       XCTAssertEqual(segment.hasSuffix("?audio=1"), id == "a,b")
+      let map = try XCTUnwrap(String(decoding: request.received, as: UTF8.self)
+        .split(separator: "\n").first { $0.hasPrefix("#EXT-X-MAP:") })
+      #if os(iOS)
+      XCTAssertEqual(map.contains("?audio=1&map=1"), id == "a,b")
+      #else
+      XCTAssertEqual(map.contains("?audio=1"), id == "a,b")
+      #endif
+      XCTAssertFalse(segment.contains("map=1"))
     }
   }
 
@@ -1423,22 +1437,32 @@ final class YlDashResourceLoaderTests: XCTestCase {
         try await Task.sleep(nanoseconds: 5_000_000)
       }
       let pending = try XCTUnwrap(lock.withLock { held })
+      // The audio map and media both have an m4s extension. Only the
+      // media should spend the single yield on the in-flight video.
+      let map = try proxy.proxyURL(for: origin.appendingPathComponent("setup.m4s"),
+        alternateAudio: true, audioInitialization: true)
+      proxy.noteHighReserve(seconds: 9)
+      let (setup, _) = try await client.data(from: map)
+      XCTAssertEqual(setup, Data([2]))
+      XCTAssertNil(proxy.diagnosticSnapshot["audioYields"])
+      XCTAssertNil(DashLoaderProtocol.captured.last?.url?.query)
+      pending.client?.urlProtocol(pending, didLoad: Data([4]))
       proxy.noteHighReserve(seconds: 9)
       async let sound = client.data(from: audio)
       while proxy.diagnosticSnapshot["audioYields"] == nil && Date() < deadline {
         try await Task.sleep(nanoseconds: 5_000_000)
       }
       XCTAssertEqual(proxy.diagnosticSnapshot["audioYields"], 1)
-      XCTAssertEqual(DashLoaderProtocol.captured.count, 2)
+      XCTAssertEqual(DashLoaderProtocol.captured.count, 3)
       proxy.noteHighReserve(seconds: 1)
       let (audioData, _) = try await sound
       XCTAssertEqual(audioData, Data([2]))
-      let tail = Data(repeating: 4, count: 8190)
+      let tail = Data(repeating: 4, count: 8189)
       pending.client?.urlProtocol(pending, didLoad: tail)
       pending.client?.urlProtocolDidFinishLoading(pending)
       let (videoData, _) = try await video
-      XCTAssertEqual(videoData, Data([1, 3]) + tail)
-      XCTAssertEqual(DashLoaderProtocol.captured.count, 3)
+      XCTAssertEqual(videoData, Data([1, 3, 4]) + tail)
+      XCTAssertEqual(DashLoaderProtocol.captured.count, 4)
       return
     }
     let (body, _) = try await client.data(from: audio)
@@ -1639,6 +1663,18 @@ final class YlDashResourceLoaderTests: XCTestCase {
       YlHlsMediaProxy.earlyHighYield(elapsed: elapsed, received: received, length: 65536,
                                      reserve: reserve, age: 0.25, refilled: refilled)
     }
+    // A short audio fragment ends just before the next audio group.
+    // The video has only just started sending bytes at this point.
+    XCTAssertTrue(eligible(0.125, reserve: 4.25, received: 4096))
+    XCTAssertTrue(eligible(0.173, reserve: 4.25, received: 1024))
+    XCTAssertFalse(eligible(0.124, reserve: 5, received: 1024))
+    XCTAssertFalse(eligible(0.125, reserve: 4.249, received: 1024))
+    XCTAssertFalse(eligible(0.125, reserve: 6.249, refilled: false, received: 1024))
+    XCTAssertTrue(eligible(0.125, reserve: 6.25, refilled: false, received: 2048))
+    XCTAssertFalse(eligible(0.125, reserve: 6.25, refilled: false, received: 2049))
+    XCTAssertFalse(eligible(0.124, reserve: 8, refilled: false, received: 1024))
+    XCTAssertFalse(eligible(0.125, reserve: 5, received: 4097))
+    XCTAssertFalse(eligible(0.173, reserve: 5, received: 0))
     XCTAssertTrue(eligible(0.497))
     XCTAssertTrue(eligible(0.4))
     XCTAssertFalse(eligible(0.399))
@@ -1785,10 +1821,23 @@ final class YlDashResourceLoaderTests: XCTestCase {
     }
     XCTAssertNil(target(20), "No change to initial low playback")
     XCTAssertFalse(refill.sawHigh)
+    func filled(_ now: Double, ahead: Double = 10, rate: Float = 1.25) -> Bool {
+      refill.canCoastAfterLoss(recoveringHigh: true, now: now, rate: rate, ahead: ahead)
+    }
+    XCTAssertFalse(filled(20))
     XCTAssertTrue(refill.allowsFastLimit(high: false, now: 20))
     XCTAssertNil(target(20, high: true, low: false))
     XCTAssertFalse(refill.allowsFastLimit(high: true, now: 20.49))
     XCTAssertTrue(refill.allowsFastLimit(high: true, now: 20.5))
+    XCTAssertFalse(filled(20.49))
+    XCTAssertTrue(filled(20.5))
+    XCTAssertFalse(refill.canCoastAfterLoss(recoveringHigh: false, now: 21, rate: 1.25, ahead: 16))
+    XCTAssertFalse(filled(21, ahead: 9.999))
+    XCTAssertTrue(filled(25.99, ahead: 12, rate: 1.5))
+    XCTAssertFalse(filled(21, ahead: .infinity))
+    XCTAssertFalse(filled(21, rate: 1))
+    XCTAssertFalse(filled(21, ahead: 20, rate: 2))
+    XCTAssertFalse(filled(26))
     XCTAssertNil(target(20, low: false))
     XCTAssertNil(target(9.99))
     XCTAssertEqual(target(10), 6.25)
@@ -1804,9 +1853,22 @@ final class YlDashResourceLoaderTests: XCTestCase {
     XCTAssertNil(target(20, high: true))
     XCTAssertNil(refill.target(high: true, low: false, rate: 1.25, ahead: 12, now: 28))
     XCTAssertTrue(refill.allowsFastLimit(high: true, now: 28))
+    XCTAssertFalse(filled(28.5))
     refill = .init()
+    XCTAssertFalse(filled(21))
     XCTAssertNil(target(20))
     XCTAssertFalse(refill.sawHigh)
+
+    refill = .init(resumingHigh: true)
+    XCTAssertNil(target(14, high: true, low: false))
+    XCTAssertFalse(filled(21, ahead: 14))
+    XCTAssertFalse(refill.allowsFastLimit(high: true, now: 25.999))
+    XCTAssertTrue(refill.allowsFastLimit(high: true, now: 26))
+    XCTAssertNil(refill.target(high: true, low: false, rate: 1.25, ahead: 10, now: 27))
+    XCTAssertTrue(refill.allowsFastLimit(high: true, now: 27))
+    refill = .init()
+    XCTAssertNil(target(14, high: true, low: false))
+    XCTAssertTrue(filled(21, ahead: 14))
 
     func filling(_ position: Double, _ ahead: Double, start: Double? = 15, rate: Float = 1.25) -> Bool {
       YlAvPlayerStatePolicy.fillingResumedHigh(start: start, position: position, rate: rate,
@@ -1842,6 +1904,8 @@ final class YlDashResourceLoaderTests: XCTestCase {
       YlHlsMediaProxy.tailYield(configuration: .init(map: [:]), elapsed: elapsed, received: sent,
         length: 100, reserve: reserve, age: 0, recoveryRefilled: true)
     }
+    XCTAssertEqual(refilled(0.125, 4, 4), 1.5)
+    XCTAssertEqual(refilled(0.124, 4, 4), 0)
     XCTAssertEqual(refilled(0.5, 20, 3.5), 1.5)
     XCTAssertEqual(refilled(0.5, 20, 3.25), 1.25)
     XCTAssertEqual(refilled(1.75, 89, 2.5), 0.25)

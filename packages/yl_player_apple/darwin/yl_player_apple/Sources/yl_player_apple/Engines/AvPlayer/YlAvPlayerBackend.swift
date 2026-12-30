@@ -69,6 +69,11 @@ enum YlAvPlayerStatePolicy {
     private var firstHighAt: TimeInterval?
     var sawHigh: Bool { firstHighAt != nil }
     private var coasting = false
+    private let resumingHigh: Bool
+
+    init(resumingHigh: Bool = false) {
+      self.resumingHigh = resumingHigh
+    }
 
     // The first high picture can precede admission of the next GET
     // by one tick. Cutting the target there can leave both tracks idle
@@ -77,7 +82,22 @@ enum YlAvPlayerStatePolicy {
     func allowsFastLimit(high: Bool, now: TimeInterval) -> Bool {
       guard high else { return true }
       guard let firstHighAt else { return false }
-      return now - firstHighAt >= 0.5
+      // On a fresh timeline, several fast reads are needed to rebuild
+      // the lost reserve. A quiet link at suspension says nothing about
+      // how much of the previous high batch the new item can play.
+      let grace = resumingHigh ? YlHlsMediaProxy.videoRecoveryWindow : 0.5
+      return now - firstHighAt >= grace
+    }
+
+    // Preserve the first transfer and normal startup. After a loss,
+    // a deep opening batch can already cover the retry window. Avoid
+    // requesting another batch until the margin drains or the high
+    // rendition has been playing for one recovery window.
+    func canCoastAfterLoss(recoveringHigh: Bool, now: TimeInterval, rate: Float, ahead: Double) -> Bool {
+      let window = YlHlsMediaProxy.videoRecoveryWindow
+      guard recoveringHigh, !resumingHigh, let firstHighAt, (0.5..<window).contains(now - firstHighAt),
+            rate > 1, rate <= 1.5, ahead.isFinite else { return false }
+      return ahead >= (window + 2) * Double(rate)
     }
 
     mutating func target(high: Bool, low: Bool, rate: Float, ahead: Double,
@@ -1055,7 +1075,8 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
     savedPositionUs = position
     savedPositionMs = position / 1_000
     hlsResourceLoader = loader
-    if (recovering || switchingAtPause) && preferHigh {
+    if preferHigh && (recovering || switchingAtPause || elapsed >= readWindow) {
+      fallbackRefill = .init(resumingHigh: true)
       resumedHighStart = Double(position) / 1_000_000
     }
     let highFirst = loader.prepareVodResume(preferHigh: preferHigh, pausedFor: elapsed)
@@ -1331,7 +1352,7 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
               target = min(target, fallback)
             }
             // Low startup retains the existing read window.
-            // During slow reads and recovery keep the normal active target.
+            // Preserve the first post-resume refill and recovery targets.
             let minimum = policy.preferredForwardBufferDuration
             let limit = displayingHigh ? minimum : max(minimum * Double(desiredRate), readWindow)
             let coasting = item.preferredForwardBufferDuration == limit &&
@@ -1340,6 +1361,10 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
               fallbackRefill.allowsFastLimit(high: displayingHigh, now: now) &&
               loader.canLimitFastRefill(coasting: coasting)
             if fast { target = min(target, limit) }
+            if fallbackRefill.canCoastAfterLoss(recoveringHigh: recoveringHigh, now: now,
+                                                rate: desiredRate, ahead: ahead) {
+              target = min(target, (YlHlsMediaProxy.videoRecoveryWindow - 1) * Double(desiredRate))
+            }
             // A high GET started on the way out can outlive the reader
             // and leave bytes in flight when its timeline is retired.
             // With a full playable window, coast on departure even if

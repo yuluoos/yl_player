@@ -11,6 +11,7 @@ enum YlHlsManifestRewriter {
     data: Data,
     baseURL: URL,
     credentialsStripped: Bool = false,
+    initializationURL: ((URL) throws -> URL)? = nil,
     mediaURL: ((URL) throws -> URL)? = nil
   ) throws -> Data {
     guard let manifest = String(data: data, encoding: .utf8) else {
@@ -29,17 +30,18 @@ enum YlHlsManifestRewriter {
     var cursor = manifest.startIndex
     var pendingPlainKind: YlHlsResourceKind?
     func rewriteManifestLine(_ line: String) throws -> String {
+      let content = line.trimmingCharacters(in: .whitespaces)
+      let tag = content.uppercased()
       let rewritten = try rewrite(
         line: line,
         baseURL: baseURL,
         plainKind: pendingPlainKind,
         credentialsStripped: credentialsStripped,
-        mediaURL: mediaURL
+        mediaURL: tag.hasPrefix("#EXT-X-MAP:") ? (initializationURL ?? mediaURL) : mediaURL
       )
-      let content = line.trimmingCharacters(in: .whitespaces)
-      if content.uppercased().hasPrefix("#EXT-X-STREAM-INF:") {
+      if tag.hasPrefix("#EXT-X-STREAM-INF:") {
         pendingPlainKind = .manifest
-      } else if content.uppercased().hasPrefix("#EXTINF:") {
+      } else if tag.hasPrefix("#EXTINF:") {
         pendingPlainKind = .media
       } else if !content.isEmpty && !content.hasPrefix("#") {
         pendingPlainKind = nil

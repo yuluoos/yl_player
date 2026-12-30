@@ -1166,10 +1166,24 @@ extension YlHlsResourceLoader: URLSessionDataDelegate, URLSessionTaskDelegate {
       #else
       let high = false, low = false
       #endif
+      // A map can have the same extension as the media and arrive in
+      // parallel. Keep the audio retry rules, but only media adds reserve.
+      let audioMap: ((URL) throws -> URL)?
+      #if os(iOS)
+      if audio && isDirectVod {
+        audioMap = { [mediaProxy] in
+          try mediaProxy.proxyURL(for: $0, credentialsStripped: record.credentialsStripped,
+            alternateAudio: true, audioInitialization: true)
+        }
+      } else { audioMap = nil }
+      #else
+      audioMap = nil
+      #endif
       let rewritten = try YlHlsManifestRewriter.rewrite(
         data: record.manifestData,
         baseURL: record.destinationURL,
         credentialsStripped: record.credentialsStripped,
+        initializationURL: audioMap,
         mediaURL: { [mediaProxy] in
           try mediaProxy.proxyURL(for: $0, credentialsStripped: record.credentialsStripped,
             alternateAudio: audio, highVideo: high, lowVideo: low)

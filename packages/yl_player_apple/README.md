@@ -298,6 +298,17 @@ This leaves room to start the next segment before a full refill.
 The first high picture can arrive just before AVPlayer asks for the
 next high segment. For the first 500 ms after this picture the player
 keeps the normal refill policy without the extra fast-transfer limit.
+If a high transfer is interrupted during the opening batch, the player
+can finish the retry without immediately filling another large batch.
+From 0.5 to 6 seconds after the first high picture, this requires high
+to remain visible, no bitrate ceiling and at least eight contiguous
+seconds of playback in reserve. The forward target then covers five
+playback seconds. The normal target applies once the reserve falls
+below eight seconds or high recovery ends.
+On a replacement timeline following a high pause during recovery, a
+variant change or a pause as long as the read timeout, the first high
+picture starts a six-second grace period for the fast-transfer limit.
+This protects the first refill when iOS has discarded buffered media.
 This interval starts after high playback has begun. A later return to
 high on the same timeline does not start a new interval. A seek or a
 new timeline resets the observation.
@@ -592,9 +603,17 @@ video progress even after an initial attempt failed before headers.
 The usual 500 ms check can start at 250 ms if the current transfer
 rate projects at least 1.75 seconds for the whole segment, audio has
 yet to refill and at least six seconds of playback remain buffered.
+Between 125 and 250 ms the same reserve requires a projection of
+at least four seconds before a speculative audio read can wait.
 If another full audio segment already arrived during this video read,
-the early check requires at least four seconds of buffer and a projected
-transfer time of at least two seconds. From 400 to just under 500 ms,
+the early check can start at 125 ms with at least four seconds of buffer
+and a projected transfer time of at least two seconds. A short audio
+segment that completes between video headers and the first video byte
+counts toward this check. Video data must be progressing before any wait.
+An alternate audio `EXT-X-MAP` may be fetched alongside its first segment.
+The map keeps its audio retry policy and can neither consume the single
+wait nor count as a completed audio segment, even if both use `.m4s`.
+From 400 to just under 500 ms,
 the required buffer is 3.25 seconds, enough for the maximum 1.25 second
 yield plus two seconds of playback. The projection still applies.
 It normally reserves two seconds of playable media and can use a
