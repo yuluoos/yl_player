@@ -549,9 +549,10 @@ reopens of the same audio segment and range retries skip this wait.
 During the first read window on a replacement timeline, video can
 stall before the player can report a playable range. If two distinct
 same-origin audio segments have already completed during a progressing
-high GET, the next audio prefetch can yield for up to 500 ms. This
-applies only to a measured slow body and ends within the first two
-seconds of the video transfer. The retry policy can shorten this wait.
+high GET, the next audio prefetch can yield for up to 250 ms when the
+measured video transfer is projected to take at least 1.5 seconds.
+At 1.75 seconds or more the limit is 500 ms. The wait ends within the
+first two seconds of the video transfer. The retry policy can shorten it.
 
 During automatic playback on the two-rendition playlists described below,
 the player can leave bitrate selection to AVPlayer after a partial high
@@ -666,6 +667,14 @@ A seek clears the history. When a high pause interrupts a deep opening
 batch that has slowed down, a replacement item can apply the same limit
 to its low refill before its own first high frame. This does not count
 as a high frame for any other decision.
+
+The picture can remain low while AVPlayer has already switched its reads
+back to high. Once this item has displayed high, a complete high read
+taking less than half a second can lift the low refill cap for up to one
+second. This requires an explicitly immutable video origin. A newer low
+request, a video retry, a recent loss or a change of timeline invalidates
+the observation. Other buffer limits and AVPlayer's rendition selection
+still apply.
 
 On the original playback timeline, once a high picture has been seen,
 the same automatic mode can release a temporary bitrate ceiling early.

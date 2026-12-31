@@ -2101,6 +2101,12 @@ final class YlDashResourceLoaderTests: XCTestCase {
     XCTAssertEqual(target(10), 6.25)
     XCTAssertTrue(refill.sawHigh)
     XCTAssertEqual(target(7.5), 6.25)
+    // High segments can be loading well ahead of the picture. A fast
+    // upgrade exits the low refill cycle without publishing a new frame.
+    XCTAssertNil(refill.target(high: false, low: true, rate: 1.25, ahead: 11, now: 21,
+                               refillingUpgrade: true))
+    XCTAssertNil(target(8))
+    XCTAssertEqual(target(10), 6.25)
     XCTAssertNil(target(7.49))
     XCTAssertNil(target(9))
     XCTAssertEqual(target(10), 6.25)
@@ -2254,6 +2260,31 @@ final class YlDashResourceLoaderTests: XCTestCase {
     let newHigh = try proxy.proxyURL(for: source.appendingPathComponent("high.m4s"), highVideo: true)
     _ = try await client.data(from: newHigh)
     XCTAssertEqual(DashLoaderProtocol.captured.count, 3)
+    XCTAssertFalse(proxy.refillingUpgrade(at: ProcessInfo.processInfo.systemUptime),
+                   "The active rendition must be identifiable on this source")
+
+    let tracked = try YlHlsMediaProxy(originURL: source, headers: [:], configuration: .init(map: [:]),
+      resumeVod: true, immutableVideoOrigins: [source.absoluteString],
+      sessionFactory: { _, delegate, queue in
+        URLSession(configuration: session, delegate: delegate, delegateQueue: queue)
+      })
+    defer { tracked.cancelAll() }
+    func upgrading(_ extra: Double = 0) -> Bool {
+      tracked.refillingUpgrade(at: ProcessInfo.processInfo.systemUptime + extra)
+    }
+    let lower = try tracked.proxyURL(for: source.appendingPathComponent("low.m4s"), lowVideo: true)
+    let higher = try tracked.proxyURL(for: source.appendingPathComponent("high.m4s"), highVideo: true)
+    _ = try await client.data(from: lower)
+    XCTAssertFalse(upgrading())
+    _ = try await client.data(from: higher)
+    XCTAssertTrue(upgrading())
+    XCTAssertFalse(upgrading(1))
+    _ = try await client.data(from: lower)
+    XCTAssertFalse(upgrading(), "The next low request supersedes the measured high read")
+    _ = try await client.data(from: higher)
+    XCTAssertTrue(upgrading())
+    _ = tracked.retireVodTimeline(pausedFor: 25)
+    XCTAssertFalse(upgrading())
   }
 
   func testVodResumeHighObservationExcludesOnlyTimePaused() {
@@ -2364,6 +2395,11 @@ final class YlDashResourceLoaderTests: XCTestCase {
     XCTAssertEqual(rebuilding(1, bytes: 4096), 0.5)
     XCTAssertEqual(rebuilding(1, bytes: 4096, remaining: 0.125), 0.125)
     XCTAssertEqual(rebuilding(1, bytes: 4096, base: 100), 0.1)
+    XCTAssertEqual(rebuilding(0.75, bytes: 4096), 0.25)
+    XCTAssertEqual(rebuilding(0.75, bytes: 4096, base: 100), 0.1)
+    XCTAssertEqual(rebuilding(0.75, bytes: 4096, remaining: 0.125), 0.125)
+    XCTAssertEqual(rebuilding(0.75, bytes: 4097), 0)
+    XCTAssertEqual(rebuilding(0.875, bytes: 4096), 0.5)
     XCTAssertEqual(rebuilding(1.875, bytes: 8000), 0.125)
     XCTAssertEqual(rebuilding(0.49, bytes: 1024), 0)
     XCTAssertEqual(rebuilding(1, bytes: 6144), 0)

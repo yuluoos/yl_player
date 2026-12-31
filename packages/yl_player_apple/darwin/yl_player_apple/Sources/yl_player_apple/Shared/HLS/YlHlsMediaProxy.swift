@@ -552,6 +552,17 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
   private var retriedHighSuffix = false
   private var lastHighRead: (end: TimeInterval, duration: TimeInterval)?
 
+  // The picture can still be low while AVPlayer is already loading
+  // contiguous high segments. A recent fast high completion can lift
+  // the low-only cap until the next low request, retry or timeout.
+  func refillingUpgrade(at now: TimeInterval) -> Bool {
+    lock.withLock {
+      guard immutableVideo, fallbackRead == nil, let read = lastHighRead,
+            read.duration < 0.5, (0..<1).contains(now - read.end) else { return false }
+      return canPaceHighVideoLocked(at: now)
+    }
+  }
+
   // While coasting, allow enough time to refill if the last segment
   // slowed down. A long idle interval invalidates the observation.
   func needsHighHeadroom(now: TimeInterval) -> Bool {
@@ -806,9 +817,14 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
   // to yield only while a slow video body is still making progress.
   static func rebuildYield(configuration: YlNetworkConfiguration, elapsed: TimeInterval,
                            received: Int, length: Int, remaining: TimeInterval) -> TimeInterval {
-    guard remaining > 0, (0.5..<2).contains(elapsed), received > 0, received < length,
-          elapsed * Double(length) >= 1.75 * Double(received) else { return 0 }
-    return min(2 - elapsed, remaining, Double(trackYieldMs(configuration: configuration)) / 2_000)
+    guard remaining > 0, (0.5..<2).contains(elapsed), received > 0, received < length else { return 0 }
+    // Two audio segments have already finished alongside this video.
+    // A third can consume the rest of the two-second read window.
+    // Allow one update for a borderline read, two for a slower read.
+    let projected = elapsed * Double(length) / Double(received)
+    guard projected >= 1.5 else { return 0 }
+    let budget = Double(trackYieldMs(configuration: configuration)) / 2_000
+    return min(2 - elapsed, remaining, projected >= 1.75 ? budget : min(0.25, budget))
   }
 
   private func audioBudget(at now: TimeInterval, video: TaskRecord) -> TimeInterval {

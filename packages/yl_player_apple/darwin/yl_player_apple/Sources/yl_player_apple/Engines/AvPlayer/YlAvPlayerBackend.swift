@@ -175,14 +175,17 @@ enum YlAvPlayerStatePolicy {
     }
 
     mutating func target(high: Bool, low: Bool, rate: Float, ahead: Double,
-                         now: TimeInterval) -> Double? {
+                         now: TimeInterval, refillingUpgrade: Bool = false) -> Double? {
       if resumingHigh && now < rebuildUntil && (high || low) { observedRefill = true }
       if high && !sawHigh { firstHighAt = now }
       // A replacement after a high pause may start on low. The old
       // picture already proves this is a fallback. Waiting for high
       // on the new item can let low fetch to the end of the asset.
       let returningHigh = resumingHigh && rebuildWindow > 0
-      guard sawHigh || returningHigh, !high, low, rate > 1, rate <= 1.5, ahead.isFinite else {
+      // A confirmed fast switch should finish its normal refill, even
+      // while the player is displaying the low frames ahead of it.
+      guard sawHigh || returningHigh, !high, low, !(sawHigh && refillingUpgrade),
+            rate > 1, rate <= 1.5, ahead.isFinite else {
         coasting = false
         return nil
       }
@@ -1478,8 +1481,11 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
                 low: !displayingHigh && item.presentationSize == low, rate: desiredRate, ahead: ahead, now: now) {
               updateHlsRecovery(item)
             }
+            let upgrading = !displayingHigh && fallbackRefill.sawHigh && item.presentationSize == low &&
+              loader.refillingUpgrade(at: now)
             if let fallback = fallbackRefill.target(high: displayingHigh,
-                low: item.presentationSize == low, rate: desiredRate, ahead: ahead, now: now) {
+                low: item.presentationSize == low, rate: desiredRate, ahead: ahead, now: now,
+                refillingUpgrade: upgrading) {
               target = min(target, fallback)
             }
             // Low startup retains the existing read window.
