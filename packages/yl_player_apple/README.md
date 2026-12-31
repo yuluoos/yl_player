@@ -388,22 +388,32 @@ background playback override. A pause or item replacement clears that
 observation. The player can continue playing through a transient change
 such as opening Control Center.
 
-AVPlayer may already have queued the next high segment when the app
-goes inactive, even before the first video loss. If the high picture is
-showing and at least six seconds are playable on departure, the proxy
-can defer that new full GET on an immutable origin for up to one second,
-subject to the retry policy. The hold ends on a fresh active sample,
-less reserve or another reader. If the host confirms a background pause
-with enough high media, one queued high GET can stay suspended until
-playback or a seek on the same item. Retirement cancels that reader
-without sending its request. Suffixes and retries bypass this hold.
+AVPlayer can queue the next high segment and its alternate audio between
+the app resigning active and the next position update. For this automatic
+VOD path the player samples contiguous playback time on the notification
+as well as on periodic updates. With the high picture displayed and six
+playable seconds in hand, a new full GET on an immutable origin can wait
+up to one second within the retry policy. An active sample, falling
+reserve or another reader can end the wait. Once the host confirms a
+background pause with enough high media, one pending GET per track can
+stay suspended until playback or a seek on the same item. Retirement
+cancels both without sending their requests. Audio initialization,
+suffixes and retries bypass this hold.
 
 A slow high transfer in progress or a video retry disables the fast
 refill limit while active. A recorded video loss, including a high GET that continued on
 a validated suffix, disables the limit for the rest of this loader's
 lifetime. The suffix retry alone does not lower the bitrate ceiling.
-The initial variant preference and the bitrate recovery window are
-unchanged.
+Initial variant preference and the transport recovery windows are unchanged.
+
+When an iOS pause lasts at least one read timeout, restoring the
+timeline can require both the video and alternate audio playlists.
+During the first read window the loader can retry a transient failure
+before any body bytes arrive, even after HTTP 200. This applies only
+to a recognized same-origin video pair and declared audio playlists
+on direct VOD with a known minimum video bitrate. A redirect, stripped
+credentials or any partial body excludes this retry. Concurrent readers
+of the same playlist still share a request and its retry budget.
 
 Pending seeks, custom request headers, DRM, AirPlay, live streams and
 DASH are excluded. Memory pressure releases the stored item. The player
@@ -536,6 +546,13 @@ on the same origin, one new audio segment can give the video a head
 start of up to 500 ms within the retry policy. The suffix itself,
 reopens of the same audio segment and range retries skip this wait.
 
+During the first read window on a replacement timeline, video can
+stall before the player can report a playable range. If two distinct
+same-origin audio segments have already completed during a progressing
+high GET, the next audio prefetch can yield for up to 500 ms. This
+applies only to a measured slow body and ends within the first two
+seconds of the video transfer. The retry policy can shorten this wait.
+
 During automatic playback on the two-rendition playlists described below,
 the player can leave bitrate selection to AVPlayer after a partial high
 read if the proxy has the matching immutable prefix. The current high
@@ -648,8 +665,15 @@ one segment at a time. The cap also ends when the low picture disappears.
 A seek clears the history. When a high pause interrupts a deep opening
 batch that has slowed down, a replacement item can apply the same limit
 to its low refill before its own first high frame. This does not count
-as a high frame for any other decision. Initial low playback and bitrate
-advice retain their existing schedules. AVPlayer still chooses the rendition.
+as a high frame for any other decision.
+
+On the original playback timeline, once a high picture has been seen,
+the same automatic mode can release a temporary bitrate ceiling early.
+The low rendition must be on screen with two seconds of continuous
+playback at the requested rate, and at least two seconds must have
+passed since the loss. Release applies only to that loss. It cannot
+change the first upgrade, force high playback, extend the six-second
+ceiling or shorten the retry windows. AVPlayer still chooses the rendition.
 
 On iOS, when the high rendition above is already visible, a slow full
 high-rendition read (at least one second) can give separate audio priority

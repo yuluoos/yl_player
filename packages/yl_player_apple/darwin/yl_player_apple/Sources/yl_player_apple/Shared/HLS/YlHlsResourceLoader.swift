@@ -118,6 +118,9 @@ final class YlHlsResourceLoader: NSObject, AVAssetResourceLoaderDelegate {
     }
     var manifestData = Data()
     var playlistRetries = 0
+    #if os(iOS)
+    var resumePlaylistDeadline: TimeInterval = 0
+    #endif
     var requestContext: YlManagedRequestContext?
     var redirectCount: Int { requestContext?.redirectsFollowed ?? 0 }
     var credentialsStripped: Bool { requestContext?.credentialsAllowed != true }
@@ -250,6 +253,7 @@ final class YlHlsResourceLoader: NSObject, AVAssetResourceLoaderDelegate {
   }
 
   private var highFirstMaster: CachedResponse?
+  private var resumePlaylistDeadline: TimeInterval = 0
 
   // Background time alone cannot establish that throughput recovered.
   static func lossNearPause(lastLoss: TimeInterval?, now: TimeInterval, pausedFor: TimeInterval) -> Bool {
@@ -271,6 +275,8 @@ final class YlHlsResourceLoader: NSObject, AVAssetResourceLoaderDelegate {
       now: now, pausedFor: pausedFor)
     return stateLock.withLock {
       highFirstMaster = nil
+      let window = Double(configuration.readTimeoutMs) / 1_000
+      resumePlaylistDeadline = pausedFor >= window ? now + window : 0
       guard preferHigh || hadFastHigh, !recentLoss, !cancelled, refillVideo != nil, openingVideo == nil,
             let master = cachedResponses["false:\(originURL.absoluteString)"],
             let high = Self.startupMaster(master.data) else { return false }
@@ -495,6 +501,11 @@ final class YlHlsResourceLoader: NSObject, AVAssetResourceLoaderDelegate {
       // its task factory, publish a record, or resume after that ownership ends.
       guard !cancelled else { return false }
       #if os(iOS)
+      if isManifest, !credentialsStripped, destination != originURL,
+         resumePlaylistDeadline > 0, (alternateAudioPlaylists.contains(record.cacheKey) ||
+           destination == refillVideo?.url || destination == refillVideo?.low) {
+        record.resumePlaylistDeadline = resumePlaylistDeadline
+      }
       // Once another rendition is being loaded, never interfere with the
       // switch, even if the last rendered frame still has the lower size.
       if isManifest, let openingVideo, destination != openingVideo.url,
@@ -799,7 +810,7 @@ final class YlHlsResourceLoader: NSObject, AVAssetResourceLoaderDelegate {
   // from the start of the discontinuity, including successfully read segments.
   private func retryVodPlaylist(_ task: URLSessionTask, record: TaskRecord, error: Error) -> Bool {
     guard record.sharedManifestKey != nil, record.redirectCount == 0,
-          record.response == nil, record.manifestData.isEmpty,
+          record.manifestData.isEmpty,
           record.playlistRetries < configuration.maxRetries,
           YlManagedRequestPolicy.isTransient(error), let request = task.originalRequest,
           let delay = YlManagedRequestPolicy().retryDelay(attempt: record.playlistRetries + 1,
@@ -808,8 +819,20 @@ final class YlHlsResourceLoader: NSObject, AVAssetResourceLoaderDelegate {
     let interval = Self.playlistBackoff(delayMs: delay, retries: record.playlistRetries,
       loss: mediaProxy.lastVideoLoss(for: record.destinationURL), now: ProcessInfo.processInfo.systemUptime)
     return stateLock.withLock {
-      guard !cancelled, records[task.taskIdentifier] === record,
-            lowestVideoPeak != nil, !alternateAudioPlaylists.contains(record.cacheKey) else { return false }
+      guard !cancelled, records[task.taskIdentifier] === record, lowestVideoPeak != nil else { return false }
+      // A return during an outage can lose both playlists before any
+      // body data arrives, even after an HTTP 200. Both are necessary
+      // to land the seek. Retry only the original same-origin request.
+      if record.response != nil || alternateAudioPlaylists.contains(record.cacheKey) {
+        #if os(iOS)
+        guard record.resumePlaylistDeadline == resumePlaylistDeadline,
+              ProcessInfo.processInfo.systemUptime + interval < record.resumePlaylistDeadline,
+              record.response == nil || record.response?.statusCode == 200 else { return false }
+        record.response = nil
+        #else
+        return false
+        #endif
+      }
       let next = session.dataTask(with: request)
       records.removeValue(forKey: task.taskIdentifier)
       record.task = next

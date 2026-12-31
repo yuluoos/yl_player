@@ -68,6 +68,25 @@ enum YlAvPlayerStatePolicy {
     private var firstHighAt: TimeInterval?
     var sawHigh: Bool { firstHighAt != nil }
     private var coasting = false
+    private var releasedLoss: TimeInterval?
+
+    // The low cap protects the first retry. Once low is on screen
+    // and has refilled, leaving the cap set can let the fallback run
+    // to the end of the asset. Release only that loss, without changing
+    // the retry or alternate-audio windows. Never force a rendition.
+    mutating func releasePeak(loss: TimeInterval?, low: Bool, rate: Float,
+                              ahead: Double, now: TimeInterval) -> Bool {
+      guard !resumingHigh, sawHigh, low, let loss, loss != releasedLoss,
+            rate > 1, rate <= 1.5, ahead.isFinite, ahead >= 2 * Double(rate),
+            (2..<YlHlsMediaProxy.videoRecoveryWindow).contains(now - loss) else { return false }
+      releasedLoss = loss
+      return true
+    }
+
+    func peakLoss(_ loss: TimeInterval?) -> TimeInterval? {
+      loss == releasedLoss ? nil : loss
+    }
+
     private let resumingHigh: Bool
     private let rebuildWindow: TimeInterval
     private let rebuildUntil: TimeInterval
@@ -503,6 +522,7 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
   private var resumedHighStart: Double?
   private var fallbackRefill = YlAvPlayerStatePolicy.FallbackRefill()
   private var vodInterruptionObserver: NSObjectProtocol?
+  private var vodDepartureObserver: NSObjectProtocol?
   private var vodInterrupted = false
   private var vodPauseCheck: UUID?
   private var vodRefillObservation: NSKeyValueObservation?
@@ -611,6 +631,25 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
   private func installCallbackObservers() {
     let binding = callbackBinding
     #if os(iOS)
+    // A full GET can start between resigning active and the next
+    // periodic callback. Signal departure before that admission. The
+    // ordinary activity sample still releases a transient interruption.
+    vodDepartureObserver = notificationCenter.addObserver(forName: UIApplication.willResignActiveNotification,
+      object: nil, queue: .main) { [weak self] _ in
+        guard let self, self.callbackBinding === binding, self.playRequested,
+              self.player.timeControlStatus == .playing, !self.player.isExternalPlaybackActive,
+              self.player.audiovisualBackgroundPlaybackPolicy == .automatic,
+              let item = self.reusableVodItem, self.automaticHighVideo(size: item.presentationSize),
+              self.effectiveConfiguration.bufferMode == "automatic",
+              self.effectiveConfiguration.maxBufferBytes == nil, self.lastSource?.loadOptions?.bufferStrategy != .bounded,
+              let loader = self.hlsResourceLoader, loader.hasAlternateAudio,
+              loader.openingVideoSize == nil else { return }
+        let ahead = YlDashAutoRecoveryPolicy.contiguousAhead(position: item.currentTime().seconds,
+          ranges: item.loadedTimeRanges.map {
+            ($0.timeRangeValue.start.seconds, CMTimeRangeGetEnd($0.timeRangeValue).seconds)
+          })
+        _ = loader.noteHighReserve(seconds: ahead / Double(self.desiredRate), leaving: true)
+      }
     // App-managed audio can receive an interruption without an explicit
     // pause command. Only a subsequent play request may lift that veto.
     vodInterruptionObserver = notificationCenter.addObserver(forName: AVAudioSession.interruptionNotification,
@@ -678,6 +717,8 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
     audioRouteObserver = nil
     if let observer = vodInterruptionObserver { notificationCenter.removeObserver(observer) }
     vodInterruptionObserver = nil
+    if let observer = vodDepartureObserver { notificationCenter.removeObserver(observer) }
+    vodDepartureObserver = nil
     vodPauseCheck = nil
     #endif
   }
@@ -1349,8 +1390,13 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
           effectiveConfiguration.bufferMode == "automatic" else { return false }
     // An interrupted high rendition can otherwise be requested repeatedly
     // across a switch. Let AVPlayer pick freely again once the loss expires.
+    #if os(iOS)
+    let loss = fallbackRefill.peakLoss(loader.lossForPeak)
+    #else
+    let loss = loader.lossForPeak
+    #endif
     let peak = YlAvPlayerStatePolicy.hlsRecoveryPeak(rate: desiredRate, minimum: minimum,
-      lastLoss: loader.lossForPeak, now: ProcessInfo.processInfo.systemUptime)
+      lastLoss: loss, now: ProcessInfo.processInfo.systemUptime)
     if item.preferredPeakBitRate != peak { item.preferredPeakBitRate = peak }
     return peak > 0
   }
@@ -1428,6 +1474,10 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
           if checkAhead, automaticAudio, configuration.positionEventIntervalMs <= 250,
              let loader = hlsResourceLoader, loader.isDirectVod,
              let low = loader.fallbackVideoSize, loader.openingVideoSize == nil {
+            if recovering, fallbackRefill.releasePeak(loss: loader.lossForPeak,
+                low: !displayingHigh && item.presentationSize == low, rate: desiredRate, ahead: ahead, now: now) {
+              updateHlsRecovery(item)
+            }
             if let fallback = fallbackRefill.target(high: displayingHigh,
                 low: item.presentationSize == low, rate: desiredRate, ahead: ahead, now: now) {
               target = min(target, fallback)
