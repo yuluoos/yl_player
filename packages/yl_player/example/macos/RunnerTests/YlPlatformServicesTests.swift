@@ -181,6 +181,48 @@ final class YlPlatformServicesTests: XCTestCase {
     XCTAssertEqual(failures, [b])
   }
 
+  func testOnlyCompatibleSingleLayerProfilesHaveAnHDRTransfer() {
+    func transfer(_ profile: UInt8, _ id: UInt8, flags: UInt8 = 5, compression: UInt8 = 0) -> String? {
+      var record = Data(count: 24)
+      record[0] = 1
+      record[2] = profile << 1
+      record[3] = (3 << 3) | flags
+      record[4] = (id << 4) | compression
+      return YlHDRVideoPolicy.baseLayerTransfer(record)
+    }
+    XCTAssertEqual(transfer(8, 1), kCMFormatDescriptionTransferFunction_SMPTE_ST_2084_PQ as String)
+    XCTAssertEqual(transfer(8, 4), kCMFormatDescriptionTransferFunction_ITU_R_2100_HLG as String)
+    XCTAssertNil(transfer(5, 0))
+    XCTAssertNil(transfer(7, 6, flags: 7))
+    XCTAssertNil(transfer(8, 2))
+    XCTAssertNil(transfer(8, 4, flags: 7))
+    XCTAssertNil(transfer(8, 1, compression: 1))
+    XCTAssertNil(YlHDRVideoPolicy.baseLayerTransfer(Data()))
+  }
+
+  func testBaseLayerFiltersOnlyRPUAndRejectsInvalidFraming() {
+    for width in [1, 2, 4] {
+      func nal(_ type: UInt8) -> [UInt8] {
+        Array(repeating: 0, count: width - 1) + [3, type << 1, 1, 9]
+      }
+      func filter(_ packet: [UInt8]) -> [UInt8]? {
+        packet.withUnsafeBytes { bytes in
+          YlDolbyHEVCFraming.baseLayerRanges(bytes, lengthBytes: width)?.flatMap { packet[$0] }
+        }
+      }
+      let picture = nal(39) + nal(19) + nal(1)
+      XCTAssertEqual(filter(picture + nal(62)), picture)
+      XCTAssertEqual(filter(picture + nal(62) + nal(40)), picture + nal(40))
+      XCTAssertEqual(filter(picture), picture)
+      XCTAssertNil(filter(nal(62)))
+      XCTAssertNil(filter(picture + nal(63)))
+      XCTAssertNil(filter(Array((picture + nal(62)).dropLast())))
+      var layered = nal(1)
+      layered[width + 1] = 9
+      XCTAssertNil(filter(layered))
+    }
+  }
+
   func testDolbyHEVCOnlyTrimsIdenticalParameterSetsAfterPictureAndRPU() {
     for width in [1, 2, 4] {
       func nal(_ type: UInt8, _ value: UInt8) -> [UInt8] {

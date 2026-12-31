@@ -327,6 +327,7 @@ final class YlVideoToolboxDecoder: YlVideoToolboxDecoding {
   private let onError: (NativePlayerError) -> Void
   private let outputRelay: YlVTOutputRelay
   private let requiresProfile8Output: Bool
+  private let isProfile8BaseLayer: Bool
   private let budget: YlVideoDecodeBudget
   private let bufferScope: YlManagedBufferScope?
   private var lease: YlHardwareDecoderLease?
@@ -346,6 +347,7 @@ final class YlVideoToolboxDecoder: YlVideoToolboxDecoding {
     factory: YlVTSessionFactory = YlHardwareVTSessionFactory(),
     sharedLease: YlHardwareDecoderLease? = nil,
     outputPixelFormat: OSType? = nil,
+    isProfile8BaseLayer: Bool = false,
     onFrame: @escaping (YlVideoFrame) -> Void,
     onError: @escaping (NativePlayerError) -> Void
   ) throws {
@@ -353,6 +355,7 @@ final class YlVideoToolboxDecoder: YlVideoToolboxDecoding {
     self.onFrame = onFrame
     self.onError = onError
     self.budget = YlVideoDecodeBudget(maxBytes: maxInFlightBytes)
+    self.isProfile8BaseLayer = isProfile8BaseLayer
     self.requiresProfile8Output = YlHDRVideoPolicy.requiresProfile8Output(formatDescription)
     self.sharedLease = sharedLease
     if YlAppleCompatibility.current.limitsVideoReservations && sharedLease == nil {
@@ -559,6 +562,10 @@ final class YlVideoToolboxDecoder: YlVideoToolboxDecoding {
       return
     }
     guard let pixelBuffer = image.pixelBuffer else { return }
+    if isProfile8BaseLayer && CVPixelBufferGetPixelFormatType(pixelBuffer) != kCVPixelFormatType_420YpCbCr10BiPlanarVideoRange {
+      onError(YlDolbyHEVCFraming.invalidBaseLayer)
+      return
+    }
     // An HEVC decoder may accept the compatible base layer but discard the RPU.
     if requiresProfile8Output && !YlHDRVideoPolicy.preservesProfile8(pixelBuffer) {
       onError(NativePlayerError(category: "decoderUnsupported", code: "decoder.dolby_vision_unsupported",

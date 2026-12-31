@@ -119,10 +119,16 @@ final class YlTimedVideoPump {
       // Bound work as well as retained samples. A malformed input cannot spin.
       for _ in 0..<3 {
         guard !isStopped, window.pendingFrames.count < 3 else { break }
-        if held == nil {
+        // A blocked endpoint may wake several pictures behind audio. Replace
+        // a held picture only if a newer one is already due, retaining EOF.
+        if held == nil || (held?.ptsUs ?? .max) < snapshot.positionUs {
           let popStarted = collectDiagnostics ? ProcessInfo.processInfo.systemUptime : 0
-          held = scheduler.nextFrame(upTo: horizon, generation: generation) {
-            stateLock.withLock { observed.pending = true }
+          let limit = held == nil ? horizon : snapshot.positionUs
+          let next = scheduler.nextFrame(upTo: limit, catchUpTo: snapshot.positionUs,
+            generation: generation) { stateLock.withLock { observed.pending = true } }
+          if let next {
+            if held != nil { stateLock.withLock { observed.rejected += 1 } }
+            held = next
           }
           if collectDiagnostics { phases["schedulerSeconds"] = max(phases["schedulerSeconds"] ?? 0, ProcessInfo.processInfo.systemUptime - popStarted) }
         }

@@ -46,6 +46,7 @@ final class YlPreparedFallback {
   let mediaInfo: YLFMediaInfo
   let videoStream: YLFStreamInfo
   let audioStreams: [YLFStreamInfo]
+  let useProfile8BaseLayer: Bool
   let videoFormat: CMVideoFormatDescription
   let felConfiguration: YlFELConfiguration?
   let softwareConfiguration: YlSoftwareVideoConfiguration?
@@ -298,6 +299,14 @@ final class YlPreparedFallback {
     } else {
       inBandFormat = nil
     }
+    // Snapshot once so a menu change cannot change format midway through
+    // playback, a decoder probe, a seek or a worker rebuild.
+    #if os(macOS)
+    useProfile8BaseLayer = !policy.isLive && (container == .mp4 || container == .matroska)
+      && UserDefaults.standard.bool(forKey: YlHDRVideoPolicy.baseLayerPreference)
+    #else
+    useProfile8BaseLayer = false
+    #endif
     usesInBandVideoConfiguration = inBandFormat != nil || felConfiguration != nil
     videoFormat = try felConfiguration?.baseFormat ?? inBandFormat ?? YlVideoToolboxDecoder.makeFormatDescription(
       context: validContext, streamIndex: selectedVideo.index)
@@ -395,7 +404,7 @@ final class YlPreparedFallback {
         probe.dispose()
       } else {
         var probeBudget = budget; probeBudget.bufferScope = bufferScope
-        let probe = YlVideoPipeline(format: videoFormat, bufferBudget: probeBudget,
+        let probe = YlVideoPipeline(format: videoFormat, useProfile8BaseLayer: useProfile8BaseLayer, bufferBudget: probeBudget,
           factory: YlHardwareVTSessionFactory(policy: decoderFactoryPolicy), policy: decoderPolicy,
           softwareConfiguration: softwareConfiguration, softwareServices: softwareServices)
         try probe.initializeDecoder()
@@ -413,7 +422,7 @@ final class YlPreparedFallback {
       token: YlOpenCancellationToken) throws {
     guard decoderPolicy == .hardwareRequired else { return }
     let pipeline = try stage.run(token: token, work: { [self] in
-      let pipeline = YlVideoPipeline(format: videoFormat,
+      let pipeline = YlVideoPipeline(format: videoFormat, useProfile8BaseLayer: useProfile8BaseLayer,
         bufferBudget: try .make(configuration: configuration, prepared: self),
         factory: factory ?? YlHardwareVTSessionFactory(policy: decoderPolicy), policy: decoderPolicy,
         felConfiguration: felConfiguration, softwareConfiguration: softwareConfiguration, softwareServices: softwareServices)

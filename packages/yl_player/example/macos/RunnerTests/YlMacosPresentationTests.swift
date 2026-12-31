@@ -477,7 +477,7 @@ final class YlMacosPresentationTests: XCTestCase {
     func setPaused(_ paused: Bool) {}
     func enqueue(_ frame: YlFrameEnvelope) -> Bool { false }
     func frame(at positionUs: Int64, generation: UInt64) -> YlFrameEnvelope? { nil }
-    func nextFrame(upTo positionUs: Int64, generation: UInt64, willDequeue: () -> Void) -> YlFrameEnvelope? {
+    func nextFrame(upTo positionUs: Int64, catchUpTo currentUs: Int64?, generation: UInt64, willDequeue: () -> Void) -> YlFrameEnvelope? {
       onLookup()
       return nil
     }
@@ -909,6 +909,35 @@ final class YlMacosPresentationTests: XCTestCase {
       XCTAssertFalse(window.canSubmit(ptsUs: 0, snapshot: .init(positionUs: 0, hostTimeUs: 0, rate: rate, playing: true)))
     }
     XCTAssertTrue(window.canSubmit(ptsUs: .max, snapshot: .init(positionUs: .max - 1, hostTimeUs: 0, rate: 4, playing: true)))
+  }
+
+  func testTimedPumpSkipsSupersededPicturesAfterStall() {
+    let scheduler = YlFrameScheduler(collectDropDiagnostics: true)
+    let queue = DispatchQueue(label: "test.timed.catch-up")
+    let output = PumpOutput(), clock = TimedClockBox()
+    scheduler.flush(generation: 1)
+    for pts: Int64 in [0, 40_000, 80_000, 120_000, 160_000, 200_000] {
+      XCTAssertTrue(scheduler.enqueue(.init(payload: NSObject(), ptsUs: pts,
+        durationUs: 40_000, keyframe: false, generation: 1)))
+    }
+    // The endpoint refuses the first picture, then wakes after audio advanced.
+    output.ready = false
+    let pump = YlTimedVideoPump(scheduler: scheduler, endpoint: output,
+      clockSnapshot: clock.snapshot, generation: 1, pollInterval: .seconds(3600), queue: queue)
+    clock.set(0, playing: true)
+    pump.synchronize(); queue.sync {}
+    XCTAssertTrue(output.pts.isEmpty)
+    output.ready = true
+    clock.set(125_000, playing: true)
+    pump.synchronize(); queue.sync {}
+    XCTAssertEqual(output.pts, [120_000, 160_000])
+    XCTAssertEqual(scheduler.pendingPTS, [200_000])
+    XCTAssertEqual(scheduler.lateFrameDropCount, 2)
+    XCTAssertEqual(pump.statistics.rejected, 1)
+    clock.set(300_000, playing: true)
+    pump.synchronize(); queue.sync {}
+    XCTAssertEqual(output.pts.last, 200_000, "Keep the final frame even after a long stall")
+    pump.stop {}; queue.sync {}
   }
 
   func testTimedSchedulerDoesNotCatchUpFutureFrames() {

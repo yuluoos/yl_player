@@ -47,6 +47,14 @@ public final class YlPlayerApplePlugin: NSObject, FlutterPlugin {
     let messenger = registrar.messenger
     let hostMessenger = YlMacosHostMessenger(messenger)
     let lifecycle = YlMacosLifecycle()
+    if let title = Bundle.main.object(forInfoDictionaryKey: "YlPlayerProfile8MenuTitle") as? String,
+       !title.isEmpty {
+      DispatchQueue.main.async {
+        if let menu = NSApp.mainMenu?.items.first?.submenu {
+          YlProfile8PlaybackMenu.shared.install(in: menu, title: title)
+        }
+      }
+    }
     let nativeViews = YlMacosVideoViewFactory()
     registrar.register(nativeViews, withId: YlMacosVideoViewFactory.viewType)
     let services: (ApplePlayerOptionsMessage) throws -> YlPlatformServices = { [weak registrar] _ in
@@ -178,6 +186,33 @@ private final class YlMacosHostMessenger: NSObject, FlutterBinaryMessenger {
   func cleanUpConnection(_ connection: FlutterBinaryMessengerConnection) {
     connections = connections.filter { $0.value != connection }
     messenger.cleanUpConnection(connection)
+  }
+}
+#endif
+
+#if os(macOS)
+/// The host supplies the localized text and explicitly opts into the menu.
+/// A second engine must not duplicate the command or reset a user's choice.
+@MainActor
+final class YlProfile8PlaybackMenu: NSObject {
+  static let shared = YlProfile8PlaybackMenu()
+  private let defaults: UserDefaults
+
+  init(defaults: UserDefaults = .standard) { self.defaults = defaults }
+
+  func install(in menu: NSMenu, title: String) {
+    let action = #selector(toggle(_:))
+    guard !menu.items.contains(where: { $0.action == action && $0.target === self }) else { return }
+    let item = NSMenuItem(title: title, action: action, keyEquivalent: "")
+    item.target = self
+    item.state = defaults.bool(forKey: YlHDRVideoPolicy.baseLayerPreference) ? .on : .off
+    menu.insertItem(item, at: min(1, menu.numberOfItems))
+  }
+
+  @objc func toggle(_ item: NSMenuItem) {
+    let enabled = item.state != .on
+    defaults.set(enabled, forKey: YlHDRVideoPolicy.baseLayerPreference)
+    item.state = enabled ? .on : .off
   }
 }
 #endif

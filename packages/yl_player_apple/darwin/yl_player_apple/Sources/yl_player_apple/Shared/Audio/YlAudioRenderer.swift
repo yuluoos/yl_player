@@ -477,7 +477,13 @@ final class YlAudioRenderer: YlAudioRendering {
   }
 
   private var renderedOutputTime: YlRenderedAudioTime? {
-    onClockControlBegin == nil ? output.renderedAudioTime : output.presentationAudioTime
+    if onClockControlBegin != nil { return output.presentationAudioTime }
+    #if os(macOS)
+    // TimePitch can pre-render beyond the 100 ms extrapolation limit even
+    // on the legacy path. Prefer the HAL timestamp in the player timeline.
+    if let presentation = output.presentationAudioTime { return presentation }
+    #endif
+    return output.renderedAudioTime
   }
 
   var playbackClockDiagnostics: String {
@@ -641,13 +647,17 @@ final class YlAudioRenderer: YlAudioRendering {
     output.setInvalidationHandler(nil)
     do {
       try converter.configure(stream: stream)
+      // Live and legacy macOS sessions also use the output-node clock. With
+      // a 48 kHz stream and a 44.1 kHz output, fractional mixer blocks drift
+      // against host time. Leave rate conversion to the output unit.
+      let alignOutput = onClockControlBegin != nil || YlApplePlatform.current == .macos
       if let format = converter.pcmFormat {
-        try output.configure(format: format, aligningClockDomains: onClockControlBegin != nil)
+        try output.configure(format: format, aligningClockDomains: alignOutput)
       } else {
         try output.configure(
           sampleRate: stream.sampleRate,
           channelCount: stream.codec == .dts ? 2 : stream.channelCount,
-          aligningClockDomains: onClockControlBegin != nil
+          aligningClockDomains: alignOutput
         )
       }
     } catch {

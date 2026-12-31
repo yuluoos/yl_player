@@ -34,17 +34,22 @@ func ylRetainManagedPayload(_ token: YlManagedBufferLedger.Token, in sample: CMS
 /// are captured per submission and never rebound to later session authority.
 final class YlVideoPipeline {
   enum Resource {
-    case ordinary(any YlVideoDecoderResource, CMVideoFormatDescription, YlSoftwareVideoConfiguration? = nil)
+    case ordinary(any YlVideoDecoderResource, CMVideoFormatDescription, YlSoftwareVideoConfiguration? = nil,
+                  baseLayer: CMVideoFormatDescription? = nil)
     case fel(YlFELVideoDecoder, YlFELConfiguration)
 
+    fileprivate var baseLayer: CMVideoFormatDescription? {
+      if case let .ordinary(_, _, _, base) = self { return base }
+      return nil
+    }
     fileprivate var format: CMVideoFormatDescription {
       switch self {
-      case let .ordinary(_, format, _): return format
+      case let .ordinary(_, format, _, _): return format
       case let .fel(_, configuration): return configuration.baseFormat
       }
     }
     fileprivate var softwareConfiguration: YlSoftwareVideoConfiguration? {
-      if case let .ordinary(_, _, configuration) = self { return configuration }
+      if case let .ordinary(_, _, configuration, _) = self { return configuration }
       return nil
     }
     fileprivate var felConfiguration: YlFELConfiguration? {
@@ -52,7 +57,7 @@ final class YlVideoPipeline {
       return nil
     }
     fileprivate var decoder: (any YlVideoDecoderResource)? {
-      if case let .ordinary(decoder, _, _) = self { return decoder }
+      if case let .ordinary(decoder, _, _, _) = self { return decoder }
       return nil
     }
     fileprivate var felDecoder: YlFELVideoDecoder? {
@@ -61,7 +66,7 @@ final class YlVideoPipeline {
     }
     func dispose() {
       switch self {
-      case let .ordinary(decoder, _, _): decoder.dispose()
+      case let .ordinary(decoder, _, _, _): decoder.dispose()
       case let .fel(decoder, _): decoder.dispose()
       }
     }
@@ -71,6 +76,7 @@ final class YlVideoPipeline {
   private let softwareServices: YlSoftwareDecodeServices
   private var felConfiguration: YlFELConfiguration?
   private var resource: Resource?
+  private let useProfile8BaseLayer: Bool
   private var profile8: Bool
   private var hevcRandomAccess = YlHEVCRandomAccessGate()
   private var vp9PacketGate: YlVP9PacketGate?
@@ -81,7 +87,7 @@ final class YlVideoPipeline {
   private let factory: YlVTSessionFactory
   private let policy: YlDecoderPolicy
 
-  init(format: CMVideoFormatDescription, bufferBudget: YlFallbackBufferBudget,
+  init(format: CMVideoFormatDescription, useProfile8BaseLayer: Bool = false, bufferBudget: YlFallbackBufferBudget,
        factory: YlVTSessionFactory, policy: YlDecoderPolicy = .systemDefault,
        felConfiguration: YlFELConfiguration? = nil,
        softwareConfiguration: YlSoftwareVideoConfiguration? = nil,
@@ -90,6 +96,7 @@ final class YlVideoPipeline {
     self.softwareServices = softwareServices
     self.policy = policy
     self.format = format
+    self.useProfile8BaseLayer = useProfile8BaseLayer
     self.profile8 = YlHDRVideoPolicy.requiresProfile8Output(format)
     self.bufferBudget = bufferBudget
     self.factory = factory
@@ -100,11 +107,12 @@ final class YlVideoPipeline {
     try YlVideoToolboxDecoder.makeFormatDescription(context: context, streamIndex: streamIndex)
   }
 
-  private func makeDecoder(format: CMVideoFormatDescription,
+  private func makeDecoder(format: CMVideoFormatDescription, isProfile8BaseLayer: Bool,
       configuration: YlSoftwareVideoConfiguration?) throws -> any YlVideoDecoderResource {
     try YlVideoDecoderSelection.choose(policy: policy, hardware: {
       try YlVideoToolboxDecoder(formatDescription: format,
         maxInFlightBytes: bufferBudget.inFlightPacketBytes, bufferScope: bufferBudget.bufferScope, factory: factory,
+        isProfile8BaseLayer: isProfile8BaseLayer,
         onFrame: { [outputRelay] in outputRelay.frame($0) }, onError: { [outputRelay] in outputRelay.error($0) })
     }, software: {
       try softwareServices.make(configuration: configuration, format: format, budget: bufferBudget,
@@ -134,7 +142,10 @@ final class YlVideoPipeline {
         onFrame: { [outputRelay] frame in outputRelay.frame(frame) },
         onError: { [outputRelay] error in outputRelay.error(error) }), felConfiguration)
     }
-    return .ordinary(try makeDecoder(format: format, configuration: softwareConfiguration), format, softwareConfiguration)
+    let base = useProfile8BaseLayer ? YlHDRVideoPolicy.compatibleBaseLayer(format) : nil
+    return .ordinary(try makeDecoder(format: base ?? format, isProfile8BaseLayer: base != nil,
+      configuration: softwareConfiguration),
+      format, softwareConfiguration, baseLayer: base)
   }
   func prepareCurrent() throws -> Resource {
     try makeResource(format: format, felConfiguration: felConfiguration, softwareConfiguration: softwareConfiguration)
@@ -295,12 +306,12 @@ final class YlVideoPipeline {
         var unmanagedSample: Unmanaged<CMSampleBuffer>?
         let sampleResult = ylf_create_video_sample_buffer(
           &packet,
-          format,
+          resource?.baseLayer ?? format,
           &unmanagedSample
         )
         if sampleResult == 0, let unmanagedSample {
           onSubmitted()
-          guard let sample = prepareHEVCSample(unmanagedSample.takeRetainedValue()) else {
+          guard let sample = try prepareHEVCSample(unmanagedSample.takeRetainedValue()) else {
             reservation?.release()
             return ()
           }
@@ -350,13 +361,18 @@ final class YlVideoPipeline {
     }
   }
 
-  private func prepareHEVCSample(_ sample: CMSampleBuffer) -> CMSampleBuffer? {
+  private func prepareHEVCSample(_ sample: CMSampleBuffer) throws -> CMSampleBuffer? {
+    let base = resource?.baseLayer
+    func unfiltered() throws -> CMSampleBuffer {
+      guard base == nil else { throw YlDolbyHEVCFraming.invalidBaseLayer }
+      return sample
+    }
     guard CMFormatDescriptionGetMediaSubType(format) == kCMVideoCodecType_HEVC,
-          let block = CMSampleBufferGetDataBuffer(sample) else { return sample }
+          let block = CMSampleBufferGetDataBuffer(sample) else { return try unfiltered() }
     var lengthBytes: Int32 = 0
     guard CMVideoFormatDescriptionGetHEVCParameterSetAtIndex(format, parameterSetIndex: 0,
       parameterSetPointerOut: nil, parameterSetSizeOut: nil, parameterSetCountOut: nil,
-      nalUnitHeaderLengthOut: &lengthBytes) == noErr else { return sample }
+      nalUnitHeaderLengthOut: &lengthBytes) == noErr else { return try unfiltered() }
     var pointer: UnsafeMutablePointer<Int8>?
     var contiguous = 0
     var total = 0
@@ -364,9 +380,13 @@ final class YlVideoPipeline {
     // or allocate an unaccounted media buffer if another producer differs.
     guard CMBlockBufferGetDataPointer(block, atOffset: 0, lengthAtOffsetOut: &contiguous,
       totalLengthOut: &total, dataPointerOut: &pointer) == noErr,
-      contiguous == total, let pointer else { return sample }
+      contiguous == total, let pointer else { return try unfiltered() }
     let bytes = UnsafeRawBufferPointer(start: pointer, count: total)
     guard !hevcRandomAccess.shouldDiscard(bytes, nalLengthBytes: Int(lengthBytes)) else { return nil }
+    if let base {
+      return try YlDolbyHEVCFraming.baseLayerSample(sample, block: block, format: base,
+        bytes: bytes, lengthBytes: Int(lengthBytes))
+    }
     guard profile8 else { return sample }
     return YlDolbyHEVCFraming.normalize(sample, block: block, format: format,
       bytes: bytes, lengthBytes: Int(lengthBytes))
@@ -422,27 +442,90 @@ enum YlDolbyHEVCFraming {
     return matched == 3 ? pictureEnd : nil
   }
 
-  static func normalize(_ sample: CMSampleBuffer, block: CMBlockBuffer, format: CMVideoFormatDescription,
-                        bytes: UnsafeRawBufferPointer, lengthBytes: Int) -> CMSampleBuffer {
-    guard var size = pictureLength(bytes, lengthBytes: lengthBytes, matches: { index, nal in
+  static var invalidBaseLayer: NativePlayerError {
+    NativePlayerError(category: "decoderUnsupported", code: "decoder.dolby_vision_unsupported",
+      message: "This Dolby Vision sample cannot safely be played as HDR.",
+      diagnostic: "stage=profile8BaseLayer")
+  }
+
+  // Never rewrite the source packet. Remove type 62 only at NAL boundaries,
+  // including an RPU before a suffix SEI. Keep slices, HDR SEI and timing.
+  static func baseLayerRanges(_ bytes: UnsafeRawBufferPointer, lengthBytes: Int) -> [Range<Int>]? {
+    guard (1...4).contains(lengthBytes) else { return nil }
+    var offset = 0, start = 0
+    var ranges: [Range<Int>] = []
+    var picture = false
+    while offset < bytes.count {
+      let header = offset
+      guard bytes.count - offset >= lengthBytes else { return nil }
+      var size = 0
+      for _ in 0..<lengthBytes { size = size * 256 + Int(bytes[offset]); offset += 1 }
+      guard size >= 2, size <= bytes.count - offset,
+            bytes[offset] & 0x81 == 0, bytes[offset + 1] & 0xf8 == 0,
+            bytes[offset + 1] & 7 != 0 else { return nil }
+      let type = (bytes[offset] >> 1) & 63
+      if type < 32 { picture = true }
+      if type == 63 { return nil } // Enhancement layer is never eligible.
+      if type == 62 {
+        guard ranges.count < 8 else { return nil }
+        if start < header { ranges.append(start..<header) }
+        start = offset + size
+      }
+      offset += size
+    }
+    guard picture else { return nil }
+    if start < offset { ranges.append(start..<offset) }
+    return ranges
+  }
+
+  static func baseLayerSample(_ sample: CMSampleBuffer, block: CMBlockBuffer,
+                              format: CMVideoFormatDescription, bytes: UnsafeRawBufferPointer,
+                              lengthBytes: Int) throws -> CMSampleBuffer {
+    let end = pictureEnd(bytes, lengthBytes: lengthBytes, format: format) ?? bytes.count
+    guard let ranges = baseLayerRanges(UnsafeRawBufferPointer(rebasing: bytes[..<end]),
+      lengthBytes: lengthBytes), let result = referencing(sample, block: block, format: format,
+        ranges: ranges) else { throw invalidBaseLayer }
+    return result
+  }
+
+  private static func pictureEnd(_ bytes: UnsafeRawBufferPointer, lengthBytes: Int,
+                                 format: CMVideoFormatDescription) -> Int? {
+    pictureLength(bytes, lengthBytes: lengthBytes, matches: { index, nal in
       var parameter: UnsafePointer<UInt8>?
       var count = 0
       guard CMVideoFormatDescriptionGetHEVCParameterSetAtIndex(format, parameterSetIndex: index,
         parameterSetPointerOut: &parameter, parameterSetSizeOut: &count, parameterSetCountOut: nil,
         nalUnitHeaderLengthOut: nil) == noErr, let parameter, count == nal.count else { return false }
       return nal.elementsEqual(UnsafeBufferPointer(start: parameter, count: count))
-    }) else { return sample }
+    })
+  }
+
+  static func normalize(_ sample: CMSampleBuffer, block: CMBlockBuffer, format: CMVideoFormatDescription,
+                        bytes: UnsafeRawBufferPointer, lengthBytes: Int) -> CMSampleBuffer {
+    guard let end = pictureEnd(bytes, lengthBytes: lengthBytes, format: format) else { return sample }
+    return referencing(sample, block: block, format: format, ranges: [0..<end]) ?? sample
+  }
+
+  private static func referencing(_ sample: CMSampleBuffer, block: CMBlockBuffer,
+                                  format: CMVideoFormatDescription, ranges: [Range<Int>]) -> CMSampleBuffer? {
     // Keep the original AVPacket alive through a block reference, without
     // copying the picture or allocating another compressed payload.
     var reference: CMBlockBuffer?
     var timing = CMSampleTimingInfo()
     var result: CMSampleBuffer?
-    guard CMBlockBufferCreateWithBufferReference(allocator: kCFAllocatorDefault, referenceBuffer: block,
-      offsetToData: 0, dataLength: size, flags: 0, blockBufferOut: &reference) == noErr, let reference,
-      CMSampleBufferGetSampleTimingInfo(sample, at: 0, timingInfoOut: &timing) == noErr,
+    guard let first = ranges.first,
+      CMBlockBufferCreateWithBufferReference(allocator: kCFAllocatorDefault, referenceBuffer: block,
+        offsetToData: first.lowerBound, dataLength: first.count, flags: 0,
+        blockBufferOut: &reference) == noErr, let reference else { return nil }
+    for range in ranges.dropFirst() {
+      guard CMBlockBufferAppendBufferReference(reference, targetBBuf: block, offsetToData: range.lowerBound,
+        dataLength: range.count, flags: 0) == noErr else { return nil }
+    }
+    var size = CMBlockBufferGetDataLength(reference)
+    guard CMSampleBufferGetSampleTimingInfo(sample, at: 0, timingInfoOut: &timing) == noErr,
       CMSampleBufferCreateReady(allocator: kCFAllocatorDefault, dataBuffer: reference, formatDescription: format,
         sampleCount: 1, sampleTimingEntryCount: 1, sampleTimingArray: &timing, sampleSizeEntryCount: 1,
-        sampleSizeArray: &size, sampleBufferOut: &result) == noErr, let result else { return sample }
+        sampleSizeArray: &size, sampleBufferOut: &result) == noErr, let result else { return nil }
     if let source = CMSampleBufferGetSampleAttachmentsArray(sample, createIfNecessary: false) as? [[String: Any]],
        let values = source.first,
        let target = CMSampleBufferGetSampleAttachmentsArray(result, createIfNecessary: true) as? [NSMutableDictionary] {

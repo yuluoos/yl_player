@@ -1,0 +1,1078 @@
+[
+  {
+    "name": "avc720",
+    "pcm": 48000.0,
+    "mixer": 48000.0,
+    "output": 44100.0,
+    "aligned": true,
+    "samples": [
+      {
+        "position": 0,
+        "layer": 0,
+        "submitted": 0,
+        "gapUs": 0,
+        "drops": 0
+      },
+      {
+        "position": 2043024,
+        "layer": 1,
+        "submitted": 63,
+        "gapUs": -76,
+        "drops": 0
+      },
+      {
+        "position": 4008681,
+        "layer": 1,
+        "submitted": 122,
+        "gapUs": 9,
+        "drops": 0
+      },
+      {
+        "position": 6009774,
+        "layer": 1,
+        "submitted": 178,
+        "gapUs": -33,
+        "drops": 4
+      },
+      {
+        "position": 8008510,
+        "layer": 1,
+        "submitted": 238,
+        "gapUs": 55,
+        "drops": 4
+      },
+      {
+        "position": 10008130,
+        "layer": 1,
+        "submitted": 298,
+        "gapUs": 10,
+        "drops": 4
+      },
+      {
+        "position": 12010170,
+        "layer": 1,
+        "submitted": 358,
+        "gapUs": 20,
+        "drops": 4
+      },
+      {
+        "position": 14008107,
+        "layer": 1,
+        "submitted": 418,
+        "gapUs": 15,
+        "drops": 4
+      },
+      {
+        "position": 16009630,
+        "layer": 1,
+        "submitted": 478,
+        "gapUs": 3,
+        "drops": 4
+      },
+      {
+        "position": 18009690,
+        "layer": 1,
+        "submitted": 538,
+        "gapUs": 20,
+        "drops": 4
+      },
+      {
+        "position": 20008322,
+        "layer": 1,
+        "submitted": 598,
+        "gapUs": 112,
+        "drops": 4
+      },
+      {
+        "position": 22008356,
+        "layer": 1,
+        "submitted": 658,
+        "gapUs": 25,
+        "drops": 4
+      },
+      {
+        "position": 24009311,
+        "layer": 1,
+        "submitted": 718,
+        "gapUs": 24,
+        "drops": 4
+      },
+      {
+        "position": 26008110,
+        "layer": 1,
+        "submitted": 778,
+        "gapUs": -23,
+        "drops": 4
+      },
+      {
+        "position": 28010168,
+        "layer": 1,
+        "submitted": 838,
+        "gapUs": 15,
+        "drops": 4
+      }
+    ],
+    "pauseDriftUs": 0,
+    "totalUs": 30000000,
+    "posUs": 29999999,
+    "layer": 1,
+    "frames": 896,
+    "lastPTS": 29966667,
+    "dropped": 4,
+    "gapMax": 20728,
+    "steadyMax": 2822,
+    "steadyCorrections": 0,
+    "resync": 1,
+    "stallDelta": -26458,
+    "result": "PASS"
+  },
+  {
+    "name": "avc1080",
+    "pcm": 48000.0,
+    "mixer": 48000.0,
+    "output": 44100.0,
+    "aligned": true,
+    "samples": [
+      {
+        "position": 0,
+        "layer": 0,
+        "submitted": 0,
+        "gapUs": 0,
+        "drops": 0
+      },
+      {
+        "position": 2055026,
+        "layer": 1,
+        "submitted": 51,
+        "gapUs": -53,
+        "drops": 0
+      },
+      {
+        "position": 4020295,
+        "layer": 1,
+        "submitted": 98,
+        "gapUs": -18,
+        "drops": 0
+      },
+      {
+        "position": 6011963,
+        "layer": 1,
+        "submitted": 143,
+        "gapUs": 26,
+        "drops": 3
+      },
+      {
+        "position": 8020178,
+        "layer": 1,
+        "submitted": 191,
+        "gapUs": 30,
+        "drops": 3
+      },
+      {
+        "position": 10020673,
+        "layer": 1,
+        "submitted": 239,
+        "gapUs": 15,
+        "drops": 3
+      },
+      {
+        "position": 12019900,
+        "layer": 1,
+        "submitted": 287,
+        "gapUs": 3,
+        "drops": 3
+      },
+      {
+        "position": 14011003,
+        "layer": 1,
+        "submitted": 335,
+        "gapUs": -20,
+        "drops": 3
+      }
+    ],
+    "pauseDriftUs": 0,
+    "totalUs": 15000000,
+    "posUs": 15000000,
+    "layer": 1,
+    "frames": 357,
+    "lastPTS": 14958333,
+    "dropped": 3,
+    "gapMax": 29885,
+    "steadyMax": 3130,
+    "steadyCorrections": 0,
+    "resync": 3,
+    "stallDelta": -28734,
+    "result": "PASS"
+  },
+  {
+    "name": "hevc10",
+    "pcm": 48000.0,
+    "mixer": 48000.0,
+    "output": 44100.0,
+    "aligned": true,
+    "samples": [
+      {
+        "position": 24377,
+        "layer": 1,
+        "submitted": 2,
+        "gapUs": -98,
+        "drops": 0
+      },
+      {
+        "position": 2024110,
+        "layer": 1,
+        "submitted": 50,
+        "gapUs": -72,
+        "drops": 0
+      },
+      {
+        "position": 4067014,
+        "layer": 1,
+        "submitted": 99,
+        "gapUs": -79,
+        "drops": 0
+      },
+      {
+        "position": 6075507,
+        "layer": 1,
+        "submitted": 145,
+        "gapUs": -93,
+        "drops": 3
+      },
+      {
+        "position": 8066582,
+        "layer": 1,
+        "submitted": 192,
+        "gapUs": -66,
+        "drops": 3
+      },
+      {
+        "position": 10075166,
+        "layer": 1,
+        "submitted": 241,
+        "gapUs": -85,
+        "drops": 3
+      },
+      {
+        "position": 12075127,
+        "layer": 1,
+        "submitted": 289,
+        "gapUs": 509,
+        "drops": 3
+      },
+      {
+        "position": 14074989,
+        "layer": 1,
+        "submitted": 336,
+        "gapUs": -39,
+        "drops": 3
+      }
+    ],
+    "pauseDriftUs": 0,
+    "totalUs": 15000000,
+    "posUs": 15000000,
+    "layer": 1,
+    "frames": 357,
+    "lastPTS": 14958333,
+    "dropped": 3,
+    "gapMax": 26264,
+    "steadyMax": 3534,
+    "steadyCorrections": 0,
+    "resync": 2,
+    "stallDelta": -1687,
+    "result": "PASS"
+  },
+  {
+    "name": "avc720-reference",
+    "pcm": 48000.0,
+    "mixer": 44100.0,
+    "output": 44100.0,
+    "aligned": false,
+    "samples": [
+      {
+        "position": 0,
+        "layer": 0,
+        "submitted": 0,
+        "gapUs": 0,
+        "drops": 0
+      },
+      {
+        "position": 2057396,
+        "layer": 1,
+        "submitted": 64,
+        "gapUs": -2382,
+        "drops": 0
+      },
+      {
+        "position": 4015415,
+        "layer": 1,
+        "submitted": 122,
+        "gapUs": -2223,
+        "drops": 0
+      },
+      {
+        "position": 6017629,
+        "layer": 1,
+        "submitted": 179,
+        "gapUs": -4797,
+        "drops": 4
+      },
+      {
+        "position": 8030569,
+        "layer": 1,
+        "submitted": 239,
+        "gapUs": -7448,
+        "drops": 4
+      },
+      {
+        "position": 10022589,
+        "layer": 1,
+        "submitted": 299,
+        "gapUs": -10008,
+        "drops": 4
+      },
+      {
+        "position": 12026317,
+        "layer": 1,
+        "submitted": 359,
+        "gapUs": -12591,
+        "drops": 4
+      },
+      {
+        "position": 14029045,
+        "layer": 1,
+        "submitted": 419,
+        "gapUs": -15172,
+        "drops": 4
+      },
+      {
+        "position": 16040319,
+        "layer": 1,
+        "submitted": 479,
+        "gapUs": -17782,
+        "drops": 4
+      },
+      {
+        "position": 18043979,
+        "layer": 1,
+        "submitted": 539,
+        "gapUs": -356,
+        "drops": 4
+      },
+      {
+        "position": 20046671,
+        "layer": 1,
+        "submitted": 599,
+        "gapUs": -2937,
+        "drops": 4
+      },
+      {
+        "position": 22038917,
+        "layer": 1,
+        "submitted": 659,
+        "gapUs": -5527,
+        "drops": 4
+      },
+      {
+        "position": 24041069,
+        "layer": 1,
+        "submitted": 719,
+        "gapUs": -8036,
+        "drops": 4
+      },
+      {
+        "position": 26053836,
+        "layer": 1,
+        "submitted": 780,
+        "gapUs": -10710,
+        "drops": 4
+      },
+      {
+        "position": 28047794,
+        "layer": 1,
+        "submitted": 839,
+        "gapUs": -13282,
+        "drops": 4
+      },
+      {
+        "position": 30000000,
+        "layer": 1,
+        "submitted": 896,
+        "gapUs": 20700,
+        "drops": 4
+      }
+    ],
+    "pauseDriftUs": 0,
+    "totalUs": 30000000,
+    "posUs": 30000000,
+    "layer": 1,
+    "frames": 896,
+    "lastPTS": 29966667,
+    "dropped": 4,
+    "gapMax": 23565,
+    "steadyMax": 20027,
+    "steadyCorrections": 1,
+    "resync": 4,
+    "stallDelta": -12176,
+    "result": "FAIL"
+  },
+  {
+    "name": "avc720-180s",
+    "pcm": 48000.0,
+    "mixer": 48000.0,
+    "output": 44100.0,
+    "aligned": true,
+    "samples": [
+      {
+        "position": 0,
+        "layer": 0,
+        "submitted": 0,
+        "gapUs": 0,
+        "drops": 0
+      },
+      {
+        "position": 2063005,
+        "layer": 1,
+        "submitted": 64,
+        "gapUs": -25,
+        "drops": 0
+      },
+      {
+        "position": 4032500,
+        "layer": 1,
+        "submitted": 123,
+        "gapUs": 42,
+        "drops": 0
+      },
+      {
+        "position": 6031566,
+        "layer": 1,
+        "submitted": 179,
+        "gapUs": 75,
+        "drops": 4
+      },
+      {
+        "position": 8031721,
+        "layer": 1,
+        "submitted": 239,
+        "gapUs": 46,
+        "drops": 4
+      },
+      {
+        "position": 10031570,
+        "layer": 1,
+        "submitted": 299,
+        "gapUs": -10,
+        "drops": 4
+      },
+      {
+        "position": 12031535,
+        "layer": 1,
+        "submitted": 359,
+        "gapUs": 47,
+        "drops": 4
+      },
+      {
+        "position": 14031458,
+        "layer": 1,
+        "submitted": 419,
+        "gapUs": 24,
+        "drops": 4
+      },
+      {
+        "position": 16032081,
+        "layer": 1,
+        "submitted": 479,
+        "gapUs": 2,
+        "drops": 4
+      },
+      {
+        "position": 18032584,
+        "layer": 1,
+        "submitted": 539,
+        "gapUs": -13,
+        "drops": 4
+      },
+      {
+        "position": 20032201,
+        "layer": 1,
+        "submitted": 599,
+        "gapUs": 13,
+        "drops": 4
+      },
+      {
+        "position": 22032504,
+        "layer": 1,
+        "submitted": 659,
+        "gapUs": -34,
+        "drops": 4
+      },
+      {
+        "position": 24032088,
+        "layer": 1,
+        "submitted": 719,
+        "gapUs": 13,
+        "drops": 4
+      },
+      {
+        "position": 26032505,
+        "layer": 1,
+        "submitted": 779,
+        "gapUs": -36,
+        "drops": 4
+      },
+      {
+        "position": 28032502,
+        "layer": 1,
+        "submitted": 839,
+        "gapUs": -13,
+        "drops": 4
+      },
+      {
+        "position": 30032596,
+        "layer": 1,
+        "submitted": 899,
+        "gapUs": 67,
+        "drops": 4
+      },
+      {
+        "position": 32032435,
+        "layer": 1,
+        "submitted": 959,
+        "gapUs": 10,
+        "drops": 4
+      },
+      {
+        "position": 34031835,
+        "layer": 1,
+        "submitted": 1019,
+        "gapUs": 13,
+        "drops": 4
+      },
+      {
+        "position": 36032526,
+        "layer": 1,
+        "submitted": 1079,
+        "gapUs": -8,
+        "drops": 4
+      },
+      {
+        "position": 38032097,
+        "layer": 1,
+        "submitted": 1139,
+        "gapUs": 81,
+        "drops": 4
+      },
+      {
+        "position": 40032522,
+        "layer": 1,
+        "submitted": 1199,
+        "gapUs": 37,
+        "drops": 4
+      },
+      {
+        "position": 42031662,
+        "layer": 1,
+        "submitted": 1259,
+        "gapUs": 23,
+        "drops": 4
+      },
+      {
+        "position": 44032440,
+        "layer": 1,
+        "submitted": 1319,
+        "gapUs": 25,
+        "drops": 4
+      },
+      {
+        "position": 46031425,
+        "layer": 1,
+        "submitted": 1379,
+        "gapUs": -8,
+        "drops": 4
+      },
+      {
+        "position": 48031503,
+        "layer": 1,
+        "submitted": 1439,
+        "gapUs": 37,
+        "drops": 4
+      },
+      {
+        "position": 50031588,
+        "layer": 1,
+        "submitted": 1499,
+        "gapUs": 4,
+        "drops": 4
+      },
+      {
+        "position": 52032505,
+        "layer": 1,
+        "submitted": 1559,
+        "gapUs": 20,
+        "drops": 4
+      },
+      {
+        "position": 54033484,
+        "layer": 1,
+        "submitted": 1619,
+        "gapUs": -4,
+        "drops": 4
+      },
+      {
+        "position": 56033542,
+        "layer": 1,
+        "submitted": 1679,
+        "gapUs": -5,
+        "drops": 4
+      },
+      {
+        "position": 58033589,
+        "layer": 1,
+        "submitted": 1739,
+        "gapUs": 47,
+        "drops": 4
+      },
+      {
+        "position": 60042773,
+        "layer": 1,
+        "submitted": 1799,
+        "gapUs": 13,
+        "drops": 4
+      },
+      {
+        "position": 62033486,
+        "layer": 1,
+        "submitted": 1859,
+        "gapUs": -19,
+        "drops": 4
+      },
+      {
+        "position": 64032448,
+        "layer": 1,
+        "submitted": 1919,
+        "gapUs": 46,
+        "drops": 4
+      },
+      {
+        "position": 66032755,
+        "layer": 1,
+        "submitted": 1979,
+        "gapUs": 2,
+        "drops": 4
+      },
+      {
+        "position": 68032151,
+        "layer": 1,
+        "submitted": 2039,
+        "gapUs": -22,
+        "drops": 4
+      },
+      {
+        "position": 70032151,
+        "layer": 1,
+        "submitted": 2099,
+        "gapUs": -8,
+        "drops": 4
+      },
+      {
+        "position": 72041931,
+        "layer": 1,
+        "submitted": 2159,
+        "gapUs": 23,
+        "drops": 4
+      },
+      {
+        "position": 74032983,
+        "layer": 1,
+        "submitted": 2219,
+        "gapUs": 5,
+        "drops": 4
+      },
+      {
+        "position": 76031479,
+        "layer": 1,
+        "submitted": 2279,
+        "gapUs": 16,
+        "drops": 4
+      },
+      {
+        "position": 78032578,
+        "layer": 1,
+        "submitted": 2339,
+        "gapUs": 0,
+        "drops": 4
+      },
+      {
+        "position": 80032462,
+        "layer": 1,
+        "submitted": 2399,
+        "gapUs": 10,
+        "drops": 4
+      },
+      {
+        "position": 82032713,
+        "layer": 1,
+        "submitted": 2459,
+        "gapUs": -5,
+        "drops": 4
+      },
+      {
+        "position": 84031491,
+        "layer": 1,
+        "submitted": 2519,
+        "gapUs": 2506,
+        "drops": 4
+      },
+      {
+        "position": 86031915,
+        "layer": 1,
+        "submitted": 2579,
+        "gapUs": 21,
+        "drops": 4
+      },
+      {
+        "position": 88032853,
+        "layer": 1,
+        "submitted": 2639,
+        "gapUs": 31,
+        "drops": 4
+      },
+      {
+        "position": 90033123,
+        "layer": 1,
+        "submitted": 2699,
+        "gapUs": 44,
+        "drops": 4
+      },
+      {
+        "position": 92031609,
+        "layer": 1,
+        "submitted": 2759,
+        "gapUs": 11,
+        "drops": 4
+      },
+      {
+        "position": 94031756,
+        "layer": 1,
+        "submitted": 2819,
+        "gapUs": -12,
+        "drops": 4
+      },
+      {
+        "position": 96031524,
+        "layer": 1,
+        "submitted": 2879,
+        "gapUs": -6,
+        "drops": 4
+      },
+      {
+        "position": 98032387,
+        "layer": 1,
+        "submitted": 2939,
+        "gapUs": -7,
+        "drops": 4
+      },
+      {
+        "position": 100031530,
+        "layer": 1,
+        "submitted": 2999,
+        "gapUs": -32,
+        "drops": 4
+      },
+      {
+        "position": 102033444,
+        "layer": 1,
+        "submitted": 3059,
+        "gapUs": 12,
+        "drops": 4
+      },
+      {
+        "position": 104031607,
+        "layer": 1,
+        "submitted": 3119,
+        "gapUs": 9,
+        "drops": 4
+      },
+      {
+        "position": 106032525,
+        "layer": 1,
+        "submitted": 3179,
+        "gapUs": 2,
+        "drops": 4
+      },
+      {
+        "position": 108032374,
+        "layer": 1,
+        "submitted": 3239,
+        "gapUs": 13,
+        "drops": 4
+      },
+      {
+        "position": 110041858,
+        "layer": 1,
+        "submitted": 3299,
+        "gapUs": 12,
+        "drops": 4
+      },
+      {
+        "position": 112032713,
+        "layer": 1,
+        "submitted": 3359,
+        "gapUs": 6,
+        "drops": 4
+      },
+      {
+        "position": 114031716,
+        "layer": 1,
+        "submitted": 3419,
+        "gapUs": -20,
+        "drops": 4
+      },
+      {
+        "position": 116032506,
+        "layer": 1,
+        "submitted": 3479,
+        "gapUs": 19,
+        "drops": 4
+      },
+      {
+        "position": 118031564,
+        "layer": 1,
+        "submitted": 3539,
+        "gapUs": -6,
+        "drops": 4
+      },
+      {
+        "position": 120031628,
+        "layer": 1,
+        "submitted": 3599,
+        "gapUs": -3,
+        "drops": 4
+      },
+      {
+        "position": 122032285,
+        "layer": 1,
+        "submitted": 3659,
+        "gapUs": 15,
+        "drops": 4
+      },
+      {
+        "position": 124021566,
+        "layer": 1,
+        "submitted": 3719,
+        "gapUs": -13,
+        "drops": 4
+      },
+      {
+        "position": 126032131,
+        "layer": 1,
+        "submitted": 3779,
+        "gapUs": 19,
+        "drops": 4
+      },
+      {
+        "position": 128032573,
+        "layer": 1,
+        "submitted": 3839,
+        "gapUs": 58,
+        "drops": 4
+      },
+      {
+        "position": 130032733,
+        "layer": 1,
+        "submitted": 3899,
+        "gapUs": 14,
+        "drops": 4
+      },
+      {
+        "position": 132032469,
+        "layer": 1,
+        "submitted": 3959,
+        "gapUs": 60,
+        "drops": 4
+      },
+      {
+        "position": 134033547,
+        "layer": 1,
+        "submitted": 4019,
+        "gapUs": 89,
+        "drops": 4
+      },
+      {
+        "position": 136031832,
+        "layer": 1,
+        "submitted": 4079,
+        "gapUs": 38,
+        "drops": 4
+      },
+      {
+        "position": 138032300,
+        "layer": 1,
+        "submitted": 4139,
+        "gapUs": -12,
+        "drops": 4
+      },
+      {
+        "position": 140032126,
+        "layer": 1,
+        "submitted": 4199,
+        "gapUs": 11,
+        "drops": 4
+      },
+      {
+        "position": 142032982,
+        "layer": 1,
+        "submitted": 4259,
+        "gapUs": 32,
+        "drops": 4
+      },
+      {
+        "position": 144032609,
+        "layer": 1,
+        "submitted": 4319,
+        "gapUs": 6,
+        "drops": 4
+      },
+      {
+        "position": 146032229,
+        "layer": 1,
+        "submitted": 4379,
+        "gapUs": 30,
+        "drops": 4
+      },
+      {
+        "position": 148032253,
+        "layer": 1,
+        "submitted": 4439,
+        "gapUs": 33,
+        "drops": 4
+      },
+      {
+        "position": 150033441,
+        "layer": 1,
+        "submitted": 4499,
+        "gapUs": -9,
+        "drops": 4
+      },
+      {
+        "position": 152032712,
+        "layer": 1,
+        "submitted": 4559,
+        "gapUs": 7,
+        "drops": 4
+      },
+      {
+        "position": 154031694,
+        "layer": 1,
+        "submitted": 4619,
+        "gapUs": 64,
+        "drops": 4
+      },
+      {
+        "position": 156031848,
+        "layer": 1,
+        "submitted": 4679,
+        "gapUs": 43,
+        "drops": 4
+      },
+      {
+        "position": 158032924,
+        "layer": 1,
+        "submitted": 4739,
+        "gapUs": -4,
+        "drops": 4
+      },
+      {
+        "position": 160041460,
+        "layer": 1,
+        "submitted": 4799,
+        "gapUs": 43,
+        "drops": 4
+      },
+      {
+        "position": 162033315,
+        "layer": 1,
+        "submitted": 4859,
+        "gapUs": -22,
+        "drops": 4
+      },
+      {
+        "position": 164032773,
+        "layer": 1,
+        "submitted": 4919,
+        "gapUs": 10,
+        "drops": 4
+      },
+      {
+        "position": 166031906,
+        "layer": 1,
+        "submitted": 4979,
+        "gapUs": 43,
+        "drops": 4
+      },
+      {
+        "position": 168033472,
+        "layer": 1,
+        "submitted": 5039,
+        "gapUs": 47,
+        "drops": 4
+      },
+      {
+        "position": 170033502,
+        "layer": 1,
+        "submitted": 5099,
+        "gapUs": 6,
+        "drops": 4
+      },
+      {
+        "position": 172033376,
+        "layer": 1,
+        "submitted": 5159,
+        "gapUs": 21,
+        "drops": 4
+      },
+      {
+        "position": 174031618,
+        "layer": 1,
+        "submitted": 5219,
+        "gapUs": 61,
+        "drops": 4
+      },
+      {
+        "position": 176032422,
+        "layer": 1,
+        "submitted": 5279,
+        "gapUs": -6,
+        "drops": 4
+      },
+      {
+        "position": 178032859,
+        "layer": 1,
+        "submitted": 5339,
+        "gapUs": -8,
+        "drops": 4
+      },
+      {
+        "position": 180000000,
+        "layer": 1,
+        "submitted": 5396,
+        "gapUs": 9396,
+        "drops": 4
+      }
+    ],
+    "pauseDriftUs": 0,
+    "totalUs": 180000000,
+    "posUs": 180000000,
+    "layer": 1,
+    "frames": 5396,
+    "lastPTS": 179966667,
+    "dropped": 4,
+    "gapMax": 22085,
+    "steadyMax": 4211,
+    "steadyCorrections": 0,
+    "resync": 2,
+    "stallDelta": -13497,
+    "result": "PASS"
+  }
+]

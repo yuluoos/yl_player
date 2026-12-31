@@ -1,0 +1,76 @@
+{
+  "stall": {
+    "audioClockProtocol": 1,
+    "audioClockRequired": true,
+    "pausedPixelPresent": false,
+    "stallSeconds": 0.25146549998316914,
+    "submittedDuringStall": 6,
+    "rows": [
+      {
+        "pending": true,
+        "phase": "playing",
+        "rejected": 0,
+        "submitted": 49,
+        "visibleWindowProtocol": true,
+        "windowOcclusionVisible": false,
+        "clock": {
+          "maximumAgeSeconds": 0.008707,
+          "rejectedObservations": 0,
+          "samples": 199,
+          "staleEvents": 0
+        }
+      },
+      {
+        "pending": true,
+        "phase": "activeEnd",
+        "rejected": 0,
+        "submitted": 79,
+        "visibleWindowProtocol": true,
+        "windowOcclusionVisible": false,
+        "clock": {
+          "maximumAgeSeconds": 0.008869,
+          "rejectedObservations": 0,
+          "samples": 324,
+          "staleEvents": 0
+        }
+      }
+    ]
+  },
+  "visible": {
+    "audioClockProtocol": 1,
+    "audioClockRequired": true,
+    "pausedPixelPresent": true,
+    "stallSeconds": 0.25102720834547654,
+    "submittedDuringStall": 6,
+    "rows": [
+      {
+        "pending": true,
+        "phase": "playing",
+        "rejected": 0,
+        "submitted": 48,
+        "visibleWindowProtocol": true,
+        "windowOcclusionVisible": true,
+        "clock": {
+          "maximumAgeSeconds": 0.009925,
+          "rejectedObservations": 0,
+          "samples": 199,
+          "staleEvents": 0
+        }
+      },
+      {
+        "pending": true,
+        "phase": "activeEnd",
+        "rejected": 0,
+        "submitted": 79,
+        "visibleWindowProtocol": true,
+        "windowOcclusionVisible": true,
+        "clock": {
+          "maximumAgeSeconds": 0.009956,
+          "rejectedObservations": 0,
+          "samples": 325,
+          "staleEvents": 0
+        }
+      }
+    ]
+  }
+}

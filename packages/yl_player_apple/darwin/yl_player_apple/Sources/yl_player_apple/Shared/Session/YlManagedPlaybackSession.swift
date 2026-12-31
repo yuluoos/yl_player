@@ -159,7 +159,8 @@ final class YlManagedPlaybackSession: NSObject, YlVideoPipelineOutput, YlAudioPi
     self.generation = generation
     self.onEvent = emit
     self.demux = try YlDemuxPipeline(prepared: prepared, lock: stateLock, bufferBudget: bufferBudget, control: demuxControl)
-    self.video = prepared.takePreparedVideo() ?? YlVideoPipeline(format: prepared.videoFormat, bufferBudget: bufferBudget,
+    self.video = prepared.takePreparedVideo() ?? YlVideoPipeline(format: prepared.videoFormat,
+      useProfile8BaseLayer: prepared.useProfile8BaseLayer, bufferBudget: bufferBudget,
       factory: videoSessionFactory ?? YlHardwareVTSessionFactory(policy: prepared.decoderFactoryPolicy), policy: prepared.decoderPolicy,
       felConfiguration: prepared.felConfiguration, softwareConfiguration: prepared.softwareConfiguration,
       softwareServices: prepared.softwareServices)

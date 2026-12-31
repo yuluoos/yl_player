@@ -63,15 +63,32 @@ Managed playback admits single-layer Dolby Vision 8.1 (PQ) and 8.4 (HLG)
 with compatible BT.2020 signaling and uncompressed metadata. The bridge keeps
 the HEVC samples and adds the `dvvC` configuration. Before decoding, the
 player excludes trailing VPS/SPS/PPS after the RPU only when all three
-exactly match the active configuration. Each output frame must
+exactly match the active configuration. By default each output frame must
 retain its Dolby Vision RPU and 10-bit video-range precision. A decoder that
 only produces a base layer reports `decoder.dolby_vision_unsupported`.
 Profile 8.2 remains unsupported.
 
+A macOS host can add a localized `YlPlayerProfile8MenuTitle` string to
+Info.plist to offer an opt-in HDR base-layer command in the application
+menu. The title should explain that it takes effect on reopening media
+and omits dynamic Dolby metadata. The preference defaults to off and is
+saved per application. For compatible single-layer 8.1/8.4 MP4, MOV and
+Matroska VOD, enabling it retains the video slices, timestamps and
+10-bit BT.2020 PQ or HLG signal while removing dvvC and RPU from decoder
+input. It neither changes the source file nor authorizes software decoding.
+Profile 5, Profile 7 FEL, live, DRM and AirPlay have no such fallback.
+
 On macOS 14 and later, managed H.264 and HEVC playback with audio uses
 the native surface's timed video queue for seekable files and progressive
 HTTP VOD with known duration. Live streams, bounded plans and dual-layer
-FEL playback retain their existing scheduling paths.
+FEL playback retain their existing scheduling paths. After a stall the timed
+queue skips only superseded pictures already due on the presentation clock.
+The older macOS path prefers the output-node timestamp mapped to the player
+timeline to account for audio render-ahead during rate changes.
+Both managed VOD and live playback on macOS run the mixer at the decoded
+PCM rate. The output unit converts to the device rate and channel layout,
+keeping a 48 kHz stream on a 44.1 kHz device from accumulating clock drift.
+This leaves system audio settings and AVPlayer timing unchanged.
 
 An experimental Profile 7 path splits single-track BL/EL access units, decodes
 both layers at 10-bit precision, pairs frames by timestamp, and reconstructs FEL

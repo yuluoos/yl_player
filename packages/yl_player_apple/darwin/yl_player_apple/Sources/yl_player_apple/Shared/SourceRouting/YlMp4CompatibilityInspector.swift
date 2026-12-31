@@ -38,7 +38,24 @@ enum YlMp4CompatibilityInspector {
       defer { media.close() }
       try token.throwIfCancelled()
       guard let context = media.context else { return false }
-      return ylf_mp4_requires_fallback(context)
+      if ylf_mp4_requires_fallback(context) { return true }
+      #if os(macOS)
+      // Headerless hvc1 normally stays on AVPlayer. Inspect the selected track
+      // on the existing handle, without opening a second network connection.
+      if !source.isLive, !source.airPlay, source.drm == nil,
+         UserDefaults.standard.bool(forKey: YlHDRVideoPolicy.baseLayerPreference) {
+        for index in 0..<media.info.stream_count {
+          var stream = YLFStreamInfo()
+          guard ylf_copy_stream_info(context, index, &stream) == 0,
+                Int(stream.kind) == YLFStreamVideo else { continue }
+          guard Int(stream.codec) == YLFCodecHEVC, ylf_stream_dolby_vision_profile(context, stream.index) == 8,
+                let format = try? YlVideoToolboxDecoder.makeFormatDescription(context: context,
+                  streamIndex: stream.index) else { return false }
+          return YlHDRVideoPolicy.compatibleBaseLayer(format) != nil
+        }
+      }
+      #endif
+      return false
     } catch {
       try token.throwIfCancelled()
       return false

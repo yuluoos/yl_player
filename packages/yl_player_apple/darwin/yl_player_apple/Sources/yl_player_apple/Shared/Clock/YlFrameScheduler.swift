@@ -217,7 +217,7 @@ final class YlFrameScheduler {
     return true
   }
 
-  func nextFrame(upTo positionUs: Int64, generation: UInt64, willDequeue: () -> Void = {}) -> YlFrameEnvelope? {
+  func nextFrame(upTo positionUs: Int64, catchUpTo currentUs: Int64? = nil, generation: UInt64, willDequeue: () -> Void = {}) -> YlFrameEnvelope? {
     lock.lock()
     guard !disposed, activeGeneration == nil || activeGeneration == generation else {
       lock.unlock(); return nil
@@ -232,11 +232,13 @@ final class YlFrameScheduler {
     }
     // Transfer pending ownership before EOF can observe the scheduler as empty.
     willDequeue()
+    let retired = currentUs.map { discardSupersededFrames(at: min(positionUs, $0)) }
     let selected = frames.removeFirst()
     lastSubmittedPTS = selected.ptsUs
     lock.broadcast()
     lock.unlock()
     withExtendedLifetime(stale) {}
+    withExtendedLifetime(retired) {}
     return selected
   }
 
@@ -260,14 +262,7 @@ final class YlFrameScheduler {
       return nil
     }
 
-    let dueCount = frames.prefix { $0.ptsUs <= positionUs }.count
-    let catchUpDropCount = max(0, dueCount - 1)
-    let droppedDueFrames = Array(frames.prefix(catchUpDropCount))
-    if catchUpDropCount > 0 {
-      recordDrop(.catchUp, first: frames[0], lastPTS: frames[catchUpDropCount - 1].ptsUs,
-        count: catchUpDropCount, positionUs: positionUs, selectedPTS: frames[catchUpDropCount].ptsUs)
-      frames.removeFirst(catchUpDropCount)
-    }
+    let droppedDueFrames = discardSupersededFrames(at: positionUs)
     let selectedFrame = frames.removeFirst()
     lastPresentedPTS = selectedFrame.ptsUs
     recordTick(positionUs: positionUs)
@@ -276,6 +271,20 @@ final class YlFrameScheduler {
     withExtendedLifetime(staleFrames) {}
     withExtendedLifetime(droppedDueFrames) {}
     return selectedFrame
+  }
+
+  // Hold dropped payloads until after unlocking. The submission horizon may
+  // include future pictures, but only the presentation clock can retire one.
+  private func discardSupersededFrames(at positionUs: Int64) -> [YlFrameEnvelope] {
+    let dueCount = frames.prefix { $0.ptsUs <= positionUs }.count
+    let catchUpDropCount = max(0, dueCount - 1)
+    let droppedDueFrames = Array(frames.prefix(catchUpDropCount))
+    if catchUpDropCount > 0 {
+      recordDrop(.catchUp, first: frames[0], lastPTS: frames[catchUpDropCount - 1].ptsUs,
+        count: catchUpDropCount, positionUs: positionUs, selectedPTS: frames[catchUpDropCount].ptsUs)
+      frames.removeFirst(catchUpDropCount)
+    }
+    return droppedDueFrames
   }
 
   func flush(generation: UInt64) {

@@ -1,0 +1,35 @@
+Native clock and synthetic stall
+stall [120000, 160000] dropped 2 heldRejected 1
+eof [120000, 160000, 200000]
+audio 1.0 n 200 lastSample 117625 regress 0 observedAgeUs 7 208 nodeLeadUs 25538
+audio 1.5 n 200 lastSample 293616 regress 0 observedAgeUs 9 131 nodeLeadUs 34037
+audio 1.0 n 200 lastSample 412701 regress 0 observedAgeUs 9 52 nodeLeadUs 25572
+
+Hardware requirement and unrestricted VideoToolbox
+HEVC hardware false
+hardwareRequired 81 true -12906
+81 HDR hardware unknown sent 240 frames 240 10bit 240 RPU 0 errors 0 firstErr 0 inputPTS 240 matchedPTS 240 elapsed 1.3763731290000578
+hardwareRequired 81 false -12906
+81 DV hardware unknown sent 240 frames 240 10bit 240 RPU 0 errors 0 firstErr 0 inputPTS 240 matchedPTS 240 elapsed 1.3739768049999839
+hardwareRequired 84 true -12906
+84 HDR hardware unknown sent 240 frames 240 10bit 240 RPU 0 errors 0 firstErr 0 inputPTS 240 matchedPTS 240 elapsed 1.3959517359999154
+hardwareRequired 84 false -12906
+84 DV hardware unknown sent 240 frames 240 10bit 240 RPU 0 errors 0 firstErr 0 inputPTS 240 matchedPTS 240 elapsed 1.3997561839996706
+
+60 s per profile with endpoint backpressure
+clock end 60008219 lastPTS 59958333 accepted 1437 drop 1 refused 2 resumeDelta -37988 deltaMinMax -37988 49993 regress 0
+81 HDR hardware unknown sent 1440 frames 1440 10bit 1440 RPU 0 errors 0 firstErr 0 inputPTS 1440 matchedPTS 1440 elapsed 60.199177117999625
+clock end 60008696 lastPTS 59958333 accepted 1438 drop 0 refused 2 resumeDelta -39276 deltaMinMax -39276 49973 regress 0
+84 HDR hardware unknown sent 1440 frames 1440 10bit 1440 RPU 0 errors 0 firstErr 0 inputPTS 1440 matchedPTS 1440 elapsed 60.04913748299987
+
+200 ms worker stall on the same compressed samples
+BEFORE
+clock end 10012526 lastPTS 9958333 accepted 240 drop 0 refused 0 resumeDelta -136126 deltaMinMax -136126 49912 regress 0
+81 HDR hardware unknown sent 240 frames 240 10bit 240 RPU 0 errors 0 firstErr 0 inputPTS 240 matchedPTS 240 elapsed 10.11790421500018
+clock end 10003393 lastPTS 9958333 accepted 240 drop 0 refused 0 resumeDelta -136842 deltaMinMax -136842 49903 regress 0
+84 HDR hardware unknown sent 240 frames 240 10bit 240 RPU 0 errors 0 firstErr 0 inputPTS 240 matchedPTS 240 elapsed 10.087297127000056
+AFTER
+clock end 10003514 lastPTS 9958333 accepted 237 drop 3 refused 0 resumeDelta -11733 deltaMinMax -11733 49849 regress 0
+81 HDR hardware unknown sent 240 frames 240 10bit 240 RPU 0 errors 0 firstErr 0 inputPTS 240 matchedPTS 240 elapsed 10.12952126800019
+clock end 10003337 lastPTS 9958333 accepted 237 drop 3 refused 0 resumeDelta -6890 deltaMinMax -6890 49979 regress 0
+84 HDR hardware unknown sent 240 frames 240 10bit 240 RPU 0 errors 0 firstErr 0 inputPTS 240 matchedPTS 240 elapsed 10.099576660999901

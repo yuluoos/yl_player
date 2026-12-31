@@ -13,6 +13,36 @@ import XCTest
 import YlFFmpegBridge
 
 final class YlMacosAudioTests: XCTestCase {
+  @MainActor
+  func testProfile8MenuRequiresOptInAndSurvivesReinstall() throws {
+    let suite = "test.profile8." + UUID().uuidString
+    let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+    defer { defaults.removePersistentDomain(forName: suite) }
+    let command = YlProfile8PlaybackMenu(defaults: defaults)
+    let menu = NSMenu()
+    command.install(in: menu, title: "HDR")
+    command.install(in: menu, title: "HDR")
+    XCTAssertEqual(menu.numberOfItems, 1)
+    let item = try XCTUnwrap(menu.items.first)
+    XCTAssertEqual(item.state, .off)
+    command.toggle(item)
+    let fresh = NSMenu()
+    command.install(in: fresh, title: "HDR")
+    let other = try XCTUnwrap(fresh.items.first)
+    XCTAssertEqual(other.state, .on)
+    command.toggle(other)
+    XCTAssertFalse(defaults.bool(forKey: YlHDRVideoPolicy.baseLayerPreference))
+  }
+
+  func testLegacyPresentationAvoidsTimePitchRenderAhead() throws {
+    let output = TestAudioOutput(), renderer = try clockRenderer(output)
+    defer { renderer.dispose() }
+    output.renderedAudioTime = .init(sampleTime: 9600, sampleRate: 48000, hostTimeUs: 1_150_000)
+    output.outputClock = .init(sampleTime: 2400, sampleRate: 48000, hostTimeUs: 1_000_000)
+    XCTAssertEqual(renderer.renderedAudioTime(atHostTimeUs: 1_000_000)?.sampleTime, 1_050_000)
+    XCTAssertEqual(renderer.renderedAudioTime(atHostTimeUs: 1_020_000)?.sampleTime, 1_070_000)
+  }
+
   func testLegacyPresentationClockDiscountsRenderAhead() throws {
     let output = TestAudioOutput(), renderer = try clockRenderer(output)
     defer { renderer.dispose() }
@@ -2287,9 +2317,22 @@ final class YlMacosAudioTests: XCTestCase {
       if enabled { renderer.onClockControlBegin = {} }
       try renderer.configure(stream: .init(codec: .dts, sampleRate: 48_000, channelCount: 6,
         magicCookie: Data(), generation: 1))
-      XCTAssertEqual(driver.clockAlignmentRequests, [enabled], "Fallback format must receive the isolated clock policy")
+      XCTAssertEqual(driver.clockAlignmentRequests, [true], "Both legacy/live and timed macOS output must align the mixer")
       XCTAssertEqual(driver.configuredChannels, 2, "DTS keeps its established stereo output policy")
       renderer.dispose()
+
+      let pcmDriver = TestAudioOutput()
+      let pcm = LifetimePCMConverter()
+      let pcmRenderer = YlAudioRenderer(converter: pcm, output: pcmDriver)
+      if enabled { pcmRenderer.onClockControlBegin = {} }
+      defer { pcmRenderer.dispose() }
+      for rate in [48_000.0, 44_100.0] {
+        pcm.format = try XCTUnwrap(AVAudioFormat(standardFormatWithSampleRate: rate, channels: 2))
+        try pcmRenderer.configure(stream: .init(codec: .aac, sampleRate: rate, channelCount: 2,
+          magicCookie: Data(), generation: 1))
+      }
+      XCTAssertEqual(pcmDriver.clockAlignmentRequests, [true, true])
+      XCTAssertEqual(pcmDriver.configuredRates, [48_000, 44_100])
     }
     let engine = AVAudioEngine()
     try autoreleasepool {
@@ -4814,6 +4857,12 @@ final class YlMacosAudioTests: XCTestCase {
     var rate: Float = 1
     var failConfigure = false
     var clockAlignmentRequests: [Bool] = []
+    var configuredRates: [Double] = []
+    func configure(format: AVAudioFormat, aligningClockDomains: Bool) throws {
+      configuredRates.append(format.sampleRate)
+      try configure(sampleRate: format.sampleRate, channelCount: Int(format.channelCount),
+        aligningClockDomains: aligningClockDomains)
+    }
     var configuredChannels = 0
     func configure(sampleRate: Double, channelCount: Int, aligningClockDomains: Bool) throws {
       clockAlignmentRequests.append(aligningClockDomains)
@@ -4821,6 +4870,8 @@ final class YlMacosAudioTests: XCTestCase {
     }
     var clockInvalidation: (() -> Void)?
     func setClockInvalidationHandler(_ handler: (() -> Void)?) { clockInvalidation = handler }
+    var outputClock: YlRenderedAudioTime?
+    var presentationAudioTime: YlRenderedAudioTime? { outputClock ?? renderedAudioTime }
     var rawClock: YlRenderedAudioTime?
     var clockRead: (() -> YlRenderedAudioTime?)?
     var renderedAudioTime: YlRenderedAudioTime? {
