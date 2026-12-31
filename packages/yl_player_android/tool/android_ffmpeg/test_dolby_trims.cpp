@@ -34,28 +34,7 @@ struct Bits {
   void align() { put(0, (8 - used % 8) % 8); }
 };
 
-std::vector<uint8_t> rpu(unsigned length, unsigned target) {
-  Bits b;
-  b.put(2, 6); b.put(18, 11); b.put(1, 4); b.put(0, 4);
-  b.put(1, 1); b.put(0, 1); b.put(0, 2); b.ue(23);
-  b.put(1, 2); b.put(0, 1); b.ue(2); b.ue(2); b.ue(4);
-  b.put(0, 5); b.put(1, 1); b.put(1, 1); b.put(0, 1);
-  b.ue(0); b.ue(0); b.ue(0);
-  for (int i = 0; i < 3; ++i) {
-    b.ue(0); b.put(0, 10); b.put(1023, 10);
-  }
-  b.ue(0); b.ue(0);
-  for (int i = 0; i < 3; ++i) {
-    b.ue(0); b.ue(0); b.put(0, 1);
-    b.ue(0); b.put(0, 23); b.ue(1); b.put(0, 23);
-  }
-  b.ue(0); b.ue(0); b.ue(0);
-  for (int i = 0; i < 509; ++i) b.put(0, 1);  // Placeholder color header
-  b.ue(0); b.align();
-  b.ue(2); b.align();
-  b.ue(2); b.put(254, 8); b.put(2, 16);
-  b.ue(length); b.put(8, 8); b.put(target, 8);
-  for (unsigned i = 1; i < length; ++i) b.put(0, 8);
+std::vector<uint8_t> finish(Bits& b) {
   b.align();
   uint32_t crc = av_crc(av_crc_get_table(AV_CRC_32_IEEE), UINT32_MAX,
                         b.bytes.data(), b.bytes.size());
@@ -74,11 +53,186 @@ std::vector<uint8_t> rpu(unsigned length, unsigned target) {
   return escaped;
 }
 
+std::vector<uint8_t> rpu(unsigned length, unsigned target,
+                         const std::vector<AVDOVIDmLevel10>& displays = {},
+                         unsigned targetLength = 5) {
+  Bits b;
+  b.put(2, 6); b.put(18, 11); b.put(1, 4); b.put(0, 4);
+  b.put(1, 1); b.put(0, 1); b.put(0, 2); b.ue(23);
+  b.put(1, 2); b.put(0, 1); b.ue(2); b.ue(2); b.ue(4);
+  b.put(0, 5); b.put(1, 1); b.put(1, 1); b.put(0, 1);
+  b.ue(0); b.ue(0); b.ue(0);
+  for (int i = 0; i < 3; ++i) {
+    b.ue(0); b.put(0, 10); b.put(1023, 10);
+  }
+  b.ue(0); b.ue(0);
+  for (int i = 0; i < 3; ++i) {
+    b.ue(0); b.ue(0); b.put(0, 1);
+    b.ue(0); b.put(0, 23); b.ue(1); b.put(0, 23);
+  }
+  b.ue(0); b.ue(0); b.ue(0);
+  for (int i = 0; i < 509; ++i) b.put(0, 1);  // Placeholder color header
+  b.ue(0); b.align();
+  b.ue(2 + displays.size()); b.align();
+  b.ue(2); b.put(254, 8); b.put(2, 16);
+  b.ue(length); b.put(8, 8); b.put(target, 8);
+  for (unsigned i = 1; i < length; ++i) b.put(0, 8);
+  for (const auto& d : displays) {
+    b.ue(targetLength); b.put(10, 8); b.put(d.target_display_index, 8);
+    b.put(d.target_max_pq, 12); b.put(d.target_min_pq, 12); b.put(d.target_primary_index, 8);
+    const auto& p = d.target_display_primaries;
+    if (targetLength == 21) {
+      for (const auto& point : {p.prim.r, p.prim.g, p.prim.b, p.wp}) {
+        b.put(point.x.num, 16); b.put(point.y.num, 16);
+      }
+    } else {
+      for (unsigned i = 5; i < targetLength; ++i) b.put(0, 8);
+    }
+  }
+  return finish(b);
+}
+
 void attach(AVFrame* frame, const std::vector<uint8_t>& bytes) {
   av_frame_remove_side_data(frame, AV_FRAME_DATA_DOVI_RPU_BUFFER);
   auto* side = av_frame_new_side_data(frame, AV_FRAME_DATA_DOVI_RPU_BUFFER, bytes.size());
   assert(side);
   std::memcpy(side->data, bytes.data(), bytes.size());
+}
+
+void testInheritedTargets(AVFrame* frame, AVDOVIMetadata* meta) {
+  auto& version = *av_dovi_get_ext(meta, 0);
+  version.level = 254;
+  version.l254 = {0, 2};
+  auto& target = *av_dovi_get_ext(meta, 1);
+  target.level = 10;
+  target.l10 = {3, 3079, 7, 0, {}};
+  auto& dynamic = *av_dovi_get_ext(meta, 2);
+  dynamic.level = 1;
+  dynamic.l1 = {1, 3078, 1200};
+  meta->num_ext_blocks = 3;
+
+  Bits b;
+  b.put(2, 6); b.put(18, 11); b.put(1, 4); b.put(0, 4);
+  b.put(1, 1); b.put(0, 1); b.put(0, 2); b.ue(23);
+  b.put(1, 2); b.put(0, 1); b.ue(2); b.ue(2); b.ue(4);
+  b.put(0, 1); b.put(1, 3); b.put(0, 1); b.put(7, 3);  // compressed, previous mapping
+  b.ue(0); b.ue(0); b.ue(0); b.ue(0);
+  b.ue(1); b.align();
+  b.ue(5); b.put(1, 8); b.put(1, 12); b.put(3078, 12); b.put(1200, 12); b.put(0, 4);
+  Bits onlyL1 = b;
+  attach(frame, finish(onlyL1));
+  const auto inherited = FrameTrims::fromFrame(*frame);
+  assert(inherited.status() == TrimStatus::kTargetsOnly);
+  const auto d = inherited.displayTarget(3);
+  assert(d && d->inherited && !inherited.matchDisplay(d->profile));
+  // Even if the decoder omits the illegal static update, reject on raw data.
+  b.ue(1); b.align();
+  b.ue(5); b.put(10, 8); b.put(3, 8); b.put(3079, 12); b.put(7, 12); b.put(0, 8);
+  attach(frame, finish(b));
+  const auto bad = FrameTrims::fromFrame(*frame);
+  assert(bad.status() == TrimStatus::kInvalid && !bad.displayTarget(3));
+}
+
+void testTargets(AVFrame* frame, AVDOVIMetadata* meta) {
+  const auto parse = [&] { return FrameTrims::fromFrame(*frame); };
+  auto& version = *av_dovi_get_ext(meta, 0);
+  version.level = 254;
+  version.l254 = {0, 2};
+  auto& trim = *av_dovi_get_ext(meta, 1);
+  trim.level = 8;
+  trim.l8.target_display_index = 3;
+  auto& first = *av_dovi_get_ext(meta, 2);
+  first.level = 10;
+  auto& a = first.l10;
+  a = {3, 3079, 7, 0, {}};
+  meta->num_ext_blocks = 3;
+  assert(parse().status() == TrimStatus::kMissingMetadata);
+  for (unsigned primary = 0; primary < 6; ++primary) {
+    a.target_primary_index = primary;
+    attach(frame, rpu(10, 3, {a}));
+    const auto one = parse();
+    const auto target = one.displayTarget(3);
+    assert(target && !target->inherited && one.matchDisplay(target->profile));
+    assert(!one.displayTarget(259) && !one.matchDisplay(target->profile, 259));
+    auto other = target->profile;
+    ++other.minPq;
+    assert(!one.matchDisplay(other, 3));
+    other = target->profile;
+    --other.maxPq;
+    assert(!one.matchDisplay(other, 3));
+    other = target->profile;
+    ++other.xy[7];
+    assert(!one.matchDisplay(other, 3));
+  }
+  a.target_primary_index = 0;
+  auto& second = *av_dovi_get_ext(meta, 3);
+  second = first;
+  auto& b = second.l10;
+  b.target_display_index = 4;
+  meta->num_ext_blocks = 4;
+  attach(frame, rpu(10, 3, {b, a}));
+  const auto ambiguous = parse();
+  const auto profile = ambiguous.displayTarget(3).value().profile;
+  assert(!ambiguous.matchDisplay(profile));
+  assert(ambiguous.matchDisplay(profile, 3) && !ambiguous.matchDisplay(profile, 4));
+  b.target_primary_index = 5;  // Same P3 primaries, different white.
+  attach(frame, rpu(10, 3, {a, b}));
+  const auto separate = parse();
+  assert(separate.matchDisplay(profile) && !separate.matchDisplay(profile, 4));
+  assert(!separate.matchDisplay(separate.displayTarget(4)->profile));
+  const auto rejected = [&](TrimStatus expected) {
+    const auto invalid = parse();
+    assert(invalid.status() == expected && !invalid.l10Count() && !invalid.l8Count());
+    assert(!invalid.matchDisplay(profile, 3));
+  };
+  b.target_display_index = 3;
+  rejected(TrimStatus::kInvalid);
+  meta->num_ext_blocks = 3;
+  rejected(TrimStatus::kInvalid);  // Extra raw target
+  attach(frame, rpu(10, 3, {}));
+  rejected(TrimStatus::kInvalid);  // Missing raw target
+  attach(frame, rpu(10, 3, {a, a}));
+  rejected(TrimStatus::kInvalid);
+  attach(frame, rpu(10, 3, {a}, 6));
+  rejected(TrimStatus::kUnsupported);
+  attach(frame, rpu(10, 3, {a}, 21));
+  rejected(TrimStatus::kInvalid);
+  attach(frame, rpu(10, 3, {a}));
+  ++a.target_min_pq;
+  rejected(TrimStatus::kInvalid);
+  a.target_min_pq = 3079;
+  rejected(TrimStatus::kInvalid);
+  a.target_min_pq = 7;
+  a.target_max_pq = 4096;
+  rejected(TrimStatus::kInvalid);
+  a.target_max_pq = 3079;
+  a.target_display_index = 1;
+  rejected(TrimStatus::kInvalid);
+  a.target_display_index = 3;
+  a.target_primary_index = 99;
+  rejected(TrimStatus::kUnsupported);
+  a.target_primary_index = 255;
+  auto& p = a.target_display_primaries;
+  auto point = [](int x, int y) { return AVCIExy{{x, 32767}, {y, 32767}}; };
+  p.prim = {point(20000, 10000), point(9000, 18000), point(4000, 2000)};
+  p.wp = point(10248, 10747);
+  attach(frame, rpu(10, 3, {a}, 21));
+  const auto custom = parse();
+  assert(custom.displayTarget(3) && custom.matchDisplay(custom.displayTarget(3)->profile));
+  assert(!custom.matchDisplay(profile));
+  ++p.wp.x.num;
+  rejected(TrimStatus::kInvalid);  // Same index, different wire coordinate
+  p.wp = point(31000, 50);
+  rejected(TrimStatus::kUnsupported);
+  p.wp = point(10248, 10747);
+  p.prim.g = p.prim.r;
+  rejected(TrimStatus::kUnsupported);
+  p.prim.g = point(-1, 18000);
+  rejected(TrimStatus::kUnsupported);
+  p.prim.g = point(9000, 18000);
+  p.prim.g.x.den = 0;
+  rejected(TrimStatus::kUnsupported);
+  assert(ambiguous.matchDisplay(profile, 3));  // Snapshot survives reuse.
 }
 }  // namespace
 
@@ -95,6 +249,14 @@ int main(int argc, char** argv) {
   std::memcpy(side->data, allocated, size);
   av_free(allocated);
   auto* meta = reinterpret_cast<AVDOVIMetadata*>(side->data);
+  if (argc == 2 && (std::string_view(argv[1]) == "--targets" ||
+                    std::string_view(argv[1]) == "--inherited-targets")) {
+    if (std::string_view(argv[1]) == "--targets") testTargets(frame, meta);
+    else testInheritedTargets(frame, meta);
+    av_frame_free(&frame);
+    std::puts("Dolby L10 target checks passed");
+    return 0;
+  }
   if (argc == 1) assert(read().status() == TrimStatus::kAbsent && read().pts() == 42);
 
   auto& a = *av_dovi_get_ext(meta, 0);

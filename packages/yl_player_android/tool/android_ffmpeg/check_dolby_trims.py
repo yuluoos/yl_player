@@ -95,10 +95,11 @@ def round_trip(unit, rows):
     return len(lines)
 
 
-def synthetic(work, flags):
+def synthetic(work, flags, transform=None):
     raw = CM4 / 'raw-rpus.bin.gz'
     verify(raw, json.loads((CM4 / 'manifest.json').read_text())[raw.name])
-    (work / 'sample.rpus').write_bytes(gzip.decompress(raw.read_bytes()))
+    records = gzip.decompress(raw.read_bytes())
+    (work / 'sample.rpus').write_bytes(transform(records) if transform else records)
     run('cc', '-std=c11', '-O2', ROOT / 'tool/dolby_reference/probes/mux_rpu_fixture.c',
         *flags, '-o', work / 'mux')
     run('ffmpeg', '-v', 'error', '-nostdin', '-f', 'lavfi', '-i', 'testsrc2=size=64x48:rate=6',

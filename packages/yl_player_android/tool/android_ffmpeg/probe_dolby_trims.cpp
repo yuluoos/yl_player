@@ -3,6 +3,7 @@
 
 #include <cstdio>
 #include <cstdlib>
+#include <string_view>
 #include <vector>
 
 extern "C" {
@@ -32,9 +33,35 @@ static void emit(int64_t pts, unsigned level, unsigned key, const TrimControls& 
   std::puts("");
 }
 
-static void inspect(const AVFrame& frame, const AVCodecParameters& par, bool sol) {
+static void inspectTarget(const FrameTrims& trims) {
+  check(trims.l10Count() <= 1, "Unexpected target count in fixture");
+  std::printf("%lld", static_cast<long long>(trims.pts()));
+  if (!trims.l10Count()) {
+    check(trims.status() == TrimStatus::kAbsent || trims.status() == TrimStatus::kReady,
+          "Target parse failed");
+    std::puts(" absent");
+    return;
+  }
+  const auto t = trims.displayTarget(3);
+  check(t.has_value(), "Wrong target index");
+  const auto match = trims.matchDisplay(t->profile);
+  check(!match || match->target.index == t->index, "Mismatched display");
+  std::printf(" %u %u %u %u %d", t->index, t->profile.minPq, t->profile.maxPq,
+              t->primaryIndex, int(t->inherited));
+  for (int code : t->profile.xy) std::printf(" %d", code);
+  if (match) {
+    check(match->controls.clip.has_value(), "Expected index 3 clip control");
+    std::printf(" %d\n", int(*match->controls.clip * 2048 + 2048));
+  } else {
+    check(trims.status() == TrimStatus::kTargetsOnly, "Missing matched trim");
+    std::puts(" none");
+  }
+}
+
+static void inspect(const AVFrame& frame, const AVCodecParameters& par, bool sol, bool targets) {
   const auto trims = FrameTrims::fromFrame(frame);
-  if (trims.status() == TrimStatus::kAbsent) {
+  if (targets) return inspectTarget(trims);
+  if (trims.status() == TrimStatus::kAbsent || trims.status() == TrimStatus::kTargetsOnly) {
     check(!trims.l2Count() && !trims.l8Count(), "Stale trim");
     std::printf("%lld absent\n", static_cast<long long>(frame.pts));
     return;
@@ -71,7 +98,8 @@ static void inspect(const AVFrame& frame, const AVCodecParameters& par, bool sol
 }
 
 int main(int argc, char** argv) {
-  check(argc == 2, "Expected one MP4 file");
+  const bool targets = argc == 3 && std::string_view(argv[2]) == "--targets";
+  check(argc == 2 || targets, "Expected one MP4 file [--targets]");
   AVFormatContext* format = nullptr;
   AVDictionary* options = nullptr;
   av_dict_set(&options, "protocol_whitelist", "file", 0);
@@ -102,7 +130,7 @@ int main(int argc, char** argv) {
       const int ret = avcodec_receive_frame(ctx, frame);
       if (ret == AVERROR(EAGAIN) && !eof) break;
       check(ret == 0, "Bad frame or unexpected EOF");
-      inspect(*frame, par, sol);
+      inspect(*frame, par, sol, targets);
       av_frame_unref(frame);
       ++count;
     }

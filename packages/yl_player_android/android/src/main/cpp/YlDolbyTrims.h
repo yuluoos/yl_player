@@ -1,6 +1,7 @@
 #pragma once
 
 #include "YlDolbyReconstruction.h"
+#include "YlDolbyTargets.h"
 
 #include <optional>
 
@@ -32,7 +33,12 @@ struct TrimControls {
   }
 };
 
-enum class TrimStatus { kReady, kAbsent, kMissingMetadata, kUnsupported, kInvalid };
+enum class TrimStatus { kReady, kAbsent, kMissingMetadata, kUnsupported, kInvalid, kTargetsOnly };
+
+struct DisplayMatch {
+  DisplayTarget target;
+  TrimControls controls;
+};
 
 namespace detail {
 
@@ -106,7 +112,7 @@ class TrimRpu {
     return TrimStatus::kReady;
   }
 
-  TrimStatus lengths(L8Block* entries, unsigned count) {
+  TrimStatus verify(L8Block* entries, unsigned count, DisplayTarget* targets, unsigned numTargets) {
     // Follow FFmpeg dovi_rpudec.c through the header, mapping and DM header.
     if (read(6) != 2 || read(11) != 18 || read(4) > 1 || read(4) != 0 ||
         !read(1) || read(1) || read(2) != 0) return TrimStatus::kUnsupported;
@@ -123,14 +129,35 @@ class TrimRpu {
     if (id > 15 || ue() != id) return TrimStatus::kInvalid;
     ue();  // scene refresh
     if (!compression) skip(9 * 16 + 3 * 32 + 9 * 16 + 3 * 16 + 32 + 5 + 3 * 2 + 2 * 12 + 10);
-    unsigned found = 0;
+    unsigned found = 0, seenTargets = 0;
     for (int group = 1; group <= 2; ++group) {
+      // Compressed frames may inherit L10 without transmitting a second
+      // extension group. Only byte alignment can remain after the first.
+      if (group == 2 && compression && end_ - pos_ < 8) break;
       const unsigned blocks = ue();
       if (!ok_ || blocks > AV_DOVI_MAX_EXT_BLOCKS || !align()) return TrimStatus::kInvalid;
       for (unsigned i = 0; i < blocks; ++i) {
         const unsigned length = ue();
         const unsigned level = read(8);
         if (!ok_ || !length || length > (end_ - pos_) / 8) return TrimStatus::kInvalid;
+        if (level == 10) {
+          if (group != 2 || compression) return TrimStatus::kInvalid;
+          if (length != 5 && length != 21) return TrimStatus::kUnsupported;
+          const unsigned index = read(8);
+          unsigned j = 0;
+          while (j < numTargets && targets[j].index != index) ++j;
+          if (j == numTargets || (seenTargets & (1u << j))) return TrimStatus::kInvalid;
+          const auto& t = targets[j];
+          if (read(12) != t.profile.maxPq || read(12) != t.profile.minPq ||
+              read(8) != t.primaryIndex || (length == 21) != (t.primaryIndex == 255))
+            return TrimStatus::kInvalid;
+          if (length == 21) {
+            for (int code : t.profile.xy)
+              if (read(16) != unsigned(code)) return TrimStatus::kInvalid;
+          }
+          seenTargets |= 1u << j;
+          continue;
+        }
         if (level != 8) {
           skip(length * 8);
           continue;
@@ -147,7 +174,12 @@ class TrimRpu {
         ++found;
       }
     }
-    return found == count && align() && pos_ == end_ ? TrimStatus::kReady : TrimStatus::kInvalid;
+    if (found != count || !align() || pos_ != end_) return TrimStatus::kInvalid;
+    // Full records replace the entire static set. Compressed records carry
+    // no L10 on the wire. Use the decoder's snapshot, never the previous PTS.
+    if (!compression && seenTargets != (1u << numTargets) - 1) return TrimStatus::kInvalid;
+    for (unsigned j = 0; j < numTargets; ++j) targets[j].inherited = compression != 0;
+    return TrimStatus::kReady;
   }
 
  private:
@@ -241,8 +273,12 @@ class FrameTrims {
   static FrameTrims fromFrame(const AVFrame& frame) {
     FrameTrims result;
     const TrimStatus status = result.parse(frame);
-    if (status != TrimStatus::kReady) result = FrameTrims{};
-    if (status == TrimStatus::kReady || status == TrimStatus::kAbsent) result.pts_ = frame.pts;
+    if (status == TrimStatus::kReady || status == TrimStatus::kTargetsOnly ||
+        status == TrimStatus::kAbsent) {
+      result.pts_ = frame.pts;
+    } else {
+      result = FrameTrims{};
+    }
     result.status_ = status;
     return result;
   }
@@ -251,6 +287,30 @@ class FrameTrims {
   int64_t pts() const { return pts_; }
   unsigned l2Count() const { return numL2_; }
   unsigned l8Count() const { return numL8_; }
+  unsigned l10Count() const { return numL10_; }
+
+  std::optional<DisplayTarget> displayTarget(unsigned index) const {
+    for (unsigned i = 0; i < numL10_; ++i)
+      if (targets_[i].index == index) return targets_[i];
+    return std::nullopt;
+  }
+
+  // An unqualified profile must identify exactly one L10. Identical displays
+  // can have different creative trims. Never break a tie by block order.
+  std::optional<DisplayMatch> matchDisplay(const DisplayProfile& profile,
+                                           std::optional<unsigned> index = std::nullopt) const {
+    const DisplayTarget* selected = nullptr;
+    for (unsigned i = 0; i < numL10_; ++i) {
+      const auto& t = targets_[i];
+      if ((index && *index != t.index) || !(profile == t.profile)) continue;
+      if (selected) return std::nullopt;
+      selected = &t;
+    }
+    if (!selected) return std::nullopt;
+    const auto controls = forDisplayIndex(selected->index);
+    if (!controls) return std::nullopt;
+    return DisplayMatch{*selected, *controls};
+  }
 
   std::optional<TrimControls> forTargetMaxPq(unsigned pq) const {
     for (unsigned i = 0; i < numL2_; ++i)
@@ -267,9 +327,10 @@ class FrameTrims {
  private:
   TrimStatus status_ = TrimStatus::kAbsent;
   int64_t pts_ = AV_NOPTS_VALUE;
-  unsigned numL2_ = 0, numL8_ = 0;
+  unsigned numL2_ = 0, numL8_ = 0, numL10_ = 0;
   std::array<AVDOVIDmLevel2, 8> l2_{};
   std::array<detail::L8Block, 5> l8_{};
+  std::array<DisplayTarget, 4> targets_{};
 
   TrimStatus parse(const AVFrame& frame) {
     if (frame.pts == AV_NOPTS_VALUE || frame.decode_error_flags ||
@@ -296,25 +357,38 @@ class FrameTrims {
               forDisplayIndex(dm.l8.target_display_index)) return TrimStatus::kInvalid;
           l8_[numL8_++].codes = dm.l8;
           break;
+        case 10: {
+          const auto& b = dm.l10;
+          if (numL10_ == targets_.size() || displayTarget(b.target_display_index) ||
+              detail::presetDisplay(b.target_display_index) ||
+              b.target_min_pq >= b.target_max_pq || b.target_max_pq > 4095)
+            return TrimStatus::kInvalid;
+          const auto xy = detail::targetCoordinates(b);
+          if (!xy) return TrimStatus::kUnsupported;
+          DisplayProfile profile{b.target_min_pq, b.target_max_pq, *xy};
+          if (!profile.usable()) return TrimStatus::kUnsupported;
+          targets_[numL10_++] = {b.target_display_index, b.target_primary_index, profile, false};
+          break;
+        }
         case 254:
           if (cm4) return TrimStatus::kInvalid;
           cm4 = true;
           break;
-        case 1: case 3: case 4: case 5: case 6: case 9: case 10: case 11: case 255:
+        case 1: case 3: case 4: case 5: case 6: case 9: case 11: case 255:
           break;  // Other known blocks stay on the original AVFrame.
         default:
           return TrimStatus::kUnsupported;
       }
     }
-    if (!numL2_ && !numL8_) return TrimStatus::kAbsent;
-    if (numL8_) {
+    if (numL8_ || numL10_) {
       if (!cm4) return TrimStatus::kInvalid;
       detail::TrimRpu rpu;
       auto status = rpu.load(av_frame_get_side_data(&frame, AV_FRAME_DATA_DOVI_RPU_BUFFER));
       if (status != TrimStatus::kReady) return status;
-      status = rpu.lengths(l8_.data(), numL8_);
+      status = rpu.verify(l8_.data(), numL8_, targets_.data(), numL10_);
       if (status != TrimStatus::kReady) return status;
     }
+    if (!numL2_ && !numL8_) return numL10_ ? TrimStatus::kTargetsOnly : TrimStatus::kAbsent;
     return TrimStatus::kReady;
   }
 };
