@@ -411,9 +411,14 @@ timeline can require both the video and alternate audio playlists.
 During the first read window the loader can retry a transient failure
 before any body bytes arrive, even after HTTP 200. This applies only
 to a recognized same-origin video pair and declared audio playlists
-on direct VOD with a known minimum video bitrate. A redirect, stripped
-credentials or any partial body excludes this retry. Concurrent readers
-of the same playlist still share a request and its retry budget.
+on direct VOD with a known minimum video bitrate. A truncated 200 can
+also retry if it starts with `#EXTM3U`, ends before its declared length
+and has no content encoding or range. The loader discards the entire
+unpublished body before requesting the playlist again and counts both
+attempts toward network traffic. A redirect, stripped credentials or
+bytes already delivered to the player exclude this recovery. Concurrent
+readers share the original retry budget. This behavior does not depend
+on the optional playback buffer.
 
 Pending seeks, custom request headers, DRM, AirPlay, live streams and
 DASH are excluded. Memory pressure releases the stored item. The player
@@ -457,6 +462,50 @@ the network byte counter or supply a bandwidth observation.
   Expiry, eviction or cancellation releases them. Nothing is written to
   disk. There is no corresponding replay of audio, other renditions,
   retries or partial responses.
+
+### Optional in-memory HLS playback buffer on iOS
+
+By default the player discards completed `no-store` media after delivery.
+For an origin you control, you can separately authorize holding unplayed
+audio and video in memory for **one automatic playback operation**. Add
+the exact origin to the app's `Info.plist` and to
+`YLPlayerImmutableHLSVideoOrigins` below. Alternate audio also requires
+`YLPlayerImmutableHLSAudioOrigins`. The scheme, host and port must match.
+
+```xml
+<key>YLPlayerHLSPlaybackBufferOrigins</key>
+<array>
+  <string>https://vod.example.com</string>
+</array>
+```
+
+Enable this only if the content owner permits this use and the app makes
+the behavior clear to its users. Leave the key absent for sensitive media,
+mutable URLs, or contracts that require immediate disposal of delivered
+bytes. The HTTP cache still rejects `no-store`. This option treats the
+unplayed part of a movie as application playback state during recovery.
+See [HTTP cache rules](https://www.rfc-editor.org/rfc/rfc9111.html#section-5.2.2.5)
+and [application use of retrieved data](https://www.rfc-editor.org/rfc/rfc9111.html#section-6).
+
+- This applies to the automatic direct VOD path with alternate audio and
+  the two-rendition ladder, above 1× through 1.5×. It requires a managed
+  buffer budget, no custom request headers or credentials and the existing
+  immutable prefix checks. Only uninterrupted full 200 responses with
+  `Cache-Control: no-store` alone qualify. The VOD playlist must end,
+  use unique same-origin whole `.m4s` segments and declare their durations.
+  Keys, byte ranges, redirects and ambiguous metadata disable the handoff.
+- When iOS replaces an item after a long background pause, the player
+  keeps only unplayed segments inside the continuous loaded interval.
+  The replacement must confirm the same track, playlist URL, segment URL
+  and media interval within its first read timeout. During a foreground
+  interruption, only a rollback behind a later pending high-video prefix
+  can use an earlier unplayed high segment. Ordinary reads cannot replay it.
+  Each handoff is single-use and adds no upstream bytes or bandwidth sample.
+- The buffer shares existing reservations for at most 16 high video
+  segments of 128 KiB and 24 audio segments of 16 KiB (2.375 MiB of
+  payload in total). Entries expire after 120 seconds. Playback progress
+  releases played media. A seek, speed or track change, playback completion
+  or cancellation clears it. No disk storage or sharing across loads.
 
 ## iOS HLS video recovery on immutable origins
 
@@ -576,8 +625,8 @@ While rebuilding the slower opening batch after a long pause, the proxy
 can also stream the validated response before the item has accumulated
 that reserve. This exception lasts at most one read timeout after return.
 An identical reader can join the same live transfer. Both use the
-existing video reservation. A completed body marked `no-store` is
-never held for a future request.
+existing video reservation. This retry path never retains a completed
+`no-store` response. The separate playback buffer above is opt-in.
 
 ## iOS HLS alternate audio retries
 

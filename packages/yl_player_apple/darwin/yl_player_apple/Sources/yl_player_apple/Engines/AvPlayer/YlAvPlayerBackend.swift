@@ -46,10 +46,12 @@ enum YlAvPlayerStatePolicy {
   }
 
   #if os(iOS)
-  static func coversRecoveryWindow(rate: Float, position: Double, ranges: [(Double, Double)]) -> Bool {
-    guard rate > 1, rate <= 1.5 else { return false }
+  static func recoveryReserve(rate: Float, position: Double, ranges: [(Double, Double)])
+    -> (ahead: Double, pausePrefetch: Bool)? {
+    guard rate > 1, rate <= 1.5 else { return nil }
     let ahead = YlDashAutoRecoveryPolicy.contiguousAhead(position: position, ranges: ranges)
-    return ahead >= YlHlsMediaProxy.videoRecoveryWindow * Double(rate)
+    guard ahead > 0 else { return nil }
+    return (ahead, ahead >= YlHlsMediaProxy.videoRecoveryWindow * Double(rate))
   }
 
   // A pause can outlast the network loss timer. Leave space for the
@@ -830,6 +832,7 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
       vodPauseCheck = nil
       vodRestartPosition = nil
       vodRefillObservation = nil
+      hlsResourceLoader?.discardPlaybackBuffer()
       hlsResourceLoader?.setHighPrefetchPaused(false)
       resumedHighStart = nil
       fallbackRefill = .init()
@@ -936,6 +939,9 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
       throw NativePlayerError(category: "source", code: "playback.speed_invalid",
         message: "Playback speed must be between 0.25 and 4.0.")
     }
+    #if os(iOS)
+    if speed != desiredRate { hlsResourceLoader?.discardPlaybackBuffer() }
+    #endif
     desiredRate = speed
     if let item = player.currentItem { updateForwardBuffer(item) }
     if player.rate != 0 { player.rate = speed }
@@ -1139,13 +1145,17 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
     guard effectiveConfiguration.bufferMode == "automatic",
           effectiveConfiguration.maxBufferBytes == nil,
           automaticHighVideo(size: item.presentationSize),
-          let loader = hlsResourceLoader, loader.openingVideoSize == nil,
-          YlAvPlayerStatePolicy.coversRecoveryWindow(rate: desiredRate,
-            position: item.currentTime().seconds, ranges: item.loadedTimeRanges.map {
-              ($0.timeRangeValue.start.seconds, CMTimeRangeGetEnd($0.timeRangeValue).seconds)
-            }) else { return false }
-    loader.setHighPrefetchPaused(true)
-    return true
+          let loader = hlsResourceLoader, loader.openingVideoSize == nil else { return false }
+    let position = item.currentTime().seconds
+    guard let reserve = YlAvPlayerStatePolicy.recoveryReserve(rate: desiredRate, position: position,
+      ranges: item.loadedTimeRanges.map {
+        ($0.timeRangeValue.start.seconds, CMTimeRangeGetEnd($0.timeRangeValue).seconds)
+      }) else { return false }
+    // A small reserve still belongs to this playback. Keep it without
+    // stopping the next GET unless there is a full recovery window.
+    loader.freezePlaybackBuffer(position: position, ahead: reserve.ahead)
+    if reserve.pausePrefetch { loader.setHighPrefetchPaused(true) }
+    return reserve.pausePrefetch
   }
 
   // After a read timeout AVPlayer can backtrack through several seconds
@@ -1462,6 +1472,7 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
             !player.isExternalPlaybackActive && lastActiveRefill.map { (0..<1).contains(now - $0) } == true
           let trackFallback = checkAhead && automaticAudio && configuration.positionEventIntervalMs <= 250 &&
             hlsResourceLoader?.isDirectVod == true && hlsResourceLoader?.openingVideoSize == nil
+          if trackFallback { hlsResourceLoader?.notePlayback(position: item.currentTime().seconds) }
           let lowSize = trackFallback ? hlsResourceLoader?.fallbackVideoSize : nil
           let upgrading = !displayingHigh && fallbackRefill.sawHigh && lowSize == item.presentationSize &&
             hlsResourceLoader?.refillingUpgrade(at: now) == true
@@ -1706,6 +1717,9 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
     ) { [weak self] _ in
       guard self?.isCurrent(item, generation: generation) == true else { return }
       self?.stallWatchdog.cancel()
+      #if os(iOS)
+      self?.hlsResourceLoader?.discardPlaybackBuffer()
+      #endif
       self?.status = "completed"
       self?.emitState()
     }
@@ -2349,6 +2363,9 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
         message: "The requested audio track is unavailable."
       )
     }
+    #if os(iOS)
+    if selectedAudioTrackId != trackId { hlsResourceLoader?.discardPlaybackBuffer() }
+    #endif
     selectedAudioTrackId = trackId
     guard let item = player.currentItem,
           let group = audioGroup
@@ -2366,6 +2383,9 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
     _ = try YlFallbackQualityConstraint(validating: constraint)
     if let source = lastSource, YlSourceRouter.route(source) == .dashHls,
        constraint != qualityConstraint { throw YlAppleVideoConstraints.reloadRequired }
+    #if os(iOS)
+    if constraint != qualityConstraint { hlsResourceLoader?.discardPlaybackBuffer() }
+    #endif
     qualityConstraint = constraint
     guard let item = player.currentItem else { return }
     applyQualityConstraint(constraint, to: item)

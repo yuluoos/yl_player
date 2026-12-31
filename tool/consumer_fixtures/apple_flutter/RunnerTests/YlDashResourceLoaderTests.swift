@@ -563,10 +563,52 @@ final class YlDashResourceLoaderTests: XCTestCase {
         XCTAssertFalse(reader.received.isEmpty)
       }
     }
+
+    // Both child playlists can lose a published HTTP 200 in the middle
+    // of the body on return. No manifest bytes have reached the player.
+    for path in ["/low", "/audio"] {
+      let scope = try YlManagedBufferLedger(maxBytes: 1024 * 1024).makeScope(maxBytes: nil)
+      let partial = Data(("#EXTM3U\n#old-attempt\n#" + String(repeating: "x", count: 4096)).utf8)
+      let valid = Data("#EXTM3U\n#EXTINF:1,\nclip.m4s\n#EXT-X-ENDLIST".utf8)
+      let server = try DashHTTPServer(beforeTruncation: {
+        let end = Date().addingTimeInterval(2)
+        while scope.networkBytesReceived != Int64(partial.count), Date() < end {
+          Thread.sleep(forTimeInterval: 0.005)
+        }
+      })
+      defer { server.close() }
+      server.handler = { [weak server] _ in
+        let first = server?.requests.count == 1
+        return (200, ["Content-Type": "application/vnd.apple.mpegurl",
+                      "Content-Length": String(first ? 8192 : valid.count)], first ? partial : valid)
+      }
+      let loader = try YlHlsResourceLoader(originURL: server.url("/master"), headers: [:],
+        configuration: .init(map: ["maxRetries": 1, "baseRetryDelayMs": 10]), trafficScope: scope, resumeVod: true)
+      defer { loader.cancelAll() }
+      try loader.preflight(cancellationToken: .init(), directMaster: master)
+      _ = loader.prepareVodResume(preferHigh: false, pausedFor: 25)
+      let url = try YlHlsURLCodec.encode(server.url(path), kind: .manifest)
+      let readers = [DashLoadingRequest(url), DashLoadingRequest(url)]
+      for reader in readers {
+        reader.finished = expectation(description: path)
+        XCTAssertTrue(loader.startLoading(reader))
+      }
+      wait(for: readers.compactMap(\.finished), timeout: 4)
+      XCTAssertEqual(server.requests.map(\.path), [path, path])
+      XCTAssertTrue(server.requests.allSatisfy { $0.headers["range"] == nil })
+      XCTAssertEqual(scope.networkBytesReceived, Int64(partial.count + valid.count))
+      for reader in readers {
+        XCTAssertEqual(reader.finishCount, 1)
+        XCTAssertNil(reader.error)
+        let text = String(decoding: reader.received, as: UTF8.self)
+        XCTAssertTrue(text.contains("#EXT-X-ENDLIST"))
+        XCTAssertFalse(text.contains("old-attempt"))
+      }
+    }
     #endif
 
-    // A URLProtocol error can overtake its response callback. Use an actual
-    // short HTTP body to verify that the headerless retry is no longer eligible.
+    // A URLProtocol error can overtake its response callback. A malformed
+    // body cannot authorize a playlist retry, even in the resume window.
     let scope = try YlManagedBufferLedger(maxBytes: 4 * 1024 * 1024).makeScope(maxBytes: nil)
     let body = Data(repeating: 65, count: 16384)
     let server = try DashHTTPServer(beforeTruncation: {
@@ -2024,6 +2066,140 @@ final class YlDashResourceLoaderTests: XCTestCase {
     XCTAssertEqual(scope.ledger.snapshot.currentBytes, 0)
   }
 
+  func testVodPlaybackBufferNeedsMatchingUnplayedMedia() throws {
+    let playlist = URL(string: "https://example.test/high/v.m3u8")!
+    let clip = "https://example.test/high/clip.m4s"
+    let tail = "https://example.test/high/tail.m4s"
+    let manifest = "#EXTM3U\n#EXT-X-PLAYLIST-TYPE:VOD\n#EXTINF:4,\nclip.m4s\n#EXTINF:5,\ntail.m4s\n#EXT-X-ENDLIST"
+    func index(_ text: String) -> [String: YlHlsPlaybackBuffer.Segment] {
+      YlHlsPlaybackBuffer.index(Data(text.utf8), playlist: playlist)
+    }
+    for (from, to) in [("VOD", "EVENT"), ("#EXT-X-ENDLIST", ""), ("4,", "nan,"),
+                       ("#EXTM3U", "#BAD"), ("4,", "4"), ("clip.m4s", "clip.m4s#fragment"),
+                       ("clip.m4s", "tail.m4s"), ("clip.m4s", "https://elsewhere.test/a.m4s"),
+                       ("clip.m4s", "#EXT-X-BYTERANGE:12@0\nclip.m4s"),
+                       ("clip.m4s", "#EXT-X-KEY:METHOD=AES-128\nclip.m4s")] {
+      XCTAssertTrue(index(manifest.replacingOccurrences(of: from, with: to)).isEmpty, to)
+    }
+    for extra in ["Vary", "Set-Cookie", "Pragma", "Age", "Expires", "Transfer-Encoding"] {
+      let response = try XCTUnwrap(HTTPURLResponse(url: playlist, statusCode: 200, httpVersion: "HTTP/1.1",
+        headerFields: ["Cache-Control": "no-store", extra: "1"]))
+      XCTAssertFalse(YlHlsPlaybackBuffer.eligible(response), extra)
+    }
+    let items = index(manifest)
+    XCTAssertEqual(items[tail]?.interval, 4..<9)
+    let scope = try YlManagedBufferLedger(maxBytes: 1024 * 1024).makeScope(maxBytes: nil)
+    let buffer = YlHlsPlaybackBuffer()
+    func prepare() throws {
+      buffer.discard()
+      buffer.install(items, track: .video)
+      buffer.advance(to: 1)
+      for key in [clip, tail] {
+        let ticket = try XCTUnwrap(buffer.ticket(for: key, track: .video))
+        let token = try XCTUnwrap(scope.reserve(category: .networkCache, bytes: 8))
+        buffer.append(.init(ticket: ticket, data: Data(count: 8), type: "video/mp4", reservation: token))
+      }
+    }
+    func take(_ key: String, loss: String? = nil, now: Double = 12) -> Bool {
+      buffer.take(key, track: .video, interruptedHigh: loss, now: now) != nil
+    }
+    try prepare()
+    XCTAssertFalse(take(clip))
+    XCTAssertFalse(take(tail, loss: clip))
+    XCTAssertTrue(take(clip, loss: tail))
+    XCTAssertFalse(take(clip, loss: tail))
+    buffer.advance(to: 9)
+    XCTAssertEqual(scope.ledger.snapshot.currentBytes, 0)
+    try prepare()
+    buffer.freeze(position: 1, ahead: 3)
+    buffer.retire(until: 15, now: 10)
+    XCTAssertFalse(take(clip))
+    buffer.install(items, track: .video)
+    XCTAssertFalse(take(tail))
+    XCTAssertFalse(take(clip, now: 15))
+    XCTAssertEqual(scope.ledger.snapshot.currentBytes, 0)
+    try prepare()
+    buffer.freeze(position: 4, ahead: 5)
+    buffer.retire(until: 15, now: 10)
+    buffer.install(index(manifest.replacingOccurrences(of: "5,", with: "6,")), track: .video)
+    XCTAssertFalse(take(clip))
+    XCTAssertFalse(take(tail))
+    try prepare()
+    buffer.advance(to: 0)
+    XCTAssertFalse(take(clip, loss: tail))
+    XCTAssertEqual(scope.ledger.snapshot.currentBytes, 0)
+  }
+
+  func testVodPlaybackBufferRebuildSharesVideoAndAudioOnce() async throws {
+    let origin = URL(string: "https://example.test/")!
+    let scope = try YlManagedBufferLedger(maxBytes: 1024 * 1024).makeScope(maxBytes: nil)
+    let session = DashLoaderProtocol.configuration { task in
+      let audio = task.request.url?.lastPathComponent == "audio.m4s"
+      task.respond(Data(repeating: audio ? 1 : 2, count: 4096), headers: [
+        "Content-Type": audio ? "audio/mp4" : "video/mp4", "Content-Length": "4096",
+        "Accept-Ranges": "bytes", "Cache-Control": "no-store"])
+    }
+    let config = URLSessionConfiguration.ephemeral
+    config.urlCache = nil
+    let client = URLSession(configuration: config)
+    defer { client.invalidateAndCancel() }
+    for allowed in [false, true] {
+      let origins = [origin.absoluteString]
+      let proxy = try YlHlsMediaProxy(originURL: origin, headers: [:], configuration: .init(map: [:]),
+        trafficScope: scope, resumeVod: true, immutableVideoOrigins: origins, immutableAudioOrigins: origins,
+        playbackBufferOrigins: allowed ? origins : ["https://example.test:444"],
+        sessionFactory: { _, delegate, queue in URLSession(configuration: session, delegate: delegate, delegateQueue: queue) })
+      defer { proxy.cancelAll() }
+      func index() {
+        for track in ["video", "audio"] {
+          let vod = "#EXTM3U\n#EXT-X-PLAYLIST-TYPE:VOD\n#EXTINF:8,\n\(track).m4s\n#EXT-X-ENDLIST"
+          proxy.indexPlaybackMedia(Data(vod.utf8), playlist: origin.appendingPathComponent(track + ".m3u8"),
+                                   audio: track == "audio")
+        }
+      }
+      func readPair(range: Bool = false) async throws {
+        for audio in [false, true] {
+          let dest = origin.appendingPathComponent(audio ? "audio.m4s" : "video.m4s")
+          let url = try proxy.proxyURL(for: dest, alternateAudio: audio, highVideo: !audio)
+          var request = URLRequest(url: url)
+          if range { request.setValue("bytes=0-", forHTTPHeaderField: "Range") }
+          let (data, raw) = try await client.data(for: request)
+          XCTAssertEqual(data, Data(repeating: audio ? 1 : 2, count: 4096))
+          if range && allowed {
+            let http = try XCTUnwrap(raw as? HTTPURLResponse)
+            XCTAssertEqual(http.statusCode, 206)
+            XCTAssertEqual(http.value(forHTTPHeaderField: "Content-Range"), "bytes 0-4095/4096")
+            XCTAssertEqual(http.value(forHTTPHeaderField: "Cache-Control"), "no-store")
+          }
+        }
+      }
+      index()
+      proxy.notePlayback(position: 0)
+      try await readPair()
+      XCTAssertEqual(scope.ledger.snapshot.currentBytes, allowed ? 8192 : 0)
+      let before = try XCTUnwrap(scope.networkBytesReceived)
+      // A small loaded interval still survives a long suspension even
+      // if it was too short to pause upstream prefetch.
+      proxy.freezePlaybackBuffer(position: 1.5, ahead: 6.5)
+      _ = proxy.retireVodTimeline(pausedFor: 25)
+      index()
+      try await readPair(range: true)
+      let after = try XCTUnwrap(scope.networkBytesReceived)
+      XCTAssertEqual(after - before, allowed ? 0 : 8192)
+      try await readPair()
+      XCTAssertEqual(try XCTUnwrap(scope.networkBytesReceived) - after, 8192)
+      proxy.freezePlaybackBuffer(position: 2, ahead: 6)
+      _ = proxy.retireVodTimeline(pausedFor: 1, rebuildUntil: ProcessInfo.processInfo.systemUptime + 15)
+      XCTAssertEqual(scope.ledger.snapshot.currentBytes, 0, "Refill pacing cannot authorize a short-pause handoff")
+      index()
+      proxy.notePlayback(position: 2)
+      try await readPair()
+      XCTAssertEqual(try XCTUnwrap(scope.networkBytesReceived) - after, 16384)
+      proxy.discardPlaybackBuffer()
+      XCTAssertEqual(scope.ledger.snapshot.currentBytes, 0)
+    }
+  }
+
   func testVodFallbackRefillRequiresHighPlaybackAndContiguousHeadroom() {
     var refill = YlAvPlayerStatePolicy.FallbackRefill()
     func drain(_ now: Double, ahead: Double = 12.5, position: Double = 9, rate: Float = 1.25) -> Bool {
@@ -2217,8 +2393,11 @@ final class YlDashResourceLoaderTests: XCTestCase {
 
   func testVodHighResumeRequiresContiguousReserveAtCurrentRate() {
     func covers(_ ranges: [(Double, Double)], rate: Float = 1.25, position: Double = 10) -> Bool {
-      YlAvPlayerStatePolicy.coversRecoveryWindow(rate: rate, position: position, ranges: ranges)
+      YlAvPlayerStatePolicy.recoveryReserve(rate: rate, position: position, ranges: ranges)?.pausePrefetch == true
     }
+    let short = YlAvPlayerStatePolicy.recoveryReserve(rate: 1.25, position: 20.5, ranges: [(19, 27), (30, 40)])
+    XCTAssertEqual(short?.ahead, 6.5)
+    XCTAssertEqual(short?.pausePrefetch, false)
     XCTAssertTrue(covers([(14, 17.5), (9, 14)]))
     XCTAssertFalse(covers([(9, 17.49)]))
     XCTAssertFalse(covers([(9, 14), (14.01, 40)]))

@@ -237,6 +237,11 @@ final class YlHlsResourceLoader: NSObject, AVAssetResourceLoaderDelegate {
   func setHighPrefetchPaused(_ paused: Bool) {
     mediaProxy.setHighPrefetchPaused(paused)
   }
+  func freezePlaybackBuffer(position: Double, ahead: Double) {
+    mediaProxy.freezePlaybackBuffer(position: position, ahead: ahead)
+  }
+  func notePlayback(position: Double) { mediaProxy.notePlayback(position: position) }
+  func discardPlaybackBuffer() { mediaProxy.discardPlaybackBuffer() }
   func fallbackNearPause(pausedFor: TimeInterval) -> Bool {
     mediaProxy.fallbackNearPause(pausedFor: pausedFor, now: ProcessInfo.processInfo.systemUptime)
   }
@@ -813,7 +818,6 @@ final class YlHlsResourceLoader: NSObject, AVAssetResourceLoaderDelegate {
   // from the start of the discontinuity, including successfully read segments.
   private func retryVodPlaylist(_ task: URLSessionTask, record: TaskRecord, error: Error) -> Bool {
     guard record.sharedManifestKey != nil, record.redirectCount == 0,
-          record.manifestData.isEmpty,
           record.playlistRetries < configuration.maxRetries,
           YlManagedRequestPolicy.isTransient(error), let request = task.originalRequest,
           let delay = YlManagedRequestPolicy().retryDelay(attempt: record.playlistRetries + 1,
@@ -823,14 +827,26 @@ final class YlHlsResourceLoader: NSObject, AVAssetResourceLoaderDelegate {
       loss: mediaProxy.lastVideoLoss(for: record.destinationURL), now: ProcessInfo.processInfo.systemUptime)
     return stateLock.withLock {
       guard !cancelled, records[task.taskIdentifier] === record, lowestVideoPeak != nil else { return false }
-      // A return during an outage can lose both playlists before any
-      // body data arrives, even after an HTTP 200. Both are necessary
-      // to land the seek. Retry only the original same-origin request.
-      if record.response != nil || alternateAudioPlaylists.contains(record.cacheKey) {
+      // Both playlists must arrive before the replacement can seek.
+      // A manifest remains private until the entire rewrite succeeds.
+      if record.response != nil || !record.manifestData.isEmpty || alternateAudioPlaylists.contains(record.cacheKey) {
         #if os(iOS)
         guard record.resumePlaylistDeadline == resumePlaylistDeadline,
               ProcessInfo.processInfo.systemUptime + interval < record.resumePlaylistDeadline,
               record.response == nil || record.response?.statusCode == 200 else { return false }
+        if !record.manifestData.isEmpty {
+          // A truncated 200 can arrive just as the app returns. Restart
+          // the same full GET within the shared budget. Never splice a
+          // new response onto unvalidated, unpublished playlist bytes.
+          guard isDirectVod, record.isManifest, record.rangeHeader == nil,
+                !record.credentialsStripped, record.bytesDelivered == 0,
+                let response = record.response, response.url == record.destinationURL,
+                response.expectedContentLength > Int64(record.manifestData.count),
+                response.value(forHTTPHeaderField: "Content-Encoding") == nil,
+                response.value(forHTTPHeaderField: "Content-Range") == nil,
+                record.manifestData.starts(with: "#EXTM3U".utf8) else { return false }
+          record.manifestData.removeAll()
+        }
         record.response = nil
         #else
         return false
@@ -1189,6 +1205,9 @@ extension YlHlsResourceLoader: URLSessionDataDelegate, URLSessionTaskDelegate {
       let pair = stateLock.withLock { refillVideo }
       let high = !audio && pair?.url.absoluteString == record.cacheKey
       let low = !audio && pair?.low.absoluteString == record.cacheKey
+      if isDirectVod, pair != nil, high || audio, !record.credentialsStripped, record.redirectCount == 0 {
+        mediaProxy.indexPlaybackMedia(record.manifestData, playlist: record.destinationURL, audio: audio)
+      }
       #else
       let high = false, low = false
       #endif
