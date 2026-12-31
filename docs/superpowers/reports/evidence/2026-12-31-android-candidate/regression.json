@@ -1,0 +1,131 @@
+{
+  "sourceHash": "8c26a68f3a461587159df655b5001ee9f9b39b5b3a5a3acbd0fc7f727a6cd3e4",
+  "release": {
+    "aarSha256": "0b04b4ee3d68c63c54d9d007ed72a06eb53c6cecb3102dfabf6890743796178a",
+    "minSdk": 24,
+    "lintErrors": 0,
+    "warnings": {
+      "GradleDependency": 2,
+      "UseKtx": 5
+    },
+    "instrumentationPackaged": false
+  },
+  "testSources": {
+    "packages/yl_player_android/test/drm_bridge_test.dart": "877bf67277ff3636d10724d33926aa73e9b075be0e323dacb9017f85f469f8e5",
+    "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlAndroidAudioFocusDriverTest.kt": "ca2657d2a4dc3dd01c5f6eb6024e3cda353e00688b2c8e70f1932e2a57985e4b",
+    "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlDolbyDisplayTest.kt": "bf3c2fb19224da505860f0b3f5e6d3d8d6cbb137266cd4af3f80f07247061079",
+    "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlFailureMapperTest.kt": "54f7c90da8d133bffa38277c303a1882f32919ea505504d3895d308fb0965005",
+    "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlHardwareCodecSelectorTest.kt": "a7090c1f980ba476a5c23af289de4d950fb5a7bae4cd246bd79b1a45905a7e08",
+    "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlMedia3CryptoFailureTest.kt": "ecc74d130a4a4f5c16c82a584117030a1d96bfbe09f6ad94a75ec2f8afe8d197",
+    "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlMedia3FixedVideoTest.kt": "9476ebe4ffa960267d45766ee17981e84ceeb1fc171f31d273ef7118abe54961",
+    "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlNativeCodecProbeTest.kt": "fd51b9736df9aa4c5f0468387b6ce0227319870181bd2a4060ddd4c2783f4431",
+    "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlNativeViewBindingTest.kt": "918ffd8379db435309cc414c597c6ab0d666398704bb77d7d18b6ef6ddce53db",
+    "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlProtectedAckTest.kt": "e9be18bc0bb99ffff3aff43d67e0933924432e3924265446aec24f2edbb5c84d",
+    "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlProtectedDisplayTest.kt": "f0f2b71f80c13cba4bbc39ea0783763cdeacbaf7b7d20e5d69b0c68bd6be6e37",
+    "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlVideoSelectionPolicyTest.kt": "e450a85271c1d1a5e8c671bb914c0133aaa10a86eabe1c90d4852c3433318005",
+    "packages/yl_player_android/android/src/test/kotlin/dev/ylplayer/yl_player_android/YlWidevineDriverTest.kt": "0a7fe7d869bfcb0e42dbefd6830aaa8c1813ad358c90b6611f0db268f50ed15e"
+  },
+  "jvmPassed": {
+    "java21": {
+      "YlHardwareCodecSelectorTest": [
+        "known vendor codec names are accepted",
+        "legacy software codec names are rejected",
+        "non-strict policies preserve legacy vendor order without claiming hardware evidence",
+        "platform software flag wins over a vendor-looking name",
+        "unmeasured Media3 software is never offered for video under any policy"
+      ],
+      "YlMedia3CryptoFailureTest": [
+        "decoderInitWithoutDrmEvidenceStillAllowsRecovery",
+        "policyErrorWithNoSystemEvidenceDoesNotAssertHdcpOrExpiry"
+      ]
+    },
+    "java17": {
+      "YlAndroidAudioFocusDriverTest": [
+        "API24 honors real grant result and abandons only granted legacy request",
+        "API26 uses media attributes explicit duck callbacks no delayed focus and same request for abandon",
+        "one application noisy receiver delivers only matching action then unregisters once",
+        "real callbacks pause modern duck requests and duck legacy requests on main handler"
+      ],
+      "YlDolbyDisplayTest": [
+        "currentModeOverridesAggregateCapabilities",
+        "lostModePausesCurrentNativeOutputOnlyOnce",
+        "protectedOutputRejectsNonDolbyHolderBeforeParkingOrAttaching",
+        "reusedDisplayNumberCannotForwardOldRemovalOrParkedEvents",
+        "unverifiedHolderMustNotInheritInitialDisplay"
+      ],
+      "YlFailureMapperTest": [
+        "generic boundary retains HTTP cause but explicit decoder and cancellation keep authority",
+        "upstream status and safe reason survive wrapped command and session failures"
+      ],
+      "YlHardwareCodecSelectorTest": [
+        "production inventory reports deduplicated video MIME families excluding software audio and encoders"
+      ],
+      "YlMedia3CryptoFailureTest": [
+        "decoderWrapperCannotTurnAProtectionFailureIntoFallback",
+        "rendererRestrictionKeepsSpecificSystemCause",
+        "typedSessionErrorWinsEvenWhenMedia3OnlyReportsPolicyFailure"
+      ],
+      "YlMedia3FixedVideoTest": [
+        "incompatible DASH family cannot satisfy an automatic cap"
+      ],
+      "YlNativeCodecProbeTest": [
+        "actual software codec is rejected even when discovery returned a vendor candidate",
+        "initialized legacy vendor retains unknown evidence and strict mode releases rejected codec",
+        "legacy software names and unsupported Main10 profiles stay rejected",
+        "non-strict legacy policies can decode native 4K HEVC without strict hardware proof"
+      ],
+      "YlNativeViewBindingTest": [
+        "destroy during direct attach falls back without a stale owner",
+        "destroy fences late attachment and acknowledges detach before returning"
+      ],
+      "YlProtectedAckTest": [
+        "rejectionBeforeHostRequestPreservesCauseWithoutWaiting",
+        "retiredWaiterSettlesBeforeFlutterDeadlineEvenWithoutReplacement",
+        "workerFailureSurvivesImmediateSessionRetirement"
+      ],
+      "YlProtectedDisplayTest": [
+        "display negotiation needs both flags and revocation hides and detaches once",
+        "display removal while suspended prevents a resume from using the old holder",
+        "loss during worker attach fences old revision until protection returns",
+        "old timeout cannot dispose a replacement with the same view id",
+        "secureHolderMovingBetweenDisplaysFencesTheOldFrame",
+        "unqualified display times out and cannot attach on a late signal"
+      ],
+      "YlVideoSelectionPolicyTest": [
+        "DASH Dolby family retains profile and transfer and rejects unproven FEL path",
+        "DASH actual decoder color cannot contradict accepted manifest family",
+        "DASH automatic selection stays in accepted SDR family across Period and restore",
+        "dashDolbyCannotReplacePlainVideoBeforeDecoderReportsTransfer",
+        "dashDolbyLookaheadKeepsProfileWithoutManifestTransfer",
+        "dashDolbyMissingTransferCannotOverrideConfirmedFamily",
+        "dashDolbyRestoreRefinesOnlyMissingTransfer",
+        "host caps exclude unproven renditions before adaptive selection and DASH lookahead"
+      ],
+      "YlWidevineDriverTest": [
+        "Media3 receives copied secure session handle only while driver is open",
+        "denied response never maps to expired and streaming has no default URL transport",
+        "lower protection or unknown API capability never falls back",
+        "only current nonempty all-usable statuses are usable and closed callbacks are ignored",
+        "provisioning is explicit and close failure still releases object",
+        "session requests hardware protection and releases exactly once",
+        "systemLicenseErrorsBeforeApi31NeverReadNewFields",
+        "systemLicenseErrorsUsePublicCodesOnly"
+      ]
+    },
+    "handoff17": {
+      "YlNativeViewBindingTest": [
+        "sameHolderDisplayChangeFencesPendingAttachFailure"
+      ],
+      "YlProtectedDisplayTest": [
+        "displayHandoffBeforeFirstAckOnlyPublishesTheReplacementFrame"
+      ]
+    }
+  },
+  "flutterPassed": [
+    "replacement frame before initial reply becomes ready",
+    "old frame cannot revoke a newer ready frame",
+    "a newer reply still requires a matching or later frame",
+    "only the newest pre-ack frame counts against the reply"
+  ],
+  "deviceRuns": 0
+}

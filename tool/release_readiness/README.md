@@ -14,6 +14,17 @@ python3 -B tool/release_readiness/check.py --require-ready
 python3 -B -m unittest discover -s tool/playback_benchmark -p test_release_readiness.py
 ```
 
+## 2026-12-31 Android 发布候选复核
+
+[源码复核和增量回归](../../docs/superpowers/reports/2026-12-31-android-candidate.md)
+将候选 `8c26a68f` 与 29 组 Android 历史记录逐项核对，4 组仍缺外部条件。
+以下命令只校验此次复核，原始三端发布台账和严格发布检查保持不变。
+
+```sh
+python3 -B tool/release_readiness/android_candidate.py
+python3 -B -m unittest tool.release_readiness.test_android_candidate
+```
+
 ## 2026-12-30 Android REG-VIEW 系统副屏验收
 
 [Pixel 6 Pro 独立副屏重建](../../docs/superpowers/reports/2026-12-30-android-pixel-screenview.md)

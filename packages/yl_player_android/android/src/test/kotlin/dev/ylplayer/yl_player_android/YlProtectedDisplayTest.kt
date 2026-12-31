@@ -35,6 +35,33 @@ class YlProtectedDisplayTest {
         override fun detachBeforeDestroy() { detaches++ }
     }
 
+    @Test fun displayHandoffBeforeFirstAckOnlyPublishesTheReplacementFrame() = runTest {
+        val route = Route(this)
+        val claim = route.registry.claim(route.id, 7)!!
+        val shown = mutableListOf<YlOutputIdentity>()
+        claim.onFrame = { shown += it }
+        route.hold = CompletableDeferred()
+        val ack = async { route.registry.acknowledge(route.command) }
+        claim.updateDisplay(route.surface, true, 3)
+        runCurrent()
+        val first = route.binding.outputIdentity
+        route.binding.frame(first) { fail("pending frame survived a display switch") }
+        claim.updateDisplay(route.surface, true, 4)
+        val second = route.binding.outputIdentity
+        route.binding.frame(second)
+        route.binding.frame(first) { fail("late old frame displaced the pending frame") }
+        assertFalse(ack.isCompleted)
+        assertTrue(shown.isEmpty())
+        route.hold!!.complete(Unit)
+        runCurrent()
+        assertEquals(second.generation, ack.await().revision)
+        assertEquals(listOf(second), route.attachments)
+        assertEquals(listOf(second), shown)
+        assertEquals(1, route.detaches)
+        assertTrue(route.failures.isEmpty())
+        route.binding.retire()
+    }
+
     @Test fun secureHolderMovingBetweenDisplaysFencesTheOldFrame() = runTest {
         val route = Route(this)
         val claim = route.registry.claim(route.id, 7)!!

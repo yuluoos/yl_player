@@ -15,6 +15,40 @@ class YlNativeViewBindingTest {
         override suspend fun attach(surface: Surface, current: () -> Boolean) { attaches++; guard = current }
         override fun detachBeforeDestroy() { detaches++ }
     }
+    @Test fun sameHolderDisplayChangeFencesPendingAttachFailure() = runTest {
+        val binding = YlNativeViewBinding(StandardTestDispatcher(testScheduler))
+        val surface = mock(Surface::class.java)
+        val pending = CompletableDeferred<Unit>()
+        var oldCurrent: Boolean? = null
+        val displays = mutableListOf<Int?>()
+        val failures = mutableListOf<Throwable>()
+        val port = object : YlNativeOutputPort {
+            override suspend fun attach(surface: Surface, current: () -> Boolean) {
+                val display = binding.displayId
+                if (display == 3) {
+                    pending.await()
+                    oldCurrent = current()
+                    throw YlBoundaryException(YlFailureKind.DOLBY_VISION_UNSUPPORTED)
+                }
+                if (current()) displays += display
+            }
+            override fun failed(error: Throwable) { failures += error }
+            override fun detachBeforeDestroy() {}
+        }
+        assertTrue(binding.claim(1))
+        binding.bind(port)
+        binding.available(1, surface, 3)
+        runCurrent()
+        binding.available(1, surface, 4)
+        pending.complete(Unit)
+        runCurrent()
+        assertEquals(false, oldCurrent)
+        assertEquals(listOf<Int?>(4), displays)
+        assertTrue(failures.isEmpty())
+        binding.release()
+        assertNull(binding.displayId)
+    }
+
     @Test fun `direct binding needs an available holder and never steals another owner`() = runTest {
         val binding = YlNativeViewBinding(StandardTestDispatcher(testScheduler))
         val port = Port()

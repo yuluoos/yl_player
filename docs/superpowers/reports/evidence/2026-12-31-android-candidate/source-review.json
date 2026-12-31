@@ -1,0 +1,223 @@
+{
+  "revision": "e7b9c6fca8ec6ecae5389d55295534de4eea9612",
+  "inventorySha256": "3f7837c3765eac4c3b31eea078d15207366b543d93de598b0ac67f10a9dd105b",
+  "previousSource": "38babaf8fe9a17361b6439e880cb7f1f627ae40fb5334dc516525970139f37e6",
+  "sourceHash": "8c26a68f3a461587159df655b5001ee9f9b39b5b3a5a3acbd0fc7f727a6cd3e4",
+  "delta": {
+    "packages/yl_player_android/android/src/androidTest/kotlin/dev/ylplayer/yl_player_android/YlAndroidApiBoundaryInstrumentedTest.kt": "9569f4f28823fd89d17ae6d38f754b0161ece996f2a225b99e015552d752a2c8",
+    "packages/yl_player_android/android/src/androidTest/kotlin/dev/ylplayer/yl_player_android/YlDashDolbyInstrumentedTest.kt": "dd932862db36efb3480a25aad258084bdf48e21a9e33fa6a83345dd9382c1b39",
+    "packages/yl_player_android/android/src/androidTest/kotlin/dev/ylplayer/yl_player_android/YlDolbyDisplayInstrumentedTest.kt": "3a1af109bfd7a8152e685e9f9ee7af4c2b70ec1195e043b016f9816baecd9033",
+    "packages/yl_player_android/android/src/androidTest/kotlin/dev/ylplayer/yl_player_android/YlDrmRestrictionInstrumentedTest.kt": "777755a4f857496c36bdd28f02128a952ee3f9d7fe32a3c68b7ee088a0eb5a47",
+    "packages/yl_player_android/android/src/androidTest/kotlin/dev/ylplayer/yl_player_android/YlProtectedAckInstrumentedTest.kt": "0cc09062f7e0142318d5de4ff35aef6782bdeb4bce4ab5238ceb931f9dc424e0",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlAndroidDeviceProfile.kt": "b3f41f7680b6ec1f2a583bf535e9ecdb952933bb1d9ab3fa022ca9ae00de7ea1",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlAudioFocusCoordinator.kt": "277d75d80491c42caf9881fce221f8d63c988c725f5f796420e6a3753ee0ebca",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlAudioSelectionPolicy.kt": "3110337460a37b21db13f7caacf9fcaf22f8e2cabcb6457990d540f8265ac2f0",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlAv1Bt709Renderer.kt": "960fc97151f0ca0eb8b0379fd091dad55ab42ef3db8f0a46283069381e8a0b96",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlDashDecoderSizing.kt": "466e91bd4a558edbc5593649ce2e0a89328bb49cd424c721b5b324acd257e133",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlDashPcmAudioSink.kt": "cd28e41bb248f83889e04da225620047afd1bb4573171d335b980de2cbe4a439",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlDashPrewarmedCodecs.kt": "31ce9b5c96232ba5f2bfbfdd7cc7e6c6e4de52ac421ac95d33dab734eedd7c6a",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlDashStartupFrameGate.kt": "ce248275928422465d0ab1b5d49d161c10c935ea65b121b12ca3aca76b63fa37",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlDashTransitionRenderer.kt": "400839ca828df6c2cebc3a43f401ec28cb0dc5db58c8369e89c3a4dac2e929c2",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlDashVideoFamilyPolicy.kt": "d90a6c411453e2df47cf412fb62a5153d5664e084983e11634af8a03a1789fac",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlDolbyDisplay.kt": "77922a6c73a2f872d0631c2327911636f5b4afa631fbaed3dfdd8d2bb7709a33",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlEac3AudioRenderer.kt": "70707ffbd4548f16216fee8e67257ca07e5d2c040ef6cbe480202070ed6d8882",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlFailureMapper.kt": "1848ee8a9d4d946c844556973c38097122d660ddc998aca1081e4c4c424f7300",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlHardwareCodecSelector.kt": "da9cfd6e31b6fcb81a67058f9a1c37d27ab03e4f685347104bd8c74c9eed2201",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3Core.kt": "36cec36be893dd5a54d131d57394db270ef16ec1118f8abf46d99586d0653b2c",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3DrmSessionManager.kt": "8266cc0989b1a8862f6b5cdf22cbcfce6a9de4f38663ac5ba62970bd38c3e81c",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMedia3Engine.kt": "dd7688e0f0d4a3d1951050a629aa7cb528b62421cc77f9d79309ba717d43dcb5",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMiTvAudioOutputProvider.kt": "bfa4fcfcc645b4d8c1aac36395c863c8410fb2d07650dabe388625d3e1686d41",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlMiTvSpeedVideoRenderer.kt": "b40be6a391cdc4680bfd7c783ea80fc29d332fec87e4c1c40934ad9932f16508",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlNativeCodecs.kt": "1b127cbb42490968ee62c9df1481a5ce57c92ac54986b620059bb9d3fa6af9fc",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlNativeViewBinding.kt": "c423f1b267bb62105d1cb90ee0f8e657faa14640b897adb2829a156060ece5ad",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlNativeViewFactory.kt": "ff87133cfd1b8e555cfa5800b152f78a3bb74a584ba0a9334deb28931eb15bc0",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlOutputRenderersFactory.kt": "27d46918a419548e81cf18d822e414fb68c85cbf8259d6b45afd1ae7ae5e0d35",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlProgressiveExtractors.kt": "6321465e76abd4bf625d0d45c2c813145e59014991b014c78cea060e47f08870",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlProtectedViewFactory.kt": "07b5291a4fd83afb708e9d5cd3aca211cee40635e09f4d54ec6eff7ec14e75d9",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlProtectedViewRegistry.kt": "cc22c89548e6b863290ed5eacbf17562b1bf4be71cc94757cb20249bccc2e789",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlRtmpPcmClock.kt": "8a22e79e19552ed099a9fbc9e3b7d6e9f6458eceb3553f8db7a331562d118195",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlSessionModels.kt": "c0ce459a807a02a6188da3323a5693a136f21cf9d5388e61f487396da4836eba",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlTvAudioBufferSizeProvider.kt": "2fe5c6b6249b7c98dfd6655cdaaa963f33d1d4fcdb4b62f98ee24353bc9af5f9",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlVideoFrameCounter.kt": "6cb2949e6322867758b2a96a93fd6c76b58d9f4811a2a5b370342a48c9e89380",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlVideoSelectionPolicy.kt": "721779006faf9aafefb4812444d6ae92308b17ccdd9ac4e7b41c12cd44d9d149",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlVideoSurfaceSize.kt": "feac8dcb42c168f3e40316d8750714de63e76e279bed24afbc25a7d784497bf2",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlWidevineDriver.kt": "45444a1d2f6602f3bef4b78c36153068d6e6ae1a0e632ed44e890a94e7e92ec2",
+    "packages/yl_player_android/android/src/main/kotlin/dev/ylplayer/yl_player_android/YlWidevineProvisioning.kt": "e14cb4a6bf8904122e7773752fdb327fb9f31760993f9b1950a637d4fc6a2b2f",
+    "packages/yl_player_android/lib/src/android_drm.dart": "0dc5079a0de100cce7ac58edca8fbd2adafdae65ae783bcc18073128ba1155fe",
+    "packages/yl_player_apple/README.md": "6c71f2009c567a973b293bf210beade481d4a41ee3b20d5f88e345695a6c1ad9",
+    "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Engines/AvPlayer/YlAvPlayerBackend.swift": "b0f6ae623da7cc1773ee3dbf0ebbef937b02bcc647447e67d96073f885a9ead7",
+    "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/Audio/YlAudioRenderer.swift": "b7a0067722e83fa0fe8eb4bc1406d2f66c4298f18c5d616d1c3cd359dbf2ec9a",
+    "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/Clock/YlFrameScheduler.swift": "b42ff6dc8140f6fe76f8f3ff77dd04b3f3eb903773972a55431bdef5629d7f84",
+    "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/Clock/YlPresentationCoordinator.swift": "18debbfd64b453c91ad72f08b2b96725c363198fc32fc6175d80bbb37f4d7a70",
+    "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/Clock/YlTimedVideoPump.swift": "6eb501ff928a27533d0e170e5e0f92e3bb6f8eb294a671af67e1b2b0b6dc2f74",
+    "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/FFmpeg/YlPreparedFallback.swift": "7b7cdbff29de43076387c5661c003feded131fb145a7eb2a4b481cc1e1dc3fd5",
+    "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/HLS/YlHlsManifestRewriter.swift": "e5129f4a573b3f667450cdf4c40f32663284088f7d58db346892333d2d979c95",
+    "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/HLS/YlHlsMediaProxy.swift": "ca5bd00c2e594c50477fe99df57e87b151048e2bef9e805080c3ee7ef9d4723a",
+    "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/HLS/YlHlsResourceLoader.swift": "efc23d8646d3b6b0f05995530342d1e84ab195cd2d1af491ff02b2d859aabca9",
+    "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/Session/YlApplePlayerHost.swift": "578912a7b7a1e0139d9fb1494e098bf7658740c10983fa858051ea4f963a18d2",
+    "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/Session/YlAppleSessionCoordinator.swift": "116748e4ccb3f14e3dddcbc228be627daaf54d5dfd880a91ca2c13c4a5100753",
+    "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/Session/YlManagedPlaybackSession.swift": "01e562e6a89838a80a2500e17be9c43ce93a6c15787cf3dc7eea884d4096f874",
+    "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/SourceRouting/YlMp4CompatibilityInspector.swift": "35270445da37ca96539e00afa2da6c381d6f15e16049f4de9db530669f8ce403",
+    "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/VideoToolbox/YlHDRVideoPolicy.swift": "f02e959c5621d7a6f9dabc34b626b284679a40a88ef3f9da9fd80a76d1b5eb65",
+    "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/VideoToolbox/YlVideoPipeline.swift": "7094d0fce3187b218329c30a9ec933dfe46fc37dead7691e443c5ebc2cdbe961",
+    "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/Shared/VideoToolbox/YlVideoToolboxDecoder.swift": "859ef4342a9cdb48f890b9904d45c2e03f6086af65d9b7f782f89d2004304f1c",
+    "packages/yl_player_apple/darwin/yl_player_apple/Sources/yl_player_apple/YlPlayerApplePlugin.swift": "6ac4d921026d08313648708545c45353479a9241dd8f02bf6bf46f541522195a",
+    "packages/yl_player_media_core/THIRD_PARTY_NOTICES.md": "40fdfac10521e2bd5c79f3ff7c4eee79b8eb8eb07a678ff288513fe1d127b503",
+    "packages/yl_player_media_core/darwin/native/YlFFmpegBridge/YlFFmpegBridge.m": "9267b736e4f710d4c90210bbd23ff3a682cd0040305f41c412511999676da718",
+    "packages/yl_player_media_core/darwin/native/YlFFmpegBridge/include/YlFFmpegBridge.h": "7ce229a2024686279d0036eeff01d8a82c4497ac0f47d765f6b767a1e70bed15",
+    "packages/yl_player_media_core/darwin/yl_player_media_core/Frameworks/YlFFmpegBridge.xcframework.zip": "80f2dfe4cccf9fec7a33565491adf5db07729b67b12b7533ed810e118aa13df6",
+    "packages/yl_player_media_core/darwin/yl_player_media_core/Frameworks/YlFFmpegBridge.xcframework/ios-arm64/YlFFmpegBridge.framework/Headers/YlFFmpegBridge.h": "7ce229a2024686279d0036eeff01d8a82c4497ac0f47d765f6b767a1e70bed15",
+    "packages/yl_player_media_core/darwin/yl_player_media_core/Frameworks/YlFFmpegBridge.xcframework/ios-arm64/YlFFmpegBridge.framework/YlFFmpegBridge": "e72a0b9c960d2f737233407cc3de12240ddf70b98c04682e177f1b50e59a6073",
+    "packages/yl_player_media_core/darwin/yl_player_media_core/Frameworks/YlFFmpegBridge.xcframework/ios-arm64_x86_64-simulator/YlFFmpegBridge.framework/Headers/YlFFmpegBridge.h": "7ce229a2024686279d0036eeff01d8a82c4497ac0f47d765f6b767a1e70bed15",
+    "packages/yl_player_media_core/darwin/yl_player_media_core/Frameworks/YlFFmpegBridge.xcframework/ios-arm64_x86_64-simulator/YlFFmpegBridge.framework/YlFFmpegBridge": "75a32fad82bd11a759e21067820507b91220fa2387efb75cdacd1f667b09f795",
+    "packages/yl_player_media_core/darwin/yl_player_media_core/Frameworks/YlFFmpegBridge.xcframework/macos-arm64_x86_64/YlFFmpegBridge.framework/Versions/A/Headers/YlFFmpegBridge.h": "7ce229a2024686279d0036eeff01d8a82c4497ac0f47d765f6b767a1e70bed15",
+    "packages/yl_player_media_core/darwin/yl_player_media_core/Frameworks/YlFFmpegBridge.xcframework/macos-arm64_x86_64/YlFFmpegBridge.framework/Versions/A/YlFFmpegBridge": "af66b9b70593cdc4cdd915ae2f4df9e3e1d7d057bdb57064b3feede73baf1f61",
+    "packages/yl_player_media_core/tool/apple_ffmpeg/bridge-artifact.lock": "813635ee039e195e4d8634dc1848da1bbdab9e81487b38d85d3ed8197aee4b22",
+    "packages/yl_player_media_core/tool/apple_ffmpeg/test_dolby_vision_decode.m": "d417bc25d2a7ce995b6b9edb179978e7b672acf14e6c5052a8e191b6dd6c17cb",
+    "packages/yl_player_media_core/tool/apple_ffmpeg/test_dolby_vision_decode.sh": "e2cc1616e527a1e6cc9112511ca276d3fdefe24593d8ecb3e27177794b4dd4e4",
+    "packages/yl_player_media_core/tool/apple_ffmpeg/test_video_metadata.m": "44bb1737a130bfc7759c0993b8b1a141a4aac507ae28d2ccd31d4a043256b3a9",
+    "packages/yl_player_media_core/tool/apple_ffmpeg/verify_artifact.py": "5b5027a5eb18992435df3f9e762180cbbfcb77d24d9c38723583bd4bf9c905e3"
+  },
+  "incremental": {
+    "docs/superpowers/reports/evidence/2026-12-30-android-drm-restriction/receipt.json": "f3e7f3a1aa9836add8a383e5b6715924be41f83cba229c856da2b54f22015ad9",
+    "docs/superpowers/reports/evidence/2026-12-30-android-api24-compat/receipt.json": "faeb5d44cb58aa83499fbed090eef8a4077989c4c603898ff37ea631fdbd2279",
+    "docs/superpowers/reports/evidence/2026-12-30-android-dolby-display/receipt.json": "c2a56a285dd11d9174f3d47feb7b38ce6956757fc74bac2a8c125b522bba4fb3",
+    "docs/superpowers/reports/evidence/2026-12-30-android-protected-ack/receipt.json": "d098855a20983e5ad52586692d5d0da474ee9c27f59f28d79d09f50afdb5f0b5",
+    "docs/superpowers/reports/evidence/2026-12-30-android-dash-dolby/receipt.json": "723af7cd67cfdc308ffc387d04b65ae3b03bb333fe8c2c4f3eaa18f424df62d5"
+  },
+  "regressionSha256": "7a89519a08d6a0bba6b8abd4d06e16d36df144b0b65aa4bd48420eb57a935695",
+  "groups": {
+    "CAP-ABR": {
+      "acceptance": "android-cap-abr-securepq-1230",
+      "review": "DASH 选档增加对已确认色彩和杜比 Profile 的约束。已复核跨段预读、自动上限及恢复，带宽估计和弱网调度沿用原证据。"
+    },
+    "CAP-DASH": {
+      "acceptance": "android-cap-dash-securepq-1230",
+      "review": "复核同 Profile 跨段及未知传递函数处理。MPD 请求、时间轴和分片交付未变。"
+    },
+    "CAP-DECODE": {
+      "acceptance": "android-cap-decode-securepq-1230",
+      "review": "核对旧版硬件证据、供应商名称、软件标志和初始化失败分类，保留无解码器证据时的拒绝策略。"
+    },
+    "CAP-DRM": {
+      "acceptance": null,
+      "review": "实验室错误注入和首帧交接只验证拒绝与恢复，缺授权内容经真实受保护外接链路播放。"
+    },
+    "CAP-DV-MAP": {
+      "acceptance": null,
+      "review": "跨段策略没有实现增强层重建和完整映射，缺同源独立参考输出、目标配置及冻结容差。"
+    },
+    "CAP-DV-OUT": {
+      "acceptance": null,
+      "review": "能力变化和屏幕路由已测，缺真实杜比解码器、屏幕模式与实际信号和画质对照。"
+    },
+    "CAP-FORMAT": {
+      "acceptance": "android-cap-format-securepq-1230",
+      "review": "复核旧版色彩字段缺失时的拒绝与硬件探测，既有格式、音轨与实际输出范围不变。"
+    },
+    "CAP-JS": {
+      "acceptance": "android-cap-js-securepq-1230",
+      "review": "脚本引擎、宿主接口及执行预算无变化，未重复执行脚本矩阵。"
+    },
+    "CAP-LIVE": {
+      "acceptance": "android-cap-live-securepq-1230",
+      "review": "时钟和低延迟控制无变化，换屏只影响输出归属，保留原系统显示测量范围。"
+    },
+    "CAP-PERIOD": {
+      "acceptance": "android-cap-period-securepq-1230",
+      "review": "复核跨段恢复只补全未知传递函数、隔离普通视频与不同杜比配置。跨段音频和时间轴未变。"
+    },
+    "CAP-RTMP": {
+      "acceptance": "android-cap-rtmp-securepq-1230",
+      "review": "PCM 时钟仅变更 Media3 注解，连接、恢复和解复用未变，沿用长播记录。"
+    },
+    "CAP-SUB": {
+      "acceptance": "android-cap-sub-securepq-1230",
+      "review": "字幕时间与排版无变化，受保护帧回执按最新版本放行，补测跨屏首帧抑制。保留原内屏 HDR 观察范围。"
+    },
+    "ERR-01": {
+      "acceptance": "android-err-01-securepq-1230",
+      "review": "订阅入口及 HTML 判别无变化，仍按 TVS 范围核对。"
+    },
+    "ERR-02": {
+      "acceptance": "android-err-02-securepq-1230",
+      "review": "DNS 分类条件未变，新增系统加密错误分支不解析 DNS 文本。"
+    },
+    "ERR-03": {
+      "acceptance": "android-err-03-securepq-1230",
+      "review": "复核包装后的 HTTP 状态与显式错误优先级，普通 403 处理和预算无变化。"
+    },
+    "ERR-04": {
+      "acceptance": "android-err-04-securepq-1230",
+      "review": "JS 超时及终止路径未变。"
+    },
+    "ERR-05": {
+      "acceptance": "android-err-05-securepq-1230",
+      "review": "宿主接口缺失和无效结果分支未变。"
+    },
+    "ERR-06": {
+      "acceptance": "android-err-06-securepq-1230",
+      "review": "RTMP 显式错误优先于新增加密异常分支，握手和断线判别无变化。"
+    },
+    "ERR-07": {
+      "acceptance": "android-err-07-securepq-1230",
+      "review": "复核 DRM 会话明确拒绝、密钥过期与通用策略错误的区分。许可证传输与超时预算不变。"
+    },
+    "ERR-08": {
+      "acceptance": "android-err-08-securepq-1230",
+      "review": "无保护错误证据的解码器初始化失败仍允许原恢复路径，明确保护失败不能触发软解回退。"
+    },
+    "ERR-09": {
+      "acceptance": "android-err-09-securepq-1230",
+      "review": "复核 Profile 7 拒绝、跨 Profile 隔离、目标屏不支持与换屏后撤销能力的错误。"
+    },
+    "ERR-10": {
+      "acceptance": "android-err-10-securepq-1230",
+      "review": "字幕解析器和资源错误域未变，视图回执只影响帧可见性。"
+    },
+    "ERR-11": {
+      "acceptance": "android-err-11-securepq-1230",
+      "review": "业务多源聚合和跳过计数未变，明确 DRM 失败不会转成普通解码重试。"
+    },
+    "ERR-12": {
+      "acceptance": "android-err-12-securepq-1230",
+      "review": "复核取消优先级和挂载失败先于会话退役结算，旧视图事件不覆盖新一代。"
+    },
+    "REG-API": {
+      "acceptance": "android-reg-api-securepq-1230",
+      "review": "Android Dart 改动限于私有挂载状态与帧顺序，Pigeon 协议和公开接口不变。已核对四项乱序事件。"
+    },
+    "REG-AUDIO": {
+      "acceptance": "android-reg-audio-securepq-1230",
+      "review": "复核 API 24 与 26 焦点分支、已授权请求释放和嘈杂输出广播注册。路由与耳机策略未变。"
+    },
+    "REG-BUF": {
+      "acceptance": "android-reg-buf-securepq-1230",
+      "review": "媒体预算、预读限制和缓存核算未变，DASH 家族判断只限制允许选择的轨道。"
+    },
+    "REG-DEC": {
+      "acceptance": "android-reg-dec-securepq-1230",
+      "review": "复核 API 29 前后硬件证据与软件标志，解码器实际身份仍参与严格准入。"
+    },
+    "REG-DIAG": {
+      "acceptance": "android-reg-diag-securepq-1230",
+      "review": "复核嵌套异常分类和系统错误码读取，沿用既有脱敏记录。新增分支未使用异常正文、密钥或地址。"
+    },
+    "REG-LIFE": {
+      "acceptance": "android-reg-life-securepq-1230",
+      "review": "复核挂载中换屏、会话立即退役、超时与旧回调，失败及首帧均受当前所有者限制。"
+    },
+    "REG-NET": {
+      "acceptance": "android-reg-net-securepq-1230",
+      "review": "请求头、重定向与重试预算未变。复核包装错误仍保留明确 HTTP 分类。"
+    },
+    "REG-OS": {
+      "acceptance": null,
+      "review": "AAR 最低 API 仍为 24。模拟器和高版设备证据不能补齐 API 24 真机九项 AVC 正向用例。"
+    },
+    "REG-VIEW": {
+      "acceptance": "android-reg-view-pixel-1230",
+      "review": "复核同一 Surface 切换显示器、旧帧和旧失败失效、保护撤销与挂载确认。沿用系统副屏范围，未扩展为物理外接验收。"
+    }
+  }
+}
