@@ -1402,6 +1402,12 @@ final class YlDashResourceLoaderTests: XCTestCase {
         reserve: reserve, age: 0.25, refilled: true, recovering: false)
     }
     XCTAssertFalse(steady(0.399, 12000))
+    XCTAssertTrue(steady(0.25, 10000, reserve: 8.25))
+    XCTAssertFalse(steady(0.249, 9000, reserve: 8.25))
+    XCTAssertFalse(steady(0.25, 10000, reserve: 8.249))
+    XCTAssertFalse(steady(0.25, 10001, reserve: 8.25))
+    XCTAssertFalse(YlHlsMediaProxy.earlyHighYield(elapsed: 0.25, received: 10000, length: 70000,
+      reserve: 8.25, age: 0.25, refilled: false, recovering: false))
     XCTAssertTrue(steady(0.4, 16000))
     XCTAssertTrue(steady(0.48, 13000))
     XCTAssertFalse(steady(0.48, 13000, reserve: 6.24))
@@ -1998,6 +2004,23 @@ final class YlDashResourceLoaderTests: XCTestCase {
     _ = proxy.retireVodTimeline(pausedFor: 10)
     try await read("clip")
     XCTAssertEqual(DashLoaderProtocol.captured.count, 8)
+
+    // The replacement can express the same whole-body read as an
+    // open-ended range. A second request still goes to the origin.
+    _ = proxy.retireVodTimeline(pausedFor: 25)
+    let url = try proxy.proxyURL(for: origin.appendingPathComponent("clip.m4s"), highVideo: true)
+    var fullRange = URLRequest(url: url)
+    fullRange.setValue("bytes=0-", forHTTPHeaderField: "Range")
+    let (data, response) = try await client.data(for: fullRange)
+    let http = try XCTUnwrap(response as? HTTPURLResponse)
+    XCTAssertEqual(data, body)
+    XCTAssertEqual(http.statusCode, 206)
+    XCTAssertEqual(http.value(forHTTPHeaderField: "Content-Range"), "bytes 0-4095/4096")
+    XCTAssertEqual(http.value(forHTTPHeaderField: "Cache-Control"), "no-store")
+    XCTAssertEqual(DashLoaderProtocol.captured.count, 8)
+    XCTAssertEqual(scope.networkBytesReceived, 32768)
+    try await read("clip")
+    XCTAssertEqual(DashLoaderProtocol.captured.count, 9)
     proxy.cancelAll()
     XCTAssertEqual(scope.ledger.snapshot.currentBytes, 0)
   }
@@ -2386,6 +2409,14 @@ final class YlDashResourceLoaderTests: XCTestCase {
   }
 
   func testVodAudioRefillOnlyRelaxesTheRecoveryFloor() {
+    let earlier = YlHlsMediaProxy.RebuildAudio(key: "https://example.test/a.m4s", end: 10)
+    let next = "https://example.test/b.m4s"
+    XCTAssertTrue(earlier.precedesRefill(next, videoStart: 9.9))
+    XCTAssertTrue(earlier.precedesRefill(next, videoStart: 10.25))
+    XCTAssertFalse(earlier.precedesRefill(next, videoStart: 10.251))
+    XCTAssertFalse(earlier.precedesRefill(earlier.key, videoStart: 10))
+    XCTAssertFalse(earlier.precedesRefill("https://other.test/b.m4s", videoStart: 10))
+    XCTAssertFalse(earlier.precedesRefill("http://example.test/b.m4s", videoStart: 10))
     // During a replacement seek the video may still be waiting for
     // its first playable range while two audio segments have finished.
     func rebuilding(_ elapsed: Double, bytes: Int, remaining: Double = 10, base: Int = 500) -> Double {
@@ -2956,6 +2987,15 @@ final class YlDashResourceLoaderTests: XCTestCase {
     XCTAssertEqual(refill(slow: false), 18.75)
     XCTAssertEqual(refill(recovering: true), 12.5)
     XCTAssertEqual(refill(limited: true), 10)
+
+    func upgrade(_ high: Double = 18.75, recovering: Bool = false, limited: Bool = false) -> Double {
+      YlAvPlayerStatePolicy.hlsRefillTarget(high: high, minimum: 10, current: 12.5, ahead: 18,
+        recovering: recovering, limitAlternateAudio: limited, refillingUpgrade: true)
+    }
+    XCTAssertEqual(upgrade(), 19.75)
+    XCTAssertEqual(upgrade(29.5), 30)
+    XCTAssertEqual(upgrade(recovering: true), 12.5)
+    XCTAssertEqual(upgrade(limited: true), 10)
   }
 
   func testVodHighRefillAllowsOneReadBeforeCoastingOnALateSegment() {

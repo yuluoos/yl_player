@@ -223,13 +223,17 @@ enum YlAvPlayerStatePolicy {
   static func hlsRefillTarget(high: Double, minimum: Double, current: Double, ahead: Double,
                               recovering: Bool = false, limitAlternateAudio: Bool = false,
                               highWithAudio: Bool = false, slowHighRead: Bool = false,
-                              readWindow: Double = 0) -> Double {
+                              readWindow: Double = 0, refillingUpgrade: Bool = false) -> Double {
     let low = max(minimum, high * 2 / 3)
     // While recovering at modest playback rates, keep separate audio
     // from prefetching too far ahead of the interrupted video. Keep the
     // configured reserve, and the larger speed margin at higher rates.
     if limitAlternateAudio { return min(high, minimum) }
     if recovering { return min(high, low) }
+    // The high transfer is ahead of the displayed low frames. Keep the
+    // normal read window plus its one-second boundary margin until the
+    // picture catches up or the recent high transfer is no longer fast.
+    if refillingUpgrade { return min(PlayerConfiguration.smoothBufferSeconds, high + 1) }
     if highWithAudio {
       let threshold = high * 5 / 6
       // Leave room for both tracks to restart together. With three
@@ -1456,8 +1460,16 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
           let now = ProcessInfo.processInfo.systemUptime
           let leaving = state == .inactive && player.audiovisualBackgroundPlaybackPolicy == .automatic &&
             !player.isExternalPlaybackActive && lastActiveRefill.map { (0..<1).contains(now - $0) } == true
+          let trackFallback = checkAhead && automaticAudio && configuration.positionEventIntervalMs <= 250 &&
+            hlsResourceLoader?.isDirectVod == true && hlsResourceLoader?.openingVideoSize == nil
+          let lowSize = trackFallback ? hlsResourceLoader?.fallbackVideoSize : nil
+          let upgrading = !displayingHigh && fallbackRefill.sawHigh && lowSize == item.presentationSize &&
+            hlsResourceLoader?.refillingUpgrade(at: now) == true
+          // Playable time protects a new high GET even while earlier
+          // low frames are on screen. Do not publish a high frame here.
+          let protectTransfer = displayingHigh || (upgrading && !recovering && !limitAudio)
           let slowHighRead = checkAhead &&
-            hlsResourceLoader?.noteHighReserve(seconds: displayingHigh ? ahead / Double(desiredRate) : 0,
+            hlsResourceLoader?.noteHighReserve(seconds: protectTransfer ? ahead / Double(desiredRate) : 0,
               leaving: leaving && automaticAudio && displayingHigh) == true
           // An audio retry can outlive the video recovery window. Report
           // playable time independently, without changing the refill target.
@@ -1466,23 +1478,20 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
           }
           #else
           let highWithAudio = false, slowHighRead = false, protectWindow = false, recoveringHigh = false
-          let fillingHigh = false
+          let fillingHigh = false, upgrading = false
           #endif
           target = YlAvPlayerStatePolicy.hlsRefillTarget(high: target, minimum: policy.preferredForwardBufferDuration,
             current: item.preferredForwardBufferDuration, ahead: ahead, recovering: recovering || recoveringHigh,
             limitAlternateAudio: limitAudio && !recoveringHigh,
             highWithAudio: highWithAudio && (!fillingHigh || slowHighRead || protectWindow),
-            slowHighRead: slowHighRead, readWindow: protectWindow ? readWindow : 0)
+            slowHighRead: slowHighRead, readWindow: protectWindow ? readWindow : 0,
+            refillingUpgrade: upgrading)
           #if os(iOS)
-          if checkAhead, automaticAudio, configuration.positionEventIntervalMs <= 250,
-             let loader = hlsResourceLoader, loader.isDirectVod,
-             let low = loader.fallbackVideoSize, loader.openingVideoSize == nil {
+          if let low = lowSize, let loader = hlsResourceLoader {
             if recovering, fallbackRefill.releasePeak(loss: loader.lossForPeak,
                 low: !displayingHigh && item.presentationSize == low, rate: desiredRate, ahead: ahead, now: now) {
               updateHlsRecovery(item)
             }
-            let upgrading = !displayingHigh && fallbackRefill.sawHigh && item.presentationSize == low &&
-              loader.refillingUpgrade(at: now)
             if let fallback = fallbackRefill.target(high: displayingHigh,
                 low: item.presentationSize == low, rate: desiredRate, ahead: ahead, now: now,
                 refillingUpgrade: upgrading) {
@@ -1494,7 +1503,7 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
             let limit = displayingHigh ? minimum : max(minimum * Double(desiredRate), readWindow)
             let coasting = item.preferredForwardBufferDuration == limit &&
               ahead >= max(YlHlsMediaProxy.videoRecoveryWindow * Double(desiredRate), limit - 1)
-            let fast = !slowHighRead && !protectWindow && !recovering && !limitAudio &&
+            let fast = !upgrading && !slowHighRead && !protectWindow && !recovering && !limitAudio &&
               fallbackRefill.allowsFastLimit(high: displayingHigh, now: now) &&
               loader.canLimitFastRefill(coasting: coasting)
             if fast { target = min(target, limit) }

@@ -297,7 +297,6 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
   // Never promote an unfinished read, a suffix, or a no-store response.
   private struct BufferedHigh {
     let key: String
-    let range: String?
     let fragment: PendingFragment
     let expiry: Date
     let timeline: String
@@ -346,7 +345,7 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
     guard record.highTimeline == accessToken, expiry > now, !cancelled else { return }
     bufferedHigh.removeAll { $0.expiry <= now || $0.key == record.resourceKey }
     if bufferedHigh.count == 16 { bufferedHigh.removeFirst() }
-    bufferedHigh.append(BufferedHigh(key: record.resourceKey, range: record.range,
+    bufferedHigh.append(BufferedHigh(key: record.resourceKey,
       fragment: fragment, expiry: expiry, timeline: accessToken))
     queue.asyncAfter(deadline: .now() + expiry.timeIntervalSince(now)) { [weak self, weak fragment] in
       guard let self, let fragment else { return }
@@ -497,6 +496,17 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
 
   private var highReserve: (time: TimeInterval, seconds: TimeInterval)?
   private var rebuildHighUntil: TimeInterval = 0
+  struct RebuildAudio {
+    let key: String
+    let end: TimeInterval
+
+    func precedesRefill(_ next: String, videoStart: TimeInterval) -> Bool {
+      guard end >= videoStart - 0.25, key != next, let first = URL(string: key),
+            let second = URL(string: next), let origin = YlRequestOrigin(url: first) else { return false }
+      return origin == YlRequestOrigin(url: second)
+    }
+  }
+  private var lastRebuildAudio: RebuildAudio?
   private var leavingForeground = false
   private var fallbackRead: TimeInterval?
 
@@ -615,6 +625,7 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
       accessToken = UUID().uuidString.lowercased()
       highReserve = nil
       rebuildHighUntil = rebuildUntil
+      lastRebuildAudio = nil
       fallbackRead = nil
       leavingForeground = false
       highPrefetchPaused = false
@@ -720,15 +731,17 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
 
   // The next audio GET can consume the last of a slow video's
   // two-second read window just before the usual 500 ms check. In
-  // steady playback only bridge the final 100 ms before that check.
-  // Only advance it for a measured, progressing immutable GET.
+  // steady playback normally bridge the final 100 ms. With an extra
+  // two seconds in hand and a completed audio segment on this same
+  // transfer, one full observation is sufficient to detect a slow GET.
   static func earlyHighYield(elapsed: TimeInterval, received: Int, length: Int,
                              reserve: TimeInterval, age: TimeInterval, refilled: Bool = false,
                              recovering: Bool = true) -> Bool {
     // A short audio fragment at a group boundary can complete in
     // the very first position update. Its successor competes for the
     // same link before the normal recovery check.
-    let earliest = recovering ? 0.125 : 0.4
+    let deepRefill = refilled && reserve - age >= 8
+    let earliest = recovering ? 0.125 : (deepRefill ? 0.25 : 0.4)
     guard (earliest..<0.5).contains(elapsed), received > 0, received < length,
           (0..<0.6).contains(age), reserve.isFinite else { return false }
     // Once audio has progressed during this read, a second speculative
@@ -813,12 +826,12 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
 
   // During the first refill after a long pause the video clock can
   // stop before a reserve sample arrives. Two different full audio
-  // segments completed during this high GET. Allow the next prefetch
+  // segments completed around this high GET. Allow the next prefetch
   // to yield only while a slow video body is still making progress.
   static func rebuildYield(configuration: YlNetworkConfiguration, elapsed: TimeInterval,
                            received: Int, length: Int, remaining: TimeInterval) -> TimeInterval {
     guard remaining > 0, (0.5..<2).contains(elapsed), received > 0, received < length else { return 0 }
-    // Two audio segments have already finished alongside this video.
+    // The current audio batch has supplied at least two segments.
     // A third can consume the rest of the two-second read window.
     // Allow one update for a borderline read, two for a slower read.
     let projected = elapsed * Double(length) / Double(received)
@@ -1337,13 +1350,19 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
         record.highTimeline = accessToken
         if let index = bufferedHigh.firstIndex(where: { $0.key == resourceKey }) {
           let saved = bufferedHigh.remove(at: index)
-          if saved.timeline != accessToken, saved.range == range, saved.expiry > Date(),
+          if saved.timeline != accessToken, saved.expiry > Date(), incomingHeaders["if-range"] == nil,
              interrupted[.video]?.prefix.key != resourceKey {
             // A hit is neither network traffic nor a speed observation.
             let fragment = saved.fragment
             var headers = fragment.headers
             headers["Cache-Control"] = "no-store"
-            sendHead(status: 200, headers: headers, to: connection) { _ in }
+            // A new item may ask for the same entire representation
+            // as bytes=0-. Only a fresh complete 200 can reach this
+            // path. Partial reads and prefix retries retain exact ranges.
+            if range != nil {
+              headers["Content-Range"] = "bytes 0-\(fragment.length - 1)/\(fragment.length)"
+            }
+            sendHead(status: range == nil ? 200 : 206, headers: headers, to: connection) { _ in }
             connection.send(content: fragment.data, completion: .contentProcessed(
               retainingPayloadCompletion { [weak self, fragment] _ in
                 withExtendedLifetime(fragment) { self?.close(connection) }
@@ -2093,18 +2112,26 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
            let url = URL(string: record.resourceKey), url.pathExtension.lowercased() == "m4s" {
           // Audio can finish between video headers and the first byte.
           // The actual yield still requires fresh, progressing video data.
-          let rebuilding = ProcessInfo.processInfo.systemUptime < rebuildHighUntil
+          let now = ProcessInfo.processInfo.systemUptime
+          let rebuilding = now < rebuildHighUntil
+          let previous = lastRebuildAudio
+          if rebuilding { lastRebuildAudio = RebuildAudio(key: record.resourceKey, end: now) }
           for peer in taskRecords.values where peer.highVideo && peer.responseStarted && !peer.upstreamFinished {
             if peer.recoveringHighStarted != nil { peer.audioRefilled = true }
             // A low GET completed on its own suffix can leave the next
             // high GET on the ordinary timing path, even after a loss.
-            guard rebuilding, peer.highTimeline == accessToken, !peer.yieldedAudio,
+            guard peer.highTimeline == accessToken, !peer.yieldedAudio,
                   let media = URL(string: peer.resourceKey), let origin = YlRequestOrigin(url: media),
                   origin == YlRequestOrigin(url: url) else { continue }
-            if let key = peer.refilledAudioKey, key != record.resourceKey {
+            peer.audioRefilled = true
+            guard rebuilding else { continue }
+            // Consecutive audio and video responses can finish in
+            // either order. Include the prior audio from the same
+            // tick, but require a distinct full GET during this video.
+            if let start = peer.highStarted ?? peer.recoveringHighStarted,
+               previous?.precedesRefill(record.resourceKey, videoStart: start) == true {
               peer.multipleAudioRefills = true
             }
-            peer.refilledAudioKey = record.resourceKey
           }
         }
       }

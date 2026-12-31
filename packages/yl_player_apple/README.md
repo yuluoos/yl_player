@@ -440,8 +440,11 @@ the network byte counter or supply a bandwidth observation.
 
 - Only a successful, uninterrupted, full high-video GET that qualified
   for the existing immutable prefix buffer is eligible. The next request
-  must match its absolute URL and original range and still be eligible
-  for the same high rendition. A hit consumes the entry. The same timeline
+  must match its absolute URL and still be eligible for the same high
+  rendition. A full GET and `Range: bytes=0-` both request all bytes.
+  The latter receives a 206 with the exact full interval. Conditional
+  ranges, partial reads and prefix retries bypass this handoff.
+  A hit consumes the entry. The same timeline
   cannot use it, and unused entries do not survive another replacement.
 - The origin must return a valid HTTP `Date` and a single positive
   `Cache-Control` lifetime in `max-age`. The proxy accepts `private` or
@@ -548,8 +551,9 @@ reopens of the same audio segment and range retries skip this wait.
 
 During the first read window on a replacement timeline, video can
 stall before the player can report a playable range. If two distinct
-same-origin audio segments have already completed during a progressing
-high GET, the next audio prefetch can yield for up to 250 ms when the
+same-origin audio segments have completed, the first up to 250 ms
+before the high GET or during it and the second while video is
+progressing, the next audio prefetch can yield for up to 250 ms when the
 measured video transfer is projected to take at least 1.5 seconds.
 At 1.75 seconds or more the limit is 500 ms. The wait ends within the
 first two seconds of the video transfer. The retry policy can shorten it.
@@ -673,8 +677,11 @@ back to high. Once this item has displayed high, a complete high read
 taking less than half a second can lift the low refill cap for up to one
 second. This requires an explicitly immutable video origin. A newer low
 request, a video retry, a recent loss or a change of timeline invalidates
-the observation. Other buffer limits and AVPlayer's rendition selection
-still apply.
+the observation. While the observation is valid, the forward target
+can include one extra media second at the segment boundary, up to
+30 seconds. Continuous playback reserve can protect the high transfer
+before the picture switches. Audio and video recovery targets still
+take precedence. AVPlayer selects the rendition.
 
 On the original playback timeline, once a high picture has been seen,
 the same automatic mode can release a temporary bitrate ceiling early.
@@ -722,6 +729,9 @@ In the 100 ms before the normal 500 ms check, the player can already
 yield to that video if measured progress projects at least 1.75 seconds
 for the whole segment and a fresh high-rendition reserve covers at
 least six seconds. This uses the same single wait and retry budget.
+If a full audio segment from the same origin has already finished
+during this read and at least eight seconds remain playable, the
+same check can begin after 250 ms.
 
 During recovery a slow immutable high video response can instead defer
 one new audio request, normally for up to 1.25 seconds. The proxy checks for recent
