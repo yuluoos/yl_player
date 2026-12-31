@@ -353,6 +353,8 @@ set a minimum startup buffer or restrict the available renditions.
 If AVPlayer is still waiting to minimize stalls during that first read
 window, the player can try immediate playback once when the contiguous
 range at the playhead covers three seconds at the requested speed.
+Once the replacement has reported a playing update on either known
+rendition, the next wait needs 2.5 seconds of continuous playback.
 The app must be active and the same ready item must still have playback
 intent. The player checks output permission again and keeps the original
 stall deadline. Pause, a route loss, interruption, seek or replacement
@@ -369,8 +371,8 @@ background playback override. A pause or item replacement clears that
 observation. The player can continue playing through a transient change
 such as opening Control Center.
 
-During the 12-second recovery window after a video loss, AVPlayer may
-already have queued the next high segment. If the high picture is
+AVPlayer may already have queued the next high segment when the app
+goes inactive, even before the first video loss. If the high picture is
 showing and at least six seconds are playable on departure, the proxy
 can defer that new full GET on an immutable origin for up to one second,
 subject to the retry policy. The hold ends on a fresh active sample,
@@ -506,6 +508,17 @@ and return an exact 206 suffix with its length. A full 200 response cannot
 be appended to a published prefix. Completed responses are never cached
 by this mechanism.
 
+On iOS, when the low rendition was requested less than two seconds ago
+and the same origin had a video interruption within the last 12 seconds,
+the proxy can finish a truncated alternate audio segment on its existing
+connection. This requires an eligible immutable prefix and a missing tail
+of at most 1 KiB and at most one eighth of the body. The same exact 206
+checks and retry limits apply. Initialization data is excluded.
+If this suffix finishes alongside a low video request still retrying
+on the same origin, one new audio segment can give the video a head
+start of up to 500 ms within the retry policy. The suffix itself,
+reopens of the same audio segment and range retries skip this wait.
+
 During automatic playback on the two-rendition playlists described below,
 the player can leave bitrate selection to AVPlayer after a partial high
 read if the proxy has the matching immutable prefix. The current high
@@ -615,9 +628,11 @@ eight seconds of continuous playback reserve can cap the forward target
 at five seconds of playback. Releasing the cap below six seconds lets
 AVPlayer request a new group of segments before it starts topping up
 one segment at a time. The cap also ends when the low picture disappears.
-A seek or replacement clears the history. Initial low playback and
-bitrate advice retain their existing schedules. AVPlayer still chooses
-the rendition.
+A seek clears the history. When a high pause interrupts a deep opening
+batch that has slowed down, a replacement item can apply the same limit
+to its low refill before its own first high frame. This does not count
+as a high frame for any other decision. Initial low playback and bitrate
+advice retain their existing schedules. AVPlayer still chooses the rendition.
 
 On iOS, when the high rendition above is already visible, a slow full
 high-rendition read (at least one second) can give separate audio priority

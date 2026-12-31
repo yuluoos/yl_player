@@ -64,6 +64,7 @@ enum YlAvPlayerStatePolicy {
 
   // Keep observations local to the current seek and playback timeline.
   struct FallbackRefill {
+    private var observedRefill = false
     private var firstHighAt: TimeInterval?
     var sawHigh: Bool { firstHighAt != nil }
     private var coasting = false
@@ -94,7 +95,10 @@ enum YlAvPlayerStatePolicy {
       guard resumingHigh, now < rebuildUntil, rate > 1, rate <= 1.5,
             reason == .toMinimizeStalls else { return false }
       let ahead = YlDashAutoRecoveryPolicy.contiguousAhead(position: position, ranges: ranges)
-      return ahead >= 3 * Double(rate)
+      // Once a playing tick confirms the new timeline, keep two
+      // seconds for a transfer plus half a second for observation lag.
+      // Before that, keep the original three-second reserve.
+      return ahead >= (observedRefill ? 2.5 : 3) * Double(rate)
     }
 
     // Let the first high picture and its next request through. Only
@@ -153,8 +157,13 @@ enum YlAvPlayerStatePolicy {
 
     mutating func target(high: Bool, low: Bool, rate: Float, ahead: Double,
                          now: TimeInterval) -> Double? {
+      if resumingHigh && now < rebuildUntil && (high || low) { observedRefill = true }
       if high && !sawHigh { firstHighAt = now }
-      guard sawHigh, !high, low, rate > 1, rate <= 1.5, ahead.isFinite else {
+      // A replacement after a high pause may start on low. The old
+      // picture already proves this is a fallback. Waiting for high
+      // on the new item can let low fetch to the end of the asset.
+      let returningHigh = resumingHigh && rebuildWindow > 0
+      guard sawHigh || returningHigh, !high, low, rate > 1, rate <= 1.5, ahead.isFinite else {
         coasting = false
         return nil
       }
@@ -1077,7 +1086,7 @@ final class YlAvPlayerBackend: NSObject, YlPlaybackBackend {
 
   #if os(iOS)
   // A paused item can still start another high GET before iOS freezes
-  // the process. Only trim during recovery with a full window in hand.
+  // the process. Only trim with a full recovery window in hand.
   func pauseBufferedHighPrefetch(_ item: AVPlayerItem) -> Bool {
     guard effectiveConfiguration.bufferMode == "automatic",
           effectiveConfiguration.maxBufferBytes == nil,

@@ -1087,6 +1087,70 @@ final class YlDashResourceLoaderTests: XCTestCase {
     }
   }
 
+  func testVodImmutableAudioTailContinuesOnSameReaderDuringFallback() async throws {
+    let check = YlHlsMediaProxy.continueAudioTail
+    XCTAssertTrue(check(8192, 7168, 9, 0, 10))
+    XCTAssertFalse(check(8192, 7167, 9, 0, 10))
+    XCTAssertFalse(check(4096, 3583, 9, 0, 10))
+    XCTAssertFalse(check(8387, 8192, 8, 0, 10))
+    XCTAssertFalse(check(8387, 8192, 11, 0, 12))
+    XCTAssertFalse(check(8387, 8192, 9, nil, 10))
+    XCTAssertFalse(check(8387, 8192, nil, 9, 10))
+    XCTAssertFalse(check(8387, 8387, 9, 0, 10))
+    try await checkFallbackAudioTail(acceptRange: true)
+    try await checkFallbackAudioTail(acceptRange: false)
+  }
+
+  private func checkFallbackAudioTail(acceptRange: Bool) async throws {
+    let origin = URL(string: "https://example.test/")!
+    let audio = Data((0..<8387).map { UInt8(truncatingIfNeeded: $0 / 17) })
+    let low = Data(repeating: 0x81, count: 64)
+    let headers = ["Content-Type": "audio/mp4", "Content-Length": "8387",
+                   "Accept-Ranges": "bytes", "Cache-Control": "no-store"]
+    let config = DashLoaderProtocol.configuration { task in
+      switch DashLoaderProtocol.captured.count {
+      case 1:
+        task.client?.urlProtocol(task, didFailWithError: URLError(.networkConnectionLost))
+      case 2:
+        task.respond(low, headers: ["Content-Length": "64", "Content-Type": "video/mp4"])
+      case 3:
+        task.respond(audio.prefix(8192), headers: headers, finish: false)
+        DispatchQueue.global().asyncAfter(deadline: .now() + 0.05) {
+          task.client?.urlProtocol(task, didFailWithError: URLError(.networkConnectionLost))
+        }
+      case 4 where acceptRange:
+        task.respond(audio.suffix(195), status: 206, headers: ["Content-Length": "195",
+          "Content-Range": "bytes 8192-8386/8387", "Content-Type": "audio/mp4"])
+      default:
+        task.respond(Data(repeating: 0xee, count: audio.count), headers: headers)
+      }
+    }
+    let proxy = try YlHlsMediaProxy(originURL: origin, headers: [:],
+      configuration: .init(map: ["maxRetries": 2, "baseRetryDelayMs": 20]), resumeVod: true,
+      immutableVideoOrigins: [origin.absoluteString], immutableAudioOrigins: [origin.absoluteString],
+      sessionFactory: { _, delegate, queue in URLSession(configuration: config, delegate: delegate, delegateQueue: queue) })
+    defer { proxy.cancelAll() }
+    let client = URLSession(configuration: .ephemeral)
+    defer { client.invalidateAndCancel() }
+    let videoURL = try proxy.proxyURL(for: origin.appendingPathComponent("low.m4s"), lowVideo: true)
+    let audioURL = try proxy.proxyURL(for: origin.appendingPathComponent("audio.m4s"), alternateAudio: true)
+    let (video, _) = try await client.data(from: videoURL)
+    XCTAssertEqual(video, low)
+    XCTAssertNotNil(proxy.videoRecoveryTime(for: origin))
+    let (stream, _) = try await client.bytes(from: audioURL)
+    var received = Data()
+    do {
+      for try await byte in stream { received.append(byte) }
+      XCTAssertTrue(acceptRange)
+    } catch {
+      XCTAssertFalse(acceptRange)
+    }
+    XCTAssertEqual(received, acceptRange ? audio : Data(audio.prefix(8192)))
+    XCTAssertEqual(DashLoaderProtocol.captured.count, 4)
+    XCTAssertEqual(DashLoaderProtocol.captured.last?.value(forHTTPHeaderField: "Range"), "bytes=8192-8386")
+    XCTAssertNil(DashLoaderProtocol.captured.last?.value(forHTTPHeaderField: "If-Range"))
+  }
+
   func testVodImmutableAudioTailRetryCanJoinWithoutVideoLoss() async throws {
     try await checkAudioRetry(join: true, audioOnly: true)
   }
@@ -1891,6 +1955,10 @@ final class YlDashResourceLoaderTests: XCTestCase {
     XCTAssertNil(refill.target(high: true, low: false, rate: 1.25, ahead: 15, now: 2))
     XCTAssertEqual(refill.initialResumeLimit(rate: 1.25, now: 3.999), 7.5)
     XCTAssertNil(refill.initialResumeLimit(rate: 1.25, now: 4))
+    XCTAssertTrue(canResume([(9, 13.125)]))
+    XCTAssertFalse(canResume([(9, 13.124)]))
+    XCTAssertFalse(canResume([(9, 12), (12.125, 14)]))
+    XCTAssertFalse(canResume([(9, 13.125)], now: 16))
     XCTAssertFalse(refill.allowsFastLimit(high: true, now: 8))
     XCTAssertFalse(refill.allowsFastLimit(high: true, now: 16.999))
     XCTAssertTrue(refill.allowsFastLimit(high: true, now: 17))
@@ -1944,7 +2012,20 @@ final class YlDashResourceLoaderTests: XCTestCase {
     XCTAssertNil(target(20))
     XCTAssertFalse(refill.sawHigh)
 
+    // After a deep opening batch on the previous item, there need
+    // not have been a high picture yet on the replacement.
+    refill = .init(resumingHigh: true, rebuildWindow: 15, rebuildUntil: 16)
+    XCTAssertNil(target(9.99))
+    XCTAssertEqual(target(10), 6.25)
+    XCTAssertFalse(refill.sawHigh)
+    XCTAssertEqual(target(7.5), 6.25)
+    XCTAssertNil(target(7.49))
+    XCTAssertNil(target(14, low: false))
+    XCTAssertNil(target(14, high: true, low: false))
+    XCTAssertTrue(refill.sawHigh)
+    XCTAssertFalse(refill.allowsFastLimit(high: true, now: 34.999))
     refill = .init(resumingHigh: true)
+    XCTAssertNil(target(14))
     XCTAssertNil(target(14, high: true, low: false))
     XCTAssertFalse(filled(21, ahead: 14))
     XCTAssertFalse(refill.allowsFastLimit(high: true, now: 25.999))
@@ -2501,6 +2582,26 @@ final class YlDashResourceLoaderTests: XCTestCase {
     _ = try await client.data(from: low)
     _ = proxy.retireVodTimeline(pausedFor: 12)
     XCTAssertFalse(proxy.fallbackNearPause(pausedFor: 12, now: now + 12))
+
+    // No earlier transport failure is needed to retire a queued GET.
+    let clean = try YlHlsMediaProxy(originURL: origin, headers: [:],
+      configuration: .init(map: [:]), resumeVod: true, immutableVideoOrigins: [origin.absoluteString],
+      sessionFactory: { _, delegate, queue in URLSession(configuration: config, delegate: delegate, delegateQueue: queue) })
+    defer { clean.cancelAll() }
+    XCTAssertNil(clean.videoRecoveryTime(for: origin))
+    let url = try clean.proxyURL(for: origin.appendingPathComponent("fresh.m4s"), highVideo: true)
+    let count = DashLoaderProtocol.captured.count
+    clean.setHighPrefetchPaused(true)
+    async let paused = client.data(from: url)
+    let deadline = Date().addingTimeInterval(2)
+    while clean.diagnosticSnapshot["suspendedTasks"] != 1 && Date() < deadline {
+      try await Task.sleep(nanoseconds: 10_000_000)
+    }
+    XCTAssertEqual(clean.diagnosticSnapshot["suspendedTasks"], 1)
+    _ = clean.retireVodTimeline(pausedFor: 25)
+    _ = try? await paused
+    XCTAssertEqual(DashLoaderProtocol.captured.count, count)
+    XCTAssertEqual(clean.diagnosticSnapshot["activeTasks"], 0)
   }
 
   func testVodHighPrefetchNeedsFreshPlaybackHeadroom() {

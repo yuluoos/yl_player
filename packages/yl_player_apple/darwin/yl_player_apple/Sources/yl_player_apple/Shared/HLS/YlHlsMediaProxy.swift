@@ -123,6 +123,7 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
     var fillingHighSuffix = false
     var audioInitialization = false
     var audioRefilled = false
+    var refilledAudioKey: String?
     var handedOff = false
 
     var canAwaitLowVideoReader: Bool {
@@ -496,6 +497,17 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
   private var rebuildHighUntil: TimeInterval = 0
   private var leavingForeground = false
   private var fallbackRead: TimeInterval?
+
+  // Near the end of an immutable audio segment, tearing down the
+  // downstream response forces a second GET during the fallback's
+  // own backoff. Finish the same response with a checked range.
+  static func continueAudioTail(length: Int, delivered: Int, fallback: TimeInterval?,
+                                loss: TimeInterval?, now: TimeInterval) -> Bool {
+    guard let fallback, let loss, (0..<audioRecoveryWindow).contains(now - loss),
+          (0..<2).contains(now - fallback), length > 0,
+          delivered > 0, delivered < length else { return false }
+    return length - delivered <= min(1024, length / 8)
+  }
 
   // A high GET can lose its reader to the fallback before any network
   // error arrives. Do not count that as loss or change the bitrate cap.
@@ -1360,6 +1372,24 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
       // Do not pace initial playback, reopens or retries. The reserve
       // sample is only positive during automatic high playback.
       let now = ProcessInfo.processInfo.systemUptime
+      // A checked audio suffix can finish while a low video retry
+      // is still waiting for its first bytes. Give it one interval
+      // before admitting the next speculative audio read. Never hold
+      // the suffix itself or a reader that needs the same audio again.
+      if fullRead, audio, immutableAudio, !stripped, !record.audioInitialization,
+         !record.reopeningAudio, record.pendingFragment == nil,
+         let video = taskRecords.values.first(where: {
+           $0.lowVideo && !$0.yieldedAudio && $0.attempts >= 2 && !$0.upstreamFinished &&
+             !$0.readers.isEmpty && $0.resume == nil &&
+             $0.refilledAudioKey.map({ $0 != resourceKey }) == true
+         }) {
+        let wait = Self.reopenGrace(configuration: configuration, delay: 0, audio: true)
+        if wait > 0 {
+          video.yieldedAudio = true
+          schedule(task, after: Double(wait) / 1_000)
+          return true
+        }
+      }
       // A map and its first segment can arrive in the same tick. Do
       // not spend the video's single yield on the initialization data.
       if fullRead, audio, !stripped, !record.audioInitialization, !record.reopeningAudio, record.pendingFragment == nil,
@@ -1385,6 +1415,20 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
           return true
         }
       }
+      if record.highVideo, immutableVideo, record.pendingFragment == nil,
+         !record.restartingVideo, record.resume == nil {
+        // AVPlayer may have already queued a GET when its forward
+        // target shrinks on departure. Only a speculative high GET can
+        // wait. Retirement cancels the old reader without a new body.
+        if holdPausedHigh(task) { return true }
+        if leavingForeground, let sample = highReserve {
+          let budget = Self.videoYield(configuration: configuration, reserve: sample.seconds, age: now - sample.time)
+          if budget > 0 {
+            yieldToPeer(task, until: now + budget, departing: true)
+            return true
+          }
+        }
+      }
       if record.highVideo, record.pendingFragment == nil, canPaceHighVideoLocked(at: now) {
         if let last = lastHighRead, last.duration >= 1, (0..<0.3).contains(now - last.end),
            audioBusy(now, admittingVideo: true),
@@ -1408,17 +1452,6 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
                 !record.restartingVideo, let origin = YlRequestOrigin(url: destination),
                 let loss = videoRecoveryTimeLocked(for: origin),
                 (0..<Self.audioRecoveryWindow).contains(now - loss) {
-        // AVPlayer may have already queued a GET when its forward
-        // target shrinks on departure. Only a speculative high GET can
-        // wait. Retirement cancels the old reader without a new body.
-        if holdPausedHigh(task) { return true }
-        if leavingForeground, let sample = highReserve {
-          let budget = Self.videoYield(configuration: configuration, reserve: sample.seconds, age: now - sample.time)
-          if budget > 0 {
-            yieldToPeer(task, until: now + budget, departing: true)
-            return true
-          }
-        }
         // Do not feed recovery timings into normal refill or ABR policy.
         record.recoveringHighStarted = now
       }
@@ -1993,6 +2026,14 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
       }
       if record.alternateAudio, !record.strippedAtAdmission, error == nil {
         lastAudioEnd = ProcessInfo.processInfo.systemUptime
+        if record.attempts > 0, record.responseStarted, let resume = record.resume,
+           resume.ifRange == nil, record.delivered == resume.length, record.reportedFailure == nil,
+           let url = URL(string: record.resourceKey), let origin = YlRequestOrigin(url: url) {
+          for peer in taskRecords.values where peer.lowVideo && peer.attempts > 0 &&
+              URL(string: peer.resourceKey).flatMap({ YlRequestOrigin(url: $0) }) == origin {
+            peer.refilledAudioKey = record.resourceKey
+          }
+        }
         // Only count successful full audio GETs, never an init, error
         // or retry. A stalled or failed video won't defer audio.
         if record.method == "GET", record.httpStatus == 200, record.delivered > 0,
@@ -2009,6 +2050,16 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
         let now = ProcessInfo.processInfo.systemUptime
         let complete = error == nil && record.attempts == 0 && record.redirectCount == 0 && record.httpStatus == 200
         lastHighRead = complete && !record.yieldedAudio ? (now, now - start) : nil
+      }
+      if let error, record.alternateAudio, !record.audioInitialization, record.attempts == 0,
+         record.responseStarted, record.httpStatus == 200, record.redirectCount == 0,
+         record.reportedFailure == nil, YlManagedRequestPolicy.isTransient(error),
+         let prefix = record.streamingPrefix, prefix.fragment.data.count == record.delivered,
+         let url = URL(string: record.resourceKey), let origin = YlRequestOrigin(url: url),
+         Self.continueAudioTail(length: prefix.fragment.length, delivered: prefix.fragment.data.count,
+           fallback: fallbackRead, loss: videoRecoveryTimeLocked(for: origin),
+           now: ProcessInfo.processInfo.systemUptime) {
+        record.resume = prefix.resume
       }
       // Closing a partially delivered high segment makes AVPlayer
       // restart at the preceding independent segment. Keep this GET

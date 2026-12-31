@@ -771,7 +771,7 @@ final class YlAppleSessionCoordinator: NSObject {
     do {
       try avBackend.pause()
       let recovering = avBackend.recoveringVod
-      return (item, recovering, recovering && avBackend.pauseBufferedHighPrefetch(item))
+      return (item, recovering, avBackend.pauseBufferedHighPrefetch(item))
     } catch {
       return nil
     }
