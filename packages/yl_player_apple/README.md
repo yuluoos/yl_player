@@ -338,10 +338,26 @@ case the high-first hint requires a recent fast high transfer, and both
 renditions remain available. The grace period lasts at least the read
 window so the new timeline can rebuild the reserve. A fast, successful
 high transfer followed by a deliberate break in prefetching preserves
-the usual resume behavior.
-This interval starts after high playback has begun. A later return to
-high on the same timeline does not start a new interval. A seek or a
-new timeline resets the observation.
+the usual resume behavior. The grace period starts when high playback
+begins. A later return to high on the same timeline does not restart it.
+A seek or a new timeline resets the observation.
+
+If this slower opening batch is followed by a pause as long as the
+read timeout, a new item may have to reload video while alternate audio
+is already reading well ahead. In automatic mode without a byte cap,
+the first refill then targets at most six seconds of playback at the
+requested rate. The limit ends two seconds after the first high picture
+or one read timeout after returning, whichever comes first. It does not
+set a minimum startup buffer or restrict the available renditions.
+
+If AVPlayer is still waiting to minimize stalls during that first read
+window, the player can try immediate playback once when the contiguous
+range at the playhead covers three seconds at the requested speed.
+The app must be active and the same ready item must still have playback
+intent. The player checks output permission again and keeps the original
+stall deadline. Pause, a route loss, interruption, seek or replacement
+cancels this observation. A gap before the last loaded range cannot
+satisfy the check.
 
 When the app goes inactive during this fast refill or while already
 displaying high, the player can temporarily lower the target to five
@@ -447,7 +463,10 @@ up to six seconds after interruption. Alternate audio has a separate limit
 of 16 KiB for up to eight seconds because AVPlayer can reopen audio later
 during a switch. When AVPlayer abandons a high read, even after a retry,
 a full read of a different video segment normally releases the abandoned
-prefix. When rebuilding a timeline after suspension, the seek can first
+prefix. If the last reader leaves a low rendition during a suffix retry,
+the proxy keeps its prefix available for a matching reopen until an
+immutable high segment needs the slot or the original deadline expires.
+When rebuilding a timeline after suspension, the seek can first
 request earlier segments of either variant. These reads can preserve
 the previous item's unfinished high prefix until the matching request
 or the existing deadline. The prefix occupies the single video slot
@@ -501,6 +520,9 @@ When an immutable high segment reopens, the proxy checks the exact 206
 range, length and representation before sending the saved prefix. With
 a recent sample covering six seconds of high playback and a positive
 transfer budget, it then streams the remaining bytes as they arrive.
+While rebuilding the slower opening batch after a long pause, the proxy
+can also stream the validated response before the item has accumulated
+that reserve. This exception lasts at most one read timeout after return.
 An identical reader can join the same live transfer. Both use the
 existing video reservation. A completed body marked `no-store` is
 never held for a future request.

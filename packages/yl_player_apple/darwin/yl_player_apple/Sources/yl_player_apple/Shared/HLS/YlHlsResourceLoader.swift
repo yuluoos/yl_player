@@ -263,9 +263,9 @@ final class YlHlsResourceLoader: NSObject, AVAssetResourceLoaderDelegate {
 
   // Apply the preference only to the next timeline, never the initial
   // load. Keep both variants in the master so AVPlayer can still adapt.
-  func prepareVodResume(preferHigh: Bool, pausedFor: TimeInterval) -> Bool {
+  func prepareVodResume(preferHigh: Bool, pausedFor: TimeInterval, rebuildUntil: TimeInterval = 0) -> Bool {
     guard isDirectVod else { return false }
-    let hadFastHigh = mediaProxy.retireVodTimeline(pausedFor: pausedFor)
+    let hadFastHigh = mediaProxy.retireVodTimeline(pausedFor: pausedFor, rebuildUntil: rebuildUntil)
     let now = ProcessInfo.processInfo.systemUptime
     let recentLoss = Self.lossNearPause(lastLoss: mediaProxy.videoRecoveryTime(for: originURL),
       now: now, pausedFor: pausedFor)

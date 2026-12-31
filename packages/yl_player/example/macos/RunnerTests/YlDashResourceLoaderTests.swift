@@ -1385,9 +1385,11 @@ final class YlDashResourceLoaderTests: XCTestCase {
   func testVodProgressingHighSuffixGetsPriorityUntilReserveFalls() async throws {
     try await checkAudioDuringHighReopen(suffix: true)
     try await checkAudioDuringHighReopen(suffix: true, streamPrefix: true)
+    try await checkAudioDuringHighReopen(suffix: true, streamPrefix: true, rebuilding: true)
   }
 
-  private func checkAudioDuringHighReopen(suffix: Bool, streamPrefix: Bool = false) async throws {
+  private func checkAudioDuringHighReopen(suffix: Bool, streamPrefix: Bool = false,
+                                          rebuilding: Bool = false) async throws {
     let origin = URL(string: "https://example.test/")!
     let lock = NSLock()
     var held: DashLoaderProtocol?
@@ -1412,6 +1414,9 @@ final class YlDashResourceLoaderTests: XCTestCase {
       immutableVideoOrigins: [origin.absoluteString], immutableAudioOrigins: [origin.absoluteString],
       sessionFactory: { _, delegate, queue in URLSession(configuration: config, delegate: delegate, delegateQueue: queue) })
     defer { proxy.cancelAll() }
+    if rebuilding {
+      _ = proxy.retireVodTimeline(pausedFor: 20, rebuildUntil: ProcessInfo.processInfo.systemUptime + 15)
+    }
     let client = URLSession(configuration: .ephemeral)
     defer { client.invalidateAndCancel() }
     let high = try proxy.proxyURL(for: origin.appendingPathComponent("high.m4s"), highVideo: true)
@@ -1432,7 +1437,7 @@ final class YlDashResourceLoaderTests: XCTestCase {
     XCTAssertTrue(proxy.recoveringHigh)
     proxy.noteAudioReserve(seconds: 9)
     if suffix {
-      proxy.noteHighReserve(seconds: streamPrefix ? 9 : 3)
+      proxy.noteHighReserve(seconds: rebuilding ? 0 : (streamPrefix ? 9 : 3))
       var live: URLSession.AsyncBytes.AsyncIterator?
       if streamPrefix {
         // A validated prefix and the first byte of the 206 must reach
@@ -1709,15 +1714,19 @@ final class YlDashResourceLoaderTests: XCTestCase {
   }
 
   func testVodAbandonedFirstHighReadKeepsOnlyUnfinishedBytesForNextReopen() async throws {
-    try await checkAbandonedHighRead(switchToLow: false)
+    try await checkAbandonedVideoRead(switchRendition: false)
   }
 
   func testVodAbandonedHighReadYieldsItsReservationToAnotherRendition() async throws {
-    try await checkAbandonedHighRead(switchToLow: true)
+    try await checkAbandonedVideoRead(switchRendition: true)
   }
 
   func testVodRetiredHighRetryLeavesRoomForLowSuffix() async throws {
-    try await checkAbandonedHighRead(switchToLow: true, afterRetry: true)
+    try await checkAbandonedVideoRead(switchRendition: true, afterRetry: true)
+  }
+
+  func testVodRetiredLowSuffixLeavesRoomForHighReopen() async throws {
+    try await checkAbandonedVideoRead(switchRendition: true, afterRetry: true, startingLow: true)
   }
 
   func testVodTimelineRejectsRetiredReaderAndResumesOnlyMissingBytes() async throws {
@@ -1860,8 +1869,29 @@ final class YlDashResourceLoaderTests: XCTestCase {
     XCTAssertTrue(refill.pausedAfterOpening(now: 14, elapsed: 6))
     XCTAssertFalse(refill.pausedAfterOpening(now: 13, elapsed: 12))
     XCTAssertFalse(refill.pausedAfterOpening(now: 26.5, elapsed: 12))
-    refill = .init(resumingHigh: true, rebuildWindow: 15)
+    XCTAssertNil(refill.initialResumeLimit(rate: 1.25, now: 1))
+    func canResume(_ ranges: [(Double, Double)], rate: Float = 1.25, now: Double = 5,
+                   reason: AVPlayer.WaitingReason? = .toMinimizeStalls) -> Bool {
+      refill.canResumeRefill(rate: rate, now: now, reason: reason, position: 10, ranges: ranges)
+    }
+    XCTAssertFalse(canResume([(0, 20)]))
+    refill = .init(resumingHigh: true, rebuildWindow: 15, rebuildUntil: 16)
+    XCTAssertTrue(canResume([(8, 12), (12, 13.75)]))
+    XCTAssertFalse(canResume([(8, 13.749)]))
+    XCTAssertFalse(canResume([(8, 11), (12, 20)]))
+    XCTAssertFalse(canResume([(8, 20)], rate: 1))
+    XCTAssertFalse(canResume([(8, 20)], rate: 2))
+    XCTAssertFalse(canResume([(8, 20)], reason: .evaluatingBufferingRate))
+    XCTAssertFalse(canResume([(8, 20)], reason: nil))
+    XCTAssertFalse(canResume([(8, 20)], now: 16))
+    XCTAssertNil(refill.initialResumeLimit(rate: 1, now: 1))
+    XCTAssertNil(refill.initialResumeLimit(rate: 1.51, now: 1))
+    XCTAssertEqual(refill.initialResumeLimit(rate: 1.25, now: 1), 7.5)
+    XCTAssertEqual(refill.initialResumeLimit(rate: 1.5, now: 15.999), 9)
+    XCTAssertNil(refill.initialResumeLimit(rate: 1.25, now: 16))
     XCTAssertNil(refill.target(high: true, low: false, rate: 1.25, ahead: 15, now: 2))
+    XCTAssertEqual(refill.initialResumeLimit(rate: 1.25, now: 3.999), 7.5)
+    XCTAssertNil(refill.initialResumeLimit(rate: 1.25, now: 4))
     XCTAssertFalse(refill.allowsFastLimit(high: true, now: 8))
     XCTAssertFalse(refill.allowsFastLimit(high: true, now: 16.999))
     XCTAssertTrue(refill.allowsFastLimit(high: true, now: 17))
@@ -2206,7 +2236,8 @@ final class YlDashResourceLoaderTests: XCTestCase {
     XCTAssertEqual(DashLoaderProtocol.captured.count, 3)
   }
 
-  private func checkAbandonedHighRead(switchToLow: Bool, afterRetry: Bool = false) async throws {
+  private func checkAbandonedVideoRead(switchRendition: Bool, afterRetry: Bool = false,
+                                       startingLow: Bool = false) async throws {
     let origin = URL(string: "https://example.test/")!
     let scope = try YlManagedBufferLedger(maxBytes: 1024 * 1024).makeScope(maxBytes: nil)
     let data = Data((0..<65536).map { UInt8(truncatingIfNeeded: $0 / 239) })
@@ -2216,7 +2247,18 @@ final class YlDashResourceLoaderTests: XCTestCase {
     var held: DashLoaderProtocol?
     let config = DashLoaderProtocol.configuration { task in
       let count = DashLoaderProtocol.captured.count
-      if afterRetry && count == 1 {
+      if startingLow && count == 1 {
+        task.respond(data.prefix(4096), headers: headers, finish: false)
+        DispatchQueue.global().asyncAfter(deadline: .now() + 0.05) {
+          task.client?.urlProtocol(task, didFailWithError: URLError(.networkConnectionLost))
+        }
+      } else if startingLow && count == 2 {
+        XCTAssertEqual(task.request.value(forHTTPHeaderField: "Range"), "bytes=4096-65535")
+        lock.withLock { held = task }
+        task.respond(data.subdata(in: 4096..<8192), status: 206, headers: [
+          "Content-Length": "61440", "Content-Type": "video/mp4",
+          "Content-Range": "bytes 4096-65535/65536"], finish: false)
+      } else if afterRetry && count == 1 {
         task.client?.urlProtocol(task, didFailWithError: URLError(.networkConnectionLost))
       } else if count == (afterRetry ? 2 : 1) {
         lock.withLock { held = task }
@@ -2242,15 +2284,19 @@ final class YlDashResourceLoaderTests: XCTestCase {
     let high = try proxy.proxyURL(for: origin.appendingPathComponent("high.m4s"), highVideo: true)
     let low = try proxy.proxyURL(for: origin.appendingPathComponent("low.m4s"), lowVideo: true)
     let client = URLSession(configuration: .ephemeral)
-    let (stream, _) = try await client.bytes(from: high)
+    let (stream, _) = try await client.bytes(from: startingLow ? low : high)
     var iterator = stream.makeAsyncIterator()
     let byte = try await iterator.next()
     XCTAssertEqual(byte, data.first)
+    if startingLow {
+      // Cancel only after the validated suffix reached the original reader.
+      for _ in 1...4096 { _ = try await iterator.next() }
+    }
     client.invalidateAndCancel()
     let pending = try XCTUnwrap(lock.withLock { held })
     // The proxy notices a closed socket on the next downstream send.
     // Advance the origin in small steps without completing the body.
-    for i in 1...6 {
+    for i in (startingLow ? 2 : 1)...6 {
       try await Task.sleep(nanoseconds: 50_000_000)
       if proxy.diagnosticSnapshot["activeTasks"] == 0 { break }
       pending.client?.urlProtocol(pending, didLoad: data.subdata(in: (4096 * i)..<(4096 * (i + 1))))
@@ -2264,30 +2310,31 @@ final class YlDashResourceLoaderTests: XCTestCase {
     let offset = try XCTUnwrap(scope.networkBytesReceived)
     XCTAssertTrue((4096..<65536).contains(offset))
     if afterRetry {
-      // The high GET had no headers until its retry. After switching,
-      // another interruption must resume the low segment, not restart it.
+      // A headerless high retry or a partially delivered low suffix lost
+      // its last reader. The opposite rendition now needs the same slot.
+      let next = startingLow ? high : low
       do {
-        _ = try await URLSession.shared.data(from: low)
-        XCTFail("The interrupted low response should close during video recovery")
+        _ = try await URLSession.shared.data(from: next)
+        XCTFail("The interrupted response should close during video recovery")
       } catch {}
       XCTAssertEqual(scope.networkBytesReceived, offset + 4096)
       XCTAssertEqual(DashLoaderProtocol.captured.count, 3)
-      let (body, _) = try await URLSession.shared.data(from: low)
+      let (body, _) = try await URLSession.shared.data(from: next)
       XCTAssertEqual(body, data)
       XCTAssertEqual(DashLoaderProtocol.captured.last?.value(forHTTPHeaderField: "Range"), "bytes=4096-65535")
       XCTAssertEqual(scope.networkBytesReceived, offset + 65536)
       return
     }
-    if switchToLow {
+    if switchRendition {
       _ = try await URLSession.shared.data(from: low)
       XCTAssertNil(DashLoaderProtocol.captured.last?.value(forHTTPHeaderField: "Range"))
     }
     let (body, _) = try await URLSession.shared.data(from: high)
     XCTAssertEqual(body, data)
     XCTAssertEqual(DashLoaderProtocol.captured.last?.value(forHTTPHeaderField: "Range"),
-                   switchToLow ? nil : "bytes=\(offset)-65535")
-    XCTAssertEqual(DashLoaderProtocol.captured.count, switchToLow ? 3 : 2)
-    if !switchToLow { XCTAssertEqual(scope.networkBytesReceived, 65536) }
+                   switchRendition ? nil : "bytes=\(offset)-65535")
+    XCTAssertEqual(DashLoaderProtocol.captured.count, switchRendition ? 3 : 2)
+    if !switchRendition { XCTAssertEqual(scope.networkBytesReceived, 65536) }
   }
 
   func testVodAudioOnlyYieldsToAnActiveSlowHighRead() {

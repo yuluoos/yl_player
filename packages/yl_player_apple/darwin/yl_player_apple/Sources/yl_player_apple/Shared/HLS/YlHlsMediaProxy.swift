@@ -493,6 +493,7 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
   }
 
   private var highReserve: (time: TimeInterval, seconds: TimeInterval)?
+  private var rebuildHighUntil: TimeInterval = 0
   private var leavingForeground = false
   private var fallbackRead: TimeInterval?
 
@@ -570,7 +571,7 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
   // A new AVPlayerItem gets new media URLs. The old item can still issue
   // full reads while its decoder is being released. Fence those reads at
   // admission, including sockets opened before the timeline was replaced.
-  func retireVodTimeline(pausedFor: TimeInterval) -> Bool {
+  func retireVodTimeline(pausedFor: TimeInterval, rebuildUntil: TimeInterval = 0) -> Bool {
     let (old, fast) = lock.withLock { () -> ([NWConnection], Bool) in
       guard resumeVod, !cancelled else { return ([], false) }
       let now = ProcessInfo.processInfo.systemUptime
@@ -585,6 +586,7 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
       bufferedHigh.removeAll { $0.timeline != accessToken || $0.expiry <= Date() }
       accessToken = UUID().uuidString.lowercased()
       highReserve = nil
+      rebuildHighUntil = rebuildUntil
       fallbackRead = nil
       leavingForeground = false
       highPrefetchPaused = false
@@ -1295,6 +1297,9 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
       record.restartingVideo = fullRead && !audio && interruptedVideoKey == resourceKey &&
         Self.recoveringVideo(lastLoss: lastVodLoss, now: ProcessInfo.processInfo.systemUptime)
       if fullRead, let saved = interrupted[track], saved.disposable, saved.prefix.key != resourceKey,
+         // Keep a cancelled low suffix for a same-rendition retry. Once
+         // high is requested, it needs the single video reservation.
+         (track == .audio || saved.prefix.high || record.highVideo),
          !((record.highVideo || record.lowVideo) && saved.prefix.high && resumePrefix === saved.prefix.fragment &&
            ProcessInfo.processInfo.systemUptime < saved.deadline) {
         interrupted[track] = nil
@@ -1559,11 +1564,10 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
         #if os(iOS)
         if pausedHighTask === task { pausedHighTask = nil }
         if holdForReopen(task, record: record, now: ProcessInfo.processInfo.systemUptime) { return nil }
-        // A high GET that began returning bytes after a headerless
-        // retry can also lose its last reader during a switch. Its
-        // speculative prefix must not exclude the next rendition.
+        // Neither an abandoned high GET nor a low retry still has a
+        // reader. Allow a reopen until the next rendition takes over.
         if record.highVideo || (record.continuingLowVideo && record.attempts > 0) {
-          savePrefix(record, now: ProcessInfo.processInfo.systemUptime, disposable: record.highVideo)
+          savePrefix(record, now: ProcessInfo.processInfo.systemUptime, disposable: true)
         }
         #endif
         #if DEBUG
@@ -1589,9 +1593,14 @@ final class YlHlsMediaProxy: NSObject, URLSessionDataDelegate {
           let resume = record.resume, resume.ifRange == nil else { return }
     let readers = lock.withLock { () -> [NWConnection] in
       guard !cancelled, record.highTimeline == accessToken, taskRecords[task.taskIdentifier] === record,
-            !record.readers.isEmpty, let sample = highReserve,
-            Self.videoYield(configuration: configuration, reserve: sample.seconds,
-              age: ProcessInfo.processInfo.systemUptime - sample.time) > 0 else { return [] }
+            !record.readers.isEmpty else { return [] }
+      // A new timeline may be waiting for this very segment to build
+      // its first reserve. The validated prefix is already available.
+      let now = ProcessInfo.processInfo.systemUptime
+      if now >= rebuildHighUntil {
+        guard let sample = highReserve, Self.videoYield(configuration: configuration,
+          reserve: sample.seconds, age: now - sample.time) > 0 else { return [] }
+      }
       record.streamingPrefix = FragmentPrefix(key: record.resourceKey, fragment: fragment,
         resume: resume, range: record.range, high: true)
       record.pendingFragment = nil
